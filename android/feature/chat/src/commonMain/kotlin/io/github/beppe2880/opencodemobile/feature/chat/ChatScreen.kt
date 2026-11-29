@@ -120,7 +120,7 @@ import org.jetbrains.compose.resources.stringResource
 import io.github.beppe2880.opencodemobile.core.ui.resources.Res as UiRes
 
 @Composable
-fun ChatScreen(
+internal fun ChatScreen(
     state: ChatState,
     onEvent: (ChatEvent) -> Unit,
     onCopy: (String) -> Unit,
@@ -141,6 +141,7 @@ fun ChatScreen(
     markdownCache: MarkdownCache = rememberMarkdownCache(),
     /** Shares text through the system; null hides sharing. */
     onShare: ((String) -> Unit)? = null,
+    onExportImages: (suspend (List<PreviewImage>, ImageExportMode) -> Unit)? = null,
     externalOverlayOpen: Boolean = false,
 ) {
     val c = OcTheme.colors
@@ -245,11 +246,15 @@ fun ChatScreen(
         }
     }
     state.preview?.let { preview ->
-        ImagePreviewDialog(
-            preview = preview,
-            onPage = { onEvent(ChatEvent.PreviewPage(it)) },
-            onDismiss = { onEvent(ChatEvent.ClosePreview) },
-        )
+        if (onExportImages != null) {
+            ChatImagePreview(preview, onEvent, onExportImages)
+        } else {
+            ImagePreviewDialog(
+                preview,
+                onPage = { onEvent(ChatEvent.PreviewPage(it)) },
+                onDismiss = { onEvent(ChatEvent.ClosePreview) },
+            )
+        }
     }
     state.changes?.let { ChangesSheet(state, it, onEvent) }
     state.mcps?.let { McpSheet(state.directory, it, onEvent) }

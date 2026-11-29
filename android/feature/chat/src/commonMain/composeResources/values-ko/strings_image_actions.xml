@@ -1,0 +1,8 @@
+<resources>
+    <string name="chat_image_actions">이미지 작업</string>
+    <string name="chat_image_copy">이미지 복사</string>
+    <string name="chat_image_select">이미지 선택</string>
+    <string name="chat_image_selection_count">선택됨: %1$d개</string>
+    <string name="chat_image_loading">이미지 준비 중…</string>
+    <string name="chat_image_export_failed">이미지를 복사하거나 공유할 수 없습니다.</string>
+</resources>

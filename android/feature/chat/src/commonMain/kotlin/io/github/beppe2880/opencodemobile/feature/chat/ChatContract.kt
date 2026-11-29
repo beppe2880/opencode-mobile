@@ -344,10 +344,10 @@ data class ChangesPanel(
  * Images shown full screen, opened at [index]: those of one prompt, one tool group or the
  * composer, so swiping goes to the others.
  */
-data class ImagePreview(val images: List<PreviewImage>, val index: Int = 0)
+data class ImagePreview(val images: List<PreviewImage>, val index: Int = 0, val startSelecting: Boolean = false)
 
 /** One image of the viewer; [dataUri] is null while it is fetched or when that [failed]. */
-data class PreviewImage(val name: String?, val dataUri: String?, val failed: Boolean = false)
+data class PreviewImage(val name: String?, val dataUri: String?, val failed: Boolean = false, val messageId: String? = null)
 
 /** A completion offered above the composer. */
 sealed interface Suggestion {
@@ -464,16 +464,17 @@ sealed interface ChatEvent {
     data class PreviewAttachment(val uri: String) : ChatEvent
 
     /** Opens the [index]th image of a sent prompt full screen. */
-    data class OpenImage(val messageId: String, val index: Int) : ChatEvent
+    data class OpenImage(val messageId: String, val index: Int, val startSelecting: Boolean = false) : ChatEvent
 
     /** Opens the [index]th image tool call [callId] of [messageId] returned full screen. */
-    data class OpenToolImage(val messageId: String, val callId: String, val index: Int) : ChatEvent
+    data class OpenToolImage(val messageId: String, val callId: String, val index: Int, val startSelecting: Boolean = false) : ChatEvent
 
     /** A card of a tool's image is on screen without its content: fetch the call's files. */
     data class LoadToolMedia(val messageId: String, val callId: String) : ChatEvent
 
     /** The viewer shows its [index]th image: fetched when the cache dropped it. */
     data class PreviewPage(val index: Int) : ChatEvent
+    data class LoadPreviewImage(val index: Int) : ChatEvent
     data object ClosePreview : ChatEvent
 
     /** A picked file could not be read or is too large. */

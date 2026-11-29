@@ -10,6 +10,7 @@ import androidx.compose.foundation.gestures.calculatePan
 import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -47,12 +48,15 @@ import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.onLongClick
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import io.github.beppe2880.opencodemobile.core.domain.AttachedImageSize
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSpinner
+import io.github.beppe2880.opencodemobile.core.ui.components.exposeTestTags
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcDarkColors
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
@@ -60,19 +64,17 @@ import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.feature.chat.resources.Res
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_close_preview
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_image_failed
-import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_message_actions
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_image_select
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_open_image
 import kotlinx.atomicfu.locks.SynchronizedObject
 import kotlinx.atomicfu.locks.synchronized
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
-import kotlin.io.encoding.Base64
 
 /** Decodes a base64 `data:` image, downsampled so its longer side is about [maxSide] pixels. */
 internal fun decodeDataImage(dataUri: String, maxSide: Int): ImageBitmap? = try {
-    val payload = dataUri.substringAfter(',').filterNot { it.isWhitespace() }
-    decodeImage(Base64.Default.withPadding(Base64.PaddingOption.PRESENT_OPTIONAL).decode(payload), maxSide)
+    decodeImage(decodeImageDataUri(dataUri), maxSide)
 } catch (e: IllegalArgumentException) {
     null
 }
@@ -179,7 +181,7 @@ internal fun ImageThumbnail(
             .combinedClickable(
                 role = Role.Image,
                 onClickLabel = stringResource(Res.string.chat_open_image),
-                onLongClickLabel = onLongClick?.let { stringResource(Res.string.chat_message_actions) },
+                onLongClickLabel = onLongClick?.let { stringResource(Res.string.chat_image_select) },
                 onLongClick = onLongClick,
                 onClick = onClick,
             ),
@@ -200,7 +202,13 @@ internal fun ImageThumbnail(
  * toggle zoom, back to close. [onPage] reports the image on screen.
  */
 @Composable
-internal fun ImagePreviewDialog(preview: ImagePreview, onPage: (Int) -> Unit, onDismiss: () -> Unit) {
+internal fun ImagePreviewDialog(
+    preview: ImagePreview,
+    onPage: (Int) -> Unit,
+    onDismiss: () -> Unit,
+    onImageLongPress: ((Int) -> Unit)? = null,
+    overlay: @Composable BoxScope.(Int) -> Unit = {},
+) {
     Dialog(
         onDismissRequest = onDismiss,
         properties = edgeToEdgeDialogProperties(),
@@ -217,6 +225,7 @@ internal fun ImagePreviewDialog(preview: ImagePreview, onPage: (Int) -> Unit, on
             modifier = Modifier
                 .fillMaxSize()
                 .background(viewer.bgDeep)
+                .exposeTestTags()
                 .testTag("chat_image_preview"),
             contentAlignment = Alignment.Center,
         ) {
@@ -230,6 +239,7 @@ internal fun ImagePreviewDialog(preview: ImagePreview, onPage: (Int) -> Unit, on
                     image = preview.images[page],
                     onZoomed = { zoomedIn -> zoomed = if (zoomedIn) zoomed + page else zoomed - page },
                     modifier = Modifier.testTag("chat_image_preview_page_$page"),
+                    onLongPress = onImageLongPress?.takeIf { preview.images[page].messageId != null }?.let { { it(page) } },
                 )
             }
             if (count > 1) {
@@ -261,6 +271,7 @@ internal fun ImagePreviewDialog(preview: ImagePreview, onPage: (Int) -> Unit, on
             ) {
                 Icon(Icons.Outlined.Close, stringResource(Res.string.chat_close_preview), tint = viewer.textBase)
             }
+            overlay(pager.currentPage)
         }
     }
 }
@@ -270,21 +281,30 @@ internal fun ImagePreviewDialog(preview: ImagePreview, onPage: (Int) -> Unit, on
  * it turns the page; two fingers zoom, and once zoomed in one finger pans.
  */
 @Composable
-private fun PreviewPage(image: PreviewImage, onZoomed: (Boolean) -> Unit, modifier: Modifier = Modifier) {
+private fun PreviewPage(image: PreviewImage, onZoomed: (Boolean) -> Unit, modifier: Modifier = Modifier, onLongPress: (() -> Unit)? = null) {
     val viewer = OcDarkColors
     val bitmap = rememberDataImage(image.dataUri, maxSide = 2048)
     var scale by remember { mutableFloatStateOf(1f) }
     var offset by remember { mutableStateOf(Offset.Zero) }
     val currentOnZoomed by rememberUpdatedState(onZoomed)
+    val currentOnLongPress by rememberUpdatedState(onLongPress)
+    val selectionLabel = if (onLongPress != null) stringResource(Res.string.chat_image_select) else null
     LaunchedEffect(Unit) { snapshotFlow { scale > 1f }.collect { currentOnZoomed(it) } }
     Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         when {
             bitmap != null -> Image(
                 bitmap = bitmap,
-                contentDescription = image.name,
+                contentDescription = image.name?.takeIf { it.isNotBlank() } ?: selectionLabel,
                 contentScale = ContentScale.Fit,
                 modifier = Modifier
                     .fillMaxSize()
+                    .semantics {
+                        if (selectionLabel != null) {
+                            onLongClick(label = selectionLabel) {
+                                currentOnLongPress?.let { it(); true } ?: false
+                            }
+                        }
+                    }
                     .pointerInput(Unit) {
                         awaitEachGesture {
                             awaitFirstDown(requireUnconsumed = false)
@@ -298,15 +318,18 @@ private fun PreviewPage(image: PreviewImage, onZoomed: (Boolean) -> Unit, modifi
                             } while (event.changes.any { it.pressed })
                         }
                     }
-                    .pointerInput(Unit) {
-                        detectTapGestures(onDoubleTap = {
-                            if (scale > 1f) {
-                                scale = 1f
-                                offset = Offset.Zero
-                            } else {
-                                scale = 2.5f
-                            }
-                        })
+                    .pointerInput(onLongPress != null) {
+                        detectTapGestures(
+                            onLongPress = if (onLongPress != null) ({ currentOnLongPress?.invoke() }) else null,
+                            onDoubleTap = {
+                                if (scale > 1f) {
+                                    scale = 1f
+                                    offset = Offset.Zero
+                                } else {
+                                    scale = 2.5f
+                                }
+                            },
+                        )
                     }
                     .graphicsLayer {
                         scaleX = scale

@@ -2,6 +2,7 @@ package io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Checklist
+import androidx.compose.material.icons.outlined.Collections
 import androidx.compose.material.icons.outlined.KeyboardHide
 import androidx.compose.material.icons.outlined.Science
 import io.github.beppe2880.opencodemobile.feature.settings.resources.Res
@@ -10,6 +11,8 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_d_offl
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_j_hide_keyboard_body
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_j_hide_keyboard_demo
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_j_hide_keyboard_title
+import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_j_image_actions_body
+import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_j_image_actions_title
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_j_ios_demo_body
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_j_ios_demo_title
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_j_sessions_bulk_body
@@ -20,6 +23,17 @@ import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.FeatureCard
 
 /** Feature cards of group J; see the toolkit in ../DemoKit.kt. */
 internal val tipsCardsJ: List<FeatureCard> = listOf(
+    FeatureCard(
+        id = "chat-image-actions",
+        version = "0.20.0",
+        icon = Icons.Outlined.Collections,
+        title = Res.string.tips_j_image_actions_title,
+        body = Res.string.tips_j_image_actions_body,
+        demoDescription = Res.string.tips_j_image_actions_body,
+        author = "Andrease11",
+        pullRequest = null, // Issue #271; set the number once the PR exists.
+        demo = { ImageActionsDemo(it) },
+    ),
     FeatureCard(
         id = "session-bulk-actions",
         version = "0.19.0",

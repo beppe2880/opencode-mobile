@@ -1,0 +1,8 @@
+<resources>
+    <string name="chat_image_actions">图片操作</string>
+    <string name="chat_image_copy">复制图片</string>
+    <string name="chat_image_select">选择图片</string>
+    <string name="chat_image_selection_count">已选 %1$d 张</string>
+    <string name="chat_image_loading">正在准备图片…</string>
+    <string name="chat_image_export_failed">无法复制或分享图片。</string>
+</resources>

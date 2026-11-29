@@ -328,6 +328,7 @@ internal fun TranscriptItem(
             modifier = modifier,
             onLongPress = if (item.pending || onUserActions == null) null else { { onUserActions(item.key) } },
             onOpenImage = { onEvent(ChatEvent.OpenImage(item.key, it)) },
+            onImageLongPress = if (item.pending) null else { { onEvent(ChatEvent.OpenImage(item.key, it, startSelecting = true)) } },
             imageSize = state.attachedImageSize,
             directory = state.directory,
             onOpenFile = { onEvent(ChatEvent.OpenFile(it)) },
@@ -421,6 +422,7 @@ private fun WithToolMedia(
             size = state.toolMediaSize,
             loaded = state.toolMediaLoaded,
             onLoad = { onEvent(ChatEvent.LoadToolMedia(it.messageId, it.callId)) },
+            onImageLongPress = { onEvent(ChatEvent.OpenToolImage(it.messageId, it.callId, it.index, startSelecting = true)) },
             onOpen = { item, target ->
                 when (target) {
                     MediaOpen.Viewer -> onEvent(ChatEvent.OpenToolImage(item.messageId, item.callId, item.index))

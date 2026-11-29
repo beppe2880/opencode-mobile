@@ -1,0 +1,8 @@
+<resources>
+    <string name="chat_image_actions">Acciones de imagen</string>
+    <string name="chat_image_copy">Copiar imagen</string>
+    <string name="chat_image_select">Seleccionar imágenes</string>
+    <string name="chat_image_selection_count">Seleccionadas: %1$d</string>
+    <string name="chat_image_loading">Preparando imágenes…</string>
+    <string name="chat_image_export_failed">No se pudieron copiar ni compartir las imágenes.</string>
+</resources>

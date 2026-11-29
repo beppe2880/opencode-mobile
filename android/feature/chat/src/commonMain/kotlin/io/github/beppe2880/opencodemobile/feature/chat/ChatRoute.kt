@@ -77,6 +77,7 @@ fun ChatRoute(
     val snackbar = remember { SnackbarHostState() }
     val clipboard = rememberTextClipboard()
     val share = rememberTextShare()
+    val imageExport = rememberImageExport()
     val scope = rememberCoroutineScope()
     val focusManager = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
@@ -232,6 +233,7 @@ fun ChatRoute(
         externalOverlayOpen = providersOpen,
         state = state,
         onEvent = viewModel::onEvent,
+        onExportImages = imageExport,
         onCopy = { text ->
             scope.launch {
                 clipboard.setText(text)

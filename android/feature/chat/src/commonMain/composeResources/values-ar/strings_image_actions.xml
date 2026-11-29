@@ -1,0 +1,8 @@
+<resources>
+    <string name="chat_image_actions">إجراءات الصورة</string>
+    <string name="chat_image_copy">نسخ الصورة</string>
+    <string name="chat_image_select">تحديد الصور</string>
+    <string name="chat_image_selection_count">الصور المحددة: %1$d</string>
+    <string name="chat_image_loading">جارٍ تحضير الصور…</string>
+    <string name="chat_image_export_failed">تعذّر نسخ الصور أو مشاركتها.</string>
+</resources>

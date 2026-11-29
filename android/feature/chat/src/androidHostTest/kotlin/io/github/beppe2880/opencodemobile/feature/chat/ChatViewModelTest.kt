@@ -2121,9 +2121,16 @@ class ChatViewModelTest {
         assertEquals(listOf("data:image/png;base64,AAAA", "data:image/png;base64,BBBB"), user.images.map { it.dataUri })
         assertEquals(listOf("u1"), chat.imageRequests)
 
-        vm.onEvent(ChatEvent.OpenImage("u1", 1))
+        vm.onEvent(ChatEvent.OpenImage("u1", 1, startSelecting = true))
         assertEquals(
-            ImagePreview(listOf(PreviewImage("a.png", "data:image/png;base64,AAAA"), PreviewImage("b.png", "data:image/png;base64,BBBB")), index = 1),
+            ImagePreview(
+                listOf(
+                    PreviewImage("a.png", "data:image/png;base64,AAAA", messageId = "u1"),
+                    PreviewImage("b.png", "data:image/png;base64,BBBB", messageId = "u1"),
+                ),
+                index = 1,
+                startSelecting = true,
+            ),
             vm.state.value.preview,
         )
         vm.onEvent(ChatEvent.ClosePreview)
@@ -2139,10 +2146,10 @@ class ChatViewModelTest {
         advanceUntilIdle()
 
         vm.onEvent(ChatEvent.OpenImage("u1", 0))
-        assertEquals(ImagePreview(listOf(PreviewImage("b.png", null))), vm.state.value.preview)
+        assertEquals(ImagePreview(listOf(PreviewImage("b.png", null, messageId = "u1"))), vm.state.value.preview)
         advanceUntilIdle()
 
-        assertEquals(ImagePreview(listOf(PreviewImage("b.png", null, failed = true))), vm.state.value.preview)
+        assertEquals(ImagePreview(listOf(PreviewImage("b.png", null, failed = true, messageId = "u1"))), vm.state.value.preview)
     }
 
     private fun readTool(vararg files: ToolFile) = Message.Assistant(
@@ -2177,7 +2184,7 @@ class ChatViewModelTest {
         assertTrue(after.fetchKey in vm.state.value.toolMediaLoaded)
 
         vm.onEvent(ChatEvent.OpenToolImage("a1", "c1", 0))
-        assertEquals(ImagePreview(listOf(PreviewImage("shot.png", "data:image/png;base64,AAAA"))), vm.state.value.preview)
+        assertEquals(ImagePreview(listOf(PreviewImage("shot.png", "data:image/png;base64,AAAA", messageId = "a1"))), vm.state.value.preview)
         assertEquals(listOf("a1/c1"), chat.toolFileRequests)
     }
 
@@ -2196,7 +2203,7 @@ class ChatViewModelTest {
 
         vm.onEvent(ChatEvent.OpenToolImage("a1", "c1", 0))
         advanceUntilIdle()
-        assertEquals(ImagePreview(listOf(PreviewImage("shot.png", null, failed = true))), vm.state.value.preview)
+        assertEquals(ImagePreview(listOf(PreviewImage("shot.png", null, failed = true, messageId = "a1"))), vm.state.value.preview)
     }
 
     @Test
@@ -2206,7 +2213,7 @@ class ChatViewModelTest {
         advanceUntilIdle()
 
         vm.onEvent(ChatEvent.OpenToolImage("a1", "c1", 0))
-        assertEquals(ImagePreview(listOf(PreviewImage("shot.png", "data:image/png;base64,AAAA"))), vm.state.value.preview)
+        assertEquals(ImagePreview(listOf(PreviewImage("shot.png", "data:image/png;base64,AAAA", messageId = "a1"))), vm.state.value.preview)
         assertEquals(emptyList<String>(), chat.toolFileRequests)
     }
 
@@ -2277,10 +2284,11 @@ class ChatViewModelTest {
         assertEquals(1, opened.index)
         assertEquals(emptyList<String>(), chat.toolFileRequests)
 
-        vm.onEvent(ChatEvent.PreviewPage(0))
+        vm.onEvent(ChatEvent.LoadPreviewImage(0))
         advanceUntilIdle()
 
         assertEquals(listOf("a1/c1"), chat.toolFileRequests)
+        assertEquals(1, vm.state.value.preview!!.index)
         assertEquals(listOf("data:image/png;base64,AAAA", "data:image/png;base64,BBBB"), vm.state.value.preview!!.images.map { it.dataUri })
     }
 

@@ -393,10 +393,11 @@ class ChatViewModel(
             is ChatEvent.AddAttachments -> updateState { s -> s.copy(attachments = (s.attachments + event.attachments).distinctBy { it.uri }) }
             is ChatEvent.RemoveAttachment -> updateState { s -> s.copy(attachments = s.attachments.filterNot { it.uri == event.uri }) }
             is ChatEvent.PreviewAttachment -> previewAttachment(event.uri)
-            is ChatEvent.OpenImage -> openImage(event.messageId, event.index)
-            is ChatEvent.OpenToolImage -> openToolImage(event.messageId, event.callId, event.index)
+            is ChatEvent.OpenImage -> openImage(event.messageId, event.index, event.startSelecting)
+            is ChatEvent.OpenToolImage -> openToolImage(event.messageId, event.callId, event.index, event.startSelecting)
             is ChatEvent.LoadToolMedia -> loadToolMedia(event.messageId, event.callId)
             is ChatEvent.PreviewPage -> showPreviewPage(event.index)
+            is ChatEvent.LoadPreviewImage -> loadPreviewImage(event.index)
             ChatEvent.ClosePreview -> closePreview()
             ChatEvent.AttachmentFailed -> sendEffect(ChatEffect.ShowMessage(UiText.Resource(Res.string.chat_attachment_failed)))
             is ChatEvent.PickSuggestion -> pickSuggestion(event.suggestion)
@@ -726,16 +727,17 @@ class ChatViewModel(
      * Shows the images of a sent prompt, opened at [index]. The local cache keeps prompts without
      * their image payload (too big to store), so a missing one is fetched with its message.
      */
-    private fun openImage(messageId: String, index: Int) {
+    private fun openImage(messageId: String, index: Int, startSelecting: Boolean) {
         val message = messages.firstOrNull { it.id == messageId } as? Message.User ?: return
         val prompt = withSentImages(message).images
         if (index !in prompt.indices) return
         val fetched = images.get(messageId)
         openPreview(
             prompt.mapIndexed { i, image ->
-                PreviewImage(image.name, image.dataUri ?: fetched?.getOrNull(i)) to PreviewSource.Prompt(messageId, i)
+                PreviewImage(image.name, image.dataUri ?: fetched?.getOrNull(i), messageId = messageId) to PreviewSource.Prompt(messageId, i)
             },
             index,
+            startSelecting,
         )
     }
 
@@ -743,7 +745,7 @@ class ChatViewModel(
      * Shows the images the tools of one group returned, opened at the [index]th file of tool call
      * [callId]; payloads the cache dropped are fetched again.
      */
-    private fun openToolImage(messageId: String, callId: String, index: Int) {
+    private fun openToolImage(messageId: String, callId: String, index: Int, startSelecting: Boolean) {
         val group = currentState.items.firstNotNullOfOrNull { item ->
             val media = when (item) {
                 is ChatItem.Tools -> item.media
@@ -758,16 +760,17 @@ class ChatViewModel(
         openPreview(
             viewable.map { media ->
                 val known = media.file.uri.takeIf { media.file.isDecodable() } ?: images.get(media.fetchKey)?.getOrNull(media.index)
-                PreviewImage(media.file.displayName, known) to PreviewSource.Tool(media.messageId, media.callId, media.index)
+                PreviewImage(media.file.displayName, known, messageId = media.messageId) to PreviewSource.Tool(media.messageId, media.callId, media.index)
             },
             opened,
+            startSelecting,
         )
     }
 
-    private fun openPreview(shown: List<Pair<PreviewImage, PreviewSource>>, index: Int) {
+    private fun openPreview(shown: List<Pair<PreviewImage, PreviewSource>>, index: Int, startSelecting: Boolean = false) {
         closePreview()
         previewSources = shown.map { it.second }
-        updateState { it.copy(preview = ImagePreview(shown.map { image -> image.first }, index)) }
+        updateState { it.copy(preview = ImagePreview(shown.map { image -> image.first }, index, startSelecting)) }
         showPreviewPage(index)
     }
 
@@ -781,8 +784,13 @@ class ChatViewModel(
     /** Remembers the image on screen and fetches it, with the others of its message or tool call, when missing. */
     private fun showPreviewPage(index: Int) {
         val preview = currentState.preview ?: return
-        val image = preview.images.getOrNull(index) ?: return
+        if (index !in preview.images.indices) return
         if (preview.index != index) updateState { s -> s.copy(preview = s.preview?.copy(index = index)) }
+        loadPreviewImage(index)
+    }
+
+    private fun loadPreviewImage(index: Int) {
+        val image = currentState.preview?.images?.getOrNull(index) ?: return
         if (image.dataUri != null || image.failed) return
         val source = previewSources.getOrNull(index) ?: return
         val key = when (source) {

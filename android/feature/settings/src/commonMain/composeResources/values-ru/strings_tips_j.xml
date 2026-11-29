@@ -10,4 +10,6 @@
     <string name="tips_j_hide_keyboard_answer">Тест **ParserTest** ожидает перевод строки в конце. Я добавил его в `fixtures/input.txt`, и сборка снова проходит.</string>
     <string name="tips_j_ios_demo_title">Демо без сервера на iPhone и iPad</string>
     <string name="tips_j_ios_demo_body">На iPhone и iPad тоже нажмите «Попробовать без сервера» на экране подключения, чтобы посмотреть примерные сессии и заготовленные ответы. Ничего не покидает ваше устройство.</string>
+    <string name="tips_j_image_actions_title">Копирование и отправка изображений из чата</string>
+    <string name="tips_j_image_actions_body">Нажмите и удерживайте изображение, чтобы выбрать его. Затем нажмите на другие изображения из того же сообщения, чтобы поделиться ими вместе. Если выбрано одно изображение, его можно скопировать.</string>
 </resources>

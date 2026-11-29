@@ -29,6 +29,7 @@ import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -99,6 +100,7 @@ internal fun UserBubble(
     modifier: Modifier = Modifier,
     onLongPress: (() -> Unit)? = null,
     onOpenImage: (Int) -> Unit = {},
+    onImageLongPress: ((Int) -> Unit)? = null,
     directory: String = "",
     onOpenFile: (String) -> Unit = {},
     imageSize: AttachedImageSize = AttachedImageSize.Medium,
@@ -126,8 +128,7 @@ internal fun UserBubble(
                             size = imageSize,
                             count = item.images.size,
                             available = available,
-                            // A prompt of images alone has no text bubble to long press.
-                            onLongClick = onLongPress?.takeIf { item.text.isBlank() },
+                            onLongClick = onImageLongPress?.let { { it(index) } },
                             modifier = Modifier.testTag("chat_user_image_${item.key}_$index"),
                         )
                     }
@@ -141,7 +142,15 @@ internal fun UserBubble(
             .clip(RoundedCornerShape(OcRadius.lg))
             .background(c.userBubbleBg)
         if (item.text.isBlank() && item.images.isNotEmpty()) {
-            // Images only: no empty bubble below them.
+            // An image-only prompt still needs a way to reach the message actions.
+            if (onLongPress != null) {
+                OcIconButton(
+                    icon = Icons.Outlined.MoreVert,
+                    contentDescription = stringResource(Res.string.chat_message_actions),
+                    onClick = onLongPress,
+                    modifier = Modifier.testTag("chat_user_message_actions_${item.key}"),
+                )
+            }
         } else if (onLongPress != null) {
             // Long press opens the message actions (copy, undo), replacing text selection.
             Text(
