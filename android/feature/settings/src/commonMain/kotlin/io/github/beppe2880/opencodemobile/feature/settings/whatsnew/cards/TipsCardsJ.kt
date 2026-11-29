@@ -63,7 +63,7 @@ internal val tipsCardsJ: List<FeatureCard> = listOf(
         body = Res.string.tips_j_ios_demo_body,
         demoDescription = Res.string.tips_d_offline_demo,
         author = "beppe2880",
-        pullRequest = 295,
+        pullRequest = 297,
         demo = { OfflineDemo(it) },
     ),
 )
