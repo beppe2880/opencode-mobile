@@ -30,6 +30,9 @@ kotlin {
             api(project(":core:mvi"))
             api(project(":core:domain"))
             implementation(project(":core:api"))
+            // The offline demo's in-memory data layer reuses a few data and network helpers.
+            implementation(project(":core:data"))
+            implementation(project(":core:network"))
             implementation(project(":feature:connect"))
             implementation(project(":feature:sessions"))
             implementation(project(":feature:chat"))
@@ -45,19 +48,18 @@ kotlin {
             implementation(libs.jb.navigation.compose)
             implementation(libs.jb.lifecycle.runtime.compose)
             implementation(libs.kotlinx.serialization.json)
+            implementation(libs.kotlinx.datetime)
             implementation(libs.koin.core)
             implementation(libs.koin.compose)
             implementation(libs.koin.compose.viewmodel)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
+            implementation(libs.kotlinx.coroutines.test)
         }
         androidMain.dependencies {
             // Keeps the AndroidX patch releases newer than the one JetBrains' navigation maps to.
             implementation(libs.androidx.navigation.compose)
-        }
-        iosMain.dependencies {
-            implementation(project(":core:data"))
         }
     }
 }

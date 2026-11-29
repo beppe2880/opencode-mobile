@@ -7,4 +7,6 @@
     <string name="app_session_drawer">Elenco chat</string>
     <string name="app_share_needs_server">Connettiti a un server per avviare una sessione con il contenuto condiviso. Fino ad allora resta qui in attesa.</string>
     <string name="app_share_discard">Scarta</string>
+    <string name="app_demo_label">Demo · Risposte simulate</string>
+    <string name="app_demo_exit">Esci dalla demo</string>
 </resources>

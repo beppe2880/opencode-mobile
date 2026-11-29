@@ -3,11 +3,15 @@ package io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Checklist
 import androidx.compose.material.icons.outlined.KeyboardHide
+import androidx.compose.material.icons.outlined.Science
 import io.github.beppe2880.opencodemobile.feature.settings.resources.Res
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_session_shortcuts
+import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_d_offline_demo
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_j_hide_keyboard_body
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_j_hide_keyboard_demo
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_j_hide_keyboard_title
+import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_j_ios_demo_body
+import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_j_ios_demo_title
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_j_sessions_bulk_body
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_j_sessions_bulk_demo
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_j_sessions_bulk_title
@@ -50,5 +54,16 @@ internal val tipsCardsJ: List<FeatureCard> = listOf(
         author = "beppe2880",
         pullRequest = 275,
         demo = { HideKeyboardDemo(it) },
+    ),
+    FeatureCard(
+        id = "ios-offline-demo",
+        version = "0.20.0",
+        icon = Icons.Outlined.Science,
+        title = Res.string.tips_j_ios_demo_title,
+        body = Res.string.tips_j_ios_demo_body,
+        demoDescription = Res.string.tips_d_offline_demo,
+        author = "beppe2880",
+        pullRequest = 297,
+        demo = { OfflineDemo(it) },
     ),
 )

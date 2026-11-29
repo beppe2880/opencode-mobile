@@ -121,7 +121,7 @@ Russian, Simplified Chinese, Japanese, Korean and Arabic.
 | Voice input, usage statistics and home screen widget | Yes | Yes |
 | Background session notifications and permission replies from notifications | Yes | — |
 | Start a session from another app's share menu | Yes | — |
-| Offline demo with sample sessions | Yes | — |
+| Offline demo with sample sessions | Yes | Yes |
 | Installation | Release APK | TestFlight beta |
 
 On Android, choose which notifications you receive: permission requests, questions and finished
@@ -174,7 +174,7 @@ Servers, usage statistics and **About and reset** live in the same screen.
 You also need an **[OpenCode 2.x](https://opencode.ai) server** that your phone can reach,
 on the same Wi-Fi or through a VPN such as WireGuard or Tailscale.
 
-**Just looking around?** On Android, tap **Try without a server** on the initial connection
+**Just looking around?** Tap **Try without a server** on the initial connection
 screen to explore sample sessions and scripted replies. **Exit demo** returns to your real
 servers; demo changes are discarded.
 

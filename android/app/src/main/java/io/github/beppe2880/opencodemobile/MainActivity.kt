@@ -93,6 +93,7 @@ class MainActivity : ComponentActivity() {
                     edit = liveDemo,
                     realDarkTheme = isDarkTheme(appSettings.openCodeTheme, appSettings.theme.isDark()),
                     modifier = Modifier.semantics { testTagsAsResourceId = true },
+                    onDarkThemeChange = ::applyBarStyle,
                 )
             } else {
                 key("real") {
@@ -113,15 +114,17 @@ class MainActivity : ComponentActivity() {
                         onSessionOpened = { sessionToOpen.value = null },
                         openNewSession = newSession,
                         onNewSessionOpened = { newSessionRequested.value = false },
-                        onDarkThemeChange = { dark ->
-                            val style = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { dark }
-                            enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
-                        },
+                        onDarkThemeChange = ::applyBarStyle,
                         overlay = { appSettings -> if (!appSettings.notificationsIntroShown) NotificationsIntro(settings) },
                     )
                 }
             }
         }
+    }
+
+    private fun applyBarStyle(dark: Boolean) {
+        val style = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { dark }
+        enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
     }
 
     override fun onNewIntent(intent: Intent) {

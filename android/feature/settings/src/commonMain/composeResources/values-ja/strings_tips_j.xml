@@ -8,4 +8,6 @@
     <string name="tips_j_hide_keyboard_demo">プロンプトを入力して送信すると、キーボードが下に隠れ、回答がチャット全体にストリーミング表示されます。</string>
     <string name="tips_j_hide_keyboard_prompt">ビルドが失敗するのはなぜですか？</string>
     <string name="tips_j_hide_keyboard_answer">テスト **ParserTest** は末尾の改行を期待しています。`fixtures/input.txt` に追加したところ、ビルドが再び通りました。</string>
+    <string name="tips_j_ios_demo_title">iPhoneとiPadでのオフラインデモ</string>
+    <string name="tips_j_ios_demo_body">iPhoneとiPadでも、接続画面の「サーバーなしで試す」をタップすると、サンプルのセッションや定型の応答を試せます。データがデバイスの外に出ることはありません。</string>
 </resources>

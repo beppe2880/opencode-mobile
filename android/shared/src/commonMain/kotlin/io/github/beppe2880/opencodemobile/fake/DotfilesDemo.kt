@@ -181,7 +181,7 @@ internal class DotfilesDemo(private val store: FakeStore, private val events: Fa
 
         private val LISTERS = mapOf("eza" to "eza -la --git --icons", "lsd" to "lsd -la", "ls" to "ls -la --color=auto")
 
-        private fun now() = System.currentTimeMillis()
+        private fun now() = nowMillis()
 
         private fun editInput(path: String, old: String, new: String) =
             """{"filePath":"$path","oldString":"${old.replace("\"", "\\\"")}","newString":"${new.replace("\"", "\\\"")}"}"""
