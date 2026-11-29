@@ -31,7 +31,7 @@ internal val tipsCardsJ: List<FeatureCard> = listOf(
         body = Res.string.tips_j_image_actions_body,
         demoDescription = Res.string.tips_j_image_actions_body,
         author = "Andrease11",
-        pullRequest = null, // Issue #271; set the number once the PR exists.
+        pullRequest = 298,
         demo = { ImageActionsDemo(it) },
     ),
     FeatureCard(
