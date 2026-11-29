@@ -7,4 +7,6 @@
     <string name="app_session_drawer">Liste des discussions</string>
     <string name="app_share_needs_server">Connectez-vous à un serveur pour démarrer une session avec le contenu partagé. Il attend ici jusque-là.</string>
     <string name="app_share_discard">Ignorer</string>
+    <string name="app_demo_label">Démo · Réponses simulées</string>
+    <string name="app_demo_exit">Quitter la démo</string>
 </resources>
