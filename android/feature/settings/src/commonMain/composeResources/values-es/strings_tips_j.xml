@@ -10,4 +10,6 @@
     <string name="tips_j_hide_keyboard_answer">El test **ParserTest** espera un salto de línea final. Lo añadí a `fixtures/input.txt` y la compilación vuelve a pasar.</string>
     <string name="tips_j_ios_demo_title">La demo sin conexión en iPhone y iPad</string>
     <string name="tips_j_ios_demo_body">En iPhone y iPad también, toca Probar sin servidor en la pantalla Conectar para explorar sesiones de muestra y respuestas predefinidas. Nada sale de tu dispositivo.</string>
+    <string name="tips_j_compact_search_title">Buscar sesiones</string>
+    <string name="tips_j_compact_search_body">Toca la lupa junto a Ajustes para buscar. La consulta sigue visible mientras recorres los resultados y los filtros siempre están disponibles en la barra superior.</string>
 </resources>

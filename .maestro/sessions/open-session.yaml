@@ -18,10 +18,25 @@ env:
     commands:
       - tapOn:
           id: notifications_intro_cancel_button
+- assertNotVisible:
+    id: sessions_search_field
+- assertVisible:
+    id: sessions_filters_button
 - tapOn:
+    id: sessions_search_button
+- assertVisible:
+    id: sessions_search_field
+- pressKey: back
+- assertNotVisible:
+    id: sessions_search_field
+- tapOn:
+    id: sessions_search_button
+- assertVisible:
     id: sessions_search_field
 - inputText: ${OC_SESSION_QUERY}
 - hideKeyboard
+- assertVisible:
+    id: sessions_search_field
 - extendedWaitUntil:
     visible:
       id: "session_row_.*"

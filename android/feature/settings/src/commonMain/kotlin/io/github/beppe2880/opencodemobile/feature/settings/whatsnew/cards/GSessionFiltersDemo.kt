@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -15,6 +14,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Archive
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.FilterAlt
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -76,13 +77,7 @@ internal fun SessionFiltersDemo(active: Boolean) {
             modifier = Modifier.fillMaxSize().padding(OcSpacing.sm),
             verticalArrangement = Arrangement.spacedBy(OcSpacing.xs),
         ) {
-            DemoTopBar("Sessions", subtitle = "my-api")
-            Row(
-                modifier = Modifier.padding(horizontal = OcSpacing.sm),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                OcChip("All projects", {}, selected = true)
-                Spacer(Modifier.weight(1f))
+            DemoTopBar("Sessions", subtitle = "my-api") {
                 Box {
                     OcIconButton(
                         icon = Icons.Outlined.FilterAlt,
@@ -93,6 +88,11 @@ internal fun SessionFiltersDemo(active: Boolean) {
                     )
                     if (archived) OcBadge("1", c.info, Modifier.align(Alignment.TopEnd))
                 }
+                Icon(Icons.Outlined.Search, null, Modifier.size(18.dp), tint = c.iconBase)
+                Icon(Icons.Outlined.Settings, null, Modifier.size(18.dp), tint = c.iconBase)
+            }
+            Box(Modifier.padding(horizontal = OcSpacing.sm)) {
+                OcChip("All projects", {}, selected = true)
             }
             OcCard(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = OcSpacing.sm),
