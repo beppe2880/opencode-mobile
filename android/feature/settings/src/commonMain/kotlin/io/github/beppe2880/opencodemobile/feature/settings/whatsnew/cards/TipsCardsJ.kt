@@ -55,7 +55,7 @@ internal val tipsCardsJ: List<FeatureCard> = listOf(
         body = Res.string.tips_j_compact_search_body,
         demoDescription = Res.string.tips_j_compact_search_body,
         author = "Andrease11",
-        pullRequest = null, // Issue #278; set this to the PR number once one exists.
+        pullRequest = 294,
         demo = { CompactSearchDemo(it) },
     ),
     FeatureCard(
