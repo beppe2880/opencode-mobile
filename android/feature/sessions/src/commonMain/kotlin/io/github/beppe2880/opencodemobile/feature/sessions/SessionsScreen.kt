@@ -440,6 +440,8 @@ fun SessionsScreen(
                                     if (state.selectionMode) {
                                         onEvent(SessionsEvent.ToggleSelection(session.id))
                                     } else {
+                                        // The split view keeps the list, and the keyboard would cover the chat.
+                                        if (searchFocused) dismissSearchInput()
                                         onEvent(SessionsEvent.Open(session.id))
                                     }
                                 },
