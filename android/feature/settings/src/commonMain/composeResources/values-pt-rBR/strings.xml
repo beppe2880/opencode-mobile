@@ -83,7 +83,7 @@
     <string name="settings_unread_sessions_dot_sub">Um ponto ao lado da hora marca uma resposta que você não abriu; a sessão continua no seu dia</string>
     <string name="settings_unread_sessions_group_sub">Um ponto marca uma resposta que você não abriu, e essas sessões ficam agrupadas acima dos dias</string>
     <string name="settings_confirm_stop">Confirmar antes de parar comandos</string>
-    <string name="settings_confirm_stop_sub">Perguntar antes de parar um comando em segundo plano na folha Em execução</string>
+    <string name="settings_confirm_stop_sub">Perguntar antes de parar um shell ou subagente em execução</string>
     <string name="settings_running_chips">Trabalho em execução acima da caixa de mensagem</string>
     <string name="settings_running_chips_sub">Chips acima da caixa de mensagem contam os shells e subagentes em execução; toque em um para acompanhá-los ou pará-los</string>
     <string name="settings_show_cost">Mostrar custo</string>

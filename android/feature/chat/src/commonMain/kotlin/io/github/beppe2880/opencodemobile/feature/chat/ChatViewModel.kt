@@ -369,7 +369,7 @@ class ChatViewModel(
             ChatEvent.MoveToBackground -> moveToBackground()
             ChatEvent.Compact -> compact()
             is ChatEvent.OpenSession -> {
-                // Otherwise the Running sheet is still open on return, and the first Back only closes it.
+                // Otherwise the running list is still open on return, and the first Back only closes it.
                 updateState { it.copy(workOpen = false, runningPanel = null) }
                 sendEffect(ChatEffect.OpenSession(event.sessionId))
             }

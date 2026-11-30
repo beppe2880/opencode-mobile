@@ -83,7 +83,7 @@
     <string name="settings_unread_sessions_dot_sub">Un point à côté de l'heure marque une réponse que vous n'avez pas ouverte ; la session reste dans son jour</string>
     <string name="settings_unread_sessions_group_sub">Un point marque une réponse que vous n'avez pas ouverte, et ces sessions sont regroupées au-dessus des jours</string>
     <string name="settings_confirm_stop">Confirmer avant d’arrêter les commandes</string>
-    <string name="settings_confirm_stop_sub">Demander confirmation avant d’arrêter une commande en arrière-plan depuis la feuille En cours</string>
+    <string name="settings_confirm_stop_sub">Demander confirmation avant d’arrêter un shell ou un sous-agent en cours</string>
     <string name="settings_running_chips">Tâches en cours au-dessus de la zone de message</string>
     <string name="settings_running_chips_sub">Des puces au-dessus de la zone de message comptent les shells et sous-agents en cours ; touchez-en une pour les suivre ou les arrêter</string>
     <string name="settings_show_cost">Afficher le coût</string>

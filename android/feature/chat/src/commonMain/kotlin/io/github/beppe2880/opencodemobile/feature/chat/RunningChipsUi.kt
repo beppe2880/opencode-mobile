@@ -686,7 +686,7 @@ private fun ShellOutput(output: String?, error: String?) {
     }
 }
 
-/** What the Running sheet knows of a subagent: its task and agent, and its session to follow it. */
+/** What the running list knows of a subagent: its task and agent, and its session to follow it. */
 @Composable
 private fun AgentActivity(item: RunningEntry, onOpen: () -> Unit) {
     val c = OcTheme.colors

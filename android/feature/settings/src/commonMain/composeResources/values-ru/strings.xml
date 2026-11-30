@@ -83,7 +83,7 @@
     <string name="settings_unread_sessions_dot_sub">Точка рядом со временем отмечает ответ, который вы не открывали; сессия остаётся в своём дне</string>
     <string name="settings_unread_sessions_group_sub">Точка отмечает ответ, который вы не открывали; такие сессии собраны над днями</string>
     <string name="settings_confirm_stop">Подтверждать остановку команд</string>
-    <string name="settings_confirm_stop_sub">Спрашивать перед остановкой фоновой команды из панели «Выполняется»</string>
+    <string name="settings_confirm_stop_sub">Спрашивать перед остановкой запущенной оболочки или субагента</string>
     <string name="settings_running_chips">Выполняемая работа над полем сообщения</string>
     <string name="settings_running_chips_sub">Чипы над полем сообщения показывают число запущенных оболочек и субагентов; нажмите, чтобы следить за ними или остановить</string>
     <string name="settings_show_cost">Показывать стоимость</string>

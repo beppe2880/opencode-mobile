@@ -244,7 +244,7 @@ internal fun headerFolder(line: ChatHeaderLine, directory: String): String? =
 data class SessionPeek(val id: String, val title: String)
 
 /**
- * A section of the Running sheet that can be stopped at once: the subagents, or the commands
+ * A section of the running list that can be stopped at once: the subagents, or the commands
  * attributed to this session (never the unassigned ones).
  */
 enum class RunningGroup { Agents, Commands }

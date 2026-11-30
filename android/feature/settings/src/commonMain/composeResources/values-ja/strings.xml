@@ -83,7 +83,7 @@
     <string name="settings_unread_sessions_dot_sub">時刻の横の点は、まだ開いていない返信を示します。セッションは元の日付に残ります</string>
     <string name="settings_unread_sessions_group_sub">点は、まだ開いていない返信を示します。これらのセッションは日付の上にまとめて表示されます</string>
     <string name="settings_confirm_stop">コマンドを停止する前に確認</string>
-    <string name="settings_confirm_stop_sub">実行中シートからバックグラウンドコマンドを停止する前に確認します</string>
+    <string name="settings_confirm_stop_sub">実行中のシェルやサブエージェントを停止する前に確認します</string>
     <string name="settings_running_chips">メッセージ欄の上に実行中の作業を表示</string>
     <string name="settings_running_chips_sub">メッセージ欄の上のチップに実行中のシェルとサブエージェントの数を表示します。タップすると確認や停止ができます</string>
     <string name="settings_show_cost">費用を表示</string>
