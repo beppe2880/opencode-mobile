@@ -6,6 +6,8 @@
     <string name="settings_active">Активен</string>
     <string name="settings_password">Пароль</string>
     <string name="settings_paired">Сопряжён</string>
+    <string name="settings_route_local">Локально</string>
+    <string name="settings_route_remote">Удалённо (OpenTunnel)</string>
     <string name="settings_server_actions">Действия с сервером</string>
     <string name="settings_rename">Переименовать</string>
     <string name="settings_remove">Удалить</string>

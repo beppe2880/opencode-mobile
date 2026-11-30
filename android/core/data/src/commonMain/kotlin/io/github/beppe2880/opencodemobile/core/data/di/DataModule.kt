@@ -18,6 +18,7 @@ import io.github.beppe2880.opencodemobile.core.data.files.RemoteFileRepository
 import io.github.beppe2880.opencodemobile.core.data.integration.BrowserOAuth
 import io.github.beppe2880.opencodemobile.core.data.integration.RemoteIntegrationRepository
 import io.github.beppe2880.opencodemobile.core.data.mcp.RemoteMcpRepository
+import io.github.beppe2880.opencodemobile.core.data.server.ServerRoutes
 import io.github.beppe2880.opencodemobile.core.data.server.StoredServerRepository
 import io.github.beppe2880.opencodemobile.core.data.session.PreferencesMutedSessionRepository
 import io.github.beppe2880.opencodemobile.core.data.session.PreferencesPinnedSessionRepository
@@ -64,6 +65,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.withContext
 import org.koin.core.module.Module
 import org.koin.core.qualifier.named
+import org.koin.dsl.binds
 import org.koin.dsl.module
 
 /** Qualifier of the process-wide [CoroutineScope] that owns shared connections. */
@@ -91,7 +93,7 @@ val dataModule = module {
     single<MessageCache> { RoomMessageCache(get<CacheDatabase>().messages()) }
     single<ListCache> { RoomListCache(get<CacheDatabase>().lists()) }
 
-    single<ServerRepository> {
+    single {
         val messages = get<MessageCache>()
         val lists = get<ListCache>()
         val drafts = get<Settings>(DraftsStore)
@@ -113,8 +115,8 @@ val dataModule = module {
                 }
             },
         )
-    }
-    single<EventRepository> { SseEventRepository(get(), get(), get(), get(), get(AppScope), lists = get()) }
+    } binds arrayOf(ServerRepository::class, ServerRoutes::class)
+    single<EventRepository> { SseEventRepository(get(), get(), get(), get(), get(AppScope), lists = get(), routes = get()) }
     single<SessionRepository> { RemoteSessionRepository(get(), get()) }
     single<ChatRepository> { RemoteChatRepository(get(), get()) }
     single<CatalogRepository> { RemoteCatalogRepository(get()) }

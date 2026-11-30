@@ -6,6 +6,8 @@
     <string name="settings_active">Aktiv</string>
     <string name="settings_password">Passwort</string>
     <string name="settings_paired">Gekoppelt</string>
+    <string name="settings_route_local">Lokal</string>
+    <string name="settings_route_remote">Remote (OpenTunnel)</string>
     <string name="settings_server_actions">Serveraktionen</string>
     <string name="settings_rename">Umbenennen</string>
     <string name="settings_remove">Entfernen</string>

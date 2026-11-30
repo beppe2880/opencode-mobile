@@ -63,6 +63,9 @@
     <string name="sessions_connection_reconnecting">Reconectando…</string>
     <string name="sessions_connection_disconnected">Sin conexión</string>
     <string name="sessions_connection_unauthorized">Acceso caducado · vuelve a vincular</string>
+    <string name="sessions_status_with_route">%1$s · %2$s</string>
+    <string name="sessions_route_local">Local</string>
+    <string name="sessions_route_remote">Remoto (OpenTunnel)</string>
     <string name="sessions_demo_server">Demo</string>
     <string name="sessions_demo_status">Sesiones de ejemplo · sin servidor</string>
     <string name="sessions_pinned">Fijadas</string>

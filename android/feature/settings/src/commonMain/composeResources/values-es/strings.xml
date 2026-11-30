@@ -6,6 +6,8 @@
     <string name="settings_active">Activo</string>
     <string name="settings_password">Contraseña</string>
     <string name="settings_paired">Vinculado</string>
+    <string name="settings_route_local">Local</string>
+    <string name="settings_route_remote">Remoto (OpenTunnel)</string>
     <string name="settings_server_actions">Acciones del servidor</string>
     <string name="settings_rename">Renombrar</string>
     <string name="settings_remove">Eliminar</string>

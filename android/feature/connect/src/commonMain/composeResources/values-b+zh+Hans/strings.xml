@@ -18,6 +18,7 @@
     <string name="connect_probe_needs_pairing">服务器可连接。配对码将用于验证此设备。</string>
     <string name="connect_hint_title">获取配对二维码</string>
     <string name="connect_hint_body">在运行 OpenCode 的电脑上执行 %1$s，然后扫描显示的二维码。配对码将在几分钟后过期。</string>
+    <string name="connect_hint_remote">若要在任何地方访问服务器，请改为运行 %1$s：应用会在本地网络和加密的 OpenTunnel 地址之间自动切换。</string>
     <string name="connect_saved_servers">已保存的服务器</string>
     <string name="connect_discovered_title">在此网络中找到</string>
     <string name="connect_discovering">正在此网络中搜索 OpenCode 服务器…</string>

@@ -87,6 +87,8 @@ import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_disc
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_discovering
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_hint_body
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_hint_command
+import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_hint_remote
+import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_hint_remote_command
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_hint_title
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_manual
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_method_code
@@ -106,6 +108,7 @@ import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_try_
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_url_label
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_url_placeholder
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_warning_public_http
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import io.github.beppe2880.opencodemobile.core.ui.resources.Res as UiRes
 
@@ -310,8 +313,28 @@ private fun QuickActions(onScan: () -> Unit, onPaste: () -> Unit, busy: Boolean)
     }
 }
 
-/** Stands in for the command in connect_hint_body so it can be styled. */
+/** Stands in for the command in the hint texts so it can be styled. */
 private const val COMMAND_SLOT = "\u0000"
+
+@Composable
+private fun HintWithCommand(body: StringResource, command: StringResource, modifier: Modifier = Modifier) {
+    val c = OcTheme.colors
+    // Non-breaking spaces keep the command on one line.
+    val commandText = stringResource(command).replace(' ', '\u00A0')
+    val (before, after) = stringResource(body, COMMAND_SLOT).split(COMMAND_SLOT, limit = 2)
+        .let { it.first() to it.getOrElse(1) { "" } }
+    val commandStyle = SpanStyle(color = c.textAccent, fontFamily = OcTheme.mono.code.fontFamily, fontWeight = FontWeight.Medium)
+    Text(
+        text = buildAnnotatedString {
+            append(before)
+            withStyle(commandStyle) { append(commandText) }
+            append(after)
+        },
+        style = MaterialTheme.typography.bodySmall,
+        color = c.textMuted,
+        modifier = modifier,
+    )
+}
 
 @Composable
 private fun PairHint() {
@@ -324,21 +347,8 @@ private fun PairHint() {
             Icon(Icons.Outlined.Terminal, contentDescription = null, tint = c.iconMuted, modifier = Modifier.size(20.dp))
             Column(verticalArrangement = Arrangement.spacedBy(OcSpacing.xs)) {
                 Text(stringResource(Res.string.connect_hint_title), style = MaterialTheme.typography.titleSmall, color = c.textBase)
-                // Non-breaking spaces keep the command on one line.
-                val command = stringResource(Res.string.connect_hint_command).replace(' ', '\u00A0')
-                val (before, after) = stringResource(Res.string.connect_hint_body, COMMAND_SLOT).split(COMMAND_SLOT, limit = 2)
-                    .let { it.first() to it.getOrElse(1) { "" } }
-                val commandStyle = SpanStyle(color = c.textAccent, fontFamily = OcTheme.mono.code.fontFamily, fontWeight = FontWeight.Medium)
-                Text(
-                    text = buildAnnotatedString {
-                        append(before)
-                        withStyle(commandStyle) { append(command) }
-                        append(after)
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = c.textMuted,
-                    modifier = Modifier.testTag("connect_hint_body"),
-                )
+                HintWithCommand(Res.string.connect_hint_body, Res.string.connect_hint_command, Modifier.testTag("connect_hint_body"))
+                HintWithCommand(Res.string.connect_hint_remote, Res.string.connect_hint_remote_command, Modifier.testTag("connect_hint_remote"))
             }
         }
     }

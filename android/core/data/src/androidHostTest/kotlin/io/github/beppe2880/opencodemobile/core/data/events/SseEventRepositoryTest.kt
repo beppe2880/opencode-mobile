@@ -4,6 +4,7 @@ import io.github.beppe2880.opencodemobile.core.data.TestGraph
 import io.github.beppe2880.opencodemobile.core.data.cache.InMemoryListCache
 import io.github.beppe2880.opencodemobile.core.data.cache.ListCache
 import io.github.beppe2880.opencodemobile.core.data.cache.SessionListCodec
+import io.github.beppe2880.opencodemobile.core.data.server.ServerRoutes
 import io.github.beppe2880.opencodemobile.core.domain.ConnectionState
 import io.github.beppe2880.opencodemobile.core.domain.ServerEvent
 import io.github.beppe2880.opencodemobile.core.domain.Session
@@ -60,6 +61,7 @@ class SseEventRepositoryTest {
         backoff: Backoff = Backoff(initialMillis = 1, maxMillis = 1),
         readTimeoutMillis: Long = OpenCodeClient.STREAM_READ_TIMEOUT_MILLIS,
         lists: ListCache = ListCache.None,
+        routes: ServerRoutes = ServerRoutes.None,
     ) = SseEventRepository(
         servers = graph.servers,
         clients = graph.clients,
@@ -74,7 +76,40 @@ class SseEventRepositoryTest {
         stopTimeoutMillis = 0,
         readTimeoutMillis = readTimeoutMillis,
         lists = lists,
+        routes = routes,
+        networkSettleMillis = 0,
     )
+
+    private class CountingRoutes : ServerRoutes {
+        val reroutes = MutableStateFlow(0)
+        val refreshes = MutableStateFlow(0)
+        override suspend fun reroute(serverId: String): Boolean {
+            reroutes.value++
+            return false
+        }
+        override suspend fun refresh(serverId: String) {
+            refreshes.value++
+        }
+    }
+
+    @Test
+    fun `looks for a better route at start, after a failure and on a new network`() = runBlocking {
+        val routes = CountingRoutes()
+        server.enqueue(MockResponse().setResponseCode(503))
+        server.enqueue(stream("ses_1", open = true))
+        val collecting = repository(routes = routes).events.launchIn(scope)
+
+        withTimeout(5_000) { routes.refreshes.first { it == 1 } }
+        // Once when the stream starts and once after the failed attempt.
+        assertEquals(2, routes.reroutes.value)
+
+        // A state flow keeps only the latest value: let the loss be seen before the new network.
+        networkSignals.value = false
+        delay(200)
+        networkSignals.value = true
+        withTimeout(5_000) { routes.reroutes.first { it == 3 } }
+        collecting.cancel()
+    }
 
     private val connectedEvent = "data: {\"id\":\"e0\",\"type\":\"server.connected\",\"data\":{}}\n\n"
 
