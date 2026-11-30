@@ -262,6 +262,9 @@
     <string name="chat_running_open_shell_description">打开 Shell 输出：%1$s</string>
     <string name="chat_running_stop_agents_label">停止代理</string>
     <string name="chat_running_stop_shells_label">停止 Shell</string>
+    <string name="chat_running_stop_short_all">全部</string>
+    <string name="chat_running_stop_short_agents">代理</string>
+    <string name="chat_running_stop_short_shells">Shell</string>
     <string name="chat_running_stop_everything_description">停止所有正在运行的工作</string>
     <string name="chat_running_stop_everything_title">停止所有正在运行的工作？</string>
     <string name="chat_running_stop_everything_message">子代理将被中断，此会话启动的命令将被结束。此会话和项目中的其他命令会继续运行。</string>

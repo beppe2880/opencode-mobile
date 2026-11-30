@@ -322,6 +322,9 @@
     <string name="chat_running_open_shell_description">Открыть вывод оболочки: %1$s</string>
     <string name="chat_running_stop_agents_label">Остановить агентов</string>
     <string name="chat_running_stop_shells_label">Остановить оболочки</string>
+    <string name="chat_running_stop_short_all">Все</string>
+    <string name="chat_running_stop_short_agents">Агенты</string>
+    <string name="chat_running_stop_short_shells">Оболочки</string>
     <string name="chat_running_stop_everything_description">Остановить всё, что выполняется</string>
     <string name="chat_running_stop_everything_title">Остановить всё, что выполняется?</string>
     <string name="chat_running_stop_everything_message">Субагенты будут прерваны, а команды, запущенные этим сеансом, завершены. Этот сеанс и другие команды проекта продолжат работу.</string>

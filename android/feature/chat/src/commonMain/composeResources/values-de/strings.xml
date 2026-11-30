@@ -282,6 +282,9 @@
     <string name="chat_running_open_shell_description">Shell-Ausgabe öffnen: %1$s</string>
     <string name="chat_running_stop_agents_label">Agenten stoppen</string>
     <string name="chat_running_stop_shells_label">Shells beenden</string>
+    <string name="chat_running_stop_short_all">Alle</string>
+    <string name="chat_running_stop_short_agents">Agenten</string>
+    <string name="chat_running_stop_short_shells">Shells</string>
     <string name="chat_running_stop_everything_description">Alles Laufende stoppen</string>
     <string name="chat_running_stop_everything_title">Alles Laufende stoppen?</string>
     <string name="chat_running_stop_everything_message">Die Subagenten werden unterbrochen und die von dieser Sitzung gestarteten Befehle beendet. Diese Sitzung und andere Befehle im Projekt laufen weiter.</string>

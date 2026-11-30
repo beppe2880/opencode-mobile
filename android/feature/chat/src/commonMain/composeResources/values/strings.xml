@@ -282,6 +282,9 @@
     <string name="chat_running_open_shell_description">Open shell output: %1$s</string>
     <string name="chat_running_stop_agents_label">Stop agents</string>
     <string name="chat_running_stop_shells_label">Stop shells</string>
+    <string name="chat_running_stop_short_all">All</string>
+    <string name="chat_running_stop_short_agents">Agents</string>
+    <string name="chat_running_stop_short_shells">Shells</string>
     <string name="chat_running_stop_everything_description">Stop all running work</string>
     <string name="chat_running_stop_everything_title">Stop all running work?</string>
     <string name="chat_running_stop_everything_message">The subagents are interrupted and the commands started by this session are ended. This session and other commands in this project keep running.</string>

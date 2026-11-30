@@ -262,6 +262,9 @@
     <string name="chat_running_open_shell_description">シェルの出力を開く：%1$s</string>
     <string name="chat_running_stop_agents_label">エージェントを停止</string>
     <string name="chat_running_stop_shells_label">シェルを停止</string>
+    <string name="chat_running_stop_short_all">すべて</string>
+    <string name="chat_running_stop_short_agents">エージェント</string>
+    <string name="chat_running_stop_short_shells">シェル</string>
     <string name="chat_running_stop_everything_description">実行中のすべての処理を停止</string>
     <string name="chat_running_stop_everything_title">実行中のすべての処理を停止しますか？</string>
     <string name="chat_running_stop_everything_message">サブエージェントは中断され、このセッションが開始したコマンドは終了します。このセッションとプロジェクト内の他のコマンドは実行を続けます。</string>
