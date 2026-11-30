@@ -2,7 +2,14 @@
     <string name="chat_image_actions">Actions sur l’image</string>
     <string name="chat_image_copy">Copier l’image</string>
     <string name="chat_image_select">Sélectionner des images</string>
-    <string name="chat_image_selection_count">Sélection : %1$d</string>
     <string name="chat_image_loading">Préparation des images…</string>
     <string name="chat_image_export_failed">Impossible de copier ou de partager les images.</string>
+    <plurals name="chat_image_selected_count">
+        <item quantity="one">%1$d sélectionnée</item>
+        <item quantity="other">%1$d sélectionnées</item>
+    </plurals>
+    <string name="chat_image_selection_close">Quitter la sélection</string>
+    <string name="chat_image_select_all">Tout sélectionner</string>
+    <string name="chat_image_deselect_all">Tout désélectionner</string>
+    <string name="chat_image_skipped">Certaines images n'ont pas pu être chargées et ont été ignorées.</string>
 </resources>

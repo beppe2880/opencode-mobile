@@ -11,5 +11,5 @@
     <string name="tips_j_ios_demo_title">Die Offline-Demo auf iPhone und iPad</string>
     <string name="tips_j_ios_demo_body">Auch auf iPhone und iPad kannst du im Bildschirm Verbinden auf Ohne Server testen tippen, um Beispielsitzungen und vorgegebene Antworten zu erkunden. Nichts verlässt dein Gerät.</string>
     <string name="tips_j_image_actions_title">Chatbilder kopieren und teilen</string>
-    <string name="tips_j_image_actions_body">Halte ein Bild gedrückt, um es auszuwählen. Tippe dann auf weitere Bilder derselben Nachricht, um sie gemeinsam zu teilen. Ein einzelnes ausgewähltes Bild kannst du kopieren.</string>
+    <string name="tips_j_image_actions_body">Halte ein Bild im Chat gedrückt, um es auszuwählen, tippe dann weitere Bilder an, auch aus anderen Nachrichten oder Tools, und teile sie zusammen. Alles auswählen wählt jedes Bild im Chat; Kopieren geht, wenn genau ein Bild ausgewählt ist.</string>
 </resources>

@@ -54,6 +54,8 @@ import io.github.beppe2880.opencodemobile.feature.chat.resources.Res
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_attachment_failed
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_btw_text_only
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_export_failed
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_image_export_failed
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_image_skipped
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_nothing_to_redo
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_nothing_to_undo
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_running_stop_agents_failed
@@ -393,12 +395,24 @@ class ChatViewModel(
             is ChatEvent.AddAttachments -> updateState { s -> s.copy(attachments = (s.attachments + event.attachments).distinctBy { it.uri }) }
             is ChatEvent.RemoveAttachment -> updateState { s -> s.copy(attachments = s.attachments.filterNot { it.uri == event.uri }) }
             is ChatEvent.PreviewAttachment -> previewAttachment(event.uri)
-            is ChatEvent.OpenImage -> openImage(event.messageId, event.index, event.startSelecting)
-            is ChatEvent.OpenToolImage -> openToolImage(event.messageId, event.callId, event.index, event.startSelecting)
+            is ChatEvent.OpenImage -> openImage(event.messageId, event.index)
+            is ChatEvent.OpenToolImage -> openToolImage(event.messageId, event.callId, event.index)
             is ChatEvent.LoadToolMedia -> loadToolMedia(event.messageId, event.callId)
             is ChatEvent.PreviewPage -> showPreviewPage(event.index)
-            is ChatEvent.LoadPreviewImage -> loadPreviewImage(event.index)
             ChatEvent.ClosePreview -> closePreview()
+            is ChatEvent.SelectImage ->
+                if (currentState.imageSelection == null) updateState { it.copy(imageSelection = setOf(event.image)) } else toggleImage(event.image)
+            is ChatEvent.ToggleImage -> toggleImage(event.image)
+            is ChatEvent.SelectAllImages -> updateState { s ->
+                if (s.imageSelection == null || s.exportingImages) s
+                else s.copy(imageSelection = if (event.all) selectableImages(s.items).toSet() else emptySet())
+            }
+            ChatEvent.ExitImageSelection -> updateState { it.copy(imageSelection = null) }
+            is ChatEvent.ExportSelectedImages -> exportSelectedImages(event.mode)
+            is ChatEvent.ImagesExported -> {
+                updateState { it.copy(exportingImages = false, imageSelection = if (event.ok) null else it.imageSelection) }
+                if (!event.ok) sendEffect(ChatEffect.ShowMessage(UiText.Resource(Res.string.chat_image_export_failed)))
+            }
             ChatEvent.AttachmentFailed -> sendEffect(ChatEffect.ShowMessage(UiText.Resource(Res.string.chat_attachment_failed)))
             is ChatEvent.PickSuggestion -> pickSuggestion(event.suggestion)
             is ChatEvent.FormAnswerChanged -> updateState { s ->
@@ -727,7 +741,7 @@ class ChatViewModel(
      * Shows the images of a sent prompt, opened at [index]. The local cache keeps prompts without
      * their image payload (too big to store), so a missing one is fetched with its message.
      */
-    private fun openImage(messageId: String, index: Int, startSelecting: Boolean) {
+    private fun openImage(messageId: String, index: Int) {
         val message = messages.firstOrNull { it.id == messageId } as? Message.User ?: return
         val prompt = withSentImages(message).images
         if (index !in prompt.indices) return
@@ -737,7 +751,6 @@ class ChatViewModel(
                 PreviewImage(image.name, image.dataUri ?: fetched?.getOrNull(i), messageId = messageId) to PreviewSource.Prompt(messageId, i)
             },
             index,
-            startSelecting,
         )
     }
 
@@ -745,7 +758,7 @@ class ChatViewModel(
      * Shows the images the tools of one group returned, opened at the [index]th file of tool call
      * [callId]; payloads the cache dropped are fetched again.
      */
-    private fun openToolImage(messageId: String, callId: String, index: Int, startSelecting: Boolean) {
+    private fun openToolImage(messageId: String, callId: String, index: Int) {
         val group = currentState.items.firstNotNullOfOrNull { item ->
             val media = when (item) {
                 is ChatItem.Tools -> item.media
@@ -763,14 +776,13 @@ class ChatViewModel(
                 PreviewImage(media.file.displayName, known, messageId = media.messageId) to PreviewSource.Tool(media.messageId, media.callId, media.index)
             },
             opened,
-            startSelecting,
         )
     }
 
-    private fun openPreview(shown: List<Pair<PreviewImage, PreviewSource>>, index: Int, startSelecting: Boolean = false) {
+    private fun openPreview(shown: List<Pair<PreviewImage, PreviewSource>>, index: Int) {
         closePreview()
         previewSources = shown.map { it.second }
-        updateState { it.copy(preview = ImagePreview(shown.map { image -> image.first }, index, startSelecting)) }
+        updateState { it.copy(preview = ImagePreview(shown.map { image -> image.first }, index)) }
         showPreviewPage(index)
     }
 
@@ -827,6 +839,69 @@ class ChatViewModel(
                 )
             }
         }
+    }
+
+    private fun toggleImage(image: ChatImageRef) {
+        updateState { s ->
+            val selection = s.imageSelection
+            if (selection == null || s.exportingImages) s
+            else s.copy(imageSelection = if (image in selection) selection - image else selection + image)
+        }
+    }
+
+    /**
+     * Copies or shares the selected images in transcript order. Payloads the cache dropped are
+     * fetched first; images still unavailable (or not a supported format) are left out with a
+     * message, and nothing is handed over when none is left.
+     */
+    private fun exportSelectedImages(mode: ImageExportMode) {
+        val selection = currentState.imageSelection ?: return
+        if (currentState.exportingImages || selection.isEmpty()) return
+        if (mode == ImageExportMode.Copy && selection.size != 1) return
+        val ordered = selectableImages(currentState.items).filter { it in selection }
+        updateState { it.copy(exportingImages = true) }
+        viewModelScope.launch {
+            val ready = ordered.mapNotNull { resolveImage(it) }
+            when {
+                ready.isEmpty() -> {
+                    updateState { it.copy(exportingImages = false) }
+                    sendEffect(ChatEffect.ShowMessage(UiText.Resource(Res.string.chat_image_export_failed)))
+                }
+                else -> {
+                    sendEffect(ChatEffect.ExportImages(ready, mode))
+                    if (ready.size < selection.size) sendEffect(ChatEffect.ShowMessage(UiText.Resource(Res.string.chat_image_skipped)))
+                }
+            }
+        }
+    }
+
+    /** The original payload of [image], fetched when the cache dropped it; null when not available. */
+    private suspend fun resolveImage(image: ChatImageRef): PreviewImage? {
+        val (name, uri) = when (image) {
+            is ChatImageRef.Prompt -> {
+                val message = messages.firstOrNull { it.id == image.messageId } as? Message.User ?: return null
+                val attached = withSentImages(message).images.getOrNull(image.index) ?: return null
+                attached.name to (
+                    attached.dataUri ?: (
+                        images.get(image.messageId)
+                            ?: chat.messageImages(sessionId, image.messageId).getOrNull()?.also { images.put(image.messageId, it) }
+                        )?.getOrNull(image.index)
+                    )
+            }
+            is ChatImageRef.Tool -> {
+                val media = currentState.items.asSequence().flatMap { it.toolMedia() }
+                    .firstOrNull { it.messageId == image.messageId && it.callId == image.callId && it.index == image.index } ?: return null
+                val key = media.fetchKey
+                media.file.displayName to (
+                    media.file.uri.takeIf { media.file.isDecodable() } ?: (
+                        images.get(key)
+                            ?: chat.toolFileData(sessionId, currentState.directory, media.messageId, media.callId).getOrNull()?.also { images.put(key, it) }
+                        )?.getOrNull(media.index)
+                    )
+            }
+        }
+        if (uri == null || imageFileType(uri) == null) return null
+        return PreviewImage(name, uri, messageId = image.messageId)
     }
 
     /**

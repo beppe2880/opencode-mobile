@@ -9,10 +9,13 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.calculatePan
 import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -24,6 +27,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Image
+import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -43,13 +47,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.onLongClick
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -63,6 +66,7 @@ import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.feature.chat.resources.Res
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_close_preview
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_image_actions
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_image_failed
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_image_select
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_open_image
@@ -165,6 +169,9 @@ internal fun ImageThumbnail(
     count: Int = 1,
     available: Dp = Dp.Unspecified,
     onLongClick: (() -> Unit)? = null,
+    /** Null outside image selection; then a tap calls [onClick] to toggle the image. */
+    selected: Boolean? = null,
+    name: String? = null,
 ) {
     val c = OcTheme.colors
     val bitmap = rememberDataImage(dataUri, maxSide = size.decodeSide, cached = true)
@@ -173,17 +180,24 @@ internal fun ImageThumbnail(
     val headerAspect = remember(dataUri, square) { if (square) null else dataUriAspect(dataUri) }
     val aspect = bitmap?.let { it.width.toFloat() / it.height } ?: headerAspect
     val (width, height) = attachedImageSize(aspect, count, size, available.value)
+    val shape = RoundedCornerShape(if (square) OcRadius.md else OcRadius.lg)
     Box(
         modifier = modifier
             .size(width.dp, height.dp)
-            .clip(RoundedCornerShape(if (square) OcRadius.md else OcRadius.lg))
+            .clip(shape)
             .background(c.layer02)
-            .combinedClickable(
-                role = Role.Image,
-                onClickLabel = stringResource(Res.string.chat_open_image),
-                onLongClickLabel = onLongClick?.let { stringResource(Res.string.chat_image_select) },
-                onLongClick = onLongClick,
-                onClick = onClick,
+            .then(
+                if (selected != null) {
+                    Modifier.imageSelectionToggle(selected, name, onClick)
+                } else {
+                    Modifier.combinedClickable(
+                        role = Role.Image,
+                        onClickLabel = stringResource(Res.string.chat_open_image),
+                        onLongClickLabel = onLongClick?.let { stringResource(Res.string.chat_image_select) },
+                        onLongClick = onLongClick,
+                        onClick = onClick,
+                    )
+                },
             ),
         contentAlignment = Alignment.Center,
     ) {
@@ -194,6 +208,7 @@ internal fun ImageThumbnail(
         } else {
             Icon(Icons.Outlined.Image, contentDescription = null, tint = c.iconMuted, modifier = Modifier.size(24.dp))
         }
+        ImageSelectionMark(selected, shape, "chat_image_check")
     }
 }
 
@@ -206,8 +221,9 @@ internal fun ImagePreviewDialog(
     preview: ImagePreview,
     onPage: (Int) -> Unit,
     onDismiss: () -> Unit,
-    onImageLongPress: ((Int) -> Unit)? = null,
-    overlay: @Composable BoxScope.(Int) -> Unit = {},
+    /** Opens the actions of the image on screen; null hides the ⋮ button. */
+    onActions: ((Int) -> Unit)? = null,
+    overlay: @Composable BoxScope.() -> Unit = {},
 ) {
     Dialog(
         onDismissRequest = onDismiss,
@@ -239,40 +255,62 @@ internal fun ImagePreviewDialog(
                     image = preview.images[page],
                     onZoomed = { zoomedIn -> zoomed = if (zoomedIn) zoomed + page else zoomed - page },
                     modifier = Modifier.testTag("chat_image_preview_page_$page"),
-                    onLongPress = onImageLongPress?.takeIf { preview.images[page].messageId != null }?.let { { it(page) } },
                 )
             }
             if (count > 1) {
-                Text(
-                    "${pager.currentPage + 1} / $count",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = viewer.textBase,
-                    modifier = Modifier
+                Box(
+                    // As tall as the buttons on the other side, so the counter lines up with them.
+                    Modifier
                         .align(Alignment.TopStart)
                         .windowInsetsPadding(WindowInsets.safeDrawing)
                         .padding(OcSpacing.md)
-                        .clip(RoundedCornerShape(50))
-                        .background(viewer.scrim)
-                        .padding(horizontal = OcSpacing.md, vertical = OcSpacing.xs)
-                        .testTag("chat_image_preview_position"),
-                )
+                        .height(44.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        "${pager.currentPage + 1} / $count",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = viewer.textBase,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(50))
+                            .background(viewer.scrim)
+                            .padding(horizontal = OcSpacing.md, vertical = OcSpacing.xs)
+                            .testTag("chat_image_preview_position"),
+                    )
+                }
             }
-            Box(
+            Row(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .windowInsetsPadding(WindowInsets.safeDrawing)
-                    .padding(OcSpacing.md)
-                    .size(44.dp)
-                    .clip(CircleShape)
-                    .background(viewer.scrim)
-                    .clickable(role = Role.Button, onClick = onDismiss)
-                    .testTag("chat_image_preview_close"),
-                contentAlignment = Alignment.Center,
+                    .padding(OcSpacing.md),
+                horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm),
             ) {
-                Icon(Icons.Outlined.Close, stringResource(Res.string.chat_close_preview), tint = viewer.textBase)
+                val page = pager.currentPage
+                if (onActions != null && preview.images.getOrNull(page)?.messageId != null) {
+                    ViewerButton(Icons.Outlined.MoreVert, stringResource(Res.string.chat_image_actions), "chat_image_actions_button") { onActions(page) }
+                }
+                ViewerButton(Icons.Outlined.Close, stringResource(Res.string.chat_close_preview), "chat_image_preview_close", onDismiss)
             }
-            overlay(pager.currentPage)
+            overlay()
         }
+    }
+}
+
+/** A round button of the viewer's chrome, dark in both themes. */
+@Composable
+private fun ViewerButton(icon: ImageVector, contentDescription: String, tag: String, onClick: () -> Unit) {
+    val viewer = OcDarkColors
+    Box(
+        modifier = Modifier
+            .size(44.dp)
+            .clip(CircleShape)
+            .background(viewer.scrim)
+            .clickable(role = Role.Button, onClick = onClick)
+            .testTag(tag),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icon, contentDescription, tint = viewer.textBase)
     }
 }
 
@@ -281,30 +319,21 @@ internal fun ImagePreviewDialog(
  * it turns the page; two fingers zoom, and once zoomed in one finger pans.
  */
 @Composable
-private fun PreviewPage(image: PreviewImage, onZoomed: (Boolean) -> Unit, modifier: Modifier = Modifier, onLongPress: (() -> Unit)? = null) {
+private fun PreviewPage(image: PreviewImage, onZoomed: (Boolean) -> Unit, modifier: Modifier = Modifier) {
     val viewer = OcDarkColors
     val bitmap = rememberDataImage(image.dataUri, maxSide = 2048)
     var scale by remember { mutableFloatStateOf(1f) }
     var offset by remember { mutableStateOf(Offset.Zero) }
     val currentOnZoomed by rememberUpdatedState(onZoomed)
-    val currentOnLongPress by rememberUpdatedState(onLongPress)
-    val selectionLabel = if (onLongPress != null) stringResource(Res.string.chat_image_select) else null
     LaunchedEffect(Unit) { snapshotFlow { scale > 1f }.collect { currentOnZoomed(it) } }
     Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         when {
             bitmap != null -> Image(
                 bitmap = bitmap,
-                contentDescription = image.name?.takeIf { it.isNotBlank() } ?: selectionLabel,
+                contentDescription = image.name,
                 contentScale = ContentScale.Fit,
                 modifier = Modifier
                     .fillMaxSize()
-                    .semantics {
-                        if (selectionLabel != null) {
-                            onLongClick(label = selectionLabel) {
-                                currentOnLongPress?.let { it(); true } ?: false
-                            }
-                        }
-                    }
                     .pointerInput(Unit) {
                         awaitEachGesture {
                             awaitFirstDown(requireUnconsumed = false)
@@ -318,18 +347,15 @@ private fun PreviewPage(image: PreviewImage, onZoomed: (Boolean) -> Unit, modifi
                             } while (event.changes.any { it.pressed })
                         }
                     }
-                    .pointerInput(onLongPress != null) {
-                        detectTapGestures(
-                            onLongPress = if (onLongPress != null) ({ currentOnLongPress?.invoke() }) else null,
-                            onDoubleTap = {
-                                if (scale > 1f) {
-                                    scale = 1f
-                                    offset = Offset.Zero
-                                } else {
-                                    scale = 2.5f
-                                }
-                            },
-                        )
+                    .pointerInput(Unit) {
+                        detectTapGestures(onDoubleTap = {
+                            if (scale > 1f) {
+                                scale = 1f
+                                offset = Offset.Zero
+                            } else {
+                                scale = 2.5f
+                            }
+                        })
                     }
                     .graphicsLayer {
                         scaleX = scale

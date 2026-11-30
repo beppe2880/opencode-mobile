@@ -11,5 +11,5 @@
     <string name="tips_j_ios_demo_title">iPhone과 iPad에서 하는 오프라인 데모</string>
     <string name="tips_j_ios_demo_body">iPhone과 iPad에서도 연결 화면의 서버 없이 사용해 보기를 탭하면 샘플 세션과 미리 정해진 응답을 둘러볼 수 있습니다. 어떤 데이터도 기기 밖으로 나가지 않습니다.</string>
     <string name="tips_j_image_actions_title">채팅 이미지 복사 및 공유</string>
-    <string name="tips_j_image_actions_body">이미지를 길게 눌러 선택한 뒤 같은 메시지의 다른 이미지를 탭하면 함께 공유할 수 있습니다. 한 장만 선택한 경우 복사할 수 있습니다.</string>
+    <string name="tips_j_image_actions_body">채팅에서 이미지를 길게 눌러 선택한 다음, 다른 메시지나 도구의 이미지도 탭해서 함께 공유하세요. 모두 선택은 채팅의 모든 이미지를 선택하며, 복사는 이미지를 하나만 선택했을 때 사용할 수 있습니다.</string>
 </resources>

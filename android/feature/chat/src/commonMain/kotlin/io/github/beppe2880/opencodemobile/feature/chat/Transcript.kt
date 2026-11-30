@@ -327,8 +327,14 @@ internal fun TranscriptItem(
             item = item,
             modifier = modifier,
             onLongPress = if (item.pending || onUserActions == null) null else { { onUserActions(item.key) } },
-            onOpenImage = { onEvent(ChatEvent.OpenImage(item.key, it)) },
-            onImageLongPress = if (item.pending) null else { { onEvent(ChatEvent.OpenImage(item.key, it, startSelecting = true)) } },
+            onOpenImage = { index ->
+                val ref = ChatImageRef.Prompt(item.key, index)
+                onEvent(if (state.imageSelection != null && !item.pending) ChatEvent.ToggleImage(ref) else ChatEvent.OpenImage(item.key, index))
+            },
+            onImageLongPress = if (item.pending) null else { { onEvent(ChatEvent.SelectImage(ChatImageRef.Prompt(item.key, it))) } },
+            selectedImages = state.imageSelection?.takeIf { !item.pending }?.let { selection ->
+                selection.mapNotNullTo(HashSet()) { ref -> (ref as? ChatImageRef.Prompt)?.takeIf { it.messageId == item.key }?.index }
+            },
             imageSize = state.attachedImageSize,
             directory = state.directory,
             onOpenFile = { onEvent(ChatEvent.OpenFile(it)) },
@@ -422,7 +428,9 @@ private fun WithToolMedia(
             size = state.toolMediaSize,
             loaded = state.toolMediaLoaded,
             onLoad = { onEvent(ChatEvent.LoadToolMedia(it.messageId, it.callId)) },
-            onImageLongPress = { onEvent(ChatEvent.OpenToolImage(it.messageId, it.callId, it.index, startSelecting = true)) },
+            onImageLongPress = { onEvent(ChatEvent.SelectImage(it.ref)) },
+            selection = state.imageSelection,
+            onToggle = { onEvent(ChatEvent.ToggleImage(it.ref)) },
             onOpen = { item, target ->
                 when (target) {
                     MediaOpen.Viewer -> onEvent(ChatEvent.OpenToolImage(item.messageId, item.callId, item.index))

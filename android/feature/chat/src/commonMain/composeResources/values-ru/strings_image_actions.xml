@@ -2,7 +2,16 @@
     <string name="chat_image_actions">Действия с изображением</string>
     <string name="chat_image_copy">Копировать изображение</string>
     <string name="chat_image_select">Выбрать изображения</string>
-    <string name="chat_image_selection_count">Выбрано: %1$d</string>
     <string name="chat_image_loading">Подготовка изображений…</string>
     <string name="chat_image_export_failed">Не удалось скопировать изображения или поделиться ими.</string>
+    <plurals name="chat_image_selected_count">
+        <item quantity="one">Выбрано %1$d изображение</item>
+        <item quantity="few">Выбрано %1$d изображения</item>
+        <item quantity="many">Выбрано %1$d изображений</item>
+        <item quantity="other">Выбрано %1$d изображения</item>
+    </plurals>
+    <string name="chat_image_selection_close">Выйти из выбора</string>
+    <string name="chat_image_select_all">Выделить всё</string>
+    <string name="chat_image_deselect_all">Снять выделение</string>
+    <string name="chat_image_skipped">Некоторые изображения не удалось загрузить, они пропущены.</string>
 </resources>

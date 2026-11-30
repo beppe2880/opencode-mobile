@@ -2,7 +2,18 @@
     <string name="chat_image_actions">إجراءات الصورة</string>
     <string name="chat_image_copy">نسخ الصورة</string>
     <string name="chat_image_select">تحديد الصور</string>
-    <string name="chat_image_selection_count">الصور المحددة: %1$d</string>
     <string name="chat_image_loading">جارٍ تحضير الصور…</string>
     <string name="chat_image_export_failed">تعذّر نسخ الصور أو مشاركتها.</string>
+    <plurals name="chat_image_selected_count">
+        <item quantity="zero">تم تحديد %1$d صورة</item>
+        <item quantity="one">تم تحديد صورة %1$d</item>
+        <item quantity="two">تم تحديد صورتين (%1$d)</item>
+        <item quantity="few">تم تحديد %1$d صور</item>
+        <item quantity="many">تم تحديد %1$d صورة</item>
+        <item quantity="other">تم تحديد %1$d صورة</item>
+    </plurals>
+    <string name="chat_image_selection_close">إنهاء التحديد</string>
+    <string name="chat_image_select_all">تحديد الكل</string>
+    <string name="chat_image_deselect_all">إلغاء تحديد الكل</string>
+    <string name="chat_image_skipped">تعذّر تحميل بعض الصور فتم استبعادها.</string>
 </resources>

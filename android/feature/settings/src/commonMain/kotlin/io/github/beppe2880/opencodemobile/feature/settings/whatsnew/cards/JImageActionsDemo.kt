@@ -1,6 +1,7 @@
 package io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,20 +10,29 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.outlined.Circle
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.SelectAll
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
@@ -30,57 +40,97 @@ import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.DemoFinger
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.DemoLoop
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.DemoTargets
+import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.DemoTopBar
 import kotlinx.coroutines.delay
 
+/**
+ * Long-press a prompt's image to select it in the chat, tap an image a tool read in another
+ * message, then share both from the selection bar that replaces the chat's top bar.
+ */
 @Composable
 internal fun ImageActionsDemo(active: Boolean) {
     val c = OcTheme.colors
     val finger = remember { DemoFinger() }
     val targets = remember { DemoTargets() }
-    var stage by remember { mutableIntStateOf(0) }
-    DemoLoop(active, finalFrame = { stage = 2; finger.hide() }) {
-        stage = 0
+    var selected by remember { mutableStateOf<Set<String>?>(null) }
+    DemoLoop(active, finalFrame = { selected = setOf("prompt-0", "tool"); finger.hide() }) {
+        selected = null
         finger.hide()
         delay(700)
-        val first = targets.center("first")
+        val first = targets.center("prompt-0")
         finger.show(first + Offset(0f, 100f))
         finger.moveTo(first)
         finger.longPress(550)
-        stage = 1
-        delay(450)
-        finger.moveTo(targets.center("second"))
+        selected = setOf("prompt-0")
+        delay(600)
+        finger.moveTo(targets.center("tool"))
         finger.tap()
-        stage = 2
-        delay(500)
+        selected = setOf("prompt-0", "tool")
+        delay(700)
         finger.moveTo(targets.center("share"))
         finger.tap()
+        delay(500)
+        selected = null
         finger.hide()
         delay(1400)
     }
-    Box(Modifier.fillMaxSize().then(targets.root()).background(c.bgDeep), contentAlignment = Alignment.Center) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(OcSpacing.md)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm)) {
-                repeat(2) { index ->
-                    Box(Modifier.then(targets.target(if (index == 0) "first" else "second")).size(94.dp, 68.dp)) {
-                        APicture(index, Modifier.fillMaxSize().clip(RoundedCornerShape(OcRadius.md)))
-                        if (stage >= index + 1) {
-                            Icon(
-                                Icons.Outlined.CheckCircle,
-                                null,
-                                Modifier.align(Alignment.BottomEnd).background(c.bgBase, RoundedCornerShape(OcRadius.sm)),
-                                tint = c.textAccent,
-                            )
-                        }
-                    }
+    Box(Modifier.fillMaxSize().then(targets.root()).background(c.bgDeep)) {
+        Column(Modifier.fillMaxSize().padding(OcSpacing.sm), verticalArrangement = Arrangement.spacedBy(OcSpacing.sm)) {
+            val selection = selected
+            if (selection == null) {
+                DemoTopBar("Pick a header photo", subtitle = "site")
+            } else {
+                Row(
+                    Modifier.fillMaxWidth().background(c.bgBase).padding(horizontal = OcSpacing.md, vertical = OcSpacing.xs),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(Icons.Outlined.Close, contentDescription = null, tint = c.iconBase, modifier = Modifier.size(20.dp))
+                    Text(
+                        "${selection.size} selected",
+                        style = MaterialTheme.typography.titleSmall,
+                        color = c.textBase,
+                        modifier = Modifier.weight(1f).padding(start = OcSpacing.md),
+                    )
+                    BarAction(Icons.Outlined.SelectAll, "Select all")
+                    if (selection.size == 1) BarAction(Icons.Outlined.ContentCopy, "Copy")
+                    BarAction(Icons.Outlined.Share, "Share", Modifier.then(targets.target("share")))
                 }
             }
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = OcSpacing.md),
-                horizontalArrangement = Arrangement.spacedBy(OcSpacing.lg, Alignment.CenterHorizontally),
-            ) {
-                if (stage > 0) Icon(Icons.Outlined.Share, null, Modifier.then(targets.target("share")), tint = c.iconBase)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs, Alignment.End)) {
+                repeat(2) { index ->
+                    DemoImage(index, "prompt-$index" in selection.orEmpty(), selection != null, Modifier.then(targets.target("prompt-$index")))
+                }
             }
+            Text("Read 1 image", style = MaterialTheme.typography.bodySmall, color = c.textMuted)
+            DemoImage(2, "tool" in selection.orEmpty(), selection != null, Modifier.then(targets.target("tool")))
         }
         finger.Draw()
+    }
+}
+
+@Composable
+private fun BarAction(icon: ImageVector, label: String, modifier: Modifier = Modifier) {
+    val c = OcTheme.colors
+    Column(modifier.width(52.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Icon(icon, contentDescription = null, tint = c.iconBase, modifier = Modifier.size(18.dp))
+        Text(label, style = MaterialTheme.typography.labelSmall, color = c.textMuted, maxLines = 1)
+    }
+}
+
+@Composable
+private fun DemoImage(index: Int, checked: Boolean, selecting: Boolean, modifier: Modifier = Modifier) {
+    val c = OcTheme.colors
+    val shape = RoundedCornerShape(OcRadius.md)
+    Box(modifier.size(88.dp, 64.dp).clip(shape)) {
+        APicture(index, Modifier.fillMaxSize())
+        if (checked) Box(Modifier.matchParentSize().background(c.textAccent.copy(alpha = 0.18f)).border(3.dp, c.textAccent, shape))
+        if (selecting) {
+            Icon(
+                if (checked) Icons.Filled.CheckCircle else Icons.Outlined.Circle,
+                contentDescription = null,
+                tint = if (checked) c.textAccent else c.textBase,
+                modifier = Modifier.align(Alignment.TopEnd).padding(OcSpacing.xs).size(20.dp).background(c.bgBase.copy(alpha = 0.85f), CircleShape),
+            )
+        }
     }
 }

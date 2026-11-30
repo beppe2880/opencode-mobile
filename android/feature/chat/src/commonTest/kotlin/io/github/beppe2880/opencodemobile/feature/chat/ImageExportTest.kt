@@ -1,10 +1,11 @@
 package io.github.beppe2880.opencodemobile.feature.chat
 
+import io.github.beppe2880.opencodemobile.core.domain.ImageAttachment
+import io.github.beppe2880.opencodemobile.core.domain.ToolFile
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlin.test.assertTrue
 
 class ImageExportTest {
     @Test
@@ -40,18 +41,23 @@ class ImageExportTest {
     }
 
     @Test
-    fun selectionNeverCrossesMessagesEvenWhenTheViewerDoes() {
-        val preview = ImagePreview(
-            listOf(
-                PreviewImage("one.png", null, messageId = "first"),
-                PreviewImage("two.png", null, messageId = "second"),
-                PreviewImage("three.png", null, messageId = "first"),
-                PreviewImage("draft.png", null),
+    fun everyImageOfTheTranscriptCanBeSelectedInOrder() {
+        val image = ImageAttachment("a.png", "image/png", null)
+        val items = listOf(
+            ChatItem.User("u1", "", pending = false, attachments = 2, images = listOf(image, image)),
+            ChatItem.Tools(
+                "t1",
+                emptyList(),
+                media = listOf(
+                    ToolMedia("a1", "c1", 0, ToolFile("data:image/png;base64,", "image/png", "shot.png")),
+                    ToolMedia("a1", "c1", 1, ToolFile("data:text/plain;base64,QQ==", "text/plain", "notes.txt")),
+                ),
             ),
+            ChatItem.User("local-0", "", pending = true, attachments = 1, images = listOf(image)),
         )
-        assertEquals(listOf(0, 2), preview.selectionPages(2))
-        assertEquals(listOf(1), preview.selectionPages(1))
-        assertTrue(preview.selectionPages(3).isEmpty())
-        assertTrue(preview.selectionPages(-1).isEmpty())
+        assertEquals(
+            listOf(ChatImageRef.Prompt("u1", 0), ChatImageRef.Prompt("u1", 1), ChatImageRef.Tool("a1", "c1", 0)),
+            selectableImages(items),
+        )
     }
 }

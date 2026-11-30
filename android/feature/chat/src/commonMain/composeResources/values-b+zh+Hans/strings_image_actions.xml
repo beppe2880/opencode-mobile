@@ -2,7 +2,13 @@
     <string name="chat_image_actions">图片操作</string>
     <string name="chat_image_copy">复制图片</string>
     <string name="chat_image_select">选择图片</string>
-    <string name="chat_image_selection_count">已选 %1$d 张</string>
     <string name="chat_image_loading">正在准备图片…</string>
     <string name="chat_image_export_failed">无法复制或分享图片。</string>
+    <plurals name="chat_image_selected_count">
+        <item quantity="other">已选择 %1$d 张</item>
+    </plurals>
+    <string name="chat_image_selection_close">退出选择</string>
+    <string name="chat_image_select_all">全选</string>
+    <string name="chat_image_deselect_all">取消全选</string>
+    <string name="chat_image_skipped">部分图片无法加载，已跳过。</string>
 </resources>

@@ -11,5 +11,5 @@
     <string name="tips_j_ios_demo_title">La demo sin conexión en iPhone y iPad</string>
     <string name="tips_j_ios_demo_body">En iPhone y iPad también, toca Probar sin servidor en la pantalla Conectar para explorar sesiones de muestra y respuestas predefinidas. Nada sale de tu dispositivo.</string>
     <string name="tips_j_image_actions_title">Copia y comparte imágenes del chat</string>
-    <string name="tips_j_image_actions_body">Mantén pulsada una imagen para seleccionarla y toca otras del mismo mensaje para compartirlas juntas. Puedes copiar una imagen si solo hay una seleccionada.</string>
+    <string name="tips_j_image_actions_body">Mantén pulsada una imagen del chat para seleccionarla, luego toca otras imágenes, incluso de otros mensajes o herramientas, y compártelas juntas. Seleccionar todo elige todas las imágenes del chat; Copiar funciona cuando hay una sola imagen seleccionada.</string>
 </resources>

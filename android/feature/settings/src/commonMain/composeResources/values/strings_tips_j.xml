@@ -11,5 +11,5 @@
     <string name="tips_j_ios_demo_title">The offline demo on iPhone and iPad</string>
     <string name="tips_j_ios_demo_body">On iPhone and iPad too, tap Try without a server on the Connect screen to explore sample sessions and scripted replies. Nothing leaves your device.</string>
     <string name="tips_j_image_actions_title">Copy and share chat images</string>
-    <string name="tips_j_image_actions_body">Long-press an image to select it, then tap other images from the same message to share them together. You can copy an image when only one is selected.</string>
+    <string name="tips_j_image_actions_body">Long-press an image in the chat to select it, then tap other images, even from other messages or tools, and share them together. Select all picks every image in the chat; Copy works when one image is selected.</string>
 </resources>

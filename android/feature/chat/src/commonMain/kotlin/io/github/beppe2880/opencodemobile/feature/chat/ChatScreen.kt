@@ -38,6 +38,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
@@ -54,6 +55,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -84,6 +86,7 @@ import io.github.beppe2880.opencodemobile.core.ui.components.SessionMuteSheet
 import io.github.beppe2880.opencodemobile.core.ui.components.editable
 import io.github.beppe2880.opencodemobile.core.ui.markdown.MarkdownCache
 import io.github.beppe2880.opencodemobile.core.ui.markdown.rememberMarkdownCache
+import io.github.beppe2880.opencodemobile.core.ui.platform.OcBackHandler
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_back
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_running
 import io.github.beppe2880.opencodemobile.core.ui.sample.SampleData
@@ -149,13 +152,19 @@ internal fun ChatScreen(
     var bottomBarHeight by remember { mutableStateOf(0) }
     var bottomAreaTop by remember { mutableFloatStateOf(Float.NaN) }
     BtwAutoOpen(state, allowed = !contextOpen && !externalOverlayOpen, onEvent)
+    val selectingImages = state.imageSelection != null
+    val focusManager = LocalFocusManager.current
+    LaunchedEffect(selectingImages) {
+        if (selectingImages) focusManager.clearFocus()
+    }
+    OcBackHandler(enabled = selectingImages) { onEvent(ChatEvent.ExitImageSelection) }
     Scaffold(
         modifier = modifier,
         containerColor = c.bgBase,
         contentWindowInsets = WindowInsets(0),
         topBar = {
             Column {
-                ChatTopBar(
+                if (selectingImages) ImageSelectionTopBar(state, onEvent) else ChatTopBar(
                     state,
                     showBack,
                     onBack = { onEvent(ChatEvent.Back) },

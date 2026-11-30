@@ -3,7 +3,7 @@ package io.github.beppe2880.opencodemobile.feature.chat
 import androidx.compose.runtime.Composable
 import kotlin.io.encoding.Base64
 
-internal enum class ImageExportMode { Copy, Share }
+enum class ImageExportMode { Copy, Share }
 
 internal data class ImageFileType(val mime: String, val extension: String, val uniformType: String)
 

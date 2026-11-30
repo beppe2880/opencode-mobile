@@ -101,6 +101,8 @@ internal fun UserBubble(
     onLongPress: (() -> Unit)? = null,
     onOpenImage: (Int) -> Unit = {},
     onImageLongPress: ((Int) -> Unit)? = null,
+    /** Indices of the selected images while selecting images; null otherwise (taps then open the viewer). */
+    selectedImages: Set<Int>? = null,
     directory: String = "",
     onOpenFile: (String) -> Unit = {},
     imageSize: AttachedImageSize = AttachedImageSize.Medium,
@@ -124,11 +126,14 @@ internal fun UserBubble(
                     item.images.forEachIndexed { index, image ->
                         ImageThumbnail(
                             dataUri = image.dataUri,
+                            // While selecting, onOpenImage toggles the image instead.
                             onClick = { onOpenImage(index) },
                             size = imageSize,
                             count = item.images.size,
                             available = available,
                             onLongClick = onImageLongPress?.let { { it(index) } },
+                            selected = selectedImages?.let { index in it },
+                            name = image.name,
                             modifier = Modifier.testTag("chat_user_image_${item.key}_$index"),
                         )
                     }

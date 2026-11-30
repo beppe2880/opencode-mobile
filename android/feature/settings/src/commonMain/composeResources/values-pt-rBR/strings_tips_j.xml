@@ -11,5 +11,5 @@
     <string name="tips_j_ios_demo_title">A demonstração offline no iPhone e no iPad</string>
     <string name="tips_j_ios_demo_body">No iPhone e no iPad também, toque em Testar sem servidor na tela Conectar para explorar sessões de exemplo e respostas roteirizadas. Nada sai do seu dispositivo.</string>
     <string name="tips_j_image_actions_title">Copie e compartilhe imagens do chat</string>
-    <string name="tips_j_image_actions_body">Mantenha uma imagem pressionada para selecioná-la e toque em outras da mesma mensagem para compartilhá-las juntas. É possível copiar a imagem quando apenas uma está selecionada.</string>
+    <string name="tips_j_image_actions_body">Toque e segure uma imagem no chat para selecioná-la, depois toque em outras imagens, até de outras mensagens ou ferramentas, e compartilhe todas juntas. Selecionar tudo escolhe todas as imagens do chat; Copiar funciona quando só uma imagem está selecionada.</string>
 </resources>

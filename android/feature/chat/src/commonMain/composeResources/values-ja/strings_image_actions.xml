@@ -2,7 +2,13 @@
     <string name="chat_image_actions">画像の操作</string>
     <string name="chat_image_copy">画像をコピー</string>
     <string name="chat_image_select">画像を選択</string>
-    <string name="chat_image_selection_count">選択中: %1$d 枚</string>
     <string name="chat_image_loading">画像を準備中…</string>
     <string name="chat_image_export_failed">画像をコピーまたは共有できませんでした。</string>
+    <plurals name="chat_image_selected_count">
+        <item quantity="other">%1$d 枚選択中</item>
+    </plurals>
+    <string name="chat_image_selection_close">選択を終了</string>
+    <string name="chat_image_select_all">すべて選択</string>
+    <string name="chat_image_deselect_all">すべて選択解除</string>
+    <string name="chat_image_skipped">一部の画像を読み込めなかったため、除外しました。</string>
 </resources>

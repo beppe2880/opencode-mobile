@@ -142,6 +142,10 @@ data class ChatState(
     val olderFailed: Boolean = false,
     /** Full-screen image open over the chat. */
     val preview: ImagePreview? = null,
+    /** Images picked in the transcript to copy or share; null outside image selection. */
+    val imageSelection: Set<ChatImageRef>? = null,
+    /** The selected images are being fetched or handed to the system. */
+    val exportingImages: Boolean = false,
     /**
      * Tool calls ([ToolMedia.fetchKey]) whose files were fetched in this chat, successfully or
      * not: their images that still have no content show as file chips.
@@ -344,10 +348,21 @@ data class ChangesPanel(
  * Images shown full screen, opened at [index]: those of one prompt, one tool group or the
  * composer, so swiping goes to the others.
  */
-data class ImagePreview(val images: List<PreviewImage>, val index: Int = 0, val startSelecting: Boolean = false)
+data class ImagePreview(val images: List<PreviewImage>, val index: Int = 0)
 
-/** One image of the viewer; [dataUri] is null while it is fetched or when that [failed]. */
+/**
+ * One image of the viewer; [dataUri] is null while it is fetched or when that [failed]. Images
+ * of the transcript have their [messageId] and can be copied or shared; composer ones have none.
+ */
 data class PreviewImage(val name: String?, val dataUri: String?, val failed: Boolean = false, val messageId: String? = null)
+
+/** An image of the transcript that can be selected: one sent with a prompt or returned by a tool. */
+sealed interface ChatImageRef {
+    val messageId: String
+
+    data class Prompt(override val messageId: String, val index: Int) : ChatImageRef
+    data class Tool(override val messageId: String, val callId: String, val index: Int) : ChatImageRef
+}
 
 /** A completion offered above the composer. */
 sealed interface Suggestion {
@@ -464,18 +479,33 @@ sealed interface ChatEvent {
     data class PreviewAttachment(val uri: String) : ChatEvent
 
     /** Opens the [index]th image of a sent prompt full screen. */
-    data class OpenImage(val messageId: String, val index: Int, val startSelecting: Boolean = false) : ChatEvent
+    data class OpenImage(val messageId: String, val index: Int) : ChatEvent
 
     /** Opens the [index]th image tool call [callId] of [messageId] returned full screen. */
-    data class OpenToolImage(val messageId: String, val callId: String, val index: Int, val startSelecting: Boolean = false) : ChatEvent
+    data class OpenToolImage(val messageId: String, val callId: String, val index: Int) : ChatEvent
 
     /** A card of a tool's image is on screen without its content: fetch the call's files. */
     data class LoadToolMedia(val messageId: String, val callId: String) : ChatEvent
 
     /** The viewer shows its [index]th image: fetched when the cache dropped it. */
     data class PreviewPage(val index: Int) : ChatEvent
-    data class LoadPreviewImage(val index: Int) : ChatEvent
     data object ClosePreview : ChatEvent
+
+    /** A long press on an image of the transcript: starts image selection with it, or toggles it while selecting. */
+    data class SelectImage(val image: ChatImageRef) : ChatEvent
+
+    /** A tap on an image while selecting. */
+    data class ToggleImage(val image: ChatImageRef) : ChatEvent
+
+    /** Selects every image of the loaded transcript, or none ([all] false). */
+    data class SelectAllImages(val all: Boolean) : ChatEvent
+    data object ExitImageSelection : ChatEvent
+
+    /** Copies (exactly one) or shares the selected images; missing payloads are fetched first. */
+    data class ExportSelectedImages(val mode: ImageExportMode) : ChatEvent
+
+    /** The system took the images of [ChatEffect.ExportImages] ([ok]) or could not. */
+    data class ImagesExported(val ok: Boolean) : ChatEvent
 
     /** A picked file could not be read or is too large. */
     data object AttachmentFailed : ChatEvent
@@ -536,6 +566,9 @@ sealed interface ChatEffect {
     data class ExportTranscript(val file: TranscriptFile, val save: Boolean) : ChatEffect
     data object OpenProviders : ChatEffect
     data class ShowMessage(val message: UiText) : ChatEffect
+
+    /** Hands the original bytes of [images] to the clipboard or the share sheet. */
+    data class ExportImages(val images: List<PreviewImage>, val mode: ImageExportMode) : ChatEffect
 
     /** Offers Undo after archiving or restoring the session. */
     data class ShowArchiveUndo(val archived: Boolean) : ChatEffect
