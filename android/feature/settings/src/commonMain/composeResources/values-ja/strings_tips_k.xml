@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_k_notification_reply_title">通知から返信・回答</string>
+    <string name="tips_k_notification_reply_body">セッションが完了したら、通知の「返信」をタップするとアプリを開かずに次のプロンプトを送信できます。単一選択の質問は選択肢がボタンで表示され、いずれかをタップして回答できます。その他の質問は従来どおりチャットを開きます。</string>
+    <string name="tips_k_notification_reply_demo">完了したセッションは通知の「返信」から次のプロンプトを受け取り、その後、質問の選択肢をタップして回答します。</string>
+    <string name="tips_k_notification_reply_session">ログインのバグを修正</string>
+    <string name="tips_k_notification_finished">完了</string>
+    <string name="tips_k_notification_reply">返信</string>
+    <string name="tips_k_notification_reply_hint">返信を入力</string>
+    <string name="tips_k_notification_reply_prompt">次にそのテストを追加して</string>
+    <string name="tips_k_notification_reply_sent">返信を送信しました</string>
+    <string name="tips_k_notification_question_session">キャッシュを追加</string>
+    <string name="tips_k_notification_question">質問：どのデータベースを使いますか？</string>
+</resources>

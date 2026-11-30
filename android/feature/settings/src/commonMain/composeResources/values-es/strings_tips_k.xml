@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_k_notification_reply_title">Responde y elige desde las notificaciones</string>
+    <string name="tips_k_notification_reply_body">Cuando una sesión termina, toca Responder en su notificación para enviar el siguiente prompt sin abrir la app. Una pregunta de opción única muestra sus opciones como botones: toca una para responder. Las demás preguntas siguen abriendo el chat.</string>
+    <string name="tips_k_notification_reply_demo">Una sesión terminada recibe su siguiente prompt con Responder en su notificación; luego, una pregunta se responde tocando una de sus opciones.</string>
+    <string name="tips_k_notification_reply_session">Corregir error de login</string>
+    <string name="tips_k_notification_finished">Terminada</string>
+    <string name="tips_k_notification_reply">Responder</string>
+    <string name="tips_k_notification_reply_hint">Escribe tu respuesta</string>
+    <string name="tips_k_notification_reply_prompt">Ahora añade una prueba para ello</string>
+    <string name="tips_k_notification_reply_sent">Respuesta enviada</string>
+    <string name="tips_k_notification_question_session">Añadir una caché</string>
+    <string name="tips_k_notification_question">Pregunta: ¿qué base de datos?</string>
+</resources>

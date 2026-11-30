@@ -22,8 +22,12 @@
     <string name="notif_failed">Ошибка</string>
     <string name="notif_interrupted">Остановлена</string>
     <string name="notif_untitled">Сессия без названия</string>
+    <string name="notif_reply_action">Ответить</string>
+    <string name="notif_reply_hint">Введите ответ</string>
     <string name="notif_attention_public">Сессия ждёт вашего ответа</string>
     <string name="notif_reply_failed">Не удалось отправить ответ. Откройте сессию, чтобы ответить.</string>
+    <string name="notif_reply_sent">Ответ отправлен</string>
+    <string name="notif_question_more">%1$s\nОткройте приложение, чтобы увидеть остальные варианты (%2$d).</string>
     <string name="notif_intro_title">Уведомления о ваших сессиях</string>
     <string name="notif_intro_text">Пока выполняется сессия, приложение остаётся подключённым к вашему серверу в фоне, чтобы сообщить, когда агенту нужно разрешение или ответ и когда он закончит. Разрешить или отклонить изменение можно прямо в уведомлении.\n\nУведомления приходят напрямую с вашего сервера, без посторонних сервисов. Их можно отключить в любой момент в настройках.</string>
     <string name="notif_intro_allow">Разрешить</string>
