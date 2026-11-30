@@ -27,6 +27,7 @@ import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Difference
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.material.icons.outlined.LinkOff
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.NotificationsOff
 import androidx.compose.material.icons.outlined.SmartToy
@@ -503,14 +504,19 @@ internal fun RunningLine(work: RunningWork, style: ChatHeaderStyle, unassignedCo
         ) {
             OcPulsingDot(c.info.fg)
             if (style == ChatHeaderStyle.Icons) {
-                for ((icon, count) in listOf(Icons.Outlined.SmartToy to work.agents.size, Icons.Outlined.Terminal to work.commands.size)) {
+                // Unassigned commands have no session link; counted like the others, read from the description.
+                val counts = listOf(
+                    Icons.Outlined.SmartToy to work.agents.size,
+                    Icons.Outlined.Terminal to work.commands.size,
+                    Icons.Outlined.LinkOff to unassignedCount,
+                )
+                for ((icon, count) in counts) {
                     if (count == 0) continue
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(OcSpacing.xxs)) {
                         Icon(icon, contentDescription = null, tint = c.textMuted, modifier = Modifier.size(iconSize))
                         Text(formatInteger(count.toLong()), style = textStyle, color = c.textMuted, maxLines = 1, modifier = Modifier.clearAndSetSemantics { })
                     }
                 }
-                if (unassigned.isNotEmpty()) RunningLineText(unassigned, textStyle)
             } else {
                 RunningLineText(summary, textStyle)
             }
