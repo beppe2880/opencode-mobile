@@ -20,6 +20,8 @@
     <string name="notif_failed">Failed</string>
     <string name="notif_interrupted">Stopped</string>
     <string name="notif_untitled">Untitled session</string>
+    <string name="notif_reply_action">Reply</string>
+    <string name="notif_reply_hint">Type your reply</string>
     <string name="notif_attention_public">A session is waiting for your answer</string>
     <string name="notif_reply_failed">Couldn\'t send the answer. Open the session to reply.</string>
     <string name="notif_intro_title">Get notified about your sessions</string>

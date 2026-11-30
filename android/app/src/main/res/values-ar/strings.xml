@@ -24,6 +24,8 @@
     <string name="notif_failed">فشلت</string>
     <string name="notif_interrupted">توقفت</string>
     <string name="notif_untitled">جلسة بلا عنوان</string>
+    <string name="notif_reply_action">رد</string>
+    <string name="notif_reply_hint">اكتب ردك</string>
     <string name="notif_attention_public">جلسة بانتظار ردك</string>
     <string name="notif_reply_failed">تعذّر إرسال الرد. افتح الجلسة للرد.</string>
     <string name="notif_intro_title">تلقَّ إشعارات بشأن جلساتك</string>

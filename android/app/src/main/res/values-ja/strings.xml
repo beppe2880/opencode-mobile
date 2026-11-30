@@ -19,6 +19,8 @@
     <string name="notif_failed">失敗</string>
     <string name="notif_interrupted">停止</string>
     <string name="notif_untitled">無題のセッション</string>
+    <string name="notif_reply_action">返信</string>
+    <string name="notif_reply_hint">返信を入力</string>
     <string name="notif_attention_public">セッションがあなたの応答を待っています</string>
     <string name="notif_reply_failed">応答を送信できませんでした。セッションを開いて応答してください。</string>
     <string name="notif_intro_title">セッションの通知を受け取る</string>

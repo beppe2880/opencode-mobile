@@ -20,6 +20,8 @@
     <string name="notif_failed">Fehlgeschlagen</string>
     <string name="notif_interrupted">Gestoppt</string>
     <string name="notif_untitled">Sitzung ohne Titel</string>
+    <string name="notif_reply_action">Antworten</string>
+    <string name="notif_reply_hint">Antwort eingeben</string>
     <string name="notif_attention_public">Eine Sitzung wartet auf deine Antwort</string>
     <string name="notif_reply_failed">Antwort konnte nicht gesendet werden. Öffne die Sitzung, um zu antworten.</string>
     <string name="notif_intro_title">Benachrichtigungen zu deinen Sitzungen</string>

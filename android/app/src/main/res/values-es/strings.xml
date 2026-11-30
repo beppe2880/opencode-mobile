@@ -21,6 +21,8 @@
     <string name="notif_failed">Fallida</string>
     <string name="notif_interrupted">Detenida</string>
     <string name="notif_untitled">Sesión sin título</string>
+    <string name="notif_reply_action">Responder</string>
+    <string name="notif_reply_hint">Escribe tu respuesta</string>
     <string name="notif_attention_public">Una sesión espera tu respuesta</string>
     <string name="notif_reply_failed">No se pudo enviar la respuesta. Abre la sesión para responder.</string>
     <string name="notif_intro_title">Recibe avisos de tus sesiones</string>

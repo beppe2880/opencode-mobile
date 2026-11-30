@@ -21,6 +21,8 @@
     <string name="notif_failed">Échec</string>
     <string name="notif_interrupted">Arrêtée</string>
     <string name="notif_untitled">Session sans titre</string>
+    <string name="notif_reply_action">Répondre</string>
+    <string name="notif_reply_hint">Saisissez votre réponse</string>
     <string name="notif_attention_public">Une session attend votre réponse</string>
     <string name="notif_reply_failed">Impossible d’envoyer la réponse. Ouvrez la session pour répondre.</string>
     <string name="notif_intro_title">Soyez prévenu de vos sessions</string>

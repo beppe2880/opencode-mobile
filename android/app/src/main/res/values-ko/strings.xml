@@ -19,6 +19,8 @@
     <string name="notif_failed">실패함</string>
     <string name="notif_interrupted">중지됨</string>
     <string name="notif_untitled">제목 없는 세션</string>
+    <string name="notif_reply_action">답장</string>
+    <string name="notif_reply_hint">답장을 입력하세요</string>
     <string name="notif_attention_public">세션이 응답을 기다리고 있습니다</string>
     <string name="notif_reply_failed">응답을 보내지 못했습니다. 세션을 열어 응답하세요.</string>
     <string name="notif_intro_title">세션 알림 받기</string>

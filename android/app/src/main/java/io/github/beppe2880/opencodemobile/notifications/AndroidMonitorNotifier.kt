@@ -8,6 +8,7 @@ import android.content.Intent
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.app.RemoteInput
 import io.github.beppe2880.opencodemobile.MainActivity
 import io.github.beppe2880.opencodemobile.R
 import io.github.beppe2880.opencodemobile.core.domain.Form
@@ -103,6 +104,7 @@ class AndroidMonitorNotifier(private val context: Context) : MonitorNotifier {
             .setContentIntent(openSession(sessionId))
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .setPublicVersion(publicVersion(CHANNEL_FINISHED, text))
+            .addAction(replyFinished(sessionId))
             .build()
         post(sessionId, FINISHED_ID, notification)
     }
@@ -143,6 +145,27 @@ class AndroidMonitorNotifier(private val context: Context) : MonitorNotifier {
         )
         return NotificationCompat.Action.Builder(null, context.getString(label), pending)
             // Answering from the lock screen needs the device unlocked first.
+            .setAuthenticationRequired(true)
+            .build()
+    }
+
+    /** Inline reply of the next prompt of a finished session, from its notification. */
+    private fun replyFinished(sessionId: String): NotificationCompat.Action {
+        val intent = Intent(context, NotificationReplyReceiver::class.java)
+            .setAction(NotificationReplyReceiver.ACTION_REPLY)
+            .putExtra(NotificationReplyReceiver.EXTRA_SESSION_ID, sessionId)
+        val pending = PendingIntent.getBroadcast(
+            context,
+            sessionId.hashCode(),
+            intent,
+            // The system fills the reply text into the intent, so this one is mutable.
+            PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        val remoteInput = RemoteInput.Builder(NotificationReplyReceiver.KEY_REPLY)
+            .setLabel(context.getString(R.string.notif_reply_hint))
+            .build()
+        return NotificationCompat.Action.Builder(null, context.getString(R.string.notif_reply_action), pending)
+            .addRemoteInput(remoteInput)
             .setAuthenticationRequired(true)
             .build()
     }

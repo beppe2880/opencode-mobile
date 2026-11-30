@@ -19,6 +19,8 @@
     <string name="notif_failed">失败</string>
     <string name="notif_interrupted">已停止</string>
     <string name="notif_untitled">无标题会话</string>
+    <string name="notif_reply_action">回复</string>
+    <string name="notif_reply_hint">输入你的回复</string>
     <string name="notif_attention_public">有会话在等待你的回复</string>
     <string name="notif_reply_failed">无法发送回复。请打开会话进行回复。</string>
     <string name="notif_intro_title">接收会话通知</string>
