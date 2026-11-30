@@ -15,6 +15,7 @@ import androidx.compose.ui.test.doubleClick
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
@@ -141,6 +142,35 @@ class ImagePreviewDialogTest {
         compose.onNodeWithTag("chat_user_image_msg_1_1").performClick()
         compose.runOnIdle { assertEquals(setOf(0, 1), selected) }
         compose.onNodeWithTag("chat_user_image_msg_1_1").assertIsOn()
+    }
+
+    @Test
+    fun theSelectionViewerTogglesAThumbnailAndShowsIt() {
+        val events = mutableListOf<ChatEvent>()
+        val refs = listOf(ChatImageRef.Prompt("m1", 0), ChatImageRef.Tool("a1", "c1", 0))
+        val preview = ImagePreview(
+            listOf(
+                PreviewImage("first.png", "data:image/png;base64,$RED", messageId = "m1"),
+                PreviewImage("second.png", "data:image/png;base64,$GREEN", messageId = "a1"),
+            ),
+            selectable = refs,
+        )
+        compose.setContent {
+            OcTheme { ChatImagePreview(preview, onEvent = { events += it }, onExportImages = { _, _ -> }, selection = setOf(refs[0])) }
+        }
+        compose.onNodeWithTag("chat_image_actions_button").assertDoesNotExist()
+        compose.onNodeWithTag("chat_image_select_page_0").assertIsOn()
+        compose.onNodeWithTag("chat_image_viewer_copy").assertExists()
+        compose.onNodeWithTag("chat_image_select_page_1").assertIsOff().performClick()
+        compose.waitForIdle()
+        compose.runOnIdle { assertEquals(listOf<ChatEvent>(ChatEvent.ToggleImage(refs[1])), events.filterIsInstance<ChatEvent.ToggleImage>()) }
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("2 / 2").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("chat_image_viewer_share").performClick()
+        compose.onNodeWithTag("chat_image_viewer_close").performClick()
+        compose.runOnIdle {
+            assertEquals(ChatEvent.ExportSelectedImages(ImageExportMode.Share), events.first { it is ChatEvent.ExportSelectedImages })
+            assertEquals(ChatEvent.ClosePreview, events.last())
+        }
     }
 
     private fun showChatViewer(onExportImages: suspend (List<PreviewImage>, ImageExportMode) -> Unit = { _, _ -> }) {

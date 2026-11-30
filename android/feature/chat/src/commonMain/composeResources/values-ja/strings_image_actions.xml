@@ -11,4 +11,7 @@
     <string name="chat_image_select_all">すべて選択</string>
     <string name="chat_image_deselect_all">すべて選択解除</string>
     <string name="chat_image_skipped">一部の画像を読み込めなかったため、除外しました。</string>
+    <string name="chat_image_position">画像 %1$d/%2$d</string>
+    <string name="chat_image_full_screen">全画面</string>
+    <string name="chat_image_view_full_screen">全画面で表示</string>
 </resources>

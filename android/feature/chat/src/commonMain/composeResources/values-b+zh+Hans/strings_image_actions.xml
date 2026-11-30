@@ -11,4 +11,7 @@
     <string name="chat_image_select_all">全选</string>
     <string name="chat_image_deselect_all">取消全选</string>
     <string name="chat_image_skipped">部分图片无法加载，已跳过。</string>
+    <string name="chat_image_position">第 %1$d 张图片，共 %2$d 张</string>
+    <string name="chat_image_full_screen">全屏</string>
+    <string name="chat_image_view_full_screen">全屏查看</string>
 </resources>

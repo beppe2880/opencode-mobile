@@ -256,7 +256,7 @@ internal fun ChatScreen(
     }
     state.preview?.let { preview ->
         if (onExportImages != null) {
-            ChatImagePreview(preview, onEvent, onExportImages)
+            ChatImagePreview(preview, onEvent, onExportImages, state.imageSelection, state.exportingImages, snackbarHostState)
         } else {
             ImagePreviewDialog(
                 preview,

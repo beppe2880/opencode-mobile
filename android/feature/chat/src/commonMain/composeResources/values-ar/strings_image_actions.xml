@@ -16,4 +16,7 @@
     <string name="chat_image_select_all">تحديد الكل</string>
     <string name="chat_image_deselect_all">إلغاء تحديد الكل</string>
     <string name="chat_image_skipped">تعذّر تحميل بعض الصور فتم استبعادها.</string>
+    <string name="chat_image_position">الصورة %1$d من %2$d</string>
+    <string name="chat_image_full_screen">ملء الشاشة</string>
+    <string name="chat_image_view_full_screen">العرض بملء الشاشة</string>
 </resources>

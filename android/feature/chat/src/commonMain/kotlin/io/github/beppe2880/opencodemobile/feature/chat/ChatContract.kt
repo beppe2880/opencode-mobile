@@ -348,7 +348,12 @@ data class ChangesPanel(
  * Images shown full screen, opened at [index]: those of one prompt, one tool group or the
  * composer, so swiping goes to the others.
  */
-data class ImagePreview(val images: List<PreviewImage>, val index: Int = 0)
+data class ImagePreview(
+    val images: List<PreviewImage>,
+    val index: Int = 0,
+    /** Opened from image selection: every selectable image of the chat, one per page, to pick in the viewer too. */
+    val selectable: List<ChatImageRef>? = null,
+)
 
 /**
  * One image of the viewer; [dataUri] is null while it is fetched or when that [failed]. Images
@@ -500,6 +505,9 @@ sealed interface ChatEvent {
     /** Selects every image of the loaded transcript, or none ([all] false). */
     data class SelectAllImages(val all: Boolean) : ChatEvent
     data object ExitImageSelection : ChatEvent
+
+    /** Opens the viewer on every selectable image, at the one tapped last (or the first selected), keeping the selection. */
+    data object ViewSelectedImages : ChatEvent
 
     /** Copies (exactly one) or shares the selected images; missing payloads are fetched first. */
     data class ExportSelectedImages(val mode: ImageExportMode) : ChatEvent

@@ -7,12 +7,13 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -21,17 +22,25 @@ import androidx.compose.material.icons.outlined.Circle
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Deselect
+import androidx.compose.material.icons.outlined.MoreVert
+import androidx.compose.material.icons.outlined.OpenInFull
 import androidx.compose.material.icons.outlined.SelectAll
 import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -39,19 +48,24 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.beppe2880.opencodemobile.core.ui.components.OcIconButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcTopBar
+import io.github.beppe2880.opencodemobile.core.ui.components.exposeTestTags
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_copy
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.feature.chat.resources.Res
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_image_copy
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_image_deselect_all
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_image_full_screen
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_image_select_all
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_image_selected_count
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_image_selection_close
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_image_view_full_screen
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_more
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_running_share
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -111,62 +125,140 @@ internal fun BoxScope.ImageSelectionMark(selected: Boolean?, shape: Shape, tag: 
     )
 }
 
+/** An action of [ImageSelectionTopBar], in the bar or in its overflow menu. */
+private class SelectionBarAction(
+    val tag: String,
+    val icon: ImageVector,
+    val label: String,
+    val description: String,
+    val enabled: Boolean,
+    val onClick: () -> Unit,
+)
+
 /**
  * Replaces the chat's top bar while images are selected, like the bulk selection of the session
- * list: exit on the start side, the count, then select all or none, Copy (one image) and Share.
+ * list: exit on the start side, the count, then select all or none, full screen, Copy (one image)
+ * and Share. When they do not fit, select all and then full screen move to a ⋮ menu.
  */
 @Composable
 internal fun ImageSelectionTopBar(state: ChatState, onEvent: (ChatEvent) -> Unit, applyStatusBarInset: Boolean = true) {
+    val c = OcTheme.colors
     val selection = state.imageSelection.orEmpty()
     val count = selection.size
     val all = remember(state.items) { selectableImages(state.items).toSet() }
     val allSelected = all.isNotEmpty() && selection.containsAll(all)
     val idle = !state.exportingImages
-    OcTopBar(
-        title = pluralStringResource(Res.plurals.chat_image_selected_count, count, count),
-        leading = {
-            OcIconButton(
-                icon = Icons.Outlined.Close,
-                contentDescription = stringResource(Res.string.chat_image_selection_close),
-                onClick = { onEvent(ChatEvent.ExitImageSelection) },
-                modifier = Modifier.testTag("chat_image_selection_close"),
-            )
-        },
-        actions = {
-            Row(Modifier.padding(end = OcSpacing.xs), verticalAlignment = Alignment.CenterVertically) {
-                val toggleAll = stringResource(if (allSelected) Res.string.chat_image_deselect_all else Res.string.chat_image_select_all)
-                SelectionAction(
-                    icon = if (allSelected) Icons.Outlined.Deselect else Icons.Outlined.SelectAll,
-                    label = toggleAll,
-                    contentDescription = toggleAll,
-                    enabled = idle && all.isNotEmpty(),
-                    onClick = { onEvent(ChatEvent.SelectAllImages(!allSelected)) },
-                    modifier = Modifier.testTag("chat_image_select_all"),
+    val toggleAll = stringResource(if (allSelected) Res.string.chat_image_deselect_all else Res.string.chat_image_select_all)
+    val share = stringResource(Res.string.chat_running_share)
+    val selectAll = SelectionBarAction(
+        "chat_image_select_all",
+        if (allSelected) Icons.Outlined.Deselect else Icons.Outlined.SelectAll,
+        toggleAll,
+        toggleAll,
+        idle && all.isNotEmpty(),
+    ) { onEvent(ChatEvent.SelectAllImages(!allSelected)) }
+    val fullScreen = SelectionBarAction(
+        "chat_image_full_screen",
+        Icons.Outlined.OpenInFull,
+        stringResource(Res.string.chat_image_full_screen),
+        stringResource(Res.string.chat_image_view_full_screen),
+        idle && all.isNotEmpty(),
+    ) { onEvent(ChatEvent.ViewSelectedImages) }
+    val copy = SelectionBarAction(
+        "chat_image_copy_selected",
+        Icons.Outlined.ContentCopy,
+        stringResource(UiRes.string.oc_copy),
+        stringResource(Res.string.chat_image_copy),
+        idle,
+    ) { onEvent(ChatEvent.ExportSelectedImages(ImageExportMode.Copy)) }
+    val shareAction = SelectionBarAction("chat_image_share_selected", Icons.Outlined.Share, share, share, idle && count > 0) {
+        onEvent(ChatEvent.ExportSelectedImages(ImageExportMode.Share))
+    }
+    val shown = listOfNotNull(selectAll, fullScreen, copy.takeIf { count == 1 }, shareAction)
+    val title = pluralStringResource(Res.plurals.chat_image_selected_count, count, count)
+    val measurer = rememberTextMeasurer()
+    val labelStyle = MaterialTheme.typography.labelSmall
+    val titleStyle = MaterialTheme.typography.titleSmall
+    val density = LocalDensity.current
+    BoxWithConstraints {
+        val widths = shown.associateWith { action ->
+            with(density) { measurer.measure(action.label, labelStyle, maxLines = 1).size.width.toDp() + OcSpacing.md }
+                .coerceIn(SelectionActionMinWidth, SelectionActionMaxWidth)
+        }
+        val titleWidth = with(density) { measurer.measure(title, titleStyle, maxLines = 1).size.width.toDp() }
+        // OcTopBar's paddings, the close button, the title and the row's end padding.
+        val free = maxWidth - SelectionTouchTarget - OcSpacing.xs * 4 - titleWidth - OcSpacing.md
+        // Kept in the bar first: Share, Copy, full screen, then select all.
+        val inBar = if (widths.values.fold(0.dp) { sum, w -> sum + w } <= free) {
+            shown
+        } else {
+            var left = free - SelectionTouchTarget
+            val kept = shown.reversed().filter { action -> (left >= widths.getValue(action)).also { if (it) left -= widths.getValue(action) } }
+            shown.filter { it in kept }
+        }
+        val overflow = shown - inBar.toSet()
+        OcTopBar(
+            title = title,
+            leading = {
+                OcIconButton(
+                    icon = Icons.Outlined.Close,
+                    contentDescription = stringResource(Res.string.chat_image_selection_close),
+                    onClick = { onEvent(ChatEvent.ExitImageSelection) },
+                    modifier = Modifier.testTag("chat_image_selection_close"),
                 )
-                if (count == 1) {
-                    SelectionAction(
-                        icon = Icons.Outlined.ContentCopy,
-                        label = stringResource(UiRes.string.oc_copy),
-                        contentDescription = stringResource(Res.string.chat_image_copy),
-                        enabled = idle,
-                        onClick = { onEvent(ChatEvent.ExportSelectedImages(ImageExportMode.Copy)) },
-                        modifier = Modifier.testTag("chat_image_copy_selected"),
-                    )
+            },
+            actions = {
+                Row(Modifier.padding(end = OcSpacing.xs), verticalAlignment = Alignment.CenterVertically) {
+                    inBar.forEach { action ->
+                        SelectionAction(
+                            icon = action.icon,
+                            label = action.label,
+                            contentDescription = action.description,
+                            enabled = action.enabled,
+                            onClick = action.onClick,
+                            modifier = Modifier.width(widths.getValue(action)).testTag(action.tag),
+                        )
+                    }
+                    if (overflow.isNotEmpty()) {
+                        var menuOpen by remember { mutableStateOf(false) }
+                        Box {
+                            OcIconButton(
+                                icon = Icons.Outlined.MoreVert,
+                                contentDescription = stringResource(Res.string.chat_more),
+                                onClick = { menuOpen = true },
+                                modifier = Modifier.testTag("chat_image_selection_more"),
+                            )
+                            DropdownMenu(
+                                expanded = menuOpen,
+                                onDismissRequest = { menuOpen = false },
+                                containerColor = c.bgBase,
+                                modifier = Modifier.exposeTestTags(),
+                            ) {
+                                overflow.forEach { action ->
+                                    DropdownMenuItem(
+                                        text = { Text(action.description, color = c.textBase) },
+                                        leadingIcon = { Icon(action.icon, contentDescription = null, tint = c.iconBase) },
+                                        enabled = action.enabled,
+                                        onClick = {
+                                            menuOpen = false
+                                            action.onClick()
+                                        },
+                                        modifier = Modifier.testTag("${action.tag}_menu"),
+                                    )
+                                }
+                            }
+                        }
+                    }
                 }
-                val share = stringResource(Res.string.chat_running_share)
-                SelectionAction(
-                    icon = Icons.Outlined.Share,
-                    label = share,
-                    contentDescription = share,
-                    enabled = idle && count > 0,
-                    onClick = { onEvent(ChatEvent.ExportSelectedImages(ImageExportMode.Share)) },
-                    modifier = Modifier.testTag("chat_image_share_selected"),
-                )
-            }
-        },
-        applyStatusBarInset = applyStatusBarInset,
-    )
+            },
+            applyStatusBarInset = applyStatusBarInset,
+        )
+    }
 }
+
+private val SelectionTouchTarget = 48.dp
+private val SelectionActionMinWidth = 56.dp
+private val SelectionActionMaxWidth = 112.dp
 
 /** An icon with a short label under it, as the actions of the session list's selection bar. */
 @Composable
@@ -182,7 +274,6 @@ private fun SelectionAction(
     val tint = if (enabled) c.iconBase else c.textFaint
     Column(
         modifier
-            .widthIn(min = 56.dp, max = 88.dp)
             .height(56.dp)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .clearAndSetSemantics {

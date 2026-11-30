@@ -14,4 +14,7 @@
     <string name="chat_image_select_all">Выделить всё</string>
     <string name="chat_image_deselect_all">Снять выделение</string>
     <string name="chat_image_skipped">Некоторые изображения не удалось загрузить, они пропущены.</string>
+    <string name="chat_image_position">Изображение %1$d из %2$d</string>
+    <string name="chat_image_full_screen">Весь экран</string>
+    <string name="chat_image_view_full_screen">Открыть на весь экран</string>
 </resources>

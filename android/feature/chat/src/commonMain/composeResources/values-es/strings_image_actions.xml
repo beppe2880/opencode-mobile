@@ -12,4 +12,7 @@
     <string name="chat_image_select_all">Seleccionar todo</string>
     <string name="chat_image_deselect_all">Deseleccionar todo</string>
     <string name="chat_image_skipped">Algunas imágenes no se pudieron cargar y se omitieron.</string>
+    <string name="chat_image_position">Imagen %1$d de %2$d</string>
+    <string name="chat_image_full_screen">Pantalla completa</string>
+    <string name="chat_image_view_full_screen">Ver en pantalla completa</string>
 </resources>

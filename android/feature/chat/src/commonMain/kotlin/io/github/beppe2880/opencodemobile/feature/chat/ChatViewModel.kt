@@ -117,6 +117,9 @@ class ChatViewModel(
 
     /** Where each image of the open viewer comes from, in the same order. */
     private var previewSources: List<PreviewSource> = emptyList()
+
+    /** The image last added to the selection, where the selection viewer opens. */
+    private var lastSelectedImage: ChatImageRef? = null
     private var workPoll: Job? = null
     private var workVisible = false
     private var workJob: Job? = null
@@ -401,16 +404,24 @@ class ChatViewModel(
             is ChatEvent.PreviewPage -> showPreviewPage(event.index)
             ChatEvent.ClosePreview -> closePreview()
             is ChatEvent.SelectImage ->
-                if (currentState.imageSelection == null) updateState { it.copy(imageSelection = setOf(event.image)) } else toggleImage(event.image)
+                if (currentState.imageSelection == null) {
+                    lastSelectedImage = event.image
+                    updateState { it.copy(imageSelection = setOf(event.image)) }
+                } else {
+                    toggleImage(event.image)
+                }
             is ChatEvent.ToggleImage -> toggleImage(event.image)
             is ChatEvent.SelectAllImages -> updateState { s ->
                 if (s.imageSelection == null || s.exportingImages) s
                 else s.copy(imageSelection = if (event.all) selectableImages(s.items).toSet() else emptySet())
             }
             ChatEvent.ExitImageSelection -> updateState { it.copy(imageSelection = null) }
+            ChatEvent.ViewSelectedImages -> viewSelectedImages()
             is ChatEvent.ExportSelectedImages -> exportSelectedImages(event.mode)
             is ChatEvent.ImagesExported -> {
                 updateState { it.copy(exportingImages = false, imageSelection = if (event.ok) null else it.imageSelection) }
+                // Done with the selection: a viewer opened on it closes with it.
+                if (event.ok && currentState.preview?.selectable != null) closePreview()
                 if (!event.ok) sendEffect(ChatEffect.ShowMessage(UiText.Resource(Res.string.chat_image_export_failed)))
             }
             ChatEvent.AttachmentFailed -> sendEffect(ChatEffect.ShowMessage(UiText.Resource(Res.string.chat_attachment_failed)))
@@ -844,9 +855,42 @@ class ChatViewModel(
     private fun toggleImage(image: ChatImageRef) {
         updateState { s ->
             val selection = s.imageSelection
-            if (selection == null || s.exportingImages) s
-            else s.copy(imageSelection = if (image in selection) selection - image else selection + image)
+            if (selection == null || s.exportingImages) {
+                s
+            } else if (image in selection) {
+                s.copy(imageSelection = selection - image)
+            } else {
+                lastSelectedImage = image
+                s.copy(imageSelection = selection + image)
+            }
         }
+    }
+
+    /** Every selectable image of the chat full screen, at the one selected last; their payloads load as pages show. */
+    private fun viewSelectedImages() {
+        val selection = currentState.imageSelection ?: return
+        val refs = selectableImages(currentState.items)
+        if (refs.isEmpty()) return
+        val start = refs.indexOf(lastSelectedImage?.takeIf { it in selection }).takeIf { it >= 0 }
+            ?: refs.indexOfFirst { it in selection }.coerceAtLeast(0)
+        val media = currentState.items.flatMap { it.toolMedia() }
+        val shown = refs.map { ref ->
+            when (ref) {
+                is ChatImageRef.Prompt -> {
+                    val message = messages.firstOrNull { it.id == ref.messageId } as? Message.User
+                    val image = message?.let { withSentImages(it).images.getOrNull(ref.index) }
+                    PreviewImage(image?.name, image?.dataUri ?: images.get(ref.messageId)?.getOrNull(ref.index), messageId = ref.messageId) to
+                        PreviewSource.Prompt(ref.messageId, ref.index)
+                }
+                is ChatImageRef.Tool -> {
+                    val item = media.firstOrNull { it.messageId == ref.messageId && it.callId == ref.callId && it.index == ref.index }
+                    val known = item?.file?.uri?.takeIf { item.file.isDecodable() } ?: images.get(toolMediaKey(ref.messageId, ref.callId))?.getOrNull(ref.index)
+                    PreviewImage(item?.file?.displayName, known, messageId = ref.messageId) to PreviewSource.Tool(ref.messageId, ref.callId, ref.index)
+                }
+            }
+        }
+        openPreview(shown, start)
+        updateState { s -> s.copy(preview = s.preview?.copy(selectable = refs)) }
     }
 
     /**

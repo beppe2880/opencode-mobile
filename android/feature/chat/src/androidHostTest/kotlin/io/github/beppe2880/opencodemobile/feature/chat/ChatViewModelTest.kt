@@ -2316,6 +2316,15 @@ class ChatViewModelTest {
         assertEquals(3, vm.state.value.imageSelection!!.size)
         vm.onEvent(ChatEvent.ToggleImage(ChatImageRef.Prompt("u1", 0)))
 
+        // Full screen: every selectable image, at the one selected last, sharing the selection.
+        vm.onEvent(ChatEvent.ViewSelectedImages)
+        val viewer = vm.state.value.preview!!
+        assertEquals(listOf(ChatImageRef.Prompt("u1", 0), ChatImageRef.Prompt("u1", 1), tool), viewer.selectable)
+        assertEquals(listOf("a.png", "b.png", "shot.png"), viewer.images.map { it.name })
+        assertEquals(1, viewer.index)
+        vm.onEvent(ChatEvent.ClosePreview)
+        assertEquals(2, vm.state.value.imageSelection!!.size)
+
         vm.onEvent(ChatEvent.ExportSelectedImages(ImageExportMode.Share))
         advanceUntilIdle()
         runCurrent()

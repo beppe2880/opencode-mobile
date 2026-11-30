@@ -38,6 +38,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -73,6 +74,7 @@ import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_open_image
 import kotlinx.atomicfu.locks.SynchronizedObject
 import kotlinx.atomicfu.locks.synchronized
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
 
@@ -223,6 +225,8 @@ internal fun ImagePreviewDialog(
     onDismiss: () -> Unit,
     /** Opens the actions of the image on screen; null hides the ⋮ button. */
     onActions: ((Int) -> Unit)? = null,
+    /** Replaces the position and buttons, dark in both themes; gets the page on screen and a way to show another one. */
+    chrome: (@Composable BoxScope.(page: Int, showPage: (Int) -> Unit) -> Unit)? = null,
     overlay: @Composable BoxScope.() -> Unit = {},
 ) {
     Dialog(
@@ -233,6 +237,7 @@ internal fun ImagePreviewDialog(
         val viewer = OcDarkColors
         val count = preview.images.size
         val pager = rememberPagerState(initialPage = preview.index.coerceIn(0, (count - 1).coerceAtLeast(0))) { count }
+        val scope = rememberCoroutineScope()
         // Pages zoomed in: a drag pans the image instead of turning the page.
         var zoomed by remember { mutableStateOf(emptySet<Int>()) }
         val currentOnPage by rememberUpdatedState(onPage)
@@ -257,7 +262,9 @@ internal fun ImagePreviewDialog(
                     modifier = Modifier.testTag("chat_image_preview_page_$page"),
                 )
             }
-            if (count > 1) {
+            if (chrome != null) {
+                OcTheme(darkTheme = true) { chrome(pager.currentPage) { page -> scope.launch { pager.animateScrollToPage(page) } } }
+            } else if (count > 1) {
                 Box(
                     // As tall as the buttons on the other side, so the counter lines up with them.
                     Modifier
@@ -279,7 +286,7 @@ internal fun ImagePreviewDialog(
                     )
                 }
             }
-            Row(
+            if (chrome == null) Row(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .windowInsetsPadding(WindowInsets.safeDrawing)
