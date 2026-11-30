@@ -275,6 +275,7 @@ class AndroidMonitorNotifier(private val context: Context) : MonitorNotifier {
         const val ONGOING_ID = 1
         private const val ATTENTION_ID = 2
         private const val FINISHED_ID = 3
+
         /** Android shows at most three expanded actions; more are unreachable. */
         private const val MAX_ACTIONS = 3
         private const val CHANNEL_RUNNING = "running"
