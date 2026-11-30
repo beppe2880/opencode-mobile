@@ -35,7 +35,7 @@ class FormAnswerReceiver : BroadcastReceiver(), KoinComponent {
         get<CoroutineScope>(AppScope).launch {
             try {
                 val formAnswer = when {
-                    answerValue.toDoubleOrNull() != null -> FormAnswer.Number(answerValue.toDouble())
+                val formAnswer = FormAnswer.Text(answerValue)
                     else -> FormAnswer.Text(answerValue)
                 }
                 chat.replyForm(sessionId, formId, mapOf(fieldKey to formAnswer))
