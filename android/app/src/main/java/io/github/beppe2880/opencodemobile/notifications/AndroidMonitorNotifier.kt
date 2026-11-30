@@ -89,6 +89,7 @@ class AndroidMonitorNotifier(private val context: Context) : MonitorNotifier {
         // Answer buttons only make sense for a single single-choice question: with several
         // fields the options would be mixed in one notification and answering one field alone
         // is rejected by the server, so other forms keep opening the chat.
+        var detail = text
         val choice = form.fields.singleOrNull() as? FormField.Text
         if (choice != null && choice.options.isNotEmpty()) {
             // Android shows at most three actions; a fourth option would be unreachable.
@@ -98,9 +99,12 @@ class AndroidMonitorNotifier(private val context: Context) : MonitorNotifier {
             }
             val hidden = choice.options.size - visible.size
             if (hidden > 0) {
-                builder.setContentText(context.getString(R.string.notif_question_more, text, hidden))
+                detail = context.getString(R.string.notif_question_more, text, hidden)
+                builder.setContentText(detail)
             }
         }
+        // A long question stays readable when the notification is expanded.
+        builder.setStyle(NotificationCompat.BigTextStyle().bigText(detail))
 
         post(form.id, ATTENTION_ID, builder.build())
     }
@@ -141,6 +145,7 @@ class AndroidMonitorNotifier(private val context: Context) : MonitorNotifier {
             .setContentText(text)
             .setCategory(NotificationCompat.CATEGORY_STATUS)
             .setAutoCancel(true)
+            .setOnlyAlertOnce(true)
             .setContentIntent(openSession(sessionId))
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .setPublicVersion(publicVersion(CHANNEL_FINISHED, text))
