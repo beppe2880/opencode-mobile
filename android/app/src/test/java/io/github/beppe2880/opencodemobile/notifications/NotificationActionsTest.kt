@@ -23,8 +23,8 @@ import org.junit.Test
  */
 class NotificationActionsTest {
 
-    private val chat = FakeChat()
-    private val notifier = RecordingNotifier()
+    private val chat = ActionFakeChat()
+    private val notifier = ActionRecordingNotifier()
     private var monitorStarts = 0
 
     private fun actions() = NotificationActions(chat, notifier) { monitorStarts++ }
@@ -119,7 +119,7 @@ class NotificationActionsTest {
     )
 }
 
-private class RecordingNotifier : MonitorNotifier {
+private class ActionRecordingNotifier : MonitorNotifier {
     val log = mutableListOf<String>()
     override fun permission(sessionTitle: String, request: PermissionRequest) = Unit
     override fun question(sessionTitle: String, form: Form) = Unit
@@ -130,7 +130,7 @@ private class RecordingNotifier : MonitorNotifier {
     override fun showReplyFailed(id: String) { log += "showReplyFailed $id" }
 }
 
-private class FakeChat : ChatRepository {
+private class ActionFakeChat : ChatRepository {
     var promptResult: Result<Unit> = Result.success(Unit)
     var formsResult: Result<List<Form>> = Result.success(emptyList())
     var replyFormResult: Result<Unit> = Result.success(Unit)
