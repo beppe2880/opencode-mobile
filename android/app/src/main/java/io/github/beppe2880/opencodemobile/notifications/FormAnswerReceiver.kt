@@ -35,7 +35,6 @@ class FormAnswerReceiver : BroadcastReceiver(), KoinComponent {
         get<CoroutineScope>(AppScope).launch {
             try {
                 val formAnswer = when {
-                    answerValue.toBooleanOrNull() != null -> FormAnswer.Bool(answerValue.toBoolean())
                     answerValue.toDoubleOrNull() != null -> FormAnswer.Number(answerValue.toDouble())
                     else -> FormAnswer.Text(answerValue)
                 }
