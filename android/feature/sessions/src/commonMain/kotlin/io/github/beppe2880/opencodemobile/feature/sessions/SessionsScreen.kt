@@ -764,8 +764,7 @@ private fun FilterAction(state: SessionsState, onClick: () -> Unit) {
                 stringResource(Res.string.sessions_filters)
             },
             onClick = onClick,
-            tint = if (count > 0) c.textAccent else c.iconMuted,
-            iconSize = 18.dp,
+            tint = if (count > 0) c.textAccent else c.iconBase,
             modifier = Modifier.testTag("sessions_filters_button"),
         )
         if (count > 0) {
