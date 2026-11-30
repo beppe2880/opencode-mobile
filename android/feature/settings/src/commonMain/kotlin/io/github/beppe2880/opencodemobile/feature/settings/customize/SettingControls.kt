@@ -12,18 +12,26 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import io.github.beppe2880.opencodemobile.core.domain.AttachedImageSize
 import io.github.beppe2880.opencodemobile.core.domain.ChangesScope
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderLine
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderStyle
+import io.github.beppe2880.opencodemobile.core.domain.ChatSwipe
 import io.github.beppe2880.opencodemobile.core.domain.DEFAULT_LIST_PANE_FRACTION
+import io.github.beppe2880.opencodemobile.core.domain.FoldChat
 import io.github.beppe2880.opencodemobile.core.domain.LIST_PANE_FRACTION_RANGE
 import io.github.beppe2880.opencodemobile.core.domain.LIVE_INTERVAL_CHOICES
 import io.github.beppe2880.opencodemobile.core.domain.NewChatModel
 import io.github.beppe2880.opencodemobile.core.domain.OUTPUT_LINE_CHOICES
 import io.github.beppe2880.opencodemobile.core.domain.SelectionApply
 import io.github.beppe2880.opencodemobile.core.domain.ShareOpens
+import io.github.beppe2880.opencodemobile.core.domain.SwipeSensitivity
 import io.github.beppe2880.opencodemobile.core.domain.TEXT_SCALE_CHOICES
 import io.github.beppe2880.opencodemobile.core.domain.ThemeMode
+import io.github.beppe2880.opencodemobile.core.domain.ToolMediaSize
+import io.github.beppe2880.opencodemobile.core.domain.UnfoldChat
+import io.github.beppe2880.opencodemobile.core.domain.UnfoldedLayout
+import io.github.beppe2880.opencodemobile.core.domain.UnreadSessions
 import io.github.beppe2880.opencodemobile.core.domain.UpdateNoticeStyle
 import io.github.beppe2880.opencodemobile.core.domain.VoiceEngine
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButton
@@ -39,8 +47,13 @@ import io.github.beppe2880.opencodemobile.feature.settings.SettingsState
 import io.github.beppe2880.opencodemobile.feature.settings.resources.Res
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_agent_outline
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_agent_outline_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_attached_image_size
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_attached_image_size_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_attached_image_size_thumbnails
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_back_shows_list
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_back_shows_list_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_close_model_picker
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_close_model_picker_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_confirm_stop
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_confirm_stop_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_dictation
@@ -48,6 +61,10 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_di
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_dictation_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_expand_tools
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_expand_tools_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_fold_open_chat
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_fold_open_chat_keep
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_fold_open_chat_list
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_fold_open_chat_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_follow_running
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_follow_running_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_full_commands
@@ -74,11 +91,16 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_he
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_header_style_icons_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_header_style_short
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_header_style_short_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_hide_keyboard_after_send
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_hide_keyboard_after_send_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_keep_live_open
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_keep_live_open_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_list_handle
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_list_handle_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_list_swipe
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_list_swipe_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_list_width
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_list_width_reset
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_list_width_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_list_width_value
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_live_edits
@@ -103,6 +125,8 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_no
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_notify_permissions_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_notify_questions
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_notify_questions_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_opencode_theme
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_opencode_theme_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_output_lines
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_output_lines_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_permissions_collapsed
@@ -113,6 +137,8 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_re
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_refresh_fastest
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_refresh_normal
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_refresh_slow
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_running_chips
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_running_chips_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_running_in_list
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_running_in_list_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_selection_apply
@@ -122,6 +148,8 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_se
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_session_notifications
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_session_notifications_blocked
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_session_notifications_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_session_shortcuts
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_session_shortcuts_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_share_menu
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_share_menu_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_share_opens
@@ -136,7 +164,19 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_sh
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_split_view
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_split_view_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_swipe_chats
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_swipe_chats_drawer
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_swipe_chats_drawer_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_swipe_chats_off
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_swipe_chats_off_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_swipe_chats_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_swipe_chats_switch
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_swipe_sensitivity
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_swipe_sensitivity_high
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_swipe_sensitivity_high_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_swipe_sensitivity_low
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_swipe_sensitivity_low_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_swipe_sensitivity_medium
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_swipe_sensitivity_medium_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_terminal_fullscreen
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_terminal_fullscreen_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_terminal_keyboard
@@ -153,6 +193,29 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_th
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_theme_system
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_tool_details
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_tool_details_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_tool_media_size
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_tool_media_size_hidden
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_tool_media_size_large
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_tool_media_size_medium
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_tool_media_size_small
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_tool_media_size_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_unfold_open_chat
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_unfold_open_chat_beside
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_unfold_open_chat_full
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_unfold_open_chat_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_unfolded_layout
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_unfolded_layout_panel
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_unfolded_layout_panel_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_unfolded_layout_side
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_unfolded_layout_side_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_unfolded_layout_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_unread_sessions
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_unread_sessions_dot
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_unread_sessions_dot_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_unread_sessions_group
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_unread_sessions_group_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_unread_sessions_off
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_unread_sessions_off_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_update_notice
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_update_notice_banner
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_update_notice_banner_sub
@@ -177,6 +240,9 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_vo
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_voice_provider_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_voice_style
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_voice_style_waveform_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_whats_new_button
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_whats_new_button_sub
+import io.github.beppe2880.opencodemobile.feature.settings.update.LocalUpdateCheck
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
@@ -186,6 +252,7 @@ internal val SettingOption.titleRes: StringResource
     get() = when (this) {
         SettingOption.Theme -> Res.string.settings_theme
         SettingOption.TextSize -> Res.string.settings_text_size
+        SettingOption.OpenCodeTheme -> Res.string.settings_opencode_theme
         SettingOption.HeaderLine -> Res.string.settings_header_line
         SettingOption.HeaderStyle -> Res.string.settings_header_style
         SettingOption.HeaderOpens -> Res.string.settings_header_opens
@@ -195,10 +262,13 @@ internal val SettingOption.titleRes: StringResource
         SettingOption.ExpandTools -> Res.string.settings_expand_tools
         SettingOption.ToolDetails -> Res.string.settings_tool_details
         SettingOption.FullCommands -> Res.string.settings_full_commands
+        SettingOption.ToolMediaSize -> Res.string.settings_tool_media_size
+        SettingOption.AttachedImageSize -> Res.string.settings_attached_image_size
         SettingOption.OutputLines -> Res.string.settings_output_lines
         SettingOption.ShowCost -> Res.string.settings_show_cost
         SettingOption.PermissionsCollapsed -> Res.string.settings_permissions_collapsed
         SettingOption.QuestionsCollapsed -> Res.string.settings_questions_collapsed
+        SettingOption.RunningChips -> Res.string.settings_running_chips
         SettingOption.ConfirmStop -> Res.string.settings_confirm_stop
         SettingOption.FollowRunning -> Res.string.settings_follow_running
         SettingOption.KeepLiveOpen -> Res.string.settings_keep_live_open
@@ -209,6 +279,7 @@ internal val SettingOption.titleRes: StringResource
         SettingOption.LiveReads -> Res.string.settings_live_reads
         SettingOption.LiveOther -> Res.string.settings_live_other
         SettingOption.AgentOutline -> Res.string.settings_agent_outline
+        SettingOption.HideKeyboardAfterSend -> Res.string.settings_hide_keyboard_after_send
         SettingOption.Dictation -> Res.string.settings_dictation
         SettingOption.VoiceMode -> Res.string.settings_voice_mode
         SettingOption.VoiceProvider -> Res.string.settings_voice_provider
@@ -218,15 +289,23 @@ internal val SettingOption.titleRes: StringResource
         SettingOption.VoiceStyle -> Res.string.settings_voice_style
         SettingOption.VoiceHold -> Res.string.settings_voice_hold
         SettingOption.SelectionApply -> Res.string.settings_selection_apply
+        SettingOption.CloseModelPickerOnSelect -> Res.string.settings_close_model_picker
         SettingOption.NewChatModel -> Res.string.settings_new_chat_model
         SettingOption.ShareMenu -> Res.string.settings_share_menu
         SettingOption.ShareOpens -> Res.string.settings_share_opens
         SettingOption.RunningInList -> Res.string.settings_running_in_list
+        SettingOption.UnreadSessions -> Res.string.settings_unread_sessions
+        SettingOption.SessionShortcuts -> Res.string.settings_session_shortcuts
         SettingOption.SwipeChats -> Res.string.settings_swipe_chats
+        SettingOption.SwipeSensitivity -> Res.string.settings_swipe_sensitivity
         SettingOption.SplitView -> Res.string.settings_split_view
         SettingOption.ListWidth -> Res.string.settings_list_width
         SettingOption.ListHandle -> Res.string.settings_list_handle
         SettingOption.BackShowsList -> Res.string.settings_back_shows_list
+        SettingOption.UnfoldedLayout -> Res.string.settings_unfolded_layout
+        SettingOption.UnfoldOpenChat -> Res.string.settings_unfold_open_chat
+        SettingOption.FoldOpenChat -> Res.string.settings_fold_open_chat
+        SettingOption.ListSwipe -> Res.string.settings_list_swipe
         SettingOption.TerminalKeys -> Res.string.settings_terminal_keys
         SettingOption.TerminalKeyboard -> Res.string.settings_terminal_keyboard
         SettingOption.TerminalFullscreen -> Res.string.settings_terminal_fullscreen
@@ -235,6 +314,7 @@ internal val SettingOption.titleRes: StringResource
         SettingOption.NotifyQuestions -> Res.string.settings_notify_questions
         SettingOption.NotifyFinished -> Res.string.settings_notify_finished
         SettingOption.UpdateNotice -> Res.string.settings_update_notice
+        SettingOption.WhatsNewButton -> Res.string.settings_whats_new_button
     }
 
 /** What the option does, for search; the controls may show a variant for the current value. */
@@ -242,6 +322,7 @@ internal val SettingOption.descriptionRes: StringResource
     get() = when (this) {
         SettingOption.Theme -> Res.string.settings_theme_sub
         SettingOption.TextSize -> Res.string.settings_text_size_sub
+        SettingOption.OpenCodeTheme -> Res.string.settings_opencode_theme_sub
         SettingOption.HeaderLine -> Res.string.settings_header_line_all_sub
         SettingOption.HeaderStyle -> Res.string.settings_header_style_icons_sub
         SettingOption.HeaderOpens -> Res.string.settings_header_opens_sub
@@ -251,10 +332,13 @@ internal val SettingOption.descriptionRes: StringResource
         SettingOption.ExpandTools -> Res.string.settings_expand_tools_sub
         SettingOption.ToolDetails -> Res.string.settings_tool_details_sub
         SettingOption.FullCommands -> Res.string.settings_full_commands_sub
+        SettingOption.ToolMediaSize -> Res.string.settings_tool_media_size_sub
+        SettingOption.AttachedImageSize -> Res.string.settings_attached_image_size_sub
         SettingOption.OutputLines -> Res.string.settings_output_lines_sub
         SettingOption.ShowCost -> Res.string.settings_show_cost_sub
         SettingOption.PermissionsCollapsed -> Res.string.settings_permissions_collapsed_sub
         SettingOption.QuestionsCollapsed -> Res.string.settings_questions_collapsed_sub
+        SettingOption.RunningChips -> Res.string.settings_running_chips_sub
         SettingOption.ConfirmStop -> Res.string.settings_confirm_stop_sub
         SettingOption.FollowRunning -> Res.string.settings_follow_running_sub
         SettingOption.KeepLiveOpen -> Res.string.settings_keep_live_open_sub
@@ -265,6 +349,7 @@ internal val SettingOption.descriptionRes: StringResource
         SettingOption.LiveReads -> Res.string.settings_live_reads_sub
         SettingOption.LiveOther -> Res.string.settings_live_other_sub
         SettingOption.AgentOutline -> Res.string.settings_agent_outline_sub
+        SettingOption.HideKeyboardAfterSend -> Res.string.settings_hide_keyboard_after_send_sub
         SettingOption.Dictation -> Res.string.settings_dictation_sub
         SettingOption.VoiceMode -> Res.string.settings_voice_mode_cloud_sub
         SettingOption.VoiceProvider -> Res.string.settings_voice_provider_sub
@@ -274,15 +359,23 @@ internal val SettingOption.descriptionRes: StringResource
         SettingOption.VoiceStyle -> Res.string.settings_voice_style_waveform_sub
         SettingOption.VoiceHold -> Res.string.settings_voice_hold_sub
         SettingOption.SelectionApply -> Res.string.settings_selection_apply_sub
+        SettingOption.CloseModelPickerOnSelect -> Res.string.settings_close_model_picker_sub
         SettingOption.NewChatModel -> Res.string.settings_new_chat_model_sub
         SettingOption.ShareMenu -> Res.string.settings_share_menu_sub
         SettingOption.ShareOpens -> Res.string.settings_share_opens_sub
         SettingOption.RunningInList -> Res.string.settings_running_in_list_sub
+        SettingOption.UnreadSessions -> Res.string.settings_unread_sessions_group_sub
+        SettingOption.SessionShortcuts -> Res.string.settings_session_shortcuts_sub
         SettingOption.SwipeChats -> Res.string.settings_swipe_chats_sub
+        SettingOption.SwipeSensitivity -> Res.string.settings_swipe_sensitivity_medium_sub
         SettingOption.SplitView -> Res.string.settings_split_view_sub
         SettingOption.ListWidth -> Res.string.settings_list_width_sub
         SettingOption.ListHandle -> Res.string.settings_list_handle_sub
         SettingOption.BackShowsList -> Res.string.settings_back_shows_list_sub
+        SettingOption.UnfoldedLayout -> Res.string.settings_unfolded_layout_sub
+        SettingOption.UnfoldOpenChat -> Res.string.settings_unfold_open_chat_sub
+        SettingOption.FoldOpenChat -> Res.string.settings_fold_open_chat_sub
+        SettingOption.ListSwipe -> Res.string.settings_list_swipe_sub
         SettingOption.TerminalKeys -> Res.string.settings_terminal_keys_sub
         SettingOption.TerminalKeyboard -> Res.string.settings_terminal_keyboard_sub
         SettingOption.TerminalFullscreen -> Res.string.settings_terminal_fullscreen_sub
@@ -291,6 +384,7 @@ internal val SettingOption.descriptionRes: StringResource
         SettingOption.NotifyQuestions -> Res.string.settings_notify_questions_sub
         SettingOption.NotifyFinished -> Res.string.settings_notify_finished_sub
         SettingOption.UpdateNotice -> Res.string.settings_update_notice_window_sub
+        SettingOption.WhatsNewButton -> Res.string.settings_whats_new_button_sub
     }
 
 /** The switch, choice or slider of [option]; [onEvent] receives the same events everywhere in Settings. */
@@ -322,6 +416,7 @@ internal fun SettingOptionControl(option: SettingOption, state: SettingsState, o
             selected = settings.chatTextScale,
             onSelect = { onEvent(SettingsEvent.ChatTextScaleChanged(it)) },
         )
+        SettingOption.OpenCodeTheme -> OpenCodeThemeControl(title, subtitle, settings.openCodeTheme, onEvent, modifier)
         SettingOption.HeaderLine -> ChoiceRow(
             title = title,
             subtitle = stringResource(
@@ -372,6 +467,35 @@ internal fun SettingOptionControl(option: SettingOption, state: SettingsState, o
         SettingOption.ExpandTools -> switch(settings.expandToolsByDefault, SettingsEvent::ExpandToolsChanged)()
         SettingOption.ToolDetails -> switch(settings.showToolDetails, SettingsEvent::ShowToolDetailsChanged)()
         SettingOption.FullCommands -> switch(settings.showFullCommands, SettingsEvent::ShowFullCommandsChanged)()
+        SettingOption.ToolMediaSize -> ChoiceRow(
+            title = title,
+            subtitle = subtitle,
+            choices = listOf(
+                OcSegment(ToolMediaSize.Hidden, stringResource(Res.string.settings_tool_media_size_hidden), "settings_tool_media_size_hidden"),
+                OcSegment(ToolMediaSize.Small, stringResource(Res.string.settings_tool_media_size_small), "settings_tool_media_size_small"),
+                OcSegment(ToolMediaSize.Medium, stringResource(Res.string.settings_tool_media_size_medium), "settings_tool_media_size_medium"),
+                OcSegment(ToolMediaSize.Large, stringResource(Res.string.settings_tool_media_size_large), "settings_tool_media_size_large"),
+            ),
+            selected = settings.toolMediaSize,
+            onSelect = { onEvent(SettingsEvent.ToolMediaSizeChanged(it)) },
+        )
+        // The sizes, and so their names, are those of the images read by the agent.
+        SettingOption.AttachedImageSize -> ChoiceRow(
+            title = title,
+            subtitle = subtitle,
+            choices = listOf(
+                OcSegment(
+                    AttachedImageSize.Thumbnails,
+                    stringResource(Res.string.settings_attached_image_size_thumbnails),
+                    "settings_attached_image_size_thumbnails",
+                ),
+                OcSegment(AttachedImageSize.Small, stringResource(Res.string.settings_tool_media_size_small), "settings_attached_image_size_small"),
+                OcSegment(AttachedImageSize.Medium, stringResource(Res.string.settings_tool_media_size_medium), "settings_attached_image_size_medium"),
+                OcSegment(AttachedImageSize.Large, stringResource(Res.string.settings_tool_media_size_large), "settings_attached_image_size_large"),
+            ),
+            selected = settings.attachedImageSize,
+            onSelect = { onEvent(SettingsEvent.AttachedImageSizeChanged(it)) },
+        )
         SettingOption.OutputLines -> ChoiceRow(
             title = title,
             subtitle = subtitle,
@@ -382,6 +506,7 @@ internal fun SettingOptionControl(option: SettingOption, state: SettingsState, o
         SettingOption.ShowCost -> switch(settings.showCost, SettingsEvent::ShowCostChanged)()
         SettingOption.PermissionsCollapsed -> switch(settings.permissionsCollapsed, SettingsEvent::PermissionsCollapsedChanged)()
         SettingOption.QuestionsCollapsed -> switch(settings.questionsCollapsed, SettingsEvent::QuestionsCollapsedChanged)()
+        SettingOption.RunningChips -> switch(settings.runningChips, SettingsEvent::RunningChipsChanged)()
         SettingOption.ConfirmStop -> switch(settings.confirmStopCommand, SettingsEvent::ConfirmStopChanged)()
         SettingOption.FollowRunning -> switch(settings.followRunningTools, SettingsEvent::FollowRunningToolsChanged)()
         SettingOption.KeepLiveOpen -> switch(settings.keepLiveStepsOpen, SettingsEvent::KeepLiveStepsOpenChanged)()
@@ -406,6 +531,7 @@ internal fun SettingOptionControl(option: SettingOption, state: SettingsState, o
         SettingOption.LiveReads -> switch(settings.liveReads, SettingsEvent::LiveReadsChanged)()
         SettingOption.LiveOther -> switch(settings.liveOther, SettingsEvent::LiveOtherChanged)()
         SettingOption.AgentOutline -> switch(settings.agentColorOutline, SettingsEvent::AgentColorOutlineChanged)()
+        SettingOption.HideKeyboardAfterSend -> switch(settings.hideKeyboardAfterSend, SettingsEvent::HideKeyboardAfterSendChanged)()
         SettingOption.Dictation -> switch(
             settings.dictation,
             SettingsEvent::DictationChanged,
@@ -432,6 +558,7 @@ internal fun SettingOptionControl(option: SettingOption, state: SettingsState, o
         SettingOption.VoiceLanguage -> switch(settings.sttLanguageHint, SettingsEvent::SttLanguageHintChanged)()
         SettingOption.VoiceStyle -> VoiceStyleControl(title, settings, onEvent)
         SettingOption.VoiceHold -> switch(settings.voiceHoldToRecord, SettingsEvent::VoiceHoldToRecordChanged)()
+        SettingOption.CloseModelPickerOnSelect -> switch(settings.closeModelPickerOnSelect, SettingsEvent::CloseModelPickerOnSelectChanged)()
         SettingOption.SelectionApply -> ChoiceRow(
             title = title,
             subtitle = subtitle,
@@ -469,9 +596,67 @@ internal fun SettingOptionControl(option: SettingOption, state: SettingsState, o
             onSelect = { onEvent(SettingsEvent.ShareOpensChanged(it)) },
         )
         SettingOption.RunningInList -> switch(settings.showRunningWorkInList, SettingsEvent::RunningInListChanged)()
-        SettingOption.SwipeChats -> switch(settings.swipeBetweenChats, SettingsEvent::SwipeBetweenChatsChanged)()
+        SettingOption.SessionShortcuts -> SessionShortcutsControl(
+            title = title,
+            subtitle = subtitle,
+            shortcuts = settings.sessionShortcuts,
+            unreadEnabled = settings.unreadSessions != UnreadSessions.Off,
+            onChange = { onEvent(SettingsEvent.SessionShortcutsChanged(it)) },
+            modifier = modifier.testTag(tag),
+        )
+        SettingOption.UnreadSessions -> ChoiceRow(
+            title = title,
+            subtitle = stringResource(
+                when (settings.unreadSessions) {
+                    UnreadSessions.Off -> Res.string.settings_unread_sessions_off_sub
+                    UnreadSessions.Dot -> Res.string.settings_unread_sessions_dot_sub
+                    UnreadSessions.DotAndGroup -> Res.string.settings_unread_sessions_group_sub
+                },
+            ),
+            choices = listOf(
+                OcSegment(UnreadSessions.Off, stringResource(Res.string.settings_unread_sessions_off), "settings_unread_sessions_off"),
+                OcSegment(UnreadSessions.Dot, stringResource(Res.string.settings_unread_sessions_dot), "settings_unread_sessions_dot"),
+                OcSegment(UnreadSessions.DotAndGroup, stringResource(Res.string.settings_unread_sessions_group), "settings_unread_sessions_group"),
+            ),
+            selected = settings.unreadSessions,
+            onSelect = { onEvent(SettingsEvent.UnreadSessionsChanged(it)) },
+        )
+        SettingOption.SwipeChats -> ChoiceRow(
+            title = title,
+            subtitle = stringResource(
+                when (settings.chatSwipe) {
+                    ChatSwipe.SwitchChats -> Res.string.settings_swipe_chats_sub
+                    ChatSwipe.SessionDrawer -> Res.string.settings_swipe_chats_drawer_sub
+                    ChatSwipe.Off -> Res.string.settings_swipe_chats_off_sub
+                },
+            ),
+            choices = listOf(
+                OcSegment(ChatSwipe.SessionDrawer, stringResource(Res.string.settings_swipe_chats_drawer), "settings_swipe_chats_drawer"),
+                OcSegment(ChatSwipe.SwitchChats, stringResource(Res.string.settings_swipe_chats_switch), "settings_swipe_chats_next_previous"),
+                OcSegment(ChatSwipe.Off, stringResource(Res.string.settings_swipe_chats_off), "settings_swipe_chats_off"),
+            ),
+            selected = settings.chatSwipe,
+            onSelect = { onEvent(SettingsEvent.ChatSwipeChanged(it)) },
+        )
+        SettingOption.SwipeSensitivity -> ChoiceRow(
+            title = title,
+            subtitle = stringResource(
+                when (settings.swipeSensitivity) {
+                    SwipeSensitivity.Low -> Res.string.settings_swipe_sensitivity_low_sub
+                    SwipeSensitivity.Medium -> Res.string.settings_swipe_sensitivity_medium_sub
+                    SwipeSensitivity.High -> Res.string.settings_swipe_sensitivity_high_sub
+                },
+            ),
+            choices = listOf(
+                OcSegment(SwipeSensitivity.Low, stringResource(Res.string.settings_swipe_sensitivity_low), "settings_swipe_sensitivity_low"),
+                OcSegment(SwipeSensitivity.Medium, stringResource(Res.string.settings_swipe_sensitivity_medium), "settings_swipe_sensitivity_medium"),
+                OcSegment(SwipeSensitivity.High, stringResource(Res.string.settings_swipe_sensitivity_high), "settings_swipe_sensitivity_high"),
+            ),
+            selected = settings.swipeSensitivity,
+            onSelect = { onEvent(SettingsEvent.SwipeSensitivityChanged(it)) },
+        )
         SettingOption.SplitView -> switch(settings.splitView, SettingsEvent::SplitViewChanged)()
-        SettingOption.ListWidth -> {
+        SettingOption.ListWidth -> androidx.compose.foundation.layout.Column(modifier) {
             val fraction = settings.listPaneFraction ?: DEFAULT_LIST_PANE_FRACTION
             OcSliderRow(
                 title = title,
@@ -482,11 +667,59 @@ internal fun SettingOptionControl(option: SettingOption, state: SettingsState, o
                 // 5% steps.
                 steps = ((LIST_PANE_FRACTION_RANGE.endInclusive - LIST_PANE_FRACTION_RANGE.start) * 20).roundToInt() - 1,
                 valueLabel = stringResource(Res.string.settings_list_width_value, (fraction * 100).roundToInt()),
-                modifier = modifier.testTag("settings_list_width_slider"),
+                modifier = Modifier.testTag("settings_list_width_slider"),
+            )
+            // Also changed by dragging the divider; the default follows the window width within bounds.
+            OcButton(
+                text = stringResource(Res.string.settings_list_width_reset),
+                onClick = { onEvent(SettingsEvent.ListPaneFractionChanged(null)) },
+                variant = OcButtonVariant.Secondary,
+                compact = true,
+                enabled = settings.listPaneFraction != null,
+                modifier = Modifier
+                    .align(Alignment.End)
+                    .padding(end = OcSpacing.sm, bottom = OcSpacing.sm)
+                    .testTag("settings_list_width_reset"),
             )
         }
+        SettingOption.UnfoldedLayout -> ChoiceRow(
+            title = title,
+            subtitle = stringResource(
+                when (settings.unfoldedLayout) {
+                    UnfoldedLayout.SideBySide -> Res.string.settings_unfolded_layout_side_sub
+                    UnfoldedLayout.ListPanel -> Res.string.settings_unfolded_layout_panel_sub
+                },
+            ),
+            choices = listOf(
+                OcSegment(UnfoldedLayout.SideBySide, stringResource(Res.string.settings_unfolded_layout_side), "settings_unfolded_layout_side"),
+                OcSegment(UnfoldedLayout.ListPanel, stringResource(Res.string.settings_unfolded_layout_panel), "settings_unfolded_layout_panel"),
+            ),
+            selected = settings.unfoldedLayout,
+            onSelect = { onEvent(SettingsEvent.UnfoldedLayoutChanged(it)) },
+        )
+        SettingOption.UnfoldOpenChat -> ChoiceRow(
+            title = title,
+            subtitle = subtitle,
+            choices = listOf(
+                OcSegment(UnfoldChat.BesideList, stringResource(Res.string.settings_unfold_open_chat_beside), "settings_unfold_open_chat_beside"),
+                OcSegment(UnfoldChat.FullScreen, stringResource(Res.string.settings_unfold_open_chat_full), "settings_unfold_open_chat_full"),
+            ),
+            selected = settings.unfoldOpenChat,
+            onSelect = { onEvent(SettingsEvent.UnfoldOpenChatChanged(it)) },
+        )
+        SettingOption.FoldOpenChat -> ChoiceRow(
+            title = title,
+            subtitle = subtitle,
+            choices = listOf(
+                OcSegment(FoldChat.KeepChat, stringResource(Res.string.settings_fold_open_chat_keep), "settings_fold_open_chat_keep"),
+                OcSegment(FoldChat.ShowList, stringResource(Res.string.settings_fold_open_chat_list), "settings_fold_open_chat_list"),
+            ),
+            selected = settings.foldOpenChat,
+            onSelect = { onEvent(SettingsEvent.FoldOpenChatChanged(it)) },
+        )
         SettingOption.ListHandle -> switch(settings.listPaneHandle, SettingsEvent::ListPaneHandleChanged)()
         SettingOption.BackShowsList -> switch(settings.backShowsList, SettingsEvent::BackShowsListChanged)()
+        SettingOption.ListSwipe -> switch(settings.listSwipe, SettingsEvent::ListSwipeChanged)()
         SettingOption.TerminalKeys -> Row(
             modifier = modifier
                 .fillMaxWidth()
@@ -521,38 +754,48 @@ internal fun SettingOptionControl(option: SettingOption, state: SettingsState, o
         SettingOption.NotifyPermissions -> switch(settings.notifyPermissions, SettingsEvent::NotifyPermissionsChanged)()
         SettingOption.NotifyQuestions -> switch(settings.notifyQuestions, SettingsEvent::NotifyQuestionsChanged)()
         SettingOption.NotifyFinished -> switch(settings.notifyFinished, SettingsEvent::NotifyFinishedChanged)()
-        SettingOption.UpdateNotice -> ChoiceRow(
-            title = title,
-            subtitle = stringResource(
-                when (settings.updateNotice) {
-                    UpdateNoticeStyle.Window -> Res.string.settings_update_notice_window_sub
-                    UpdateNoticeStyle.Banner -> Res.string.settings_update_notice_banner_sub
-                    UpdateNoticeStyle.Off -> Res.string.settings_update_notice_off_sub
-                },
-            ),
-            choices = listOf(
-                OcSegment(UpdateNoticeStyle.Window, stringResource(Res.string.settings_update_notice_window), "settings_update_notice_window"),
-                OcSegment(UpdateNoticeStyle.Banner, stringResource(Res.string.settings_update_notice_banner), "settings_update_notice_banner"),
-                OcSegment(UpdateNoticeStyle.Off, stringResource(Res.string.settings_update_notice_off), "settings_update_notice_off"),
-            ),
-            selected = settings.updateNotice,
-            onSelect = { onEvent(SettingsEvent.UpdateNoticeChanged(it)) },
-        )
+        SettingOption.UpdateNotice -> androidx.compose.foundation.layout.Column(modifier) {
+            ChoiceRow(
+                title = title,
+                subtitle = stringResource(
+                    when (settings.updateNotice) {
+                        UpdateNoticeStyle.Window -> Res.string.settings_update_notice_window_sub
+                        UpdateNoticeStyle.Banner -> Res.string.settings_update_notice_banner_sub
+                        UpdateNoticeStyle.Off -> Res.string.settings_update_notice_off_sub
+                    },
+                ),
+                choices = listOf(
+                    OcSegment(UpdateNoticeStyle.Window, stringResource(Res.string.settings_update_notice_window), "settings_update_notice_window"),
+                    OcSegment(UpdateNoticeStyle.Banner, stringResource(Res.string.settings_update_notice_banner), "settings_update_notice_banner"),
+                    OcSegment(UpdateNoticeStyle.Off, stringResource(Res.string.settings_update_notice_off), "settings_update_notice_off"),
+                ),
+                selected = settings.updateNotice,
+                onSelect = { onEvent(SettingsEvent.UpdateNoticeChanged(it)) },
+            )
+            // Also with Off: that only stops the automatic checks.
+            LocalUpdateCheck.current?.invoke()
+        }
+        SettingOption.WhatsNewButton -> switch(settings.whatsNewButton, SettingsEvent::WhatsNewButtonChanged)()
     }
 }
 
 /** Test tags keep the names the settings list used before the previews. */
 private val SettingOption.tag: String
     get() = when (this) {
+        SettingOption.OpenCodeTheme -> "opencode_theme"
         SettingOption.ShowReasoning -> "show_reasoning"
         SettingOption.GroupThoughts -> "group_thoughts"
         SettingOption.GroupActivity -> "group_activity"
         SettingOption.ExpandTools -> "expand_tools"
         SettingOption.ToolDetails -> "tool_details"
         SettingOption.FullCommands -> "full_commands"
+        SettingOption.ToolMediaSize -> "tool_media_size"
+        SettingOption.AttachedImageSize -> "attached_image_size"
         SettingOption.ShowCost -> "show_cost"
+        SettingOption.WhatsNewButton -> "whats_new_button"
         SettingOption.PermissionsCollapsed -> "permissions_collapsed"
         SettingOption.QuestionsCollapsed -> "questions_collapsed"
+        SettingOption.RunningChips -> "running_chips"
         SettingOption.ConfirmStop -> "confirm_stop"
         SettingOption.FollowRunning -> "follow_running"
         SettingOption.KeepLiveOpen -> "keep_live_open"
@@ -562,6 +805,7 @@ private val SettingOption.tag: String
         SettingOption.LiveReads -> "live_reads"
         SettingOption.LiveOther -> "live_other"
         SettingOption.AgentOutline -> "agent_outline"
+        SettingOption.HideKeyboardAfterSend -> "hide_keyboard_after_send"
         SettingOption.Dictation -> "dictation"
         SettingOption.VoiceMode -> "voice_mode"
         SettingOption.VoiceProvider -> "voice_provider"
@@ -571,11 +815,18 @@ private val SettingOption.tag: String
         SettingOption.VoiceStyle -> "voice_style"
         SettingOption.VoiceHold -> "voice_hold"
         SettingOption.RunningInList -> "running_in_list"
+        SettingOption.UnreadSessions -> "unread_sessions"
+        SettingOption.SessionShortcuts -> "session_shortcuts"
         SettingOption.ShareMenu -> "share_menu"
         SettingOption.SwipeChats -> "swipe_chats"
+        SettingOption.SwipeSensitivity -> "swipe_sensitivity"
         SettingOption.SplitView -> "split_view"
         SettingOption.ListHandle -> "list_handle"
         SettingOption.BackShowsList -> "back_shows_list"
+        SettingOption.UnfoldedLayout -> "unfolded_layout"
+        SettingOption.UnfoldOpenChat -> "unfold_open_chat"
+        SettingOption.FoldOpenChat -> "fold_open_chat"
+        SettingOption.ListSwipe -> "list_swipe"
         SettingOption.TerminalKeyboard -> "terminal_keyboard"
         SettingOption.TerminalFullscreen -> "terminal_fullscreen"
         SettingOption.Notifications -> "notifications"

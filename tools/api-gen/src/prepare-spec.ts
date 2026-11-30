@@ -7,7 +7,7 @@
 const KEEP_TAGS = new Set([
   "server", "location", "agent", "session", "model", "project", "form", "permission",
   "filesystem", "command", "skill", "event", "shell", "worktree", "vcs", "pty", "reference",
-  "provider", "mcp", "config",
+  "provider", "mcp", "config", "integration", "credential",
 ])
 
 /** Config operations used by the app; the rest of the `config` area stays out. */
@@ -164,6 +164,13 @@ export function prepareSpec(spec: any): string {
   mark(spec.paths)
   mark({ $ref: "#/components/schemas/OpenCodeEvent" })
   for (const name of Object.keys(components)) if (!reachable.has(name)) delete components[name]
+
+  // 6. Boolean literal enums (`type: boolean`, `enum: [true]`) make the generator emit
+  //    `enum class X(val value: Boolean)` whose members are initialized with the wire strings
+  //    ("true"), which does not compile. These are flags, not enums: keep a plain boolean.
+  walk(spec, (node) => {
+    if (node.type === "boolean" && Array.isArray(node.enum)) delete node.enum
+  })
 
   return `${discriminated} unions, ${Object.keys(spec.paths).length} paths, ${Object.keys(components).length} schemas`
 }

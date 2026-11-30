@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_j_sessions_bulk_title">Actions groupées sur les sessions</string>
+    <string name="tips_j_sessions_bulk_body">Appuyez longuement sur une session pour la sélectionner, puis touchez d'autres lignes. Épinglez, coupez ou réactivez les notifications, archivez, marquez comme lues ou non lues ou supprimez-les ensemble ; renommez quand une seule est sélectionnée. Retour quitte la sélection. Les marques de non-lu restent sur cet appareil.</string>
+    <string name="tips_j_sessions_bulk_demo">Une session est appuyée longuement ; deux lignes sont sélectionnées et le menu les supprime après une confirmation.</string>
+    <string name="tips_j_hide_keyboard_title">Masquer le clavier après l'envoi</string>
+    <string name="tips_j_hide_keyboard_body">Activez Masquer le clavier après l'envoi dans Paramètres → Champ de message : une fois un message envoyé, le clavier se ferme pour que vous puissiez lire la réponse au fur et à mesure. Touchez le champ de message pour écrire à nouveau. Si l'envoi échoue, le texte et le clavier restent.</string>
+    <string name="tips_j_hide_keyboard_demo">Un prompt est saisi puis envoyé ; le clavier glisse hors de l'écran et la réponse s'affiche en flux sur toute la discussion.</string>
+    <string name="tips_j_hide_keyboard_prompt">Pourquoi la compilation échoue-t-elle ?</string>
+    <string name="tips_j_hide_keyboard_answer">Le test **ParserTest** attend un saut de ligne final. Je l'ai ajouté à `fixtures/input.txt` et la compilation passe à nouveau.</string>
+    <string name="tips_j_ios_demo_title">La démo hors ligne sur iPhone et iPad</string>
+    <string name="tips_j_ios_demo_body">Sur iPhone et iPad aussi, touchez Essayer sans serveur sur l'écran Connexion pour explorer des sessions d'exemple et des réponses scénarisées. Rien ne quitte votre appareil.</string>
+</resources>

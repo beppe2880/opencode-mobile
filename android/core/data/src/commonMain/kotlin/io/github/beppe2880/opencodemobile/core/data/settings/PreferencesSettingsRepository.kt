@@ -2,19 +2,29 @@ package io.github.beppe2880.opencodemobile.core.data.settings
 
 import com.russhwolf.settings.Settings
 import io.github.beppe2880.opencodemobile.core.domain.AppSettings
+import io.github.beppe2880.opencodemobile.core.domain.AttachedImageSize
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderLine
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderStyle
+import io.github.beppe2880.opencodemobile.core.domain.ChatSwipe
+import io.github.beppe2880.opencodemobile.core.domain.FoldChat
 import io.github.beppe2880.opencodemobile.core.domain.HEADER_OPENS_CHOICES
 import io.github.beppe2880.opencodemobile.core.domain.LIVE_INTERVAL_CHOICES
 import io.github.beppe2880.opencodemobile.core.domain.NewChatModel
 import io.github.beppe2880.opencodemobile.core.domain.OUTPUT_LINE_CHOICES
+import io.github.beppe2880.opencodemobile.core.domain.OpenCodeThemeIds
 import io.github.beppe2880.opencodemobile.core.domain.SelectionApply
+import io.github.beppe2880.opencodemobile.core.domain.SessionShortcut
 import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
 import io.github.beppe2880.opencodemobile.core.domain.SettingsStyle
 import io.github.beppe2880.opencodemobile.core.domain.ShareOpens
 import io.github.beppe2880.opencodemobile.core.domain.SttProvider
+import io.github.beppe2880.opencodemobile.core.domain.SwipeSensitivity
 import io.github.beppe2880.opencodemobile.core.domain.TEXT_SCALE_CHOICES
 import io.github.beppe2880.opencodemobile.core.domain.ThemeMode
+import io.github.beppe2880.opencodemobile.core.domain.ToolMediaSize
+import io.github.beppe2880.opencodemobile.core.domain.UnfoldChat
+import io.github.beppe2880.opencodemobile.core.domain.UnfoldedLayout
+import io.github.beppe2880.opencodemobile.core.domain.UnreadSessions
 import io.github.beppe2880.opencodemobile.core.domain.UpdateNoticeStyle
 import io.github.beppe2880.opencodemobile.core.domain.VoiceEngine
 import io.github.beppe2880.opencodemobile.core.domain.VoiceRecordingStyle
@@ -27,8 +37,14 @@ import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
 
-/** Non-sensitive UI preferences. Unknown stored values fall back to [AppSettings] defaults. */
-internal class PreferencesSettingsRepository(private val prefs: Settings) : SettingsRepository {
+/**
+ * Non-sensitive UI preferences. Unknown stored values fall back to [AppSettings] defaults;
+ * [themes] tells the OpenCode themes that still exist.
+ */
+internal class PreferencesSettingsRepository(
+    private val prefs: Settings,
+    private val themes: OpenCodeThemeIds = OpenCodeThemeIds { true },
+) : SettingsRepository {
 
     private val mutex = Mutex()
 
@@ -49,18 +65,31 @@ internal class PreferencesSettingsRepository(private val prefs: Settings) : Sett
         prefs.putBoolean(KEY_LIVE_OTHER, next.liveOther)
         prefs.putBoolean(KEY_FULL_COMMANDS, next.showFullCommands)
         prefs.putBoolean(KEY_TOOL_DETAILS, next.showToolDetails)
+        prefs.putString(KEY_TOOL_MEDIA_SIZE, next.toolMediaSize.name)
+        prefs.putString(KEY_ATTACHED_IMAGE_SIZE, next.attachedImageSize.name)
         prefs.putInt(KEY_OUTPUT_LINES, next.outputPreviewLines)
         prefs.putLong(KEY_LIVE_INTERVAL, next.liveOutputIntervalMs)
         prefs.putBoolean(KEY_KEEP_LIVE_OPEN, next.keepLiveStepsOpen)
         prefs.putFloat(KEY_TEXT_SCALE, next.chatTextScale)
+        val openCodeTheme = next.openCodeTheme
+        if (openCodeTheme == null) prefs.remove(KEY_OPENCODE_THEME) else prefs.putString(KEY_OPENCODE_THEME, openCodeTheme)
+        // Read once into the theme; a choice of None must not bring it back.
+        prefs.remove(KEY_COLORED_MARKDOWN)
         prefs.putBoolean(KEY_SHOW_COST, next.showCost)
         prefs.putString(KEY_HEADER_LINE, next.chatHeaderLine.name)
         prefs.putString(KEY_HEADER_OPENS, next.headerOpens.name)
         prefs.putString(KEY_HEADER_STYLE, next.chatHeaderStyle.name)
-        prefs.putBoolean(KEY_SWIPE_CHATS, next.swipeBetweenChats)
+        prefs.putString(KEY_CHAT_SWIPE, next.chatSwipe.name)
+        // Kept for older versions of the app, which only had the switch.
+        prefs.putBoolean(KEY_SWIPE_CHATS, next.chatSwipe != ChatSwipe.Off)
+        prefs.putString(KEY_SWIPE_SENSITIVITY, next.swipeSensitivity.name)
         prefs.putBoolean(KEY_RUNNING_IN_LIST, next.showRunningWorkInList)
         prefs.putBoolean(KEY_CONFIRM_STOP, next.confirmStopCommand)
+        prefs.putString(KEY_UNREAD_SESSIONS, next.unreadSessions.name)
+        prefs.putString(KEY_SESSION_SHORTCUTS, next.sessionShortcuts.joinToString(",") { it.name })
+        prefs.putBoolean(KEY_RUNNING_CHIPS, next.runningChips)
         prefs.putBoolean(KEY_AGENT_OUTLINE, next.agentColorOutline)
+        prefs.putBoolean(KEY_HIDE_KEYBOARD_AFTER_SEND, next.hideKeyboardAfterSend)
         prefs.putBoolean(KEY_DICTATION, next.dictation)
         prefs.putString(KEY_VOICE_ENGINE, next.voiceEngine.name)
         prefs.putString(KEY_STT_PROVIDER, next.sttProvider.name)
@@ -73,6 +102,7 @@ internal class PreferencesSettingsRepository(private val prefs: Settings) : Sett
         prefs.putString(KEY_VOICE_STYLE, next.voiceRecordingStyle.name)
         prefs.putBoolean(KEY_VOICE_HOLD, next.voiceHoldToRecord)
         prefs.putString(KEY_SELECTION_APPLY, next.selectionApply.name)
+        prefs.putBoolean(KEY_CLOSE_MODEL_PICKER, next.closeModelPickerOnSelect)
         prefs.putString(KEY_NEW_CHAT_MODEL, next.newChatModel.name)
         prefs.putBoolean(KEY_SHARE_MENU, next.showInShareMenu)
         prefs.putString(KEY_SHARE_OPENS, next.shareOpens.name)
@@ -92,11 +122,16 @@ internal class PreferencesSettingsRepository(private val prefs: Settings) : Sett
         prefs.putBoolean(KEY_SPLIT_VIEW, next.splitView)
         prefs.putBoolean(KEY_LIST_PANE_HANDLE, next.listPaneHandle)
         prefs.putBoolean(KEY_BACK_SHOWS_LIST, next.backShowsList)
+        prefs.putString(KEY_UNFOLDED_LAYOUT, next.unfoldedLayout.name)
+        prefs.putString(KEY_UNFOLD_OPEN_CHAT, next.unfoldOpenChat.name)
+        prefs.putString(KEY_FOLD_OPEN_CHAT, next.foldOpenChat.name)
+        prefs.putBoolean(KEY_LIST_SWIPE, next.listSwipe)
         val fraction = next.listPaneFraction
         if (fraction == null) prefs.remove(KEY_LIST_PANE_FRACTION) else prefs.putFloat(KEY_LIST_PANE_FRACTION, fraction)
         prefs.putString(KEY_UPDATE_NOTICE, next.updateNotice.name)
         // Kept for older versions of the app, which only had the switch.
         prefs.putBoolean(KEY_CHECK_UPDATES, next.updateNotice != UpdateNoticeStyle.Off)
+        prefs.putBoolean(KEY_WHATS_NEW_BUTTON, next.whatsNewButton)
         prefs.putBoolean(KEY_EDIT_MARKS, next.showEditMarks)
         prefs.putString(KEY_SETTINGS_STYLE, next.settingsStyle.name)
         val previewFraction = next.settingsPreviewFraction
@@ -117,6 +152,9 @@ internal class PreferencesSettingsRepository(private val prefs: Settings) : Sett
             liveOther = prefs.getBoolean(KEY_LIVE_OTHER, defaults.liveOther),
             showFullCommands = prefs.getBoolean(KEY_FULL_COMMANDS, defaults.showFullCommands),
             showToolDetails = prefs.getBoolean(KEY_TOOL_DETAILS, defaults.showToolDetails),
+            toolMediaSize = ToolMediaSize.entries.firstOrNull { it.name == prefs.getStringOrNull(KEY_TOOL_MEDIA_SIZE) } ?: defaults.toolMediaSize,
+            attachedImageSize = AttachedImageSize.entries.firstOrNull { it.name == prefs.getStringOrNull(KEY_ATTACHED_IMAGE_SIZE) }
+                ?: defaults.attachedImageSize,
             outputPreviewLines = prefs.getInt(KEY_OUTPUT_LINES, defaults.outputPreviewLines)
                 .takeIf { it in OUTPUT_LINE_CHOICES } ?: defaults.outputPreviewLines,
             liveOutputIntervalMs = prefs.getLong(KEY_LIVE_INTERVAL, defaults.liveOutputIntervalMs)
@@ -124,14 +162,28 @@ internal class PreferencesSettingsRepository(private val prefs: Settings) : Sett
             keepLiveStepsOpen = prefs.getBoolean(KEY_KEEP_LIVE_OPEN, defaults.keepLiveStepsOpen),
             chatTextScale = prefs.getFloat(KEY_TEXT_SCALE, defaults.chatTextScale)
                 .takeIf { it in TEXT_SCALE_CHOICES } ?: defaults.chatTextScale,
+            // Before the themes there was a "Colored markdown" switch, which used the OpenCode theme.
+            openCodeTheme = (prefs.getStringOrNull(KEY_OPENCODE_THEME) ?: OPENCODE_THEME.takeIf { prefs.getBoolean(KEY_COLORED_MARKDOWN, false) })
+                ?.takeIf { it in themes },
             showCost = prefs.getBoolean(KEY_SHOW_COST, defaults.showCost),
             chatHeaderLine = ChatHeaderLine.entries.firstOrNull { it.name == prefs.getStringOrNull(KEY_HEADER_LINE) } ?: defaults.chatHeaderLine,
             chatHeaderStyle = ChatHeaderStyle.entries.firstOrNull { it.name == prefs.getStringOrNull(KEY_HEADER_STYLE) } ?: defaults.chatHeaderStyle,
             headerOpens = HEADER_OPENS_CHOICES.firstOrNull { it.name == prefs.getStringOrNull(KEY_HEADER_OPENS) } ?: defaults.headerOpens,
-            swipeBetweenChats = prefs.getBoolean(KEY_SWIPE_CHATS, defaults.swipeBetweenChats),
+            chatSwipe = ChatSwipe.entries.firstOrNull { it.name == prefs.getStringOrNull(KEY_CHAT_SWIPE) }
+                // Before the choice there was a switch: off stays off.
+                ?: if (prefs.getBooleanOrNull(KEY_SWIPE_CHATS) == false) ChatSwipe.Off else defaults.chatSwipe,
+            swipeSensitivity = SwipeSensitivity.entries.firstOrNull { it.name == prefs.getStringOrNull(KEY_SWIPE_SENSITIVITY) }
+                ?: defaults.swipeSensitivity,
             showRunningWorkInList = prefs.getBoolean(KEY_RUNNING_IN_LIST, defaults.showRunningWorkInList),
             confirmStopCommand = prefs.getBoolean(KEY_CONFIRM_STOP, defaults.confirmStopCommand),
+            unreadSessions = UnreadSessions.entries.firstOrNull { it.name == prefs.getStringOrNull(KEY_UNREAD_SESSIONS) }
+                ?: defaults.unreadSessions,
+            sessionShortcuts = prefs.getStringOrNull(KEY_SESSION_SHORTCUTS)?.split(',')
+                ?.mapNotNull { name -> SessionShortcut.entries.firstOrNull { it.name == name } }
+                ?.distinct() ?: defaults.sessionShortcuts,
+            runningChips = prefs.getBoolean(KEY_RUNNING_CHIPS, defaults.runningChips),
             agentColorOutline = prefs.getBoolean(KEY_AGENT_OUTLINE, defaults.agentColorOutline),
+            hideKeyboardAfterSend = prefs.getBoolean(KEY_HIDE_KEYBOARD_AFTER_SEND, defaults.hideKeyboardAfterSend),
             dictation = prefs.getBoolean(KEY_DICTATION, defaults.dictation),
             voiceEngine = VoiceEngine.entries.firstOrNull { it.name == prefs.getStringOrNull(KEY_VOICE_ENGINE) } ?: defaults.voiceEngine,
             sttProvider = SttProvider.entries.firstOrNull { it.name == prefs.getStringOrNull(KEY_STT_PROVIDER) } ?: defaults.sttProvider,
@@ -145,6 +197,7 @@ internal class PreferencesSettingsRepository(private val prefs: Settings) : Sett
             voiceHoldToRecord = prefs.getBoolean(KEY_VOICE_HOLD, defaults.voiceHoldToRecord),
             selectionApply = SelectionApply.entries.firstOrNull { it.name == prefs.getStringOrNull(KEY_SELECTION_APPLY) }
                 ?: defaults.selectionApply,
+            closeModelPickerOnSelect = prefs.getBoolean(KEY_CLOSE_MODEL_PICKER, defaults.closeModelPickerOnSelect),
             newChatModel = NewChatModel.entries.firstOrNull { it.name == prefs.getStringOrNull(KEY_NEW_CHAT_MODEL) }
                 ?: defaults.newChatModel,
             showInShareMenu = prefs.getBoolean(KEY_SHARE_MENU, defaults.showInShareMenu),
@@ -165,7 +218,12 @@ internal class PreferencesSettingsRepository(private val prefs: Settings) : Sett
             updateNotice = UpdateNoticeStyle.entries.firstOrNull { it.name == prefs.getStringOrNull(KEY_UPDATE_NOTICE) }
                 // Before the choice there was a switch: off stays off.
                 ?: if (prefs.getBooleanOrNull(KEY_CHECK_UPDATES) == false) UpdateNoticeStyle.Off else defaults.updateNotice,
+            whatsNewButton = prefs.getBoolean(KEY_WHATS_NEW_BUTTON, defaults.whatsNewButton),
             backShowsList = prefs.getBoolean(KEY_BACK_SHOWS_LIST, defaults.backShowsList),
+            unfoldedLayout = UnfoldedLayout.entries.firstOrNull { it.name == prefs.getStringOrNull(KEY_UNFOLDED_LAYOUT) } ?: defaults.unfoldedLayout,
+            unfoldOpenChat = UnfoldChat.entries.firstOrNull { it.name == prefs.getStringOrNull(KEY_UNFOLD_OPEN_CHAT) } ?: defaults.unfoldOpenChat,
+            foldOpenChat = FoldChat.entries.firstOrNull { it.name == prefs.getStringOrNull(KEY_FOLD_OPEN_CHAT) } ?: defaults.foldOpenChat,
+            listSwipe = prefs.getBoolean(KEY_LIST_SWIPE, defaults.listSwipe),
             showEditMarks = prefs.getBoolean(KEY_EDIT_MARKS, defaults.showEditMarks),
             settingsStyle = SettingsStyle.entries.firstOrNull { it.name == prefs.getStringOrNull(KEY_SETTINGS_STYLE) } ?: defaults.settingsStyle,
             settingsPreviewFraction = prefs.getFloatOrNull(KEY_PREVIEW_FRACTION)?.takeIf { it in 0f..1f },
@@ -192,18 +250,35 @@ internal class PreferencesSettingsRepository(private val prefs: Settings) : Sett
         const val KEY_LIVE_OTHER = "live_other"
         const val KEY_FULL_COMMANDS = "show_full_commands"
         const val KEY_TOOL_DETAILS = "show_tool_details"
+        const val KEY_TOOL_MEDIA_SIZE = "tool_media_size"
+        const val KEY_ATTACHED_IMAGE_SIZE = "attached_image_size"
         const val KEY_OUTPUT_LINES = "output_preview_lines"
         const val KEY_LIVE_INTERVAL = "live_output_interval_ms"
         const val KEY_KEEP_LIVE_OPEN = "keep_live_steps_open"
         const val KEY_TEXT_SCALE = "chat_text_scale"
+        const val KEY_OPENCODE_THEME = "opencode_theme"
+
+        /** The former "Colored markdown" switch; true reads as [OPENCODE_THEME] until a theme is written. */
+        const val KEY_COLORED_MARKDOWN = "colored_markdown"
+
+        /** Id of OpenCode's default theme, the colors of the former switch. */
+        const val OPENCODE_THEME = "opencode"
         const val KEY_SHOW_COST = "show_cost"
         const val KEY_HEADER_LINE = "chat_header_line"
         const val KEY_HEADER_OPENS = "chat_header_opens"
         const val KEY_HEADER_STYLE = "chat_header_style"
+
+        /** The former "Swipe between chats" switch; false reads as [ChatSwipe.Off] until a choice is written. */
         const val KEY_SWIPE_CHATS = "swipe_between_chats"
+        const val KEY_CHAT_SWIPE = "chat_swipe"
+        const val KEY_SWIPE_SENSITIVITY = "swipe_sensitivity"
         const val KEY_RUNNING_IN_LIST = "show_running_work_in_list"
         const val KEY_CONFIRM_STOP = "confirm_stop_command"
+        const val KEY_UNREAD_SESSIONS = "unread_sessions"
+        const val KEY_SESSION_SHORTCUTS = "session_shortcuts"
+        const val KEY_RUNNING_CHIPS = "running_chips"
         const val KEY_AGENT_OUTLINE = "agent_color_outline"
+        const val KEY_HIDE_KEYBOARD_AFTER_SEND = "hide_keyboard_after_send"
         const val KEY_DICTATION = "dictation"
         const val KEY_VOICE_ENGINE = "voice_engine"
         const val KEY_STT_PROVIDER = "stt_provider"
@@ -215,6 +290,7 @@ internal class PreferencesSettingsRepository(private val prefs: Settings) : Sett
         const val KEY_VOICE_STYLE = "voice_recording_style"
         const val KEY_VOICE_HOLD = "voice_hold_to_record"
         const val KEY_SELECTION_APPLY = "selection_apply"
+        const val KEY_CLOSE_MODEL_PICKER = "close_model_picker_on_select"
         const val KEY_NEW_CHAT_MODEL = "new_chat_model"
         const val KEY_SHARE_MENU = "show_in_share_menu"
         const val KEY_SHARE_OPENS = "share_opens"
@@ -235,7 +311,12 @@ internal class PreferencesSettingsRepository(private val prefs: Settings) : Sett
         const val KEY_LIST_PANE_HANDLE = "list_pane_handle"
         const val KEY_CHECK_UPDATES = "check_for_updates"
         const val KEY_UPDATE_NOTICE = "update_notice"
+        const val KEY_WHATS_NEW_BUTTON = "whats_new_button"
         const val KEY_BACK_SHOWS_LIST = "back_shows_list"
+        const val KEY_UNFOLDED_LAYOUT = "unfolded_layout"
+        const val KEY_UNFOLD_OPEN_CHAT = "unfold_open_chat"
+        const val KEY_FOLD_OPEN_CHAT = "fold_open_chat"
+        const val KEY_LIST_SWIPE = "list_swipe"
         const val KEY_EDIT_MARKS = "settings_edit_marks"
         const val KEY_SETTINGS_STYLE = "settings_style"
         const val KEY_PREVIEW_FRACTION = "settings_preview_fraction"

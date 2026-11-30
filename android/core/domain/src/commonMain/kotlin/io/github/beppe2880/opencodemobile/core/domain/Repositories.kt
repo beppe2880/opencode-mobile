@@ -1,6 +1,8 @@
 package io.github.beppe2880.opencodemobile.core.domain
 
+import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -13,7 +15,7 @@ import kotlinx.coroutines.flow.StateFlow
 
 sealed class OpenCodeError(message: String, cause: Throwable? = null) : Exception(message, cause) {
     /** Credentials rejected (HTTP 401). */
-    class Unauthorized(message: String = "Authentication failed") : OpenCodeError(message)
+    class Unauthorized(message: String = "Authentication failed", val httpStatus: Int? = null) : OpenCodeError(message)
 
     /** Server could not be reached (DNS, refused, timeout, TLS). */
     class Unreachable(message: String, cause: Throwable? = null) : OpenCodeError(message, cause)
@@ -21,7 +23,7 @@ sealed class OpenCodeError(message: String, cause: Throwable? = null) : Exceptio
     /** Pairing code expired, already used or invalid. */
     class PairingFailed(message: String) : OpenCodeError(message)
 
-    class NotFound(message: String) : OpenCodeError(message)
+    class NotFound(message: String, val httpStatus: Int? = null) : OpenCodeError(message)
 
     /** Any other HTTP or decoding failure. [tag] is the server `_tag` when present. */
     class Server(val status: Int, val tag: String?, message: String) : OpenCodeError(message)
@@ -74,8 +76,24 @@ interface EventRepository {
 }
 
 interface SessionRepository {
-    /** Root sessions (no parent), newest first. [search] filters by title on the server. */
-    suspend fun list(search: String? = null, directory: String? = null, limit: Int = 100): Result<List<Session>>
+    /**
+     * Root sessions (no parent), newest first. [search] filters by title on the server.
+     * [archived] true lists only archived sessions, false only active ones, null lets the server decide.
+     */
+    suspend fun list(search: String? = null, directory: String? = null, limit: Int = 100, archived: Boolean? = null): Result<List<Session>>
+
+    /**
+     * Like [list], but follows the server's cursor until [notBefore] (epoch millis) is passed or
+     * [limit] sessions are read, so a date range is filled on a large history too. Servers that do
+     * not paginate return a single page, like [list].
+     */
+    suspend fun listUntil(
+        search: String? = null,
+        directory: String? = null,
+        limit: Int = 100,
+        archived: Boolean? = null,
+        notBefore: Long,
+    ): Result<List<Session>> = list(search, directory, limit, archived)
 
     /** IDs of sessions currently executing. */
     suspend fun active(): Result<Set<String>>
@@ -85,11 +103,34 @@ interface SessionRepository {
     suspend fun rename(sessionId: String, title: String): Result<Unit>
     suspend fun delete(sessionId: String): Result<Unit>
 
+    /** Archives the session (hidden from the default list) or restores it. */
+    suspend fun setArchived(sessionId: String, archived: Boolean): Result<Unit> =
+        Result.failure(OpenCodeError.NotFound("Archiving is not available"))
+
+    /**
+     * Whether the server supports archiving. Servers before OpenCode 2.1.0 accept the update but
+     * ignore `archived`, so the app offers neither the action nor the archived filter there.
+     */
+    suspend fun archiveSupported(): Boolean = true
+
+    /**
+     * Reports [idleAt] (the session's `idle` watermark) as seen. The server moves `viewed` forward
+     * only, and accepts an idle it already knows; an older value is ignored.
+     */
+    suspend fun markViewed(sessionId: String, idleAt: Long): Result<Unit> =
+        Result.failure(OpenCodeError.NotFound("Viewing is not available"))
+
     /**
      * Copies the session into a new root session ("… (fork #n)"): the history before
      * [beforeMessageId], or all of it when null. The original is left untouched.
      */
     suspend fun fork(sessionId: String, beforeMessageId: String? = null): Result<Session>
+
+    /** Complete projected transcript, not just the locally loaded page; no inline images. */
+    suspend fun export(sessionId: String, onProgress: suspend (SessionExportProgress) -> Unit = {}): Result<List<Message>>
+
+    /** Native OpenCode export document (`info` and `messages`), including original metadata. */
+    suspend fun exportJson(sessionId: String, onProgress: suspend (SessionExportProgress) -> Unit = {}): Result<String>
 
     suspend fun projects(): Result<List<Project>>
 
@@ -123,6 +164,69 @@ interface DraftRepository {
     fun save(sessionId: String, text: String)
 }
 
+/**
+ * Sessions pinned to the top of the session list. The server has no such flag: pins are kept on
+ * the device, separately for each saved server, and every call is about the active one.
+ */
+interface PinnedSessionRepository {
+    /** Emits after each [setPinned] that changed something; screens showing pins read [pinned] again. */
+    val changes: Flow<Unit>
+
+    /** IDs of the sessions pinned on the active server. */
+    fun pinned(): Set<String>
+
+    /** Unpinning is also how the pin of a deleted session is forgotten. */
+    fun setPinned(sessionId: String, pinned: Boolean)
+}
+
+/** Pins kept in memory only, for the offline demo and tests. */
+class InMemoryPinnedSessions(initial: Set<String> = emptySet()) : PinnedSessionRepository {
+    private val ids = MutableStateFlow(initial)
+    private val changed = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+    override val changes: Flow<Unit> = changed
+
+    override fun pinned(): Set<String> = ids.value
+
+    override fun setPinned(sessionId: String, pinned: Boolean) {
+        val next = if (pinned) ids.value + sessionId else ids.value - sessionId
+        if (next == ids.value) return
+        ids.value = next
+        changed.tryEmit(Unit)
+    }
+}
+
+/**
+ * Sessions marked unread by hand. The server only moves its `viewed` watermark forward, so an
+ * unread mark is kept on the device, separately for each saved server, and every call is about the
+ * active one. Opening the session or marking it read clears its mark.
+ */
+interface UnreadSessionRepository {
+    /** Emits after each [setUnread] that changed something; screens showing unread marks read [unread] again. */
+    val changes: Flow<Unit>
+
+    /** IDs of the sessions marked unread on the active server. */
+    fun unread(): Set<String>
+
+    /** Marks a session unread (true) or clears its mark (false). */
+    fun setUnread(sessionId: String, unread: Boolean)
+}
+
+/** Unread marks kept in memory only, for the offline demo and tests. */
+class InMemoryUnreadSessions(initial: Set<String> = emptySet()) : UnreadSessionRepository {
+    private val ids = MutableStateFlow(initial)
+    private val changed = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+    override val changes: Flow<Unit> = changed
+
+    override fun unread(): Set<String> = ids.value
+
+    override fun setUnread(sessionId: String, unread: Boolean) {
+        val next = if (unread) ids.value + sessionId else ids.value - sessionId
+        if (next == ids.value) return
+        ids.value = next
+        changed.tryEmit(Unit)
+    }
+}
+
 /** Models this device sent prompts with on the active server, kept on the device. */
 interface RecentModelRepository {
     /** Most recently used first, at most [RECENT_MODELS]. */
@@ -131,6 +235,20 @@ interface RecentModelRepository {
     /** A prompt was sent with [model]: it moves to the front. */
     fun used(model: ModelRef)
 }
+
+interface FolderPreferences {
+    /** Project directories hidden on this device for [serverId]. */
+    fun hiddenDirectories(serverId: String): Set<String>
+    fun setDirectoryHidden(serverId: String, directory: String, hidden: Boolean)
+
+    /** Folders last picked in the folder browser for [serverId], most recent first, at most [RECENT_FOLDERS]. */
+    fun recentFolders(serverId: String): List<String>
+
+    /** [path] moves to the front; duplicates removed; list capped at [RECENT_FOLDERS]. */
+    fun folderPicked(serverId: String, path: String)
+}
+
+const val RECENT_FOLDERS = 5
 
 enum class PromptDelivery { Steer, Queue }
 
@@ -154,6 +272,10 @@ interface McpRepository {
 }
 
 interface ChatRepository {
+    /** One-shot text without editing history. [serverId] pins requests that outlive screen/server navigation. */
+    suspend fun generate(sessionId: String, prompt: String, serverId: String? = null): Result<String> =
+        Result.failure(OpenCodeError.NotFound("Side questions are not available"))
+
     /**
      * Transcript, oldest first. System instructions are omitted; [Message.Idle] and
      * [Message.Synthetic] are kept as turn boundaries and are not rendered.
@@ -178,6 +300,16 @@ interface ChatRepository {
      * referenced by path) keeps its place as a null.
      */
     suspend fun messageImages(sessionId: String, messageId: String): Result<List<String?>> = Result.success(emptyList())
+
+    /**
+     * The content of the files tool call [callId] of [messageId] returned, as `data:` URIs, one
+     * entry per [Part.Tool.files] in order. Inline content is fetched again with its message;
+     * images referenced by server path (absolute, `file://` or relative to [directory]) are read
+     * through the file API. An entry is null when its content is not available (another type, a
+     * web URL, too large or unreadable).
+     */
+    suspend fun toolFileData(sessionId: String, directory: String, messageId: String, callId: String): Result<List<String?>> =
+        Result.success(emptyList())
 
     /** Stores the last [lastMessages] of sessions not cached yet so they open instantly. Never fails. */
     suspend fun prefetch(sessionIds: List<String>, lastMessages: Int = 2) {}
@@ -283,6 +415,9 @@ interface ChatRepository {
 }
 
 interface CatalogRepository {
+    /** Drop cached models after provider connection, including other folders on this server. */
+    fun invalidateModels(serverId: String) {}
+
     /** Agents available in [directory]; hidden and subagent-only agents are included and flagged. */
     suspend fun agents(directory: String?): Result<List<Agent>>
 
@@ -300,6 +435,9 @@ interface CatalogRepository {
 
     /** Project files matching [query], as paths relative to [directory]. */
     suspend fun findFiles(directory: String, query: String): Result<List<String>> = Result.success(emptyList())
+
+    /** Child folders of [path] (absolute) on the server's machine; null lists the server's own folder. */
+    suspend fun listFolders(path: String?): Result<FolderListing> = Result.success(FolderListing("/", null, emptyList()))
 }
 
 enum class ThemeMode { System, Light, Dark }
@@ -311,6 +449,33 @@ enum class SelectionApply {
 
     /** Sent to the session as soon as it is picked. */
     Immediately,
+}
+
+/** A configurable slot for one action or a pair of opposite actions in selection mode. */
+enum class SessionShortcut {
+    Pin,
+    Read,
+    Mute,
+    Archive,
+    Rename,
+    Delete,
+    ;
+
+    companion object {
+        val defaults = listOf(Pin, Read)
+    }
+}
+
+/** How the session list shows sessions whose latest turn the user has not viewed. */
+enum class UnreadSessions {
+    /** No unread dots, no Unread group and no read filter. */
+    Off,
+
+    /** A dot next to the time; the sessions stay in their day. */
+    Dot,
+
+    /** The dot, and the unread sessions grouped above the days. */
+    DotAndGroup,
 }
 
 /** The model a new chat starts with when none is picked. */
@@ -330,6 +495,64 @@ enum class ChatHeaderLine { FolderBranchFiles, BranchFiles, Folder }
 
 /** Icons before the folder, branch and count; or the same as short ("4 files") or full words ("4 files changed"). */
 enum class ChatHeaderStyle { Icons, Short, Full }
+
+/**
+ * How big images a tool returned (a screenshot the agent read) show under their tool row:
+ * [Hidden] keeps only the file chip, which still opens the image.
+ */
+enum class ToolMediaSize { Hidden, Small, Medium, Large }
+
+/**
+ * How big the images attached to a prompt show above its bubble: [Thumbnails] is a row of small
+ * squares; [Small], [Medium] and [Large] are as big as the same [ToolMediaSize].
+ */
+enum class AttachedImageSize { Thumbnails, Small, Medium, Large }
+
+/** What a horizontal swipe in a chat does. */
+enum class ChatSwipe {
+    /** Left or right opens the next or previous session of the list. */
+    SwitchChats,
+
+    /** Left to right opens the session list in a drawer over the chat (narrow windows only). */
+    SessionDrawer,
+
+    /** Nothing. */
+    Off,
+}
+
+/** How a wide window (an unfolded foldable, a tablet) shows the session list and the open chat. */
+enum class UnfoldedLayout {
+    /** The list beside the chat. */
+    SideBySide,
+
+    /** The chat full screen, as on phones; the list opens over it in a panel. */
+    ListPanel,
+}
+
+/** What a chat open full screen does when the window becomes wide (a foldable unfolded). */
+enum class UnfoldChat {
+    /** It moves beside the session list. */
+    BesideList,
+
+    /** It stays full screen above the list. */
+    FullScreen,
+}
+
+/** What the chat open beside the list does when the window becomes narrow (a foldable folded). */
+enum class FoldChat {
+    /** It stays open, full screen. */
+    KeepChat,
+
+    /** The session list shows; the chat closes. */
+    ShowList,
+}
+
+/**
+ * How easily the chat's swipe pulls the chat list ([ChatSwipe.SessionDrawer]) open or closed:
+ * [High] starts sooner and settles after a shorter drag or slower fling, [Low] needs a longer,
+ * clearly horizontal drag. [Medium] is the original behaviour.
+ */
+enum class SwipeSensitivity { Low, Medium, High }
 
 /** Scopes the chat header line can open. */
 val HEADER_OPENS_CHOICES = listOf(ChangesScope.Folder, ChangesScope.Session)
@@ -365,10 +588,19 @@ data class AppSettings(
     val keepLiveStepsOpen: Boolean = false,
     /** Text size of the chat transcript relative to the system one; one of [TEXT_SCALE_CHOICES]. */
     val chatTextScale: Float = 1f,
+    /**
+     * Id of the OpenCode terminal theme the app takes its colors from (markdown included); null
+     * keeps the app's own colors. One of [OpenCodeThemeIds].
+     */
+    val openCodeTheme: String? = null,
     /** Opening a tool group shows each tool's output or diff, not only its name. */
     val showToolDetails: Boolean = true,
     /** Long commands and paths in tool rows wrap instead of being cut to one line. */
     val showFullCommands: Boolean = false,
+    /** How big images read by the agent show under their tool row. */
+    val toolMediaSize: ToolMediaSize = ToolMediaSize.Medium,
+    /** How big the images attached to a prompt show above its bubble; by default as big as [toolMediaSize]. */
+    val attachedImageSize: AttachedImageSize = AttachedImageSize.Medium,
     /** Cost of each turn in the turn footer. */
     val showCost: Boolean = true,
     /** What the line under the chat title shows. */
@@ -381,10 +613,20 @@ data class AppSettings(
     val showRunningWorkInList: Boolean = true,
     /** Stopping a background command from the Running sheet asks first. */
     val confirmStopCommand: Boolean = true,
-    /** Horizontal swipes in a chat open the previous or next session of the list. */
-    val swipeBetweenChats: Boolean = true,
+    /** How the session list marks and groups unread sessions. */
+    val unreadSessions: UnreadSessions = UnreadSessions.DotAndGroup,
+    /** Preferred selection toolbar slots in priority order; empty keeps all actions in the menu. */
+    val sessionShortcuts: List<SessionShortcut> = SessionShortcut.defaults,
+    /** Chips above the composer count the running shells and subagents, and open them. */
+    val runningChips: Boolean = true,
+    /** What a horizontal swipe in a chat does. */
+    val chatSwipe: ChatSwipe = ChatSwipe.SessionDrawer,
+    /** With [ChatSwipe.SessionDrawer]: how easily the swipe opens and closes the chat list. */
+    val swipeSensitivity: SwipeSensitivity = SwipeSensitivity.Medium,
     /** The composer outline takes the selected agent's color. */
     val agentColorOutline: Boolean = true,
+    /** Once a message is sent, the keyboard closes and the message box loses the focus, leaving the transcript the whole screen. */
+    val hideKeyboardAfterSend: Boolean = false,
     /** A microphone button in the composer dictates through the system speech recognizer. */
     val dictation: Boolean = true,
     /** With [dictation]: what turns the voice into text. */
@@ -395,14 +637,19 @@ data class AppSettings(
     val sttModels: Map<SttProvider, String> = emptyMap(),
     /** Address of the [SttProvider.Custom] server, e.g. `http://192.168.1.10:8000/v1`. */
     val sttBaseUrl: String = "",
-    /** With [VoiceEngine.Cloud]: the app language is sent as the language of the audio, otherwise the provider detects it. */
-    val sttLanguageHint: Boolean = true,
+    /**
+     * With [VoiceEngine.Cloud]: the app language is sent as the language of the audio, otherwise the provider detects it.
+     * Off by default: some providers translate speech in another language into the hinted one.
+     */
+    val sttLanguageHint: Boolean = false,
     /** With [VoiceEngine.Cloud]: how the message box shows the recording. */
     val voiceRecordingStyle: VoiceRecordingStyle = VoiceRecordingStyle.Waveform,
     /** With [VoiceEngine.Cloud]: holding the microphone records, releasing transcribes, sliding away cancels. */
     val voiceHoldToRecord: Boolean = false,
     /** When agent and model changes in a chat reach the server. */
     val selectionApply: SelectionApply = SelectionApply.NextMessage,
+    /** Close the chat's model picker on a model tap; otherwise keep it open for reasoning. */
+    val closeModelPickerOnSelect: Boolean = true,
     /** The model a new chat starts with. */
     val newChatModel: NewChatModel = NewChatModel.LastUsed,
     /** Other apps can share text, links and images to OpenCode (Android share menu). */
@@ -450,8 +697,21 @@ data class AppSettings(
      * most once a day, unless [UpdateNoticeStyle.Off].
      */
     val updateNotice: UpdateNoticeStyle = UpdateNoticeStyle.Window,
+    /** The "Tips & new features" button above the session list; off hides it for good. */
+    val whatsNewButton: Boolean = true,
     /** With [listPaneHandle]: Back shows a hidden session list again instead of leaving the app. */
     val backShowsList: Boolean = true,
+    /** With [splitView]: whether wide windows put the list beside the chat or in a panel over it. */
+    val unfoldedLayout: UnfoldedLayout = UnfoldedLayout.SideBySide,
+    /** With the list beside the chat: what a chat open full screen does when the window widens. */
+    val unfoldOpenChat: UnfoldChat = UnfoldChat.BesideList,
+    /** With the list beside the chat: what the chat beside it does when the window narrows. */
+    val foldOpenChat: FoldChat = FoldChat.KeepChat,
+    /**
+     * With [splitView], on wide windows: a swipe on the chat hides and shows the session list
+     * (beside it, or its panel), whatever [chatSwipe] chooses.
+     */
+    val listSwipe: Boolean = true,
     /** The previews in Settings outline the parts that can be tapped and mark them with a pencil. */
     val showEditMarks: Boolean = true,
     /** How Settings opens: the classic list or the previews of each group. */
@@ -460,11 +720,22 @@ data class AppSettings(
     val settingsPreviewFraction: Float? = null,
 )
 
+/** Wide windows show the session list beside the chat: [AppSettings.splitView] with [UnfoldedLayout.SideBySide]. */
+val AppSettings.listBesideChat: Boolean get() = splitView && unfoldedLayout == UnfoldedLayout.SideBySide
+
 /** Share of the window width the session list can be given from Settings. */
 val LIST_PANE_FRACTION_RANGE = 0.25f..0.6f
 
 /** Share of the window width taken by the session list until it is changed. */
 const val DEFAULT_LIST_PANE_FRACTION = 0.4f
+
+/**
+ * The OpenCode themes this build ships, by id (the catalog lives in `core:ui`): a stored id of a
+ * removed theme reads as none.
+ */
+fun interface OpenCodeThemeIds {
+    operator fun contains(id: String): Boolean
+}
 
 interface SettingsRepository {
     val settings: StateFlow<AppSettings>

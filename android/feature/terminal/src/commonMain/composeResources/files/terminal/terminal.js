@@ -5,12 +5,73 @@
 
   const bridge = window.OcTerminal;
   const SHIFT = 1, ALT = 2, CTRL = 4;
+  // OpenCode's PTY creation defaults (packages/opencode/src/pty/index.ts).
+  const INITIAL_SIZE = { cols: 80, rows: 24 };
   let term = null;
   let fit = null;
+  let selection = null;
   // Until the replayed output has been parsed, the terminal's answers to old queries are dropped.
   let live = false;
+  let liveEpoch = 0;
+  let hasOutput = false;
+  let fitPending = false;
   // Modifiers armed or locked on the key bar; they apply to the next key typed on the keyboard.
   let modifiers = 0;
+  // Writes are parsed asynchronously. Replaying a resize must wait for all text
+  // before it, and later text must wait for that resize.
+  const pending = [];
+  let parsing = false;
+
+  function enqueue(action) {
+    pending.push(action);
+    if (!parsing) drain();
+  }
+
+  function drain() {
+    const action = pending.shift();
+    parsing = !!action;
+    if (action) action(drain);
+  }
+
+  function write(data) {
+    enqueue((done) => term.write(data, () => {
+      hasOutput ||= data.length > 0;
+      fitIfReady();
+      done();
+    }));
+  }
+
+  // A shell draws its first prompt in several chunks (zsh: PROMPT_SP, then the prompt).
+  // Fitting between them parses the rest at the new width while the shell still lays
+  // it out for the old one, which leaves a ghost row. Fit once output pauses instead.
+  const SETTLE_MS = 120, MAX_SETTLE_MS = 1000;
+  let settleTimer = null, deadlineTimer = null;
+
+  function cancelFit() {
+    clearTimeout(settleTimer);
+    clearTimeout(deadlineTimer);
+    settleTimer = deadlineTimer = null;
+  }
+
+  function fitIfReady() {
+    // A newly spawned shell can connect with an empty replay before drawing its
+    // first prompt. Keep parsing at the server size until that output arrives too.
+    if (!live || !fitPending || !hasOutput) return;
+    const epoch = liveEpoch;
+    const fitNow = () => enqueue((done) => {
+      if (live && fitPending && epoch === liveEpoch) {
+        cancelFit();
+        fitPending = false;
+        fit.fit();
+        bridge.resize(term.cols, term.rows);
+      }
+      done();
+    });
+    clearTimeout(settleTimer);
+    settleTimer = setTimeout(fitNow, SETTLE_MS);
+    // Output that never pauses must not keep the phone at the server size.
+    deadlineTimer ??= setTimeout(fitNow, MAX_SETTLE_MS);
+  }
 
   function send(data) {
     if (live && data.length > 0) bridge.input(data);
@@ -69,21 +130,41 @@
   // Upstream fixes touch scrolling in 6.1 (https://github.com/xtermjs/xterm.js/issues/5489);
   // remove this when upgrading, or the two would handle the same swipe.
   function bindTouchScroll() {
+    const root = term.element;
     const screen = term.element.querySelector(".xterm-screen");
     let gesture = null;
     let suppressClick = false;
+    // On Android/Linux xterm mirrors its selected word into the hidden input
+    // for copying. Opening the IME resizes xterm and can clear its selection
+    // without clearing this mirror. Recognize the selected input range itself,
+    // independently of term.hasSelection(), including partially selected text.
+    const hasNativeSelection = () => {
+      const text = window.getSelection()?.toString();
+      const input = term.textarea;
+      return !!text && !(input && document.activeElement === input &&
+        input.value.slice(input.selectionStart, input.selectionEnd) === text);
+    };
     const canScroll = () => term.buffer.active.type === "normal" &&
       term.buffer.active.baseY > 0 && term.modes.mouseTrackingMode === "none" &&
-      !term.hasSelection() && !window.getSelection()?.toString();
+      !hasNativeSelection();
 
-    screen.addEventListener("touchstart", (event) => {
+    // The selection controller registers first and can stop a touch before it
+    // reaches the root listeners below; the document still sees every touch, so
+    // a gesture from an earlier touch can never drive this one.
+    document.addEventListener("touchstart", () => {
+      gesture = null;
+      suppressClick = false;
+    }, { passive: true, capture: true });
+    // Capture on the root: when the IME is open the touch target can be xterm's
+    // editable helper or its scrollable wrapper, not just the rendered screen.
+    root.addEventListener("touchstart", (event) => {
       gesture = null;
       suppressClick = false;
       if (event.touches.length !== 1 || !canScroll()) return;
       const touch = event.touches[0];
       gesture = { id: touch.identifier, x: touch.clientX, y: touch.clientY, lastY: touch.clientY, remainder: 0, scrolling: false };
-    }, { passive: true });
-    screen.addEventListener("touchmove", (event) => {
+    }, { passive: true, capture: true });
+    root.addEventListener("touchmove", (event) => {
       if (!gesture) return;
       if (event.touches.length !== 1 || !canScroll()) { gesture = null; return; }
       const touch = event.touches[0];
@@ -94,6 +175,13 @@
         if (Math.max(dx, dy) < 8) return;
         if (dx >= dy) { gesture = null; return; }
         gesture.scrolling = true;
+        // A word selected by a previous double tap must not disable history
+        // scrolling forever. Native selection handles are still left alone.
+        if (term.hasSelection()) term.clearSelection();
+        const input = term.textarea;
+        if (input && document.activeElement === input && input.selectionStart !== input.selectionEnd) {
+          input.setSelectionRange(input.selectionEnd, input.selectionEnd);
+        }
       }
       const rowHeight = screen.getBoundingClientRect().height / term.rows;
       if (!(rowHeight > 0)) { gesture = null; return; }
@@ -106,18 +194,21 @@
         term.scrollLines(rows);
         gesture.remainder -= rows;
       }
-    }, { passive: false });
+    }, { passive: false, capture: true });
     for (const type of ["touchend", "touchcancel", "contextmenu"]) {
-      screen.addEventListener(type, () => { gesture = null; }, { passive: true });
+      root.addEventListener(type, () => { gesture = null; }, { passive: true, capture: true });
     }
     // Some WebViews synthesize a click after a drag; do not focus the input or open the IME.
-    screen.addEventListener("click", (event) => {
+    const suppressTouchMouse = (event) => {
       if (!suppressClick || event.pointerType === "mouse" || event.detail === 0 ||
           event.sourceCapabilities?.firesTouchEvents === false) return;
-      suppressClick = false;
+      if (event.type === "click") suppressClick = false;
       event.preventDefault();
       event.stopImmediatePropagation();
-    }, true);
+    };
+    // xterm focuses on mousedown, before our click handler gets a chance to run.
+    root.addEventListener("mousedown", suppressTouchMouse, true);
+    root.addEventListener("click", suppressTouchMouse, true);
   }
 
   // Applies the key bar modifiers to one typed character, then sends it.
@@ -158,11 +249,33 @@
   }
 
   window.oc = {
-    write(data) { term.write(data); },
+    write,
+    restore(data, sizes) {
+      let offset = 0;
+      for (const [at, cols, rows] of sizes) {
+        write(data.slice(offset, at));
+        enqueue((done) => { term.resize(cols, rows); done(); });
+        offset = at;
+      }
+      write(data.slice(offset));
+    },
+    // A shell that was already running drew its output for the phone: parse its
+    // replay at the current size, not at the server's initial one.
+    fitBeforeReplay() {
+      enqueue((done) => { fit.fit(); done(); });
+    },
     setLive(value) {
+      const epoch = ++liveEpoch;
+      cancelFit();
       if (!value) { live = false; return; }
       // Runs once everything written so far has been parsed.
-      term.write("", () => { live = true; });
+      enqueue((done) => term.write("", () => {
+        if (epoch !== liveEpoch) { done(); return; }
+        live = true;
+        fitPending = true;
+        fitIfReady();
+        done();
+      }));
     },
     setModifiers(mask) { modifiers = mask; },
     key(id, mask) {
@@ -174,8 +287,26 @@
       send(withModifiers(String.fromCodePoint(codePoint), mask));
     },
     paste(text) { term.paste(text); },
-    reset() { term.reset(); },
+    reset() {
+      selection.clear();
+      live = false;
+      ++liveEpoch;
+      cancelFit();
+      enqueue((done) => {
+        hasOutput = false;
+        fitPending = false;
+        term.reset();
+        term.resize(INITIAL_SIZE.cols, INITIAL_SIZE.rows);
+        done();
+      });
+    },
     focus() { term.focus(); },
+    selectionLabels(start, end, position) { selection.labels(start, end, position); },
+    keyboardVisible(value) { selection.keyboardVisible(value); },
+    toggleSelectionMode() { selection.arm(); },
+    selectAll() { selection.all(); },
+    copySelection() { selection.copy(); },
+    clearSelection() { selection.clear(); },
     theme(theme) {
       term.options.theme = theme;
       document.body.style.background = theme.background;
@@ -194,6 +325,7 @@
       // The system monospace font is a fine fallback.
     }
     term = new Terminal({
+      ...INITIAL_SIZE,
       fontFamily,
       fontSize: 13,
       scrollback: 5000,
@@ -204,15 +336,26 @@
     fit = new FitAddon.FitAddon();
     term.loadAddon(fit);
     term.open(document.getElementById("terminal"));
+    // Selection must register first: its capture listeners own handle drags and
+    // selection-dismiss gestures before the ordinary touch-scroll handler runs.
+    selection = window.OcTouchSelection(term, bridge);
     bindTouchScroll();
     bindImeInput();
     term.onData(typed);
-    term.onResize(({ cols, rows }) => bridge.resize(cols, rows));
+    term.onResize(({ cols, rows }) => { if (live) bridge.resize(cols, rows); });
     // A tap is the user gesture that lets the focus open the soft keyboard.
     document.getElementById("terminal").addEventListener("click", () => term.focus());
-    new ResizeObserver(() => fit.fit()).observe(document.getElementById("terminal"));
-    fit.fit();
-    bridge.resize(term.cols, term.rows);
+    // Parse the initial replay at INITIAL_SIZE,
+    // then fit and notify the shell together in setLive. Fitting before replay
+    // wraps the prompt differently from readline's redraw and leaves ghost rows.
+    new ResizeObserver(() => {
+      if (!live || fitPending) return;
+      const epoch = liveEpoch;
+      enqueue((done) => {
+        if (live && epoch === liveEpoch) fit.fit();
+        done();
+      });
+    }).observe(document.getElementById("terminal"));
     bridge.ready();
   }
 

@@ -31,6 +31,7 @@
     <string name="oc_area_live">실시간 활동</string>
     <string name="oc_area_composer">메시지 상자</string>
     <string name="oc_area_sessions">세션</string>
+    <string name="oc_area_large_screens">폴더블 및 대형 화면</string>
     <string name="oc_area_terminal">터미널</string>
     <string name="oc_area_notifications">알림</string>
     <string name="oc_area_updates">업데이트</string>
@@ -59,7 +60,7 @@
     <string name="oc_part_voice">음성 입력</string>
     <string name="oc_part_new_chat">새 채팅</string>
     <string name="oc_part_session_rows">세션 행</string>
-    <string name="oc_part_swipe">스와이프로 채팅 전환</string>
+    <string name="oc_part_swipe">채팅에서 스와이프</string>
     <string name="oc_part_split">채팅 옆 목록</string>
     <string name="oc_part_key_bar">키 바</string>
     <string name="oc_part_keyboard">키보드</string>
@@ -80,4 +81,5 @@
     </plurals>
     <string name="oc_share_nothing">공유할 항목이 없습니다: OpenCode는 텍스트, 링크, 이미지를 받습니다</string>
     <string name="oc_shared_truncated">텍스트가 너무 길어 줄였습니다</string>
+    <string name="oc_models_done">완료</string>
 </resources>

@@ -1,13 +1,16 @@
 package io.github.beppe2880.opencodemobile.widget
 
 import io.github.beppe2880.opencodemobile.core.domain.CredentialKind
+import io.github.beppe2880.opencodemobile.core.domain.InMemoryMutedSessions
 import io.github.beppe2880.opencodemobile.core.domain.ModelRef
+import io.github.beppe2880.opencodemobile.core.domain.MutedSessionRepository
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
 import io.github.beppe2880.opencodemobile.core.domain.Project
 import io.github.beppe2880.opencodemobile.core.domain.ServerInfo
 import io.github.beppe2880.opencodemobile.core.domain.ServerProfile
 import io.github.beppe2880.opencodemobile.core.domain.ServerRepository
 import io.github.beppe2880.opencodemobile.core.domain.Session
+import io.github.beppe2880.opencodemobile.core.domain.SessionExportProgress
 import io.github.beppe2880.opencodemobile.core.domain.SessionRepository
 import io.github.beppe2880.opencodemobile.core.domain.TokenUsage
 import kotlinx.coroutines.awaitCancellation
@@ -20,7 +23,33 @@ class WidgetLoaderTest {
 
     private val servers = FakeServers()
     private val sessions = FakeSessions()
-    private val loader = WidgetLoader(servers, sessions, timeoutMillis = 1_000)
+    private val mutes = InMemoryMutedSessions()
+    private val loader = WidgetLoader(servers, sessions, timeoutMillis = 1_000, mutes = mutes)
+
+    @Test
+    fun `muted sessions stay listed but do not contribute to the running count`() = runTest {
+        sessions.remote = listOf(session("ses_a", updatedAt = 1))
+        sessions.running = setOf("ses_a")
+        mutes.setMuted("ses_a", true)
+        val model = loader.load() as WidgetModel.Sessions
+        assertEquals(0, model.runningCount)
+        assertEquals(true, model.sessions.single().muted)
+        assertEquals(true, model.sessions.single().running)
+    }
+
+    @Test
+    fun `the widget uses saved mutes for its server even if the observable set is still empty`() = runTest {
+        val saved = object : MutedSessionRepository by mutes {
+            override fun mutedForServer(serverId: String) = if (serverId == "srv") setOf("ses_a") else emptySet()
+        }
+        sessions.remote = listOf(session("ses_a", updatedAt = 1))
+        sessions.running = setOf("ses_a")
+
+        val model = WidgetLoader(servers, sessions, mutes = saved).load() as WidgetModel.Sessions
+
+        assertEquals(0, model.runningCount)
+        assertEquals(true, model.sessions.single().muted)
+    }
 
     @Test
     fun `running sessions come first, then the most recently updated, without subagents or archived ones`() {
@@ -101,7 +130,7 @@ private class FakeSessions : SessionRepository {
     var failing = false
     var hanging = false
 
-    override suspend fun list(search: String?, directory: String?, limit: Int): Result<List<Session>> {
+    override suspend fun list(search: String?, directory: String?, limit: Int, archived: Boolean?): Result<List<Session>> {
         if (hanging) awaitCancellation()
         return if (failing) Result.failure(OpenCodeError.Unreachable("down")) else Result.success(remote)
     }
@@ -116,6 +145,8 @@ private class FakeSessions : SessionRepository {
     override suspend fun delete(sessionId: String) = Result.success(Unit)
     override suspend fun fork(sessionId: String, beforeMessageId: String?) = error("unused")
     override suspend fun projects() = Result.success(emptyList<Project>())
+    override suspend fun export(sessionId: String, onProgress: suspend (SessionExportProgress) -> Unit) = error("unused")
+    override suspend fun exportJson(sessionId: String, onProgress: suspend (SessionExportProgress) -> Unit) = error("unused")
 }
 
 private class FakeServers : ServerRepository {

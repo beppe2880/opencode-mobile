@@ -3,9 +3,11 @@ package io.github.beppe2880.opencodemobile.feature.chat
 import androidx.compose.runtime.Immutable
 import io.github.beppe2880.opencodemobile.core.domain.Agent
 import io.github.beppe2880.opencodemobile.core.domain.AppSettings
+import io.github.beppe2880.opencodemobile.core.domain.AttachedImageSize
 import io.github.beppe2880.opencodemobile.core.domain.ChangesScope
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderLine
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderStyle
+import io.github.beppe2880.opencodemobile.core.domain.ChatSwipe
 import io.github.beppe2880.opencodemobile.core.domain.Command
 import io.github.beppe2880.opencodemobile.core.domain.ConnectionState
 import io.github.beppe2880.opencodemobile.core.domain.FileDiff
@@ -21,12 +23,30 @@ import io.github.beppe2880.opencodemobile.core.domain.PromptDelivery
 import io.github.beppe2880.opencodemobile.core.domain.QueuedPrompt
 import io.github.beppe2880.opencodemobile.core.domain.RunningCommand
 import io.github.beppe2880.opencodemobile.core.domain.RunningWork
+import io.github.beppe2880.opencodemobile.core.domain.SwipeSensitivity
+import io.github.beppe2880.opencodemobile.core.domain.ToolMediaSize
 import io.github.beppe2880.opencodemobile.core.ui.text.UiText
 
 @Immutable
 data class ChatState(
     val sessionId: String = "",
     val title: String = "",
+    /** The rename dialog is open. */
+    val renaming: Boolean = false,
+    /** The delete confirmation is open. */
+    val deleting: Boolean = false,
+    /** Pinned to the top of the session list on this device. */
+    val pinned: Boolean = false,
+    val exportOpen: Boolean = false,
+    val exportFormat: TranscriptFormat = TranscriptFormat.Markdown,
+    val exporting: Boolean = false,
+    val exportPhase: ExportPhase = ExportPhase.PreparingFile,
+    val exportFraction: Float? = null,
+    val muted: Boolean = false,
+    /** The session is in the server's archive. */
+    val archived: Boolean = false,
+    /** The server supports archiving sessions. */
+    val archiveSupported: Boolean = true,
     val directory: String = "",
     val agent: String? = null,
     val model: ModelRef? = null,
@@ -36,7 +56,12 @@ data class ChatState(
     val running: Boolean = false,
     val connection: ConnectionState = ConnectionState.Connected,
     val draft: String = "",
+    /** Grows when the composer should take the focus and open the keyboard (a quote was added). */
+    val composerFocus: Int = 0,
     val delivery: PromptDelivery = PromptDelivery.Steer,
+    val btwMode: Boolean = false,
+    val btw: BtwState? = null,
+    val btwOpen: Boolean = false,
     val sending: Boolean = false,
     val stopping: Boolean = false,
     val permissions: List<PermissionRequest> = emptyList(),
@@ -49,6 +74,7 @@ data class ChatState(
     val models: List<ModelInfo> = emptyList(),
     val recentModels: List<ModelRef> = emptyList(),
     val modelSheetOpen: Boolean = false,
+    val closeModelPickerOnSelect: Boolean = true,
     /** Keys whose expansion differs from the default (see [isExpanded]). */
     val toggled: Set<String> = emptySet(),
     val expandToolsByDefault: Boolean = false,
@@ -64,8 +90,14 @@ data class ChatState(
     val showToolDetails: Boolean = true,
     /** Tool rows wrap long commands and paths (setting). */
     val showFullCommands: Boolean = false,
+    /** How big images read by tools show under their row (setting). */
+    val toolMediaSize: ToolMediaSize = ToolMediaSize.Medium,
+    /** How big the images attached to a prompt show above its bubble (setting). */
+    val attachedImageSize: AttachedImageSize = AttachedImageSize.Medium,
     val showCost: Boolean = true,
     val agentColorOutline: Boolean = true,
+    /** A sent message closes the keyboard (setting). */
+    val hideKeyboardAfterSend: Boolean = false,
     /** The microphone button of the composer (setting). */
     val dictation: Boolean = true,
     /** Uploaded files and picked `@` mentions for the next prompt. */
@@ -85,6 +117,10 @@ data class ChatState(
     val revertedCount: Int = 0,
     val reverting: Boolean = false,
     val forking: Boolean = false,
+    val creatingSession: Boolean = false,
+    /** Availability of the existing undo/redo commands, also offered by the header menu. */
+    val canUndo: Boolean = false,
+    val canRedo: Boolean = false,
     /** Blocking work the user can move to the background; the hint shows once it runs long. */
     val backgroundable: BackgroundableWork? = null,
     /** Context the next step will use; null before the first reply or right after a compaction. */
@@ -93,7 +129,10 @@ data class ChatState(
     /** Neighbors in the session list, reached by swiping right (previous) or left (next). */
     val previousSession: SessionPeek? = null,
     val nextSession: SessionPeek? = null,
-    val swipeEnabled: Boolean = true,
+    /** What a horizontal swipe does (setting). */
+    val swipe: ChatSwipe = ChatSwipe.SessionDrawer,
+    /** How easily the [ChatSwipe.SessionDrawer] swipe starts pulling the chat list (setting). */
+    val swipeSensitivity: SwipeSensitivity = SwipeSensitivity.Medium,
     /** The server transcript has been loaded at least once (cached content may show before). */
     val synced: Boolean = false,
     /** Older history may exist above the oldest loaded message. */
@@ -103,6 +142,11 @@ data class ChatState(
     val olderFailed: Boolean = false,
     /** Full-screen image open over the chat. */
     val preview: ImagePreview? = null,
+    /**
+     * Tool calls ([ToolMedia.fetchKey]) whose files were fetched in this chat, successfully or
+     * not: their images that still have no content show as file chips.
+     */
+    val toolMediaLoaded: Set<String> = emptySet(),
     /** Where the user left this chat last time; null opens it at the bottom. */
     val savedScroll: ScrollMemory.Anchor? = null,
     /** Prompts queued to run after the current work, oldest first; shown above the composer. */
@@ -124,10 +168,14 @@ data class ChatState(
     val stoppingAgents: Set<String> = emptySet(),
     /** The subagent whose Stop waits for confirmation; null when none. */
     val confirmingStopAgent: String? = null,
-    /** The group whose "Stop all" waits for confirmation; null when none. */
-    val confirmingStopAll: RunningGroup? = null,
+    /** What a "Stop all" waiting for confirmation stops; null when none. */
+    val confirmingStopAll: StopAllTarget? = null,
     /** Server clock minus device clock, for elapsed times of server timestamps. */
     val clockOffsetMs: Long = 0L,
+    /** Chips above the composer count what runs (setting). */
+    val runningChips: Boolean = true,
+    /** The list or item the running chips opened; null when closed. */
+    val runningPanel: RunningPanel? = null,
     /** The branch line under the title; null while unknown, empty or turned off (setting). */
     val vcs: VcsLine? = null,
     /** How the header line is written (setting). */
@@ -139,8 +187,10 @@ data class ChatState(
 
     /** The draft is a `!command` for the session's shell. */
     val isShell: Boolean get() = Completions.shell(draft) != null
+    val isBtw: Boolean get() = btwMode || Completions.slash(draft.trim())?.name == "btw"
     val canSend: Boolean get() = when {
-        sending || reverting -> false
+        sending || reverting || creatingSession -> false
+        isBtw -> btw?.loading != true && attachments.isEmpty() && draft.isNotBlank()
         isShell -> !Completions.shell(draft).isNullOrEmpty()
         else -> draft.isNotBlank() || uploads.isNotEmpty()
     }
@@ -153,22 +203,37 @@ data class ChatState(
     fun isFormCollapsed(formId: String): Boolean = (formId in toggledForms) != questionsCollapsedByDefault
 }
 
+/** Transient side conversation, never included in the transcript or saved on disk. */
+data class BtwState(
+    val question: String = "",
+    val answer: String? = null,
+    val loading: Boolean = false,
+    val error: UiText? = null,
+)
+
 /** The display settings of the chat; shared by the chat and its preview in Settings. */
 internal fun ChatState.withSettings(s: AppSettings): ChatState = copy(
     expandToolsByDefault = s.expandToolsByDefault,
     live = LiveFollow.of(s),
     showFullCommands = s.showFullCommands,
     showToolDetails = s.showToolDetails,
+    toolMediaSize = s.toolMediaSize,
+    attachedImageSize = s.attachedImageSize,
     outputPreviewLines = s.outputPreviewLines,
     keepLiveStepsOpen = s.keepLiveStepsOpen,
     chatTextScale = s.chatTextScale,
     showCost = s.showCost,
-    swipeEnabled = s.swipeBetweenChats,
+    swipe = s.chatSwipe,
+    swipeSensitivity = s.swipeSensitivity,
     agentColorOutline = s.agentColorOutline,
+    hideKeyboardAfterSend = s.hideKeyboardAfterSend,
+    closeModelPickerOnSelect = s.closeModelPickerOnSelect,
     dictation = s.dictation,
     permissionsCollapsedByDefault = s.permissionsCollapsed,
     questionsCollapsedByDefault = s.questionsCollapsed,
     headerStyle = s.chatHeaderStyle,
+    runningChips = s.runningChips,
+    runningPanel = runningPanel.takeIf { s.runningChips },
 )
 
 /** The folder name of the header line, when [line] includes it. */
@@ -182,6 +247,14 @@ data class SessionPeek(val id: String, val title: String)
  * attributed to this session (never the unassigned ones).
  */
 enum class RunningGroup { Agents, Commands }
+
+/** What a "Stop all" stops: every item of one [Group], or [Everything] that runs. */
+sealed interface StopAllTarget {
+    data class Group(val group: RunningGroup) : StopAllTarget
+
+    /** The subagents and the commands of this session (never the unassigned ones). */
+    data object Everything : StopAllTarget
+}
 
 /**
  * The project's [folder] name (null when the setting leaves it out), [branch] (null on a
@@ -267,8 +340,14 @@ data class ChangesPanel(
     val error: UiText? = null,
 )
 
-/** An image shown full screen; [dataUri] is null while it is fetched or when that [failed]. */
-data class ImagePreview(val name: String?, val dataUri: String?, val failed: Boolean = false)
+/**
+ * Images shown full screen, opened at [index]: those of one prompt, one tool group or the
+ * composer, so swiping goes to the others.
+ */
+data class ImagePreview(val images: List<PreviewImage>, val index: Int = 0)
+
+/** One image of the viewer; [dataUri] is null while it is fetched or when that [failed]. */
+data class PreviewImage(val name: String?, val dataUri: String?, val failed: Boolean = false)
 
 /** A completion offered above the composer. */
 sealed interface Suggestion {
@@ -289,6 +368,23 @@ fun List<ModelInfo>.labelFor(ref: ModelRef): ModelLabel =
         ?: ModelLabel(ref.id, ref.providerId)
 
 sealed interface ChatEvent {
+    data class ExportSheet(val open: Boolean) : ChatEvent
+    data class SelectExportFormat(val format: TranscriptFormat) : ChatEvent
+    data class Export(val save: Boolean) : ChatEvent
+    data object ExportFailed : ChatEvent
+    data object ExportReady : ChatEvent
+    data object ExportCancelled : ChatEvent
+    data class ExportFileProgress(val completed: Long, val total: Long) : ChatEvent
+    data class SetMuted(val muted: Boolean, val untilFinished: Boolean = false) : ChatEvent
+
+    /** Archives the session or restores it from the archive. */
+    data class SetArchived(val archived: Boolean) : ChatEvent
+
+    /** Starts a fresh chat in the same folder, like /new, without consuming the draft. */
+    data object NewSession : ChatEvent
+
+    /** Runs the existing /undo behavior. */
+    data object Undo : ChatEvent
     data class Visible(val visible: Boolean) : ChatEvent
     data class RunningSheet(val open: Boolean) : ChatEvent
     data object RefreshRunning : ChatEvent
@@ -301,14 +397,30 @@ sealed interface ChatEvent {
     data object ConfirmStopAgent : ChatEvent
     data object DismissStopAgent : ChatEvent
 
-    /** Stops every running item of [group]; always asks for confirmation first. */
-    data class StopAll(val group: RunningGroup) : ChatEvent
+    /** Stops every running item of [target]; always asks for confirmation first. */
+    data class StopAll(val target: StopAllTarget) : ChatEvent {
+        constructor(group: RunningGroup) : this(StopAllTarget.Group(group))
+    }
     data object ConfirmStopAll : ChatEvent
     data object DismissStopAll : ChatEvent
+
+    /** Opens the list of a running chip above the composer; null closes it. */
+    data class ShowRunningList(val group: RunningGroup?) : ChatEvent
+
+    /** Opens one running item of the chips in its sheet. */
+    data class ShowRunningItem(val group: RunningGroup, val id: String) : ChatEvent
+    data object CloseRunningItem : ChatEvent
     data object Retry : ChatEvent
     data class DraftChanged(val text: String) : ChatEvent
+
+    /** "Ask" on selected transcript text: a quote line in the composer, ready for the question. */
+    data class Quote(val text: String) : ChatEvent
     data class DeliveryChanged(val delivery: PromptDelivery) : ChatEvent
     data object Send : ChatEvent
+    data class BtwMode(val selected: Boolean) : ChatEvent
+    data class BtwOpen(val open: Boolean) : ChatEvent
+    data class BtwQuestion(val text: String) : ChatEvent
+    data object AskBtw : ChatEvent
     data object Stop : ChatEvent
 
     /** Moves the running shell command or subagent to the background (TUI ctrl+b). */
@@ -323,7 +435,7 @@ sealed interface ChatEvent {
     /** Opens a file of the server read-only; [path] is absolute or relative to the session folder. */
     data class OpenFile(val path: String) : ChatEvent
 
-    /** Replaces this chat with a neighbor in the session list (swipe). */
+    /** Replaces this chat with a neighbor in the session list (swipe); only with [ChatSwipe.SwitchChats]. */
     data class SwitchSession(val sessionId: String) : ChatEvent
 
     /** The user scrolled near the oldest loaded message. */
@@ -353,6 +465,15 @@ sealed interface ChatEvent {
 
     /** Opens the [index]th image of a sent prompt full screen. */
     data class OpenImage(val messageId: String, val index: Int) : ChatEvent
+
+    /** Opens the [index]th image tool call [callId] of [messageId] returned full screen. */
+    data class OpenToolImage(val messageId: String, val callId: String, val index: Int) : ChatEvent
+
+    /** A card of a tool's image is on screen without its content: fetch the call's files. */
+    data class LoadToolMedia(val messageId: String, val callId: String) : ChatEvent
+
+    /** The viewer shows its [index]th image: fetched when the cache dropped it. */
+    data class PreviewPage(val index: Int) : ChatEvent
     data object ClosePreview : ChatEvent
 
     /** A picked file could not be read or is too large. */
@@ -370,14 +491,29 @@ sealed interface ChatEvent {
     data class Revert(val messageId: String) : ChatEvent
     data object RestoreRevert : ChatEvent
 
-    /** Copies the history before [messageId] to a new session and opens it with that prompt as draft. */
-    data class Fork(val messageId: String) : ChatEvent
+    /** Copies history before [messageId] with that prompt as draft; null copies the whole chat, like /fork. */
+    data class Fork(val messageId: String? = null) : ChatEvent
 
     data object OpenChanges : ChatEvent
 
     /** The header line was tapped: opens the folder or the session changes (setting). */
     data object OpenHeaderChanges : ChatEvent
     data object OpenMcps : ChatEvent
+
+    /** Pins the session to the top of the session list, or unpins it. */
+    data class SetPinned(val pinned: Boolean) : ChatEvent
+
+    /** Opens the rename dialog for this chat. */
+    data object RequestRename : ChatEvent
+    data class ConfirmRename(val title: String) : ChatEvent
+
+    /** Opens the delete confirmation for this chat. */
+    data object RequestDelete : ChatEvent
+    data object ConfirmDelete : ChatEvent
+    data object DismissDialog : ChatEvent
+
+    data object OpenProviders : ChatEvent
+    data object ProvidersConnected : ChatEvent
     data object CloseMcps : ChatEvent
     data object RefreshMcps : ChatEvent
     data class SetMcpConnected(val name: String, val connected: Boolean) : ChatEvent
@@ -396,9 +532,18 @@ sealed interface ChatEvent {
 }
 
 sealed interface ChatEffect {
+    data class ExportTranscript(val file: TranscriptFile, val save: Boolean) : ChatEffect
+    data object OpenProviders : ChatEffect
     data class ShowMessage(val message: UiText) : ChatEffect
+
+    /** Offers Undo after archiving or restoring the session. */
+    data class ShowArchiveUndo(val archived: Boolean) : ChatEffect
     data object NavigateBack : ChatEffect
     data object PromptSent : ChatEffect
+
+    /** A message reached the server with the hide keyboard setting on: the message box lets go of the keyboard. */
+    data object HideKeyboard : ChatEffect
+    data object BtwSent : ChatEffect
     data class OpenSession(val sessionId: String) : ChatEffect
     data class SwitchSession(val sessionId: String) : ChatEffect
     data class OpenTerminal(val directory: String) : ChatEffect

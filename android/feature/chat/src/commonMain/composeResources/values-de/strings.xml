@@ -81,13 +81,27 @@
     <string name="chat_expanded">Erweitert</string>
     <string name="chat_collapsed">Eingeklappt</string>
     <string name="chat_copy_response">Antwort kopieren</string>
+    <string name="chat_selection_ask">Fragen</string>
     <string name="chat_interrupted">Unterbrochen</string>
     <string name="chat_empty_title">Unterhaltung beginnen</string>
     <string name="chat_empty_message">Beschreibe eine Aufgabe für den Agenten. Er arbeitet in %1$s.</string>
     <string name="chat_error_title">Sitzung konnte nicht geladen werden</string>
     <string name="chat_session_deleted">Diese Sitzung wurde gelöscht</string>
+    <string name="chat_rename">Chat umbenennen</string>
+    <string name="chat_rename_label">Titel</string>
+    <string name="chat_save">Speichern</string>
+    <string name="chat_delete">Chat löschen</string>
+    <string name="chat_delete_title">Chat löschen?</string>
+    <string name="chat_delete_message">„%1$s“ und sein Verlauf werden dauerhaft vom Server gelöscht.</string>
+    <string name="chat_archive">Archivieren</string>
+    <string name="chat_unarchive">Wiederherstellen</string>
+    <string name="chat_archived_message">Sitzung archiviert</string>
+    <string name="chat_restored_message">Sitzung wiederhergestellt</string>
+    <string name="chat_archive_undo">Rückgängig</string>
     <string name="chat_agent">Agent</string>
     <string name="chat_model">Modell</string>
+    <string name="chat_model_description">Modell: %1$s (%2$s)</string>
+    <string name="chat_model_description_variant">Modell: %1$s (%2$s), Aufwand %3$s</string>
     <string name="chat_select_agent">Agent auswählen</string>
     <string name="chat_select_model">Modell auswählen</string>
     <string name="chat_permission_title">Berechtigung erforderlich</string>
@@ -105,6 +119,7 @@
     <string name="chat_new_messages">Neue Nachrichten</string>
     <string name="chat_command_compact">Verlauf zusammenfassen, um Kontext freizugeben</string>
     <string name="chat_command_fork">Diese Sitzung in eine neue kopieren</string>
+    <string name="chat_command_new">Neuen Chat in diesem Verzeichnis starten</string>
     <string name="chat_context">Kontext</string>
     <string name="chat_context_tokens">%1$s Token</string>
     <string name="chat_context_of">%1$d% von %2$s</string>
@@ -123,6 +138,9 @@
     <string name="chat_open_image">Bild öffnen</string>
     <string name="chat_close_preview">Schließen</string>
     <string name="chat_image_failed">Bild konnte nicht geladen werden</string>
+    <string name="chat_tool_media_image">Vom Agenten gelesenes Bild: %1$s</string>
+    <string name="chat_tool_media_video">Video: %1$s, %2$s</string>
+    <string name="chat_tool_media_file">Datei vom Agenten: %1$s, %2$s</string>
     <string name="chat_attachment_failed">Datei konnte nicht angehängt werden (max. 10 MB)</string>
     <string name="chat_dictation_start">Diktieren</string>
     <string name="chat_dictation_stop">Diktat beenden</string>
@@ -182,6 +200,9 @@
     <string name="chat_open_file">Datei öffnen</string>
     <string name="chat_more">Weitere Optionen</string>
     <string name="chat_mcps">MCP-Server</string>
+    <string name="chat_pin">Anheften</string>
+    <string name="chat_unpin">Lösen</string>
+    <string name="chat_pinned">Angeheftet</string>
     <string name="chat_command_mcps">MCP-Verbindungen verwalten</string>
     <string name="chat_mcps_refresh">MCP-Status aktualisieren</string>
     <string name="chat_mcps_runtime">Verbindungen gelten für dieses Projekt, nicht nur für diesen Chat. Änderungen gelten bis zum Serverneustart; die Konfiguration bleibt unverändert.</string>
@@ -230,6 +251,42 @@
         <item quantity="one">%1$d Subagent konnte nicht beendet werden</item>
         <item quantity="other">%1$d Subagenten konnten nicht beendet werden</item>
     </plurals>
+    <plurals name="chat_running_chip_shells">
+        <item quantity="one">%1$d Shell</item>
+        <item quantity="other">%1$d Shells</item>
+    </plurals>
+    <plurals name="chat_running_chip_agents">
+        <item quantity="one">%1$d Agent</item>
+        <item quantity="other">%1$d Agenten</item>
+    </plurals>
+    <plurals name="chat_running_chip_shells_description">
+        <item quantity="one">%1$d Shell läuft</item>
+        <item quantity="other">%1$d Shells laufen</item>
+    </plurals>
+    <plurals name="chat_running_chip_agents_description">
+        <item quantity="one">%1$d Agent läuft</item>
+        <item quantity="other">%1$d Agenten laufen</item>
+    </plurals>
+    <string name="chat_running_list_shells">Shells</string>
+    <string name="chat_running_list_agents">Agenten</string>
+    <string name="chat_running_status_running">Läuft · %1$s</string>
+    <string name="chat_running_status_exited">Beendet · %1$s</string>
+    <string name="chat_running_status_finished">Fertig · %1$s</string>
+    <string name="chat_running_status_ended">Beendet</string>
+    <string name="chat_running_stop_shell">Shell beenden</string>
+    <string name="chat_running_stop_subagent">Agent stoppen</string>
+    <string name="chat_running_copy_command">Befehl kopieren</string>
+    <string name="chat_running_share">Teilen</string>
+    <string name="chat_running_open_session">Sitzung öffnen</string>
+    <string name="chat_running_agent_untitled">Subagent</string>
+    <string name="chat_running_open">Öffnen</string>
+    <string name="chat_running_open_agent_description">Agentensitzung öffnen: %1$s</string>
+    <string name="chat_running_open_shell_description">Shell-Ausgabe öffnen: %1$s</string>
+    <string name="chat_running_stop_agents_label">Agenten stoppen</string>
+    <string name="chat_running_stop_shells_label">Shells beenden</string>
+    <string name="chat_running_stop_everything_description">Alles Laufende stoppen</string>
+    <string name="chat_running_stop_everything_title">Alles Laufende stoppen?</string>
+    <string name="chat_running_stop_everything_message">Die Subagenten werden unterbrochen und die von dieser Sitzung gestarteten Befehle beendet. Diese Sitzung und andere Befehle im Projekt laufen weiter.</string>
     <string name="chat_preview_folds">Live verfolgte Schritte klappen am Ende der Antwort wieder zu</string>
     <string name="chat_preview_kept_open">Live verfolgte Schritte bleiben nach der Antwort geöffnet</string>
     <string name="chat_preview_not_followed">Laufende Schritte bleiben zugeklappt, bis du sie öffnest</string>
@@ -242,4 +299,13 @@
     <string name="chat_preview_selection_now">Im Eingabefeld gewählt: Der Chat wechselt sofort zu ihnen</string>
     <string name="chat_preview_stop_asks">Einen Befehl im Blatt Laufend zu stoppen, fragt zuerst nach</string>
     <string name="chat_preview_stop_direct">Einen Befehl im Blatt Laufend zu stoppen, beendet ihn sofort</string>
+    <string name="chat_btw_title">Nebenfrage</string>
+    <string name="chat_btw_ask">Nebenfrage stellen</string>
+    <string name="chat_btw_text_only">Nebenfragen unterstützen nur Text. Entferne Anhänge vor dem Senden.</string>
+    <string name="chat_btw_unavailable">Nebenfragen nicht verfügbar. Prüfe, ob der Server /btw unterstützt.</string>
+    <string name="chat_btw_empty">Kein Text zurückgegeben.</string>
+    <string name="chat_btw_failed">Frage fehlgeschlagen</string>
+    <string name="chat_btw_loading">Antwort wird vorbereitet…</string>
+    <string name="chat_btw_question">Deine Frage</string>
+    <string name="chat_btw_ready">Antwort bereit</string>
 </resources>

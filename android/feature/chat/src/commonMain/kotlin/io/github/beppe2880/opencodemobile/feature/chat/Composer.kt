@@ -17,18 +17,25 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -39,10 +46,8 @@ import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.ArrowUpward
 import androidx.compose.material.icons.outlined.AttachFile
-import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.ErrorOutline
-import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.outlined.Terminal
@@ -56,6 +61,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -63,16 +69,24 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
@@ -101,11 +115,12 @@ import io.github.beppe2880.opencodemobile.feature.chat.resources.Res
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_attach
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_attach_file
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_attach_photo
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_btw_ask
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_composer_placeholder
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_dictation_listening
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_dictation_start
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_dictation_stop
-import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_model
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_open_image
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_queue
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_remove_attachment
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_send
@@ -182,8 +197,8 @@ internal fun Composer(
         shadowElevation = 2.dp,
     ) {
         Column(Modifier.padding(start = OcSpacing.md, end = OcSpacing.xs, top = OcSpacing.sm, bottom = OcSpacing.xs)) {
-            AnimatedVisibility(visible = state.running && state.draft.isNotBlank() && !state.isShell) {
-                DeliveryToggle(state.delivery, onSelect = { onEvent(ChatEvent.DeliveryChanged(it)) })
+            AnimatedVisibility(visible = (state.running || state.btwMode) && state.draft.isNotBlank() && (!state.isShell || state.isBtw)) {
+                DeliveryToggle(state, onEvent)
             }
             AnimatedVisibility(visible = state.isShell) { ShellHint(state.directory) }
             if (state.uploads.isNotEmpty()) {
@@ -194,6 +209,16 @@ internal fun Composer(
                 )
             }
             val placeholder = stringResource(Res.string.chat_composer_placeholder)
+            // A quote from the transcript: the cursor waits after it with the keyboard open.
+            val focus = remember { FocusRequester() }
+            val keyboard = LocalSoftwareKeyboardController.current
+            LaunchedEffect(state.composerFocus) {
+                if (state.composerFocus > 0) {
+                    runCatching { focus.requestFocus() }
+                    keyboard?.show()
+                }
+            }
+            val quoteStyle = remember(c) { QuoteVisualTransformation(SpanStyle(color = c.textMuted)) }
             // Keeps the selection; when the ViewModel rewrites the draft (picked mention or
             // command, reverted prompt) the cursor moves to the end of the new text.
             var field by remember { mutableStateOf(TextFieldValue(state.draft, TextRange(state.draft.length))) }
@@ -226,6 +251,7 @@ internal fun Composer(
                             },
                             textStyle = MaterialTheme.typography.bodyMedium.copy(color = c.textBase),
                             cursorBrush = SolidColor(c.bgAccent),
+                            visualTransformation = quoteStyle,
                             minLines = 1,
                             maxLines = 6,
                             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
@@ -233,6 +259,7 @@ internal fun Composer(
                                 .fillMaxWidth()
                                 .padding(end = OcSpacing.sm, top = OcSpacing.xs, bottom = OcSpacing.xs)
                                 .heightIn(min = 40.dp)
+                                .focusRequester(focus)
                                 .semantics { contentDescription = placeholder }
                                 .testTag("chat_composer_field"),
                             decorationBox = { inner ->
@@ -265,21 +292,18 @@ internal fun Composer(
             AnimatedVisibility(visible = box == BoxMode.Editor || box == BoxMode.Held) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs)) {
                     // Selectors take only the space the stop/send buttons leave; on narrow phones the
-                    // model chip shrinks and ellipsizes instead of pushing the buttons off screen.
+                    // model button shrinks and ellipsizes instead of pushing the buttons off screen.
                     Row(
                         modifier = Modifier.weight(1f),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs),
                     ) {
-                        AttachButton(onAttachPhoto, onAttachFile)
+                        if (!state.isBtw) AttachButton(onAttachPhoto, onAttachFile)
                         AgentSelector(state.agents, state.agent, onSelect = { onEvent(ChatEvent.SelectAgent(it)) })
-                        OcChip(
-                            text = (state.modelLabel?.name ?: stringResource(Res.string.chat_model)) +
-                                state.model?.variant?.let { " · $it" }.orEmpty(),
-                            secondaryText = state.modelLabel?.provider,
+                        ModelButton(
+                            model = state.model,
+                            label = state.modelLabel,
                             onClick = { onEvent(ChatEvent.ModelSheet(true)) },
-                            leadingIcon = Icons.Outlined.AutoAwesome,
-                            trailingIcon = Icons.Outlined.ExpandMore,
                             modifier = Modifier
                                 .weight(1f, fill = false)
                                 .widthIn(max = 280.dp)
@@ -330,7 +354,7 @@ internal fun Composer(
                     if (!state.running || state.draft.isNotBlank()) {
                         OcRoundIconButton(
                             icon = if (state.running) Icons.AutoMirrored.Outlined.Send else Icons.Outlined.ArrowUpward,
-                            contentDescription = stringResource(Res.string.chat_send),
+                            contentDescription = stringResource(if (state.isBtw) Res.string.chat_btw_ask else Res.string.chat_send),
                             onClick = {
                                 haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                 onEvent(ChatEvent.Send)
@@ -556,43 +580,128 @@ private fun AttachmentChips(attachments: List<PromptAttachment>, onRemove: (Stri
             .horizontalScroll(rememberScrollState())
             .padding(top = OcSpacing.xs, end = OcSpacing.sm),
         horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         attachments.forEach { attachment ->
-            val image = attachment.mime?.startsWith("image/") == true
-            OcChip(
-                text = attachment.name,
-                // Tapping an image opens it; the X removes the attachment.
-                onClick = { if (image) onPreview(attachment.uri) },
-                leadingIcon = if (image) Icons.Outlined.Image else Icons.Outlined.AttachFile,
-                trailingIcon = Icons.Outlined.Close,
-                onTrailingClick = { onRemove(attachment.uri) },
-                trailingContentDescription = stringResource(Res.string.chat_remove_attachment, attachment.name),
-                modifier = Modifier
-                    .widthIn(max = 220.dp)
-                    .testTag("chat_attachment_${attachment.name}"),
-            )
+            key(attachment.uri) {
+                val image = attachment.mime?.startsWith("image/") == true
+                val decoded = if (image) rememberCachedDataImage(attachment.uri, THUMBNAIL_DECODE_SIDE) else Decoded.Failed
+                if (decoded is Decoded.Failed) {
+                    AttachmentChip(attachment, image, onRemove, onPreview)
+                } else {
+                    AttachmentThumbnail(attachment, (decoded as? Decoded.Ready)?.bitmap, onRemove, onPreview)
+                }
+            }
         }
     }
 }
 
 @Composable
-private fun DeliveryToggle(selected: PromptDelivery, onSelect: (PromptDelivery) -> Unit) {
-    Row(
+private fun AttachmentChip(attachment: PromptAttachment, image: Boolean, onRemove: (String) -> Unit, onPreview: (String) -> Unit) {
+    OcChip(
+        text = attachment.name,
+        // Tapping an image opens it; the X removes the attachment.
+        onClick = { if (image) onPreview(attachment.uri) },
+        leadingIcon = if (image) Icons.Outlined.Image else Icons.Outlined.AttachFile,
+        trailingIcon = Icons.Outlined.Close,
+        onTrailingClick = { onRemove(attachment.uri) },
+        trailingContentDescription = stringResource(Res.string.chat_remove_attachment, attachment.name),
+        modifier = Modifier
+            .widthIn(max = 220.dp)
+            .testTag("chat_attachment_${attachment.name}"),
+    )
+}
+
+private val ATTACHMENT_THUMBNAIL_SIDE = 56.dp
+private val REMOVE_TARGET_SIDE = 32.dp
+
+/** An attached image as a small picture: tapping opens it, the X in the corner removes it. [bitmap] is null while decoding. */
+@Composable
+private fun AttachmentThumbnail(attachment: PromptAttachment, bitmap: ImageBitmap?, onRemove: (String) -> Unit, onPreview: (String) -> Unit) {
+    val c = OcTheme.colors
+    val shape = RoundedCornerShape(OcRadius.md)
+    // The X overhangs the top end corner, so it covers less of the picture.
+    val overhang = REMOVE_TARGET_SIDE / 4
+    Box(Modifier.size(ATTACHMENT_THUMBNAIL_SIDE + overhang)) {
+        Box(
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .size(ATTACHMENT_THUMBNAIL_SIDE)
+                .clip(shape)
+                .background(c.layer02)
+                .border(BorderStroke(1.dp, c.borderBase), shape)
+                .clickable(
+                    role = Role.Image,
+                    onClickLabel = stringResource(Res.string.chat_open_image),
+                    onClick = { onPreview(attachment.uri) },
+                )
+                .semantics { contentDescription = attachment.name }
+                .testTag("chat_attachment_${attachment.name}"),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (bitmap != null) {
+                Image(bitmap, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            } else {
+                Icon(Icons.Outlined.Image, contentDescription = null, tint = c.iconMuted, modifier = Modifier.size(20.dp))
+            }
+        }
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .size(REMOVE_TARGET_SIDE)
+                .clip(CircleShape)
+                .clickable(role = Role.Button, onClick = { onRemove(attachment.uri) })
+                .testTag("chat_attachment_remove_${attachment.name}"),
+            contentAlignment = Alignment.Center,
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(20.dp)
+                    .clip(CircleShape)
+                    .background(c.bgInverse)
+                    .border(BorderStroke(1.dp, c.bgBase), CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    Icons.Outlined.Close,
+                    contentDescription = stringResource(Res.string.chat_remove_attachment, attachment.name),
+                    tint = c.textInverse,
+                    modifier = Modifier.size(14.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun DeliveryToggle(state: ChatState, onEvent: (ChatEvent) -> Unit) {
+    FlowRow(
         modifier = Modifier.padding(bottom = OcSpacing.xs),
         horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs),
-        verticalAlignment = Alignment.CenterVertically,
     ) {
         OcChip(
             text = stringResource(Res.string.chat_steer),
-            selected = selected == PromptDelivery.Steer,
-            onClick = { onSelect(PromptDelivery.Steer) },
+            selected = !state.isBtw && state.delivery == PromptDelivery.Steer,
+            onClick = {
+                onEvent(ChatEvent.BtwMode(false))
+                onEvent(ChatEvent.DeliveryChanged(PromptDelivery.Steer))
+            },
             modifier = Modifier.testTag("chat_delivery_steer"),
         )
         OcChip(
             text = stringResource(Res.string.chat_queue),
-            selected = selected == PromptDelivery.Queue,
-            onClick = { onSelect(PromptDelivery.Queue) },
+            selected = !state.isBtw && state.delivery == PromptDelivery.Queue,
+            onClick = {
+                onEvent(ChatEvent.BtwMode(false))
+                onEvent(ChatEvent.DeliveryChanged(PromptDelivery.Queue))
+            },
             modifier = Modifier.testTag("chat_delivery_queue"),
+        )
+        OcChip(
+            text = stringResource(Res.string.chat_btw_ask),
+            selected = state.isBtw,
+            onClick = { onEvent(ChatEvent.BtwMode(true)) },
+            modifier = Modifier.testTag("chat_delivery_btw"),
         )
     }
 }

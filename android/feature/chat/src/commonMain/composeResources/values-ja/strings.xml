@@ -72,13 +72,27 @@
     <string name="chat_expanded">展開済み</string>
     <string name="chat_collapsed">折りたたみ済み</string>
     <string name="chat_copy_response">返信をコピー</string>
+    <string name="chat_selection_ask">質問</string>
     <string name="chat_interrupted">中断</string>
     <string name="chat_empty_title">会話を始める</string>
     <string name="chat_empty_message">エージェントへのタスクを説明してください。作業場所は %1$s です。</string>
     <string name="chat_error_title">セッションを読み込めませんでした</string>
     <string name="chat_session_deleted">このセッションは削除されました</string>
+    <string name="chat_rename">チャット名を変更</string>
+    <string name="chat_rename_label">タイトル</string>
+    <string name="chat_save">保存</string>
+    <string name="chat_delete">チャットを削除</string>
+    <string name="chat_delete_title">チャットを削除しますか？</string>
+    <string name="chat_delete_message">「%1$s」とその履歴をサーバーから完全に削除します。</string>
+    <string name="chat_archive">アーカイブ</string>
+    <string name="chat_unarchive">アーカイブを解除</string>
+    <string name="chat_archived_message">セッションをアーカイブしました</string>
+    <string name="chat_restored_message">セッションを復元しました</string>
+    <string name="chat_archive_undo">元に戻す</string>
     <string name="chat_agent">エージェント</string>
     <string name="chat_model">モデル</string>
+    <string name="chat_model_description">モデル: %1$s（%2$s）</string>
+    <string name="chat_model_description_variant">モデル: %1$s（%2$s）、推論レベル %3$s</string>
     <string name="chat_select_agent">エージェントを選択</string>
     <string name="chat_select_model">モデルを選択</string>
     <string name="chat_permission_title">許可が必要です</string>
@@ -96,6 +110,7 @@
     <string name="chat_new_messages">新しいメッセージ</string>
     <string name="chat_command_compact">履歴を要約してコンテキストを空ける</string>
     <string name="chat_command_fork">このセッションを新しいセッションにコピー</string>
+    <string name="chat_command_new">このディレクトリで新しいチャットを開始</string>
     <string name="chat_context">コンテキスト</string>
     <string name="chat_context_tokens">%1$s トークン</string>
     <string name="chat_context_of">%2$s の %1$d%</string>
@@ -114,6 +129,9 @@
     <string name="chat_open_image">画像を開く</string>
     <string name="chat_close_preview">閉じる</string>
     <string name="chat_image_failed">画像を読み込めませんでした</string>
+    <string name="chat_tool_media_image">エージェントが読み込んだ画像: %1$s</string>
+    <string name="chat_tool_media_video">動画: %1$s、%2$s</string>
+    <string name="chat_tool_media_file">エージェントからのファイル: %1$s、%2$s</string>
     <string name="chat_attachment_failed">ファイルを添付できませんでした（最大 10 MB）</string>
     <string name="chat_dictation_start">音声入力</string>
     <string name="chat_dictation_stop">音声入力を停止</string>
@@ -171,6 +189,9 @@
     <string name="chat_open_file">ファイルを開く</string>
     <string name="chat_more">その他のオプション</string>
     <string name="chat_mcps">MCP サーバー</string>
+    <string name="chat_pin">固定</string>
+    <string name="chat_unpin">固定を解除</string>
+    <string name="chat_pinned">固定済み</string>
     <string name="chat_command_mcps">MCP 接続を管理</string>
     <string name="chat_mcps_refresh">MCP の状態を更新</string>
     <string name="chat_mcps_runtime">接続はこのチャットだけでなく、プロジェクトに適用されます。変更はサーバーの再起動まで有効で、設定は変わりません。</string>
@@ -215,6 +236,38 @@
     <plurals name="chat_running_stop_agents_failed">
         <item quantity="other">%1$d 件のサブエージェントを停止できませんでした</item>
     </plurals>
+    <plurals name="chat_running_chip_shells">
+        <item quantity="other">シェル %1$d</item>
+    </plurals>
+    <plurals name="chat_running_chip_agents">
+        <item quantity="other">エージェント %1$d</item>
+    </plurals>
+    <plurals name="chat_running_chip_shells_description">
+        <item quantity="other">%1$d 個のシェルが実行中</item>
+    </plurals>
+    <plurals name="chat_running_chip_agents_description">
+        <item quantity="other">%1$d 個のエージェントが実行中</item>
+    </plurals>
+    <string name="chat_running_list_shells">シェル</string>
+    <string name="chat_running_list_agents">エージェント</string>
+    <string name="chat_running_status_running">実行中 · %1$s</string>
+    <string name="chat_running_status_exited">終了 · %1$s</string>
+    <string name="chat_running_status_finished">完了 · %1$s</string>
+    <string name="chat_running_status_ended">終了</string>
+    <string name="chat_running_stop_shell">シェルを停止</string>
+    <string name="chat_running_stop_subagent">エージェントを停止</string>
+    <string name="chat_running_copy_command">コマンドをコピー</string>
+    <string name="chat_running_share">共有</string>
+    <string name="chat_running_open_session">セッションを開く</string>
+    <string name="chat_running_agent_untitled">サブエージェント</string>
+    <string name="chat_running_open">開く</string>
+    <string name="chat_running_open_agent_description">エージェントのセッションを開く：%1$s</string>
+    <string name="chat_running_open_shell_description">シェルの出力を開く：%1$s</string>
+    <string name="chat_running_stop_agents_label">エージェントを停止</string>
+    <string name="chat_running_stop_shells_label">シェルを停止</string>
+    <string name="chat_running_stop_everything_description">実行中のすべての処理を停止</string>
+    <string name="chat_running_stop_everything_title">実行中のすべての処理を停止しますか？</string>
+    <string name="chat_running_stop_everything_message">サブエージェントは中断され、このセッションが開始したコマンドは終了します。このセッションとプロジェクト内の他のコマンドは実行を続けます。</string>
     <string name="chat_preview_folds">リアルタイムで追跡された手順は、回答の終了時に折りたたまれます</string>
     <string name="chat_preview_kept_open">リアルタイムで追跡された手順は、回答後も開いたままになります</string>
     <string name="chat_preview_not_followed">実行中の手順は、開くまで折りたたまれたままです</string>
@@ -227,4 +280,13 @@
     <string name="chat_preview_selection_now">入力欄で選択：チャットはすぐにそれらに切り替わります</string>
     <string name="chat_preview_stop_asks">「実行中」シートからコマンドを停止すると、まず確認されます</string>
     <string name="chat_preview_stop_direct">「実行中」シートからコマンドを停止すると、すぐに終了します</string>
+    <string name="chat_btw_title">別の質問</string>
+    <string name="chat_btw_ask">別に質問</string>
+    <string name="chat_btw_text_only">別の質問はテキストのみ対応しています。送信前に添付ファイルを削除してください。</string>
+    <string name="chat_btw_unavailable">別の質問は利用できません。サーバーが /btw に対応しているか確認してください。</string>
+    <string name="chat_btw_empty">テキストが返されませんでした。</string>
+    <string name="chat_btw_failed">質問に失敗しました</string>
+    <string name="chat_btw_loading">回答を準備中…</string>
+    <string name="chat_btw_question">質問内容</string>
+    <string name="chat_btw_ready">回答の準備完了</string>
 </resources>

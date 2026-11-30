@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_c_ask_title">就回答的一部分提问</string>
+    <string name="tips_c_ask_body">在回复中选中一些文字并点按“提问”：它会以引文形式进入消息框，等待你提问。再次点按“提问”可引用多个部分。仅限 Android。</string>
+    <string name="tips_c_ask_demo">长按并选中回复中的一句话，在菜单中点按“提问”，这句话会以引文形式出现在消息框中；在其下输入问题并发送，引文在气泡中淡化显示。</string>
+    <string name="tips_c_voice_background_title">在后台继续录音</string>
+    <string name="tips_c_voice_background_body">使用云端模型录制的语音消息，在你切换到其他应用或锁屏时仍会继续录制。在 Android 上，通知中的“停止”可结束录音；你回来时文字已在消息框中等待。</string>
+    <string name="tips_c_voice_background_demo">录音在消息框中进行，然后主屏幕显示一条通知并计时。手指点按“停止”，回到应用后，说出的句子已在消息框中。</string>
+
+    <string name="tips_c_voice_record_title">说话代替打字</string>
+    <string name="tips_c_voice_record_body">点按消息框中的麦克风然后说话：实时波形和计时器会显示正在收音。确认即可保留文字，取消则丢弃。</string>
+    <string name="tips_c_voice_record_demo">手指点按麦克风，消息框显示跳动的波形和计时器，然后说出的句子以文字形式出现。</string>
+
+    <string name="tips_c_voice_cloud_title">使用云端模型获得更好的听写效果</string>
+    <string name="tips_c_voice_cloud_body">在设置中选择服务商和转录模型。停止录音时音频会被发送，文字会进入消息框，供你检查。</string>
+    <string name="tips_c_voice_cloud_demo">手指将语音转文字选择为云端，录音被转录，文字出现在消息框中。</string>
+
+    <string name="tips_c_settings_categories_title">设置，轻松找到</string>
+    <string name="tips_c_settings_categories_body">设置按类别分组，每个类别都有自己的页面。不确定某项设置在哪里？搜索它，即可直接跳转到该设置。</string>
+    <string name="tips_c_settings_categories_demo">手指打开语音输入类别，然后返回，接着在搜索框中输入，列出匹配的设置。</string>
+
+    <string name="tips_c_terminal_fullscreen_title">为终端留出更多空间</string>
+    <string name="tips_c_terminal_fullscreen_body">进入全屏会隐藏标题栏和系统栏，一次显示更多行。点按返回或同一按钮即可恢复。</string>
+    <string name="tips_c_terminal_fullscreen_demo">手指点按终端的全屏按钮：标题栏和状态栏滑出，显示更多输出行。</string>
+    <string name="tips_c_waiting_title">查看哪些聊天正在等待你</string>
+    <string name="tips_c_waiting_body">当代理停下来向你提问或请求权限时，列表中它的聊天会显示“待你回答”或“需要授权”，而不是“工作中”，并使用警告颜色。其子智能体的请求也会计入。</string>
+    <string name="tips_c_waiting_demo">列表中“工作中”的聊天会变为警告颜色的“待你回答”，回答后恢复为“工作中”，然后显示“需要授权”。</string>
+    <string name="tips_c_terminal_select_title">从终端复制文本</string>
+    <string name="tips_c_terminal_select_body">长按输出中的一个词即可选中它，拖动手柄可选中更多内容，然后点按“复制”。“全选”会选中全部内容，顶部栏中的“选择文本”按钮也可以开始选择。</string>
+    <string name="tips_c_terminal_select_demo">长按失败测试行中的一个词使其高亮，将其手柄拖到行尾，然后点按“复制”：出现“已复制”提示。</string>
+
+    <string name="tips_c_next_message_title">无需等待即可切换模型</string>
+    <string name="tips_c_next_message_body">回复仍在进行时即可更改智能体或模型：更改会在你的下一条消息中生效。新聊天默认使用你上次使用的模型。</string>
+    <string name="tips_c_next_message_demo">助手工作时，手指打开模型菜单并选择另一个模型；提示说明更改将应用于下一条消息。</string>
+
+    <string name="tips_c_thoughts_title">将连续的思考合并为一行</string>
+    <string name="tips_c_thoughts_body">助手连续的思考会合并为一行，便于浏览。点按即可逐条阅读。</string>
+    <string name="tips_c_thoughts_demo">三条独立的思考行合并为一行，手指点按后显示这三条思考内容。</string>
+
+    <string name="tips_c_pending_bar_title">决定前先看看聊天内容</string>
+    <string name="tips_c_pending_bar_body">提问和权限卡片会折叠成一条细栏，让你在回答前先阅读对话。点按细栏即可重新展开卡片。</string>
+    <string name="tips_c_pending_bar_demo">点按箭头将权限卡片折叠成细栏，再点按细栏将其重新展开。</string>
+
+    <string name="tips_c_running_title">实时查看运行内容</string>
+    <string name="tips_c_running_body">消息框上方的标签会统计正在运行的子智能体和后台命令。打开它可以查看它们的耗时和输出，或将其停止。</string>
+    <string name="tips_c_running_demo">手指点按运行中标签，弹出的面板列出一个子智能体和一条命令，带有计时器和停止按钮。</string>
+</resources>

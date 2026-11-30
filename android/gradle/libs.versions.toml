@@ -1,12 +1,12 @@
 [versions]
 # ---- Build ----
-agp = "9.4.1"
+agp = "9.5.1"
 kotlin = "2.4.21"
 composeBom = "2026.09.00"
-kotlinxSerialization = "1.11.0"
+kotlinxSerialization = "1.13.0"
 kotlinxCoroutines = "1.11.0"
-ksp = "2.3.12"
-spotless = "8.10.4"
+ksp = "2.3.14"
+spotless = "8.11.0"
 ktlint = "1.8.0"
 composeMultiplatform = "1.12.2"
 composeMaterial3 = "1.9.0"
@@ -33,20 +33,25 @@ glance = "1.2.0"
 koin = "4.2.2"
 
 # ---- Networking ----
-okhttp = "5.5.0"
-ktor = "3.6.0"
+okhttp = "5.5.1"
+ktor = "3.6.1"
 
 # ---- Markdown rendering (Compose) ----
-markdownRenderer = "0.45.0"
-highlights = "1.1.0"
+markdownRenderer = "0.46.0"
+highlights = "1.2.0"
+# Pinned: a bump needs a changelog review (minor versions changed the API before) and a check of the nesting limits in MathExtraction.
+latex = "1.7.5"
 
 # ---- QR decoding ----
 zxing = "3.5.4"
 
 # ---- Test ----
 junit = "4.13.2"
-robolectric = "4.17"
+robolectric = "4.18"
 testRunner = "1.7.0"
+androidxTestExtJunit = "1.3.0"
+uiautomator = "2.4.1"
+benchmark = "1.5.0"
 espresso = "3.7.0"
 
 [libraries]
@@ -77,6 +82,9 @@ androidx-compose-material-icons-extended = { group = "androidx.compose.material"
 androidx-compose-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-test-junit4" }
 androidx-compose-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-test-manifest" }
 androidx-test-runner = { group = "androidx.test", name = "runner", version.ref = "testRunner" }
+androidx-test-ext-junit = { group = "androidx.test.ext", name = "junit", version.ref = "androidxTestExtJunit" }
+androidx-test-uiautomator = { group = "androidx.test.uiautomator", name = "uiautomator", version.ref = "uiautomator" }
+androidx-benchmark-macro-junit4 = { group = "androidx.benchmark", name = "benchmark-macro-junit4", version.ref = "benchmark" }
 androidx-test-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espresso" }
 
 # ---- Navigation ----
@@ -132,6 +140,8 @@ markdown-renderer = { group = "com.mikepenz", name = "multiplatform-markdown-ren
 markdown-renderer-m3 = { group = "com.mikepenz", name = "multiplatform-markdown-renderer-m3", version.ref = "markdownRenderer" }
 markdown-renderer-code = { group = "com.mikepenz", name = "multiplatform-markdown-renderer-code", version.ref = "markdownRenderer" }
 highlights = { group = "dev.snipme", name = "highlights", version.ref = "highlights" }
+latex-renderer = { group = "io.github.huarangmeng", name = "latex-renderer", version.ref = "latex" }
+latex-fonts-katex = { group = "io.github.huarangmeng", name = "latex-fonts-katex", version.ref = "latex" }
 
 # ---- QR ----
 zxing-core = { group = "com.google.zxing", name = "core", version.ref = "zxing" }
@@ -144,6 +154,7 @@ robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 android-library = { id = "com.android.library", version.ref = "agp" }
+android-test = { id = "com.android.test", version.ref = "agp" }
 android-kotlin-multiplatform-library = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
 compose-multiplatform = { id = "org.jetbrains.compose", version.ref = "composeMultiplatform" }

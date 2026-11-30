@@ -8,6 +8,12 @@ import io.github.beppe2880.opencodemobile.core.domain.ChatRepository
 import io.github.beppe2880.opencodemobile.core.domain.ConnectionState
 import io.github.beppe2880.opencodemobile.core.domain.CredentialKind
 import io.github.beppe2880.opencodemobile.core.domain.EventRepository
+import io.github.beppe2880.opencodemobile.core.domain.FolderListing
+import io.github.beppe2880.opencodemobile.core.domain.FolderPreferences
+import io.github.beppe2880.opencodemobile.core.domain.Form
+import io.github.beppe2880.opencodemobile.core.domain.InMemoryMutedSessions
+import io.github.beppe2880.opencodemobile.core.domain.InMemoryPinnedSessions
+import io.github.beppe2880.opencodemobile.core.domain.InMemoryUnreadSessions
 import io.github.beppe2880.opencodemobile.core.domain.Message
 import io.github.beppe2880.opencodemobile.core.domain.ModelInfo
 import io.github.beppe2880.opencodemobile.core.domain.ModelRef
@@ -19,6 +25,7 @@ import io.github.beppe2880.opencodemobile.core.domain.PermissionRequest
 import io.github.beppe2880.opencodemobile.core.domain.Project
 import io.github.beppe2880.opencodemobile.core.domain.PromptAttachment
 import io.github.beppe2880.opencodemobile.core.domain.PromptDelivery
+import io.github.beppe2880.opencodemobile.core.domain.RECENT_FOLDERS
 import io.github.beppe2880.opencodemobile.core.domain.RecentModelRepository
 import io.github.beppe2880.opencodemobile.core.domain.RunningCommand
 import io.github.beppe2880.opencodemobile.core.domain.ServerEvent
@@ -26,6 +33,7 @@ import io.github.beppe2880.opencodemobile.core.domain.ServerInfo
 import io.github.beppe2880.opencodemobile.core.domain.ServerProfile
 import io.github.beppe2880.opencodemobile.core.domain.ServerRepository
 import io.github.beppe2880.opencodemobile.core.domain.Session
+import io.github.beppe2880.opencodemobile.core.domain.SessionExportProgress
 import io.github.beppe2880.opencodemobile.core.domain.SessionOutcome
 import io.github.beppe2880.opencodemobile.core.domain.SessionRepository
 import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
@@ -33,12 +41,17 @@ import io.github.beppe2880.opencodemobile.core.domain.ShareOpens
 import io.github.beppe2880.opencodemobile.core.domain.ShareRepository
 import io.github.beppe2880.opencodemobile.core.domain.SharedContent
 import io.github.beppe2880.opencodemobile.core.domain.TokenUsage
+import io.github.beppe2880.opencodemobile.core.domain.UnreadSessions
 import io.github.beppe2880.opencodemobile.core.testing.MainDispatcherRule
+import io.github.beppe2880.opencodemobile.core.ui.text.toUiText
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -49,6 +62,7 @@ import kotlinx.datetime.TimeZone
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -77,8 +91,281 @@ class SessionsViewModelTest {
     private val recents = FakeRecents()
     private var catalog = FakeCatalog()
     private val shares = FakeShares()
+    private val folders = FakeFolderPreferences()
 
-    private fun vm() = SessionsViewModel(sessions, catalog, events, servers, chat, settings, recents, shares, clock = { now }, zone = zone)
+    private val pins = InMemoryPinnedSessions()
+    private val unread = InMemoryUnreadSessions()
+    private val mutes = InMemoryMutedSessions()
+
+    private fun vm(repository: FakeSessionRepository = sessions) =
+        SessionsViewModel(
+            repository, catalog, events, servers, chat, settings, recents, shares, folders, pins,
+            mutes = mutes, unreadStore = unread, clock = { now }, zone = zone,
+        )
+
+    @Test
+    fun `pinning from the row actions moves the session to the pinned group and back`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        val old = vm.state.value.groups.last().sessions.single()
+        vm.onEvent(SessionsEvent.StartSelection(old.id))
+        vm.onEvent(SessionsEvent.SetSelectedPinned(true))
+
+        val state = vm.state.value
+        assertEquals(setOf("old"), state.selection)
+        assertEquals(setOf("old"), state.pinned)
+        assertEquals(setOf("old"), pins.pinned())
+        assertEquals(listOf(DayBucket.Pinned, DayBucket.Today, DayBucket.Yesterday, DayBucket.ThisWeek), state.groups.map { it.bucket })
+        assertEquals(listOf("old", "today", "yesterday", "week"), state.ids())
+
+        // The pinned group survives a reload, and a pin set in a chat shows here too.
+        pins.setPinned("week", true)
+        vm.onEvent(SessionsEvent.Refresh)
+        advanceUntilIdle()
+        assertEquals(listOf("week", "old"), vm.state.value.groups.first().sessions.map { it.id })
+
+        vm.onEvent(SessionsEvent.SetPinned("old", false))
+        vm.onEvent(SessionsEvent.SetPinned("week", false))
+        assertEquals(listOf(DayBucket.Today, DayBucket.Yesterday, DayBucket.ThisWeek, DayBucket.Older), vm.state.value.groups.map { it.bucket })
+        assertEquals(emptySet<String>(), pins.pinned())
+    }
+
+    @Test
+    fun `the filter sheet opens and closes`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        assertFalse(vm.state.value.filterSheetOpen)
+
+        vm.onEvent(SessionsEvent.OpenFilters)
+        assertTrue(vm.state.value.filterSheetOpen)
+
+        vm.onEvent(SessionsEvent.DismissFilters)
+        assertFalse(vm.state.value.filterSheetOpen)
+    }
+
+    @Test
+    fun `the archived status loads the archived list and returns to active sessions`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        sessions.archivedResult = Result.success(listOf(session("archived", now - hour, archivedAt = now)))
+
+        vm.onEvent(SessionsEvent.ToggleStatus(SessionStatus.Archived))
+        vm.onEvent(SessionsEvent.ToggleStatus(SessionStatus.Active))
+        advanceUntilIdle()
+
+        assertEquals(setOf(SessionStatus.Archived), vm.state.value.filters.statuses)
+        assertEquals(true, sessions.lastArchived)
+        assertEquals(listOf("archived"), vm.state.value.ids())
+
+        vm.onEvent(SessionsEvent.ToggleStatus(SessionStatus.Archived))
+        advanceUntilIdle()
+
+        assertEquals(setOf(SessionStatus.Active), vm.state.value.filters.statuses)
+        assertEquals(false, sessions.lastArchived)
+        assertEquals(listOf("today", "yesterday", "week", "old"), vm.state.value.ids())
+    }
+
+    @Test
+    fun `selecting both statuses merges active and archived sessions`() = runTest(main.testDispatcher) {
+        sessions.archivedResult = Result.success(listOf(session("archived", now - 2 * hour, archivedAt = now)))
+        val vm = vm()
+        advanceUntilIdle()
+
+        vm.onEvent(SessionsEvent.ToggleStatus(SessionStatus.Archived))
+        advanceUntilIdle()
+
+        assertEquals(setOf(SessionStatus.Active, SessionStatus.Archived), vm.state.value.filters.statuses)
+        assertTrue("archived" in vm.state.value.ids())
+        assertTrue("today" in vm.state.value.ids())
+    }
+
+    @Test
+    fun `a date filter reloads the list and the outcome narrows it without loading again`() = runTest(main.testDispatcher) {
+        sessions.listResult = Result.success(
+            listOf(
+                session("failed-today", now - hour, outcome = SessionOutcome.Failed),
+                session("succeeded-today", now - 2 * hour, outcome = SessionOutcome.Succeeded),
+                session("failed-yesterday", now - 20 * hour, outcome = SessionOutcome.Failed),
+            ),
+        )
+        val vm = vm()
+        advanceUntilIdle()
+        assertTrue(sessions.untilCalls.isEmpty())
+
+        vm.onEvent(SessionsEvent.SetDateFilter(SessionDateFilter.Today))
+        advanceUntilIdle()
+        assertEquals(listOf("failed-today", "succeeded-today"), vm.state.value.ids())
+        assertEquals(1, sessions.untilCalls.size)
+        val loads = sessions.listCalls
+
+        vm.onEvent(SessionsEvent.ToggleOutcome(SessionOutcome.Failed))
+        assertEquals(listOf("failed-today"), vm.state.value.ids())
+        assertEquals(loads, sessions.listCalls)
+    }
+
+    @Test
+    fun `a date range is read down to the start of its first day`() = runTest(main.testDispatcher) {
+        val repository = FakeSessionRepository(listOf(session("today", now - hour)))
+        val vm = vm(repository)
+        advanceUntilIdle()
+        assertTrue(repository.untilCalls.isEmpty())
+
+        vm.onEvent(SessionsEvent.SetDateFilter(SessionDateFilter.Last7Days))
+        advanceUntilIdle()
+
+        val start = LocalDateTime.of(2026, 10, 7, 0, 0).toInstant(ZoneOffset.UTC).toEpochMilli()
+        assertEquals(listOf(start), repository.untilCalls)
+
+        vm.onEvent(SessionsEvent.SetDateFilter(SessionDateFilter.AnyTime))
+        advanceUntilIdle()
+
+        assertEquals(1, repository.untilCalls.size)
+    }
+
+    @Test
+    fun `resetting filters clears them and reloads active sessions`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        sessions.archivedResult = Result.success(emptyList())
+        vm.onEvent(SessionsEvent.ToggleStatus(SessionStatus.Archived))
+        vm.onEvent(SessionsEvent.ToggleStatus(SessionStatus.Active))
+        advanceUntilIdle()
+        vm.onEvent(SessionsEvent.SetDateFilter(SessionDateFilter.Today))
+        vm.onEvent(SessionsEvent.ToggleOutcome(SessionOutcome.Failed))
+
+        vm.onEvent(SessionsEvent.ResetFilters)
+        advanceUntilIdle()
+
+        assertEquals(SessionFilters(), vm.state.value.filters)
+        assertEquals(false, sessions.lastArchived)
+        assertEquals(listOf("today", "yesterday", "week", "old"), vm.state.value.ids())
+    }
+
+    @Test
+    fun `archiving removes the row and offers an undo`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        val target = vm.state.value.groups.first().sessions.first()
+        val effect = async { vm.effect.first() }
+
+        vm.onEvent(SessionsEvent.SetArchived(target, true))
+        advanceUntilIdle()
+
+        assertEquals(SessionsEffect.ShowArchiveUndo(target, true), effect.await())
+        assertFalse(target.id in vm.state.value.ids())
+        assertEquals(listOf(target.id to true), sessions.archivedCalls)
+    }
+
+    @Test
+    fun `unarchiving removes the row from the archived list and offers an undo`() = runTest(main.testDispatcher) {
+        sessions.archivedResult = Result.success(listOf(session("archived", now - hour, archivedAt = now)))
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(SessionsEvent.ToggleStatus(SessionStatus.Archived))
+        vm.onEvent(SessionsEvent.ToggleStatus(SessionStatus.Active))
+        advanceUntilIdle()
+        val target = vm.state.value.groups.first().sessions.single()
+        val effect = async { vm.effect.first() }
+
+        vm.onEvent(SessionsEvent.SetArchived(target, false))
+        advanceUntilIdle()
+
+        assertEquals(SessionsEffect.ShowArchiveUndo(target, false), effect.await())
+        assertTrue(vm.state.value.groups.isEmpty())
+        assertEquals(listOf(target.id to false), sessions.archivedCalls)
+    }
+
+    @Test
+    fun `a failed archive restores the row and shows the error`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        val target = vm.state.value.groups.first().sessions.first()
+        sessions.setArchivedResult = Result.failure(OpenCodeError.Unreachable("offline"))
+        val effect = async { vm.effect.first() }
+
+        vm.onEvent(SessionsEvent.SetArchived(target, true))
+        advanceUntilIdle()
+
+        assertTrue(target.id in vm.state.value.ids())
+        assertTrue(effect.await() is SessionsEffect.ShowMessage)
+    }
+
+    @Test
+    fun `archiving stays hidden on a server that ignores it`() = runTest(main.testDispatcher) {
+        val repository = FakeSessionRepository(listOf(session("today", now - hour)))
+        repository.archiveSupported = false
+        val vm = vm(repository)
+        advanceUntilIdle()
+
+        assertFalse(vm.state.value.archiveSupported)
+
+        vm.onEvent(SessionsEvent.ToggleStatus(SessionStatus.Archived))
+
+        assertEquals(setOf(SessionStatus.Active), vm.state.value.filters.effectiveStatuses)
+        assertEquals(listOf("today"), vm.state.value.ids())
+    }
+
+    @Test
+    fun `a pinned session the server no longer lists is read on its own unless filtered out`() = runTest(main.testDispatcher) {
+        sessions.byId["ancient"] = session("ancient", now - 400 * 24 * hour)
+        pins.setPinned("ancient", true)
+        val vm = vm()
+        advanceUntilIdle()
+        assertEquals(DayBucket.Pinned, vm.state.value.groups.first().bucket)
+        assertEquals(listOf("ancient"), vm.state.value.groups.first().sessions.map { it.id })
+
+        // The project filter and the search apply to it as to any other session.
+        vm.onEvent(SessionsEvent.FilterChanged("/p/today"))
+        advanceUntilIdle()
+        assertFalse("ancient" in vm.state.value.ids())
+        vm.onEvent(SessionsEvent.FilterChanged(null))
+        vm.onEvent(SessionsEvent.QueryChanged("nothing like it"))
+        advanceUntilIdle()
+        assertFalse("ancient" in vm.state.value.ids())
+        vm.onEvent(SessionsEvent.QueryChanged("title anc"))
+        advanceUntilIdle()
+        assertEquals(DayBucket.Pinned, vm.state.value.groups.first().bucket)
+        assertEquals(setOf("ancient"), pins.pinned())
+
+        // Unpinned, it is no longer one of the listed sessions.
+        vm.onEvent(SessionsEvent.SetPinned("ancient", false))
+        assertFalse("ancient" in vm.state.value.ids())
+    }
+
+    @Test
+    fun `pins of deleted sessions are forgotten`() = runTest(main.testDispatcher) {
+        listOf("today", "week", "gone").forEach { pins.setPinned(it, true) }
+        val vm = vm()
+        advanceUntilIdle()
+        // Deleted while the app was not looking: the server no longer knows it.
+        assertEquals(setOf("today", "week"), pins.pinned())
+
+        vm.onEvent(SessionsEvent.RequestDelete(vm.state.value.groups.first().sessions.first()))
+        vm.onEvent(SessionsEvent.ConfirmDelete)
+        advanceUntilIdle()
+        assertEquals(setOf("week"), pins.pinned())
+
+        events.flow.emit(ServerEvent.SessionChanged("week", deleted = true))
+        runCurrent()
+        assertEquals(emptySet<String>(), pins.pinned())
+        assertEquals(emptySet<String>(), vm.state.value.pinned)
+        assertFalse(DayBucket.Pinned in vm.state.value.groups.map { it.bucket })
+    }
+
+    @Test
+    fun `a failed delete keeps the pin`() = runTest(main.testDispatcher) {
+        sessions.deleteResult = Result.failure(OpenCodeError.Unreachable("down"))
+        pins.setPinned("today", true)
+        val vm = vm()
+        advanceUntilIdle()
+
+        vm.onEvent(SessionsEvent.RequestDelete(vm.state.value.groups.first().sessions.single()))
+        vm.onEvent(SessionsEvent.ConfirmDelete)
+        advanceUntilIdle()
+
+        assertEquals(setOf("today"), pins.pinned())
+        assertEquals(DayBucket.Pinned, vm.state.value.groups.first().bucket)
+    }
 
     private fun SessionsState.ids() = groups.flatMap { g -> g.sessions.map { it.id } }
 
@@ -389,6 +676,628 @@ class SessionsViewModelTest {
         assertEquals("/tmp/x", vm.state.value.newSession!!.directory)
     }
 
+    @Test
+    fun `hiding and unhiding project directories persists while keeping the complete project list`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        val projects = vm.state.value.projects
+
+        vm.onEvent(SessionsEvent.HideProject("/p/today"))
+
+        assertEquals(setOf("/p/today"), folders.hiddenDirectories("s1"))
+        assertEquals(setOf("/p/today"), vm.state.value.hiddenDirectories)
+        assertEquals(projects, vm.state.value.projects)
+        assertTrue(vm.state.value.visibleProjects.isEmpty())
+        val restored = vm()
+        advanceUntilIdle()
+        assertEquals(setOf("/p/today"), restored.state.value.hiddenDirectories)
+
+        vm.onEvent(SessionsEvent.UnhideProject("/p/today"))
+
+        assertEquals(emptySet<String>(), folders.hiddenDirectories("s1"))
+        assertEquals(emptySet<String>(), vm.state.value.hiddenDirectories)
+        assertEquals(projects, vm.state.value.visibleProjects)
+    }
+
+    @Test
+    fun `hiding the filtered project clears the filter and reloads the current search`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(SessionsEvent.QueryChanged("work"))
+        vm.onEvent(SessionsEvent.FilterChanged("/p/today"))
+        advanceUntilIdle()
+        assertEquals("/p/today", sessions.lastDirectory)
+
+        vm.onEvent(SessionsEvent.HideProject("/p/today"))
+        advanceUntilIdle()
+
+        assertEquals(null, vm.state.value.directoryFilter)
+        assertEquals(null, sessions.lastDirectory)
+        assertEquals("work", sessions.lastSearch)
+        assertEquals("work", vm.state.value.query)
+    }
+
+    @Test
+    fun `hiding the selected project clears the new session selection through reloads`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(SessionsEvent.FilterChanged("/p/today"))
+        advanceUntilIdle()
+        assertEquals("/p/today", newSession(vm).directory)
+
+        vm.onEvent(SessionsEvent.HideProject("/p/today"))
+        advanceUntilIdle()
+
+        assertEquals("", vm.state.value.newSession!!.directory)
+        assertFalse(vm.state.value.newSession!!.customDirectory)
+        vm.onEvent(SessionsEvent.Refresh)
+        advanceUntilIdle()
+        assertEquals("", vm.state.value.newSession!!.directory)
+    }
+
+    @Test
+    fun `projects skip the global project and list each directory once, most recent first`() = runTest(main.testDispatcher) {
+        sessions.serverProjects = listOf(
+            Project("global", "/", null, null, 9),
+            Project("old", "/same", null, null, 1),
+            Project("new", "/same", null, null, 5),
+            Project("p", "/p/today", null, null, 3),
+        )
+        val vm = vm()
+        advanceUntilIdle()
+
+        assertEquals(listOf("new", "p"), vm.state.value.projects.map { it.id })
+    }
+
+    @Test
+    fun `opening a new session reloads projects`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        sessions.serverProjects = sessions.serverProjects + Project("bin", "/home/u/bin", null, null, 10)
+
+        newSession(vm)
+
+        assertEquals("bin", vm.state.value.projects.first().id)
+    }
+
+    @Test
+    fun `a new session never defaults to the directory of a hidden project`() = runTest(main.testDispatcher) {
+        folders.setDirectoryHidden("s1", "/p/today", true)
+        val vm = vm()
+        advanceUntilIdle()
+
+        vm.onEvent(SessionsEvent.StartNewSession)
+        advanceUntilIdle()
+
+        // Every session and project belongs to the hidden project "p": nothing is preselected.
+        assertEquals("", vm.state.value.newSession!!.directory)
+    }
+
+    @Test
+    fun `hiding a directory hides every project in it and never defaults to it`() = runTest(main.testDispatcher) {
+        sessions.serverProjects = listOf(
+            Project("old", "/same", null, null, 1),
+            Project("new", "/same", null, null, 5),
+            Project("other", "/p/today", null, null, 3),
+        )
+        sessions.listResult = Result.success(
+            listOf(
+                session("new", now - hour).copy(projectId = "new", directory = "/same"),
+                session("old", now - 2 * hour).copy(projectId = "old", directory = "/same"),
+            ),
+        )
+        val vm = vm()
+        advanceUntilIdle()
+        assertEquals(listOf("new", "other"), vm.state.value.projects.map { it.id })
+
+        vm.onEvent(SessionsEvent.HideProject("/same"))
+        advanceUntilIdle()
+
+        assertEquals(setOf("/same"), vm.state.value.hiddenDirectories)
+        // Both projects of the directory are hidden although only one of them is listed.
+        assertEquals(listOf("other"), vm.state.value.visibleProjects.map { it.id })
+        vm.onEvent(SessionsEvent.StartNewSession)
+        advanceUntilIdle()
+
+        // The session of the dropped duplicate "old" is skipped like the listed one.
+        assertEquals("/p/today", vm.state.value.newSession!!.directory)
+    }
+
+    @Test
+    fun `a session in a subfolder of a hidden project is never the default directory`() = runTest(main.testDispatcher) {
+        sessions.serverProjects = listOf(
+            Project("same", "/same", null, null, 5),
+            Project("other", "/p/today", null, null, 3),
+        )
+        sessions.listResult = Result.success(listOf(session("sub", now).copy(projectId = "same", directory = "/same/sub")))
+        folders.setDirectoryHidden("s1", "/same", true)
+        val vm = vm()
+        advanceUntilIdle()
+
+        vm.onEvent(SessionsEvent.StartNewSession)
+        advanceUntilIdle()
+
+        assertEquals("/p/today", vm.state.value.newSession!!.directory)
+    }
+
+    @Test
+    fun `hiding a project keeps custom directories and other selected directories`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        newSession(vm)
+        vm.onEvent(SessionsEvent.NewSessionDirectory("/p/today", custom = true))
+
+        vm.onEvent(SessionsEvent.HideProject("/p/today"))
+        assertEquals("/p/today", vm.state.value.newSession!!.directory)
+        assertTrue(vm.state.value.newSession!!.customDirectory)
+
+        vm.onEvent(SessionsEvent.UnhideProject("/p/today"))
+        vm.onEvent(SessionsEvent.NewSessionDirectory("/other", custom = false))
+        vm.onEvent(SessionsEvent.HideProject("/p/today"))
+        assertEquals("/other", vm.state.value.newSession!!.directory)
+    }
+
+    @Test
+    fun `switching servers reloads hidden directories and keeps their preferences separate`() = runTest(main.testDispatcher) {
+        folders.setDirectoryHidden("s1", "/p/today", true)
+        folders.setDirectoryHidden("s2", "/q", true)
+        val vm = vm()
+        advanceUntilIdle()
+        assertEquals(setOf("/p/today"), vm.state.value.hiddenDirectories)
+
+        servers.activate("s2")
+        advanceUntilIdle()
+        assertEquals(setOf("/q"), vm.state.value.hiddenDirectories)
+        assertEquals(listOf("p"), vm.state.value.visibleProjects.map { it.id })
+        vm.onEvent(SessionsEvent.HideProject("/p/today"))
+        assertEquals(setOf("/p/today", "/q"), folders.hiddenDirectories("s2"))
+        assertEquals(setOf("/p/today"), folders.hiddenDirectories("s1"))
+        vm.onEvent(SessionsEvent.UnhideProject("/p/today"))
+        assertEquals(setOf("/q"), folders.hiddenDirectories("s2"))
+
+        servers.activate("s1")
+        advanceUntilIdle()
+        assertEquals(setOf("/p/today"), vm.state.value.hiddenDirectories)
+    }
+
+    @Test
+    fun `the folder browser keeps current server recents while navigating`() = runTest(main.testDispatcher) {
+        folders.folderPicked("s1", "/first")
+        folders.folderPicked("s1", "/second")
+        folders.folderPicked("s2", "/other")
+        val vm = vm()
+        advanceUntilIdle()
+        newSession(vm)
+
+        vm.onEvent(SessionsEvent.BrowseFolders)
+        assertEquals(listOf("/second", "/first"), vm.state.value.newSession!!.browser!!.recent)
+        advanceUntilIdle()
+        vm.onEvent(SessionsEvent.BrowseTo("/another"))
+        advanceUntilIdle()
+        assertEquals(listOf("/second", "/first"), vm.state.value.newSession!!.browser!!.recent)
+        assertEquals(listOf("/second", "/first"), folders.recentFolders("s1"))
+
+        servers.activate("s2")
+        advanceUntilIdle()
+        newSession(vm)
+        vm.onEvent(SessionsEvent.BrowseFolders)
+        advanceUntilIdle()
+        assertEquals(listOf("/other"), vm.state.value.newSession!!.browser!!.recent)
+    }
+
+    @Test
+    fun `picking a browsed folder moves it to the current server recents`() = runTest(main.testDispatcher) {
+        folders.folderPicked("s1", serverFolder.path)
+        folders.folderPicked("s1", "/older")
+        folders.folderPicked("s2", "/other")
+        val vm = vm()
+        advanceUntilIdle()
+        newSession(vm)
+        vm.onEvent(SessionsEvent.BrowseFolders)
+        advanceUntilIdle()
+
+        vm.onEvent(SessionsEvent.PickBrowsedFolder)
+
+        assertEquals(null, vm.state.value.newSession!!.browser)
+        assertEquals(listOf(serverFolder.path, "/older"), folders.recentFolders("s1"))
+        assertEquals(listOf("/other"), folders.recentFolders("s2"))
+        vm.onEvent(SessionsEvent.BrowseFolders)
+        assertEquals(listOf(serverFolder.path, "/older"), vm.state.value.newSession!!.browser!!.recent)
+        advanceUntilIdle()
+    }
+
+    @Test
+    fun `without an active server folder preferences are unchanged and browser recents are empty`() = runTest(main.testDispatcher) {
+        folders.setDirectoryHidden("s1", "/p/today", true)
+        folders.folderPicked("s1", "/work")
+        servers.activate("missing")
+        val vm = vm()
+        advanceUntilIdle()
+        newSession(vm)
+        vm.onEvent(SessionsEvent.BrowseFolders)
+        advanceUntilIdle()
+        val new = vm.state.value.newSession
+        assertEquals(emptyList<String>(), new!!.browser!!.recent)
+
+        vm.onEvent(SessionsEvent.HideProject("/q"))
+        vm.onEvent(SessionsEvent.UnhideProject("/p/today"))
+        vm.onEvent(SessionsEvent.PickBrowsedFolder)
+
+        assertEquals(emptySet<String>(), vm.state.value.hiddenDirectories)
+        val picked = vm.state.value.newSession!!
+        assertEquals(new!!.browser!!.path, picked.directory)
+        assertTrue(picked.customDirectory)
+        assertEquals(null, picked.browser)
+        assertEquals(setOf("/p/today"), folders.hiddenDirectories("s1"))
+        assertEquals(listOf("/work"), folders.recentFolders("s1"))
+    }
+
+    @Test
+    fun `the folder browser starts at the parent of a typed absolute directory`() = runTest(main.testDispatcher) {
+        val home = FolderListing("/home", "/", listOf("dev"))
+        catalog.folderLoad = { Result.success(home) }
+        val vm = vm()
+        advanceUntilIdle()
+        newSession(vm)
+        vm.onEvent(SessionsEvent.NewSessionDirectory("  /home/dev  ", custom = true))
+
+        vm.onEvent(SessionsEvent.BrowseFolders)
+        assertEquals(FolderBrowserState(path = "/home"), vm.state.value.newSession!!.browser)
+        advanceUntilIdle()
+
+        assertEquals(listOf("/home"), catalog.folderRequests)
+        assertEquals(FolderBrowserState("/home", "/", listOf("dev"), loading = false, start = "/home"), vm.state.value.newSession!!.browser)
+    }
+
+    @Test
+    fun `the folder browser starts at the parent of the preselected directory`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        assertEquals("/p/today", newSession(vm).directory)
+
+        vm.onEvent(SessionsEvent.BrowseFolders)
+        advanceUntilIdle()
+
+        assertEquals(listOf("/p"), catalog.folderRequests)
+    }
+
+    @Test
+    fun `a windows directory starts browsing at its windows parent`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        newSession(vm)
+        vm.onEvent(SessionsEvent.NewSessionDirectory("C:\\Users\\dev\\proj", custom = true))
+        vm.onEvent(SessionsEvent.BrowseFolders)
+        advanceUntilIdle()
+
+        vm.onEvent(SessionsEvent.NewSessionDirectory("D:\\", custom = true))
+        vm.onEvent(SessionsEvent.BrowseFolders)
+        advanceUntilIdle()
+
+        assertEquals(listOf("C:\\Users\\dev", "D:\\"), catalog.folderRequests)
+    }
+
+    @Test
+    fun `a relative directory starts at the parent of the latest visible project and falls back when it is unavailable`() =
+        runTest(main.testDispatcher) {
+            sessions.serverProjects = listOf(
+                Project("hidden", "/work/api", null, null, 9),
+                Project("relative", "notes", null, null, 7),
+                Project("visible", "/srv/site/web", null, null, 5),
+                Project("older", "/old/app", null, null, 1),
+            )
+            folders.setDirectoryHidden("s1", "/work/api", true)
+            catalog.folderLoad = { path ->
+                if (path != null) Result.failure(OpenCodeError.NotFound(path)) else Result.success(serverFolder)
+            }
+            val vm = vm()
+            advanceUntilIdle()
+            newSession(vm)
+            vm.onEvent(SessionsEvent.NewSessionDirectory("projects/app", custom = true))
+
+            vm.onEvent(SessionsEvent.BrowseFolders)
+            assertEquals(FolderBrowserState(path = "/srv/site"), vm.state.value.newSession!!.browser)
+            advanceUntilIdle()
+
+            assertEquals(listOf("/srv/site", null), catalog.folderRequests)
+            val browser = vm.state.value.newSession!!.browser!!
+            assertEquals("/home/dev", browser.path)
+            assertEquals("/home/dev", browser.start)
+        }
+
+    @Test
+    fun `without an absolute directory or visible project the browser starts at the server folder`() = runTest(main.testDispatcher) {
+        sessions.serverProjects = emptyList()
+        val vm = vm()
+        advanceUntilIdle()
+        newSession(vm)
+        vm.onEvent(SessionsEvent.NewSessionDirectory("", custom = true))
+
+        vm.onEvent(SessionsEvent.BrowseFolders)
+        assertEquals(FolderBrowserState(path = ""), vm.state.value.newSession!!.browser)
+        assertTrue(vm.state.value.newSession!!.browser!!.atStart)
+        advanceUntilIdle()
+
+        assertEquals(listOf<String?>(null), catalog.folderRequests)
+        assertEquals(
+            FolderBrowserState(serverFolder.path, serverFolder.parent, serverFolder.folders, loading = false, start = serverFolder.path),
+            vm.state.value.newSession!!.browser,
+        )
+    }
+
+    @Test
+    fun `an unavailable starting folder falls back to the server folder`() = runTest(main.testDispatcher) {
+        catalog.folderLoad = { path ->
+            if (path != null) Result.failure(OpenCodeError.NotFound(path)) else Result.success(serverFolder)
+        }
+        val vm = vm()
+        advanceUntilIdle()
+        newSession(vm)
+        vm.onEvent(SessionsEvent.NewSessionDirectory("/missing/app", custom = true))
+
+        vm.onEvent(SessionsEvent.BrowseFolders)
+        advanceUntilIdle()
+
+        assertEquals(listOf("/missing", null), catalog.folderRequests)
+        val browser = vm.state.value.newSession!!.browser!!
+        assertEquals("/home/dev", browser.path)
+        assertEquals("/home/dev", browser.start)
+        assertFalse(browser.loading)
+        assertEquals(null, browser.error)
+    }
+
+    @Test
+    fun `a failed fallback is shown after only one retry`() = runTest(main.testDispatcher) {
+        val error = OpenCodeError.Unreachable("offline")
+        catalog.folderLoad = { Result.failure(error) }
+        val vm = vm()
+        advanceUntilIdle()
+        newSession(vm)
+
+        vm.onEvent(SessionsEvent.BrowseFolders)
+        advanceUntilIdle()
+
+        assertEquals(listOf("/p", null), catalog.folderRequests)
+        assertEquals(FolderBrowserState(path = "/p", loading = false, error = error.toUiText()), vm.state.value.newSession!!.browser)
+
+        vm.onEvent(SessionsEvent.NewSessionDirectory("", custom = true))
+        vm.onEvent(SessionsEvent.BrowseFolders)
+        advanceUntilIdle()
+        assertEquals(listOf("/p", null, "/p", null), catalog.folderRequests)
+    }
+
+    @Test
+    fun `retrying a failed start keeps the server folder fallback and sets the start`() = runTest(main.testDispatcher) {
+        catalog.folderLoad = { Result.failure(OpenCodeError.Unreachable("offline")) }
+        val vm = vm()
+        advanceUntilIdle()
+        newSession(vm)
+        vm.onEvent(SessionsEvent.BrowseFolders)
+        advanceUntilIdle()
+        catalog.folderLoad = { path ->
+            if (path != null) Result.failure(OpenCodeError.NotFound(path)) else Result.success(serverFolder)
+        }
+
+        vm.onEvent(SessionsEvent.BrowseTo(vm.state.value.newSession!!.browser!!.path))
+        advanceUntilIdle()
+
+        assertEquals(listOf("/p", null, "/p", null), catalog.folderRequests)
+        assertEquals(
+            FolderBrowserState(serverFolder.path, serverFolder.parent, serverFolder.folders, loading = false, start = serverFolder.path),
+            vm.state.value.newSession!!.browser,
+        )
+    }
+
+    @Test
+    fun `back climbs to the start folder and recent folders show only there`() = runTest(main.testDispatcher) {
+        folders.folderPicked("s1", "/work")
+        val vm = vm()
+        advanceUntilIdle()
+        newSession(vm)
+        vm.onEvent(SessionsEvent.BrowseFolders)
+        advanceUntilIdle()
+        val start = vm.state.value.newSession!!.browser!!
+        assertEquals(serverFolder.path, start.start)
+        assertTrue(start.atStart)
+        assertEquals(null, start.backTo)
+
+        catalog.folderLoad = { Result.success(FolderListing("/home/dev/projects", "/home/dev", listOf("app"))) }
+        vm.onEvent(SessionsEvent.BrowseTo("/home/dev/projects"))
+        advanceUntilIdle()
+        val inside = vm.state.value.newSession!!.browser!!
+        assertEquals(serverFolder.path, inside.start)
+        assertFalse(inside.atStart)
+        assertEquals("/home/dev", inside.backTo)
+
+        catalog.folderLoad = { Result.success(FolderListing("/", null, listOf("home"))) }
+        vm.onEvent(SessionsEvent.BrowseTo("/"))
+        advanceUntilIdle()
+        val root = vm.state.value.newSession!!.browser!!
+        assertEquals(serverFolder.path, root.start)
+        assertFalse(root.atStart)
+        assertEquals(null, root.backTo)
+    }
+
+    @Test
+    fun `browsing to a folder keeps the current listing while loading then replaces it`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        newSession(vm)
+        vm.onEvent(SessionsEvent.BrowseFolders)
+        advanceUntilIdle()
+        val before = vm.state.value.newSession!!.browser!!
+        val listing = FolderListing("/home/dev/projects", "/home/dev", listOf("app", "website"))
+        catalog.folderLoad = { Result.success(listing) }
+
+        vm.onEvent(SessionsEvent.BrowseTo(listing.path))
+        assertEquals(before.copy(loading = true), vm.state.value.newSession!!.browser)
+        advanceUntilIdle()
+
+        assertEquals(listing.path, catalog.folderRequests.last())
+        assertEquals(
+            FolderBrowserState(listing.path, listing.parent, listing.folders, loading = false, start = serverFolder.path),
+            vm.state.value.newSession!!.browser,
+        )
+    }
+
+    @Test
+    fun `a failed navigation keeps the listing and a new load clears its error`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        newSession(vm)
+        vm.onEvent(SessionsEvent.BrowseFolders)
+        advanceUntilIdle()
+        val before = vm.state.value.newSession!!.browser!!
+        val error = OpenCodeError.NotFound("/missing")
+        catalog.folderLoad = { Result.failure(error) }
+
+        vm.onEvent(SessionsEvent.BrowseTo("/missing"))
+        advanceUntilIdle()
+
+        assertEquals(before.copy(error = error.toUiText()), vm.state.value.newSession!!.browser)
+        assertEquals(listOf("/p", "/missing"), catalog.folderRequests)
+
+        catalog.folderLoad = { Result.success(serverFolder) }
+        vm.onEvent(SessionsEvent.BrowseTo(null))
+        assertEquals(before.copy(loading = true), vm.state.value.newSession!!.browser)
+        advanceUntilIdle()
+        assertEquals(null, catalog.folderRequests.last())
+        assertEquals(before, vm.state.value.newSession!!.browser)
+    }
+
+    @Test
+    fun `picking the browsed folder sets a custom directory and closes the browser`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        newSession(vm)
+        vm.onEvent(SessionsEvent.BrowseFolders)
+        advanceUntilIdle()
+        sessions.listResult = Result.failure(OpenCodeError.Unreachable("offline"))
+        vm.onEvent(SessionsEvent.CreateSession)
+        advanceUntilIdle()
+        assertNotNull(vm.state.value.newSession!!.error)
+
+        vm.onEvent(SessionsEvent.PickBrowsedFolder)
+
+        val new = vm.state.value.newSession!!
+        assertEquals("/home/dev", new.directory)
+        assertTrue(new.customDirectory)
+        assertEquals(null, new.error)
+        assertEquals(null, new.browser)
+    }
+
+    @Test
+    fun `picking without a browser or with a blank path does nothing`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        val new = newSession(vm)
+        vm.onEvent(SessionsEvent.PickBrowsedFolder)
+        assertEquals(new, vm.state.value.newSession)
+        vm.onEvent(SessionsEvent.NewSessionDirectory("", custom = true))
+        catalog.folderLoad = { Result.success(FolderListing("", null, emptyList())) }
+        vm.onEvent(SessionsEvent.BrowseFolders)
+        advanceUntilIdle()
+        val loading = vm.state.value.newSession
+
+        vm.onEvent(SessionsEvent.PickBrowsedFolder)
+
+        assertEquals(loading, vm.state.value.newSession)
+        vm.onEvent(SessionsEvent.CloseFolderBrowser)
+        advanceUntilIdle()
+    }
+
+    @Test
+    fun `picking a recent folder sets the directory and moves it to the front`() = runTest(main.testDispatcher) {
+        folders.folderPicked("s1", "/older")
+        folders.folderPicked("s1", "/oldest")
+        val vm = vm()
+        advanceUntilIdle()
+        newSession(vm)
+        vm.onEvent(SessionsEvent.BrowseFolders)
+        advanceUntilIdle()
+
+        vm.onEvent(SessionsEvent.PickFolder("/older"))
+
+        val new = vm.state.value.newSession!!
+        assertEquals("/older", new.directory)
+        assertTrue(new.customDirectory)
+        assertEquals(null, new.error)
+        assertEquals(null, new.browser)
+        assertEquals(listOf("/older", "/oldest"), folders.recentFolders("s1"))
+
+        vm.onEvent(SessionsEvent.BrowseFolders)
+        advanceUntilIdle()
+        assertEquals(listOf("/older", "/oldest"), vm.state.value.newSession!!.browser!!.recent)
+    }
+
+    @Test
+    fun `picking a folder without a browser or with a blank path does nothing`() = runTest(main.testDispatcher) {
+        folders.folderPicked("s1", "/work")
+        val vm = vm()
+        advanceUntilIdle()
+        val new = newSession(vm)
+
+        vm.onEvent(SessionsEvent.PickFolder("/elsewhere"))
+
+        assertEquals(new, vm.state.value.newSession)
+
+        vm.onEvent(SessionsEvent.BrowseFolders)
+        advanceUntilIdle()
+        val browsing = vm.state.value.newSession
+
+        vm.onEvent(SessionsEvent.PickFolder("   "))
+
+        assertEquals(browsing, vm.state.value.newSession)
+        assertEquals(listOf("/work"), folders.recentFolders("s1"))
+    }
+
+    @Test
+    fun `closing the browser keeps the directory and ignores navigation until reopened`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        val new = newSession(vm)
+        vm.onEvent(SessionsEvent.BrowseFolders)
+        advanceUntilIdle()
+
+        vm.onEvent(SessionsEvent.CloseFolderBrowser)
+        vm.onEvent(SessionsEvent.BrowseTo("/ignored"))
+        advanceUntilIdle()
+
+        assertEquals(new, vm.state.value.newSession)
+        assertEquals(listOf("/p"), catalog.folderRequests)
+    }
+
+    @Test
+    fun `new navigation and closing the browser or sheet cancel pending folder loads`() = runTest(main.testDispatcher) {
+        val gate = CompletableDeferred<Unit>()
+        catalog.folderLoad = {
+            gate.await()
+            Result.success(serverFolder)
+        }
+        val vm = vm()
+        advanceUntilIdle()
+        newSession(vm)
+        vm.onEvent(SessionsEvent.BrowseFolders)
+        runCurrent()
+        vm.onEvent(SessionsEvent.BrowseTo("/next"))
+        runCurrent()
+        assertEquals(listOf("/p"), catalog.folderCancellations)
+
+        vm.onEvent(SessionsEvent.CloseFolderBrowser)
+        runCurrent()
+        assertEquals(listOf("/p", "/next"), catalog.folderCancellations)
+        assertEquals(null, vm.state.value.newSession!!.browser)
+
+        vm.onEvent(SessionsEvent.BrowseFolders)
+        runCurrent()
+        vm.onEvent(SessionsEvent.DismissNewSession)
+        runCurrent()
+        assertEquals(listOf("/p", "/next", "/p"), catalog.folderCancellations)
+        gate.complete(Unit)
+        advanceUntilIdle()
+        assertEquals(null, vm.state.value.newSession)
+    }
+
     private val haiku = ModelRef("haiku", "anthropic")
     private val sonnet = ModelRef("sonnet", "anthropic", "high")
     private val opus = ModelRef("opus", "anthropic")
@@ -578,18 +1487,802 @@ class SessionsViewModelTest {
         vm.onEvent(SessionsEvent.Visible(false))
     }
 
-    private fun session(id: String, updated: Long) = Session(
+    @Test
+    fun `a running session waiting for a question or a permission says so while visible`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(SessionsEvent.Visible(true))
+        advanceTimeBy(1_000)
+        assertTrue(vm.state.value.waiting.isEmpty())
+
+        chat.pendingForms = mapOf("today" to listOf(Form("f1", "today", "Which one?", emptyList())))
+        events.flow.emit(ServerEvent.FormsChanged("today"))
+        advanceTimeBy(1_000)
+        assertEquals(SessionWaiting.Answer, vm.state.value.waiting["today"])
+
+        chat.pendingPermissions = mapOf("today" to listOf(PermissionRequest("p1", "today", "bash", listOf("rm"), null, false)))
+        events.flow.emit(ServerEvent.PermissionChanged("today"))
+        advanceTimeBy(1_000)
+        assertEquals(SessionWaiting.Permission, vm.state.value.waiting["today"])
+
+        // Unreadable requests keep what was shown.
+        chat.requestsFail = true
+        events.flow.emit(ServerEvent.PermissionChanged("today"))
+        advanceTimeBy(1_000)
+        assertEquals(SessionWaiting.Permission, vm.state.value.waiting["today"])
+
+        chat.requestsFail = false
+        chat.pendingPermissions = emptyMap()
+        chat.pendingForms = emptyMap()
+        events.flow.emit(ServerEvent.PermissionChanged("today"))
+        advanceTimeBy(1_000)
+        assertTrue(vm.state.value.waiting.isEmpty())
+
+        chat.pendingForms = mapOf("today" to listOf(Form("f2", "today", "Again?", emptyList())))
+        events.flow.emit(ServerEvent.FormsChanged("today"))
+        advanceTimeBy(1_000)
+        events.flow.emit(ServerEvent.ExecutionEnded("today", SessionOutcome.Succeeded))
+        runCurrent()
+        assertTrue(vm.state.value.waiting.isEmpty())
+        vm.onEvent(SessionsEvent.Visible(false))
+    }
+
+    @Test
+    fun `the read filter narrows the loaded list without asking the server`() = runTest(main.testDispatcher) {
+        val repository = FakeSessionRepository(
+            listOf(
+                session("unread", now - hour, idleAt = 10, viewedAt = 5),
+                session("never-viewed", now - hour, idleAt = 10),
+                session("read", now - hour, idleAt = 10, viewedAt = 10),
+                session("running", now - hour),
+            ),
+        )
+        val vm = vm(repository)
+        advanceUntilIdle()
+        val loads = repository.listCalls
+        assertEquals(listOf(DayBucket.Unread, DayBucket.Today), vm.state.value.groups.map { it.bucket })
+
+        vm.onEvent(SessionsEvent.ToggleRead(SessionRead.Unread))
+
+        assertEquals(SessionRead.Unread, vm.state.value.filters.readState)
+        assertEquals(listOf("unread", "never-viewed"), vm.state.value.ids())
+        // The section would swallow the whole filtered list, so it keeps its day grouping.
+        assertEquals(listOf(DayBucket.Today), vm.state.value.groups.map { it.bucket })
+        assertEquals(loads, repository.listCalls)
+
+        vm.onEvent(SessionsEvent.ToggleRead(SessionRead.Read))
+
+        assertEquals(SessionRead.Read, vm.state.value.filters.readState)
+        assertEquals(listOf("read", "running"), vm.state.value.ids())
+        assertEquals(loads, repository.listCalls)
+
+        vm.onEvent(SessionsEvent.ToggleRead(SessionRead.Read))
+
+        assertNull(vm.state.value.filters.readState)
+        assertEquals(listOf("unread", "never-viewed", "read", "running"), vm.state.value.ids())
+        assertEquals(loads, repository.listCalls)
+    }
+
+    @Test
+    fun `the unread setting turns the group or all unread state off`() = runTest(main.testDispatcher) {
+        val repository = FakeSessionRepository(
+            listOf(session("unread", now - hour, idleAt = 10, viewedAt = 5), session("read", now - 2 * hour, idleAt = 10, viewedAt = 10)),
+        )
+        val vm = vm(repository)
+        advanceUntilIdle()
+        assertEquals(listOf(DayBucket.Unread, DayBucket.Today), vm.state.value.groups.map { it.bucket })
+
+        settings.settings.value = AppSettings(unreadSessions = UnreadSessions.Dot)
+        runCurrent()
+        assertEquals(listOf(DayBucket.Today), vm.state.value.groups.map { it.bucket })
+        assertEquals(listOf("unread"), vm.state.value.unreadShown.map { it.id })
+
+        vm.onEvent(SessionsEvent.ToggleRead(SessionRead.Unread))
+        assertEquals(SessionRead.Unread, vm.state.value.filters.readState)
+
+        settings.settings.value = AppSettings(unreadSessions = UnreadSessions.Off)
+        runCurrent()
+        // Nothing left to narrow: the read filter goes, and it cannot be picked again.
+        assertNull(vm.state.value.filters.readState)
+        assertEquals(listOf("unread", "read"), vm.state.value.ids())
+        assertTrue(vm.state.value.unreadShown.isEmpty())
+        vm.onEvent(SessionsEvent.ToggleRead(SessionRead.Unread))
+        assertNull(vm.state.value.filters.readState)
+
+        settings.settings.value = AppSettings()
+        runCurrent()
+        assertEquals(listOf(DayBucket.Unread, DayBucket.Today), vm.state.value.groups.map { it.bucket })
+    }
+
+    @Test
+    fun `mark all as read marks the unread sessions shown at their idle watermark`() = runTest(main.testDispatcher) {
+        val repository = FakeSessionRepository(
+            listOf(
+                session("a", now - hour, idleAt = 20, viewedAt = 5),
+                session("b", now - 2 * hour, idleAt = 30),
+                session("read", now - 3 * hour, idleAt = 10, viewedAt = 10),
+            ),
+        )
+        val vm = vm(repository)
+        advanceUntilIdle()
+
+        vm.onEvent(SessionsEvent.MarkAllRead)
+        advanceUntilIdle()
+
+        assertEquals(setOf("a" to 20L, "b" to 30L), repository.viewedCalls.toSet())
+        assertEquals(listOf(DayBucket.Today), vm.state.value.groups.map { it.bucket })
+        assertTrue(vm.state.value.unreadShown.isEmpty())
+        assertFalse(vm.state.value.markingAllRead)
+    }
+
+    @Test
+    fun `the group header marks its own sessions and the sheet skips those waiting for the user`() = runTest(main.testDispatcher) {
+        val repository = FakeSessionRepository(
+            listOf(
+                session("a", now - hour, idleAt = 20),
+                session("b", now - 2 * hour, idleAt = 30),
+                session("pinned", now - 3 * hour, idleAt = 40),
+                session("waiting", now - 4 * hour, idleAt = 50),
+            ),
+        )
+        pins.setPinned("pinned", true)
+        val vm = vm(repository)
+        advanceUntilIdle()
+        vm.onEvent(SessionsEvent.Visible(true))
+        try {
+            // Only a running session can wait for the user.
+            events.flow.emit(ServerEvent.ExecutionStarted("waiting"))
+            chat.pendingForms = mapOf("waiting" to listOf(Form("f1", "waiting", "Which one?", emptyList())))
+            events.flow.emit(ServerEvent.FormsChanged("waiting"))
+            advanceTimeBy(1_000)
+            assertEquals(SessionWaiting.Answer, vm.state.value.waiting["waiting"])
+            assertEquals(listOf("a", "b"), vm.state.value.unreadGroup.map { it.id })
+            assertEquals(listOf("pinned", "a", "b"), vm.state.value.unreadShown.map { it.id })
+
+            // The header's count is what it marks: the pinned session keeps its dot.
+            vm.onEvent(SessionsEvent.MarkUnreadGroupRead)
+            advanceTimeBy(1_000)
+            assertEquals(setOf("a", "b"), repository.viewedCalls.map { it.first }.toSet())
+            assertEquals(listOf("pinned"), vm.state.value.unreadShown.map { it.id })
+
+            vm.onEvent(SessionsEvent.MarkAllRead)
+            advanceTimeBy(1_000)
+            assertEquals(setOf("a", "b", "pinned"), repository.viewedCalls.map { it.first }.toSet())
+            assertTrue(vm.state.value.unreadShown.isEmpty())
+        } finally {
+            vm.onEvent(SessionsEvent.Visible(false))
+        }
+    }
+
+    @Test
+    fun `mark all as read keeps the sessions it could not mark`() = runTest(main.testDispatcher) {
+        val repository = FakeSessionRepository(
+            listOf(
+                session("a", now - hour, idleAt = 20),
+                session("b", now - 2 * hour, idleAt = 30),
+                session("c", now - 3 * hour, idleAt = 40),
+            ),
+        ).apply { viewFailures = setOf("b") }
+        val vm = vm(repository)
+        advanceUntilIdle()
+        // The unread filter on and no Unread group: the action reaches every unread session listed.
+        vm.onEvent(SessionsEvent.ToggleRead(SessionRead.Unread))
+        settings.settings.value = AppSettings(unreadSessions = UnreadSessions.Dot)
+        runCurrent()
+        val effect = backgroundScope.async { vm.effect.first() }
+
+        vm.onEvent(SessionsEvent.MarkAllRead)
+        advanceUntilIdle()
+
+        assertEquals(setOf("a", "b", "c"), repository.viewedCalls.map { it.first }.toSet())
+        assertTrue(effect.await() is SessionsEffect.ShowMessage)
+        // The failed one is still unread, the others are not.
+        assertEquals(listOf("b"), vm.state.value.unreadShown.map { it.id })
+    }
+
+    @Test
+    fun `a viewed event clears the row without reloading the list`() = runTest(main.testDispatcher) {
+        val repository = FakeSessionRepository(listOf(session("today", now - hour, idleAt = 10)))
+        val vm = vm(repository)
+        advanceUntilIdle()
+        assertTrue(vm.state.value.groups.single().sessions.single().isUnread)
+        val loads = repository.listCalls
+
+        events.flow.emit(ServerEvent.Viewed("today", idleAt = 10))
+        runCurrent()
+
+        val session = vm.state.value.groups.single().sessions.single()
+        assertFalse(session.isUnread)
+        assertEquals(10L, session.viewedAt)
+        assertEquals(loads, repository.listCalls)
+    }
+
+    @Test
+    fun `long press starts selection and taps toggle the rows`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+
+        vm.onEvent(SessionsEvent.StartSelection("today"))
+        assertTrue(vm.state.value.selectionMode)
+        assertEquals(setOf("today"), vm.state.value.selection)
+        assertEquals(listOf("today"), vm.state.value.selectedSessions.map { it.id })
+
+        vm.onEvent(SessionsEvent.ToggleSelection("week"))
+        assertEquals(listOf("today", "week"), vm.state.value.selectedSessions.map { it.id })
+
+        vm.onEvent(SessionsEvent.ToggleSelection("today"))
+        assertEquals(setOf("week"), vm.state.value.selection)
+
+        vm.onEvent(SessionsEvent.ToggleSelection("week"))
+        assertTrue(vm.state.value.selection.isEmpty())
+        assertFalse(vm.state.value.selectionMode)
+
+        vm.onEvent(SessionsEvent.StartSelection("old"))
+        vm.onEvent(SessionsEvent.ExitSelection)
+        assertTrue(vm.state.value.selection.isEmpty())
+    }
+
+    @Test
+    fun `leaving the screen keeps the selection`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(SessionsEvent.StartSelection("today"))
+
+        vm.onEvent(SessionsEvent.Visible(false))
+        vm.onEvent(SessionsEvent.Visible(true))
+
+        assertEquals(setOf("today"), vm.state.value.selection)
+        vm.onEvent(SessionsEvent.Visible(false))
+    }
+
+    @Test
+    fun `changing the search or a filter clears the selection`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(SessionsEvent.StartSelection("today"))
+        vm.onEvent(SessionsEvent.ToggleSelection("week"))
+
+        vm.onEvent(SessionsEvent.QueryChanged("nothing like it"))
+        assertTrue(vm.state.value.selection.isEmpty())
+        advanceUntilIdle()
+
+        vm.onEvent(SessionsEvent.StartSelection("today"))
+        vm.onEvent(SessionsEvent.ToggleRead(SessionRead.Unread))
+        assertTrue(vm.state.value.selection.isEmpty())
+        advanceUntilIdle()
+
+        vm.onEvent(SessionsEvent.StartSelection("today"))
+        vm.onEvent(SessionsEvent.FilterChanged("/p/week"))
+        assertTrue(vm.state.value.selection.isEmpty())
+        advanceUntilIdle()
+    }
+
+    @Test
+    fun `a reload drops selected sessions that are no longer listed`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(SessionsEvent.StartSelection("today"))
+        vm.onEvent(SessionsEvent.ToggleSelection("week"))
+
+        sessions.listResult = Result.success(listOf(session("week", now - 3 * 24 * hour)))
+        vm.onEvent(SessionsEvent.Refresh)
+        advanceUntilIdle()
+
+        assertEquals(setOf("week"), vm.state.value.selection)
+        assertEquals(listOf("week"), vm.state.value.selectedSessions.map { it.id })
+    }
+
+    @Test
+    fun `changing the server clears the selection`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(SessionsEvent.StartSelection("today"))
+
+        servers.activeServer.value = servers.servers.value.first { it.id == "s2" }
+        advanceUntilIdle()
+
+        assertTrue(vm.state.value.selection.isEmpty())
+        assertFalse(vm.state.value.selectionMode)
+    }
+
+    @Test
+    fun `a deleted session leaves the selection`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(SessionsEvent.StartSelection("today"))
+        vm.onEvent(SessionsEvent.ToggleSelection("week"))
+
+        events.flow.emit(ServerEvent.SessionChanged("today", deleted = true))
+        advanceUntilIdle()
+        assertEquals(setOf("week"), vm.state.value.selection)
+
+        events.flow.emit(ServerEvent.SessionChanged("week", deleted = true))
+        advanceUntilIdle()
+        assertTrue(vm.state.value.selection.isEmpty())
+        assertFalse(vm.state.value.selectionMode)
+    }
+
+    @Test
+    fun `bulk pin pins every selected session and keeps the selection`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(SessionsEvent.StartSelection("today"))
+        vm.onEvent(SessionsEvent.ToggleSelection("old"))
+
+        vm.onEvent(SessionsEvent.SetSelectedPinned(true))
+
+        assertEquals(setOf("today", "old"), pins.pinned())
+        assertEquals(setOf("today", "old"), vm.state.value.pinned)
+        assertEquals(setOf("today", "old"), vm.state.value.selection)
+        assertTrue(vm.state.value.selectionMode)
+        assertEquals(DayBucket.Pinned, vm.state.value.groups.first().bucket)
+    }
+
+    @Test
+    fun `bulk unpin unpins every selected session`() = runTest(main.testDispatcher) {
+        pins.setPinned("today", true)
+        pins.setPinned("week", true)
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(SessionsEvent.StartSelection("today"))
+        vm.onEvent(SessionsEvent.ToggleSelection("week"))
+
+        vm.onEvent(SessionsEvent.SetSelectedPinned(false))
+
+        assertTrue(pins.pinned().isEmpty())
+        assertFalse(DayBucket.Pinned in vm.state.value.groups.map { it.bucket })
+        assertEquals(setOf("today", "week"), vm.state.value.selection)
+    }
+
+    @Test
+    fun `bulk archive removes every selected row and calls the server`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(SessionsEvent.StartSelection("today"))
+        vm.onEvent(SessionsEvent.ToggleSelection("week"))
+
+        vm.onEvent(SessionsEvent.SetSelectedArchived(true))
+        advanceUntilIdle()
+
+        assertEquals(listOf("today", "week"), sessions.archivedCalls.map { it.first })
+        assertTrue(vm.state.value.selection.isEmpty())
+        assertEquals(listOf("yesterday", "old"), vm.state.value.ids())
+    }
+
+    @Test
+    fun `bulk unarchive restores the selected archived sessions`() = runTest(main.testDispatcher) {
+        sessions.archivedResult = Result.success(
+            listOf(
+                session("archived-a", now - hour, archivedAt = now),
+                session("archived-b", now - 2 * hour, archivedAt = now),
+            ),
+        )
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(SessionsEvent.ToggleStatus(SessionStatus.Archived))
+        vm.onEvent(SessionsEvent.ToggleStatus(SessionStatus.Active))
+        advanceUntilIdle()
+        assertEquals(listOf("archived-a", "archived-b"), vm.state.value.ids())
+
+        vm.onEvent(SessionsEvent.StartSelection("archived-a"))
+        vm.onEvent(SessionsEvent.ToggleSelection("archived-b"))
+        vm.onEvent(SessionsEvent.SetSelectedArchived(false))
+        advanceUntilIdle()
+
+        assertEquals(listOf("archived-a" to false, "archived-b" to false), sessions.archivedCalls)
+        assertTrue(vm.state.value.ids().isEmpty())
+        assertTrue(vm.state.value.selection.isEmpty())
+    }
+
+    @Test
+    fun `bulk archive does not rewrite an existing archive date`() = runTest(main.testDispatcher) {
+        sessions.archivedResult = Result.success(listOf(session("archived", now - hour, archivedAt = now - hour)))
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(SessionsEvent.ToggleStatus(SessionStatus.Archived))
+        advanceUntilIdle()
+        vm.onEvent(SessionsEvent.StartSelection("archived"))
+        vm.onEvent(SessionsEvent.ToggleSelection("today"))
+
+        vm.onEvent(SessionsEvent.SetSelectedArchived(true))
+        advanceUntilIdle()
+
+        assertEquals(listOf("today" to true), sessions.archivedCalls)
+        assertEquals(now - hour, vm.state.value.selectedSessions.first { it.id == "archived" }.archivedAt)
+    }
+
+    @Test
+    fun `a failed bulk archive restores only the failed rows and shows an error`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        sessions.archiveFailures = setOf("week")
+        val effects = mutableListOf<SessionsEffect>()
+        val collector = launch { vm.effect.collect { effects += it } }
+        vm.onEvent(SessionsEvent.StartSelection("today"))
+        vm.onEvent(SessionsEvent.ToggleSelection("week"))
+
+        vm.onEvent(SessionsEvent.SetSelectedArchived(true))
+        advanceUntilIdle()
+
+        assertEquals(listOf("yesterday", "week", "old"), vm.state.value.ids())
+        assertTrue(effects.any { it is SessionsEffect.ShowMessage })
+        collector.cancel()
+    }
+
+    @Test
+    fun `bulk archive bounds parallel requests`() = runTest(main.testDispatcher) {
+        val many = FakeSessionRepository((1..6).map { session("s$it", now - it * hour) })
+        many.archiveGate = CompletableDeferred()
+        val vm = vm(many)
+        advanceUntilIdle()
+        vm.onEvent(SessionsEvent.StartSelection("s1"))
+        (2..6).forEach { vm.onEvent(SessionsEvent.ToggleSelection("s$it")) }
+
+        vm.onEvent(SessionsEvent.SetSelectedArchived(true))
+        runCurrent()
+
+        assertEquals(4, many.maxActiveArchives)
+        many.archiveGate!!.complete(Unit)
+        advanceUntilIdle()
+        assertEquals((1..6).map { "s$it" to true }, many.archivedCalls)
+    }
+
+    @Test
+    fun `bulk delete asks once and deletes every selected session`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(SessionsEvent.StartSelection("today"))
+        vm.onEvent(SessionsEvent.ToggleSelection("week"))
+
+        vm.onEvent(SessionsEvent.RequestDeleteSelected)
+        assertEquals(2, vm.state.value.bulkDeleteCount)
+        assertTrue(vm.state.value.selectionMode)
+
+        vm.onEvent(SessionsEvent.ConfirmDelete)
+        advanceUntilIdle()
+
+        assertNull(vm.state.value.bulkDeleteCount)
+        assertTrue(vm.state.value.selection.isEmpty())
+        assertEquals(listOf("today", "week"), sessions.deleteCalls)
+        assertEquals(listOf("yesterday", "old"), vm.state.value.ids())
+    }
+
+    @Test
+    fun `bulk delete bounds parallel requests`() = runTest(main.testDispatcher) {
+        val many = FakeSessionRepository((1..6).map { session("s$it", now - it * hour) })
+        many.deleteGate = CompletableDeferred()
+        val vm = vm(many)
+        advanceUntilIdle()
+        vm.onEvent(SessionsEvent.StartSelection("s1"))
+        (2..6).forEach { vm.onEvent(SessionsEvent.ToggleSelection("s$it")) }
+
+        vm.onEvent(SessionsEvent.RequestDeleteSelected)
+        vm.onEvent(SessionsEvent.ConfirmDelete)
+        runCurrent()
+
+        assertEquals(4, many.maxActiveDeletes)
+        many.deleteGate!!.complete(Unit)
+        advanceUntilIdle()
+        assertEquals((1..6).map { "s$it" }, many.deleteCalls)
+    }
+
+    @Test
+    fun `a single selected delete reuses the named confirmation`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(SessionsEvent.StartSelection("today"))
+
+        vm.onEvent(SessionsEvent.RequestDeleteSelected)
+        assertEquals("today", vm.state.value.deleting?.id)
+        assertNull(vm.state.value.bulkDeleteCount)
+
+        vm.onEvent(SessionsEvent.ConfirmDelete)
+        advanceUntilIdle()
+
+        assertEquals(listOf("today"), sessions.deleteCalls)
+        assertTrue(vm.state.value.selection.isEmpty())
+    }
+
+    @Test
+    fun `a partial bulk delete restores the failed sessions and names them`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        sessions.deleteFailures = setOf("yesterday")
+        vm.onEvent(SessionsEvent.StartSelection("today"))
+        vm.onEvent(SessionsEvent.ToggleSelection("yesterday"))
+
+        vm.onEvent(SessionsEvent.RequestDeleteSelected)
+        vm.onEvent(SessionsEvent.ConfirmDelete)
+        advanceUntilIdle()
+
+        assertEquals(listOf("yesterday"), vm.state.value.deleteFailures.map { it.id })
+        assertTrue("yesterday" in vm.state.value.ids())
+        assertFalse("today" in vm.state.value.ids())
+
+        vm.onEvent(SessionsEvent.DismissDeleteFailures)
+        assertTrue(vm.state.value.deleteFailures.isEmpty())
+    }
+
+    @Test
+    fun `bulk delete forgets the mutes of deleted sessions`() = runTest(main.testDispatcher) {
+        mutes.setMuted("today", true)
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(SessionsEvent.StartSelection("today"))
+        vm.onEvent(SessionsEvent.ToggleSelection("week"))
+
+        vm.onEvent(SessionsEvent.RequestDeleteSelected)
+        vm.onEvent(SessionsEvent.ConfirmDelete)
+        advanceUntilIdle()
+
+        assertFalse("today" in mutes.muted.value)
+    }
+
+    @Test
+    fun `a failed bulk delete keeps the mutes of the restored sessions`() = runTest(main.testDispatcher) {
+        mutes.setMuted("yesterday", true)
+        val vm = vm()
+        advanceUntilIdle()
+        sessions.deleteFailures = setOf("yesterday")
+        vm.onEvent(SessionsEvent.StartSelection("today"))
+        vm.onEvent(SessionsEvent.ToggleSelection("yesterday"))
+
+        vm.onEvent(SessionsEvent.RequestDeleteSelected)
+        vm.onEvent(SessionsEvent.ConfirmDelete)
+        advanceUntilIdle()
+
+        assertTrue("yesterday" in mutes.muted.value)
+    }
+
+    @Test
+    fun `bulk mute applies to every selected session and keeps the selection`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(SessionsEvent.StartSelection("today"))
+        vm.onEvent(SessionsEvent.ToggleSelection("week"))
+
+        vm.onEvent(SessionsEvent.SetSelectedMuted(true))
+        runCurrent()
+
+        assertEquals(setOf("today", "week"), mutes.muted.value)
+        assertEquals(setOf("today", "week"), vm.state.value.selection)
+    }
+
+    @Test
+    fun `bulk mute leaves an existing temporary mute intact`() = runTest(main.testDispatcher) {
+        mutes.setMuted("today", true, untilIdleAfter = 0)
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(SessionsEvent.StartSelection("today"))
+        vm.onEvent(SessionsEvent.ToggleSelection("week"))
+
+        vm.onEvent(SessionsEvent.SetSelectedMuted(true))
+        runCurrent()
+
+        assertEquals(setOf("today", "week"), mutes.muted.value)
+        assertEquals(mapOf("today" to 0L), mutes.temporary.value)
+    }
+
+    @Test
+    fun `bulk unmute clears permanent and temporary mutes`() = runTest(main.testDispatcher) {
+        mutes.setMuted("today", true)
+        mutes.setMuted("week", true, untilIdleAfter = 0)
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(SessionsEvent.StartSelection("today"))
+        vm.onEvent(SessionsEvent.ToggleSelection("week"))
+
+        vm.onEvent(SessionsEvent.SetSelectedMuted(false))
+        runCurrent()
+
+        assertTrue(mutes.muted.value.isEmpty())
+        assertTrue(mutes.temporary.value.isEmpty())
+        assertEquals(setOf("today", "week"), vm.state.value.selection)
+    }
+
+    @Test
+    fun `a failed bulk delete keeps the pins of the sessions that remain`() = runTest(main.testDispatcher) {
+        pins.setPinned("today", true)
+        pins.setPinned("yesterday", true)
+        val vm = vm()
+        advanceUntilIdle()
+        sessions.deleteFailures = setOf("yesterday")
+        vm.onEvent(SessionsEvent.StartSelection("today"))
+        vm.onEvent(SessionsEvent.ToggleSelection("yesterday"))
+
+        vm.onEvent(SessionsEvent.RequestDeleteSelected)
+        vm.onEvent(SessionsEvent.ConfirmDelete)
+        advanceUntilIdle()
+
+        assertEquals(setOf("yesterday"), pins.pinned())
+    }
+
+    @Test
+    fun `manual unread marks group the selected sessions and the read filter finds them`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(SessionsEvent.StartSelection("today"))
+        vm.onEvent(SessionsEvent.ToggleSelection("week"))
+
+        vm.onEvent(SessionsEvent.MarkSelectedUnread)
+
+        assertEquals(setOf("today", "week"), vm.state.value.manualUnread)
+        assertEquals(setOf("today", "week"), unread.unread())
+        assertEquals(DayBucket.Unread, vm.state.value.groups.first().bucket)
+        assertEquals(setOf("today", "week"), vm.state.value.groups.first().sessions.mapTo(HashSet()) { it.id })
+        assertEquals(setOf("today", "week"), vm.state.value.selection)
+
+        vm.onEvent(SessionsEvent.ToggleRead(SessionRead.Unread))
+        advanceUntilIdle()
+        assertEquals(setOf("today", "week"), vm.state.value.ids().toSet())
+    }
+
+    @Test
+    fun `marking unread shows the local-only message`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        val effects = mutableListOf<SessionsEffect>()
+        val collector = launch { vm.effect.collect { effects += it } }
+
+        vm.onEvent(SessionsEvent.StartSelection("today"))
+        vm.onEvent(SessionsEvent.MarkSelectedUnread)
+        advanceUntilIdle()
+
+        assertTrue(effects.any { it is SessionsEffect.ShowMessage })
+        collector.cancel()
+    }
+
+    @Test
+    fun `mark read clears manual marks and reports the server unread sessions as read`() = runTest(main.testDispatcher) {
+        val repository = FakeSessionRepository(
+            listOf(
+                session("unread", now - hour, idleAt = 10, viewedAt = 5),
+                session("read", now - hour),
+            ),
+        )
+        val vm = vm(repository)
+        advanceUntilIdle()
+        vm.onEvent(SessionsEvent.StartSelection("unread"))
+        vm.onEvent(SessionsEvent.ToggleSelection("read"))
+        vm.onEvent(SessionsEvent.MarkSelectedUnread)
+        assertEquals(setOf("read"), unread.unread())
+
+        vm.onEvent(SessionsEvent.StartSelection("unread"))
+        vm.onEvent(SessionsEvent.ToggleSelection("read"))
+        vm.onEvent(SessionsEvent.MarkSelectedRead)
+        advanceUntilIdle()
+
+        assertTrue(vm.state.value.manualUnread.isEmpty())
+        assertTrue(unread.unread().isEmpty())
+        assertEquals(listOf("unread" to 10L), repository.viewedCalls)
+        assertEquals(setOf("unread", "read"), vm.state.value.selection)
+    }
+
+    @Test
+    fun `the selection remains after an action so another action can follow`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(SessionsEvent.StartSelection("today"))
+        vm.onEvent(SessionsEvent.ToggleSelection("week"))
+
+        vm.onEvent(SessionsEvent.MarkSelectedRead)
+        advanceUntilIdle()
+
+        assertEquals(setOf("today", "week"), vm.state.value.selection)
+        vm.onEvent(SessionsEvent.SetSelectedArchived(true))
+        advanceUntilIdle()
+
+        assertEquals(listOf("today", "week"), sessions.archivedCalls.map { it.first })
+    }
+
+    @Test
+    fun `opening a marked session clears its unread mark`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(SessionsEvent.StartSelection("today"))
+        vm.onEvent(SessionsEvent.MarkSelectedUnread)
+        assertTrue("today" in unread.unread())
+
+        vm.onEvent(SessionsEvent.Open("today"))
+        advanceUntilIdle()
+
+        assertTrue(unread.unread().isEmpty())
+        assertTrue(vm.state.value.manualUnread.isEmpty())
+    }
+
+    @Test
+    fun `marking unread is unavailable while unread state is off`() = runTest(main.testDispatcher) {
+        settings.settings.value = AppSettings(unreadSessions = UnreadSessions.Off)
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(SessionsEvent.StartSelection("today"))
+
+        vm.onEvent(SessionsEvent.MarkSelectedUnread)
+
+        assertTrue(unread.unread().isEmpty())
+        assertEquals(setOf("today"), vm.state.value.selection)
+    }
+
+    @Test
+    fun `a deleted session forgets its unread mark`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(SessionsEvent.StartSelection("today"))
+        vm.onEvent(SessionsEvent.MarkSelectedUnread)
+
+        events.flow.emit(ServerEvent.SessionChanged("today", deleted = true))
+        advanceUntilIdle()
+
+        assertTrue(unread.unread().isEmpty())
+    }
+
+    @Test
+    fun `marking all read clears manual unread marks`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(SessionsEvent.StartSelection("today"))
+        vm.onEvent(SessionsEvent.MarkSelectedUnread)
+
+        vm.onEvent(SessionsEvent.MarkAllRead)
+        advanceUntilIdle()
+
+        assertTrue(unread.unread().isEmpty())
+        assertTrue(vm.state.value.manualUnread.isEmpty())
+    }
+
+    @Test
+    fun `rename is available only with one selected session`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(SessionsEvent.StartSelection("today"))
+        vm.onEvent(SessionsEvent.RenameSelected)
+        assertEquals("today", vm.state.value.renaming?.id)
+        assertTrue(vm.state.value.selection.isEmpty())
+
+        vm.onEvent(SessionsEvent.DismissDialog)
+        vm.onEvent(SessionsEvent.StartSelection("today"))
+        vm.onEvent(SessionsEvent.ToggleSelection("week"))
+        vm.onEvent(SessionsEvent.RenameSelected)
+        assertNull(vm.state.value.renaming)
+        assertEquals(setOf("today", "week"), vm.state.value.selection)
+    }
+
+    private fun session(
+        id: String,
+        updated: Long,
+        archivedAt: Long? = null,
+        outcome: SessionOutcome? = null,
+        idleAt: Long? = null,
+        viewedAt: Long? = null,
+    ) = Session(
         id = id, parentId = null, projectId = "p", title = "Title $id", directory = "/p/$id",
-        agent = "build", model = null, cost = 0.0, tokens = TokenUsage(), outcome = null,
-        createdAt = updated, updatedAt = updated, archivedAt = null,
+        agent = "build", model = null, cost = 0.0, tokens = TokenUsage(), outcome = outcome,
+        createdAt = updated, updatedAt = updated, archivedAt = archivedAt,
+        idleAt = idleAt, viewedAt = viewedAt,
     )
 }
 
 private class FakeSessionRepository(initial: List<Session>) : SessionRepository {
     var listResult: Result<List<Session>> = Result.success(initial)
     var deleteResult: Result<Unit> = Result.success(Unit)
+    var deleteFailures: Set<String> = emptySet()
+    val deleteCalls = mutableListOf<String>()
+    var deleteGate: CompletableDeferred<Unit>? = null
+    var activeDeletes = 0
+    var maxActiveDeletes = 0
     var lastSearch: String? = null
     var lastDirectory: String? = null
+    var lastArchived: Boolean? = null
+    var archivedResult: Result<List<Session>>? = null
+    var setArchivedResult: Result<Unit> = Result.success(Unit)
+    var archiveFailures: Set<String> = emptySet()
+    var archiveSupported = true
+    var archiveGate: CompletableDeferred<Unit>? = null
+    var activeArchives = 0
+    var maxActiveArchives = 0
+    var listCalls = 0
+    val archivedCalls = mutableListOf<Pair<String, Boolean>>()
+    val untilCalls = mutableListOf<Long>()
     val created = mutableListOf<String>()
     val createdModels = mutableListOf<ModelRef?>()
     val storedLists = mutableMapOf<Pair<String, String?>, List<Session>>()
@@ -598,27 +2291,78 @@ private class FakeSessionRepository(initial: List<Session>) : SessionRepository 
     /** When set, network loads wait for it. */
     var gate: CompletableDeferred<Unit>? = null
 
-    override suspend fun list(search: String?, directory: String?, limit: Int): Result<List<Session>> {
+    override suspend fun list(search: String?, directory: String?, limit: Int, archived: Boolean?): Result<List<Session>> {
         gate?.await()
+        listCalls++
         lastSearch = search
         lastDirectory = directory
+        lastArchived = archived
+        return if (archived == true) archivedResult ?: listResult else listResult
+    }
+    override suspend fun listUntil(
+        search: String?,
+        directory: String?,
+        limit: Int,
+        archived: Boolean?,
+        notBefore: Long,
+    ): Result<List<Session>> {
+        untilCalls += notBefore
         return listResult
     }
     override suspend fun cachedList(serverId: String, directory: String?): List<Session>? = storedLists[serverId to directory]
     override suspend fun cachedProjects(serverId: String): List<Project>? = storedProjects[serverId]
     override suspend fun active(): Result<Set<String>> = Result.success(setOf("today"))
-    override suspend fun get(sessionId: String): Result<Session> = Result.failure(OpenCodeError.NotFound(sessionId))
+
+    /** Sessions the server still has but no longer lists. */
+    val byId = mutableMapOf<String, Session>()
+    override suspend fun get(sessionId: String): Result<Session> =
+        byId[sessionId]?.let { Result.success(it) } ?: Result.failure(OpenCodeError.NotFound(sessionId))
     override suspend fun create(directory: String, agent: String?, model: ModelRef?): Result<Session> {
         created += directory
         createdModels += model
         return listResult.map { it.first().copy(id = "new", directory = directory) }
     }
     override suspend fun rename(sessionId: String, title: String): Result<Unit> = Result.success(Unit)
-    override suspend fun delete(sessionId: String): Result<Unit> = deleteResult
+
+    val viewedCalls = mutableListOf<Pair<String, Long>>()
+    var viewFailures: Set<String> = emptySet()
+    override suspend fun markViewed(sessionId: String, idleAt: Long): Result<Unit> {
+        viewedCalls += sessionId to idleAt
+        return if (sessionId in viewFailures) Result.failure(OpenCodeError.Unreachable("down")) else Result.success(Unit)
+    }
+    override suspend fun delete(sessionId: String): Result<Unit> {
+        deleteCalls += sessionId
+        activeDeletes++
+        maxActiveDeletes = maxOf(maxActiveDeletes, activeDeletes)
+        try {
+            deleteGate?.await()
+            if (deleteResult.isFailure) return deleteResult
+            return if (sessionId in deleteFailures) Result.failure(OpenCodeError.Unreachable("down")) else Result.success(Unit)
+        } finally {
+            activeDeletes--
+        }
+    }
+    override suspend fun setArchived(sessionId: String, archived: Boolean): Result<Unit> {
+        archivedCalls += sessionId to archived
+        activeArchives++
+        maxActiveArchives = maxOf(maxActiveArchives, activeArchives)
+        try {
+            archiveGate?.await()
+            if (setArchivedResult.isFailure) return setArchivedResult
+            return if (sessionId in archiveFailures) Result.failure(OpenCodeError.Unreachable("down")) else Result.success(Unit)
+        } finally {
+            activeArchives--
+        }
+    }
+    override suspend fun archiveSupported(): Boolean = archiveSupported
     override suspend fun fork(sessionId: String, beforeMessageId: String?): Result<Session> = Result.failure(UnsupportedOperationException())
+    var serverProjects = listOf(Project("p", "/p/today", null, null, 0))
+    override suspend fun export(sessionId: String, onProgress: suspend (SessionExportProgress) -> Unit) = error("unused")
+    override suspend fun exportJson(sessionId: String, onProgress: suspend (SessionExportProgress) -> Unit) = error("unused")
+
     override suspend fun projects(): Result<List<Project>> {
         gate?.await()
-        return Result.success(listOf(Project("p", "/p/today", null, null, 0)))
+        return Result.success(serverProjects)
     }
 }
 
@@ -646,7 +2390,12 @@ private class FakeChat : ChatRepository {
     override suspend fun interrupt(sessionId: String) = Result.success(Unit)
     override suspend fun switchAgent(sessionId: String, agent: String) = Result.success(Unit)
     override suspend fun switchModel(sessionId: String, model: ModelRef) = Result.success(Unit)
-    override suspend fun permissions(sessionId: String): Result<List<PermissionRequest>> = Result.success(emptyList())
+    var pendingPermissions: Map<String, List<PermissionRequest>> = emptyMap()
+    var pendingForms: Map<String, List<Form>> = emptyMap()
+    var requestsFail = false
+    override suspend fun permissions(sessionId: String): Result<List<PermissionRequest>> =
+        if (requestsFail) Result.failure(OpenCodeError.Unreachable("offline")) else Result.success(pendingPermissions[sessionId].orEmpty())
+    override suspend fun forms(sessionId: String): Result<List<Form>> = Result.success(pendingForms[sessionId].orEmpty())
     override suspend fun replyPermission(sessionId: String, requestId: String, decision: PermissionDecision, message: String?) =
         Result.success(Unit)
 }
@@ -666,10 +2415,24 @@ private class FakeCatalog(
     private val models: List<ModelInfo> = emptyList(),
     private val configured: Result<ModelRef?> = Result.success(null),
 ) : CatalogRepository {
+    val folderRequests = mutableListOf<String?>()
+    val folderCancellations = mutableListOf<String?>()
+    var folderLoad: suspend (String?) -> Result<FolderListing> = { Result.success(serverFolder) }
+    override suspend fun listFolders(path: String?): Result<FolderListing> {
+        folderRequests += path
+        return try {
+            folderLoad(path)
+        } catch (e: CancellationException) {
+            folderCancellations += path
+            throw e
+        }
+    }
     override suspend fun configuredModel(directory: String?): Result<ModelRef?> = configured
     override suspend fun agents(directory: String?): Result<List<Agent>> = Result.success(agents)
     override suspend fun models(directory: String?): Result<List<ModelInfo>> = Result.success(models)
 }
+
+private val serverFolder = FolderListing("/home/dev", "/home", listOf("projects"))
 
 private val shared = SharedContent(
     text = "Crash on start\nhttps://github.com/o/r/issues/1",
@@ -705,6 +2468,20 @@ private class FakeRecents : RecentModelRepository {
     override fun used(model: ModelRef) {
         models.removeAll { it.key == model.key }
         models.add(0, model)
+    }
+}
+
+private class FakeFolderPreferences : FolderPreferences {
+    private val hidden = mutableMapOf<String, Set<String>>()
+    private val recent = mutableMapOf<String, List<String>>()
+    override fun hiddenDirectories(serverId: String): Set<String> = hidden[serverId].orEmpty()
+    override fun setDirectoryHidden(serverId: String, directory: String, hidden: Boolean) {
+        val current = hiddenDirectories(serverId)
+        this.hidden[serverId] = if (hidden) current + directory else current - directory
+    }
+    override fun recentFolders(serverId: String): List<String> = recent[serverId].orEmpty()
+    override fun folderPicked(serverId: String, path: String) {
+        recent[serverId] = (listOf(path) + recentFolders(serverId)).distinct().take(RECENT_FOLDERS)
     }
 }
 

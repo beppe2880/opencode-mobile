@@ -26,11 +26,13 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.QueryStats
 import androidx.compose.material.icons.outlined.Science
+import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material.icons.outlined.TouchApp
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -87,6 +89,8 @@ import io.github.beppe2880.opencodemobile.core.ui.components.OcTopBar
 import io.github.beppe2880.opencodemobile.core.ui.components.PartPreview
 import io.github.beppe2880.opencodemobile.core.ui.components.exposeTestTags
 import io.github.beppe2880.opencodemobile.core.ui.platform.OcBackHandler
+import io.github.beppe2880.opencodemobile.core.ui.platform.ScreenCapabilities
+import io.github.beppe2880.opencodemobile.core.ui.platform.rememberScreenCapabilities
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_back
 import io.github.beppe2880.opencodemobile.core.ui.sample.SampleData
 import io.github.beppe2880.opencodemobile.core.ui.text.label
@@ -98,16 +102,18 @@ import io.github.beppe2880.opencodemobile.feature.settings.customize.AreaScreen
 import io.github.beppe2880.opencodemobile.feature.settings.customize.SettingOption
 import io.github.beppe2880.opencodemobile.feature.settings.customize.SettingOptionControl
 import io.github.beppe2880.opencodemobile.feature.settings.customize.area
-import io.github.beppe2880.opencodemobile.feature.settings.customize.availableIn
 import io.github.beppe2880.opencodemobile.feature.settings.customize.description
 import io.github.beppe2880.opencodemobile.feature.settings.customize.descriptionRes
+import io.github.beppe2880.opencodemobile.feature.settings.customize.findableIn
 import io.github.beppe2880.opencodemobile.feature.settings.customize.group
 import io.github.beppe2880.opencodemobile.feature.settings.customize.searchAreas
+import io.github.beppe2880.opencodemobile.feature.settings.customize.searchKeywords
 import io.github.beppe2880.opencodemobile.feature.settings.customize.searchOptions
-import io.github.beppe2880.opencodemobile.feature.settings.customize.supported
 import io.github.beppe2880.opencodemobile.feature.settings.customize.titleRes
 import io.github.beppe2880.opencodemobile.feature.settings.customize.visibleAreas
 import io.github.beppe2880.opencodemobile.feature.settings.resources.Res
+import io.github.beppe2880.opencodemobile.feature.settings.resources.github_star_button
+import io.github.beppe2880.opencodemobile.feature.settings.resources.github_star_thanks
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_about
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_active
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_add_server
@@ -116,6 +122,7 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_ap
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_areas
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_demo_server
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_demo_server_hint
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_github_star_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_live_demo
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_live_demo_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_paired
@@ -146,6 +153,8 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_un
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_usage
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_usage_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.usage_title
+import io.github.beppe2880.opencodemobile.feature.settings.resources.whats_new_settings_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.whats_new_title
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 import io.github.beppe2880.opencodemobile.core.ui.resources.Res as UiRes
@@ -161,17 +170,19 @@ fun SettingsScreen(
     demo: Boolean = false,
     /** Opens the offline demo to change settings on its real screens; null where there is none (iOS, the demo itself). */
     onOpenLiveDemo: (() -> Unit)? = null,
+    /** Whether this device folds or can give the app a wide window: phones have no large screen options. */
+    screen: ScreenCapabilities = rememberScreenCapabilities(),
 ) {
-    val areas = visibleAreas(showNotifications)
+    val areas = visibleAreas(showNotifications, screen)
     val list = state.settings.settingsStyle == SettingsStyle.List
     // Hoisted above the pages, so Back from a category finds the first page where it was left.
     val homeState = rememberLazyListState()
     BoxWithConstraints(modifier) {
         val wide = maxWidth >= ListDetailMinWidth
-        // The split view options only do something where the app can show the chat beside the list.
-        val wideWindow = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() } >= SplitViewMinWidth
+        // The large screen options only do something where the app can show the chat beside the list.
+        val wideWindow = isWideWindow()
         val home: @Composable (selected: SettingsArea?, onBack: () -> Unit, homeModifier: Modifier) -> Unit = { selected, onBack, homeModifier ->
-            SettingsHome(state, onEvent, preview, areas, demo, wideWindow, onOpenLiveDemo, homeState, selected, onBack, homeModifier)
+            SettingsHome(state, onEvent, preview, areas, screen, demo, onOpenLiveDemo, homeState, selected, onBack, homeModifier)
         }
         if (list && wide) {
             // Categories on the left, the open one (or the first) on the right; Back leaves Settings.
@@ -180,7 +191,7 @@ fun SettingsScreen(
             Row(Modifier.fillMaxSize()) {
                 home(shown, { onEvent(SettingsEvent.Leave) }, Modifier.width(paneWidth).fillMaxHeight())
                 VerticalDivider(color = OcTheme.colors.borderBase)
-                CategoryScreen(shown, state, onEvent, showBack = false, wide = wideWindow, demo = demo, modifier = Modifier.weight(1f))
+                CategoryScreen(shown, state, onEvent, showBack = false, wide = wideWindow, screen = screen, demo = demo, modifier = Modifier.weight(1f))
             }
         } else {
             OcBackHandler(enabled = state.area != null) { onEvent(SettingsEvent.CloseArea) }
@@ -188,8 +199,8 @@ fun SettingsScreen(
                 when {
                     area == null -> home(null, { onEvent(SettingsEvent.Back) }, Modifier)
                     // Servers and about have no preview: both styles show their page.
-                    !list && SettingsPart.of(area).isNotEmpty() -> AreaScreen(state, onEvent, preview)
-                    else -> CategoryScreen(area, state, onEvent, showBack = true, wide = wideWindow, demo = demo)
+                    !list && SettingsPart.of(area).isNotEmpty() -> AreaScreen(state, onEvent, preview, screen)
+                    else -> CategoryScreen(area, state, onEvent, showBack = true, wide = wideWindow, screen = screen, demo = demo)
                 }
             }
         }
@@ -239,6 +250,10 @@ private val ListPaneMaxWidth = 360.dp
 /** Matches the width at which the app shows the chat beside the session list. */
 private val SplitViewMinWidth = 600.dp
 
+/** Whether the app window is wide enough for the chat beside the session list (an unfolded foldable, a tablet). */
+@Composable
+internal fun isWideWindow(): Boolean = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() } >= SplitViewMinWidth
+
 /**
  * The first screen of Settings, in the style the user picked at its top, with a search for any
  * category or option under it: in the List style one row per category with its current values;
@@ -251,8 +266,8 @@ private fun SettingsHome(
     onEvent: (SettingsEvent) -> Unit,
     preview: AreaPreviewContent,
     areas: List<SettingsArea>,
+    screen: ScreenCapabilities,
     demo: Boolean,
-    wideWindow: Boolean,
     onOpenLiveDemo: (() -> Unit)?,
     listState: LazyListState,
     /** The category open beside the list on wide windows. */
@@ -284,7 +299,7 @@ private fun SettingsHome(
             val width = minOf(maxWidth, 840.dp)
             val columns = ((width - OcSpacing.gutter * 2) / AreaCardMinWidth).toInt().coerceIn(2, 4)
             val previewed = areas.filter { SettingsPart.of(it).isNotEmpty() }
-            val results = searchResults(state.query, areas, list, wideWindow)
+            val results = searchResults(state.query, areas, screen)
             LazyColumn(
                 state = listState,
                 modifier = Modifier.widthIn(max = if (list) 640.dp else 840.dp).fillMaxSize().testTag("settings_list"),
@@ -321,7 +336,7 @@ private fun SettingsHome(
                     return@LazyColumn
                 }
                 if (list) {
-                    categoryRows(areas, state, onEvent, wideWindow, demo, selected)
+                    categoryRows(areas, state, onEvent, demo, selected)
                     return@LazyColumn
                 }
                 item(key = "areas_title") { SectionTitle(stringResource(Res.string.settings_areas)) }
@@ -381,11 +396,11 @@ private class SearchHits(val areas: List<SettingsArea>, val options: List<Settin
 
 /**
  * Categories and options matching [query] among [areas], or null while the query is blank.
- * Options are found by their title, description, category, group (List) and part (Preview);
- * in the List style only those its pages can show here ([wideWindow] for the split view).
+ * Options of this device ([screen]) are found by their title, description, category, group (List)
+ * and part (Preview); the large screen ones also on narrow windows, where their page says when they apply.
  */
 @Composable
-private fun searchResults(query: String, areas: List<SettingsArea>, list: Boolean, wideWindow: Boolean): SearchHits? {
+private fun searchResults(query: String, areas: List<SettingsArea>, screen: ScreenCapabilities): SearchHits? {
     if (query.isBlank()) return null
     val areaNames = areas.associateWith { it.label() }
     val areaDescriptions = areas.associateWith { stringResource(it.description) }
@@ -396,12 +411,12 @@ private fun searchResults(query: String, areas: List<SettingsArea>, list: Boolea
             option.part.label(),
             option.area.label(),
             option.group.title?.let { stringResource(it) },
-        ).joinToString(" ")
+        ).plus(option.searchKeywords).joinToString(" ")
     }
     return SearchHits(
         areas = searchAreas(query, areas, { areaNames.getValue(it) }, { areaDescriptions.getValue(it) }),
         options = searchOptions(query, { titles.getValue(it) }, { descriptions.getValue(it) })
-            .filter { it.area in areas && if (list) it.availableIn(wideWindow) else it.supported },
+            .filter { it.findableIn(areas, screen) },
     )
 }
 
@@ -642,6 +657,23 @@ internal fun AboutSection(state: SettingsState, onEvent: (SettingsEvent) -> Unit
             )
             OcDivider()
             AboutRow(stringResource(Res.string.settings_api_version), state.apiVersion)
+            OcDivider()
+            OcListRow(
+                title = stringResource(Res.string.whats_new_title),
+                subtitle = stringResource(Res.string.whats_new_settings_sub),
+                onClick = { onEvent(SettingsEvent.OpenWhatsNew) },
+                trailing = { Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, tint = c.iconMuted) },
+                modifier = Modifier.testTag("settings_whats_new_row"),
+            )
+            OcDivider()
+            OcListRow(
+                title = stringResource(Res.string.github_star_button),
+                subtitle = stringResource(if (state.starred) Res.string.github_star_thanks else Res.string.settings_github_star_sub),
+                onClick = { onEvent(SettingsEvent.StarOnGitHub) },
+                leading = { Icon(Icons.Outlined.StarOutline, contentDescription = null, tint = c.textAccent) },
+                trailing = { Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null, tint = c.iconMuted, modifier = Modifier.size(18.dp)) },
+                modifier = Modifier.testTag("settings_github_star_row"),
+            )
             if (showUpdateNotice) {
                 OcDivider()
                 SettingOptionControl(SettingOption.UpdateNotice, state, onEvent)

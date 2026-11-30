@@ -31,6 +31,7 @@
     <string name="oc_area_live">Live-Aktivität</string>
     <string name="oc_area_composer">Nachrichtenfeld</string>
     <string name="oc_area_sessions">Sitzungen</string>
+    <string name="oc_area_large_screens">Faltbare und große Bildschirme</string>
     <string name="oc_area_terminal">Terminal</string>
     <string name="oc_area_notifications">Benachrichtigungen</string>
     <string name="oc_area_updates">Updates</string>
@@ -59,7 +60,7 @@
     <string name="oc_part_voice">Spracheingabe</string>
     <string name="oc_part_new_chat">Neuer Chat</string>
     <string name="oc_part_session_rows">Sitzungszeilen</string>
-    <string name="oc_part_swipe">Zwischen Chats wischen</string>
+    <string name="oc_part_swipe">In einem Chat wischen</string>
     <string name="oc_part_split">Liste neben dem Chat</string>
     <string name="oc_part_key_bar">Tastenleiste</string>
     <string name="oc_part_keyboard">Tastatur</string>
@@ -82,4 +83,5 @@
     </plurals>
     <string name="oc_share_nothing">Nichts zum Teilen: OpenCode akzeptiert Text, Links und Bilder</string>
     <string name="oc_shared_truncated">Der Text war zu lang und wurde gekürzt</string>
+    <string name="oc_models_done">Fertig</string>
 </resources>

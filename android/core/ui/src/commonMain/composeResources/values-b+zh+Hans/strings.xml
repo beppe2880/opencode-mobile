@@ -31,6 +31,7 @@
     <string name="oc_area_live">实时活动</string>
     <string name="oc_area_composer">消息框</string>
     <string name="oc_area_sessions">会话</string>
+    <string name="oc_area_large_screens">折叠屏和大屏幕</string>
     <string name="oc_area_terminal">终端</string>
     <string name="oc_area_notifications">通知</string>
     <string name="oc_area_updates">更新</string>
@@ -59,7 +60,7 @@
     <string name="oc_part_voice">语音输入</string>
     <string name="oc_part_new_chat">新建聊天</string>
     <string name="oc_part_session_rows">会话行</string>
-    <string name="oc_part_swipe">滑动切换聊天</string>
+    <string name="oc_part_swipe">在聊天中滑动</string>
     <string name="oc_part_split">聊天旁的列表</string>
     <string name="oc_part_key_bar">快捷键栏</string>
     <string name="oc_part_keyboard">键盘</string>
@@ -80,4 +81,5 @@
     </plurals>
     <string name="oc_share_nothing">没有可共享的内容：OpenCode 支持文本、链接和图片</string>
     <string name="oc_shared_truncated">文本过长，已被截短</string>
+    <string name="oc_models_done">完成</string>
 </resources>

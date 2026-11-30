@@ -19,6 +19,7 @@ precedence over this file.
 | `iosApp/` | Xcode project of the iOS app; hosts the `Shared` framework built from `android/shared` | `android/AGENTS.md` |
 | `api/` | Pinned server contract: `openapi.json`, `OPENCODE_VERSION` | This file |
 | `tools/api-gen/` | Spec preprocessing for the generator (Bun) | This file |
+| `tools/themes/` | OpenCode TUI themes (pinned `@opencode/theme` + assets) → generated `core/ui/.../theme/generated/OpenCodeThemes.kt`; `bun run refresh` / `generate` / `check` | `docs/design-system.md` |
 | `.maestro/` | Android end-to-end test flows (testing only) | `.maestro/AGENTS.md` |
 | `docs/` | Design system, font licenses, README screenshots (planned work: GitHub issues) | - |
 | `.github/` | CI, release, PR title and template checks, issue templates | `CONTRIBUTING.md` |
@@ -71,6 +72,13 @@ from the Ktor-based `multiplatform` library) -> `android/core/api/src/commonMain
   user-flow planning or audits.
 - Commits and pull request titles follow Conventional Commits:
   `type(scope): Description`, see `CONTRIBUTING.md`.
+- Every user-visible feature (`feat` PR) adds its card to the Tips & new features page in the
+  same PR: a `FeatureCard` with a live demo in
+  `android/feature/settings/.../whatsnew/cards/` (`TipsCards*.kt`, demos built with
+  `whatsnew/DemoKit.kt`), `version` set to the next release, author and PR number, and its
+  strings in every locale. Before merging a release PR, check that each feature it lists has a
+  card for that version; the page groups cards by version, so a release without cards shows
+  nothing new.
 - Prompts sent during verification go only to a disposable session in a scratch directory,
   with a cheap model; never prompt in real sessions.
 - After UI or behavior changes, install the debug build on the emulator and inspect the

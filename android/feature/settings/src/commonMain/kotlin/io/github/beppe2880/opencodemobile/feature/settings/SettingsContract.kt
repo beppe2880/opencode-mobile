@@ -2,19 +2,28 @@ package io.github.beppe2880.opencodemobile.feature.settings
 
 import androidx.compose.runtime.Immutable
 import io.github.beppe2880.opencodemobile.core.domain.AppSettings
+import io.github.beppe2880.opencodemobile.core.domain.AttachedImageSize
 import io.github.beppe2880.opencodemobile.core.domain.ChangesScope
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderLine
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderStyle
+import io.github.beppe2880.opencodemobile.core.domain.ChatSwipe
+import io.github.beppe2880.opencodemobile.core.domain.FoldChat
 import io.github.beppe2880.opencodemobile.core.domain.NewChatModel
 import io.github.beppe2880.opencodemobile.core.domain.SelectionApply
 import io.github.beppe2880.opencodemobile.core.domain.ServerProfile
+import io.github.beppe2880.opencodemobile.core.domain.SessionShortcut
 import io.github.beppe2880.opencodemobile.core.domain.SettingsArea
 import io.github.beppe2880.opencodemobile.core.domain.SettingsPart
 import io.github.beppe2880.opencodemobile.core.domain.SettingsStyle
 import io.github.beppe2880.opencodemobile.core.domain.ShareOpens
 import io.github.beppe2880.opencodemobile.core.domain.SttProvider
+import io.github.beppe2880.opencodemobile.core.domain.SwipeSensitivity
 import io.github.beppe2880.opencodemobile.core.domain.ThemeMode
+import io.github.beppe2880.opencodemobile.core.domain.ToolMediaSize
 import io.github.beppe2880.opencodemobile.core.domain.TranscriptionError
+import io.github.beppe2880.opencodemobile.core.domain.UnfoldChat
+import io.github.beppe2880.opencodemobile.core.domain.UnfoldedLayout
+import io.github.beppe2880.opencodemobile.core.domain.UnreadSessions
 import io.github.beppe2880.opencodemobile.core.domain.UpdateNoticeStyle
 import io.github.beppe2880.opencodemobile.core.domain.VoiceEngine
 import io.github.beppe2880.opencodemobile.core.domain.VoiceRecordingStyle
@@ -68,6 +77,8 @@ data class SettingsState(
     /** Models a provider listed when asked (OpenRouter); shown with the curated ones. */
     val sttListedModels: Map<SttProvider, List<String>> = emptyMap(),
     val sttModelsLoading: Boolean = false,
+    /** "Star on GitHub" was opened in this run of the app: About thanks for it until a restart. */
+    val starred: Boolean = false,
 ) {
     /** Notifications are on and the system lets the app post them. */
     val notificationsOn: Boolean get() = settings.notifications && notificationsAllowed
@@ -89,6 +100,12 @@ sealed interface SettingsEvent {
     data object Leave : SettingsEvent
     data object AddServer : SettingsEvent
     data object OpenUsage : SettingsEvent
+
+    /** The release history of the app, from About. */
+    data object OpenWhatsNew : SettingsEvent
+
+    /** "Star on GitHub" in About: opens the repository of the app. */
+    data object StarOnGitHub : SettingsEvent
 
     /** Opens a category, at [part] of its preview or at [option] (the part of [option] in the Preview style). */
     data class OpenArea(val area: SettingsArea, val part: SettingsPart? = null, val option: SettingOption? = null) : SettingsEvent
@@ -122,27 +139,43 @@ sealed interface SettingsEvent {
     data class LiveReadsChanged(val enabled: Boolean) : SettingsEvent
     data class LiveOtherChanged(val enabled: Boolean) : SettingsEvent
     data class ShowFullCommandsChanged(val enabled: Boolean) : SettingsEvent
+    data class ToolMediaSizeChanged(val size: ToolMediaSize) : SettingsEvent
+    data class AttachedImageSizeChanged(val size: AttachedImageSize) : SettingsEvent
     data class ShowToolDetailsChanged(val enabled: Boolean) : SettingsEvent
     data class TerminalOpenKeyboardChanged(val enabled: Boolean) : SettingsEvent
     data class TerminalFullscreenByDefaultChanged(val enabled: Boolean) : SettingsEvent
     data class SplitViewChanged(val enabled: Boolean) : SettingsEvent
-    data class ListPaneFractionChanged(val fraction: Float) : SettingsEvent
+
+    /** The share of the width taken by the list beside the chat; null for the default. */
+    data class ListPaneFractionChanged(val fraction: Float?) : SettingsEvent
     data class ListPaneHandleChanged(val enabled: Boolean) : SettingsEvent
     data class BackShowsListChanged(val enabled: Boolean) : SettingsEvent
+    data class UnfoldedLayoutChanged(val layout: UnfoldedLayout) : SettingsEvent
+    data class UnfoldOpenChatChanged(val choice: UnfoldChat) : SettingsEvent
+    data class FoldOpenChatChanged(val choice: FoldChat) : SettingsEvent
+    data class ListSwipeChanged(val enabled: Boolean) : SettingsEvent
     data class OutputPreviewLinesChanged(val lines: Int) : SettingsEvent
     data class LiveOutputIntervalChanged(val millis: Long) : SettingsEvent
     data class KeepLiveStepsOpenChanged(val enabled: Boolean) : SettingsEvent
     data class ChatTextScaleChanged(val scale: Float) : SettingsEvent
+
+    /** The OpenCode theme picked by its id; null for none (the app's own colors). */
+    data class OpenCodeThemeChanged(val id: String?) : SettingsEvent
     data object RequestReset : SettingsEvent
     data object ConfirmReset : SettingsEvent
     data class ShowCostChanged(val enabled: Boolean) : SettingsEvent
     data class ChatHeaderLineChanged(val line: ChatHeaderLine) : SettingsEvent
     data class HeaderOpensChanged(val scope: ChangesScope) : SettingsEvent
     data class ChatHeaderStyleChanged(val style: ChatHeaderStyle) : SettingsEvent
-    data class SwipeBetweenChatsChanged(val enabled: Boolean) : SettingsEvent
+    data class ChatSwipeChanged(val swipe: ChatSwipe) : SettingsEvent
+    data class SwipeSensitivityChanged(val sensitivity: SwipeSensitivity) : SettingsEvent
     data class RunningInListChanged(val enabled: Boolean) : SettingsEvent
     data class ConfirmStopChanged(val enabled: Boolean) : SettingsEvent
+    data class UnreadSessionsChanged(val unread: UnreadSessions) : SettingsEvent
+    data class SessionShortcutsChanged(val shortcuts: List<SessionShortcut>) : SettingsEvent
+    data class RunningChipsChanged(val enabled: Boolean) : SettingsEvent
     data class AgentColorOutlineChanged(val enabled: Boolean) : SettingsEvent
+    data class HideKeyboardAfterSendChanged(val enabled: Boolean) : SettingsEvent
     data class DictationChanged(val enabled: Boolean) : SettingsEvent
     data class VoiceEngineChanged(val engine: VoiceEngine) : SettingsEvent
     data class SttProviderChanged(val provider: SttProvider) : SettingsEvent
@@ -160,6 +193,7 @@ sealed interface SettingsEvent {
     data object TestStt : SettingsEvent
     data object LoadSttModels : SettingsEvent
     data class SelectionApplyChanged(val apply: SelectionApply) : SettingsEvent
+    data class CloseModelPickerOnSelectChanged(val enabled: Boolean) : SettingsEvent
     data class NewChatModelChanged(val model: NewChatModel) : SettingsEvent
     data class ShowInShareMenuChanged(val enabled: Boolean) : SettingsEvent
     data class ShareOpensChanged(val opens: ShareOpens) : SettingsEvent
@@ -172,6 +206,7 @@ sealed interface SettingsEvent {
     data class NotifyQuestionsChanged(val enabled: Boolean) : SettingsEvent
     data class NotifyFinishedChanged(val enabled: Boolean) : SettingsEvent
     data class UpdateNoticeChanged(val style: UpdateNoticeStyle) : SettingsEvent
+    data class WhatsNewButtonChanged(val enabled: Boolean) : SettingsEvent
 
     /** Notification access read from the system, or the result of the permission request. */
     data class NotificationAccess(val allowed: Boolean, val blocked: Boolean = false) : SettingsEvent
@@ -181,6 +216,8 @@ sealed interface SettingsEffect {
     data object NavigateBack : SettingsEffect
     data object OpenConnect : SettingsEffect
     data object OpenUsage : SettingsEffect
+    data object OpenWhatsNew : SettingsEffect
+    data class OpenUrl(val url: String) : SettingsEffect
     data object RequestNotificationPermission : SettingsEffect
     data object OpenNotificationSettings : SettingsEffect
 }

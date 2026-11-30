@@ -2,9 +2,10 @@ package io.github.beppe2880.opencodemobile.core.domain
 
 /**
  * A published release of the app: its version (tag), the page to download it from and its
- * release notes as published (Markdown, read with [ReleaseNotes.parse]).
+ * release notes as published (Markdown, read with [ReleaseNotes.parse]). [publishedAt] is when
+ * it was published, in epoch milliseconds; null when unknown (releases saved by older versions).
  */
-data class AppRelease(val version: String, val url: String, val notes: String = "")
+data class AppRelease(val version: String, val url: String, val notes: String = "", val publishedAt: Long? = null)
 
 /** A newer release of the app than the installed one. */
 data class AppUpdate(
@@ -23,19 +24,27 @@ interface UpdateRepository {
      */
     suspend fun availableUpdate(installedVersion: String): AppUpdate?
 
+    /**
+     * Asks GitHub now, for "Check for updates": ignores the once-a-day limit and a dismissed
+     * version, and keeps the releases found for the next [availableUpdate]. Null when the
+     * installed version is the newest (or is not a release version); a failure when GitHub
+     * cannot be reached.
+     */
+    suspend fun checkNow(installedVersion: String): Result<AppUpdate?>
+
     /** Hides [release] and older ones; a newer release is shown again. */
     suspend fun dismiss(release: AppRelease)
 }
 
 /** How the app announces a newer release when it opens. */
 enum class UpdateNoticeStyle {
-    /** A sheet with what changed, once per app start. */
+    /** A sheet with what changed, once per app start, then the banner as a reminder. */
     Window,
 
-    /** A notice above the session list. */
+    /** A notice above the sessions in the list. */
     Banner,
 
-    /** Never looks for new releases. */
+    /** Never looks for new releases on its own; "Check for updates" still does. */
     Off,
 }
 

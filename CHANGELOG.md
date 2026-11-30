@@ -1,5 +1,147 @@
 # Changelog
 
+## [0.19.0](https://github.com/beppe2880/opencode-mobile/compare/v0.18.0...v0.19.0) (2026-11-26)
+
+
+### Features
+
+* **chat:** Add rename, archive and delete to the chat menu ([#267](https://github.com/beppe2880/opencode-mobile/issues/267)) ([0c59b22](https://github.com/beppe2880/opencode-mobile/commit/0c59b2252839f5edfd5035c50109e3f12f8e8320))
+* **chat:** Export sessions as Markdown or JSON ([#260](https://github.com/beppe2880/opencode-mobile/issues/260)) ([20681e1](https://github.com/beppe2880/opencode-mobile/commit/20681e11779955cea633598db364b04c05b4c8a8))
+* **chat:** Option to hide the keyboard after sending a message ([#275](https://github.com/beppe2880/opencode-mobile/issues/275)) ([4e5d01c](https://github.com/beppe2880/opencode-mobile/commit/4e5d01cf2b5183be34c726febf36db7e6692b103))
+* **sessions:** Add bulk actions to the session list ([#266](https://github.com/beppe2880/opencode-mobile/issues/266)) ([50e3626](https://github.com/beppe2880/opencode-mobile/commit/50e36262f52fe48ffb106688c21e3b12334b34d0))
+* **sessions:** Add bulk mute and parallel bulk actions ([#269](https://github.com/beppe2880/opencode-mobile/issues/269)) ([6dc3e3c](https://github.com/beppe2880/opencode-mobile/commit/6dc3e3c276111c5babccc046b4f145a9c880b531))
+* **sessions:** Mute notifications for a session ([#263](https://github.com/beppe2880/opencode-mobile/issues/263)) ([041f161](https://github.com/beppe2880/opencode-mobile/commit/041f16136af0d51f4d8cf17c15987b5ff2aa30c0))
+
+
+### Bug fixes
+
+* **chat:** Show command suggestions right above the message box ([#273](https://github.com/beppe2880/opencode-mobile/issues/273)) ([291f7c3](https://github.com/beppe2880/opencode-mobile/commit/291f7c3751b312626736bcb4904b38caf3ba2851))
+* **settings:** Do not send the app language to voice input by default ([#276](https://github.com/beppe2880/opencode-mobile/issues/276)) ([b337ed8](https://github.com/beppe2880/opencode-mobile/commit/b337ed82b16117ad11611204496a5369d6d3545e))
+
+## [0.18.0](https://github.com/beppe2880/opencode-mobile/compare/v0.17.0...v0.18.0) (2026-11-22)
+
+
+### Features
+
+* **chat:** Add one-shot /btw side questions ([#235](https://github.com/beppe2880/opencode-mobile/issues/235)) ([e1034d5](https://github.com/beppe2880/opencode-mobile/commit/e1034d5eb3f915ad33ea4389e1dea13146d1a977))
+* **chat:** Ask about a selected part of an answer ([#240](https://github.com/beppe2880/opencode-mobile/issues/240)) ([48867fe](https://github.com/beppe2880/opencode-mobile/commit/48867feec27056617ede28a44bb5c5bb6421a947))
+* **chat:** Keep voice recording when the app goes to the background ([#245](https://github.com/beppe2880/opencode-mobile/issues/245)) ([4c10377](https://github.com/beppe2880/opencode-mobile/commit/4c10377ab2a21eab02d33cbb4487adf5885c940a))
+* **chat:** Organize existing actions in the chat menu ([#243](https://github.com/beppe2880/opencode-mobile/issues/243)) ([b63c626](https://github.com/beppe2880/opencode-mobile/commit/b63c626b386d10b7551f5e3818c8dfbb1b421378))
+* **sessions:** Add session filters and archive ([#247](https://github.com/beppe2880/opencode-mobile/issues/247)) ([45e70d7](https://github.com/beppe2880/opencode-mobile/commit/45e70d7f2b54ec8af8f8f3b27ed83f34ec6d7b64))
+* **sessions:** Group unread sessions above the date groups ([#251](https://github.com/beppe2880/opencode-mobile/issues/251)) ([addceca](https://github.com/beppe2880/opencode-mobile/commit/addcecab40bd035ddb2b49ff5838d6220f5b3655))
+* **sessions:** Setting for unread sessions and Mark all as read ([#253](https://github.com/beppe2880/opencode-mobile/issues/253)) ([3177d00](https://github.com/beppe2880/opencode-mobile/commit/3177d001b6831b827eca554272855afc0c259155))
+* **sessions:** Track unread sessions ([#248](https://github.com/beppe2880/opencode-mobile/issues/248)) ([e223262](https://github.com/beppe2880/opencode-mobile/commit/e223262f2c1934b5896c49c4e03b110c62550aa8))
+* **settings:** Invite people to star the app on GitHub ([#256](https://github.com/beppe2880/opencode-mobile/issues/256)) ([1de9615](https://github.com/beppe2880/opencode-mobile/commit/1de96156349f4cfc2ad12f38425743a57efec078))
+
+
+### Bug fixes
+
+* **chat:** Read tool arguments without a regex so long ones no longer crash iOS ([#258](https://github.com/beppe2880/opencode-mobile/issues/258)) ([d33763d](https://github.com/beppe2880/opencode-mobile/commit/d33763d1d3198197ab49d95fd87d01cf4dd023d6))
+* **ui:** Keep terminal scrolling after text selection ([#226](https://github.com/beppe2880/opencode-mobile/issues/226)) ([1f99dc6](https://github.com/beppe2880/opencode-mobile/commit/1f99dc66abb3581a69491050f9d7c604aa9b10cb))
+
+
+### Documentation
+
+* **settings:** Add the Ask about part of an answer card to Tips & new features ([#259](https://github.com/beppe2880/opencode-mobile/issues/259)) ([070307c](https://github.com/beppe2880/opencode-mobile/commit/070307c329e65f3a6ead5918072e454f3702d2a6))
+
+## [0.17.0](https://github.com/beppe2880/opencode-mobile/compare/v0.16.0...v0.17.0) (2026-11-17)
+
+
+### Features
+
+* **settings:** Show the terminal text selection in Tips & new features ([#238](https://github.com/beppe2880/opencode-mobile/issues/238)) ([f5f0a41](https://github.com/beppe2880/opencode-mobile/commit/f5f0a41233ffaec8da35925853a2412a321f7e5c))
+* **ui:** Add long-press terminal text selection ([#227](https://github.com/beppe2880/opencode-mobile/issues/227)) ([42c0a49](https://github.com/beppe2880/opencode-mobile/commit/42c0a4965c8715f6a34db16f7c2b2884b2557b15))
+
+
+### Bug fixes
+
+* **ui:** Avoid duplicated terminal prompts on opening ([#224](https://github.com/beppe2880/opencode-mobile/issues/224)) ([e9d29b9](https://github.com/beppe2880/opencode-mobile/commit/e9d29b934edd036de823fcd336c79a687b67a6ec))
+* **ui:** Prevent widgets from loading forever in release builds ([#228](https://github.com/beppe2880/opencode-mobile/issues/228)) ([39bc3e4](https://github.com/beppe2880/opencode-mobile/commit/39bc3e44753a4ca63ebd619e2698f32289d6ce53))
+* **ui:** Replay reopened terminals at the sizes they were drawn at ([#234](https://github.com/beppe2880/opencode-mobile/issues/234)) ([dae8685](https://github.com/beppe2880/opencode-mobile/commit/dae8685c9df57d7188dc3e7a8da1418bf9a8e19c))
+
+
+### Documentation
+
+* Add privacy policy ([#230](https://github.com/beppe2880/opencode-mobile/issues/230)) ([2c7835f](https://github.com/beppe2880/opencode-mobile/commit/2c7835f3f50015cc404a67afa1ed5fadc9e12e60))
+* Link the iOS TestFlight beta ([#236](https://github.com/beppe2880/opencode-mobile/issues/236)) ([8eafe2d](https://github.com/beppe2880/opencode-mobile/commit/8eafe2dc94052bd906aab4ac6273847b8021b441))
+* Show every setting and theme in the README ([#237](https://github.com/beppe2880/opencode-mobile/issues/237)) ([2f29ea7](https://github.com/beppe2880/opencode-mobile/commit/2f29ea757fc6f5e7a1dcdb9e0bacbf4ac613bbd8))
+
+## [0.16.0](https://github.com/beppe2880/opencode-mobile/compare/v0.15.0...v0.16.0) (2026-11-14)
+
+
+### Features
+
+* **chat:** Adjustable sensitivity of the swipe that opens and closes the chat list ([#191](https://github.com/beppe2880/opencode-mobile/issues/191)) ([7915004](https://github.com/beppe2880/opencode-mobile/commit/79150040773d71ba86c8c9c4b5bef8edf971e45f))
+* **chat:** Render math formulas in replies ([#216](https://github.com/beppe2880/opencode-mobile/issues/216)) ([593ed38](https://github.com/beppe2880/opencode-mobile/commit/593ed3849056a8c8b5905ada627d4ed56f701f35))
+* **chat:** Show attached images as large as images read by the agent ([#207](https://github.com/beppe2880/opencode-mobile/issues/207)) ([4cfb15b](https://github.com/beppe2880/opencode-mobile/commit/4cfb15bfe38fd95e4c28b13d76d1afa772a3aa30))
+* **chat:** Show attached images as thumbnails in the composer ([#218](https://github.com/beppe2880/opencode-mobile/issues/218)) ([e20f0b2](https://github.com/beppe2880/opencode-mobile/commit/e20f0b24966b5b630e855dfa8ee6978702c985a0))
+* **sessions:** Pin sessions to the top of the list ([#206](https://github.com/beppe2880/opencode-mobile/issues/206)) ([9897b54](https://github.com/beppe2880/opencode-mobile/commit/9897b54b89db8af7c20cbc3cb4b3bf5c53848d2c))
+* **settings:** Settings section for foldables and large screens ([#192](https://github.com/beppe2880/opencode-mobile/issues/192)) ([0157a47](https://github.com/beppe2880/opencode-mobile/commit/0157a47786da386b7a56f4bafdfad8dc1d24cc77))
+* **settings:** Tips & new features page with live demos of every release ([#221](https://github.com/beppe2880/opencode-mobile/issues/221)) ([9b4c912](https://github.com/beppe2880/opencode-mobile/commit/9b4c9129eca33d08f6ad3e96998af3b5557e5216))
+
+
+### Bug fixes
+
+* **chat:** Start /new chats with the model for new chats ([#210](https://github.com/beppe2880/opencode-mobile/issues/210)) ([8e00412](https://github.com/beppe2880/opencode-mobile/commit/8e0041211aecb64b46ec98619a2ceb2de0c150f3))
+* **sessions:** Restore the split view when unfolding with a chat open ([#190](https://github.com/beppe2880/opencode-mobile/issues/190)) ([347dc2f](https://github.com/beppe2880/opencode-mobile/commit/347dc2fe300b6d90bdd97aa2b4508c744ee968cc))
+
+## [0.15.0](https://github.com/beppe2880/opencode-mobile/compare/v0.14.0...v0.15.0) (2026-11-10)
+
+
+### Features
+
+* **chat:** Make model picker auto-close configurable ([#176](https://github.com/beppe2880/opencode-mobile/issues/176)) ([180c65e](https://github.com/beppe2880/opencode-mobile/commit/180c65e1ba79fc99e5fc772575caf699576347ff))
+* **chat:** Make the chat list the default swipe ([#184](https://github.com/beppe2880/opencode-mobile/issues/184)) ([9edbd77](https://github.com/beppe2880/opencode-mobile/commit/9edbd77ae221e8d30bee041512fd7e061d0f3ae1))
+* **chat:** Open the chat list as a side panel by swiping right ([#181](https://github.com/beppe2880/opencode-mobile/issues/181)) ([8454609](https://github.com/beppe2880/opencode-mobile/commit/8454609dfac1899a2774889eba0369991c8cd709))
+* **chat:** Show prompts with images immediately while they are sending ([#180](https://github.com/beppe2880/opencode-mobile/issues/180)) ([4dd499a](https://github.com/beppe2880/opencode-mobile/commit/4dd499a4f3e3c7b2be635f92ebfab4d943222fc0))
+* **chat:** Swipe between images in the full-screen viewer ([#177](https://github.com/beppe2880/opencode-mobile/issues/177)) ([1f48957](https://github.com/beppe2880/opencode-mobile/commit/1f4895791d125d7af7962af67bc562657cb0b97a))
+* **sessions:** Hide and show the side list with the chat swipe on wide windows ([#183](https://github.com/beppe2880/opencode-mobile/issues/183)) ([a47acb2](https://github.com/beppe2880/opencode-mobile/commit/a47acb243d06425d73a3377c3430483d18e43eb8))
+* **settings:** Check for updates on demand and a clearer update banner ([#186](https://github.com/beppe2880/opencode-mobile/issues/186)) ([62e279a](https://github.com/beppe2880/opencode-mobile/commit/62e279af703a7f2c5628f639c90c3cd25fd12f97))
+
+## [0.14.0](https://github.com/beppe2880/opencode-mobile/compare/v0.13.0...v0.14.0) (2026-11-10)
+
+
+### Features
+
+* **sessions:** Browse server folders when starting a session ([#173](https://github.com/beppe2880/opencode-mobile/issues/173)) ([50adb1b](https://github.com/beppe2880/opencode-mobile/commit/50adb1b7a4b7ed1f9744c258329b789c64283a99))
+
+## [0.13.0](https://github.com/beppe2880/opencode-mobile/compare/v0.12.0...v0.13.0) (2026-11-09)
+
+
+### Features
+
+* **chat:** Open and Stop from the running chips popover ([#167](https://github.com/beppe2880/opencode-mobile/issues/167)) ([a9f2d55](https://github.com/beppe2880/opencode-mobile/commit/a9f2d5584dedd004772490d2392be8371e8cddd7))
+* **chat:** Show images and files read by tools inline ([#164](https://github.com/beppe2880/opencode-mobile/issues/164)) ([44bba4f](https://github.com/beppe2880/opencode-mobile/commit/44bba4f922b2d66c387a5d79ed72d204dab420c4))
+
+
+### Bug fixes
+
+* **chat:** Opening a demo chat no longer crashes release builds ([#170](https://github.com/beppe2880/opencode-mobile/issues/170)) ([2126c0c](https://github.com/beppe2880/opencode-mobile/commit/2126c0c957ac0a06057a142a409a3e9de18200f7))
+
+## [0.12.0](https://github.com/beppe2880/opencode-mobile/compare/v0.11.0...v0.12.0) (2026-11-09)
+
+
+### Features
+
+* **chat:** Add /new to create a fresh session ([#152](https://github.com/beppe2880/opencode-mobile/issues/152)) ([8e923ef](https://github.com/beppe2880/opencode-mobile/commit/8e923ef33d325435a36f423c679f90f64080c424))
+* **chat:** Connect providers with API keys and OAuth ([#148](https://github.com/beppe2880/opencode-mobile/issues/148)) ([374ebd2](https://github.com/beppe2880/opencode-mobile/commit/374ebd2f819245076ccb27dfdbc263ef489ab349))
+* **chat:** Open GitHub links from tool rows ([#161](https://github.com/beppe2880/opencode-mobile/issues/161)) ([12861f6](https://github.com/beppe2880/opencode-mobile/commit/12861f60ef2741294589ab3734ff148800714f60))
+* **chat:** Show running shells and subagents as chips above the message box ([#162](https://github.com/beppe2880/opencode-mobile/issues/162)) ([2985748](https://github.com/beppe2880/opencode-mobile/commit/2985748ed75961c472bd14c9dd97fbec4b3671f5))
+* **chat:** Show the model as provider mark, short name and variant ([#163](https://github.com/beppe2880/opencode-mobile/issues/163)) ([8801197](https://github.com/beppe2880/opencode-mobile/commit/88011976d8bb9af43806d9b86b4c3514d8846b33))
+* **chat:** Stop all background commands and subagents from the Running sheet ([#146](https://github.com/beppe2880/opencode-mobile/issues/146)) ([ebbc6fd](https://github.com/beppe2880/opencode-mobile/commit/ebbc6fd67462ef87c9423a6474ca4c5b4bdf688b))
+* **sessions:** Search projects in the New session sheet ([#155](https://github.com/beppe2880/opencode-mobile/issues/155)) ([c46352c](https://github.com/beppe2880/opencode-mobile/commit/c46352c683e5c43838cf95727895bac9d29735ef))
+* **ui:** OpenCode themes for the whole app ([#156](https://github.com/beppe2880/opencode-mobile/issues/156)) ([6a13c73](https://github.com/beppe2880/opencode-mobile/commit/6a13c73f0d1d389c30fb94c8ede29ad51225997e))
+
+
+### Bug fixes
+
+* **ui:** Keep the cursor when typing in sheets on iOS ([#150](https://github.com/beppe2880/opencode-mobile/issues/150)) ([0155933](https://github.com/beppe2880/opencode-mobile/commit/015593305c6571182ce203f9f7b38184dd9a84ac))
+
+
+### Documentation
+
+* Showcase Android and iOS in the README ([#142](https://github.com/beppe2880/opencode-mobile/issues/142)) ([b4cafaa](https://github.com/beppe2880/opencode-mobile/commit/b4cafaa63c2bda4519dc776a041b62fe43b3d553))
+
 ## [0.11.0](https://github.com/beppe2880/opencode-mobile/compare/v0.10.0...v0.11.0) (2026-11-01)
 
 

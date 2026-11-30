@@ -1,10 +1,17 @@
 package io.github.beppe2880.opencodemobile.feature.settings
 
+import io.github.beppe2880.opencodemobile.core.domain.APP_REPOSITORY_URL
 import io.github.beppe2880.opencodemobile.core.domain.AppSettings
+import io.github.beppe2880.opencodemobile.core.domain.AttachedImageSize
 import io.github.beppe2880.opencodemobile.core.domain.ChangesScope
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderLine
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderStyle
+import io.github.beppe2880.opencodemobile.core.domain.ChatSwipe
 import io.github.beppe2880.opencodemobile.core.domain.CredentialKind
+import io.github.beppe2880.opencodemobile.core.domain.FoldChat
+import io.github.beppe2880.opencodemobile.core.domain.GitHubStarChoice
+import io.github.beppe2880.opencodemobile.core.domain.GitHubStarRepository
+import io.github.beppe2880.opencodemobile.core.domain.GitHubStarState
 import io.github.beppe2880.opencodemobile.core.domain.NewChatModel
 import io.github.beppe2880.opencodemobile.core.domain.SelectionApply
 import io.github.beppe2880.opencodemobile.core.domain.ServerInfo
@@ -17,8 +24,13 @@ import io.github.beppe2880.opencodemobile.core.domain.SettingsStyle
 import io.github.beppe2880.opencodemobile.core.domain.ShareOpens
 import io.github.beppe2880.opencodemobile.core.domain.SpeechToTextRepository
 import io.github.beppe2880.opencodemobile.core.domain.SttProvider
+import io.github.beppe2880.opencodemobile.core.domain.SwipeSensitivity
 import io.github.beppe2880.opencodemobile.core.domain.ThemeMode
+import io.github.beppe2880.opencodemobile.core.domain.ToolMediaSize
 import io.github.beppe2880.opencodemobile.core.domain.TranscriptionError
+import io.github.beppe2880.opencodemobile.core.domain.UnfoldChat
+import io.github.beppe2880.opencodemobile.core.domain.UnfoldedLayout
+import io.github.beppe2880.opencodemobile.core.domain.UnreadSessions
 import io.github.beppe2880.opencodemobile.core.domain.UpdateNoticeStyle
 import io.github.beppe2880.opencodemobile.core.domain.VoiceClip
 import io.github.beppe2880.opencodemobile.core.domain.VoiceEngine
@@ -47,7 +59,8 @@ class SettingsViewModelTest {
     private val servers = FakeServers()
     private val settings = FakeSettings()
     private val stt = FakeStt()
-    private fun vm() = SettingsViewModel(servers, settings, AppInfo("1.0", "2.0.27", UpdateTarget.Android), stt)
+    private val star = FakeGitHubStar()
+    private fun vm() = SettingsViewModel(servers, settings, AppInfo("1.0", "2.0.27", UpdateTarget.Android), stt, star)
 
     @Test
     fun `exposes servers, versions and settings`() = runTest(main.testDispatcher) {
@@ -72,10 +85,14 @@ class SettingsViewModelTest {
         vm.onEvent(SettingsEvent.ChatHeaderLineChanged(ChatHeaderLine.BranchFiles))
         vm.onEvent(SettingsEvent.HeaderOpensChanged(ChangesScope.Session))
         vm.onEvent(SettingsEvent.ChatHeaderStyleChanged(ChatHeaderStyle.Short))
-        vm.onEvent(SettingsEvent.SwipeBetweenChatsChanged(false))
+        vm.onEvent(SettingsEvent.ChatSwipeChanged(ChatSwipe.SessionDrawer))
+        vm.onEvent(SettingsEvent.SwipeSensitivityChanged(SwipeSensitivity.Low))
         vm.onEvent(SettingsEvent.RunningInListChanged(false))
         vm.onEvent(SettingsEvent.ConfirmStopChanged(false))
+        vm.onEvent(SettingsEvent.UnreadSessionsChanged(UnreadSessions.Dot))
+        vm.onEvent(SettingsEvent.RunningChipsChanged(false))
         vm.onEvent(SettingsEvent.AgentColorOutlineChanged(false))
+        vm.onEvent(SettingsEvent.HideKeyboardAfterSendChanged(true))
         vm.onEvent(SettingsEvent.GroupActivityChanged(false))
         vm.onEvent(SettingsEvent.GroupThoughtsChanged(false))
         vm.onEvent(SettingsEvent.QuestionsCollapsedChanged(true))
@@ -84,23 +101,35 @@ class SettingsViewModelTest {
         vm.onEvent(SettingsEvent.FollowRunningToolsChanged(false))
         vm.onEvent(SettingsEvent.ShowFullCommandsChanged(true))
         vm.onEvent(SettingsEvent.ShowToolDetailsChanged(false))
+        vm.onEvent(SettingsEvent.ToolMediaSizeChanged(ToolMediaSize.Small))
+        vm.onEvent(SettingsEvent.AttachedImageSizeChanged(AttachedImageSize.Large))
         vm.onEvent(SettingsEvent.TerminalOpenKeyboardChanged(false))
         vm.onEvent(SettingsEvent.TerminalFullscreenByDefaultChanged(true))
         vm.onEvent(SettingsEvent.OutputPreviewLinesChanged(24))
         vm.onEvent(SettingsEvent.LiveOutputIntervalChanged(1_500))
         vm.onEvent(SettingsEvent.KeepLiveStepsOpenChanged(true))
         vm.onEvent(SettingsEvent.ChatTextScaleChanged(0.85f))
+        vm.onEvent(SettingsEvent.OpenCodeThemeChanged("opencode"))
         vm.onEvent(SettingsEvent.LiveThinkingChanged(false))
         vm.onEvent(SettingsEvent.LiveShellChanged(false))
         vm.onEvent(SettingsEvent.LiveEditsChanged(false))
         vm.onEvent(SettingsEvent.LiveReadsChanged(true))
         vm.onEvent(SettingsEvent.LiveOtherChanged(true))
         vm.onEvent(SettingsEvent.SelectionApplyChanged(SelectionApply.Immediately))
+        vm.onEvent(SettingsEvent.CloseModelPickerOnSelectChanged(false))
         vm.onEvent(SettingsEvent.NewChatModelChanged(NewChatModel.ServerDefault))
         vm.onEvent(SettingsEvent.UpdateNoticeChanged(UpdateNoticeStyle.Banner))
+        vm.onEvent(SettingsEvent.WhatsNewButtonChanged(false))
         vm.onEvent(SettingsEvent.ShowInShareMenuChanged(false))
         vm.onEvent(SettingsEvent.ShareOpensChanged(ShareOpens.ChooseChat))
         vm.onEvent(SettingsEvent.BackShowsListChanged(false))
+        vm.onEvent(SettingsEvent.UnfoldedLayoutChanged(UnfoldedLayout.ListPanel))
+        vm.onEvent(SettingsEvent.UnfoldOpenChatChanged(UnfoldChat.FullScreen))
+        vm.onEvent(SettingsEvent.FoldOpenChatChanged(FoldChat.ShowList))
+        vm.onEvent(SettingsEvent.ListSwipeChanged(false))
+        vm.onEvent(SettingsEvent.ListPaneFractionChanged(0.5f))
+        // Reset to default.
+        vm.onEvent(SettingsEvent.ListPaneFractionChanged(null))
         advanceUntilIdle()
 
         assertEquals(
@@ -116,22 +145,30 @@ class SettingsViewModelTest {
                 liveOther = true,
                 showFullCommands = true,
                 showToolDetails = false,
+                toolMediaSize = ToolMediaSize.Small,
+                attachedImageSize = AttachedImageSize.Large,
                 terminalOpenKeyboard = false,
                 terminalFullscreenByDefault = true,
                 outputPreviewLines = 24,
                 liveOutputIntervalMs = 1_500,
                 keepLiveStepsOpen = true,
                 chatTextScale = 0.85f,
+                openCodeTheme = "opencode",
                 showCost = false,
                 chatHeaderLine = ChatHeaderLine.BranchFiles,
                 headerOpens = ChangesScope.Session,
                 chatHeaderStyle = ChatHeaderStyle.Short,
-                swipeBetweenChats = false,
+                chatSwipe = ChatSwipe.SessionDrawer,
+                swipeSensitivity = SwipeSensitivity.Low,
                 showRunningWorkInList = false,
                 confirmStopCommand = false,
+                unreadSessions = UnreadSessions.Dot,
+                runningChips = false,
                 agentColorOutline = false,
+                hideKeyboardAfterSend = true,
                 dictation = false,
                 selectionApply = SelectionApply.Immediately,
+                closeModelPickerOnSelect = false,
                 newChatModel = NewChatModel.ServerDefault,
                 showInShareMenu = false,
                 shareOpens = ShareOpens.ChooseChat,
@@ -140,11 +177,32 @@ class SettingsViewModelTest {
                 questionsCollapsed = true,
                 permissionsCollapsed = true,
                 updateNotice = UpdateNoticeStyle.Banner,
+                whatsNewButton = false,
                 backShowsList = false,
+                unfoldedLayout = UnfoldedLayout.ListPanel,
+                unfoldOpenChat = UnfoldChat.FullScreen,
+                foldOpenChat = FoldChat.ShowList,
+                listSwipe = false,
             ),
             settings.settings.value,
         )
         assertEquals(settings.settings.value, vm.state.value.settings)
+    }
+
+    @Test
+    fun `the OpenCode theme is none by default and goes back to none`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        assertNull(vm.state.value.settings.openCodeTheme)
+
+        vm.onEvent(SettingsEvent.OpenCodeThemeChanged("dracula"))
+        advanceUntilIdle()
+        assertEquals("dracula", settings.settings.value.openCodeTheme)
+        assertEquals("dracula", vm.state.value.settings.openCodeTheme)
+
+        vm.onEvent(SettingsEvent.OpenCodeThemeChanged(null))
+        advanceUntilIdle()
+        assertNull(settings.settings.value.openCodeTheme)
     }
 
     @Test
@@ -261,6 +319,17 @@ class SettingsViewModelTest {
     }
 
     @Test
+    fun `star on GitHub opens the repository and thanks for it`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        assertFalse(vm.state.value.starred)
+        vm.onEvent(SettingsEvent.StarOnGitHub)
+        assertEquals(SettingsEffect.OpenUrl(APP_REPOSITORY_URL), vm.effect.first())
+        advanceUntilIdle()
+        assertTrue(vm.state.value.starred)
+    }
+
+    @Test
     fun `a search result opens its area at its part with the option in focus`() = runTest(main.testDispatcher) {
         val vm = vm()
         vm.onEvent(SettingsEvent.QueryChanged("refresh"))
@@ -300,7 +369,7 @@ class SettingsViewModelTest {
 
     @Test
     fun `a link opens its category first and Leave exits even with a category open`() = runTest(main.testDispatcher) {
-        val vm = SettingsViewModel(servers, settings, AppInfo("1.0", "2.0.27", UpdateTarget.Android), stt, initialArea = SettingsArea.Composer)
+        val vm = SettingsViewModel(servers, settings, AppInfo("1.0", "2.0.27", UpdateTarget.Android), stt, star, initialArea = SettingsArea.Composer)
         assertEquals(SettingsArea.Composer, vm.state.value.area)
         assertEquals(SettingsPart.ComposerBox, vm.state.value.selected)
 
@@ -359,7 +428,7 @@ class SettingsViewModelTest {
         vm.onEvent(SettingsEvent.SttProviderChanged(SttProvider.Custom))
         vm.onEvent(SettingsEvent.SttBaseUrlChanged(" http://192.168.1.10:8000/v1 "))
         vm.onEvent(SettingsEvent.SttModelChanged(" Systran/faster-whisper-small "))
-        vm.onEvent(SettingsEvent.SttLanguageHintChanged(false))
+        vm.onEvent(SettingsEvent.SttLanguageHintChanged(true))
         vm.onEvent(SettingsEvent.VoiceRecordingStyleChanged(VoiceRecordingStyle.Compact))
         vm.onEvent(SettingsEvent.VoiceHoldToRecordChanged(true))
         advanceUntilIdle()
@@ -369,7 +438,7 @@ class SettingsViewModelTest {
         assertEquals(SttProvider.Custom, saved.sttProvider)
         assertEquals("http://192.168.1.10:8000/v1", saved.sttBaseUrl)
         assertEquals(mapOf(SttProvider.Custom to "Systran/faster-whisper-small"), saved.sttModels)
-        assertFalse(saved.sttLanguageHint)
+        assertTrue(saved.sttLanguageHint)
         assertEquals(VoiceRecordingStyle.Compact, saved.voiceRecordingStyle)
         assertTrue(saved.voiceHoldToRecord)
 
@@ -434,6 +503,13 @@ class SettingsViewModelTest {
         vm.onEvent(SettingsEvent.AddServer)
         assertEquals(SettingsEffect.OpenConnect, vm.effect.first())
     }
+
+    @Test
+    fun `the whats new row in about opens the release history`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        vm.onEvent(SettingsEvent.OpenWhatsNew)
+        assertEquals(SettingsEffect.OpenWhatsNew, vm.effect.first())
+    }
 }
 
 private class FakeServers : ServerRepository {
@@ -469,6 +545,24 @@ internal class FakeStt : SpeechToTextRepository {
     override suspend fun transcribe(clip: VoiceClip) = Result.success("")
     override suspend fun test() = testResult
     override suspend fun listModels(provider: SttProvider) = Result.success(listOf("openai/whisper-1"))
+}
+
+internal class FakeGitHubStar : GitHubStarRepository {
+    var uses = 0
+    override val state = MutableStateFlow(GitHubStarState())
+    fun showBanner() {
+        state.value = state.value.copy(bannerVisible = true)
+    }
+    override suspend fun recordUse() {
+        uses++
+    }
+    override suspend fun starred() {
+        state.value = state.value.copy(choice = GitHubStarChoice.Starred, thanked = true)
+    }
+    override suspend fun dismissBanner() {
+        val choice = state.value.choice.takeIf { it == GitHubStarChoice.Starred } ?: GitHubStarChoice.Dismissed
+        state.value = state.value.copy(choice = choice, bannerVisible = false)
+    }
 }
 
 internal class FakeSettings : SettingsRepository {

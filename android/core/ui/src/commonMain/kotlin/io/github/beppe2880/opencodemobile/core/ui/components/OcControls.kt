@@ -59,6 +59,7 @@ fun OcChip(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
     selected: Boolean = false,
     leadingIcon: ImageVector? = null,
     trailingIcon: ImageVector? = null,
@@ -72,6 +73,7 @@ fun OcChip(
     val c = OcTheme.colors
     Surface(
         onClick = onClick,
+        enabled = enabled,
         modifier = modifier.heightIn(min = 32.dp),
         shape = RoundedCornerShape(OcRadius.md),
         color = if (selected) c.layer03 else c.bgBase,
@@ -103,7 +105,7 @@ fun OcChip(
                 else -> Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(OcRadius.sm))
-                        .clickable(role = Role.Button, onClick = onTrailingClick)
+                        .clickable(enabled = enabled, role = Role.Button, onClick = onTrailingClick)
                         .padding(4.dp),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -230,18 +232,19 @@ fun OcSwitchRow(
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
+    enabled: Boolean = true,
 ) {
     val c = OcTheme.colors
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
+            .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange)
             .heightIn(min = 56.dp)
             .padding(horizontal = OcSpacing.lg, vertical = OcSpacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyMedium, color = c.textBase)
+            Text(title, style = MaterialTheme.typography.bodyMedium, color = if (enabled) c.textBase else c.textMuted)
             if (subtitle != null) {
                 Text(subtitle, style = MaterialTheme.typography.bodySmall, color = c.textMuted)
             }
@@ -249,6 +252,7 @@ fun OcSwitchRow(
         Box(Modifier.width(OcSpacing.md))
         Switch(
             checked = checked,
+            enabled = enabled,
             onCheckedChange = null,
             colors = SwitchDefaults.colors(
                 checkedThumbColor = c.onAccent,
@@ -314,6 +318,8 @@ fun OcListRow(
     trailing: (@Composable () -> Unit)? = null,
     titleColor: Color = OcTheme.colors.textBase,
     monoSubtitle: Boolean = false,
+    titleMaxLines: Int = 1,
+    subtitleMaxLines: Int = 1,
 ) {
     val c = OcTheme.colors
     Row(
@@ -327,13 +333,13 @@ fun OcListRow(
     ) {
         leading?.invoke()
         Column(modifier = Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyMedium, color = titleColor, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(title, style = MaterialTheme.typography.bodyMedium, color = titleColor, maxLines = titleMaxLines, overflow = TextOverflow.Ellipsis)
             if (subtitle != null) {
                 Text(
                     subtitle,
                     style = if (monoSubtitle) OcTheme.mono.codeSmall else MaterialTheme.typography.bodySmall,
                     color = c.textMuted,
-                    maxLines = 1,
+                    maxLines = subtitleMaxLines,
                     overflow = TextOverflow.Ellipsis,
                 )
             }

@@ -21,16 +21,16 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.outlined.AccountTree
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Difference
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.MoreVert
+import androidx.compose.material.icons.outlined.NotificationsOff
 import androidx.compose.material.icons.outlined.SmartToy
 import androidx.compose.material.icons.outlined.Terminal
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -40,6 +40,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -49,6 +50,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -61,19 +65,23 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderStyle
+import io.github.beppe2880.opencodemobile.core.domain.ChatSwipe
+import io.github.beppe2880.opencodemobile.core.domain.ConnectionState
 import io.github.beppe2880.opencodemobile.core.domain.RunningWork
 import io.github.beppe2880.opencodemobile.core.domain.SettingsPart
 import io.github.beppe2880.opencodemobile.core.ui.components.LocalEditMode
 import io.github.beppe2880.opencodemobile.core.ui.components.OcBottomSheet
+import io.github.beppe2880.opencodemobile.core.ui.components.OcConfirmDialog
 import io.github.beppe2880.opencodemobile.core.ui.components.OcDivider
 import io.github.beppe2880.opencodemobile.core.ui.components.OcEmptyState
 import io.github.beppe2880.opencodemobile.core.ui.components.OcErrorState
 import io.github.beppe2880.opencodemobile.core.ui.components.OcIconButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcModelPicker
 import io.github.beppe2880.opencodemobile.core.ui.components.OcPulsingDot
+import io.github.beppe2880.opencodemobile.core.ui.components.OcTextInputDialog
 import io.github.beppe2880.opencodemobile.core.ui.components.OcTopBar
+import io.github.beppe2880.opencodemobile.core.ui.components.SessionMuteSheet
 import io.github.beppe2880.opencodemobile.core.ui.components.editable
-import io.github.beppe2880.opencodemobile.core.ui.components.exposeTestTags
 import io.github.beppe2880.opencodemobile.core.ui.markdown.MarkdownCache
 import io.github.beppe2880.opencodemobile.core.ui.markdown.rememberMarkdownCache
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_back
@@ -86,11 +94,18 @@ import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.feature.chat.resources.Res
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_changes_files
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_changes_open
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_delete
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_delete_message
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_delete_title
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_empty_message
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_empty_title
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_error_title
-import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_mcps
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_more
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_muted
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_pinned
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_rename
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_rename_label
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_save
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_terminal_open
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_untitled
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_vcs_branch_description
@@ -117,12 +132,22 @@ fun ChatScreen(
     onVoice: (VoiceInputEvent) -> Unit = {},
     onHoldVoice: () -> Unit = {},
     showBack: Boolean = true,
+    /** The host's session list drawer, which [ChatSwipe.SessionDrawer] swipes pull open; null where there is none. */
+    sessionDrawer: SessionDrawerPull? = null,
+    /** The swipe pulls [sessionDrawer] whatever [ChatState.swipe] chooses: the session list on wide windows. */
+    drawerSwipe: Boolean = false,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     listState: LazyListState = rememberLazyListState(),
     markdownCache: MarkdownCache = rememberMarkdownCache(),
+    /** Shares text through the system; null hides sharing. */
+    onShare: ((String) -> Unit)? = null,
+    externalOverlayOpen: Boolean = false,
 ) {
     val c = OcTheme.colors
     var contextOpen by rememberSaveable { mutableStateOf(false) }
+    var bottomBarHeight by remember { mutableStateOf(0) }
+    var bottomAreaTop by remember { mutableFloatStateOf(Float.NaN) }
+    BtwAutoOpen(state, allowed = !contextOpen && !externalOverlayOpen, onEvent)
     Scaffold(
         modifier = modifier,
         containerColor = c.bgBase,
@@ -138,12 +163,23 @@ fun ChatScreen(
                     onHeaderChanges = { onEvent(ChatEvent.OpenHeaderChanges) },
                     onTerminal = { onEvent(ChatEvent.OpenTerminal) },
                     onMcps = { onEvent(ChatEvent.OpenMcps) },
+                    onProviders = { onEvent(ChatEvent.OpenProviders) },
+                    onPin = { onEvent(ChatEvent.SetPinned(it)) },
                     onRunning = { onEvent(ChatEvent.RunningSheet(true)) },
+                    onMenuEvent = onEvent,
+                    bottomAreaTop = { bottomAreaTop },
                 )
-                if (!state.work.isEmpty) RunningLine(state.work, state.headerStyle, onClick = { onEvent(ChatEvent.RunningSheet(true)) })
+                if (state.showsRunningLine) RunningLine(state.work, state.headerStyle, onClick = { onEvent(ChatEvent.RunningSheet(true)) })
             }
         },
-        snackbarHost = { SnackbarHost(snackbarHostState) },
+        snackbarHost = {
+            SnackbarHost(
+                snackbarHostState,
+                // Above the bottom area, and above the keyboard when it is up: the content
+                // column rises with the IME, so the snackbar must follow it.
+                modifier = Modifier.imePadding().padding(bottom = with(LocalDensity.current) { bottomBarHeight.toDp() }),
+            )
+        },
     ) { padding ->
         Column(
             modifier = Modifier
@@ -158,9 +194,12 @@ fun ChatScreen(
                 SessionSwipe(
                     previous = state.previousSession,
                     next = state.nextSession,
-                    enabled = state.swipeEnabled,
+                    // Without a drawer here the drawer swipe does nothing.
+                    mode = if (drawerSwipe && sessionDrawer != null) ChatSwipe.SessionDrawer else state.swipe,
+                    drawer = sessionDrawer,
                     onSwitch = { onEvent(ChatEvent.SwitchSession(it)) },
                     modifier = Modifier.weight(1f).fillMaxWidth(),
+                    sensitivity = state.swipeSensitivity,
                 ) {
                     when {
                         state.loading -> TranscriptSkeleton()
@@ -181,7 +220,14 @@ fun ChatScreen(
                     }
                 }
             }
-            BottomArea(state, onEvent, onAttachPhoto, onAttachFile, voice, onDictate, onVoice, onHoldVoice)
+            Box(
+                Modifier.fillMaxWidth()
+                    .onSizeChanged { bottomBarHeight = it.height }
+                    .onGloballyPositioned { bottomAreaTop = it.positionInWindow().y },
+                contentAlignment = Alignment.Center,
+            ) {
+                BottomArea(state, onEvent, onAttachPhoto, onAttachFile, voice, onDictate, onVoice, onHoldVoice)
+            }
         }
     }
     if (state.modelSheetOpen) {
@@ -192,22 +238,60 @@ fun ChatScreen(
                 recent = state.recentModels,
                 onSelect = { onEvent(ChatEvent.SelectModel(it)) },
                 onSelectVariant = { onEvent(ChatEvent.SelectVariant(it)) },
+                providerMark = { id, name -> ProviderMark(id, name, size = 20.dp) },
+                onDone = if (state.closeModelPickerOnSelect) null else ({ onEvent(ChatEvent.ModelSheet(false)) }),
                 modifier = Modifier.windowInsetsPadding(WindowInsets.navigationBars),
             )
         }
     }
     state.preview?.let { preview ->
-        ImagePreviewDialog(preview, onDismiss = { onEvent(ChatEvent.ClosePreview) })
+        ImagePreviewDialog(
+            preview = preview,
+            onPage = { onEvent(ChatEvent.PreviewPage(it)) },
+            onDismiss = { onEvent(ChatEvent.ClosePreview) },
+        )
     }
     state.changes?.let { ChangesSheet(state, it, onEvent) }
     state.mcps?.let { McpSheet(state.directory, it, onEvent) }
+    if (state.btwOpen) state.btw?.let { BtwPanel(it, onEvent, onCopy) }
     if (state.workOpen) RunningSheet(state, onEvent)
+    state.runningPanel?.let { panel ->
+        panel.item?.let { item -> RunningItemSheet(state, panel, item, onEvent, onCopy, onShare) }
+    }
+    // After the sheets, so a confirmation shows over the one that asked for it.
+    RunningStopDialogs(state, onEvent)
+    ChatExportSheet(state, onEvent)
     if (contextOpen) {
         ContextSheet(
             context = state.context,
             compacting = state.compacting,
             onCompact = { onEvent(ChatEvent.Compact) },
             onDismiss = { contextOpen = false },
+        )
+    }
+    if (state.renaming) {
+        OcTextInputDialog(
+            title = stringResource(Res.string.chat_rename),
+            initialValue = state.title,
+            confirmLabel = stringResource(Res.string.chat_save),
+            label = stringResource(Res.string.chat_rename_label),
+            onConfirm = { onEvent(ChatEvent.ConfirmRename(it)) },
+            onDismiss = { onEvent(ChatEvent.DismissDialog) },
+            testTagPrefix = "chat_rename",
+        )
+    }
+    if (state.deleting) {
+        OcConfirmDialog(
+            title = stringResource(Res.string.chat_delete_title),
+            text = stringResource(
+                Res.string.chat_delete_message,
+                state.title.ifBlank { stringResource(Res.string.chat_untitled) },
+            ),
+            confirmLabel = stringResource(Res.string.chat_delete),
+            destructive = true,
+            onConfirm = { onEvent(ChatEvent.ConfirmDelete) },
+            onDismiss = { onEvent(ChatEvent.DismissDialog) },
+            testTagPrefix = "chat_delete",
         )
     }
 }
@@ -223,7 +307,12 @@ internal fun ChatTopBar(
     onTerminal: () -> Unit,
     onMcps: () -> Unit,
     onRunning: () -> Unit,
+    onProviders: () -> Unit = {},
+    /** Pins the session to the top of the session list (true) or unpins it. */
+    onPin: (Boolean) -> Unit = {},
+    onMenuEvent: (ChatEvent) -> Unit = {},
     applyStatusBarInset: Boolean = true,
+    bottomAreaTop: () -> Float = { Float.NaN },
 ) {
     val c = OcTheme.colors
     val editMode = LocalEditMode.current
@@ -259,6 +348,20 @@ internal fun ChatTopBar(
             null
         },
         titleAccessory = {
+            if (state.muted) Icon(
+                Icons.Outlined.NotificationsOff,
+                contentDescription = stringResource(Res.string.chat_muted),
+                tint = c.textFaint,
+                modifier = Modifier.size(14.dp).testTag("chat_muted_mark"),
+            )
+            if (state.pinned) {
+                Icon(
+                    Icons.Filled.PushPin,
+                    contentDescription = stringResource(Res.string.chat_pinned),
+                    tint = c.textFaint,
+                    modifier = Modifier.size(14.dp).testTag("chat_pinned_mark"),
+                )
+            }
             if (state.running) OcPulsingDot(c.agents.forAgent(state.agent), Modifier.testTag("chat_running_indicator"))
         },
         actions = {
@@ -276,36 +379,36 @@ internal fun ChatTopBar(
                 enabled = state.directory.isNotEmpty(),
                 modifier = Modifier.testTag("chat_terminal_button"),
             )
-            Box {
+            var menuAnchorBottom by remember { mutableFloatStateOf(Float.NaN) }
+            Box(Modifier.onGloballyPositioned { menuAnchorBottom = it.positionInWindow().y + it.size.height }) {
                 OcIconButton(
                     icon = Icons.Outlined.MoreVert,
                     contentDescription = stringResource(Res.string.chat_more),
                     onClick = { menuOpen = true },
                     modifier = Modifier.testTag("chat_more_button"),
                 )
-                DropdownMenu(
-                    expanded = menuOpen,
-                    onDismissRequest = { menuOpen = false },
-                    containerColor = c.bgBase,
-                    modifier = Modifier.exposeTestTags(),
-                ) {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(UiRes.string.oc_running)) },
-                        onClick = {
-                            menuOpen = false
-                            onRunning()
-                        },
-                        modifier = Modifier.testTag("chat_running_menu_item"),
-                    )
-                    DropdownMenuItem(
-                        text = { Text(stringResource(Res.string.chat_mcps)) },
-                        onClick = {
-                            menuOpen = false
-                            onMcps()
-                        },
-                        enabled = state.directory.isNotEmpty(),
-                        modifier = Modifier.testTag("chat_mcps_menu_item"),
-                    )
+                var choosingMute by remember(state.sessionId) { mutableStateOf(false) }
+                ChatActionsMenu(
+                    state,
+                    menuOpen,
+                    // Read layout positions only while open so streaming and IME movement don't invalidate the closed menu.
+                    availableHeightPx = if (menuOpen) bottomAreaTop() - menuAnchorBottom else Float.NaN,
+                    onDismiss = { menuOpen = false },
+                ) { event ->
+                    when (event) {
+                        is ChatEvent.SetMuted -> if (event.muted) choosingMute = true else onMenuEvent(event)
+                        is ChatEvent.SetPinned -> onPin(event.pinned)
+                        is ChatEvent.RunningSheet -> onRunning()
+                        ChatEvent.OpenProviders -> onProviders()
+                        ChatEvent.OpenMcps -> onMcps()
+                        else -> onMenuEvent(event)
+                    }
+                }
+                if (choosingMute) {
+                    SessionMuteSheet(state.running && state.connection == ConnectionState.Connected, onDismiss = { choosingMute = false }) { temporary ->
+                        choosingMute = false
+                        onMenuEvent(ChatEvent.SetMuted(true, untilFinished = temporary))
+                    }
                 }
             }
         },

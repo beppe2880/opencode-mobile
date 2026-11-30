@@ -5,11 +5,17 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -19,12 +25,20 @@ import io.github.beppe2880.opencodemobile.core.ui.platform.rememberTextClipboard
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_copied
 import io.github.beppe2880.opencodemobile.core.ui.text.asString
 import io.github.beppe2880.opencodemobile.feature.chat.resources.Res
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_archive_undo
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_archived_message
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_dictation_failed
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_dictation_no_speech
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_dictation_permission
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_export_saved
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_providers_error
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_restored_message
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_voice_discarded
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_voice_undo
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import org.jetbrains.compose.resources.getString
 import org.koin.compose.viewmodel.koinViewModel
@@ -40,6 +54,10 @@ fun ChatRoute(
     onOpenSession: (String) -> Unit = {},
     /** Replaces this chat with another session of the list (swipe). */
     onSwitchSession: (String) -> Unit = {},
+    /** The session list drawer over the chat, pulled by a swipe when chosen in Settings; null where there is none. */
+    sessionDrawer: SessionDrawerPull? = null,
+    /** The swipe pulls [sessionDrawer] whatever the chat swipe chosen in Settings (wide windows). */
+    drawerSwipe: Boolean = false,
     /** Opens a shell in the folder of the session. */
     onOpenTerminal: (String) -> Unit = {},
     /** Opens a file read-only: the session folder and the path, absolute or relative to it. */
@@ -58,7 +76,51 @@ fun ChatRoute(
     }
     val snackbar = remember { SnackbarHostState() }
     val clipboard = rememberTextClipboard()
+    val share = rememberTextShare()
     val scope = rememberCoroutineScope()
+    val focusManager = LocalFocusManager.current
+    val keyboard = LocalSoftwareKeyboardController.current
+    // The running archive-undo snackbar, so a new one replaces only its own predecessor.
+    var archiveUndoJob by remember { mutableStateOf<Job?>(null) }
+    val export = rememberTranscriptExport(
+        onReady = { viewModel.onEvent(ChatEvent.ExportReady) },
+        onSaved = { scope.launch { snackbar.showSnackbar(getString(Res.string.chat_export_saved)) } },
+        onFailure = { viewModel.onEvent(ChatEvent.ExportFailed) },
+        onCancelled = { viewModel.onEvent(ChatEvent.ExportCancelled) },
+        onProgress = { completed, total ->
+            withContext(Dispatchers.Main.immediate) {
+                viewModel.onEvent(ChatEvent.ExportFileProgress(completed, total))
+            }
+        },
+    )
+    val providerModel: ProviderConnectionViewModel = koinViewModel(key = "providers-$sessionId")
+    val providerBrowser = LocalUriHandler.current
+    LifecycleStartEffect(providerModel) {
+        providerModel.onEvent(ProviderConnectionEvent.Visible(true))
+        onStopOrDispose { providerModel.onEvent(ProviderConnectionEvent.Visible(false)) }
+    }
+    var providersOpen by remember(sessionId) { mutableStateOf(false) }
+    val providerState by providerModel.state.collectAsStateWithLifecycle()
+    DisposableEffect(providerModel) {
+        onDispose { providerModel.onEvent(ProviderConnectionEvent.Close) }
+    }
+    CollectEffect(providerModel.effect) { effect ->
+        when (effect) {
+            ProviderConnectionEffect.Connected -> viewModel.onEvent(ChatEvent.ProvidersConnected)
+            ProviderConnectionEffect.Close -> providersOpen = false
+            is ProviderConnectionEffect.OpenBrowser -> {
+                if (runCatching { providerBrowser.openUri(effect.url) }.isFailure) {
+                    snackbar.showSnackbar(getString(Res.string.chat_providers_error))
+                }
+            }
+        }
+    }
+    if (providersOpen) {
+        ProviderConnectionSheet(providerState, providerModel::onEvent) {
+            providerModel.onEvent(ProviderConnectionEvent.Close)
+            providersOpen = false
+        }
+    }
     // Per session: in list + detail the same route shows another session after a swipe.
     val listState = rememberSaveable(sessionId, saver = LazyListState.Saver) { LazyListState() }
 
@@ -85,9 +147,10 @@ fun ChatRoute(
     val voiceModel: VoiceInputViewModel = koinViewModel(key = "voice-$sessionId")
     val voiceState by voiceModel.state.collectAsStateWithLifecycle()
     val cloud = voiceState.engine == VoiceEngine.Cloud
-    // Leaving the chat or the app ends the recording; what was said is still transcribed.
-    LifecycleStartEffect(voiceModel) {
-        onStopOrDispose { voiceModel.onEvent(VoiceInputEvent.Stop) }
+    // The recording goes on with the app in the background; leaving the chat ends it, and what
+    // was said is still transcribed.
+    DisposableEffect(voiceModel) {
+        onDispose { voiceModel.onEvent(VoiceInputEvent.Stop) }
     }
     CollectEffect(voiceModel.effect) { effect ->
         when (effect) {
@@ -117,12 +180,47 @@ fun ChatRoute(
 
     CollectEffect(viewModel.effect) { effect ->
         when (effect) {
+            is ChatEffect.ExportTranscript -> export(effect.file, effect.save)
+            ChatEffect.OpenProviders -> {
+                providerModel.onEvent(ProviderConnectionEvent.Open(state.directory))
+                providersOpen = true
+            }
             is ChatEffect.ShowMessage -> snackbar.showSnackbar(effect.message.asString())
+            is ChatEffect.ShowArchiveUndo -> {
+                // A stale effect (a slower toggle completing last) must not replace a newer
+                // snackbar with an outdated message.
+                if (viewModel.state.value.archived == effect.archived) {
+                    // Its own coroutine: the snackbar must not hold up later effects. Cancelling
+                    // it removes its own snackbar and leaves unrelated ones (errors, voice undo)
+                    // alone, so a quick archive/restore cannot leave a stale Undo behind.
+                    archiveUndoJob?.cancel()
+                    archiveUndoJob = scope.launch {
+                        val result = withTimeoutOrNull(ARCHIVE_UNDO_MS) {
+                            snackbar.showSnackbar(
+                                message = getString(
+                                    if (effect.archived) Res.string.chat_archived_message else Res.string.chat_restored_message,
+                                ),
+                                actionLabel = getString(Res.string.chat_archive_undo),
+                                duration = SnackbarDuration.Indefinite,
+                            )
+                        }
+                        if (result == SnackbarResult.ActionPerformed && viewModel.state.value.archived == effect.archived) {
+                            viewModel.onEvent(ChatEvent.SetArchived(!effect.archived))
+                        }
+                    }
+                }
+            }
             ChatEffect.NavigateBack -> onBack()
             ChatEffect.PromptSent -> {
                 dictation.cancel()
                 listState.scrollToLatest()
             }
+            ChatEffect.HideKeyboard -> {
+                // Without the focus the message box opens the keyboard again on the next tap.
+                focusManager.clearFocus()
+                keyboard?.hide()
+            }
+            ChatEffect.BtwSent -> dictation.cancel()
             is ChatEffect.OpenSession -> onOpenSession(effect.sessionId)
             is ChatEffect.SwitchSession -> onSwitchSession(effect.sessionId)
             is ChatEffect.OpenTerminal -> onOpenTerminal(effect.directory)
@@ -131,6 +229,7 @@ fun ChatRoute(
     }
 
     ChatScreen(
+        externalOverlayOpen = providersOpen,
         state = state,
         onEvent = viewModel::onEvent,
         onCopy = { text ->
@@ -176,7 +275,12 @@ fun ChatRoute(
         // Without the permission yet, the dialog takes the press: after it a tap records.
         onHoldVoice = { startCloud(VoiceInputEvent.Hold) },
         showBack = showBack,
+        sessionDrawer = sessionDrawer,
+        drawerSwipe = drawerSwipe,
         snackbarHostState = snackbar,
         listState = listState,
+        onShare = share,
     )
 }
+
+private const val ARCHIVE_UNDO_MS = 5_000L

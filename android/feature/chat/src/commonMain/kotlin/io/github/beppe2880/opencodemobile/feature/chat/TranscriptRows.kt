@@ -9,6 +9,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -34,6 +35,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -41,12 +43,17 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import io.github.beppe2880.opencodemobile.core.domain.AttachedImageSize
 import io.github.beppe2880.opencodemobile.core.domain.NoticeKind
 import io.github.beppe2880.opencodemobile.core.ui.components.OcChip
 import io.github.beppe2880.opencodemobile.core.ui.components.OcIconButton
@@ -69,6 +76,7 @@ import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_copy_respo
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_interrupted
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_message_actions
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_queued
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_sending
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_shell_exit
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_thinking
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_thought
@@ -82,6 +90,9 @@ import org.jetbrains.compose.resources.stringResource
 /** Lines of tool and shell output shown before "Show more" (setting). */
 internal val LocalOutputLines = staticCompositionLocalOf { 12 }
 
+/** Prompts not delivered yet are dimmed: their text and images. */
+private const val PENDING_ALPHA = 0.75f
+
 @Composable
 internal fun UserBubble(
     item: ChatItem.User,
@@ -90,30 +101,43 @@ internal fun UserBubble(
     onOpenImage: (Int) -> Unit = {},
     directory: String = "",
     onOpenFile: (String) -> Unit = {},
+    imageSize: AttachedImageSize = AttachedImageSize.Medium,
 ) {
     val c = OcTheme.colors
+    // The bubble and what is under it keep clear of the start edge; images use the transcript width.
+    val inset = Modifier.padding(start = 48.dp)
     Column(
-        modifier = modifier.fillMaxWidth().padding(start = 48.dp),
+        modifier = modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.End,
     ) {
         if (item.images.isNotEmpty()) {
-            Row(
-                modifier = Modifier.horizontalScroll(rememberScrollState()).padding(bottom = OcSpacing.xs),
-                horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs),
-            ) {
-                item.images.forEachIndexed { index, image ->
-                    ImageThumbnail(
-                        dataUri = image.dataUri,
-                        onClick = { onOpenImage(index) },
-                        // A prompt of images alone has no text bubble to long press.
-                        onLongClick = onLongPress?.takeIf { item.text.isBlank() },
-                        modifier = Modifier.testTag("chat_user_image_${item.key}_$index"),
-                    )
+            // Sized like the images read by tools, from the same width; several scroll sideways.
+            BoxWithConstraints(Modifier.alpha(if (item.pending) PENDING_ALPHA else 1f).padding(bottom = OcSpacing.xs)) {
+                val available = maxWidth
+                val gap = if (imageSize == AttachedImageSize.Thumbnails) OcSpacing.xs else OcSpacing.sm
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(gap),
+                ) {
+                    item.images.forEachIndexed { index, image ->
+                        ImageThumbnail(
+                            dataUri = image.dataUri,
+                            onClick = { onOpenImage(index) },
+                            size = imageSize,
+                            count = item.images.size,
+                            available = available,
+                            // A prompt of images alone has no text bubble to long press.
+                            onLongClick = onLongPress?.takeIf { item.text.isBlank() },
+                            modifier = Modifier.testTag("chat_user_image_${item.key}_$index"),
+                        )
+                    }
                 }
             }
         }
-        val bubble = Modifier
-            .alpha(if (item.pending) 0.75f else 1f)
+        // Quoted parts of the transcript are dimmed, so the question stands out.
+        val quoted = remember(item.text, c.textMuted) { styledQuotes(item.text, SpanStyle(color = c.textMuted)) }
+        val bubble = inset
+            .alpha(if (item.pending) PENDING_ALPHA else 1f)
             .clip(RoundedCornerShape(OcRadius.lg))
             .background(c.userBubbleBg)
         if (item.text.isBlank() && item.images.isNotEmpty()) {
@@ -121,7 +145,7 @@ internal fun UserBubble(
         } else if (onLongPress != null) {
             // Long press opens the message actions (copy, undo), replacing text selection.
             Text(
-                text = item.text,
+                text = quoted,
                 style = MaterialTheme.typography.bodyMedium,
                 color = c.userBubbleText,
                 modifier = bubble
@@ -137,7 +161,7 @@ internal fun UserBubble(
         } else {
             SelectionContainer {
                 Text(
-                    text = item.text,
+                    text = quoted,
                     style = MaterialTheme.typography.bodyMedium,
                     color = c.userBubbleText,
                     modifier = bubble.padding(horizontal = OcSpacing.md, vertical = 10.dp),
@@ -146,7 +170,7 @@ internal fun UserBubble(
         }
         if (item.files.isNotEmpty()) {
             FlowRow(
-                modifier = Modifier.padding(top = OcSpacing.xs),
+                modifier = inset.padding(top = OcSpacing.xs),
                 horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs, Alignment.End),
                 verticalArrangement = Arrangement.spacedBy(OcSpacing.xs),
             ) {
@@ -165,14 +189,11 @@ internal fun UserBubble(
         val files = item.attachments - item.images.size - item.files.size
         if (item.pending || files > 0) {
             Row(
-                modifier = Modifier.padding(top = OcSpacing.xs),
+                modifier = inset.padding(top = OcSpacing.xs),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs),
             ) {
-                if (item.pending) {
-                    Icon(Icons.Outlined.Schedule, null, tint = c.textFaint, modifier = Modifier.size(12.dp))
-                    Text(stringResource(Res.string.chat_queued), style = MaterialTheme.typography.labelSmall, color = c.textFaint)
-                }
+                if (item.pending) PendingLabel(item)
                 if (files > 0) {
                     Text(
                         pluralStringResource(Res.plurals.chat_attachments, files, files),
@@ -182,6 +203,35 @@ internal fun UserBubble(
                 }
             }
         }
+    }
+}
+
+/**
+ * The state of a prompt not delivered yet: "Sending…" with a spinner (still when the system asks
+ * for less motion) until the server has it, then "Queued" until the session takes it. Announced
+ * politely when it appears or changes.
+ */
+@Composable
+private fun PendingLabel(item: ChatItem.User) {
+    val c = OcTheme.colors
+    val reducedMotion = rememberReducedMotion()
+    Row(
+        modifier = Modifier
+            .testTag("chat_user_pending_${item.key}")
+            .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs),
+    ) {
+        if (item.sending && !reducedMotion) {
+            OcSpinner(Modifier.clearAndSetSemantics { }, size = 12.dp, color = c.textFaint)
+        } else {
+            Icon(Icons.Outlined.Schedule, null, tint = c.textFaint, modifier = Modifier.size(12.dp))
+        }
+        Text(
+            stringResource(if (item.sending) Res.string.chat_sending else Res.string.chat_queued),
+            style = MaterialTheme.typography.labelSmall,
+            color = c.textFaint,
+        )
     }
 }
 

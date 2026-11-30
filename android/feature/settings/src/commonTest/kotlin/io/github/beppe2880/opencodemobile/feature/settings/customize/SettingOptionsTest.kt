@@ -2,8 +2,10 @@ package io.github.beppe2880.opencodemobile.feature.settings.customize
 
 import io.github.beppe2880.opencodemobile.core.domain.AppSettings
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderLine
+import io.github.beppe2880.opencodemobile.core.domain.ChatSwipe
 import io.github.beppe2880.opencodemobile.core.domain.SettingsArea
 import io.github.beppe2880.opencodemobile.core.domain.SettingsPart
+import io.github.beppe2880.opencodemobile.core.domain.UnfoldedLayout
 import io.github.beppe2880.opencodemobile.core.domain.VoiceEngine
 import io.github.beppe2880.opencodemobile.core.ui.platform.shareTargetSupported
 import kotlin.test.Test
@@ -26,23 +28,65 @@ class SettingOptionsTest {
         assertEquals(SettingOption.entries.toSet(), SettingsPart.entries.flatMap { it.options }.toSet())
         assertEquals(SettingsPart.TextSize, SettingOption.TextSize.part)
         assertEquals(SettingsArea.Appearance, SettingOption.TextSize.area)
+        // The OpenCode theme opens at the theme, and the messages it colors offer it too.
+        assertEquals(SettingsPart.Theme, SettingOption.OpenCodeTheme.part)
+        assertTrue(SettingOption.OpenCodeTheme in SettingsPart.Messages.options)
         assertEquals(SettingsPart.Thoughts, SettingOption.GroupActivity.part)
         assertEquals(SettingsArea.LiveActivity, SettingOption.LiveInterval.area)
-        assertEquals(SettingsArea.Appearance, SettingOption.BackShowsList.area)
+        assertEquals(SettingsArea.LargeScreens, SettingOption.BackShowsList.area)
         assertEquals(SettingsPart.SplitView, SettingOption.BackShowsList.part)
+        assertEquals(SettingsArea.LargeScreens, SettingsPart.SplitView.area)
+        assertTrue(LARGE_SCREEN_OPTIONS.all { it.part == SettingsPart.SplitView && it.area == SettingsArea.LargeScreens })
         assertEquals(SettingsArea.Terminal, SettingOption.TerminalKeys.area)
     }
 
     @Test
     fun eachPartOffersOnlyItsOwnOptions() {
         assertEquals(listOf(SettingOption.HeaderLine, SettingOption.HeaderStyle, SettingOption.HeaderOpens), SettingsPart.Header.options)
-        assertEquals(listOf(SettingOption.PermissionsCollapsed, SettingOption.QuestionsCollapsed), SettingsPart.PendingCards.options)
-        assertEquals(listOf(SettingOption.AgentOutline, SettingOption.Dictation), SettingsPart.ComposerBox.options)
+        assertEquals(
+            listOf(SettingOption.PermissionsCollapsed, SettingOption.QuestionsCollapsed, SettingOption.RunningChips),
+            SettingsPart.PendingCards.options,
+        )
+        // The running chips sit above the composer like the pending cards, in the chat's category.
+        assertEquals(SettingsPart.PendingCards, SettingOption.RunningChips.part)
+        assertEquals(SettingsArea.Chat, SettingOption.RunningChips.area)
+        assertEquals(
+            listOf(SettingOption.AgentOutline, SettingOption.HideKeyboardAfterSend, SettingOption.Dictation),
+            SettingsPart.ComposerBox.options,
+        )
         assertEquals(SettingsPart.VoiceInput, SettingOption.Dictation.part)
         assertEquals(SettingsPart.VoiceInput, SettingOption.VoiceKey.part)
         assertEquals(listOf(SettingOption.LiveShell, SettingOption.LiveInterval, SettingOption.OutputLines), SettingsPart.LiveShell.options)
-        assertEquals(listOf(SettingOption.UpdateNotice), SettingsPart.UpdateNotice.options)
+        assertEquals(listOf(SettingOption.UpdateNotice, SettingOption.WhatsNewButton), SettingsPart.UpdateNotice.options)
         assertTrue(SettingsPart.Activity.options.containsAll(SettingsPart.Thoughts.options + SettingsPart.Tools.options))
+        // The images read by the agent show under the tool rows, grouped or not.
+        assertEquals(
+            listOf(
+                SettingOption.ExpandTools,
+                SettingOption.ToolDetails,
+                SettingOption.FullCommands,
+                SettingOption.ToolMediaSize,
+                SettingOption.OutputLines,
+                SettingOption.GroupActivity,
+            ),
+            SettingsPart.Tools.options,
+        )
+        assertTrue(SettingOption.ToolMediaSize in SettingsPart.Activity.options)
+        assertEquals(SettingsPart.Tools, SettingOption.ToolMediaSize.part)
+        assertTrue(SettingOption.ToolMediaSize.appliesTo(AppSettings()))
+    }
+
+    @Test
+    fun attachedImagesAreSetAtTheMessagesTheyShowAbove() {
+        assertEquals(listOf("attachedImageSize"), SettingOption.AttachedImageSize.fields)
+        assertEquals(SettingsPart.Messages, SettingOption.AttachedImageSize.part)
+        assertEquals(SettingsArea.Chat, SettingOption.AttachedImageSize.area)
+        assertEquals(null, SettingOption.AttachedImageSize.requires)
+        assertTrue(SettingOption.AttachedImageSize.appliesTo(AppSettings()))
+        assertTrue(SettingOption.AttachedImageSize.supported)
+        assertTrue(SettingOption.AttachedImageSize.searchKeywords.containsAll(listOf("attachment", "image", "photo")))
+        // The tool rows do not offer it.
+        assertFalse(SettingOption.AttachedImageSize in SettingsPart.Tools.options + SettingsPart.Activity.options)
     }
 
     @Test
@@ -61,8 +105,26 @@ class SettingOptionsTest {
         assertFalse(SettingOption.LiveThinking.appliesTo(AppSettings(followRunningTools = false)))
         assertFalse(SettingOption.LiveInterval.appliesTo(AppSettings(liveShell = false)))
         assertFalse(SettingOption.BackShowsList.appliesTo(AppSettings(listPaneHandle = false)))
+        // The chat list panel has no divider, width or fold and unfold moves; the swipe still opens it.
+        val panel = AppSettings(unfoldedLayout = UnfoldedLayout.ListPanel)
+        listOf(SettingOption.ListWidth, SettingOption.ListHandle, SettingOption.BackShowsList, SettingOption.UnfoldOpenChat, SettingOption.FoldOpenChat)
+            .forEach { assertFalse(it.appliesTo(panel), "$it") }
+        assertTrue(SettingOption.ListSwipe.appliesTo(panel) && SettingOption.UnfoldedLayout.appliesTo(panel))
+        assertFalse(SettingOption.ListSwipe.appliesTo(AppSettings(splitView = false)))
+        assertEquals(SettingOption.UnfoldedLayout, SettingOption.FoldOpenChat.requires)
         assertFalse(SettingOption.NotifyQuestions.appliesTo(defaults, notificationsOn = false))
         assertTrue(SettingOption.NotifyQuestions.appliesTo(defaults, notificationsOn = true))
+    }
+
+    @Test
+    fun swipeSensitivityShowsOnlyWithTheChatListSwipe() {
+        assertEquals(SettingOption.SwipeChats, SettingOption.SwipeSensitivity.requires)
+        assertEquals(SettingsPart.SwipeChats, SettingOption.SwipeSensitivity.part)
+        assertEquals(SettingsArea.Chat, SettingOption.SwipeSensitivity.area)
+        assertTrue(SettingOption.SwipeSensitivity.appliesTo(AppSettings(chatSwipe = ChatSwipe.SessionDrawer)))
+        assertFalse(SettingOption.SwipeSensitivity.appliesTo(AppSettings(chatSwipe = ChatSwipe.SwitchChats)))
+        assertFalse(SettingOption.SwipeSensitivity.appliesTo(AppSettings(chatSwipe = ChatSwipe.Off)))
+        assertTrue(SettingOption.SwipeSensitivity.searchKeywords.containsAll(listOf("swipe", "sensitivity", "gesture")))
     }
 
     @Test

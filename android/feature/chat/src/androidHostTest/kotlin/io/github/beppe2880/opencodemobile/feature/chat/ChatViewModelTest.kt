@@ -1,5 +1,6 @@
 package io.github.beppe2880.opencodemobile.feature.chat
 
+import androidx.lifecycle.ViewModelStore
 import io.github.beppe2880.opencodemobile.core.domain.Agent
 import io.github.beppe2880.opencodemobile.core.domain.AgentMode
 import io.github.beppe2880.opencodemobile.core.domain.AppSettings
@@ -7,6 +8,7 @@ import io.github.beppe2880.opencodemobile.core.domain.CatalogRepository
 import io.github.beppe2880.opencodemobile.core.domain.ChangesScope
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderLine
 import io.github.beppe2880.opencodemobile.core.domain.ChatRepository
+import io.github.beppe2880.opencodemobile.core.domain.ChatSwipe
 import io.github.beppe2880.opencodemobile.core.domain.Command
 import io.github.beppe2880.opencodemobile.core.domain.ConnectionState
 import io.github.beppe2880.opencodemobile.core.domain.DraftRepository
@@ -18,12 +20,15 @@ import io.github.beppe2880.opencodemobile.core.domain.FormCondition
 import io.github.beppe2880.opencodemobile.core.domain.FormField
 import io.github.beppe2880.opencodemobile.core.domain.FormOption
 import io.github.beppe2880.opencodemobile.core.domain.ImageAttachment
+import io.github.beppe2880.opencodemobile.core.domain.InMemoryPinnedSessions
+import io.github.beppe2880.opencodemobile.core.domain.InMemoryUnreadSessions
 import io.github.beppe2880.opencodemobile.core.domain.McpRepository
 import io.github.beppe2880.opencodemobile.core.domain.McpServer
 import io.github.beppe2880.opencodemobile.core.domain.McpStatus
 import io.github.beppe2880.opencodemobile.core.domain.Message
 import io.github.beppe2880.opencodemobile.core.domain.ModelInfo
 import io.github.beppe2880.opencodemobile.core.domain.ModelRef
+import io.github.beppe2880.opencodemobile.core.domain.NewChatModel
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
 import io.github.beppe2880.opencodemobile.core.domain.Part
 import io.github.beppe2880.opencodemobile.core.domain.PendingShare
@@ -39,13 +44,17 @@ import io.github.beppe2880.opencodemobile.core.domain.RunningWorkLoader
 import io.github.beppe2880.opencodemobile.core.domain.SelectionApply
 import io.github.beppe2880.opencodemobile.core.domain.ServerEvent
 import io.github.beppe2880.opencodemobile.core.domain.Session
+import io.github.beppe2880.opencodemobile.core.domain.SessionExportProgress
+import io.github.beppe2880.opencodemobile.core.domain.SessionExportStage
 import io.github.beppe2880.opencodemobile.core.domain.SessionOutcome
 import io.github.beppe2880.opencodemobile.core.domain.SessionRepository
 import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
 import io.github.beppe2880.opencodemobile.core.domain.ShareRepository
 import io.github.beppe2880.opencodemobile.core.domain.SharedContent
 import io.github.beppe2880.opencodemobile.core.domain.ShellOutput
+import io.github.beppe2880.opencodemobile.core.domain.SwipeSensitivity
 import io.github.beppe2880.opencodemobile.core.domain.TokenUsage
+import io.github.beppe2880.opencodemobile.core.domain.ToolFile
 import io.github.beppe2880.opencodemobile.core.domain.ToolStatus
 import io.github.beppe2880.opencodemobile.core.domain.VcsBranch
 import io.github.beppe2880.opencodemobile.core.domain.VcsRepository
@@ -56,14 +65,19 @@ import io.github.beppe2880.opencodemobile.feature.chat.resources.Res
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_running_stop_agents_failed
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_running_stop_commands_failed
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -86,6 +100,198 @@ class ChatViewModelTest {
     private val mcps = FakeMcps()
     private val recents = FakeRecents()
     private val vcs = FakeVcs()
+    private val btwMemory = BtwMemory(CoroutineScope(main.testDispatcher))
+
+    @After
+    fun closeBtwRequests() {
+        btwMemory.close()
+    }
+
+    @Test
+    fun `side question survives destroying and recreating the chat viewmodel`() = runTest(main.testDispatcher) {
+        chat.generateGate = CompletableDeferred()
+        val original = vm()
+        advanceUntilIdle()
+        val owner = ViewModelStore().apply { put("chat", original) }
+        original.onEvent(ChatEvent.DraftChanged("/btw What next?"))
+        original.onEvent(ChatEvent.Send)
+        runCurrent()
+        assertTrue(original.state.value.btw!!.loading)
+        owner.clear() // Navigation can dispose the entire chat, not just hide its UI.
+        runCurrent()
+
+        val reopened = vm()
+        runCurrent()
+        assertTrue(reopened.state.value.btw!!.loading)
+        assertFalse(reopened.state.value.btwOpen)
+        reopened.onEvent(ChatEvent.DraftChanged("/btw Duplicate?"))
+        reopened.onEvent(ChatEvent.Send)
+        assertEquals(1, chat.generations.size)
+        chat.generateGate!!.complete(Unit)
+        advanceUntilIdle()
+        assertEquals("A short answer", reopened.state.value.btw!!.answer)
+        assertFalse(reopened.state.value.btwOpen)
+
+        ViewModelStore().apply { put("chat", reopened); clear() }
+        val returnedAfterCompletion = vm()
+        advanceUntilIdle()
+        assertEquals("A short answer", returnedAfterCompletion.state.value.btw!!.answer)
+        assertFalse(returnedAfterCompletion.state.value.btwOpen)
+        assertEquals(1, chat.generations.size)
+        assertTrue(chat.prompts.isEmpty())
+    }
+
+    @Test
+    fun `side question failure while away is visible and retryable on return`() = runTest(main.testDispatcher) {
+        chat.generateGate = CompletableDeferred()
+        chat.generateResult = Result.failure(OpenCodeError.Unreachable("offline"))
+        val original = vm()
+        advanceUntilIdle()
+        original.onEvent(ChatEvent.DraftChanged("/btw Why?"))
+        original.onEvent(ChatEvent.Send)
+        runCurrent()
+        ViewModelStore().apply { put("chat", original); clear() }
+        chat.generateGate!!.complete(Unit)
+        advanceUntilIdle()
+
+        val returned = vm()
+        advanceUntilIdle()
+        assertEquals("Why?", returned.state.value.btw!!.question)
+        assertNotNull(returned.state.value.btw!!.error)
+        assertFalse(returned.state.value.btw!!.loading)
+        chat.generateResult = Result.success("Retried")
+        returned.onEvent(ChatEvent.AskBtw)
+        advanceUntilIdle()
+        assertEquals("Retried", returned.state.value.btw!!.answer)
+    }
+
+    @Test
+    fun `stalled side question times out and becomes retryable instead of staying busy`() = runTest(main.testDispatcher) {
+        chat.generateGate = CompletableDeferred()
+        val original = vm()
+        advanceUntilIdle()
+        original.onEvent(ChatEvent.DraftChanged("/btw Why?"))
+        original.onEvent(ChatEvent.Send)
+        runCurrent()
+        advanceTimeBy(300_001)
+        runCurrent()
+        assertFalse(original.state.value.btw!!.loading)
+        assertNotNull(original.state.value.btw!!.error)
+        chat.generateGate!!.complete(Unit)
+        original.onEvent(ChatEvent.AskBtw)
+        advanceUntilIdle()
+        assertEquals("A short answer", original.state.value.btw!!.answer)
+    }
+
+    @Test
+    fun `side question during execution does not prompt steer or mutate the transcript`() = runTest(main.testDispatcher) {
+        val sessions = FakeSessions(model).apply { activeIds = setOf("s1") }
+        val vm = vm(sessions)
+        advanceUntilIdle()
+        val before = vm.state.value.items
+        chat.generateGate = CompletableDeferred()
+        vm.onEvent(ChatEvent.DraftChanged("What are we doing?"))
+        vm.onEvent(ChatEvent.BtwMode(true))
+        vm.onEvent(ChatEvent.Send)
+        runCurrent()
+        assertTrue(vm.state.value.running)
+        assertTrue(vm.state.value.btw!!.loading)
+        assertFalse(vm.state.value.btwMode)
+        assertEquals("", vm.state.value.draft)
+        assertEquals(before, vm.state.value.items)
+        assertTrue(chat.generations.single().endsWith("\n\nWhat are we doing?"))
+        assertTrue(chat.generations.single().contains("Do not call any tools"))
+        assertEquals(ChatEffect.BtwSent, vm.effect.first()) // Do not scroll the main transcript.
+        assertTrue(chat.prompts.isEmpty())
+        assertTrue(chat.commands.isEmpty())
+        assertTrue(chat.calls.isEmpty())
+
+        vm.onEvent(ChatEvent.DraftChanged("/btw another question"))
+        vm.onEvent(ChatEvent.Send)
+        assertEquals(1, chat.generations.size)
+        vm.onEvent(ChatEvent.DraftChanged("next task"))
+        assertTrue(vm.state.value.canSend) // Main conversation stays usable.
+        chat.generateGate!!.complete(Unit)
+        advanceUntilIdle()
+        assertEquals("next task", vm.state.value.draft)
+        assertEquals("A short answer", vm.state.value.btw!!.answer)
+        assertEquals(before, vm.state.value.items)
+        assertTrue(vm.state.value.running)
+        vm.onEvent(ChatEvent.BtwOpen(true))
+        vm.onEvent(ChatEvent.BtwOpen(false))
+        assertEquals("A short answer", vm.state.value.btw!!.answer)
+        assertEquals("A short answer", vm().state.value.btw!!.answer)
+    }
+
+    @Test
+    fun `btw command works when idle and a bare command opens a question field`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.DraftChanged("/bt"))
+        vm.onEvent(ChatEvent.PickSuggestion(vm.state.value.suggestions.single()))
+        assertTrue(vm.state.value.btwOpen)
+        assertTrue(chat.generations.isEmpty())
+        vm.onEvent(ChatEvent.BtwQuestion("Explain the context"))
+        vm.onEvent(ChatEvent.AskBtw)
+        advanceUntilIdle()
+        assertTrue(chat.generations.single().endsWith("\n\nExplain the context"))
+        assertFalse(vm.state.value.running)
+        vm.onEvent(ChatEvent.DraftChanged("/btw What next?"))
+        vm.onEvent(ChatEvent.Send)
+        advanceUntilIdle()
+        assertTrue(chat.generations.last().endsWith("\n\nWhat next?"))
+        assertEquals(2, chat.generations.size)
+        assertTrue(chat.prompts.isEmpty())
+    }
+
+    @Test
+    fun `side question failure preserves the question for retry without replacing new composer text`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        chat.generateResult = Result.failure(OpenCodeError.Unreachable("offline"))
+        vm.onEvent(ChatEvent.DraftChanged("/btw Why?"))
+        vm.onEvent(ChatEvent.Send)
+        vm.onEvent(ChatEvent.DraftChanged("new draft"))
+        advanceUntilIdle()
+        assertEquals("Why?", vm.state.value.btw!!.question)
+        assertNotNull(vm.state.value.btw!!.error)
+        assertFalse(vm.state.value.btw!!.loading)
+        assertEquals("new draft", vm.state.value.draft)
+        chat.generateResult = Result.success("Retried")
+        vm.onEvent(ChatEvent.AskBtw)
+        advanceUntilIdle()
+        assertEquals("Retried", vm.state.value.btw!!.answer)
+        assertNull(vm.state.value.btw!!.error)
+        assertEquals("new draft", vm.state.value.draft)
+    }
+
+    @Test
+    fun `btw refuses uploads and mentions without silently dropping attachments`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        val attachment = PromptAttachment("data:text/plain;base64,WA==", "note.txt", "text/plain")
+        vm.onEvent(ChatEvent.AddAttachments(listOf(attachment)))
+        vm.onEvent(ChatEvent.DraftChanged("/btw Read this"))
+        assertFalse(vm.state.value.canSend)
+        vm.onEvent(ChatEvent.Send)
+        advanceUntilIdle()
+        assertEquals(listOf(attachment), vm.state.value.attachments)
+        assertEquals("/btw Read this", vm.state.value.draft)
+        assertTrue(chat.generations.isEmpty())
+        assertTrue(chat.prompts.isEmpty())
+    }
+
+    @Test
+    fun `side answers are isolated by server and session and bounded in memory`() {
+        val answer = BtwState(question = "Why?", answer = "Because")
+        btwMemory.put("server", "s1", answer)
+        assertNull(btwMemory.get("other", "s1"))
+        assertNull(btwMemory.get("server", "s2"))
+        btwMemory.put("server", "s1", answer.copy(loading = true))
+        assertEquals(answer, btwMemory.get("server", "s1"))
+        repeat(20) { btwMemory.put("server", "session-$it", answer) }
+        assertNull(btwMemory.get("server", "s1"))
+    }
 
     @Test
     fun `running commands are attributed by shell id never by shared directory`() = runTest(main.testDispatcher) {
@@ -162,6 +368,63 @@ class ChatViewModelTest {
         advanceTimeBy(20_000)
         runCurrent()
         assertEquals(reads, chat.runningReads)
+    }
+
+    @Test
+    fun `a running chip opens its list then one shell that reads only its own output and stays once stopped`() = runTest(main.testDispatcher) {
+        settings.settings.value = AppSettings(confirmStopCommand = false)
+        chat.runningCommands = listOf(
+            RunningCommand("shell", "npm test", "/repo", 1, "s1"),
+            RunningCommand("other", "watch", "/repo", 2, "s1"),
+        )
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.Visible(true))
+        runCurrent()
+        assertEquals(listOf(RunningChip(RunningGroup.Commands, 2)), runningChips(vm.state.value.work, vm.state.value.runningChips))
+
+        vm.onEvent(ChatEvent.ShowRunningList(RunningGroup.Commands))
+        runCurrent()
+        assertEquals(RunningPanel(RunningGroup.Commands), vm.state.value.runningPanel)
+        assertTrue(chat.tailReads.isEmpty())
+
+        vm.onEvent(ChatEvent.ShowRunningItem(RunningGroup.Commands, "shell"))
+        runCurrent()
+        assertEquals("npm test", vm.state.value.runningPanel?.item?.label)
+        assertEquals(listOf("shell"), chat.tailReads)
+        assertEquals("last line", vm.state.value.workOutput["shell"])
+
+        vm.onEvent(ChatEvent.StopCommand("shell"))
+        runCurrent()
+        val panel = vm.state.value.runningPanel!!
+        assertEquals("shell", panel.item?.id)
+        assertNotNull(panel.endedAt)
+        // Its last output stays readable in the open sheet.
+        assertEquals("last line", vm.state.value.workOutput["shell"])
+
+        vm.onEvent(ChatEvent.CloseRunningItem)
+        assertNull(vm.state.value.runningPanel)
+        vm.onEvent(ChatEvent.Visible(false))
+    }
+
+    @Test
+    fun `with the running chips setting off nothing opens and an open list closes`() = runTest(main.testDispatcher) {
+        chat.runningCommands = listOf(RunningCommand("shell", "build", "/repo", 1, "s1"))
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.Visible(true))
+        runCurrent()
+        vm.onEvent(ChatEvent.ShowRunningList(RunningGroup.Commands))
+        assertEquals(RunningPanel(RunningGroup.Commands), vm.state.value.runningPanel)
+
+        settings.settings.value = AppSettings(runningChips = false)
+        runCurrent()
+        assertFalse(vm.state.value.runningChips)
+        assertNull(vm.state.value.runningPanel)
+        assertTrue(runningChips(vm.state.value.work, vm.state.value.runningChips).isEmpty())
+        vm.onEvent(ChatEvent.ShowRunningList(RunningGroup.Commands))
+        assertNull(vm.state.value.runningPanel)
+        vm.onEvent(ChatEvent.Visible(false))
     }
 
     @Test
@@ -281,7 +544,7 @@ class ChatViewModelTest {
         assertEquals(listOf("watch"), vm.state.value.unassignedCommands.map { it.id })
 
         vm.onEvent(ChatEvent.StopAll(RunningGroup.Commands))
-        assertEquals(RunningGroup.Commands, vm.state.value.confirmingStopAll)
+        assertEquals(StopAllTarget.Group(RunningGroup.Commands), vm.state.value.confirmingStopAll)
         vm.onEvent(ChatEvent.DismissStopAll)
         assertNull(vm.state.value.confirmingStopAll)
         assertTrue(chat.stops.isEmpty())
@@ -316,7 +579,7 @@ class ChatViewModelTest {
         assertEquals(listOf("c1", "c2"), vm.state.value.work.agents.map { it.session.id })
 
         vm.onEvent(ChatEvent.StopAll(RunningGroup.Agents))
-        assertEquals(RunningGroup.Agents, vm.state.value.confirmingStopAll)
+        assertEquals(StopAllTarget.Group(RunningGroup.Agents), vm.state.value.confirmingStopAll)
         vm.onEvent(ChatEvent.ConfirmStopAll)
         runCurrent()
         assertEquals(setOf("c1", "c2"), chat.interrupts.toSet())
@@ -324,6 +587,51 @@ class ChatViewModelTest {
         assertTrue(vm.state.value.work.agents.isEmpty())
         assertTrue(vm.state.value.stoppingAgents.isEmpty())
         assertNull(vm.state.value.confirmingStopAll)
+        vm.onEvent(ChatEvent.Visible(false))
+    }
+
+    @Test
+    fun `stop everything asks first then stops every subagent and command of this session and leaves unassigned ones`() = runTest(main.testDispatcher) {
+        val root = FakeSessions(model).get("s1").getOrThrow()
+        val children = listOf("c1", "c2").map { root.copy(id = it, parentId = "s1", title = "Child $it") }
+        val sessions = FakeSessions(model, others = children).apply { activeIds = setOf("s1", "c1", "c2") }
+        chat.onInterrupt = { sessions.activeIds -= it }
+        chat.runningCommands = listOf(
+            RunningCommand("build", "build", "/repo", 1, "s1"),
+            RunningCommand("watch", "watch", "/repo", 1),
+        )
+        val vm = vm(sessions)
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.Visible(true))
+        runCurrent()
+        assertEquals(listOf("c1", "c2"), vm.state.value.work.agents.map { it.session.id })
+        assertEquals(listOf("build"), vm.state.value.work.commands.map { it.id })
+
+        vm.onEvent(RunningStop.All.event)
+        assertEquals(StopAllTarget.Everything, vm.state.value.confirmingStopAll)
+        vm.onEvent(ChatEvent.DismissStopAll)
+        assertNull(vm.state.value.confirmingStopAll)
+        assertTrue(chat.interrupts.isEmpty())
+        assertTrue(chat.stops.isEmpty())
+
+        val gate = CompletableDeferred<Unit>()
+        chat.stopGate = gate
+        vm.onEvent(ChatEvent.StopAll(StopAllTarget.Everything))
+        vm.onEvent(ChatEvent.ConfirmStopAll)
+        runCurrent()
+        assertNull(vm.state.value.confirmingStopAll)
+        // Shells and subagents stop at once; Stop all spins while everything stops.
+        assertEquals(setOf("build"), vm.state.value.stoppingCommands)
+        assertTrue(RunningStop.Group(RunningGroup.Commands, 1).stopping(vm.state.value))
+        gate.complete(Unit)
+        runCurrent()
+        assertEquals(setOf("c1", "c2"), chat.interrupts.toSet())
+        assertFalse("s1" in chat.interrupts)
+        assertEquals(listOf("build"), chat.stops)
+        assertTrue(vm.state.value.work.isEmpty)
+        assertTrue(vm.state.value.stoppingCommands.isEmpty())
+        assertTrue(vm.state.value.stoppingAgents.isEmpty())
+        assertEquals(listOf("watch"), vm.state.value.unassignedCommands.map { it.id })
         vm.onEvent(ChatEvent.Visible(false))
     }
 
@@ -587,6 +895,20 @@ class ChatViewModelTest {
     }
 
     @Test
+    fun `quoting puts the selection in the composer and asks for the keyboard`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.DraftChanged("Why"))
+        vm.onEvent(ChatEvent.Quote("  the selected\npart "))
+        assertEquals("Why\n↳ \"the selected part\" ", vm.state.value.draft)
+        assertEquals(1, vm.state.value.composerFocus)
+        assertTrue(chat.prompts.isEmpty())
+
+        vm.onEvent(ChatEvent.Quote("   "))
+        assertEquals(1, vm.state.value.composerFocus)
+    }
+
+    @Test
     fun `the reading position is kept for the next opening of the chat`() = runTest(main.testDispatcher) {
         vm().onEvent(ChatEvent.ScrollMoved(ScrollMemory.Anchor("u1", 12)))
         assertEquals(ScrollMemory.Anchor("u1", 12), vm().state.value.savedScroll)
@@ -595,8 +917,289 @@ class ChatViewModelTest {
         assertEquals(null, vm().state.value.savedScroll)
     }
 
-    private fun vm(sessions: FakeSessions = FakeSessions(model)) =
-        ChatViewModel("s1", sessions, chat, FakeCatalog(model), events, settings, drafts, ImageMemory(), scroll, mcps, recents, vcs, shares, clock = { 42 })
+    @Test
+    fun `export reads the complete server transcript and can retry after failure`() = runTest(main.testDispatcher) {
+        val sessions = FakeSessions(model)
+        val vm = vm(sessions)
+        advanceUntilIdle()
+        val effects = mutableListOf<ChatEffect>()
+        backgroundScope.launch { vm.effect.collect { effects += it } }
+        runCurrent()
+        vm.onEvent(ChatEvent.DraftChanged("keep draft"))
+        vm.onEvent(ChatEvent.ExportSheet(true))
+        vm.onEvent(ChatEvent.Export(save = true))
+        vm.onEvent(ChatEvent.Export(save = true))
+        advanceUntilIdle()
+        assertEquals(1, sessions.exports)
+        assertTrue(vm.state.value.exportOpen)
+        assertFalse(vm.state.value.exporting)
+        sessions.exportResult = Result.success(listOf(Message.User("older", 0, "not loaded in chat")))
+        vm.onEvent(ChatEvent.Export(save = false))
+        advanceUntilIdle()
+        runCurrent()
+        val exported = effects.filterIsInstance<ChatEffect.ExportTranscript>().single()
+        assertTrue(exported.file.content.contains("not loaded in chat"))
+        assertEquals(TranscriptFormat.Markdown, exported.file.format)
+        assertFalse(exported.save)
+        assertTrue(vm.state.value.exporting)
+        assertTrue(vm.state.value.exportOpen)
+        assertEquals(ExportPhase.PreparingFile, vm.state.value.exportPhase)
+        vm.onEvent(ChatEvent.ExportReady)
+        assertFalse(vm.state.value.exportOpen)
+        assertEquals("keep draft", vm.state.value.draft)
+    }
+
+    @Test
+    fun `JSON export uses the native document without the Markdown projection and can retry`() = runTest(main.testDispatcher) {
+        val sessions = FakeSessions(model)
+        val vm = vm(sessions)
+        advanceUntilIdle()
+        val effects = mutableListOf<ChatEffect>()
+        backgroundScope.launch { vm.effect.collect { effects += it } }
+        runCurrent()
+        vm.onEvent(ChatEvent.DraftChanged("keep draft"))
+        vm.onEvent(ChatEvent.ExportSheet(true))
+        vm.onEvent(ChatEvent.SelectExportFormat(TranscriptFormat.Json))
+        vm.onEvent(ChatEvent.Export(save = true))
+        vm.onEvent(ChatEvent.Export(save = true))
+        vm.onEvent(ChatEvent.SelectExportFormat(TranscriptFormat.Markdown))
+        advanceUntilIdle()
+        assertEquals(1, sessions.jsonExports)
+        assertEquals(0, sessions.exports)
+        assertTrue(vm.state.value.exportOpen)
+        assertFalse(vm.state.value.exporting)
+        assertEquals(TranscriptFormat.Json, vm.state.value.exportFormat)
+        val native = """{"info":{"id":"s1"},"messages":[],"future":"retained"}"""
+        sessions.jsonExportResult = Result.success(native)
+        vm.onEvent(ChatEvent.Export(save = true))
+        advanceUntilIdle()
+        runCurrent()
+        val exported = effects.filterIsInstance<ChatEffect.ExportTranscript>().single()
+        assertEquals(native, exported.file.content)
+        assertEquals(TranscriptFormat.Json, exported.file.format)
+        assertTrue(exported.file.name.endsWith(".json"))
+        assertTrue(exported.save)
+        assertTrue(vm.state.value.exporting)
+        assertTrue(vm.state.value.exportOpen)
+        vm.onEvent(ChatEvent.ExportReady)
+        assertFalse(vm.state.value.exportOpen)
+        assertEquals("keep draft", vm.state.value.draft)
+        vm.onEvent(ChatEvent.ExportSheet(true))
+        vm.onEvent(ChatEvent.SelectExportFormat(TranscriptFormat.Markdown))
+        assertEquals(TranscriptFormat.Markdown, vm.state.value.exportFormat)
+    }
+
+    private val pins = InMemoryPinnedSessions()
+    private val mutes = io.github.beppe2880.opencodemobile.core.domain.InMemoryMutedSessions()
+    private val unread = InMemoryUnreadSessions()
+    private val catalog = FakeCatalog(model)
+
+    @Test
+    fun `export shows real stages until the native file is ready and native failure allows retry`() = runTest(main.testDispatcher) {
+        val sessions = FakeSessions(model)
+        val responseStarted = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val downloaded = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val prepared = kotlinx.coroutines.CompletableDeferred<Unit>()
+        sessions.exportResult = Result.success(listOf(Message.User("u", 0, "text")))
+        sessions.exportWork = { progress ->
+            progress(SessionExportProgress(SessionExportStage.WaitingForServer))
+            responseStarted.await()
+            progress(SessionExportProgress(SessionExportStage.Downloading, 30, 100))
+            downloaded.await()
+            progress(SessionExportProgress(SessionExportStage.PreparingMessages, 1, 4))
+            prepared.await()
+        }
+        val vm = vm(sessions)
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.ExportSheet(true))
+        vm.onEvent(ChatEvent.Export(save = false))
+        runCurrent()
+        assertEquals(ExportPhase.WaitingForServer, vm.state.value.exportPhase)
+        assertNull(vm.state.value.exportFraction)
+        responseStarted.complete(Unit)
+        runCurrent()
+        assertEquals(ExportPhase.Downloading, vm.state.value.exportPhase)
+        assertEquals(0.3f, vm.state.value.exportFraction)
+        assertTrue(vm.state.value.exportOpen)
+        downloaded.complete(Unit)
+        runCurrent()
+        assertEquals(ExportPhase.PreparingMessages, vm.state.value.exportPhase)
+        assertEquals(0.25f, vm.state.value.exportFraction)
+        prepared.complete(Unit)
+        advanceUntilIdle()
+        assertEquals(ExportPhase.PreparingFile, vm.state.value.exportPhase)
+        assertNull(vm.state.value.exportFraction)
+        vm.onEvent(ChatEvent.ExportFileProgress(1, 2))
+        assertEquals(0.5f, vm.state.value.exportFraction)
+        assertTrue(vm.state.value.exporting)
+        vm.onEvent(ChatEvent.Export(save = false))
+        assertEquals(1, sessions.exports)
+        vm.onEvent(ChatEvent.ExportFailed)
+        assertFalse(vm.state.value.exporting)
+        assertTrue(vm.state.value.exportOpen)
+        vm.onEvent(ChatEvent.Export(save = false))
+        advanceUntilIdle()
+        assertEquals(2, sessions.exports)
+        vm.onEvent(ChatEvent.ExportReady)
+        assertFalse(vm.state.value.exportOpen)
+        assertFalse(vm.state.value.exporting)
+    }
+
+    private fun vm(sessions: FakeSessions = FakeSessions(model)): ChatViewModel =
+        ChatViewModel("s1", sessions, chat, catalog, events, settings, drafts, ImageMemory(), scroll, mcps, recents, vcs, shares, pins, mutes = mutes, clock = {
+            42
+        }, btwMemory = btwMemory, unreadStore = unread, exportDispatcher = main.testDispatcher)
+
+    @Test
+    fun `mute toggles are shared with the session list`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.SetMuted(true))
+        runCurrent()
+        assertEquals(setOf("s1"), mutes.muted.value)
+        assertTrue(vm.state.value.muted)
+        mutes.setMuted("s1", false)
+        runCurrent()
+        assertFalse(vm.state.value.muted)
+    }
+
+    @Test
+    fun `menu new and fork reuse the existing behavior without consuming the draft`() = runTest(main.testDispatcher) {
+        val sessions = FakeSessions(model)
+        val vm = vm(sessions)
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.DraftChanged("keep my draft"))
+        vm.onEvent(ChatEvent.NewSession)
+        vm.onEvent(ChatEvent.NewSession)
+        advanceUntilIdle()
+        assertEquals(1, sessions.creates.size)
+        assertEquals("/repo", sessions.creates.single().first)
+        assertNull(sessions.creates.single().second)
+        assertEquals("keep my draft", vm.state.value.draft)
+        vm.onEvent(ChatEvent.Fork())
+        advanceUntilIdle()
+        assertEquals(listOf("s1" to null), sessions.forks)
+        assertEquals("keep my draft", vm.state.value.draft)
+    }
+
+    @Test
+    fun `failed menu new preserves text typed while creating and can retry`() = runTest(main.testDispatcher) {
+        val gate = CompletableDeferred<Unit>()
+        val sessions = FakeSessions(model).apply {
+            createGate = gate
+            createResult = Result.failure(OpenCodeError.Unreachable("offline"))
+        }
+        val vm = vm(sessions)
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.DraftChanged("original draft"))
+        vm.onEvent(ChatEvent.NewSession)
+        runCurrent()
+        assertTrue(vm.state.value.creatingSession)
+        vm.onEvent(ChatEvent.DraftChanged("edited draft"))
+        vm.onEvent(ChatEvent.NewSession)
+        gate.complete(Unit)
+        advanceUntilIdle()
+        assertFalse(vm.state.value.creatingSession)
+        assertEquals("edited draft", vm.state.value.draft)
+        assertEquals(1, sessions.creates.size)
+        vm.onEvent(ChatEvent.NewSession)
+        advanceUntilIdle()
+        assertEquals(2, sessions.creates.size)
+    }
+
+    @Test
+    fun `menu undo and redo use the existing revert and restore paths`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        assertTrue(vm.state.value.canUndo)
+        assertFalse(vm.state.value.canRedo)
+        vm.onEvent(ChatEvent.Undo)
+        advanceUntilIdle()
+        assertTrue(vm.state.value.canRedo)
+        assertEquals(1, vm.state.value.revertedCount)
+        assertEquals("hello", vm.state.value.draft)
+        vm.onEvent(ChatEvent.RestoreRevert)
+        advanceUntilIdle()
+        assertFalse(vm.state.value.canRedo)
+        assertEquals(0, vm.state.value.revertedCount)
+    }
+
+    @Test
+    fun `a visible chat reports the session idle as viewed once it loaded`() = runTest(main.testDispatcher) {
+        val sessions = FakeSessions(model, idleAt = 42)
+        val vm = vm(sessions)
+        vm.setChatVisible(true)
+        advanceUntilIdle()
+
+        assertEquals(listOf("s1" to 42L), sessions.viewed)
+    }
+
+    @Test
+    fun `a hidden chat does not report the idle as viewed`() = runTest(main.testDispatcher) {
+        val sessions = FakeSessions(model, idleAt = 42)
+        val vm = vm(sessions)
+        vm.setChatVisible(false)
+        advanceUntilIdle()
+        assertTrue(sessions.viewed.isEmpty())
+
+        vm.setChatVisible(true)
+        advanceUntilIdle()
+
+        assertEquals(listOf("s1" to 42L), sessions.viewed)
+    }
+
+    @Test
+    fun `opening a chat clears a hand-set unread mark even at the same idle`() = runTest(main.testDispatcher) {
+        val sessions = FakeSessions(model, idleAt = 42)
+        sessions.sessionInfo = sessions.sessionInfo.copy(viewedAt = 42)
+        unread.setUnread("s1", true)
+        val vm = vm(sessions)
+        advanceUntilIdle()
+
+        vm.setChatVisible(true)
+        runCurrent()
+
+        assertFalse("s1" in unread.unread())
+        assertTrue(sessions.viewed.isEmpty())
+    }
+
+    @Test
+    fun `a turn ending while the chat is visible reports the new idle`() = runTest(main.testDispatcher) {
+        val sessions = FakeSessions(model, idleAt = 42)
+        val vm = vm(sessions)
+        vm.setChatVisible(true)
+        advanceUntilIdle()
+        assertEquals(listOf("s1" to 42L), sessions.viewed)
+
+        sessions.sessionInfo = sessions.sessionInfo.copy(idleAt = 84)
+        events.flow.emit(ServerEvent.ExecutionEnded("s1", SessionOutcome.Succeeded, at = 84))
+        advanceUntilIdle()
+
+        assertEquals(listOf("s1" to 42L, "s1" to 84L), sessions.viewed)
+    }
+
+    @Test
+    fun `the menu pins and unpins the session and follows pins changed in the list`() = runTest(main.testDispatcher) {
+        pins.setPinned("other", true)
+        val vm = vm()
+        advanceUntilIdle()
+        assertFalse(vm.state.value.pinned)
+
+        vm.onEvent(ChatEvent.SetPinned(true))
+        assertTrue(vm.state.value.pinned)
+        assertEquals(setOf("other", "s1"), pins.pinned())
+        // A chat opened on a pinned session shows it at once.
+        assertTrue(vm().state.value.pinned)
+
+        vm.onEvent(ChatEvent.SetPinned(false))
+        assertFalse(vm.state.value.pinned)
+        assertEquals(setOf("other"), pins.pinned())
+
+        // Pinned from the session list beside the chat.
+        pins.setPinned("s1", true)
+        advanceUntilIdle()
+        assertTrue(vm.state.value.pinned)
+    }
 
     @Test
     fun `content shared to this chat goes into the composer after the draft`() = runTest(main.testDispatcher) {
@@ -785,6 +1388,7 @@ class ChatViewModelTest {
 
     @Test
     fun `neighbors follow the session list order and swiping switches session`() = runTest(main.testDispatcher) {
+        settings.settings.value = AppSettings(chatSwipe = ChatSwipe.SwitchChats)
         val sessions = FakeSessions(model, order = listOf("s0", "s1", "s2"), titles = mapOf("s0" to "Newer", "s2" to "Older"))
         val vm = vm(sessions)
         advanceUntilIdle()
@@ -798,6 +1402,62 @@ class ChatViewModelTest {
         val alone = vm(FakeSessions(model, order = listOf("x")))
         assertNull(alone.state.value.previousSession)
         assertNull(alone.state.value.nextSession)
+    }
+
+    @Test
+    fun `the swipe setting chooses between switching chats, the chat list drawer and nothing`() = runTest(main.testDispatcher) {
+        // The chat list is the default.
+        assertEquals(ChatSwipe.SessionDrawer, AppSettings().chatSwipe)
+        settings.settings.value = AppSettings(chatSwipe = ChatSwipe.SwitchChats)
+        val vm = vm(FakeSessions(model, order = listOf("s0", "s1", "s2")))
+        advanceUntilIdle()
+        assertEquals(ChatSwipe.SwitchChats, vm.state.value.swipe)
+        val effects = mutableListOf<ChatEffect>()
+        val collector = launch {
+            vm.effect.collect { if (it is ChatEffect.SwitchSession) effects += it }
+        }
+
+        vm.onEvent(ChatEvent.SwitchSession("s2"))
+        advanceUntilIdle()
+        assertEquals(listOf<ChatEffect>(ChatEffect.SwitchSession("s2")), effects)
+
+        // Changed in Settings while the chat is open: the drawer pulls the list, never switching session.
+        effects.clear()
+        settings.settings.value = AppSettings(chatSwipe = ChatSwipe.SessionDrawer)
+        advanceUntilIdle()
+        assertEquals(ChatSwipe.SessionDrawer, vm.state.value.swipe)
+        vm.onEvent(ChatEvent.SwitchSession("s2"))
+        advanceUntilIdle()
+        assertTrue(effects.isEmpty())
+        // A chat opened afterwards starts with the new choice.
+        val later = vm(FakeSessions(model, order = listOf("s0", "s1", "s2")))
+        advanceUntilIdle()
+        assertEquals(ChatSwipe.SessionDrawer, later.state.value.swipe)
+
+        // Off: nothing.
+        settings.settings.value = AppSettings(chatSwipe = ChatSwipe.Off)
+        advanceUntilIdle()
+        assertEquals(ChatSwipe.Off, vm.state.value.swipe)
+        vm.onEvent(ChatEvent.SwitchSession("s2"))
+        advanceUntilIdle()
+        assertTrue(effects.isEmpty())
+        collector.cancel()
+    }
+
+    @Test
+    fun `the swipe sensitivity follows the setting while the chat is open`() = runTest(main.testDispatcher) {
+        assertEquals(SwipeSensitivity.Medium, AppSettings().swipeSensitivity)
+        val vm = vm()
+        advanceUntilIdle()
+        assertEquals(SwipeSensitivity.Medium, vm.state.value.swipeSensitivity)
+
+        settings.settings.value = AppSettings(swipeSensitivity = SwipeSensitivity.High)
+        advanceUntilIdle()
+        assertEquals(SwipeSensitivity.High, vm.state.value.swipeSensitivity)
+
+        settings.settings.value = AppSettings(swipeSensitivity = SwipeSensitivity.Low)
+        advanceUntilIdle()
+        assertEquals(SwipeSensitivity.Low, vm.state.value.swipeSensitivity)
     }
 
     @Test
@@ -926,7 +1586,12 @@ class ChatViewModelTest {
         advanceUntilIdle()
 
         vm.onEvent(ChatEvent.DraftChanged("/"))
-        assertEquals(listOf("undo", "redo", "compact", "fork", "mcps", "review"), vm.state.value.suggestions.map { (it as Suggestion.Slash).name })
+        assertEquals(
+            listOf("new", "btw", "undo", "redo", "compact", "fork", "mcps", "connect", "review"),
+            vm.state.value.suggestions.map {
+                (it as Suggestion.Slash).name
+            },
+        )
         vm.onEvent(ChatEvent.PickSuggestion(vm.state.value.suggestions.last()))
         assertEquals("/review ", vm.state.value.draft)
 
@@ -941,6 +1606,18 @@ class ChatViewModelTest {
         vm.onEvent(ChatEvent.Send)
         advanceUntilIdle()
         assertEquals(listOf("/nope x" to PromptDelivery.Steer), chat.prompts)
+    }
+
+    @Test
+    fun `connect opens locally and never sends a prompt or server command`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.DraftChanged("/connect"))
+        vm.onEvent(ChatEvent.Send)
+        advanceUntilIdle()
+        assertEquals(ChatEffect.OpenProviders, vm.effect.first())
+        assertTrue(chat.prompts.isEmpty())
+        assertTrue(chat.commands.isEmpty())
     }
 
     @Test
@@ -1031,6 +1708,137 @@ class ChatViewModelTest {
         assertEquals("", drafts.load("s2"))
         assertTrue(chat.prompts.isEmpty())
         assertEquals("", vm.state.value.draft)
+    }
+
+    @Test
+    fun `slash new creates in the same directory with the last used model and no copied history`() = runTest(main.testDispatcher) {
+        val sonnet = ModelRef("sonnet", "anthropic")
+        recents.models += sonnet
+        val sessions = FakeSessions(model)
+        val vm = vm(sessions)
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.AddAttachments(listOf(PromptAttachment("data:image/png;base64,AA==", "photo.png", "image/png"))))
+
+        vm.onEvent(ChatEvent.DraftChanged("/new"))
+        vm.onEvent(ChatEvent.Send)
+        advanceUntilIdle()
+
+        // The agent stays the server's choice.
+        assertEquals(listOf(Triple("/repo", null, sonnet)), sessions.creates)
+        assertEquals(ChatEffect.OpenSession("s-new"), vm.effect.first())
+        assertTrue(sessions.forks.isEmpty())
+        assertTrue(chat.prompts.isEmpty())
+        assertTrue(chat.commands.isEmpty())
+        assertTrue(chat.stops.isEmpty())
+        assertEquals(listOf("u1"), vm.state.value.items.map { it.key })
+        assertEquals(1, vm.state.value.attachments.size)
+        assertEquals("", drafts.load("s-new"))
+        assertEquals("", vm.state.value.draft)
+        assertFalse(vm.state.value.creatingSession)
+    }
+
+    @Test
+    fun `slash new picks the model like the new session sheet`() = runTest(main.testDispatcher) {
+        val sonnet = ModelRef("sonnet", "anthropic")
+        val sessions = FakeSessions(model)
+        val vm = vm(sessions)
+        advanceUntilIdle()
+        fun new(): ModelRef? {
+            vm.onEvent(ChatEvent.DraftChanged("/new"))
+            vm.onEvent(ChatEvent.Send)
+            advanceUntilIdle()
+            return sessions.creates.last().third
+        }
+
+        // Nothing used on this device yet: the model of the latest session.
+        assertEquals(model, new())
+        // The model configured on the server comes before the last used one, when it is available.
+        catalog.configured = Result.success(sonnet)
+        assertEquals(sonnet, new())
+        catalog.configured = Result.success(ModelRef("gone", "openai"))
+        assertEquals(model, new())
+        // A config that cannot be read only skips its step.
+        catalog.configured = Result.failure(OpenCodeError.Unreachable("down"))
+        assertEquals(model, new())
+    }
+
+    @Test
+    fun `slash new leaves the model to the server with the server default setting`() = runTest(main.testDispatcher) {
+        settings.settings.value = AppSettings(newChatModel = NewChatModel.ServerDefault)
+        recents.models += model
+        catalog.configured = Result.success(ModelRef("sonnet", "anthropic"))
+        val sessions = FakeSessions(model)
+        val vm = vm(sessions)
+        advanceUntilIdle()
+
+        vm.onEvent(ChatEvent.DraftChanged("/new"))
+        vm.onEvent(ChatEvent.Send)
+        advanceUntilIdle()
+
+        assertEquals(listOf(Triple("/repo", null, null)), sessions.creates)
+        assertEquals(ChatEffect.OpenSession("s-new"), vm.effect.first())
+    }
+
+    @Test
+    fun `picking new creates once while pending and does not send a prompt`() = runTest(main.testDispatcher) {
+        val gate = CompletableDeferred<Unit>()
+        val sessions = FakeSessions(model).apply { createGate = gate }
+        val vm = vm(sessions)
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.DraftChanged("/ne"))
+        val suggestion = vm.state.value.suggestions.single()
+        vm.onEvent(ChatEvent.PickSuggestion(suggestion))
+        runCurrent()
+        assertTrue(vm.state.value.creatingSession)
+        assertFalse(vm.state.value.canSend)
+
+        vm.onEvent(ChatEvent.PickSuggestion(suggestion))
+        vm.onEvent(ChatEvent.Send)
+        runCurrent()
+        assertEquals(1, sessions.creates.size)
+        gate.complete(Unit)
+        advanceUntilIdle()
+        assertEquals(ChatEffect.OpenSession("s-new"), vm.effect.first())
+        assertFalse(vm.state.value.creatingSession)
+        assertTrue(chat.prompts.isEmpty())
+    }
+
+    @Test
+    fun `failed new keeps the original chat and restores the command for retry`() = runTest(main.testDispatcher) {
+        val sessions = FakeSessions(model).apply { createResult = Result.failure(OpenCodeError.Unreachable("down")) }
+        val vm = vm(sessions)
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.DraftChanged("/new"))
+        vm.onEvent(ChatEvent.Send)
+        advanceUntilIdle()
+
+        assertTrue(vm.effect.first() is ChatEffect.ShowMessage)
+        assertEquals("/new", vm.state.value.draft)
+        assertEquals(listOf("u1"), vm.state.value.items.map { it.key })
+        assertFalse(vm.state.value.creatingSession)
+        assertTrue(vm.state.value.canSend)
+        assertTrue(chat.prompts.isEmpty())
+    }
+
+    @Test
+    fun `failed new does not overwrite text typed while creating`() = runTest(main.testDispatcher) {
+        val gate = CompletableDeferred<Unit>()
+        val sessions = FakeSessions(model).apply {
+            createGate = gate
+            createResult = Result.failure(OpenCodeError.Unreachable("down"))
+        }
+        val vm = vm(sessions)
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.DraftChanged("/new"))
+        vm.onEvent(ChatEvent.Send)
+        runCurrent()
+        vm.onEvent(ChatEvent.DraftChanged("keep this"))
+        gate.complete(Unit)
+        advanceUntilIdle()
+
+        assertTrue(vm.effect.first() is ChatEffect.ShowMessage)
+        assertEquals("keep this", vm.state.value.draft)
+        assertFalse(vm.state.value.creatingSession)
     }
 
     @Test
@@ -1314,7 +2122,10 @@ class ChatViewModelTest {
         assertEquals(listOf("u1"), chat.imageRequests)
 
         vm.onEvent(ChatEvent.OpenImage("u1", 1))
-        assertEquals(ImagePreview("b.png", "data:image/png;base64,BBBB"), vm.state.value.preview)
+        assertEquals(
+            ImagePreview(listOf(PreviewImage("a.png", "data:image/png;base64,AAAA"), PreviewImage("b.png", "data:image/png;base64,BBBB")), index = 1),
+            vm.state.value.preview,
+        )
         vm.onEvent(ChatEvent.ClosePreview)
         assertEquals(null, vm.state.value.preview)
         assertEquals(listOf("u1"), chat.imageRequests)
@@ -1328,10 +2139,165 @@ class ChatViewModelTest {
         advanceUntilIdle()
 
         vm.onEvent(ChatEvent.OpenImage("u1", 0))
-        assertEquals(ImagePreview("b.png", null), vm.state.value.preview)
+        assertEquals(ImagePreview(listOf(PreviewImage("b.png", null))), vm.state.value.preview)
         advanceUntilIdle()
 
-        assertEquals(ImagePreview("b.png", null, failed = true), vm.state.value.preview)
+        assertEquals(ImagePreview(listOf(PreviewImage("b.png", null, failed = true))), vm.state.value.preview)
+    }
+
+    private fun readTool(vararg files: ToolFile) = Message.Assistant(
+        id = "a1",
+        createdAt = 1,
+        agent = "build",
+        model = model,
+        completedAt = 3,
+        parts = listOf(Part.Tool("c1", "read", ToolStatus.Completed, "{}", output = "Image read successfully", files = files.toList())),
+    )
+
+    @Test
+    fun `tool images the cache dropped are fetched once when their card asks`() = runTest(main.testDispatcher) {
+        val stored = ToolFile("data:image/png;base64,", "image/png", "shot.png")
+        chat.transcript = listOf(Message.User("u1", 0, "look"), readTool(stored))
+        chat.toolFiles = Result.success(listOf("data:image/png;base64,AAAA"))
+        val vm = vm()
+        advanceUntilIdle()
+
+        val before = vm.state.value.items.filterIsInstance<ChatItem.Tools>().single().media.single()
+        assertEquals(stored, before.file)
+        // Nothing is fetched until a card is on screen.
+        assertEquals(emptyList<String>(), chat.toolFileRequests)
+
+        vm.onEvent(ChatEvent.LoadToolMedia("a1", "c1"))
+        vm.onEvent(ChatEvent.LoadToolMedia("a1", "c1"))
+        advanceUntilIdle()
+
+        assertEquals(listOf("a1/c1"), chat.toolFileRequests)
+        val after = vm.state.value.items.filterIsInstance<ChatItem.Tools>().single().media.single()
+        assertEquals("data:image/png;base64,AAAA", after.file.uri)
+        assertTrue(after.fetchKey in vm.state.value.toolMediaLoaded)
+
+        vm.onEvent(ChatEvent.OpenToolImage("a1", "c1", 0))
+        assertEquals(ImagePreview(listOf(PreviewImage("shot.png", "data:image/png;base64,AAAA"))), vm.state.value.preview)
+        assertEquals(listOf("a1/c1"), chat.toolFileRequests)
+    }
+
+    @Test
+    fun `a tool image that cannot be fetched is marked loaded and its preview fails`() = runTest(main.testDispatcher) {
+        chat.transcript = listOf(Message.User("u1", 0, "look"), readTool(ToolFile("data:image/png;base64,", "image/png", "shot.png")))
+        chat.toolFiles = Result.failure(OpenCodeError.Unreachable("down"))
+        val vm = vm()
+        advanceUntilIdle()
+
+        vm.onEvent(ChatEvent.LoadToolMedia("a1", "c1"))
+        advanceUntilIdle()
+        val media = vm.state.value.items.filterIsInstance<ChatItem.Tools>().single().media.single()
+        assertFalse(media.file.hasInlinePayload)
+        assertTrue(media.fetchKey in vm.state.value.toolMediaLoaded)
+
+        vm.onEvent(ChatEvent.OpenToolImage("a1", "c1", 0))
+        advanceUntilIdle()
+        assertEquals(ImagePreview(listOf(PreviewImage("shot.png", null, failed = true))), vm.state.value.preview)
+    }
+
+    @Test
+    fun `an inline tool image opens without a request`() = runTest(main.testDispatcher) {
+        chat.transcript = listOf(Message.User("u1", 0, "look"), readTool(ToolFile("data:image/png;base64,AAAA", "image/png", "/repo/shot.png")))
+        val vm = vm()
+        advanceUntilIdle()
+
+        vm.onEvent(ChatEvent.OpenToolImage("a1", "c1", 0))
+        assertEquals(ImagePreview(listOf(PreviewImage("shot.png", "data:image/png;base64,AAAA"))), vm.state.value.preview)
+        assertEquals(emptyList<String>(), chat.toolFileRequests)
+    }
+
+    @Test
+    fun `a prompt's images open together and missing ones are fetched once as pages show`() = runTest(main.testDispatcher) {
+        chat.transcript = listOf(
+            Message.User(
+                "u1", 0, "look", attachments = 3,
+                images = listOf(
+                    ImageAttachment("a.png", "image/png", "data:image/png;base64,AAAA"),
+                    ImageAttachment("b.png", "image/png", null),
+                    ImageAttachment("c.png", "image/png", null),
+                ),
+            ),
+        )
+        // The thumbnails' fetch fails, so the viewer fetches again.
+        chat.images = Result.failure(OpenCodeError.Unreachable("down"))
+        val vm = vm()
+        advanceUntilIdle()
+        chat.images = Result.success(listOf("data:image/png;base64,AAAA", "data:image/png;base64,BBBB", "data:image/png;base64,CCCC"))
+        val before = chat.imageRequests.size
+
+        vm.onEvent(ChatEvent.OpenImage("u1", 0))
+        advanceUntilIdle()
+        // The opened image is here: nothing is fetched until a missing one shows.
+        assertEquals(before, chat.imageRequests.size)
+        assertEquals(listOf("a.png", "b.png", "c.png"), vm.state.value.preview!!.images.map { it.name })
+        assertEquals(0, vm.state.value.preview!!.index)
+
+        vm.onEvent(ChatEvent.PreviewPage(1))
+        vm.onEvent(ChatEvent.PreviewPage(2))
+        advanceUntilIdle()
+
+        assertEquals(before + 1, chat.imageRequests.size)
+        val preview = vm.state.value.preview!!
+        assertEquals(2, preview.index)
+        assertEquals(
+            listOf("data:image/png;base64,AAAA", "data:image/png;base64,BBBB", "data:image/png;base64,CCCC"),
+            preview.images.map { it.dataUri },
+        )
+    }
+
+    @Test
+    fun `the images of one tool group open together across tool calls`() = runTest(main.testDispatcher) {
+        val first = Part.Tool(
+            "c1", "read", ToolStatus.Completed, "{}", output = "Image read successfully",
+            files = listOf(ToolFile("data:image/png;base64,", "image/png", "one.png")),
+        )
+        val second = Part.Tool(
+            "c2", "read", ToolStatus.Completed, "{}", output = "Image read successfully",
+            files = listOf(
+                ToolFile("data:image/png;base64,BBBB", "image/png", "two.png"),
+                ToolFile("data:text/plain;base64,QQ==", "text/plain", "notes.txt"),
+            ),
+        )
+        chat.transcript = listOf(
+            Message.User("u1", 0, "look"),
+            Message.Assistant(id = "a1", createdAt = 1, agent = "build", model = model, completedAt = 3, parts = listOf(first, second)),
+        )
+        chat.toolFiles = Result.success(listOf("data:image/png;base64,AAAA"))
+        val vm = vm()
+        advanceUntilIdle()
+
+        vm.onEvent(ChatEvent.OpenToolImage("a1", "c2", 0))
+        val opened = vm.state.value.preview!!
+        // The text file is not an image: only the two images, opened at the second.
+        assertEquals(listOf("one.png", "two.png"), opened.images.map { it.name })
+        assertEquals(1, opened.index)
+        assertEquals(emptyList<String>(), chat.toolFileRequests)
+
+        vm.onEvent(ChatEvent.PreviewPage(0))
+        advanceUntilIdle()
+
+        assertEquals(listOf("a1/c1"), chat.toolFileRequests)
+        assertEquals(listOf("data:image/png;base64,AAAA", "data:image/png;base64,BBBB"), vm.state.value.preview!!.images.map { it.dataUri })
+    }
+
+    @Test
+    fun `the composer's images open together at the tapped one`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        val a = PromptAttachment("data:image/png;base64,AAAA", "a.png", "image/png")
+        val note = PromptAttachment("data:text/plain;base64,QQ==", "note.txt", "text/plain")
+        val b = PromptAttachment("data:image/png;base64,BBBB", "b.png", "image/png")
+        vm.onEvent(ChatEvent.AddAttachments(listOf(a, note, b)))
+
+        vm.onEvent(ChatEvent.PreviewAttachment(b.uri))
+
+        assertEquals(ImagePreview(listOf(PreviewImage("a.png", a.uri), PreviewImage("b.png", b.uri)), index = 1), vm.state.value.preview)
+        vm.onEvent(ChatEvent.ClosePreview)
+        assertEquals(null, vm.state.value.preview)
     }
 
     @Test
@@ -1623,6 +2589,125 @@ class ChatViewModelTest {
     }
 
     @Test
+    fun `images of a prompt show while it uploads and stay when the server confirms it`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        val photo = PromptAttachment("data:image/png;base64,AAAA", "shot.png", "image/png")
+        val shown = listOf(ImageAttachment("shot.png", "image/png", photo.uri))
+        chat.promptGate = CompletableDeferred()
+        vm.onEvent(ChatEvent.DraftChanged("look"))
+        vm.onEvent(ChatEvent.AddAttachments(listOf(photo)))
+        vm.onEvent(ChatEvent.Send)
+        runCurrent()
+
+        // The upload is still running.
+        assertEquals(listOf("look" to PromptDelivery.Steer), chat.prompts)
+        val sending = vm.state.value.items.filterIsInstance<ChatItem.User>().last()
+        assertTrue(sending.pending)
+        assertTrue(sending.sending)
+        assertEquals(shown, sending.images)
+
+        chat.promptGate!!.complete(Unit)
+        events.flow.emit(ServerEvent.InboxEnqueued("s1", "msg_9", "look", 50))
+        runCurrent()
+        val queued = vm.state.value.items.filterIsInstance<ChatItem.User>().last()
+        assertEquals("msg_9", queued.key)
+        assertTrue(queued.pending)
+        assertFalse(queued.sending)
+        assertEquals(shown, queued.images)
+        assertEquals(1, queued.attachments)
+
+        // The server's copy comes without the payload, which the cache drops.
+        chat.transcript += Message.User("msg_9", 50, "look", attachments = 1, images = listOf(ImageAttachment("shot.png", "image/png", null)))
+        events.flow.emit(ServerEvent.InboxDelivered("s1", "msg_9"))
+        advanceUntilIdle()
+        val confirmed = vm.state.value.items.filterIsInstance<ChatItem.User>().last()
+        assertEquals("msg_9", confirmed.key)
+        assertFalse(confirmed.pending)
+        assertEquals(shown, confirmed.images)
+        assertTrue(chat.imageRequests.isEmpty())
+    }
+
+    @Test
+    fun `a delivered prompt keeps showing its images while the server copy has none yet`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        val photo = PromptAttachment("data:image/png;base64,AAAA", "shot.png", "image/png")
+        val shown = listOf(ImageAttachment("shot.png", "image/png", photo.uri))
+        vm.onEvent(ChatEvent.DraftChanged("look"))
+        vm.onEvent(ChatEvent.AddAttachments(listOf(photo)))
+        vm.onEvent(ChatEvent.Send)
+        runCurrent()
+        events.flow.emit(ServerEvent.InboxEnqueued("s1", "msg_9", "look", 50))
+        events.flow.emit(ServerEvent.InboxDelivered("s1", "msg_9"))
+        // The first reload has the prompt before its file parts.
+        chat.transcript += Message.User("msg_9", 50, "look")
+        advanceUntilIdle()
+        val early = vm.state.value.items.filterIsInstance<ChatItem.User>().last()
+        assertEquals("msg_9", early.key)
+        assertFalse(early.pending)
+        assertEquals(shown, early.images)
+
+        // A later reload has them, without the payload the cache drops.
+        chat.transcript = chat.transcript.dropLast(1) +
+            Message.User("msg_9", 50, "look", attachments = 1, images = listOf(ImageAttachment("shot.png", "image/png", null)))
+        events.flow.emit(ServerEvent.StepEnded("s1", "a9", "stop", 0.0, TokenUsage(), 60))
+        advanceUntilIdle()
+        assertEquals(shown, vm.state.value.items.filterIsInstance<ChatItem.User>().last().images)
+        assertTrue(chat.imageRequests.isEmpty())
+    }
+
+    @Test
+    fun `a prompt confirmed by a reload before its inbox event keeps the images it sent`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        val photo = PromptAttachment("data:image/png;base64,AAAA", "shot.png", "image/png")
+        vm.onEvent(ChatEvent.DraftChanged("look"))
+        vm.onEvent(ChatEvent.AddAttachments(listOf(photo)))
+        vm.onEvent(ChatEvent.Send)
+        // Without its images at first, then with them but without their payload.
+        chat.transcript += Message.User("msg_9", 50, "look")
+        advanceUntilIdle()
+        var users = vm.state.value.items.filterIsInstance<ChatItem.User>()
+        assertEquals(listOf("u1", "msg_9"), users.map { it.key })
+        assertEquals(listOf(photo.uri), users.last().images.map { it.dataUri })
+
+        chat.transcript = chat.transcript.dropLast(1) +
+            Message.User("msg_9", 50, "look", attachments = 1, images = listOf(ImageAttachment("shot.png", "image/png", null)))
+        events.flow.emit(ServerEvent.StepEnded("s1", "a9", "stop", 0.0, TokenUsage(), 60))
+        advanceUntilIdle()
+        users = vm.state.value.items.filterIsInstance<ChatItem.User>()
+        assertEquals(listOf("u1", "msg_9"), users.map { it.key })
+        assertEquals(listOf(photo.uri), users.last().images.map { it.dataUri })
+        assertTrue(chat.imageRequests.isEmpty())
+    }
+
+    @Test
+    fun `a prompt of images alone shows at once and returns to the composer when it fails`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        val photo = PromptAttachment("data:image/png;base64,AAAA", "shot.png", "image/png")
+        chat.promptGate = CompletableDeferred()
+        chat.promptResult = Result.failure(OpenCodeError.Unreachable("down"))
+        vm.onEvent(ChatEvent.AddAttachments(listOf(photo)))
+        vm.onEvent(ChatEvent.Send)
+        runCurrent()
+
+        val sending = vm.state.value.items.filterIsInstance<ChatItem.User>().last()
+        assertEquals("", sending.text)
+        assertTrue(sending.sending)
+        assertEquals(listOf(photo.uri), sending.images.map { it.dataUri })
+        assertTrue(vm.state.value.attachments.isEmpty())
+
+        chat.promptGate!!.complete(Unit)
+        advanceUntilIdle()
+        assertTrue(vm.state.value.items.none { it is ChatItem.User && it.pending })
+        assertEquals(listOf("u1"), vm.state.value.items.filterIsInstance<ChatItem.User>().map { it.key })
+        assertEquals(listOf(photo), vm.state.value.attachments)
+        assertEquals("", vm.state.value.draft)
+    }
+
+    @Test
     fun `failed send restores the draft and removes the pending prompt`() = runTest(main.testDispatcher) {
         chat.promptResult = Result.failure(OpenCodeError.Unreachable("down"))
         val vm = vm()
@@ -1751,6 +2836,189 @@ class ChatViewModelTest {
         advanceUntilIdle()
 
         assertEquals(listOf(model.key, opus.key, gpt.key), vm.state.value.recentModels.map { it.key })
+    }
+
+    @Test
+    fun `model picker closes on model taps by default but not reasoning taps`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        assertTrue(vm.state.value.closeModelPickerOnSelect)
+
+        vm.onEvent(ChatEvent.ModelSheet(true))
+        vm.onEvent(ChatEvent.SelectVariant("high"))
+        assertTrue(vm.state.value.modelSheetOpen)
+        vm.onEvent(ChatEvent.SelectModel(model))
+        assertFalse(vm.state.value.modelSheetOpen)
+        assertEquals("high", vm.state.value.model?.variant)
+
+        vm.onEvent(ChatEvent.ModelSheet(true))
+        vm.onEvent(ChatEvent.SelectModel(ModelRef("sonnet", "anthropic", "low")))
+        assertFalse(vm.state.value.modelSheetOpen)
+        assertEquals(ModelRef("sonnet", "anthropic"), vm.state.value.model)
+        assertTrue(chat.switched.isEmpty())
+    }
+
+    @Test
+    fun `manual closing keeps model and reasoning pending until send`() = runTest(main.testDispatcher) {
+        settings.settings.value = AppSettings(closeModelPickerOnSelect = false)
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.ModelSheet(true))
+        vm.onEvent(ChatEvent.SelectModel(ModelRef("sonnet", "anthropic", "low")))
+        assertTrue(vm.state.value.modelSheetOpen)
+        assertEquals(ModelRef("sonnet", "anthropic"), vm.state.value.model)
+        vm.onEvent(ChatEvent.SelectVariant("high"))
+        vm.onEvent(ChatEvent.SelectModel(ModelRef("sonnet", "anthropic")))
+        assertTrue(vm.state.value.modelSheetOpen)
+        assertEquals("high", vm.state.value.model?.variant)
+        vm.onEvent(ChatEvent.ModelSheet(false))
+        advanceUntilIdle()
+        assertFalse(vm.state.value.modelSheetOpen)
+        assertEquals(ModelRef("sonnet", "anthropic", "high"), vm.state.value.model)
+        assertTrue(chat.calls.isEmpty())
+
+        vm.onEvent(ChatEvent.DraftChanged("go"))
+        vm.onEvent(ChatEvent.Send)
+        advanceUntilIdle()
+        assertEquals(listOf("model:anthropic/sonnet/high", "prompt:go"), chat.calls)
+    }
+
+    @Test
+    fun `keeping the picker open does not defer immediate model changes`() = runTest(main.testDispatcher) {
+        settings.settings.value = AppSettings(closeModelPickerOnSelect = false, selectionApply = SelectionApply.Immediately)
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.ModelSheet(true))
+        vm.onEvent(ChatEvent.SelectModel(ModelRef("sonnet", "anthropic")))
+        vm.onEvent(ChatEvent.SelectVariant("high"))
+        advanceUntilIdle()
+        assertTrue(vm.state.value.modelSheetOpen)
+        assertEquals(listOf(ModelRef("sonnet", "anthropic"), ModelRef("sonnet", "anthropic", "high")), chat.switched)
+        vm.onEvent(ChatEvent.ModelSheet(false))
+        advanceUntilIdle()
+        assertEquals(2, chat.switched.size)
+    }
+
+    @Test
+    fun `picker closing preference changes live without altering the selection`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        settings.settings.value = AppSettings(closeModelPickerOnSelect = false)
+        advanceUntilIdle()
+        assertFalse(vm.state.value.closeModelPickerOnSelect)
+        vm.onEvent(ChatEvent.ModelSheet(true))
+        // Models without variants are selectable and can still be closed manually.
+        vm.onEvent(ChatEvent.SelectModel(model))
+        assertTrue(vm.state.value.modelSheetOpen)
+        vm.onEvent(ChatEvent.SelectVariant("high"))
+        settings.settings.value = AppSettings(closeModelPickerOnSelect = true)
+        advanceUntilIdle()
+        assertTrue(vm.state.value.modelSheetOpen)
+        assertEquals("high", vm.state.value.model?.variant)
+        vm.onEvent(ChatEvent.SelectModel(model))
+        assertFalse(vm.state.value.modelSheetOpen)
+        assertEquals("high", vm.state.value.model?.variant)
+    }
+
+    private fun TestScope.effectsOf(vm: ChatViewModel): List<ChatEffect> {
+        val effects = mutableListOf<ChatEffect>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.effect.collect { effects += it } }
+        return effects
+    }
+
+    @Test
+    fun `the keyboard stays open after sending by default`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        val effects = effectsOf(vm)
+        vm.onEvent(ChatEvent.DraftChanged("go"))
+        vm.onEvent(ChatEvent.Send)
+        advanceUntilIdle()
+        assertEquals(listOf("go" to PromptDelivery.Steer), chat.prompts)
+        assertEquals(listOf<ChatEffect>(ChatEffect.PromptSent), effects)
+    }
+
+    @Test
+    fun `with the setting a sent prompt hides the keyboard once the server accepts it`() = runTest(main.testDispatcher) {
+        settings.settings.value = AppSettings(hideKeyboardAfterSend = true)
+        val vm = vm()
+        advanceUntilIdle()
+        assertTrue(vm.state.value.hideKeyboardAfterSend)
+        val effects = effectsOf(vm)
+        chat.promptGate = CompletableDeferred()
+        vm.onEvent(ChatEvent.DraftChanged("go"))
+        vm.onEvent(ChatEvent.Send)
+        runCurrent()
+        assertEquals(listOf<ChatEffect>(ChatEffect.PromptSent), effects)
+
+        chat.promptGate!!.complete(Unit)
+        advanceUntilIdle()
+        assertEquals(listOf(ChatEffect.PromptSent, ChatEffect.HideKeyboard), effects)
+    }
+
+    @Test
+    fun `with the setting an answer sent while the agent runs also hides the keyboard`() = runTest(main.testDispatcher) {
+        settings.settings.value = AppSettings(hideKeyboardAfterSend = true)
+        val vm = vm()
+        advanceUntilIdle()
+        events.flow.emit(ServerEvent.ExecutionStarted("s1"))
+        runCurrent()
+        assertTrue(vm.state.value.running)
+        val effects = effectsOf(vm)
+        vm.onEvent(ChatEvent.DraftChanged("also check the tests"))
+        vm.onEvent(ChatEvent.Send)
+        advanceUntilIdle()
+        assertEquals(listOf("also check the tests" to PromptDelivery.Steer), chat.prompts)
+        assertTrue(ChatEffect.HideKeyboard in effects)
+    }
+
+    @Test
+    fun `with the setting a failed send keeps the text and the keyboard`() = runTest(main.testDispatcher) {
+        settings.settings.value = AppSettings(hideKeyboardAfterSend = true)
+        val vm = vm()
+        advanceUntilIdle()
+        val effects = effectsOf(vm)
+        chat.promptResult = Result.failure(OpenCodeError.Unreachable("down"))
+        vm.onEvent(ChatEvent.DraftChanged("go"))
+        vm.onEvent(ChatEvent.Send)
+        advanceUntilIdle()
+        assertEquals("go", vm.state.value.draft)
+        assertFalse(ChatEffect.HideKeyboard in effects)
+    }
+
+    @Test
+    fun `with the setting the keyboard stays when a new message was typed while sending`() = runTest(main.testDispatcher) {
+        settings.settings.value = AppSettings(hideKeyboardAfterSend = true)
+        val vm = vm()
+        advanceUntilIdle()
+        val effects = effectsOf(vm)
+        chat.promptGate = CompletableDeferred()
+        vm.onEvent(ChatEvent.DraftChanged("go"))
+        vm.onEvent(ChatEvent.Send)
+        runCurrent()
+        vm.onEvent(ChatEvent.DraftChanged("and then"))
+        chat.promptGate!!.complete(Unit)
+        advanceUntilIdle()
+        assertFalse(ChatEffect.HideKeyboard in effects)
+    }
+
+    @Test
+    fun `with the setting a shell command hides the keyboard only when it runs`() = runTest(main.testDispatcher) {
+        settings.settings.value = AppSettings(hideKeyboardAfterSend = true)
+        val vm = vm()
+        advanceUntilIdle()
+        val effects = effectsOf(vm)
+        chat.shellResult = Result.failure(OpenCodeError.Unreachable("down"))
+        vm.onEvent(ChatEvent.DraftChanged("!ls"))
+        vm.onEvent(ChatEvent.Send)
+        advanceUntilIdle()
+        assertEquals("!ls", vm.state.value.draft)
+        assertFalse(ChatEffect.HideKeyboard in effects)
+
+        chat.shellResult = Result.success(Unit)
+        vm.onEvent(ChatEvent.Send)
+        advanceUntilIdle()
+        assertTrue(ChatEffect.HideKeyboard in effects)
     }
 
     @Test
@@ -1971,6 +3239,213 @@ class ChatViewModelTest {
         advanceUntilIdle()
         assertEquals(listOf("agent:build", "prompt:go"), chat.calls)
     }
+
+    @Test
+    fun `rename asks for the new title and saves it trimmed`() = runTest(main.testDispatcher) {
+        val sessions = FakeSessions(model)
+        val vm = vm(sessions)
+        advanceUntilIdle()
+
+        vm.onEvent(ChatEvent.RequestRename)
+        assertTrue(vm.state.value.renaming)
+        vm.onEvent(ChatEvent.ConfirmRename("  New title  "))
+        advanceUntilIdle()
+
+        assertFalse(vm.state.value.renaming)
+        assertEquals("New title", vm.state.value.title)
+        assertEquals(listOf("s1" to "New title"), sessions.renames)
+    }
+
+    @Test
+    fun `a blank or unchanged rename is dropped`() = runTest(main.testDispatcher) {
+        val sessions = FakeSessions(model)
+        val vm = vm(sessions)
+        advanceUntilIdle()
+
+        vm.onEvent(ChatEvent.RequestRename)
+        vm.onEvent(ChatEvent.ConfirmRename("   "))
+        advanceUntilIdle()
+        assertFalse(vm.state.value.renaming)
+        assertTrue(sessions.renames.isEmpty())
+
+        vm.onEvent(ChatEvent.RequestRename)
+        vm.onEvent(ChatEvent.ConfirmRename("Title"))
+        advanceUntilIdle()
+        assertFalse(vm.state.value.renaming)
+        assertTrue(sessions.renames.isEmpty())
+        assertEquals("Title", vm.state.value.title)
+    }
+
+    @Test
+    fun `a failed rename restores the title and shows the error`() = runTest(main.testDispatcher) {
+        val sessions = FakeSessions(model).apply {
+            renameResult = Result.failure(OpenCodeError.Server(500, null, "no"))
+        }
+        val vm = vm(sessions)
+        advanceUntilIdle()
+        val effects = mutableListOf<ChatEffect>()
+        val collector = launch { vm.effect.collect { effects += it } }
+
+        vm.onEvent(ChatEvent.RequestRename)
+        vm.onEvent(ChatEvent.ConfirmRename("New title"))
+        advanceUntilIdle()
+
+        assertEquals("Title", vm.state.value.title)
+        assertEquals(listOf("s1" to "New title"), sessions.renames)
+        assertTrue(effects.any { it is ChatEffect.ShowMessage })
+        collector.cancel()
+    }
+
+    @Test
+    fun `delete asks for confirmation leaves after success and forgets the pin and mute`() = runTest(main.testDispatcher) {
+        val sessions = FakeSessions(model)
+        pins.setPinned("s1", true)
+        mutes.setMuted("s1", true)
+        val vm = vm(sessions)
+        advanceUntilIdle()
+        assertTrue(vm.state.value.pinned)
+        val effects = mutableListOf<ChatEffect>()
+        val collector = launch { vm.effect.collect { effects += it } }
+
+        vm.onEvent(ChatEvent.RequestDelete)
+        assertTrue(vm.state.value.deleting)
+        vm.onEvent(ChatEvent.ConfirmDelete)
+        advanceUntilIdle()
+
+        assertFalse(vm.state.value.deleting)
+        assertEquals(listOf("s1"), sessions.deletes)
+        assertEquals(1, effects.count { it is ChatEffect.NavigateBack })
+        assertFalse("s1" in pins.pinned())
+        assertFalse("s1" in mutes.muted.value)
+        collector.cancel()
+    }
+
+    @Test
+    fun `a failed delete keeps the chat open the pin and mute and shows the error`() = runTest(main.testDispatcher) {
+        val sessions = FakeSessions(model).apply {
+            deleteResult = Result.failure(OpenCodeError.Server(500, null, "no"))
+        }
+        pins.setPinned("s1", true)
+        mutes.setMuted("s1", true)
+        val vm = vm(sessions)
+        advanceUntilIdle()
+        val effects = mutableListOf<ChatEffect>()
+        val collector = launch { vm.effect.collect { effects += it } }
+
+        vm.onEvent(ChatEvent.RequestDelete)
+        vm.onEvent(ChatEvent.ConfirmDelete)
+        advanceUntilIdle()
+
+        assertFalse(vm.state.value.deleting)
+        assertEquals(listOf("s1"), sessions.deletes)
+        assertTrue(effects.any { it is ChatEffect.ShowMessage })
+        assertTrue(effects.none { it is ChatEffect.NavigateBack })
+        assertTrue("s1" in pins.pinned())
+        assertTrue("s1" in mutes.muted.value)
+        collector.cancel()
+    }
+
+    @Test
+    fun `a session deleted elsewhere leaves once with a message`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        val effects = mutableListOf<ChatEffect>()
+        val collector = launch { vm.effect.collect { effects += it } }
+
+        events.flow.emit(ServerEvent.SessionChanged("s1", deleted = true))
+        advanceUntilIdle()
+
+        assertEquals(1, effects.count { it is ChatEffect.NavigateBack })
+        assertTrue(effects.any { it is ChatEffect.ShowMessage })
+        collector.cancel()
+    }
+
+    @Test
+    fun `deleting here and the server event leave the chat once without the deleted message`() = runTest(main.testDispatcher) {
+        val sessions = FakeSessions(model)
+        val gate = CompletableDeferred<Unit>()
+        sessions.deleteGate = gate
+        val vm = vm(sessions)
+        advanceUntilIdle()
+        val effects = mutableListOf<ChatEffect>()
+        val collector = launch { vm.effect.collect { effects += it } }
+
+        vm.onEvent(ChatEvent.RequestDelete)
+        vm.onEvent(ChatEvent.ConfirmDelete)
+        runCurrent()
+        assertEquals(listOf("s1"), sessions.deletes)
+        events.flow.emit(ServerEvent.SessionChanged("s1", deleted = true))
+        runCurrent()
+        gate.complete(Unit)
+        advanceUntilIdle()
+
+        assertEquals(1, effects.count { it is ChatEffect.NavigateBack })
+        assertTrue(effects.none { it is ChatEffect.ShowMessage })
+        collector.cancel()
+    }
+
+    @Test
+    fun `archiving asks the repository and offers undo`() = runTest(main.testDispatcher) {
+        val sessions = FakeSessions(model)
+        val vm = vm(sessions)
+        advanceUntilIdle()
+        val effects = mutableListOf<ChatEffect>()
+        val collector = launch { vm.effect.collect { effects += it } }
+
+        vm.onEvent(ChatEvent.SetArchived(true))
+        advanceUntilIdle()
+
+        assertTrue(vm.state.value.archived)
+        assertEquals(listOf("s1" to true), sessions.archives)
+        assertTrue(effects.any { it == ChatEffect.ShowArchiveUndo(true) })
+        collector.cancel()
+    }
+
+    @Test
+    fun `unarchiving asks the repository and offers undo`() = runTest(main.testDispatcher) {
+        val sessions = FakeSessions(model).apply { sessionInfo = sessionInfo.copy(archivedAt = 1L) }
+        val vm = vm(sessions)
+        advanceUntilIdle()
+        assertTrue(vm.state.value.archived)
+        val effects = mutableListOf<ChatEffect>()
+        val collector = launch { vm.effect.collect { effects += it } }
+
+        vm.onEvent(ChatEvent.SetArchived(false))
+        advanceUntilIdle()
+
+        assertFalse(vm.state.value.archived)
+        assertEquals(listOf("s1" to false), sessions.archives)
+        assertTrue(effects.any { it == ChatEffect.ShowArchiveUndo(false) })
+        collector.cancel()
+    }
+
+    @Test
+    fun `a failed archive restores the state and shows the error`() = runTest(main.testDispatcher) {
+        val sessions = FakeSessions(model).apply {
+            archiveResult = Result.failure(OpenCodeError.Server(500, null, "no"))
+        }
+        val vm = vm(sessions)
+        advanceUntilIdle()
+        val effects = mutableListOf<ChatEffect>()
+        val collector = launch { vm.effect.collect { effects += it } }
+
+        vm.onEvent(ChatEvent.SetArchived(true))
+        advanceUntilIdle()
+
+        assertFalse(vm.state.value.archived)
+        assertEquals(listOf("s1" to true), sessions.archives)
+        assertTrue(effects.any { it is ChatEffect.ShowMessage })
+        assertTrue(effects.none { it is ChatEffect.ShowArchiveUndo })
+        collector.cancel()
+    }
+
+    @Test
+    fun `archive is unavailable when the server does not support it`() = runTest(main.testDispatcher) {
+        val sessions = FakeSessions(model).apply { archiveSupport = false }
+        val vm = vm(sessions)
+        advanceUntilIdle()
+        assertFalse(vm.state.value.archiveSupported)
+    }
 }
 
 private class FakeSessions(
@@ -1978,9 +3453,10 @@ private class FakeSessions(
     private val others: List<Session> = emptyList(),
     private val order: List<String> = emptyList(),
     private val titles: Map<String, String> = emptyMap(),
+    idleAt: Long? = null,
 ) : SessionRepository {
-    private val session = Session("s1", null, "p", "Title", "/repo", "plan", model, 0.0, TokenUsage(), null, 0, 0, null)
-    override suspend fun list(search: String?, directory: String?, limit: Int) = Result.success(listOf(session) + others)
+    var sessionInfo = Session("s1", null, "p", "Title", "/repo", "plan", model, 0.0, TokenUsage(), null, 0, 0, null, idleAt)
+    override suspend fun list(search: String?, directory: String?, limit: Int, archived: Boolean?) = Result.success(listOf(sessionInfo) + others)
     var activeIds: Set<String> = emptySet()
     override suspend fun active(): Result<Set<String>> = Result.success(activeIds)
     var uncached = false
@@ -1991,23 +3467,84 @@ private class FakeSessions(
         loaded?.await()
         if (sessionId != "s1") gets += sessionId
         if (sessionId in failing) return Result.failure(OpenCodeError.Unreachable("offline"))
-        return Result.success(others.firstOrNull { it.id == sessionId } ?: session)
+        return Result.success(others.firstOrNull { it.id == sessionId } ?: sessionInfo)
     }
-    override fun cached(sessionId: String) = if (uncached) null else titles[sessionId]?.let { session.copy(id = sessionId, title = it) } ?: session
+    override fun cached(sessionId: String) = if (uncached) null else titles[sessionId]?.let { sessionInfo.copy(id = sessionId, title = it) } ?: sessionInfo
     override fun browseOrder() = order
-    override suspend fun create(directory: String, agent: String?, model: ModelRef?) = Result.success(session)
-    override suspend fun rename(sessionId: String, title: String) = Result.success(Unit)
-    override suspend fun delete(sessionId: String) = Result.success(Unit)
+    val creates = mutableListOf<Triple<String, String?, ModelRef?>>()
+    var createGate: CompletableDeferred<Unit>? = null
+    var createResult: Result<Session> = Result.success(sessionInfo.copy(id = "s-new", agent = "build", model = null))
+    override suspend fun create(directory: String, agent: String?, model: ModelRef?): Result<Session> {
+        creates += Triple(directory, agent, model)
+        createGate?.await()
+        return createResult
+    }
+    val renames = mutableListOf<Pair<String, String>>()
+    var renameResult: Result<Unit> = Result.success(Unit)
+    override suspend fun rename(sessionId: String, title: String): Result<Unit> {
+        renames += sessionId to title
+        if (renameResult.isSuccess) sessionInfo = sessionInfo.copy(title = title)
+        return renameResult
+    }
+    val deletes = mutableListOf<String>()
+    var deleteResult: Result<Unit> = Result.success(Unit)
+    var deleteGate: CompletableDeferred<Unit>? = null
+    override suspend fun delete(sessionId: String): Result<Unit> {
+        deletes += sessionId
+        deleteGate?.await()
+        return deleteResult
+    }
+    var archiveSupport = true
+    override suspend fun archiveSupported() = archiveSupport
+    val archives = mutableListOf<Pair<String, Boolean>>()
+    var archiveResult: Result<Unit> = Result.success(Unit)
+    override suspend fun setArchived(sessionId: String, archived: Boolean): Result<Unit> {
+        archives += sessionId to archived
+        if (archiveResult.isSuccess) {
+            sessionInfo = sessionInfo.copy(archivedAt = if (archived) 42L else null)
+        }
+        return archiveResult
+    }
+    var exports = 0
+    var jsonExports = 0
+    var exportWork: suspend (suspend (SessionExportProgress) -> Unit) -> Unit = {}
+    var jsonExportResult: Result<String> = Result.failure(OpenCodeError.NotFound("unsupported"))
+    override suspend fun exportJson(sessionId: String, onProgress: suspend (SessionExportProgress) -> Unit): Result<String> {
+        jsonExports++
+        exportWork(onProgress)
+        return jsonExportResult
+    }
+    var exportResult: Result<List<Message>> = Result.failure(OpenCodeError.NotFound("unsupported"))
+    override suspend fun export(sessionId: String, onProgress: suspend (SessionExportProgress) -> Unit): Result<List<Message>> {
+        exports++
+        exportWork(onProgress)
+        return exportResult
+    }
     val forks = mutableListOf<Pair<String, String?>>()
-    var forkResult: Result<Session> = Result.success(session.copy(id = "s2", title = "Title (fork #1)"))
+    var forkResult: Result<Session> = Result.success(sessionInfo.copy(id = "s2", title = "Title (fork #1)"))
     override suspend fun fork(sessionId: String, beforeMessageId: String?): Result<Session> {
         forks += sessionId to beforeMessageId
         return forkResult
+    }
+    val viewed = mutableListOf<Pair<String, Long>>()
+    var viewResult: Result<Unit> = Result.success(Unit)
+    override suspend fun markViewed(sessionId: String, idleAt: Long): Result<Unit> {
+        viewed += sessionId to idleAt
+        if (viewResult.isSuccess) sessionInfo = sessionInfo.copy(viewedAt = idleAt)
+        return viewResult
     }
     override suspend fun projects(): Result<List<Project>> = Result.success(emptyList())
 }
 
 private class FakeChat(var transcript: List<Message>) : ChatRepository {
+    val generations = mutableListOf<String>()
+    var generateGate: CompletableDeferred<Unit>? = null
+    var generateResult: Result<String> = Result.success("A short answer")
+    override suspend fun generate(sessionId: String, prompt: String, serverId: String?): Result<String> {
+        generations += prompt
+        generateGate?.await()
+        return generateResult
+    }
     var runningCommands: List<RunningCommand> = emptyList()
     var runningFailure: Throwable? = null
     var failedDirectory: String? = null
@@ -2036,6 +3573,9 @@ private class FakeChat(var transcript: List<Message>) : ChatRepository {
         return stopResult
     }
     var promptResult: Result<Unit> = Result.success(Unit)
+
+    /** When set, [prompt] (the upload) waits for it. */
+    var promptGate: CompletableDeferred<Unit>? = null
     var switchResult: Result<Unit> = Result.success(Unit)
     val prompts = mutableListOf<Pair<String, PromptDelivery>>()
     val replies = mutableListOf<Pair<String, PermissionDecision>>()
@@ -2062,6 +3602,12 @@ private class FakeChat(var transcript: List<Message>) : ChatRepository {
         imageRequests += messageId
         return images
     }
+    var toolFiles: Result<List<String?>> = Result.success(emptyList())
+    val toolFileRequests = mutableListOf<String>()
+    override suspend fun toolFileData(sessionId: String, directory: String, messageId: String, callId: String): Result<List<String?>> {
+        toolFileRequests += "$messageId/$callId"
+        return toolFiles
+    }
     val prefetched = mutableListOf<Pair<List<String>, Int>>()
     override suspend fun prefetch(sessionIds: List<String>, lastMessages: Int) {
         prefetched += sessionIds to lastMessages
@@ -2081,6 +3627,7 @@ private class FakeChat(var transcript: List<Message>) : ChatRepository {
         prompts += text to delivery
         calls += "prompt:$text"
         sentAttachments += attachments
+        promptGate?.await()
         return promptResult
     }
 
@@ -2208,6 +3755,8 @@ private class FakeCatalog(private val model: ModelRef) : CatalogRepository {
             ModelInfo(ModelRef("sonnet", "anthropic"), "Claude Sonnet", "anthropic", null, 200_000, true, listOf("high"), 0, true, "active", "Anthropic"),
         ),
     )
+    var configured: Result<ModelRef?> = Result.success(null)
+    override suspend fun configuredModel(directory: String?): Result<ModelRef?> = configured
     override suspend fun commands(directory: String?) = Result.success(listOf(Command("review", "Review changes")))
     override suspend fun findFiles(directory: String, query: String) =
         Result.success(listOf("src/Composer.kt", "src/Chat.kt").filter { query.lowercase() in it.lowercase() })
