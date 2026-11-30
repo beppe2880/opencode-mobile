@@ -26,6 +26,8 @@ env:
     id: sessions_search_button
 - assertVisible:
     id: sessions_search_field
+# Let the keyboard finish opening: Back then hides it and the empty search closes.
+- waitForAnimationToEnd
 - pressKey: back
 - assertNotVisible:
     id: sessions_search_field
