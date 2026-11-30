@@ -72,6 +72,9 @@
             android:name=".notifications.NotificationReplyReceiver"
             android:exported="false" />
         <receiver
+            android:name=".notifications.FormAnswerReceiver"
+            android:exported="false" />
+        <receiver
             android:name=".widget.SessionsWidgetReceiver"
             android:exported="true"
             android:label="@string/widget_label">
