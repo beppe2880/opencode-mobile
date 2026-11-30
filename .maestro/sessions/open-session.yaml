@@ -55,3 +55,11 @@ env:
     id: chat_back_button
 - assertVisible:
     id: sessions_list
+- assertVisible:
+    id: sessions_search_field
+# Back clears the query and closes the search before leaving the list.
+- pressKey: back
+- assertNotVisible:
+    id: sessions_search_field
+- assertVisible:
+    id: sessions_list

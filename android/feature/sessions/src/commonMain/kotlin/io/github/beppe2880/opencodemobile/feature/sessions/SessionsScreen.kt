@@ -305,7 +305,13 @@ fun SessionsScreen(
     LaunchedEffect(state.selectionMode) {
         if (state.selectionMode) dismissSearchInput()
     }
-    OcBackHandler(enabled = !state.selectionMode && closeEmptySearch, onBack = dismissSearchInput)
+    // Zero while the split view hides the list: Back then belongs to the panes around it.
+    var screenWidthPx by remember { mutableIntStateOf(1) }
+    // After the keyboard (which Back hides first), Back clears the query and closes the search.
+    OcBackHandler(enabled = !state.selectionMode && showSearch && screenWidthPx > 0) {
+        if (state.query.isNotEmpty()) onEvent(SessionsEvent.QueryChanged(""))
+        dismissSearchInput()
+    }
     OcBackHandler(enabled = state.selectionMode) { onEvent(SessionsEvent.ExitSelection) }
     val now by produceState(nowProvider()) {
         while (true) {
@@ -314,7 +320,7 @@ fun SessionsScreen(
         }
     }
     Scaffold(
-        modifier = modifier,
+        modifier = modifier.onSizeChanged { screenWidthPx = it.width },
         containerColor = c.bgBase,
         contentWindowInsets = WindowInsets(0),
         topBar = {
