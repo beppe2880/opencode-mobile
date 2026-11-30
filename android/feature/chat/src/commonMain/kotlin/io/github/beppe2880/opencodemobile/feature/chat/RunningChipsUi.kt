@@ -537,8 +537,8 @@ private fun RunningStopButton(
             .heightIn(min = 32.dp)
             .clip(shape)
             .background(if (stopping) c.layer02 else c.danger.bg, shape)
+            .semantics { contentDescription = description }
             .clickable(enabled = !stopping, role = Role.Button, onClick = onClick)
-            .semantics(mergeDescendants = true) { contentDescription = description }
             .padding(horizontal = OcSpacing.md, vertical = OcSpacing.xs),
         horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
