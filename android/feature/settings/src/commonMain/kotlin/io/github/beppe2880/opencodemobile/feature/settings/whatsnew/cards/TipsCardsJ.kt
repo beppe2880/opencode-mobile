@@ -9,6 +9,7 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.Res
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_session_shortcuts
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_d_offline_demo
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_j_compact_search_body
+import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_j_compact_search_demo
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_j_compact_search_title
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_j_hide_keyboard_body
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_j_hide_keyboard_demo
@@ -53,7 +54,7 @@ internal val tipsCardsJ: List<FeatureCard> = listOf(
         icon = Icons.Outlined.Search,
         title = Res.string.tips_j_compact_search_title,
         body = Res.string.tips_j_compact_search_body,
-        demoDescription = Res.string.tips_j_compact_search_body,
+        demoDescription = Res.string.tips_j_compact_search_demo,
         author = "Andrease11",
         pullRequest = 294,
         demo = { CompactSearchDemo(it) },

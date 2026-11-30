@@ -10,6 +10,8 @@
     <string name="tips_j_hide_keyboard_answer">Le test **ParserTest** attend un saut de ligne final. Je l'ai ajouté à `fixtures/input.txt` et la compilation passe à nouveau.</string>
     <string name="tips_j_ios_demo_title">La démo hors ligne sur iPhone et iPad</string>
     <string name="tips_j_ios_demo_body">Sur iPhone et iPad aussi, touchez Essayer sans serveur sur l'écran Connexion pour explorer des sessions d'exemple et des réponses scénarisées. Rien ne quitte votre appareil.</string>
-    <string name="tips_j_compact_search_title">Rechercher des sessions</string>
+    <string name="tips_j_compact_search_title">Recherche compacte des sessions</string>
     <string name="tips_j_compact_search_body">Touchez la loupe à côté des paramètres pour lancer une recherche. Votre requête reste visible pendant que vous parcourez les résultats, et les filtres sont toujours accessibles dans la barre supérieure.</string>
+    <string name="tips_j_compact_search_demo">La loupe de la barre du haut est touchée ; le champ de recherche s'ouvre et la saisie de checkout ne laisse que la session correspondante.</string>
+    <string name="tips_j_compact_search_placeholder">Rechercher des sessions</string>
 </resources>

@@ -10,6 +10,8 @@
     <string name="tips_j_hide_keyboard_answer">**ParserTest** 테스트는 끝에 줄바꿈이 있어야 합니다. `fixtures/input.txt`에 줄바꿈을 추가했더니 빌드가 다시 통과합니다.</string>
     <string name="tips_j_ios_demo_title">iPhone과 iPad에서 하는 오프라인 데모</string>
     <string name="tips_j_ios_demo_body">iPhone과 iPad에서도 연결 화면의 서버 없이 사용해 보기를 탭하면 샘플 세션과 미리 정해진 응답을 둘러볼 수 있습니다. 어떤 데이터도 기기 밖으로 나가지 않습니다.</string>
-    <string name="tips_j_compact_search_title">세션 검색</string>
+    <string name="tips_j_compact_search_title">간결한 세션 검색</string>
     <string name="tips_j_compact_search_body">설정 옆의 돋보기를 눌러 검색하세요. 결과를 둘러보는 동안에도 검색어는 계속 표시되며, 필터는 상단 바에서 언제든 사용할 수 있습니다.</string>
+    <string name="tips_j_compact_search_demo">상단 바의 돋보기를 탭하면 검색창이 열리고, checkout을 입력하면 일치하는 세션만 남습니다.</string>
+    <string name="tips_j_compact_search_placeholder">세션 검색</string>
 </resources>

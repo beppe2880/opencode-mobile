@@ -24,7 +24,7 @@ import io.github.beppe2880.opencodemobile.core.ui.components.OcSearchField
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.feature.settings.resources.Res
-import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_j_compact_search_title
+import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_j_compact_search_placeholder
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.DemoFinger
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.DemoLoop
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.DemoSessionRow
@@ -73,7 +73,7 @@ internal fun CompactSearchDemo(active: Boolean) {
                 Icon(Icons.Outlined.Settings, null, Modifier.size(18.dp), tint = c.iconBase)
             }
             if (expanded) {
-                OcSearchField(query, {}, stringResource(Res.string.tips_j_compact_search_title))
+                OcSearchField(query, {}, stringResource(Res.string.tips_j_compact_search_placeholder))
             }
             if (query.isEmpty()) DemoSessionRow("Fix flaky RSS test", "my-api", "2m")
             DemoSessionRow("Plan the checkout", "shop", "1h")
