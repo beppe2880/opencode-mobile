@@ -362,6 +362,14 @@ class ChatViewModelTest {
         vm.onEvent(ChatEvent.RunningSheet(true))
         runCurrent()
         assertTrue(chat.tailReads.isEmpty())
+        // The list shows no output: it refreshes at the slow pace, not the live output's.
+        val opened = chat.runningReads
+        advanceTimeBy(6_000)
+        runCurrent()
+        assertEquals(opened, chat.runningReads)
+        advanceTimeBy(10_000)
+        runCurrent()
+        assertEquals(opened + 1, chat.runningReads)
         vm.onEvent(ChatEvent.Visible(false))
         val reads = chat.runningReads
         advanceTimeBy(20_000)
@@ -735,7 +743,8 @@ class ChatViewModelTest {
     }
 
     @Test
-    fun `chat polls running work every 15 s and every 5 s with the sheet open`() = runTest(main.testDispatcher) {
+    fun `chat polls running work every 15 s and every 5 s with live output open`() = runTest(main.testDispatcher) {
+        chat.runningCommands = listOf(RunningCommand("shell", "build", "/repo", 1, "s1"))
         val vm = vm()
         advanceUntilIdle()
         vm.onEvent(ChatEvent.Visible(true))
@@ -747,7 +756,7 @@ class ChatViewModelTest {
         advanceTimeBy(1_100)
         runCurrent()
         assertEquals(2, chat.runningReads)
-        vm.onEvent(ChatEvent.RunningSheet(true))
+        vm.onEvent(ChatEvent.ShowRunningItem(RunningGroup.Commands, "shell"))
         runCurrent()
         val opened = chat.runningReads
         advanceTimeBy(15_100)

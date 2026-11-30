@@ -513,8 +513,8 @@ class ChatViewModel(
     }
 
     /**
-     * Refreshes running work now, then while the chat is visible: often with the sheet open, so
-     * its output stays fresh, rarely otherwise, as events keep the summary current.
+     * Refreshes running work now, then while the chat is visible: often while an item's live
+     * output is open, so it stays fresh, rarely otherwise, as events keep the summary current.
      */
     private fun restartRunningPoll() {
         workPoll?.cancel()
@@ -525,7 +525,7 @@ class ChatViewModel(
                 while (true) {
                     // Offline or unreachable a refresh only fails; reconnecting refreshes anyway.
                     if (events.connection.value == ConnectionState.Connected) refreshRunning()
-                    val outputShown = currentState.workOpen || currentState.runningPanel?.item != null
+                    val outputShown = currentState.runningPanel?.item != null
                     delay(if (outputShown) RUNNING_SHEET_POLL_MS else RUNNING_POLL_MS)
                 }
             }
