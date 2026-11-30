@@ -16,20 +16,22 @@ import org.koin.core.component.inject
 class NotificationReplyReceiver : BroadcastReceiver(), KoinComponent {
 
     private val chat: ChatRepository by inject()
-    private val notifier: AndroidMonitorNotifier by inject()
+    private val notifier: MonitorNotifier by inject()
 
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != ACTION_REPLY) return
         val sessionId = intent.getStringExtra(EXTRA_SESSION_ID) ?: return
+        val sessionTitle = intent.getStringExtra(EXTRA_SESSION_TITLE)
         val result = RemoteInput.getResultsFromIntent(intent)
         val text = result?.getCharSequence(KEY_REPLY)?.toString()?.trim().orEmpty()
         if (text.isEmpty()) return
-        notifier.cancelFinished(sessionId)
         val goAsync = goAsync()
         get<CoroutineScope>(AppScope).launch {
             try {
-                chat.prompt(sessionId, text)
-                    .onFailure { notifier.showReplyFailed(sessionId) }
+                // A notification action lets the app start the foreground service, so the next
+                // run is followed even though the monitor stopped while the app was hidden.
+                NotificationActions(chat, notifier) { SessionMonitorService.start(context) }
+                    .reply(sessionId, sessionTitle, text)
             } finally {
                 goAsync.finish()
             }
@@ -39,6 +41,7 @@ class NotificationReplyReceiver : BroadcastReceiver(), KoinComponent {
     companion object {
         const val ACTION_REPLY = "io.github.beppe2880.opencodemobile.action.REPLY_FINISHED"
         const val EXTRA_SESSION_ID = "session_id"
+        const val EXTRA_SESSION_TITLE = "session_title"
         const val KEY_REPLY = "reply_text"
     }
 }

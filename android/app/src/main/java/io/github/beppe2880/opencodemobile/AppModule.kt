@@ -8,6 +8,7 @@ import io.github.beppe2880.opencodemobile.core.data.stt.BackgroundRecording
 import io.github.beppe2880.opencodemobile.feature.settings.AppInfo
 import io.github.beppe2880.opencodemobile.feature.settings.update.UpdateTarget
 import io.github.beppe2880.opencodemobile.notifications.AndroidMonitorNotifier
+import io.github.beppe2880.opencodemobile.notifications.MonitorNotifier
 import io.github.beppe2880.opencodemobile.notifications.SessionMonitor
 import io.github.beppe2880.opencodemobile.notifications.SessionMonitorService
 import io.github.beppe2880.opencodemobile.share.ShareMenuSwitch
@@ -30,6 +31,7 @@ val appModule = module {
     )
 
     single { AndroidMonitorNotifier(androidContext()) }
+    single<MonitorNotifier> { get<AndroidMonitorNotifier>() }
     single<BackgroundRecording> { VoiceRecordingService.recording(androidContext()) }
     // Whether a screen of the app is shown.
     single(AppVisible) {

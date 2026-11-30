@@ -28,6 +28,8 @@
     <string name="notif_reply_hint">اكتب ردك</string>
     <string name="notif_attention_public">جلسة بانتظار ردك</string>
     <string name="notif_reply_failed">تعذّر إرسال الرد. افتح الجلسة للرد.</string>
+    <string name="notif_reply_sent">تم إرسال الرد</string>
+    <string name="notif_question_more">%1$s\nافتح التطبيق لعرض الخيارات الأخرى (%2$d).</string>
     <string name="notif_intro_title">تلقَّ إشعارات بشأن جلساتك</string>
     <string name="notif_intro_text">أثناء تشغيل جلسة، يبقى التطبيق متصلًا بخادمك في الخلفية ليُعلمك عندما يحتاج الوكيل إلى إذن أو إجابة، وعندما ينتهي. يمكنك السماح بتعديل أو رفضه مباشرةً من الإشعار.\n\nتأتي الإشعارات مباشرةً من خادمك دون أي خدمة أخرى بينهما. يمكنك إيقافها في أي وقت من الإعدادات.</string>
     <string name="notif_intro_allow">السماح</string>

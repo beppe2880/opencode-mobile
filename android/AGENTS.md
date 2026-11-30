@@ -148,19 +148,36 @@ in `feat/notification-reply`, PR #300).
 
 Buttons are intentionally limited to single-field forms: mixing options from multiple fields
 in one notification is rejected by the server, and Android shows at most 3 expanded actions.
+Only the first three options get buttons; when there are more, the notification text says to
+open the app for the rest (`notif_question_more`) instead of silently dropping them.
 
 ### `FormAnswerReceiver` — always send `FormAnswer.Text`
 
 `FormAnswerReceiver.onReceive` must send the option value as `FormAnswer.Text` regardless of
 its content. Do **not** type-detect with `toDoubleOrNull()` / `toBooleanStrictOrNull()`: a
 server-side numeric or boolean string (e.g. `"1"`, `"true"`) would be mis-encoded as a
-Number/Bool and rejected by the server for a `string`-typed field.
+Number/Bool and rejected by the server for a `string`-typed field. The receiver also reads the
+pending form and sends `form.reply(form.initialAnswers() + answer)`, so preset answers of
+hidden fields are included and fields hidden by conditions are dropped.
+
+### Receivers restart the monitor and update the notification
+
+A notification action counts as user interaction, so `NotificationReplyReceiver`,
+`FormAnswerReceiver` and `PermissionActionReceiver` call `SessionMonitorService.start(context)`
+after a successful answer. Without it the monitor has already stopped while the app was hidden
+and the resumed run is never followed (no "running" or "Finished" notification).
+
+The inline reply must **update** the finished notification (`MonitorNotifier.replySent`) instead
+of cancelling it at the start: Android keeps a direct-reply notification visible with the sent
+text until it is replaced (`setOnlyAlertOnce(true)` avoids a second alert).
 
 ### Receiver unit tests
 
-Every new `BroadcastReceiver` in `notifications/` needs at least one unit test in
-`:app` (`src/test/java/.../notifications/`) covering the happy path and the failure path
-(`showReplyFailed` posted on error). See `PermissionActionReceiver` tests for the pattern.
+Every new `BroadcastReceiver` in `notifications/` needs unit tests in `:app`
+(`src/test/java/.../notifications/`) covering the happy path and the failure path
+(`showReplyFailed` posted on error, monitor not restarted). The Android plumbing stays in
+`onReceive`; the behaviour lives in `NotificationActions`, which takes a fake
+`ChatRepository` and `MonitorNotifier`. See `NotificationActionsTest` for the pattern.
 
 ### Tips & new features card
 

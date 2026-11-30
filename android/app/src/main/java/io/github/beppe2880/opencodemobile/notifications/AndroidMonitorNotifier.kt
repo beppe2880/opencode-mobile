@@ -91,8 +91,14 @@ class AndroidMonitorNotifier(private val context: Context) : MonitorNotifier {
         // is rejected by the server, so other forms keep opening the chat.
         val choice = form.fields.singleOrNull() as? FormField.Text
         if (choice != null && choice.options.isNotEmpty()) {
-            choice.options.forEach { option ->
+            // Android shows at most three actions; a fourth option would be unreachable.
+            val visible = choice.options.take(MAX_ACTIONS)
+            visible.forEach { option ->
                 builder.addAction(formAnswer(form, choice.key, option))
+            }
+            val hidden = choice.options.size - visible.size
+            if (hidden > 0) {
+                builder.setContentText(context.getString(R.string.notif_question_more, text, hidden))
             }
         }
 
@@ -115,15 +121,32 @@ class AndroidMonitorNotifier(private val context: Context) : MonitorNotifier {
             .setContentText(text)
             .setCategory(NotificationCompat.CATEGORY_STATUS)
             .setAutoCancel(true)
+            // The inline reply replaces this notification instead of posting it again.
+            .setOnlyAlertOnce(true)
             .setContentIntent(openSession(sessionId))
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .setPublicVersion(publicVersion(CHANNEL_FINISHED, text))
-            .addAction(replyFinished(sessionId))
+            .addAction(replyFinished(sessionId, title))
             .build()
         post(sessionId, FINISHED_ID, notification)
     }
 
     override fun cancelFinished(sessionId: String) = manager.cancel(sessionId, FINISHED_ID)
+
+    override fun replySent(sessionId: String, sessionTitle: String?) {
+        val text = context.getString(R.string.notif_reply_sent)
+        val notification = NotificationCompat.Builder(context, CHANNEL_FINISHED)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(titleOf(sessionTitle))
+            .setContentText(text)
+            .setCategory(NotificationCompat.CATEGORY_STATUS)
+            .setAutoCancel(true)
+            .setContentIntent(openSession(sessionId))
+            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+            .setPublicVersion(publicVersion(CHANNEL_FINISHED, text))
+            .build()
+        post(sessionId, FINISHED_ID, notification)
+    }
 
     private fun attention(sessionTitle: String, text: String, sessionId: String) =
         NotificationCompat.Builder(context, CHANNEL_ATTENTION)
@@ -183,10 +206,11 @@ class AndroidMonitorNotifier(private val context: Context) : MonitorNotifier {
     }
 
     /** Inline reply of the next prompt of a finished session, from its notification. */
-    private fun replyFinished(sessionId: String): NotificationCompat.Action {
+    private fun replyFinished(sessionId: String, sessionTitle: String): NotificationCompat.Action {
         val intent = Intent(context, NotificationReplyReceiver::class.java)
             .setAction(NotificationReplyReceiver.ACTION_REPLY)
             .putExtra(NotificationReplyReceiver.EXTRA_SESSION_ID, sessionId)
+            .putExtra(NotificationReplyReceiver.EXTRA_SESSION_TITLE, sessionTitle)
         val pending = PendingIntent.getBroadcast(
             context,
             sessionId.hashCode(),
@@ -231,7 +255,7 @@ class AndroidMonitorNotifier(private val context: Context) : MonitorNotifier {
         if (manager.areNotificationsEnabled()) manager.notify(tag, id, notification)
     }
 
-    fun showReplyFailed(requestId: String) {
+    override fun showReplyFailed(requestId: String) {
         val notification = NotificationCompat.Builder(context, CHANNEL_ATTENTION)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(context.getString(R.string.app_name))
@@ -246,6 +270,8 @@ class AndroidMonitorNotifier(private val context: Context) : MonitorNotifier {
         const val ONGOING_ID = 1
         private const val ATTENTION_ID = 2
         private const val FINISHED_ID = 3
+        /** Android shows at most three expanded actions; more are unreachable. */
+        private const val MAX_ACTIONS = 3
         private const val CHANNEL_RUNNING = "running"
         private const val CHANNEL_ATTENTION = "attention"
         private const val CHANNEL_FINISHED = "finished"
