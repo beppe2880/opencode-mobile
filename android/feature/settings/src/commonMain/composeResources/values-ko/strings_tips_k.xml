@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_k_notification_reply_title">알림에서 답장하고 응답하기</string>
+    <string name="tips_k_notification_reply_body">세션이 끝나면 알림의 답장을 탭해 앱을 열지 않고 다음 프롬프트를 보낼 수 있습니다. 단일 선택 질문은 선택지를 버튼으로 보여 주며, 하나를 탭해 응답할 수 있습니다. 그 밖의 질문은 여전히 채팅을 엽니다.</string>
+    <string name="tips_k_notification_reply_demo">완료된 세션은 알림의 답장으로 다음 프롬프트를 받고, 이어서 질문의 선택지 중 하나를 탭해 응답합니다.</string>
+    <string name="tips_k_notification_reply_session">로그인 버그 수정</string>
+    <string name="tips_k_notification_finished">완료됨</string>
+    <string name="tips_k_notification_reply">답장</string>
+    <string name="tips_k_notification_reply_hint">답장을 입력하세요</string>
+    <string name="tips_k_notification_reply_prompt">이제 이에 대한 테스트를 추가해</string>
+    <string name="tips_k_notification_reply_sent">답장을 보냈습니다</string>
+    <string name="tips_k_notification_question_session">캐시 추가</string>
+    <string name="tips_k_notification_question">질문: 어떤 데이터베이스?</string>
+</resources>

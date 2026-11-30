@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_k_notification_reply_title">Отвечайте и выбирайте из уведомлений</string>
+    <string name="tips_k_notification_reply_body">Когда сессия завершается, нажмите «Ответить» в её уведомлении, чтобы отправить следующий промпт, не открывая приложение. Вопрос с одним вариантом выбора показывает варианты как кнопки: нажмите один, чтобы ответить. Остальные вопросы по-прежнему открывают чат.</string>
+    <string name="tips_k_notification_reply_demo">Завершённая сессия получает следующий промпт через «Ответить» в уведомлении; затем на вопрос отвечают, нажав один из его вариантов.</string>
+    <string name="tips_k_notification_reply_session">Исправить баг входа</string>
+    <string name="tips_k_notification_finished">Завершена</string>
+    <string name="tips_k_notification_reply">Ответить</string>
+    <string name="tips_k_notification_reply_hint">Введите ответ</string>
+    <string name="tips_k_notification_reply_prompt">Теперь добавь для этого тест</string>
+    <string name="tips_k_notification_reply_sent">Ответ отправлен</string>
+    <string name="tips_k_notification_question_session">Добавить кэш</string>
+    <string name="tips_k_notification_question">Вопрос: какая база данных?</string>
+</resources>

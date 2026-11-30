@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_k_notification_reply_title">الرد والإجابة من الإشعارات</string>
+    <string name="tips_k_notification_reply_body">عند انتهاء جلسة، اضغط «رد» في إشعارها لإرسال المطالبة التالية دون فتح التطبيق. يعرض السؤال ذو الخيار الواحد خياراته كأزرار: اضغط أحدها للإجابة. الأسئلة الأخرى ما تزال تفتح المحادثة.</string>
+    <string name="tips_k_notification_reply_demo">تحصل الجلسة المنتهية على مطالبتها التالية من «رد» في إشعارها؛ ثم يُجاب عن سؤال بالضغط على أحد خياراته.</string>
+    <string name="tips_k_notification_reply_session">إصلاح خطأ تسجيل الدخول</string>
+    <string name="tips_k_notification_finished">انتهت</string>
+    <string name="tips_k_notification_reply">رد</string>
+    <string name="tips_k_notification_reply_hint">اكتب ردك</string>
+    <string name="tips_k_notification_reply_prompt">أضف الآن اختبارًا لذلك</string>
+    <string name="tips_k_notification_reply_sent">تم إرسال الرد</string>
+    <string name="tips_k_notification_question_session">إضافة ذاكرة تخزين مؤقت</string>
+    <string name="tips_k_notification_question">سؤال: أي قاعدة بيانات؟</string>
+</resources>

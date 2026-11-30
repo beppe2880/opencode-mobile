@@ -74,7 +74,7 @@ import kotlin.math.roundToInt
 // ---- Notifications ----
 
 @Composable
-private fun FNotification(app: String, title: String, text: String, modifier: Modifier = Modifier, actions: @Composable () -> Unit = {}) {
+internal fun FNotification(app: String, title: String, text: String, modifier: Modifier = Modifier, actions: @Composable () -> Unit = {}) {
     val c = OcTheme.colors
     Column(
         modifier
