@@ -14,7 +14,7 @@ import org.koin.core.component.inject
 
 /**
  * Handles form answer actions from notifications.
- *
+ * 
  * This receiver is triggered when a user taps on a form option button in a notification.
  * It extracts the form ID and selected answer, then calls [ChatRepository.replyForm].
  */
@@ -34,10 +34,7 @@ class FormAnswerReceiver : BroadcastReceiver(), KoinComponent {
         val result = goAsync()
         get<CoroutineScope>(AppScope).launch {
             try {
-                val formAnswer = when {
                 val formAnswer = FormAnswer.Text(answerValue)
-                    else -> FormAnswer.Text(answerValue)
-                }
                 chat.replyForm(sessionId, formId, mapOf(fieldKey to formAnswer))
                     .onFailure { notifier.showReplyFailed(formId) }
             } finally {
