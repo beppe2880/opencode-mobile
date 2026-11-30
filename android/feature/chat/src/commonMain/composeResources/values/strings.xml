@@ -225,16 +225,10 @@
     </plurals>
     <string name="chat_running_unassigned_hint">These commands have no known session owner.</string>
     <string name="chat_running_no_output">No output yet</string>
-    <string name="chat_running_elapsed">Elapsed: %1$s</string>
     <string name="chat_running_refresh">Refresh running work</string>
     <string name="chat_running_stop_title">Stop this command?</string>
     <string name="chat_running_stop_message">%1$s\n\nThe command is ended and its output is no longer available.</string>
-    <string name="chat_running_subagents">Subagents</string>
-    <string name="chat_running_commands">Commands</string>
     <string name="chat_running_stop_all">Stop all</string>
-    <string name="chat_running_stop_all_commands">Stop all commands</string>
-    <string name="chat_running_stop_all_agents">Stop all subagents</string>
-    <string name="chat_running_stop_agent_description">Stop subagent %1$s</string>
     <plurals name="chat_running_stop_all_commands_title">
         <item quantity="one">Stop %1$d command?</item>
         <item quantity="other">Stop %1$d commands?</item>

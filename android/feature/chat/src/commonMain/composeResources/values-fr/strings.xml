@@ -225,16 +225,10 @@
     </plurals>
     <string name="chat_running_unassigned_hint">Ces commandes n'ont pas de propriétaire de session connu.</string>
     <string name="chat_running_no_output">Aucune sortie pour le moment</string>
-    <string name="chat_running_elapsed">Écoulé : %1$s</string>
     <string name="chat_running_refresh">Actualiser les tâches en cours</string>
     <string name="chat_running_stop_title">Arrêter cette commande ?</string>
     <string name="chat_running_stop_message">%1$s\n\nLa commande est arrêtée et sa sortie n’est plus disponible.</string>
-    <string name="chat_running_subagents">Sous-agents</string>
-    <string name="chat_running_commands">Commandes</string>
     <string name="chat_running_stop_all">Tout arrêter</string>
-    <string name="chat_running_stop_all_commands">Arrêter toutes les commandes</string>
-    <string name="chat_running_stop_all_agents">Arrêter tous les sous-agents</string>
-    <string name="chat_running_stop_agent_description">Arrêter le sous-agent %1$s</string>
     <plurals name="chat_running_stop_all_commands_title">
         <item quantity="one">Arrêter %1$d commande ?</item>
         <item quantity="other">Arrêter %1$d commandes ?</item>

@@ -225,16 +225,10 @@
     </plurals>
     <string name="chat_running_unassigned_hint">Für diese Befehle ist kein Sitzungsbesitzer bekannt.</string>
     <string name="chat_running_no_output">Noch keine Ausgabe</string>
-    <string name="chat_running_elapsed">Verstrichen: %1$s</string>
     <string name="chat_running_refresh">Laufende Vorgänge aktualisieren</string>
     <string name="chat_running_stop_title">Diesen Befehl beenden?</string>
     <string name="chat_running_stop_message">%1$s\n\nDer Befehl wird beendet und seine Ausgabe ist nicht mehr verfügbar.</string>
-    <string name="chat_running_subagents">Subagenten</string>
-    <string name="chat_running_commands">Befehle</string>
     <string name="chat_running_stop_all">Alle beenden</string>
-    <string name="chat_running_stop_all_commands">Alle Befehle beenden</string>
-    <string name="chat_running_stop_all_agents">Alle Subagenten beenden</string>
-    <string name="chat_running_stop_agent_description">Subagent %1$s beenden</string>
     <plurals name="chat_running_stop_all_commands_title">
         <item quantity="one">%1$d Befehl beenden?</item>
         <item quantity="other">%1$d Befehle beenden?</item>

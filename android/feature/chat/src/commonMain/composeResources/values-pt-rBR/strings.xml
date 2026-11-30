@@ -225,16 +225,10 @@
     </plurals>
     <string name="chat_running_unassigned_hint">Esses comandos não têm um proprietário de sessão conhecido.</string>
     <string name="chat_running_no_output">Ainda sem saída</string>
-    <string name="chat_running_elapsed">Decorrido: %1$s</string>
     <string name="chat_running_refresh">Atualizar trabalho em execução</string>
     <string name="chat_running_stop_title">Parar este comando?</string>
     <string name="chat_running_stop_message">%1$s\n\nO comando é encerrado e sua saída não está mais disponível.</string>
-    <string name="chat_running_subagents">Subagentes</string>
-    <string name="chat_running_commands">Comandos</string>
     <string name="chat_running_stop_all">Parar tudo</string>
-    <string name="chat_running_stop_all_commands">Parar todos os comandos</string>
-    <string name="chat_running_stop_all_agents">Parar todos os subagentes</string>
-    <string name="chat_running_stop_agent_description">Parar subagente %1$s</string>
     <plurals name="chat_running_stop_all_commands_title">
         <item quantity="one">Parar %1$d comando?</item>
         <item quantity="other">Parar %1$d comandos?</item>

@@ -273,16 +273,10 @@
     </plurals>
     <string name="chat_running_unassigned_hint">هذه الأوامر ليس لها مالك جلسة معروف.</string>
     <string name="chat_running_no_output">لا يوجد خرج بعد</string>
-    <string name="chat_running_elapsed">المدة المنقضية: %1$s</string>
     <string name="chat_running_refresh">تحديث الأعمال قيد التشغيل</string>
     <string name="chat_running_stop_title">هل تريد إيقاف هذا الأمر؟</string>
     <string name="chat_running_stop_message">%1$s\n\nسيتم إنهاء الأمر ولن يكون خرجه متاحاً بعد الآن.</string>
-    <string name="chat_running_subagents">الوكلاء الفرعيون</string>
-    <string name="chat_running_commands">الأوامر</string>
     <string name="chat_running_stop_all">إيقاف الكل</string>
-    <string name="chat_running_stop_all_commands">إيقاف كل الأوامر</string>
-    <string name="chat_running_stop_all_agents">إيقاف كل الوكلاء الفرعيين</string>
-    <string name="chat_running_stop_agent_description">إيقاف الوكيل الفرعي %1$s</string>
     <plurals name="chat_running_stop_all_commands_title">
         <item quantity="zero">إيقاف %1$d أمر؟</item>
         <item quantity="one">إيقاف أمر واحد (%1$d)؟</item>

@@ -249,16 +249,10 @@
     </plurals>
     <string name="chat_running_unassigned_hint">Для этих команд не известен владелец сеанса.</string>
     <string name="chat_running_no_output">Вывода пока нет</string>
-    <string name="chat_running_elapsed">Прошло: %1$s</string>
     <string name="chat_running_refresh">Обновить выполняемые задачи</string>
     <string name="chat_running_stop_title">Остановить эту команду?</string>
     <string name="chat_running_stop_message">%1$s\n\nКоманда завершается, и её вывод больше не доступен.</string>
-    <string name="chat_running_subagents">Субагенты</string>
-    <string name="chat_running_commands">Команды</string>
     <string name="chat_running_stop_all">Остановить все</string>
-    <string name="chat_running_stop_all_commands">Остановить все команды</string>
-    <string name="chat_running_stop_all_agents">Остановить всех субагентов</string>
-    <string name="chat_running_stop_agent_description">Остановить субагента %1$s</string>
     <plurals name="chat_running_stop_all_commands_title">
         <item quantity="one">Остановить %1$d команду?</item>
         <item quantity="few">Остановить %1$d команды?</item>
