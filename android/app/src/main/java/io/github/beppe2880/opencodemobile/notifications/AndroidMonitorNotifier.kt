@@ -12,6 +12,8 @@ import androidx.core.app.RemoteInput
 import io.github.beppe2880.opencodemobile.MainActivity
 import io.github.beppe2880.opencodemobile.R
 import io.github.beppe2880.opencodemobile.core.domain.Form
+import io.github.beppe2880.opencodemobile.core.domain.FormField
+import io.github.beppe2880.opencodemobile.core.domain.FormOption
 import io.github.beppe2880.opencodemobile.core.domain.PermissionDecision
 import io.github.beppe2880.opencodemobile.core.domain.PermissionRequest
 import io.github.beppe2880.opencodemobile.core.domain.SessionOutcome
@@ -82,7 +84,18 @@ class AndroidMonitorNotifier(private val context: Context) : MonitorNotifier {
 
     override fun question(sessionTitle: String, form: Form) {
         val text = context.getString(R.string.notif_question_text, form.title)
-        post(form.id, ATTENTION_ID, attention(sessionTitle, text, form.sessionId).build())
+        val builder = attention(sessionTitle, text, form.sessionId)
+
+        // Add action buttons for single-choice form fields
+        form.fields.forEach { field ->
+            if (field is FormField.Text && field.options.isNotEmpty() && !field.custom) {
+                field.options.forEach { option ->
+                    builder.addAction(formAnswer(form, field.key, option))
+                }
+            }
+        }
+
+        post(form.id, ATTENTION_ID, builder.build())
     }
 
     override fun cancelAttention(id: String) = manager.cancel(id, ATTENTION_ID)
@@ -145,6 +158,25 @@ class AndroidMonitorNotifier(private val context: Context) : MonitorNotifier {
         )
         return NotificationCompat.Action.Builder(null, context.getString(label), pending)
             // Answering from the lock screen needs the device unlocked first.
+            .setAuthenticationRequired(true)
+            .build()
+    }
+
+    /** Action button for one option of a single-choice [Form] field; taps answer that option. */
+    private fun formAnswer(form: Form, fieldKey: String, option: FormOption): NotificationCompat.Action {
+        val intent = Intent(context, FormAnswerReceiver::class.java)
+            .setAction(FormAnswerReceiver.ACTION_FORM_ANSWER)
+            .putExtra(FormAnswerReceiver.EXTRA_SESSION_ID, form.sessionId)
+            .putExtra(FormAnswerReceiver.EXTRA_FORM_ID, form.id)
+            .putExtra(FormAnswerReceiver.EXTRA_FIELD_KEY, fieldKey)
+            .putExtra(FormAnswerReceiver.EXTRA_ANSWER_VALUE, option.value)
+        val pending = PendingIntent.getBroadcast(
+            context,
+            (form.id + fieldKey + option.value).hashCode(),
+            intent,
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        return NotificationCompat.Action.Builder(null, option.label, pending)
             .setAuthenticationRequired(true)
             .build()
     }
