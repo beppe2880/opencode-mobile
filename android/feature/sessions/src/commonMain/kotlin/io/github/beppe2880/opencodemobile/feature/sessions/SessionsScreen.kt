@@ -212,6 +212,7 @@ import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_re
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_rename_title
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_save
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_search
+import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_search_close
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_selected_count
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_selection_actions
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_selection_close
@@ -510,7 +511,7 @@ private fun SessionsTopBar(
             }
             OcIconButton(
                 icon = if (closeEmptySearch) Icons.Outlined.Close else Icons.Outlined.Search,
-                contentDescription = if (closeEmptySearch) stringResource(UiRes.string.oc_close) else stringResource(Res.string.sessions_search),
+                contentDescription = stringResource(if (closeEmptySearch) Res.string.sessions_search_close else Res.string.sessions_search),
                 onClick = onSearch,
                 modifier = Modifier.testTag("sessions_search_button"),
             )

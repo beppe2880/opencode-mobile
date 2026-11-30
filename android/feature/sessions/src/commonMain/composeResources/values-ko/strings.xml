@@ -2,6 +2,7 @@
 <resources>
     <string name="sessions_title_fallback">세션</string>
     <string name="sessions_search">세션 검색</string>
+    <string name="sessions_search_close">검색 닫기</string>
     <string name="sessions_all_projects">모든 프로젝트</string>
     <string name="sessions_settings">설정</string>
     <string name="sessions_new">새 세션</string>

@@ -2,6 +2,7 @@
 <resources>
     <string name="sessions_title_fallback">セッション</string>
     <string name="sessions_search">セッションを検索</string>
+    <string name="sessions_search_close">検索を閉じる</string>
     <string name="sessions_all_projects">すべてのプロジェクト</string>
     <string name="sessions_settings">設定</string>
     <string name="sessions_new">新しいセッション</string>

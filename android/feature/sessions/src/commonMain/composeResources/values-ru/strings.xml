@@ -2,6 +2,7 @@
 <resources>
     <string name="sessions_title_fallback">Сессии</string>
     <string name="sessions_search">Поиск сессий</string>
+    <string name="sessions_search_close">Закрыть поиск</string>
     <string name="sessions_all_projects">Все проекты</string>
     <string name="sessions_settings">Настройки</string>
     <string name="sessions_new">Новая сессия</string>
