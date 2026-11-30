@@ -86,9 +86,10 @@ class AndroidMonitorNotifier(private val context: Context) : MonitorNotifier {
         val text = context.getString(R.string.notif_question_text, form.title)
         val builder = attention(sessionTitle, text, form.sessionId)
 
-        // Add action buttons for single-choice form fields
+        // Add action buttons for single-choice form fields.
+        // custom fields still carry options that can be answered from the notification.
         form.fields.forEach { field ->
-            if (field is FormField.Text && field.options.isNotEmpty() && !field.custom) {
+            if (field is FormField.Text && field.options.isNotEmpty()) {
                 field.options.forEach { option ->
                     builder.addAction(formAnswer(form, field.key, option))
                 }
