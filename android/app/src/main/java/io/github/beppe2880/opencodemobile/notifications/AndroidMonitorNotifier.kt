@@ -86,13 +86,13 @@ class AndroidMonitorNotifier(private val context: Context) : MonitorNotifier {
         val text = context.getString(R.string.notif_question_text, form.title)
         val builder = attention(sessionTitle, text, form.sessionId)
 
-        // Add action buttons for single-choice form fields.
-        // custom fields still carry options that can be answered from the notification.
-        form.fields.forEach { field ->
-            if (field is FormField.Text && field.options.isNotEmpty()) {
-                field.options.forEach { option ->
-                    builder.addAction(formAnswer(form, field.key, option))
-                }
+        // Answer buttons only make sense for a single single-choice question: with several
+        // fields the options would be mixed in one notification and answering one field alone
+        // is rejected by the server, so other forms keep opening the chat.
+        val choice = form.fields.singleOrNull() as? FormField.Text
+        if (choice != null && choice.options.isNotEmpty()) {
+            choice.options.forEach { option ->
+                builder.addAction(formAnswer(form, choice.key, option))
             }
         }
 
