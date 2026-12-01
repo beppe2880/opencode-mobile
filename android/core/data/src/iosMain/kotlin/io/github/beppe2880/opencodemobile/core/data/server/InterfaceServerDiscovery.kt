@@ -28,14 +28,19 @@ import platform.posix.sockaddr_in
  */
 internal class InterfaceServerDiscovery(
     private val scanner: LanScanner = LanScanner(),
-) : ServerDiscovery {
+) : ServerDiscovery, LocalNetworks {
 
-    override fun discover(): Flow<String> = flow { emitAll(scanner.scan(localHosts())) }
+    override fun discover(): Flow<String> = flow {
+        emitAll(scanner.scan(interfaces().flatMap { (ip, prefix) -> LanScanner.subnetHosts(ip, prefix) }.distinct()))
+    }
 
-    private fun localHosts(): List<String> = memScoped {
+    override fun subnets(): List<LocalSubnet> = interfaces().map { (ip, prefix) -> LocalSubnet.of(ip, prefix) }.distinct()
+
+    /** Address (network order) and prefix length of every IPv4 Wi-Fi or Ethernet interface. */
+    private fun interfaces(): List<Pair<ByteArray, Int>> = memScoped {
         val list = alloc<CPointerVar<ifaddrs>>()
         if (getifaddrs(list.ptr) != 0) return@memScoped emptyList()
-        val hosts = mutableListOf<String>()
+        val found = mutableListOf<Pair<ByteArray, Int>>()
         try {
             var current = list.value
             while (current != null) {
@@ -49,14 +54,14 @@ internal class InterfaceServerDiscovery(
                 ) {
                     val ip = address.reinterpret<sockaddr_in>().pointed.sin_addr.s_addr
                     val mask = netmask.reinterpret<sockaddr_in>().pointed.sin_addr.s_addr
-                    hosts += LanScanner.subnetHosts(ip.networkBytes(), mask.networkBytes().prefixLength())
+                    found += ip.networkBytes() to mask.networkBytes().prefixLength()
                 }
                 current = entry.ifa_next
             }
         } finally {
             freeifaddrs(list.value)
         }
-        hosts.distinct()
+        found
     }
 
     /** `in_addr_t` holds the address in network byte order; on little-endian iOS the first byte is the lowest. */

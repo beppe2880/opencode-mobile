@@ -6,6 +6,8 @@
     <string name="settings_active">사용 중</string>
     <string name="settings_password">비밀번호</string>
     <string name="settings_paired">페어링됨</string>
+    <string name="settings_route_local">로컬</string>
+    <string name="settings_route_remote">원격 (OpenTunnel)</string>
     <string name="settings_server_actions">서버 작업</string>
     <string name="settings_rename">이름 변경</string>
     <string name="settings_remove">제거</string>

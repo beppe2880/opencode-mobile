@@ -2,6 +2,7 @@ package io.github.beppe2880.opencodemobile.core.data.events
 
 import io.github.beppe2880.opencodemobile.core.data.OpenCodeClients
 import io.github.beppe2880.opencodemobile.core.data.cache.ListCache
+import io.github.beppe2880.opencodemobile.core.data.server.ServerRoutes
 import io.github.beppe2880.opencodemobile.core.domain.ConnectionState
 import io.github.beppe2880.opencodemobile.core.domain.EventRepository
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
@@ -14,19 +15,24 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.shareIn
+import kotlinx.coroutines.launch
 import kotlin.random.Random
 
 /**
@@ -38,6 +44,11 @@ import kotlin.random.Random
  * its secret changes (or the stream restarts, for example when the app returns to the foreground).
  * A session deleted elsewhere also leaves the server's saved session lists, so it does not come
  * back from [lists] at the next start.
+ *
+ * The server's address follows [routes]: checked when the stream starts, after each failure and
+ * a few times after the network changes ([networkRecheckMillis]); a new address restarts the
+ * stream on it. Each connection refreshes
+ * the server's known addresses from `/api/info`.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class SseEventRepository(
@@ -50,6 +61,9 @@ internal class SseEventRepository(
     stopTimeoutMillis: Long = 5_000,
     private val readTimeoutMillis: Long = OpenCodeClient.STREAM_READ_TIMEOUT_MILLIS,
     private val lists: ListCache = ListCache.None,
+    private val routes: ServerRoutes = ServerRoutes.None,
+    /** When to check the routes after a network change, in milliseconds since the change. */
+    private val networkRecheckMillis: List<Long> = NETWORK_RECHECK_MILLIS,
 ) : EventRepository {
 
     private val _connection = MutableStateFlow(ConnectionState.Disconnected)
@@ -73,13 +87,37 @@ internal class SseEventRepository(
         // The gate collapses several network changes during one wait into the latest state.
         val gate = NetworkGate(network)
         gate.start(this)
+        // A switch of address restarts this stream (see sameConnection), so the result is not needed here.
+        launch {
+            routes.reroute(server.id)
+            network.connected.drop(1).filter { it }.collectLatest {
+                // A network can report before its routes work (Wi-Fi just joined): check a few
+                // times while it settles. A switch restarts this stream, which ends the checks.
+                var waited = 0L
+                for (at in networkRecheckMillis) {
+                    delay(at - waited)
+                    waited = at
+                    routes.reroute(server.id)
+                }
+            }
+        }
         var attempt = 0
+        var refreshed = false
         try {
             while (true) {
                 gate.waitToAttempt()
                 _connection.value = if (attempt == 0) ConnectionState.Connecting else ConnectionState.Reconnecting
+                var opened = false
                 val failure = try {
-                    connectOnce(server, onOpen = { attempt = 0 }).collect { send(it) }
+                    connectOnce(server, onOpen = {
+                        opened = true
+                        attempt = 0
+                        // Once per stream: a server that keeps dropping it must not get a request each time.
+                        if (!refreshed) {
+                            refreshed = true
+                            launch { routes.refresh(server.id) }
+                        }
+                    }).collect { send(it) }
                     null
                 } catch (e: CancellationException) {
                     throw e
@@ -92,6 +130,8 @@ internal class SseEventRepository(
                 }
                 // Any other failure, or the server closing the stream, schedules the next attempt.
                 _connection.value = ConnectionState.Reconnecting
+                // A stream that opened proves the route works; only a failed connection looks for another.
+                if (!opened && gate.online && routes.reroute(server.id)) awaitCancellation()
                 gate.waitAfterFailure(backoff.delayMillis(attempt++))
             }
         } finally {
@@ -116,6 +156,10 @@ internal class SseEventRepository(
 
     private fun sameConnection(a: ServerProfile?, b: ServerProfile?): Boolean =
         a?.id == b?.id && a?.baseUrl == b?.baseUrl && a?.secret == b?.secret
+
+    private companion object {
+        val NETWORK_RECHECK_MILLIS = listOf(500L, 2_000L, 5_000L, 10_000L, 30_000L)
+    }
 }
 
 /**

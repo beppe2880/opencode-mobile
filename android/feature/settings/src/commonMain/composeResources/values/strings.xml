@@ -6,6 +6,10 @@
     <string name="settings_active">Active</string>
     <string name="settings_password">Password</string>
     <string name="settings_paired">Paired</string>
+    <!-- How the server is reached now: directly, on the local network or a VPN. -->
+    <string name="settings_route_local">Local</string>
+    <!-- How the server is reached now: from anywhere through OpenTunnel (a product name). -->
+    <string name="settings_route_remote">Remote (OpenTunnel)</string>
     <string name="settings_server_actions">Server actions</string>
     <string name="settings_rename">Rename</string>
     <string name="settings_remove">Remove</string>

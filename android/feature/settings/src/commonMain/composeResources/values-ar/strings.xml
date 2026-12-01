@@ -6,6 +6,8 @@
     <string name="settings_active">نشط</string>
     <string name="settings_password">كلمة المرور</string>
     <string name="settings_paired">مقترن</string>
+    <string name="settings_route_local">محلي</string>
+    <string name="settings_route_remote">عن بُعد (OpenTunnel)</string>
     <string name="settings_server_actions">إجراءات الخادم</string>
     <string name="settings_rename">إعادة تسمية</string>
     <string name="settings_remove">إزالة</string>

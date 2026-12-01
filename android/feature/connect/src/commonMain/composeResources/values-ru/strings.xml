@@ -18,6 +18,7 @@
     <string name="connect_probe_needs_pairing">Сервер доступен. Код сопряжения подтвердит доступ этого устройства.</string>
     <string name="connect_hint_title">Получить QR-код сопряжения</string>
     <string name="connect_hint_body">На компьютере с OpenCode выполните %1$s и отсканируйте появившийся QR-код. Коды действуют несколько минут.</string>
+    <string name="connect_hint_remote">Чтобы подключаться к серверу откуда угодно, выполните вместо этого %1$s: приложение само переключается между локальной сетью и зашифрованным адресом OpenTunnel.</string>
     <string name="connect_saved_servers">Сохранённые серверы</string>
     <string name="connect_discovered_title">Найдены в этой сети</string>
     <string name="connect_discovering">Поиск серверов OpenCode в этой сети…</string>
