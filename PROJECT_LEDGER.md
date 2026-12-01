@@ -17,13 +17,13 @@
 
 | # | Fase | Estado | Evidencia |
 |---|---|---|---|
-| 0 | Clonado, baseline, licencia | PARTIAL | Repo clonado; `:app:assembleDebug` verde; licencia ReEnd pendiente |
+| 0 | Clonado, baseline, licencia | BLOCKED | Repo clonado; build verde; **licencia ReEnd pendiente del propietario** |
 | 1 | Auditoría y matriz de migración | DONE | Auditoría Oc*: 66 archivos, 2.961 refs; ReEnd: 136 archivos |
 | 2 | Port KMP `reend-foundation` | DONE | `:core:reend-foundation` compila; 0 imports Android/JVM en commonMain |
-| 3 | Port de 194 componentes + ReEnd Lab | PARTIAL | 194/194 catalogados; components+patterns compilan; ReEnd Lab implementado |
+| 3 | Port de 194 componentes + ReEnd Lab | DONE | 194/194 catalogados y compilados; `ReEndCatalogTest` + `tools/reend-parity.test.ts`; ReEnd Lab |
 | 4 | Shell visual, tema, ajustes, fondos | DONE | `OcTheme` delega en ReEnd; M3 mapeado; accent Yellow/Lime y Effects Full/Balanced/Minimal/Off persistidos y verificados en runtime |
 | 5 | Navegación, motion, command palette | DONE | Rutas nuevas, transiciones de página y command palette global con 8 destinos |
-| 6 | Expansión API/dominio/repositorios | PARTIAL | 29 APIs generadas; `HarnessAdminRepository`; Plugin/Usage/Experimental |
+| 6 | Expansión API/dominio/repositorios | DONE | 29 APIs generadas; `HarnessAdminRepository` para server/plugins/limits/automations/jobs/artifacts; MCP y automation controls |
 | 7 | Pantallas nuevas | DONE | Command Deck, Harness Registry, System tab, ReEnd Lab, Approval Channel |
 | 8 | Migración de pantallas existentes | DONE | Oc* puenteado a ReEnd; Connect/Sessions/Chat/Settings/Usage/Terminal/Files con nueva paleta, tipografía y backdrop |
 | 9 | Coreografía de efectos y háptica | DONE | Topografía, partículas, scanlines, clip corners, data stream; háptica conectada a botones, filas, chips, switches, permisos, palette y ReEndButton; 4 tests de háptica |
@@ -98,7 +98,7 @@ en Termux (entorno), no por los cambios de ReEnd; el resto de tests Android pasa
   - `92cc5bc` — Approval Channel.
 - APK debug por defecto: `android/app/build/outputs/apk/debug/app-debug.apk` (50 MB, 2026-12-01).
 - Demo runtime: `./gradlew :app:assembleDebug -PfakeData=true`.
-- Estado final: **plan ejecutado**. Fases 0–11 completadas salvo dos bloqueos externos:
+- Estado final: **plan ejecutado**. Fases 1–11 completadas; fase 0 bloqueada por licencia:
   1. **iOS**: no verificable en este host `linux-aarch64`; requiere macOS/Xcode.
   2. **Licencia ReEnd-Native**: el árbol original no incluye licencia; requiere confirmación
      del propietario antes de publicar binarios.
