@@ -107,8 +107,10 @@ internal class SseEventRepository(
             while (true) {
                 gate.waitToAttempt()
                 _connection.value = if (attempt == 0) ConnectionState.Connecting else ConnectionState.Reconnecting
+                var opened = false
                 val failure = try {
                     connectOnce(server, onOpen = {
+                        opened = true
                         attempt = 0
                         // Once per stream: a server that keeps dropping it must not get a request each time.
                         if (!refreshed) {
@@ -128,7 +130,8 @@ internal class SseEventRepository(
                 }
                 // Any other failure, or the server closing the stream, schedules the next attempt.
                 _connection.value = ConnectionState.Reconnecting
-                if (gate.online && routes.reroute(server.id)) awaitCancellation()
+                // A stream that opened proves the route works; only a failed connection looks for another.
+                if (!opened && gate.online && routes.reroute(server.id)) awaitCancellation()
                 gate.waitAfterFailure(backoff.delayMillis(attempt++))
             }
         } finally {

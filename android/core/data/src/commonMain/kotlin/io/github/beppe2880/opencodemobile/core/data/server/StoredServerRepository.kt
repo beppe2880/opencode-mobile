@@ -149,7 +149,8 @@ internal class StoredServerRepository(
         val server = stored.profiles.firstOrNull { it.id == serverId } ?: return false
         val subnets = localNetworks.subnets()
         val network = networkKey(subnets)
-        val candidates = (listOf(server.baseUrl) + server.addresses).distinct().filter { isRelay(it) || worthProbing(it, subnets) }
+        val candidates = (listOf(server.baseUrl) + server.addresses).distinct()
+            .filter { isRelay(it) || worthProbing(it, subnets, inUse = it == server.baseUrl) }
         if (candidates.isEmpty() || candidates == listOf(server.baseUrl)) return false
         val remembered = network?.let { server.networkRoutes[it] }?.takeIf { it in candidates }
         val credentials = BasicCredentials(server.username, server.secret)
@@ -186,7 +187,8 @@ internal class StoredServerRepository(
 
     /**
      * Probes every address at once. A [current] direct address that still answers within the
-     * full probe time is kept, so a slow but working route never flips back and forth. Otherwise
+     * full probe time is kept (unless another route is remembered for this network), so a slow
+     * but working route never flips back and forth. Otherwise
      * a direct address answering within [directGraceMillis] wins, [preferred] (the route
      * remembered for this network) first; then the relay as soon as it answers, then a slower
      * direct address. Null when none answers: the current address stays.
@@ -198,7 +200,7 @@ internal class StoredServerRepository(
         credentials: BasicCredentials,
     ): String? = coroutineScope {
         val direct = candidates.filterNot(isRelay)
-        val stay = async { current in direct && answers(current, credentials) }
+        val stay = async { preferred == current && current in direct && answers(current, credentials) }
         val usual = async { preferred != current && preferred in direct && answers(preferred, credentials) }
         val others = async { firstAnswering(direct - preferred - current, credentials) }
         val relay = async { firstAnswering(candidates.filter(isRelay), credentials) }

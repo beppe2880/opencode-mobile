@@ -40,12 +40,13 @@ internal fun interface LocalNetworks {
  * subnets, a VPN range (Tailscale), loopback (an emulator through `adb reverse`) or a hostname.
  * Other private addresses belong to networks the phone is not on, such as the server's Docker
  * bridges or a home LAN while away; probing them only adds waiting. Without Wi-Fi or Ethernet,
- * plain HTTP is never probed: the password would cross networks the user does not control.
+ * plain HTTP is never probed (the password would cross networks the user does not control),
+ * except the address in use when it is on a VPN such as Tailscale, which encrypts it.
  * Unknown networks allow all.
  */
-internal fun worthProbing(url: String, subnets: List<LocalSubnet>?): Boolean {
+internal fun worthProbing(url: String, subnets: List<LocalSubnet>?, inUse: Boolean = false): Boolean {
     if (subnets == null) return true
-    if (subnets.isEmpty() && url.startsWith("http://", ignoreCase = true)) return false
+    if (subnets.isEmpty() && url.startsWith("http://", ignoreCase = true)) return inUse && isVpnAddress(url)
     val authority = url.substringAfter("://").substringBefore('/')
     if (authority.startsWith("[")) {
         val host = authority.substring(1, authority.indexOf(']').coerceAtLeast(1)).lowercase()
@@ -59,6 +60,16 @@ internal fun worthProbing(url: String, subnets: List<LocalSubnet>?): Boolean {
         (first == 100u && second in 64u..127u) ||
         subnets.any { it.contains(address) } ||
         !isPrivate(first, second)
+}
+
+/** Tailscale addresses: the CGNAT range, its IPv6 prefix and MagicDNS names. */
+internal fun isVpnAddress(url: String): Boolean {
+    val authority = url.substringAfter("://").substringBefore('/').lowercase()
+    if (authority.startsWith("[")) return authority.startsWith("[fd7a:115c:a1e0:")
+    val host = authority.substringBefore(':')
+    if (host.endsWith(".ts.net")) return true
+    val address = LocalSubnet.parseIpv4(host) ?: return false
+    return address shr 24 == 100u && ((address shr 16) and 0xFFu) in 64u..127u
 }
 
 private fun isPrivate(first: UInt, second: UInt): Boolean =

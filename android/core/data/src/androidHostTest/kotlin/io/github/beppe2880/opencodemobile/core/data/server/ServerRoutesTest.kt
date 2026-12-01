@@ -175,10 +175,20 @@ class ServerRoutesTest {
 
     @Test
     fun `on mobile data plain HTTP addresses are not probed`() = runBlocking {
-        saved(relayUrl, directUrl, relayUrl)
+        saved(directUrl, directUrl, relayUrl)
+        val repository = repository(networks = LocalNetworks { emptyList() })
 
-        assertFalse(repository(networks = LocalNetworks { emptyList() }).reroute("s1"))
+        assertTrue(repository.reroute("s1"))
+
+        assertEquals(relayUrl, repository.activeServer.value?.baseUrl)
         assertEquals(0, direct.requestCount)
+    }
+
+    @Test
+    fun `on mobile data a Tailscale address in use is still probed`() {
+        assertTrue(worthProbing("http://100.98.210.125:4096", emptyList(), inUse = true))
+        assertTrue(worthProbing("http://desktop.tail1234.ts.net:4096", emptyList(), inUse = true))
+        assertFalse(worthProbing("http://192.168.1.7:4096", emptyList(), inUse = true))
     }
 
     @Test
