@@ -469,4 +469,8 @@
     <string name="settings_effects_minimal">دنيا</string>
     <string name="settings_effects_off">متوقفة</string>
     <string name="settings_effects_level_sub">حركة طبوغرافية وجسيمات وخطوط مسح. الإيقاف يعطّل الرسوم المتحركة الزخرفية أيضًا.</string>
+
+    <string name="tips_m_parity_title">التكافؤ مع CLI</string>
+    <string name="tips_m_parity_body">Operation Brief، والموافقات العامة مع القواعد المحفوظة، وworktrees ووحدة تحكم VCS، والأتمتة، والمهام، والمنتجات، والتوليد، والبحث، وصوت الخادم، والتشخيص — قدرات CLI التي كان التطبيق يفتقدها.</string>
+    <string name="tips_m_parity_demo">قياسات Operation Brief، وشارات الموافقة، واختصارات مساحة العمل والاستوديو.</string>
 </resources>

@@ -461,4 +461,8 @@
     <string name="settings_effects_minimal">Минимальные</string>
     <string name="settings_effects_off">Выключены</string>
     <string name="settings_effects_level_sub">Топографическое движение, частицы и сканлайны. Выключены также отключает декоративную анимацию.</string>
+
+    <string name="tips_m_parity_title">Паритет с CLI</string>
+    <string name="tips_m_parity_body">Operation Brief, глобальные подтверждения с сохранёнными правилами, worktrees и консоль VCS, автоматизации, задания, артефакты, генерация, поиск, голос сервера и диагностика — возможности CLI, которых не хватало приложению.</string>
+    <string name="tips_m_parity_demo">Телеметрия Operation Brief, значки подтверждений, ярлыки рабочего пространства и студии.</string>
 </resources>

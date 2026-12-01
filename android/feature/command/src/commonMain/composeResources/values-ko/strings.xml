@@ -98,4 +98,28 @@
     <string name="command_new_operation">새 작업</string>
     <string name="command_settings">설정</string>
     <string name="command_palette_placeholder">명령을 입력하거나 검색…</string>
+
+    <string name="harness_tab_skills">스킬</string>
+    <string name="harness_tab_credentials">키</string>
+    <string name="harness_tab_plugins">플러그인</string>
+    <string name="harness_skills_panel">스킬 / %1$d</string>
+    <string name="harness_credentials_panel">자격 증명 / %1$d</string>
+    <string name="harness_plugins_panel">플러그인 / %1$d</string>
+    <string name="harness_mcp_add_local">로컬 추가</string>
+    <string name="harness_mcp_add_remote">원격 추가</string>
+    <string name="harness_mcp_name">이름</string>
+    <string name="harness_mcp_command">명령(예: npx -y server)</string>
+    <string name="harness_mcp_url">https://host/mcp</string>
+    <string name="harness_add">추가</string>
+    <string name="harness_remove">제거</string>
+    <string name="harness_check">확인</string>
+    <string name="harness_update">업데이트</string>
+    <string name="harness_no_skills">스킬을 찾을 수 없습니다.</string>
+    <string name="harness_no_credentials">저장된 자격 증명이 없습니다.</string>
+    <string name="harness_credential_integration">통합 ID</string>
+    <string name="harness_credential_key">API 키</string>
+    <string name="harness_credential_label">라벨(선택 사항)</string>
+    <string name="harness_credential_create">키 저장</string>
+    <string name="harness_activate">활성화</string>
+    <string name="harness_model_config">모델 구성</string>
 </resources>

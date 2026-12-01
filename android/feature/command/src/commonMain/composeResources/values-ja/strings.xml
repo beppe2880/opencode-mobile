@@ -98,4 +98,28 @@
     <string name="command_new_operation">新しい操作</string>
     <string name="command_settings">設定</string>
     <string name="command_palette_placeholder">コマンドを入力または検索…</string>
+
+    <string name="harness_tab_skills">スキル</string>
+    <string name="harness_tab_credentials">キー</string>
+    <string name="harness_tab_plugins">プラグイン</string>
+    <string name="harness_skills_panel">スキル / %1$d</string>
+    <string name="harness_credentials_panel">認証情報 / %1$d</string>
+    <string name="harness_plugins_panel">プラグイン / %1$d</string>
+    <string name="harness_mcp_add_local">ローカルを追加</string>
+    <string name="harness_mcp_add_remote">リモートを追加</string>
+    <string name="harness_mcp_name">名前</string>
+    <string name="harness_mcp_command">コマンド（例: npx -y server）</string>
+    <string name="harness_mcp_url">https://host/mcp</string>
+    <string name="harness_add">追加</string>
+    <string name="harness_remove">削除</string>
+    <string name="harness_check">確認</string>
+    <string name="harness_update">更新</string>
+    <string name="harness_no_skills">スキルが見つかりません。</string>
+    <string name="harness_no_credentials">認証情報がありません。</string>
+    <string name="harness_credential_integration">統合 ID</string>
+    <string name="harness_credential_key">API キー</string>
+    <string name="harness_credential_label">ラベル（任意）</string>
+    <string name="harness_credential_create">キーを保存</string>
+    <string name="harness_activate">有効化</string>
+    <string name="harness_model_config">モデル設定</string>
 </resources>

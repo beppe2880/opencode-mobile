@@ -98,4 +98,28 @@
     <string name="command_new_operation">Nouvelle opération</string>
     <string name="command_settings">Paramètres</string>
     <string name="command_palette_placeholder">Saisissez une commande ou recherchez…</string>
+
+    <string name="harness_tab_skills">COMPÉTENCES</string>
+    <string name="harness_tab_credentials">CLÉS</string>
+    <string name="harness_tab_plugins">PLUGINS</string>
+    <string name="harness_skills_panel">COMPÉTENCES / %1$d</string>
+    <string name="harness_credentials_panel">IDENTIFIANTS / %1$d</string>
+    <string name="harness_plugins_panel">PLUGINS / %1$d</string>
+    <string name="harness_mcp_add_local">AJOUTER LOCAL</string>
+    <string name="harness_mcp_add_remote">AJOUTER DISTANT</string>
+    <string name="harness_mcp_name">nom</string>
+    <string name="harness_mcp_command">commande, ex. npx -y server</string>
+    <string name="harness_mcp_url">https://host/mcp</string>
+    <string name="harness_add">AJOUTER</string>
+    <string name="harness_remove">RETIRER</string>
+    <string name="harness_check">VÉRIFIER</string>
+    <string name="harness_update">METTRE À JOUR</string>
+    <string name="harness_no_skills">Aucune compétence trouvée.</string>
+    <string name="harness_no_credentials">Aucun identifiant enregistré.</string>
+    <string name="harness_credential_integration">id d'intégration</string>
+    <string name="harness_credential_key">clé api</string>
+    <string name="harness_credential_label">libellé (facultatif)</string>
+    <string name="harness_credential_create">ENREGISTRER LA CLÉ</string>
+    <string name="harness_activate">ACTIVER</string>
+    <string name="harness_model_config">CONFIG DES MODÈLES</string>
 </resources>

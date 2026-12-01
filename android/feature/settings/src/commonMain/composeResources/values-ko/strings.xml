@@ -449,4 +449,8 @@
     <string name="settings_effects_minimal">최소</string>
     <string name="settings_effects_off">끔</string>
     <string name="settings_effects_level_sub">지형 움직임, 파티클, 스캔라인. 끄면 장식 애니메이션도 중지됩니다.</string>
+
+    <string name="tips_m_parity_title">CLI 동등성</string>
+    <string name="tips_m_parity_body">Operation Brief, 저장된 규칙이 있는 전역 승인, 워크스페이스 worktree와 VCS 콘솔, 자동화, 작업, 아티팩트, 생성, 검색, 서버 음성 및 진단 — 앱에 없던 CLI 기능.</string>
+    <string name="tips_m_parity_demo">Operation Brief 텔레메트리, 승인 배지, 워크스페이스 및 스튜디오 바로가기.</string>
 </resources>

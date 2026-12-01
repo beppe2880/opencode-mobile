@@ -449,4 +449,8 @@
     <string name="settings_effects_minimal">极简</string>
     <string name="settings_effects_off">关闭</string>
     <string name="settings_effects_level_sub">地形运动、粒子和扫描线。关闭也会停用装饰动画。</string>
+
+    <string name="tips_m_parity_title">与 CLI 对等</string>
+    <string name="tips_m_parity_body">Operation Brief、带保存规则的全局审批、工作区 worktree 与 VCS 控制台、自动化、任务、制品、生成、搜索、服务器语音和诊断——应用此前缺失的 CLI 能力。</string>
+    <string name="tips_m_parity_demo">Operation Brief 遥测、审批徽标、工作区与工作室快捷入口。</string>
 </resources>

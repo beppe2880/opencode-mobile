@@ -453,4 +453,8 @@
     <string name="settings_effects_minimal">Mínimos</string>
     <string name="settings_effects_off">Desativados</string>
     <string name="settings_effects_level_sub">Movimento topográfico, partículas e scanlines. Desativados também interrompe a animação decorativa.</string>
+
+    <string name="tips_m_parity_title">Paridade com a CLI</string>
+    <string name="tips_m_parity_body">Operation Brief, aprovações globais com regras salvas, worktrees e console VCS do workspace, automações, jobs, artefatos, geração, busca, voz do servidor e diagnóstico — os recursos da CLI que faltavam no app.</string>
+    <string name="tips_m_parity_demo">Telemetria do Operation Brief, selos de aprovação, atalhos de workspace e estúdio.</string>
 </resources>

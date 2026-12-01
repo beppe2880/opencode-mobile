@@ -453,4 +453,8 @@
     <string name="settings_effects_minimal">Minimaux</string>
     <string name="settings_effects_off">Désactivés</string>
     <string name="settings_effects_level_sub">Mouvement topographique, particules et scanlines. Désactivés coupe aussi l’animation décorative.</string>
+
+    <string name="tips_m_parity_title">Parité avec la CLI</string>
+    <string name="tips_m_parity_body">Operation Brief, approbations globales avec règles enregistrées, worktrees et console VCS de l'espace de travail, automatisations, tâches, artefacts, génération, recherche, voix du serveur et diagnostics : les capacités de la CLI qui manquaient à l'application.</string>
+    <string name="tips_m_parity_demo">Télémétrie d'Operation Brief, badges d'approbation, raccourcis espace de travail et studio.</string>
 </resources>

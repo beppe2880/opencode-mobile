@@ -449,4 +449,8 @@
     <string name="settings_effects_minimal">最小</string>
     <string name="settings_effects_off">オフ</string>
     <string name="settings_effects_level_sub">地形の動き、パーティクル、スキャンライン。オフにすると装飾アニメーションも停止します。</string>
+
+    <string name="tips_m_parity_title">CLI との同等性</string>
+    <string name="tips_m_parity_body">Operation Brief、保存済みルール付きのグローバル承認、ワークスペースの worktree と VCS コンソール、自動化、ジョブ、アーティファクト、生成、検索、サーバー音声、診断 — アプリに足りなかった CLI 機能。</string>
+    <string name="tips_m_parity_demo">Operation Brief のテレメトリ、承認バッジ、ワークスペースとスタジオのショートカット。</string>
 </resources>
