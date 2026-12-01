@@ -296,6 +296,9 @@
     <string name="github_star_banner_sub">Une étoile sur GitHub aide d'autres personnes à la trouver.</string>
     <string name="github_star_star">Étoile</string>
     <string name="github_star_banner_dismiss">Ne plus afficher</string>
+    <string name="remote_access_banner_title">Accédez à votre serveur de partout</string>
+    <string name="remote_access_banner_body">Plus besoin de VPN ni de Tailscale. Lancez %1$s une seule fois sur votre ordinateur : l'application découvre la nouvelle adresse toute seule et bascule entre votre réseau et une adresse OpenTunnel chiffrée.</string>
+    <string name="remote_access_banner_dismiss">Fermer</string>
     <string name="github_star_title">Vous aimez l'application ?</string>
     <string name="github_star_body">C'est gratuit et open source. Une étoile sur GitHub aide d'autres personnes à la trouver.</string>
     <string name="github_star_button">Mettre une étoile sur GitHub</string>

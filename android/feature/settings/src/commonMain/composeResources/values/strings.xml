@@ -298,6 +298,12 @@
     <string name="github_star_banner_sub">A star on GitHub helps other people find it.</string>
     <string name="github_star_star">Star</string>
     <string name="github_star_banner_dismiss">Don't show again</string>
+    <!-- One-time notice above the sessions for people who used the app before remote access. OpenTunnel is a product name. -->
+    <string name="remote_access_banner_title">Reach your server from anywhere</string>
+    <!-- %1$s is the command (remote_access_banner_command), shown highlighted. -->
+    <string name="remote_access_banner_body">No VPN or Tailscale needed anymore. Run %1$s once on your computer: the app learns the new address by itself and switches between your network and an encrypted OpenTunnel address.</string>
+    <string name="remote_access_banner_command" translatable="false">opencode pair --remote</string>
+    <string name="remote_access_banner_dismiss">Close</string>
     <string name="github_star_title">Enjoying the app?</string>
     <string name="github_star_body">It's free and open source. A star on GitHub helps other people find it.</string>
     <string name="github_star_button">Star on GitHub</string>
