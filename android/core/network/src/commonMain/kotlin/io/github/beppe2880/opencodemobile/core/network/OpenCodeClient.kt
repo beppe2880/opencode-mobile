@@ -41,7 +41,9 @@ import io.ktor.client.plugins.timeout
 import io.ktor.client.plugins.websocket.WebSocketException
 import io.ktor.client.plugins.websocket.webSocket
 import io.ktor.client.request.header
+import io.ktor.client.request.post
 import io.ktor.client.request.prepareGet
+import io.ktor.client.request.setBody
 import io.ktor.client.request.url
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsChannel
@@ -50,6 +52,7 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.URLBuilder
 import io.ktor.http.URLProtocol
 import io.ktor.http.appendPathSegments
+import io.ktor.http.content.ByteArrayContent
 import io.ktor.http.contentLength
 import io.ktor.http.isSuccess
 import io.ktor.utils.io.readBuffer
@@ -231,6 +234,27 @@ class OpenCodeClient internal constructor(
                 header(HttpHeaders.Range, "bytes=0-${maxBytes - 1}")
                 exclude(ContentType.Application.Json)
             }.execute { response -> response.toFileBytes(maxBytes) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: OpenCodeError) {
+            throw e
+        } catch (e: IOException) {
+            throw e.toOpenCodeError()
+        }
+    }
+
+    /** Overwrites [path] on the server with [bytes]; the folder must already exist. */
+    suspend fun writeFile(directory: String, path: String, bytes: ByteArray) {
+        val url = URLBuilder(baseUrl).apply {
+            appendPathSegments("api", "experimental", "fs", "write")
+            parameters.append("path", path)
+            parameters.append("location[directory]", directory)
+        }.build()
+        try {
+            val response = http.post(url) {
+                setBody(ByteArrayContent(bytes, ContentType.Application.OctetStream))
+            }
+            if (!response.status.isSuccess()) throw httpError(response.status.value, response.readBounded())
         } catch (e: CancellationException) {
             throw e
         } catch (e: OpenCodeError) {

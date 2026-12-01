@@ -17,11 +17,15 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.WrapText
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.InsertDriveFile
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.MaterialTheme
@@ -47,6 +51,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.github.beppe2880.opencodemobile.core.domain.FileContent
 import io.github.beppe2880.opencodemobile.core.ui.components.OcEmptyState
 import io.github.beppe2880.opencodemobile.core.ui.components.OcErrorState
@@ -124,6 +129,27 @@ fun FileViewerScreen(
                             onClick = { onCopy(content.text) },
                             modifier = Modifier.testTag("file_copy_button"),
                         )
+                        OcIconButton(
+                            icon = Icons.Outlined.Edit,
+                            contentDescription = "Edit file",
+                            onClick = { onEvent(FileViewerEvent.Edit) },
+                            modifier = Modifier.testTag("file_edit_button"),
+                        )
+                    }
+                    if (state.editing) {
+                        OcIconButton(
+                            icon = Icons.Outlined.Close,
+                            contentDescription = "Cancel edit",
+                            onClick = { onEvent(FileViewerEvent.CancelEdit) },
+                            modifier = Modifier.testTag("file_cancel_edit_button"),
+                        )
+                        OcIconButton(
+                            icon = Icons.Outlined.Check,
+                            contentDescription = "Save file",
+                            onClick = { onEvent(FileViewerEvent.Save) },
+                            enabled = !state.saving,
+                            modifier = Modifier.testTag("file_save_button"),
+                        )
                     }
                     OcIconButton(
                         icon = Icons.Outlined.Refresh,
@@ -152,7 +178,13 @@ fun FileViewerScreen(
                     OcSpinner(Modifier.align(Alignment.Center).testTag("file_loading"), size = 20.dp)
                 }
 
-                is FileContent.Text -> if (content.text.isEmpty()) {
+                is FileContent.Text -> if (state.editing) {
+                    Editor(
+                        draft = state.draft,
+                        onDraft = { onEvent(FileViewerEvent.DraftChanged(it)) },
+                        modifier = Modifier.fillMaxSize().padding(bottom = bottom),
+                    )
+                } else if (content.text.isEmpty()) {
                     OcEmptyState(
                         icon = Icons.Outlined.Description,
                         title = stringResource(Res.string.file_empty),
@@ -173,6 +205,27 @@ fun FileViewerScreen(
             }
         }
     }
+}
+
+/** Plain monospace editor for the whole file; the wrap toggle applies to the preview. */
+@Composable
+private fun Editor(draft: String, onDraft: (String) -> Unit, modifier: Modifier = Modifier) {
+    val c = OcTheme.colors
+    val scroll = rememberScrollState()
+    androidx.compose.foundation.text.BasicTextField(
+        value = draft,
+        onValueChange = onDraft,
+        modifier = modifier
+            .fillMaxSize()
+            .padding(horizontal = 12.dp, vertical = 8.dp)
+            .verticalScroll(scroll)
+            .testTag("file_editor"),
+        textStyle = androidx.compose.ui.text.TextStyle(
+            color = c.textBase,
+            fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+            fontSize = 12.sp,
+        ),
+    )
 }
 
 /** Numbered, highlighted lines; without wrapping, the whole file scrolls sideways together. */

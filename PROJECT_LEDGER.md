@@ -63,11 +63,11 @@ Referencia: `docs/opencode-cli-parity.md`. Servidor objetivo **2.4.3**.
 | 3. Repositorios de dominio | DONE | `SessionInsightRepository`, `WorkspaceAdminRepository`, `CredentialRepository`, `ApprovalAdminRepository`, `ServerConfigRepository`, `SkillRepository`, `DiagnosticsRepository`, `WebsearchRepository`, `GenerateRepository`, `VoiceServiceRepository`; MCP add/remove/resources; plugins check/update/gui; automations/artifacts/jobs create/cancel/delete; `DataModule` + `FakeDataModule` |
 | 4. Operation Brief + Approvals | DONE | Ruta `OperationBriefDestination(sessionId)` (Overview/Context/Log/Instructions, fork, compact, interrupt, background, instructions CRUD) y botón en el top bar; Approvals usa `GET /api/permission/request` global + reglas guardadas `GET /api/permission/saved` con revoke |
 | 5. Harness admin completo | DONE (UI) | Tabs Skills/Keys/Plugins + MCP add local/remote/remove; check/update de plugins; crear/activar/eliminar credenciales |
-| 6. Workspace | DONE (UI) | Proyectos, worktrees CRUD y consola VCS (status/branches/diff/init); falta Files write/watch |
+| 6. Workspace | DONE | Proyectos, worktrees CRUD, consola VCS (status/branches/diff/init) y Files write/watch + editor en el visor de archivos |
 | 7. Automations/Artifacts/Jobs | DONE | Pantalla Operations: pausar/borrar/crear automation, cancelar job, publicar/borrar artifact |
 | 8. Generate/Voice/Websearch | DONE | Pantalla Studio: texto, imagen, vídeo + estado, búsqueda con providers y sesión de voz |
 | 9. Diagnostics + auto-approve | DONE | Server info, locations + evict, heap dump con confirmación; reglas guardadas en Approvals |
-| 10. i18n/tests/a11y/docs | PARTIAL | 7 tests nuevos de repositorios; textos de pantallas nuevas aún en inglés (pendiente lote de locales); docs y ledger actualizados |
+| 10. i18n/tests/a11y/docs | PARTIAL | 7 tests de repositorios + 3 tests del editor; `docs/cli-parity-screens.md`; textos de pantallas nuevas aún en inglés (pendiente lote de locales) |
 
 ### Evidencia runtime paridad (2026-12-01)
 
@@ -82,6 +82,8 @@ Referencia: `docs/opencode-cli-parity.md`. Servidor objetivo **2.4.3**.
 - Operations: automations PAUSE/RESUME/DELETE + formulario con trigger/action JSON; artifacts con DELETE y PUBLISH.
 - Studio: tabs TEXT/IMAGE/VIDEO/SEARCH/VOICE, providers y query.
 - Diagnostics: versión, host, PID, PTY, URLs, locations con EVICT y heap dump con CONFIRM/CANCEL.
+- Files: el visor abre un editor monospace con EDIT/SAVE/CANCEL; guardar escribe vía
+  `POST /api/experimental/fs/write` y recarga el archivo (verificado en demo con snackbar "Saved").
 
 ## Pendientes inmediatos
 

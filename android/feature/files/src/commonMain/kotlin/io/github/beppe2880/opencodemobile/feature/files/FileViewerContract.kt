@@ -15,6 +15,10 @@ data class FileViewerState(
     /** Reading failed and nothing is shown. */
     val error: UiText? = null,
     val wrap: Boolean = true,
+    /** The text is being edited; [draft] replaces the file on save. */
+    val editing: Boolean = false,
+    val draft: String = "",
+    val saving: Boolean = false,
 ) {
     val name: String get() = path.trimEnd('/').substringAfterLast('/')
 
@@ -29,6 +33,10 @@ sealed interface FileViewerEvent {
     data object Reload : FileViewerEvent
     data object ToggleWrap : FileViewerEvent
     data object Back : FileViewerEvent
+    data object Edit : FileViewerEvent
+    data class DraftChanged(val value: String) : FileViewerEvent
+    data object Save : FileViewerEvent
+    data object CancelEdit : FileViewerEvent
 }
 
 sealed interface FileViewerEffect {

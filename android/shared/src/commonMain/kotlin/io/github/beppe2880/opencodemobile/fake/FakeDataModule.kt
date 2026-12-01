@@ -488,9 +488,17 @@ val fakeDataModule = module {
     }
     single<FileRepository> {
         object : FileRepository {
+            private val edited = mutableMapOf<String, String>()
+
             override suspend fun read(directory: String, path: String): Result<FileContent> {
-                val text = "// Demo file: $path\n\nfun main() = println(\"Hello from the demo\")\n"
+                val text = edited[path]
+                    ?: "// Demo file: $path\n\nfun main() = println(\"Hello from the demo\")\n"
                 return Result.success(FileContent.Text(text, text.encodeToByteArray().size.toLong(), false))
+            }
+
+            override suspend fun write(directory: String, path: String, text: String): Result<Unit> {
+                edited[path] = text
+                return Result.success(Unit)
             }
         }
     }

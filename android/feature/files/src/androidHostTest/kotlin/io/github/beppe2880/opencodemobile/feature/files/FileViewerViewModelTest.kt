@@ -69,6 +69,53 @@ class FileViewerViewModelTest {
     }
 
     @Test
+    fun `editing saves the draft and reloads the file`() = runTest(main.testDispatcher) {
+        files.result = Result.success(text)
+        val vm = vm()
+        advanceUntilIdle()
+
+        vm.onEvent(FileViewerEvent.Edit)
+        assertEquals("one\ntwo\n", vm.state.value.draft)
+        vm.onEvent(FileViewerEvent.DraftChanged("three\n"))
+        vm.onEvent(FileViewerEvent.Save)
+        advanceUntilIdle()
+
+        assertEquals(
+            listOf(Triple("/home/me/app", "/home/me/app/src/Main.kt", "three\n")),
+            files.writes,
+        )
+        assertFalse(vm.state.value.editing)
+        assertEquals(2, files.reads.size)
+    }
+
+    @Test
+    fun `cancelling an edit discards the draft`() = runTest(main.testDispatcher) {
+        files.result = Result.success(text)
+        val vm = vm()
+        advanceUntilIdle()
+
+        vm.onEvent(FileViewerEvent.Edit)
+        vm.onEvent(FileViewerEvent.DraftChanged("changed"))
+        vm.onEvent(FileViewerEvent.CancelEdit)
+
+        assertFalse(vm.state.value.editing)
+        assertEquals("", vm.state.value.draft)
+        assertEquals(emptyList<Any>(), files.writes)
+    }
+
+    @Test
+    fun `back leaves the editor before the screen`() = runTest(main.testDispatcher) {
+        files.result = Result.success(text)
+        val vm = vm()
+        advanceUntilIdle()
+
+        vm.onEvent(FileViewerEvent.Edit)
+        vm.onEvent(FileViewerEvent.Back)
+
+        assertFalse(vm.state.value.editing)
+    }
+
+    @Test
     fun `wrapping is on by default and toggles`() = runTest(main.testDispatcher) {
         val vm = vm()
         vm.onEvent(FileViewerEvent.ToggleWrap)
@@ -86,9 +133,15 @@ class FileViewerViewModelTest {
 private class FakeFiles : FileRepository {
     var result: Result<FileContent> = Result.success(FileContent.Text("", 0, truncated = false))
     val reads = mutableListOf<Pair<String, String>>()
+    val writes = mutableListOf<Triple<String, String, String>>()
 
     override suspend fun read(directory: String, path: String): Result<FileContent> {
         reads += directory to path
         return result
+    }
+
+    override suspend fun write(directory: String, path: String, text: String): Result<Unit> {
+        writes += Triple(directory, path, text)
+        return Result.success(Unit)
     }
 }

@@ -1,10 +1,16 @@
 package io.github.beppe2880.opencodemobile.core.data.files
 
+import io.github.beppe2880.opencodemobile.api.apis.FilesystemApi
+import io.github.beppe2880.opencodemobile.api.models.ExperimentalFsUnwatchRequest
+import io.github.beppe2880.opencodemobile.api.models.ExperimentalFsWatchRequest
 import io.github.beppe2880.opencodemobile.core.data.OpenCodeClients
 import io.github.beppe2880.opencodemobile.core.data.resultOf
 import io.github.beppe2880.opencodemobile.core.domain.FileContent
 import io.github.beppe2880.opencodemobile.core.domain.FileRepository
+import io.github.beppe2880.opencodemobile.core.domain.FoundFile
 import io.github.beppe2880.opencodemobile.core.network.FileBytes
+import io.github.beppe2880.opencodemobile.core.network.awaitBody
+import io.github.beppe2880.opencodemobile.core.network.awaitSuccess
 
 internal class RemoteFileRepository(private val clients: OpenCodeClients) : FileRepository {
 
@@ -18,6 +24,42 @@ internal class RemoteFileRepository(private val clients: OpenCodeClients) : File
             fileContent(client.readFile(location, relative, MAX_IMAGE_BYTES.toInt()))
         } else {
             fileContent(read)
+        }
+    }
+
+    override suspend fun write(directory: String, path: String, text: String): Result<Unit> = resultOf {
+        val client = clients.active()
+        val (location, relative) = fileLocation(directory, path)
+        client.writeFile(location, relative, text.encodeToByteArray())
+    }
+
+    override suspend fun find(directory: String, query: String, limit: Int): Result<List<FoundFile>> = resultOf {
+        awaitBody {
+            clients.active().files.fsFind(
+                query = query,
+                locationDirectory = directory,
+                limit = limit.toString(),
+            )
+        }.data.mapNotNull { entry ->
+            entry.path?.let { FoundFile(it, entry.type.value, size = null) }
+        }
+    }
+
+    override suspend fun watch(directory: String, path: String): Result<Unit> = resultOf {
+        awaitSuccess {
+            clients.active().files.experimentalFsWatch(
+                ExperimentalFsWatchRequest(path = path),
+                locationDirectory = directory,
+            )
+        }
+    }
+
+    override suspend fun unwatch(directory: String, path: String): Result<Unit> = resultOf {
+        awaitSuccess {
+            clients.active().files.experimentalFsUnwatch(
+                ExperimentalFsUnwatchRequest(path = path),
+                locationDirectory = directory,
+            )
         }
     }
 
