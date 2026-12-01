@@ -456,4 +456,8 @@
     <string name="settings_effects_minimal">Minimal</string>
     <string name="settings_effects_off">Off</string>
     <string name="settings_effects_level_sub">Topographic motion, particles and scanlines. Off also disables decorative animation.</string>
+
+    <string name="tips_m_parity_title">CLI parity</string>
+    <string name="tips_m_parity_body">Operation Brief, global approvals with saved rules, workspace worktrees and VCS console, automations, jobs, artifacts, generate, search, server voice and diagnostics — the CLI capabilities the app was missing.</string>
+    <string name="tips_m_parity_demo">Operation Brief telemetry, approval badges, workspace and studio shortcuts.</string>
 </resources>

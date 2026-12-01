@@ -456,4 +456,8 @@
     <string name="settings_effects_minimal">Minimi</string>
     <string name="settings_effects_off">Spenti</string>
     <string name="settings_effects_level_sub">Movimento topografico, particelle e scanline. Spenti disattiva anche le animazioni decorative.</string>
+
+    <string name="tips_m_parity_title">Parità con la CLI</string>
+    <string name="tips_m_parity_body">Operation Brief, approvazioni globali con regole salvate, worktree e console VCS del workspace, automazioni, job, artefatti, generazione, ricerca, voce del server e diagnostica: le capacità della CLI che mancavano all'app.</string>
+    <string name="tips_m_parity_demo">Telemetria dell'Operation Brief, badge delle approvazioni, scorciatoie workspace e studio.</string>
 </resources>
