@@ -190,8 +190,8 @@ private fun BoxScope.ViewerSelectionChrome(
     onEvent: (ChatEvent) -> Unit,
 ) {
     val c = OcTheme.colors
-    val count = selection.size
-    val allSelected = refs.isNotEmpty() && selection.containsAll(refs)
+    val count = refs.count { it in selection }
+    val allSelected = refs.isNotEmpty() && count == refs.size
     OcTopBar(
         title = pluralStringResource(Res.plurals.chat_image_selected_count, count, count),
         subtitle = if (refs.size > 1) "${page + 1} / ${refs.size}" else null,
@@ -208,7 +208,11 @@ private fun BoxScope.ViewerSelectionChrome(
         },
         actions = {
             OcButton(
-                text = stringResource(if (allSelected) Res.string.chat_image_deselect_all else Res.string.chat_image_select_all),
+                text = if (allSelected) {
+                    stringResource(Res.string.chat_image_deselect_all)
+                } else {
+                    "${stringResource(Res.string.chat_image_select_all)} (${refs.size})"
+                },
                 onClick = { onEvent(ChatEvent.SelectAllImages(!allSelected)) },
                 variant = OcButtonVariant.Ghost,
                 enabled = !exporting,

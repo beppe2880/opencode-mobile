@@ -2341,6 +2341,27 @@ class ChatViewModelTest {
     }
 
     @Test
+    fun `viewer select all keeps the same images when more history arrives`() = runTest(main.testDispatcher) {
+        val image = ImageAttachment("sample.png", "image/png", "data:image/png;base64,AAAA")
+        chat.transcript = listOf(Message.User("latest", 1, "latest", attachments = 2, images = listOf(image, image)))
+        chat.olderPages += listOf(Message.User("older", 0, "older", attachments = 1, images = listOf(image)))
+        val vm = vm()
+        advanceUntilIdle()
+
+        val first = ChatImageRef.Prompt("latest", 0)
+        val second = ChatImageRef.Prompt("latest", 1)
+        vm.onEvent(ChatEvent.SelectImage(first))
+        vm.onEvent(ChatEvent.ViewSelectedImages)
+        vm.onEvent(ChatEvent.LoadOlder)
+        advanceUntilIdle()
+
+        assertEquals(3, selectableImages(vm.state.value.items).size)
+        vm.onEvent(ChatEvent.SelectAllImages(true))
+        assertEquals(setOf(first, second), vm.state.value.imageSelection)
+        assertEquals(listOf(first, second), vm.state.value.preview!!.selectable)
+    }
+
+    @Test
     fun `images that cannot be loaded are left out of a share with a message`() = runTest(main.testDispatcher) {
         chat.transcript = listOf(
             Message.User("u1", 0, "look", attachments = 1, images = listOf(ImageAttachment("a.png", "image/png", "data:image/png;base64,AAAA"))),

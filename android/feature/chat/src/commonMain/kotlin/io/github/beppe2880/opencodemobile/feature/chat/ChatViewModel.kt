@@ -412,8 +412,12 @@ class ChatViewModel(
                 }
             is ChatEvent.ToggleImage -> toggleImage(event.image)
             is ChatEvent.SelectAllImages -> updateState { s ->
-                if (s.imageSelection == null || s.exportingImages) s
-                else s.copy(imageSelection = if (event.all) selectableImages(s.items).toSet() else emptySet())
+                val selection = s.imageSelection ?: return@updateState s
+                if (s.exportingImages) return@updateState s
+                val group = s.preview?.selectable ?: return@updateState s.copy(
+                    imageSelection = if (event.all) selectableImages(s.items).toSet() else emptySet(),
+                )
+                s.copy(imageSelection = if (event.all) selection + group else selection - group.toSet())
             }
             ChatEvent.ExitImageSelection -> updateState { it.copy(imageSelection = null) }
             ChatEvent.ViewSelectedImages -> viewSelectedImages()
@@ -790,10 +794,10 @@ class ChatViewModel(
         )
     }
 
-    private fun openPreview(shown: List<Pair<PreviewImage, PreviewSource>>, index: Int) {
+    private fun openPreview(shown: List<Pair<PreviewImage, PreviewSource>>, index: Int, selectable: List<ChatImageRef>? = null) {
         closePreview()
         previewSources = shown.map { it.second }
-        updateState { it.copy(preview = ImagePreview(shown.map { image -> image.first }, index)) }
+        updateState { it.copy(preview = ImagePreview(shown.map { image -> image.first }, index, selectable = selectable)) }
         showPreviewPage(index)
     }
 
@@ -889,8 +893,7 @@ class ChatViewModel(
                 }
             }
         }
-        openPreview(shown, start)
-        updateState { s -> s.copy(preview = s.preview?.copy(selectable = refs)) }
+        openPreview(shown, start, selectable = refs)
     }
 
     /**
@@ -899,10 +902,12 @@ class ChatViewModel(
      * message, and nothing is handed over when none is left.
      */
     private fun exportSelectedImages(mode: ImageExportMode) {
-        val selection = currentState.imageSelection ?: return
-        if (currentState.exportingImages || selection.isEmpty()) return
-        if (mode == ImageExportMode.Copy && selection.size != 1) return
-        val ordered = selectableImages(currentState.items).filter { it in selection }
+        val state = currentState
+        val selection = state.imageSelection ?: return
+        val ordered = (state.preview?.selectable ?: selectableImages(state.items)).filter { it in selection }
+        val requestedCount = if (state.preview?.selectable != null) ordered.size else selection.size
+        if (state.exportingImages || requestedCount == 0) return
+        if (mode == ImageExportMode.Copy && requestedCount != 1) return
         updateState { it.copy(exportingImages = true) }
         viewModelScope.launch {
             val ready = ordered.mapNotNull { resolveImage(it) }
@@ -913,7 +918,7 @@ class ChatViewModel(
                 }
                 else -> {
                     sendEffect(ChatEffect.ExportImages(ready, mode))
-                    if (ready.size < selection.size) sendEffect(ChatEffect.ShowMessage(UiText.Resource(Res.string.chat_image_skipped)))
+                    if (ready.size < requestedCount) sendEffect(ChatEffect.ShowMessage(UiText.Resource(Res.string.chat_image_skipped)))
                 }
             }
         }
