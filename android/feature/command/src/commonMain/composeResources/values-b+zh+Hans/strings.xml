@@ -95,4 +95,7 @@
     <string name="lab_ready">就绪</string>
     <string name="lab_online">在线</string>
     <string name="lab_caution">注意</string>
+    <string name="command_new_operation">新建操作</string>
+    <string name="command_settings">设置</string>
+    <string name="command_palette_placeholder">输入命令或搜索…</string>
 </resources>

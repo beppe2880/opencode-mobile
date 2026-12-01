@@ -27,6 +27,7 @@ fun SessionsRoute(
     onOpenChat: (String) -> Unit,
     onOpenSettings: () -> Unit,
     onOpenCommandDeck: () -> Unit = {},
+    onOpenCommandPalette: () -> Unit = {},
     modifier: Modifier = Modifier,
     selectedSessionId: String? = null,
     /** Opens the new session sheet once, for a shortcut outside the app such as the widget. */
@@ -87,6 +88,7 @@ fun SessionsRoute(
         onEvent = viewModel::onEvent,
         modifier = modifier,
         onOpenCommandDeck = onOpenCommandDeck,
+        onOpenCommandPalette = onOpenCommandPalette,
         selectedSessionId = selectedSessionId,
         snackbarHostState = snackbar,
         banner = banner,

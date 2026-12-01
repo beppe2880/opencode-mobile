@@ -25,11 +25,14 @@ import io.github.beppe2880.opencodemobile.feature.command.resources.command_even
 import io.github.beppe2880.opencodemobile.feature.command.resources.command_harness
 import io.github.beppe2880.opencodemobile.feature.command.resources.command_link_stable
 import io.github.beppe2880.opencodemobile.feature.command.resources.command_links
+import io.github.beppe2880.opencodemobile.feature.command.resources.command_new_operation
 import io.github.beppe2880.opencodemobile.feature.command.resources.command_no_operations
 import io.github.beppe2880.opencodemobile.feature.command.resources.command_no_uplink
 import io.github.beppe2880.opencodemobile.feature.command.resources.command_ops_board
+import io.github.beppe2880.opencodemobile.feature.command.resources.command_palette_placeholder
 import io.github.beppe2880.opencodemobile.feature.command.resources.command_prompts
 import io.github.beppe2880.opencodemobile.feature.command.resources.command_resource_flow
+import io.github.beppe2880.opencodemobile.feature.command.resources.command_settings
 import io.github.beppe2880.opencodemobile.feature.command.resources.command_steps
 import io.github.beppe2880.opencodemobile.feature.command.resources.command_sync
 import io.github.beppe2880.opencodemobile.feature.command.resources.command_telemetry
@@ -122,6 +125,9 @@ internal object CommandStrings {
     val commandUsage = Res.string.command_usage
     val commandApprovals = Res.string.command_approvals
     val commandOpsBoard = Res.string.command_ops_board
+    val commandNewOperation = Res.string.command_new_operation
+    val commandSettings = Res.string.command_settings
+    val commandPalettePlaceholder = Res.string.command_palette_placeholder
     val harnessOverline = Res.string.harness_overline
     val harnessTitle = Res.string.harness_title
     val harnessScan = Res.string.harness_scan

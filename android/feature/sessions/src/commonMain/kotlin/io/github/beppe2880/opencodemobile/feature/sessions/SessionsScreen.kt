@@ -37,6 +37,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material.icons.outlined.Archive
+import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Delete
@@ -248,6 +249,7 @@ fun SessionsScreen(
     onEvent: (SessionsEvent) -> Unit,
     modifier: Modifier = Modifier,
     onOpenCommandDeck: () -> Unit = {},
+    onOpenCommandPalette: () -> Unit = {},
     selectedSessionId: String? = null,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     nowProvider: () -> Long = { Clock.System.now().toEpochMilliseconds() },
@@ -280,7 +282,7 @@ fun SessionsScreen(
         containerColor = androidx.compose.ui.graphics.Color.Transparent,
         contentWindowInsets = WindowInsets(0),
         topBar = {
-            if (state.selectionMode) SelectionTopBar(state, onEvent) else SessionsTopBar(state, onEvent, demo, onOpenCommandDeck)
+            if (state.selectionMode) SelectionTopBar(state, onEvent) else SessionsTopBar(state, onEvent, demo, onOpenCommandDeck, onOpenCommandPalette)
         },
         snackbarHost = { SnackbarHost(snackbarHostState, Modifier.windowInsetsPadding(WindowInsets.navigationBars)) },
         floatingActionButton = {
@@ -421,6 +423,7 @@ private fun SessionsTopBar(
     onEvent: (SessionsEvent) -> Unit,
     demo: Boolean,
     onOpenCommandDeck: () -> Unit,
+    onOpenCommandPalette: () -> Unit,
 ) {
     val c = OcTheme.colors
     val (label, color) = when (state.connection) {
@@ -435,6 +438,12 @@ private fun SessionsTopBar(
         subtitle = stringResource(if (demo) Res.string.sessions_demo_status else label),
         titleAccessory = { if (!demo) OcStatusDot(color, Modifier.testTag("sessions_connection_indicator")) },
         actions = {
+            OcIconButton(
+                icon = Icons.Outlined.Bolt,
+                contentDescription = "Command palette",
+                onClick = onOpenCommandPalette,
+                modifier = Modifier.testTag("sessions_command_palette_button"),
+            )
             OcIconButton(
                 icon = Icons.Outlined.Apps,
                 contentDescription = "Command deck",

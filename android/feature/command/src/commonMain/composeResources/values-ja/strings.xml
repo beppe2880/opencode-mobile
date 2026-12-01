@@ -95,4 +95,7 @@
     <string name="lab_ready">準備完了</string>
     <string name="lab_online">オンライン</string>
     <string name="lab_caution">注意</string>
+    <string name="command_new_operation">新しい操作</string>
+    <string name="command_settings">設定</string>
+    <string name="command_palette_placeholder">コマンドを入力または検索…</string>
 </resources>

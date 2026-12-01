@@ -95,4 +95,7 @@
     <string name="lab_ready">PRÊT</string>
     <string name="lab_online">EN LIGNE</string>
     <string name="lab_caution">ATTENTION</string>
+    <string name="command_new_operation">Nouvelle opération</string>
+    <string name="command_settings">Paramètres</string>
+    <string name="command_palette_placeholder">Saisissez une commande ou recherchez…</string>
 </resources>

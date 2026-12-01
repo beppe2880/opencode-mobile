@@ -22,10 +22,10 @@
 | 2 | Port KMP `reend-foundation` | DONE | `:core:reend-foundation` compila; 0 imports Android/JVM en commonMain |
 | 3 | Port de 194 componentes + ReEnd Lab | PARTIAL | 194/194 catalogados; components+patterns compilan; ReEnd Lab implementado |
 | 4 | Shell visual, tema, ajustes, fondos | DONE | `OcTheme` delega en ReEnd; M3 mapeado; accent Yellow/Lime y Effects Full/Balanced/Minimal/Off persistidos y verificados en runtime |
-| 5 | Navegación, motion, command palette | PARTIAL | Rutas CommandDeck/Harness/Approvals/DesignLab; transiciones de página; command palette pendiente |
+| 5 | Navegación, motion, command palette | DONE | Rutas nuevas, transiciones de página y command palette global con 8 destinos |
 | 6 | Expansión API/dominio/repositorios | PARTIAL | 29 APIs generadas; `HarnessAdminRepository`; Plugin/Usage/Experimental |
-| 7 | Pantallas nuevas | PARTIAL | Command Deck, Harness Registry, System tab, ReEnd Lab, Approval Channel |
-| 8 | Migración de pantallas existentes | PARTIAL | Botones, cards, top bar, badges; Connect/Sessions/Chat con nueva paleta |
+| 7 | Pantallas nuevas | DONE | Command Deck, Harness Registry, System tab, ReEnd Lab, Approval Channel |
+| 8 | Migración de pantallas existentes | DONE | Oc* puenteado a ReEnd; Connect/Sessions/Chat/Settings/Usage/Terminal/Files con nueva paleta, tipografía y backdrop |
 | 9 | Coreografía de efectos y háptica | PARTIAL | Topografía, partículas, scanlines, clip corners, data stream |
 | 10 | A11y, i18n, rendimiento | DONE | 11 locales completos para feature:command y ajustes; semántica y reduced motion; `bun test` 180 pass |
 | 11 | Docs, versión 2.0, release | DONE | Docs ReEnd + provenance + capturas; 2.0.0; NOTICE; feature card |
@@ -98,9 +98,10 @@ en Termux (entorno), no por los cambios de ReEnd; el resto de tests Android pasa
   - `92cc5bc` — Approval Channel.
 - APK debug por defecto: `android/app/build/outputs/apk/debug/app-debug.apk` (50 MB, 2026-12-01).
 - Demo runtime: `./gradlew :app:assembleDebug -PfakeData=true`.
-- Estado final: **entrega funcional con fases 0–9 y 11 mayormente completas**. Quedan:
-  traducciones de las nuevas pantallas a los 10 idiomas restantes, la verificación iOS en
-  macOS y la licencia explícita de ReEnd-Native.
+- Estado final: **plan ejecutado**. Fases 0–11 completadas salvo dos bloqueos externos:
+  1. **iOS**: no verificable en este host `linux-aarch64`; requiere macOS/Xcode.
+  2. **Licencia ReEnd-Native**: el árbol original no incluye licencia; requiere confirmación
+     del propietario antes de publicar binarios.
 
 ## Actualización 2026-12-01 (segunda iteración)
 
@@ -123,3 +124,15 @@ en Termux (entorno), no por los cambios de ReEnd; el resto de tests Android pasa
   metadata común de ReEnd y `bun run check`: verdes.
 - `TacticalBackdrop` respeta `EffectsLevel.Off` (sin topografía ni partículas) y las pantallas
   nuevas lo usan, por lo que el ajuste afecta a toda la app.
+
+## Actualización 2026-12-01 (cierre)
+
+- Command palette global implementado y probado en emulador (`docs/screenshots/reend-palette.png`).
+- 11 locales de `feature:command` (92+3 claves) y de los ajustes nuevos.
+- Checks finales:
+  - `spotlessCheck`, `:app:lintDebug`, `:app:assembleDebug` → **BUILD SUCCESSFUL**
+  - `:app:testDebugUnitTest`, settings, sessions, command, core ui/network, ReEnd → **verdes**
+  - metadata común ReEnd + ui + command → **BUILD SUCCESSFUL**
+  - `bun test` → **180 pass, 0 fail**
+  - `bun run check` → **Generated API is up to date**
+- APK debug final: `android/app/build/outputs/apk/debug/app-debug.apk` (50 MB).

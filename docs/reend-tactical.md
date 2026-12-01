@@ -127,3 +127,7 @@ continue to use their Compose resources. The localization gate is
 | Accent: Lime | Effects: Off |
 |---|---|
 | ![Lime accent](screenshots/reend-settings-accent.png) | ![Effects off](screenshots/reend-settings-effects.png) |
+
+| Command palette |
+|---|
+| ![Command palette](screenshots/reend-palette.png) |

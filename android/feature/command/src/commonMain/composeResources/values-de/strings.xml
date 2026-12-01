@@ -95,4 +95,7 @@
     <string name="lab_ready">BEREIT</string>
     <string name="lab_online">ONLINE</string>
     <string name="lab_caution">ACHTUNG</string>
+    <string name="command_new_operation">Neuer Vorgang</string>
+    <string name="command_settings">Einstellungen</string>
+    <string name="command_palette_placeholder">Befehl eingeben oder suchen…</string>
 </resources>

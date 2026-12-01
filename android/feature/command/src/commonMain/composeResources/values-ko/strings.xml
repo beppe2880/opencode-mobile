@@ -95,4 +95,7 @@
     <string name="lab_ready">준비됨</string>
     <string name="lab_online">온라인</string>
     <string name="lab_caution">주의</string>
+    <string name="command_new_operation">새 작업</string>
+    <string name="command_settings">설정</string>
+    <string name="command_palette_placeholder">명령을 입력하거나 검색…</string>
 </resources>

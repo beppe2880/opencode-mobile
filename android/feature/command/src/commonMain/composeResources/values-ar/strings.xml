@@ -95,4 +95,7 @@
     <string name="lab_ready">جاهز</string>
     <string name="lab_online">متصل</string>
     <string name="lab_caution">تنبيه</string>
+    <string name="command_new_operation">عملية جديدة</string>
+    <string name="command_settings">الإعدادات</string>
+    <string name="command_palette_placeholder">اكتب أمرًا أو ابحث…</string>
 </resources>

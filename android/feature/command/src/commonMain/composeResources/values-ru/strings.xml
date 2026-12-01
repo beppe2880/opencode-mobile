@@ -95,4 +95,7 @@
     <string name="lab_ready">ГОТОВ</string>
     <string name="lab_online">ОНЛАЙН</string>
     <string name="lab_caution">ВНИМАНИЕ</string>
+    <string name="command_new_operation">Новая операция</string>
+    <string name="command_settings">Настройки</string>
+    <string name="command_palette_placeholder">Введите команду или выполните поиск…</string>
 </resources>
