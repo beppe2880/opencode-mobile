@@ -158,7 +158,7 @@ internal class SseEventRepository(
         a?.id == b?.id && a?.baseUrl == b?.baseUrl && a?.secret == b?.secret
 
     private companion object {
-        val NETWORK_RECHECK_MILLIS = listOf(2_000L, 5_000L, 10_000L, 30_000L)
+        val NETWORK_RECHECK_MILLIS = listOf(500L, 2_000L, 5_000L, 10_000L, 30_000L)
     }
 }
 
