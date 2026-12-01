@@ -33,8 +33,8 @@ import kotlinx.serialization.Contextual
  * 
  *
  * @param title 
- * @param metadata 
- * @param permissions 
+ * @param metadata Opaque to OpenCode. Child sessions inherit the parent's metadata unless you pass your own.
+ * @param permissions Applied on top of the agent's rules. Child sessions inherit the parent's rules unless you pass your own.
  * @param archived Archive the session with true or restore it with false. Repeating the current state is a no-op.
  */
 @Serializable
@@ -44,9 +44,11 @@ data class SessionUpdateRequest (
     @SerialName(value = "title")
     val title: kotlin.String? = null,
 
+    /* Opaque to OpenCode. Child sessions inherit the parent's metadata unless you pass your own. */
     @Contextual @SerialName(value = "metadata")
     val metadata: kotlinx.serialization.json.JsonObject? = null,
 
+    /* Applied on top of the agent's rules. Child sessions inherit the parent's rules unless you pass your own. */
     @SerialName(value = "permissions")
     val permissions: kotlin.collections.List<PermissionRule>? = null,
 

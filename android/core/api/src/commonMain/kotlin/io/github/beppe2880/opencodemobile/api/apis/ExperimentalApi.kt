@@ -28,13 +28,13 @@ import io.github.beppe2880.opencodemobile.api.models.ArtifactUpdateInput
 import io.github.beppe2880.opencodemobile.api.models.AutomationCreatePayload
 import io.github.beppe2880.opencodemobile.api.models.AutomationNotFoundErrorEncoded
 import io.github.beppe2880.opencodemobile.api.models.BlobNotFoundErrorEncoded
+import io.github.beppe2880.opencodemobile.api.models.ConflictErrorEncoded
 import io.github.beppe2880.opencodemobile.api.models.ExperimentalArtifactsCreate200Response
 import io.github.beppe2880.opencodemobile.api.models.ExperimentalArtifactsCreate404Response
 import io.github.beppe2880.opencodemobile.api.models.ExperimentalArtifactsGet200Response
 import io.github.beppe2880.opencodemobile.api.models.ExperimentalArtifactsGet404Response
 import io.github.beppe2880.opencodemobile.api.models.ExperimentalArtifactsList200Response
 import io.github.beppe2880.opencodemobile.api.models.ExperimentalArtifactsProviders200Response
-import io.github.beppe2880.opencodemobile.api.models.ExperimentalArtifactsProvidersLocationParameter
 import io.github.beppe2880.opencodemobile.api.models.ExperimentalArtifactsUpdate200Response
 import io.github.beppe2880.opencodemobile.api.models.ExperimentalArtifactsUpdate404Response
 import io.github.beppe2880.opencodemobile.api.models.ExperimentalArtifactsView404Response
@@ -42,15 +42,39 @@ import io.github.beppe2880.opencodemobile.api.models.ExperimentalAutomationCreat
 import io.github.beppe2880.opencodemobile.api.models.ExperimentalAutomationGet200Response
 import io.github.beppe2880.opencodemobile.api.models.ExperimentalAutomationList200Response
 import io.github.beppe2880.opencodemobile.api.models.ExperimentalJobList200Response
+import io.github.beppe2880.opencodemobile.api.models.ExperimentalMachineAdd200Response
+import io.github.beppe2880.opencodemobile.api.models.ExperimentalMachineList200Response
+import io.github.beppe2880.opencodemobile.api.models.ExperimentalPushDeviceRegister200Response
+import io.github.beppe2880.opencodemobile.api.models.ExperimentalPushDeviceSessionSet200Response
+import io.github.beppe2880.opencodemobile.api.models.ExperimentalPushDeviceUpdate200Response
+import io.github.beppe2880.opencodemobile.api.models.ExperimentalPushGet200Response
+import io.github.beppe2880.opencodemobile.api.models.ExperimentalPushSessionSet200Response
+import io.github.beppe2880.opencodemobile.api.models.ExperimentalPushSettingsSet200Response
+import io.github.beppe2880.opencodemobile.api.models.ExperimentalSkillFile404Response
+import io.github.beppe2880.opencodemobile.api.models.ExperimentalSkillFileLocationParameter
+import io.github.beppe2880.opencodemobile.api.models.ExperimentalSpaceSubscribeRequest
+import io.github.beppe2880.opencodemobile.api.models.ExperimentalSpaceSync200Response
+import io.github.beppe2880.opencodemobile.api.models.ExperimentalSpaceSyncRequest
+import io.github.beppe2880.opencodemobile.api.models.ExperimentalSpaceUnsubscribeRequest
+import io.github.beppe2880.opencodemobile.api.models.ExperimentalSpaceWrite200Response
+import io.github.beppe2880.opencodemobile.api.models.ExperimentalSpaceWriteRequest
 import io.github.beppe2880.opencodemobile.api.models.FileNotFoundErrorEncoded
 import io.github.beppe2880.opencodemobile.api.models.ForbiddenErrorEncoded
 import io.github.beppe2880.opencodemobile.api.models.InvalidRequestErrorEncoded
 import io.github.beppe2880.opencodemobile.api.models.JobKind
 import io.github.beppe2880.opencodemobile.api.models.JobStatus
 import io.github.beppe2880.opencodemobile.api.models.LocationNotFoundErrorEncoded
+import io.github.beppe2880.opencodemobile.api.models.MachineAddPayload
+import io.github.beppe2880.opencodemobile.api.models.MachineNotFoundErrorEncoded
+import io.github.beppe2880.opencodemobile.api.models.PushBell
+import io.github.beppe2880.opencodemobile.api.models.PushDeviceNotFoundErrorEncoded
+import io.github.beppe2880.opencodemobile.api.models.PushDevicePatch
+import io.github.beppe2880.opencodemobile.api.models.PushRegister
+import io.github.beppe2880.opencodemobile.api.models.PushSettings
 import io.github.beppe2880.opencodemobile.api.models.ServiceUnavailableErrorEncoded
 import io.github.beppe2880.opencodemobile.api.models.SessionNotFoundErrorEncoded
 import io.github.beppe2880.opencodemobile.api.models.SessionUpdate404Response
+import io.github.beppe2880.opencodemobile.api.models.SkillLoadErrorEncoded
 import io.github.beppe2880.opencodemobile.api.models.UnauthorizedErrorEncoded
 
 import io.github.beppe2880.opencodemobile.api.infrastructure.*
@@ -90,7 +114,7 @@ open class ExperimentalApi : ApiClient {
      * @return ExperimentalArtifactsCreate200Response
      */
     @Suppress("UNCHECKED_CAST")
-    open suspend fun experimentalArtifactsCreate(artifactCreateInput: ArtifactCreateInput, location: ExperimentalArtifactsProvidersLocationParameter? = null): HttpResponse<ExperimentalArtifactsCreate200Response> {
+    open suspend fun experimentalArtifactsCreate(artifactCreateInput: ArtifactCreateInput, location: ExperimentalSkillFileLocationParameter? = null): HttpResponse<ExperimentalArtifactsCreate200Response> {
 
         val localVariableAuthNames = listOf<String>()
 
@@ -124,7 +148,7 @@ open class ExperimentalApi : ApiClient {
      * @param location  (optional)
      * @return void
      */
-    open suspend fun experimentalArtifactsDelete(artifactID: kotlin.String, location: ExperimentalArtifactsProvidersLocationParameter? = null): HttpResponse<Unit> {
+    open suspend fun experimentalArtifactsDelete(artifactID: kotlin.String, location: ExperimentalSkillFileLocationParameter? = null): HttpResponse<Unit> {
 
         val localVariableAuthNames = listOf<String>()
 
@@ -159,7 +183,7 @@ open class ExperimentalApi : ApiClient {
      * @return ExperimentalArtifactsGet200Response
      */
     @Suppress("UNCHECKED_CAST")
-    open suspend fun experimentalArtifactsGet(artifactID: kotlin.String, location: ExperimentalArtifactsProvidersLocationParameter? = null): HttpResponse<ExperimentalArtifactsGet200Response> {
+    open suspend fun experimentalArtifactsGet(artifactID: kotlin.String, location: ExperimentalSkillFileLocationParameter? = null): HttpResponse<ExperimentalArtifactsGet200Response> {
 
         val localVariableAuthNames = listOf<String>()
 
@@ -195,7 +219,7 @@ open class ExperimentalApi : ApiClient {
      * @return ExperimentalArtifactsList200Response
      */
     @Suppress("UNCHECKED_CAST")
-    open suspend fun experimentalArtifactsList(location: ExperimentalArtifactsProvidersLocationParameter? = null, sessionID: kotlin.String? = null, provider: kotlin.String? = null): HttpResponse<ExperimentalArtifactsList200Response> {
+    open suspend fun experimentalArtifactsList(location: ExperimentalSkillFileLocationParameter? = null, sessionID: kotlin.String? = null, provider: kotlin.String? = null): HttpResponse<ExperimentalArtifactsList200Response> {
 
         val localVariableAuthNames = listOf<String>()
 
@@ -231,7 +255,7 @@ open class ExperimentalApi : ApiClient {
      * @return ExperimentalArtifactsProviders200Response
      */
     @Suppress("UNCHECKED_CAST")
-    open suspend fun experimentalArtifactsProviders(location: ExperimentalArtifactsProvidersLocationParameter? = null): HttpResponse<ExperimentalArtifactsProviders200Response> {
+    open suspend fun experimentalArtifactsProviders(location: ExperimentalSkillFileLocationParameter? = null): HttpResponse<ExperimentalArtifactsProviders200Response> {
 
         val localVariableAuthNames = listOf<String>()
 
@@ -267,7 +291,7 @@ open class ExperimentalApi : ApiClient {
      * @return ExperimentalArtifactsUpdate200Response
      */
     @Suppress("UNCHECKED_CAST")
-    open suspend fun experimentalArtifactsUpdate(artifactID: kotlin.String, artifactUpdateInput: ArtifactUpdateInput, location: ExperimentalArtifactsProvidersLocationParameter? = null): HttpResponse<ExperimentalArtifactsUpdate200Response> {
+    open suspend fun experimentalArtifactsUpdate(artifactID: kotlin.String, artifactUpdateInput: ArtifactUpdateInput, location: ExperimentalSkillFileLocationParameter? = null): HttpResponse<ExperimentalArtifactsUpdate200Response> {
 
         val localVariableAuthNames = listOf<String>()
 
@@ -302,7 +326,7 @@ open class ExperimentalApi : ApiClient {
      * @return io.github.beppe2880.opencodemobile.api.infrastructure.OctetByteArray
      */
     @Suppress("UNCHECKED_CAST")
-    open suspend fun experimentalArtifactsView(artifactID: kotlin.String, location: ExperimentalArtifactsProvidersLocationParameter? = null): HttpResponse<io.github.beppe2880.opencodemobile.api.infrastructure.OctetByteArray> {
+    open suspend fun experimentalArtifactsView(artifactID: kotlin.String, location: ExperimentalSkillFileLocationParameter? = null): HttpResponse<io.github.beppe2880.opencodemobile.api.infrastructure.OctetByteArray> {
 
         val localVariableAuthNames = listOf<String>()
 
@@ -331,7 +355,7 @@ open class ExperimentalApi : ApiClient {
 
     /**
      * Create automation
-     * Create an automation that sends a prompt or runs a Code Mode program at a time, every interval, or on a cron. Creating an MCP event watch requires the automation_create tool in a local session; a session ID over HTTP is not a watch authorization. Experimental: needs experimental.automations in the config of the automation&#39;s directory and may change without compatibility guarantees.
+     * Create an automation that sends a prompt, runs a Code Mode program, or runs a shell command at a time, every interval, or on a cron. Creating an MCP event watch requires the automation_create tool in a local session; a session ID over HTTP is not a watch authorization. Experimental: may change without compatibility guarantees. Set automations to false in the directory&#39;s config to disable access.
      * @param automationCreatePayload 
      * @return ExperimentalAutomationCreate200Response
      */
@@ -364,7 +388,7 @@ open class ExperimentalApi : ApiClient {
 
     /**
      * Delete automation
-     * Delete an automation. Experimental: needs experimental.automations in the config of the automation&#39;s directory and may change without compatibility guarantees.
+     * Delete an automation. Experimental: may change without compatibility guarantees. Set automations to false in the directory&#39;s config to disable access.
      * @param automationID 
      * @return void
      */
@@ -396,7 +420,7 @@ open class ExperimentalApi : ApiClient {
 
     /**
      * Get automation
-     * Read one automation. Experimental: needs experimental.automations in the config of the automation&#39;s directory and may change without compatibility guarantees.
+     * Read one automation. Experimental: may change without compatibility guarantees. Set automations to false in the directory&#39;s config to disable access.
      * @param automationID 
      * @return ExperimentalAutomationGet200Response
      */
@@ -429,7 +453,7 @@ open class ExperimentalApi : ApiClient {
 
     /**
      * List automations
-     * List automations, oldest first. Experimental: needs experimental.automations in the config of the automation&#39;s directory and may change without compatibility guarantees.
+     * List automations, oldest first. Experimental: may change without compatibility guarantees. Set automations to false in the directory&#39;s config to disable access.
      * @param sessionID  (optional)
      * @param directory  (optional)
      * @return ExperimentalAutomationList200Response
@@ -465,7 +489,7 @@ open class ExperimentalApi : ApiClient {
 
     /**
      * Pause automation
-     * Stop an automation from running until it is resumed. Experimental: needs experimental.automations in the config of the automation&#39;s directory and may change without compatibility guarantees.
+     * Stop an automation from running until it is resumed. Experimental: may change without compatibility guarantees. Set automations to false in the directory&#39;s config to disable access.
      * @param automationID 
      * @return ExperimentalAutomationGet200Response
      */
@@ -498,7 +522,7 @@ open class ExperimentalApi : ApiClient {
 
     /**
      * Resume automation
-     * Resume a paused automation. A missed &#x60;at&#x60; runs once; repeating timers resume at their next slot. Event watches request replay from their saved cursor. Experimental: needs experimental.automations in the config of the automation&#39;s directory and may change without compatibility guarantees.
+     * Resume a paused automation. A missed &#x60;at&#x60; runs once; repeating timers resume at their next slot. Event watches request replay from their saved cursor. Experimental: may change without compatibility guarantees. Set automations to false in the directory&#39;s config to disable access.
      * @param automationID 
      * @return ExperimentalAutomationGet200Response
      */
@@ -531,7 +555,7 @@ open class ExperimentalApi : ApiClient {
 
     /**
      * Read a blob
-     * Stream a stored blob&#39;s bytes, such as a generated video, with single byte Range, ETag and 304 Not Modified support. Blobs are deleted 7 days after they&#39;re written. Experimental: may change without compatibility guarantees.
+     * Stream a stored blob&#39;s bytes, such as a generated video, with single byte Range, ETag and 304 Not Modified support. A blob is deleted a week after it was stored. Experimental: may change without compatibility guarantees.
      * @param id 
      * @return io.github.beppe2880.opencodemobile.api.infrastructure.OctetByteArray
      */
@@ -549,6 +573,70 @@ open class ExperimentalApi : ApiClient {
         val localVariableConfig = RequestConfig<kotlin.Any?>(
             RequestMethod.GET,
             "/api/experimental/blob/{id}".replace("{" + "id" + "}", "$id"),
+            query = localVariableQuery,
+            headers = localVariableHeaders,
+            requiresAuthentication = false,
+        )
+
+        return request(
+            localVariableConfig,
+            localVariableBody,
+            localVariableAuthNames
+        ).wrap()
+    }
+
+
+    /**
+     * Open a browser attachment binary stream tunnel
+     * Upgrade to a binary WebSocket carrying multiplexed TCP streams for one live desktop browser attachment. Requires a short-lived, single-use attachment-bound ticket in the x-opencode-browser-ticket header minted through authenticated browser RPC. Never accepts a session ID or browser cookie alone. Experimental: may change without compatibility guarantees.
+     * @return kotlin.Boolean
+     */
+    @Suppress("UNCHECKED_CAST")
+    open suspend fun experimentalBrowserTunnel(): HttpResponse<kotlin.Boolean> {
+
+        val localVariableAuthNames = listOf<String>()
+
+        val localVariableBody = 
+            io.ktor.client.utils.EmptyContent
+
+        val localVariableQuery = mutableMapOf<String, List<String>>()
+        val localVariableHeaders = mutableMapOf<String, String>()
+
+        val localVariableConfig = RequestConfig<kotlin.Any?>(
+            RequestMethod.GET,
+            "/api/experimental/browser/tunnel",
+            query = localVariableQuery,
+            headers = localVariableHeaders,
+            requiresAuthentication = false,
+        )
+
+        return request(
+            localVariableConfig,
+            localVariableBody,
+            localVariableAuthNames
+        ).wrap()
+    }
+
+
+    /**
+     * Cancel background job
+     * Cancel a running background job, interrupting the work it started. Cancelling a job that already finished does nothing. Experimental: may change without compatibility guarantees.
+     * @param id 
+     * @return void
+     */
+    open suspend fun experimentalJobCancel(id: kotlin.String): HttpResponse<Unit> {
+
+        val localVariableAuthNames = listOf<String>()
+
+        val localVariableBody = 
+            io.ktor.client.utils.EmptyContent
+
+        val localVariableQuery = mutableMapOf<String, List<String>>()
+        val localVariableHeaders = mutableMapOf<String, String>()
+
+        val localVariableConfig = RequestConfig<kotlin.Any?>(
+            RequestMethod.POST,
+            "/api/experimental/job/{id}/cancel".replace("{" + "id" + "}", "$id"),
             query = localVariableQuery,
             headers = localVariableHeaders,
             requiresAuthentication = false,
@@ -618,6 +706,135 @@ open class ExperimentalApi : ApiClient {
 
 
     /**
+     * Add or invite a machine
+     * Add a machine by name if it does not exist, then create a single-use join string carrying the given reach addresses. Behind the machines flag. Experimental: may change without compatibility guarantees.
+     * @param machineAddPayload 
+     * @return ExperimentalMachineAdd200Response
+     */
+    @Suppress("UNCHECKED_CAST")
+    open suspend fun experimentalMachineAdd(machineAddPayload: MachineAddPayload): HttpResponse<ExperimentalMachineAdd200Response> {
+
+        val localVariableAuthNames = listOf<String>()
+
+        val localVariableBody = machineAddPayload
+
+        val localVariableQuery = mutableMapOf<String, List<String>>()
+        val localVariableHeaders = mutableMapOf<String, String>()
+
+        val localVariableConfig = RequestConfig<kotlin.Any?>(
+            RequestMethod.POST,
+            "/api/experimental/machine",
+            query = localVariableQuery,
+            headers = localVariableHeaders,
+            requiresAuthentication = false,
+        )
+
+        return jsonRequest(
+            localVariableConfig,
+            localVariableBody,
+            localVariableAuthNames
+        ).wrap()
+    }
+
+
+
+    /**
+     * Connect a machine
+     * Upgrade to a WebSocket that carries a machine&#39;s link to this server: binary messages only, each at most 65,535 bytes. It takes no server password. The link&#39;s own handshake, which starts with the machine&#39;s first message, is the only way in: it admits a key this server has paired or a valid join string, and closes the socket on anything else without saying why. Behind the machines flag; without it the route does not exist. Experimental: may change without compatibility guarantees.
+     * @return kotlin.Boolean
+     */
+    @Suppress("UNCHECKED_CAST")
+    open suspend fun experimentalMachineLink(): HttpResponse<kotlin.Boolean> {
+
+        val localVariableAuthNames = listOf<String>()
+
+        val localVariableBody = 
+            io.ktor.client.utils.EmptyContent
+
+        val localVariableQuery = mutableMapOf<String, List<String>>()
+        val localVariableHeaders = mutableMapOf<String, String>()
+
+        val localVariableConfig = RequestConfig<kotlin.Any?>(
+            RequestMethod.GET,
+            "/api/experimental/machine/link",
+            query = localVariableQuery,
+            headers = localVariableHeaders,
+            requiresAuthentication = false,
+        )
+
+        return request(
+            localVariableConfig,
+            localVariableBody,
+            localVariableAuthNames
+        ).wrap()
+    }
+
+
+    /**
+     * List machines
+     * List known machines and the status of each. Behind the machines flag. Experimental: may change without compatibility guarantees.
+     * @return ExperimentalMachineList200Response
+     */
+    @Suppress("UNCHECKED_CAST")
+    open suspend fun experimentalMachineList(): HttpResponse<ExperimentalMachineList200Response> {
+
+        val localVariableAuthNames = listOf<String>()
+
+        val localVariableBody = 
+            io.ktor.client.utils.EmptyContent
+
+        val localVariableQuery = mutableMapOf<String, List<String>>()
+        val localVariableHeaders = mutableMapOf<String, String>()
+
+        val localVariableConfig = RequestConfig<kotlin.Any?>(
+            RequestMethod.GET,
+            "/api/experimental/machine",
+            query = localVariableQuery,
+            headers = localVariableHeaders,
+            requiresAuthentication = false,
+        )
+
+        return request(
+            localVariableConfig,
+            localVariableBody,
+            localVariableAuthNames
+        ).wrap()
+    }
+
+
+    /**
+     * Remove a machine
+     * Forget a machine by name, closing any live link and revoking its key. Behind the machines flag. Experimental: may change without compatibility guarantees.
+     * @param name 
+     * @return void
+     */
+    open suspend fun experimentalMachineRemove(name: kotlin.String): HttpResponse<Unit> {
+
+        val localVariableAuthNames = listOf<String>()
+
+        val localVariableBody = 
+            io.ktor.client.utils.EmptyContent
+
+        val localVariableQuery = mutableMapOf<String, List<String>>()
+        val localVariableHeaders = mutableMapOf<String, String>()
+
+        val localVariableConfig = RequestConfig<kotlin.Any?>(
+            RequestMethod.DELETE,
+            "/api/experimental/machine/{name}".replace("{" + "name" + "}", "$name"),
+            query = localVariableQuery,
+            headers = localVariableHeaders,
+            requiresAuthentication = false,
+        )
+
+        return request(
+            localVariableConfig,
+            localVariableBody,
+            localVariableAuthNames
+        ).wrap()
+    }
+
+
+    /**
      * Read media blob
      * Read a content-addressed media blob by SHA-256 hash with immutable Cache-Control, ETag, and 304 Not Modified support. Only blobs a stored message or inbox item still references are served. Experimental: may change without compatibility guarantees.
      * @param hash 
@@ -648,6 +865,501 @@ open class ExperimentalApi : ApiClient {
             localVariableAuthNames
         ).wrap()
     }
+
+
+    /**
+     * Register a phone
+     * Register or renew a phone&#39;s relay callback URL and public key, and answer with the server&#39;s public key for it. Keeps the phone&#39;s pause, session bells and, unless given, its level. Experimental: may change without compatibility guarantees.
+     * @param deviceID 
+     * @param pushRegister 
+     * @return ExperimentalPushDeviceRegister200Response
+     */
+    @Suppress("UNCHECKED_CAST")
+    open suspend fun experimentalPushDeviceRegister(deviceID: kotlin.String, pushRegister: PushRegister): HttpResponse<ExperimentalPushDeviceRegister200Response> {
+
+        val localVariableAuthNames = listOf<String>()
+
+        val localVariableBody = pushRegister
+
+        val localVariableQuery = mutableMapOf<String, List<String>>()
+        val localVariableHeaders = mutableMapOf<String, String>()
+
+        val localVariableConfig = RequestConfig<kotlin.Any?>(
+            RequestMethod.PUT,
+            "/api/experimental/push/device/{deviceID}".replace("{" + "deviceID" + "}", "$deviceID"),
+            query = localVariableQuery,
+            headers = localVariableHeaders,
+            requiresAuthentication = false,
+        )
+
+        return jsonRequest(
+            localVariableConfig,
+            localVariableBody,
+            localVariableAuthNames
+        ).wrap()
+    }
+
+
+
+    /**
+     * Remove a phone
+     * Stop sending notifications to a phone. Experimental: may change without compatibility guarantees.
+     * @param deviceID 
+     * @return void
+     */
+    open suspend fun experimentalPushDeviceRemove(deviceID: kotlin.String): HttpResponse<Unit> {
+
+        val localVariableAuthNames = listOf<String>()
+
+        val localVariableBody = 
+            io.ktor.client.utils.EmptyContent
+
+        val localVariableQuery = mutableMapOf<String, List<String>>()
+        val localVariableHeaders = mutableMapOf<String, String>()
+
+        val localVariableConfig = RequestConfig<kotlin.Any?>(
+            RequestMethod.DELETE,
+            "/api/experimental/push/device/{deviceID}".replace("{" + "deviceID" + "}", "$deviceID"),
+            query = localVariableQuery,
+            headers = localVariableHeaders,
+            requiresAuthentication = false,
+        )
+
+        return request(
+            localVariableConfig,
+            localVariableBody,
+            localVariableAuthNames
+        ).wrap()
+    }
+
+
+    /**
+     * Clear a phone&#39;s session bell
+     * Let one phone follow the shared bell or its default for one session again. Experimental: may change without compatibility guarantees.
+     * @param deviceID 
+     * @param sessionID 
+     * @return void
+     */
+    open suspend fun experimentalPushDeviceSessionRemove(deviceID: kotlin.String, sessionID: kotlin.String): HttpResponse<Unit> {
+
+        val localVariableAuthNames = listOf<String>()
+
+        val localVariableBody = 
+            io.ktor.client.utils.EmptyContent
+
+        val localVariableQuery = mutableMapOf<String, List<String>>()
+        val localVariableHeaders = mutableMapOf<String, String>()
+
+        val localVariableConfig = RequestConfig<kotlin.Any?>(
+            RequestMethod.DELETE,
+            "/api/experimental/push/device/{deviceID}/session/{sessionID}".replace("{" + "deviceID" + "}", "$deviceID").replace("{" + "sessionID" + "}", "$sessionID"),
+            query = localVariableQuery,
+            headers = localVariableHeaders,
+            requiresAuthentication = false,
+        )
+
+        return request(
+            localVariableConfig,
+            localVariableBody,
+            localVariableAuthNames
+        ).wrap()
+    }
+
+
+    /**
+     * Set a phone&#39;s session bell
+     * Choose what one phone gets for one session. Experimental: may change without compatibility guarantees.
+     * @param deviceID 
+     * @param sessionID 
+     * @param pushBell 
+     * @return ExperimentalPushDeviceSessionSet200Response
+     */
+    @Suppress("UNCHECKED_CAST")
+    open suspend fun experimentalPushDeviceSessionSet(deviceID: kotlin.String, sessionID: kotlin.String, pushBell: PushBell): HttpResponse<ExperimentalPushDeviceSessionSet200Response> {
+
+        val localVariableAuthNames = listOf<String>()
+
+        val localVariableBody = pushBell
+
+        val localVariableQuery = mutableMapOf<String, List<String>>()
+        val localVariableHeaders = mutableMapOf<String, String>()
+
+        val localVariableConfig = RequestConfig<kotlin.Any?>(
+            RequestMethod.PUT,
+            "/api/experimental/push/device/{deviceID}/session/{sessionID}".replace("{" + "deviceID" + "}", "$deviceID").replace("{" + "sessionID" + "}", "$sessionID"),
+            query = localVariableQuery,
+            headers = localVariableHeaders,
+            requiresAuthentication = false,
+        )
+
+        return jsonRequest(
+            localVariableConfig,
+            localVariableBody,
+            localVariableAuthNames
+        ).wrap()
+    }
+
+
+
+    /**
+     * Update a phone
+     * Pause or resume notifications to one phone, or change the level it gets by default. Experimental: may change without compatibility guarantees.
+     * @param deviceID 
+     * @param pushDevicePatch 
+     * @return ExperimentalPushDeviceUpdate200Response
+     */
+    @Suppress("UNCHECKED_CAST")
+    open suspend fun experimentalPushDeviceUpdate(deviceID: kotlin.String, pushDevicePatch: PushDevicePatch): HttpResponse<ExperimentalPushDeviceUpdate200Response> {
+
+        val localVariableAuthNames = listOf<String>()
+
+        val localVariableBody = pushDevicePatch
+
+        val localVariableQuery = mutableMapOf<String, List<String>>()
+        val localVariableHeaders = mutableMapOf<String, String>()
+
+        val localVariableConfig = RequestConfig<kotlin.Any?>(
+            RequestMethod.PATCH,
+            "/api/experimental/push/device/{deviceID}".replace("{" + "deviceID" + "}", "$deviceID"),
+            query = localVariableQuery,
+            headers = localVariableHeaders,
+            requiresAuthentication = false,
+        )
+
+        return jsonRequest(
+            localVariableConfig,
+            localVariableBody,
+            localVariableAuthNames
+        ).wrap()
+    }
+
+
+
+    /**
+     * Get push settings
+     * List the registered phones with their choices, bells and pauses, the server-wide pause and the shared session bells. Never returns callback URLs or keys. Experimental: may change without compatibility guarantees.
+     * @return ExperimentalPushGet200Response
+     */
+    @Suppress("UNCHECKED_CAST")
+    open suspend fun experimentalPushGet(): HttpResponse<ExperimentalPushGet200Response> {
+
+        val localVariableAuthNames = listOf<String>()
+
+        val localVariableBody = 
+            io.ktor.client.utils.EmptyContent
+
+        val localVariableQuery = mutableMapOf<String, List<String>>()
+        val localVariableHeaders = mutableMapOf<String, String>()
+
+        val localVariableConfig = RequestConfig<kotlin.Any?>(
+            RequestMethod.GET,
+            "/api/experimental/push",
+            query = localVariableQuery,
+            headers = localVariableHeaders,
+            requiresAuthentication = false,
+        )
+
+        return request(
+            localVariableConfig,
+            localVariableBody,
+            localVariableAuthNames
+        ).wrap()
+    }
+
+
+    /**
+     * Clear a session bell
+     * Let every phone follow its default for one session again. Experimental: may change without compatibility guarantees.
+     * @param sessionID 
+     * @return void
+     */
+    open suspend fun experimentalPushSessionRemove(sessionID: kotlin.String): HttpResponse<Unit> {
+
+        val localVariableAuthNames = listOf<String>()
+
+        val localVariableBody = 
+            io.ktor.client.utils.EmptyContent
+
+        val localVariableQuery = mutableMapOf<String, List<String>>()
+        val localVariableHeaders = mutableMapOf<String, String>()
+
+        val localVariableConfig = RequestConfig<kotlin.Any?>(
+            RequestMethod.DELETE,
+            "/api/experimental/push/session/{sessionID}".replace("{" + "sessionID" + "}", "$sessionID"),
+            query = localVariableQuery,
+            headers = localVariableHeaders,
+            requiresAuthentication = false,
+        )
+
+        return request(
+            localVariableConfig,
+            localVariableBody,
+            localVariableAuthNames
+        ).wrap()
+    }
+
+
+    /**
+     * Set a session bell
+     * Choose what every phone gets for one session. Experimental: may change without compatibility guarantees.
+     * @param sessionID 
+     * @param pushBell 
+     * @return ExperimentalPushSessionSet200Response
+     */
+    @Suppress("UNCHECKED_CAST")
+    open suspend fun experimentalPushSessionSet(sessionID: kotlin.String, pushBell: PushBell): HttpResponse<ExperimentalPushSessionSet200Response> {
+
+        val localVariableAuthNames = listOf<String>()
+
+        val localVariableBody = pushBell
+
+        val localVariableQuery = mutableMapOf<String, List<String>>()
+        val localVariableHeaders = mutableMapOf<String, String>()
+
+        val localVariableConfig = RequestConfig<kotlin.Any?>(
+            RequestMethod.PUT,
+            "/api/experimental/push/session/{sessionID}".replace("{" + "sessionID" + "}", "$sessionID"),
+            query = localVariableQuery,
+            headers = localVariableHeaders,
+            requiresAuthentication = false,
+        )
+
+        return jsonRequest(
+            localVariableConfig,
+            localVariableBody,
+            localVariableAuthNames
+        ).wrap()
+    }
+
+
+
+    /**
+     * Pause all notifications
+     * Pause or resume notifications to every phone. Experimental: may change without compatibility guarantees.
+     * @param pushSettings 
+     * @return ExperimentalPushSettingsSet200Response
+     */
+    @Suppress("UNCHECKED_CAST")
+    open suspend fun experimentalPushSettingsSet(pushSettings: PushSettings): HttpResponse<ExperimentalPushSettingsSet200Response> {
+
+        val localVariableAuthNames = listOf<String>()
+
+        val localVariableBody = pushSettings
+
+        val localVariableQuery = mutableMapOf<String, List<String>>()
+        val localVariableHeaders = mutableMapOf<String, String>()
+
+        val localVariableConfig = RequestConfig<kotlin.Any?>(
+            RequestMethod.PUT,
+            "/api/experimental/push/settings",
+            query = localVariableQuery,
+            headers = localVariableHeaders,
+            requiresAuthentication = false,
+        )
+
+        return jsonRequest(
+            localVariableConfig,
+            localVariableBody,
+            localVariableAuthNames
+        ).wrap()
+    }
+
+
+
+    /**
+     * Read skill file
+     * Read one file of a skill, loading it when the skill serves it on demand. SKILL.md returns the body without frontmatter. Experimental: may change without compatibility guarantees.
+     * @param skillID 
+     * @param location  (optional)
+     * @return io.github.beppe2880.opencodemobile.api.infrastructure.OctetByteArray
+     */
+    @Suppress("UNCHECKED_CAST")
+    open suspend fun experimentalSkillFile(skillID: kotlin.String, location: ExperimentalSkillFileLocationParameter? = null): HttpResponse<io.github.beppe2880.opencodemobile.api.infrastructure.OctetByteArray> {
+
+        val localVariableAuthNames = listOf<String>()
+
+        val localVariableBody = 
+            io.ktor.client.utils.EmptyContent
+
+        val localVariableQuery = mutableMapOf<String, List<String>>()
+        location?.apply { localVariableQuery["location"] = listOf("$location") }
+        val localVariableHeaders = mutableMapOf<String, String>()
+
+        val localVariableConfig = RequestConfig<kotlin.Any?>(
+            RequestMethod.GET,
+            "/api/experimental/skill/{skillID}/file/*".replace("{" + "skillID" + "}", "$skillID"),
+            query = localVariableQuery,
+            headers = localVariableHeaders,
+            requiresAuthentication = false,
+        )
+
+        return request(
+            localVariableConfig,
+            localVariableBody,
+            localVariableAuthNames
+        ).wrap()
+    }
+
+
+    /**
+     * Reset revisions
+     * Replace the epoch, so every client&#39;s saved cursor becomes unusable and its next sync starts from a snapshot. A restored backup brings back its old epoch, and cursors issued after the backup would then get wrong deltas: after restoring one, call this before clients reconnect, and do not serve writes or subscribers until it has run. To follow a space, a client opens /api/event and reads its stream ID from server.connected, syncs with experimental.space.sync until no space has a &#x60;next&#x60; or is left without a page, then subscribes the stream with the saved cursor through experimental.space.subscribe and applies the stream&#39;s events in order. On experimental.space.resync it syncs and subscribes that space again; after a reconnect it subscribes again with its latest cursor. Experimental: may change without compatibility guarantees.
+     * @return void
+     */
+    open suspend fun experimentalSpaceReset(): HttpResponse<Unit> {
+
+        val localVariableAuthNames = listOf<String>()
+
+        val localVariableBody = 
+            io.ktor.client.utils.EmptyContent
+
+        val localVariableQuery = mutableMapOf<String, List<String>>()
+        val localVariableHeaders = mutableMapOf<String, String>()
+
+        val localVariableConfig = RequestConfig<kotlin.Any?>(
+            RequestMethod.POST,
+            "/api/experimental/space/reset",
+            query = localVariableQuery,
+            headers = localVariableHeaders,
+            requiresAuthentication = false,
+        )
+
+        return request(
+            localVariableConfig,
+            localVariableBody,
+            localVariableAuthNames
+        ).wrap()
+    }
+
+
+    /**
+     * Subscribe stream
+     * Send 1 to 100 distinct spaces&#39; changes to an open event stream, replacing any earlier subscription of those spaces on it: first the changes since each cursor as experimental.space.updated and experimental.space.deleted events in revision order, then every later change the same way, none missed or repeated. The catch-ups read at most 500 changes together, in request order: a space whose changes do not fit what is left, every space after they are used up, and one whose cursor is unusable get experimental.space.resync instead. To follow a space, a client opens /api/event and reads its stream ID from server.connected, syncs with experimental.space.sync until no space has a &#x60;next&#x60; or is left without a page, then subscribes the stream with the saved cursor through experimental.space.subscribe and applies the stream&#39;s events in order. On experimental.space.resync it syncs and subscribes that space again; after a reconnect it subscribes again with its latest cursor. Experimental: may change without compatibility guarantees.
+     * @param experimentalSpaceSubscribeRequest 
+     * @return void
+     */
+    open suspend fun experimentalSpaceSubscribe(experimentalSpaceSubscribeRequest: ExperimentalSpaceSubscribeRequest): HttpResponse<Unit> {
+
+        val localVariableAuthNames = listOf<String>()
+
+        val localVariableBody = experimentalSpaceSubscribeRequest
+
+        val localVariableQuery = mutableMapOf<String, List<String>>()
+        val localVariableHeaders = mutableMapOf<String, String>()
+
+        val localVariableConfig = RequestConfig<kotlin.Any?>(
+            RequestMethod.POST,
+            "/api/experimental/space/subscribe",
+            query = localVariableQuery,
+            headers = localVariableHeaders,
+            requiresAuthentication = false,
+        )
+
+        return jsonRequest(
+            localVariableConfig,
+            localVariableBody,
+            localVariableAuthNames
+        ).wrap()
+    }
+
+
+
+    /**
+     * Sync spaces
+     * Read one page for each of 1 to 100 distinct spaces, in request order, with at most 500 keys across all pages: a snapshot page, or a delta of the keys changed and deleted since the cursor. A delta whose deletions were purged comes back as a snapshot. Apply a delta page at once; apply a snapshot page&#39;s entries at once, and remove the keys none of the snapshot&#39;s pages held after its last one, the page without &#x60;next&#x60; or the one before a delta. Once the 500 keys are used up, the remaining spaces get no page: sync them again with the same cursor, together with the &#x60;next&#x60; of the pages that have one. To follow a space, a client opens /api/event and reads its stream ID from server.connected, syncs with experimental.space.sync until no space has a &#x60;next&#x60; or is left without a page, then subscribes the stream with the saved cursor through experimental.space.subscribe and applies the stream&#39;s events in order. On experimental.space.resync it syncs and subscribes that space again; after a reconnect it subscribes again with its latest cursor. Experimental: may change without compatibility guarantees.
+     * @param experimentalSpaceSyncRequest 
+     * @return ExperimentalSpaceSync200Response
+     */
+    @Suppress("UNCHECKED_CAST")
+    open suspend fun experimentalSpaceSync(experimentalSpaceSyncRequest: ExperimentalSpaceSyncRequest): HttpResponse<ExperimentalSpaceSync200Response> {
+
+        val localVariableAuthNames = listOf<String>()
+
+        val localVariableBody = experimentalSpaceSyncRequest
+
+        val localVariableQuery = mutableMapOf<String, List<String>>()
+        val localVariableHeaders = mutableMapOf<String, String>()
+
+        val localVariableConfig = RequestConfig<kotlin.Any?>(
+            RequestMethod.POST,
+            "/api/experimental/space/sync",
+            query = localVariableQuery,
+            headers = localVariableHeaders,
+            requiresAuthentication = false,
+        )
+
+        return jsonRequest(
+            localVariableConfig,
+            localVariableBody,
+            localVariableAuthNames
+        ).wrap()
+    }
+
+
+
+    /**
+     * Unsubscribe stream
+     * Stop sending these 1 to 100 distinct spaces&#39; changes to an open event stream, including a catch-up still going out. Spaces it does not follow are ignored. To follow a space, a client opens /api/event and reads its stream ID from server.connected, syncs with experimental.space.sync until no space has a &#x60;next&#x60; or is left without a page, then subscribes the stream with the saved cursor through experimental.space.subscribe and applies the stream&#39;s events in order. On experimental.space.resync it syncs and subscribes that space again; after a reconnect it subscribes again with its latest cursor. Experimental: may change without compatibility guarantees.
+     * @param experimentalSpaceUnsubscribeRequest 
+     * @return void
+     */
+    open suspend fun experimentalSpaceUnsubscribe(experimentalSpaceUnsubscribeRequest: ExperimentalSpaceUnsubscribeRequest): HttpResponse<Unit> {
+
+        val localVariableAuthNames = listOf<String>()
+
+        val localVariableBody = experimentalSpaceUnsubscribeRequest
+
+        val localVariableQuery = mutableMapOf<String, List<String>>()
+        val localVariableHeaders = mutableMapOf<String, String>()
+
+        val localVariableConfig = RequestConfig<kotlin.Any?>(
+            RequestMethod.POST,
+            "/api/experimental/space/unsubscribe",
+            query = localVariableQuery,
+            headers = localVariableHeaders,
+            requiresAuthentication = false,
+        )
+
+        return jsonRequest(
+            localVariableConfig,
+            localVariableBody,
+            localVariableAuthNames
+        ).wrap()
+    }
+
+
+
+    /**
+     * Write values
+     * Commit 1 to 1024 changes, across any spaces, in one transaction, their values at most 1 MiB of UTF-8 in total. A string value sets the space&#39;s key, replacing any previous value; null deletes it, and deleting an unset key changes nothing. In request order, each change that changes a key takes its space&#39;s next revision and goes to that space&#39;s subscribers as its own experimental.space.updated or experimental.space.deleted event, so a key that appears twice keeps its last value. Values are client-defined, such as JSON text, and sent back unchanged. Returns each space&#39;s revision after the write, in the order the spaces first appear. To follow a space, a client opens /api/event and reads its stream ID from server.connected, syncs with experimental.space.sync until no space has a &#x60;next&#x60; or is left without a page, then subscribes the stream with the saved cursor through experimental.space.subscribe and applies the stream&#39;s events in order. On experimental.space.resync it syncs and subscribes that space again; after a reconnect it subscribes again with its latest cursor. Experimental: may change without compatibility guarantees.
+     * @param experimentalSpaceWriteRequest 
+     * @return ExperimentalSpaceWrite200Response
+     */
+    @Suppress("UNCHECKED_CAST")
+    open suspend fun experimentalSpaceWrite(experimentalSpaceWriteRequest: ExperimentalSpaceWriteRequest): HttpResponse<ExperimentalSpaceWrite200Response> {
+
+        val localVariableAuthNames = listOf<String>()
+
+        val localVariableBody = experimentalSpaceWriteRequest
+
+        val localVariableQuery = mutableMapOf<String, List<String>>()
+        val localVariableHeaders = mutableMapOf<String, String>()
+
+        val localVariableConfig = RequestConfig<kotlin.Any?>(
+            RequestMethod.POST,
+            "/api/experimental/space/write",
+            query = localVariableQuery,
+            headers = localVariableHeaders,
+            requiresAuthentication = false,
+        )
+
+        return jsonRequest(
+            localVariableConfig,
+            localVariableBody,
+            localVariableAuthNames
+        ).wrap()
+    }
+
 
 
 }

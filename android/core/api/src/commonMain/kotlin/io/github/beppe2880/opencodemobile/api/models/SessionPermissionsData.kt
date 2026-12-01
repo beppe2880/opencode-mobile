@@ -32,17 +32,18 @@ import kotlinx.serialization.Contextual
 /**
  * 
  *
- * @param sessionID Set parentID to create a subagent session at the parent's location; set agent to choose its agent (otherwise it uses the default) and start it with session.prompt. After each completed round, the child sends a `<subagent>` report to the parent's inbox and wakes the parent unless it has a staged revert.
- * @param permissions 
+ * @param sessionID If a session with this ID already exists, it is returned unchanged, so retries are safe.
+ * @param permissions Applied on top of the agent's rules. Child sessions inherit the parent's rules unless you pass your own.
  */
 @Serializable
 
 data class SessionPermissionsData (
 
-    /* Set parentID to create a subagent session at the parent's location; set agent to choose its agent (otherwise it uses the default) and start it with session.prompt. After each completed round, the child sends a `<subagent>` report to the parent's inbox and wakes the parent unless it has a staged revert. */
+    /* If a session with this ID already exists, it is returned unchanged, so retries are safe. */
     @SerialName(value = "sessionID")
     val sessionID: kotlin.String?,
 
+    /* Applied on top of the agent's rules. Child sessions inherit the parent's rules unless you pass your own. */
     @SerialName(value = "permissions")
     val permissions: kotlin.collections.List<PermissionRule>?
 

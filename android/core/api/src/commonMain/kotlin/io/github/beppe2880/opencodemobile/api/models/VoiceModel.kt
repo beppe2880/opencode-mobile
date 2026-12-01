@@ -33,6 +33,8 @@ import kotlinx.serialization.Contextual
  * 
  *
  * @param model 
+ * @param name 
+ * @param engine 
  * @param provider 
  * @param transports 
  * @param available 
@@ -43,6 +45,12 @@ data class VoiceModel (
 
     @SerialName(value = "model")
     val model: kotlin.String,
+
+    @SerialName(value = "name")
+    val name: kotlin.String,
+
+    @SerialName(value = "engine")
+    val engine: kotlin.String,
 
     @SerialName(value = "provider")
     val provider: kotlin.String,

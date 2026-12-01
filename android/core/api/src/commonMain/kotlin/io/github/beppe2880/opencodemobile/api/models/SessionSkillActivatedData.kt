@@ -31,7 +31,7 @@ import kotlinx.serialization.Contextual
 /**
  * 
  *
- * @param sessionID Set parentID to create a subagent session at the parent's location; set agent to choose its agent (otherwise it uses the default) and start it with session.prompt. After each completed round, the child sends a `<subagent>` report to the parent's inbox and wakes the parent unless it has a staged revert.
+ * @param sessionID If a session with this ID already exists, it is returned unchanged, so retries are safe.
  * @param id Maximum number of sessions to return. Defaults to the newest 50 sessions.
  * @param name Maximum number of sessions to return. Defaults to the newest 50 sessions.
  * @param text Maximum number of sessions to return. Defaults to the newest 50 sessions.
@@ -40,21 +40,21 @@ import kotlinx.serialization.Contextual
 
 data class SessionSkillActivatedData (
 
-    /* Set parentID to create a subagent session at the parent's location; set agent to choose its agent (otherwise it uses the default) and start it with session.prompt. After each completed round, the child sends a `<subagent>` report to the parent's inbox and wakes the parent unless it has a staged revert. */
+    /* If a session with this ID already exists, it is returned unchanged, so retries are safe. */
     @SerialName(value = "sessionID")
     val sessionID: kotlin.String?,
 
     /* Maximum number of sessions to return. Defaults to the newest 50 sessions. */
     @SerialName(value = "id")
-    val id: kotlin.String,
+    val id: kotlin.String?,
 
     /* Maximum number of sessions to return. Defaults to the newest 50 sessions. */
     @SerialName(value = "name")
-    val name: kotlin.String,
+    val name: kotlin.String?,
 
     /* Maximum number of sessions to return. Defaults to the newest 50 sessions. */
     @SerialName(value = "text")
-    val text: kotlin.String
+    val text: kotlin.String?
 
 ) {
 

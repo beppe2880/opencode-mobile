@@ -47,7 +47,7 @@ data class GenerateChoiceAnswer (
 
     /* Maximum number of sessions to return. Defaults to the newest 50 sessions. */
     @SerialName(value = "name")
-    val name: kotlin.String,
+    val name: kotlin.String?,
 
     @Contextual @SerialName(value = "choice")
     val choice: kotlinx.serialization.json.JsonElement?,

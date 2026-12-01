@@ -342,6 +342,14 @@ private fun CommandActions(onEvent: (CommandDeckEvent) -> Unit) {
             Text(stringResource(CommandStrings.commandApprovals))
         }
         ReEndButton(
+            onClick = { onEvent(CommandDeckEvent.OpenWorkspace) },
+            variant = ReEndButtonVariant.Secondary,
+            size = ReEndButtonSize.Md,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text("WORKSPACE")
+        }
+        ReEndButton(
             onClick = { onEvent(CommandDeckEvent.OpenSessions) },
             variant = ReEndButtonVariant.Ghost,
             size = ReEndButtonSize.Md,

@@ -50,7 +50,7 @@ data class SessionStatusAnyOf1 (
 
     /* Maximum number of sessions to return. Defaults to the newest 50 sessions. */
     @SerialName(value = "message")
-    val message: kotlin.String,
+    val message: kotlin.String?,
 
     @SerialName(value = "next")
     val next: kotlin.Long,

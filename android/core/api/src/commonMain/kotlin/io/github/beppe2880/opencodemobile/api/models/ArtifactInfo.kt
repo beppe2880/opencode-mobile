@@ -49,7 +49,7 @@ data class ArtifactInfo (
 
     /* Maximum number of sessions to return. Defaults to the newest 50 sessions. */
     @SerialName(value = "provider")
-    val provider: kotlin.String,
+    val provider: kotlin.String?,
 
     @SerialName(value = "title")
     val title: kotlin.String,

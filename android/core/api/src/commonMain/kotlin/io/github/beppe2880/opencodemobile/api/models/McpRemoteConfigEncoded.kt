@@ -53,7 +53,7 @@ data class McpRemoteConfigEncoded (
 
     /* Maximum number of sessions to return. Defaults to the newest 50 sessions. */
     @SerialName(value = "url")
-    val url: kotlin.String,
+    val url: kotlin.String?,
 
     @SerialName(value = "headers")
     val headers: kotlin.collections.Map<kotlin.String, kotlin.String>? = null,

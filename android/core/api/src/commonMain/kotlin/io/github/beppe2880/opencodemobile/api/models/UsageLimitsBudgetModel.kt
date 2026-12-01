@@ -42,7 +42,7 @@ data class UsageLimitsBudgetModel (
 
     /* Maximum number of sessions to return. Defaults to the newest 50 sessions. */
     @SerialName(value = "providerID")
-    val providerID: kotlin.String,
+    val providerID: kotlin.String?,
 
     @SerialName(value = "modelID")
     val modelID: kotlin.String,

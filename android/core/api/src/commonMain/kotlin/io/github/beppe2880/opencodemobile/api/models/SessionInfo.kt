@@ -38,34 +38,34 @@ import kotlinx.serialization.Contextual
 /**
  * 
  *
- * @param id Set parentID to create a subagent session at the parent's location; set agent to choose its agent (otherwise it uses the default) and start it with session.prompt. After each completed round, the child sends a `<subagent>` report to the parent's inbox and wakes the parent unless it has a staged revert.
+ * @param id If a session with this ID already exists, it is returned unchanged, so retries are safe.
  * @param projectID Maximum number of sessions to return. Defaults to the newest 50 sessions.
  * @param cost 
  * @param tokens 
  * @param time 
- * @param location 
- * @param parentID Set parentID to create a subagent session at the parent's location; set agent to choose its agent (otherwise it uses the default) and start it with session.prompt. After each completed round, the child sends a `<subagent>` report to the parent's inbox and wakes the parent unless it has a staged revert.
+ * @param location Defaults to the server's working directory. Ignored when parentID is set.
+ * @param parentID If a session with this ID already exists, it is returned unchanged, so retries are safe.
  * @param fork 
  * @param agent Maximum number of sessions to return. Defaults to the newest 50 sessions.
  * @param model 
  * @param outcome 
  * @param title Maximum number of sessions to return. Defaults to the newest 50 sessions.
  * @param subpath Maximum number of sessions to return. Defaults to the newest 50 sessions.
- * @param metadata 
- * @param permissions 
+ * @param metadata Opaque to OpenCode. Child sessions inherit the parent's metadata unless you pass your own.
+ * @param permissions Applied on top of the agent's rules. Child sessions inherit the parent's rules unless you pass your own.
  * @param revert 
  */
 @Serializable
 
 data class SessionInfo (
 
-    /* Set parentID to create a subagent session at the parent's location; set agent to choose its agent (otherwise it uses the default) and start it with session.prompt. After each completed round, the child sends a `<subagent>` report to the parent's inbox and wakes the parent unless it has a staged revert. */
+    /* If a session with this ID already exists, it is returned unchanged, so retries are safe. */
     @SerialName(value = "id")
     val id: kotlin.String?,
 
     /* Maximum number of sessions to return. Defaults to the newest 50 sessions. */
     @SerialName(value = "projectID")
-    val projectID: kotlin.String,
+    val projectID: kotlin.String?,
 
     @SerialName(value = "cost")
     val cost: kotlin.Double,
@@ -76,10 +76,11 @@ data class SessionInfo (
     @SerialName(value = "time")
     val time: SessionInfoTime,
 
+    /* Defaults to the server's working directory. Ignored when parentID is set. */
     @SerialName(value = "location")
     val location: LocationPublicRef?,
 
-    /* Set parentID to create a subagent session at the parent's location; set agent to choose its agent (otherwise it uses the default) and start it with session.prompt. After each completed round, the child sends a `<subagent>` report to the parent's inbox and wakes the parent unless it has a staged revert. */
+    /* If a session with this ID already exists, it is returned unchanged, so retries are safe. */
     @SerialName(value = "parentID")
     val parentID: kotlin.String? = null,
 
@@ -104,9 +105,11 @@ data class SessionInfo (
     @SerialName(value = "subpath")
     val subpath: kotlin.String? = null,
 
+    /* Opaque to OpenCode. Child sessions inherit the parent's metadata unless you pass your own. */
     @Contextual @SerialName(value = "metadata")
     val metadata: kotlinx.serialization.json.JsonObject? = null,
 
+    /* Applied on top of the agent's rules. Child sessions inherit the parent's rules unless you pass your own. */
     @SerialName(value = "permissions")
     val permissions: kotlin.collections.List<PermissionRule>? = null,
 

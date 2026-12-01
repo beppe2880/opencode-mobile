@@ -33,6 +33,7 @@ import io.github.beppe2880.opencodemobile.api.models.PtyGet200Response
 import io.github.beppe2880.opencodemobile.api.models.PtyGet404Response
 import io.github.beppe2880.opencodemobile.api.models.PtyList200Response
 import io.github.beppe2880.opencodemobile.api.models.PtyUpdateRequest
+import io.github.beppe2880.opencodemobile.api.models.ServiceUnavailableErrorEncoded
 import io.github.beppe2880.opencodemobile.api.models.UnauthorizedErrorEncoded
 
 import io.github.beppe2880.opencodemobile.api.infrastructure.*
@@ -68,9 +69,9 @@ open class PtyApi : ApiClient {
      * Connect to PTY session
      * Establish a WebSocket connection streaming PTY output and accepting terminal input.
      * @param ptyID 
-     * @param locationDirectory  (optional)
-     * @param cursor  (optional)
-     * @param ticket  (optional)
+     * @param locationDirectory Absolute path of the location directory. Omit to use the server&#39;s default location. (optional)
+     * @param cursor Output offset to replay from. Use -1 to start at the current end; omit to replay all retained output. (optional)
+     * @param ticket Single-use ticket from pty.connect.token, which authorizes the connection without the usual credentials. (optional)
      * @return kotlin.Boolean
      */
     @Suppress("UNCHECKED_CAST")
@@ -112,7 +113,7 @@ open class PtyApi : ApiClient {
      * @return PtyConnectToken200Response
      */
     @Suppress("UNCHECKED_CAST")
-    open suspend fun ptyConnectToken(ptyID: kotlin.String, xOpencodeTicket: kotlin.String? = null, locationDirectory: kotlin.String? = null): HttpResponse<PtyConnectToken200Response> {
+    open suspend fun ptyConnectToken(ptyID: kotlin.String, xOpencodeTicket: kotlinx.serialization.json.JsonElement? = null, locationDirectory: kotlin.String? = null): HttpResponse<PtyConnectToken200Response> {
 
         val localVariableAuthNames = listOf<String>()
 

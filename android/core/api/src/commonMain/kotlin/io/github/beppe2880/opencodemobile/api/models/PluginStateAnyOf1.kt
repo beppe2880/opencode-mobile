@@ -44,7 +44,7 @@ data class PluginStateAnyOf1 (
 
     /* Maximum number of sessions to return. Defaults to the newest 50 sessions. */
     @SerialName(value = "error")
-    val error: kotlin.String,
+    val error: kotlin.String?,
 
     /* Maximum number of sessions to return. Defaults to the newest 50 sessions. */
     @SerialName(value = "ref")

@@ -51,7 +51,7 @@ data class SessionStepStartedEventData (
 
     /* Maximum number of sessions to return. Defaults to the newest 50 sessions. */
     @SerialName(value = "agent")
-    val agent: kotlin.String,
+    val agent: kotlin.String?,
 
     @SerialName(value = "model")
     val model: ModelRef1,

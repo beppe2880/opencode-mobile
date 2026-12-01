@@ -40,11 +40,11 @@ data class CredentialUpdatedEventData (
 
     /* Maximum number of sessions to return. Defaults to the newest 50 sessions. */
     @SerialName(value = "integrationID")
-    val integrationID: kotlin.String,
+    val integrationID: kotlin.String?,
 
     /* Maximum number of sessions to return. Defaults to the newest 50 sessions. */
     @SerialName(value = "credentialID")
-    val credentialID: kotlin.String
+    val credentialID: kotlin.String?
 
 ) {
 

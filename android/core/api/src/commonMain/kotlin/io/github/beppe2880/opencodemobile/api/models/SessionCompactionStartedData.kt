@@ -31,22 +31,22 @@ import kotlinx.serialization.Contextual
 /**
  * 
  *
- * @param sessionID Set parentID to create a subagent session at the parent's location; set agent to choose its agent (otherwise it uses the default) and start it with session.prompt. After each completed round, the child sends a `<subagent>` report to the parent's inbox and wakes the parent unless it has a staged revert.
+ * @param sessionID If a session with this ID already exists, it is returned unchanged, so retries are safe.
  * @param reason 
- * @param inputID User message whose turn to diff. Defaults to the turn of the newest user message.
+ * @param inputID Sending the same ID again returns the original item instead of adding a second one, so retries are safe. Reusing it in another session or for another kind of item fails with 409.
  */
 @Serializable
 
 data class SessionCompactionStartedData (
 
-    /* Set parentID to create a subagent session at the parent's location; set agent to choose its agent (otherwise it uses the default) and start it with session.prompt. After each completed round, the child sends a `<subagent>` report to the parent's inbox and wakes the parent unless it has a staged revert. */
+    /* If a session with this ID already exists, it is returned unchanged, so retries are safe. */
     @SerialName(value = "sessionID")
     val sessionID: kotlin.String?,
 
     @SerialName(value = "reason")
     val reason: SessionCompactionStartedData.Reason,
 
-    /* User message whose turn to diff. Defaults to the turn of the newest user message. */
+    /* Sending the same ID again returns the original item instead of adding a second one, so retries are safe. Reusing it in another session or for another kind of item fails with 409. */
     @SerialName(value = "inputID")
     val inputID: kotlin.String? = null
 

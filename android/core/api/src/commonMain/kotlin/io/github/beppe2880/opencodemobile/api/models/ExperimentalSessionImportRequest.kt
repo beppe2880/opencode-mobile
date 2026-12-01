@@ -35,7 +35,7 @@ import kotlinx.serialization.Contextual
  *
  * @param info 
  * @param messages 
- * @param location 
+ * @param location Defaults to the server's working directory. Ignored when parentID is set.
  */
 @Serializable
 
@@ -47,6 +47,7 @@ data class ExperimentalSessionImportRequest (
     @SerialName(value = "messages")
     val messages: kotlin.collections.List<@Contextual kotlinx.serialization.json.JsonElement>,
 
+    /* Defaults to the server's working directory. Ignored when parentID is set. */
     @SerialName(value = "location")
     val location: LocationPublicRef? = null
 

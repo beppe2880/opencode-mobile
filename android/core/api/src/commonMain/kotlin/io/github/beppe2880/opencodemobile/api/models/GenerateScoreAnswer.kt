@@ -47,7 +47,7 @@ data class GenerateScoreAnswer (
 
     /* Maximum number of sessions to return. Defaults to the newest 50 sessions. */
     @SerialName(value = "name")
-    val name: kotlin.String,
+    val name: kotlin.String?,
 
     /* Probability-weighted level index, so it can fall between levels */
     @SerialName(value = "score")

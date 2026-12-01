@@ -41,7 +41,7 @@ data class ExperimentalSessionLog200Response (
 
     /* Maximum number of sessions to return. Defaults to the newest 50 sessions. */
     @SerialName(value = "event")
-    val event: kotlin.String,
+    val event: kotlin.String?,
 
     @SerialName(value = "data")
     val `data`: kotlin.String,

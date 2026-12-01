@@ -32,7 +32,7 @@ import kotlinx.serialization.Contextual
 /**
  * 
  *
- * @param location 
+ * @param location Defaults to the server's working directory. Ignored when parentID is set.
  * @param projectID Maximum number of sessions to return. Defaults to the newest 50 sessions.
  * @param subpath Maximum number of sessions to return. Defaults to the newest 50 sessions.
  */
@@ -40,6 +40,7 @@ import kotlinx.serialization.Contextual
 
 data class SessionMessageLocationSwitchedPrevious (
 
+    /* Defaults to the server's working directory. Ignored when parentID is set. */
     @SerialName(value = "location")
     val location: LocationPublicRef?,
 

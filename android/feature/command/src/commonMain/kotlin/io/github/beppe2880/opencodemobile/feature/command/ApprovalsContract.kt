@@ -1,5 +1,6 @@
 package io.github.beppe2880.opencodemobile.feature.command
 
+import io.github.beppe2880.opencodemobile.core.domain.SavedPermission
 import io.github.beppe2880.opencodemobile.core.ui.text.UiText
 
 /** A pending permission request or question across the operations board. */
@@ -20,6 +21,8 @@ data class ApprovalsState(
     val refreshing: Boolean = false,
     val error: UiText? = null,
     val items: List<ApprovalItem> = emptyList(),
+    /** Stored "always allow" rules the server applies automatically. */
+    val saved: List<SavedPermission> = emptyList(),
     val busy: Set<String> = emptySet(),
 )
 
@@ -30,6 +33,7 @@ sealed interface ApprovalsEvent {
     data class Allow(val item: ApprovalItem) : ApprovalsEvent
     data class Always(val item: ApprovalItem) : ApprovalsEvent
     data class Reject(val item: ApprovalItem) : ApprovalsEvent
+    data class RevokeSaved(val id: String) : ApprovalsEvent
 }
 
 sealed interface ApprovalsEffect {

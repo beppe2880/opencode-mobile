@@ -27,6 +27,7 @@ import kotlin.jvm.JvmInline
 
 import io.github.beppe2880.opencodemobile.api.models.AutomationActionCode
 import io.github.beppe2880.opencodemobile.api.models.AutomationActionPrompt
+import io.github.beppe2880.opencodemobile.api.models.AutomationActionShell
 import io.github.beppe2880.opencodemobile.api.models.AutomationTarget
 
 import kotlinx.serialization.Serializable
@@ -57,6 +58,9 @@ sealed interface AutomationAction {
     @JvmInline
      value class PromptWrapper(val value: AutomationActionPrompt) : AutomationAction
 
+    @JvmInline
+     value class ShellWrapper(val value: AutomationActionShell) : AutomationAction
+
 }
 
 object AutomationActionSerializer : KSerializer<AutomationAction> {
@@ -73,6 +77,11 @@ object AutomationActionSerializer : KSerializer<AutomationAction> {
             is AutomationAction.PromptWrapper -> {
                 val jsonMap = encoder.json.encodeToJsonElement(AutomationActionPrompt.serializer(), value.value).jsonObject.toMutableMap()
                 jsonMap["type"] = JsonPrimitive("prompt")
+                JsonObject(jsonMap)
+            }
+            is AutomationAction.ShellWrapper -> {
+                val jsonMap = encoder.json.encodeToJsonElement(AutomationActionShell.serializer(), value.value).jsonObject.toMutableMap()
+                jsonMap["type"] = JsonPrimitive("shell")
                 JsonObject(jsonMap)
             }
         }
@@ -94,6 +103,10 @@ object AutomationActionSerializer : KSerializer<AutomationAction> {
             "prompt" -> {
                 val decoded = decoder.json.decodeFromJsonElement(AutomationActionPrompt.serializer(), element)
                 AutomationAction.PromptWrapper(decoded)
+            }
+            "shell" -> {
+                val decoded = decoder.json.decodeFromJsonElement(AutomationActionShell.serializer(), element)
+                AutomationAction.ShellWrapper(decoded)
             }
             else -> throw SerializationException("Unknown AutomationAction type: $discriminatorValue")
         }

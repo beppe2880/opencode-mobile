@@ -42,7 +42,7 @@ data class ExperimentalVoiceSessionRequest (
 
     /* Maximum number of sessions to return. Defaults to the newest 50 sessions. */
     @SerialName(value = "model")
-    val model: kotlin.String,
+    val model: kotlin.String?,
 
     @SerialName(value = "transport")
     val transport: VoiceTransportInput,

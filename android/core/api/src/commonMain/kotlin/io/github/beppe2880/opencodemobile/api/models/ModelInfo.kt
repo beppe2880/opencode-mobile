@@ -26,6 +26,7 @@ package io.github.beppe2880.opencodemobile.api.models
 import io.github.beppe2880.opencodemobile.api.models.ModelCapabilities
 import io.github.beppe2880.opencodemobile.api.models.ModelCompatibility
 import io.github.beppe2880.opencodemobile.api.models.ModelCost
+import io.github.beppe2880.opencodemobile.api.models.ModelInfoExperimental
 import io.github.beppe2880.opencodemobile.api.models.ModelInfoLimit
 import io.github.beppe2880.opencodemobile.api.models.ModelInfoTime
 import io.github.beppe2880.opencodemobile.api.models.ModelSettings
@@ -58,6 +59,7 @@ import kotlinx.serialization.Contextual
  * @param settings 
  * @param headers 
  * @param body 
+ * @param experimental 
  */
 @Serializable
 
@@ -65,19 +67,19 @@ data class ModelInfo (
 
     /* Maximum number of sessions to return. Defaults to the newest 50 sessions. */
     @SerialName(value = "id")
-    val id: kotlin.String,
+    val id: kotlin.String?,
 
     /* Maximum number of sessions to return. Defaults to the newest 50 sessions. */
     @SerialName(value = "modelID")
-    val modelID: kotlin.String,
+    val modelID: kotlin.String?,
 
     /* Maximum number of sessions to return. Defaults to the newest 50 sessions. */
     @SerialName(value = "providerID")
-    val providerID: kotlin.String,
+    val providerID: kotlin.String?,
 
     /* Maximum number of sessions to return. Defaults to the newest 50 sessions. */
     @SerialName(value = "name")
-    val name: kotlin.String,
+    val name: kotlin.String?,
 
     @SerialName(value = "capabilities")
     val capabilities: ModelCapabilities,
@@ -126,7 +128,10 @@ data class ModelInfo (
     val headers: kotlin.collections.Map<kotlin.String, kotlin.String>? = null,
 
     @Contextual @SerialName(value = "body")
-    val body: kotlinx.serialization.json.JsonObject? = null
+    val body: kotlinx.serialization.json.JsonObject? = null,
+
+    @SerialName(value = "experimental")
+    val experimental: ModelInfoExperimental? = null
 
 ) {
 

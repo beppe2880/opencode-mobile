@@ -7,8 +7,10 @@ import io.github.beppe2880.opencodemobile.api.apis.CredentialApi
 import io.github.beppe2880.opencodemobile.api.apis.DebugApi
 import io.github.beppe2880.opencodemobile.api.apis.ExperimentalApi
 import io.github.beppe2880.opencodemobile.api.apis.FilesystemApi
+import io.github.beppe2880.opencodemobile.api.apis.FormApi
 import io.github.beppe2880.opencodemobile.api.apis.GenerateApi
 import io.github.beppe2880.opencodemobile.api.apis.IntegrationApi
+import io.github.beppe2880.opencodemobile.api.apis.LocationApi
 import io.github.beppe2880.opencodemobile.api.apis.McpApi
 import io.github.beppe2880.opencodemobile.api.apis.ModelApi
 import io.github.beppe2880.opencodemobile.api.apis.PermissionApi
@@ -16,13 +18,16 @@ import io.github.beppe2880.opencodemobile.api.apis.PluginApi
 import io.github.beppe2880.opencodemobile.api.apis.ProjectApi
 import io.github.beppe2880.opencodemobile.api.apis.ProviderApi
 import io.github.beppe2880.opencodemobile.api.apis.PtyApi
+import io.github.beppe2880.opencodemobile.api.apis.ReferenceApi
 import io.github.beppe2880.opencodemobile.api.apis.ServerApi
 import io.github.beppe2880.opencodemobile.api.apis.SessionApi
 import io.github.beppe2880.opencodemobile.api.apis.ShellApi
+import io.github.beppe2880.opencodemobile.api.apis.SkillApi
 import io.github.beppe2880.opencodemobile.api.apis.UsageApi
 import io.github.beppe2880.opencodemobile.api.apis.VcsApi
 import io.github.beppe2880.opencodemobile.api.apis.VoiceApi
 import io.github.beppe2880.opencodemobile.api.apis.WebsearchApi
+import io.github.beppe2880.opencodemobile.api.apis.WorktreeApi
 import io.github.beppe2880.opencodemobile.api.infrastructure.wrap
 import io.github.beppe2880.opencodemobile.api.models.OpenCodeEvent
 import io.github.beppe2880.opencodemobile.api.models.OpenCodeEventSerializer
@@ -89,6 +94,11 @@ class OpenCodeClient internal constructor(
     val pty: PtyApi = PtyApi(baseUrl, http)
     val shells: ShellApi = ShellApi(baseUrl, http)
     val vcs: VcsApi = VcsApi(baseUrl, http)
+    val worktrees: WorktreeApi = WorktreeApi(baseUrl, http)
+    val forms: FormApi = FormApi(baseUrl, http)
+    val skills: SkillApi = SkillApi(baseUrl, http)
+    val locations: LocationApi = LocationApi(baseUrl, http)
+    val references: ReferenceApi = ReferenceApi(baseUrl, http)
     val plugins: PluginApi = PluginApi(baseUrl, http)
     val usage: UsageApi = UsageApi(baseUrl, http)
     val websearch: WebsearchApi = WebsearchApi(baseUrl, http)
@@ -132,7 +142,7 @@ class OpenCodeClient internal constructor(
             )
         }
         return try {
-            val response = SessionApi(baseUrl, tracked).experimentalSessionExport(sessionId, SessionApi.SanitizeExperimentalSessionExport.FALSE)
+            val response = SessionApi(baseUrl, tracked).experimentalSessionExport(sessionId, kotlinx.serialization.json.JsonPrimitive(false))
             if (reportedBytes != receivedBytes) onDownload(receivedBytes, totalBytes)
             onDownloaded()
             awaitBody { response.response.wrap<JsonObject>() }

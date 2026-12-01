@@ -32,7 +32,7 @@ import kotlinx.serialization.Contextual
  * 
  *
  * @param type 
- * @param messageID User message whose turn to diff. Defaults to the turn of the newest user message.
+ * @param messageID Sending the same ID again returns the original item instead of adding a second one, so retries are safe. Reusing it in another session or for another kind of item fails with 409.
  */
 @Serializable
 
@@ -41,7 +41,7 @@ data class SessionForkBoundaryAnyOf1 (
     @SerialName(value = "type")
     val type: SessionForkBoundaryAnyOf1.Type,
 
-    /* User message whose turn to diff. Defaults to the turn of the newest user message. */
+    /* Sending the same ID again returns the original item instead of adding a second one, so retries are safe. Reusing it in another session or for another kind of item fails with 409. */
     @SerialName(value = "messageID")
     val messageID: kotlin.String?
 

@@ -14,6 +14,7 @@ fun CommandDeckRoute(
     onOpenHarness: () -> Unit,
     onOpenUsage: () -> Unit,
     onOpenApprovals: () -> Unit,
+    onOpenWorkspace: () -> Unit,
     onOpenSessions: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -25,6 +26,7 @@ fun CommandDeckRoute(
             CommandDeckEffect.NavigateHarness -> onOpenHarness()
             CommandDeckEffect.NavigateUsage -> onOpenUsage()
             CommandDeckEffect.NavigateApprovals -> onOpenApprovals()
+            CommandDeckEffect.NavigateWorkspace -> onOpenWorkspace()
             CommandDeckEffect.NavigateSessions -> onOpenSessions()
             is CommandDeckEffect.NavigateSession -> onOpenSession(effect.sessionId)
         }

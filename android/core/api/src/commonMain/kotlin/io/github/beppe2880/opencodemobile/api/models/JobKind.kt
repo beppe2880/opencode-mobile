@@ -31,7 +31,7 @@ import kotlinx.serialization.Serializable
 /**
  * 
  *
- * Values: SHELL,SUBAGENT,IMAGE,CODEMODE
+ * Values: SHELL,SUBAGENT,IMAGE,VIDEO,CODEMODE
  */
 @Serializable
 enum class JobKind(val value: kotlin.String) {
@@ -44,6 +44,9 @@ enum class JobKind(val value: kotlin.String) {
 
     @SerialName(value = "image")
     IMAGE("image"),
+
+    @SerialName(value = "video")
+    VIDEO("video"),
 
     @SerialName(value = "codemode")
     CODEMODE("codemode");

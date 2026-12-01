@@ -52,6 +52,28 @@
   - `chat-form.png`: chat con tipografía ReEnd y formulario táctico.
 - API generada: 884 archivos Kotlin, 130 paths, 550 schemas.
 
+## Paridad CLI (plan de 10 pasos)
+
+Referencia: `docs/opencode-cli-parity.md`. Servidor objetivo **2.4.3**.
+
+| Paso | Estado | Evidencia |
+|---|---|---|
+| 1. Refrescar OpenAPI 2.4.3 + regenerar | DONE | `bun run refresh`: 946 archivos, 146/159 paths, 588 schemas; `api/OPENCODE_VERSION` = 2.4.3 |
+| 2. Exponer APIs faltantes en `OpenCodeClient` | DONE | `worktrees`, `forms`, `skills`, `locations`, `references`; `:core:network:compileAndroidMain` verde |
+| 3. Repositorios de dominio | DONE | `SessionInsightRepository`, `WorkspaceAdminRepository`, `CredentialRepository`, `ApprovalAdminRepository`, `ServerConfigRepository`, `SkillRepository`, `DiagnosticsRepository`, `WebsearchRepository`, `GenerateRepository`, `VoiceServiceRepository`; MCP add/remove/resources; plugins check/update/gui; automations/artifacts/jobs create/cancel/delete; `DataModule` + `FakeDataModule` |
+| 4. Operation Brief + Approvals | DONE | Ruta `OperationBriefDestination(sessionId)` (Overview/Context/Log/Instructions, fork, compact, interrupt, background, instructions CRUD) y botón en el top bar; Approvals usa `GET /api/permission/request` global + reglas guardadas `GET /api/permission/saved` con revoke |
+| 5–10 | PENDING | Harness admin completo, Workspace UI avanzada, Automations/Artifacts/Jobs, Generate/Voice/Websearch, Diagnostics, i18n/tests/a11y/docs |
+
+### Evidencia runtime paridad (2026-12-01)
+
+- `:app:assembleDebug -PfakeData=true` BUILD SUCCESSFUL tras cada paso.
+- Emulador `emulator-5554`, APK demo instalada y recorrida:
+  - Operation Brief: telemetría (agente, modelo, coste, tokens, inbox, instructions) y acciones.
+  - Operation Brief · Context: visor JSON con copia.
+  - Approvals: 2 pendientes (permiso + form) y regla guardada `read` con REVOKE.
+  - Workspace: proyectos demo, worktree con REMOVE, formulario CREATE, consola VCS STATUS.
+- Capturas en `docs/` (pendiente mover a `docs/screenshots/` en el paso 10).
+
 ## Pendientes inmediatos
 
 - [x] Atribución de fuentes y nota de licencia ReEnd (NOTICE + docs/licenses).

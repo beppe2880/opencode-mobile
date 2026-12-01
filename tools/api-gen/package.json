@@ -8,7 +8,7 @@
     "check": "bun src/generate.ts check"
   },
   "dependencies": {
-    "@opencode/schema": "2.3.2",
+    "@opencode/schema": "2.4.3",
     "effect": "4.0.1"
   }
 }

@@ -41,7 +41,7 @@ data class WebSearchResponseEncoded (
 
     /* Maximum number of sessions to return. Defaults to the newest 50 sessions. */
     @SerialName(value = "providerID")
-    val providerID: kotlin.String,
+    val providerID: kotlin.String?,
 
     @SerialName(value = "results")
     val results: kotlin.collections.List<WebSearchResult>

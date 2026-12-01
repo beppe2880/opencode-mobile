@@ -36,13 +36,13 @@ import kotlinx.serialization.Contextual
  * 
  *
  * @param text Maximum number of sessions to return. Defaults to the newest 50 sessions.
- * @param id 
+ * @param id Sending the same ID again returns the original item instead of adding a second one, so retries are safe. Reusing it in another session or for another kind of item fails with 409.
  * @param files 
  * @param agents 
  * @param skills 
- * @param metadata 
+ * @param metadata Stored on the message. The model doesn't see it.
  * @param delivery 
- * @param resume 
+ * @param resume Archive the session with true or restore it with false. Repeating the current state is a no-op.
  */
 @Serializable
 
@@ -50,8 +50,9 @@ data class SessionPromptRequest (
 
     /* Maximum number of sessions to return. Defaults to the newest 50 sessions. */
     @SerialName(value = "text")
-    val text: kotlin.String,
+    val text: kotlin.String?,
 
+    /* Sending the same ID again returns the original item instead of adding a second one, so retries are safe. Reusing it in another session or for another kind of item fails with 409. */
     @SerialName(value = "id")
     val id: kotlin.String? = null,
 
@@ -64,12 +65,14 @@ data class SessionPromptRequest (
     @SerialName(value = "skills")
     val skills: kotlin.collections.List<PromptInputSkillAttachment>? = null,
 
+    /* Stored on the message. The model doesn't see it. */
     @Contextual @SerialName(value = "metadata")
     val metadata: kotlinx.serialization.json.JsonObject? = null,
 
     @Contextual @SerialName(value = "delivery")
     val delivery: SessionInboxDelivery? = null,
 
+    /* Archive the session with true or restore it with false. Repeating the current state is a no-op. */
     @SerialName(value = "resume")
     val resume: kotlin.Boolean? = null
 

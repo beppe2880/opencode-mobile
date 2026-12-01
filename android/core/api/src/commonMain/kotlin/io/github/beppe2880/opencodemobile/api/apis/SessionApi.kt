@@ -82,6 +82,7 @@ import io.github.beppe2880.opencodemobile.api.models.SessionUpdate404Response
 import io.github.beppe2880.opencodemobile.api.models.SessionUpdateRequest
 import io.github.beppe2880.opencodemobile.api.models.SessionViewRequest
 import io.github.beppe2880.opencodemobile.api.models.SessionsResponse
+import io.github.beppe2880.opencodemobile.api.models.SkillLoadErrorEncoded
 import io.github.beppe2880.opencodemobile.api.models.UnauthorizedErrorEncoded
 import io.github.beppe2880.opencodemobile.api.models.UnknownErrorEncoded
 
@@ -114,21 +115,6 @@ open class SessionApi : ApiClient {
         httpClient: HttpClient
     ): super(baseUrl = baseUrl, httpClient = httpClient)
 
-
-    /**
-     * enum for parameter sanitize
-     */
-    @Serializable
-    enum class SanitizeExperimentalSessionExport(val value: kotlin.String) {
-        
-        @SerialName(value = "true")
-        TRUE("true"),
-        
-        @SerialName(value = "false")
-        FALSE("false")
-        
-    }
-
     /**
      * Export session
      * Export a complete projected session transcript.
@@ -137,7 +123,7 @@ open class SessionApi : ApiClient {
      * @return ExperimentalSessionExport200Response
      */
     @Suppress("UNCHECKED_CAST")
-    open suspend fun experimentalSessionExport(sessionID: kotlin.String, sanitize: SanitizeExperimentalSessionExport? = null): HttpResponse<ExperimentalSessionExport200Response> {
+    open suspend fun experimentalSessionExport(sessionID: kotlin.String, sanitize: kotlinx.serialization.json.JsonElement? = null): HttpResponse<ExperimentalSessionExport200Response> {
 
         val localVariableAuthNames = listOf<String>()
 
@@ -145,7 +131,7 @@ open class SessionApi : ApiClient {
             io.ktor.client.utils.EmptyContent
 
         val localVariableQuery = mutableMapOf<String, List<String>>()
-        sanitize?.apply { localVariableQuery["sanitize"] = listOf("${ sanitize.value }") }
+        sanitize?.apply { localVariableQuery["sanitize"] = listOf("$sanitize") }
         val localVariableHeaders = mutableMapOf<String, String>()
 
         val localVariableConfig = RequestConfig<kotlin.Any?>(
@@ -297,21 +283,6 @@ open class SessionApi : ApiClient {
     }
 
 
-
-    /**
-     * enum for parameter follow
-     */
-    @Serializable
-    enum class FollowExperimentalSessionLog(val value: kotlin.String) {
-        
-        @SerialName(value = "true")
-        TRUE("true"),
-        
-        @SerialName(value = "false")
-        FALSE("false")
-        
-    }
-
     /**
      * Read the session log
      * Experimental durable session event log. Reads events after an exclusive aggregate sequence and continues with live events when follow&#x3D;true.
@@ -321,7 +292,7 @@ open class SessionApi : ApiClient {
      * @return ExperimentalSessionLog200Response
      */
     @Suppress("UNCHECKED_CAST")
-    open suspend fun experimentalSessionLog(sessionID: kotlin.String, after: kotlin.String? = null, follow: FollowExperimentalSessionLog? = null): HttpResponse<ExperimentalSessionLog200Response> {
+    open suspend fun experimentalSessionLog(sessionID: kotlin.String, after: kotlinx.serialization.json.JsonElement? = null, follow: kotlinx.serialization.json.JsonElement? = null): HttpResponse<ExperimentalSessionLog200Response> {
 
         val localVariableAuthNames = listOf<String>()
 
@@ -330,7 +301,7 @@ open class SessionApi : ApiClient {
 
         val localVariableQuery = mutableMapOf<String, List<String>>()
         after?.apply { localVariableQuery["after"] = listOf("$after") }
-        follow?.apply { localVariableQuery["follow"] = listOf("${ follow.value }") }
+        follow?.apply { localVariableQuery["follow"] = listOf("$follow") }
         val localVariableHeaders = mutableMapOf<String, String>()
 
         val localVariableConfig = RequestConfig<kotlin.Any?>(
@@ -351,7 +322,7 @@ open class SessionApi : ApiClient {
 
     /**
      * Activate skill
-     * Activate a skill for a session by appending a skill message and resuming execution.
+     * Activate a skill for a session by appending a skill message and resuming execution. An archived session is unarchived.
      * @param sessionID 
      * @param experimentalSessionSkillRequest 
      * @return void
@@ -382,24 +353,6 @@ open class SessionApi : ApiClient {
 
 
 
-
-    /**
-     * enum for parameter tools
-     */
-    @Serializable
-    enum class ToolsExperimentalSessionStats(val value: kotlin.String) {
-        
-        @SerialName(value = "none")
-        NONE("none"),
-        
-        @SerialName(value = "summary")
-        SUMMARY("summary"),
-        
-        @SerialName(value = "detail")
-        DETAIL("detail")
-        
-    }
-
     /**
      * Get session statistics
      * Aggregate local session activity, usage, and tool reliability for a time range.
@@ -411,7 +364,7 @@ open class SessionApi : ApiClient {
      * @return ExperimentalSessionStats200Response
      */
     @Suppress("UNCHECKED_CAST")
-    open suspend fun experimentalSessionStats(from: kotlin.String? = null, to: kotlin.String? = null, project: kotlin.String? = null, timezone: kotlin.String? = null, tools: ToolsExperimentalSessionStats? = null): HttpResponse<ExperimentalSessionStats200Response> {
+    open suspend fun experimentalSessionStats(from: kotlinx.serialization.json.JsonElement? = null, to: kotlinx.serialization.json.JsonElement? = null, project: kotlin.String? = null, timezone: kotlinx.serialization.json.JsonElement? = null, tools: kotlinx.serialization.json.JsonElement? = null): HttpResponse<ExperimentalSessionStats200Response> {
 
         val localVariableAuthNames = listOf<String>()
 
@@ -423,7 +376,7 @@ open class SessionApi : ApiClient {
         to?.apply { localVariableQuery["to"] = listOf("$to") }
         project?.apply { localVariableQuery["project"] = listOf("$project") }
         timezone?.apply { localVariableQuery["timezone"] = listOf("$timezone") }
-        tools?.apply { localVariableQuery["tools"] = listOf("${ tools.value }") }
+        tools?.apply { localVariableQuery["tools"] = listOf("$tools") }
         val localVariableHeaders = mutableMapOf<String, String>()
 
         val localVariableConfig = RequestConfig<kotlin.Any?>(
@@ -444,7 +397,7 @@ open class SessionApi : ApiClient {
 
     /**
      * Wait for session
-     * Wait for a session agent loop to become idle.
+     * Wait until the session&#39;s agent stops running in this server process. Returns at once when idle. Experimental: may change without compatibility guarantees.
      * @param sessionID 
      * @return void
      */
@@ -476,7 +429,7 @@ open class SessionApi : ApiClient {
 
     /**
      * List active sessions
-     * Retrieve foreground Session drains currently owned by this OpenCode process. Sessions absent from the result are inactive.
+     * List the sessions whose agent is running right now in this server process. Sessions missing from the result are idle.
      * @return SessionActive200Response
      */
     @Suppress("UNCHECKED_CAST")
@@ -540,7 +493,7 @@ open class SessionApi : ApiClient {
 
     /**
      * Run command
-     * Execute a slash command callback immediately.
+     * Run a named command in the session. Most commands send a prompt, so like session.prompt this returns before the agent finishes. An archived session is unarchived.
      * @param sessionID 
      * @param sessionCommandRequest 
      * @return void
@@ -573,7 +526,7 @@ open class SessionApi : ApiClient {
 
     /**
      * Compact session
-     * Durably admit a session compaction request. Steers by default: it runs at the next step boundary instead of waiting behind queued prompts.
+     * Queue a summary of the session&#39;s history. Steers by default: it runs before the next model call, ahead of queued messages.
      * @param sessionID 
      * @param sessionCompactRequest 
      * @return SessionCompact200Response
@@ -745,7 +698,7 @@ open class SessionApi : ApiClient {
 
     /**
      * Fork session
-     * Create a child session by copying projected history before a message. Omit before to copy the full history.
+     * Create a child session with this session&#39;s history before a message. Omit before to copy the full history.
      * @param sessionID 
      * @param sessionForkRequest 
      * @return ExperimentalSessionImport200Response
@@ -785,7 +738,7 @@ open class SessionApi : ApiClient {
      * @param message  (optional)
      * @return void
      */
-    open suspend fun sessionFormCancel(sessionID: kotlin.String, formID: kotlin.String, message: kotlin.String? = null): HttpResponse<Unit> {
+    open suspend fun sessionFormCancel(sessionID: kotlin.String, formID: kotlin.String, message: kotlinx.serialization.json.JsonElement? = null): HttpResponse<Unit> {
 
         val localVariableAuthNames = listOf<String>()
 
@@ -1049,7 +1002,7 @@ open class SessionApi : ApiClient {
 
     /**
      * List session inbox
-     * List durable enqueued session work not yet delivered, ordered by enqueue sequence. Includes user, synthetic, compaction, and move items.
+     * List user, synthetic, compaction and move items not yet delivered to the agent, oldest first. Delivered user and synthetic items move to session.message.list.
      * @param sessionID 
      * @return SessionInboxList200Response
      */
@@ -1114,30 +1067,15 @@ open class SessionApi : ApiClient {
 
 
 
-
-    /**
-     * enum for parameter resume
-     */
-    @Serializable
-    enum class ResumeSessionInterrupt(val value: kotlin.String) {
-        
-        @SerialName(value = "true")
-        TRUE("true"),
-        
-        @SerialName(value = "false")
-        FALSE("false")
-        
-    }
-
     /**
      * Interrupt session execution
-     * Interrupt active execution owned by this OpenCode process. Returns interrupted&#x3D;true when an active execution was interrupted and false for the idle no-op. When resume&#x3D;true, execution resumes pending steering input and next-in-line control items (manual compaction, moves) while queued prompts remain parked.
+     * Stop the session&#39;s agent if it is running in this server process; interrupted&#x3D;false means nothing was running. With resume&#x3D;true it continues with pending steer items, compaction and moves, while queued messages keep waiting.
      * @param sessionID 
      * @param resume  (optional)
      * @return SessionInterruptResponse
      */
     @Suppress("UNCHECKED_CAST")
-    open suspend fun sessionInterrupt(sessionID: kotlin.String, resume: ResumeSessionInterrupt? = null): HttpResponse<SessionInterruptResponse> {
+    open suspend fun sessionInterrupt(sessionID: kotlin.String, resume: kotlinx.serialization.json.JsonElement? = null): HttpResponse<SessionInterruptResponse> {
 
         val localVariableAuthNames = listOf<String>()
 
@@ -1145,7 +1083,7 @@ open class SessionApi : ApiClient {
             io.ktor.client.utils.EmptyContent
 
         val localVariableQuery = mutableMapOf<String, List<String>>()
-        resume?.apply { localVariableQuery["resume"] = listOf("${ resume.value }") }
+        resume?.apply { localVariableQuery["resume"] = listOf("$resume") }
         val localVariableHeaders = mutableMapOf<String, String>()
 
         val localVariableConfig = RequestConfig<kotlin.Any?>(
@@ -1179,21 +1117,6 @@ open class SessionApi : ApiClient {
         
     }
 
-
-    /**
-     * enum for parameter archived
-     */
-    @Serializable
-    enum class ArchivedSessionList(val value: kotlin.String) {
-        
-        @SerialName(value = "true")
-        TRUE("true"),
-        
-        @SerialName(value = "false")
-        FALSE("false")
-        
-    }
-
     /**
      * List sessions
      * Retrieve sessions in the requested order. Items keep that order across pages; use cursor.next or cursor.previous to move through the ordered list.
@@ -1209,7 +1132,7 @@ open class SessionApi : ApiClient {
      * @return SessionsResponse
      */
     @Suppress("UNCHECKED_CAST")
-    open suspend fun sessionList(limit: kotlin.String? = null, order: OrderSessionList? = null, search: kotlin.String? = null, parentID: kotlin.String? = null, archived: ArchivedSessionList? = null, directory: kotlin.String? = null, project: kotlin.String? = null, subpath: kotlin.String? = null, cursor: kotlin.String? = null): HttpResponse<SessionsResponse> {
+    open suspend fun sessionList(limit: kotlin.String? = null, order: OrderSessionList? = null, search: kotlinx.serialization.json.JsonElement? = null, parentID: kotlin.String? = null, archived: kotlinx.serialization.json.JsonElement? = null, directory: kotlin.String? = null, project: kotlin.String? = null, subpath: kotlin.String? = null, cursor: kotlin.String? = null): HttpResponse<SessionsResponse> {
 
         val localVariableAuthNames = listOf<String>()
 
@@ -1221,7 +1144,7 @@ open class SessionApi : ApiClient {
         order?.apply { localVariableQuery["order"] = listOf("${ order.value }") }
         search?.apply { localVariableQuery["search"] = listOf("$search") }
         parentID?.apply { localVariableQuery["parentID"] = listOf("$parentID") }
-        archived?.apply { localVariableQuery["archived"] = listOf("${ archived.value }") }
+        archived?.apply { localVariableQuery["archived"] = listOf("$archived") }
         directory?.apply { localVariableQuery["directory"] = listOf("$directory") }
         project?.apply { localVariableQuery["project"] = listOf("$project") }
         subpath?.apply { localVariableQuery["subpath"] = listOf("$subpath") }
@@ -1246,7 +1169,7 @@ open class SessionApi : ApiClient {
 
     /**
      * Get session message
-     * Retrieve one projected message owned by the Session.
+     * Retrieve one message of the session by ID.
      * @param sessionID 
      * @param messageID 
      * @return SessionMessageGet200Response
@@ -1337,7 +1260,7 @@ open class SessionApi : ApiClient {
 
     /**
      * Get session messages
-     * Retrieve projected messages for a session, optionally filtered by type. Items keep the requested order across pages; use cursor.next or cursor.previous to move through the ordered timeline, passing the same type filter on each page.
+     * List a session&#39;s messages, optionally filtered by type. Follow cursor.next or cursor.previous with the same type filter. Items still in the inbox aren&#39;t included.
      * @param sessionID 
      * @param limit  (optional)
      * @param order  (optional)
@@ -1411,7 +1334,7 @@ open class SessionApi : ApiClient {
 
     /**
      * Send message
-     * Durably admit one session input and schedule agent-loop execution unless resume is false.
+     * Send a user message and start the agent unless resume is false. Returns once the message is queued, not when the agent finishes: wait with POST /api/experimental/session/:sessionID/wait or the session.execution.* events, then read the reply with GET /api/session/:sessionID/message. An archived session is unarchived.
      * @param sessionID 
      * @param sessionPromptRequest 
      * @return SessionPrompt200Response
@@ -1575,7 +1498,7 @@ open class SessionApi : ApiClient {
 
     /**
      * Run shell command
-     * Execute one shell command in the session&#39;s working directory. Emits a shell.started event before execution and a shell.ended event with the merged output after.
+     * Execute one shell command in the session&#39;s working directory. Emits a shell.started event before execution and a shell.ended event with the merged output after. An archived session is unarchived.
      * @param sessionID 
      * @param sessionShellRequest 
      * @return void
@@ -1608,7 +1531,7 @@ open class SessionApi : ApiClient {
 
     /**
      * Switch session agent
-     * Switch the agent used by subsequent provider turns.
+     * Change the agent the session uses from its next model call on.
      * @param sessionID 
      * @param sessionSwitchAgentRequest 
      * @return void
@@ -1641,7 +1564,7 @@ open class SessionApi : ApiClient {
 
     /**
      * Switch session model
-     * Switch the model used by subsequent provider turns.
+     * Change the model the session uses from its next model call on.
      * @param sessionID 
      * @param sessionSwitchModelRequest 
      * @return void
@@ -1674,7 +1597,7 @@ open class SessionApi : ApiClient {
 
     /**
      * Add synthetic message
-     * Durably admit synthetic session input and schedule execution unless resume is false.
+     * Add a message the model reads as user input but the user didn&#39;t type, such as a notification. Starts the agent unless resume is false or the session has a staged revert.
      * @param sessionID 
      * @param sessionSyntheticRequest 
      * @return SessionSynthetic200Response

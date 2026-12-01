@@ -50,7 +50,7 @@ data class GenerateChoiceQuestion (
 
     /* Maximum number of sessions to return. Defaults to the newest 50 sessions. */
     @SerialName(value = "instructions")
-    val instructions: kotlin.String,
+    val instructions: kotlin.String?,
 
     @SerialName(value = "choices")
     val choices: kotlin.collections.List<GenerateChoiceQuestionChoicesInner>

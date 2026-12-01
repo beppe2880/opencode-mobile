@@ -55,15 +55,15 @@ fun ApiProject.toDomain(): Project = Project(
 )
 
 fun AgentInfo.toDomain(): Agent = Agent(
-    id = id ?: name,
-    name = name,
+    id = id ?: name ?: "agent",
+    name = name ?: id ?: "agent",
     description = description,
     mode = when (mode) {
         AgentInfo.Mode.PRIMARY -> AgentMode.Primary
         AgentInfo.Mode.SUBAGENT -> AgentMode.Subagent
         AgentInfo.Mode.ALL -> AgentMode.All
     },
-    hidden = hidden,
+    hidden = hidden ?: false,
     color = color,
     model = model?.toDomain(),
 )

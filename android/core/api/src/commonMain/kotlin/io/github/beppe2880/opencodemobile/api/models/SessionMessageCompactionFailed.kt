@@ -35,7 +35,7 @@ import kotlinx.serialization.Contextual
  * 
  *
  * @param type 
- * @param id User message whose turn to diff. Defaults to the turn of the newest user message.
+ * @param id Sending the same ID again returns the original item instead of adding a second one, so retries are safe. Reusing it in another session or for another kind of item fails with 409.
  * @param time 
  * @param status 
  * @param reason 
@@ -51,7 +51,7 @@ data class SessionMessageCompactionFailed (
     @SerialName(value = "type")
     val type: SessionMessageCompactionFailed.Type,
 
-    /* User message whose turn to diff. Defaults to the turn of the newest user message. */
+    /* Sending the same ID again returns the original item instead of adding a second one, so retries are safe. Reusing it in another session or for another kind of item fails with 409. */
     @SerialName(value = "id")
     val id: kotlin.String?,
 

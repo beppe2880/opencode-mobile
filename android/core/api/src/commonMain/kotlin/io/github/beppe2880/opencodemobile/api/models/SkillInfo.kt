@@ -34,7 +34,7 @@ import kotlinx.serialization.Contextual
  * @param id Maximum number of sessions to return. Defaults to the newest 50 sessions.
  * @param name Maximum number of sessions to return. Defaults to the newest 50 sessions.
  * @param path Maximum number of sessions to return. Defaults to the newest 50 sessions.
- * @param content 
+ * @param content The SKILL.md body. Empty for a skill whose body loads on demand, such as an MCP skill.
  * @param description 
  * @param autoinvoke 
  */
@@ -44,16 +44,17 @@ data class SkillInfo (
 
     /* Maximum number of sessions to return. Defaults to the newest 50 sessions. */
     @SerialName(value = "id")
-    val id: kotlin.String,
+    val id: kotlin.String?,
 
     /* Maximum number of sessions to return. Defaults to the newest 50 sessions. */
     @SerialName(value = "name")
-    val name: kotlin.String,
+    val name: kotlin.String?,
 
     /* Maximum number of sessions to return. Defaults to the newest 50 sessions. */
     @SerialName(value = "path")
-    val path: kotlin.String,
+    val path: kotlin.String?,
 
+    /* The SKILL.md body. Empty for a skill whose body loads on demand, such as an MCP skill. */
     @SerialName(value = "content")
     val content: kotlin.String,
 

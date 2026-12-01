@@ -58,21 +58,6 @@ open class ProjectApi : ApiClient {
         httpClient: HttpClient
     ): super(baseUrl = baseUrl, httpClient = httpClient)
 
-
-    /**
-     * enum for parameter archived
-     */
-    @Serializable
-    enum class ArchivedProjectList(val value: kotlin.String) {
-        
-        @SerialName(value = "true")
-        TRUE("true"),
-        
-        @SerialName(value = "false")
-        FALSE("false")
-        
-    }
-
     /**
      * List projects
      * List known projects. Archived projects are excluded unless archived&#x3D;true.
@@ -80,7 +65,7 @@ open class ProjectApi : ApiClient {
      * @return kotlin.collections.List<Project>
      */
     @Suppress("UNCHECKED_CAST")
-    open suspend fun projectList(archived: ArchivedProjectList? = null): HttpResponse<kotlin.collections.List<Project>> {
+    open suspend fun projectList(archived: kotlinx.serialization.json.JsonElement? = null): HttpResponse<kotlin.collections.List<Project>> {
 
         val localVariableAuthNames = listOf<String>()
 
@@ -88,7 +73,7 @@ open class ProjectApi : ApiClient {
             io.ktor.client.utils.EmptyContent
 
         val localVariableQuery = mutableMapOf<String, List<String>>()
-        archived?.apply { localVariableQuery["archived"] = listOf("${ archived.value }") }
+        archived?.apply { localVariableQuery["archived"] = listOf("$archived") }
         val localVariableHeaders = mutableMapOf<String, String>()
 
         val localVariableConfig = RequestConfig<kotlin.Any?>(

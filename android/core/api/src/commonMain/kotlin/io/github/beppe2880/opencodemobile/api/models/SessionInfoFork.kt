@@ -32,14 +32,14 @@ import kotlinx.serialization.Contextual
 /**
  * 
  *
- * @param sessionID Set parentID to create a subagent session at the parent's location; set agent to choose its agent (otherwise it uses the default) and start it with session.prompt. After each completed round, the child sends a `<subagent>` report to the parent's inbox and wakes the parent unless it has a staged revert.
+ * @param sessionID If a session with this ID already exists, it is returned unchanged, so retries are safe.
  * @param boundary 
  */
 @Serializable
 
 data class SessionInfoFork (
 
-    /* Set parentID to create a subagent session at the parent's location; set agent to choose its agent (otherwise it uses the default) and start it with session.prompt. After each completed round, the child sends a `<subagent>` report to the parent's inbox and wakes the parent unless it has a staged revert. */
+    /* If a session with this ID already exists, it is returned unchanged, so retries are safe. */
     @SerialName(value = "sessionID")
     val sessionID: kotlin.String?,
 

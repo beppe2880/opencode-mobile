@@ -36,7 +36,7 @@ import kotlinx.serialization.Contextual
  * 
  *
  * @param name Maximum number of sessions to return. Defaults to the newest 50 sessions.
- * @param text Maximum number of sessions to return. Defaults to the newest 50 sessions.
+ * @param text The command's arguments.
  * @param files 
  * @param agents 
  * @param skills 
@@ -48,9 +48,9 @@ data class SessionCommandRequest (
 
     /* Maximum number of sessions to return. Defaults to the newest 50 sessions. */
     @SerialName(value = "name")
-    val name: kotlin.String,
+    val name: kotlin.String?,
 
-    /* Maximum number of sessions to return. Defaults to the newest 50 sessions. */
+    /* The command's arguments. */
     @SerialName(value = "text")
     val text: kotlin.String,
 

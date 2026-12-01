@@ -107,7 +107,7 @@ open class McpApi : ApiClient {
      * @return kotlin.Boolean
      */
     @Suppress("UNCHECKED_CAST")
-    open suspend fun experimentalMcpClient(name: kotlin.String, location: ExperimentalMcpClientLocationParameter? = null, ticket: kotlin.String? = null): HttpResponse<kotlin.Boolean> {
+    open suspend fun experimentalMcpClient(name: kotlinx.serialization.json.JsonElement, location: ExperimentalMcpClientLocationParameter? = null, ticket: kotlinx.serialization.json.JsonElement? = null): HttpResponse<kotlin.Boolean> {
 
         val localVariableAuthNames = listOf<String>()
 
@@ -145,7 +145,7 @@ open class McpApi : ApiClient {
      * @return ExperimentalMcpClientToken200Response
      */
     @Suppress("UNCHECKED_CAST")
-    open suspend fun experimentalMcpClientToken(name: kotlin.String, xOpencodeTicket: kotlin.String? = null, locationDirectory: kotlin.String? = null): HttpResponse<ExperimentalMcpClientToken200Response> {
+    open suspend fun experimentalMcpClientToken(name: kotlinx.serialization.json.JsonElement, xOpencodeTicket: kotlinx.serialization.json.JsonElement? = null, locationDirectory: kotlin.String? = null): HttpResponse<ExperimentalMcpClientToken200Response> {
 
         val localVariableAuthNames = listOf<String>()
 

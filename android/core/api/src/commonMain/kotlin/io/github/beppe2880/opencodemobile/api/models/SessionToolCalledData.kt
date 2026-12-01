@@ -31,8 +31,8 @@ import kotlinx.serialization.Contextual
 /**
  * 
  *
- * @param sessionID Set parentID to create a subagent session at the parent's location; set agent to choose its agent (otherwise it uses the default) and start it with session.prompt. After each completed round, the child sends a `<subagent>` report to the parent's inbox and wakes the parent unless it has a staged revert.
- * @param assistantMessageID User message whose turn to diff. Defaults to the turn of the newest user message.
+ * @param sessionID If a session with this ID already exists, it is returned unchanged, so retries are safe.
+ * @param assistantMessageID Sending the same ID again returns the original item instead of adding a second one, so retries are safe. Reusing it in another session or for another kind of item fails with 409.
  * @param id Maximum number of sessions to return. Defaults to the newest 50 sessions.
  * @param input 
  * @param executed Archive the session with true or restore it with false. Repeating the current state is a no-op.
@@ -42,17 +42,17 @@ import kotlinx.serialization.Contextual
 
 data class SessionToolCalledData (
 
-    /* Set parentID to create a subagent session at the parent's location; set agent to choose its agent (otherwise it uses the default) and start it with session.prompt. After each completed round, the child sends a `<subagent>` report to the parent's inbox and wakes the parent unless it has a staged revert. */
+    /* If a session with this ID already exists, it is returned unchanged, so retries are safe. */
     @SerialName(value = "sessionID")
     val sessionID: kotlin.String?,
 
-    /* User message whose turn to diff. Defaults to the turn of the newest user message. */
+    /* Sending the same ID again returns the original item instead of adding a second one, so retries are safe. Reusing it in another session or for another kind of item fails with 409. */
     @SerialName(value = "assistantMessageID")
     val assistantMessageID: kotlin.String?,
 
     /* Maximum number of sessions to return. Defaults to the newest 50 sessions. */
     @SerialName(value = "id")
-    val id: kotlin.String,
+    val id: kotlin.String?,
 
     @Contextual @SerialName(value = "input")
     val input: kotlinx.serialization.json.JsonObject?,

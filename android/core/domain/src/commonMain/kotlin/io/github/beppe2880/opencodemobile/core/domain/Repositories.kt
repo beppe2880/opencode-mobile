@@ -250,6 +250,15 @@ interface FolderPreferences {
 
 const val RECENT_FOLDERS = 5
 
+/** One resource published by a connected MCP server. */
+data class McpResource(
+    val server: String,
+    val name: String,
+    val uri: String,
+    val description: String?,
+    val mimeType: String?,
+)
+
 enum class PromptDelivery { Steer, Queue }
 
 /** A page of a shell command's combined output; [cursor] is the byte offset after [text]. */
@@ -269,6 +278,21 @@ interface McpRepository {
 
     /** Changes the runtime connection in this project, not the persistent configuration. */
     suspend fun setConnected(directory: String, name: String, connected: Boolean): Result<Unit>
+
+    /** Persists a local (stdio) server in the project configuration. */
+    suspend fun addLocal(directory: String, name: String, command: List<String>): Result<Unit> =
+        Result.failure(OpenCodeError.NotFound("MCP editing is not available"))
+
+    /** Persists a remote (HTTP/SSE) server in the project configuration. */
+    suspend fun addRemote(directory: String, name: String, url: String, headers: Map<String, String> = emptyMap()): Result<Unit> =
+        Result.failure(OpenCodeError.NotFound("MCP editing is not available"))
+
+    /** Removes the server from the project configuration. */
+    suspend fun remove(directory: String, name: String): Result<Unit> =
+        Result.failure(OpenCodeError.NotFound("MCP editing is not available"))
+
+    /** Resources the connected servers expose; drives the media/attachment pickers. */
+    suspend fun resources(directory: String): Result<List<McpResource>> = Result.success(emptyList())
 }
 
 interface ChatRepository {

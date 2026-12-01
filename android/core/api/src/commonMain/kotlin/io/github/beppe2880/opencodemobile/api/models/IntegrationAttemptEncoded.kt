@@ -45,15 +45,15 @@ data class IntegrationAttemptEncoded (
 
     /* Maximum number of sessions to return. Defaults to the newest 50 sessions. */
     @SerialName(value = "attemptID")
-    val attemptID: kotlin.String,
+    val attemptID: kotlin.String?,
 
     /* Maximum number of sessions to return. Defaults to the newest 50 sessions. */
     @SerialName(value = "url")
-    val url: kotlin.String,
+    val url: kotlin.String?,
 
     /* Maximum number of sessions to return. Defaults to the newest 50 sessions. */
     @SerialName(value = "instructions")
-    val instructions: kotlin.String,
+    val instructions: kotlin.String?,
 
     @SerialName(value = "mode")
     val mode: IntegrationAttemptEncoded.Mode,

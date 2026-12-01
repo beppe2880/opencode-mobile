@@ -308,7 +308,7 @@ internal class RemoteChatRepository(
      */
     override suspend fun shellOutput(directory: String, shellId: String, cursor: Long): Result<ShellOutput> = resultOf {
         val api = clients.active().shells
-        val page = awaitBody { api.shellOutput(shellId, locationDirectory = directory, cursor = cursor.toString()) }.data
+        val page = awaitBody { api.shellOutput(shellId, locationDirectory = directory, cursor = JsonPrimitive(cursor)) }.data
         ShellOutput(page.output.orEmpty(), page.cursor)
     }
 
@@ -334,9 +334,14 @@ internal class RemoteChatRepository(
 
     override suspend fun shellTail(directory: String, shellId: String): Result<String> = resultOf {
         val api = clients.active().shells
-        val size = awaitBody { api.shellOutput(shellId, locationDirectory = directory, limit = "1") }.data.propertySize
+        val size = awaitBody { api.shellOutput(shellId, locationDirectory = directory, limit = JsonPrimitive(1)) }.data.propertySize
         awaitBody {
-            api.shellOutput(shellId, locationDirectory = directory, cursor = (size - 8_192).coerceAtLeast(0).toString(), limit = "8192")
+            api.shellOutput(
+                shellId,
+                locationDirectory = directory,
+                cursor = JsonPrimitive((size - 8_192).coerceAtLeast(0)),
+                limit = JsonPrimitive(8192),
+            )
         }.data.output.orEmpty().lineSequence().toList().takeLast(12).joinToString("\n")
     }
 

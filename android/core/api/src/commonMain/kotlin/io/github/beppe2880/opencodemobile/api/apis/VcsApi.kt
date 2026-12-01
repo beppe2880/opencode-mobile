@@ -221,7 +221,7 @@ open class VcsApi : ApiClient {
      * @param provider  (optional)
      * @return void
      */
-    open suspend fun vcsInit(locationDirectory: kotlin.String? = null, provider: kotlin.String? = null): HttpResponse<Unit> {
+    open suspend fun vcsInit(locationDirectory: kotlin.String? = null, provider: kotlinx.serialization.json.JsonElement? = null): HttpResponse<Unit> {
 
         val localVariableAuthNames = listOf<String>()
 

@@ -9,13 +9,17 @@ import io.github.beppe2880.opencodemobile.core.domain.Agent
 import io.github.beppe2880.opencodemobile.core.domain.AppRelease
 import io.github.beppe2880.opencodemobile.core.domain.AppSettings
 import io.github.beppe2880.opencodemobile.core.domain.AppUpdate
+import io.github.beppe2880.opencodemobile.core.domain.ApprovalAdminRepository
 import io.github.beppe2880.opencodemobile.core.domain.CatalogRepository
 import io.github.beppe2880.opencodemobile.core.domain.ChangesScope
 import io.github.beppe2880.opencodemobile.core.domain.ChatRepository
 import io.github.beppe2880.opencodemobile.core.domain.ConnectTarget
 import io.github.beppe2880.opencodemobile.core.domain.ConnectionState
 import io.github.beppe2880.opencodemobile.core.domain.CredentialKind
+import io.github.beppe2880.opencodemobile.core.domain.CredentialRepository
+import io.github.beppe2880.opencodemobile.core.domain.CredentialSummary
 import io.github.beppe2880.opencodemobile.core.domain.DailyActivity
+import io.github.beppe2880.opencodemobile.core.domain.DiagnosticsRepository
 import io.github.beppe2880.opencodemobile.core.domain.DraftRepository
 import io.github.beppe2880.opencodemobile.core.domain.EventRepository
 import io.github.beppe2880.opencodemobile.core.domain.FileContent
@@ -25,6 +29,9 @@ import io.github.beppe2880.opencodemobile.core.domain.FolderListing
 import io.github.beppe2880.opencodemobile.core.domain.FolderPreferences
 import io.github.beppe2880.opencodemobile.core.domain.Form
 import io.github.beppe2880.opencodemobile.core.domain.FormAnswer
+import io.github.beppe2880.opencodemobile.core.domain.GenerateRepository
+import io.github.beppe2880.opencodemobile.core.domain.GeneratedFile
+import io.github.beppe2880.opencodemobile.core.domain.GeneratedImages
 import io.github.beppe2880.opencodemobile.core.domain.GitHubStarChoice
 import io.github.beppe2880.opencodemobile.core.domain.GitHubStarRepository
 import io.github.beppe2880.opencodemobile.core.domain.GitHubStarState
@@ -37,6 +44,7 @@ import io.github.beppe2880.opencodemobile.core.domain.HarnessMeter
 import io.github.beppe2880.opencodemobile.core.domain.HarnessPlugin
 import io.github.beppe2880.opencodemobile.core.domain.HarnessServerInfo
 import io.github.beppe2880.opencodemobile.core.domain.HarnessUsageLimits
+import io.github.beppe2880.opencodemobile.core.domain.HeapDump
 import io.github.beppe2880.opencodemobile.core.domain.InMemoryMutedSessions
 import io.github.beppe2880.opencodemobile.core.domain.InMemoryPinnedSessions
 import io.github.beppe2880.opencodemobile.core.domain.InMemoryUnreadSessions
@@ -51,6 +59,7 @@ import io.github.beppe2880.opencodemobile.core.domain.ModelRef
 import io.github.beppe2880.opencodemobile.core.domain.ModelUsage
 import io.github.beppe2880.opencodemobile.core.domain.MutedSessionRepository
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
+import io.github.beppe2880.opencodemobile.core.domain.PendingPermission
 import io.github.beppe2880.opencodemobile.core.domain.PermissionDecision
 import io.github.beppe2880.opencodemobile.core.domain.PermissionRequest
 import io.github.beppe2880.opencodemobile.core.domain.PinnedSessionRepository
@@ -60,17 +69,26 @@ import io.github.beppe2880.opencodemobile.core.domain.PromptDelivery
 import io.github.beppe2880.opencodemobile.core.domain.QueuedPrompt
 import io.github.beppe2880.opencodemobile.core.domain.RECENT_FOLDERS
 import io.github.beppe2880.opencodemobile.core.domain.RecentModelRepository
+import io.github.beppe2880.opencodemobile.core.domain.SavedPermission
+import io.github.beppe2880.opencodemobile.core.domain.ServerConfigRepository
 import io.github.beppe2880.opencodemobile.core.domain.ServerDiscovery
 import io.github.beppe2880.opencodemobile.core.domain.ServerEvent
 import io.github.beppe2880.opencodemobile.core.domain.ServerInfo
+import io.github.beppe2880.opencodemobile.core.domain.ServerLocation
 import io.github.beppe2880.opencodemobile.core.domain.ServerProfile
 import io.github.beppe2880.opencodemobile.core.domain.ServerRepository
+import io.github.beppe2880.opencodemobile.core.domain.ServerVoiceEngine
+import io.github.beppe2880.opencodemobile.core.domain.ServerVoiceSession
 import io.github.beppe2880.opencodemobile.core.domain.Session
 import io.github.beppe2880.opencodemobile.core.domain.SessionExportProgress
+import io.github.beppe2880.opencodemobile.core.domain.SessionInsightRepository
+import io.github.beppe2880.opencodemobile.core.domain.SessionInstruction
 import io.github.beppe2880.opencodemobile.core.domain.SessionOutcome
 import io.github.beppe2880.opencodemobile.core.domain.SessionRepository
 import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
 import io.github.beppe2880.opencodemobile.core.domain.ShareRepository
+import io.github.beppe2880.opencodemobile.core.domain.SkillRepository
+import io.github.beppe2880.opencodemobile.core.domain.SkillSummary
 import io.github.beppe2880.opencodemobile.core.domain.SpeechToTextRepository
 import io.github.beppe2880.opencodemobile.core.domain.TerminalInfo
 import io.github.beppe2880.opencodemobile.core.domain.TerminalLink
@@ -83,9 +101,17 @@ import io.github.beppe2880.opencodemobile.core.domain.UpdateRepository
 import io.github.beppe2880.opencodemobile.core.domain.UsageStats
 import io.github.beppe2880.opencodemobile.core.domain.VcsBranch
 import io.github.beppe2880.opencodemobile.core.domain.VcsRepository
+import io.github.beppe2880.opencodemobile.core.domain.VideoJob
 import io.github.beppe2880.opencodemobile.core.domain.VoiceRecorder
+import io.github.beppe2880.opencodemobile.core.domain.VoiceServiceRepository
+import io.github.beppe2880.opencodemobile.core.domain.WebSearchHit
+import io.github.beppe2880.opencodemobile.core.domain.WebSearchProviderOption
+import io.github.beppe2880.opencodemobile.core.domain.WebSearchResults
+import io.github.beppe2880.opencodemobile.core.domain.WebsearchRepository
 import io.github.beppe2880.opencodemobile.core.domain.WhatsNewHistory
 import io.github.beppe2880.opencodemobile.core.domain.WhatsNewRepository
+import io.github.beppe2880.opencodemobile.core.domain.WorkspaceAdminRepository
+import io.github.beppe2880.opencodemobile.core.domain.Worktree
 import io.github.beppe2880.opencodemobile.core.network.ConnectLinkParser
 import io.github.beppe2880.opencodemobile.core.ui.sample.SampleData
 import kotlinx.coroutines.CoroutineScope
@@ -133,6 +159,30 @@ val fakeDataModule = module {
     single { FakeEvents() }
     single<EventRepository> { get<FakeEvents>() }
     single<SessionRepository> { FakeSessions(get(), get()) }
+    single<SessionInsightRepository> {
+        object : SessionInsightRepository {
+            private val instructions = mutableMapOf("verbosity" to "\"medium\"")
+            override suspend fun context(sessionId: String) = Result.success(
+                "{\n  \"messages\": 12,\n  \"tokens\": 47200,\n  \"contextLimit\": 200000\n}",
+            )
+            override suspend fun log(sessionId: String) = Result.success(
+                "[SYS] session loaded\n[TOOL] read completed\n[STATE] running",
+            )
+            override suspend fun instructions(sessionId: String) = Result.success(
+                instructions.map { SessionInstruction(it.key, it.value) },
+            )
+            override suspend fun putInstruction(sessionId: String, key: String, value: String): Result<Unit> {
+                instructions[key] = value
+                return Result.success(Unit)
+            }
+            override suspend fun removeInstruction(sessionId: String, key: String): Result<Unit> {
+                instructions.remove(key)
+                return Result.success(Unit)
+            }
+            override suspend fun setEnvironment(sessionId: String, variables: Map<String, String>) = Result.success(Unit)
+            override suspend fun importSession(json: String) = Result.success("ses_imported")
+        }
+    }
     single<ChatRepository> { FakeChat(get(), get(), get(AppScope)) }
     single<CatalogRepository> { FakeCatalog() }
     single<SettingsRepository> { FakeSettings() }
@@ -253,6 +303,143 @@ val fakeDataModule = module {
                 answers: Map<String, FormAnswer>,
             ): Result<Unit> =
                 Result.failure(OpenCodeError.NotFound("Not available in the demo"))
+        }
+    }
+    single<WorkspaceAdminRepository> {
+        object : WorkspaceAdminRepository {
+            override suspend fun projects() = Result.success(
+                listOf(
+                    io.github.beppe2880.opencodemobile.core.domain.Project(
+                        id = "proj_opencode",
+                        directory = "/home/user/code/opencode-mobile",
+                        name = "opencode-mobile",
+                        vcs = "git",
+                        updatedAt = 1_760_000_000_000L,
+                    ),
+                    io.github.beppe2880.opencodemobile.core.domain.Project(
+                        id = "proj_shop",
+                        directory = "/home/user/code/shop",
+                        name = "shop",
+                        vcs = "git",
+                        updatedAt = 1_759_000_000_000L,
+                    ),
+                ),
+            )
+            override suspend fun worktrees(projectId: String) = Result.success(
+                listOf(Worktree("/home/user/code/opencode-mobile", "checkout")),
+            )
+            override suspend fun createWorktree(
+                projectId: String,
+                name: String?,
+                branch: String?,
+                directory: String?,
+                from: String?,
+            ) = Result.success(Worktree(directory ?: "/home/user/code/worktree", "checkout"))
+            override suspend fun removeWorktree(projectId: String, directory: String) = Result.success(Unit)
+            override suspend fun refreshWorktrees(projectId: String) = Result.success(Unit)
+            override suspend fun vcsStatus(directory: String) = Result.success("{\n  \"data\": []\n}")
+            override suspend fun vcsBranches(directory: String, search: String?) = Result.success("{\n  \"data\": [\"main\"]\n}")
+            override suspend fun vcsDiff(directory: String, mode: String, base: String?) = Result.success("{\n  \"data\": []\n}")
+            override suspend fun vcsInit(directory: String) = Result.success(Unit)
+            override suspend fun vcsBase(directory: String) = Result.success("{\n  \"data\": null\n}")
+        }
+    }
+    single<ApprovalAdminRepository> {
+        object : ApprovalAdminRepository {
+            override suspend fun pending(directory: String?) = Result.success(
+                listOf(
+                    PendingPermission(
+                        "ses_demo_1",
+                        PermissionRequest(
+                            "req_demo",
+                            "ses_demo_1",
+                            "bash",
+                            listOf("rm -rf build"),
+                            "Remove the build folder",
+                            true,
+                        ),
+                    ),
+                ),
+            )
+            override suspend fun saved(projectId: String?) = Result.success(
+                listOf(SavedPermission("perm_1", projectId, "read", "/home/user/code/app/**", 1_760_000_000_000L)),
+            )
+            override suspend fun removeSaved(id: String) = Result.success(Unit)
+            override suspend fun updateSaved(id: String, action: String?, resource: String?) = Result.success(Unit)
+        }
+    }
+    single<CredentialRepository> {
+        object : CredentialRepository {
+            override suspend fun list() = Result.success(
+                listOf(
+                    CredentialSummary("cred_1", "openrouter", "OpenRouter", true, "key"),
+                    CredentialSummary("cred_2", "anthropic", "Anthropic", false, "oauth"),
+                ),
+            )
+            override suspend fun remove(id: String) = Result.success(Unit)
+            override suspend fun activate(id: String) = Result.success(Unit)
+            override suspend fun updateLabel(id: String, label: String) = Result.success(Unit)
+            override suspend fun createKey(integrationId: String, key: String, label: String?) = Result.success("cred_new")
+        }
+    }
+    single<ServerConfigRepository> {
+        object : ServerConfigRepository {
+            override suspend fun modelConfig(directory: String?) = Result.success(
+                """
+                [
+                  {
+                    "type": "provider",
+                    "info": { "model": "openrouter/anthropic/claude-sonnet-4" }
+                  }
+                ]
+                """.trimIndent(),
+            )
+        }
+    }
+    single<SkillRepository> {
+        object : SkillRepository {
+            override suspend fun list(directory: String?) = Result.success(
+                listOf(
+                    SkillSummary("skill_1", "commit", "/skills/commit/SKILL.md", "Write a commit", true, "# Commit"),
+                ),
+            )
+        }
+    }
+    single<DiagnosticsRepository> {
+        object : DiagnosticsRepository {
+            override suspend fun heapDump(directory: String?) =
+                Result.success(HeapDump("/tmp/heap.hprof", 4242, 128_000_000, 256_000_000))
+            override suspend fun locations() = Result.success(listOf(ServerLocation("/home/user/code/app", 7)))
+            override suspend fun evictLocation(directory: String?) = Result.success(Unit)
+        }
+    }
+    single<WebsearchRepository> {
+        object : WebsearchRepository {
+            override suspend fun providers(directory: String?) =
+                Result.success(listOf(WebSearchProviderOption("exa", "Exa")))
+            override suspend fun query(query: String, providerId: String?, directory: String?) = Result.success(
+                WebSearchResults("exa", listOf(WebSearchHit("OpenCode docs", "https://opencode.ai/docs", "Client and server reference"))),
+            )
+        }
+    }
+    single<GenerateRepository> {
+        object : GenerateRepository {
+            override suspend fun image(model: String, prompt: String, count: Int?, aspect: String?) = Result.success(
+                GeneratedImages(listOf(GeneratedFile("img_1", "data:image/png;base64,AAAA", "image/png")), 0.02),
+            )
+            override suspend fun text(prompt: String, model: String?) = Result.success("Generated reply")
+            override suspend fun video(model: String, prompt: String, aspect: String?, duration: Int?) =
+                Result.success(VideoJob("vid_1", "running", null, null))
+            override suspend fun videoStatus(id: String) =
+                Result.success(VideoJob(id, "completed", "blob_1", null))
+        }
+    }
+    single<VoiceServiceRepository> {
+        object : VoiceServiceRepository {
+            override suspend fun models() = Result.success(
+                listOf(ServerVoiceEngine("gpt-realtime", "OpenAI Realtime", "realtime", "openai", listOf("websocket"), true)),
+            )
+            override suspend fun session(model: String?, transport: String) = Result.success(ServerVoiceSession("{}"))
         }
     }
     single<FileRepository> {

@@ -33,13 +33,14 @@ import kotlinx.serialization.Contextual
 /**
  * 
  *
- * @param location 
+ * @param location Defaults to the server's working directory. Ignored when parentID is set.
  * @param `data` 
  */
 @Serializable
 
 data class PtyCreate200Response (
 
+    /* Defaults to the server's working directory. Ignored when parentID is set. */
     @SerialName(value = "location")
     val location: LocationPublicRef?,
 

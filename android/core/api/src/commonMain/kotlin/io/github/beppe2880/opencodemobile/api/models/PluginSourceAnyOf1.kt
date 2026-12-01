@@ -46,7 +46,7 @@ data class PluginSourceAnyOf1 (
 
     /* Maximum number of sessions to return. Defaults to the newest 50 sessions. */
     @SerialName(value = "target")
-    val target: kotlin.String,
+    val target: kotlin.String?,
 
     /* Maximum number of sessions to return. Defaults to the newest 50 sessions. */
     @SerialName(value = "version")

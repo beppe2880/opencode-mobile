@@ -33,7 +33,7 @@ import kotlinx.serialization.Contextual
 /**
  * 
  *
- * @param uri 
+ * @param uri A file: URL on the server (a file, a directory, or ?start=N&end=M for lines of a text file), a data: URL, or a media: ref from a message. Up to 20 MB.
  * @param source 
  * @param name 
  * @param description 
@@ -43,6 +43,7 @@ import kotlinx.serialization.Contextual
 
 data class PromptInputFileAttachment (
 
+    /* A file: URL on the server (a file, a directory, or ?start=N&end=M for lines of a text file), a data: URL, or a media: ref from a message. Up to 20 MB. */
     @SerialName(value = "uri")
     val uri: kotlin.String,
 

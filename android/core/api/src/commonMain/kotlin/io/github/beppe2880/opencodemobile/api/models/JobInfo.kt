@@ -31,6 +31,7 @@ import io.github.beppe2880.opencodemobile.api.models.JobShell
 import io.github.beppe2880.opencodemobile.api.models.JobStatus
 import io.github.beppe2880.opencodemobile.api.models.JobSubagent
 import io.github.beppe2880.opencodemobile.api.models.JobTime
+import io.github.beppe2880.opencodemobile.api.models.JobVideo
 
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerialName
@@ -66,6 +67,9 @@ sealed interface JobInfo {
     @JvmInline
      value class SubagentWrapper(val value: JobSubagent) : JobInfo
 
+    @JvmInline
+     value class VideoWrapper(val value: JobVideo) : JobInfo
+
 }
 
 object JobInfoSerializer : KSerializer<JobInfo> {
@@ -92,6 +96,11 @@ object JobInfoSerializer : KSerializer<JobInfo> {
             is JobInfo.SubagentWrapper -> {
                 val jsonMap = encoder.json.encodeToJsonElement(JobSubagent.serializer(), value.value).jsonObject.toMutableMap()
                 jsonMap["kind"] = JsonPrimitive("subagent")
+                JsonObject(jsonMap)
+            }
+            is JobInfo.VideoWrapper -> {
+                val jsonMap = encoder.json.encodeToJsonElement(JobVideo.serializer(), value.value).jsonObject.toMutableMap()
+                jsonMap["kind"] = JsonPrimitive("video")
                 JsonObject(jsonMap)
             }
         }
@@ -121,6 +130,10 @@ object JobInfoSerializer : KSerializer<JobInfo> {
             "subagent" -> {
                 val decoded = decoder.json.decodeFromJsonElement(JobSubagent.serializer(), element)
                 JobInfo.SubagentWrapper(decoded)
+            }
+            "video" -> {
+                val decoded = decoder.json.decodeFromJsonElement(JobVideo.serializer(), element)
+                JobInfo.VideoWrapper(decoded)
             }
             else -> throw SerializationException("Unknown JobInfo kind: $discriminatorValue")
         }

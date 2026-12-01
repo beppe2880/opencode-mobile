@@ -46,7 +46,7 @@ data class SessionMessageAssistantReasoning (
 
     /* Maximum number of sessions to return. Defaults to the newest 50 sessions. */
     @SerialName(value = "text")
-    val text: kotlin.String,
+    val text: kotlin.String?,
 
     @Contextual @SerialName(value = "native")
     val native: kotlinx.serialization.json.JsonObject? = null,

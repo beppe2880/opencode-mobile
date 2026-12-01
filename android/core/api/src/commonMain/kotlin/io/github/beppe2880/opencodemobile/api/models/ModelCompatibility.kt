@@ -45,6 +45,7 @@ import kotlinx.serialization.Contextual
  * @param cacheFormat 
  * @param supportsThinkingBlockBinding 
  * @param supportsEffortUpdates 
+ * @param supportsSystemUpdates 
  * @param mediaInput 
  */
 @Serializable
@@ -80,6 +81,9 @@ data class ModelCompatibility (
 
     @SerialName(value = "supportsEffortUpdates")
     val supportsEffortUpdates: kotlin.Boolean? = null,
+
+    @SerialName(value = "supportsSystemUpdates")
+    val supportsSystemUpdates: kotlin.Boolean? = null,
 
     @Contextual @SerialName(value = "mediaInput")
     val mediaInput: ModelMediaInput? = null

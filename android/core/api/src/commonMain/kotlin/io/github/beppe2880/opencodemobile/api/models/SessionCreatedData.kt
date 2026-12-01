@@ -34,47 +34,47 @@ import kotlinx.serialization.Contextual
 /**
  * 
  *
- * @param sessionID Set parentID to create a subagent session at the parent's location; set agent to choose its agent (otherwise it uses the default) and start it with session.prompt. After each completed round, the child sends a `<subagent>` report to the parent's inbox and wakes the parent unless it has a staged revert.
+ * @param sessionID If a session with this ID already exists, it is returned unchanged, so retries are safe.
  * @param projectID Maximum number of sessions to return. Defaults to the newest 50 sessions.
  * @param location 
  * @param slug Maximum number of sessions to return. Defaults to the newest 50 sessions.
  * @param version Maximum number of sessions to return. Defaults to the newest 50 sessions.
  * @param subpath Maximum number of sessions to return. Defaults to the newest 50 sessions.
- * @param parentID Set parentID to create a subagent session at the parent's location; set agent to choose its agent (otherwise it uses the default) and start it with session.prompt. After each completed round, the child sends a `<subagent>` report to the parent's inbox and wakes the parent unless it has a staged revert.
+ * @param parentID If a session with this ID already exists, it is returned unchanged, so retries are safe.
  * @param title Maximum number of sessions to return. Defaults to the newest 50 sessions.
  * @param agent Maximum number of sessions to return. Defaults to the newest 50 sessions.
  * @param model 
- * @param metadata 
- * @param permissions 
+ * @param metadata Opaque to OpenCode. Child sessions inherit the parent's metadata unless you pass your own.
+ * @param permissions Applied on top of the agent's rules. Child sessions inherit the parent's rules unless you pass your own.
  */
 @Serializable
 
 data class SessionCreatedData (
 
-    /* Set parentID to create a subagent session at the parent's location; set agent to choose its agent (otherwise it uses the default) and start it with session.prompt. After each completed round, the child sends a `<subagent>` report to the parent's inbox and wakes the parent unless it has a staged revert. */
+    /* If a session with this ID already exists, it is returned unchanged, so retries are safe. */
     @SerialName(value = "sessionID")
     val sessionID: kotlin.String?,
 
     /* Maximum number of sessions to return. Defaults to the newest 50 sessions. */
     @SerialName(value = "projectID")
-    val projectID: kotlin.String,
+    val projectID: kotlin.String?,
 
     @SerialName(value = "location")
     val location: LocationRef,
 
     /* Maximum number of sessions to return. Defaults to the newest 50 sessions. */
     @SerialName(value = "slug")
-    val slug: kotlin.String,
+    val slug: kotlin.String?,
 
     /* Maximum number of sessions to return. Defaults to the newest 50 sessions. */
     @SerialName(value = "version")
-    val version: kotlin.String,
+    val version: kotlin.String?,
 
     /* Maximum number of sessions to return. Defaults to the newest 50 sessions. */
     @SerialName(value = "subpath")
     val subpath: kotlin.String? = null,
 
-    /* Set parentID to create a subagent session at the parent's location; set agent to choose its agent (otherwise it uses the default) and start it with session.prompt. After each completed round, the child sends a `<subagent>` report to the parent's inbox and wakes the parent unless it has a staged revert. */
+    /* If a session with this ID already exists, it is returned unchanged, so retries are safe. */
     @SerialName(value = "parentID")
     val parentID: kotlin.String? = null,
 
@@ -89,9 +89,11 @@ data class SessionCreatedData (
     @SerialName(value = "model")
     val model: ModelRef? = null,
 
+    /* Opaque to OpenCode. Child sessions inherit the parent's metadata unless you pass your own. */
     @Contextual @SerialName(value = "metadata")
     val metadata: kotlinx.serialization.json.JsonObject? = null,
 
+    /* Applied on top of the agent's rules. Child sessions inherit the parent's rules unless you pass your own. */
     @SerialName(value = "permissions")
     val permissions: kotlin.collections.List<PermissionRule>? = null
 

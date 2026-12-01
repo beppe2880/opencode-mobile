@@ -33,11 +33,11 @@ import kotlinx.serialization.Contextual
  * 
  *
  * @param text Maximum number of sessions to return. Defaults to the newest 50 sessions.
- * @param id 
- * @param description 
- * @param metadata 
+ * @param id Sending the same ID again returns the original item instead of adding a second one, so retries are safe. Reusing it in another session or for another kind of item fails with 409.
+ * @param description Maximum number of sessions to return. Defaults to the newest 50 sessions.
+ * @param metadata Stored on the message. The model doesn't see it.
  * @param delivery 
- * @param resume 
+ * @param resume false adds the message to the inbox without starting the agent; it is delivered the next time the session runs.
  */
 @Serializable
 
@@ -45,20 +45,24 @@ data class SessionSyntheticRequest (
 
     /* Maximum number of sessions to return. Defaults to the newest 50 sessions. */
     @SerialName(value = "text")
-    val text: kotlin.String,
+    val text: kotlin.String?,
 
+    /* Sending the same ID again returns the original item instead of adding a second one, so retries are safe. Reusing it in another session or for another kind of item fails with 409. */
     @SerialName(value = "id")
     val id: kotlin.String? = null,
 
+    /* Maximum number of sessions to return. Defaults to the newest 50 sessions. */
     @SerialName(value = "description")
     val description: kotlin.String? = null,
 
+    /* Stored on the message. The model doesn't see it. */
     @Contextual @SerialName(value = "metadata")
     val metadata: kotlinx.serialization.json.JsonObject? = null,
 
     @Contextual @SerialName(value = "delivery")
     val delivery: SessionInboxDelivery? = null,
 
+    /* false adds the message to the inbox without starting the agent; it is delivered the next time the session runs. */
     @SerialName(value = "resume")
     val resume: kotlin.Boolean? = null
 

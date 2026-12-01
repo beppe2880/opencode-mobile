@@ -113,6 +113,50 @@ fun ApprovalsScreen(
                     }
                 }
             }
+            ReEndScanDivider(label = "SAVED RULES")
+            ReEndTacticalPanel(
+                title = "AUTO-APPROVE (${state.saved.size})",
+                status = if (state.saved.isEmpty()) ReEndPanelStatus.Online else ReEndPanelStatus.Warning,
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (state.saved.isEmpty()) {
+                        Text(
+                            text = "No saved rules. Use ALWAYS on a request to create one.",
+                            color = colors.mutedForeground,
+                            style = androidx.compose.ui.text.TextStyle(fontFamily = JetBrainsMono, fontSize = 11.sp),
+                        )
+                    }
+                    state.saved.forEach { rule ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    text = rule.action.uppercase(),
+                                    color = colors.foreground,
+                                    style = androidx.compose.ui.text.TextStyle(
+                                        fontFamily = Orbitron,
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 13.sp,
+                                    ),
+                                )
+                                Text(
+                                    text = rule.resource.take(120),
+                                    color = colors.mutedForeground,
+                                    style = androidx.compose.ui.text.TextStyle(fontFamily = JetBrainsMono, fontSize = 10.sp),
+                                )
+                            }
+                            ReEndButton(
+                                onClick = { onEvent(ApprovalsEvent.RevokeSaved(rule.id)) },
+                                variant = ReEndButtonVariant.Danger,
+                                size = ReEndButtonSize.Sm,
+                            ) { Text("REVOKE") }
+                        }
+                    }
+                }
+            }
             Spacer(Modifier.height(24.dp))
         }
     }

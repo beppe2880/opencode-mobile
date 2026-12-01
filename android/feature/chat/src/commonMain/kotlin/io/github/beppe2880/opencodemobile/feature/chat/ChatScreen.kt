@@ -27,6 +27,7 @@ import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Difference
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.NotificationsOff
 import androidx.compose.material.icons.outlined.SmartToy
@@ -141,6 +142,7 @@ fun ChatScreen(
     markdownCache: MarkdownCache = rememberMarkdownCache(),
     /** Shares text through the system; null hides sharing. */
     onShare: ((String) -> Unit)? = null,
+    onBrief: () -> Unit = {},
     externalOverlayOpen: Boolean = false,
 ) {
     val c = OcTheme.colors
@@ -167,6 +169,7 @@ fun ChatScreen(
                     onPin = { onEvent(ChatEvent.SetPinned(it)) },
                     onRunning = { onEvent(ChatEvent.RunningSheet(true)) },
                     onMenuEvent = onEvent,
+                    onBrief = onBrief,
                     bottomAreaTop = { bottomAreaTop },
                 )
                 if (state.showsRunningLine) RunningLine(state.work, state.headerStyle, onClick = { onEvent(ChatEvent.RunningSheet(true)) })
@@ -311,6 +314,7 @@ internal fun ChatTopBar(
     /** Pins the session to the top of the session list (true) or unpins it. */
     onPin: (Boolean) -> Unit = {},
     onMenuEvent: (ChatEvent) -> Unit = {},
+    onBrief: () -> Unit = {},
     applyStatusBarInset: Boolean = true,
     bottomAreaTop: () -> Float = { Float.NaN },
 ) {
@@ -378,6 +382,12 @@ internal fun ChatTopBar(
                 onClick = onTerminal,
                 enabled = state.directory.isNotEmpty(),
                 modifier = Modifier.testTag("chat_terminal_button"),
+            )
+            OcIconButton(
+                icon = Icons.Outlined.Info,
+                contentDescription = "Operation brief",
+                onClick = onBrief,
+                modifier = Modifier.testTag("chat_brief_button"),
             )
             var menuAnchorBottom by remember { mutableFloatStateOf(Float.NaN) }
             Box(Modifier.onGloballyPositioned { menuAnchorBottom = it.positionInWindow().y + it.size.height }) {

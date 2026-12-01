@@ -31,15 +31,15 @@ import kotlinx.serialization.Contextual
 /**
  * 
  *
- * @param id 
+ * @param id A stored blob, such as a generated video, which outlives the job that made it
  * @param mime 
  * @param bytes 
- * @param expiresAt Epoch milliseconds after which the blob may be deleted. Read it with GET /api/experimental/blob/:id
  */
 @Serializable
 
 data class BlobInfo (
 
+    /* A stored blob, such as a generated video, which outlives the job that made it */
     @SerialName(value = "id")
     val id: kotlin.String,
 
@@ -47,11 +47,7 @@ data class BlobInfo (
     val mime: kotlin.String,
 
     @SerialName(value = "bytes")
-    val bytes: kotlin.Double,
-
-    /* Epoch milliseconds after which the blob may be deleted. Read it with GET /api/experimental/blob/:id */
-    @SerialName(value = "expiresAt")
-    val expiresAt: kotlin.Double
+    val bytes: kotlin.Double
 
 ) {
 

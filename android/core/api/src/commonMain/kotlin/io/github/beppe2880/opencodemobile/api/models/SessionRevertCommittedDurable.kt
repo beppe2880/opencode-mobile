@@ -42,7 +42,7 @@ data class SessionRevertCommittedDurable (
 
     /* Maximum number of sessions to return. Defaults to the newest 50 sessions. */
     @SerialName(value = "aggregateID")
-    val aggregateID: kotlin.String,
+    val aggregateID: kotlin.String?,
 
     @SerialName(value = "seq")
     val seq: kotlin.Long,

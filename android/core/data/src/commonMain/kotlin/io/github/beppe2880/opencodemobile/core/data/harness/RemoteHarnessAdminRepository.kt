@@ -1,6 +1,12 @@
 package io.github.beppe2880.opencodemobile.core.data.harness
 
+import io.github.beppe2880.opencodemobile.api.models.ArtifactCreateInput
+import io.github.beppe2880.opencodemobile.api.models.AutomationActionInput
+import io.github.beppe2880.opencodemobile.api.models.AutomationCreatePayload
+import io.github.beppe2880.opencodemobile.api.models.AutomationTrigger
 import io.github.beppe2880.opencodemobile.api.models.JobInfo
+import io.github.beppe2880.opencodemobile.api.models.PluginCheckRequest
+import io.github.beppe2880.opencodemobile.api.models.PluginUpdateRequest
 import io.github.beppe2880.opencodemobile.core.data.OpenCodeClients
 import io.github.beppe2880.opencodemobile.core.data.resultOf
 import io.github.beppe2880.opencodemobile.core.domain.HarnessAdminRepository
@@ -12,17 +18,25 @@ import io.github.beppe2880.opencodemobile.core.domain.HarnessMeter
 import io.github.beppe2880.opencodemobile.core.domain.HarnessPlugin
 import io.github.beppe2880.opencodemobile.core.domain.HarnessServerInfo
 import io.github.beppe2880.opencodemobile.core.domain.HarnessUsageLimits
+import io.github.beppe2880.opencodemobile.core.domain.PluginGui
 import io.github.beppe2880.opencodemobile.core.network.awaitBody
 import io.github.beppe2880.opencodemobile.core.network.awaitSuccess
+import kotlinx.serialization.json.Json
 
 internal class RemoteHarnessAdminRepository(
     private val clients: OpenCodeClients,
 ) : HarnessAdminRepository {
 
+    private val wireJson = Json {
+        encodeDefaults = true
+        ignoreUnknownKeys = true
+        explicitNulls = false
+    }
+
     override suspend fun serverInfo(): Result<HarnessServerInfo> = resultOf {
         val info = awaitBody { clients.active().server.serverInfo() }
         HarnessServerInfo(
-            version = info.version,
+            version = info.version.orEmpty(),
             hostname = info.hostname,
             urls = info.urls,
             pid = info.pid,
@@ -42,6 +56,40 @@ internal class RemoteHarnessAdminRepository(
                 gui = plugin.features.gui,
             )
         }
+    }
+
+    override suspend fun checkPlugins(directory: String?, target: String?): Result<List<HarnessPlugin>> = resultOf {
+        awaitBody {
+            clients.active().plugins.pluginCheck(PluginCheckRequest(target = target), locationDirectory = directory)
+        }.data.map { plugin ->
+            HarnessPlugin(
+                id = plugin.id ?: plugin.source.toString(),
+                source = plugin.source.toString(),
+                state = plugin.state.toString(),
+                server = plugin.features.server,
+                tui = plugin.features.tui,
+                rpc = plugin.features.rpc,
+                gui = plugin.features.gui,
+            )
+        }
+    }
+
+    override suspend fun updatePlugins(directory: String?, targets: List<String>): Result<Unit> = resultOf {
+        awaitSuccess {
+            clients.active().plugins.pluginUpdate(
+                PluginUpdateRequest(targets = targets),
+                locationDirectory = directory,
+            )
+        }
+    }
+
+    override suspend fun pluginGui(directory: String?, id: String): Result<PluginGui> = resultOf {
+        val bundle = awaitBody { clients.active().plugins.pluginGui(id = id, locationDirectory = directory) }.data
+        PluginGui(
+            code = bundle.code,
+            revision = bundle.revision,
+            options = bundle.options.mapValues { it.value.toString() },
+        )
     }
 
     override suspend fun usageLimits(directory: String?): Result<HarnessUsageLimits?> = resultOf {
@@ -68,9 +116,9 @@ internal class RemoteHarnessAdminRepository(
             .data.map { automation ->
                 HarnessAutomation(
                     id = automation.id,
-                    name = automation.name,
+                    name = automation.name.orEmpty(),
                     status = automation.status.value,
-                    directory = automation.directory,
+                    directory = automation.directory.orEmpty(),
                     runCount = automation.runCount,
                     nextDueAt = automation.nextDueAt?.toLong(),
                     lastOutcome = automation.lastOutcome?.value,
@@ -110,6 +158,13 @@ internal class RemoteHarnessAdminRepository(
                         status = job.value.status.value,
                         title = job.value.title,
                     )
+                    is JobInfo.VideoWrapper -> HarnessJob(
+                        id = job.value.id,
+                        sessionId = job.value.sessionID,
+                        kind = job.value.kind.value,
+                        status = job.value.status.value,
+                        title = job.value.title ?: job.value.path,
+                    )
                 }
             }
     }
@@ -120,7 +175,7 @@ internal class RemoteHarnessAdminRepository(
                 HarnessArtifact(
                     id = artifact.id,
                     title = artifact.title,
-                    provider = artifact.provider,
+                    provider = artifact.provider.orEmpty(),
                     url = artifact.url,
                     sessionId = artifact.sessionID,
                 )
@@ -130,5 +185,59 @@ internal class RemoteHarnessAdminRepository(
     override suspend fun setAutomationPaused(id: String, paused: Boolean): Result<Unit> = resultOf {
         val api = clients.active().experimental
         awaitSuccess { if (paused) api.experimentalAutomationPause(id) else api.experimentalAutomationResume(id) }
+    }
+
+    override suspend fun createAutomation(
+        name: String,
+        triggerJson: String,
+        actionJson: String,
+        sessionId: String?,
+        directory: String?,
+        expires: String?,
+    ): Result<String> = resultOf {
+        val trigger = wireJson.decodeFromString(AutomationTrigger.serializer(), triggerJson)
+        val action = wireJson.decodeFromString(AutomationActionInput.serializer(), actionJson)
+        awaitBody {
+            clients.active().experimental.experimentalAutomationCreate(
+                AutomationCreatePayload(
+                    name = name,
+                    trigger = trigger,
+                    action = action,
+                    sessionID = sessionId,
+                    directory = directory,
+                    expires = expires,
+                ),
+            )
+        }.data.id
+    }
+
+    override suspend fun deleteAutomation(id: String): Result<Unit> = resultOf {
+        awaitSuccess { clients.active().experimental.experimentalAutomationDelete(id) }
+    }
+
+    override suspend fun cancelJob(id: String): Result<Unit> = resultOf {
+        awaitSuccess { clients.active().experimental.experimentalJobCancel(id) }
+    }
+
+    override suspend fun createArtifact(
+        title: String,
+        files: Map<String, String>,
+        provider: String?,
+        sessionId: String?,
+    ): Result<String> = resultOf {
+        awaitBody {
+            clients.active().experimental.experimentalArtifactsCreate(
+                ArtifactCreateInput(
+                    title = title,
+                    files = files,
+                    provider = provider,
+                    sessionID = sessionId,
+                ),
+            )
+        }.data.id
+    }
+
+    override suspend fun deleteArtifact(id: String): Result<Unit> = resultOf {
+        awaitSuccess { clients.active().experimental.experimentalArtifactsDelete(id) }
     }
 }

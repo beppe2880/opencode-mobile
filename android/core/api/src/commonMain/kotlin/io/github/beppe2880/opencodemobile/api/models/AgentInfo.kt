@@ -23,6 +23,7 @@
 
 package io.github.beppe2880.opencodemobile.api.models
 
+import io.github.beppe2880.opencodemobile.api.models.AgentInfoInstructions
 import io.github.beppe2880.opencodemobile.api.models.ModelRef
 import io.github.beppe2880.opencodemobile.api.models.PermissionRule
 import io.github.beppe2880.opencodemobile.api.models.ProviderRequest
@@ -35,14 +36,15 @@ import kotlinx.serialization.Contextual
  * 
  *
  * @param id Maximum number of sessions to return. Defaults to the newest 50 sessions.
- * @param name 
+ * @param name Maximum number of sessions to return. Defaults to the newest 50 sessions.
  * @param request 
  * @param mode 
- * @param hidden 
- * @param permissions 
+ * @param hidden Archive the session with true or restore it with false. Repeating the current state is a no-op.
+ * @param permissions Applied on top of the agent's rules. Child sessions inherit the parent's rules unless you pass your own.
  * @param model 
- * @param system 
- * @param description 
+ * @param system Maximum number of sessions to return. Defaults to the newest 50 sessions.
+ * @param instructions 
+ * @param description Maximum number of sessions to return. Defaults to the newest 50 sessions.
  * @param color Maximum number of sessions to return. Defaults to the newest 50 sessions.
  * @param steps 
  */
@@ -52,10 +54,11 @@ data class AgentInfo (
 
     /* Maximum number of sessions to return. Defaults to the newest 50 sessions. */
     @SerialName(value = "id")
-    val id: kotlin.String,
+    val id: kotlin.String?,
 
+    /* Maximum number of sessions to return. Defaults to the newest 50 sessions. */
     @SerialName(value = "name")
-    val name: kotlin.String,
+    val name: kotlin.String?,
 
     @SerialName(value = "request")
     val request: ProviderRequest,
@@ -63,18 +66,25 @@ data class AgentInfo (
     @SerialName(value = "mode")
     val mode: AgentInfo.Mode,
 
+    /* Archive the session with true or restore it with false. Repeating the current state is a no-op. */
     @SerialName(value = "hidden")
-    val hidden: kotlin.Boolean,
+    val hidden: kotlin.Boolean?,
 
+    /* Applied on top of the agent's rules. Child sessions inherit the parent's rules unless you pass your own. */
     @SerialName(value = "permissions")
-    val permissions: kotlin.collections.List<PermissionRule>,
+    val permissions: kotlin.collections.List<PermissionRule>?,
 
     @SerialName(value = "model")
     val model: ModelRef? = null,
 
+    /* Maximum number of sessions to return. Defaults to the newest 50 sessions. */
     @SerialName(value = "system")
     val system: kotlin.String? = null,
 
+    @SerialName(value = "instructions")
+    val instructions: AgentInfoInstructions? = null,
+
+    /* Maximum number of sessions to return. Defaults to the newest 50 sessions. */
     @SerialName(value = "description")
     val description: kotlin.String? = null,
 

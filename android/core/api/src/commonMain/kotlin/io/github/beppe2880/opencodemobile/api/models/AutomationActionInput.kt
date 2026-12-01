@@ -27,6 +27,7 @@ import kotlin.jvm.JvmInline
 
 import io.github.beppe2880.opencodemobile.api.models.AutomationCodeActionInput
 import io.github.beppe2880.opencodemobile.api.models.AutomationPromptActionInput
+import io.github.beppe2880.opencodemobile.api.models.AutomationShellActionInput
 import io.github.beppe2880.opencodemobile.api.models.AutomationTarget
 
 import kotlinx.serialization.Serializable
@@ -46,7 +47,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
 /**
- * What it does: { type: \"prompt\", prompt, to? } sends a prompt; { type: \"code\", code, args? } runs Code Mode with no model.
+ * What it does: { type: \"prompt\", prompt, to? } sends a prompt; { type: \"code\", code, args? } runs Code Mode; { type: \"shell\", command } runs a fixed shell command.
  *
  */
 @Serializable(with = AutomationActionInputSerializer::class)
@@ -56,6 +57,9 @@ sealed interface AutomationActionInput {
 
     @JvmInline
      value class PromptWrapper(val value: AutomationPromptActionInput) : AutomationActionInput
+
+    @JvmInline
+     value class ShellWrapper(val value: AutomationShellActionInput) : AutomationActionInput
 
 }
 
@@ -73,6 +77,11 @@ object AutomationActionInputSerializer : KSerializer<AutomationActionInput> {
             is AutomationActionInput.PromptWrapper -> {
                 val jsonMap = encoder.json.encodeToJsonElement(AutomationPromptActionInput.serializer(), value.value).jsonObject.toMutableMap()
                 jsonMap["type"] = JsonPrimitive("prompt")
+                JsonObject(jsonMap)
+            }
+            is AutomationActionInput.ShellWrapper -> {
+                val jsonMap = encoder.json.encodeToJsonElement(AutomationShellActionInput.serializer(), value.value).jsonObject.toMutableMap()
+                jsonMap["type"] = JsonPrimitive("shell")
                 JsonObject(jsonMap)
             }
         }
@@ -94,6 +103,10 @@ object AutomationActionInputSerializer : KSerializer<AutomationActionInput> {
             "prompt" -> {
                 val decoded = decoder.json.decodeFromJsonElement(AutomationPromptActionInput.serializer(), element)
                 AutomationActionInput.PromptWrapper(decoded)
+            }
+            "shell" -> {
+                val decoded = decoder.json.decodeFromJsonElement(AutomationShellActionInput.serializer(), element)
+                AutomationActionInput.ShellWrapper(decoded)
             }
             else -> throw SerializationException("Unknown AutomationActionInput type: $discriminatorValue")
         }

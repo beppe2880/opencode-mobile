@@ -46,7 +46,7 @@ import kotlinx.serialization.Contextual
  * @param status 
  * @param runCount 
  * @param time 
- * @param sessionID Set parentID to create a subagent session at the parent's location; set agent to choose its agent (otherwise it uses the default) and start it with session.prompt. After each completed round, the child sends a `<subagent>` report to the parent's inbox and wakes the parent unless it has a staged revert.
+ * @param sessionID If a session with this ID already exists, it is returned unchanged, so retries are safe.
  * @param expires 
  * @param nextDueAt 
  * @param lastRunAt 
@@ -63,22 +63,22 @@ data class AutomationInfo (
 
     /* Maximum number of sessions to return. Defaults to the newest 50 sessions. */
     @SerialName(value = "name")
-    val name: kotlin.String,
+    val name: kotlin.String?,
 
     /* Maximum number of sessions to return. Defaults to the newest 50 sessions. */
     @SerialName(value = "projectID")
-    val projectID: kotlin.String,
+    val projectID: kotlin.String?,
 
     /* Maximum number of sessions to return. Defaults to the newest 50 sessions. */
     @SerialName(value = "directory")
-    val directory: kotlin.String,
+    val directory: kotlin.String?,
 
     @SerialName(value = "trigger")
     val trigger: AutomationTrigger1,
 
     /* Maximum number of sessions to return. Defaults to the newest 50 sessions. */
     @SerialName(value = "tz")
-    val tz: kotlin.String,
+    val tz: kotlin.String?,
 
     @SerialName(value = "action")
     val action: AutomationAction,
@@ -92,7 +92,7 @@ data class AutomationInfo (
     @SerialName(value = "time")
     val time: AutomationInfoTime,
 
-    /* Set parentID to create a subagent session at the parent's location; set agent to choose its agent (otherwise it uses the default) and start it with session.prompt. After each completed round, the child sends a `<subagent>` report to the parent's inbox and wakes the parent unless it has a staged revert. */
+    /* If a session with this ID already exists, it is returned unchanged, so retries are safe. */
     @SerialName(value = "sessionID")
     val sessionID: kotlin.String? = null,
 

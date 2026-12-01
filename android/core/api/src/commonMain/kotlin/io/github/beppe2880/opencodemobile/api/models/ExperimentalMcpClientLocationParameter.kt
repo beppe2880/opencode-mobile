@@ -29,14 +29,15 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Contextual
 
 /**
- * 
+ * Location to run the request in, sent as location[directory]. Omit to use the server's default location.
  *
- * @param directory 
+ * @param directory Maximum number of sessions to return. Defaults to the newest 50 sessions.
  */
 @Serializable
 
 data class ExperimentalMcpClientLocationParameter (
 
+    /* Maximum number of sessions to return. Defaults to the newest 50 sessions. */
     @SerialName(value = "directory")
     val directory: kotlin.String? = null
 

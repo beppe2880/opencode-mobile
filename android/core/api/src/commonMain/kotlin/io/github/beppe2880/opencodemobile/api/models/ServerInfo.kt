@@ -46,7 +46,7 @@ data class ServerInfo (
 
     /* Maximum number of sessions to return. Defaults to the newest 50 sessions. */
     @SerialName(value = "version")
-    val version: kotlin.String,
+    val version: kotlin.String?,
 
     @SerialName(value = "pid")
     val pid: kotlin.Long,

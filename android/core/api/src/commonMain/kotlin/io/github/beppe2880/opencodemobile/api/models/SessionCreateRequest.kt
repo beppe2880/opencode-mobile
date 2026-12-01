@@ -34,24 +34,24 @@ import kotlinx.serialization.Contextual
 /**
  * 
  *
- * @param id Set parentID to create a subagent session at the parent's location; set agent to choose its agent (otherwise it uses the default) and start it with session.prompt. After each completed round, the child sends a `<subagent>` report to the parent's inbox and wakes the parent unless it has a staged revert.
- * @param parentID Set parentID to create a subagent session at the parent's location; set agent to choose its agent (otherwise it uses the default) and start it with session.prompt. After each completed round, the child sends a `<subagent>` report to the parent's inbox and wakes the parent unless it has a staged revert.
+ * @param id If a session with this ID already exists, it is returned unchanged, so retries are safe.
+ * @param parentID If a session with this ID already exists, it is returned unchanged, so retries are safe.
  * @param title 
  * @param agent Maximum number of sessions to return. Defaults to the newest 50 sessions.
  * @param model 
- * @param location 
- * @param metadata 
- * @param permissions 
+ * @param location Defaults to the server's working directory. Ignored when parentID is set.
+ * @param metadata Opaque to OpenCode. Child sessions inherit the parent's metadata unless you pass your own.
+ * @param permissions Applied on top of the agent's rules. Child sessions inherit the parent's rules unless you pass your own.
  */
 @Serializable
 
 data class SessionCreateRequest (
 
-    /* Set parentID to create a subagent session at the parent's location; set agent to choose its agent (otherwise it uses the default) and start it with session.prompt. After each completed round, the child sends a `<subagent>` report to the parent's inbox and wakes the parent unless it has a staged revert. */
+    /* If a session with this ID already exists, it is returned unchanged, so retries are safe. */
     @SerialName(value = "id")
     val id: kotlin.String? = null,
 
-    /* Set parentID to create a subagent session at the parent's location; set agent to choose its agent (otherwise it uses the default) and start it with session.prompt. After each completed round, the child sends a `<subagent>` report to the parent's inbox and wakes the parent unless it has a staged revert. */
+    /* If a session with this ID already exists, it is returned unchanged, so retries are safe. */
     @SerialName(value = "parentID")
     val parentID: kotlin.String? = null,
 
@@ -65,12 +65,15 @@ data class SessionCreateRequest (
     @SerialName(value = "model")
     val model: ModelRef? = null,
 
+    /* Defaults to the server's working directory. Ignored when parentID is set. */
     @SerialName(value = "location")
     val location: LocationPublicRef? = null,
 
+    /* Opaque to OpenCode. Child sessions inherit the parent's metadata unless you pass your own. */
     @Contextual @SerialName(value = "metadata")
     val metadata: kotlinx.serialization.json.JsonObject? = null,
 
+    /* Applied on top of the agent's rules. Child sessions inherit the parent's rules unless you pass your own. */
     @SerialName(value = "permissions")
     val permissions: kotlin.collections.List<PermissionRule>? = null
 

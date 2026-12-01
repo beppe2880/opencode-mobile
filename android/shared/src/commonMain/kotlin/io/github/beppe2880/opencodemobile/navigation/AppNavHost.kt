@@ -89,8 +89,10 @@ import io.github.beppe2880.opencodemobile.feature.chat.drawerTuning
 import io.github.beppe2880.opencodemobile.feature.command.ApprovalsRoute
 import io.github.beppe2880.opencodemobile.feature.command.CommandDeckRoute
 import io.github.beppe2880.opencodemobile.feature.command.HarnessRoute
+import io.github.beppe2880.opencodemobile.feature.command.OperationBriefRoute
 import io.github.beppe2880.opencodemobile.feature.command.TacticalCommandAction
 import io.github.beppe2880.opencodemobile.feature.command.TacticalCommandPalette
+import io.github.beppe2880.opencodemobile.feature.command.WorkspaceRoute
 import io.github.beppe2880.opencodemobile.feature.command.designlab.DesignLabScreen
 import io.github.beppe2880.opencodemobile.feature.connect.ConnectRoute
 import io.github.beppe2880.opencodemobile.feature.files.FileViewerRoute
@@ -136,6 +138,12 @@ data class SettingsDestination(val area: String? = null)
 
 @Serializable
 data object CommandDeckDestination
+
+@Serializable
+data object WorkspaceDestination
+
+@Serializable
+data class OperationBriefDestination(val sessionId: String)
 
 @Serializable
 data object HarnessDestination
@@ -333,6 +341,7 @@ fun AppNavHost(
                         onSessionSelected = { pendingSelection = null },
                         onOpenTerminal = { navController.navigate(TerminalDestination(it)) },
                         onOpenFile = { directory, path -> navController.navigate(FileDestination(directory, path)) },
+                        onOpenBrief = { navController.navigate(OperationBriefDestination(it)) },
                     )
                 }
             }
@@ -395,8 +404,19 @@ fun AppNavHost(
                     onOpenHarness = { navController.navigate(HarnessDestination) },
                     onOpenUsage = { navController.navigate(UsageDestination) },
                     onOpenApprovals = { navController.navigate(ApprovalsDestination) },
+                    onOpenWorkspace = { navController.navigate(WorkspaceDestination) },
                     onOpenSessions = { navController.popBackStack(SessionsDestination, inclusive = false) },
                 )
+            }
+            composable<OperationBriefDestination> { entry ->
+                OperationBriefRoute(
+                    sessionId = entry.toRoute<OperationBriefDestination>().sessionId,
+                    onBack = { navController.popBackStack() },
+                    onOpenChat = navController::openChat,
+                )
+            }
+            composable<WorkspaceDestination> {
+                WorkspaceRoute(onBack = { navController.popBackStack() })
             }
             composable<HarnessDestination> {
                 HarnessRoute(
@@ -516,6 +536,7 @@ private fun SessionsListDetail(
     onOpenWhatsNew: () -> Unit,
     onOpenTerminal: (String) -> Unit,
     onOpenFile: (String, String) -> Unit,
+    onOpenBrief: (String) -> Unit,
     openNewSession: Boolean,
     onNewSessionOpened: () -> Unit,
     /** A chat to select beside the list (moved there from full screen when the window widened). */
@@ -663,6 +684,7 @@ private fun SessionsListDetail(
                         onOpenSession = onOpenChatFullScreen,
                         onOpenTerminal = onOpenTerminal,
                         onOpenFile = onOpenFile,
+                        onOpenBrief = onOpenBrief,
                         onSwitchSession = select,
                         // The list is beside the chat: the swipe hides it or pulls it back.
                         sessionDrawer = swipeList.takeIf { swipeToggles },

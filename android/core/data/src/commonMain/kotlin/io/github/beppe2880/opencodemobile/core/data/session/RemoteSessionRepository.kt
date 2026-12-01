@@ -30,6 +30,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlin.concurrent.Volatile
 import kotlin.time.Clock
 import kotlin.time.TimeSource
@@ -75,9 +76,9 @@ internal class RemoteSessionRepository(
             api.sessionList(
                 limit = limit.toString(),
                 order = SessionApi.OrderSessionList.DESC,
-                search = query,
+                search = query?.let(::JsonPrimitive),
                 parentID = ROOT_SESSIONS,
-                archived = archived?.let { if (it) SessionApi.ArchivedSessionList.TRUE else SessionApi.ArchivedSessionList.FALSE },
+                archived = archived?.let(::JsonPrimitive),
                 directory = directory,
             )
         }.data.map { it.toDomain() }
@@ -108,9 +109,9 @@ internal class RemoteSessionRepository(
                 api.sessionList(
                     limit = pageSize.toString(),
                     order = SessionApi.OrderSessionList.DESC,
-                    search = query,
+                    search = query?.let(::JsonPrimitive),
                     parentID = ROOT_SESSIONS,
-                    archived = archived?.let { if (it) SessionApi.ArchivedSessionList.TRUE else SessionApi.ArchivedSessionList.FALSE },
+                    archived = archived?.let(::JsonPrimitive),
                     directory = directory,
                     cursor = cursor,
                 )
@@ -188,7 +189,7 @@ internal class RemoteSessionRepository(
 
     override suspend fun archiveSupported(): Boolean = resultOf {
         val profile = clients.activeProfile()
-        awaitBody { clients.forProfile(profile).server.serverInfo() }.version
+        awaitBody { clients.forProfile(profile).server.serverInfo() }.version.orEmpty()
     }.map { version -> AppVersion.parse(version)?.let { it >= archiveSince } ?: true }
         .getOrDefault(true)
 
@@ -254,10 +255,10 @@ internal class RemoteSessionRepository(
         val api = clients.active().sessions
         awaitBody {
             api.experimentalSessionStats(
-                from = from.toString(),
-                to = to.toString(),
-                timezone = timeZone,
-                tools = SessionApi.ToolsExperimentalSessionStats.NONE,
+                from = JsonPrimitive(from),
+                to = JsonPrimitive(to),
+                timezone = JsonPrimitive(timeZone),
+                tools = JsonPrimitive("none"),
             )
         }.data.toDomain()
     }

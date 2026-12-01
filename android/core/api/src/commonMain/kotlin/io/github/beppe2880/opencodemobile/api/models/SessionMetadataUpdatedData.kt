@@ -31,17 +31,18 @@ import kotlinx.serialization.Contextual
 /**
  * 
  *
- * @param sessionID Set parentID to create a subagent session at the parent's location; set agent to choose its agent (otherwise it uses the default) and start it with session.prompt. After each completed round, the child sends a `<subagent>` report to the parent's inbox and wakes the parent unless it has a staged revert.
- * @param metadata 
+ * @param sessionID If a session with this ID already exists, it is returned unchanged, so retries are safe.
+ * @param metadata Opaque to OpenCode. Child sessions inherit the parent's metadata unless you pass your own.
  */
 @Serializable
 
 data class SessionMetadataUpdatedData (
 
-    /* Set parentID to create a subagent session at the parent's location; set agent to choose its agent (otherwise it uses the default) and start it with session.prompt. After each completed round, the child sends a `<subagent>` report to the parent's inbox and wakes the parent unless it has a staged revert. */
+    /* If a session with this ID already exists, it is returned unchanged, so retries are safe. */
     @SerialName(value = "sessionID")
     val sessionID: kotlin.String?,
 
+    /* Opaque to OpenCode. Child sessions inherit the parent's metadata unless you pass your own. */
     @Contextual @SerialName(value = "metadata")
     val metadata: kotlinx.serialization.json.JsonObject?
 

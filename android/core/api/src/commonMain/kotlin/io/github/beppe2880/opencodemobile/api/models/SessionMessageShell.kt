@@ -33,7 +33,7 @@ import kotlinx.serialization.Contextual
 /**
  * 
  *
- * @param id User message whose turn to diff. Defaults to the turn of the newest user message.
+ * @param id Sending the same ID again returns the original item instead of adding a second one, so retries are safe. Reusing it in another session or for another kind of item fails with 409.
  * @param time 
  * @param type 
  * @param shellID 
@@ -47,7 +47,7 @@ import kotlinx.serialization.Contextual
 
 data class SessionMessageShell (
 
-    /* User message whose turn to diff. Defaults to the turn of the newest user message. */
+    /* Sending the same ID again returns the original item instead of adding a second one, so retries are safe. Reusing it in another session or for another kind of item fails with 409. */
     @SerialName(value = "id")
     val id: kotlin.String?,
 
@@ -62,7 +62,7 @@ data class SessionMessageShell (
 
     /* Maximum number of sessions to return. Defaults to the newest 50 sessions. */
     @SerialName(value = "command")
-    val command: kotlin.String,
+    val command: kotlin.String?,
 
     @SerialName(value = "status")
     val status: SessionMessageShell.Status,

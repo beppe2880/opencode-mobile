@@ -62,6 +62,7 @@ fun ChatRoute(
     onOpenTerminal: (String) -> Unit = {},
     /** Opens a file read-only: the session folder and the path, absolute or relative to it. */
     onOpenFile: (directory: String, path: String) -> Unit = { _, _ -> },
+    onOpenBrief: (String) -> Unit = {},
 ) {
     val viewModel: ChatViewModel = koinViewModel(key = "chat-$sessionId") { parametersOf(sessionId) }
     // Live shell output follows only the visible chat; suspended readers keep their cursor.
@@ -280,6 +281,7 @@ fun ChatRoute(
         snackbarHostState = snackbar,
         listState = listState,
         onShare = share,
+        onBrief = { onOpenBrief(sessionId) },
     )
 }
 

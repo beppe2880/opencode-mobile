@@ -23,6 +23,7 @@
 
 package io.github.beppe2880.opencodemobile.api.models
 
+import io.github.beppe2880.opencodemobile.api.models.MachineStatus
 
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerialName
@@ -31,14 +32,18 @@ import kotlinx.serialization.Contextual
 /**
  * 
  *
- * @param directory 
+ * @param id 
+ * @param status 
  */
 @Serializable
 
-data class ExperimentalArtifactsProvidersLocationParameter (
+data class MachineInfo (
 
-    @SerialName(value = "directory")
-    val directory: kotlin.String? = null
+    @SerialName(value = "id")
+    val id: kotlin.String,
+
+    @SerialName(value = "status")
+    val status: MachineStatus
 
 ) {
 

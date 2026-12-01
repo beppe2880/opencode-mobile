@@ -17,7 +17,7 @@ fun ApiModelRef.toDomain(): DomainModelRef =
     DomainModelRef(id = id, providerId = providerID.orEmpty(), variant = variant?.takeUnless { it == DEFAULT_VARIANT })
 
 fun ApiModelRef1.toDomain(): DomainModelRef =
-    DomainModelRef(id = id, providerId = providerID, variant = variant?.takeUnless { it == DEFAULT_VARIANT })
+    DomainModelRef(id = id, providerId = providerID.orEmpty(), variant = variant?.takeUnless { it == DEFAULT_VARIANT })
 
 private const val DEFAULT_VARIANT = "default"
 

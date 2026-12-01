@@ -176,7 +176,7 @@ open class ShellApi : ApiClient {
      * @return ShellOutput200Response
      */
     @Suppress("UNCHECKED_CAST")
-    open suspend fun shellOutput(id: kotlin.String, locationDirectory: kotlin.String? = null, cursor: kotlin.String? = null, limit: kotlin.String? = null): HttpResponse<ShellOutput200Response> {
+    open suspend fun shellOutput(id: kotlin.String, locationDirectory: kotlin.String? = null, cursor: kotlinx.serialization.json.JsonElement? = null, limit: kotlinx.serialization.json.JsonElement? = null): HttpResponse<ShellOutput200Response> {
 
         val localVariableAuthNames = listOf<String>()
 

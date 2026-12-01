@@ -42,7 +42,7 @@ data class SessionShellEndedDataOutput (
 
     /* Maximum number of sessions to return. Defaults to the newest 50 sessions. */
     @SerialName(value = "output")
-    val output: kotlin.String,
+    val output: kotlin.String?,
 
     @SerialName(value = "cursor")
     val cursor: kotlin.Long,
