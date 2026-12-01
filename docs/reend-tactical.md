@@ -123,3 +123,7 @@ continue to use their Compose resources. The localization gate is
 | Approval Channel | Chat with tactical form |
 |---|---|
 | ![Approvals](screenshots/reend-approvals.png) | ![Chat](screenshots/reend-chat.png) |
+
+| Accent: Lime | Effects: Off |
+|---|---|
+| ![Lime accent](screenshots/reend-settings-accent.png) | ![Effects off](screenshots/reend-settings-effects.png) |

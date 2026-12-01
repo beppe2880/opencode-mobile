@@ -1,11 +1,13 @@
 package io.github.beppe2880.opencodemobile.core.data.settings
 
 import com.russhwolf.settings.Settings
+import io.github.beppe2880.opencodemobile.core.domain.AccentMode
 import io.github.beppe2880.opencodemobile.core.domain.AppSettings
 import io.github.beppe2880.opencodemobile.core.domain.AttachedImageSize
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderLine
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderStyle
 import io.github.beppe2880.opencodemobile.core.domain.ChatSwipe
+import io.github.beppe2880.opencodemobile.core.domain.EffectsLevel
 import io.github.beppe2880.opencodemobile.core.domain.FoldChat
 import io.github.beppe2880.opencodemobile.core.domain.HEADER_OPENS_CHOICES
 import io.github.beppe2880.opencodemobile.core.domain.LIVE_INTERVAL_CHOICES
@@ -55,6 +57,8 @@ internal class PreferencesSettingsRepository(
         val next = transform(_settings.value)
         _settings.value = next
         prefs.putString(KEY_THEME, next.theme.name)
+        prefs.putString(KEY_ACCENT_MODE, next.accentMode.name)
+        prefs.putString(KEY_EFFECTS_LEVEL, next.effectsLevel.name)
         prefs.putBoolean(KEY_SHOW_REASONING, next.showReasoning)
         prefs.putBoolean(KEY_EXPAND_TOOLS, next.expandToolsByDefault)
         prefs.putBoolean(KEY_FOLLOW_RUNNING, next.followRunningTools)
@@ -142,6 +146,8 @@ internal class PreferencesSettingsRepository(
         val defaults = AppSettings()
         return AppSettings(
             theme = ThemeMode.entries.firstOrNull { it.name == prefs.getStringOrNull(KEY_THEME) } ?: defaults.theme,
+            accentMode = AccentMode.entries.firstOrNull { it.name == prefs.getStringOrNull(KEY_ACCENT_MODE) } ?: defaults.accentMode,
+            effectsLevel = EffectsLevel.entries.firstOrNull { it.name == prefs.getStringOrNull(KEY_EFFECTS_LEVEL) } ?: defaults.effectsLevel,
             showReasoning = prefs.getBoolean(KEY_SHOW_REASONING, defaults.showReasoning),
             expandToolsByDefault = prefs.getBoolean(KEY_EXPAND_TOOLS, defaults.expandToolsByDefault),
             followRunningTools = prefs.getBoolean(KEY_FOLLOW_RUNNING, defaults.followRunningTools),
@@ -240,6 +246,8 @@ internal class PreferencesSettingsRepository(
 
     private companion object {
         const val KEY_THEME = "theme"
+        const val KEY_ACCENT_MODE = "accent_mode"
+        const val KEY_EFFECTS_LEVEL = "effects_level"
         const val KEY_SHOW_REASONING = "show_reasoning"
         const val KEY_EXPAND_TOOLS = "expand_tools_by_default"
         const val KEY_FOLLOW_RUNNING = "follow_running_tools"

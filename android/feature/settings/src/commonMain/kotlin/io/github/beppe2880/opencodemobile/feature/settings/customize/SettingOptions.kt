@@ -15,6 +15,8 @@ import io.github.beppe2880.opencodemobile.core.ui.platform.shareTargetSupported
  */
 enum class SettingOption(val fields: List<String>, val requires: SettingOption? = null) {
     Theme(listOf("theme")),
+    AccentMode(listOf("accentMode")),
+    EffectsLevel(listOf("effectsLevel")),
     OpenCodeTheme(listOf("openCodeTheme")),
     TextSize(listOf("chatTextScale")),
     HeaderLine(listOf("chatHeaderLine")),
@@ -100,7 +102,7 @@ internal val UNLISTED_FIELDS = setOf("notificationsIntroShown", "showEditMarks",
 /** Every option of this part of a preview, applying or not. */
 val SettingsPart.options: List<SettingOption>
     get() = when (this) {
-        SettingsPart.Theme -> listOf(SettingOption.Theme, SettingOption.OpenCodeTheme)
+        SettingsPart.Theme -> listOf(SettingOption.Theme, SettingOption.AccentMode, SettingOption.EffectsLevel, SettingOption.OpenCodeTheme)
         // The theme also colors the markdown of answers.
         SettingsPart.TextSize -> listOf(SettingOption.TextSize, SettingOption.OpenCodeTheme)
         SettingsPart.Header -> listOf(SettingOption.HeaderLine, SettingOption.HeaderStyle, SettingOption.HeaderOpens)

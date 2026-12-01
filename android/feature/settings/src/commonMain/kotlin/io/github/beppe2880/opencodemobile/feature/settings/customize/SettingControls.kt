@@ -12,12 +12,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import io.github.beppe2880.opencodemobile.core.domain.AccentMode
 import io.github.beppe2880.opencodemobile.core.domain.AttachedImageSize
 import io.github.beppe2880.opencodemobile.core.domain.ChangesScope
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderLine
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderStyle
 import io.github.beppe2880.opencodemobile.core.domain.ChatSwipe
 import io.github.beppe2880.opencodemobile.core.domain.DEFAULT_LIST_PANE_FRACTION
+import io.github.beppe2880.opencodemobile.core.domain.EffectsLevel
 import io.github.beppe2880.opencodemobile.core.domain.FoldChat
 import io.github.beppe2880.opencodemobile.core.domain.LIST_PANE_FRACTION_RANGE
 import io.github.beppe2880.opencodemobile.core.domain.LIVE_INTERVAL_CHOICES
@@ -45,6 +47,10 @@ import io.github.beppe2880.opencodemobile.feature.settings.ChoiceRow
 import io.github.beppe2880.opencodemobile.feature.settings.SettingsEvent
 import io.github.beppe2880.opencodemobile.feature.settings.SettingsState
 import io.github.beppe2880.opencodemobile.feature.settings.resources.Res
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_accent_mode
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_accent_mode_lime
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_accent_mode_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_accent_mode_yellow
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_agent_outline
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_agent_outline_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_attached_image_size
@@ -59,6 +65,12 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_co
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_dictation
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_dictation_cloud_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_dictation_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_effects_balanced
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_effects_full
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_effects_level
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_effects_level_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_effects_minimal
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_effects_off
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_expand_tools
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_expand_tools_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_fold_open_chat
@@ -251,6 +263,8 @@ import kotlin.math.roundToInt
 internal val SettingOption.titleRes: StringResource
     get() = when (this) {
         SettingOption.Theme -> Res.string.settings_theme
+        SettingOption.AccentMode -> Res.string.settings_accent_mode
+        SettingOption.EffectsLevel -> Res.string.settings_effects_level
         SettingOption.TextSize -> Res.string.settings_text_size
         SettingOption.OpenCodeTheme -> Res.string.settings_opencode_theme
         SettingOption.HeaderLine -> Res.string.settings_header_line
@@ -321,6 +335,8 @@ internal val SettingOption.titleRes: StringResource
 internal val SettingOption.descriptionRes: StringResource
     get() = when (this) {
         SettingOption.Theme -> Res.string.settings_theme_sub
+        SettingOption.AccentMode -> Res.string.settings_accent_mode_sub
+        SettingOption.EffectsLevel -> Res.string.settings_effects_level_sub
         SettingOption.TextSize -> Res.string.settings_text_size_sub
         SettingOption.OpenCodeTheme -> Res.string.settings_opencode_theme_sub
         SettingOption.HeaderLine -> Res.string.settings_header_line_all_sub
@@ -408,6 +424,28 @@ internal fun SettingOptionControl(option: SettingOption, state: SettingsState, o
             ),
             selected = settings.theme,
             onSelect = { onEvent(SettingsEvent.ThemeChanged(it)) },
+        )
+        SettingOption.AccentMode -> ChoiceRow(
+            title = title,
+            subtitle = subtitle,
+            choices = listOf(
+                OcSegment(AccentMode.Yellow, stringResource(Res.string.settings_accent_mode_yellow), "settings_accent_yellow"),
+                OcSegment(AccentMode.Lime, stringResource(Res.string.settings_accent_mode_lime), "settings_accent_lime"),
+            ),
+            selected = settings.accentMode,
+            onSelect = { onEvent(SettingsEvent.AccentModeChanged(it)) },
+        )
+        SettingOption.EffectsLevel -> ChoiceRow(
+            title = title,
+            subtitle = subtitle,
+            choices = listOf(
+                OcSegment(EffectsLevel.Full, stringResource(Res.string.settings_effects_full), "settings_effects_full"),
+                OcSegment(EffectsLevel.Balanced, stringResource(Res.string.settings_effects_balanced), "settings_effects_balanced"),
+                OcSegment(EffectsLevel.Minimal, stringResource(Res.string.settings_effects_minimal), "settings_effects_minimal"),
+                OcSegment(EffectsLevel.Off, stringResource(Res.string.settings_effects_off), "settings_effects_off"),
+            ),
+            selected = settings.effectsLevel,
+            onSelect = { onEvent(SettingsEvent.EffectsLevelChanged(it)) },
         )
         SettingOption.TextSize -> ChoiceRow(
             title = title,

@@ -5,6 +5,8 @@ import io.github.beppe2880.opencodemobile.core.domain.AppSettings
 /** [this] changed by a settings switch or choice; null for events that are not a setting. */
 internal fun AppSettings.updatedBy(event: SettingsEvent): AppSettings? = when (event) {
     is SettingsEvent.ThemeChanged -> copy(theme = event.theme)
+    is SettingsEvent.AccentModeChanged -> copy(accentMode = event.accent)
+    is SettingsEvent.EffectsLevelChanged -> copy(effectsLevel = event.level)
     is SettingsEvent.ShowReasoningChanged -> copy(showReasoning = event.enabled)
     is SettingsEvent.ExpandToolsChanged -> copy(expandToolsByDefault = event.enabled)
     is SettingsEvent.FollowRunningToolsChanged -> copy(followRunningTools = event.enabled)

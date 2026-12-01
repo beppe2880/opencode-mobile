@@ -36,6 +36,7 @@ import com.selios.reend.foundation.theme.JetBrainsMono
 import com.selios.reend.foundation.theme.Orbitron
 import com.selios.reend.foundation.theme.ReEndTheme
 import com.selios.reend.foundation.theme.ReEndTopographicBackground
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun ApprovalsScreen(
@@ -67,7 +68,7 @@ fun ApprovalsScreen(
             ) {
                 Column {
                     Text(
-                        text = "OPENCODE // APPROVAL CHANNEL",
+                        text = stringResource(CommandStrings.approvalsOverline),
                         color = colors.primary,
                         style = androidx.compose.ui.text.TextStyle(
                             fontFamily = JetBrainsMono,
@@ -77,7 +78,7 @@ fun ApprovalsScreen(
                         ),
                     )
                     Text(
-                        text = "PENDING AUTHORIZATIONS",
+                        text = stringResource(CommandStrings.approvalsTitle),
                         color = colors.foreground,
                         style = androidx.compose.ui.text.TextStyle(
                             fontFamily = Orbitron,
@@ -92,23 +93,23 @@ fun ApprovalsScreen(
                     size = ReEndButtonSize.Sm,
                     loading = state.refreshing,
                 ) {
-                    Text("SYNC")
+                    Text(stringResource(CommandStrings.commandSync))
                 }
             }
-            ReEndScanDivider(label = "QUEUE")
+            ReEndScanDivider(label = stringResource(CommandStrings.approvalsQueue))
             state.error?.let {
                 ReEndWarningBanner(level = ReEndWarningLevel.Alert) {
                     Text(it.resolve())
                 }
             }
             ReEndTacticalPanel(
-                title = "PENDING / ${state.items.size}",
+                title = stringResource(CommandStrings.approvalsPending, state.items.size),
                 status = if (state.items.isEmpty()) ReEndPanelStatus.Online else ReEndPanelStatus.Scanning,
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (state.items.isEmpty() && !state.loading) {
                         Text(
-                            text = "No pending authorizations.",
+                            text = stringResource(CommandStrings.approvalsEmpty),
                             color = colors.mutedForeground,
                             style = androidx.compose.ui.text.TextStyle(fontFamily = JetBrainsMono, fontSize = 11.sp),
                         )
@@ -178,33 +179,33 @@ private fun ApprovalRow(
                     variant = ReEndButtonVariant.Primary,
                     size = ReEndButtonSize.Sm,
                     enabled = !busy,
-                ) { Text("ALLOW") }
+                ) { Text(stringResource(CommandStrings.approvalsAllow)) }
                 if (item.canSave) {
                     ReEndButton(
                         onClick = { onEvent(ApprovalsEvent.Always(item)) },
                         variant = ReEndButtonVariant.Secondary,
                         size = ReEndButtonSize.Sm,
                         enabled = !busy,
-                    ) { Text("ALWAYS") }
+                    ) { Text(stringResource(CommandStrings.approvalsAlways)) }
                 }
                 ReEndButton(
                     onClick = { onEvent(ApprovalsEvent.Reject(item)) },
                     variant = ReEndButtonVariant.Ghost,
                     size = ReEndButtonSize.Sm,
                     enabled = !busy,
-                ) { Text("REJECT") }
+                ) { Text(stringResource(CommandStrings.approvalsReject)) }
             } else {
                 ReEndButton(
                     onClick = { onEvent(ApprovalsEvent.OpenSession(item.sessionId)) },
                     variant = ReEndButtonVariant.Primary,
                     size = ReEndButtonSize.Sm,
-                ) { Text("OPEN FORM") }
+                ) { Text(stringResource(CommandStrings.approvalsOpenForm)) }
             }
             ReEndButton(
                 onClick = { onEvent(ApprovalsEvent.OpenSession(item.sessionId)) },
                 variant = ReEndButtonVariant.Ghost,
                 size = ReEndButtonSize.Sm,
-            ) { Text("SESSION") }
+            ) { Text(stringResource(CommandStrings.approvalsSession)) }
         }
     }
 }

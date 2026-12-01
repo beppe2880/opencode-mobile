@@ -52,6 +52,7 @@ import io.github.beppe2880.opencodemobile.core.domain.Session
 import io.github.beppe2880.opencodemobile.core.ui.text.formatCost
 import io.github.beppe2880.opencodemobile.core.ui.text.formatTokens
 import io.github.beppe2880.opencodemobile.core.ui.text.relativeTime
+import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock
 
 /**
@@ -108,7 +109,7 @@ private fun CommandHeader(state: CommandDeckState, onEvent: (CommandDeckEvent) -
         ) {
             Column {
                 Text(
-                    text = "OPENCODE // COMMAND DECK",
+                    text = stringResource(CommandStrings.commandDeckOverline),
                     color = colors.primary,
                     style = androidx.compose.ui.text.TextStyle(
                         fontFamily = JetBrainsMono,
@@ -118,7 +119,7 @@ private fun CommandHeader(state: CommandDeckState, onEvent: (CommandDeckEvent) -
                     ),
                 )
                 Text(
-                    text = "OPERATIONS CONTROL",
+                    text = stringResource(CommandStrings.commandDeckTitle),
                     color = colors.foreground,
                     style = androidx.compose.ui.text.TextStyle(
                         fontFamily = Orbitron,
@@ -134,7 +135,7 @@ private fun CommandHeader(state: CommandDeckState, onEvent: (CommandDeckEvent) -
                 size = ReEndButtonSize.Sm,
                 loading = state.refreshing,
             ) {
-                Text("SYNC", style = androidx.compose.ui.text.TextStyle(fontFamily = JetBrainsMono, fontSize = 11.sp))
+                Text(stringResource(CommandStrings.commandSync), style = androidx.compose.ui.text.TextStyle(fontFamily = JetBrainsMono, fontSize = 11.sp))
             }
         }
         Row(
@@ -142,14 +143,14 @@ private fun CommandHeader(state: CommandDeckState, onEvent: (CommandDeckEvent) -
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            ReEndCoordinateTag(label = "UPLINK", value = state.serverName.uppercase().take(18))
+            ReEndCoordinateTag(label = stringResource(CommandStrings.commandUplink), value = state.serverName.uppercase().take(18))
             ReEndTacticalBadge(
                 variant = if (state.error == null) ReEndTacticalBadgeVariant.Success else ReEndTacticalBadgeVariant.Warning,
             ) {
-                Text(if (state.error == null) "LINK STABLE" else "DEGRADED")
+                Text(stringResource(if (state.error == null) CommandStrings.commandLinkStable else CommandStrings.commandDegraded))
             }
             ReEndTacticalBadge(variant = ReEndTacticalBadgeVariant.Info) {
-                Text("${state.activeCount} ACTIVE")
+                Text(stringResource(CommandStrings.commandActiveCount, state.activeCount))
             }
         }
     }
@@ -159,9 +160,9 @@ private fun CommandHeader(state: CommandDeckState, onEvent: (CommandDeckEvent) -
 private fun CommandTelemetry(state: CommandDeckState) {
     val colors = ReEndTheme.colors
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        ReEndScanDivider(label = "TELEMETRY")
+        ReEndScanDivider(label = stringResource(CommandStrings.commandTelemetry))
         Text(
-            text = if (state.connection.isBlank()) "NO UPLINK DATA" else state.connection,
+            text = if (state.connection.isBlank()) stringResource(CommandStrings.commandNoUplink) else state.connection,
             color = colors.mutedForeground,
             style = androidx.compose.ui.text.TextStyle(fontFamily = JetBrainsMono, fontSize = 10.sp),
         )
@@ -177,19 +178,19 @@ private fun CommandStats(state: CommandDeckState, now: Long) {
         ReEndStat(
             modifier = Modifier.weight(1f),
             value = state.activeCount.toString().padStart(2, '0'),
-            label = "ACTIVE OPS",
+            label = stringResource(CommandStrings.commandActiveOps),
             trend = if (state.activeCount > 0) ReEndTrend.Up else ReEndTrend.Neutral,
         )
         ReEndStat(
             modifier = Modifier.weight(1f),
             value = state.totalSessions.toString(),
-            label = "TRACKED",
+            label = stringResource(CommandStrings.commandTracked),
             trend = ReEndTrend.Neutral,
         )
         ReEndStat(
             modifier = Modifier.weight(1f),
             value = state.usage?.let { formatCost(it.cost) } ?: "—",
-            label = "7D COST",
+            label = stringResource(CommandStrings.commandCost7d),
             trend = ReEndTrend.Neutral,
         )
     }
@@ -200,13 +201,13 @@ private fun CommandUsage(state: CommandDeckState) {
     val colors = ReEndTheme.colors
     val activity = state.usage?.activity.orEmpty()
     ReEndTacticalPanel(
-        title = "RESOURCE FLOW / 7D",
+        title = stringResource(CommandStrings.commandResourceFlow),
         status = if (state.error == null) ReEndPanelStatus.Online else ReEndPanelStatus.Warning,
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (activity.isEmpty()) {
                 Text(
-                    text = "Awaiting usage telemetry…",
+                    text = stringResource(CommandStrings.commandAwaitingUsage),
                     color = colors.mutedForeground,
                     style = androidx.compose.ui.text.TextStyle(fontFamily = JetBrainsMono, fontSize = 11.sp),
                 )
@@ -217,17 +218,17 @@ private fun CommandUsage(state: CommandDeckState) {
                     modifier = Modifier.fillMaxWidth().height(150.dp),
                     showPoints = true,
                     gridLines = 4,
-                    seriesLabel = "STEPS",
+                    seriesLabel = stringResource(CommandStrings.commandSteps),
                 )
             }
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 Text(
-                    text = "TOKENS ${state.usage?.let { formatTokens(it.tokens.total) } ?: "—"}",
+                    text = stringResource(CommandStrings.commandTokens, state.usage?.let { formatTokens(it.tokens.total) } ?: "—"),
                     color = colors.mutedForeground,
                     style = androidx.compose.ui.text.TextStyle(fontFamily = JetBrainsMono, fontSize = 10.sp),
                 )
                 Text(
-                    text = "PROMPTS ${state.usage?.prompts ?: "—"}",
+                    text = stringResource(CommandStrings.commandPrompts, state.usage?.prompts?.toString() ?: "—"),
                     color = colors.mutedForeground,
                     style = androidx.compose.ui.text.TextStyle(fontFamily = JetBrainsMono, fontSize = 10.sp),
                 )
@@ -246,13 +247,13 @@ private fun CommandOperations(
     val running = state.sessions.filter { it.id in state.runningIds }
     val recent = state.sessions.filterNot { it.id in state.runningIds }.take(4)
     ReEndTacticalPanel(
-        title = "ACTIVE OPERATIONS",
+        title = stringResource(CommandStrings.commandActiveOperations),
         status = if (running.isEmpty()) ReEndPanelStatus.Online else ReEndPanelStatus.Scanning,
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (running.isEmpty() && recent.isEmpty()) {
                 Text(
-                    text = "No operations on the board.",
+                    text = stringResource(CommandStrings.commandNoOperations),
                     color = colors.mutedForeground,
                     style = androidx.compose.ui.text.TextStyle(fontFamily = JetBrainsMono, fontSize = 11.sp),
                 )
@@ -275,7 +276,7 @@ private fun OperationCard(session: Session, running: Boolean, now: Long, onClick
         else -> ReEndMissionStatus.Completed
     }
     ReEndMissionCard(
-        title = session.title.ifBlank { "Untitled operation" },
+        title = session.title.ifBlank { stringResource(CommandStrings.commandUntitled) },
         missionId = session.id.take(10).uppercase(),
         description = session.directoryName,
         status = status,
@@ -288,7 +289,7 @@ private fun OperationCard(session: Session, running: Boolean, now: Long, onClick
 
 @Composable
 private fun CommandFeed(state: CommandDeckState) {
-    ReEndTacticalPanel(title = "EVENT STREAM", status = ReEndPanelStatus.Scanning) {
+    ReEndTacticalPanel(title = stringResource(CommandStrings.commandEventStream), status = ReEndPanelStatus.Scanning) {
         if (state.feed.isEmpty()) {
             ReEndDataStream(
                 modifier = Modifier.fillMaxWidth().height(110.dp),
@@ -318,7 +319,7 @@ private fun CommandFeed(state: CommandDeckState) {
 private fun CommandActions(onEvent: (CommandDeckEvent) -> Unit) {
     val colors = ReEndTheme.colors
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        ReEndScanDivider(label = "COMMAND LINKS")
+        ReEndScanDivider(label = stringResource(CommandStrings.commandLinks))
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -329,7 +330,7 @@ private fun CommandActions(onEvent: (CommandDeckEvent) -> Unit) {
                 size = ReEndButtonSize.Md,
                 modifier = Modifier.weight(1f),
             ) {
-                Text("HARNESS")
+                Text(stringResource(CommandStrings.commandHarness))
             }
             ReEndButton(
                 onClick = { onEvent(CommandDeckEvent.OpenUsage) },
@@ -337,7 +338,7 @@ private fun CommandActions(onEvent: (CommandDeckEvent) -> Unit) {
                 size = ReEndButtonSize.Md,
                 modifier = Modifier.weight(1f),
             ) {
-                Text("USAGE")
+                Text(stringResource(CommandStrings.commandUsage))
             }
         }
         ReEndButton(
@@ -346,7 +347,7 @@ private fun CommandActions(onEvent: (CommandDeckEvent) -> Unit) {
             size = ReEndButtonSize.Md,
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Text("APPROVAL CHANNEL")
+            Text(stringResource(CommandStrings.commandApprovals))
         }
         ReEndButton(
             onClick = { onEvent(CommandDeckEvent.OpenSessions) },
@@ -354,7 +355,7 @@ private fun CommandActions(onEvent: (CommandDeckEvent) -> Unit) {
             size = ReEndButtonSize.Md,
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Text("OPS BOARD", color = colors.mutedForeground)
+            Text(stringResource(CommandStrings.commandOpsBoard), color = colors.mutedForeground)
         }
     }
 }

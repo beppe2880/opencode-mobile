@@ -46,6 +46,8 @@ import com.selios.reend.foundation.theme.JetBrainsMono
 import com.selios.reend.foundation.theme.Orbitron
 import com.selios.reend.foundation.theme.ReEndTheme
 import com.selios.reend.foundation.theme.ReEndTopographicBackground
+import io.github.beppe2880.opencodemobile.feature.command.CommandStrings
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun DesignLabScreen(
@@ -75,7 +77,7 @@ fun DesignLabScreen(
             ) {
                 Column {
                     Text(
-                        text = "REEND // COMPONENT LAB",
+                        text = stringResource(CommandStrings.labOverline),
                         color = colors.primary,
                         style = androidx.compose.ui.text.TextStyle(
                             fontFamily = JetBrainsMono,
@@ -85,7 +87,7 @@ fun DesignLabScreen(
                         ),
                     )
                     Text(
-                        text = "TACTICAL SYSTEM",
+                        text = stringResource(CommandStrings.labTitle),
                         color = colors.foreground,
                         style = androidx.compose.ui.text.TextStyle(
                             fontFamily = Orbitron,
@@ -94,39 +96,39 @@ fun DesignLabScreen(
                         ),
                     )
                     Text(
-                        text = "${ReEndCatalog.TOTAL} public ReEnd symbols catalogued",
+                        text = stringResource(CommandStrings.labCount, ReEndCatalog.TOTAL),
                         color = colors.mutedForeground,
                         style = androidx.compose.ui.text.TextStyle(fontFamily = JetBrainsMono, fontSize = 10.sp),
                     )
                 }
                 ReEndButton(onClick = onBack, variant = ReEndButtonVariant.Secondary, size = ReEndButtonSize.Sm) {
-                    Text("BACK", style = androidx.compose.ui.text.TextStyle(fontFamily = JetBrainsMono, fontSize = 11.sp))
+                    Text(stringResource(CommandStrings.labBack), style = androidx.compose.ui.text.TextStyle(fontFamily = JetBrainsMono, fontSize = 11.sp))
                 }
             }
-            ReEndScanDivider(label = "SIGNATURE")
+            ReEndScanDivider(label = stringResource(CommandStrings.labSignature))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ReEndCoordinateTag(label = "LAT", value = "37.7749", unit = "N")
                 ReEndCoordinateTag(label = "LON", value = "122.4194", unit = "W")
-                ReEndTacticalBadge(variant = ReEndTacticalBadgeVariant.Success) { Text("ONLINE") }
-                ReEndTacticalBadge(variant = ReEndTacticalBadgeVariant.Warning) { Text("CAUTION") }
+                ReEndTacticalBadge(variant = ReEndTacticalBadgeVariant.Success) { Text(stringResource(CommandStrings.labOnline)) }
+                ReEndTacticalBadge(variant = ReEndTacticalBadgeVariant.Warning) { Text(stringResource(CommandStrings.labCaution)) }
             }
-            ReEndTacticalPanel(title = "SIGNATURE PREVIEW", status = ReEndPanelStatus.Online) {
+            ReEndTacticalPanel(title = stringResource(CommandStrings.labSignaturePreview), status = ReEndPanelStatus.Online) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     ReEndStatusBar(value = 72, label = "CONTEXT", showValue = true)
                     ReEndProgress(value = 64, variant = ReEndProgressVariant.Default)
                     ReEndMissionCard(
-                        title = "Operation ReEnd",
+                        title = stringResource(CommandStrings.labOperationTitle),
                         missionId = "OP-001",
-                        description = "Tactical interface migration",
+                        description = stringResource(CommandStrings.labOperationDescription),
                         status = ReEndMissionStatus.Active,
                         priority = ReEndMissionPriority.Critical,
                         progress = 72,
                         tags = listOf("BUILD", "UI"),
                     )
                     ReEndHoloCard(
-                        title = "HARNESS NODE",
+                        title = stringResource(CommandStrings.labHarnessNode),
                         subtitle = "OPENCODE // V2",
-                        value = "READY",
+                        value = stringResource(CommandStrings.labReady),
                     )
                     ReEndRadarChart(
                         axes = listOf(
@@ -146,8 +148,8 @@ fun DesignLabScreen(
                     ReEndDataStream(modifier = Modifier.fillMaxWidth().height(110.dp), speed = 4)
                 }
             }
-            ReEndScanDivider(label = "CONTENT")
-            ReEndTacticalPanel(title = "CODE / TERMINAL", status = ReEndPanelStatus.Online) {
+            ReEndScanDivider(label = stringResource(CommandStrings.labContent))
+            ReEndTacticalPanel(title = stringResource(CommandStrings.labCodeTerminal), status = ReEndPanelStatus.Online) {
                 ReEndCodeBlock(
                     code = "fun deploy(harness: Harness) {\n  harness.connect()\n  println(\"READY\")\n}",
                     language = "kotlin",
@@ -155,7 +157,7 @@ fun DesignLabScreen(
                     showLineNumbers = true,
                 )
             }
-            ReEndScanDivider(label = "CATALOG")
+            ReEndScanDivider(label = stringResource(CommandStrings.labCatalog))
             ReEndCatalog.entries.groupBy { it.group }.forEach { (group, entries) ->
                 ReEndTacticalPanel(title = group.uppercase(), status = ReEndPanelStatus.Online) {
                     FlowRow(

@@ -446,4 +446,14 @@
     <string name="tips_l_reend_title">ReEnd tactical interface</string>
     <string name="tips_l_reend_body">Aerospace HUD, topographic maps, sharp clip-corner panels, Orbitron data type and animated telemetry across the app. The Command Deck and Harness Registry expose the OpenCode harness itself.</string>
     <string name="tips_l_reend_demo">A tactical dashboard with topographic contours, telemetry cards and mission rows.</string>
+    <string name="settings_accent_mode">Accent</string>
+    <string name="settings_accent_mode_yellow">Yellow</string>
+    <string name="settings_accent_mode_lime">Lime</string>
+    <string name="settings_accent_mode_sub">ReEnd signal accent used by actions, focus rings and live indicators.</string>
+    <string name="settings_effects_level">Interface effects</string>
+    <string name="settings_effects_full">Full</string>
+    <string name="settings_effects_balanced">Balanced</string>
+    <string name="settings_effects_minimal">Minimal</string>
+    <string name="settings_effects_off">Off</string>
+    <string name="settings_effects_level_sub">Topographic motion, particles and scanlines. Off also disables decorative animation.</string>
 </resources>

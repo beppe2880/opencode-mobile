@@ -45,3 +45,16 @@ class ReEndFormatTest {
         assertEquals("12,4 MB", format.numberFileSize(13_002_342))
     }
 }
+
+class ReEndAccentTest {
+    @Test
+    fun limeReplacesTheBrandAccent() {
+        val colors = com.selios.reend.foundation.theme.reEndThemeColors(
+            darkTheme = true,
+            accentMode = com.selios.reend.foundation.theme.ReEndAccentMode.Lime,
+        )
+        assertEquals(colors.lime, colors.primary)
+        assertEquals(colors.lime, colors.ring)
+        assertEquals(colors.lime, colors.textAccent)
+    }
+}

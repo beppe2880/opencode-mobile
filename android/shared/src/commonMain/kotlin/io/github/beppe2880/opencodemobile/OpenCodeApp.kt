@@ -8,10 +8,14 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.selios.reend.foundation.theme.ReEndAccentMode
+import io.github.beppe2880.opencodemobile.core.domain.AccentMode
 import io.github.beppe2880.opencodemobile.core.domain.AppSettings
+import io.github.beppe2880.opencodemobile.core.domain.EffectsLevel
 import io.github.beppe2880.opencodemobile.core.domain.ServerRepository
 import io.github.beppe2880.opencodemobile.core.domain.SettingsArea
 import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
+import io.github.beppe2880.opencodemobile.core.ui.components.LocalEffectsLevel
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.core.ui.theme.isDark
 import io.github.beppe2880.opencodemobile.core.ui.theme.isDarkTheme
@@ -49,23 +53,30 @@ fun OpenCodeApp(
     // A single-mode OpenCode theme is dark or light whatever the app setting: the bars follow it.
     val barsDark = isDarkTheme(appSettings.openCodeTheme, dark)
     LaunchedEffect(barsDark) { onDarkThemeChange(barsDark) }
-    OcTheme(darkTheme = dark, openCodeTheme = appSettings.openCodeTheme) {
-        Box(modifier.fillMaxSize().background(OcTheme.colors.bgBase).dismissKeyboardOnTap()) {
-            // Choosing the start screen needs the saved servers, read off the main thread.
-            if (loaded) {
-                AppNavHost(
-                    onTryDemo = onTryDemo,
-                    hasActiveServer = activeServer != null,
-                    openSessionId = openSessionId,
-                    onSessionOpened = onSessionOpened,
-                    openNewSession = openNewSession,
-                    onNewSessionOpened = onNewSessionOpened,
-                    onCustomizeInDemo = onCustomizeInDemo,
-                    openSettings = openSettings,
-                    openSettingsArea = openSettingsArea,
-                    onSettingsOpened = onSettingsOpened,
-                )
-                if (activeServer != null) overlay(appSettings)
+    androidx.compose.runtime.CompositionLocalProvider(LocalEffectsLevel provides appSettings.effectsLevel) {
+        OcTheme(
+            darkTheme = dark,
+            openCodeTheme = appSettings.openCodeTheme,
+            accentMode = if (appSettings.accentMode == AccentMode.Lime) ReEndAccentMode.Lime else ReEndAccentMode.Yellow,
+            reduceMotion = appSettings.effectsLevel == EffectsLevel.Off,
+        ) {
+            Box(modifier.fillMaxSize().background(OcTheme.colors.bgBase).dismissKeyboardOnTap()) {
+                // Choosing the start screen needs the saved servers, read off the main thread.
+                if (loaded) {
+                    AppNavHost(
+                        onTryDemo = onTryDemo,
+                        hasActiveServer = activeServer != null,
+                        openSessionId = openSessionId,
+                        onSessionOpened = onSessionOpened,
+                        openNewSession = openNewSession,
+                        onNewSessionOpened = onNewSessionOpened,
+                        onCustomizeInDemo = onCustomizeInDemo,
+                        openSettings = openSettings,
+                        openSettingsArea = openSettingsArea,
+                        onSettingsOpened = onSettingsOpened,
+                    )
+                    if (activeServer != null) overlay(appSettings)
+                }
             }
         }
     }

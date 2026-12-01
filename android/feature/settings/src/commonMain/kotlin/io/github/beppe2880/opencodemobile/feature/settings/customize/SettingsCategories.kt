@@ -116,7 +116,16 @@ val SettingsArea.groups: List<OptionGroup>
     get() = when (this) {
         SettingsArea.Servers, SettingsArea.About -> emptyList()
         SettingsArea.Appearance -> listOf(
-            OptionGroup(null, listOf(SettingOption.Theme, SettingOption.OpenCodeTheme, SettingOption.TextSize)),
+            OptionGroup(
+                null,
+                listOf(
+                    SettingOption.Theme,
+                    SettingOption.AccentMode,
+                    SettingOption.EffectsLevel,
+                    SettingOption.OpenCodeTheme,
+                    SettingOption.TextSize,
+                ),
+            ),
         )
         SettingsArea.Chat -> listOf(
             OptionGroup(

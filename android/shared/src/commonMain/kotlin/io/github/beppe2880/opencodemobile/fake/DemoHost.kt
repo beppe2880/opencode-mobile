@@ -19,8 +19,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.selios.reend.foundation.theme.ReEndAccentMode
+import io.github.beppe2880.opencodemobile.core.domain.AccentMode
+import io.github.beppe2880.opencodemobile.core.domain.EffectsLevel
 import io.github.beppe2880.opencodemobile.core.domain.SettingsArea
 import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
+import io.github.beppe2880.opencodemobile.core.ui.components.LocalEffectsLevel
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButtonVariant
 import io.github.beppe2880.opencodemobile.core.ui.platform.OcBackHandler
@@ -61,42 +65,49 @@ fun DemoHost(
         onDispose { onDarkThemeChange(realDarkTheme) }
     }
     KoinIsolatedContext(container) {
-        OcTheme(darkTheme = dark, openCodeTheme = preferences.openCodeTheme) {
-            // Destination back handlers take precedence; back from the demo root exits it.
-            OcBackHandler(onBack = onExit)
-            Column(
-                modifier.fillMaxSize().background(OcTheme.colors.bgBase).dismissKeyboardOnTap()
-                    .statusBarsPadding().consumeWindowInsets(WindowInsets.statusBars),
+        androidx.compose.runtime.CompositionLocalProvider(LocalEffectsLevel provides preferences.effectsLevel) {
+            OcTheme(
+                darkTheme = dark,
+                openCodeTheme = preferences.openCodeTheme,
+                accentMode = if (preferences.accentMode == AccentMode.Lime) ReEndAccentMode.Lime else ReEndAccentMode.Yellow,
+                reduceMotion = preferences.effectsLevel == EffectsLevel.Off,
             ) {
-                if (edit) {
-                    LiveEditHost(onDone = onExit, modifier = Modifier.weight(1f), onOpenArea = onOpenSettingsArea) {
-                        AppNavHost(isDemo = true, hasActiveServer = true, onConnectServer = onExit)
-                    }
-                    return@Column
-                }
-                Row(
-                    Modifier.background(OcTheme.colors.bgDeep).padding(horizontal = OcSpacing.md),
-                    verticalAlignment = Alignment.CenterVertically,
+                // Destination back handlers take precedence; back from the demo root exits it.
+                OcBackHandler(onBack = onExit)
+                Column(
+                    modifier.fillMaxSize().background(OcTheme.colors.bgBase).dismissKeyboardOnTap()
+                        .statusBarsPadding().consumeWindowInsets(WindowInsets.statusBars),
                 ) {
-                    Text(
-                        stringResource(Res.string.app_demo_label),
+                    if (edit) {
+                        LiveEditHost(onDone = onExit, modifier = Modifier.weight(1f), onOpenArea = onOpenSettingsArea) {
+                            AppNavHost(isDemo = true, hasActiveServer = true, onConnectServer = onExit)
+                        }
+                        return@Column
+                    }
+                    Row(
+                        Modifier.background(OcTheme.colors.bgDeep).padding(horizontal = OcSpacing.md),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            stringResource(Res.string.app_demo_label),
+                            modifier = Modifier.weight(1f),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = OcTheme.colors.textMuted,
+                        )
+                        OcButton(
+                            text = stringResource(Res.string.app_demo_exit),
+                            onClick = onExit,
+                            variant = OcButtonVariant.Ghost,
+                            modifier = Modifier.testTag("demo_exit"),
+                        )
+                    }
+                    AppNavHost(
+                        isDemo = true,
+                        hasActiveServer = true,
                         modifier = Modifier.weight(1f),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = OcTheme.colors.textMuted,
-                    )
-                    OcButton(
-                        text = stringResource(Res.string.app_demo_exit),
-                        onClick = onExit,
-                        variant = OcButtonVariant.Ghost,
-                        modifier = Modifier.testTag("demo_exit"),
+                        onConnectServer = onExit,
                     )
                 }
-                AppNavHost(
-                    isDemo = true,
-                    hasActiveServer = true,
-                    modifier = Modifier.weight(1f),
-                    onConnectServer = onExit,
-                )
             }
         }
     }

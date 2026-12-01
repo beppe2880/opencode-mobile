@@ -1,12 +1,14 @@
 package io.github.beppe2880.opencodemobile.feature.settings
 
 import androidx.compose.runtime.Immutable
+import io.github.beppe2880.opencodemobile.core.domain.AccentMode
 import io.github.beppe2880.opencodemobile.core.domain.AppSettings
 import io.github.beppe2880.opencodemobile.core.domain.AttachedImageSize
 import io.github.beppe2880.opencodemobile.core.domain.ChangesScope
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderLine
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderStyle
 import io.github.beppe2880.opencodemobile.core.domain.ChatSwipe
+import io.github.beppe2880.opencodemobile.core.domain.EffectsLevel
 import io.github.beppe2880.opencodemobile.core.domain.FoldChat
 import io.github.beppe2880.opencodemobile.core.domain.NewChatModel
 import io.github.beppe2880.opencodemobile.core.domain.SelectionApply
@@ -130,6 +132,8 @@ sealed interface SettingsEvent {
     data object ConfirmRemove : SettingsEvent
     data object DismissDialog : SettingsEvent
     data class ThemeChanged(val theme: ThemeMode) : SettingsEvent
+    data class AccentModeChanged(val accent: AccentMode) : SettingsEvent
+    data class EffectsLevelChanged(val level: EffectsLevel) : SettingsEvent
     data class ShowReasoningChanged(val enabled: Boolean) : SettingsEvent
     data class ExpandToolsChanged(val enabled: Boolean) : SettingsEvent
     data class FollowRunningToolsChanged(val enabled: Boolean) : SettingsEvent

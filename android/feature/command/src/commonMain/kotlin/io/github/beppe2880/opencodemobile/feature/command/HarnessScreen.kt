@@ -44,6 +44,7 @@ import io.github.beppe2880.opencodemobile.core.domain.Agent
 import io.github.beppe2880.opencodemobile.core.domain.Command
 import io.github.beppe2880.opencodemobile.core.domain.McpServer
 import io.github.beppe2880.opencodemobile.core.domain.ModelInfo
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun HarnessScreen(
@@ -91,7 +92,7 @@ private fun HarnessHeader(state: HarnessState, onEvent: (HarnessEvent) -> Unit) 
         ) {
             Column {
                 Text(
-                    text = "OPENCODE // HARNESS REGISTRY",
+                    text = stringResource(CommandStrings.harnessOverline),
                     color = colors.primary,
                     style = androidx.compose.ui.text.TextStyle(
                         fontFamily = JetBrainsMono,
@@ -101,7 +102,7 @@ private fun HarnessHeader(state: HarnessState, onEvent: (HarnessEvent) -> Unit) 
                     ),
                 )
                 Text(
-                    text = "CAPABILITY MATRIX",
+                    text = stringResource(CommandStrings.harnessTitle),
                     color = colors.foreground,
                     style = androidx.compose.ui.text.TextStyle(
                         fontFamily = Orbitron,
@@ -117,16 +118,16 @@ private fun HarnessHeader(state: HarnessState, onEvent: (HarnessEvent) -> Unit) 
                 size = ReEndButtonSize.Sm,
                 loading = state.refreshing,
             ) {
-                Text("SCAN", style = androidx.compose.ui.text.TextStyle(fontFamily = JetBrainsMono, fontSize = 11.sp))
+                Text(stringResource(CommandStrings.harnessScan), style = androidx.compose.ui.text.TextStyle(fontFamily = JetBrainsMono, fontSize = 11.sp))
             }
         }
         Text(
-            text = state.directory.ifBlank { "NO PROJECT LOCATION" },
+            text = state.directory.ifBlank { stringResource(CommandStrings.harnessNoLocation) },
             color = colors.mutedForeground,
             style = androidx.compose.ui.text.TextStyle(fontFamily = JetBrainsMono, fontSize = 10.sp),
             maxLines = 1,
         )
-        ReEndScanDivider(label = "REGISTRY")
+        ReEndScanDivider(label = stringResource(CommandStrings.harnessRegistry))
     }
 }
 
@@ -142,7 +143,7 @@ private fun HarnessTabs(state: HarnessState, onEvent: (HarnessEvent) -> Unit) {
                 variant = if (state.tab == tab) ReEndButtonVariant.Primary else ReEndButtonVariant.Ghost,
                 size = ReEndButtonSize.Sm,
             ) {
-                Text(tab.name.uppercase(), style = androidx.compose.ui.text.TextStyle(fontFamily = JetBrainsMono, fontSize = 9.sp))
+                Text(stringResource(tab.label), style = androidx.compose.ui.text.TextStyle(fontFamily = JetBrainsMono, fontSize = 9.sp))
             }
         }
     }
@@ -154,31 +155,31 @@ private fun HarnessStats(state: HarnessState) {
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        ReEndStat(Modifier.weight(1f), state.agents.size.toString(), "AGENTS", trend = ReEndTrend.Neutral)
-        ReEndStat(Modifier.weight(1f), state.models.size.toString(), "MODELS", trend = ReEndTrend.Neutral)
-        ReEndStat(Modifier.weight(1f), state.mcps.size.toString(), "MCP", trend = ReEndTrend.Neutral)
+        ReEndStat(Modifier.weight(1f), state.agents.size.toString(), stringResource(CommandStrings.harnessStatAgents), trend = ReEndTrend.Neutral)
+        ReEndStat(Modifier.weight(1f), state.models.size.toString(), stringResource(CommandStrings.harnessStatModels), trend = ReEndTrend.Neutral)
+        ReEndStat(Modifier.weight(1f), state.mcps.size.toString(), stringResource(CommandStrings.harnessStatMcp), trend = ReEndTrend.Neutral)
     }
 }
 
 @Composable
 private fun HarnessBody(state: HarnessState, onOpenDesignLab: () -> Unit, onEvent: (HarnessEvent) -> Unit) {
     when (state.tab) {
-        HarnessTab.Agents -> ReEndTacticalPanel(title = "AGENTS", status = ReEndPanelStatus.Online) {
+        HarnessTab.Agents -> ReEndTacticalPanel(title = stringResource(CommandStrings.harnessAgentsPanel), status = ReEndPanelStatus.Online) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 state.agents.forEach { agent -> AgentCard(agent) }
             }
         }
-        HarnessTab.Models -> ReEndTacticalPanel(title = "MODELS", status = ReEndPanelStatus.Online) {
+        HarnessTab.Models -> ReEndTacticalPanel(title = stringResource(CommandStrings.harnessModelsPanel), status = ReEndPanelStatus.Online) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 state.models.take(40).forEach { model -> ModelRow(model) }
             }
         }
-        HarnessTab.Commands -> ReEndTacticalPanel(title = "COMMANDS", status = ReEndPanelStatus.Online) {
+        HarnessTab.Commands -> ReEndTacticalPanel(title = stringResource(CommandStrings.harnessCommandsPanel), status = ReEndPanelStatus.Online) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 state.commands.forEach { command -> CommandRow(command) }
             }
         }
-        HarnessTab.Mcp -> ReEndTacticalPanel(title = "MCP SERVERS", status = ReEndPanelStatus.Online) {
+        HarnessTab.Mcp -> ReEndTacticalPanel(title = stringResource(CommandStrings.harnessMcpPanel), status = ReEndPanelStatus.Online) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 state.mcps.forEach { mcp ->
                     McpRow(mcp) { onEvent(HarnessEvent.ToggleMcp(mcp.name, mcp.status != io.github.beppe2880.opencodemobile.core.domain.McpStatus.Connected)) }
@@ -199,23 +200,23 @@ private fun HarnessSystem(state: HarnessState, onOpenDesignLab: () -> Unit, onEv
             size = ReEndButtonSize.Md,
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Text("OPEN REEND DESIGN LAB")
+            Text(stringResource(CommandStrings.harnessOpenLab))
         }
-        ReEndTacticalPanel(title = "SERVER", status = ReEndPanelStatus.Online) {
+        ReEndTacticalPanel(title = stringResource(CommandStrings.harnessServer), status = ReEndPanelStatus.Online) {
             val info = state.serverInfo
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                SystemLine("VERSION", info?.version ?: "unknown")
-                SystemLine("HOSTNAME", info?.hostname ?: "—")
-                SystemLine("PID", info?.pid?.toString() ?: "—")
-                SystemLine("PERSISTENT PTY", info?.persistentPty?.toString() ?: "—")
-                info?.urls?.forEach { SystemLine("URL", it) }
+                SystemLine(stringResource(CommandStrings.harnessVersion), info?.version ?: "unknown")
+                SystemLine(stringResource(CommandStrings.harnessHostname), info?.hostname ?: "—")
+                SystemLine(stringResource(CommandStrings.harnessPid), info?.pid?.toString() ?: "—")
+                SystemLine(stringResource(CommandStrings.harnessPersistentPty), info?.persistentPty?.toString() ?: "—")
+                info?.urls?.forEach { SystemLine(stringResource(CommandStrings.harnessUrl), it) }
             }
         }
-        ReEndTacticalPanel(title = "PLUGINS / ${state.plugins.size}", status = ReEndPanelStatus.Online) {
+        ReEndTacticalPanel(title = stringResource(CommandStrings.harnessPlugins, state.plugins.size), status = ReEndPanelStatus.Online) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 if (state.plugins.isEmpty()) {
                     Text(
-                        text = "No plugins loaded.",
+                        text = stringResource(CommandStrings.harnessNoPlugins),
                         color = colors.mutedForeground,
                         style = androidx.compose.ui.text.TextStyle(fontFamily = JetBrainsMono, fontSize = 11.sp),
                     )
@@ -225,27 +226,33 @@ private fun HarnessSystem(state: HarnessState, onOpenDesignLab: () -> Unit, onEv
                 }
             }
         }
-        ReEndTacticalPanel(title = "USAGE LIMITS", status = if (state.limits == null) ReEndPanelStatus.Warning else ReEndPanelStatus.Online) {
+        ReEndTacticalPanel(
+            title = stringResource(CommandStrings.harnessUsageLimits),
+            status = if (state.limits == null) ReEndPanelStatus.Warning else ReEndPanelStatus.Online,
+        ) {
             val limits = state.limits
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (limits == null) {
                     Text(
-                        text = "Limits endpoint unavailable on this server.",
+                        text = stringResource(CommandStrings.harnessLimitsUnavailable),
                         color = colors.mutedForeground,
                         style = androidx.compose.ui.text.TextStyle(fontFamily = JetBrainsMono, fontSize = 11.sp),
                     )
                 } else {
-                    SystemLine("WORKSPACE", limits.workspaceName ?: "—")
-                    limits.rolling?.let { SystemLine("ROLLING", "${it.percent.toInt()}%  limited=${it.limited}") }
-                    limits.weekly?.let { SystemLine("WEEKLY", "${it.percent.toInt()}%  limited=${it.limited}") }
-                    limits.monthly?.let { SystemLine("MONTHLY", "${it.percent.toInt()}%  limited=${it.limited}") }
+                    SystemLine(stringResource(CommandStrings.harnessWorkspace), limits.workspaceName ?: "—")
+                    limits.rolling?.let { SystemLine(stringResource(CommandStrings.harnessRolling), "${it.percent.toInt()}%  limited=${it.limited}") }
+                    limits.weekly?.let { SystemLine(stringResource(CommandStrings.harnessWeekly), "${it.percent.toInt()}%  limited=${it.limited}") }
+                    limits.monthly?.let { SystemLine(stringResource(CommandStrings.harnessMonthly), "${it.percent.toInt()}%  limited=${it.limited}") }
                     limits.budgets.take(6).forEach { budget ->
-                        SystemLine("BUDGET", "$" + (budget.spentUsd * 100).toInt() / 100.0 + " / $" + (budget.limitUsd * 100).toInt() / 100.0)
+                        SystemLine(
+                            stringResource(CommandStrings.harnessBudget),
+                            "$" + (budget.spentUsd * 100).toInt() / 100.0 + " / $" + (budget.limitUsd * 100).toInt() / 100.0,
+                        )
                     }
                 }
             }
         }
-        ReEndTacticalPanel(title = "AUTOMATIONS / ${state.automations.size}", status = ReEndPanelStatus.Online) {
+        ReEndTacticalPanel(title = stringResource(CommandStrings.harnessAutomations, state.automations.size), status = ReEndPanelStatus.Online) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 state.automations.take(10).forEach { automation ->
                     Row(
@@ -260,20 +267,20 @@ private fun HarnessSystem(state: HarnessState, onOpenDesignLab: () -> Unit, onEv
                             variant = ReEndButtonVariant.Ghost,
                             size = ReEndButtonSize.Sm,
                         ) {
-                            Text(if (automation.status == "paused") "RESUME" else "PAUSE")
+                            Text(stringResource(if (automation.status == "paused") CommandStrings.harnessResume else CommandStrings.harnessPause))
                         }
                     }
                 }
             }
         }
-        ReEndTacticalPanel(title = "JOBS / ${state.jobs.size}", status = ReEndPanelStatus.Online) {
+        ReEndTacticalPanel(title = stringResource(CommandStrings.harnessJobs, state.jobs.size), status = ReEndPanelStatus.Online) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 state.jobs.take(10).forEach { job ->
                     SystemLine(job.kind.uppercase(), "${job.status}  ${job.title?.take(28) ?: job.id.take(12)}")
                 }
             }
         }
-        ReEndTacticalPanel(title = "ARTIFACTS / ${state.artifacts.size}", status = ReEndPanelStatus.Online) {
+        ReEndTacticalPanel(title = stringResource(CommandStrings.harnessArtifacts, state.artifacts.size), status = ReEndPanelStatus.Online) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 state.artifacts.take(10).forEach { artifact ->
                     SystemLine(artifact.provider.uppercase(), artifact.title.take(32))
@@ -390,7 +397,24 @@ private fun McpRow(mcp: McpServer, onToggle: () -> Unit) {
             Text(mcp.status.name.uppercase())
         }
         ReEndButton(onClick = onToggle, variant = ReEndButtonVariant.Ghost, size = ReEndButtonSize.Sm) {
-            Text(if (mcp.status == io.github.beppe2880.opencodemobile.core.domain.McpStatus.Connected) "DISCONNECT" else "CONNECT")
+            Text(
+                stringResource(
+                    if (mcp.status == io.github.beppe2880.opencodemobile.core.domain.McpStatus.Connected) {
+                        CommandStrings.harnessDisconnect
+                    } else {
+                        CommandStrings.harnessConnect
+                    },
+                ),
+            )
         }
     }
 }
+
+private val HarnessTab.label: org.jetbrains.compose.resources.StringResource
+    get() = when (this) {
+        HarnessTab.Agents -> CommandStrings.harnessTabAgents
+        HarnessTab.Models -> CommandStrings.harnessTabModels
+        HarnessTab.Commands -> CommandStrings.harnessTabCommands
+        HarnessTab.Mcp -> CommandStrings.harnessTabMcp
+        HarnessTab.System -> CommandStrings.harnessTabSystem
+    }

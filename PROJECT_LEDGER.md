@@ -21,13 +21,13 @@
 | 1 | Auditoría y matriz de migración | DONE | Auditoría Oc*: 66 archivos, 2.961 refs; ReEnd: 136 archivos |
 | 2 | Port KMP `reend-foundation` | DONE | `:core:reend-foundation` compila; 0 imports Android/JVM en commonMain |
 | 3 | Port de 194 componentes + ReEnd Lab | PARTIAL | 194/194 catalogados; components+patterns compilan; ReEnd Lab implementado |
-| 4 | Shell visual, tema, ajustes, fondos | PARTIAL | `OcTheme` delega en ReEnd; M3 mapeado; tipografía y fondos tácticos |
-| 5 | Navegación, motion, command palette | PARTIAL | Rutas CommandDeck/Harness/DesignLab; transiciones pendientes |
+| 4 | Shell visual, tema, ajustes, fondos | DONE | `OcTheme` delega en ReEnd; M3 mapeado; accent Yellow/Lime y Effects Full/Balanced/Minimal/Off persistidos y verificados en runtime |
+| 5 | Navegación, motion, command palette | PARTIAL | Rutas CommandDeck/Harness/Approvals/DesignLab; transiciones de página; command palette pendiente |
 | 6 | Expansión API/dominio/repositorios | PARTIAL | 29 APIs generadas; `HarnessAdminRepository`; Plugin/Usage/Experimental |
 | 7 | Pantallas nuevas | PARTIAL | Command Deck, Harness Registry, System tab, ReEnd Lab, Approval Channel |
 | 8 | Migración de pantallas existentes | PARTIAL | Botones, cards, top bar, badges; Connect/Sessions/Chat con nueva paleta |
 | 9 | Coreografía de efectos y háptica | PARTIAL | Topografía, partículas, scanlines, clip corners, data stream |
-| 10 | A11y, i18n, rendimiento | PARTIAL | Semántica ReEnd, reduced motion en componentes, 194-catálogo; traducciones nuevas pendientes |
+| 10 | A11y, i18n, rendimiento | IN_PROGRESS | Semántica ReEnd, reduced motion, 194-catálogo; traducciones de feature:command en curso |
 | 11 | Docs, versión 2.0, release | PARTIAL | Docs ReEnd + provenance + capturas; versión 2.0.0; NOTICE de fuentes |
 
 ## Registro de cambios
@@ -58,7 +58,9 @@
 - [x] Restilizados `OcTextField` y `OcBottomSheet`; composer mantiene el color de agente.
 - [x] Fondo táctico en Connect/Sessions/Chat (`TacticalBackdrop`).
 - [x] Transiciones de página en el `NavHost`; command palette pendiente.
-- [ ] A11y completa, i18n de las nuevas pantallas y pruebas de dispositivo.
+- [x] Ajustes `accentMode`/`effectsLevel` con controles y persistencia.
+- [ ] Traducciones de `feature:command` (en curso por subagente).
+- [ ] Verificación final de a11y y dispositivo.
 - [x] Feature card `reend-tactical` para 2.0.0 (EN/IT).
 - [x] `docs/reend-tactical.md`, `docs/design/reend-provenance.md`, CHANGELOG 2.0.0.
 
@@ -99,3 +101,15 @@ en Termux (entorno), no por los cambios de ReEnd; el resto de tests Android pasa
 - Estado final: **entrega funcional con fases 0–9 y 11 mayormente completas**. Quedan:
   traducciones de las nuevas pantallas a los 10 idiomas restantes, la verificación iOS en
   macOS y la licencia explícita de ReEnd-Native.
+
+## Actualización 2026-12-01 (segunda iteración)
+
+- Añadidos `AccentMode { Yellow, Lime }` y `EffectsLevel { Full, Balanced, Minimal, Off }` a
+  `AppSettings`, persistidos en `PreferencesSettingsRepository`.
+- `OcTheme`, `OpenCodeApp`, `DemoHost` y `TacticalBackdrop` respetan acento y presupuesto de efectos.
+- Settings: nuevos controles `Accent` e `Interface effects`, con textos EN/IT, test tags y
+  cobertura de `SettingsCoverageTest`, `SettingsCategoriesTest` y `EditModeTest`.
+- Verificado en emulador: cambiar a Lime actualiza el acento de toda la app; Off detiene la
+  animación decorativa.
+- Nuevas cadenas de Command Deck, Harness, Approvals y ReEnd Lab extraídas a
+  `feature:command` Compose Resources y centralizadas en `CommandStrings.kt`.

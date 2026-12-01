@@ -6,12 +6,14 @@ import io.github.beppe2880.opencodemobile.core.data.catalog.PreferencesRecentMod
 import io.github.beppe2880.opencodemobile.core.data.draft.PreferencesDraftRepository
 import io.github.beppe2880.opencodemobile.core.data.server.StoredServers
 import io.github.beppe2880.opencodemobile.core.data.settings.PreferencesSettingsRepository
+import io.github.beppe2880.opencodemobile.core.domain.AccentMode
 import io.github.beppe2880.opencodemobile.core.domain.AppSettings
 import io.github.beppe2880.opencodemobile.core.domain.AttachedImageSize
 import io.github.beppe2880.opencodemobile.core.domain.ChangesScope
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderLine
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderStyle
 import io.github.beppe2880.opencodemobile.core.domain.ChatSwipe
+import io.github.beppe2880.opencodemobile.core.domain.EffectsLevel
 import io.github.beppe2880.opencodemobile.core.domain.FoldChat
 import io.github.beppe2880.opencodemobile.core.domain.ModelRef
 import io.github.beppe2880.opencodemobile.core.domain.NewChatModel
@@ -101,6 +103,8 @@ class PreferencesRepositoriesTest {
         val keys = listOf(listOf("esc", "ctrl"), listOf("text:wq\u001f\u001b:wq\r"))
         val changed = AppSettings(
             theme = ThemeMode.Dark,
+            accentMode = AccentMode.Lime,
+            effectsLevel = EffectsLevel.Minimal,
             showCost = false,
             chatHeaderLine = ChatHeaderLine.BranchFiles,
             chatHeaderStyle = ChatHeaderStyle.Full,
