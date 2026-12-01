@@ -20,7 +20,7 @@
 | 0 | Clonado, baseline, licencia | BLOCKED | Repo clonado; build verde; **licencia ReEnd pendiente del propietario** |
 | 1 | Auditoría y matriz de migración | DONE | Auditoría Oc*: 66 archivos, 2.961 refs; ReEnd: 136 archivos |
 | 2 | Port KMP `reend-foundation` | DONE | `:core:reend-foundation` compila; 0 imports Android/JVM en commonMain |
-| 3 | Port de 194 componentes + ReEnd Lab | DONE | 194/194 catalogados y compilados; `ReEndCatalogTest` + `tools/reend-parity.test.ts`; ReEnd Lab |
+| 3 | Port de 194 componentes + ReEnd Lab | DONE | 194/194 catalogados y compilados; paridad; ReEnd Lab con selección y preview interactiva por componente/grupo |
 | 4 | Shell visual, tema, ajustes, fondos | DONE | `OcTheme` delega en ReEnd; M3 mapeado; accent Yellow/Lime y Effects Full/Balanced/Minimal/Off persistidos y verificados en runtime |
 | 5 | Navegación, motion, command palette | DONE | Rutas nuevas, transiciones de página y command palette global con 8 destinos |
 | 6 | Expansión API/dominio/repositorios | DONE | 29 APIs generadas; `HarnessAdminRepository` para server/plugins/limits/automations/jobs/artifacts; MCP y automation controls |
@@ -156,3 +156,14 @@ en Termux (entorno), no por los cambios de ReEnd; el resto de tests Android pasa
   - Captura `docs/screenshots/reend-session-dots.png` muestra los rombos.
 - Checks: `spotlessCheck`, `:app:lintDebug`, `:app:assembleDebug`, tests de UI/settings/
   command/sessions/ReEnd, `bun test` (180 pass) y metadata común: todos verdes.
+
+## ReEnd Lab interactiva (2026-12-01)
+
+- El catálogo ya no es solo una lista de nombres: cada entrada es seleccionable.
+- `ComponentPreview` resuelve todos los símbolos por grupo y ofrece previews dedicadas para
+  botones, badges, avatares, progreso, cards, inputs, charts, tablas/estadísticas, feedback,
+  navegación, overlays, firma táctica, contenido, gestos, utilidades, patrones y tema.
+- Verificado en emulador seleccionando `ReEndSpoilerBlock`: muestra el spoiler, el highlight y
+  el botón Copy reales (`docs/screenshots/reend-lab-detail.png`).
+- Checks: `spotlessCheck`, `:app:lintDebug`, `:app:assembleDebug`, tests de command/ui,
+  `bun test` 180 pass y metadata común: verdes.

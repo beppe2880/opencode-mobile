@@ -131,3 +131,7 @@ continue to use their Compose resources. The localization gate is
 | Command palette | Session diamonds |
 |---|---|
 | ![Command palette](screenshots/reend-palette.png) | ![Session diamonds](screenshots/reend-session-dots.png) |
+
+| ReEnd Lab: select a component | Live component preview |
+|---|---|
+| ![ReEnd Lab catalogue](screenshots/reend-lab.png) | ![ReEnd Lab detail](screenshots/reend-lab-detail.png) |
