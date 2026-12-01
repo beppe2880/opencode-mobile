@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.20.0](https://github.com/beppe2880/opencode-mobile/compare/v0.19.0...v0.20.0) (2026-12-01)
+
+
+### Features
+
+* **chat:** Add inline reply and form answers to notifications ([#300](https://github.com/beppe2880/opencode-mobile/issues/300)) ([24157b3](https://github.com/beppe2880/opencode-mobile/commit/24157b35ff99e3a08a0c8fbd0962115218537ef7))
+* **connect:** Add the offline demo to the iOS app ([#297](https://github.com/beppe2880/opencode-mobile/issues/297)) ([01df8a8](https://github.com/beppe2880/opencode-mobile/commit/01df8a85e91c38883cdae93360fc6403e35c6ef9))
+* **connect:** Switch automatically between local and OpenTunnel addresses ([#303](https://github.com/beppe2880/opencode-mobile/issues/303)) ([3e603a6](https://github.com/beppe2880/opencode-mobile/commit/3e603a678736dd392d9298ef322b7af44964a1dc))
+* **sessions:** Add a configurable bulk action toolbar ([#287](https://github.com/beppe2880/opencode-mobile/issues/287)) ([9909b4f](https://github.com/beppe2880/opencode-mobile/commit/9909b4fdd9299648f45dd7718c73ae9a48db0acd))
+* **sessions:** Show action names under the selection toolbar icons ([#290](https://github.com/beppe2880/opencode-mobile/issues/290)) ([5168629](https://github.com/beppe2880/opencode-mobile/commit/516862919917b98da53026481b6455df1a2cc7f9))
+* **sessions:** Tell existing users that remote access no longer needs a VPN ([#304](https://github.com/beppe2880/opencode-mobile/issues/304)) ([9d1a924](https://github.com/beppe2880/opencode-mobile/commit/9d1a92438ab2c5274591d63aab412b6e8d28f758))
+
+
+### Bug fixes
+
+* **chat:** Fit the actions menu to the available space ([#279](https://github.com/beppe2880/opencode-mobile/issues/279)) ([edb9cba](https://github.com/beppe2880/opencode-mobile/commit/edb9cbaf0a32fce81fb4edb2647eb9499e41cfcf))
+* **connect:** Allow plain HTTP to server host names on iOS ([#282](https://github.com/beppe2880/opencode-mobile/issues/282)) ([572c9a4](https://github.com/beppe2880/opencode-mobile/commit/572c9a42c376bfe5607e245fde1438904b68c239))
+* **network:** Probe the default port when the server URL has none on iOS ([#283](https://github.com/beppe2880/opencode-mobile/issues/283)) ([4e909af](https://github.com/beppe2880/opencode-mobile/commit/4e909af25bb8d6bc89da2d057158f11953d233ad))
+
 ## [0.19.0](https://github.com/beppe2880/opencode-mobile/compare/v0.18.0...v0.19.0) (2026-11-26)
 
 
