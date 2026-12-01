@@ -289,7 +289,14 @@ Rutas:
 - **UX móvil**: no replicar la TUI; usar Operation Brief, Harness Registry y Command Deck
   con las mismas capacidades, no los mismos formularios.
 
-## 9. Orden recomendado
+## 9. Estado de implementación (2026-12-01)
+
+Los pasos 1–9 del orden recomendado están implementados; el detalle por pantalla y endpoint
+está en `docs/cli-parity-screens.md` y el seguimiento de evidencias en `PROJECT_LEDGER.md`.
+Pendiente: visor de artefactos, política de auto-aprobación ampliada, traducción de los
+textos internos de las pantallas nuevas y tarjetas de Tips para cada release.
+
+## 10. Orden recomendado
 
 1. Refrescar OpenAPI a 2.4.3 y exponer APIs faltantes.
 2. Operation Brief + Approvals + Stats.

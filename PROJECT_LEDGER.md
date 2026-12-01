@@ -28,6 +28,7 @@
 | 8 | Migración de pantallas existentes | DONE | Oc* puenteado a ReEnd; Connect/Sessions/Chat/Settings/Usage/Terminal/Files con nueva paleta, tipografía y backdrop |
 | 9 | Coreografía de efectos y háptica | DONE | Topografía, partículas, scanlines, clip corners, data stream; háptica conectada a botones, filas, chips, switches, permisos, palette y ReEndButton; 4 tests de háptica |
 | 10 | A11y, i18n, rendimiento | DONE | 11 locales completos para feature:command y ajustes; semántica y reduced motion; `bun test` 180 pass |
+| 12 | Paridad CLI (10 pasos) | EN CURSO | Ver sección "Paridad CLI" |
 | 11 | Docs, versión 2.0, release | DONE | Docs ReEnd + provenance + capturas; 2.0.0; NOTICE; feature card |
 
 ## Registro de cambios
@@ -67,7 +68,7 @@ Referencia: `docs/opencode-cli-parity.md`. Servidor objetivo **2.4.3**.
 | 7. Automations/Artifacts/Jobs | DONE | Pantalla Operations: pausar/borrar/crear automation, cancelar job, publicar/borrar artifact |
 | 8. Generate/Voice/Websearch | DONE | Pantalla Studio: texto, imagen, vídeo + estado, búsqueda con providers y sesión de voz |
 | 9. Diagnostics + auto-approve | DONE | Server info, locations + evict, heap dump con confirmación; reglas guardadas en Approvals |
-| 10. i18n/tests/a11y/docs | PARTIAL | 7 tests de repositorios + 3 tests del editor; `docs/cli-parity-screens.md`; textos de pantallas nuevas aún en inglés (pendiente lote de locales) |
+| 10. i18n/tests/a11y/docs | PARTIAL | 7 tests de repositorios + 3 tests del editor; `docs/cli-parity-screens.md`; etiquetas del Harness y tarjeta 2.1.0 en 11 locales; los textos internos de Brief/Workspace/Ops/Studio/Diagnostics siguen en inglés |
 
 ### Evidencia runtime paridad (2026-12-01)
 
@@ -84,6 +85,21 @@ Referencia: `docs/opencode-cli-parity.md`. Servidor objetivo **2.4.3**.
 - Diagnostics: versión, host, PID, PTY, URLs, locations con EVICT y heap dump con CONFIRM/CANCEL.
 - Files: el visor abre un editor monospace con EDIT/SAVE/CANCEL; guardar escribe vía
   `POST /api/experimental/fs/write` y recarga el archivo (verificado en demo con snackbar "Saved").
+
+### Checks de paridad (2026-12-01)
+
+| Check | Resultado |
+|---|---|
+| `spotlessCheck` | BUILD SUCCESSFUL |
+| `:app:testDebugUnitTest` | BUILD SUCCESSFUL |
+| `:core:data:testAndroidHostTest --tests *RemoteAdminRepositoriesTest*` | 7 tests, 0 fallos |
+| `:feature:files:testAndroidHostTest` | 8 tests, 0 fallos |
+| `:feature:command:testAndroidHostTest` | BUILD SUCCESSFUL |
+| `:app:lintDebug` | BUILD SUCCESSFUL |
+| `:app:assembleDebug -PfakeData=true` | BUILD SUCCESSFUL |
+| `bun run check` (tools/api-gen) | Generated API is up to date |
+| `bun test` | 180 pass, 0 fail (quedan 27 strings del card ReEnd de una entrega anterior) |
+| `testDebugUnitTest` raíz | No ejecutable en Termux aarch64: Kotlin/Native no soporta este host |
 
 ## Pendientes inmediatos
 
