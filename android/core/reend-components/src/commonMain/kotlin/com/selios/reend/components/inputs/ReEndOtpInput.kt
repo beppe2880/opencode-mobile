@@ -663,7 +663,7 @@ internal object OtpCode {
         if (index in chars.indices) {
             chars[index] = digit.firstOrNull() ?: ' '
         }
-        return String(chars)
+        return chars.concatToString()
     }
 
     fun fromPaste(raw: String, length: Int): String {

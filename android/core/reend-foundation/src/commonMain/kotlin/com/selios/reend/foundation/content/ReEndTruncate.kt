@@ -44,10 +44,10 @@ object ReEndTruncate {
         require(maxChars >= 0) { "maxChars must be >= 0" }
         if (maxChars == 0) return ""
 
-        val total = text.codePointCount(0, text.length)
+        val total = text.codePointLength()
         if (total <= maxChars) return text
 
-        val ellipsisLength = ellipsis.codePointCount(0, ellipsis.length)
+        val ellipsisLength = ellipsis.codePointLength()
         if (ellipsisLength >= maxChars) return ellipsis.takeCodePoints(maxChars)
 
         val keep = maxChars - ellipsisLength
@@ -66,10 +66,10 @@ object ReEndTruncate {
         require(maxChars >= 0) { "maxChars must be >= 0" }
         if (maxChars == 0) return ""
 
-        val total = text.codePointCount(0, text.length)
+        val total = text.codePointLength()
         if (total <= maxChars) return text
 
-        val ellipsisLength = ellipsis.codePointCount(0, ellipsis.length)
+        val ellipsisLength = ellipsis.codePointLength()
         if (ellipsisLength >= maxChars) return ellipsis.takeCodePoints(maxChars)
 
         val keep = maxChars - ellipsisLength
@@ -146,18 +146,36 @@ object ReEndTruncate {
 
     private val whitespaceRegex = Regex("\\s+")
 
-    private fun String.codePointLength(): Int = codePointCount(0, length)
+    private fun String.codePointLength(): Int {
+        var index = 0
+        var count = 0
+        while (index < length) {
+            index += if (index + 1 < length && this[index].isHighSurrogate() && this[index + 1].isLowSurrogate()) 2 else 1
+            count++
+        }
+        return count
+    }
 
     private fun String.takeCodePoints(count: Int): String {
         if (count <= 0) return ""
-        if (count >= codePointLength()) return this
-        return substring(0, offsetByCodePoints(0, count))
+        var index = 0
+        var taken = 0
+        while (index < length && taken < count) {
+            index += if (index + 1 < length && this[index].isHighSurrogate() && this[index + 1].isLowSurrogate()) 2 else 1
+            taken++
+        }
+        return substring(0, index)
     }
 
     private fun String.takeLastCodePoints(count: Int): String {
         if (count <= 0) return ""
-        if (count >= codePointLength()) return this
-        return substring(offsetByCodePoints(length, -count))
+        var index = length
+        var taken = 0
+        while (index > 0 && taken < count) {
+            index -= if (index >= 2 && this[index - 2].isHighSurrogate() && this[index - 1].isLowSurrogate()) 2 else 1
+            taken++
+        }
+        return substring(index)
     }
 
     private fun String.withEllipsis(ellipsis: String): String {

@@ -272,7 +272,7 @@ internal fun pieChartIndexAt(
     val dy = y - centerY
     val distance = hypot(dx, dy)
     if (distance > outerRadius || distance < innerRadius) return null
-    val angle = normalizeChartAngle(Math.toDegrees(atan2(dy, dx).toDouble()).toFloat())
+    val angle = normalizeChartAngle((atan2(dy, dx) * 180f / kotlin.math.PI.toFloat()))
     return slices.firstOrNull { slice ->
         if (slice.sweepAngle <= 0f) return@firstOrNull false
         val delta = normalizeChartAngle(angle - slice.startAngle)
@@ -294,7 +294,7 @@ internal fun pieChartSliceAnchor(
     } else {
         outerRadius * 0.62f
     }
-    val radians = Math.toRadians(midAngle.toDouble())
+    val radians = midAngle * kotlin.math.PI.toFloat() / 180f
     return Offset(
         x = centerX + (cos(radians) * radius).toFloat(),
         y = centerY + (sin(radians) * radius).toFloat(),

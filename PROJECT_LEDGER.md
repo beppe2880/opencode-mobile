@@ -76,6 +76,9 @@
 | `bun test tools/locales.test.ts` | 90 pass, 0 fail |
 | `bun test tools/reend-parity.test.ts` | 1 pass, 0 fail; 194/194 upstream composables |
 | `bun test` (suite completa) | 170 pass, 0 fail |
+| `core:reend-*:compileCommonMainKotlinMetadata` | BUILD SUCCESSFUL (common code iOS-safe) |
+| `core:ui` + `feature:command` metadata | BUILD SUCCESSFUL |
+| `core:reend-foundation:testAndroidHostTest` | 6 tests, 0 failures |
 | Runtime demo | Command Deck, Harness, System, Design Lab, Approvals y Chat capturados en emulador |
 | iOS compile | No ejecutable en linux-aarch64 (Kotlin/Native no soporta el host) |
 

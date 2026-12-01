@@ -279,7 +279,7 @@ private fun SettingsHome(
     val c = OcTheme.colors
     Scaffold(
         modifier = modifier,
-        containerColor = c.bgDeep,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         contentWindowInsets = WindowInsets(0),
         topBar = {
             OcTopBar(

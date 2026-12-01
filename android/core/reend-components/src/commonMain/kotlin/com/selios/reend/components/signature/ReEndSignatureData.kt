@@ -370,18 +370,18 @@ fun ReEndCountdownTimer(
 ) {
     val targetEpochMs = remember(targetDate, seconds) {
         when {
-            targetDate != null -> parseTargetDate(targetDate) ?: System.currentTimeMillis()
-            seconds != null -> System.currentTimeMillis() + seconds * 1000L
-            else -> System.currentTimeMillis()
+            targetDate != null -> parseTargetDate(targetDate) ?: Clock.System.now().toEpochMilliseconds()
+            seconds != null -> Clock.System.now().toEpochMilliseconds() + seconds * 1000L
+            else -> Clock.System.now().toEpochMilliseconds()
         }
     }
 
-    var parts by remember { mutableStateOf(computeCountdownParts(targetEpochMs - System.currentTimeMillis())) }
+    var parts by remember { mutableStateOf(computeCountdownParts(targetEpochMs - Clock.System.now().toEpochMilliseconds())) }
 
     LaunchedEffect(targetEpochMs, onComplete) {
         var completed = false
         while (true) {
-            val p = computeCountdownParts(targetEpochMs - System.currentTimeMillis())
+            val p = computeCountdownParts(targetEpochMs - Clock.System.now().toEpochMilliseconds())
             parts = p
             if (p.total <= 0L) {
                 if (!completed) {

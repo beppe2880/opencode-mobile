@@ -66,6 +66,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.dp
+import kotlin.time.Clock
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Popup
@@ -198,7 +199,7 @@ private class ReEndSelectMenuState {
     val items = mutableListOf<ReEndSelectItemRegistration>()
 
     private var typeahead = ReEndSelectTypeaheadBuffer()
-    private val typeaheadNow: () -> Long = { System.currentTimeMillis() }
+    private val typeaheadNow: () -> Long = { Clock.System.now().toEpochMilliseconds() }
 
     private fun currentIndex(): Int = items.indexOfFirst { it.isFocused() }
 

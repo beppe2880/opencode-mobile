@@ -370,16 +370,18 @@ fun AppNavHost(
         }
         composable<SettingsDestination> { entry ->
             val area = entry.toRoute<SettingsDestination>().area
-            SettingsRoute(
-                initialArea = SettingsArea.entries.firstOrNull { it.name == area },
-                demo = isDemo,
-                onBack = { navController.popBackStack() },
-                onAddServer = onConnectServer ?: { navController.navigate(ConnectDestination(addServer = true)) },
-                onOpenUsage = { navController.navigate(UsageDestination) },
-                onOpenWhatsNew = navController::openWhatsNew,
-                preview = settingsPreviews,
-                onOpenLiveDemo = onCustomizeInDemo,
-            )
+            TacticalBackdrop {
+                SettingsRoute(
+                    initialArea = SettingsArea.entries.firstOrNull { it.name == area },
+                    demo = isDemo,
+                    onBack = { navController.popBackStack() },
+                    onAddServer = onConnectServer ?: { navController.navigate(ConnectDestination(addServer = true)) },
+                    onOpenUsage = { navController.navigate(UsageDestination) },
+                    onOpenWhatsNew = navController::openWhatsNew,
+                    preview = settingsPreviews,
+                    onOpenLiveDemo = onCustomizeInDemo,
+                )
+            }
         }
         composable<CommandDeckDestination> {
             CommandDeckRoute(
@@ -407,7 +409,9 @@ fun AppNavHost(
             )
         }
         composable<UsageDestination> {
-            UsageRoute(onBack = { navController.popBackStack() })
+            TacticalBackdrop {
+                UsageRoute(onBack = { navController.popBackStack() })
+            }
         }
         composable<WhatsNewDestination> {
             TipsRoute(
@@ -431,11 +435,15 @@ fun AppNavHost(
             FeatureRoute(id = entry.toRoute<FeatureDestination>().id, onBack = { navController.popBackStack() })
         }
         composable<TerminalDestination> { entry ->
-            TerminalRoute(directory = entry.toRoute<TerminalDestination>().directory, onBack = { navController.popBackStack() })
+            TacticalBackdrop {
+                TerminalRoute(directory = entry.toRoute<TerminalDestination>().directory, onBack = { navController.popBackStack() })
+            }
         }
         composable<FileDestination> { entry ->
             val args = entry.toRoute<FileDestination>()
-            FileViewerRoute(directory = args.directory, path = args.path, onBack = { navController.popBackStack() })
+            TacticalBackdrop {
+                FileViewerRoute(directory = args.directory, path = args.path, onBack = { navController.popBackStack() })
+            }
         }
     }
 }

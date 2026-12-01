@@ -87,7 +87,7 @@ fun FileViewerScreen(
     val content = state.content
     Scaffold(
         modifier = modifier,
-        containerColor = c.bgBase,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         contentWindowInsets = WindowInsets(0),
         topBar = {
             OcTopBar(
