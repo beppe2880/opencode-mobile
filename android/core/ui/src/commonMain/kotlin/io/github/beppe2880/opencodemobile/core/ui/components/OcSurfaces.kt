@@ -39,6 +39,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
+import com.selios.reend.foundation.theme.JetBrainsMono
+import com.selios.reend.foundation.theme.Orbitron
+import com.selios.reend.foundation.theme.ReEndClipCornerShape
+import com.selios.reend.foundation.theme.ReEndCutCornerShape
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcStateColors
@@ -51,7 +57,7 @@ fun OcCard(
     onClick: (() -> Unit)? = null,
     color: Color = OcTheme.colors.bgBase,
     borderColor: Color = OcTheme.colors.borderBase,
-    shape: Shape = RoundedCornerShape(OcRadius.lg),
+    shape: Shape = ReEndClipCornerShape(12.dp),
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val border = BorderStroke(1.dp, borderColor)
@@ -75,8 +81,13 @@ fun OcDivider(modifier: Modifier = Modifier) {
 @Composable
 fun OcSectionHeader(text: String, modifier: Modifier = Modifier) {
     Text(
-        text = text,
-        style = MaterialTheme.typography.labelMedium,
+        text = text.uppercase(),
+        style = androidx.compose.ui.text.TextStyle(
+            fontFamily = Orbitron,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 11.sp,
+            letterSpacing = 0.12.em,
+        ),
         color = OcTheme.colors.textMuted,
         modifier = modifier.padding(horizontal = OcSpacing.gutter, vertical = OcSpacing.sm),
     )
@@ -87,13 +98,18 @@ fun OcSectionHeader(text: String, modifier: Modifier = Modifier) {
 fun OcBadge(text: String, colors: OcStateColors, modifier: Modifier = Modifier) {
     Text(
         text = text,
-        style = MaterialTheme.typography.labelSmall,
+        style = androidx.compose.ui.text.TextStyle(
+            fontFamily = JetBrainsMono,
+            fontWeight = FontWeight.Medium,
+            fontSize = 10.sp,
+            letterSpacing = 0.08.em,
+        ),
         color = colors.fg,
         modifier = modifier
-            .clip(RoundedCornerShape(OcRadius.xs))
+            .clip(ReEndClipCornerShape(8.dp))
             .background(colors.bg)
-            .border(1.dp, colors.border, RoundedCornerShape(OcRadius.xs))
-            .padding(horizontal = 6.dp, vertical = 1.dp),
+            .border(1.dp, colors.border, ReEndClipCornerShape(8.dp))
+            .padding(horizontal = 8.dp, vertical = 2.dp),
     )
 }
 
@@ -105,15 +121,19 @@ fun OcProjectAvatar(name: String, modifier: Modifier = Modifier, size: Dp = 20.d
     Box(
         modifier = modifier
             .size(size)
-            .clip(RoundedCornerShape(OcRadius.xs))
-            .background(if (c.isDark) c.layer03 else c.iconBase)
+            .clip(ReEndCutCornerShape(cutSize = 6.dp, corner = ReEndCutCornerShape.Corner.TopRight))
+            .background(c.layer03)
             .clearAndSetSemantics { },
         contentAlignment = Alignment.Center,
     ) {
         Text(
             text = initial,
-            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
-            color = if (c.isDark) c.textBase else c.bgBase,
+            style = androidx.compose.ui.text.TextStyle(
+                fontFamily = Orbitron,
+                fontWeight = FontWeight.Bold,
+                fontSize = (size.value * 0.48f).sp,
+            ),
+            color = c.textAccent,
         )
     }
 }

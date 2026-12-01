@@ -23,7 +23,7 @@
 
 package io.github.beppe2880.opencodemobile.api.models
 
-import io.github.beppe2880.opencodemobile.api.models.PermissionSavedInfoTime
+import io.github.beppe2880.opencodemobile.api.models.AutomationInfoTime
 
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerialName
@@ -59,7 +59,7 @@ data class PermissionSavedInfo (
     val resource: kotlin.String,
 
     @SerialName(value = "time")
-    val time: PermissionSavedInfoTime
+    val time: AutomationInfoTime
 
 ) {
 

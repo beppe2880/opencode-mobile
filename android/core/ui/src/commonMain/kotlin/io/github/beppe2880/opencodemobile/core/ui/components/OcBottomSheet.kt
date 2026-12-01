@@ -34,7 +34,7 @@ fun OcBottomSheet(
         modifier = (if (testTag != null) modifier.testTag(testTag) else modifier)
             .statusBarsPadding()
             .exposeTestTags(),
-        shape = RoundedCornerShape(topStart = OcRadius.sheet, topEnd = OcRadius.sheet),
+        shape = RoundedCornerShape(topStart = 0.dp, topEnd = 0.dp),
         containerColor = c.bgBase,
         contentColor = c.textBase,
         scrimColor = c.scrim,

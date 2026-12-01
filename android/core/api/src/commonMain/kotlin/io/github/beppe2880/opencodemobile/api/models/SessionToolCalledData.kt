@@ -55,7 +55,7 @@ data class SessionToolCalledData (
     val id: kotlin.String,
 
     @Contextual @SerialName(value = "input")
-    val input: kotlinx.serialization.json.JsonObject,
+    val input: kotlinx.serialization.json.JsonObject?,
 
     /* Archive the session with true or restore it with false. Repeating the current state is a no-op. */
     @SerialName(value = "executed")

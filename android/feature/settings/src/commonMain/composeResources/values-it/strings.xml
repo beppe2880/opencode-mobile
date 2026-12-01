@@ -443,4 +443,7 @@
         <item quantity="one">%1$d funzionalità</item>
         <item quantity="other">%1$d funzionalità</item>
     </plurals>
+    <string name="tips_l_reend_title">Interfaccia tattica ReEnd</string>
+    <string name="tips_l_reend_body">HUD aerospaziale, mappe topografiche, pannelli con angoli tagliati, tipografia dati Orbitron e telemetria animata in tutta l’app. Il Command Deck e l’Harness Registry espongono l’harness OpenCode.</string>
+    <string name="tips_l_reend_demo">Una dashboard tattica con curve topografiche, schede di telemetria e righe missione.</string>
 </resources>

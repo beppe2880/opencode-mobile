@@ -7,6 +7,15 @@ OpenCode project or its authors. "OpenCode" is used only to describe compatibili
 Bundled fonts, under the SIL Open Font License 1.1:
 - Inter, Copyright (c) 2016 The Inter Project Authors (docs/licenses/Inter-OFL.txt)
 - IBM Plex Mono, Copyright (c) 2017 IBM Corp. (docs/licenses/IBMPlexMono-OFL.txt)
+- Orbitron, Copyright (c) 2018 The Orbitron Project Authors (docs/licenses/Orbitron-OFL.txt)
+- JetBrains Mono, Copyright (c) 2020 The JetBrains Mono Project Authors (docs/licenses/JetBrainsMono-OFL.txt)
+- Noto Sans SC, Copyright (c) 2014-2026 Adobe / Google (docs/licenses/NotoSansSC-OFL.txt)
+
+The ReEnd tactical component set (android/core/reend-*, originally supplied by the project owner
+in ReEnd-Native, package com.selios.reend) is ported to Kotlin Multiplatform in this repository.
+Its source snapshot is kept under third_party/ReEnd-Native for provenance. ReEnd-Native did not
+ship a license file; redistributors must confirm the original terms with the design-system owner
+before publishing binaries that include it.
 
 The API client in android/core/api is generated from the OpenCode server's OpenAPI document
 (OpenCode is MIT licensed, https://github.com/sst/opencode).

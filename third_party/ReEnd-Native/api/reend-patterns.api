@@ -1,0 +1,739 @@
+# reend-patterns — API pública (javap -public). Generado por tools/update-api.sh.
+public final class com.selios.reend.patterns.ComposableSingletons$ReEndFabKt {
+  public static final com.selios.reend.patterns.ComposableSingletons$ReEndFabKt INSTANCE;
+  public com.selios.reend.patterns.ComposableSingletons$ReEndFabKt();
+  public final kotlin.jvm.functions.Function3<androidx.compose.foundation.layout.BoxScope, androidx.compose.runtime.Composer, java.lang.Integer, kotlin.Unit> getLambda$1226862687$reend_patterns();
+}
+public final class com.selios.reend.patterns.ReEndAdSlotKt$WhenMappings {
+  public static final int[] $EnumSwitchMapping$0;
+}
+public final class com.selios.reend.patterns.ReEndAdSlotKt {
+  public static final com.selios.reend.patterns.ReEndAdSlotMetrics reEndAdSlotMetrics(com.selios.reend.patterns.ReEndAdSlotVariant, boolean);
+  public static final boolean reEndAdSlotVisible(com.selios.reend.patterns.ReEndAdSlotVariant, boolean);
+  public static final void ReEndAdSlot(com.selios.reend.patterns.ReEndAdSlotVariant, androidx.compose.ui.Modifier, java.lang.String, kotlin.jvm.functions.Function3<? super androidx.compose.foundation.layout.BoxScope, ? super androidx.compose.runtime.Composer, ? super java.lang.Integer, kotlin.Unit>, androidx.compose.runtime.Composer, int, int);
+}
+public final class com.selios.reend.patterns.ReEndAdSlotMetrics {
+  public static final int $stable;
+  public final androidx.compose.ui.unit.Dp getWidth-lTKBWiU();
+  public final androidx.compose.ui.unit.Dp getMaxWidth-lTKBWiU();
+  public final float getMinHeight-D9Ej5fM();
+  public final float getVerticalPadding-D9Ej5fM();
+  public final androidx.compose.ui.unit.Dp component1-lTKBWiU();
+  public final androidx.compose.ui.unit.Dp component2-lTKBWiU();
+  public final float component3-D9Ej5fM();
+  public final float component4-D9Ej5fM();
+  public final com.selios.reend.patterns.ReEndAdSlotMetrics copy-q_i2d5s(androidx.compose.ui.unit.Dp, androidx.compose.ui.unit.Dp, float, float);
+  public static com.selios.reend.patterns.ReEndAdSlotMetrics copy-q_i2d5s$default(com.selios.reend.patterns.ReEndAdSlotMetrics, androidx.compose.ui.unit.Dp, androidx.compose.ui.unit.Dp, float, float, int, java.lang.Object);
+  public java.lang.String toString();
+  public int hashCode();
+  public boolean equals(java.lang.Object);
+  public com.selios.reend.patterns.ReEndAdSlotMetrics(androidx.compose.ui.unit.Dp, androidx.compose.ui.unit.Dp, float, float, kotlin.jvm.internal.DefaultConstructorMarker);
+}
+public final class com.selios.reend.patterns.ReEndAdSlotVariant extends java.lang.Enum<com.selios.reend.patterns.ReEndAdSlotVariant> {
+  public static final com.selios.reend.patterns.ReEndAdSlotVariant Leaderboard;
+  public static final com.selios.reend.patterns.ReEndAdSlotVariant Sidebar;
+  public static final com.selios.reend.patterns.ReEndAdSlotVariant InArticle;
+  public static com.selios.reend.patterns.ReEndAdSlotVariant[] values();
+  public static com.selios.reend.patterns.ReEndAdSlotVariant valueOf(java.lang.String);
+  public static kotlin.enums.EnumEntries<com.selios.reend.patterns.ReEndAdSlotVariant> getEntries();
+}
+final class com.selios.reend.patterns.ReEndAudioPlayerKt$ReEndAudioProgress$1$1 implements kotlin.jvm.functions.Function1<androidx.compose.ui.input.key.KeyEvent, java.lang.Boolean> {
+  public final java.lang.Boolean invoke-ZmokQxo(android.view.KeyEvent);
+  public java.lang.Object invoke(java.lang.Object);
+}
+final class com.selios.reend.patterns.ReEndAudioPlayerKt$ReEndAudioProgress$2$1$1 extends kotlin.coroutines.jvm.internal.RestrictedSuspendLambda implements kotlin.jvm.functions.Function2<androidx.compose.ui.input.pointer.AwaitPointerEventScope, kotlin.coroutines.Continuation<? super kotlin.Unit>, java.lang.Object> {
+  public final java.lang.Object invokeSuspend(java.lang.Object);
+  public final kotlin.coroutines.Continuation<kotlin.Unit> create(java.lang.Object, kotlin.coroutines.Continuation<?>);
+  public final java.lang.Object invoke(androidx.compose.ui.input.pointer.AwaitPointerEventScope, kotlin.coroutines.Continuation<? super kotlin.Unit>);
+  public java.lang.Object invoke(java.lang.Object, java.lang.Object);
+}
+final class com.selios.reend.patterns.ReEndAudioPlayerKt$ReEndAudioProgress$2$1 implements androidx.compose.ui.input.pointer.PointerInputEventHandler {
+  public final java.lang.Object invoke(androidx.compose.ui.input.pointer.PointerInputScope, kotlin.coroutines.Continuation<? super kotlin.Unit>);
+}
+final class com.selios.reend.patterns.ReEndAudioPlayerKt$ReEndAudioVolumeControl$1$1$1 implements kotlin.jvm.functions.Function1<androidx.compose.ui.input.key.KeyEvent, java.lang.Boolean> {
+  public final java.lang.Boolean invoke-ZmokQxo(android.view.KeyEvent);
+  public java.lang.Object invoke(java.lang.Object);
+}
+final class com.selios.reend.patterns.ReEndAudioPlayerKt$ReEndAudioVolumeControl$1$2$1$1 extends kotlin.coroutines.jvm.internal.RestrictedSuspendLambda implements kotlin.jvm.functions.Function2<androidx.compose.ui.input.pointer.AwaitPointerEventScope, kotlin.coroutines.Continuation<? super kotlin.Unit>, java.lang.Object> {
+  public final java.lang.Object invokeSuspend(java.lang.Object);
+  public final kotlin.coroutines.Continuation<kotlin.Unit> create(java.lang.Object, kotlin.coroutines.Continuation<?>);
+  public final java.lang.Object invoke(androidx.compose.ui.input.pointer.AwaitPointerEventScope, kotlin.coroutines.Continuation<? super kotlin.Unit>);
+  public java.lang.Object invoke(java.lang.Object, java.lang.Object);
+}
+final class com.selios.reend.patterns.ReEndAudioPlayerKt$ReEndAudioVolumeControl$1$2$1 implements androidx.compose.ui.input.pointer.PointerInputEventHandler {
+  public final java.lang.Object invoke(androidx.compose.ui.input.pointer.PointerInputScope, kotlin.coroutines.Continuation<? super kotlin.Unit>);
+}
+public final class com.selios.reend.patterns.ReEndAudioPlayerKt$WhenMappings {
+  public static final int[] $EnumSwitchMapping$0;
+}
+public final class com.selios.reend.patterns.ReEndAudioPlayerKt {
+  public static final long ReEndAudioStepMs;
+  public static final float ReEndAudioVolumeStep;
+  public static final java.lang.String reEndFormatAudioTime(long);
+  public static final java.lang.String reEndAudioProgressLabel(long, long);
+  public static final float reEndAudioFraction(long, long);
+  public static final long reEndAudioSeekTo(float, long);
+  public static final long reEndAudioSeekBy(long, long, long);
+  public static final long reEndAudioSeekForAction(long, long, com.selios.reend.patterns.ReEndAudioSeekAction);
+  public static final float reEndAudioClampVolume(float);
+  public static final int reEndAudioVolumePercent(float);
+  public static final java.lang.String reEndAudioVolumeLabel(float);
+  public static final float reEndAudioVolumeBy(float, float);
+  public static final void ReEndAudioPlayer(androidx.compose.ui.Modifier, com.selios.reend.patterns.ReEndAudioTrack, boolean, long, kotlin.jvm.functions.Function0<kotlin.Unit>, kotlin.jvm.functions.Function1<? super java.lang.Long, kotlin.Unit>, long, kotlin.jvm.functions.Function2<? super androidx.compose.runtime.Composer, ? super java.lang.Integer, kotlin.Unit>, kotlin.jvm.functions.Function2<? super androidx.compose.runtime.Composer, ? super java.lang.Integer, kotlin.Unit>, float, kotlin.jvm.functions.Function1<? super java.lang.Float, kotlin.Unit>, java.lang.String, boolean, androidx.compose.runtime.Composer, int, int, int);
+}
+public final class com.selios.reend.patterns.ReEndAudioSeekAction extends java.lang.Enum<com.selios.reend.patterns.ReEndAudioSeekAction> {
+  public static final com.selios.reend.patterns.ReEndAudioSeekAction Rewind;
+  public static final com.selios.reend.patterns.ReEndAudioSeekAction Forward;
+  public static final com.selios.reend.patterns.ReEndAudioSeekAction Start;
+  public static final com.selios.reend.patterns.ReEndAudioSeekAction End;
+  public static com.selios.reend.patterns.ReEndAudioSeekAction[] values();
+  public static com.selios.reend.patterns.ReEndAudioSeekAction valueOf(java.lang.String);
+  public static kotlin.enums.EnumEntries<com.selios.reend.patterns.ReEndAudioSeekAction> getEntries();
+}
+public final class com.selios.reend.patterns.ReEndAudioTrack {
+  public static final int $stable;
+  public com.selios.reend.patterns.ReEndAudioTrack(java.lang.String, java.lang.String, long);
+  public com.selios.reend.patterns.ReEndAudioTrack(java.lang.String, java.lang.String, long, int, kotlin.jvm.internal.DefaultConstructorMarker);
+  public final java.lang.String getTitle();
+  public final java.lang.String getSubtitle();
+  public final long getDurationMs();
+  public final java.lang.String component1();
+  public final java.lang.String component2();
+  public final long component3();
+  public final com.selios.reend.patterns.ReEndAudioTrack copy(java.lang.String, java.lang.String, long);
+  public static com.selios.reend.patterns.ReEndAudioTrack copy$default(com.selios.reend.patterns.ReEndAudioTrack, java.lang.String, java.lang.String, long, int, java.lang.Object);
+  public java.lang.String toString();
+  public int hashCode();
+  public boolean equals(java.lang.Object);
+}
+public final class com.selios.reend.patterns.ReEndComment {
+  public static final int $stable;
+  public com.selios.reend.patterns.ReEndComment(java.lang.String, java.lang.String, java.lang.String, java.lang.String, int, boolean, java.util.List<com.selios.reend.patterns.ReEndComment>, java.lang.String);
+  public com.selios.reend.patterns.ReEndComment(java.lang.String, java.lang.String, java.lang.String, java.lang.String, int, boolean, java.util.List, java.lang.String, int, kotlin.jvm.internal.DefaultConstructorMarker);
+  public final java.lang.String getId();
+  public final java.lang.String getAuthor();
+  public final java.lang.String getTimeLabel();
+  public final java.lang.String getBody();
+  public final int getLikes();
+  public final boolean getLiked();
+  public final java.util.List<com.selios.reend.patterns.ReEndComment> getReplies();
+  public final java.lang.String getInitials();
+  public final java.lang.String component1();
+  public final java.lang.String component2();
+  public final java.lang.String component3();
+  public final java.lang.String component4();
+  public final int component5();
+  public final boolean component6();
+  public final java.util.List<com.selios.reend.patterns.ReEndComment> component7();
+  public final java.lang.String component8();
+  public final com.selios.reend.patterns.ReEndComment copy(java.lang.String, java.lang.String, java.lang.String, java.lang.String, int, boolean, java.util.List<com.selios.reend.patterns.ReEndComment>, java.lang.String);
+  public static com.selios.reend.patterns.ReEndComment copy$default(com.selios.reend.patterns.ReEndComment, java.lang.String, java.lang.String, java.lang.String, java.lang.String, int, boolean, java.util.List, java.lang.String, int, java.lang.Object);
+  public java.lang.String toString();
+  public int hashCode();
+  public boolean equals(java.lang.Object);
+}
+public final class com.selios.reend.patterns.ReEndCommentNode {
+  public static final int $stable;
+  public com.selios.reend.patterns.ReEndCommentNode(com.selios.reend.patterns.ReEndComment, int);
+  public final com.selios.reend.patterns.ReEndComment getComment();
+  public final int getDepth();
+  public final com.selios.reend.patterns.ReEndComment component1();
+  public final int component2();
+  public final com.selios.reend.patterns.ReEndCommentNode copy(com.selios.reend.patterns.ReEndComment, int);
+  public static com.selios.reend.patterns.ReEndCommentNode copy$default(com.selios.reend.patterns.ReEndCommentNode, com.selios.reend.patterns.ReEndComment, int, int, java.lang.Object);
+  public java.lang.String toString();
+  public int hashCode();
+  public boolean equals(java.lang.Object);
+}
+public final class com.selios.reend.patterns.ReEndCommentsKt {
+  public static final java.util.List<com.selios.reend.patterns.ReEndCommentNode> reEndFlattenComments(java.util.List<com.selios.reend.patterns.ReEndComment>, int);
+  public static java.util.List reEndFlattenComments$default(java.util.List, int, int, java.lang.Object);
+  public static final int reEndCommentCount(java.util.List<com.selios.reend.patterns.ReEndComment>);
+  public static final float reEndCommentIndent(int, boolean);
+  public static final java.lang.String reEndCommentLikeLabel(int);
+  public static final java.lang.String reEndCommentLikeActionLabel(java.lang.String, boolean);
+  public static final void ReEndComments(androidx.compose.ui.Modifier, java.util.List<com.selios.reend.patterns.ReEndComment>, kotlin.jvm.functions.Function1<? super java.lang.String, kotlin.Unit>, kotlin.jvm.functions.Function1<? super java.lang.String, kotlin.Unit>, kotlin.jvm.functions.Function3<? super com.selios.reend.patterns.ReEndComment, ? super androidx.compose.runtime.Composer, ? super java.lang.Integer, kotlin.Unit>, kotlin.jvm.functions.Function2<? super androidx.compose.runtime.Composer, ? super java.lang.Integer, kotlin.Unit>, int, java.lang.String, androidx.compose.runtime.Composer, int, int);
+  public static final void ReEndCommentInput(java.lang.String, kotlin.jvm.functions.Function1<? super java.lang.String, kotlin.Unit>, kotlin.jvm.functions.Function0<kotlin.Unit>, androidx.compose.ui.Modifier, java.lang.String, java.lang.String, boolean, java.lang.String, kotlin.jvm.functions.Function0<kotlin.Unit>, androidx.compose.foundation.text.KeyboardOptions, androidx.compose.foundation.text.KeyboardActions, androidx.compose.runtime.Composer, int, int, int);
+}
+public final class com.selios.reend.patterns.ReEndFabKt {
+  public static final float reEndFabHeight();
+  public static final float reEndFabMinWidth(boolean);
+  public static final boolean reEndFabIsExtended(boolean, java.lang.String);
+  public static final float reEndFabScaleTarget(boolean, boolean, boolean);
+  public static final java.lang.String reEndFabAccessibleLabel(boolean, java.lang.String, java.lang.String);
+  public static final void ReEndFab(kotlin.jvm.functions.Function0<kotlin.Unit>, androidx.compose.ui.Modifier, java.lang.String, boolean, java.lang.String, androidx.compose.ui.graphics.vector.ImageVector, boolean, androidx.compose.runtime.Composer, int, int);
+  public static final void ReEndFabDock-TN_CM5M(androidx.compose.ui.Modifier, androidx.compose.ui.Alignment, float, kotlin.jvm.functions.Function3<? super androidx.compose.foundation.layout.BoxScope, ? super androidx.compose.runtime.Composer, ? super java.lang.Integer, kotlin.Unit>, kotlin.jvm.functions.Function2<? super androidx.compose.runtime.Composer, ? super java.lang.Integer, kotlin.Unit>, androidx.compose.runtime.Composer, int, int);
+}
+public final class com.selios.reend.patterns.ReEndFeature {
+  public static final int $stable;
+  public com.selios.reend.patterns.ReEndFeature(java.lang.String, java.lang.String, java.lang.String, java.lang.String, com.selios.reend.components.core.ReEndBadgeVariant);
+  public com.selios.reend.patterns.ReEndFeature(java.lang.String, java.lang.String, java.lang.String, java.lang.String, com.selios.reend.components.core.ReEndBadgeVariant, int, kotlin.jvm.internal.DefaultConstructorMarker);
+  public final java.lang.String getTitle();
+  public final java.lang.String getDescription();
+  public final java.lang.String getNumberLabel();
+  public final java.lang.String getBadge();
+  public final com.selios.reend.components.core.ReEndBadgeVariant getBadgeVariant();
+  public final java.lang.String component1();
+  public final java.lang.String component2();
+  public final java.lang.String component3();
+  public final java.lang.String component4();
+  public final com.selios.reend.components.core.ReEndBadgeVariant component5();
+  public final com.selios.reend.patterns.ReEndFeature copy(java.lang.String, java.lang.String, java.lang.String, java.lang.String, com.selios.reend.components.core.ReEndBadgeVariant);
+  public static com.selios.reend.patterns.ReEndFeature copy$default(com.selios.reend.patterns.ReEndFeature, java.lang.String, java.lang.String, java.lang.String, java.lang.String, com.selios.reend.components.core.ReEndBadgeVariant, int, java.lang.Object);
+  public java.lang.String toString();
+  public int hashCode();
+  public boolean equals(java.lang.Object);
+}
+public final class com.selios.reend.patterns.ReEndGridColumns extends java.lang.Enum<com.selios.reend.patterns.ReEndGridColumns> {
+  public static final com.selios.reend.patterns.ReEndGridColumns Auto;
+  public static final com.selios.reend.patterns.ReEndGridColumns One;
+  public static final com.selios.reend.patterns.ReEndGridColumns Two;
+  public static final com.selios.reend.patterns.ReEndGridColumns Three;
+  public static com.selios.reend.patterns.ReEndGridColumns[] values();
+  public static com.selios.reend.patterns.ReEndGridColumns valueOf(java.lang.String);
+  public static kotlin.enums.EnumEntries<com.selios.reend.patterns.ReEndGridColumns> getEntries();
+}
+public final class com.selios.reend.patterns.ReEndKanbanCard {
+  public static final int $stable;
+  public com.selios.reend.patterns.ReEndKanbanCard(java.lang.String, java.lang.String, java.lang.String);
+  public com.selios.reend.patterns.ReEndKanbanCard(java.lang.String, java.lang.String, java.lang.String, int, kotlin.jvm.internal.DefaultConstructorMarker);
+  public final java.lang.String getId();
+  public final java.lang.String getText();
+  public final java.lang.String getDescription();
+  public final java.lang.String component1();
+  public final java.lang.String component2();
+  public final java.lang.String component3();
+  public final com.selios.reend.patterns.ReEndKanbanCard copy(java.lang.String, java.lang.String, java.lang.String);
+  public static com.selios.reend.patterns.ReEndKanbanCard copy$default(com.selios.reend.patterns.ReEndKanbanCard, java.lang.String, java.lang.String, java.lang.String, int, java.lang.Object);
+  public java.lang.String toString();
+  public int hashCode();
+  public boolean equals(java.lang.Object);
+}
+public final class com.selios.reend.patterns.ReEndKanbanColumn {
+  public static final int $stable;
+  public com.selios.reend.patterns.ReEndKanbanColumn(java.lang.String, java.lang.String, java.util.List<com.selios.reend.patterns.ReEndKanbanCard>, com.selios.reend.patterns.ReEndKanbanTone);
+  public com.selios.reend.patterns.ReEndKanbanColumn(java.lang.String, java.lang.String, java.util.List, com.selios.reend.patterns.ReEndKanbanTone, int, kotlin.jvm.internal.DefaultConstructorMarker);
+  public final java.lang.String getId();
+  public final java.lang.String getLabel();
+  public final java.util.List<com.selios.reend.patterns.ReEndKanbanCard> getCards();
+  public final com.selios.reend.patterns.ReEndKanbanTone getTone();
+  public final java.lang.String component1();
+  public final java.lang.String component2();
+  public final java.util.List<com.selios.reend.patterns.ReEndKanbanCard> component3();
+  public final com.selios.reend.patterns.ReEndKanbanTone component4();
+  public final com.selios.reend.patterns.ReEndKanbanColumn copy(java.lang.String, java.lang.String, java.util.List<com.selios.reend.patterns.ReEndKanbanCard>, com.selios.reend.patterns.ReEndKanbanTone);
+  public static com.selios.reend.patterns.ReEndKanbanColumn copy$default(com.selios.reend.patterns.ReEndKanbanColumn, java.lang.String, java.lang.String, java.util.List, com.selios.reend.patterns.ReEndKanbanTone, int, java.lang.Object);
+  public java.lang.String toString();
+  public int hashCode();
+  public boolean equals(java.lang.Object);
+}
+public final class com.selios.reend.patterns.ReEndKanbanDirection extends java.lang.Enum<com.selios.reend.patterns.ReEndKanbanDirection> {
+  public static final com.selios.reend.patterns.ReEndKanbanDirection Previous;
+  public static final com.selios.reend.patterns.ReEndKanbanDirection Next;
+  public static com.selios.reend.patterns.ReEndKanbanDirection[] values();
+  public static com.selios.reend.patterns.ReEndKanbanDirection valueOf(java.lang.String);
+  public static kotlin.enums.EnumEntries<com.selios.reend.patterns.ReEndKanbanDirection> getEntries();
+}
+final class com.selios.reend.patterns.ReEndKanbanDrag {
+  public final java.lang.String getCardId();
+  public final java.lang.String getFromColumnId();
+  public final long getPosition-F1C5BW0();
+  public final java.lang.String component1();
+  public final java.lang.String component2();
+  public final long component3-F1C5BW0();
+  public final com.selios.reend.patterns.ReEndKanbanDrag copy-0AR0LA0(java.lang.String, java.lang.String, long);
+  public static com.selios.reend.patterns.ReEndKanbanDrag copy-0AR0LA0$default(com.selios.reend.patterns.ReEndKanbanDrag, java.lang.String, java.lang.String, long, int, java.lang.Object);
+  public java.lang.String toString();
+  public int hashCode();
+  public boolean equals(java.lang.Object);
+  public com.selios.reend.patterns.ReEndKanbanDrag(java.lang.String, java.lang.String, long, kotlin.jvm.internal.DefaultConstructorMarker);
+}
+final class com.selios.reend.patterns.ReEndKanbanKt$ReEndKanbanCardView$1$1 implements kotlin.jvm.functions.Function1<androidx.compose.ui.input.key.KeyEvent, java.lang.Boolean> {
+  public final java.lang.Boolean invoke-ZmokQxo(android.view.KeyEvent);
+  public java.lang.Object invoke(java.lang.Object);
+}
+final class com.selios.reend.patterns.ReEndKanbanKt$ReEndKanbanCardView$dragModifier$2$1 implements androidx.compose.ui.input.pointer.PointerInputEventHandler {
+  public final java.lang.Object invoke(androidx.compose.ui.input.pointer.PointerInputScope, kotlin.coroutines.Continuation<? super kotlin.Unit>);
+}
+public final class com.selios.reend.patterns.ReEndKanbanKt$WhenMappings {
+  public static final int[] $EnumSwitchMapping$0;
+  public static final int[] $EnumSwitchMapping$1;
+}
+public final class com.selios.reend.patterns.ReEndKanbanKt {
+  public static final long reEndKanbanToneColor(com.selios.reend.foundation.theme.ReEndColors, com.selios.reend.patterns.ReEndKanbanTone);
+  public static final java.lang.String reEndKanbanColumnDescription(java.lang.String, int);
+  public static final java.util.List<com.selios.reend.patterns.ReEndKanbanColumn> reEndKanbanMoveCard(java.util.List<com.selios.reend.patterns.ReEndKanbanColumn>, java.lang.String, java.lang.String, java.lang.Integer);
+  public static java.util.List reEndKanbanMoveCard$default(java.util.List, java.lang.String, java.lang.String, java.lang.Integer, int, java.lang.Object);
+  public static final java.lang.String reEndKanbanAdjacentColumnId(java.util.List<com.selios.reend.patterns.ReEndKanbanColumn>, java.lang.String, com.selios.reend.patterns.ReEndKanbanDirection);
+  public static final java.util.List<com.selios.reend.patterns.ReEndKanbanColumn> reEndKanbanMoveCardToAdjacentColumn(java.util.List<com.selios.reend.patterns.ReEndKanbanColumn>, java.lang.String, java.lang.String, com.selios.reend.patterns.ReEndKanbanDirection);
+  public static final java.lang.String reEndKanbanColumnAt-Uv8p0NA(java.util.Map<java.lang.String, androidx.compose.ui.geometry.Rect>, long);
+  public static final void ReEndKanban(androidx.compose.ui.Modifier, java.util.List<com.selios.reend.patterns.ReEndKanbanColumn>, kotlin.jvm.functions.Function1<? super java.util.List<com.selios.reend.patterns.ReEndKanbanColumn>, kotlin.Unit>, boolean, kotlin.jvm.functions.Function1<? super java.lang.String, kotlin.Unit>, java.lang.String, kotlin.jvm.functions.Function1<? super com.selios.reend.patterns.ReEndKanbanCard, kotlin.Unit>, java.lang.String, androidx.compose.runtime.Composer, int, int);
+  public static final long access$ReEndKanbanCardView$lambda$3(androidx.compose.runtime.MutableState);
+}
+public final class com.selios.reend.patterns.ReEndKanbanTone extends java.lang.Enum<com.selios.reend.patterns.ReEndKanbanTone> {
+  public static final com.selios.reend.patterns.ReEndKanbanTone Default;
+  public static final com.selios.reend.patterns.ReEndKanbanTone Primary;
+  public static final com.selios.reend.patterns.ReEndKanbanTone Warning;
+  public static final com.selios.reend.patterns.ReEndKanbanTone Success;
+  public static com.selios.reend.patterns.ReEndKanbanTone[] values();
+  public static com.selios.reend.patterns.ReEndKanbanTone valueOf(java.lang.String);
+  public static kotlin.enums.EnumEntries<com.selios.reend.patterns.ReEndKanbanTone> getEntries();
+}
+public final class com.selios.reend.patterns.ReEndLanguage {
+  public static final int $stable;
+  public com.selios.reend.patterns.ReEndLanguage(java.lang.String, java.lang.String);
+  public com.selios.reend.patterns.ReEndLanguage(java.lang.String, java.lang.String, int, kotlin.jvm.internal.DefaultConstructorMarker);
+  public final java.lang.String getCode();
+  public final java.lang.String getLabel();
+  public final java.lang.String component1();
+  public final java.lang.String component2();
+  public final com.selios.reend.patterns.ReEndLanguage copy(java.lang.String, java.lang.String);
+  public static com.selios.reend.patterns.ReEndLanguage copy$default(com.selios.reend.patterns.ReEndLanguage, java.lang.String, java.lang.String, int, java.lang.Object);
+  public java.lang.String toString();
+  public int hashCode();
+  public boolean equals(java.lang.Object);
+}
+public final class com.selios.reend.patterns.ReEndLanguageDirection extends java.lang.Enum<com.selios.reend.patterns.ReEndLanguageDirection> {
+  public static final com.selios.reend.patterns.ReEndLanguageDirection Previous;
+  public static final com.selios.reend.patterns.ReEndLanguageDirection Next;
+  public static final com.selios.reend.patterns.ReEndLanguageDirection First;
+  public static final com.selios.reend.patterns.ReEndLanguageDirection Last;
+  public static com.selios.reend.patterns.ReEndLanguageDirection[] values();
+  public static com.selios.reend.patterns.ReEndLanguageDirection valueOf(java.lang.String);
+  public static kotlin.enums.EnumEntries<com.selios.reend.patterns.ReEndLanguageDirection> getEntries();
+}
+final class com.selios.reend.patterns.ReEndLanguageSwitcherKt$ReEndLanguageButton$1$1 implements kotlin.jvm.functions.Function1<androidx.compose.ui.input.key.KeyEvent, java.lang.Boolean> {
+  public final java.lang.Boolean invoke-ZmokQxo(android.view.KeyEvent);
+  public java.lang.Object invoke(java.lang.Object);
+}
+public final class com.selios.reend.patterns.ReEndLanguageSwitcherKt$WhenMappings {
+  public static final int[] $EnumSwitchMapping$0;
+}
+public final class com.selios.reend.patterns.ReEndLanguageSwitcherKt {
+  public static final java.lang.Integer reEndLanguageNextIndex(int, int, com.selios.reend.patterns.ReEndLanguageDirection);
+  public static final java.lang.String reEndLanguageLabel(com.selios.reend.patterns.ReEndLanguage);
+  public static final int reEndLanguageSelectedIndex(java.util.List<com.selios.reend.patterns.ReEndLanguage>, java.lang.String);
+  public static final void ReEndLanguageSwitcher(java.util.List<com.selios.reend.patterns.ReEndLanguage>, java.lang.String, kotlin.jvm.functions.Function1<? super java.lang.String, kotlin.Unit>, androidx.compose.ui.Modifier, java.lang.String, boolean, boolean, androidx.compose.runtime.Composer, int, int);
+}
+public final class com.selios.reend.patterns.ReEndMegaMenuDirection extends java.lang.Enum<com.selios.reend.patterns.ReEndMegaMenuDirection> {
+  public static final com.selios.reend.patterns.ReEndMegaMenuDirection Up;
+  public static final com.selios.reend.patterns.ReEndMegaMenuDirection Down;
+  public static final com.selios.reend.patterns.ReEndMegaMenuDirection Left;
+  public static final com.selios.reend.patterns.ReEndMegaMenuDirection Right;
+  public static final com.selios.reend.patterns.ReEndMegaMenuDirection First;
+  public static final com.selios.reend.patterns.ReEndMegaMenuDirection Last;
+  public static com.selios.reend.patterns.ReEndMegaMenuDirection[] values();
+  public static com.selios.reend.patterns.ReEndMegaMenuDirection valueOf(java.lang.String);
+  public static kotlin.enums.EnumEntries<com.selios.reend.patterns.ReEndMegaMenuDirection> getEntries();
+}
+public final class com.selios.reend.patterns.ReEndMegaMenuGroup {
+  public static final int $stable;
+  public com.selios.reend.patterns.ReEndMegaMenuGroup(java.lang.String, java.lang.String, java.util.List<com.selios.reend.patterns.ReEndMegaMenuItem>);
+  public com.selios.reend.patterns.ReEndMegaMenuGroup(java.lang.String, java.lang.String, java.util.List, int, kotlin.jvm.internal.DefaultConstructorMarker);
+  public final java.lang.String getTitle();
+  public final java.lang.String getDescription();
+  public final java.util.List<com.selios.reend.patterns.ReEndMegaMenuItem> getItems();
+  public final java.lang.String component1();
+  public final java.lang.String component2();
+  public final java.util.List<com.selios.reend.patterns.ReEndMegaMenuItem> component3();
+  public final com.selios.reend.patterns.ReEndMegaMenuGroup copy(java.lang.String, java.lang.String, java.util.List<com.selios.reend.patterns.ReEndMegaMenuItem>);
+  public static com.selios.reend.patterns.ReEndMegaMenuGroup copy$default(com.selios.reend.patterns.ReEndMegaMenuGroup, java.lang.String, java.lang.String, java.util.List, int, java.lang.Object);
+  public java.lang.String toString();
+  public int hashCode();
+  public boolean equals(java.lang.Object);
+}
+public final class com.selios.reend.patterns.ReEndMegaMenuItem {
+  public static final int $stable;
+  public com.selios.reend.patterns.ReEndMegaMenuItem(java.lang.String, java.lang.String, androidx.compose.ui.graphics.vector.ImageVector, kotlin.jvm.functions.Function0<kotlin.Unit>);
+  public com.selios.reend.patterns.ReEndMegaMenuItem(java.lang.String, java.lang.String, androidx.compose.ui.graphics.vector.ImageVector, kotlin.jvm.functions.Function0, int, kotlin.jvm.internal.DefaultConstructorMarker);
+  public final java.lang.String getTitle();
+  public final java.lang.String getDescription();
+  public final androidx.compose.ui.graphics.vector.ImageVector getIcon();
+  public final kotlin.jvm.functions.Function0<kotlin.Unit> getOnClick();
+  public final java.lang.String component1();
+  public final java.lang.String component2();
+  public final androidx.compose.ui.graphics.vector.ImageVector component3();
+  public final kotlin.jvm.functions.Function0<kotlin.Unit> component4();
+  public final com.selios.reend.patterns.ReEndMegaMenuItem copy(java.lang.String, java.lang.String, androidx.compose.ui.graphics.vector.ImageVector, kotlin.jvm.functions.Function0<kotlin.Unit>);
+  public static com.selios.reend.patterns.ReEndMegaMenuItem copy$default(com.selios.reend.patterns.ReEndMegaMenuItem, java.lang.String, java.lang.String, androidx.compose.ui.graphics.vector.ImageVector, kotlin.jvm.functions.Function0, int, java.lang.Object);
+  public java.lang.String toString();
+  public int hashCode();
+  public boolean equals(java.lang.Object);
+}
+public final class com.selios.reend.patterns.ReEndMegaMenuKey extends java.lang.Enum<com.selios.reend.patterns.ReEndMegaMenuKey> {
+  public static final com.selios.reend.patterns.ReEndMegaMenuKey Escape;
+  public static final com.selios.reend.patterns.ReEndMegaMenuKey Enter;
+  public static final com.selios.reend.patterns.ReEndMegaMenuKey Space;
+  public static final com.selios.reend.patterns.ReEndMegaMenuKey ArrowDown;
+  public static final com.selios.reend.patterns.ReEndMegaMenuKey ArrowUp;
+  public static final com.selios.reend.patterns.ReEndMegaMenuKey ArrowLeft;
+  public static final com.selios.reend.patterns.ReEndMegaMenuKey ArrowRight;
+  public static final com.selios.reend.patterns.ReEndMegaMenuKey Home;
+  public static final com.selios.reend.patterns.ReEndMegaMenuKey End;
+  public static com.selios.reend.patterns.ReEndMegaMenuKey[] values();
+  public static com.selios.reend.patterns.ReEndMegaMenuKey valueOf(java.lang.String);
+  public static kotlin.enums.EnumEntries<com.selios.reend.patterns.ReEndMegaMenuKey> getEntries();
+}
+public final class com.selios.reend.patterns.ReEndMegaMenuKeyResult {
+  public static final int $stable;
+  public com.selios.reend.patterns.ReEndMegaMenuKeyResult(boolean, boolean, boolean, java.lang.Integer, java.lang.Integer, boolean);
+  public com.selios.reend.patterns.ReEndMegaMenuKeyResult(boolean, boolean, boolean, java.lang.Integer, java.lang.Integer, boolean, int, kotlin.jvm.internal.DefaultConstructorMarker);
+  public final boolean getHandled();
+  public final boolean getOpenMenu();
+  public final boolean getCloseMenu();
+  public final java.lang.Integer getFocusIndex();
+  public final java.lang.Integer getActivateIndex();
+  public final boolean getRestoreTriggerFocus();
+  public final boolean component1();
+  public final boolean component2();
+  public final boolean component3();
+  public final java.lang.Integer component4();
+  public final java.lang.Integer component5();
+  public final boolean component6();
+  public final com.selios.reend.patterns.ReEndMegaMenuKeyResult copy(boolean, boolean, boolean, java.lang.Integer, java.lang.Integer, boolean);
+  public static com.selios.reend.patterns.ReEndMegaMenuKeyResult copy$default(com.selios.reend.patterns.ReEndMegaMenuKeyResult, boolean, boolean, boolean, java.lang.Integer, java.lang.Integer, boolean, int, java.lang.Object);
+  public java.lang.String toString();
+  public int hashCode();
+  public boolean equals(java.lang.Object);
+}
+final class com.selios.reend.patterns.ReEndMegaMenuKt$ReEndMegaMenu$1$1 extends kotlin.coroutines.jvm.internal.SuspendLambda implements kotlin.jvm.functions.Function2<kotlinx.coroutines.CoroutineScope, kotlin.coroutines.Continuation<? super kotlin.Unit>, java.lang.Object> {
+  public final java.lang.Object invokeSuspend(java.lang.Object);
+  public final kotlin.coroutines.Continuation<kotlin.Unit> create(java.lang.Object, kotlin.coroutines.Continuation<?>);
+  public final java.lang.Object invoke(kotlinx.coroutines.CoroutineScope, kotlin.coroutines.Continuation<? super kotlin.Unit>);
+  public java.lang.Object invoke(java.lang.Object, java.lang.Object);
+}
+final class com.selios.reend.patterns.ReEndMegaMenuKt$ReEndMegaMenu$2$1 extends kotlin.coroutines.jvm.internal.SuspendLambda implements kotlin.jvm.functions.Function2<kotlinx.coroutines.CoroutineScope, kotlin.coroutines.Continuation<? super kotlin.Unit>, java.lang.Object> {
+  public final java.lang.Object invokeSuspend(java.lang.Object);
+  public final kotlin.coroutines.Continuation<kotlin.Unit> create(java.lang.Object, kotlin.coroutines.Continuation<?>);
+  public final java.lang.Object invoke(kotlinx.coroutines.CoroutineScope, kotlin.coroutines.Continuation<? super kotlin.Unit>);
+  public java.lang.Object invoke(java.lang.Object, java.lang.Object);
+}
+final class com.selios.reend.patterns.ReEndMegaMenuKt$ReEndMegaMenu$3$1 extends kotlin.coroutines.jvm.internal.SuspendLambda implements kotlin.jvm.functions.Function2<kotlinx.coroutines.CoroutineScope, kotlin.coroutines.Continuation<? super kotlin.Unit>, java.lang.Object> {
+  public final java.lang.Object invokeSuspend(java.lang.Object);
+  public final kotlin.coroutines.Continuation<kotlin.Unit> create(java.lang.Object, kotlin.coroutines.Continuation<?>);
+  public final java.lang.Object invoke(kotlinx.coroutines.CoroutineScope, kotlin.coroutines.Continuation<? super kotlin.Unit>);
+  public java.lang.Object invoke(java.lang.Object, java.lang.Object);
+}
+final class com.selios.reend.patterns.ReEndMegaMenuKt$ReEndMegaMenu$4$1 extends kotlin.coroutines.jvm.internal.SuspendLambda implements kotlin.jvm.functions.Function2<kotlinx.coroutines.CoroutineScope, kotlin.coroutines.Continuation<? super kotlin.Unit>, java.lang.Object> {
+  public final java.lang.Object invokeSuspend(java.lang.Object);
+  public final kotlin.coroutines.Continuation<kotlin.Unit> create(java.lang.Object, kotlin.coroutines.Continuation<?>);
+  public final java.lang.Object invoke(kotlinx.coroutines.CoroutineScope, kotlin.coroutines.Continuation<? super kotlin.Unit>);
+  public java.lang.Object invoke(java.lang.Object, java.lang.Object);
+}
+final class com.selios.reend.patterns.ReEndMegaMenuKt$ReEndMegaMenu$5$1 extends kotlin.coroutines.jvm.internal.SuspendLambda implements kotlin.jvm.functions.Function2<kotlinx.coroutines.CoroutineScope, kotlin.coroutines.Continuation<? super kotlin.Unit>, java.lang.Object> {
+  public final java.lang.Object invokeSuspend(java.lang.Object);
+  public final kotlin.coroutines.Continuation<kotlin.Unit> create(java.lang.Object, kotlin.coroutines.Continuation<?>);
+  public final java.lang.Object invoke(kotlinx.coroutines.CoroutineScope, kotlin.coroutines.Continuation<? super kotlin.Unit>);
+  public java.lang.Object invoke(java.lang.Object, java.lang.Object);
+}
+final class com.selios.reend.patterns.ReEndMegaMenuKt$ReEndMegaMenu$6$2$1 implements kotlin.jvm.functions.Function1<androidx.compose.ui.input.key.KeyEvent, java.lang.Boolean> {
+  public final java.lang.Boolean invoke-ZmokQxo(android.view.KeyEvent);
+  public java.lang.Object invoke(java.lang.Object);
+}
+final class com.selios.reend.patterns.ReEndMegaMenuKt$ReEndMegaMenu$6$4$1$1 extends kotlin.coroutines.jvm.internal.RestrictedSuspendLambda implements kotlin.jvm.functions.Function2<androidx.compose.ui.input.pointer.AwaitPointerEventScope, kotlin.coroutines.Continuation<? super kotlin.Unit>, java.lang.Object> {
+  public final java.lang.Object invokeSuspend(java.lang.Object);
+  public final kotlin.coroutines.Continuation<kotlin.Unit> create(java.lang.Object, kotlin.coroutines.Continuation<?>);
+  public final java.lang.Object invoke(androidx.compose.ui.input.pointer.AwaitPointerEventScope, kotlin.coroutines.Continuation<? super kotlin.Unit>);
+  public java.lang.Object invoke(java.lang.Object, java.lang.Object);
+}
+final class com.selios.reend.patterns.ReEndMegaMenuKt$ReEndMegaMenu$6$4$1 implements androidx.compose.ui.input.pointer.PointerInputEventHandler {
+  public final java.lang.Object invoke(androidx.compose.ui.input.pointer.PointerInputScope, kotlin.coroutines.Continuation<? super kotlin.Unit>);
+}
+final class com.selios.reend.patterns.ReEndMegaMenuKt$ReEndMegaMenu$6$8$1$1 extends kotlin.coroutines.jvm.internal.SuspendLambda implements kotlin.jvm.functions.Function2<kotlinx.coroutines.CoroutineScope, kotlin.coroutines.Continuation<? super kotlin.Unit>, java.lang.Object> {
+  public final java.lang.Object invokeSuspend(java.lang.Object);
+  public final kotlin.coroutines.Continuation<kotlin.Unit> create(java.lang.Object, kotlin.coroutines.Continuation<?>);
+  public final java.lang.Object invoke(kotlinx.coroutines.CoroutineScope, kotlin.coroutines.Continuation<? super kotlin.Unit>);
+  public java.lang.Object invoke(java.lang.Object, java.lang.Object);
+}
+final class com.selios.reend.patterns.ReEndMegaMenuKt$ReEndMegaMenu$6$8$2$1 extends kotlin.coroutines.jvm.internal.SuspendLambda implements kotlin.jvm.functions.Function2<kotlinx.coroutines.CoroutineScope, kotlin.coroutines.Continuation<? super kotlin.Unit>, java.lang.Object> {
+  public final java.lang.Object invokeSuspend(java.lang.Object);
+  public final kotlin.coroutines.Continuation<kotlin.Unit> create(java.lang.Object, kotlin.coroutines.Continuation<?>);
+  public final java.lang.Object invoke(kotlinx.coroutines.CoroutineScope, kotlin.coroutines.Continuation<? super kotlin.Unit>);
+  public java.lang.Object invoke(java.lang.Object, java.lang.Object);
+}
+final class com.selios.reend.patterns.ReEndMegaMenuKt$ReEndMegaMenu$6$8$5$1 implements kotlin.jvm.functions.Function1<androidx.compose.ui.input.key.KeyEvent, java.lang.Boolean> {
+  public final java.lang.Boolean invoke-ZmokQxo(android.view.KeyEvent);
+  public java.lang.Object invoke(java.lang.Object);
+}
+public final class com.selios.reend.patterns.ReEndMegaMenuKt$ReEndMegaMenu$lambda$39$7$9$0$$inlined$onDispose$1 implements androidx.compose.runtime.DisposableEffectResult {
+  public com.selios.reend.patterns.ReEndMegaMenuKt$ReEndMegaMenu$lambda$39$7$9$0$$inlined$onDispose$1(androidx.compose.runtime.State);
+  public void dispose();
+}
+public final class com.selios.reend.patterns.ReEndMegaMenuKt$WhenMappings {
+  public static final int[] $EnumSwitchMapping$0;
+  public static final int[] $EnumSwitchMapping$1;
+}
+public final class com.selios.reend.patterns.ReEndMegaMenuKt {
+  public static final boolean reEndMegaMenuExpanded(java.lang.Boolean, boolean);
+  public static final boolean reEndMegaMenuToggle(boolean);
+  public static final boolean reEndMegaMenuShouldHoverOpen(boolean, boolean);
+  public static final int reEndMegaMenuMotionDuration(boolean, int);
+  public static final java.util.List<java.lang.Integer> reEndMegaMenuSafeGroupSizes(java.util.List<java.lang.Integer>);
+  public static final java.lang.Integer reEndMegaMenuMoveFocus(int, java.util.List<java.lang.Integer>, com.selios.reend.patterns.ReEndMegaMenuDirection);
+  public static final com.selios.reend.patterns.ReEndMegaMenuKeyResult reEndMegaMenuHandleKey(com.selios.reend.patterns.ReEndMegaMenuKey, boolean, int, java.util.List<java.lang.Integer>);
+  public static final void ReEndMegaMenu(androidx.compose.ui.Modifier, java.util.List<com.selios.reend.patterns.ReEndMegaMenuGroup>, java.lang.Boolean, kotlin.jvm.functions.Function1<? super java.lang.Boolean, kotlin.Unit>, java.lang.String, kotlin.jvm.functions.Function2<? super androidx.compose.runtime.Composer, ? super java.lang.Integer, kotlin.Unit>, boolean, java.lang.Integer, androidx.compose.runtime.Composer, int, int);
+  public static final boolean access$ReEndMegaMenu$lambda$28(androidx.compose.runtime.State);
+  public static final void access$ReEndMegaMenu$lambda$23(androidx.compose.runtime.MutableState, boolean);
+  public static final boolean access$ReEndMegaMenu$lambda$22(androidx.compose.runtime.MutableState);
+  public static final boolean access$ReEndMegaMenu$lambda$25(androidx.compose.runtime.MutableState);
+  public static final java.lang.Integer access$ReEndMegaMenu$lambda$16(androidx.compose.runtime.MutableState);
+  public static final void access$ReEndMegaMenu$lambda$14(androidx.compose.runtime.MutableState, int);
+  public static final void access$ReEndMegaMenu$lambda$17(androidx.compose.runtime.MutableState, java.lang.Integer);
+  public static final boolean access$ReEndMegaMenu$lambda$19(androidx.compose.runtime.MutableState);
+  public static final void access$ReEndMegaMenu$lambda$20(androidx.compose.runtime.MutableState, boolean);
+  public static final void access$ReEndMegaMenu$lambda$26(androidx.compose.runtime.MutableState, boolean);
+  public static final com.selios.reend.patterns.ReEndMegaMenuKey access$toReEndMegaMenuKey-YVgTNJs(long);
+  public static final int access$ReEndMegaMenu$lambda$13(androidx.compose.runtime.MutableState);
+  public static final void access$ReEndMegaMenu$openMenuWithFocus(androidx.compose.runtime.State, androidx.compose.runtime.MutableState, androidx.compose.runtime.MutableState, androidx.compose.runtime.MutableState, java.lang.Integer);
+  public static final void access$ReEndMegaMenu$activateItem(java.util.List, int);
+  public static final void access$ReEndMegaMenu$closeMenu(androidx.compose.runtime.State, androidx.compose.runtime.MutableState, androidx.compose.runtime.MutableState, androidx.compose.runtime.MutableState, androidx.compose.runtime.MutableState, androidx.compose.runtime.MutableState, boolean);
+  public static final void access$ReEndMegaMenu$lambda$39$7$2(androidx.compose.runtime.MutableState, boolean);
+  public static final boolean access$ReEndMegaMenu$lambda$39$7$6(androidx.compose.runtime.State);
+  public static final void access$ReEndMegaMenu$focusItem(java.util.List, androidx.compose.runtime.MutableState, int);
+}
+public final class com.selios.reend.patterns.ReEndNavFocusDirection extends java.lang.Enum<com.selios.reend.patterns.ReEndNavFocusDirection> {
+  public static final com.selios.reend.patterns.ReEndNavFocusDirection Next;
+  public static final com.selios.reend.patterns.ReEndNavFocusDirection Previous;
+  public static final com.selios.reend.patterns.ReEndNavFocusDirection First;
+  public static final com.selios.reend.patterns.ReEndNavFocusDirection Last;
+  public static com.selios.reend.patterns.ReEndNavFocusDirection[] values();
+  public static com.selios.reend.patterns.ReEndNavFocusDirection valueOf(java.lang.String);
+  public static kotlin.enums.EnumEntries<com.selios.reend.patterns.ReEndNavFocusDirection> getEntries();
+}
+final class com.selios.reend.patterns.ReEndNavHeaderKt$ReEndNavHeader$2$1 extends kotlin.coroutines.jvm.internal.SuspendLambda implements kotlin.jvm.functions.Function2<kotlinx.coroutines.CoroutineScope, kotlin.coroutines.Continuation<? super kotlin.Unit>, java.lang.Object> {
+  public final java.lang.Object invokeSuspend(java.lang.Object);
+  public final kotlin.coroutines.Continuation<kotlin.Unit> create(java.lang.Object, kotlin.coroutines.Continuation<?>);
+  public final java.lang.Object invoke(kotlinx.coroutines.CoroutineScope, kotlin.coroutines.Continuation<? super kotlin.Unit>);
+  public java.lang.Object invoke(java.lang.Object, java.lang.Object);
+}
+final class com.selios.reend.patterns.ReEndNavHeaderKt$ReEndNavHeader$3$1 extends kotlin.coroutines.jvm.internal.SuspendLambda implements kotlin.jvm.functions.Function2<kotlinx.coroutines.CoroutineScope, kotlin.coroutines.Continuation<? super kotlin.Unit>, java.lang.Object> {
+  public final java.lang.Object invokeSuspend(java.lang.Object);
+  public final kotlin.coroutines.Continuation<kotlin.Unit> create(java.lang.Object, kotlin.coroutines.Continuation<?>);
+  public final java.lang.Object invoke(kotlinx.coroutines.CoroutineScope, kotlin.coroutines.Continuation<? super kotlin.Unit>);
+  public java.lang.Object invoke(java.lang.Object, java.lang.Object);
+}
+final class com.selios.reend.patterns.ReEndNavHeaderKt$ReEndNavHeader$4$1$1 extends kotlin.coroutines.jvm.internal.SuspendLambda implements kotlin.jvm.functions.Function2<kotlinx.coroutines.CoroutineScope, kotlin.coroutines.Continuation<? super kotlin.Unit>, java.lang.Object> {
+  public final java.lang.Object invokeSuspend(java.lang.Object);
+  public final kotlin.coroutines.Continuation<kotlin.Unit> create(java.lang.Object, kotlin.coroutines.Continuation<?>);
+  public final java.lang.Object invoke(kotlinx.coroutines.CoroutineScope, kotlin.coroutines.Continuation<? super kotlin.Unit>);
+  public java.lang.Object invoke(java.lang.Object, java.lang.Object);
+}
+final class com.selios.reend.patterns.ReEndNavHeaderKt$ReEndNavHeader$4$2$1 extends kotlin.coroutines.jvm.internal.SuspendLambda implements kotlin.jvm.functions.Function2<kotlinx.coroutines.CoroutineScope, kotlin.coroutines.Continuation<? super kotlin.Unit>, java.lang.Object> {
+  public final java.lang.Object invokeSuspend(java.lang.Object);
+  public final kotlin.coroutines.Continuation<kotlin.Unit> create(java.lang.Object, kotlin.coroutines.Continuation<?>);
+  public final java.lang.Object invoke(kotlinx.coroutines.CoroutineScope, kotlin.coroutines.Continuation<? super kotlin.Unit>);
+  public java.lang.Object invoke(java.lang.Object, java.lang.Object);
+}
+final class com.selios.reend.patterns.ReEndNavHeaderKt$ReEndNavHeader$4$7$1$1 extends kotlin.coroutines.jvm.internal.SuspendLambda implements kotlin.jvm.functions.Function2<kotlinx.coroutines.CoroutineScope, kotlin.coroutines.Continuation<? super kotlin.Unit>, java.lang.Object> {
+  public final java.lang.Object invokeSuspend(java.lang.Object);
+  public final kotlin.coroutines.Continuation<kotlin.Unit> create(java.lang.Object, kotlin.coroutines.Continuation<?>);
+  public final java.lang.Object invoke(kotlinx.coroutines.CoroutineScope, kotlin.coroutines.Continuation<? super kotlin.Unit>);
+  public java.lang.Object invoke(java.lang.Object, java.lang.Object);
+}
+final class com.selios.reend.patterns.ReEndNavHeaderKt$ReEndNavHeader$4$7$3$1 implements kotlin.jvm.functions.Function1<androidx.compose.ui.input.key.KeyEvent, java.lang.Boolean> {
+  public final java.lang.Boolean invoke-ZmokQxo(android.view.KeyEvent);
+  public java.lang.Object invoke(java.lang.Object);
+}
+final class com.selios.reend.patterns.ReEndNavHeaderKt$ReEndNavHeaderCompactItem$3$1 implements kotlin.jvm.functions.Function1<androidx.compose.ui.input.key.KeyEvent, java.lang.Boolean> {
+  public final java.lang.Boolean invoke-ZmokQxo(android.view.KeyEvent);
+  public java.lang.Object invoke(java.lang.Object);
+}
+final class com.selios.reend.patterns.ReEndNavHeaderKt$ReEndNavHeaderLink$4$1 implements kotlin.jvm.functions.Function1<androidx.compose.ui.input.key.KeyEvent, java.lang.Boolean> {
+  public final java.lang.Boolean invoke-ZmokQxo(android.view.KeyEvent);
+  public java.lang.Object invoke(java.lang.Object);
+}
+public final class com.selios.reend.patterns.ReEndNavHeaderKt {
+  public static final void ReEndNavHeader-yHpWi9Y(androidx.compose.ui.Modifier, kotlin.jvm.functions.Function2<? super androidx.compose.runtime.Composer, ? super java.lang.Integer, kotlin.Unit>, java.lang.String, java.lang.String, kotlin.jvm.functions.Function0<kotlin.Unit>, java.util.List<com.selios.reend.patterns.ReEndNavItem>, java.lang.String, kotlin.jvm.functions.Function1<? super com.selios.reend.patterns.ReEndNavItem, kotlin.Unit>, kotlin.jvm.functions.Function3<? super androidx.compose.foundation.layout.RowScope, ? super androidx.compose.runtime.Composer, ? super java.lang.Integer, kotlin.Unit>, kotlin.jvm.functions.Function0<kotlin.Unit>, kotlin.jvm.functions.Function0<kotlin.Unit>, java.lang.String, java.lang.String, boolean, float, java.lang.String, java.lang.String, androidx.compose.runtime.Composer, int, int, int);
+  public static final boolean access$ReEndNavHeader_yHpWi9Y$lambda$7(androidx.compose.runtime.MutableState);
+  public static final boolean access$ReEndNavHeader_yHpWi9Y$lambda$10(androidx.compose.runtime.MutableState);
+  public static final void access$ReEndNavHeader_yHpWi9Y$lambda$11(androidx.compose.runtime.MutableState, boolean);
+  public static final void access$ReEndNavHeader_yHpWi9Y$lambda$18$8$2(androidx.compose.runtime.MutableState, boolean);
+  public static final void access$ReEndNavHeader_yHpWi9Y$closeMenu(androidx.compose.runtime.MutableState, androidx.compose.runtime.MutableState, boolean);
+}
+public final class com.selios.reend.patterns.ReEndNavItem {
+  public static final int $stable;
+  public com.selios.reend.patterns.ReEndNavItem(java.lang.String, java.lang.String, boolean, boolean, kotlin.jvm.functions.Function0<kotlin.Unit>);
+  public com.selios.reend.patterns.ReEndNavItem(java.lang.String, java.lang.String, boolean, boolean, kotlin.jvm.functions.Function0, int, kotlin.jvm.internal.DefaultConstructorMarker);
+  public final java.lang.String getId();
+  public final java.lang.String getLabel();
+  public final boolean getExternal();
+  public final boolean getActive();
+  public final kotlin.jvm.functions.Function0<kotlin.Unit> getOnClick();
+  public final java.lang.String component1();
+  public final java.lang.String component2();
+  public final boolean component3();
+  public final boolean component4();
+  public final kotlin.jvm.functions.Function0<kotlin.Unit> component5();
+  public final com.selios.reend.patterns.ReEndNavItem copy(java.lang.String, java.lang.String, boolean, boolean, kotlin.jvm.functions.Function0<kotlin.Unit>);
+  public static com.selios.reend.patterns.ReEndNavItem copy$default(com.selios.reend.patterns.ReEndNavItem, java.lang.String, java.lang.String, boolean, boolean, kotlin.jvm.functions.Function0, int, java.lang.Object);
+  public java.lang.String toString();
+  public int hashCode();
+  public boolean equals(java.lang.Object);
+}
+public final class com.selios.reend.patterns.ReEndNavSection {
+  public static final int $stable;
+  public com.selios.reend.patterns.ReEndNavSection(java.lang.String, java.lang.String, java.util.List<com.selios.reend.patterns.ReEndNavItem>, boolean);
+  public com.selios.reend.patterns.ReEndNavSection(java.lang.String, java.lang.String, java.util.List, boolean, int, kotlin.jvm.internal.DefaultConstructorMarker);
+  public final java.lang.String getId();
+  public final java.lang.String getTitle();
+  public final java.util.List<com.selios.reend.patterns.ReEndNavItem> getItems();
+  public final boolean getInitiallyExpanded();
+  public final java.lang.String component1();
+  public final java.lang.String component2();
+  public final java.util.List<com.selios.reend.patterns.ReEndNavItem> component3();
+  public final boolean component4();
+  public final com.selios.reend.patterns.ReEndNavSection copy(java.lang.String, java.lang.String, java.util.List<com.selios.reend.patterns.ReEndNavItem>, boolean);
+  public static com.selios.reend.patterns.ReEndNavSection copy$default(com.selios.reend.patterns.ReEndNavSection, java.lang.String, java.lang.String, java.util.List, boolean, int, java.lang.Object);
+  public java.lang.String toString();
+  public int hashCode();
+  public boolean equals(java.lang.Object);
+}
+public final class com.selios.reend.patterns.ReEndNavSharedKt$WhenMappings {
+  public static final int[] $EnumSwitchMapping$0;
+}
+public final class com.selios.reend.patterns.ReEndNavSharedKt {
+  public static final boolean reEndNavItemIsActive(com.selios.reend.patterns.ReEndNavItem, java.lang.String);
+  public static final boolean reEndNavSectionExpanded(java.util.List<java.lang.Boolean>, int, boolean);
+  public static final java.util.List<java.lang.Boolean> reEndNavSidebarToggleSection(java.util.List<java.lang.Boolean>, int, boolean);
+  public static java.util.List reEndNavSidebarToggleSection$default(java.util.List, int, boolean, int, java.lang.Object);
+  public static final java.lang.String reEndNavExpandedCode(java.util.List<java.lang.Boolean>);
+  public static final java.util.List<java.lang.Boolean> reEndNavExpandedFlags(java.lang.String, java.util.List<com.selios.reend.patterns.ReEndNavSection>);
+  public static final java.util.List<com.selios.reend.patterns.ReEndNavSidebarRow> reEndNavSidebarRows(java.util.List<com.selios.reend.patterns.ReEndNavSection>, java.util.List<java.lang.Boolean>, boolean);
+  public static java.util.List reEndNavSidebarRows$default(java.util.List, java.util.List, boolean, int, java.lang.Object);
+  public static final java.lang.Integer reEndNavFocusTarget(int, int, com.selios.reend.patterns.ReEndNavFocusDirection);
+  public static final com.selios.reend.patterns.ReEndNavFocusDirection reEndNavHorizontalKeyDirection-YVgTNJs(long);
+  public static final com.selios.reend.patterns.ReEndNavFocusDirection reEndNavVerticalKeyDirection-YVgTNJs(long);
+  public static final java.lang.String reEndNavStateDescription(boolean, boolean);
+  public static final int reEndNavMotionDuration(boolean, int);
+  public static final boolean reEndNavIsCompact-YgX7TsA(float, float);
+  public static final void ReEndNavIconButton-3GLzNTs(androidx.compose.ui.graphics.vector.ImageVector, java.lang.String, kotlin.jvm.functions.Function0<kotlin.Unit>, androidx.compose.ui.Modifier, float, float, java.lang.String, androidx.compose.runtime.Composer, int, int);
+}
+final class com.selios.reend.patterns.ReEndNavSidebarKt$ReEndNavSidebar$2$1 extends kotlin.coroutines.jvm.internal.SuspendLambda implements kotlin.jvm.functions.Function2<kotlinx.coroutines.CoroutineScope, kotlin.coroutines.Continuation<? super kotlin.Unit>, java.lang.Object> {
+  public final java.lang.Object invokeSuspend(java.lang.Object);
+  public final kotlin.coroutines.Continuation<kotlin.Unit> create(java.lang.Object, kotlin.coroutines.Continuation<?>);
+  public final java.lang.Object invoke(kotlinx.coroutines.CoroutineScope, kotlin.coroutines.Continuation<? super kotlin.Unit>);
+  public java.lang.Object invoke(java.lang.Object, java.lang.Object);
+}
+final class com.selios.reend.patterns.ReEndNavSidebarKt$ReEndNavSidebarDrawer$2$1$1$1 extends kotlin.coroutines.jvm.internal.SuspendLambda implements kotlin.jvm.functions.Function2<kotlinx.coroutines.CoroutineScope, kotlin.coroutines.Continuation<? super kotlin.Unit>, java.lang.Object> {
+  public final java.lang.Object invokeSuspend(java.lang.Object);
+  public final kotlin.coroutines.Continuation<kotlin.Unit> create(java.lang.Object, kotlin.coroutines.Continuation<?>);
+  public final java.lang.Object invoke(kotlinx.coroutines.CoroutineScope, kotlin.coroutines.Continuation<? super kotlin.Unit>);
+  public java.lang.Object invoke(java.lang.Object, java.lang.Object);
+}
+final class com.selios.reend.patterns.ReEndNavSidebarKt$ReEndNavSidebarDrawer$2$1$2$1 implements kotlin.jvm.functions.Function1<androidx.compose.ui.input.key.KeyEvent, java.lang.Boolean> {
+  public final java.lang.Boolean invoke-ZmokQxo(android.view.KeyEvent);
+  public java.lang.Object invoke(java.lang.Object);
+}
+final class com.selios.reend.patterns.ReEndNavSidebarKt$ReEndNavSidebarDrawer$2$1$3$4$1 implements androidx.compose.ui.input.pointer.PointerInputEventHandler {
+  public static final com.selios.reend.patterns.ReEndNavSidebarKt$ReEndNavSidebarDrawer$2$1$3$4$1 INSTANCE;
+  public final java.lang.Object invoke(androidx.compose.ui.input.pointer.PointerInputScope, kotlin.coroutines.Continuation<? super kotlin.Unit>);
+}
+final class com.selios.reend.patterns.ReEndNavSidebarKt$ReEndNavSidebarLink$3$1 implements kotlin.jvm.functions.Function1<androidx.compose.ui.input.key.KeyEvent, java.lang.Boolean> {
+  public final java.lang.Boolean invoke-ZmokQxo(android.view.KeyEvent);
+  public java.lang.Object invoke(java.lang.Object);
+}
+final class com.selios.reend.patterns.ReEndNavSidebarKt$ReEndNavSidebarSectionHeader$interactive$3$1 implements kotlin.jvm.functions.Function1<androidx.compose.ui.input.key.KeyEvent, java.lang.Boolean> {
+  public final java.lang.Boolean invoke-ZmokQxo(android.view.KeyEvent);
+  public java.lang.Object invoke(java.lang.Object);
+}
+public final class com.selios.reend.patterns.ReEndNavSidebarKt {
+  public static final void ReEndNavSidebar-UUMoxwU(androidx.compose.ui.Modifier, java.util.List<com.selios.reend.patterns.ReEndNavSection>, java.lang.String, kotlin.jvm.functions.Function1<? super com.selios.reend.patterns.ReEndNavItem, kotlin.Unit>, boolean, float, kotlin.jvm.functions.Function2<? super androidx.compose.runtime.Composer, ? super java.lang.Integer, kotlin.Unit>, kotlin.jvm.functions.Function2<? super androidx.compose.runtime.Composer, ? super java.lang.Integer, kotlin.Unit>, float, java.lang.Boolean, kotlin.jvm.functions.Function1<? super java.lang.Boolean, kotlin.Unit>, java.lang.String, java.lang.String, java.lang.String, java.lang.String, boolean, androidx.compose.runtime.Composer, int, int, int);
+  public static final boolean access$ReEndNavSidebar_UUMoxwU$lambda$14(androidx.compose.runtime.MutableState);
+  public static final void access$ReEndNavSidebar_UUMoxwU$lambda$15(androidx.compose.runtime.MutableState, boolean);
+  public static final void access$ReEndNavSidebarDrawer_ns7V8Js$lambda$1$0$3(androidx.compose.runtime.MutableState, boolean);
+}
+public final class com.selios.reend.patterns.ReEndNavSidebarRow$Item implements com.selios.reend.patterns.ReEndNavSidebarRow {
+  public static final int $stable;
+  public com.selios.reend.patterns.ReEndNavSidebarRow$Item(int, com.selios.reend.patterns.ReEndNavSection, com.selios.reend.patterns.ReEndNavItem);
+  public int getSectionIndex();
+  public final com.selios.reend.patterns.ReEndNavSection getSection();
+  public final com.selios.reend.patterns.ReEndNavItem getItem();
+  public java.lang.String getKey();
+  public final int component1();
+  public final com.selios.reend.patterns.ReEndNavSection component2();
+  public final com.selios.reend.patterns.ReEndNavItem component3();
+  public final com.selios.reend.patterns.ReEndNavSidebarRow$Item copy(int, com.selios.reend.patterns.ReEndNavSection, com.selios.reend.patterns.ReEndNavItem);
+  public static com.selios.reend.patterns.ReEndNavSidebarRow$Item copy$default(com.selios.reend.patterns.ReEndNavSidebarRow$Item, int, com.selios.reend.patterns.ReEndNavSection, com.selios.reend.patterns.ReEndNavItem, int, java.lang.Object);
+  public java.lang.String toString();
+  public int hashCode();
+  public boolean equals(java.lang.Object);
+}
+public final class com.selios.reend.patterns.ReEndNavSidebarRow$Section implements com.selios.reend.patterns.ReEndNavSidebarRow {
+  public static final int $stable;
+  public com.selios.reend.patterns.ReEndNavSidebarRow$Section(int, com.selios.reend.patterns.ReEndNavSection, boolean);
+  public int getSectionIndex();
+  public final com.selios.reend.patterns.ReEndNavSection getSection();
+  public final boolean getExpanded();
+  public java.lang.String getKey();
+  public final int component1();
+  public final com.selios.reend.patterns.ReEndNavSection component2();
+  public final boolean component3();
+  public final com.selios.reend.patterns.ReEndNavSidebarRow$Section copy(int, com.selios.reend.patterns.ReEndNavSection, boolean);
+  public static com.selios.reend.patterns.ReEndNavSidebarRow$Section copy$default(com.selios.reend.patterns.ReEndNavSidebarRow$Section, int, com.selios.reend.patterns.ReEndNavSection, boolean, int, java.lang.Object);
+  public java.lang.String toString();
+  public int hashCode();
+  public boolean equals(java.lang.Object);
+}
+public interface com.selios.reend.patterns.ReEndNavSidebarRow {
+  public abstract java.lang.String getKey();
+  public abstract int getSectionIndex();
+}
+public final class com.selios.reend.patterns.ReEndPageTemplate extends java.lang.Enum<com.selios.reend.patterns.ReEndPageTemplate> {
+  public static final com.selios.reend.patterns.ReEndPageTemplate Home;
+  public static final com.selios.reend.patterns.ReEndPageTemplate Docs;
+  public static final com.selios.reend.patterns.ReEndPageTemplate BlogList;
+  public static final com.selios.reend.patterns.ReEndPageTemplate BlogPost;
+  public static final com.selios.reend.patterns.ReEndPageTemplate Error;
+  public static com.selios.reend.patterns.ReEndPageTemplate[] values();
+  public static com.selios.reend.patterns.ReEndPageTemplate valueOf(java.lang.String);
+  public static kotlin.enums.EnumEntries<com.selios.reend.patterns.ReEndPageTemplate> getEntries();
+}
+public final class com.selios.reend.patterns.ReEndPatternDiamondShape implements androidx.compose.ui.graphics.Shape {
+  public static final com.selios.reend.patterns.ReEndPatternDiamondShape INSTANCE;
+  public static final int $stable;
+  public androidx.compose.ui.graphics.Outline createOutline-Pq9zytI(long, androidx.compose.ui.unit.LayoutDirection, androidx.compose.ui.unit.Density);
+}
+public final class com.selios.reend.patterns.ReEndPatternsKt$WhenMappings {
+  public static final int[] $EnumSwitchMapping$0;
+  public static final int[] $EnumSwitchMapping$1;
+}
+public final class com.selios.reend.patterns.ReEndPatternsKt {
+  public static final void ReEndPageLayout-s1Sihoo(androidx.compose.ui.Modifier, com.selios.reend.patterns.ReEndPageTemplate, kotlin.jvm.functions.Function2<? super androidx.compose.runtime.Composer, ? super java.lang.Integer, kotlin.Unit>, kotlin.jvm.functions.Function2<? super androidx.compose.runtime.Composer, ? super java.lang.Integer, kotlin.Unit>, kotlin.jvm.functions.Function2<? super androidx.compose.runtime.Composer, ? super java.lang.Integer, kotlin.Unit>, boolean, java.lang.String, androidx.compose.ui.unit.Dp, kotlin.jvm.functions.Function2<? super androidx.compose.runtime.Composer, ? super java.lang.Integer, kotlin.Unit>, androidx.compose.runtime.Composer, int, int);
+  public static final void ReEndSection(androidx.compose.ui.Modifier, java.lang.String, java.lang.String, java.lang.String, kotlin.jvm.functions.Function2<? super androidx.compose.runtime.Composer, ? super java.lang.Integer, kotlin.Unit>, kotlin.jvm.functions.Function3<? super androidx.compose.foundation.layout.ColumnScope, ? super androidx.compose.runtime.Composer, ? super java.lang.Integer, kotlin.Unit>, androidx.compose.runtime.Composer, int, int);
+  public static final void ReEndFeatureGrid(androidx.compose.ui.Modifier, java.util.List<com.selios.reend.patterns.ReEndFeature>, com.selios.reend.patterns.ReEndGridColumns, kotlin.jvm.functions.Function1<? super com.selios.reend.patterns.ReEndFeature, kotlin.Unit>, androidx.compose.runtime.Composer, int, int);
+  public static final void ReEndFeatureGrid(androidx.compose.ui.Modifier, int, com.selios.reend.patterns.ReEndGridColumns, kotlin.jvm.functions.Function3<? super java.lang.Integer, ? super androidx.compose.runtime.Composer, ? super java.lang.Integer, kotlin.Unit>, androidx.compose.runtime.Composer, int, int);
+  public static final void ReEndFeatureCard(androidx.compose.ui.Modifier, java.lang.String, java.lang.String, java.lang.Integer, java.lang.String, java.lang.String, com.selios.reend.components.core.ReEndBadgeVariant, kotlin.jvm.functions.Function0<kotlin.Unit>, androidx.compose.runtime.Composer, int, int);
+  public static final void ReEndPricingPlans(androidx.compose.ui.Modifier, java.util.List<com.selios.reend.patterns.ReEndPricingPlanData>, java.lang.String, kotlin.jvm.functions.Function1<? super java.lang.String, kotlin.Unit>, kotlin.jvm.functions.Function1<? super java.lang.String, kotlin.Unit>, com.selios.reend.patterns.ReEndGridColumns, androidx.compose.runtime.Composer, int, int);
+  public static final void ReEndPricingPlan(androidx.compose.ui.Modifier, com.selios.reend.patterns.ReEndPricingPlanData, boolean, kotlin.jvm.functions.Function0<kotlin.Unit>, kotlin.jvm.functions.Function0<kotlin.Unit>, androidx.compose.runtime.Composer, int, int);
+  public static final void ReEndAuthLayout(androidx.compose.ui.Modifier, kotlin.jvm.functions.Function2<? super androidx.compose.runtime.Composer, ? super java.lang.Integer, kotlin.Unit>, kotlin.jvm.functions.Function2<? super androidx.compose.runtime.Composer, ? super java.lang.Integer, kotlin.Unit>, float, kotlin.jvm.functions.Function2<? super androidx.compose.runtime.Composer, ? super java.lang.Integer, kotlin.Unit>, androidx.compose.runtime.Composer, int, int);
+}
+public final class com.selios.reend.patterns.ReEndPricingPlanData {
+  public static final int $stable;
+  public com.selios.reend.patterns.ReEndPricingPlanData(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.util.List<java.lang.String>, java.lang.String, boolean, java.lang.String, com.selios.reend.components.core.ReEndBadgeVariant);
+  public com.selios.reend.patterns.ReEndPricingPlanData(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.util.List, java.lang.String, boolean, java.lang.String, com.selios.reend.components.core.ReEndBadgeVariant, int, kotlin.jvm.internal.DefaultConstructorMarker);
+  public final java.lang.String getId();
+  public final java.lang.String getName();
+  public final java.lang.String getPrice();
+  public final java.lang.String getPeriod();
+  public final java.lang.String getDescription();
+  public final java.util.List<java.lang.String> getFeatures();
+  public final java.lang.String getCtaLabel();
+  public final boolean getRecommended();
+  public final java.lang.String getBadgeLabel();
+  public final com.selios.reend.components.core.ReEndBadgeVariant getBadgeVariant();
+  public final java.lang.String component1();
+  public final java.lang.String component2();
+  public final java.lang.String component3();
+  public final java.lang.String component4();
+  public final java.lang.String component5();
+  public final java.util.List<java.lang.String> component6();
+  public final java.lang.String component7();
+  public final boolean component8();
+  public final java.lang.String component9();
+  public final com.selios.reend.components.core.ReEndBadgeVariant component10();
+  public final com.selios.reend.patterns.ReEndPricingPlanData copy(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.util.List<java.lang.String>, java.lang.String, boolean, java.lang.String, com.selios.reend.components.core.ReEndBadgeVariant);
+  public static com.selios.reend.patterns.ReEndPricingPlanData copy$default(com.selios.reend.patterns.ReEndPricingPlanData, java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.util.List, java.lang.String, boolean, java.lang.String, com.selios.reend.components.core.ReEndBadgeVariant, int, java.lang.Object);
+  public java.lang.String toString();
+  public int hashCode();
+  public boolean equals(java.lang.Object);
+}

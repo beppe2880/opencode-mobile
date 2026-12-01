@@ -31,18 +31,20 @@ import kotlinx.serialization.Contextual
 /**
  * 
  *
- * @param created 
- * @param updated 
+ * @param query Maximum number of sessions to return. Defaults to the newest 50 sessions.
+ * @param providerID Maximum number of sessions to return. Defaults to the newest 50 sessions.
  */
 @Serializable
 
-data class PermissionSavedInfoTime (
+data class WebsearchQueryRequest (
 
-    @SerialName(value = "created")
-    val created: kotlin.Double,
+    /* Maximum number of sessions to return. Defaults to the newest 50 sessions. */
+    @SerialName(value = "query")
+    val query: kotlin.String,
 
-    @SerialName(value = "updated")
-    val updated: kotlin.Double
+    /* Maximum number of sessions to return. Defaults to the newest 50 sessions. */
+    @SerialName(value = "providerID")
+    val providerID: kotlin.String? = null
 
 ) {
 

@@ -17,7 +17,7 @@ spotless {
     val ktlintVersion = libs.versions.ktlint.get()
     kotlin {
         target("**/*.kt")
-        targetExclude("core/api/**", "**/build/**")
+        targetExclude("core/api/**", "core/reend-*/**", "**/build/**")
         ktlint(ktlintVersion)
     }
     kotlinGradle {

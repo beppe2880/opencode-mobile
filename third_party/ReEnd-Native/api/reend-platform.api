@@ -1,0 +1,19 @@
+# reend-platform — API pública (javap -public). Generado por tools/update-api.sh.
+public final class com.selios.reend.platform.ReEndClipboard {
+  public static final com.selios.reend.platform.ReEndClipboard INSTANCE;
+  public static final int $stable;
+  public final void copy(android.content.Context, java.lang.String, java.lang.String);
+  public static void copy$default(com.selios.reend.platform.ReEndClipboard, android.content.Context, java.lang.String, java.lang.String, int, java.lang.Object);
+}
+public final class com.selios.reend.platform.ReEndHaptics {
+  public static final int $stable;
+  public com.selios.reend.platform.ReEndHaptics(android.view.View);
+  public final boolean selection();
+  public final boolean confirm();
+  public final boolean reject();
+  public final boolean longPress();
+}
+public final class com.selios.reend.platform.ReEndHapticsKt {
+  public static final androidx.compose.runtime.ProvidableCompositionLocal<com.selios.reend.platform.ReEndHaptics> getLocalReEndHaptics();
+  public static final com.selios.reend.platform.ReEndHaptics rememberReEndHaptics(androidx.compose.runtime.Composer, int);
+}

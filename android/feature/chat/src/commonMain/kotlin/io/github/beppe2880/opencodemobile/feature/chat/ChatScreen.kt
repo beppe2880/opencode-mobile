@@ -150,7 +150,7 @@ fun ChatScreen(
     BtwAutoOpen(state, allowed = !contextOpen && !externalOverlayOpen, onEvent)
     Scaffold(
         modifier = modifier,
-        containerColor = c.bgBase,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         contentWindowInsets = WindowInsets(0),
         topBar = {
             Column {

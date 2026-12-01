@@ -20,6 +20,9 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             api(project(":core:domain"))
+            api(project(":core:reend-foundation"))
+            api(project(":core:reend-components"))
+            api(project(":core:reend-patterns"))
             api(libs.compose.runtime)
             api(libs.compose.foundation)
             api(libs.compose.ui)

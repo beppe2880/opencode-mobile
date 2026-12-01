@@ -89,7 +89,7 @@ fun OcTextField(
         visualTransformation = visualTransformation,
         leadingIcon = leadingIcon,
         trailingIcon = trailingIcon,
-        shape = RoundedCornerShape(OcRadius.md),
+        shape = RoundedCornerShape(0.dp),
         colors = ocTextFieldColors(),
     )
 }
@@ -271,7 +271,7 @@ fun OcSearchField(
             null
         },
         keyboardOptions = KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Search),
-        shape = RoundedCornerShape(OcRadius.md),
+        shape = RoundedCornerShape(0.dp),
         colors = ocTextFieldColors().copy(
             focusedContainerColor = c.layer02,
             unfocusedContainerColor = c.layer02,

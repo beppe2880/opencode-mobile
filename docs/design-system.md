@@ -1,3 +1,7 @@
+> **OpenCode Mobile 2.x uses ReEnd Tactical as its design system.** See
+> [`docs/reend-tactical.md`](reend-tactical.md). This document describes the legacy `Oc*`
+> token surface remains available through the compatibility bridge.
+
 # OpenCode Mobile design system
 
 The app mirrors the OpenCode V2 web UI: dense but calm, neutral greys, hairline borders,

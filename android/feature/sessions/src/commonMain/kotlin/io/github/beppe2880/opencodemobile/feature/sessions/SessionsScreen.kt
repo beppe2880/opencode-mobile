@@ -35,6 +35,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material.icons.outlined.Archive
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Close
@@ -246,6 +247,7 @@ fun SessionsScreen(
     state: SessionsState,
     onEvent: (SessionsEvent) -> Unit,
     modifier: Modifier = Modifier,
+    onOpenCommandDeck: () -> Unit = {},
     selectedSessionId: String? = null,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     nowProvider: () -> Long = { Clock.System.now().toEpochMilliseconds() },
@@ -275,10 +277,10 @@ fun SessionsScreen(
     }
     Scaffold(
         modifier = modifier,
-        containerColor = c.bgBase,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         contentWindowInsets = WindowInsets(0),
         topBar = {
-            if (state.selectionMode) SelectionTopBar(state, onEvent) else SessionsTopBar(state, onEvent, demo)
+            if (state.selectionMode) SelectionTopBar(state, onEvent) else SessionsTopBar(state, onEvent, demo, onOpenCommandDeck)
         },
         snackbarHost = { SnackbarHost(snackbarHostState, Modifier.windowInsetsPadding(WindowInsets.navigationBars)) },
         floatingActionButton = {
@@ -414,7 +416,12 @@ internal fun sessionRowIndex(groups: List<SessionGroup>, sessionId: String): Int
 }
 
 @Composable
-private fun SessionsTopBar(state: SessionsState, onEvent: (SessionsEvent) -> Unit, demo: Boolean) {
+private fun SessionsTopBar(
+    state: SessionsState,
+    onEvent: (SessionsEvent) -> Unit,
+    demo: Boolean,
+    onOpenCommandDeck: () -> Unit,
+) {
     val c = OcTheme.colors
     val (label, color) = when (state.connection) {
         ConnectionState.Connected -> Res.string.sessions_connection_connected to c.success.fg
@@ -428,6 +435,12 @@ private fun SessionsTopBar(state: SessionsState, onEvent: (SessionsEvent) -> Uni
         subtitle = stringResource(if (demo) Res.string.sessions_demo_status else label),
         titleAccessory = { if (!demo) OcStatusDot(color, Modifier.testTag("sessions_connection_indicator")) },
         actions = {
+            OcIconButton(
+                icon = Icons.Outlined.Apps,
+                contentDescription = "Command deck",
+                onClick = onOpenCommandDeck,
+                modifier = Modifier.testTag("sessions_command_deck_button"),
+            )
             OcIconButton(
                 icon = Icons.Outlined.Settings,
                 contentDescription = stringResource(Res.string.sessions_settings),
@@ -514,7 +527,7 @@ private fun SelectionTopBar(state: SessionsState, onEvent: (SessionsEvent) -> Un
                             DropdownMenu(
                                 expanded = menuOpen,
                                 onDismissRequest = { menuOpen = false },
-                                containerColor = c.bgBase,
+                                containerColor = androidx.compose.ui.graphics.Color.Transparent,
                                 modifier = Modifier.exposeTestTags(),
                             ) {
                                 overflow.forEach { action ->

@@ -71,7 +71,7 @@ data class ShellInfo1 (
     val file: kotlin.String,
 
     @Contextual @SerialName(value = "metadata")
-    val metadata: kotlinx.serialization.json.JsonObject,
+    val metadata: kotlinx.serialization.json.JsonObject?,
 
     @SerialName(value = "time")
     val time: ShellInfo1Time,

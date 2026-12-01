@@ -19,6 +19,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.selios.reend.foundation.theme.ReEndAccentMode
+import com.selios.reend.foundation.theme.ReEndTheme
+import com.selios.reend.foundation.theme.ReEndTypographyDefaults
 import io.github.beppe2880.opencodemobile.core.domain.ThemeMode
 
 /** 4dp based spacing scale. */
@@ -95,16 +98,28 @@ fun ThemeMode.isDark(): Boolean = when (this) {
 fun OcTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     openCodeTheme: String? = null,
+    accentMode: ReEndAccentMode = ReEndAccentMode.Yellow,
+    reduceMotion: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    val colors = remember(openCodeTheme, darkTheme) { ocColors(openCodeTheme, darkTheme) }
-    CompositionLocalProvider(LocalOcColors provides colors, LocalOcMono provides ocMonoTypography()) {
-        MaterialTheme(
-            colorScheme = colors.toColorScheme(),
-            typography = ocMaterialTypography(),
-            shapes = OcShapes,
-            content = content,
-        )
+    ReEndTheme(
+        darkTheme = darkTheme,
+        accentMode = accentMode,
+        reduceMotion = reduceMotion,
+    ) {
+        val reEndColors = ReEndTheme.colors
+        val syntax = remember(openCodeTheme, darkTheme) { ocColors(openCodeTheme, darkTheme) }
+        val colors = remember(reEndColors, syntax) { reEndColors.toOcColors(syntax) }
+        val mono = remember {
+            OcMonoTypography(
+                code = ReEndTypographyDefaults.mono,
+                codeSmall = ReEndTypographyDefaults.label,
+                label = ReEndTypographyDefaults.overline,
+            )
+        }
+        CompositionLocalProvider(LocalOcColors provides colors, LocalOcMono provides mono) {
+            content()
+        }
     }
 }
 

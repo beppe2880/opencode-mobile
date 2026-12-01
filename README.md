@@ -241,7 +241,7 @@ See [Contributing](CONTRIBUTING.md#build-and-run) and the
 
 ## Under the hood
 
-**Kotlin Multiplatform · Compose Multiplatform · Material 3 · MVI · Koin · Ktor · Room**
+**Kotlin Multiplatform · Compose Multiplatform · Material 3 · MVI · Koin · Ktor · Room · ReEnd Tactical**
 
 Android and iOS share the UI and core logic. The thin iOS host lives in `iosApp/`; the shared
 Gradle modules live in `android/`. Platform integrations handle credentials, voice input,
@@ -267,3 +267,11 @@ and Conventional Commit titles.
 
 [MIT](LICENSE). Inter and IBM Plex Mono are licensed under the SIL Open Font License;
 see [NOTICE](NOTICE).
+
+
+## ReEnd Tactical (2.x)
+
+The 2.x interface is built on the ReEnd tactical design system ported to Kotlin Multiplatform:
+topographic backgrounds, HUD telemetry, sharp clip-corner surfaces, Orbitron/JetBrains Mono data
+typography, animated scanlines and a component catalogue of 194 symbols. See
+[`docs/reend-tactical.md`](docs/reend-tactical.md).

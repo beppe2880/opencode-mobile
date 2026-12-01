@@ -33,6 +33,7 @@ kotlin {
             // The offline demo's in-memory data layer reuses a few data and network helpers.
             implementation(project(":core:data"))
             implementation(project(":core:network"))
+            implementation(project(":feature:command"))
             implementation(project(":feature:connect"))
             implementation(project(":feature:sessions"))
             implementation(project(":feature:chat"))

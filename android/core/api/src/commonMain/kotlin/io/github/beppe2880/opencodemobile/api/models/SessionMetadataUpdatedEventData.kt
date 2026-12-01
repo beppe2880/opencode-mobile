@@ -42,7 +42,7 @@ data class SessionMetadataUpdatedEventData (
     val sessionID: kotlin.String,
 
     @Contextual @SerialName(value = "metadata")
-    val metadata: kotlinx.serialization.json.JsonObject
+    val metadata: kotlinx.serialization.json.JsonObject?
 
 ) {
 

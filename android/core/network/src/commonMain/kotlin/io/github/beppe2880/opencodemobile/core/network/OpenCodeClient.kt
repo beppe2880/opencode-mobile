@@ -4,18 +4,25 @@ import io.github.beppe2880.opencodemobile.api.apis.AgentApi
 import io.github.beppe2880.opencodemobile.api.apis.CommandApi
 import io.github.beppe2880.opencodemobile.api.apis.ConfigApi
 import io.github.beppe2880.opencodemobile.api.apis.CredentialApi
+import io.github.beppe2880.opencodemobile.api.apis.DebugApi
+import io.github.beppe2880.opencodemobile.api.apis.ExperimentalApi
 import io.github.beppe2880.opencodemobile.api.apis.FilesystemApi
+import io.github.beppe2880.opencodemobile.api.apis.GenerateApi
 import io.github.beppe2880.opencodemobile.api.apis.IntegrationApi
 import io.github.beppe2880.opencodemobile.api.apis.McpApi
 import io.github.beppe2880.opencodemobile.api.apis.ModelApi
 import io.github.beppe2880.opencodemobile.api.apis.PermissionApi
+import io.github.beppe2880.opencodemobile.api.apis.PluginApi
 import io.github.beppe2880.opencodemobile.api.apis.ProjectApi
 import io.github.beppe2880.opencodemobile.api.apis.ProviderApi
 import io.github.beppe2880.opencodemobile.api.apis.PtyApi
 import io.github.beppe2880.opencodemobile.api.apis.ServerApi
 import io.github.beppe2880.opencodemobile.api.apis.SessionApi
 import io.github.beppe2880.opencodemobile.api.apis.ShellApi
+import io.github.beppe2880.opencodemobile.api.apis.UsageApi
 import io.github.beppe2880.opencodemobile.api.apis.VcsApi
+import io.github.beppe2880.opencodemobile.api.apis.VoiceApi
+import io.github.beppe2880.opencodemobile.api.apis.WebsearchApi
 import io.github.beppe2880.opencodemobile.api.infrastructure.wrap
 import io.github.beppe2880.opencodemobile.api.models.OpenCodeEvent
 import io.github.beppe2880.opencodemobile.api.models.OpenCodeEventSerializer
@@ -82,6 +89,13 @@ class OpenCodeClient internal constructor(
     val pty: PtyApi = PtyApi(baseUrl, http)
     val shells: ShellApi = ShellApi(baseUrl, http)
     val vcs: VcsApi = VcsApi(baseUrl, http)
+    val plugins: PluginApi = PluginApi(baseUrl, http)
+    val usage: UsageApi = UsageApi(baseUrl, http)
+    val websearch: WebsearchApi = WebsearchApi(baseUrl, http)
+    val generate: GenerateApi = GenerateApi(baseUrl, http)
+    val voice: VoiceApi = VoiceApi(baseUrl, http)
+    val debug: DebugApi = DebugApi(baseUrl, http)
+    val experimental: ExperimentalApi = ExperimentalApi(baseUrl, http)
 
     /**
      * The generated request with a call-local download listener; no global callback to leak

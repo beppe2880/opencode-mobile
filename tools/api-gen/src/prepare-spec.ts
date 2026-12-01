@@ -8,6 +8,8 @@ const KEEP_TAGS = new Set([
   "server", "location", "agent", "session", "model", "project", "form", "permission",
   "filesystem", "command", "skill", "event", "shell", "worktree", "vcs", "pty", "reference",
   "provider", "mcp", "config", "integration", "credential",
+  // ReEnd Tactical v2: harness management and experimental telemetry.
+  "plugin", "usage", "websearch", "generate", "voice", "debug", "experimental",
 ])
 
 /** Config operations used by the app; the rest of the `config` area stays out. */

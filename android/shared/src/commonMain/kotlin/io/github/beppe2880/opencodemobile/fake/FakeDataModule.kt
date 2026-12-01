@@ -28,6 +28,15 @@ import io.github.beppe2880.opencodemobile.core.domain.FormAnswer
 import io.github.beppe2880.opencodemobile.core.domain.GitHubStarChoice
 import io.github.beppe2880.opencodemobile.core.domain.GitHubStarRepository
 import io.github.beppe2880.opencodemobile.core.domain.GitHubStarState
+import io.github.beppe2880.opencodemobile.core.domain.HarnessAdminRepository
+import io.github.beppe2880.opencodemobile.core.domain.HarnessArtifact
+import io.github.beppe2880.opencodemobile.core.domain.HarnessAutomation
+import io.github.beppe2880.opencodemobile.core.domain.HarnessBudget
+import io.github.beppe2880.opencodemobile.core.domain.HarnessJob
+import io.github.beppe2880.opencodemobile.core.domain.HarnessMeter
+import io.github.beppe2880.opencodemobile.core.domain.HarnessPlugin
+import io.github.beppe2880.opencodemobile.core.domain.HarnessServerInfo
+import io.github.beppe2880.opencodemobile.core.domain.HarnessUsageLimits
 import io.github.beppe2880.opencodemobile.core.domain.InMemoryMutedSessions
 import io.github.beppe2880.opencodemobile.core.domain.InMemoryPinnedSessions
 import io.github.beppe2880.opencodemobile.core.domain.InMemoryUnreadSessions
@@ -177,6 +186,57 @@ val fakeDataModule = module {
                 servers = servers.map { if (it.name == name) it.copy(status = if (connected) McpStatus.Connected else McpStatus.Disabled) else it }
                 return Result.success(Unit)
             }
+        }
+    }
+    single<HarnessAdminRepository> {
+        object : HarnessAdminRepository {
+            override suspend fun serverInfo() = Result.success(
+                HarnessServerInfo(
+                    version = "2.3.2-demo",
+                    hostname = "demo.local",
+                    urls = listOf("http://localhost:4096"),
+                    pid = 4096L,
+                    persistentPty = true,
+                ),
+            )
+
+            override suspend fun plugins(directory: String?) = Result.success(
+                listOf(
+                    HarnessPlugin("opencode-mobile", "bundled", "loaded", server = true, tui = false, rpc = true, gui = true),
+                    HarnessPlugin("reend-tactical", "project", "loaded", server = false, tui = true, rpc = false, gui = true),
+                ),
+            )
+
+            override suspend fun usageLimits(directory: String?) = Result.success(
+                HarnessUsageLimits(
+                    workspaceName = "Demo workspace",
+                    rolling = HarnessMeter(42.0, false, nowMillis() + 3_600_000),
+                    weekly = HarnessMeter(61.0, false, nowMillis() + 86_400_000),
+                    monthly = HarnessMeter(28.0, false, nowMillis() + 2_592_000_000),
+                    budgets = listOf(HarnessBudget("demo", 100.0, 52.32, listOf("claude-haiku-5-5"))),
+                ),
+            )
+
+            override suspend fun automations(directory: String?) = Result.success(
+                listOf(
+                    HarnessAutomation("auto_1", "Nightly regression sweep", "active", "/demo", 12, nowMillis() + 3_600_000, "success"),
+                    HarnessAutomation("auto_2", "Review pull requests", "paused", "/demo", 4, null, "skipped"),
+                ),
+            )
+
+            override suspend fun jobs(sessionId: String?) = Result.success(
+                listOf(
+                    HarnessJob("job_1", "ses_2", "shell", "running", "gradle test"),
+                    HarnessJob("job_2", "ses_6", "subagent", "exited", "review checkout"),
+                ),
+            )
+
+            override suspend fun artifacts(sessionId: String?) = Result.success(
+                listOf(
+                    HarnessArtifact("art_1", "Checkout mock", "image", "file:///demo/checkout.png", "ses_6"),
+                    HarnessArtifact("art_2", "Release notes draft", "markdown", "file:///demo/release.md", "ses_1"),
+                ),
+            )
         }
     }
     // Providers are never connected from the demo: no key integrations to offer.

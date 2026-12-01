@@ -24,6 +24,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
@@ -45,47 +47,35 @@ fun OcButton(
     leadingIcon: ImageVector? = null,
     compact: Boolean = false,
 ) {
-    val colors = OcTheme.colors
-    val (container, content) = when (variant) {
-        OcButtonVariant.Primary -> colors.bgAccent to colors.onAccent
-        OcButtonVariant.Secondary -> colors.bgBase to colors.textBase
-        OcButtonVariant.Ghost -> Color.Transparent to colors.textBase
-        OcButtonVariant.Danger -> colors.danger.fg to colors.bgBase
-        OcButtonVariant.Inverse -> colors.bgInverse to colors.textInverse
+    val reEndVariant = when (variant) {
+        OcButtonVariant.Primary -> com.selios.reend.components.core.ReEndButtonVariant.Primary
+        OcButtonVariant.Secondary -> com.selios.reend.components.core.ReEndButtonVariant.Secondary
+        OcButtonVariant.Ghost -> com.selios.reend.components.core.ReEndButtonVariant.Ghost
+        OcButtonVariant.Danger -> com.selios.reend.components.core.ReEndButtonVariant.Danger
+        OcButtonVariant.Inverse -> com.selios.reend.components.core.ReEndButtonVariant.Primary
     }
-    val border = if (variant == OcButtonVariant.Secondary) BorderStroke(1.dp, colors.borderStrong) else null
-    Button(
+    com.selios.reend.components.core.ReEndButton(
         onClick = onClick,
-        enabled = enabled && !loading,
-        modifier = modifier.heightIn(min = if (compact) 36.dp else 44.dp),
-        shape = RoundedCornerShape(OcRadius.md),
-        border = border,
-        colors = ButtonDefaults.buttonColors(
-            containerColor = container,
-            contentColor = content,
-            disabledContainerColor = if (variant == OcButtonVariant.Ghost) Color.Transparent else colors.layer02,
-            disabledContentColor = colors.textFaint,
-        ),
-        contentPadding = PaddingValues(
-            horizontal = if (compact) OcSpacing.md else OcSpacing.lg,
-            vertical = if (compact) OcSpacing.xs else OcSpacing.sm,
-        ),
-        elevation = null,
+        modifier = modifier,
+        variant = reEndVariant,
+        size = if (compact) com.selios.reend.components.core.ReEndButtonSize.Sm else com.selios.reend.components.core.ReEndButtonSize.Md,
+        enabled = enabled,
+        loading = loading,
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm),
-        ) {
-            when {
-                loading -> CircularProgressIndicator(
-                    modifier = Modifier.size(16.dp),
-                    strokeWidth = 2.dp,
-                    color = colors.textMuted,
-                )
-                leadingIcon != null -> Icon(leadingIcon, contentDescription = null, modifier = Modifier.size(18.dp))
-            }
-            Text(text = text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (leadingIcon != null && !loading) {
+            Icon(leadingIcon, contentDescription = null, modifier = Modifier.size(18.dp))
         }
+        Text(
+            text = text,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            style = androidx.compose.ui.text.TextStyle(
+                fontFamily = com.selios.reend.foundation.theme.Orbitron,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                fontSize = 12.sp,
+                letterSpacing = 0.06.em,
+            ),
+        )
     }
 }
 

@@ -4,6 +4,11 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -71,6 +76,7 @@ import io.github.beppe2880.opencodemobile.core.ui.components.OcButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButtonVariant
 import io.github.beppe2880.opencodemobile.core.ui.components.OcEmptyState
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSharedContent
+import io.github.beppe2880.opencodemobile.core.ui.components.TacticalBackdrop
 import io.github.beppe2880.opencodemobile.core.ui.components.editable
 import io.github.beppe2880.opencodemobile.core.ui.platform.OcBackHandler
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
@@ -80,6 +86,9 @@ import io.github.beppe2880.opencodemobile.feature.chat.ChatRoute
 import io.github.beppe2880.opencodemobile.feature.chat.SessionDrawerPull
 import io.github.beppe2880.opencodemobile.feature.chat.drawerSettlesOpen
 import io.github.beppe2880.opencodemobile.feature.chat.drawerTuning
+import io.github.beppe2880.opencodemobile.feature.command.CommandDeckRoute
+import io.github.beppe2880.opencodemobile.feature.command.HarnessRoute
+import io.github.beppe2880.opencodemobile.feature.command.designlab.DesignLabScreen
 import io.github.beppe2880.opencodemobile.feature.connect.ConnectRoute
 import io.github.beppe2880.opencodemobile.feature.files.FileViewerRoute
 import io.github.beppe2880.opencodemobile.feature.sessions.SessionsRoute
@@ -121,6 +130,15 @@ data class ChatDestination(val sessionId: String)
 /** Settings, on the first page or at the category named [area] (a [SettingsArea] name). */
 @Serializable
 data class SettingsDestination(val area: String? = null)
+
+@Serializable
+data object CommandDeckDestination
+
+@Serializable
+data object HarnessDestination
+
+@Serializable
+data object DesignLabDestination
 
 @Serializable
 data object UsageDestination
@@ -257,44 +275,57 @@ fun AppNavHost(
     NavHost(
         navController = navController,
         startDestination = start,
+        enterTransition = {
+            fadeIn(tween(220)) + slideInHorizontally(tween(220)) { width -> width / 12 }
+        },
+        exitTransition = { fadeOut(tween(160)) },
+        popEnterTransition = { fadeIn(tween(180)) },
+        popExitTransition = {
+            fadeOut(tween(160)) + slideOutHorizontally(tween(180)) { width -> width / 12 }
+        },
         modifier = modifier.onSizeChanged { width = with(density) { it.width.toDp() } },
     ) {
         composable<ConnectDestination> { entry ->
             val args = entry.toRoute<ConnectDestination>()
-            ConnectRoute(
-                // Only for a first connection: "Add server" from Settings is for real servers.
-                onTryDemo = onTryDemo.takeUnless { args.addServer },
-                showBack = args.addServer,
-                onBack = { navController.popBackStack() },
-                banner = {
-                    share?.let { pending ->
-                        if (!isDemo) SharedWaitingForServer(pending.content, onDiscard = { scope.launch { shares.discard() } })
-                    }
-                },
-                onConnected = {
-                    if (args.addServer) {
-                        navController.popBackStack(SessionsDestination, inclusive = false)
-                    } else {
-                        navController.navigate(SessionsDestination) {
-                            popUpTo<ConnectDestination> { inclusive = true }
+            TacticalBackdrop {
+                ConnectRoute(
+                    // Only for a first connection: "Add server" from Settings is for real servers.
+                    onTryDemo = onTryDemo.takeUnless { args.addServer },
+                    showBack = args.addServer,
+                    onBack = { navController.popBackStack() },
+                    banner = {
+                        share?.let { pending ->
+                            if (!isDemo) SharedWaitingForServer(pending.content, onDiscard = { scope.launch { shares.discard() } })
                         }
-                    }
-                },
-            )
+                    },
+                    onConnected = {
+                        if (args.addServer) {
+                            navController.popBackStack(SessionsDestination, inclusive = false)
+                        } else {
+                            navController.navigate(SessionsDestination) {
+                                popUpTo<ConnectDestination> { inclusive = true }
+                            }
+                        }
+                    },
+                )
+            }
         }
         composable<SessionsDestination> {
-            SessionsListDetail(
-                demo = isDemo,
-                onOpenChatFullScreen = navController::openChat,
-                onOpenSettings = { navController.navigate(SettingsDestination()) },
-                onOpenWhatsNew = navController::openWhatsNew,
-                openNewSession = pendingNewSession,
-                onNewSessionOpened = { pendingNewSession = false },
-                selectSession = pendingSelection,
-                onSessionSelected = { pendingSelection = null },
-                onOpenTerminal = { navController.navigate(TerminalDestination(it)) },
-                onOpenFile = { directory, path -> navController.navigate(FileDestination(directory, path)) },
-            )
+            TacticalBackdrop {
+                SessionsListDetail(
+                    demo = isDemo,
+                    onOpenChatFullScreen = navController::openChat,
+                    onOpenSettings = { navController.navigate(SettingsDestination()) },
+                    onOpenCommandDeck = { navController.navigate(CommandDeckDestination) },
+                    onOpenWhatsNew = navController::openWhatsNew,
+                    openNewSession = pendingNewSession,
+                    onNewSessionOpened = { pendingNewSession = false },
+                    selectSession = pendingSelection,
+                    onSessionSelected = { pendingSelection = null },
+                    onOpenTerminal = { navController.navigate(TerminalDestination(it)) },
+                    onOpenFile = { directory, path -> navController.navigate(FileDestination(directory, path)) },
+                )
+            }
         }
         composable<ChatDestination> { entry ->
             val args = entry.toRoute<ChatDestination>()
@@ -310,25 +341,27 @@ fun AppNavHost(
             // Always there, so the chat stays in place when the swipe setting changes: the chat
             // pulls the drawer only while its live settings choose it, or on wide windows showing
             // the chat list panel instead of the list beside the chat.
-            SessionDrawerHost(
-                currentSessionId = args.sessionId,
-                sessionsOwner = sessionsEntry,
-                demo = isDemo,
-                sensitivity = swipeSensitivity,
-                onOpenChat = switchSession,
-                onOpenSettings = { navController.navigate(SettingsDestination()) },
-            ) { drawer ->
-                ChatRoute(
-                    sessionId = args.sessionId,
-                    onBack = { navController.popBackStack() },
-                    onOpenSession = navController::openChat,
-                    onOpenTerminal = { navController.navigate(TerminalDestination(it)) },
-                    onOpenFile = { directory, path -> navController.navigate(FileDestination(directory, path)) },
-                    onSwitchSession = switchSession,
-                    sessionDrawer = drawer,
-                    // Reads the window width state here, so the choice follows folding and unfolding.
-                    drawerSwipe = appSettings.swipeShowsList(width?.let { it >= ListDetailMinWidth } == true),
-                )
+            TacticalBackdrop {
+                SessionDrawerHost(
+                    currentSessionId = args.sessionId,
+                    sessionsOwner = sessionsEntry,
+                    demo = isDemo,
+                    sensitivity = swipeSensitivity,
+                    onOpenChat = switchSession,
+                    onOpenSettings = { navController.navigate(SettingsDestination()) },
+                ) { drawer ->
+                    ChatRoute(
+                        sessionId = args.sessionId,
+                        onBack = { navController.popBackStack() },
+                        onOpenSession = navController::openChat,
+                        onOpenTerminal = { navController.navigate(TerminalDestination(it)) },
+                        onOpenFile = { directory, path -> navController.navigate(FileDestination(directory, path)) },
+                        onSwitchSession = switchSession,
+                        sessionDrawer = drawer,
+                        // Reads the window width state here, so the choice follows folding and unfolding.
+                        drawerSwipe = appSettings.swipeShowsList(width?.let { it >= ListDetailMinWidth } == true),
+                    )
+                }
             }
         }
         composable<SettingsDestination> { entry ->
@@ -343,6 +376,24 @@ fun AppNavHost(
                 preview = settingsPreviews,
                 onOpenLiveDemo = onCustomizeInDemo,
             )
+        }
+        composable<CommandDeckDestination> {
+            CommandDeckRoute(
+                onBack = { navController.popBackStack() },
+                onOpenSession = navController::openChat,
+                onOpenHarness = { navController.navigate(HarnessDestination) },
+                onOpenUsage = { navController.navigate(UsageDestination) },
+                onOpenSessions = { navController.popBackStack(SessionsDestination, inclusive = false) },
+            )
+        }
+        composable<HarnessDestination> {
+            HarnessRoute(
+                onBack = { navController.popBackStack() },
+                onOpenDesignLab = { navController.navigate(DesignLabDestination) },
+            )
+        }
+        composable<DesignLabDestination> {
+            DesignLabScreen(onBack = { navController.popBackStack() })
         }
         composable<UsageDestination> {
             UsageRoute(onBack = { navController.popBackStack() })
@@ -416,6 +467,7 @@ private fun SessionsListDetail(
     demo: Boolean,
     onOpenChatFullScreen: (String) -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenCommandDeck: () -> Unit,
     onOpenWhatsNew: () -> Unit,
     onOpenTerminal: (String) -> Unit,
     onOpenFile: (String, String) -> Unit,
@@ -463,6 +515,7 @@ private fun SessionsListDetail(
             SessionsRoute(
                 onOpenChat = onOpenChatFullScreen,
                 onOpenSettings = onOpenSettings,
+                onOpenCommandDeck = onOpenCommandDeck,
                 openNewSession = openNewSession,
                 onNewSessionOpened = onNewSessionOpened,
                 banner = { UpdateBanner() },
@@ -542,6 +595,7 @@ private fun SessionsListDetail(
                 SessionsRoute(
                     onOpenChat = select,
                     onOpenSettings = onOpenSettings,
+                    onOpenCommandDeck = onOpenCommandDeck,
                     selectedSessionId = current,
                     openNewSession = openNewSession,
                     onNewSessionOpened = {

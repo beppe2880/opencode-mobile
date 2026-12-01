@@ -26,6 +26,7 @@ import org.koin.compose.viewmodel.koinViewModel
 fun SessionsRoute(
     onOpenChat: (String) -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenCommandDeck: () -> Unit = {},
     modifier: Modifier = Modifier,
     selectedSessionId: String? = null,
     /** Opens the new session sheet once, for a shortcut outside the app such as the widget. */
@@ -85,6 +86,7 @@ fun SessionsRoute(
         state = state,
         onEvent = viewModel::onEvent,
         modifier = modifier,
+        onOpenCommandDeck = onOpenCommandDeck,
         selectedSessionId = selectedSessionId,
         snackbarHostState = snackbar,
         banner = banner,

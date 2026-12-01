@@ -320,7 +320,7 @@ internal class RemoteChatRepository(
                 command = shell.command.orEmpty(),
                 directory = directory,
                 startedAt = shell.time.started.toLong(),
-                sessionId = (shell.metadata["sessionID"] as? JsonPrimitive)?.contentOrNull,
+                sessionId = (shell.metadata?.get("sessionID") as? JsonPrimitive)?.contentOrNull,
             )
         }
     }

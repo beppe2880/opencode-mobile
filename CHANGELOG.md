@@ -1,5 +1,22 @@
 # Changelog
 
+## [2.0.0](https://github.com/beppe2880/opencode-mobile/releases/tag/v2.0.0) - 2026-12-01
+
+### Features
+
+- **ReEnd Tactical design system**: the complete 194-symbol ReEnd component set is ported to
+  Kotlin Multiplatform (foundation, components, patterns, platform) and drives the app theme,
+  Material 3 scheme, typography, shapes and surfaces.
+- **Command Deck**: a tactical dashboard with topographic backdrop, telemetry, active operations,
+  usage chart, event stream and quick links.
+- **Harness Registry**: agents, models, commands, MCP, plugins, usage limits, automations,
+  background jobs and artifacts, backed by the expanded OpenCode API.
+- **ReEnd Lab**: live signature previews and a generated catalogue of all ReEnd components.
+- **Expanded API**: plugin, usage, websearch, generate, voice, debug and experimental areas
+  (automations, artifacts, jobs, blobs, media, persistent PTY) added to the generated client.
+- Tactical top bars, mission cards, clip-corner buttons, badges, avatars and topographic
+  backgrounds across Sessions, Chat, Connect and the new screens.
+
 ## [0.19.0](https://github.com/beppe2880/opencode-mobile/compare/v0.18.0...v0.19.0) (2026-11-26)
 
 
