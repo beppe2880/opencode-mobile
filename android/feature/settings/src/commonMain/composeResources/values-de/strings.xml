@@ -443,4 +443,14 @@
         <item quantity="one">%1$d Funktion</item>
         <item quantity="other">%1$d Funktionen</item>
     </plurals>
+    <string name="settings_accent_mode">Akzent</string>
+    <string name="settings_accent_mode_yellow">Gelb</string>
+    <string name="settings_accent_mode_lime">Limette</string>
+    <string name="settings_accent_mode_sub">ReEnd-Signalakzent für Aktionen, Fokusringe und Live-Indikatoren.</string>
+    <string name="settings_effects_level">Oberflächeneffekte</string>
+    <string name="settings_effects_full">Voll</string>
+    <string name="settings_effects_balanced">Ausgewogen</string>
+    <string name="settings_effects_minimal">Minimal</string>
+    <string name="settings_effects_off">Aus</string>
+    <string name="settings_effects_level_sub">Topografische Bewegung, Partikel und Scanlines. Aus deaktiviert auch dekorative Animationen.</string>
 </resources>

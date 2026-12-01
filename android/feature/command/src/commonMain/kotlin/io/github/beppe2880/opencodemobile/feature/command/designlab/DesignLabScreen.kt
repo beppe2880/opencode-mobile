@@ -45,7 +45,7 @@ import com.selios.reend.components.signature.ReEndTacticalPanel
 import com.selios.reend.foundation.theme.JetBrainsMono
 import com.selios.reend.foundation.theme.Orbitron
 import com.selios.reend.foundation.theme.ReEndTheme
-import com.selios.reend.foundation.theme.ReEndTopographicBackground
+import io.github.beppe2880.opencodemobile.core.ui.components.TacticalBackdrop
 import io.github.beppe2880.opencodemobile.feature.command.CommandStrings
 import org.jetbrains.compose.resources.stringResource
 
@@ -56,13 +56,7 @@ fun DesignLabScreen(
 ) {
     val colors = ReEndTheme.colors
     val reduceMotion = ReEndTheme.reduceMotion
-    ReEndTopographicBackground(
-        modifier = modifier.fillMaxSize(),
-        color = colors.primary.copy(alpha = 0.15f),
-        animate = !reduceMotion,
-        interactive = true,
-    ) {
-        Box(Modifier.fillMaxSize().background(colors.background.copy(alpha = 0.78f)))
+    TacticalBackdrop(modifier = modifier.fillMaxSize(), interactive = true) {
         Column(
             modifier = Modifier
                 .fillMaxSize()

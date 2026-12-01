@@ -47,8 +47,8 @@ import com.selios.reend.components.signature.ReEndTacticalPanel
 import com.selios.reend.foundation.theme.JetBrainsMono
 import com.selios.reend.foundation.theme.Orbitron
 import com.selios.reend.foundation.theme.ReEndTheme
-import com.selios.reend.foundation.theme.ReEndTopographicBackground
 import io.github.beppe2880.opencodemobile.core.domain.Session
+import io.github.beppe2880.opencodemobile.core.ui.components.TacticalBackdrop
 import io.github.beppe2880.opencodemobile.core.ui.text.formatCost
 import io.github.beppe2880.opencodemobile.core.ui.text.formatTokens
 import io.github.beppe2880.opencodemobile.core.ui.text.relativeTime
@@ -69,15 +69,7 @@ fun CommandDeckScreen(
     val reduceMotion = ReEndTheme.reduceMotion
     val now = if (state.loadedAt > 0L) state.loadedAt else Clock.System.now().toEpochMilliseconds()
 
-    ReEndTopographicBackground(
-        modifier = modifier.fillMaxSize(),
-        color = colors.primary.copy(alpha = 0.16f),
-        bands = 14,
-        centers = 4,
-        animate = !reduceMotion,
-        interactive = true,
-    ) {
-        Box(Modifier.fillMaxSize().background(colors.background.copy(alpha = 0.72f)))
+    TacticalBackdrop(modifier = modifier.fillMaxSize(), interactive = true) {
         Column(
             modifier = Modifier
                 .fillMaxSize()

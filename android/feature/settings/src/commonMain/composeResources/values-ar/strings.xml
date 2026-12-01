@@ -459,4 +459,14 @@
         <item quantity="many">%1$d ميزة</item>
         <item quantity="other">%1$d ميزة</item>
     </plurals>
+    <string name="settings_accent_mode">لون التمييز</string>
+    <string name="settings_accent_mode_yellow">أصفر</string>
+    <string name="settings_accent_mode_lime">ليموني</string>
+    <string name="settings_accent_mode_sub">لون إشارة ReEnd المستخدم في الإجراءات وحلقات التركيز ومؤشرات البث.</string>
+    <string name="settings_effects_level">تأثيرات الواجهة</string>
+    <string name="settings_effects_full">كاملة</string>
+    <string name="settings_effects_balanced">متوازنة</string>
+    <string name="settings_effects_minimal">دنيا</string>
+    <string name="settings_effects_off">متوقفة</string>
+    <string name="settings_effects_level_sub">حركة طبوغرافية وجسيمات وخطوط مسح. الإيقاف يعطّل الرسوم المتحركة الزخرفية أيضًا.</string>
 </resources>

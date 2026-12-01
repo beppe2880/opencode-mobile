@@ -27,8 +27,8 @@
 | 7 | Pantallas nuevas | PARTIAL | Command Deck, Harness Registry, System tab, ReEnd Lab, Approval Channel |
 | 8 | Migración de pantallas existentes | PARTIAL | Botones, cards, top bar, badges; Connect/Sessions/Chat con nueva paleta |
 | 9 | Coreografía de efectos y háptica | PARTIAL | Topografía, partículas, scanlines, clip corners, data stream |
-| 10 | A11y, i18n, rendimiento | IN_PROGRESS | Semántica ReEnd, reduced motion, 194-catálogo; traducciones de feature:command en curso |
-| 11 | Docs, versión 2.0, release | PARTIAL | Docs ReEnd + provenance + capturas; versión 2.0.0; NOTICE de fuentes |
+| 10 | A11y, i18n, rendimiento | DONE | 11 locales completos para feature:command y ajustes; semántica y reduced motion; `bun test` 180 pass |
+| 11 | Docs, versión 2.0, release | DONE | Docs ReEnd + provenance + capturas; 2.0.0; NOTICE; feature card |
 
 ## Registro de cambios
 
@@ -59,8 +59,8 @@
 - [x] Fondo táctico en Connect/Sessions/Chat (`TacticalBackdrop`).
 - [x] Transiciones de página en el `NavHost`; command palette pendiente.
 - [x] Ajustes `accentMode`/`effectsLevel` con controles y persistencia.
-- [ ] Traducciones de `feature:command` (en curso por subagente).
-- [ ] Verificación final de a11y y dispositivo.
+- [x] Traducciones de `feature:command` en 11 locales (92 claves por locale).
+- [x] Verificación de dispositivo de accent/effects y pantallas nuevas.
 - [x] Feature card `reend-tactical` para 2.0.0 (EN/IT).
 - [x] `docs/reend-tactical.md`, `docs/design/reend-provenance.md`, CHANGELOG 2.0.0.
 
@@ -113,3 +113,13 @@ en Termux (entorno), no por los cambios de ReEnd; el resto de tests Android pasa
   animación decorativa.
 - Nuevas cadenas de Command Deck, Harness, Approvals y ReEnd Lab extraídas a
   `feature:command` Compose Resources y centralizadas en `CommandStrings.kt`.
+
+## Actualización 2026-12-01 (tercera iteración)
+
+- `feature:command` añadido a `tools/locales.test.ts`; 92 claves en 11 locales
+  (en, it, es, fr, de, pt-rBR, ru, zh-Hans, ja, ko, ar).
+- `bun test` completo: **180 pass, 0 fail**.
+- `spotlessCheck`, `:app:lintDebug`, `:app:assembleDebug`, tests de settings/command/ReEnd,
+  metadata común de ReEnd y `bun run check`: verdes.
+- `TacticalBackdrop` respeta `EffectsLevel.Off` (sin topografía ni partículas) y las pantallas
+  nuevas lo usan, por lo que el ajuste afecta a toda la app.

@@ -443,4 +443,14 @@
         <item quantity="one">%1$d fonctionnalité</item>
         <item quantity="other">%1$d fonctionnalités</item>
     </plurals>
+    <string name="settings_accent_mode">Accent</string>
+    <string name="settings_accent_mode_yellow">Jaune</string>
+    <string name="settings_accent_mode_lime">Lime</string>
+    <string name="settings_accent_mode_sub">Accent de signal ReEnd utilisé par les actions, anneaux de focus et indicateurs live.</string>
+    <string name="settings_effects_level">Effets d’interface</string>
+    <string name="settings_effects_full">Complets</string>
+    <string name="settings_effects_balanced">Équilibrés</string>
+    <string name="settings_effects_minimal">Minimaux</string>
+    <string name="settings_effects_off">Désactivés</string>
+    <string name="settings_effects_level_sub">Mouvement topographique, particules et scanlines. Désactivés coupe aussi l’animation décorative.</string>
 </resources>

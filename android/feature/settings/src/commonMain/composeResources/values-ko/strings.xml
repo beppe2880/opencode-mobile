@@ -439,4 +439,14 @@
     <plurals name="tips_feature_count">
         <item quantity="other">기능 %1$d개</item>
     </plurals>
+    <string name="settings_accent_mode">강조 색상</string>
+    <string name="settings_accent_mode_yellow">노랑</string>
+    <string name="settings_accent_mode_lime">라임</string>
+    <string name="settings_accent_mode_sub">작업, 포커스 링, 라이브 표시에 사용되는 ReEnd 신호 강조 색상.</string>
+    <string name="settings_effects_level">인터페이스 효과</string>
+    <string name="settings_effects_full">전체</string>
+    <string name="settings_effects_balanced">균형</string>
+    <string name="settings_effects_minimal">최소</string>
+    <string name="settings_effects_off">끔</string>
+    <string name="settings_effects_level_sub">지형 움직임, 파티클, 스캔라인. 끄면 장식 애니메이션도 중지됩니다.</string>
 </resources>

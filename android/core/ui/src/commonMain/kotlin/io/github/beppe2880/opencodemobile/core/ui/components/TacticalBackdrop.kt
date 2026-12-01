@@ -37,25 +37,29 @@ fun TacticalBackdrop(
         EffectsLevel.Balanced -> particleCount
         EffectsLevel.Minimal, EffectsLevel.Off -> 0
     }
-    ReEndTopographicBackground(
-        modifier = modifier.fillMaxSize(),
-        color = colors.primary.copy(alpha = 0.12f),
-        bands = if (level == EffectsLevel.Off) 8 else 12,
-        centers = if (level == EffectsLevel.Off) 2 else 3,
-        animate = animate,
-        interactive = interactive && level != EffectsLevel.Off,
-    ) {
-        Box(Modifier.fillMaxSize().background(colors.background.copy(alpha = 0.72f)))
-        if (!reduceMotion && count > 0) {
-            ReEndParticleField(
-                modifier = Modifier.fillMaxSize(),
-                count = count,
-                color = colors.primary,
-                speed = ReEndParticleSpeed.Slow,
-                minAlpha = 0.12f,
-                maxAlpha = 0.32f,
-            )
+    if (level == EffectsLevel.Off) {
+        Box(modifier.fillMaxSize().background(colors.background), content = content)
+    } else {
+        ReEndTopographicBackground(
+            modifier = modifier.fillMaxSize(),
+            color = colors.primary.copy(alpha = 0.12f),
+            bands = 12,
+            centers = 3,
+            animate = animate,
+            interactive = interactive,
+        ) {
+            Box(Modifier.fillMaxSize().background(colors.background.copy(alpha = 0.72f)))
+            if (!reduceMotion && count > 0) {
+                ReEndParticleField(
+                    modifier = Modifier.fillMaxSize(),
+                    count = count,
+                    color = colors.primary,
+                    speed = ReEndParticleSpeed.Slow,
+                    minAlpha = 0.12f,
+                    maxAlpha = 0.32f,
+                )
+            }
+            content()
         }
-        content()
     }
 }

@@ -39,11 +39,11 @@ import com.selios.reend.components.signature.ReEndTacticalPanel
 import com.selios.reend.foundation.theme.JetBrainsMono
 import com.selios.reend.foundation.theme.Orbitron
 import com.selios.reend.foundation.theme.ReEndTheme
-import com.selios.reend.foundation.theme.ReEndTopographicBackground
 import io.github.beppe2880.opencodemobile.core.domain.Agent
 import io.github.beppe2880.opencodemobile.core.domain.Command
 import io.github.beppe2880.opencodemobile.core.domain.McpServer
 import io.github.beppe2880.opencodemobile.core.domain.ModelInfo
+import io.github.beppe2880.opencodemobile.core.ui.components.TacticalBackdrop
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -55,15 +55,7 @@ fun HarnessScreen(
 ) {
     val colors = ReEndTheme.colors
     val reduceMotion = ReEndTheme.reduceMotion
-    ReEndTopographicBackground(
-        modifier = modifier.fillMaxSize(),
-        color = colors.primary.copy(alpha = 0.14f),
-        bands = 12,
-        centers = 3,
-        animate = !reduceMotion,
-        interactive = true,
-    ) {
-        Box(Modifier.fillMaxSize().background(colors.background.copy(alpha = 0.76f)))
+    TacticalBackdrop(modifier = modifier.fillMaxSize(), interactive = true) {
         Column(
             modifier = Modifier
                 .fillMaxSize()

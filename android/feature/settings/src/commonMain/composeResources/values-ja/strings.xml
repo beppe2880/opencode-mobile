@@ -439,4 +439,14 @@
     <plurals name="tips_feature_count">
         <item quantity="other">%1$d 件の機能</item>
     </plurals>
+    <string name="settings_accent_mode">アクセント</string>
+    <string name="settings_accent_mode_yellow">イエロー</string>
+    <string name="settings_accent_mode_lime">ライム</string>
+    <string name="settings_accent_mode_sub">アクション、フォーカスリング、ライブ表示に使う ReEnd のシグナルアクセント。</string>
+    <string name="settings_effects_level">インターフェース効果</string>
+    <string name="settings_effects_full">フル</string>
+    <string name="settings_effects_balanced">バランス</string>
+    <string name="settings_effects_minimal">最小</string>
+    <string name="settings_effects_off">オフ</string>
+    <string name="settings_effects_level_sub">地形の動き、パーティクル、スキャンライン。オフにすると装飾アニメーションも停止します。</string>
 </resources>

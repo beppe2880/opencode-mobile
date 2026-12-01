@@ -451,4 +451,14 @@
         <item quantity="many">%1$d функций</item>
         <item quantity="other">%1$d функции</item>
     </plurals>
+    <string name="settings_accent_mode">Акцент</string>
+    <string name="settings_accent_mode_yellow">Жёлтый</string>
+    <string name="settings_accent_mode_lime">Лайм</string>
+    <string name="settings_accent_mode_sub">Акцент сигнала ReEnd для действий, колец фокуса и живых индикаторов.</string>
+    <string name="settings_effects_level">Эффекты интерфейса</string>
+    <string name="settings_effects_full">Полные</string>
+    <string name="settings_effects_balanced">Сбалансированные</string>
+    <string name="settings_effects_minimal">Минимальные</string>
+    <string name="settings_effects_off">Выключены</string>
+    <string name="settings_effects_level_sub">Топографическое движение, частицы и сканлайны. Выключены также отключает декоративную анимацию.</string>
 </resources>
