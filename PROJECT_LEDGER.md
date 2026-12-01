@@ -74,6 +74,7 @@
 | `:feature:command:testAndroidHostTest` | 1 test, 0 failures (194 symbols) |
 | `bun run check` (tools/api-gen) | Generated API is up to date |
 | `bun test tools/locales.test.ts` | 90 pass, 0 fail |
+| `bun test tools/reend-parity.test.ts` | 1 pass, 0 fail; 194/194 upstream composables |
 | Runtime demo | Command Deck, Harness, System, Design Lab, Chat capturados en emulador |
 | iOS compile | No ejecutable en linux-aarch64 (Kotlin/Native no soporta el host) |
 

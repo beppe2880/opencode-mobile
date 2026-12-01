@@ -237,6 +237,8 @@ val fakeDataModule = module {
                     HarnessArtifact("art_2", "Release notes draft", "markdown", "file:///demo/release.md", "ses_1"),
                 ),
             )
+
+            override suspend fun setAutomationPaused(id: String, paused: Boolean) = Result.success(Unit)
         }
     }
     // Providers are never connected from the demo: no key integrations to offer.

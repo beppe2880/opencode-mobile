@@ -13,6 +13,7 @@ import io.github.beppe2880.opencodemobile.core.domain.HarnessPlugin
 import io.github.beppe2880.opencodemobile.core.domain.HarnessServerInfo
 import io.github.beppe2880.opencodemobile.core.domain.HarnessUsageLimits
 import io.github.beppe2880.opencodemobile.core.network.awaitBody
+import io.github.beppe2880.opencodemobile.core.network.awaitSuccess
 
 internal class RemoteHarnessAdminRepository(
     private val clients: OpenCodeClients,
@@ -124,5 +125,10 @@ internal class RemoteHarnessAdminRepository(
                     sessionId = artifact.sessionID,
                 )
             }
+    }
+
+    override suspend fun setAutomationPaused(id: String, paused: Boolean): Result<Unit> = resultOf {
+        val api = clients.active().experimental
+        awaitSuccess { if (paused) api.experimentalAutomationPause(id) else api.experimentalAutomationResume(id) }
     }
 }

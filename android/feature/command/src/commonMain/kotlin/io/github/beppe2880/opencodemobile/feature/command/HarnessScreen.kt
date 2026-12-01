@@ -74,7 +74,7 @@ fun HarnessScreen(
             HarnessHeader(state, onEvent)
             HarnessTabs(state, onEvent)
             HarnessStats(state)
-            HarnessBody(state, onOpenDesignLab)
+            HarnessBody(state, onOpenDesignLab, onEvent)
             Spacer(Modifier.height(24.dp))
         }
     }
@@ -161,7 +161,7 @@ private fun HarnessStats(state: HarnessState) {
 }
 
 @Composable
-private fun HarnessBody(state: HarnessState, onOpenDesignLab: () -> Unit) {
+private fun HarnessBody(state: HarnessState, onOpenDesignLab: () -> Unit, onEvent: (HarnessEvent) -> Unit) {
     when (state.tab) {
         HarnessTab.Agents -> ReEndTacticalPanel(title = "AGENTS", status = ReEndPanelStatus.Online) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -180,15 +180,17 @@ private fun HarnessBody(state: HarnessState, onOpenDesignLab: () -> Unit) {
         }
         HarnessTab.Mcp -> ReEndTacticalPanel(title = "MCP SERVERS", status = ReEndPanelStatus.Online) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                state.mcps.forEach { mcp -> McpRow(mcp) }
+                state.mcps.forEach { mcp ->
+                    McpRow(mcp) { onEvent(HarnessEvent.ToggleMcp(mcp.name, mcp.status != io.github.beppe2880.opencodemobile.core.domain.McpStatus.Connected)) }
+                }
             }
         }
-        HarnessTab.System -> HarnessSystem(state, onOpenDesignLab)
+        HarnessTab.System -> HarnessSystem(state, onOpenDesignLab, onEvent)
     }
 }
 
 @Composable
-private fun HarnessSystem(state: HarnessState, onOpenDesignLab: () -> Unit) {
+private fun HarnessSystem(state: HarnessState, onOpenDesignLab: () -> Unit, onEvent: (HarnessEvent) -> Unit) {
     val colors = ReEndTheme.colors
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         ReEndButton(
@@ -246,7 +248,21 @@ private fun HarnessSystem(state: HarnessState, onOpenDesignLab: () -> Unit) {
         ReEndTacticalPanel(title = "AUTOMATIONS / ${state.automations.size}", status = ReEndPanelStatus.Online) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 state.automations.take(10).forEach { automation ->
-                    SystemLine(automation.name.take(22), "${automation.status}  runs=${automation.runCount}")
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                    ) {
+                        Box(Modifier.weight(1f)) {
+                            SystemLine(automation.name.take(22), "${automation.status}  runs=${automation.runCount}")
+                        }
+                        ReEndButton(
+                            onClick = { onEvent(HarnessEvent.ToggleAutomation(automation.id, automation.status != "paused")) },
+                            variant = ReEndButtonVariant.Ghost,
+                            size = ReEndButtonSize.Sm,
+                        ) {
+                            Text(if (automation.status == "paused") "RESUME" else "PAUSE")
+                        }
+                    }
                 }
             }
         }
@@ -343,7 +359,7 @@ private fun CommandRow(command: Command) {
 }
 
 @Composable
-private fun McpRow(mcp: McpServer) {
+private fun McpRow(mcp: McpServer, onToggle: () -> Unit) {
     val colors = ReEndTheme.colors
     Row(
         modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
@@ -372,6 +388,9 @@ private fun McpRow(mcp: McpServer) {
             },
         ) {
             Text(mcp.status.name.uppercase())
+        }
+        ReEndButton(onClick = onToggle, variant = ReEndButtonVariant.Ghost, size = ReEndButtonSize.Sm) {
+            Text(if (mcp.status == io.github.beppe2880.opencodemobile.core.domain.McpStatus.Connected) "DISCONNECT" else "CONNECT")
         }
     }
 }

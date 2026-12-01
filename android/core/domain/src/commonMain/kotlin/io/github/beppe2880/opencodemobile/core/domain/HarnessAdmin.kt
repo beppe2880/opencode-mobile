@@ -78,4 +78,5 @@ interface HarnessAdminRepository {
     suspend fun automations(directory: String? = null): Result<List<HarnessAutomation>>
     suspend fun jobs(sessionId: String? = null): Result<List<HarnessJob>>
     suspend fun artifacts(sessionId: String? = null): Result<List<HarnessArtifact>>
+    suspend fun setAutomationPaused(id: String, paused: Boolean): Result<Unit>
 }

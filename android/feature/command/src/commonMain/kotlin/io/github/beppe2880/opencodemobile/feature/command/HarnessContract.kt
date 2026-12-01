@@ -47,6 +47,8 @@ sealed interface HarnessEvent {
     data object Refresh : HarnessEvent
     data object Back : HarnessEvent
     data class SelectTab(val tab: HarnessTab) : HarnessEvent
+    data class ToggleMcp(val name: String, val connected: Boolean) : HarnessEvent
+    data class ToggleAutomation(val id: String, val paused: Boolean) : HarnessEvent
 }
 
 sealed interface HarnessEffect {
@@ -73,6 +75,14 @@ class HarnessViewModel(
             HarnessEvent.Refresh -> load()
             HarnessEvent.Back -> sendEffect(HarnessEffect.NavigateBack)
             is HarnessEvent.SelectTab -> updateState { it.copy(tab = event.tab) }
+            is HarnessEvent.ToggleMcp -> viewModelScope.launch {
+                mcps.setConnected(currentState.directory, event.name, event.connected)
+                load()
+            }
+            is HarnessEvent.ToggleAutomation -> viewModelScope.launch {
+                admin.setAutomationPaused(event.id, event.paused)
+                load()
+            }
         }
     }
 
