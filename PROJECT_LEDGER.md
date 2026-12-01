@@ -167,3 +167,13 @@ en Termux (entorno), no por los cambios de ReEnd; el resto de tests Android pasa
   el botón Copy reales (`docs/screenshots/reend-lab-detail.png`).
 - Checks: `spotlessCheck`, `:app:lintDebug`, `:app:assembleDebug`, tests de command/ui,
   `bun test` 180 pass y metadata común: verdes.
+
+## Análisis de paridad con OpenCode CLI (2026-12-01)
+
+- Documento: `docs/opencode-cli-parity.md`.
+- Contrato del repo: 2.3.2 (142 paths); CLI local 2.3.0; última release oficial 2.4.3.
+- Brecha principal: sesión ampliada (stats/context/log/inbox/instructions), Harness admin
+  (MCP/plugins/skills/credentials/integrations/config), VCS/worktrees/files write,
+  automations/artifacts/jobs, generate/voice/websearch y diagnostics.
+- Siguiente paso recomendado: refrescar OpenAPI a 2.4.3 y exponer las APIs generadas que aún
+  no están en `OpenCodeClient` (forms, skills, locations, references, worktrees).
