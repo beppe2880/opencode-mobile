@@ -18,7 +18,7 @@ internal val tipsCardsL: List<FeatureCard> = listOf(
         body = Res.string.tips_l_tunnel_routes_body,
         demoDescription = Res.string.tips_l_tunnel_routes_demo,
         author = "beppe2880",
-        pullRequest = null,
+        pullRequest = 303,
         demo = { TunnelRoutesDemo(it) },
     ),
 )
