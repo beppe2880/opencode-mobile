@@ -26,7 +26,7 @@
 | 6 | Expansión API/dominio/repositorios | PARTIAL | 29 APIs generadas; `HarnessAdminRepository`; Plugin/Usage/Experimental |
 | 7 | Pantallas nuevas | DONE | Command Deck, Harness Registry, System tab, ReEnd Lab, Approval Channel |
 | 8 | Migración de pantallas existentes | DONE | Oc* puenteado a ReEnd; Connect/Sessions/Chat/Settings/Usage/Terminal/Files con nueva paleta, tipografía y backdrop |
-| 9 | Coreografía de efectos y háptica | PARTIAL | Topografía, partículas, scanlines, clip corners, data stream |
+| 9 | Coreografía de efectos y háptica | DONE | Topografía, partículas, scanlines, clip corners, data stream; háptica conectada a botones, filas, chips, switches, permisos, palette y ReEndButton; 4 tests de háptica |
 | 10 | A11y, i18n, rendimiento | DONE | 11 locales completos para feature:command y ajustes; semántica y reduced motion; `bun test` 180 pass |
 | 11 | Docs, versión 2.0, release | DONE | Docs ReEnd + provenance + capturas; 2.0.0; NOTICE; feature card |
 
@@ -136,3 +136,23 @@ en Termux (entorno), no por los cambios de ReEnd; el resto de tests Android pasa
   - `bun test` → **180 pass, 0 fail**
   - `bun run check` → **Generated API is up to date**
 - APK debug final: `android/app/build/outputs/apk/debug/app-debug.apk` (50 MB).
+
+## Cierre fase 9 (2026-12-01)
+
+- `TacticalHaptics` (`core/ui`) implementa `ReEndHaptics` y respeta `EffectsLevel.Off`.
+- `OpenCodeApp` y `DemoHost` publican `LocalTacticalHaptics` y `LocalReEndHaptics`.
+- Cableado real:
+  - `OcButton`, `OcIconButton`, `OcRoundIconButton`, `OcChip`, `OcSegmentedControl`,
+    `OcSwitchRow`, `OcListRow`.
+  - `SessionRow` (tap y long-press), `PermissionCard` (allow/always/reject),
+    `ReEndButton` (todas las pantallas nuevas), command palette.
+  - Chat send/stop ya usaban `LocalHapticFeedback`; ahora comparten el mismo presupuesto.
+- `OcPulsingDot` ahora es un rombo táctico animado (8 dp, rotado 45°).
+- Tests: `TacticalHapticsTest` (2) + `OcPulsingDot` sigue cubierto por UI tests.
+- Evidencia de runtime:
+  - `adb shell dumpsys vibrator_manager` registró
+    `io.github.beppe2880.opencodemobile.debug ... performHapticFeedback(constant=1)`
+    (el emulador marca `ignored_unsupported`, pero la llamada de la app llega al framework).
+  - Captura `docs/screenshots/reend-session-dots.png` muestra los rombos.
+- Checks: `spotlessCheck`, `:app:lintDebug`, `:app:assembleDebug`, tests de UI/settings/
+  command/sessions/ReEnd, `bun test` (180 pass) y metadata común: todos verdes.

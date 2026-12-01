@@ -54,8 +54,12 @@ fun OcButton(
         OcButtonVariant.Danger -> com.selios.reend.components.core.ReEndButtonVariant.Danger
         OcButtonVariant.Inverse -> com.selios.reend.components.core.ReEndButtonVariant.Primary
     }
+    val haptics = LocalTacticalHaptics.current
     com.selios.reend.components.core.ReEndButton(
-        onClick = onClick,
+        onClick = {
+            haptics.selection()
+            onClick()
+        },
         modifier = modifier,
         variant = reEndVariant,
         size = if (compact) com.selios.reend.components.core.ReEndButtonSize.Sm else com.selios.reend.components.core.ReEndButtonSize.Md,
@@ -90,8 +94,12 @@ fun OcIconButton(
     tint: Color = OcTheme.colors.iconBase,
     iconSize: Dp = 20.dp,
 ) {
+    val haptics = LocalTacticalHaptics.current
     IconButton(
-        onClick = onClick,
+        onClick = {
+            haptics.selection()
+            onClick()
+        },
         enabled = enabled,
         modifier = modifier,
         colors = IconButtonDefaults.iconButtonColors(
@@ -117,8 +125,12 @@ fun OcRoundIconButton(
 ) {
     val colors = OcTheme.colors
     Box(modifier = modifier, contentAlignment = Alignment.Center) {
+        val haptics = LocalTacticalHaptics.current
         IconButton(
-            onClick = onClick,
+            onClick = {
+                haptics.selection()
+                onClick()
+            },
             enabled = enabled,
             modifier = Modifier.size(48.dp),
             colors = IconButtonDefaults.iconButtonColors(

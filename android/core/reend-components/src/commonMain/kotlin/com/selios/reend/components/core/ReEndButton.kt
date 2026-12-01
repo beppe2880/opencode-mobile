@@ -49,6 +49,7 @@ import com.selios.reend.foundation.theme.ReEndEasing
 import com.selios.reend.foundation.theme.ReEndKeyframe
 import com.selios.reend.foundation.theme.ReEndMotionSpecs
 import com.selios.reend.foundation.theme.ReEndTheme
+import com.selios.reend.platform.LocalReEndHaptics
 import com.selios.reend.foundation.theme.reEndInfiniteFloat
 import com.selios.reend.foundation.theme.reEndTween
 
@@ -86,6 +87,7 @@ fun ReEndButton(
 ) {
     val colors = ReEndTheme.colors
     val reduceMotion = ReEndTheme.reduceMotion
+    val haptics = LocalReEndHaptics.current
     val m = metrics(size)
     val isDisabled = !enabled || loading
 
@@ -259,7 +261,10 @@ fun ReEndButton(
                     indication = null,
                     onClickLabel = if (variant == ReEndButtonVariant.Link) "Open link" else null,
                     role = Role.Button,
-                    onClick = onClick,
+                    onClick = {
+                        haptics?.selection()
+                        onClick()
+                    },
                 ),
             ),
     ) {

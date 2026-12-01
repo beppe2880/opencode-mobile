@@ -28,6 +28,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import io.github.beppe2880.opencodemobile.core.domain.PermissionDecision
 import io.github.beppe2880.opencodemobile.core.domain.PermissionRequest
+import io.github.beppe2880.opencodemobile.core.ui.components.LocalTacticalHaptics
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButtonVariant
 import io.github.beppe2880.opencodemobile.core.ui.components.OcCard
@@ -87,6 +88,7 @@ private fun ExpandedPermission(
     onReply: (PermissionDecision) -> Unit,
 ) {
     val c = OcTheme.colors
+    val haptics = LocalTacticalHaptics.current
     Column(
         Modifier.padding(start = OcSpacing.md, end = OcSpacing.md, bottom = OcSpacing.md),
         verticalArrangement = Arrangement.spacedBy(OcSpacing.sm),
@@ -122,7 +124,10 @@ private fun ExpandedPermission(
         Row(horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm)) {
             OcButton(
                 text = stringResource(Res.string.chat_permission_reject),
-                onClick = { onReply(PermissionDecision.Reject) },
+                onClick = {
+                    haptics.reject()
+                    onReply(PermissionDecision.Reject)
+                },
                 variant = OcButtonVariant.Secondary,
                 enabled = !replying,
                 compact = true,
@@ -131,7 +136,10 @@ private fun ExpandedPermission(
             if (request.canSave) {
                 OcButton(
                     text = stringResource(Res.string.chat_permission_always),
-                    onClick = { onReply(PermissionDecision.Always) },
+                    onClick = {
+                        haptics.confirm()
+                        onReply(PermissionDecision.Always)
+                    },
                     variant = OcButtonVariant.Secondary,
                     enabled = !replying,
                     compact = true,
@@ -140,7 +148,10 @@ private fun ExpandedPermission(
             }
             OcButton(
                 text = stringResource(Res.string.chat_permission_once),
-                onClick = { onReply(PermissionDecision.Once) },
+                onClick = {
+                    haptics.confirm()
+                    onReply(PermissionDecision.Once)
+                },
                 variant = OcButtonVariant.Inverse,
                 loading = replying,
                 compact = true,

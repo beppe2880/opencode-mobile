@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import io.github.beppe2880.opencodemobile.core.domain.RunningWork
 import io.github.beppe2880.opencodemobile.core.domain.Session
 import io.github.beppe2880.opencodemobile.core.domain.SessionOutcome
+import io.github.beppe2880.opencodemobile.core.ui.components.LocalTacticalHaptics
 import io.github.beppe2880.opencodemobile.core.ui.components.OcBadge
 import io.github.beppe2880.opencodemobile.core.ui.components.OcProjectAvatar
 import io.github.beppe2880.opencodemobile.core.ui.components.OcPulsingDot
@@ -103,6 +104,7 @@ internal fun SessionRow(
     markedUnread: Boolean = false,
 ) {
     val c = OcTheme.colors
+    val haptics = LocalTacticalHaptics.current
     val currentOnDelete by rememberUpdatedState(onSwipeDelete)
     // Only a settled swipe asks for confirmation (onDismiss reacts to the settled value, so a
     // drag crossing back does not cancel anything), then the row slides back: a cancelled
@@ -147,9 +149,26 @@ internal fun SessionRow(
                 .background(if ((checked && selectionMode) || (selected && !selectionMode)) c.layer02 else c.bgBase)
                 .then(
                     if (selectionMode) {
-                        Modifier.selectable(selected = checked, role = Role.Checkbox, onClick = onClick)
+                        Modifier.selectable(
+                            selected = checked,
+                            role = Role.Checkbox,
+                            onClick = {
+                                haptics.selection()
+                                onClick()
+                            },
+                        )
                     } else {
-                        Modifier.combinedClickable(onClick = onClick, onLongClick = onLongClick, onLongClickLabel = selectLabel)
+                        Modifier.combinedClickable(
+                            onClick = {
+                                haptics.selection()
+                                onClick()
+                            },
+                            onLongClick = {
+                                haptics.longPress()
+                                onLongClick()
+                            },
+                            onLongClickLabel = selectLabel,
+                        )
                     },
                 )
                 .semantics {

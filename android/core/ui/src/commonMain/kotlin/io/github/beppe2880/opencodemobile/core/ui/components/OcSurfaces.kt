@@ -34,6 +34,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -156,7 +157,8 @@ fun OcPulsingDot(color: Color, modifier: Modifier = Modifier, size: Dp = 8.dp, p
     Box(
         modifier = modifier
             .size(size)
-            .drawBehind { drawCircle(color = color, alpha = alpha) },
+            .graphicsLayer { rotationZ = 45f }
+            .drawBehind { drawRect(color = color, alpha = alpha) },
     )
 }
 

@@ -128,6 +128,6 @@ continue to use their Compose resources. The localization gate is
 |---|---|
 | ![Lime accent](screenshots/reend-settings-accent.png) | ![Effects off](screenshots/reend-settings-effects.png) |
 
-| Command palette |
-|---|
-| ![Command palette](screenshots/reend-palette.png) |
+| Command palette | Session diamonds |
+|---|---|
+| ![Command palette](screenshots/reend-palette.png) | ![Session diamonds](screenshots/reend-session-dots.png) |

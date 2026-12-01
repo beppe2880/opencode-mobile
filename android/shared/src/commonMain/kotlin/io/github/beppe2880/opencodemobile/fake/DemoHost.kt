@@ -20,13 +20,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.selios.reend.foundation.theme.ReEndAccentMode
+import com.selios.reend.platform.LocalReEndHaptics
 import io.github.beppe2880.opencodemobile.core.domain.AccentMode
 import io.github.beppe2880.opencodemobile.core.domain.EffectsLevel
 import io.github.beppe2880.opencodemobile.core.domain.SettingsArea
 import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
 import io.github.beppe2880.opencodemobile.core.ui.components.LocalEffectsLevel
+import io.github.beppe2880.opencodemobile.core.ui.components.LocalTacticalHaptics
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButtonVariant
+import io.github.beppe2880.opencodemobile.core.ui.components.rememberTacticalHaptics
 import io.github.beppe2880.opencodemobile.core.ui.platform.OcBackHandler
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
@@ -65,7 +68,12 @@ fun DemoHost(
         onDispose { onDarkThemeChange(realDarkTheme) }
     }
     KoinIsolatedContext(container) {
-        androidx.compose.runtime.CompositionLocalProvider(LocalEffectsLevel provides preferences.effectsLevel) {
+        val haptics = rememberTacticalHaptics()
+        androidx.compose.runtime.CompositionLocalProvider(
+            LocalEffectsLevel provides preferences.effectsLevel,
+            LocalTacticalHaptics provides haptics,
+            LocalReEndHaptics provides haptics,
+        ) {
             OcTheme(
                 darkTheme = dark,
                 openCodeTheme = preferences.openCodeTheme,

@@ -76,8 +76,12 @@ fun OcChip(
     trailingContentDescription: String? = null,
 ) {
     val c = OcTheme.colors
+    val haptics = LocalTacticalHaptics.current
     Surface(
-        onClick = onClick,
+        onClick = {
+            haptics.selection()
+            onClick()
+        },
         enabled = enabled,
         modifier = modifier.heightIn(min = 32.dp),
         shape = RoundedCornerShape(OcRadius.md),
@@ -132,6 +136,7 @@ fun <T> OcSegmentedControl(
     modifier: Modifier = Modifier,
 ) {
     val c = OcTheme.colors
+    val haptics = LocalTacticalHaptics.current
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -152,7 +157,14 @@ fun <T> OcSegmentedControl(
                     .then(
                         if (isSelected) Modifier.border(1.dp, c.borderBase, RoundedCornerShape(OcRadius.sm)) else Modifier,
                     )
-                    .selectable(selected = isSelected, role = Role.Tab, onClick = { onSelect(segment.value) })
+                    .selectable(
+                        selected = isSelected,
+                        role = Role.Tab,
+                        onClick = {
+                            haptics.selection()
+                            onSelect(segment.value)
+                        },
+                    )
                     .testTag(segment.testTag),
                 contentAlignment = Alignment.Center,
             ) {
@@ -252,10 +264,19 @@ fun OcSwitchRow(
     enabled: Boolean = true,
 ) {
     val c = OcTheme.colors
+    val haptics = LocalTacticalHaptics.current
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange)
+            .toggleable(
+                value = checked,
+                enabled = enabled,
+                role = Role.Switch,
+                onValueChange = {
+                    haptics.selection()
+                    onCheckedChange(it)
+                },
+            )
             .heightIn(min = 56.dp)
             .padding(horizontal = OcSpacing.lg, vertical = OcSpacing.sm),
         verticalAlignment = Alignment.CenterVertically,
@@ -339,10 +360,20 @@ fun OcListRow(
     subtitleMaxLines: Int = 1,
 ) {
     val c = OcTheme.colors
+    val haptics = LocalTacticalHaptics.current
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .then(
+                if (onClick != null) {
+                    Modifier.clickable {
+                        haptics.selection()
+                        onClick()
+                    }
+                } else {
+                    Modifier
+                },
+            )
             .heightIn(min = 56.dp)
             .padding(horizontal = OcSpacing.lg, vertical = OcSpacing.sm),
         verticalAlignment = Alignment.CenterVertically,
