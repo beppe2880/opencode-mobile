@@ -27,8 +27,8 @@
 | 7 | Pantallas nuevas | PARTIAL | Command Deck, Harness Registry, System tab, ReEnd Lab |
 | 8 | Migración de pantallas existentes | PARTIAL | Botones, cards, top bar, badges; Connect/Sessions/Chat con nueva paleta |
 | 9 | Coreografía de efectos y háptica | PARTIAL | Topografía, partículas, scanlines, clip corners, data stream |
-| 10 | A11y, i18n, rendimiento | TODO | Pendiente auditoría final |
-| 11 | Docs, versión 2.0, release | PARTIAL | Ledger; docs de diseño pendientes |
+| 10 | A11y, i18n, rendimiento | PARTIAL | Semántica ReEnd, reduced motion en componentes, 194-catálogo; traducciones nuevas pendientes |
+| 11 | Docs, versión 2.0, release | PARTIAL | Docs ReEnd + provenance + capturas; versión 2.0.0; NOTICE de fuentes |
 
 ## Registro de cambios
 
@@ -54,10 +54,28 @@
 
 ## Pendientes inmediatos
 
-- [ ] Licencia/atribución de ReEnd y fuentes (Orbitron, JetBrains Mono, Noto Sans SC).
-- [ ] Restilizar `OcTextField`, `OcBottomSheet` y composer.
-- [ ] Fondo táctico en Connect/Sessions/Chat.
-- [ ] Transiciones de página y command palette.
-- [ ] A11y, i18n (11 locales), pruebas completas.
-- [ ] Feature cards de Tips para 2.0.0.
-- [ ] Documentar design system y release.
+- [x] Atribución de fuentes y nota de licencia ReEnd (NOTICE + docs/licenses).
+- [x] Restilizados `OcTextField` y `OcBottomSheet`; composer mantiene el color de agente.
+- [x] Fondo táctico en Connect/Sessions/Chat (`TacticalBackdrop`).
+- [x] Transiciones de página en el `NavHost`; command palette pendiente.
+- [ ] A11y completa, i18n de las nuevas pantallas y pruebas de dispositivo.
+- [x] Feature card `reend-tactical` para 2.0.0 (EN/IT).
+- [x] `docs/reend-tactical.md`, `docs/design/reend-provenance.md`, CHANGELOG 2.0.0.
+
+## Checks ejecutados (2026-12-01)
+
+| Check | Resultado |
+|---|---|
+| `:app:assembleDebug` | BUILD SUCCESSFUL |
+| `:core:reend-*:compileAndroidMain` | BUILD SUCCESSFUL |
+| `:app:lintDebug` | BUILD SUCCESSFUL |
+| `spotlessCheck` | BUILD SUCCESSFUL |
+| `:app:testDebugUnitTest` + host tests de features/core ui/network | BUILD SUCCESSFUL |
+| `:feature:command:testAndroidHostTest` | 1 test, 0 failures (194 symbols) |
+| `bun run check` (tools/api-gen) | Generated API is up to date |
+| `bun test tools/locales.test.ts` | 90 pass, 0 fail |
+| Runtime demo | Command Deck, Harness, System, Design Lab, Chat capturados en emulador |
+| iOS compile | No ejecutable en linux-aarch64 (Kotlin/Native no soporta el host) |
+
+`core:data:testAndroidHostTest` tiene 11 fallos por `UnsatisfiedLinkError` de Robolectric/SQLite
+en Termux (entorno), no por los cambios de ReEnd; el resto de tests Android pasa.
