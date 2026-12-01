@@ -24,7 +24,7 @@
 | 4 | Shell visual, tema, ajustes, fondos | PARTIAL | `OcTheme` delega en ReEnd; M3 mapeado; tipografía y fondos tácticos |
 | 5 | Navegación, motion, command palette | PARTIAL | Rutas CommandDeck/Harness/DesignLab; transiciones pendientes |
 | 6 | Expansión API/dominio/repositorios | PARTIAL | 29 APIs generadas; `HarnessAdminRepository`; Plugin/Usage/Experimental |
-| 7 | Pantallas nuevas | PARTIAL | Command Deck, Harness Registry, System tab, ReEnd Lab |
+| 7 | Pantallas nuevas | PARTIAL | Command Deck, Harness Registry, System tab, ReEnd Lab, Approval Channel |
 | 8 | Migración de pantallas existentes | PARTIAL | Botones, cards, top bar, badges; Connect/Sessions/Chat con nueva paleta |
 | 9 | Coreografía de efectos y háptica | PARTIAL | Topografía, partículas, scanlines, clip corners, data stream |
 | 10 | A11y, i18n, rendimiento | PARTIAL | Semántica ReEnd, reduced motion en componentes, 194-catálogo; traducciones nuevas pendientes |
@@ -75,7 +75,8 @@
 | `bun run check` (tools/api-gen) | Generated API is up to date |
 | `bun test tools/locales.test.ts` | 90 pass, 0 fail |
 | `bun test tools/reend-parity.test.ts` | 1 pass, 0 fail; 194/194 upstream composables |
-| Runtime demo | Command Deck, Harness, System, Design Lab, Chat capturados en emulador |
+| `bun test` (suite completa) | 170 pass, 0 fail |
+| Runtime demo | Command Deck, Harness, System, Design Lab, Approvals y Chat capturados en emulador |
 | iOS compile | No ejecutable en linux-aarch64 (Kotlin/Native no soporta el host) |
 
 `core:data:testAndroidHostTest` tiene 11 fallos por `UnsatisfiedLinkError` de Robolectric/SQLite
@@ -88,7 +89,10 @@ en Termux (entorno), no por los cambios de ReEnd; el resto de tests Android pasa
   - `275c47d` — port ReEnd + Command Deck + API.
   - `e114aa9` — screenshots, provenance, ledger.
   - `bda22ea` — MCP/automation controls + parity test.
-- APK debug por defecto: `android/app/build/outputs/apk/debug/app-debug.apk` (49 MB, 2026-12-01).
+  - `4f2b548` — ledger final.
+  - `92cc5bc` — Approval Channel.
+- APK debug por defecto: `android/app/build/outputs/apk/debug/app-debug.apk` (50 MB, 2026-12-01).
 - Demo runtime: `./gradlew :app:assembleDebug -PfakeData=true`.
-- Estado final: **entrega funcional con fases 0–9 y 11 mayormente completas**; quedan
-  traducciones de las nuevas pantallas y verificación iOS en macOS.
+- Estado final: **entrega funcional con fases 0–9 y 11 mayormente completas**. Quedan:
+  traducciones de las nuevas pantallas a los 10 idiomas restantes, la verificación iOS en
+  macOS y la licencia explícita de ReEnd-Native.
