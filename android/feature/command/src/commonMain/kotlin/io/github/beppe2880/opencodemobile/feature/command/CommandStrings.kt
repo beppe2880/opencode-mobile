@@ -41,41 +41,64 @@ import io.github.beppe2880.opencodemobile.feature.command.resources.command_trac
 import io.github.beppe2880.opencodemobile.feature.command.resources.command_untitled
 import io.github.beppe2880.opencodemobile.feature.command.resources.command_uplink
 import io.github.beppe2880.opencodemobile.feature.command.resources.command_usage
+import io.github.beppe2880.opencodemobile.feature.command.resources.harness_activate
+import io.github.beppe2880.opencodemobile.feature.command.resources.harness_add
 import io.github.beppe2880.opencodemobile.feature.command.resources.harness_agents_panel
 import io.github.beppe2880.opencodemobile.feature.command.resources.harness_artifacts
 import io.github.beppe2880.opencodemobile.feature.command.resources.harness_automations
 import io.github.beppe2880.opencodemobile.feature.command.resources.harness_budget
+import io.github.beppe2880.opencodemobile.feature.command.resources.harness_check
 import io.github.beppe2880.opencodemobile.feature.command.resources.harness_commands_panel
 import io.github.beppe2880.opencodemobile.feature.command.resources.harness_connect
+import io.github.beppe2880.opencodemobile.feature.command.resources.harness_credential_create
+import io.github.beppe2880.opencodemobile.feature.command.resources.harness_credential_integration
+import io.github.beppe2880.opencodemobile.feature.command.resources.harness_credential_key
+import io.github.beppe2880.opencodemobile.feature.command.resources.harness_credential_label
+import io.github.beppe2880.opencodemobile.feature.command.resources.harness_credentials_panel
 import io.github.beppe2880.opencodemobile.feature.command.resources.harness_disconnect
 import io.github.beppe2880.opencodemobile.feature.command.resources.harness_hostname
 import io.github.beppe2880.opencodemobile.feature.command.resources.harness_jobs
 import io.github.beppe2880.opencodemobile.feature.command.resources.harness_limits_unavailable
+import io.github.beppe2880.opencodemobile.feature.command.resources.harness_mcp_add_local
+import io.github.beppe2880.opencodemobile.feature.command.resources.harness_mcp_add_remote
+import io.github.beppe2880.opencodemobile.feature.command.resources.harness_mcp_command
+import io.github.beppe2880.opencodemobile.feature.command.resources.harness_mcp_name
 import io.github.beppe2880.opencodemobile.feature.command.resources.harness_mcp_panel
+import io.github.beppe2880.opencodemobile.feature.command.resources.harness_mcp_url
+import io.github.beppe2880.opencodemobile.feature.command.resources.harness_model_config
 import io.github.beppe2880.opencodemobile.feature.command.resources.harness_models_panel
 import io.github.beppe2880.opencodemobile.feature.command.resources.harness_monthly
+import io.github.beppe2880.opencodemobile.feature.command.resources.harness_no_credentials
 import io.github.beppe2880.opencodemobile.feature.command.resources.harness_no_location
 import io.github.beppe2880.opencodemobile.feature.command.resources.harness_no_plugins
+import io.github.beppe2880.opencodemobile.feature.command.resources.harness_no_skills
 import io.github.beppe2880.opencodemobile.feature.command.resources.harness_open_lab
 import io.github.beppe2880.opencodemobile.feature.command.resources.harness_overline
 import io.github.beppe2880.opencodemobile.feature.command.resources.harness_pause
 import io.github.beppe2880.opencodemobile.feature.command.resources.harness_persistent_pty
 import io.github.beppe2880.opencodemobile.feature.command.resources.harness_pid
 import io.github.beppe2880.opencodemobile.feature.command.resources.harness_plugins
+import io.github.beppe2880.opencodemobile.feature.command.resources.harness_plugins_panel
 import io.github.beppe2880.opencodemobile.feature.command.resources.harness_registry
+import io.github.beppe2880.opencodemobile.feature.command.resources.harness_remove
 import io.github.beppe2880.opencodemobile.feature.command.resources.harness_resume
 import io.github.beppe2880.opencodemobile.feature.command.resources.harness_rolling
 import io.github.beppe2880.opencodemobile.feature.command.resources.harness_scan
 import io.github.beppe2880.opencodemobile.feature.command.resources.harness_server
+import io.github.beppe2880.opencodemobile.feature.command.resources.harness_skills_panel
 import io.github.beppe2880.opencodemobile.feature.command.resources.harness_stat_agents
 import io.github.beppe2880.opencodemobile.feature.command.resources.harness_stat_mcp
 import io.github.beppe2880.opencodemobile.feature.command.resources.harness_stat_models
 import io.github.beppe2880.opencodemobile.feature.command.resources.harness_tab_agents
 import io.github.beppe2880.opencodemobile.feature.command.resources.harness_tab_commands
+import io.github.beppe2880.opencodemobile.feature.command.resources.harness_tab_credentials
 import io.github.beppe2880.opencodemobile.feature.command.resources.harness_tab_mcp
 import io.github.beppe2880.opencodemobile.feature.command.resources.harness_tab_models
+import io.github.beppe2880.opencodemobile.feature.command.resources.harness_tab_plugins
+import io.github.beppe2880.opencodemobile.feature.command.resources.harness_tab_skills
 import io.github.beppe2880.opencodemobile.feature.command.resources.harness_tab_system
 import io.github.beppe2880.opencodemobile.feature.command.resources.harness_title
+import io.github.beppe2880.opencodemobile.feature.command.resources.harness_update
 import io.github.beppe2880.opencodemobile.feature.command.resources.harness_url
 import io.github.beppe2880.opencodemobile.feature.command.resources.harness_usage_limits
 import io.github.beppe2880.opencodemobile.feature.command.resources.harness_version
@@ -194,4 +217,27 @@ internal object CommandStrings {
     val labReady = Res.string.lab_ready
     val labOnline = Res.string.lab_online
     val labCaution = Res.string.lab_caution
+    val harnessTabSkills = Res.string.harness_tab_skills
+    val harnessTabCredentials = Res.string.harness_tab_credentials
+    val harnessTabPlugins = Res.string.harness_tab_plugins
+    val harnessSkillsPanel = Res.string.harness_skills_panel
+    val harnessCredentialsPanel = Res.string.harness_credentials_panel
+    val harnessPluginsPanel = Res.string.harness_plugins_panel
+    val harnessMcpAddLocal = Res.string.harness_mcp_add_local
+    val harnessMcpAddRemote = Res.string.harness_mcp_add_remote
+    val harnessMcpName = Res.string.harness_mcp_name
+    val harnessMcpCommand = Res.string.harness_mcp_command
+    val harnessMcpUrl = Res.string.harness_mcp_url
+    val harnessAdd = Res.string.harness_add
+    val harnessRemove = Res.string.harness_remove
+    val harnessCheck = Res.string.harness_check
+    val harnessUpdate = Res.string.harness_update
+    val harnessNoSkills = Res.string.harness_no_skills
+    val harnessNoCredentials = Res.string.harness_no_credentials
+    val harnessCredentialIntegration = Res.string.harness_credential_integration
+    val harnessCredentialKey = Res.string.harness_credential_key
+    val harnessCredentialLabel = Res.string.harness_credential_label
+    val harnessCredentialCreate = Res.string.harness_credential_create
+    val harnessActivate = Res.string.harness_activate
+    val harnessModelConfig = Res.string.harness_model_config
 }

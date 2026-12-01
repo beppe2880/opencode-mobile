@@ -98,4 +98,28 @@
     <string name="command_new_operation">Nuova operazione</string>
     <string name="command_settings">Impostazioni</string>
     <string name="command_palette_placeholder">Digita un comando o cerca…</string>
+
+    <string name="harness_tab_skills">SKILL</string>
+    <string name="harness_tab_credentials">CHIAVI</string>
+    <string name="harness_tab_plugins">PLUGIN</string>
+    <string name="harness_skills_panel">SKILL / %1$d</string>
+    <string name="harness_credentials_panel">CREDENZIALI / %1$d</string>
+    <string name="harness_plugins_panel">PLUGIN / %1$d</string>
+    <string name="harness_mcp_add_local">AGGIUNGI LOCALE</string>
+    <string name="harness_mcp_add_remote">AGGIUNGI REMOTO</string>
+    <string name="harness_mcp_name">nome</string>
+    <string name="harness_mcp_command">comando, es. npx -y server</string>
+    <string name="harness_mcp_url">https://host/mcp</string>
+    <string name="harness_add">AGGIUNGI</string>
+    <string name="harness_remove">RIMUOVI</string>
+    <string name="harness_check">VERIFICA</string>
+    <string name="harness_update">AGGIORNA</string>
+    <string name="harness_no_skills">Nessuna skill trovata.</string>
+    <string name="harness_no_credentials">Nessuna credenziale salvata.</string>
+    <string name="harness_credential_integration">id integrazione</string>
+    <string name="harness_credential_key">chiave api</string>
+    <string name="harness_credential_label">etichetta (opzionale)</string>
+    <string name="harness_credential_create">SALVA CHIAVE</string>
+    <string name="harness_activate">ATTIVA</string>
+    <string name="harness_model_config">CONFIG MODELLI</string>
 </resources>

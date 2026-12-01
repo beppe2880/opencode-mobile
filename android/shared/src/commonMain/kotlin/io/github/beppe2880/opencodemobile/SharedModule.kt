@@ -43,7 +43,7 @@ fun sharedModule(appInfo: AppInfo): Module = module {
     viewModel { ApprovalsViewModel(get(), get(), get()) }
     viewModel { params -> OperationBriefViewModel(params.get(), get(), get(), get()) }
     viewModel { WorkspaceViewModel(get()) }
-    viewModel { HarnessViewModel(get(), get(), get(), get(), get()) }
+    viewModel { HarnessViewModel(get(), get(), get(), get(), get(), get(), get(), get()) }
     viewModel { ConnectViewModel(get(), get()) }
     viewModel { SessionsViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), mutes = get(), unreadStore = get()) }
     // Kept across chats for the whole app run.
