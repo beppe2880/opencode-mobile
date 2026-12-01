@@ -18,6 +18,7 @@ import io.github.beppe2880.opencodemobile.core.data.files.RemoteFileRepository
 import io.github.beppe2880.opencodemobile.core.data.integration.BrowserOAuth
 import io.github.beppe2880.opencodemobile.core.data.integration.RemoteIntegrationRepository
 import io.github.beppe2880.opencodemobile.core.data.mcp.RemoteMcpRepository
+import io.github.beppe2880.opencodemobile.core.data.server.LocalNetworks
 import io.github.beppe2880.opencodemobile.core.data.server.ServerRoutes
 import io.github.beppe2880.opencodemobile.core.data.server.StoredServerRepository
 import io.github.beppe2880.opencodemobile.core.data.session.PreferencesMutedSessionRepository
@@ -102,6 +103,7 @@ val dataModule = module {
             store = get(),
             factory = get(),
             scope = get(AppScope),
+            localNetworks = getOrNull() ?: LocalNetworks.Unknown,
             onRemoved = { serverId ->
                 messages.clearServer(serverId)
                 lists.clearServer(serverId)

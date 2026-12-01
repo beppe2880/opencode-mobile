@@ -3,7 +3,8 @@ package io.github.beppe2880.opencodemobile.core.domain
 /**
  * A saved OpenCode server. [secret] is either the server password or a paired session token.
  * [baseUrl] is the address in use; [addresses] are every address the server reported (LAN, VPN,
- * OpenTunnel), among which the app picks the route automatically.
+ * OpenTunnel), among which the app picks the route automatically; [networkRoutes] remembers
+ * the address that worked on each network the phone was on.
  */
 data class ServerProfile(
     val id: String,
@@ -14,6 +15,7 @@ data class ServerProfile(
     val credential: CredentialKind,
     val addedAt: Long,
     val addresses: List<String> = emptyList(),
+    val networkRoutes: Map<String, String> = emptyMap(),
 ) {
     /** How the server is reached; null unless it also has an OpenTunnel address to switch to. */
     val route: ServerRoute?

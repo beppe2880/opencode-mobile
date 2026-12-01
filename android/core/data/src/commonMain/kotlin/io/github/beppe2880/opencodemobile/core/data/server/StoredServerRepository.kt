@@ -40,8 +40,10 @@ import kotlin.uuid.Uuid
  * The store is read on [ioDispatcher] in [scope] (it may touch the Keystore); [loaded] turns true
  * when done and changes wait for it.
  *
- * Each server keeps every address it reports in `/api/info`; [reroute] moves it to a direct
- * address when one answers within [routeProbeTimeoutMillis], otherwise to its OpenTunnel relay.
+ * Each server keeps every address it reports in `/api/info`. [reroute] probes them all at once
+ * and moves the server to a direct address answering within [directGraceMillis], otherwise to its
+ * OpenTunnel relay as soon as it answers. Addresses on networks the phone is not on (per
+ * [localNetworks]) are skipped, and the route that worked is remembered for each network.
  */
 internal class StoredServerRepository(
     private val store: ServerStore,
@@ -52,7 +54,9 @@ internal class StoredServerRepository(
     private val newId: () -> String = { Uuid.random().toString() },
     /** Drops data kept for a removed server, such as cached transcripts. */
     private val onRemoved: suspend (serverId: String) -> Unit = {},
+    private val localNetworks: LocalNetworks = LocalNetworks.Unknown,
     private val routeProbeTimeoutMillis: Long = ROUTE_PROBE_TIMEOUT_MILLIS,
+    private val directGraceMillis: Long = DIRECT_GRACE_MILLIS,
     private val isRelay: (String) -> Boolean = ServerAddresses::isTunnel,
 ) : ServerRepository, ServerRoutes {
 
@@ -128,18 +132,20 @@ internal class StoredServerRepository(
     override suspend fun reroute(serverId: String): Boolean = routeMutex.withLock {
         _loaded.first { it }
         val server = stored.profiles.firstOrNull { it.id == serverId } ?: return false
-        val candidates = (listOf(server.baseUrl) + server.addresses).distinct()
-        if (candidates.size < 2) return false
-        val best = bestRoute(server.baseUrl, candidates, BasicCredentials(server.username, server.secret))
-        if (best == null || best == server.baseUrl) return false
+        val subnets = localNetworks.subnets()
+        val network = networkKey(subnets)
+        val candidates = (listOf(server.baseUrl) + server.addresses).distinct().filter { isRelay(it) || worthProbing(it, subnets) }
+        if (candidates.isEmpty() || candidates == listOf(server.baseUrl)) return false
+        val remembered = network?.let { server.networkRoutes[it] }?.takeIf { it in candidates }
+        val best = bestRoute(remembered ?: server.baseUrl, candidates, BasicCredentials(server.username, server.secret)) ?: return false
         var changed = false
         update { current ->
             current.copy(
                 profiles = current.profiles.map { profile ->
                     // Skip if the server was edited or re-paired meanwhile.
                     if (profile.id != serverId || profile.baseUrl != server.baseUrl || profile.secret != server.secret) return@map profile
-                    changed = true
-                    profile.copy(baseUrl = best)
+                    changed = best != profile.baseUrl
+                    profile.copy(baseUrl = best, networkRoutes = network?.let { remember(profile.networkRoutes, it, best) } ?: profile.networkRoutes)
                 },
             )
         }
@@ -163,24 +169,29 @@ internal class StoredServerRepository(
     }
 
     /**
-     * The current address while it is direct and answers; otherwise the first direct address to
-     * answer, then the relay. Null when none answers: the current address stays.
+     * Probes every address at once. Within [directGraceMillis] a direct address wins, [preferred]
+     * (the route remembered for this network, else the current one) first; then the relay as soon
+     * as it answers, then a slower direct address.
+     * Null when none answers: the current address stays.
      */
-    private suspend fun bestRoute(current: String, candidates: List<String>, credentials: BasicCredentials): String? {
-        if (!isRelay(current) && answers(current, credentials)) return current
-        val relays = candidates.filter(isRelay)
-        val direct = candidates.filterNot { isRelay(it) || it == current }
-        return coroutineScope {
-            val relay = async { firstAnswering(relays, credentials) }
-            val chosen = firstAnswering(direct, credentials) ?: relay.await()
-            relay.cancel()
-            chosen
-        }
+    private suspend fun bestRoute(preferred: String, candidates: List<String>, credentials: BasicCredentials): String? = coroutineScope {
+        val direct = candidates.filterNot(isRelay)
+        val relay = async { firstAnswering(candidates.filter(isRelay), credentials) }
+        val others = async { firstAnswering(direct - preferred, credentials) }
+        val usual = async { preferred in direct && answers(preferred, credentials) }
+        val firstDirect: suspend () -> String? = { if (usual.await()) preferred else others.await() }
+        val chosen = withTimeoutOrNull(directGraceMillis) { firstDirect() } ?: relay.await() ?: firstDirect()
+        listOf(relay, others, usual).forEach { it.cancel() }
+        chosen
     }
 
     private suspend fun firstAnswering(urls: List<String>, credentials: BasicCredentials): String? = channelFlow {
         urls.forEach { url -> launch { if (answers(url, credentials)) send(url) } }
     }.firstOrNull()
+
+    /** [routes] with [network] mapped to [url], keeping the most recent [MAX_NETWORKS] networks. */
+    private fun remember(routes: Map<String, String>, network: String, url: String): Map<String, String> =
+        (routes - network + (network to url)).entries.toList().takeLast(MAX_NETWORKS).associate { it.key to it.value }
 
     /** Whether the same server answers on [url] with these credentials in time. */
     private suspend fun answers(url: String, credentials: BasicCredentials): Boolean = withTimeoutOrNull(routeProbeTimeoutMillis) {
@@ -264,5 +275,7 @@ internal class StoredServerRepository(
 
     private companion object {
         const val ROUTE_PROBE_TIMEOUT_MILLIS = 3_000L
+        const val DIRECT_GRACE_MILLIS = 1_000L
+        const val MAX_NETWORKS = 8
     }
 }

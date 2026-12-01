@@ -18,6 +18,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import java.util.concurrent.TimeUnit
 
 class ServerRoutesTest {
 
@@ -44,14 +45,18 @@ class ServerRoutesTest {
         relay.shutdown()
     }
 
-    private fun repository() = StoredServerRepository(
+    private fun repository(networks: LocalNetworks = LocalNetworks.Unknown, graceMillis: Long = 1_000) = StoredServerRepository(
         store,
         OpenCodeClientFactory(),
         Dispatchers.Unconfined,
         newId = { "new-id" },
+        localNetworks = networks,
         routeProbeTimeoutMillis = 2_000,
+        directGraceMillis = graceMillis,
         isRelay = { it == relayUrl },
     )
+
+    private val home = LocalNetworks { listOf(LocalSubnet.of(byteArrayOf(192.toByte(), 168.toByte(), 1, 20), 24)) }
 
     private fun saved(baseUrl: String, vararg addresses: String) {
         store.stored = StoredServers(listOf(profile("s1", baseUrl).copy(addresses = addresses.toList())), activeId = "s1")
@@ -94,8 +99,10 @@ class ServerRoutesTest {
     fun `keeps a direct address that answers`() = runBlocking {
         saved(directUrl, directUrl, relayUrl)
 
-        assertFalse(repository().reroute("s1"))
-        assertEquals(0, relay.requestCount)
+        val repository = repository()
+
+        assertFalse(repository.reroute("s1"))
+        assertEquals(directUrl, repository.activeServer.value?.baseUrl)
     }
 
     @Test
@@ -140,6 +147,57 @@ class ServerRoutesTest {
         assertEquals("s1", profile.id)
         assertEquals(relayUrl, profile.baseUrl)
         assertEquals(1, store.stored.profiles.size)
+    }
+
+    @Test
+    fun `skips private addresses of networks the phone is not on`() = runBlocking {
+        // Unroutable: a probe would wait for the whole timeout.
+        val elsewhere = "http://10.255.255.1:4096"
+        saved(elsewhere, elsewhere, relayUrl)
+        val repository = repository(networks = home)
+
+        val elapsed = kotlin.system.measureTimeMillis { assertTrue(repository.reroute("s1")) }
+
+        assertEquals(relayUrl, repository.activeServer.value?.baseUrl)
+        assertTrue("took $elapsed ms", elapsed < 1_000)
+    }
+
+    @Test
+    fun `remembers the route that worked on each network`() = runBlocking {
+        // On mobile data only loopback (here the test server) and the relay are worth probing.
+        saved(relayUrl, directUrl, relayUrl)
+        val repository = repository(networks = LocalNetworks { emptyList() })
+
+        repository.reroute("s1")
+
+        assertEquals(mapOf("mobile" to directUrl), repository.activeServer.value?.networkRoutes)
+    }
+
+    @Test
+    fun `a direct address slower than the grace period loses to the relay`() = runBlocking {
+        direct.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest) = InfoDispatcher.dispatch(request).setHeadersDelay(800, TimeUnit.MILLISECONDS)
+        }
+        saved(down, down, directUrl, relayUrl)
+        val repository = repository(graceMillis = 200)
+
+        assertTrue(repository.reroute("s1"))
+
+        assertEquals(relayUrl, repository.activeServer.value?.baseUrl)
+    }
+
+    @Test
+    fun `addresses worth probing from the phone's networks`() {
+        val subnets = home.subnets()
+        assertTrue(worthProbing("http://192.168.1.7:4096", subnets))
+        assertFalse(worthProbing("http://192.168.80.1:4096", subnets))
+        assertFalse(worthProbing("http://172.17.0.1:4096", subnets))
+        assertTrue(worthProbing("http://100.98.210.125:4096", subnets))
+        assertTrue(worthProbing("http://127.0.0.1:4096", subnets))
+        assertTrue(worthProbing("http://desktop.local:4096", subnets))
+        assertTrue(worthProbing("http://192.168.80.1:4096", null))
+        assertFalse(worthProbing("http://192.168.1.7:4096", emptyList()))
+        assertEquals("192.168.1.0/24", networkKey(subnets))
     }
 
     @Test
