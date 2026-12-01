@@ -296,6 +296,9 @@
     <string name="github_star_banner_sub">Uma estrela no GitHub ajuda outras pessoas a encontrá-lo.</string>
     <string name="github_star_star">Estrela</string>
     <string name="github_star_banner_dismiss">Não mostrar novamente</string>
+    <string name="remote_access_banner_title">Acesse seu servidor de qualquer lugar</string>
+    <string name="remote_access_banner_body">Não é mais preciso VPN nem Tailscale. Execute %1$s uma vez no seu computador: o app descobre o novo endereço sozinho e alterna entre sua rede e um endereço OpenTunnel criptografado.</string>
+    <string name="remote_access_banner_dismiss">Fechar</string>
     <string name="github_star_title">Gostando do app?</string>
     <string name="github_star_body">É gratuito e de código aberto. Uma estrela no GitHub ajuda outras pessoas a encontrá-lo.</string>
     <string name="github_star_button">Dar estrela no GitHub</string>

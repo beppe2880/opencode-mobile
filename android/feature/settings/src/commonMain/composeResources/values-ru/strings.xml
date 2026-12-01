@@ -302,6 +302,9 @@
     <string name="github_star_banner_sub">Звезда на GitHub помогает другим людям его найти.</string>
     <string name="github_star_star">Звезда</string>
     <string name="github_star_banner_dismiss">Больше не показывать</string>
+    <string name="remote_access_banner_title">Подключайтесь к серверу откуда угодно</string>
+    <string name="remote_access_banner_body">VPN и Tailscale больше не нужны. Выполните %1$s один раз на компьютере: приложение само узнает новый адрес и переключается между вашей сетью и зашифрованным адресом OpenTunnel.</string>
+    <string name="remote_access_banner_dismiss">Закрыть</string>
     <string name="github_star_title">Нравится приложение?</string>
     <string name="github_star_body">Оно бесплатное и с открытым исходным кодом. Звезда на GitHub помогает другим людям его найти.</string>
     <string name="github_star_button">Поставить звезду на GitHub</string>

@@ -293,6 +293,9 @@
     <string name="github_star_banner_sub">GitHubでスターを付けると、他の人が見つけやすくなります。</string>
     <string name="github_star_star">スター</string>
     <string name="github_star_banner_dismiss">今後表示しない</string>
+    <string name="remote_access_banner_title">どこからでもサーバーに接続</string>
+    <string name="remote_access_banner_body">VPN や Tailscale はもう必要ありません。パソコンで %1$s を一度実行してください。アプリは新しいアドレスを自動で取得し、ご自宅のネットワークと暗号化された OpenTunnel アドレスを自動で切り替えます。</string>
+    <string name="remote_access_banner_dismiss">閉じる</string>
     <string name="github_star_title">アプリはお気に入りですか？</string>
     <string name="github_star_body">無料のオープンソースです。GitHubでスターを付けると、他の人が見つけやすくなります。</string>
     <string name="github_star_button">GitHubでスターを付ける</string>

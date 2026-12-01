@@ -293,6 +293,9 @@
     <string name="github_star_banner_sub">在 GitHub 上点星能帮助更多人找到它。</string>
     <string name="github_star_star">点星</string>
     <string name="github_star_banner_dismiss">不再显示</string>
+    <string name="remote_access_banner_title">在任何地方访问你的服务器</string>
+    <string name="remote_access_banner_body">不再需要 VPN 或 Tailscale。在电脑上运行一次 %1$s：应用会自动获取新地址，并在你的网络和加密的 OpenTunnel 地址之间切换。</string>
+    <string name="remote_access_banner_dismiss">关闭</string>
     <string name="github_star_title">喜欢这个应用吗？</string>
     <string name="github_star_body">它免费且开源。在 GitHub 上点星，能帮助更多人找到它。</string>
     <string name="github_star_button">在 GitHub 上点星</string>

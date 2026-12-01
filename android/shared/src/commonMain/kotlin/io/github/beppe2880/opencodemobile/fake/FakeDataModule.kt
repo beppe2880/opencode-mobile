@@ -51,6 +51,7 @@ import io.github.beppe2880.opencodemobile.core.domain.PromptDelivery
 import io.github.beppe2880.opencodemobile.core.domain.QueuedPrompt
 import io.github.beppe2880.opencodemobile.core.domain.RECENT_FOLDERS
 import io.github.beppe2880.opencodemobile.core.domain.RecentModelRepository
+import io.github.beppe2880.opencodemobile.core.domain.RemoteAccessNoticeRepository
 import io.github.beppe2880.opencodemobile.core.domain.ServerDiscovery
 import io.github.beppe2880.opencodemobile.core.domain.ServerEvent
 import io.github.beppe2880.opencodemobile.core.domain.ServerInfo
@@ -167,6 +168,14 @@ val fakeDataModule = module {
                 current.value = GitHubStarState(GitHubStarChoice.Starred)
             }
             override suspend fun dismissBanner() = Unit
+        }
+    }
+    // The demo has no history before remote access: the notice never shows.
+    single<RemoteAccessNoticeRepository> {
+        object : RemoteAccessNoticeRepository {
+            override val visible: StateFlow<Boolean> = MutableStateFlow(false)
+            override suspend fun check() = Unit
+            override suspend fun dismiss() = Unit
         }
     }
     single<McpRepository> {
