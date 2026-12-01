@@ -28,4 +28,12 @@ class ServerProfilesCodecTest {
         val raw = """[{"id":"1","name":"n","baseUrl":"http://h:4096","username":"opencode","secret":"s","credential":"Biometric","addedAt":1}]"""
         assertEquals(emptyList<ServerProfile>(), ServerProfilesCodec.decode(raw))
     }
+
+    @Test
+    fun `profiles saved before route switching decode without addresses`() {
+        val raw = """[{"id":"1","name":"n","baseUrl":"http://h:4096","username":"opencode","secret":"s","credential":"Password","addedAt":1}]"""
+        val profile = ServerProfilesCodec.decode(raw).single()
+        assertEquals(emptyList<String>(), profile.addresses)
+        assertEquals(emptyMap<String, String>(), profile.networkRoutes)
+    }
 }

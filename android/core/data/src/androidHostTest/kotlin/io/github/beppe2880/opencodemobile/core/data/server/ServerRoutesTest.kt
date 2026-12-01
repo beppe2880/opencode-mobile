@@ -166,11 +166,44 @@ class ServerRoutesTest {
     fun `remembers the route that worked on each network`() = runBlocking {
         // On mobile data only loopback (here the test server) and the relay are worth probing.
         saved(relayUrl, directUrl, relayUrl)
-        val repository = repository(networks = LocalNetworks { emptyList() })
+        val repository = repository(networks = home)
 
         repository.reroute("s1")
 
-        assertEquals(mapOf("mobile" to directUrl), repository.activeServer.value?.networkRoutes)
+        assertEquals(mapOf("192.168.1.0/24" to directUrl), repository.activeServer.value?.networkRoutes)
+    }
+
+    @Test
+    fun `on mobile data plain HTTP addresses are not probed`() = runBlocking {
+        saved(relayUrl, directUrl, relayUrl)
+
+        assertFalse(repository(networks = LocalNetworks { emptyList() }).reroute("s1"))
+        assertEquals(0, direct.requestCount)
+    }
+
+    @Test
+    fun `a slow but working direct address is kept`() = runBlocking {
+        direct.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest) = InfoDispatcher.dispatch(request).setHeadersDelay(800, TimeUnit.MILLISECONDS)
+        }
+        saved(directUrl, directUrl, relayUrl)
+        val repository = repository(graceMillis = 200)
+
+        assertFalse(repository.reroute("s1"))
+        assertEquals(directUrl, repository.activeServer.value?.baseUrl)
+    }
+
+    @Test
+    fun `a failing save keeps the address instead of throwing`() = runBlocking {
+        saved(down, down, relayUrl)
+        val failing = object : ServerStore {
+            override fun load() = store.stored
+            override fun save(servers: StoredServers) = throw IllegalStateException("keystore unavailable")
+        }
+        val repository = StoredServerRepository(failing, OpenCodeClientFactory(), Dispatchers.Unconfined, isRelay = { it == relayUrl })
+
+        assertFalse(repository.reroute("s1"))
+        assertEquals(down, repository.activeServer.value?.baseUrl)
     }
 
     @Test
@@ -194,6 +227,13 @@ class ServerRoutesTest {
         assertFalse(worthProbing("http://172.17.0.1:4096", subnets))
         assertTrue(worthProbing("http://100.98.210.125:4096", subnets))
         assertTrue(worthProbing("http://127.0.0.1:4096", subnets))
+        assertFalse(worthProbing("http://100.98.210.125:4096", emptyList()))
+        assertTrue(worthProbing("https://abc.xyz1.opentunnel.xyz", emptyList()))
+        val wide = LocalSubnet.of(byteArrayOf(200.toByte(), 168.toByte(), 1, 5), 0)
+        assertTrue(wide.contains(LocalSubnet.parseIpv4("8.8.8.8")!!))
+        val single = LocalSubnet.of(byteArrayOf(200.toByte(), 168.toByte(), 1, 5), 32)
+        assertTrue(single.contains(LocalSubnet.parseIpv4("200.168.1.5")!!))
+        assertFalse(single.contains(LocalSubnet.parseIpv4("200.168.1.6")!!))
         assertTrue(worthProbing("http://desktop.local:4096", subnets))
         assertTrue(worthProbing("http://192.168.80.1:4096", null))
         assertFalse(worthProbing("http://192.168.1.7:4096", emptyList()))

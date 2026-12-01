@@ -39,10 +39,13 @@ internal fun interface LocalNetworks {
  * Whether a direct address may answer from the networks the phone is on: one of its local
  * subnets, a VPN range (Tailscale), loopback (an emulator through `adb reverse`) or a hostname.
  * Other private addresses belong to networks the phone is not on, such as the server's Docker
- * bridges or a home LAN while away; probing them only adds waiting. Unknown networks allow all.
+ * bridges or a home LAN while away; probing them only adds waiting. Without Wi-Fi or Ethernet,
+ * plain HTTP is never probed: the password would cross networks the user does not control.
+ * Unknown networks allow all.
  */
 internal fun worthProbing(url: String, subnets: List<LocalSubnet>?): Boolean {
     if (subnets == null) return true
+    if (subnets.isEmpty() && url.startsWith("http://", ignoreCase = true)) return false
     val authority = url.substringAfter("://").substringBefore('/')
     if (authority.startsWith("[")) {
         val host = authority.substring(1, authority.indexOf(']').coerceAtLeast(1)).lowercase()

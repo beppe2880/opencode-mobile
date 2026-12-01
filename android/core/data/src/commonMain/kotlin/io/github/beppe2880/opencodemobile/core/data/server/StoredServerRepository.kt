@@ -19,6 +19,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -32,6 +33,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.concurrent.Volatile
 import kotlin.uuid.Uuid
 
 /**
@@ -62,6 +64,8 @@ internal class StoredServerRepository(
 
     private val mutex = Mutex()
     private val routeMutex = Mutex()
+
+    @Volatile
     private var stored = StoredServers()
 
     private val _servers = MutableStateFlow(emptyList<ServerProfile>())
@@ -130,6 +134,17 @@ internal class StoredServerRepository(
     override fun parseConnectTarget(raw: String): ConnectTarget? = ConnectLinkParser.parse(raw)
 
     override suspend fun reroute(serverId: String): Boolean = routeMutex.withLock {
+        try {
+            rerouteLocked(serverId)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            // Best effort, like refresh: a failed probe or save keeps the current address.
+            false
+        }
+    }
+
+    private suspend fun rerouteLocked(serverId: String): Boolean {
         _loaded.first { it }
         val server = stored.profiles.firstOrNull { it.id == serverId } ?: return false
         val subnets = localNetworks.subnets()
@@ -137,7 +152,8 @@ internal class StoredServerRepository(
         val candidates = (listOf(server.baseUrl) + server.addresses).distinct().filter { isRelay(it) || worthProbing(it, subnets) }
         if (candidates.isEmpty() || candidates == listOf(server.baseUrl)) return false
         val remembered = network?.let { server.networkRoutes[it] }?.takeIf { it in candidates }
-        val best = bestRoute(remembered ?: server.baseUrl, candidates, BasicCredentials(server.username, server.secret)) ?: return false
+        val credentials = BasicCredentials(server.username, server.secret)
+        val best = bestRoute(server.baseUrl, remembered ?: server.baseUrl, candidates, credentials) ?: return false
         var changed = false
         update { current ->
             current.copy(
@@ -149,39 +165,50 @@ internal class StoredServerRepository(
                 },
             )
         }
-        changed
+        return changed
     }
 
     override suspend fun refresh(serverId: String) {
-        _loaded.first { it }
-        val server = stored.profiles.firstOrNull { it.id == serverId } ?: return
-        val urls = try {
-            fetchInfo(server.baseUrl, BasicCredentials(server.username, server.secret)).urls
+        try {
+            _loaded.first { it }
+            val server = stored.profiles.firstOrNull { it.id == serverId } ?: return
+            val urls = fetchInfo(server.baseUrl, BasicCredentials(server.username, server.secret)).urls
+            if (urls.isEmpty()) return
+            update { current ->
+                current.copy(profiles = current.profiles.map { if (it.id == serverId) it.copy(addresses = knownAddresses(it.baseUrl, urls)) else it })
+            }
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
-            return
-        }
-        if (urls.isEmpty()) return
-        update { current ->
-            current.copy(profiles = current.profiles.map { if (it.id == serverId) it.copy(addresses = knownAddresses(it.baseUrl, urls)) else it })
+            // Best effort: the addresses known so far stay.
         }
     }
 
     /**
-     * Probes every address at once. Within [directGraceMillis] a direct address wins, [preferred]
-     * (the route remembered for this network, else the current one) first; then the relay as soon
-     * as it answers, then a slower direct address.
-     * Null when none answers: the current address stays.
+     * Probes every address at once. A [current] direct address that still answers within the
+     * full probe time is kept, so a slow but working route never flips back and forth. Otherwise
+     * a direct address answering within [directGraceMillis] wins, [preferred] (the route
+     * remembered for this network) first; then the relay as soon as it answers, then a slower
+     * direct address. Null when none answers: the current address stays.
      */
-    private suspend fun bestRoute(preferred: String, candidates: List<String>, credentials: BasicCredentials): String? = coroutineScope {
+    private suspend fun bestRoute(
+        current: String,
+        preferred: String,
+        candidates: List<String>,
+        credentials: BasicCredentials,
+    ): String? = coroutineScope {
         val direct = candidates.filterNot(isRelay)
+        val stay = async { current in direct && answers(current, credentials) }
+        val usual = async { preferred != current && preferred in direct && answers(preferred, credentials) }
+        val others = async { firstAnswering(direct - preferred - current, credentials) }
         val relay = async { firstAnswering(candidates.filter(isRelay), credentials) }
-        val others = async { firstAnswering(direct - preferred, credentials) }
-        val usual = async { preferred in direct && answers(preferred, credentials) }
         val firstDirect: suspend () -> String? = { if (usual.await()) preferred else others.await() }
-        val chosen = withTimeoutOrNull(directGraceMillis) { firstDirect() } ?: relay.await() ?: firstDirect()
-        listOf(relay, others, usual).forEach { it.cancel() }
+        val chosen = if (stay.await()) {
+            current
+        } else {
+            withTimeoutOrNull(directGraceMillis) { firstDirect() } ?: relay.await() ?: firstDirect()
+        }
+        listOf(stay, usual, others, relay).forEach { it.cancel() }
         chosen
     }
 
@@ -256,8 +283,11 @@ internal class StoredServerRepository(
         mutex.withLock {
             val next = transform(stored)
             if (next == stored) return@withLock
-            withContext(ioDispatcher) { store.save(next) }
-            publish(next)
+            // Saved and published together, so a cancelled caller cannot leave them apart.
+            withContext(NonCancellable) {
+                withContext(ioDispatcher) { store.save(next) }
+                publish(next)
+            }
         }
     }
 

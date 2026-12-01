@@ -102,6 +102,7 @@ internal class SseEventRepository(
             }
         }
         var attempt = 0
+        var refreshed = false
         try {
             while (true) {
                 gate.waitToAttempt()
@@ -109,7 +110,11 @@ internal class SseEventRepository(
                 val failure = try {
                     connectOnce(server, onOpen = {
                         attempt = 0
-                        launch { routes.refresh(server.id) }
+                        // Once per stream: a server that keeps dropping it must not get a request each time.
+                        if (!refreshed) {
+                            refreshed = true
+                            launch { routes.refresh(server.id) }
+                        }
                     }).collect { send(it) }
                     null
                 } catch (e: CancellationException) {
