@@ -6,7 +6,6 @@ import io.github.beppe2880.opencodemobile.core.data.server.ServerRoutes
 import io.github.beppe2880.opencodemobile.core.domain.ConnectionState
 import io.github.beppe2880.opencodemobile.core.domain.EventRepository
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
-import io.github.beppe2880.opencodemobile.core.domain.ServerAddresses
 import io.github.beppe2880.opencodemobile.core.domain.ServerEvent
 import io.github.beppe2880.opencodemobile.core.domain.ServerProfile
 import io.github.beppe2880.opencodemobile.core.domain.ServerRepository
@@ -46,9 +45,9 @@ import kotlin.random.Random
  * A session deleted elsewhere also leaves the server's saved session lists, so it does not come
  * back from [lists] at the next start.
  *
- * The server's address follows [routes]: checked when the stream starts, after each failure, when
- * the network changes and, while on the OpenTunnel relay, every [relayRecheckMillis]; a new
- * address restarts the stream on it. Each connection refreshes
+ * The server's address follows [routes]: checked when the stream starts, after each failure and
+ * a few times after the network changes ([networkRecheckMillis]); a new address restarts the
+ * stream on it. Each connection refreshes
  * the server's known addresses from `/api/info`.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -63,8 +62,8 @@ internal class SseEventRepository(
     private val readTimeoutMillis: Long = OpenCodeClient.STREAM_READ_TIMEOUT_MILLIS,
     private val lists: ListCache = ListCache.None,
     private val routes: ServerRoutes = ServerRoutes.None,
-    private val networkSettleMillis: Long = NETWORK_SETTLE_MILLIS,
-    private val relayRecheckMillis: Long = RELAY_RECHECK_MILLIS,
+    /** When to check the routes after a network change, in milliseconds since the change. */
+    private val networkRecheckMillis: List<Long> = NETWORK_RECHECK_MILLIS,
 ) : EventRepository {
 
     private val _connection = MutableStateFlow(ConnectionState.Disconnected)
@@ -92,17 +91,12 @@ internal class SseEventRepository(
         launch {
             routes.reroute(server.id)
             network.connected.drop(1).filter { it }.collectLatest {
-                // Networks change in bursts (Wi-Fi lost, mobile data up); probe once they settle.
-                delay(networkSettleMillis)
-                routes.reroute(server.id)
-            }
-        }
-        if (ServerAddresses.isTunnel(server.baseUrl) && server.addresses.any { !ServerAddresses.isTunnel(it) }) {
-            // The relay keeps working back home, and a network report can come before the
-            // Wi-Fi routes are usable: look for a direct address again while on the relay.
-            launch {
-                while (true) {
-                    delay(relayRecheckMillis)
+                // A network can report before its routes work (Wi-Fi just joined): check a few
+                // times while it settles. A switch restarts this stream, which ends the checks.
+                var waited = 0L
+                for (at in networkRecheckMillis) {
+                    delay(at - waited)
+                    waited = at
                     routes.reroute(server.id)
                 }
             }
@@ -156,8 +150,7 @@ internal class SseEventRepository(
         a?.id == b?.id && a?.baseUrl == b?.baseUrl && a?.secret == b?.secret
 
     private companion object {
-        const val NETWORK_SETTLE_MILLIS = 1_500L
-        const val RELAY_RECHECK_MILLIS = 20_000L
+        val NETWORK_RECHECK_MILLIS = listOf(2_000L, 5_000L, 10_000L, 30_000L)
     }
 }
 

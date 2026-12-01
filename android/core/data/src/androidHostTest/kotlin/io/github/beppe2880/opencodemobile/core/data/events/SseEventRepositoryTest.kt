@@ -77,7 +77,7 @@ class SseEventRepositoryTest {
         readTimeoutMillis = readTimeoutMillis,
         lists = lists,
         routes = routes,
-        networkSettleMillis = 0,
+        networkRecheckMillis = listOf(0),
     )
 
     private class CountingRoutes : ServerRoutes {
