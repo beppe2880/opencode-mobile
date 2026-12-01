@@ -19,6 +19,7 @@ internal val tipsCardsL: List<FeatureCard> = listOf(
         demoDescription = Res.string.tips_l_tunnel_routes_demo,
         author = "beppe2880",
         pullRequest = 303,
+        morePullRequests = listOf(304),
         demo = { TunnelRoutesDemo(it) },
     ),
 )
