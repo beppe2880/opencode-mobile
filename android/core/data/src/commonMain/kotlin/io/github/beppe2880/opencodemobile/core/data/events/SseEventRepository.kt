@@ -6,6 +6,7 @@ import io.github.beppe2880.opencodemobile.core.data.server.ServerRoutes
 import io.github.beppe2880.opencodemobile.core.domain.ConnectionState
 import io.github.beppe2880.opencodemobile.core.domain.EventRepository
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
+import io.github.beppe2880.opencodemobile.core.domain.ServerAddresses
 import io.github.beppe2880.opencodemobile.core.domain.ServerEvent
 import io.github.beppe2880.opencodemobile.core.domain.ServerProfile
 import io.github.beppe2880.opencodemobile.core.domain.ServerRepository
@@ -45,8 +46,9 @@ import kotlin.random.Random
  * A session deleted elsewhere also leaves the server's saved session lists, so it does not come
  * back from [lists] at the next start.
  *
- * The server's address follows [routes]: checked when the stream starts, after each failure and
- * when the network changes; a new address restarts the stream on it. Each connection refreshes
+ * The server's address follows [routes]: checked when the stream starts, after each failure, when
+ * the network changes and, while on the OpenTunnel relay, every [relayRecheckMillis]; a new
+ * address restarts the stream on it. Each connection refreshes
  * the server's known addresses from `/api/info`.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -62,6 +64,7 @@ internal class SseEventRepository(
     private val lists: ListCache = ListCache.None,
     private val routes: ServerRoutes = ServerRoutes.None,
     private val networkSettleMillis: Long = NETWORK_SETTLE_MILLIS,
+    private val relayRecheckMillis: Long = RELAY_RECHECK_MILLIS,
 ) : EventRepository {
 
     private val _connection = MutableStateFlow(ConnectionState.Disconnected)
@@ -92,6 +95,16 @@ internal class SseEventRepository(
                 // Networks change in bursts (Wi-Fi lost, mobile data up); probe once they settle.
                 delay(networkSettleMillis)
                 routes.reroute(server.id)
+            }
+        }
+        if (ServerAddresses.isTunnel(server.baseUrl) && server.addresses.any { !ServerAddresses.isTunnel(it) }) {
+            // The relay keeps working back home, and a network report can come before the
+            // Wi-Fi routes are usable: look for a direct address again while on the relay.
+            launch {
+                while (true) {
+                    delay(relayRecheckMillis)
+                    routes.reroute(server.id)
+                }
             }
         }
         var attempt = 0
@@ -144,6 +157,7 @@ internal class SseEventRepository(
 
     private companion object {
         const val NETWORK_SETTLE_MILLIS = 1_500L
+        const val RELAY_RECHECK_MILLIS = 20_000L
     }
 }
 
