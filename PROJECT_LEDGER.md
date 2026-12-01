@@ -62,7 +62,12 @@ Referencia: `docs/opencode-cli-parity.md`. Servidor objetivo **2.4.3**.
 | 2. Exponer APIs faltantes en `OpenCodeClient` | DONE | `worktrees`, `forms`, `skills`, `locations`, `references`; `:core:network:compileAndroidMain` verde |
 | 3. Repositorios de dominio | DONE | `SessionInsightRepository`, `WorkspaceAdminRepository`, `CredentialRepository`, `ApprovalAdminRepository`, `ServerConfigRepository`, `SkillRepository`, `DiagnosticsRepository`, `WebsearchRepository`, `GenerateRepository`, `VoiceServiceRepository`; MCP add/remove/resources; plugins check/update/gui; automations/artifacts/jobs create/cancel/delete; `DataModule` + `FakeDataModule` |
 | 4. Operation Brief + Approvals | DONE | Ruta `OperationBriefDestination(sessionId)` (Overview/Context/Log/Instructions, fork, compact, interrupt, background, instructions CRUD) y botón en el top bar; Approvals usa `GET /api/permission/request` global + reglas guardadas `GET /api/permission/saved` con revoke |
-| 5–10 | PENDING | Harness admin completo, Workspace UI avanzada, Automations/Artifacts/Jobs, Generate/Voice/Websearch, Diagnostics, i18n/tests/a11y/docs |
+| 5. Harness admin completo | DONE (UI) | Tabs Skills/Keys/Plugins + MCP add local/remote/remove; check/update de plugins; crear/activar/eliminar credenciales |
+| 6. Workspace | DONE (UI) | Proyectos, worktrees CRUD y consola VCS (status/branches/diff/init); falta Files write/watch |
+| 7. Automations/Artifacts/Jobs | DONE | Pantalla Operations: pausar/borrar/crear automation, cancelar job, publicar/borrar artifact |
+| 8. Generate/Voice/Websearch | DONE | Pantalla Studio: texto, imagen, vídeo + estado, búsqueda con providers y sesión de voz |
+| 9. Diagnostics + auto-approve | DONE | Server info, locations + evict, heap dump con confirmación; reglas guardadas en Approvals |
+| 10. i18n/tests/a11y/docs | PARTIAL | 7 tests nuevos de repositorios; textos de pantallas nuevas aún en inglés (pendiente lote de locales); docs y ledger actualizados |
 
 ### Evidencia runtime paridad (2026-12-01)
 
@@ -73,6 +78,10 @@ Referencia: `docs/opencode-cli-parity.md`. Servidor objetivo **2.4.3**.
   - Approvals: 2 pendientes (permiso + form) y regla guardada `read` con REVOKE.
   - Workspace: proyectos demo, worktree con REMOVE, formulario CREATE, consola VCS STATUS.
 - Capturas en `docs/` (pendiente mover a `docs/screenshots/` en el paso 10).
+- Harness: tabs AGENTS/MODELS/COMMANDS/MCP/SKILLS/KEYS/PLUGINS/SYSTEM; skills con AUTO, credenciales con ACTIVE/ACTIVATE, plugins con CHECK/UPDATE.
+- Operations: automations PAUSE/RESUME/DELETE + formulario con trigger/action JSON; artifacts con DELETE y PUBLISH.
+- Studio: tabs TEXT/IMAGE/VIDEO/SEARCH/VOICE, providers y query.
+- Diagnostics: versión, host, PID, PTY, URLs, locations con EVICT y heap dump con CONFIRM/CANCEL.
 
 ## Pendientes inmediatos
 

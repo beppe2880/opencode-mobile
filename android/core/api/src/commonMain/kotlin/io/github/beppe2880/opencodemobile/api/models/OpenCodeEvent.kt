@@ -31,7 +31,9 @@ import io.github.beppe2880.opencodemobile.api.models.CommandUpdatedEvent
 import io.github.beppe2880.opencodemobile.api.models.ConfigUpdatedEvent
 import io.github.beppe2880.opencodemobile.api.models.CredentialSwitchedEvent
 import io.github.beppe2880.opencodemobile.api.models.CredentialUpdatedEvent
+import io.github.beppe2880.opencodemobile.api.models.ExperimentalJobUpdatedEvent
 import io.github.beppe2880.opencodemobile.api.models.ExperimentalMcpEventEvent
+import io.github.beppe2880.opencodemobile.api.models.ExperimentalPushUpdatedEvent
 import io.github.beppe2880.opencodemobile.api.models.FilesystemChangedEvent
 import io.github.beppe2880.opencodemobile.api.models.FormCancelledEvent
 import io.github.beppe2880.opencodemobile.api.models.FormCreatedEvent
@@ -168,7 +170,13 @@ sealed interface OpenCodeEvent {
      value class CredentialupdatedWrapper(val value: CredentialUpdatedEvent) : OpenCodeEvent
 
     @JvmInline
+     value class ExperimentaljobupdatedWrapper(val value: ExperimentalJobUpdatedEvent) : OpenCodeEvent
+
+    @JvmInline
      value class ExperimentalmcpeventWrapper(val value: ExperimentalMcpEventEvent) : OpenCodeEvent
+
+    @JvmInline
+     value class ExperimentalpushupdatedWrapper(val value: ExperimentalPushUpdatedEvent) : OpenCodeEvent
 
     @JvmInline
      value class FilesystemchangedWrapper(val value: FilesystemChangedEvent) : OpenCodeEvent
@@ -484,9 +492,19 @@ object OpenCodeEventSerializer : KSerializer<OpenCodeEvent> {
                 jsonMap["type"] = JsonPrimitive("credential.updated")
                 JsonObject(jsonMap)
             }
+            is OpenCodeEvent.ExperimentaljobupdatedWrapper -> {
+                val jsonMap = encoder.json.encodeToJsonElement(ExperimentalJobUpdatedEvent.serializer(), value.value).jsonObject.toMutableMap()
+                jsonMap["type"] = JsonPrimitive("experimental.job.updated")
+                JsonObject(jsonMap)
+            }
             is OpenCodeEvent.ExperimentalmcpeventWrapper -> {
                 val jsonMap = encoder.json.encodeToJsonElement(ExperimentalMcpEventEvent.serializer(), value.value).jsonObject.toMutableMap()
                 jsonMap["type"] = JsonPrimitive("experimental.mcp.event")
+                JsonObject(jsonMap)
+            }
+            is OpenCodeEvent.ExperimentalpushupdatedWrapper -> {
+                val jsonMap = encoder.json.encodeToJsonElement(ExperimentalPushUpdatedEvent.serializer(), value.value).jsonObject.toMutableMap()
+                jsonMap["type"] = JsonPrimitive("experimental.push.updated")
                 JsonObject(jsonMap)
             }
             is OpenCodeEvent.FilesystemchangedWrapper -> {
@@ -985,9 +1003,17 @@ object OpenCodeEventSerializer : KSerializer<OpenCodeEvent> {
                 val decoded = decoder.json.decodeFromJsonElement(CredentialUpdatedEvent.serializer(), element)
                 OpenCodeEvent.CredentialupdatedWrapper(decoded)
             }
+            "experimental.job.updated" -> {
+                val decoded = decoder.json.decodeFromJsonElement(ExperimentalJobUpdatedEvent.serializer(), element)
+                OpenCodeEvent.ExperimentaljobupdatedWrapper(decoded)
+            }
             "experimental.mcp.event" -> {
                 val decoded = decoder.json.decodeFromJsonElement(ExperimentalMcpEventEvent.serializer(), element)
                 OpenCodeEvent.ExperimentalmcpeventWrapper(decoded)
+            }
+            "experimental.push.updated" -> {
+                val decoded = decoder.json.decodeFromJsonElement(ExperimentalPushUpdatedEvent.serializer(), element)
+                OpenCodeEvent.ExperimentalpushupdatedWrapper(decoded)
             }
             "filesystem.changed" -> {
                 val decoded = decoder.json.decodeFromJsonElement(FilesystemChangedEvent.serializer(), element)
