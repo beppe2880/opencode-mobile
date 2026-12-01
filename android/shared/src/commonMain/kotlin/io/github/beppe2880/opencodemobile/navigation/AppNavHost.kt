@@ -88,9 +88,11 @@ import io.github.beppe2880.opencodemobile.feature.chat.drawerSettlesOpen
 import io.github.beppe2880.opencodemobile.feature.chat.drawerTuning
 import io.github.beppe2880.opencodemobile.feature.command.ApprovalsRoute
 import io.github.beppe2880.opencodemobile.feature.command.CommandDeckRoute
+import io.github.beppe2880.opencodemobile.feature.command.DiagnosticsRoute
 import io.github.beppe2880.opencodemobile.feature.command.HarnessRoute
 import io.github.beppe2880.opencodemobile.feature.command.OperationBriefRoute
 import io.github.beppe2880.opencodemobile.feature.command.OpsRoute
+import io.github.beppe2880.opencodemobile.feature.command.StudioRoute
 import io.github.beppe2880.opencodemobile.feature.command.TacticalCommandAction
 import io.github.beppe2880.opencodemobile.feature.command.TacticalCommandPalette
 import io.github.beppe2880.opencodemobile.feature.command.WorkspaceRoute
@@ -139,6 +141,12 @@ data class SettingsDestination(val area: String? = null)
 
 @Serializable
 data object CommandDeckDestination
+
+@Serializable
+data object DiagnosticsDestination
+
+@Serializable
+data object StudioDestination
 
 @Serializable
 data object OpsDestination
@@ -410,6 +418,8 @@ fun AppNavHost(
                     onOpenApprovals = { navController.navigate(ApprovalsDestination) },
                     onOpenWorkspace = { navController.navigate(WorkspaceDestination) },
                     onOpenOps = { navController.navigate(OpsDestination) },
+                    onOpenStudio = { navController.navigate(StudioDestination) },
+                    onOpenDiagnostics = { navController.navigate(DiagnosticsDestination) },
                     onOpenSessions = { navController.popBackStack(SessionsDestination, inclusive = false) },
                 )
             }
@@ -419,6 +429,12 @@ fun AppNavHost(
                     onBack = { navController.popBackStack() },
                     onOpenChat = navController::openChat,
                 )
+            }
+            composable<DiagnosticsDestination> {
+                DiagnosticsRoute(onBack = { navController.popBackStack() })
+            }
+            composable<StudioDestination> {
+                StudioRoute(onBack = { navController.popBackStack() })
             }
             composable<OpsDestination> {
                 OpsRoute(onBack = { navController.popBackStack() })

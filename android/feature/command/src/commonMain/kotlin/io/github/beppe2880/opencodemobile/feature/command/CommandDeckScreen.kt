@@ -358,6 +358,22 @@ private fun CommandActions(onEvent: (CommandDeckEvent) -> Unit) {
             Text("AUTOMATIONS · JOBS")
         }
         ReEndButton(
+            onClick = { onEvent(CommandDeckEvent.OpenStudio) },
+            variant = ReEndButtonVariant.Secondary,
+            size = ReEndButtonSize.Md,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text("STUDIO · GENERATE")
+        }
+        ReEndButton(
+            onClick = { onEvent(CommandDeckEvent.OpenDiagnostics) },
+            variant = ReEndButtonVariant.Ghost,
+            size = ReEndButtonSize.Md,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text("DIAGNOSTICS", color = colors.mutedForeground)
+        }
+        ReEndButton(
             onClick = { onEvent(CommandDeckEvent.OpenSessions) },
             variant = ReEndButtonVariant.Ghost,
             size = ReEndButtonSize.Md,
