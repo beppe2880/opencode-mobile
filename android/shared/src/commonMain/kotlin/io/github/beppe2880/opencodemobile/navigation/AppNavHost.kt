@@ -90,6 +90,7 @@ import io.github.beppe2880.opencodemobile.feature.command.ApprovalsRoute
 import io.github.beppe2880.opencodemobile.feature.command.CommandDeckRoute
 import io.github.beppe2880.opencodemobile.feature.command.HarnessRoute
 import io.github.beppe2880.opencodemobile.feature.command.OperationBriefRoute
+import io.github.beppe2880.opencodemobile.feature.command.OpsRoute
 import io.github.beppe2880.opencodemobile.feature.command.TacticalCommandAction
 import io.github.beppe2880.opencodemobile.feature.command.TacticalCommandPalette
 import io.github.beppe2880.opencodemobile.feature.command.WorkspaceRoute
@@ -138,6 +139,9 @@ data class SettingsDestination(val area: String? = null)
 
 @Serializable
 data object CommandDeckDestination
+
+@Serializable
+data object OpsDestination
 
 @Serializable
 data object WorkspaceDestination
@@ -405,6 +409,7 @@ fun AppNavHost(
                     onOpenUsage = { navController.navigate(UsageDestination) },
                     onOpenApprovals = { navController.navigate(ApprovalsDestination) },
                     onOpenWorkspace = { navController.navigate(WorkspaceDestination) },
+                    onOpenOps = { navController.navigate(OpsDestination) },
                     onOpenSessions = { navController.popBackStack(SessionsDestination, inclusive = false) },
                 )
             }
@@ -414,6 +419,9 @@ fun AppNavHost(
                     onBack = { navController.popBackStack() },
                     onOpenChat = navController::openChat,
                 )
+            }
+            composable<OpsDestination> {
+                OpsRoute(onBack = { navController.popBackStack() })
             }
             composable<WorkspaceDestination> {
                 WorkspaceRoute(onBack = { navController.popBackStack() })

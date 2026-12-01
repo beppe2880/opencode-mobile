@@ -240,6 +240,19 @@ val fakeDataModule = module {
     }
     single<HarnessAdminRepository> {
         object : HarnessAdminRepository {
+            private val demoAutomations = mutableListOf(
+                HarnessAutomation("auto_1", "Nightly regression sweep", "active", "/demo", 12, nowMillis() + 3_600_000, "success"),
+                HarnessAutomation("auto_2", "Review pull requests", "paused", "/demo", 4, null, "skipped"),
+            )
+            private val demoJobs = mutableListOf(
+                HarnessJob("job_1", "ses_2", "shell", "running", "gradle test"),
+                HarnessJob("job_2", "ses_6", "subagent", "exited", "review checkout"),
+            )
+            private val demoArtifacts = mutableListOf(
+                HarnessArtifact("art_1", "Checkout mock", "image", "file:///demo/checkout.png", "ses_6"),
+                HarnessArtifact("art_2", "Release notes draft", "markdown", "file:///demo/release.md", "ses_1"),
+            )
+
             override suspend fun serverInfo() = Result.success(
                 HarnessServerInfo(
                     version = "2.3.2-demo",
@@ -267,28 +280,59 @@ val fakeDataModule = module {
                 ),
             )
 
-            override suspend fun automations(directory: String?) = Result.success(
-                listOf(
-                    HarnessAutomation("auto_1", "Nightly regression sweep", "active", "/demo", 12, nowMillis() + 3_600_000, "success"),
-                    HarnessAutomation("auto_2", "Review pull requests", "paused", "/demo", 4, null, "skipped"),
-                ),
-            )
+            override suspend fun automations(directory: String?) = Result.success(demoAutomations.toList())
 
-            override suspend fun jobs(sessionId: String?) = Result.success(
-                listOf(
-                    HarnessJob("job_1", "ses_2", "shell", "running", "gradle test"),
-                    HarnessJob("job_2", "ses_6", "subagent", "exited", "review checkout"),
-                ),
-            )
+            override suspend fun jobs(sessionId: String?) = Result.success(demoJobs.toList())
 
-            override suspend fun artifacts(sessionId: String?) = Result.success(
-                listOf(
-                    HarnessArtifact("art_1", "Checkout mock", "image", "file:///demo/checkout.png", "ses_6"),
-                    HarnessArtifact("art_2", "Release notes draft", "markdown", "file:///demo/release.md", "ses_1"),
-                ),
-            )
+            override suspend fun artifacts(sessionId: String?) = Result.success(demoArtifacts.toList())
 
-            override suspend fun setAutomationPaused(id: String, paused: Boolean) = Result.success(Unit)
+            override suspend fun setAutomationPaused(id: String, paused: Boolean): Result<Unit> {
+                val index = demoAutomations.indexOfFirst { it.id == id }
+                if (index >= 0) {
+                    demoAutomations[index] = demoAutomations[index].copy(status = if (paused) "paused" else "active")
+                }
+                return Result.success(Unit)
+            }
+
+            override suspend fun deleteAutomation(id: String): Result<Unit> {
+                demoAutomations.removeAll { it.id == id }
+                return Result.success(Unit)
+            }
+
+            override suspend fun createAutomation(
+                name: String,
+                triggerJson: String,
+                actionJson: String,
+                sessionId: String?,
+                directory: String?,
+                expires: String?,
+            ): Result<String> {
+                val id = "auto_${demoAutomations.size + 1}"
+                demoAutomations += HarnessAutomation(id, name, "active", directory ?: "/demo", 0, nowMillis() + 3_600_000, null)
+                return Result.success(id)
+            }
+
+            override suspend fun cancelJob(id: String): Result<Unit> {
+                val index = demoJobs.indexOfFirst { it.id == id }
+                if (index >= 0) demoJobs[index] = demoJobs[index].copy(status = "cancelled")
+                return Result.success(Unit)
+            }
+
+            override suspend fun createArtifact(
+                title: String,
+                files: Map<String, String>,
+                provider: String?,
+                sessionId: String?,
+            ): Result<String> {
+                val id = "art_${demoArtifacts.size + 1}"
+                demoArtifacts += HarnessArtifact(id, title, provider ?: "local", "file:///demo/${files.keys.firstOrNull() ?: "index.html"}", sessionId)
+                return Result.success(id)
+            }
+
+            override suspend fun deleteArtifact(id: String): Result<Unit> {
+                demoArtifacts.removeAll { it.id == id }
+                return Result.success(Unit)
+            }
         }
     }
     // Providers are never connected from the demo: no key integrations to offer.

@@ -52,6 +52,7 @@ class CommandDeckViewModel(
             CommandDeckEvent.OpenUsage -> sendEffect(CommandDeckEffect.NavigateUsage)
             CommandDeckEvent.OpenApprovals -> sendEffect(CommandDeckEffect.NavigateApprovals)
             CommandDeckEvent.OpenWorkspace -> sendEffect(CommandDeckEffect.NavigateWorkspace)
+            CommandDeckEvent.OpenOps -> sendEffect(CommandDeckEffect.NavigateOps)
             CommandDeckEvent.OpenSessions -> sendEffect(CommandDeckEffect.NavigateSessions)
             is CommandDeckEvent.OpenSession -> sendEffect(CommandDeckEffect.NavigateSession(event.sessionId))
             is CommandDeckEvent.DismissFeed -> updateState { state ->

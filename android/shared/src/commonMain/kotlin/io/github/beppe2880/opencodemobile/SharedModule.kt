@@ -13,6 +13,7 @@ import io.github.beppe2880.opencodemobile.feature.command.ApprovalsViewModel
 import io.github.beppe2880.opencodemobile.feature.command.CommandDeckViewModel
 import io.github.beppe2880.opencodemobile.feature.command.HarnessViewModel
 import io.github.beppe2880.opencodemobile.feature.command.OperationBriefViewModel
+import io.github.beppe2880.opencodemobile.feature.command.OpsViewModel
 import io.github.beppe2880.opencodemobile.feature.command.WorkspaceViewModel
 import io.github.beppe2880.opencodemobile.feature.connect.ConnectViewModel
 import io.github.beppe2880.opencodemobile.feature.files.FileViewerViewModel
@@ -43,6 +44,7 @@ fun sharedModule(appInfo: AppInfo): Module = module {
     viewModel { ApprovalsViewModel(get(), get(), get()) }
     viewModel { params -> OperationBriefViewModel(params.get(), get(), get(), get()) }
     viewModel { WorkspaceViewModel(get()) }
+    viewModel { OpsViewModel(get(), get()) }
     viewModel { HarnessViewModel(get(), get(), get(), get(), get(), get(), get(), get()) }
     viewModel { ConnectViewModel(get(), get()) }
     viewModel { SessionsViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), mutes = get(), unreadStore = get()) }

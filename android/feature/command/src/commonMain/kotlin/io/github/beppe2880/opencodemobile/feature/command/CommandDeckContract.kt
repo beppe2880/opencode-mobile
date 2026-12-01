@@ -37,6 +37,7 @@ sealed interface CommandDeckEvent {
     data object OpenUsage : CommandDeckEvent
     data object OpenApprovals : CommandDeckEvent
     data object OpenWorkspace : CommandDeckEvent
+    data object OpenOps : CommandDeckEvent
     data object OpenSessions : CommandDeckEvent
     data class OpenSession(val sessionId: String) : CommandDeckEvent
     data class DismissFeed(val id: Long) : CommandDeckEvent
@@ -48,6 +49,7 @@ sealed interface CommandDeckEffect {
     data object NavigateUsage : CommandDeckEffect
     data object NavigateApprovals : CommandDeckEffect
     data object NavigateWorkspace : CommandDeckEffect
+    data object NavigateOps : CommandDeckEffect
     data object NavigateSessions : CommandDeckEffect
     data class NavigateSession(val sessionId: String) : CommandDeckEffect
 }
