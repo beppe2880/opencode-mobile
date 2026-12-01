@@ -80,3 +80,15 @@
 
 `core:data:testAndroidHostTest` tiene 11 fallos por `UnsatisfiedLinkError` de Robolectric/SQLite
 en Termux (entorno), no por los cambios de ReEnd; el resto de tests Android pasa.
+
+## Entrega
+
+- Rama: `master` (repo clonado en `Terminus/opencode-mobile`).
+- Commits:
+  - `275c47d` — port ReEnd + Command Deck + API.
+  - `e114aa9` — screenshots, provenance, ledger.
+  - `bda22ea` — MCP/automation controls + parity test.
+- APK debug por defecto: `android/app/build/outputs/apk/debug/app-debug.apk` (49 MB, 2026-12-01).
+- Demo runtime: `./gradlew :app:assembleDebug -PfakeData=true`.
+- Estado final: **entrega funcional con fases 0–9 y 11 mayormente completas**; quedan
+  traducciones de las nuevas pantallas y verificación iOS en macOS.
