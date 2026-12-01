@@ -39,9 +39,16 @@ or disabled on older servers or without experimental config. The repositories re
 `Result` failures and the screens keep the panels empty with an inline error instead of
 crashing. Screens are reachable from Command Deck, so the navigation itself never fails.
 
+## Verification
+
+Runtime evidence on `emulator-5554` with the demo build is in
+`docs/screenshots/parity/`: operation brief and context, approvals with saved rules,
+workspace and VCS, operations, studio search, diagnostics with heap dump confirmation and
+the file editor after a save.
+
 ## Pending
 
-- Files write/watch and the artifact viewer (Step 6 remainder).
+- Artifact viewer (blobs/media rendering); writing and watching files is implemented.
 - Auto-approve policy editor beyond saved rules (allowlist by tool/project).
 - Translation batch for the new screens (currently English-only tactical labels).
 - Tips & new features cards for the next release.
