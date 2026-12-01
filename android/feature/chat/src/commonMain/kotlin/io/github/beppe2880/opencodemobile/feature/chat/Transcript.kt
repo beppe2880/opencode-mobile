@@ -335,6 +335,18 @@ internal fun TranscriptItem(
             selectedImages = state.imageSelection?.takeIf { !item.pending }?.let { selection ->
                 selection.mapNotNullTo(HashSet()) { ref -> (ref as? ChatImageRef.Prompt)?.takeIf { it.messageId == item.key }?.index }
             },
+            imageGroupActions = if (!item.pending && item.images.size > 1 && state.imageSelection != null) {
+                {
+                    ImageGroupToggle(
+                        item.key,
+                        allSelected = item.images.indices.all { ChatImageRef.Prompt(item.key, it) in state.imageSelection.orEmpty() },
+                        enabled = !state.exportingImages,
+                        onSelect = { onEvent(ChatEvent.SelectMessageImages(item.key, it)) },
+                    )
+                }
+            } else {
+                null
+            },
             imageSize = state.attachedImageSize,
             directory = state.directory,
             onOpenFile = { onEvent(ChatEvent.OpenFile(it)) },
@@ -423,13 +435,27 @@ private fun WithToolMedia(
     val uriHandler = LocalUriHandler.current
     Column(modifier) {
         group(Modifier)
+        val selection = state.imageSelection
+        val groupSelection = if (selection == null) {
+            emptyMap()
+        } else {
+            remember(state.items, media, selection) {
+                val stripRefs = media.mapTo(HashSet()) { it.ref }
+                selectableImages(state.items).groupBy { it.messageId }.values
+                    .filter { it.size > 1 && it.first() in stripRefs }
+                    .associate { it.first() to it.all { ref -> ref in selection } }
+            }
+        }
         ToolMediaStrip(
             media = media,
             size = state.toolMediaSize,
             loaded = state.toolMediaLoaded,
             onLoad = { onEvent(ChatEvent.LoadToolMedia(it.messageId, it.callId)) },
             onImageLongPress = { onEvent(ChatEvent.SelectImage(it.ref)) },
-            selection = state.imageSelection,
+            selection = selection,
+            groupSelection = groupSelection,
+            groupToggleEnabled = !state.exportingImages,
+            onSelectMessageImages = { messageId, all -> onEvent(ChatEvent.SelectMessageImages(messageId, all)) },
             onToggle = { onEvent(ChatEvent.ToggleImage(it.ref)) },
             onOpen = { item, target ->
                 when (target) {

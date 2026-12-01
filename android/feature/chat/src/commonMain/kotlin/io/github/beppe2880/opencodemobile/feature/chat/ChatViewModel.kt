@@ -412,12 +412,11 @@ class ChatViewModel(
                 }
             is ChatEvent.ToggleImage -> toggleImage(event.image)
             is ChatEvent.SelectAllImages -> updateState { s ->
-                val selection = s.imageSelection ?: return@updateState s
-                if (s.exportingImages) return@updateState s
-                val group = s.preview?.selectable ?: return@updateState s.copy(
-                    imageSelection = if (event.all) selectableImages(s.items).toSet() else emptySet(),
-                )
-                s.copy(imageSelection = if (event.all) selection + group else selection - group.toSet())
+                val viewerImages = s.preview?.selectable ?: return@updateState s
+                s.selectImageGroup(viewerImages, event.all)
+            }
+            is ChatEvent.SelectMessageImages -> updateState { s ->
+                s.selectImageGroup(selectableImages(s.items).filter { it.messageId == event.messageId }, event.all)
             }
             ChatEvent.ExitImageSelection -> updateState { it.copy(imageSelection = null) }
             ChatEvent.ViewSelectedImages -> viewSelectedImages()
@@ -854,6 +853,12 @@ class ChatViewModel(
                 )
             }
         }
+    }
+
+    private fun ChatState.selectImageGroup(group: List<ChatImageRef>, all: Boolean): ChatState {
+        val selection = imageSelection ?: return this
+        if (exportingImages || group.isEmpty()) return this
+        return copy(imageSelection = if (all) selection + group else selection - group.toSet())
     }
 
     private fun toggleImage(image: ChatImageRef) {

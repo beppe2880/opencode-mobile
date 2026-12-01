@@ -502,8 +502,11 @@ sealed interface ChatEvent {
     /** A tap on an image while selecting. */
     data class ToggleImage(val image: ChatImageRef) : ChatEvent
 
-    /** Selects every image of the loaded transcript, or none ([all] false). */
+    /** Selects or deselects every image shown in the full-screen viewer. */
     data class SelectAllImages(val all: Boolean) : ChatEvent
+
+    /** Selects or deselects only the images belonging to this transcript message. */
+    data class SelectMessageImages(val messageId: String, val all: Boolean) : ChatEvent
     data object ExitImageSelection : ChatEvent
 
     /** Opens the viewer on every selectable image, at the one tapped last (or the first selected), keeping the selection. */

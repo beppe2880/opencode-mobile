@@ -86,13 +86,27 @@ internal fun ToolMediaStrip(
     /** The images selected in the transcript; null outside image selection. */
     selection: Set<ChatImageRef>? = null,
     onToggle: (ToolMedia) -> Unit = {},
+    groupSelection: Map<ChatImageRef, Boolean> = emptyMap(),
+    groupToggleEnabled: Boolean = true,
+    onSelectMessageImages: (String, Boolean) -> Unit = { _, _ -> },
 ) {
     if (media.isEmpty()) return
     val selected: (ToolMedia) -> Boolean? = { item -> selection?.takeIf { item.isViewableImage() }?.let { item.ref in it } }
+    val renderItem: @Composable (ToolMedia, Boolean, Dp) -> Unit = { item, single, available ->
+        val allSelected = groupSelection[item.ref]
+        if (allSelected != null) {
+            Column {
+                ImageGroupToggle(item.messageId, allSelected, groupToggleEnabled) { onSelectMessageImages(item.messageId, it) }
+                ToolMediaItem(item, single, size, available, loaded, onLoad, onOpen, onImageLongPress, selected(item), onToggle)
+            }
+        } else {
+            ToolMediaItem(item, single, size, available, loaded, onLoad, onOpen, onImageLongPress, selected(item), onToggle)
+        }
+    }
     BoxWithConstraints(modifier.fillMaxWidth().padding(top = OcSpacing.sm)) {
         val available = maxWidth
         if (media.size == 1) {
-            ToolMediaItem(media.single(), single = true, size, available, loaded, onLoad, onOpen, onImageLongPress, selected(media.single()), onToggle)
+            renderItem(media.single(), true, available)
         } else {
             Row(
                 modifier = Modifier.horizontalScroll(rememberScrollState()),
@@ -100,7 +114,7 @@ internal fun ToolMediaStrip(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 media.forEach { item ->
-                    ToolMediaItem(item, single = false, size, available, loaded, onLoad, onOpen, onImageLongPress, selected(item), onToggle)
+                    renderItem(item, false, available)
                 }
             }
         }

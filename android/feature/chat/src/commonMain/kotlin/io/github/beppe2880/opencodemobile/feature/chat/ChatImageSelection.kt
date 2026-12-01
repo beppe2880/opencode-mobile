@@ -21,10 +21,8 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.outlined.Circle
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.ContentCopy
-import androidx.compose.material.icons.outlined.Deselect
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.OpenInFull
-import androidx.compose.material.icons.outlined.SelectAll
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -59,9 +57,9 @@ import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.feature.chat.resources.Res
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_image_copy
-import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_image_deselect_all
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_image_deselect_message
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_image_full_screen
-import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_image_select_all
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_image_select_message
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_image_selected_count
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_image_selection_close
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_image_view_full_screen
@@ -91,6 +89,22 @@ internal fun selectableImages(items: List<ChatItem>): List<ChatImageRef> = items
 
 internal val ToolMedia.ref: ChatImageRef get() = ChatImageRef.Tool(messageId, callId, index)
 
+/** Toggles every image in this message without changing other messages' selections. */
+@Composable
+internal fun ImageGroupToggle(messageId: String, allSelected: Boolean, enabled: Boolean, onSelect: (Boolean) -> Unit) {
+    val label = stringResource(if (allSelected) Res.string.chat_image_deselect_message else Res.string.chat_image_select_message)
+    Box(
+        modifier = Modifier
+            .testTag("chat_image_group_toggle_$messageId")
+            .size(SelectionTouchTarget)
+            .toggleable(value = allSelected, enabled = enabled, role = Role.Checkbox, onValueChange = onSelect)
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) {
+        ImageSelectionIndicator(allSelected, enabled = enabled)
+    }
+}
+
 /**
  * While images are selected ([selected] not null), a tap toggles this image, exposed as a checkbox
  * named [label]; otherwise nothing changes and the caller's own click handling applies.
@@ -112,16 +126,22 @@ internal fun BoxScope.ImageSelectionMark(selected: Boolean?, shape: Shape, tag: 
     if (selected) {
         Box(Modifier.matchParentSize().background(c.textAccent.copy(alpha = 0.18f), shape).border(BorderStroke(3.dp, c.textAccent), shape))
     }
+    ImageSelectionIndicator(
+        selected,
+        Modifier.align(Alignment.TopEnd).padding(OcSpacing.xs).testTag(tag),
+    )
+}
+
+@Composable
+private fun ImageSelectionIndicator(selected: Boolean, modifier: Modifier = Modifier, enabled: Boolean = true) {
+    val c = OcTheme.colors
     Icon(
         imageVector = if (selected) Icons.Filled.CheckCircle else Icons.Outlined.Circle,
         contentDescription = null,
-        tint = if (selected) c.textAccent else c.textBase,
-        modifier = Modifier
-            .align(Alignment.TopEnd)
-            .padding(OcSpacing.xs)
+        tint = if (!enabled) c.textFaint else if (selected) c.textAccent else c.textBase,
+        modifier = modifier
             .size(24.dp)
-            .background(c.bgBase.copy(alpha = 0.85f), CircleShape)
-            .testTag(tag),
+            .background(c.bgBase.copy(alpha = 0.85f), CircleShape),
     )
 }
 
@@ -137,32 +157,22 @@ private class SelectionBarAction(
 
 /**
  * Replaces the chat's top bar while images are selected, like the bulk selection of the session
- * list: exit on the start side, the count, then select all or none, full screen, Copy (one image)
- * and Share. When they do not fit, select all and then full screen move to a ⋮ menu.
+ * list: exit, count, full screen, Copy (one image) and Share. Group selection is in the transcript.
  */
 @Composable
 internal fun ImageSelectionTopBar(state: ChatState, onEvent: (ChatEvent) -> Unit, applyStatusBarInset: Boolean = true) {
     val c = OcTheme.colors
     val selection = state.imageSelection.orEmpty()
     val count = selection.size
-    val all = remember(state.items) { selectableImages(state.items).toSet() }
-    val allSelected = all.isNotEmpty() && selection.containsAll(all)
+    val hasImages = remember(state.items) { selectableImages(state.items).isNotEmpty() }
     val idle = !state.exportingImages
-    val toggleAll = stringResource(if (allSelected) Res.string.chat_image_deselect_all else Res.string.chat_image_select_all)
     val share = stringResource(Res.string.chat_running_share)
-    val selectAll = SelectionBarAction(
-        "chat_image_select_all",
-        if (allSelected) Icons.Outlined.Deselect else Icons.Outlined.SelectAll,
-        toggleAll,
-        toggleAll,
-        idle && all.isNotEmpty(),
-    ) { onEvent(ChatEvent.SelectAllImages(!allSelected)) }
     val fullScreen = SelectionBarAction(
         "chat_image_full_screen",
         Icons.Outlined.OpenInFull,
         stringResource(Res.string.chat_image_full_screen),
         stringResource(Res.string.chat_image_view_full_screen),
-        idle && all.isNotEmpty(),
+        idle && hasImages,
     ) { onEvent(ChatEvent.ViewSelectedImages) }
     val copy = SelectionBarAction(
         "chat_image_copy_selected",
@@ -174,7 +184,7 @@ internal fun ImageSelectionTopBar(state: ChatState, onEvent: (ChatEvent) -> Unit
     val shareAction = SelectionBarAction("chat_image_share_selected", Icons.Outlined.Share, share, share, idle && count > 0) {
         onEvent(ChatEvent.ExportSelectedImages(ImageExportMode.Share))
     }
-    val shown = listOfNotNull(selectAll, fullScreen, copy.takeIf { count == 1 }, shareAction)
+    val shown = listOfNotNull(fullScreen, copy.takeIf { count == 1 }, shareAction)
     val title = pluralStringResource(Res.plurals.chat_image_selected_count, count, count)
     val measurer = rememberTextMeasurer()
     val labelStyle = MaterialTheme.typography.labelSmall
@@ -188,7 +198,7 @@ internal fun ImageSelectionTopBar(state: ChatState, onEvent: (ChatEvent) -> Unit
         val titleWidth = with(density) { measurer.measure(title, titleStyle, maxLines = 1).size.width.toDp() }
         // OcTopBar's paddings, the close button, the title and the row's end padding.
         val free = maxWidth - SelectionTouchTarget - OcSpacing.xs * 4 - titleWidth - OcSpacing.md
-        // Kept in the bar first: Share, Copy, full screen, then select all.
+        // Kept in the bar first: Share, Copy, then full screen.
         val inBar = if (widths.values.fold(0.dp) { sum, w -> sum + w } <= free) {
             shown
         } else {

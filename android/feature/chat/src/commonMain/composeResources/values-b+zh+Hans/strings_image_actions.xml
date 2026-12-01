@@ -14,4 +14,6 @@
     <string name="chat_image_position">第 %1$d 张图片，共 %2$d 张</string>
     <string name="chat_image_full_screen">全屏</string>
     <string name="chat_image_view_full_screen">全屏查看</string>
+    <string name="chat_image_select_message">选择此消息中的所有图片</string>
+    <string name="chat_image_deselect_message">取消选择此消息中的所有图片</string>
 </resources>

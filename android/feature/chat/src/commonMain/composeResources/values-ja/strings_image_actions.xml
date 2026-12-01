@@ -14,4 +14,6 @@
     <string name="chat_image_position">画像 %1$d/%2$d</string>
     <string name="chat_image_full_screen">全画面</string>
     <string name="chat_image_view_full_screen">全画面で表示</string>
+    <string name="chat_image_select_message">このメッセージの画像をすべて選択</string>
+    <string name="chat_image_deselect_message">このメッセージの画像の選択をすべて解除</string>
 </resources>

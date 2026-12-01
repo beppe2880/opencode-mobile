@@ -14,4 +14,6 @@
     <string name="chat_image_position">이미지 %1$d/%2$d</string>
     <string name="chat_image_full_screen">전체 화면</string>
     <string name="chat_image_view_full_screen">전체 화면으로 보기</string>
+    <string name="chat_image_select_message">이 메시지의 이미지 모두 선택</string>
+    <string name="chat_image_deselect_message">이 메시지의 이미지 모두 선택 해제</string>
 </resources>

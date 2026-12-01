@@ -2312,7 +2312,7 @@ class ChatViewModelTest {
         assertEquals(setOf<ChatImageRef>(tool), vm.state.value.imageSelection)
         assertEquals(null, vm.state.value.preview)
         vm.onEvent(ChatEvent.ToggleImage(ChatImageRef.Prompt("u1", 1)))
-        vm.onEvent(ChatEvent.SelectAllImages(true))
+        vm.onEvent(ChatEvent.SelectMessageImages("u1", true))
         assertEquals(3, vm.state.value.imageSelection!!.size)
         vm.onEvent(ChatEvent.ToggleImage(ChatImageRef.Prompt("u1", 0)))
 
@@ -2359,6 +2359,17 @@ class ChatViewModelTest {
         vm.onEvent(ChatEvent.SelectAllImages(true))
         assertEquals(setOf(first, second), vm.state.value.imageSelection)
         assertEquals(listOf(first, second), vm.state.value.preview!!.selectable)
+
+        vm.onEvent(ChatEvent.ClosePreview)
+        vm.onEvent(ChatEvent.SelectAllImages(true))
+        assertEquals(setOf(first, second), vm.state.value.imageSelection)
+        vm.onEvent(ChatEvent.SelectMessageImages("latest", false))
+        vm.onEvent(ChatEvent.SelectMessageImages("latest", true))
+        assertEquals(setOf(first, second), vm.state.value.imageSelection)
+        vm.onEvent(ChatEvent.SelectMessageImages("older", true))
+        assertEquals(setOf(first, second, ChatImageRef.Prompt("older", 0)), vm.state.value.imageSelection)
+        vm.onEvent(ChatEvent.SelectMessageImages("latest", false))
+        assertEquals(setOf(ChatImageRef.Prompt("older", 0)), vm.state.value.imageSelection)
     }
 
     @Test
@@ -2375,7 +2386,7 @@ class ChatViewModelTest {
         runCurrent()
 
         vm.onEvent(ChatEvent.SelectImage(ChatImageRef.Prompt("u1", 0)))
-        vm.onEvent(ChatEvent.SelectAllImages(true))
+        vm.onEvent(ChatEvent.SelectMessageImages("a1", true))
         // Copy needs exactly one image.
         vm.onEvent(ChatEvent.ExportSelectedImages(ImageExportMode.Copy))
         advanceUntilIdle()
@@ -2390,7 +2401,8 @@ class ChatViewModelTest {
 
         vm.onEvent(ChatEvent.ImagesExported(ok = false))
         assertEquals(2, vm.state.value.imageSelection!!.size)
-        vm.onEvent(ChatEvent.SelectAllImages(false))
+        vm.onEvent(ChatEvent.SelectMessageImages("u1", false))
+        vm.onEvent(ChatEvent.SelectMessageImages("a1", false))
         assertEquals(emptySet<ChatImageRef>(), vm.state.value.imageSelection)
         vm.onEvent(ChatEvent.ExitImageSelection)
         assertEquals(null, vm.state.value.imageSelection)

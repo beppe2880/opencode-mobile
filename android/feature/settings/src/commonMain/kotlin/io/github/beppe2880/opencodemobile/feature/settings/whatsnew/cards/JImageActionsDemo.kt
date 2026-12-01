@@ -18,7 +18,7 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.outlined.Circle
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.ContentCopy
-import androidx.compose.material.icons.outlined.SelectAll
+import androidx.compose.material.icons.outlined.OpenInFull
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -91,12 +91,17 @@ internal fun ImageActionsDemo(active: Boolean) {
                         color = c.textBase,
                         modifier = Modifier.weight(1f).padding(start = OcSpacing.md),
                     )
-                    BarAction(Icons.Outlined.SelectAll, "Select all")
+                    BarAction(Icons.Outlined.OpenInFull, "Full screen")
                     if (selection.size == 1) BarAction(Icons.Outlined.ContentCopy, "Copy")
                     BarAction(Icons.Outlined.Share, "Share", Modifier.then(targets.target("share")))
                 }
             }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs, Alignment.End)) {
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs, Alignment.End),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (selection != null) DemoImageSelectionIndicator("prompt-0" in selection && "prompt-1" in selection)
                 repeat(2) { index ->
                     DemoImage(index, "prompt-$index" in selection.orEmpty(), selection != null, Modifier.then(targets.target("prompt-$index")))
                 }
@@ -125,12 +130,18 @@ private fun DemoImage(index: Int, checked: Boolean, selecting: Boolean, modifier
         APicture(index, Modifier.fillMaxSize())
         if (checked) Box(Modifier.matchParentSize().background(c.textAccent.copy(alpha = 0.18f)).border(3.dp, c.textAccent, shape))
         if (selecting) {
-            Icon(
-                if (checked) Icons.Filled.CheckCircle else Icons.Outlined.Circle,
-                contentDescription = null,
-                tint = if (checked) c.textAccent else c.textBase,
-                modifier = Modifier.align(Alignment.TopEnd).padding(OcSpacing.xs).size(20.dp).background(c.bgBase.copy(alpha = 0.85f), CircleShape),
-            )
+            DemoImageSelectionIndicator(checked, Modifier.align(Alignment.TopEnd).padding(OcSpacing.xs))
         }
     }
+}
+
+@Composable
+private fun DemoImageSelectionIndicator(checked: Boolean, modifier: Modifier = Modifier) {
+    val c = OcTheme.colors
+    Icon(
+        if (checked) Icons.Filled.CheckCircle else Icons.Outlined.Circle,
+        contentDescription = null,
+        tint = if (checked) c.textAccent else c.textBase,
+        modifier = modifier.size(20.dp).background(c.bgBase.copy(alpha = 0.85f), CircleShape),
+    )
 }

@@ -103,6 +103,7 @@ internal fun UserBubble(
     onImageLongPress: ((Int) -> Unit)? = null,
     /** Indices of the selected images while selecting images; null otherwise (taps then open the viewer). */
     selectedImages: Set<Int>? = null,
+    imageGroupActions: (@Composable () -> Unit)? = null,
     directory: String = "",
     onOpenFile: (String) -> Unit = {},
     imageSize: AttachedImageSize = AttachedImageSize.Medium,
@@ -115,6 +116,7 @@ internal fun UserBubble(
         horizontalAlignment = Alignment.End,
     ) {
         if (item.images.isNotEmpty()) {
+            imageGroupActions?.invoke()
             // Sized like the images read by tools, from the same width; several scroll sideways.
             BoxWithConstraints(Modifier.alpha(if (item.pending) PENDING_ALPHA else 1f).padding(bottom = OcSpacing.xs)) {
                 val available = maxWidth

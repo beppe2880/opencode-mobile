@@ -1,5 +1,6 @@
 package io.github.beppe2880.opencodemobile.feature.chat
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -22,6 +23,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
 import io.github.beppe2880.opencodemobile.core.domain.ImageAttachment
+import io.github.beppe2880.opencodemobile.core.ui.markdown.rememberMarkdownCache
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -145,6 +147,42 @@ class ImagePreviewDialogTest {
     }
 
     @Test
+    fun groupButtonTargetsOnlyTheMessageItBelongsTo() {
+        val first = ChatImageRef.Prompt("first", 0)
+        val second = ChatImageRef.Prompt("first", 1)
+        val older = ChatImageRef.Prompt("older", 0)
+        val image = ImageAttachment("sample.png", "image/png", "data:image/png;base64,$RED")
+        val item = ChatItem.User("first", "", pending = false, attachments = 2, images = listOf(image, image))
+        val events = mutableListOf<ChatEvent>()
+        var selection by mutableStateOf<Set<ChatImageRef>>(setOf(first, older))
+        compose.setContent {
+            OcTheme {
+                val state = ChatState(items = listOf(item), imageSelection = selection)
+                Column {
+                    ImageSelectionTopBar(state, onEvent = {})
+                    TranscriptItem(item, state, onEvent = { event ->
+                        events += event
+                        if (event is ChatEvent.SelectMessageImages && event.messageId == "first") {
+                            selection = if (event.all) selection + setOf(first, second) else selection - setOf(first, second)
+                        }
+                    }, onCopy = {}, cache = rememberMarkdownCache())
+                }
+            }
+        }
+        compose.onNodeWithTag("chat_image_select_all").assertDoesNotExist()
+        val groupButton = compose.onNodeWithTag("chat_image_group_toggle_first")
+        groupButton.assertIsToggleable().assertIsOff().assertContentDescriptionEquals("Select all images in this message").performClick()
+        compose.onNodeWithTag("chat_user_image_first_1").assertIsOn()
+        groupButton.assertIsOn().assertContentDescriptionEquals("Deselect all images in this message").performClick()
+        groupButton.assertIsOff()
+        compose.onNodeWithTag("chat_user_image_first_0").assertIsOff()
+        compose.runOnIdle {
+            assertEquals(setOf(older), selection)
+            assertEquals(listOf(ChatEvent.SelectMessageImages("first", true), ChatEvent.SelectMessageImages("first", false)), events)
+        }
+    }
+
+    @Test
     fun theSelectionViewerTogglesAThumbnailAndShowsIt() {
         val events = mutableListOf<ChatEvent>()
         val refs = listOf(ChatImageRef.Prompt("m1", 0), ChatImageRef.Tool("a1", "c1", 0))
@@ -155,9 +193,15 @@ class ImagePreviewDialogTest {
             ),
             selectable = refs,
         )
+        val outsideViewer = ChatImageRef.Prompt("older", 0)
         compose.setContent {
-            OcTheme { ChatImagePreview(preview, onEvent = { events += it }, onExportImages = { _, _ -> }, selection = setOf(refs[0])) }
+            OcTheme {
+                ChatImagePreview(preview, onEvent = { events += it }, onExportImages = { _, _ -> }, selection = setOf(refs[0], outsideViewer))
+            }
         }
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("1 selected").fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("Select all (2)").fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("1 / 2").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("chat_image_actions_button").assertDoesNotExist()
         compose.onNodeWithTag("chat_image_select_page_0").assertIsOn()
         compose.onNodeWithTag("chat_image_viewer_copy").assertExists()

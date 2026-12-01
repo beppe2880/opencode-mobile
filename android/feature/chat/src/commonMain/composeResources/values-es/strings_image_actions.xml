@@ -15,4 +15,6 @@
     <string name="chat_image_position">Imagen %1$d de %2$d</string>
     <string name="chat_image_full_screen">Pantalla completa</string>
     <string name="chat_image_view_full_screen">Ver en pantalla completa</string>
+    <string name="chat_image_select_message">Seleccionar todas las imágenes de este mensaje</string>
+    <string name="chat_image_deselect_message">Deseleccionar todas las imágenes de este mensaje</string>
 </resources>
