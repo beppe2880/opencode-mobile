@@ -86,6 +86,7 @@ import io.github.beppe2880.opencodemobile.feature.chat.ChatRoute
 import io.github.beppe2880.opencodemobile.feature.chat.SessionDrawerPull
 import io.github.beppe2880.opencodemobile.feature.chat.drawerSettlesOpen
 import io.github.beppe2880.opencodemobile.feature.chat.drawerTuning
+import io.github.beppe2880.opencodemobile.feature.command.ApprovalsRoute
 import io.github.beppe2880.opencodemobile.feature.command.CommandDeckRoute
 import io.github.beppe2880.opencodemobile.feature.command.HarnessRoute
 import io.github.beppe2880.opencodemobile.feature.command.designlab.DesignLabScreen
@@ -139,6 +140,9 @@ data object HarnessDestination
 
 @Serializable
 data object DesignLabDestination
+
+@Serializable
+data object ApprovalsDestination
 
 @Serializable
 data object UsageDestination
@@ -383,6 +387,7 @@ fun AppNavHost(
                 onOpenSession = navController::openChat,
                 onOpenHarness = { navController.navigate(HarnessDestination) },
                 onOpenUsage = { navController.navigate(UsageDestination) },
+                onOpenApprovals = { navController.navigate(ApprovalsDestination) },
                 onOpenSessions = { navController.popBackStack(SessionsDestination, inclusive = false) },
             )
         }
@@ -394,6 +399,12 @@ fun AppNavHost(
         }
         composable<DesignLabDestination> {
             DesignLabScreen(onBack = { navController.popBackStack() })
+        }
+        composable<ApprovalsDestination> {
+            ApprovalsRoute(
+                onBack = { navController.popBackStack() },
+                onOpenSession = navController::openChat,
+            )
         }
         composable<UsageDestination> {
             UsageRoute(onBack = { navController.popBackStack() })

@@ -120,6 +120,6 @@ continue to use their Compose resources. The localization gate is
 |---|---|
 | ![System](screenshots/reend-system.png) | ![ReEnd Lab](screenshots/reend-lab.png) |
 
-| Chat with tactical form and permission card |
-|---|
-| ![Chat](screenshots/reend-chat.png) |
+| Approval Channel | Chat with tactical form |
+|---|---|
+| ![Approvals](screenshots/reend-approvals.png) | ![Chat](screenshots/reend-chat.png) |

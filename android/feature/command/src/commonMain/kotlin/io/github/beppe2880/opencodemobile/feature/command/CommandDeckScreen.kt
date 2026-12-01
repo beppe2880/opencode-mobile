@@ -341,6 +341,14 @@ private fun CommandActions(onEvent: (CommandDeckEvent) -> Unit) {
             }
         }
         ReEndButton(
+            onClick = { onEvent(CommandDeckEvent.OpenApprovals) },
+            variant = ReEndButtonVariant.Secondary,
+            size = ReEndButtonSize.Md,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text("APPROVAL CHANNEL")
+        }
+        ReEndButton(
             onClick = { onEvent(CommandDeckEvent.OpenSessions) },
             variant = ReEndButtonVariant.Ghost,
             size = ReEndButtonSize.Md,

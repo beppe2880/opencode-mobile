@@ -9,6 +9,7 @@ import io.github.beppe2880.opencodemobile.feature.chat.ImageMemory
 import io.github.beppe2880.opencodemobile.feature.chat.ProviderConnectionViewModel
 import io.github.beppe2880.opencodemobile.feature.chat.ScrollMemory
 import io.github.beppe2880.opencodemobile.feature.chat.VoiceInputViewModel
+import io.github.beppe2880.opencodemobile.feature.command.ApprovalsViewModel
 import io.github.beppe2880.opencodemobile.feature.command.CommandDeckViewModel
 import io.github.beppe2880.opencodemobile.feature.command.HarnessViewModel
 import io.github.beppe2880.opencodemobile.feature.connect.ConnectViewModel
@@ -37,6 +38,7 @@ fun sharedModule(appInfo: AppInfo): Module = module {
     // Stored ids of themes no longer shipped read as none (PreferencesSettingsRepository).
     single<OpenCodeThemeIds> { OpenCodeThemeIds { OpenCodeThemes.byId(it) != null } }
     viewModel { CommandDeckViewModel(get(), get(), get()) }
+    viewModel { ApprovalsViewModel(get(), get()) }
     viewModel { HarnessViewModel(get(), get(), get(), get(), get()) }
     viewModel { ConnectViewModel(get(), get()) }
     viewModel { SessionsViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), mutes = get(), unreadStore = get()) }
