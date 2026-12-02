@@ -1832,6 +1832,59 @@ class ChatViewModelTest {
     }
 
     @Test
+    fun `by default undo focuses the message box with the restored prompt`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        assertTrue(vm.state.value.openKeyboardAfterUndo)
+        val effects = effectsOf(vm)
+
+        vm.onEvent(ChatEvent.Revert("u1"))
+        advanceUntilIdle()
+        assertEquals("hello", vm.state.value.draft)
+        assertEquals(1, vm.state.value.composerFocus)
+        assertFalse(ChatEffect.HideKeyboard in effects)
+
+        vm.onEvent(ChatEvent.RestoreRevert)
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.Undo)
+        advanceUntilIdle()
+        assertEquals(2, vm.state.value.composerFocus)
+    }
+
+    @Test
+    fun `with the setting off undo restores the prompt and keeps the keyboard closed`() = runTest(main.testDispatcher) {
+        settings.settings.value = AppSettings(openKeyboardAfterUndo = false)
+        val vm = vm()
+        advanceUntilIdle()
+        assertFalse(vm.state.value.openKeyboardAfterUndo)
+        val effects = effectsOf(vm)
+
+        vm.onEvent(ChatEvent.Revert("u1"))
+        advanceUntilIdle()
+        assertEquals("hello", vm.state.value.draft)
+        assertEquals(1, vm.state.value.revertedCount)
+        assertEquals(0, vm.state.value.composerFocus)
+        assertEquals(listOf<ChatEffect>(ChatEffect.HideKeyboard), effects)
+
+        vm.onEvent(ChatEvent.RestoreRevert)
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.Undo)
+        advanceUntilIdle()
+        assertEquals("hello", vm.state.value.draft)
+        assertEquals(0, vm.state.value.composerFocus)
+        assertEquals(listOf<ChatEffect>(ChatEffect.HideKeyboard, ChatEffect.HideKeyboard), effects)
+    }
+
+    @Test
+    fun `with the setting off quoting still opens the keyboard`() = runTest(main.testDispatcher) {
+        settings.settings.value = AppSettings(openKeyboardAfterUndo = false)
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.Quote("part"))
+        assertEquals(1, vm.state.value.composerFocus)
+    }
+
+    @Test
     fun `fork copies the history before the prompt and opens it with the prompt as draft`() = runTest(main.testDispatcher) {
         val sessions = FakeSessions(model)
         val vm = vm(sessions)

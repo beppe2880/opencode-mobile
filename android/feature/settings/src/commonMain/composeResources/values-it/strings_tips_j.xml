@@ -19,4 +19,8 @@
     <string name="tips_j_compact_search_body">Tocca la lente accanto a Impostazioni per cercare. Il testo della ricerca rimane visibile mentre scorri i risultati e i filtri sono sempre disponibili nella barra in alto.</string>
     <string name="tips_j_compact_search_demo">Viene toccata la lente nella barra in alto; si apre il campo di ricerca e scrivendo checkout resta solo la sessione corrispondente.</string>
     <string name="tips_j_compact_search_placeholder">Cerca sessioni</string>
+    <string name="tips_j_undo_keyboard_title">Tastiera chiusa dopo Annulla</string>
+    <string name="tips_j_undo_keyboard_body">Annulla rimette il prompt nel riquadro di scrittura e apre la tastiera, così puoi modificarlo e inviarlo di nuovo. Disattiva Apri la tastiera dopo Annulla in Impostazioni → Riquadro di scrittura quando annulli solo per ripristinare le modifiche o per leggere la chat: il prompt resta comunque nel riquadro di scrittura, con la tastiera chiusa.</string>
+    <string name="tips_j_undo_keyboard_demo">Un messaggio viene annullato; il suo prompt torna nel riquadro di scrittura mentre la tastiera resta chiusa e la chat occupa tutto lo schermo.</string>
+    <string name="tips_j_undo_keyboard_undo">Annulla da qui</string>
 </resources>

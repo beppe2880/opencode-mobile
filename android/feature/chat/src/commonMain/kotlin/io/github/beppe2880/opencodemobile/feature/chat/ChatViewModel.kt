@@ -1840,14 +1840,18 @@ class ChatViewModel(
                 onSuccess = {
                     revertMessageId = messageId
                     val restored = restoredImages(message)
+                    val openKeyboard = currentState.openKeyboardAfterUndo
                     updateState { s ->
                         s.copy(
                             reverting = false,
                             draft = message.text,
                             attachments = (s.attachments + restored).distinctBy { it.uri },
+                            composerFocus = if (openKeyboard) s.composerFocus + 1 else s.composerFocus,
                         )
                     }
                     rebuild()
+                    // The message box may still hold the focus from before, which reopens the keyboard.
+                    if (!openKeyboard) sendEffect(ChatEffect.HideKeyboard)
                 },
                 onFailure = { error ->
                     updateState { it.copy(reverting = false) }

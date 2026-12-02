@@ -93,6 +93,7 @@ class SettingsViewModelTest {
         vm.onEvent(SettingsEvent.RunningChipsChanged(false))
         vm.onEvent(SettingsEvent.AgentColorOutlineChanged(false))
         vm.onEvent(SettingsEvent.HideKeyboardAfterSendChanged(true))
+        vm.onEvent(SettingsEvent.OpenKeyboardAfterUndoChanged(false))
         vm.onEvent(SettingsEvent.GroupActivityChanged(false))
         vm.onEvent(SettingsEvent.GroupThoughtsChanged(false))
         vm.onEvent(SettingsEvent.QuestionsCollapsedChanged(true))
@@ -166,6 +167,7 @@ class SettingsViewModelTest {
                 runningChips = false,
                 agentColorOutline = false,
                 hideKeyboardAfterSend = true,
+                openKeyboardAfterUndo = false,
                 dictation = false,
                 selectionApply = SelectionApply.Immediately,
                 closeModelPickerOnSelect = false,

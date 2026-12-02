@@ -91,6 +91,7 @@ internal class PreferencesSettingsRepository(
         prefs.putBoolean(KEY_RUNNING_CHIPS, next.runningChips)
         prefs.putBoolean(KEY_AGENT_OUTLINE, next.agentColorOutline)
         prefs.putBoolean(KEY_HIDE_KEYBOARD_AFTER_SEND, next.hideKeyboardAfterSend)
+        prefs.putBoolean(KEY_OPEN_KEYBOARD_AFTER_UNDO, next.openKeyboardAfterUndo)
         prefs.putBoolean(KEY_DICTATION, next.dictation)
         prefs.putString(KEY_VOICE_ENGINE, next.voiceEngine.name)
         prefs.putString(KEY_STT_PROVIDER, next.sttProvider.name)
@@ -192,6 +193,7 @@ internal class PreferencesSettingsRepository(
             runningChips = prefs.getBoolean(KEY_RUNNING_CHIPS, defaults.runningChips),
             agentColorOutline = prefs.getBoolean(KEY_AGENT_OUTLINE, defaults.agentColorOutline),
             hideKeyboardAfterSend = prefs.getBoolean(KEY_HIDE_KEYBOARD_AFTER_SEND, defaults.hideKeyboardAfterSend),
+            openKeyboardAfterUndo = prefs.getBoolean(KEY_OPEN_KEYBOARD_AFTER_UNDO, defaults.openKeyboardAfterUndo),
             dictation = prefs.getBoolean(KEY_DICTATION, defaults.dictation),
             voiceEngine = VoiceEngine.entries.firstOrNull { it.name == prefs.getStringOrNull(KEY_VOICE_ENGINE) } ?: defaults.voiceEngine,
             sttProvider = SttProvider.entries.firstOrNull { it.name == prefs.getStringOrNull(KEY_STT_PROVIDER) } ?: defaults.sttProvider,
@@ -302,6 +304,7 @@ internal class PreferencesSettingsRepository(
         const val KEY_RUNNING_CHIPS = "running_chips"
         const val KEY_AGENT_OUTLINE = "agent_color_outline"
         const val KEY_HIDE_KEYBOARD_AFTER_SEND = "hide_keyboard_after_send"
+        const val KEY_OPEN_KEYBOARD_AFTER_UNDO = "open_keyboard_after_undo"
         const val KEY_DICTATION = "dictation"
         const val KEY_VOICE_ENGINE = "voice_engine"
         const val KEY_STT_PROVIDER = "stt_provider"

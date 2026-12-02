@@ -14,6 +14,7 @@ class SettingsSearchTest {
         SettingOption.LiveShell to "Running commands",
         SettingOption.TerminalKeyboard to "Open the keyboard",
         SettingOption.HideKeyboardAfterSend to "Hide keyboard after sending",
+        SettingOption.OpenKeyboardAfterUndo to "Open the keyboard after Undo",
     )
     private val descriptions = mapOf(
         SettingOption.ShowCost to "Cost of each turn · Answer footer · Chat",
@@ -35,8 +36,13 @@ class SettingsSearchTest {
     fun titlesMatchIgnoringCaseAndComeFirst() {
         assertEquals(SettingOption.ShowCost, search("COST").first())
         // "keyboard" is in titles and in a description: the title matches lead, in Settings order.
-        assertEquals(listOf(SettingOption.HideKeyboardAfterSend, SettingOption.TerminalKeyboard), search("keyboard").take(2))
-        assertEquals(listOf(SettingOption.TerminalKeyboard), search("open keyboard"))
+        assertEquals(
+            listOf(SettingOption.HideKeyboardAfterSend, SettingOption.OpenKeyboardAfterUndo, SettingOption.TerminalKeyboard),
+            search("keyboard").take(3),
+        )
+        assertEquals(listOf(SettingOption.OpenKeyboardAfterUndo, SettingOption.TerminalKeyboard), search("open keyboard"))
+        assertEquals(listOf(SettingOption.OpenKeyboardAfterUndo), search("undo keyboard"))
+        assertEquals(listOf(SettingOption.OpenKeyboardAfterUndo), search("revert"))
     }
 
     @Test
