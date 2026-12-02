@@ -71,10 +71,14 @@ internal fun AppSettings.updatedBy(event: SettingsEvent): AppSettings? = when (e
     is SettingsEvent.UpdateNoticeChanged -> copy(updateNotice = event.style)
     is SettingsEvent.WhatsNewButtonChanged -> copy(whatsNewButton = event.enabled)
     is SettingsEvent.AppLockChanged -> copy(appLock = event.enabled)
-    is SettingsEvent.AppLockOnLeaveChanged -> copy(appLockOnLeave = event.enabled)
-    is SettingsEvent.AppLockAfterChanged -> copy(appLockAfterMinutes = event.minutes.coerceIn(0, APP_LOCK_MAX_MINUTES))
-    is SettingsEvent.AppLockOnScreenOffChanged -> copy(appLockOnScreenOff = event.enabled)
-    is SettingsEvent.AppLockScreenOffAfterChanged -> copy(appLockScreenOffMinutes = event.minutes.coerceIn(0, APP_LOCK_MAX_MINUTES))
+    is SettingsEvent.AppLockOnLeaveChanged -> copy(
+        appLockOnLeave = event.minutes != null,
+        appLockAfterMinutes = event.minutes?.coerceIn(0, APP_LOCK_MAX_MINUTES) ?: appLockAfterMinutes,
+    )
+    is SettingsEvent.AppLockOnScreenOffChanged -> copy(
+        appLockOnScreenOff = event.minutes != null,
+        appLockScreenOffMinutes = event.minutes?.coerceIn(0, APP_LOCK_MAX_MINUTES) ?: appLockScreenOffMinutes,
+    )
     is SettingsEvent.RemoveTrustedWifi -> copy(appLockTrustedWifi = appLockTrustedWifi - event.name)
     is SettingsEvent.AppLockTrustLocalServerChanged -> copy(appLockTrustLocalServer = event.enabled)
     is SettingsEvent.EditMarksChanged -> copy(showEditMarks = event.visible)

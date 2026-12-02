@@ -207,7 +207,7 @@ val SettingsArea.groups: List<OptionGroup>
             OptionGroup(null, listOf(SettingOption.AppLock)),
             OptionGroup(
                 Res.string.settings_group_app_lock_when,
-                listOf(SettingOption.AppLockOnLeave, SettingOption.AppLockAfter, SettingOption.AppLockOnScreenOff, SettingOption.AppLockScreenOffAfter),
+                listOf(SettingOption.AppLockOnLeave, SettingOption.AppLockOnScreenOff),
             ),
             OptionGroup(Res.string.settings_group_app_lock_trusted, listOf(SettingOption.AppLockTrustedWifi, SettingOption.AppLockTrustLocalServer)),
         )

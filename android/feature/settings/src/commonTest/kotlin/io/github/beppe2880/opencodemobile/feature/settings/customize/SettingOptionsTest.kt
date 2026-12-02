@@ -99,8 +99,6 @@ class SettingOptionsTest {
         assertTrue(SettingOption.entries.filter { it.supported && it !in offByDefault }.all { it.appliesTo(defaults) })
         assertTrue(offByDefault.none { it in APP_LOCK_OPTIONS && it.appliesTo(defaults) })
         assertTrue(APP_LOCK_OPTIONS.all { it.appliesTo(AppSettings(appLock = true)) })
-        assertFalse(SettingOption.AppLockAfter.appliesTo(AppSettings(appLock = true, appLockOnLeave = false)))
-        assertFalse(SettingOption.AppLockScreenOffAfter.appliesTo(AppSettings(appLock = true, appLockOnScreenOff = false)))
         assertTrue(cloudVoice.none { it.appliesTo(defaults) })
         assertTrue(cloudVoice.all { it.appliesTo(AppSettings(voiceEngine = VoiceEngine.Cloud)) })
         assertFalse(SettingOption.VoiceMode.appliesTo(AppSettings(dictation = false)))

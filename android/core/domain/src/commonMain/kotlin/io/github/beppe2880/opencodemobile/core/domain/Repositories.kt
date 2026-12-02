@@ -744,7 +744,7 @@ fun interface WifiNetworks {
 }
 
 /** The minutes Settings offers for the app lock besides a custom value. */
-val APP_LOCK_MINUTE_CHOICES = listOf(0, 1, 5, 15)
+val APP_LOCK_MINUTE_CHOICES = listOf(0, 1, 5, 15, 60)
 
 /** The longest custom wait before the app lock asks again: one day. */
 const val APP_LOCK_MAX_MINUTES = 24 * 60

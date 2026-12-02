@@ -87,10 +87,10 @@ enum class SettingOption(val fields: List<String>, val requires: SettingOption? 
     UpdateNotice(listOf("updateNotice")),
     WhatsNewButton(listOf("whatsNewButton")),
     AppLock(listOf("appLock")),
-    AppLockOnLeave(listOf("appLockOnLeave"), requires = AppLock),
-    AppLockAfter(listOf("appLockAfterMinutes"), requires = AppLockOnLeave),
-    AppLockOnScreenOff(listOf("appLockOnScreenOff"), requires = AppLock),
-    AppLockScreenOffAfter(listOf("appLockScreenOffMinutes"), requires = AppLockOnScreenOff),
+
+    /** One choice: never, right away, or after some minutes in other apps. */
+    AppLockOnLeave(listOf("appLockOnLeave", "appLockAfterMinutes"), requires = AppLock),
+    AppLockOnScreenOff(listOf("appLockOnScreenOff", "appLockScreenOffMinutes"), requires = AppLock),
 
     /** Android only: the name of the Wi-Fi network needs the location permission there. */
     AppLockTrustedWifi(listOf("appLockTrustedWifi"), requires = AppLock),
@@ -170,9 +170,7 @@ val SettingsPart.options: List<SettingOption>
 val APP_LOCK_OPTIONS: List<SettingOption> = listOf(
     SettingOption.AppLock,
     SettingOption.AppLockOnLeave,
-    SettingOption.AppLockAfter,
     SettingOption.AppLockOnScreenOff,
-    SettingOption.AppLockScreenOffAfter,
     SettingOption.AppLockTrustedWifi,
     SettingOption.AppLockTrustLocalServer,
 )
@@ -227,8 +225,6 @@ fun SettingOption.appliesTo(settings: AppSettings, notificationsOn: Boolean = se
     SettingOption.AppLockOnLeave, SettingOption.AppLockOnScreenOff, SettingOption.AppLockTrustedWifi,
     SettingOption.AppLockTrustLocalServer,
     -> settings.appLock
-    SettingOption.AppLockAfter -> settings.appLock && settings.appLockOnLeave
-    SettingOption.AppLockScreenOffAfter -> settings.appLock && settings.appLockOnScreenOff
     else -> true
 }
 
@@ -251,8 +247,8 @@ internal val SettingOption.searchKeywords: List<String>
         SettingOption.UpdateNotice -> listOf("check", "update", "version", "release", "changelog")
         SettingOption.WhatsNewButton -> listOf("tips", "whats new", "features", "changelog", "button")
         SettingOption.AppLock -> listOf("lock", "security", "privacy", "biometric", "face id", "touch id", "fingerprint", "passcode", "pin")
-        SettingOption.AppLockOnLeave, SettingOption.AppLockAfter -> listOf("lock", "timeout", "leave", "background", "minutes", "away")
-        SettingOption.AppLockOnScreenOff, SettingOption.AppLockScreenOffAfter -> listOf("lock", "screen", "off", "sleep", "minutes")
+        SettingOption.AppLockOnLeave -> listOf("lock", "timeout", "leave", "background", "minutes", "away")
+        SettingOption.AppLockOnScreenOff -> listOf("lock", "screen", "off", "sleep", "minutes")
         SettingOption.AppLockTrustedWifi -> listOf("lock", "wifi", "wi-fi", "network", "trusted", "home", "ssid")
         SettingOption.AppLockTrustLocalServer -> listOf("lock", "lan", "local", "network", "server", "trusted", "home")
         else -> emptyList()

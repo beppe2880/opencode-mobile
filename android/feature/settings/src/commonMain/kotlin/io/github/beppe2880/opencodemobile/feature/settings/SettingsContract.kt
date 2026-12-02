@@ -212,10 +212,12 @@ sealed interface SettingsEvent {
 
     /** Sent once the user authenticated to turn it on; turning it off needs nothing. */
     data class AppLockChanged(val enabled: Boolean) : SettingsEvent
-    data class AppLockOnLeaveChanged(val enabled: Boolean) : SettingsEvent
-    data class AppLockAfterChanged(val minutes: Int) : SettingsEvent
-    data class AppLockOnScreenOffChanged(val enabled: Boolean) : SettingsEvent
-    data class AppLockScreenOffAfterChanged(val minutes: Int) : SettingsEvent
+
+    /** Minutes away before the lock asks again after leaving the app; null never asks. */
+    data class AppLockOnLeaveChanged(val minutes: Int?) : SettingsEvent
+
+    /** Minutes with the screen off before the lock asks again; null never asks. */
+    data class AppLockOnScreenOffChanged(val minutes: Int?) : SettingsEvent
 
     /** Adds the Wi-Fi network the phone is on (the location permission is already granted). */
     data object AddCurrentWifi : SettingsEvent
