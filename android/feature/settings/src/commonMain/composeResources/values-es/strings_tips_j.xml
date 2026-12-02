@@ -13,4 +13,6 @@
     <string name="tips_j_app_lock_title">Bloquea la app con tu rostro o huella</string>
     <string name="tips_j_app_lock_body">Activa Bloqueo de la app en Ajustes → Seguridad: OpenCode pide tu rostro, una huella o el código del dispositivo antes de mostrar tus sesiones. Elige cuándo vuelve a pedirlo: al salir de la app y al apagar la pantalla, al instante o tras unos minutos. En redes Wi-Fi de confianza, o con el servidor en tu red local, se abre sin pedir nada.</string>
     <string name="tips_j_app_lock_demo">La app vuelve bloqueada; Desbloquear abre la petición del sistema y una huella vuelve a mostrar las sesiones.</string>
+    <string name="tips_j_image_actions_title">Copia y comparte imágenes del chat</string>
+    <string name="tips_j_image_actions_body">Mantén pulsada una imagen del chat para seleccionarla, luego toca otras imágenes, incluso de otros mensajes o herramientas, y compártelas juntas. Seleccionar todo elige todas las imágenes del chat; Copiar funciona cuando hay una sola imagen seleccionada.</string>
 </resources>

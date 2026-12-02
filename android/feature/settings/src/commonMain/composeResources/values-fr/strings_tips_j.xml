@@ -13,4 +13,6 @@
     <string name="tips_j_app_lock_title">Verrouillez l'app avec votre visage ou une empreinte</string>
     <string name="tips_j_app_lock_body">Activez Verrouillage de l'app dans Paramètres → Sécurité : OpenCode demande votre visage, une empreinte ou le code de l'appareil avant d'afficher vos sessions. Choisissez quand redemander : en quittant l'app et en éteignant l'écran, tout de suite ou après quelques minutes. Sur les réseaux Wi-Fi de confiance, ou avec le serveur sur votre réseau local, l'app s'ouvre sans demander.</string>
     <string name="tips_j_app_lock_demo">L'app revient verrouillée ; Déverrouiller ouvre l'invite système et une empreinte affiche à nouveau les sessions.</string>
+    <string name="tips_j_image_actions_title">Copier et partager les images du chat</string>
+    <string name="tips_j_image_actions_body">Appuyez longuement sur une image du chat pour la sélectionner, puis touchez d'autres images, même d'autres messages ou outils, et partagez-les ensemble. Tout sélectionner choisit toutes les images du chat ; Copier fonctionne quand une seule image est sélectionnée.</string>
 </resources>

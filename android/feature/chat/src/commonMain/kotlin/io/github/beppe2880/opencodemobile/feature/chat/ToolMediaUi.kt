@@ -5,6 +5,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,6 +21,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.outlined.Circle
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Movie
@@ -52,6 +55,7 @@ import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.feature.chat.resources.Res
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_image_select
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_open_file
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_open_image
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_tool_media_file
@@ -77,20 +81,41 @@ internal fun ToolMediaStrip(
     loaded: Set<String>,
     onLoad: (ToolMedia) -> Unit,
     onOpen: (ToolMedia, MediaOpen) -> Unit,
+    onImageLongPress: (ToolMedia) -> Unit,
     modifier: Modifier = Modifier,
+    /** The images selected in the transcript; null outside image selection. */
+    selection: Set<ChatImageRef>? = null,
+    onToggle: (ToolMedia) -> Unit = {},
+    groupSelection: Map<ChatImageRef, Boolean> = emptyMap(),
+    groupToggleEnabled: Boolean = true,
+    onSelectMessageImages: (String, Boolean) -> Unit = { _, _ -> },
 ) {
     if (media.isEmpty()) return
+    val selected: (ToolMedia) -> Boolean? = { item -> selection?.takeIf { item.isViewableImage() }?.let { item.ref in it } }
+    val renderItem: @Composable (ToolMedia, Boolean, Dp) -> Unit = { item, single, available ->
+        val allSelected = groupSelection[item.ref]
+        if (allSelected != null) {
+            Column {
+                ImageGroupToggle(item.messageId, allSelected, groupToggleEnabled) { onSelectMessageImages(item.messageId, it) }
+                ToolMediaItem(item, single, size, available, loaded, onLoad, onOpen, onImageLongPress, selected(item), onToggle)
+            }
+        } else {
+            ToolMediaItem(item, single, size, available, loaded, onLoad, onOpen, onImageLongPress, selected(item), onToggle)
+        }
+    }
     BoxWithConstraints(modifier.fillMaxWidth().padding(top = OcSpacing.sm)) {
         val available = maxWidth
         if (media.size == 1) {
-            ToolMediaItem(media.single(), single = true, size, available, loaded, onLoad, onOpen)
+            renderItem(media.single(), true, available)
         } else {
             Row(
                 modifier = Modifier.horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                media.forEach { item -> ToolMediaItem(item, single = false, size, available, loaded, onLoad, onOpen) }
+                media.forEach { item ->
+                    renderItem(item, false, available)
+                }
             }
         }
     }
@@ -112,17 +137,20 @@ private fun ToolMediaItem(
     loaded: Set<String>,
     onLoad: (ToolMedia) -> Unit,
     onOpen: (ToolMedia, MediaOpen) -> Unit,
+    onImageLongPress: (ToolMedia) -> Unit,
+    selected: Boolean?,
+    onToggle: (ToolMedia) -> Unit,
 ) {
     val file = item.file
     if (size == ToolMediaSize.Hidden) {
         // Nothing is decoded or fetched until the chip opens the viewer.
-        ToolFileChip(item, chipTarget(file, hidden = true), onOpen)
+        ToolFileChip(item, chipTarget(file, hidden = true), onOpen, onImageLongPress, selected, onToggle)
         return
     }
     val decodable = item.kind == MediaKind.Image && file.isDecodable()
     val waiting = item.kind == MediaKind.Image && !decodable && file.needsFetch() && item.fetchKey !in loaded
     if (!decodable && !waiting) {
-        ToolFileChip(item, chipTarget(file, hidden = false), onOpen)
+        ToolFileChip(item, chipTarget(file, hidden = false), onOpen, onImageLongPress, selected, onToggle)
         return
     }
     val currentOnLoad by rememberUpdatedState(onLoad)
@@ -136,7 +164,7 @@ private fun ToolMediaItem(
     }
     val image = decoded
     if (image is Decoded.Failed) {
-        ToolFileChip(item, chipTarget(file, hidden = false), onOpen)
+        ToolFileChip(item, chipTarget(file, hidden = false), onOpen, onImageLongPress, selected, onToggle)
         return
     }
     val headerAspect = remember(file.uri) { inlineAspect(file) }
@@ -154,11 +182,18 @@ private fun ToolMediaItem(
                 .clip(shape)
                 .background(c.layer02)
                 .border(BorderStroke(1.dp, c.borderMuted), shape)
-                .clickable(
-                    enabled = image is Decoded.Ready,
-                    role = Role.Image,
-                    onClickLabel = stringResource(Res.string.chat_open_image),
-                    onClick = { onOpen(item, MediaOpen.Viewer) },
+                .then(
+                    if (selected != null) {
+                        Modifier.imageSelectionToggle(selected, label) { onToggle(item) }
+                    } else {
+                        Modifier.combinedClickable(
+                            role = Role.Image,
+                            onClickLabel = stringResource(Res.string.chat_open_image),
+                            onClick = { onOpen(item, MediaOpen.Viewer) },
+                            onLongClickLabel = stringResource(Res.string.chat_image_select),
+                            onLongClick = { onImageLongPress(item) },
+                        )
+                    },
                 )
                 .semantics { contentDescription = label }
                 .testTag("tool_media_open_${item.tagId}"),
@@ -173,13 +208,23 @@ private fun ToolMediaItem(
                 )
                 else -> OcSkeleton(Modifier.fillMaxSize(), shape)
             }
+            ImageSelectionMark(selected, shape, "tool_media_check_${item.tagId}")
         }
     }
 }
 
 /** A file that is not drawn: icon, name and type with size; tapping opens [target] when there is one. */
 @Composable
-private fun ToolFileChip(item: ToolMedia, target: MediaOpen?, onOpen: (ToolMedia, MediaOpen) -> Unit) {
+private fun ToolFileChip(
+    item: ToolMedia,
+    target: MediaOpen?,
+    onOpen: (ToolMedia, MediaOpen) -> Unit,
+    onImageLongPress: (ToolMedia) -> Unit,
+    selected: Boolean?,
+    onToggle: (ToolMedia) -> Unit,
+) {
+    // Only an image the viewer can show takes part in image selection.
+    val selected = selected.takeIf { target == MediaOpen.Viewer }
     val c = OcTheme.colors
     val file = item.file
     val size = file.inlineBytes?.let { formatFileSize(it) }
@@ -189,10 +234,14 @@ private fun ToolFileChip(item: ToolMedia, target: MediaOpen?, onOpen: (ToolMedia
         MediaKind.Video -> stringResource(Res.string.chat_tool_media_video, file.displayName, details)
         MediaKind.File -> stringResource(Res.string.chat_tool_media_file, file.displayName, details)
     }
-    val icon = when (item.kind) {
-        MediaKind.Image -> Icons.Outlined.Image
-        MediaKind.Video -> Icons.Outlined.Movie
-        MediaKind.File -> Icons.Outlined.Description
+    val icon = when {
+        selected == true -> Icons.Filled.CheckCircle
+        selected == false -> Icons.Outlined.Circle
+        else -> when (item.kind) {
+            MediaKind.Image -> Icons.Outlined.Image
+            MediaKind.Video -> Icons.Outlined.Movie
+            MediaKind.File -> Icons.Outlined.Description
+        }
     }
     val shape = RoundedCornerShape(OcRadius.lg)
     val openLabel = stringResource(if (target == MediaOpen.Viewer) Res.string.chat_open_image else Res.string.chat_open_file)
@@ -203,9 +252,19 @@ private fun ToolFileChip(item: ToolMedia, target: MediaOpen?, onOpen: (ToolMedia
                 .heightIn(min = 48.dp)
                 .clip(shape)
                 .background(c.layer02)
-                .border(BorderStroke(1.dp, c.borderMuted), shape)
+                .border(if (selected == true) BorderStroke(3.dp, c.textAccent) else BorderStroke(1.dp, c.borderMuted), shape)
                 .then(
-                    if (target != null) {
+                    if (selected != null) {
+                        Modifier.imageSelectionToggle(selected, label) { onToggle(item) }
+                    } else if (target == MediaOpen.Viewer) {
+                        Modifier.combinedClickable(
+                            role = Role.Button,
+                            onClickLabel = openLabel,
+                            onLongClickLabel = stringResource(Res.string.chat_image_select),
+                            onLongClick = { onImageLongPress(item) },
+                            onClick = { onOpen(item, target) },
+                        )
+                    } else if (target != null) {
                         Modifier.clickable(role = Role.Button, onClickLabel = openLabel, onClick = { onOpen(item, target) })
                     } else {
                         Modifier
@@ -217,7 +276,7 @@ private fun ToolFileChip(item: ToolMedia, target: MediaOpen?, onOpen: (ToolMedia
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm),
         ) {
-            Icon(icon, contentDescription = null, tint = c.iconMuted, modifier = Modifier.size(20.dp))
+            Icon(icon, contentDescription = null, tint = if (selected == true) c.textAccent else c.iconMuted, modifier = Modifier.size(20.dp))
             Column(Modifier.clearAndSetSemantics {}) {
                 Text(
                     file.displayName,

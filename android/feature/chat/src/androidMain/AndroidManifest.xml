@@ -22,5 +22,12 @@
             android:grantUriPermissions="true">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/transcript_export_paths" />
         </provider>
+        <provider
+            android:name="io.github.beppe2880.opencodemobile.feature.chat.ChatImageFileProvider"
+            android:authorities="${applicationId}.chat-image-exports"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/chat_image_export_paths" />
+        </provider>
     </application>
 </manifest>

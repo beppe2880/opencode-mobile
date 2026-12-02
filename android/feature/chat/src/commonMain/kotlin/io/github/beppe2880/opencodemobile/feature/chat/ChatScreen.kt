@@ -39,6 +39,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
@@ -87,6 +88,7 @@ import io.github.beppe2880.opencodemobile.core.ui.components.SessionMuteSheet
 import io.github.beppe2880.opencodemobile.core.ui.components.editable
 import io.github.beppe2880.opencodemobile.core.ui.markdown.MarkdownCache
 import io.github.beppe2880.opencodemobile.core.ui.markdown.rememberMarkdownCache
+import io.github.beppe2880.opencodemobile.core.ui.platform.OcBackHandler
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_back
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_running
 import io.github.beppe2880.opencodemobile.core.ui.sample.SampleData
@@ -124,7 +126,7 @@ import org.jetbrains.compose.resources.stringResource
 import io.github.beppe2880.opencodemobile.core.ui.resources.Res as UiRes
 
 @Composable
-fun ChatScreen(
+internal fun ChatScreen(
     state: ChatState,
     onEvent: (ChatEvent) -> Unit,
     onCopy: (String) -> Unit,
@@ -145,6 +147,7 @@ fun ChatScreen(
     markdownCache: MarkdownCache = rememberMarkdownCache(),
     /** Shares text through the system; null hides sharing. */
     onShare: ((String) -> Unit)? = null,
+    onExportImages: (suspend (List<PreviewImage>, ImageExportMode) -> Unit)? = null,
     externalOverlayOpen: Boolean = false,
 ) {
     val c = OcTheme.colors
@@ -153,13 +156,19 @@ fun ChatScreen(
     var bottomBarHeight by remember { mutableStateOf(0) }
     var bottomAreaTop by remember { mutableFloatStateOf(Float.NaN) }
     BtwAutoOpen(state, allowed = !contextOpen && !externalOverlayOpen, onEvent)
+    val selectingImages = state.imageSelection != null
+    val focusManager = LocalFocusManager.current
+    LaunchedEffect(selectingImages) {
+        if (selectingImages) focusManager.clearFocus()
+    }
+    OcBackHandler(enabled = selectingImages) { onEvent(ChatEvent.ExitImageSelection) }
     Scaffold(
         modifier = modifier,
         containerColor = c.bgBase,
         contentWindowInsets = WindowInsets(0),
         topBar = {
             Column {
-                ChatTopBar(
+                if (selectingImages) ImageSelectionTopBar(state, onEvent) else ChatTopBar(
                     state,
                     showBack,
                     onBack = { onEvent(ChatEvent.Back) },
@@ -254,11 +263,15 @@ fun ChatScreen(
         }
     }
     state.preview?.let { preview ->
-        ImagePreviewDialog(
-            preview = preview,
-            onPage = { onEvent(ChatEvent.PreviewPage(it)) },
-            onDismiss = { onEvent(ChatEvent.ClosePreview) },
-        )
+        if (onExportImages != null) {
+            ChatImagePreview(preview, onEvent, onExportImages, state.imageSelection, state.exportingImages, snackbarHostState)
+        } else {
+            ImagePreviewDialog(
+                preview,
+                onPage = { onEvent(ChatEvent.PreviewPage(it)) },
+                onDismiss = { onEvent(ChatEvent.ClosePreview) },
+            )
+        }
     }
     state.changes?.let { ChangesSheet(state, it, onEvent) }
     state.mcps?.let { McpSheet(state.directory, it, onEvent) }

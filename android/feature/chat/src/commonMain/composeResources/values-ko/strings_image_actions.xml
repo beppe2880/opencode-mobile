@@ -1,0 +1,19 @@
+<resources>
+    <string name="chat_image_actions">이미지 작업</string>
+    <string name="chat_image_copy">이미지 복사</string>
+    <string name="chat_image_select">이미지 선택</string>
+    <string name="chat_image_loading">이미지 준비 중…</string>
+    <string name="chat_image_export_failed">이미지를 복사하거나 공유할 수 없습니다.</string>
+    <plurals name="chat_image_selected_count">
+        <item quantity="other">%1$d개 선택됨</item>
+    </plurals>
+    <string name="chat_image_selection_close">선택 종료</string>
+    <string name="chat_image_select_all">모두 선택</string>
+    <string name="chat_image_deselect_all">모두 선택 해제</string>
+    <string name="chat_image_skipped">일부 이미지를 불러오지 못해 제외했습니다.</string>
+    <string name="chat_image_position">이미지 %1$d/%2$d</string>
+    <string name="chat_image_full_screen">전체 화면</string>
+    <string name="chat_image_view_full_screen">전체 화면으로 보기</string>
+    <string name="chat_image_select_message">이 메시지의 이미지 모두 선택</string>
+    <string name="chat_image_deselect_message">이 메시지의 이미지 모두 선택 해제</string>
+</resources>

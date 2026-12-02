@@ -9,9 +9,13 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.calculatePan
 import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -23,6 +27,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Image
+import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -33,6 +38,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -42,6 +48,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.layout.ContentScale
@@ -53,26 +60,27 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import io.github.beppe2880.opencodemobile.core.domain.AttachedImageSize
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSpinner
+import io.github.beppe2880.opencodemobile.core.ui.components.exposeTestTags
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcDarkColors
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.feature.chat.resources.Res
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_close_preview
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_image_actions
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_image_failed
-import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_message_actions
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_image_select
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_open_image
 import kotlinx.atomicfu.locks.SynchronizedObject
 import kotlinx.atomicfu.locks.synchronized
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
-import kotlin.io.encoding.Base64
 
 /** Decodes a base64 `data:` image, downsampled so its longer side is about [maxSide] pixels. */
 internal fun decodeDataImage(dataUri: String, maxSide: Int): ImageBitmap? = try {
-    val payload = dataUri.substringAfter(',').filterNot { it.isWhitespace() }
-    decodeImage(Base64.Default.withPadding(Base64.PaddingOption.PRESENT_OPTIONAL).decode(payload), maxSide)
+    decodeImage(decodeImageDataUri(dataUri), maxSide)
 } catch (e: IllegalArgumentException) {
     null
 }
@@ -163,6 +171,9 @@ internal fun ImageThumbnail(
     count: Int = 1,
     available: Dp = Dp.Unspecified,
     onLongClick: (() -> Unit)? = null,
+    /** Null outside image selection; then a tap calls [onClick] to toggle the image. */
+    selected: Boolean? = null,
+    name: String? = null,
 ) {
     val c = OcTheme.colors
     val bitmap = rememberDataImage(dataUri, maxSide = size.decodeSide, cached = true)
@@ -171,17 +182,24 @@ internal fun ImageThumbnail(
     val headerAspect = remember(dataUri, square) { if (square) null else dataUriAspect(dataUri) }
     val aspect = bitmap?.let { it.width.toFloat() / it.height } ?: headerAspect
     val (width, height) = attachedImageSize(aspect, count, size, available.value)
+    val shape = RoundedCornerShape(if (square) OcRadius.md else OcRadius.lg)
     Box(
         modifier = modifier
             .size(width.dp, height.dp)
-            .clip(RoundedCornerShape(if (square) OcRadius.md else OcRadius.lg))
+            .clip(shape)
             .background(c.layer02)
-            .combinedClickable(
-                role = Role.Image,
-                onClickLabel = stringResource(Res.string.chat_open_image),
-                onLongClickLabel = onLongClick?.let { stringResource(Res.string.chat_message_actions) },
-                onLongClick = onLongClick,
-                onClick = onClick,
+            .then(
+                if (selected != null) {
+                    Modifier.imageSelectionToggle(selected, name, onClick)
+                } else {
+                    Modifier.combinedClickable(
+                        role = Role.Image,
+                        onClickLabel = stringResource(Res.string.chat_open_image),
+                        onLongClickLabel = onLongClick?.let { stringResource(Res.string.chat_image_select) },
+                        onLongClick = onLongClick,
+                        onClick = onClick,
+                    )
+                },
             ),
         contentAlignment = Alignment.Center,
     ) {
@@ -192,6 +210,7 @@ internal fun ImageThumbnail(
         } else {
             Icon(Icons.Outlined.Image, contentDescription = null, tint = c.iconMuted, modifier = Modifier.size(24.dp))
         }
+        ImageSelectionMark(selected, shape, "chat_image_check")
     }
 }
 
@@ -200,7 +219,16 @@ internal fun ImageThumbnail(
  * toggle zoom, back to close. [onPage] reports the image on screen.
  */
 @Composable
-internal fun ImagePreviewDialog(preview: ImagePreview, onPage: (Int) -> Unit, onDismiss: () -> Unit) {
+internal fun ImagePreviewDialog(
+    preview: ImagePreview,
+    onPage: (Int) -> Unit,
+    onDismiss: () -> Unit,
+    /** Opens the actions of the image on screen; null hides the ⋮ button. */
+    onActions: ((Int) -> Unit)? = null,
+    /** Replaces the position and buttons, dark in both themes; gets the page on screen and a way to show another one. */
+    chrome: (@Composable BoxScope.(page: Int, showPage: (Int) -> Unit) -> Unit)? = null,
+    overlay: @Composable BoxScope.() -> Unit = {},
+) {
     Dialog(
         onDismissRequest = onDismiss,
         properties = edgeToEdgeDialogProperties(),
@@ -209,6 +237,7 @@ internal fun ImagePreviewDialog(preview: ImagePreview, onPage: (Int) -> Unit, on
         val viewer = OcDarkColors
         val count = preview.images.size
         val pager = rememberPagerState(initialPage = preview.index.coerceIn(0, (count - 1).coerceAtLeast(0))) { count }
+        val scope = rememberCoroutineScope()
         // Pages zoomed in: a drag pans the image instead of turning the page.
         var zoomed by remember { mutableStateOf(emptySet<Int>()) }
         val currentOnPage by rememberUpdatedState(onPage)
@@ -217,6 +246,7 @@ internal fun ImagePreviewDialog(preview: ImagePreview, onPage: (Int) -> Unit, on
             modifier = Modifier
                 .fillMaxSize()
                 .background(viewer.bgDeep)
+                .exposeTestTags()
                 .testTag("chat_image_preview"),
             contentAlignment = Alignment.Center,
         ) {
@@ -232,36 +262,62 @@ internal fun ImagePreviewDialog(preview: ImagePreview, onPage: (Int) -> Unit, on
                     modifier = Modifier.testTag("chat_image_preview_page_$page"),
                 )
             }
-            if (count > 1) {
-                Text(
-                    "${pager.currentPage + 1} / $count",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = viewer.textBase,
-                    modifier = Modifier
+            if (chrome != null) {
+                OcTheme(darkTheme = true) { chrome(pager.currentPage) { page -> scope.launch { pager.animateScrollToPage(page) } } }
+            } else if (count > 1) {
+                Box(
+                    // As tall as the buttons on the other side, so the counter lines up with them.
+                    Modifier
                         .align(Alignment.TopStart)
                         .windowInsetsPadding(WindowInsets.safeDrawing)
                         .padding(OcSpacing.md)
-                        .clip(RoundedCornerShape(50))
-                        .background(viewer.scrim)
-                        .padding(horizontal = OcSpacing.md, vertical = OcSpacing.xs)
-                        .testTag("chat_image_preview_position"),
-                )
+                        .height(44.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        "${pager.currentPage + 1} / $count",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = viewer.textBase,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(50))
+                            .background(viewer.scrim)
+                            .padding(horizontal = OcSpacing.md, vertical = OcSpacing.xs)
+                            .testTag("chat_image_preview_position"),
+                    )
+                }
             }
-            Box(
+            if (chrome == null) Row(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .windowInsetsPadding(WindowInsets.safeDrawing)
-                    .padding(OcSpacing.md)
-                    .size(44.dp)
-                    .clip(CircleShape)
-                    .background(viewer.scrim)
-                    .clickable(role = Role.Button, onClick = onDismiss)
-                    .testTag("chat_image_preview_close"),
-                contentAlignment = Alignment.Center,
+                    .padding(OcSpacing.md),
+                horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm),
             ) {
-                Icon(Icons.Outlined.Close, stringResource(Res.string.chat_close_preview), tint = viewer.textBase)
+                val page = pager.currentPage
+                if (onActions != null && preview.images.getOrNull(page)?.messageId != null) {
+                    ViewerButton(Icons.Outlined.MoreVert, stringResource(Res.string.chat_image_actions), "chat_image_actions_button") { onActions(page) }
+                }
+                ViewerButton(Icons.Outlined.Close, stringResource(Res.string.chat_close_preview), "chat_image_preview_close", onDismiss)
             }
+            overlay()
         }
+    }
+}
+
+/** A round button of the viewer's chrome, dark in both themes. */
+@Composable
+private fun ViewerButton(icon: ImageVector, contentDescription: String, tag: String, onClick: () -> Unit) {
+    val viewer = OcDarkColors
+    Box(
+        modifier = Modifier
+            .size(44.dp)
+            .clip(CircleShape)
+            .background(viewer.scrim)
+            .clickable(role = Role.Button, onClick = onClick)
+            .testTag(tag),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icon, contentDescription, tint = viewer.textBase)
     }
 }
 

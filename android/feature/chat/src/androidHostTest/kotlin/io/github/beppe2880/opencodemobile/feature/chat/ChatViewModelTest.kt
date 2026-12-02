@@ -2277,7 +2277,13 @@ class ChatViewModelTest {
 
         vm.onEvent(ChatEvent.OpenImage("u1", 1))
         assertEquals(
-            ImagePreview(listOf(PreviewImage("a.png", "data:image/png;base64,AAAA"), PreviewImage("b.png", "data:image/png;base64,BBBB")), index = 1),
+            ImagePreview(
+                listOf(
+                    PreviewImage("a.png", "data:image/png;base64,AAAA", messageId = "u1"),
+                    PreviewImage("b.png", "data:image/png;base64,BBBB", messageId = "u1"),
+                ),
+                index = 1,
+            ),
             vm.state.value.preview,
         )
         vm.onEvent(ChatEvent.ClosePreview)
@@ -2293,10 +2299,10 @@ class ChatViewModelTest {
         advanceUntilIdle()
 
         vm.onEvent(ChatEvent.OpenImage("u1", 0))
-        assertEquals(ImagePreview(listOf(PreviewImage("b.png", null))), vm.state.value.preview)
+        assertEquals(ImagePreview(listOf(PreviewImage("b.png", null, messageId = "u1"))), vm.state.value.preview)
         advanceUntilIdle()
 
-        assertEquals(ImagePreview(listOf(PreviewImage("b.png", null, failed = true))), vm.state.value.preview)
+        assertEquals(ImagePreview(listOf(PreviewImage("b.png", null, failed = true, messageId = "u1"))), vm.state.value.preview)
     }
 
     private fun readTool(vararg files: ToolFile) = Message.Assistant(
@@ -2331,7 +2337,7 @@ class ChatViewModelTest {
         assertTrue(after.fetchKey in vm.state.value.toolMediaLoaded)
 
         vm.onEvent(ChatEvent.OpenToolImage("a1", "c1", 0))
-        assertEquals(ImagePreview(listOf(PreviewImage("shot.png", "data:image/png;base64,AAAA"))), vm.state.value.preview)
+        assertEquals(ImagePreview(listOf(PreviewImage("shot.png", "data:image/png;base64,AAAA", messageId = "a1"))), vm.state.value.preview)
         assertEquals(listOf("a1/c1"), chat.toolFileRequests)
     }
 
@@ -2350,7 +2356,7 @@ class ChatViewModelTest {
 
         vm.onEvent(ChatEvent.OpenToolImage("a1", "c1", 0))
         advanceUntilIdle()
-        assertEquals(ImagePreview(listOf(PreviewImage("shot.png", null, failed = true))), vm.state.value.preview)
+        assertEquals(ImagePreview(listOf(PreviewImage("shot.png", null, failed = true, messageId = "a1"))), vm.state.value.preview)
     }
 
     @Test
@@ -2360,7 +2366,7 @@ class ChatViewModelTest {
         advanceUntilIdle()
 
         vm.onEvent(ChatEvent.OpenToolImage("a1", "c1", 0))
-        assertEquals(ImagePreview(listOf(PreviewImage("shot.png", "data:image/png;base64,AAAA"))), vm.state.value.preview)
+        assertEquals(ImagePreview(listOf(PreviewImage("shot.png", "data:image/png;base64,AAAA", messageId = "a1"))), vm.state.value.preview)
         assertEquals(emptyList<String>(), chat.toolFileRequests)
     }
 
@@ -2436,6 +2442,124 @@ class ChatViewModelTest {
 
         assertEquals(listOf("a1/c1"), chat.toolFileRequests)
         assertEquals(listOf("data:image/png;base64,AAAA", "data:image/png;base64,BBBB"), vm.state.value.preview!!.images.map { it.dataUri })
+    }
+
+    @Test
+    fun `images are selected across messages in the transcript and shared in order`() = runTest(main.testDispatcher) {
+        chat.transcript = listOf(
+            Message.User(
+                "u1", 0, "look", attachments = 2,
+                images = listOf(ImageAttachment("a.png", "image/png", "data:image/png;base64,AAAA"), ImageAttachment("b.png", "image/png", null)),
+            ),
+            readTool(ToolFile("data:image/png;base64,", "image/png", "shot.png")),
+        )
+        chat.images = Result.success(listOf("data:image/png;base64,AAAA", "data:image/png;base64,BBBB"))
+        chat.toolFiles = Result.success(listOf("data:image/png;base64,CCCC"))
+        val vm = vm()
+        advanceUntilIdle()
+        val effects = mutableListOf<ChatEffect>()
+        backgroundScope.launch { vm.effect.collect { effects += it } }
+        runCurrent()
+        val tool = ChatImageRef.Tool("a1", "c1", 0)
+
+        vm.onEvent(ChatEvent.SelectImage(tool))
+        assertEquals(setOf<ChatImageRef>(tool), vm.state.value.imageSelection)
+        assertEquals(null, vm.state.value.preview)
+        vm.onEvent(ChatEvent.ToggleImage(ChatImageRef.Prompt("u1", 1)))
+        vm.onEvent(ChatEvent.SelectMessageImages("u1", true))
+        assertEquals(3, vm.state.value.imageSelection!!.size)
+        vm.onEvent(ChatEvent.ToggleImage(ChatImageRef.Prompt("u1", 0)))
+
+        // Full screen: every selectable image, at the one selected last, sharing the selection.
+        vm.onEvent(ChatEvent.ViewSelectedImages)
+        val viewer = vm.state.value.preview!!
+        assertEquals(listOf(ChatImageRef.Prompt("u1", 0), ChatImageRef.Prompt("u1", 1), tool), viewer.selectable)
+        assertEquals(listOf("a.png", "b.png", "shot.png"), viewer.images.map { it.name })
+        assertEquals(1, viewer.index)
+        vm.onEvent(ChatEvent.ClosePreview)
+        assertEquals(2, vm.state.value.imageSelection!!.size)
+
+        vm.onEvent(ChatEvent.ExportSelectedImages(ImageExportMode.Share))
+        advanceUntilIdle()
+        runCurrent()
+        val export = effects.filterIsInstance<ChatEffect.ExportImages>().single()
+        assertEquals(ImageExportMode.Share, export.mode)
+        // Transcript order, the tool's payload fetched because the cache dropped it.
+        assertEquals(listOf("data:image/png;base64,BBBB", "data:image/png;base64,CCCC"), export.images.map { it.dataUri })
+        assertEquals(listOf("b.png", "shot.png"), export.images.map { it.name })
+        assertTrue(vm.state.value.exportingImages)
+
+        vm.onEvent(ChatEvent.ImagesExported(ok = true))
+        assertEquals(null, vm.state.value.imageSelection)
+        assertFalse(vm.state.value.exportingImages)
+    }
+
+    @Test
+    fun `viewer select all keeps the same images when more history arrives`() = runTest(main.testDispatcher) {
+        val image = ImageAttachment("sample.png", "image/png", "data:image/png;base64,AAAA")
+        chat.transcript = listOf(Message.User("latest", 1, "latest", attachments = 2, images = listOf(image, image)))
+        chat.olderPages += listOf(Message.User("older", 0, "older", attachments = 1, images = listOf(image)))
+        val vm = vm()
+        advanceUntilIdle()
+
+        val first = ChatImageRef.Prompt("latest", 0)
+        val second = ChatImageRef.Prompt("latest", 1)
+        vm.onEvent(ChatEvent.SelectImage(first))
+        vm.onEvent(ChatEvent.ViewSelectedImages)
+        vm.onEvent(ChatEvent.LoadOlder)
+        advanceUntilIdle()
+
+        assertEquals(3, selectableImages(vm.state.value.items).size)
+        vm.onEvent(ChatEvent.SelectAllImages(true))
+        assertEquals(setOf(first, second), vm.state.value.imageSelection)
+        assertEquals(listOf(first, second), vm.state.value.preview!!.selectable)
+
+        vm.onEvent(ChatEvent.ClosePreview)
+        vm.onEvent(ChatEvent.SelectAllImages(true))
+        assertEquals(setOf(first, second), vm.state.value.imageSelection)
+        vm.onEvent(ChatEvent.SelectMessageImages("latest", false))
+        vm.onEvent(ChatEvent.SelectMessageImages("latest", true))
+        assertEquals(setOf(first, second), vm.state.value.imageSelection)
+        vm.onEvent(ChatEvent.SelectMessageImages("older", true))
+        assertEquals(setOf(first, second, ChatImageRef.Prompt("older", 0)), vm.state.value.imageSelection)
+        vm.onEvent(ChatEvent.SelectMessageImages("latest", false))
+        assertEquals(setOf(ChatImageRef.Prompt("older", 0)), vm.state.value.imageSelection)
+    }
+
+    @Test
+    fun `images that cannot be loaded are left out of a share with a message`() = runTest(main.testDispatcher) {
+        chat.transcript = listOf(
+            Message.User("u1", 0, "look", attachments = 1, images = listOf(ImageAttachment("a.png", "image/png", "data:image/png;base64,AAAA"))),
+            readTool(ToolFile("data:image/png;base64,", "image/png", "shot.png")),
+        )
+        chat.toolFiles = Result.failure(OpenCodeError.Unreachable("down"))
+        val vm = vm()
+        advanceUntilIdle()
+        val effects = mutableListOf<ChatEffect>()
+        backgroundScope.launch { vm.effect.collect { effects += it } }
+        runCurrent()
+
+        vm.onEvent(ChatEvent.SelectImage(ChatImageRef.Prompt("u1", 0)))
+        vm.onEvent(ChatEvent.SelectMessageImages("a1", true))
+        // Copy needs exactly one image.
+        vm.onEvent(ChatEvent.ExportSelectedImages(ImageExportMode.Copy))
+        advanceUntilIdle()
+        runCurrent()
+        assertTrue(effects.isEmpty())
+
+        vm.onEvent(ChatEvent.ExportSelectedImages(ImageExportMode.Share))
+        advanceUntilIdle()
+        runCurrent()
+        assertEquals(listOf("data:image/png;base64,AAAA"), effects.filterIsInstance<ChatEffect.ExportImages>().single().images.map { it.dataUri })
+        assertTrue(effects.last() is ChatEffect.ShowMessage)
+
+        vm.onEvent(ChatEvent.ImagesExported(ok = false))
+        assertEquals(2, vm.state.value.imageSelection!!.size)
+        vm.onEvent(ChatEvent.SelectMessageImages("u1", false))
+        vm.onEvent(ChatEvent.SelectMessageImages("a1", false))
+        assertEquals(emptySet<ChatImageRef>(), vm.state.value.imageSelection)
+        vm.onEvent(ChatEvent.ExitImageSelection)
+        assertEquals(null, vm.state.value.imageSelection)
     }
 
     @Test

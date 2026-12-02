@@ -35,6 +35,7 @@ import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_providers_
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_restored_message
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_voice_discarded
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_voice_undo
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -77,6 +78,7 @@ fun ChatRoute(
     val snackbar = remember { SnackbarHostState() }
     val clipboard = rememberTextClipboard()
     val share = rememberTextShare()
+    val imageExport = rememberImageExport()
     val scope = rememberCoroutineScope()
     val focusManager = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
@@ -183,6 +185,18 @@ fun ChatRoute(
                 providersOpen = true
             }
             is ChatEffect.ShowMessage -> snackbar.showSnackbar(effect.message.asString())
+            is ChatEffect.ExportImages -> scope.launch {
+                val ok = try {
+                    imageExport(effect.images, effect.mode)
+                    true
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    false
+                }
+                viewModel.onEvent(ChatEvent.ImagesExported(ok))
+                if (ok && effect.mode == ImageExportMode.Copy) snackbar.showSnackbar(getString(UiRes.string.oc_copied))
+            }
             is ChatEffect.ShowArchiveUndo -> {
                 // A stale effect (a slower toggle completing last) must not replace a newer
                 // snackbar with an outdated message.
@@ -229,6 +243,7 @@ fun ChatRoute(
         externalOverlayOpen = providersOpen,
         state = state,
         onEvent = viewModel::onEvent,
+        onExportImages = imageExport,
         onCopy = { text ->
             scope.launch {
                 clipboard.setText(text)
