@@ -2,6 +2,7 @@ package com.selios.reend.components.core
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -24,14 +25,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.role
@@ -47,16 +48,13 @@ import kotlinx.coroutines.delay
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.selios.reend.components.core.reEndFocusVisible
-import com.selios.reend.foundation.theme.Orbitron
 import com.selios.reend.foundation.theme.ReEndClipCornerShape
 import com.selios.reend.foundation.theme.ReEndDuration
 import com.selios.reend.foundation.theme.ReEndEasing
-import com.selios.reend.foundation.theme.ReEndKeyframe
-import com.selios.reend.foundation.theme.ReEndMotionSpecs
+import com.selios.reend.foundation.theme.ReEndFieldMotion
 import com.selios.reend.foundation.theme.ReEndTheme
+import com.selios.reend.foundation.theme.saira
 import com.selios.reend.platform.LocalReEndHaptics
-import com.selios.reend.foundation.theme.reEndInfiniteFloat
-import com.selios.reend.foundation.theme.reEndTween
 
 enum class ReEndButtonVariant { Primary, Secondary, Ghost, Danger, Link, Icon }
 enum class ReEndButtonSize { Xs, Sm, Md, Lg, Xl, Icon }
@@ -72,12 +70,16 @@ private fun metrics(size: ReEndButtonSize): ButtonMetrics = when (size) {
     ReEndButtonSize.Icon -> ButtonMetrics(40.dp, 0.dp, 14.sp)
 }
 
-private fun lighten(c: Color, f: Float) = lerp(c, Color.White, f)
-private fun darken(c: Color, f: Float) = lerp(c, Color.Black, f)
-
 /**
- * Botón ReEnd — portado de `Button` (variantes primary/secondary/ghost/danger/link/icon,
- * 6 tamaños, estado loading). Las etiquetas deben proveerse en MAYÚSCULAS.
+ * Botón ReEnd (field-bloom): bloque con la esquina inferior derecha cortada.
+ *
+ * - Primary: la única acción primaria del grupo. En táctil reposa con relleno del acento
+ *   y tinta encima; al pulsar se hunde 1 dp.
+ * - Secondary/Ghost: al pulsar el acento entra con un barrido desde la izquierda
+ *   (100 ms in / 280 ms out, curva mech).
+ * - Danger: texto y barrido en rojo. **Solo para borrar.**
+ * - Sin ripples, sin sombras, sin glow decorativo: el foco visible se dibuja con el token
+ *   trace (tinta en claro, acento en oscuro).
  */
 @Composable
 fun ReEndButton(
@@ -102,97 +104,90 @@ fun ReEndButton(
 
     val shape: Shape = when (variant) {
         ReEndButtonVariant.Primary, ReEndButtonVariant.Secondary, ReEndButtonVariant.Danger ->
-            ReEndClipCornerShape(12.dp)
-        // `icon` no lleva clip en el TSX; `ghost`/`link` son rectangulares.
+            ReEndClipCornerShape(8.dp)
         ReEndButtonVariant.Icon, ReEndButtonVariant.Ghost, ReEndButtonVariant.Link ->
             RoundedCornerShape(0.dp)
     }
 
+    val rest = when (variant) {
+        ReEndButtonVariant.Primary -> colors.primary
+        ReEndButtonVariant.Danger -> Color.Transparent
+        ReEndButtonVariant.Secondary -> colors.surface3
+        ReEndButtonVariant.Ghost, ReEndButtonVariant.Icon, ReEndButtonVariant.Link -> Color.Transparent
+    }
+
+    // Barrido de press: el relleno entra desde la izquierda (táctil) o al pasar el puntero.
+    val wipeTarget = when {
+        isDisabled -> 0f
+        variant == ReEndButtonVariant.Primary -> if (pressed) 1f else 0f
+        variant == ReEndButtonVariant.Danger -> if (pressed || hovered) 1f else 0f
+        else -> if (pressed || hovered) 1f else 0f
+    }
+    val wipe by animateFloatAsState(
+        targetValue = wipeTarget,
+        animationSpec = tween(
+            durationMillis = if (wipeTarget > 0f) {
+                ReEndFieldMotion.PRESS
+            } else if (reduceMotion) {
+                0
+            } else {
+                ReEndFieldMotion.WIPE
+            },
+            easing = ReEndEasing.mech,
+        ),
+        label = "buttonWipe",
+    )
+
+    val wipeColor = when (variant) {
+        ReEndButtonVariant.Primary -> colors.primaryForeground.copy(alpha = 0.12f)
+        ReEndButtonVariant.Danger -> colors.destructive
+        else -> colors.primary
+    }
+
     val bg = when (variant) {
-        ReEndButtonVariant.Primary -> when {
-            pressed -> darken(colors.primary, 0.10f) // active:brightness-90
-            hovered -> lighten(colors.primary, 0.10f) // hover:brightness-110
-            else -> colors.primary
-        }
-        ReEndButtonVariant.Danger -> when {
-            pressed -> darken(colors.destructive, 0.10f)
-            hovered -> lighten(colors.destructive, 0.10f)
-            else -> colors.destructive
-        }
-        ReEndButtonVariant.Secondary -> when {
-            pressed -> colors.primary.copy(alpha = 0.05f) // active:bg-primary/5
-            else -> Color.Transparent
-        }
-        ReEndButtonVariant.Ghost -> when {
-            pressed -> colors.primary.copy(alpha = 0.10f) // active:bg-primary/10
-            hovered -> colors.primary.copy(alpha = 0.05f) // hover:bg-primary/5
-            else -> Color.Transparent
-        }
-        ReEndButtonVariant.Icon -> when {
-            hovered || pressed -> colors.primary.copy(alpha = 0.10f) // hover:bg-primary/10
-            else -> colors.surface2
-        }
-        ReEndButtonVariant.Link -> Color.Transparent
+        ReEndButtonVariant.Icon -> if (hovered || pressed) colors.surfaceHover else Color.Transparent
+        else -> rest
     }
 
     val fg = when (variant) {
         ReEndButtonVariant.Primary -> colors.primaryForeground
-        ReEndButtonVariant.Danger -> colors.destructiveForeground
-        ReEndButtonVariant.Secondary -> if (hovered) colors.primary else colors.cardForeground
-        ReEndButtonVariant.Ghost -> if (hovered) colors.primary else colors.mutedForeground
-        ReEndButtonVariant.Icon -> if (hovered) colors.primary else colors.mutedForeground
-        ReEndButtonVariant.Link -> colors.primary
+        ReEndButtonVariant.Danger -> if (wipe > 0.5f) colors.destructiveForeground else colors.destructive
+        ReEndButtonVariant.Secondary -> if (wipe > 0.5f) colors.primaryForeground else colors.cardForeground
+        ReEndButtonVariant.Ghost -> if (wipe > 0.5f) colors.primaryForeground else colors.textSecondary
+        ReEndButtonVariant.Icon -> if (hovered) colors.textPrimary else colors.textSecondary
+        ReEndButtonVariant.Link -> colors.textLink
     }
 
     val borderColor = when (variant) {
-        ReEndButtonVariant.Secondary -> if (hovered) colors.primary.copy(alpha = 0.6f) else colors.borderStrong
-        ReEndButtonVariant.Icon -> if (hovered) colors.primary.copy(alpha = 0.3f) else colors.border
+        ReEndButtonVariant.Danger -> colors.destructive
+        ReEndButtonVariant.Secondary, ReEndButtonVariant.Ghost -> colors.borderStrong
+        ReEndButtonVariant.Icon -> colors.border
         else -> Color.Transparent
     }
 
-    // `transition-all duration-150`: fondo, borde y texto no cambian de golpe.
-    val animatedBg by animateColorAsState(
-        bg,
-        reEndTween(ReEndDuration.fast, easing = ReEndEasing.default),
-        label = "buttonBg",
-    )
     val animatedFg by animateColorAsState(
         fg,
-        reEndTween(ReEndDuration.fast, easing = ReEndEasing.default),
+        tween(durationMillis = ReEndDuration.fast, easing = ReEndEasing.ease),
         label = "buttonFg",
     )
     val animatedBorder by animateColorAsState(
         borderColor,
-        reEndTween(ReEndDuration.fast, easing = ReEndEasing.default),
+        tween(durationMillis = ReEndDuration.fast, easing = ReEndEasing.ease),
         label = "buttonBorder",
     )
-    val bgColor = animatedBg
-    val fgColor = animatedFg
-    val border = animatedBorder
 
     val opacity = when {
-        !enabled -> 0.4f // disabled:opacity-40
-        loading -> 0.8f // loading && "opacity-80"
+        !enabled -> 0.4f
+        loading -> 0.8f
         else -> 1f
     }
 
-    // hover:-translate-y-px / active:translate-y-0 (solo `primary`; sin movimiento con reduced-motion).
-    val lift by animateDpAsState(
-        targetValue = if (
-            variant == ReEndButtonVariant.Primary && hovered && !pressed && !isDisabled && !reduceMotion
-        ) {
-            (-1).dp
-        } else {
-            0.dp
-        },
-        animationSpec = tween(
-            durationMillis = if (reduceMotion) 0 else ReEndDuration.fast,
-            easing = ReEndEasing.default,
-        ),
-        label = "buttonLift",
+    // Pulsación: se hunde 1 px. Sin hover-lift ni sombras de glow.
+    val sink by animateDpAsState(
+        targetValue = if (pressed && !isDisabled && !reduceMotion) ReEndFieldMotion.PRESS_SINK_DP.dp else 0.dp,
+        animationSpec = tween(durationMillis = if (reduceMotion) 0 else ReEndFieldMotion.PRESS, easing = ReEndEasing.mech),
+        label = "buttonSink",
     )
-
-    val glow = variant == ReEndButtonVariant.Primary && hovered && !pressed && !isDisabled
 
     Box(
         contentAlignment = Alignment.Center,
@@ -203,7 +198,7 @@ fun ReEndButton(
                         interactionSource = interaction,
                         enabled = true,
                         shape = shape,
-                        color = colors.primary,
+                        color = colors.trace,
                         offset = 2.dp,
                         width = 2.dp,
                     )
@@ -212,22 +207,21 @@ fun ReEndButton(
                 },
             )
             .graphicsLayer {
-                translationY = lift.toPx()
+                translationY = sink.toPx()
                 alpha = opacity
-                if (glow) {
-                    this.shape = shape
-                    shadowElevation = 10.dp.toPx()
-                    spotShadowColor = colors.primary
-                    ambientShadowColor = colors.primary
-                } else {
-                    shadowElevation = 0f
-                }
+                shadowElevation = 0f
             }
             .clip(shape)
-            .background(bgColor)
+            .background(bg)
+            .drawBehind {
+                if (wipe > 0f) {
+                    val w = this.size.width * wipe
+                    drawRect(wipeColor, size = Size(w, this.size.height))
+                }
+            }
             .then(
-                if (border != Color.Transparent) {
-                    Modifier.border(1.dp, border, shape)
+                if (borderColor != Color.Transparent) {
+                    Modifier.border(1.dp, animatedBorder, shape)
                 } else {
                     Modifier
                 },
@@ -237,8 +231,6 @@ fun ReEndButton(
                     Modifier.defaultMinSize(minHeight = 48.dp)
                 } else {
                     Modifier.height(m.height).then(
-                        // `size: icon` es el único que fija `w-10`; la variante `icon`
-                        // no impone ancho (solo colores), igual que el cva de la web.
                         if (size == ReEndButtonSize.Icon) {
                             Modifier.width(40.dp)
                         } else {
@@ -275,11 +267,11 @@ fun ReEndButton(
     ) {
         ProvideTextStyle(
             TextStyle(
-                fontFamily = Orbitron,
+                fontFamily = saira(700, 112f),
                 fontWeight = FontWeight.Bold,
                 fontSize = m.fontSize,
-                letterSpacing = 0.1.em,
-                color = fgColor,
+                letterSpacing = 0.08.em,
+                color = animatedFg,
                 textDecoration = if (variant == ReEndButtonVariant.Link && hovered) {
                     TextDecoration.Underline
                 } else {
@@ -292,7 +284,7 @@ fun ReEndButton(
                 horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
             ) {
                 if (loading) {
-                    ReEndDiamondSpinner(color = fgColor, spinning = !reduceMotion)
+                    ReEndDiamondSpinner(color = animatedFg, spinning = !reduceMotion)
                 }
                 content()
             }

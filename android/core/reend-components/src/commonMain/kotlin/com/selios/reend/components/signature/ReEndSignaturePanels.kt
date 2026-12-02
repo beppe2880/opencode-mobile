@@ -77,9 +77,11 @@ import com.selios.reend.foundation.theme.ReEndClipCornerShape
 import com.selios.reend.foundation.theme.ReEndColors
 import com.selios.reend.foundation.theme.ReEndDuration
 import com.selios.reend.foundation.theme.ReEndEasing
+import com.selios.reend.foundation.theme.ReEndFieldMotion
 import com.selios.reend.foundation.theme.ReEndKeyframe
 import com.selios.reend.foundation.theme.ReEndMotionSpecs
 import com.selios.reend.foundation.theme.ReEndTheme
+import com.selios.reend.foundation.theme.saira
 import com.selios.reend.foundation.theme.reEndGlow
 import com.selios.reend.foundation.theme.reEndInfiniteFloat
 import com.selios.reend.foundation.theme.reEndTween
@@ -102,18 +104,17 @@ internal fun panelStatusLabel(status: ReEndPanelStatus): String = when (status) 
 }
 
 internal fun panelStatusColor(status: ReEndPanelStatus, colors: ReEndColors): Color = when (status) {
-    ReEndPanelStatus.Online -> colors.green
-    ReEndPanelStatus.Warning -> colors.yellow
-    ReEndPanelStatus.Offline -> colors.red
-    ReEndPanelStatus.Scanning -> colors.cyan
+    ReEndPanelStatus.Online -> colors.foreground
+    ReEndPanelStatus.Warning -> colors.primary
+    ReEndPanelStatus.Offline -> colors.textDisabled
+    ReEndPanelStatus.Scanning -> colors.textTertiary
 }
 
 /**
- * Panel táctico con cabecera de estado y esquinas decorativas. Colapsable.
- *
- * Paridad web: sin `clip-corner` (borde recto), scanlines `rgba(255,255,255,.015)`
- * de 2 px cada 4 px por encima del contenido, cuatro esquinas de 24 dp y transición
- * de colapso de 300 ms. Admite modo controlado ([collapsed]) igual que React.
+ * Board (看板) field-bloom: panel blanco con borde de 1 dp, una banda de tinta de 5 dp
+ * en el borde superior (14 % del ancho; se extiende por toda la banda al enfocar o pasar
+ * el puntero, 400 ms mech) y cabecera de título en 眉标. El estado se comunica con un
+ * rombo: tinta = en curso, acento = requiere atención, gris = apagado.
  */
 @Composable
 fun ReEndTacticalPanel(
@@ -132,35 +133,38 @@ fun ReEndTacticalPanel(
     var internalCollapsed by remember { mutableStateOf(initiallyCollapsed) }
     val isControlled = collapsed != null
     val isCollapsed = collapsed ?: internalCollapsed
-    val cornerColor = colors.primary.copy(alpha = 0.4f)
-    val isLight = colors.background.luminance() > 0.5f
     val headerInteraction = remember { MutableInteractionSource() }
+    val headerHovered by headerInteraction.collectIsHoveredAsState()
+
+    // Banda de tinta del borde superior: 14 % en reposo, 100 % al enfocar/hover.
+    val tabFraction by animateFloatAsState(
+        targetValue = if (headerHovered) 1f else 0.14f,
+        animationSpec = tween(
+            durationMillis = if (reduceMotion) 0 else ReEndFieldMotion.TAB_MOVE,
+            easing = ReEndEasing.mech,
+        ),
+        label = "panelTab",
+    )
 
     Column(
         modifier = modifier
             .background(colors.surface1)
             .border(1.dp, colors.border)
             .drawWithContent {
+                drawRect(colors.foreground, size = Size(size.width * tabFraction, 5.dp.toPx()))
                 drawContent()
-                // `scanline-overlay` (::after) se pinta por encima del contenido.
-                drawReEndScanlines(isLight)
-                drawHudCorners(cornerColor, length = 24.dp.toPx(), inset = 1.dp.toPx())
             },
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(colors.surface0)
-                .drawBehind {
-                    drawLine(colors.border, Offset(0f, size.height - 0.5.dp.toPx()), Offset(size.width, size.height - 0.5.dp.toPx()), 1.dp.toPx())
-                }
+                .padding(top = 5.dp)
                 .then(
                     if (collapsible) {
-                        // La cabecera web no muestra ripple (es un div con onClick).
                         Modifier
                             .reEndFocusVisible(
                                 interactionSource = headerInteraction,
-                                color = colors.primary,
+                                color = colors.trace,
                                 inset = true,
                             )
                             .clickable(
@@ -184,39 +188,27 @@ fun ReEndTacticalPanel(
                 .padding(horizontal = 16.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            ReEndCrosshairIcon(color = colors.primary)
-            Spacer(Modifier.width(12.dp))
             Text(
                 text = title.uppercase(),
                 style = TextStyle(
-                    fontFamily = Orbitron,
+                    fontFamily = saira(600, 125f),
                     fontSize = 11.sp,
                     lineHeight = 16.5.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 0.15.em,
+                    fontWeight = FontWeight.SemiBold,
+                    letterSpacing = 0.14.em,
                 ),
-                color = colors.foreground,
+                color = colors.textPrimary,
             )
             if (collapsible) {
-                // gap-3 (12) + ml-1 (4) = 16 dp hasta el indicador +/−.
-                Spacer(Modifier.width(16.dp))
+                Spacer(Modifier.width(12.dp))
                 Text(
                     text = if (isCollapsed) "+" else "−",
-                    // `leading-none`
                     style = TextStyle(fontFamily = JetBrainsMono, fontSize = 14.sp, lineHeight = 14.sp),
-                    color = colors.primary.copy(alpha = 0.6f),
+                    color = colors.textSecondary,
                 )
             }
             Spacer(Modifier.weight(1f))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                ReEndStatusDiamond(color = panelStatusColor(status, colors))
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    text = panelStatusLabel(status),
-                    style = TextStyle(fontFamily = JetBrainsMono, fontSize = 10.sp, lineHeight = 15.sp, letterSpacing = 0.1.em),
-                    color = colors.mutedForeground,
-                )
-            }
+            ReEndStatusDiamond(panelStatusColor(status, colors))
             if (headerAction != null) {
                 Spacer(Modifier.width(12.dp))
                 // La web envuelve `headerAction` con stopPropagation: interactuar con
@@ -236,11 +228,11 @@ fun ReEndTacticalPanel(
                 visible = !isCollapsed,
                 enter = expandVertically(
                     expandFrom = Alignment.Top,
-                    animationSpec = tween(ReEndDuration.normal, easing = ReEndEasing.sharp),
+                    animationSpec = tween(ReEndDuration.normal, easing = ReEndEasing.mech),
                 ),
                 exit = shrinkVertically(
                     shrinkTowards = Alignment.Top,
-                    animationSpec = tween(ReEndDuration.normal, easing = ReEndEasing.sharp),
+                    animationSpec = tween(ReEndDuration.normal, easing = ReEndEasing.mech),
                 ),
             ) {
                 Box(Modifier.padding(20.dp)) { content() }
