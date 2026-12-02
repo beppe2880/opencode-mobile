@@ -115,6 +115,7 @@ import androidx.compose.ui.unit.dp
 import io.github.beppe2880.opencodemobile.core.domain.ConnectionState
 import io.github.beppe2880.opencodemobile.core.domain.Project
 import io.github.beppe2880.opencodemobile.core.domain.RunningWork
+import io.github.beppe2880.opencodemobile.core.domain.ServerRoute
 import io.github.beppe2880.opencodemobile.core.domain.SessionOutcome
 import io.github.beppe2880.opencodemobile.core.domain.SettingsPart
 import io.github.beppe2880.opencodemobile.core.domain.UnreadSessions
@@ -210,6 +211,8 @@ import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_re
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_rename
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_rename_label
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_rename_title
+import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_route_local
+import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_route_remote
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_save
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_search
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_search_close
@@ -227,6 +230,7 @@ import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_sh
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_short_unmute
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_short_unpin
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_short_unread
+import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_status_with_route
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_this_week
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_title_fallback
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_today
@@ -510,7 +514,15 @@ private fun SessionsTopBar(
     }
     OcTopBar(
         title = if (demo) stringResource(Res.string.sessions_demo_server) else state.serverName.ifEmpty { stringResource(Res.string.sessions_title_fallback) },
-        subtitle = stringResource(if (demo) Res.string.sessions_demo_status else label),
+        subtitle = when {
+            demo -> stringResource(Res.string.sessions_demo_status)
+            state.serverRoute == null -> stringResource(label)
+            else -> stringResource(
+                Res.string.sessions_status_with_route,
+                stringResource(label),
+                stringResource(if (state.serverRoute == ServerRoute.Remote) Res.string.sessions_route_remote else Res.string.sessions_route_local),
+            )
+        },
         titleAccessory = { if (!demo) OcStatusDot(color, Modifier.testTag("sessions_connection_indicator")) },
         actions = {
             FilterAction(state) {

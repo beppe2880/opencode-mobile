@@ -6,6 +6,8 @@
     <string name="settings_active">Активен</string>
     <string name="settings_password">Пароль</string>
     <string name="settings_paired">Сопряжён</string>
+    <string name="settings_route_local">Локально</string>
+    <string name="settings_route_remote">Удалённо (OpenTunnel)</string>
     <string name="settings_server_actions">Действия с сервером</string>
     <string name="settings_rename">Переименовать</string>
     <string name="settings_remove">Удалить</string>
@@ -83,7 +85,7 @@
     <string name="settings_unread_sessions_dot_sub">Точка рядом со временем отмечает ответ, который вы не открывали; сессия остаётся в своём дне</string>
     <string name="settings_unread_sessions_group_sub">Точка отмечает ответ, который вы не открывали; такие сессии собраны над днями</string>
     <string name="settings_confirm_stop">Подтверждать остановку команд</string>
-    <string name="settings_confirm_stop_sub">Спрашивать перед остановкой фоновой команды из панели «Выполняется»</string>
+    <string name="settings_confirm_stop_sub">Спрашивать перед остановкой запущенной оболочки или субагента</string>
     <string name="settings_running_chips">Выполняемая работа над полем сообщения</string>
     <string name="settings_running_chips_sub">Чипы над полем сообщения показывают число запущенных оболочек и субагентов; нажмите, чтобы следить за ними или остановить</string>
     <string name="settings_show_cost">Показывать стоимость</string>
@@ -300,6 +302,9 @@
     <string name="github_star_banner_sub">Звезда на GitHub помогает другим людям его найти.</string>
     <string name="github_star_star">Звезда</string>
     <string name="github_star_banner_dismiss">Больше не показывать</string>
+    <string name="remote_access_banner_title">Подключайтесь к серверу откуда угодно</string>
+    <string name="remote_access_banner_body">VPN и Tailscale больше не нужны. Выполните %1$s один раз на компьютере: приложение само узнает новый адрес и переключается между вашей сетью и зашифрованным адресом OpenTunnel.</string>
+    <string name="remote_access_banner_dismiss">Закрыть</string>
     <string name="github_star_title">Нравится приложение?</string>
     <string name="github_star_body">Оно бесплатное и с открытым исходным кодом. Звезда на GitHub помогает другим людям его найти.</string>
     <string name="github_star_button">Поставить звезду на GitHub</string>

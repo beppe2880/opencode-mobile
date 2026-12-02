@@ -33,8 +33,8 @@
     <string name="tips_b_model_demo">Un dedo toca varias veces el botón del modelo en el cuadro de mensaje; cambia de Haiku 5.5 Medium a Opus 5.5 High, GPT-5.2 High y Gemini 3 Pro, cada uno con el logotipo de su proveedor.</string>
 
     <string name="tips_b_stopall_title">Detén todo con un toque</string>
-    <string name="tips_b_stopall_body">La hoja En ejecución agrupa subagentes y comandos, cada uno con un botón Detener todo. Cada fila también tiene su propio Detener.</string>
-    <string name="tips_b_stopall_demo">En la hoja En ejecución, un dedo toca Detener todo en la sección Comandos y luego en la sección Subagentes, y las dos listas se vacían.</string>
+    <string name="tips_b_stopall_body">Toca un chip encima del cuadro de mensaje: bajo la lista, Todo detiene a la vez los subagentes y las shells de este chat, o detén solo los agentes o las shells. Cada elemento también tiene su propio Detener.</string>
+    <string name="tips_b_stopall_demo">Un dedo toca el chip de agentes y se abre la lista de agentes y shells en ejecución, con una fila de botones Detener debajo; el dedo toca Todo y la lista se vacía.</string>
 
     <string name="tips_b_search_title">Encuentra un proyecto en segundos</string>
     <string name="tips_b_search_body">Con muchos proyectos, la hoja Nueva sesión tiene un campo de búsqueda. Escribe unas letras y aparecen todos los proyectos que coinciden, incluso los que estaban plegados.</string>

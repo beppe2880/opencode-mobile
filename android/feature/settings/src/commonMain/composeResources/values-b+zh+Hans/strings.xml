@@ -6,6 +6,8 @@
     <string name="settings_active">当前使用</string>
     <string name="settings_password">密码</string>
     <string name="settings_paired">已配对</string>
+    <string name="settings_route_local">本地</string>
+    <string name="settings_route_remote">远程 (OpenTunnel)</string>
     <string name="settings_server_actions">服务器操作</string>
     <string name="settings_rename">重命名</string>
     <string name="settings_remove">移除</string>
@@ -83,7 +85,7 @@
     <string name="settings_unread_sessions_dot_sub">时间旁的圆点标记你尚未打开的回复；会话仍保留在所属日期中</string>
     <string name="settings_unread_sessions_group_sub">圆点标记你尚未打开的回复，这些会话会归入日期上方的分组</string>
     <string name="settings_confirm_stop">停止命令前需确认</string>
-    <string name="settings_confirm_stop_sub">从“运行中”面板停止后台命令前进行询问</string>
+    <string name="settings_confirm_stop_sub">停止正在运行的 shell 或子智能体前进行询问</string>
     <string name="settings_running_chips">在消息框上方显示运行中的任务</string>
     <string name="settings_running_chips_sub">消息框上方的标签显示正在运行的 Shell 和子代理数量；点按即可查看或停止</string>
     <string name="settings_show_cost">显示费用</string>
@@ -291,6 +293,9 @@
     <string name="github_star_banner_sub">在 GitHub 上点星能帮助更多人找到它。</string>
     <string name="github_star_star">点星</string>
     <string name="github_star_banner_dismiss">不再显示</string>
+    <string name="remote_access_banner_title">在任何地方访问你的服务器</string>
+    <string name="remote_access_banner_body">不再需要 VPN 或 Tailscale。在电脑上运行一次 %1$s：应用会自动获取新地址，并在你的网络和加密的 OpenTunnel 地址之间切换。</string>
+    <string name="remote_access_banner_dismiss">关闭</string>
     <string name="github_star_title">喜欢这个应用吗？</string>
     <string name="github_star_body">它免费且开源。在 GitHub 上点星，能帮助更多人找到它。</string>
     <string name="github_star_button">在 GitHub 上点星</string>

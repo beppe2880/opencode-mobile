@@ -18,6 +18,7 @@
     <string name="connect_probe_needs_pairing">Server erreichbar. Der Kopplungscode authentifiziert dieses Gerät.</string>
     <string name="connect_hint_title">Kopplungs-QR-Code erstellen</string>
     <string name="connect_hint_body">Führe auf dem Computer mit OpenCode %1$s aus und scanne den angezeigten QR-Code. Codes laufen nach wenigen Minuten ab.</string>
+    <string name="connect_hint_remote">Um von überall auf den Server zuzugreifen, führe stattdessen %1$s aus: Die App wechselt dann selbst zwischen dem lokalen Netzwerk und einer verschlüsselten OpenTunnel-Adresse.</string>
     <string name="connect_saved_servers">Gespeicherte Server</string>
     <string name="connect_discovered_title">In diesem Netzwerk gefunden</string>
     <string name="connect_discovering">OpenCode-Server in diesem Netzwerk werden gesucht…</string>

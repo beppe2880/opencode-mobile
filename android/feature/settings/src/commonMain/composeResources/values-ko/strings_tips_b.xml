@@ -33,8 +33,8 @@
     <string name="tips_b_model_demo">손가락으로 메시지 상자의 모델 버튼을 여러 번 탭하면 Haiku 5.5 Medium에서 Opus 5.5 High, GPT-5.2 High, Gemini 3 Pro로 바뀌며, 각각 제공업체 마크가 함께 표시됩니다.</string>
 
     <string name="tips_b_stopall_title">한 번의 탭으로 모두 중지</string>
-    <string name="tips_b_stopall_body">실행 시트에서는 하위 에이전트와 명령이 각각 모두 중지 버튼과 함께 묶여 표시됩니다. 각 행에도 개별 중지 버튼이 있습니다.</string>
-    <string name="tips_b_stopall_demo">실행 시트에서 손가락이 명령 섹션의 모두 중지를 탭하고, 이어서 하위 에이전트 섹션의 모두 중지를 탭하면 두 목록이 모두 비워집니다.</string>
+    <string name="tips_b_stopall_body">메시지 상자 위의 칩을 탭하세요. 목록 아래의 모두를 누르면 이 채팅의 하위 에이전트와 셸이 한 번에 중지되며, 에이전트나 셸만 중지할 수도 있습니다. 각 항목에도 개별 중지 버튼이 있습니다.</string>
+    <string name="tips_b_stopall_demo">손가락이 에이전트 칩을 탭하면 실행 중인 에이전트와 셸 목록이 열리고 그 아래에 중지 버튼이 한 줄로 표시됩니다. 손가락이 모두를 탭하면 목록이 비워집니다.</string>
 
     <string name="tips_b_search_title">프로젝트를 몇 초 만에 찾기</string>
     <string name="tips_b_search_body">프로젝트가 많으면 새 세션 시트에 검색창이 있습니다. 몇 글자만 입력하면 접혀 있던 프로젝트까지 일치하는 모든 프로젝트가 나타납니다.</string>

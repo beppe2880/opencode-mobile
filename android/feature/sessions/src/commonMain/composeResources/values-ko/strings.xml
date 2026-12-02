@@ -64,6 +64,9 @@
     <string name="sessions_connection_reconnecting">다시 연결 중…</string>
     <string name="sessions_connection_disconnected">오프라인</string>
     <string name="sessions_connection_unauthorized">로그인 만료 · 다시 페어링</string>
+    <string name="sessions_status_with_route">%1$s · %2$s</string>
+    <string name="sessions_route_local">로컬</string>
+    <string name="sessions_route_remote">원격 (OpenTunnel)</string>
     <string name="sessions_demo_server">데모</string>
     <string name="sessions_demo_status">샘플 세션 · 서버 없음</string>
     <string name="sessions_pinned">고정됨</string>

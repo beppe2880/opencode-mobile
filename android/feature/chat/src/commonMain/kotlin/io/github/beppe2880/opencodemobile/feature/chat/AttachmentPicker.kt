@@ -2,7 +2,6 @@ package io.github.beppe2880.opencodemobile.feature.chat
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
-import io.github.beppe2880.opencodemobile.core.domain.PromptAttachment
 
 /**
  * The system photo and file pickers. Picked files become `data:` URI attachments, which the
@@ -15,9 +14,9 @@ internal interface AttachmentPicker {
     fun pickFiles()
 }
 
-/** [onRead] gets one entry per picked file, null for a file that could not be read or is too large. */
+/** [onRead] gets one result per read: the files it could take, and how many it could not. */
 @Composable
-internal expect fun rememberAttachmentPicker(onRead: (List<PromptAttachment?>) -> Unit): AttachmentPicker
+internal expect fun rememberAttachmentPicker(onRead: (AttachmentReadResult) -> Unit): AttachmentPicker
 
 internal object AttachmentLimits {
     const val MAX_BYTES = 10 * 1024 * 1024

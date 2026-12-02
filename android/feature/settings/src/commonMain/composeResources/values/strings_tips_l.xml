@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- OpenTunnel is a product name. -->
+    <string name="tips_l_tunnel_routes_title">Home and away, same server</string>
+    <string name="tips_l_tunnel_routes_body">Run opencode pair --remote on your computer and pair once: the app remembers every address of the server. At home it connects directly on your network; away from it, through an encrypted OpenTunnel address. It switches by itself when the network changes, and the Sessions screen shows Local or Remote (OpenTunnel).</string>
+    <string name="tips_l_tunnel_routes_demo">The phone leaves the home Wi-Fi: the app reconnects through OpenTunnel and shows Remote; back on Wi-Fi it returns to the local address.</string>
+    <string name="tips_l_tunnel_routes_wifi">Home Wi-Fi</string>
+    <string name="tips_l_tunnel_routes_mobile">Mobile data</string>
+    <!-- %1$s is how the server is reached: settings_route_local or settings_route_remote. -->
+    <string name="tips_l_tunnel_routes_connected">Connected · %1$s</string>
+    <string name="tips_l_tunnel_routes_reconnecting">Reconnecting…</string>
+</resources>

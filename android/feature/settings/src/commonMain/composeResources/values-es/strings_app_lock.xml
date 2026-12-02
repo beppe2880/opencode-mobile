@@ -1,0 +1,60 @@
+<resources>
+    <string name="settings_area_security_sub">Bloqueo de la app con tu rostro, una huella o el código del dispositivo</string>
+    <string name="settings_app_lock">Bloqueo de la app</string>
+    <string name="settings_app_lock_sub">Pide tu rostro, una huella o el código del dispositivo para abrir la app.</string>
+    <string name="settings_app_lock_unavailable">Configura antes un bloqueo de pantalla en este dispositivo: rostro, huella o código.</string>
+    <!-- The system prompt shown when turning the lock on. -->
+    <string name="settings_app_lock_confirm_title">Activar el bloqueo de la app</string>
+    <string name="settings_app_lock_confirm_subtitle">Confirma que eres tú para bloquear OpenCode</string>
+    <string name="settings_group_app_lock_when">Volver a bloquear</string>
+    <string name="settings_app_lock_on_leave">Al salir de la app</string>
+    <string name="settings_app_lock_on_leave_sub">Para otra app o la pantalla de inicio</string>
+    <string name="settings_app_lock_on_screen_off">Tras apagarse la pantalla</string>
+    <string name="settings_app_lock_on_screen_off_sub">Mientras la app está abierta</string>
+    <string name="settings_group_app_lock_trusted">No pedir</string>
+    <string name="settings_app_lock_wifi">En redes Wi-Fi de confianza</string>
+    <string name="settings_app_lock_wifi_sub">La app se abre sin pedir nada en estas redes. Android necesita el permiso de ubicación para leer el nombre de la red.</string>
+    <string name="settings_app_lock_wifi_add">Añadir el Wi-Fi actual</string>
+    <!-- %1$s is the name of the Wi-Fi network. -->
+    <string name="settings_app_lock_wifi_remove">Quitar %1$s</string>
+    <string name="settings_app_lock_wifi_denied">Sin el permiso de ubicación, la app no puede saber a qué red Wi-Fi estás conectado.</string>
+    <string name="settings_app_lock_wifi_missing">No se encontró ninguna red Wi-Fi. Conéctate al Wi-Fi, activa la ubicación y vuelve a intentarlo.</string>
+    <string name="settings_app_lock_local_server">Cuando el servidor está en tu red local</string>
+    <string name="settings_app_lock_local_server_sub">La app se abre sin pedir nada mientras el servidor responde en la red Wi-Fi del teléfono. La VPN no cuenta.</string>
+    <!-- When the app lock asks again: the current choice in a chip, and the choices in its menu. -->
+    <string name="settings_app_lock_immediately">Inmediatamente</string>
+    <string name="settings_app_lock_never">Nunca</string>
+    <!-- In the chip, as short as possible: "5 min". -->
+    <string name="settings_app_lock_minutes">%1$d min</string>
+    <plurals name="settings_app_lock_hours">
+        <item quantity="one">%1$d h</item>
+        <item quantity="other">%1$d h</item>
+    </plurals>
+    <plurals name="settings_app_lock_after_minutes">
+        <item quantity="one">Tras %1$d minuto</item>
+        <item quantity="other">Tras %1$d minutos</item>
+    </plurals>
+    <plurals name="settings_app_lock_after_hours">
+        <item quantity="one">Tras %1$d hora</item>
+        <item quantity="other">Tras %1$d horas</item>
+    </plurals>
+    <string name="settings_app_lock_custom">Personalizado…</string>
+    <string name="settings_app_lock_custom_title">Minutos fuera antes de volver a pedirlo</string>
+    <string name="settings_app_lock_custom_label">Minutos, de 1 a 1440</string>
+    <string name="settings_summary_app_lock_always">inmediatamente</string>
+    <!-- Short: "5 min", inside the summary lines below. -->
+    <string name="settings_summary_app_lock_minutes">tras %1$d min</string>
+    <!-- %1$s is "every time" or "after 5 min". -->
+    <string name="settings_summary_app_lock_leave">Al salir: %1$s</string>
+    <string name="settings_summary_app_lock_screen_off">Pantalla apagada: %1$s</string>
+    <string name="settings_summary_app_lock_launch">Solo al iniciar</string>
+    <plurals name="settings_summary_app_lock_wifi">
+        <item quantity="one">%1$d Wi-Fi de confianza</item>
+        <item quantity="other">%1$d redes Wi-Fi de confianza</item>
+    </plurals>
+    <string name="settings_summary_app_lock_local_server">Servidor local de confianza</string>
+    <!-- The preview of the lock screen in Settings. -->
+    <string name="settings_preview_lock_title">OpenCode está bloqueado</string>
+    <string name="settings_preview_lock_unlock">Desbloquear</string>
+    <string name="settings_preview_lock_off">Se abre sin pedir nada</string>
+</resources>

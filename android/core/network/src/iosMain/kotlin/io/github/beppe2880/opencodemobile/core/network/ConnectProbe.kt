@@ -16,6 +16,7 @@ import kotlinx.cinterop.ptr
 import kotlinx.cinterop.value
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import platform.posix.AF_UNSPEC
 import platform.posix.EINPROGRESS
@@ -92,9 +93,13 @@ private class ReachableHosts {
     }
 }
 
-/** True when a TCP connection to [host]:[port] opens within [timeoutMillis]. */
+/**
+ * True when a TCP connection to [host]:[port] opens within [timeoutMillis]. Cancelling the caller
+ * stops the wait within [POLL_SLICE_MILLIS]: route probes give up on silent addresses quickly.
+ */
 @OptIn(ExperimentalForeignApi::class)
 private suspend fun tcpConnects(host: String, port: Int, timeoutMillis: Long): Boolean = withContext(Dispatchers.IO) {
+    val active = { isActive }
     memScoped {
         val hints = alloc<addrinfo>().apply {
             ai_family = AF_UNSPEC
@@ -110,7 +115,7 @@ private suspend fun tcpConnects(host: String, port: Int, timeoutMillis: Long): B
                 val address = info.pointed
                 val left = deadline - Clock.System.now().toEpochMilliseconds()
                 if (left <= 0) return@memScoped false
-                if (connectOnce(address.ai_family, address.ai_addr, address.ai_addrlen, left)) return@memScoped true
+                if (connectOnce(address.ai_family, address.ai_addr, address.ai_addrlen, left, active)) return@memScoped true
                 info = address.ai_next
             }
             false
@@ -126,6 +131,7 @@ private fun connectOnce(
     address: kotlinx.cinterop.CPointer<platform.posix.sockaddr>?,
     length: platform.posix.socklen_t,
     timeoutMillis: Long,
+    active: () -> Boolean,
 ): Boolean {
     val fd = socket(family, SOCK_STREAM, IPPROTO_TCP)
     if (fd < 0) return false
@@ -138,7 +144,15 @@ private fun connectOnce(
                 this.fd = fd
                 events = POLLOUT.convert()
             }
-            if (poll(poller.ptr, 1u, timeoutMillis.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()) <= 0) return@memScoped false
+            val deadline = Clock.System.now().toEpochMilliseconds() + timeoutMillis
+            while (true) {
+                if (!active()) return@memScoped false
+                val left = deadline - Clock.System.now().toEpochMilliseconds()
+                if (left <= 0) return@memScoped false
+                val ready = poll(poller.ptr, 1u, left.coerceAtMost(POLL_SLICE_MILLIS).toInt())
+                if (ready < 0) return@memScoped false
+                if (ready > 0) break
+            }
             val error = alloc<IntVar>()
             val size = alloc<socklen_tVar>().apply { value = 4u }
             getsockopt(fd, SOL_SOCKET, SO_ERROR, error.ptr, size.ptr) == 0 && error.value == 0
@@ -147,3 +161,5 @@ private fun connectOnce(
         close(fd)
     }
 }
+
+private const val POLL_SLICE_MILLIS = 100L

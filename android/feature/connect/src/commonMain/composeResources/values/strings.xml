@@ -20,6 +20,9 @@
     <!-- %1$s is the command (connect_hint_command), shown highlighted. -->
     <string name="connect_hint_body">On the computer running OpenCode, run %1$s and scan the QR code it prints. Codes expire after a few minutes.</string>
     <string name="connect_hint_command" translatable="false">opencode pair</string>
+    <!-- %1$s is the command (connect_hint_remote_command), shown highlighted. OpenTunnel is a product name. -->
+    <string name="connect_hint_remote">To reach the server from anywhere, run %1$s instead: the app then switches by itself between the local network and an encrypted OpenTunnel address.</string>
+    <string name="connect_hint_remote_command" translatable="false">opencode pair --remote</string>
     <string name="connect_saved_servers">Saved servers</string>
     <string name="connect_discovered_title">Found on this network</string>
     <string name="connect_discovering">Looking for OpenCode servers on this network…</string>

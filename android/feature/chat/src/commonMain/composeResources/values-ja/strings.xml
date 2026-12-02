@@ -125,6 +125,10 @@
     <string name="chat_attach">添付</string>
     <string name="chat_attach_photo">写真</string>
     <string name="chat_attach_file">ファイル</string>
+    <string name="chat_attach_paste">画像を貼り付け</string>
+    <string name="chat_paste_copied_image">コピーした画像を貼り付け</string>
+    <string name="chat_paste_dismiss">コピーした画像を非表示</string>
+    <string name="chat_paste_no_image">クリップボードに画像がありません</string>
     <string name="chat_remove_attachment">%1$s を削除</string>
     <string name="chat_open_image">画像を開く</string>
     <string name="chat_close_preview">閉じる</string>
@@ -133,6 +137,7 @@
     <string name="chat_tool_media_video">動画: %1$s、%2$s</string>
     <string name="chat_tool_media_file">エージェントからのファイル: %1$s、%2$s</string>
     <string name="chat_attachment_failed">ファイルを添付できませんでした（最大 10 MB）</string>
+    <string name="chat_attachments_limit">一度に最大%1$d件の添付ファイル</string>
     <string name="chat_dictation_start">音声入力</string>
     <string name="chat_dictation_stop">音声入力を停止</string>
     <string name="chat_dictation_listening">聞き取り中</string>
@@ -207,19 +212,16 @@
     <string name="chat_untitled">無題のセッション</string>
     <string name="chat_running_empty">実行中のサブエージェントやコマンドはありません</string>
     <string name="chat_running_error">実行中の作業を更新できませんでした</string>
-    <string name="chat_running_unassigned">このプロジェクトの他のコマンド</string>
+    <string name="chat_running_unassigned">未割り当てのコマンド</string>
+    <plurals name="chat_running_unassigned_count">
+        <item quantity="other">未割り当てのコマンド %1$d 件</item>
+    </plurals>
     <string name="chat_running_unassigned_hint">これらのコマンドには既知のセッション所有者がありません。</string>
     <string name="chat_running_no_output">まだ出力がありません</string>
-    <string name="chat_running_elapsed">経過時間: %1$s</string>
     <string name="chat_running_refresh">実行中の作業を更新</string>
     <string name="chat_running_stop_title">このコマンドを停止しますか？</string>
     <string name="chat_running_stop_message">%1$s\n\nコマンドは終了し、その出力は利用できなくなります。</string>
-    <string name="chat_running_subagents">サブエージェント</string>
-    <string name="chat_running_commands">コマンド</string>
     <string name="chat_running_stop_all">すべて停止</string>
-    <string name="chat_running_stop_all_commands">すべてのコマンドを停止</string>
-    <string name="chat_running_stop_all_agents">すべてのサブエージェントを停止</string>
-    <string name="chat_running_stop_agent_description">サブエージェント %1$s を停止</string>
     <plurals name="chat_running_stop_all_commands_title">
         <item quantity="other">%1$d 件のコマンドを停止しますか？</item>
     </plurals>
@@ -265,6 +267,9 @@
     <string name="chat_running_open_shell_description">シェルの出力を開く：%1$s</string>
     <string name="chat_running_stop_agents_label">エージェントを停止</string>
     <string name="chat_running_stop_shells_label">シェルを停止</string>
+    <string name="chat_running_stop_short_all">すべて</string>
+    <string name="chat_running_stop_short_agents">エージェント</string>
+    <string name="chat_running_stop_short_shells">シェル</string>
     <string name="chat_running_stop_everything_description">実行中のすべての処理を停止</string>
     <string name="chat_running_stop_everything_title">実行中のすべての処理を停止しますか？</string>
     <string name="chat_running_stop_everything_message">サブエージェントは中断され、このセッションが開始したコマンドは終了します。このセッションとプロジェクト内の他のコマンドは実行を続けます。</string>
@@ -281,6 +286,7 @@
     <string name="chat_preview_stop_asks">「実行中」シートからコマンドを停止すると、まず確認されます</string>
     <string name="chat_preview_stop_direct">「実行中」シートからコマンドを停止すると、すぐに終了します</string>
     <string name="chat_btw_title">別の質問</string>
+    <string name="chat_btw_discard">別の質問を破棄</string>
     <string name="chat_btw_ask">別に質問</string>
     <string name="chat_btw_text_only">別の質問はテキストのみ対応しています。送信前に添付ファイルを削除してください。</string>
     <string name="chat_btw_unavailable">別の質問は利用できません。サーバーが /btw に対応しているか確認してください。</string>

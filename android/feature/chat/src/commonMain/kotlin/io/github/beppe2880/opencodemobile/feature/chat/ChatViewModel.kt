@@ -52,10 +52,12 @@ import io.github.beppe2880.opencodemobile.core.ui.text.UiText
 import io.github.beppe2880.opencodemobile.core.ui.text.toUiText
 import io.github.beppe2880.opencodemobile.feature.chat.resources.Res
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_attachment_failed
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_attachments_limit
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_btw_text_only
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_export_failed
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_nothing_to_redo
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_nothing_to_undo
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_paste_no_image
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_running_stop_agents_failed
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_running_stop_commands_failed
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_session_deleted
@@ -336,8 +338,8 @@ class ChatViewModel(
                 restartRunningPoll()
             }
             is ChatEvent.ShowRunningItem -> {
-                val entry = currentState.work.entries(event.group).firstOrNull { it.id == event.id } ?: return
-                updateState { it.copy(runningPanel = RunningPanel(event.group, entry)) }
+                val entry = currentState.runningEntry(event.group, event.id) ?: return
+                updateState { it.copy(workOpen = false, runningPanel = RunningPanel(event.group, entry)) }
                 restartRunningPoll()
             }
             ChatEvent.CloseRunningItem -> {
@@ -359,7 +361,15 @@ class ChatViewModel(
             is ChatEvent.DeliveryChanged -> updateState { it.copy(delivery = event.delivery) }
             ChatEvent.Send -> send()
             is ChatEvent.BtwMode -> updateState { it.copy(btwMode = event.selected) }
-            is ChatEvent.BtwOpen -> updateState { it.copy(btwOpen = event.open) }
+            is ChatEvent.BtwOpen -> {
+                // Closing a side question that was never asked or typed leaves nothing behind.
+                if (!event.open && currentState.btw == BtwState()) {
+                    dismissBtw()
+                } else {
+                    updateState { it.copy(btwOpen = event.open) }
+                }
+            }
+            ChatEvent.DismissBtw -> dismissBtw()
             is ChatEvent.BtwQuestion -> {
                 btwMemory.put(serverId, sessionId, BtwState(question = event.text))
                 updateState { it.copy(btw = btwMemory.get(serverId, sessionId)) }
@@ -369,7 +379,7 @@ class ChatViewModel(
             ChatEvent.MoveToBackground -> moveToBackground()
             ChatEvent.Compact -> compact()
             is ChatEvent.OpenSession -> {
-                // Otherwise the Running sheet is still open on return, and the first Back only closes it.
+                // Otherwise the running list is still open on return, and the first Back only closes it.
                 updateState { it.copy(workOpen = false, runningPanel = null) }
                 sendEffect(ChatEffect.OpenSession(event.sessionId))
             }
@@ -390,7 +400,17 @@ class ChatViewModel(
                 s.copy(toggledPermissions = s.toggledPermissions.toggle(event.requestId, event.collapsed != s.permissionsCollapsedByDefault))
             }
             ChatEvent.Back -> sendEffect(ChatEffect.NavigateBack)
-            is ChatEvent.AddAttachments -> updateState { s -> s.copy(attachments = (s.attachments + event.attachments).distinctBy { it.uri }) }
+            is ChatEvent.AddAttachments -> addAttachments(event.attachments)
+            is ChatEvent.ReadAttachments -> when (val result = event.result) {
+                is AttachmentReadResult.Success -> {
+                    if (result.skipped > 0) {
+                        sendEffect(ChatEffect.ShowMessage(UiText.Resource(Res.string.chat_attachment_failed)))
+                    }
+                    addAttachments(result.attachments)
+                }
+                AttachmentReadResult.Failed -> sendEffect(ChatEffect.ShowMessage(UiText.Resource(Res.string.chat_attachment_failed)))
+                AttachmentReadResult.NoImage -> sendEffect(ChatEffect.ShowMessage(UiText.Resource(Res.string.chat_paste_no_image)))
+            }
             is ChatEvent.RemoveAttachment -> updateState { s -> s.copy(attachments = s.attachments.filterNot { it.uri == event.uri }) }
             is ChatEvent.PreviewAttachment -> previewAttachment(event.uri)
             is ChatEvent.OpenImage -> openImage(event.messageId, event.index)
@@ -398,7 +418,6 @@ class ChatViewModel(
             is ChatEvent.LoadToolMedia -> loadToolMedia(event.messageId, event.callId)
             is ChatEvent.PreviewPage -> showPreviewPage(event.index)
             ChatEvent.ClosePreview -> closePreview()
-            ChatEvent.AttachmentFailed -> sendEffect(ChatEffect.ShowMessage(UiText.Resource(Res.string.chat_attachment_failed)))
             is ChatEvent.PickSuggestion -> pickSuggestion(event.suggestion)
             is ChatEvent.FormAnswerChanged -> updateState { s ->
                 s.copy(formAnswers = if (event.answer == null) s.formAnswers - event.key else s.formAnswers + (event.key to event.answer))
@@ -457,6 +476,25 @@ class ChatViewModel(
         }
     }
 
+    /**
+     * Adds attachments from any source. The merge and the cap run inside one [updateState], so
+     * two reads arriving together cannot both start from the same snapshot and drop a file.
+     * Mentions are files the prompt references, not uploads: they never count.
+     */
+    private fun addAttachments(attachments: List<PromptAttachment>) {
+        var overflow = false
+        updateState { s ->
+            val merged = (s.attachments + attachments).distinctBy { it.uri }
+            val uploads = merged.filter { it.mention == null }
+            val kept = merged.filter { it.mention != null } + uploads.take(AttachmentLimits.MAX_PICKED)
+            overflow = uploads.size > AttachmentLimits.MAX_PICKED
+            s.copy(attachments = kept)
+        }
+        if (overflow) {
+            sendEffect(ChatEffect.ShowMessage(UiText.Resource(Res.string.chat_attachments_limit, listOf(AttachmentLimits.MAX_PICKED))))
+        }
+    }
+
     private fun refreshRunning() {
         if (!workVisible || workJob?.isActive == true) return
         workJob = viewModelScope.launch {
@@ -484,19 +522,15 @@ class ChatViewModel(
                             workError = snapshot.errors[sessionId]?.toUiText(),
                             workOutput = it.workOutput.filterKeys { id -> id in ids },
                             workOutputErrors = it.workOutputErrors.filterKeys { id -> id in ids },
-                            runningPanel = it.runningPanel?.follow(work, clock() + offset),
+                            runningPanel = it.runningPanel?.follow(work, clock() + offset, snapshot.unassigned),
                         )
                     }
                     // Running tools whose shell id the transcript lost can follow these shells.
                     if (newShells) rebuild()
-                    // The sheet shows every output; a chip's sheet only its own shell's.
-                    val tails = if (currentState.workOpen) {
-                        work.commands + snapshot.unassigned
-                    } else {
-                        val open = currentState.runningPanel?.takeIf { it.endedAt == null }?.item?.takeIf { it.group == RunningGroup.Commands }
-                        work.commands.filter { it.id == open?.id }
-                    }
-                    for (command in tails) {
+                    // Fetch output only for the open shell, whether session-owned or unassigned.
+                    val open = currentState.runningPanel?.takeIf { it.endedAt == null }?.item?.takeIf { it.group == RunningGroup.Commands }
+                    val command = open?.let { item -> (work.commands + snapshot.unassigned).firstOrNull { it.id == item.id } }
+                    if (command != null) {
                         chat.shellTail(command.directory, command.id).fold(
                             onSuccess = { output ->
                                 updateState {
@@ -517,8 +551,8 @@ class ChatViewModel(
     }
 
     /**
-     * Refreshes running work now, then while the chat is visible: often with the sheet open, so
-     * its output stays fresh, rarely otherwise, as events keep the summary current.
+     * Refreshes running work now, then while the chat is visible: often while an item's live
+     * output is open, so it stays fresh, rarely otherwise, as events keep the summary current.
      */
     private fun restartRunningPoll() {
         workPoll?.cancel()
@@ -529,7 +563,7 @@ class ChatViewModel(
                 while (true) {
                     // Offline or unreachable a refresh only fails; reconnecting refreshes anyway.
                     if (events.connection.value == ConnectionState.Connected) refreshRunning()
-                    val outputShown = currentState.workOpen || currentState.runningPanel?.item != null
+                    val outputShown = currentState.runningPanel?.item != null
                     delay(if (outputShown) RUNNING_SHEET_POLL_MS else RUNNING_POLL_MS)
                 }
             }
@@ -1537,6 +1571,11 @@ class ChatViewModel(
             sendEffect(ChatEffect.BtwSent)
             askBtw(question)
         }
+    }
+
+    private fun dismissBtw() {
+        btwMemory.remove(serverId, sessionId)
+        updateState { it.copy(btw = btwMemory.get(serverId, sessionId), btwOpen = false) }
     }
 
     private fun askBtw(question: String) {

@@ -64,6 +64,9 @@
     <string name="sessions_connection_reconnecting">正在重新连接…</string>
     <string name="sessions_connection_disconnected">离线</string>
     <string name="sessions_connection_unauthorized">登录已失效 · 请重新配对</string>
+    <string name="sessions_status_with_route">%1$s · %2$s</string>
+    <string name="sessions_route_local">本地</string>
+    <string name="sessions_route_remote">远程 (OpenTunnel)</string>
     <string name="sessions_demo_server">演示</string>
     <string name="sessions_demo_status">示例会话 · 无服务器</string>
     <string name="sessions_pinned">已置顶</string>

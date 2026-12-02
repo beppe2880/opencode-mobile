@@ -6,6 +6,10 @@
     <string name="settings_active">Active</string>
     <string name="settings_password">Password</string>
     <string name="settings_paired">Paired</string>
+    <!-- How the server is reached now: directly, on the local network or a VPN. -->
+    <string name="settings_route_local">Local</string>
+    <!-- How the server is reached now: from anywhere through OpenTunnel (a product name). -->
+    <string name="settings_route_remote">Remote (OpenTunnel)</string>
     <string name="settings_server_actions">Server actions</string>
     <string name="settings_rename">Rename</string>
     <string name="settings_remove">Remove</string>
@@ -83,7 +87,7 @@
     <string name="settings_unread_sessions_dot_sub">A dot next to the time marks a reply you have not opened; the session stays in its day</string>
     <string name="settings_unread_sessions_group_sub">A dot marks a reply you have not opened, and those sessions are grouped above the days</string>
     <string name="settings_confirm_stop">Confirm before stopping commands</string>
-    <string name="settings_confirm_stop_sub">Ask before stopping a background command from the Running sheet</string>
+    <string name="settings_confirm_stop_sub">Ask before stopping a running shell or subagent</string>
     <string name="settings_running_chips">Running work above the message box</string>
     <string name="settings_running_chips_sub">Chips above the message box count the running shells and subagents; tap one to follow or stop them</string>
     <string name="settings_show_cost">Show cost</string>
@@ -294,6 +298,12 @@
     <string name="github_star_banner_sub">A star on GitHub helps other people find it.</string>
     <string name="github_star_star">Star</string>
     <string name="github_star_banner_dismiss">Don't show again</string>
+    <!-- One-time notice above the sessions for people who used the app before remote access. OpenTunnel is a product name. -->
+    <string name="remote_access_banner_title">Reach your server from anywhere</string>
+    <!-- %1$s is the command (remote_access_banner_command), shown highlighted. -->
+    <string name="remote_access_banner_body">No VPN or Tailscale needed anymore. Run %1$s once on your computer: the app learns the new address by itself and switches between your network and an encrypted OpenTunnel address.</string>
+    <string name="remote_access_banner_command" translatable="false">opencode pair --remote</string>
+    <string name="remote_access_banner_dismiss">Close</string>
     <string name="github_star_title">Enjoying the app?</string>
     <string name="github_star_body">It's free and open source. A star on GitHub helps other people find it.</string>
     <string name="github_star_button">Star on GitHub</string>

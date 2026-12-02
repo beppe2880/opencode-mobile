@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.StopCircle
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -124,18 +125,21 @@ internal fun BToolRow(
 @Composable
 internal fun BStopButton(text: String, modifier: Modifier = Modifier, spinner: Boolean = false) {
     val c = OcTheme.colors
-    Box(
+    val shape = RoundedCornerShape(percent = 50)
+    Row(
         modifier
             .heightIn(min = 28.dp)
-            .clip(RoundedCornerShape(OcRadius.md))
-            .background(if (spinner) c.layer02 else c.danger.bg)
+            .clip(shape)
+            .background(if (spinner) c.layer02 else c.danger.bg, shape)
             .padding(horizontal = OcSpacing.md),
-        contentAlignment = Alignment.Center,
+        horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         if (spinner) {
             OcSpinner(size = 14.dp, color = c.danger.fg)
         } else {
-            Text(text, style = MaterialTheme.typography.labelMedium, color = c.danger.fg, maxLines = 1)
+            Icon(Icons.Outlined.StopCircle, contentDescription = null, tint = c.danger.fg, modifier = Modifier.size(14.dp))
+            Text(text, style = MaterialTheme.typography.labelMedium, color = c.danger.fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }

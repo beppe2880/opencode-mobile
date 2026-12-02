@@ -18,6 +18,7 @@
     <string name="connect_probe_needs_pairing">Serveur accessible. Le code d’association permettra d’authentifier cet appareil.</string>
     <string name="connect_hint_title">Obtenir un QR d’association</string>
     <string name="connect_hint_body">Sur l’ordinateur exécutant OpenCode, lancez %1$s et scannez le code QR affiché. Les codes expirent après quelques minutes.</string>
+    <string name="connect_hint_remote">Pour joindre le serveur de partout, lancez plutôt %1$s : l'application bascule alors toute seule entre le réseau local et une adresse OpenTunnel chiffrée.</string>
     <string name="connect_saved_servers">Serveurs enregistrés</string>
     <string name="connect_discovered_title">Trouvés sur ce réseau</string>
     <string name="connect_discovering">Recherche de serveurs OpenCode sur ce réseau…</string>

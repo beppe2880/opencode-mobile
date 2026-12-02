@@ -15,6 +15,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -52,6 +54,7 @@ import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.feature.chat.resources.Res
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_btw_ask
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_btw_discard
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_btw_empty
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_btw_failed
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_btw_loading
@@ -90,6 +93,10 @@ internal fun BtwStatus(state: ChatState, onEvent: (ChatEvent) -> Unit) {
     OcChip(
         text = "/btw · " + stringResource(label),
         onClick = { onEvent(ChatEvent.BtwOpen(true)) },
+        // A question still waiting for its answer cannot be discarded.
+        trailingIcon = if (btw.loading) null else Icons.Outlined.Close,
+        onTrailingClick = if (btw.loading) null else ({ onEvent(ChatEvent.DismissBtw) }),
+        trailingContentDescription = stringResource(Res.string.chat_btw_discard),
         modifier = Modifier.testTag("chat_btw_status").semantics { liveRegion = LiveRegionMode.Polite },
     )
 }

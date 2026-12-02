@@ -64,6 +64,9 @@
     <string name="sessions_connection_reconnecting">Reconnexion…</string>
     <string name="sessions_connection_disconnected">Hors ligne</string>
     <string name="sessions_connection_unauthorized">Accès expiré · associez à nouveau</string>
+    <string name="sessions_status_with_route">%1$s · %2$s</string>
+    <string name="sessions_route_local">Local</string>
+    <string name="sessions_route_remote">Distant (OpenTunnel)</string>
     <string name="sessions_demo_server">Démo</string>
     <string name="sessions_demo_status">Sessions d'exemple · aucun serveur</string>
     <string name="sessions_pinned">Épinglées</string>

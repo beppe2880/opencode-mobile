@@ -11,4 +11,8 @@
     <string name="tips_k_notification_reply_sent">Resposta enviada</string>
     <string name="tips_k_notification_question_session">Adicionar um cache</string>
     <string name="tips_k_notification_question">Pergunta: qual banco de dados?</string>
+    <string name="tips_k_paste_title">Colar imagens na caixa de mensagem</string>
+    <string name="tips_k_paste_body">Copie uma captura de tela ou qualquer imagem: logo depois, um botão Colar imagem copiada aparece acima da caixa de mensagem e a anexa com um toque. Você também pode colar manualmente: no Android, do campo de texto ou do teclado; no iOS, em Colar imagem no menu de edição do campo de texto ou no menu +. A imagem vira um anexo normal: mesmos limites de tamanho e quantidade, removível antes do envio.</string>
+    <string name="tips_k_paste_demo">Logo após copiar uma captura de tela, um botão acima da caixa de mensagem a anexa.</string>
+    <string name="tips_k_paste_clipboard">Colar imagem copiada</string>
 </resources>

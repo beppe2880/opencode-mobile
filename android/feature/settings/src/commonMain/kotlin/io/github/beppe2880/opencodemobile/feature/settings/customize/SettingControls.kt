@@ -47,6 +47,16 @@ import io.github.beppe2880.opencodemobile.feature.settings.SettingsState
 import io.github.beppe2880.opencodemobile.feature.settings.resources.Res
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_agent_outline
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_agent_outline_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_app_lock
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_app_lock_local_server
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_app_lock_local_server_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_app_lock_on_leave
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_app_lock_on_leave_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_app_lock_on_screen_off
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_app_lock_on_screen_off_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_app_lock_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_app_lock_wifi
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_app_lock_wifi_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_attached_image_size
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_attached_image_size_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_attached_image_size_thumbnails
@@ -314,6 +324,11 @@ internal val SettingOption.titleRes: StringResource
         SettingOption.NotifyQuestions -> Res.string.settings_notify_questions
         SettingOption.NotifyFinished -> Res.string.settings_notify_finished
         SettingOption.UpdateNotice -> Res.string.settings_update_notice
+        SettingOption.AppLock -> Res.string.settings_app_lock
+        SettingOption.AppLockOnLeave -> Res.string.settings_app_lock_on_leave
+        SettingOption.AppLockOnScreenOff -> Res.string.settings_app_lock_on_screen_off
+        SettingOption.AppLockTrustedWifi -> Res.string.settings_app_lock_wifi
+        SettingOption.AppLockTrustLocalServer -> Res.string.settings_app_lock_local_server
         SettingOption.WhatsNewButton -> Res.string.settings_whats_new_button
     }
 
@@ -384,6 +399,11 @@ internal val SettingOption.descriptionRes: StringResource
         SettingOption.NotifyQuestions -> Res.string.settings_notify_questions_sub
         SettingOption.NotifyFinished -> Res.string.settings_notify_finished_sub
         SettingOption.UpdateNotice -> Res.string.settings_update_notice_window_sub
+        SettingOption.AppLock -> Res.string.settings_app_lock_sub
+        SettingOption.AppLockOnLeave -> Res.string.settings_app_lock_on_leave_sub
+        SettingOption.AppLockOnScreenOff -> Res.string.settings_app_lock_on_screen_off_sub
+        SettingOption.AppLockTrustedWifi -> Res.string.settings_app_lock_wifi_sub
+        SettingOption.AppLockTrustLocalServer -> Res.string.settings_app_lock_local_server_sub
         SettingOption.WhatsNewButton -> Res.string.settings_whats_new_button_sub
     }
 
@@ -776,6 +796,23 @@ internal fun SettingOptionControl(option: SettingOption, state: SettingsState, o
             LocalUpdateCheck.current?.invoke()
         }
         SettingOption.WhatsNewButton -> switch(settings.whatsNewButton, SettingsEvent::WhatsNewButtonChanged)()
+        SettingOption.AppLock -> AppLockControl(title, subtitle, settings.appLock, onEvent, modifier.testTag("${tag}_switch"))
+        SettingOption.AppLockOnLeave -> AppLockAgainControl(
+            title = title,
+            subtitle = subtitle,
+            minutes = settings.appLockAfterMinutes.takeIf { settings.appLockOnLeave },
+            tag = tag,
+            modifier = modifier,
+        ) { onEvent(SettingsEvent.AppLockOnLeaveChanged(it)) }
+        SettingOption.AppLockOnScreenOff -> AppLockAgainControl(
+            title = title,
+            subtitle = subtitle,
+            minutes = settings.appLockScreenOffMinutes.takeIf { settings.appLockOnScreenOff },
+            tag = tag,
+            modifier = modifier,
+        ) { onEvent(SettingsEvent.AppLockOnScreenOffChanged(it)) }
+        SettingOption.AppLockTrustedWifi -> TrustedWifiControl(title, subtitle, settings.appLockTrustedWifi, state.wifiNameMissing, onEvent)
+        SettingOption.AppLockTrustLocalServer -> switch(settings.appLockTrustLocalServer, SettingsEvent::AppLockTrustLocalServerChanged)()
     }
 }
 
@@ -833,5 +870,10 @@ private val SettingOption.tag: String
         SettingOption.NotifyPermissions -> "notify_permissions"
         SettingOption.NotifyQuestions -> "notify_questions"
         SettingOption.NotifyFinished -> "notify_finished"
+        SettingOption.AppLock -> "app_lock"
+        SettingOption.AppLockOnLeave -> "app_lock_on_leave"
+        SettingOption.AppLockOnScreenOff -> "app_lock_on_screen_off"
+        SettingOption.AppLockTrustedWifi -> "app_lock_wifi"
+        SettingOption.AppLockTrustLocalServer -> "app_lock_local_server"
         else -> name.lowercase()
     }

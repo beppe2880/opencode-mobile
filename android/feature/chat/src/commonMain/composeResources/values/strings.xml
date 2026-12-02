@@ -134,6 +134,10 @@
     <string name="chat_attach">Attach</string>
     <string name="chat_attach_photo">Photo</string>
     <string name="chat_attach_file">File</string>
+    <string name="chat_attach_paste">Paste image</string>
+    <string name="chat_paste_copied_image">Paste copied image</string>
+    <string name="chat_paste_dismiss">Hide the copied image</string>
+    <string name="chat_paste_no_image">No image on the clipboard</string>
     <string name="chat_remove_attachment">Remove %1$s</string>
     <string name="chat_open_image">Open image</string>
     <string name="chat_close_preview">Close</string>
@@ -142,6 +146,7 @@
     <string name="chat_tool_media_video">Video: %1$s, %2$s</string>
     <string name="chat_tool_media_file">File from the agent: %1$s, %2$s</string>
     <string name="chat_attachment_failed">Could not attach the file (max 10 MB)</string>
+    <string name="chat_attachments_limit">Up to %1$d attachments at a time</string>
     <string name="chat_dictation_start">Dictate</string>
     <string name="chat_dictation_stop">Stop dictation</string>
     <string name="chat_dictation_listening">Listening</string>
@@ -218,19 +223,17 @@
     <string name="chat_untitled">Untitled session</string>
     <string name="chat_running_empty">No subagents or commands running</string>
     <string name="chat_running_error">Could not refresh running work</string>
-    <string name="chat_running_unassigned">Other commands in this project</string>
+    <string name="chat_running_unassigned">Unassigned commands</string>
+    <plurals name="chat_running_unassigned_count">
+        <item quantity="one">%1$d unassigned command</item>
+        <item quantity="other">%1$d unassigned commands</item>
+    </plurals>
     <string name="chat_running_unassigned_hint">These commands have no known session owner.</string>
     <string name="chat_running_no_output">No output yet</string>
-    <string name="chat_running_elapsed">Elapsed: %1$s</string>
     <string name="chat_running_refresh">Refresh running work</string>
     <string name="chat_running_stop_title">Stop this command?</string>
     <string name="chat_running_stop_message">%1$s\n\nThe command is ended and its output is no longer available.</string>
-    <string name="chat_running_subagents">Subagents</string>
-    <string name="chat_running_commands">Commands</string>
     <string name="chat_running_stop_all">Stop all</string>
-    <string name="chat_running_stop_all_commands">Stop all commands</string>
-    <string name="chat_running_stop_all_agents">Stop all subagents</string>
-    <string name="chat_running_stop_agent_description">Stop subagent %1$s</string>
     <plurals name="chat_running_stop_all_commands_title">
         <item quantity="one">Stop %1$d command?</item>
         <item quantity="other">Stop %1$d commands?</item>
@@ -284,6 +287,9 @@
     <string name="chat_running_open_shell_description">Open shell output: %1$s</string>
     <string name="chat_running_stop_agents_label">Stop agents</string>
     <string name="chat_running_stop_shells_label">Stop shells</string>
+    <string name="chat_running_stop_short_all">All</string>
+    <string name="chat_running_stop_short_agents">Agents</string>
+    <string name="chat_running_stop_short_shells">Shells</string>
     <string name="chat_running_stop_everything_description">Stop all running work</string>
     <string name="chat_running_stop_everything_title">Stop all running work?</string>
     <string name="chat_running_stop_everything_message">The subagents are interrupted and the commands started by this session are ended. This session and other commands in this project keep running.</string>
@@ -300,6 +306,7 @@
     <string name="chat_preview_stop_asks">Stopping a command from the Running sheet asks first</string>
     <string name="chat_preview_stop_direct">Stopping a command from the Running sheet ends it at once</string>
     <string name="chat_btw_title">Side question</string>
+    <string name="chat_btw_discard">Discard side question</string>
     <string name="chat_btw_ask">Ask aside</string>
     <string name="chat_btw_text_only">Side questions support text only. Remove attachments before sending.</string>
     <string name="chat_btw_unavailable">Side questions are unavailable. Check that your server supports /btw.</string>

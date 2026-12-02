@@ -33,8 +33,8 @@
     <string name="tips_b_model_demo">Un doigt touche plusieurs fois le bouton du modèle dans la zone de message ; il passe de Haiku 5.5 Medium à Opus 5.5 High, GPT-5.2 High et Gemini 3 Pro, chacun avec le logo de son fournisseur.</string>
 
     <string name="tips_b_stopall_title">Tout arrêter d'une seule touche</string>
-    <string name="tips_b_stopall_body">La feuille En cours regroupe les sous-agents et les commandes, chacun avec un bouton Tout arrêter. Chaque ligne a aussi son propre bouton Arrêter.</string>
-    <string name="tips_b_stopall_demo">Dans la feuille En cours, un doigt touche Tout arrêter dans la section Commandes, puis dans la section Sous-agents, et les deux listes se vident.</string>
+    <string name="tips_b_stopall_body">Touchez une pastille au-dessus de la zone de message : sous la liste, Tout arrête à la fois les sous-agents et les shells de ce chat, ou arrêtez seulement les agents ou les shells. Chaque élément a aussi son propre bouton Arrêter.</string>
+    <string name="tips_b_stopall_demo">Un doigt touche la pastille des agents et la liste des agents et shells en cours s’ouvre, avec une rangée de boutons Arrêter en dessous ; le doigt touche Tout et la liste se vide.</string>
 
     <string name="tips_b_search_title">Trouvez un projet en quelques secondes</string>
     <string name="tips_b_search_body">Avec de nombreux projets, la feuille Nouvelle session dispose d'un champ de recherche. Tapez quelques lettres et tous les projets correspondants apparaissent, même ceux qui étaient repliés.</string>

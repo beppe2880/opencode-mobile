@@ -18,6 +18,7 @@
     <string name="connect_probe_needs_pairing">Server raggiungibile. Il codice di abbinamento autenticherà questo dispositivo.</string>
     <string name="connect_hint_title">Ottieni un QR di abbinamento</string>
     <string name="connect_hint_body">Sul computer dove gira OpenCode esegui %1$s e scansiona il QR che stampa. I codici scadono dopo pochi minuti.</string>
+    <string name="connect_hint_remote">Per raggiungere il server da ovunque, esegui invece %1$s: l'app passa da sola tra la rete locale e un indirizzo OpenTunnel cifrato.</string>
     <string name="connect_saved_servers">Server salvati</string>
     <string name="connect_discovered_title">Trovati in questa rete</string>
     <string name="connect_discovering">Cerco server OpenCode in questa rete…</string>

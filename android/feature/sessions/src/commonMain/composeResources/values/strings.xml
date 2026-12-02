@@ -64,6 +64,12 @@
     <string name="sessions_connection_reconnecting">Reconnecting…</string>
     <string name="sessions_connection_disconnected">Offline</string>
     <string name="sessions_connection_unauthorized">Sign-in expired · pair again</string>
+    <!-- Under the server name: %1$s is the connection status, %2$s how the server is reached (sessions_route_local or sessions_route_remote). -->
+    <string name="sessions_status_with_route">%1$s · %2$s</string>
+    <!-- Reached directly, on the local network or a VPN. -->
+    <string name="sessions_route_local">Local</string>
+    <!-- Reached from anywhere through OpenTunnel (a product name). -->
+    <string name="sessions_route_remote">Remote (OpenTunnel)</string>
     <string name="sessions_demo_server">Demo</string>
     <string name="sessions_demo_status">Sample sessions · no server</string>
     <string name="sessions_pinned">Pinned</string>

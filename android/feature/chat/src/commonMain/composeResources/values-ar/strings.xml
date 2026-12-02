@@ -170,6 +170,10 @@
     <string name="chat_attach">إرفاق</string>
     <string name="chat_attach_photo">صورة</string>
     <string name="chat_attach_file">ملف</string>
+    <string name="chat_attach_paste">لصق صورة</string>
+    <string name="chat_paste_copied_image">لصق الصورة المنسوخة</string>
+    <string name="chat_paste_dismiss">إخفاء الصورة المنسوخة</string>
+    <string name="chat_paste_no_image">لا توجد صورة في الحافظة</string>
     <string name="chat_remove_attachment">إزالة %1$s</string>
     <string name="chat_open_image">فتح الصورة</string>
     <string name="chat_close_preview">إغلاق</string>
@@ -178,6 +182,7 @@
     <string name="chat_tool_media_video">فيديو: %1$s، %2$s</string>
     <string name="chat_tool_media_file">ملف من الوكيل: %1$s، %2$s</string>
     <string name="chat_attachment_failed">تعذر إرفاق الملف (الحد الأقصى 10 MB)</string>
+    <string name="chat_attachments_limit">حتى %1$d مرفقات في المرة الواحدة</string>
     <string name="chat_dictation_start">الإملاء الصوتي</string>
     <string name="chat_dictation_stop">إيقاف الإملاء</string>
     <string name="chat_dictation_listening">جارٍ الاستماع</string>
@@ -262,19 +267,21 @@
     <string name="chat_untitled">جلسة بلا عنوان</string>
     <string name="chat_running_empty">لا توجد وكلاء فرعيون أو أوامر قيد التشغيل</string>
     <string name="chat_running_error">تعذر تحديث الأعمال قيد التشغيل</string>
-    <string name="chat_running_unassigned">أوامر أخرى في هذا المشروع</string>
+    <string name="chat_running_unassigned">أوامر غير مرتبطة بجلسة</string>
+    <plurals name="chat_running_unassigned_count">
+        <item quantity="zero">%1$d أوامر غير مرتبطة بجلسة</item>
+        <item quantity="one">%1$d أمر غير مرتبط بجلسة</item>
+        <item quantity="two">%1$d أمران غير مرتبطين بجلسة</item>
+        <item quantity="few">%1$d أوامر غير مرتبطة بجلسة</item>
+        <item quantity="many">%1$d أمرًا غير مرتبط بجلسة</item>
+        <item quantity="other">%1$d أمر غير مرتبط بجلسة</item>
+    </plurals>
     <string name="chat_running_unassigned_hint">هذه الأوامر ليس لها مالك جلسة معروف.</string>
     <string name="chat_running_no_output">لا يوجد خرج بعد</string>
-    <string name="chat_running_elapsed">المدة المنقضية: %1$s</string>
     <string name="chat_running_refresh">تحديث الأعمال قيد التشغيل</string>
     <string name="chat_running_stop_title">هل تريد إيقاف هذا الأمر؟</string>
     <string name="chat_running_stop_message">%1$s\n\nسيتم إنهاء الأمر ولن يكون خرجه متاحاً بعد الآن.</string>
-    <string name="chat_running_subagents">الوكلاء الفرعيون</string>
-    <string name="chat_running_commands">الأوامر</string>
     <string name="chat_running_stop_all">إيقاف الكل</string>
-    <string name="chat_running_stop_all_commands">إيقاف كل الأوامر</string>
-    <string name="chat_running_stop_all_agents">إيقاف كل الوكلاء الفرعيين</string>
-    <string name="chat_running_stop_agent_description">إيقاف الوكيل الفرعي %1$s</string>
     <plurals name="chat_running_stop_all_commands_title">
         <item quantity="zero">إيقاف %1$d أمر؟</item>
         <item quantity="one">إيقاف أمر واحد (%1$d)؟</item>
@@ -360,6 +367,9 @@
     <string name="chat_running_open_shell_description">فتح مخرجات الصدفة: %1$s</string>
     <string name="chat_running_stop_agents_label">إيقاف الوكلاء</string>
     <string name="chat_running_stop_shells_label">إيقاف الصدفات</string>
+    <string name="chat_running_stop_short_all">الكل</string>
+    <string name="chat_running_stop_short_agents">الوكلاء</string>
+    <string name="chat_running_stop_short_shells">الصدفات</string>
     <string name="chat_running_stop_everything_description">إيقاف كل ما يعمل</string>
     <string name="chat_running_stop_everything_title">إيقاف كل ما يعمل؟</string>
     <string name="chat_running_stop_everything_message">تتم مقاطعة الوكلاء الفرعيين وإنهاء الأوامر التي بدأتها هذه الجلسة. تستمر هذه الجلسة والأوامر الأخرى في المشروع في العمل.</string>
@@ -376,6 +386,7 @@
     <string name="chat_preview_stop_asks">إيقاف أمر من لائحة «قيد التشغيل» يطلب تأكيداً أولاً</string>
     <string name="chat_preview_stop_direct">إيقاف أمر من لائحة «قيد التشغيل» ينهيه فوراً</string>
     <string name="chat_btw_title">سؤال جانبي</string>
+    <string name="chat_btw_discard">إلغاء السؤال الجانبي</string>
     <string name="chat_btw_ask">اسأل جانبياً</string>
     <string name="chat_btw_text_only">الأسئلة الجانبية تدعم النص فقط. أزل المرفقات قبل الإرسال.</string>
     <string name="chat_btw_unavailable">الأسئلة الجانبية غير متاحة. تحقق من دعم الخادم للأمر /btw.</string>

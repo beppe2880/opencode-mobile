@@ -1,0 +1,68 @@
+<resources>
+    <string name="settings_area_security_sub">Блокировка приложения по лицу, отпечатку пальца или коду-паролю устройства</string>
+    <string name="settings_app_lock">Блокировка приложения</string>
+    <string name="settings_app_lock_sub">Запрашивать лицо, отпечаток пальца или код-пароль устройства, чтобы открыть приложение.</string>
+    <string name="settings_app_lock_unavailable">Сначала настройте блокировку экрана на этом устройстве: лицо, отпечаток пальца или код-пароль.</string>
+    <!-- The system prompt shown when turning the lock on. -->
+    <string name="settings_app_lock_confirm_title">Включить блокировку приложения</string>
+    <string name="settings_app_lock_confirm_subtitle">Подтвердите, что это вы, чтобы заблокировать OpenCode</string>
+    <string name="settings_group_app_lock_when">Блокировать снова</string>
+    <string name="settings_app_lock_on_leave">После выхода из приложения</string>
+    <string name="settings_app_lock_on_leave_sub">Для другого приложения или главного экрана</string>
+    <string name="settings_app_lock_on_screen_off">После выключения экрана</string>
+    <string name="settings_app_lock_on_screen_off_sub">Пока приложение открыто</string>
+    <string name="settings_group_app_lock_trusted">Не запрашивать</string>
+    <string name="settings_app_lock_wifi">В доверенных сетях Wi-Fi</string>
+    <string name="settings_app_lock_wifi_sub">В этих сетях приложение открывается без запроса. Android нужно разрешение на геолокацию, чтобы узнать название сети.</string>
+    <string name="settings_app_lock_wifi_add">Добавить текущую сеть Wi-Fi</string>
+    <!-- %1$s is the name of the Wi-Fi network. -->
+    <string name="settings_app_lock_wifi_remove">Удалить %1$s</string>
+    <string name="settings_app_lock_wifi_denied">Без разрешения на геолокацию приложение не может определить, к какой сети Wi-Fi вы подключены.</string>
+    <string name="settings_app_lock_wifi_missing">Сеть Wi-Fi не найдена. Подключитесь к Wi-Fi, включите геолокацию и попробуйте снова.</string>
+    <string name="settings_app_lock_local_server">Когда сервер в вашей локальной сети</string>
+    <string name="settings_app_lock_local_server_sub">Приложение открывается без запроса, пока сервер отвечает в сети Wi-Fi телефона. VPN не считается.</string>
+    <!-- When the app lock asks again: the current choice in a chip, and the choices in its menu. -->
+    <string name="settings_app_lock_immediately">Сразу</string>
+    <string name="settings_app_lock_never">Никогда</string>
+    <!-- In the chip, as short as possible: "5 min". -->
+    <string name="settings_app_lock_minutes">%1$d мин</string>
+    <plurals name="settings_app_lock_hours">
+        <item quantity="one">%1$d ч</item>
+        <item quantity="few">%1$d ч</item>
+        <item quantity="many">%1$d ч</item>
+        <item quantity="other">%1$d ч</item>
+    </plurals>
+    <plurals name="settings_app_lock_after_minutes">
+        <item quantity="one">Через %1$d минуту</item>
+        <item quantity="few">Через %1$d минуты</item>
+        <item quantity="many">Через %1$d минут</item>
+        <item quantity="other">Через %1$d минут</item>
+    </plurals>
+    <plurals name="settings_app_lock_after_hours">
+        <item quantity="one">Через %1$d час</item>
+        <item quantity="few">Через %1$d часа</item>
+        <item quantity="many">Через %1$d часов</item>
+        <item quantity="other">Через %1$d часа</item>
+    </plurals>
+    <string name="settings_app_lock_custom">Свой…</string>
+    <string name="settings_app_lock_custom_title">Сколько минут вне приложения до повторного запроса</string>
+    <string name="settings_app_lock_custom_label">Минуты, от 1 до 1440</string>
+    <string name="settings_summary_app_lock_always">сразу</string>
+    <!-- Short: "5 min", inside the summary lines below. -->
+    <string name="settings_summary_app_lock_minutes">через %1$d мин</string>
+    <!-- %1$s is "every time" or "after 5 min". -->
+    <string name="settings_summary_app_lock_leave">При выходе: %1$s</string>
+    <string name="settings_summary_app_lock_screen_off">Экран выключен: %1$s</string>
+    <string name="settings_summary_app_lock_launch">Только при запуске</string>
+    <plurals name="settings_summary_app_lock_wifi">
+        <item quantity="one">%1$d доверенная сеть Wi-Fi</item>
+        <item quantity="few">%1$d доверенные сети Wi-Fi</item>
+        <item quantity="many">%1$d доверенных сетей Wi-Fi</item>
+        <item quantity="other">%1$d доверенных сетей Wi-Fi</item>
+    </plurals>
+    <string name="settings_summary_app_lock_local_server">Локальный сервер доверен</string>
+    <!-- The preview of the lock screen in Settings. -->
+    <string name="settings_preview_lock_title">OpenCode заблокирован</string>
+    <string name="settings_preview_lock_unlock">Разблокировать</string>
+    <string name="settings_preview_lock_off">Открывается без запроса</string>
+</resources>

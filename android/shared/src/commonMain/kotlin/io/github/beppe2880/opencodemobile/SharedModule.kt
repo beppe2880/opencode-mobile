@@ -14,6 +14,7 @@ import io.github.beppe2880.opencodemobile.feature.files.FileViewerViewModel
 import io.github.beppe2880.opencodemobile.feature.sessions.SessionsViewModel
 import io.github.beppe2880.opencodemobile.feature.settings.AppInfo
 import io.github.beppe2880.opencodemobile.feature.settings.SettingsViewModel
+import io.github.beppe2880.opencodemobile.feature.settings.notice.RemoteAccessNoticeViewModel
 import io.github.beppe2880.opencodemobile.feature.settings.star.GitHubStarViewModel
 import io.github.beppe2880.opencodemobile.feature.settings.update.UpdateNoticeViewModel
 import io.github.beppe2880.opencodemobile.feature.settings.update.UpdateSheetSession
@@ -50,7 +51,7 @@ fun sharedModule(appInfo: AppInfo): Module = module {
     }
     viewModel { VoiceInputViewModel(get(), get(), get()) }
     viewModel { ProviderConnectionViewModel(get(), get(), get()) }
-    viewModel { params -> SettingsViewModel(get(), get(), get(), get(), get(), params.getOrNull()) }
+    viewModel { params -> SettingsViewModel(get(), get(), get(), get(), get(), params.getOrNull(), wifi = get()) }
     viewModel { UsageViewModel(get(), get()) }
     // The update sheet is offered once per app run; an update found by "Check for updates" is
     // shared with the session list.
@@ -61,6 +62,7 @@ fun sharedModule(appInfo: AppInfo): Module = module {
     viewModel { WhatsNewButtonViewModel(get(), get(), get()) }
     // The banner above the sessions passes true: opening it counts a day of use.
     viewModel { params -> GitHubStarViewModel(get(), countUse = params.getOrNull<Boolean>() ?: false) }
+    viewModel { RemoteAccessNoticeViewModel(get()) }
     single { TerminalTimelines() }
     viewModel { params -> TerminalViewModel(params.get(), get(), get(), get()) }
     viewModel { params -> FileViewerViewModel(params.get(), get()) }

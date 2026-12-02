@@ -125,6 +125,10 @@
     <string name="chat_attach">첨부</string>
     <string name="chat_attach_photo">사진</string>
     <string name="chat_attach_file">파일</string>
+    <string name="chat_attach_paste">이미지 붙여넣기</string>
+    <string name="chat_paste_copied_image">복사한 이미지 붙여넣기</string>
+    <string name="chat_paste_dismiss">복사한 이미지 숨기기</string>
+    <string name="chat_paste_no_image">클립보드에 이미지가 없습니다</string>
     <string name="chat_remove_attachment">%1$s 제거</string>
     <string name="chat_open_image">이미지 열기</string>
     <string name="chat_close_preview">닫기</string>
@@ -133,6 +137,7 @@
     <string name="chat_tool_media_video">동영상: %1$s, %2$s</string>
     <string name="chat_tool_media_file">에이전트의 파일: %1$s, %2$s</string>
     <string name="chat_attachment_failed">파일을 첨부할 수 없습니다 (최대 10 MB)</string>
+    <string name="chat_attachments_limit">한 번에 최대 %1$d개 첨부 파일</string>
     <string name="chat_dictation_start">받아쓰기</string>
     <string name="chat_dictation_stop">받아쓰기 중지</string>
     <string name="chat_dictation_listening">듣는 중</string>
@@ -207,19 +212,16 @@
     <string name="chat_untitled">제목 없는 세션</string>
     <string name="chat_running_empty">실행 중인 하위 에이전트나 명령이 없습니다</string>
     <string name="chat_running_error">실행 중인 작업을 새로 고칠 수 없습니다</string>
-    <string name="chat_running_unassigned">이 프로젝트의 다른 명령</string>
+    <string name="chat_running_unassigned">미할당 명령</string>
+    <plurals name="chat_running_unassigned_count">
+        <item quantity="other">미할당 명령 %1$d개</item>
+    </plurals>
     <string name="chat_running_unassigned_hint">이 명령들은 알려진 세션 소유자가 없습니다.</string>
     <string name="chat_running_no_output">아직 출력이 없습니다</string>
-    <string name="chat_running_elapsed">경과 시간: %1$s</string>
     <string name="chat_running_refresh">실행 중인 작업 새로 고침</string>
     <string name="chat_running_stop_title">이 명령을 중지할까요?</string>
     <string name="chat_running_stop_message">%1$s\n\n명령이 종료되며 출력은 더 이상 볼 수 없습니다.</string>
-    <string name="chat_running_subagents">하위 에이전트</string>
-    <string name="chat_running_commands">명령</string>
     <string name="chat_running_stop_all">모두 중지</string>
-    <string name="chat_running_stop_all_commands">모든 명령 중지</string>
-    <string name="chat_running_stop_all_agents">모든 하위 에이전트 중지</string>
-    <string name="chat_running_stop_agent_description">하위 에이전트 %1$s 중지</string>
     <plurals name="chat_running_stop_all_commands_title">
         <item quantity="other">명령 %1$d개를 중지할까요?</item>
     </plurals>
@@ -265,6 +267,9 @@
     <string name="chat_running_open_shell_description">셸 출력 열기: %1$s</string>
     <string name="chat_running_stop_agents_label">에이전트 모두 중지</string>
     <string name="chat_running_stop_shells_label">셸 모두 중지</string>
+    <string name="chat_running_stop_short_all">모두</string>
+    <string name="chat_running_stop_short_agents">에이전트</string>
+    <string name="chat_running_stop_short_shells">셸</string>
     <string name="chat_running_stop_everything_description">실행 중인 모든 작업 중지</string>
     <string name="chat_running_stop_everything_title">실행 중인 모든 작업을 중지할까요?</string>
     <string name="chat_running_stop_everything_message">하위 에이전트가 중단되고 이 세션이 시작한 명령이 종료됩니다. 이 세션과 프로젝트의 다른 명령은 계속 실행됩니다.</string>
@@ -281,6 +286,7 @@
     <string name="chat_preview_stop_asks">실행 중 시트에서 명령을 중지하면 먼저 확인합니다</string>
     <string name="chat_preview_stop_direct">실행 중 시트에서 명령을 중지하면 즉시 종료됩니다</string>
     <string name="chat_btw_title">별도 질문</string>
+    <string name="chat_btw_discard">별도 질문 삭제</string>
     <string name="chat_btw_ask">별도로 질문</string>
     <string name="chat_btw_text_only">별도 질문은 텍스트만 지원합니다. 보내기 전에 첨부 파일을 제거하세요.</string>
     <string name="chat_btw_unavailable">별도 질문을 사용할 수 없습니다. 서버가 /btw를 지원하는지 확인하세요.</string>

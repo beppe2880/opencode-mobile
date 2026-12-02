@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_l_tunnel_routes_title">自宅でも外出先でも、同じサーバー</string>
+    <string name="tips_l_tunnel_routes_body">パソコンで opencode pair --remote を実行して一度ペアリングしてください。アプリはサーバーのすべてのアドレスを記憶します。自宅ではネットワーク経由で直接接続し、外出先では暗号化された OpenTunnel アドレス経由で接続します。ネットワークが変わると自動で切り替わり、セッション画面には「ローカル」または「リモート (OpenTunnel)」が表示されます。</string>
+    <string name="tips_l_tunnel_routes_demo">スマートフォンが自宅の Wi-Fi の範囲外に出ると、アプリは OpenTunnel 経由で再接続し「リモート」を表示します。Wi-Fi に戻るとローカルアドレスに戻ります。</string>
+    <string name="tips_l_tunnel_routes_wifi">自宅の Wi-Fi</string>
+    <string name="tips_l_tunnel_routes_mobile">モバイルデータ</string>
+    <string name="tips_l_tunnel_routes_connected">接続済み · %1$s</string>
+    <string name="tips_l_tunnel_routes_reconnecting">再接続中…</string>
+</resources>

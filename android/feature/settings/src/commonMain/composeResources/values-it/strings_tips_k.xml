@@ -11,4 +11,8 @@
     <string name="tips_k_notification_reply_sent">Risposta inviata</string>
     <string name="tips_k_notification_question_session">Aggiungi una cache</string>
     <string name="tips_k_notification_question">Domanda: quale database?</string>
+    <string name="tips_k_paste_title">Incolla immagini nella casella del messaggio</string>
+    <string name="tips_k_paste_body">Copia uno screenshot o qualsiasi immagine: subito dopo compare il pulsante Incolla immagine copiata sopra la casella del messaggio, che la allega con un tocco. Puoi anche incollarla tu: su Android dal campo di testo o dalla tastiera, su iOS con Incolla immagine nel menu di modifica del campo di testo o nel menu +. L'immagine diventa un allegato normale: stessi limiti di dimensione e numero, rimovibile prima dell'invio.</string>
+    <string name="tips_k_paste_demo">Subito dopo aver copiato uno screenshot, un pulsante sopra la casella del messaggio lo allega.</string>
+    <string name="tips_k_paste_clipboard">Incolla immagine copiata</string>
 </resources>

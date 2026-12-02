@@ -51,6 +51,7 @@ import io.github.beppe2880.opencodemobile.core.domain.PromptDelivery
 import io.github.beppe2880.opencodemobile.core.domain.QueuedPrompt
 import io.github.beppe2880.opencodemobile.core.domain.RECENT_FOLDERS
 import io.github.beppe2880.opencodemobile.core.domain.RecentModelRepository
+import io.github.beppe2880.opencodemobile.core.domain.RemoteAccessNoticeRepository
 import io.github.beppe2880.opencodemobile.core.domain.ServerDiscovery
 import io.github.beppe2880.opencodemobile.core.domain.ServerEvent
 import io.github.beppe2880.opencodemobile.core.domain.ServerInfo
@@ -77,6 +78,7 @@ import io.github.beppe2880.opencodemobile.core.domain.VcsRepository
 import io.github.beppe2880.opencodemobile.core.domain.VoiceRecorder
 import io.github.beppe2880.opencodemobile.core.domain.WhatsNewHistory
 import io.github.beppe2880.opencodemobile.core.domain.WhatsNewRepository
+import io.github.beppe2880.opencodemobile.core.domain.WifiNetworks
 import io.github.beppe2880.opencodemobile.core.network.ConnectLinkParser
 import io.github.beppe2880.opencodemobile.core.ui.sample.SampleData
 import kotlinx.coroutines.CoroutineScope
@@ -169,6 +171,14 @@ val fakeDataModule = module {
             override suspend fun dismissBanner() = Unit
         }
     }
+    // The demo has no history before remote access: the notice never shows.
+    single<RemoteAccessNoticeRepository> {
+        object : RemoteAccessNoticeRepository {
+            override val visible: StateFlow<Boolean> = MutableStateFlow(false)
+            override suspend fun check() = Unit
+            override suspend fun dismiss() = Unit
+        }
+    }
     single<McpRepository> {
         object : McpRepository {
             private var servers = listOf(McpServer("demo", McpStatus.Connected))
@@ -211,6 +221,8 @@ val fakeDataModule = module {
     // Voice input never reaches a provider in the demo.
     single<VoiceRecorder> { FakeVoiceRecorder() }
     single<SpeechToTextRepository> { FakeSpeechToText() }
+    // The app lock's trusted networks are not offered from the demo's sample server.
+    single<WifiNetworks> { WifiNetworks { null } }
 }
 
 private const val LATENCY = 350L

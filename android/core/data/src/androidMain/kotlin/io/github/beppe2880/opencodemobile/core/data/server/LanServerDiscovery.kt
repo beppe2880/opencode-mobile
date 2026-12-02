@@ -1,6 +1,7 @@
 package io.github.beppe2880.opencodemobile.core.data.server
 
 import android.net.ConnectivityManager
+import android.net.LinkAddress
 import android.net.NetworkCapabilities
 import io.github.beppe2880.opencodemobile.core.domain.ServerDiscovery
 import io.github.beppe2880.opencodemobile.core.network.LanScanner
@@ -16,12 +17,16 @@ import java.net.Inet4Address
 internal class LanServerDiscovery(
     private val connectivity: ConnectivityManager,
     private val scanner: LanScanner = LanScanner(),
-) : ServerDiscovery {
+) : ServerDiscovery, LocalNetworks {
 
-    override fun discover(): Flow<String> = flow { emitAll(scanner.scan(localHosts())) }
+    override fun discover(): Flow<String> = flow {
+        emitAll(scanner.scan(interfaces().flatMap { LanScanner.subnetHosts(it.address.address, it.prefixLength) }.distinct()))
+    }
 
-    @Suppress("DEPRECATION") // allNetworks: the callback API is overkill for a one-shot scan.
-    private fun localHosts(): List<String> = connectivity.allNetworks
+    override fun subnets(): List<LocalSubnet> = interfaces().map { LocalSubnet.of(it.address.address, it.prefixLength) }.distinct()
+
+    @Suppress("DEPRECATION") // allNetworks: the callback API is overkill for a one-shot query.
+    private fun interfaces(): List<LinkAddress> = connectivity.allNetworks
         .filter { network ->
             val caps = connectivity.getNetworkCapabilities(network) ?: return@filter false
             !caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN) &&
@@ -29,6 +34,4 @@ internal class LanServerDiscovery(
         }
         .flatMap { connectivity.getLinkProperties(it)?.linkAddresses.orEmpty() }
         .filter { it.address is Inet4Address && !it.address.isLoopbackAddress }
-        .flatMap { LanScanner.subnetHosts(it.address.address, it.prefixLength) }
-        .distinct()
 }

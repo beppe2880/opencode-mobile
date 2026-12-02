@@ -6,6 +6,8 @@
     <string name="settings_active">使用中</string>
     <string name="settings_password">パスワード</string>
     <string name="settings_paired">ペアリング済み</string>
+    <string name="settings_route_local">ローカル</string>
+    <string name="settings_route_remote">リモート (OpenTunnel)</string>
     <string name="settings_server_actions">サーバー操作</string>
     <string name="settings_rename">名前を変更</string>
     <string name="settings_remove">削除</string>
@@ -83,7 +85,7 @@
     <string name="settings_unread_sessions_dot_sub">時刻の横の点は、まだ開いていない返信を示します。セッションは元の日付に残ります</string>
     <string name="settings_unread_sessions_group_sub">点は、まだ開いていない返信を示します。これらのセッションは日付の上にまとめて表示されます</string>
     <string name="settings_confirm_stop">コマンドを停止する前に確認</string>
-    <string name="settings_confirm_stop_sub">実行中シートからバックグラウンドコマンドを停止する前に確認します</string>
+    <string name="settings_confirm_stop_sub">実行中のシェルやサブエージェントを停止する前に確認します</string>
     <string name="settings_running_chips">メッセージ欄の上に実行中の作業を表示</string>
     <string name="settings_running_chips_sub">メッセージ欄の上のチップに実行中のシェルとサブエージェントの数を表示します。タップすると確認や停止ができます</string>
     <string name="settings_show_cost">費用を表示</string>
@@ -291,6 +293,9 @@
     <string name="github_star_banner_sub">GitHubでスターを付けると、他の人が見つけやすくなります。</string>
     <string name="github_star_star">スター</string>
     <string name="github_star_banner_dismiss">今後表示しない</string>
+    <string name="remote_access_banner_title">どこからでもサーバーに接続</string>
+    <string name="remote_access_banner_body">VPN や Tailscale はもう必要ありません。パソコンで %1$s を一度実行してください。アプリは新しいアドレスを自動で取得し、ご自宅のネットワークと暗号化された OpenTunnel アドレスを自動で切り替えます。</string>
+    <string name="remote_access_banner_dismiss">閉じる</string>
     <string name="github_star_title">アプリはお気に入りですか？</string>
     <string name="github_star_body">無料のオープンソースです。GitHubでスターを付けると、他の人が見つけやすくなります。</string>
     <string name="github_star_button">GitHubでスターを付ける</string>

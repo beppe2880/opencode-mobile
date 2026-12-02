@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -255,120 +254,85 @@ internal fun RunningChipsDemo(active: Boolean) {
     }
 }
 
-// ---- Stop all background commands and subagents from the Running sheet ----
+// ---- Stop all background commands and subagents from the running list ----
 
-/** The Running sheet groups work under Subagents and Commands, each with its Stop all. */
+/**
+ * A chip opens the list of what runs; below it one row of compact Stops: All, Agents, Shells.
+ * All stops everything and the chips go away.
+ */
 @Composable
 internal fun StopAllDemo(active: Boolean) {
-    var agents by remember { mutableStateOf(true) }
-    var commands by remember { mutableStateOf(true) }
-    var stoppingAgents by remember { mutableStateOf(false) }
-    var stoppingCommands by remember { mutableStateOf(false) }
+    var open by remember { mutableStateOf(true) }
+    var running by remember { mutableStateOf(true) }
+    var stopping by remember { mutableStateOf(false) }
     val finger = remember { DemoFinger() }
     val targets = remember { DemoTargets() }
     DemoLoop(
         active,
         finalFrame = {
-            agents = true
-            commands = true
-            stoppingAgents = false
-            stoppingCommands = false
+            open = true
+            running = true
+            stopping = false
             finger.hide()
         },
     ) {
-        agents = true
-        commands = true
-        stoppingAgents = false
-        stoppingCommands = false
+        open = false
+        running = true
+        stopping = false
         finger.hide()
-        delay(1000)
-        finger.show(targets.center("stopCommands") + Below)
-        finger.moveTo(targets.center("stopCommands"))
+        delay(900)
+        finger.show(targets.center("chipAgents") + Below)
+        finger.moveTo(targets.center("chipAgents"))
         finger.tap()
-        stoppingCommands = true
-        delay(800)
-        commands = false
-        delay(700)
-        finger.moveTo(targets.center("stopAgents"))
+        open = true
+        delay(1100)
+        finger.moveTo(targets.center("stopAll"))
         finger.tap()
-        stoppingAgents = true
-        delay(800)
-        agents = false
+        stopping = true
+        delay(900)
+        running = false
+        open = false
         finger.hide()
-        delay(1400)
+        delay(1600)
     }
     val c = OcTheme.colors
-    val shape = RoundedCornerShape(topStart = OcRadius.sheet, topEnd = OcRadius.sheet)
     Box(Modifier.fillMaxSize().then(targets.root())) {
-        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().clip(shape).background(c.bgBase, shape).padding(bottom = OcSpacing.xs)) {
-            Box(
-                Modifier
-                    .align(Alignment.CenterHorizontally)
-                    .padding(vertical = OcSpacing.xs)
-                    .width(32.dp)
-                    .height(4.dp)
-                    .clip(RoundedCornerShape(percent = 50))
-                    .background(c.borderStrong),
-            )
-            AnimatedVisibility(agents, exit = fadeOut() + shrinkVertically()) {
+        Column(Modifier.align(Alignment.BottomCenter).padding(OcSpacing.sm)) {
+            AnimatedVisibility(open && running, enter = fadeIn() + expandVertically(), exit = fadeOut() + shrinkVertically()) {
                 Column {
-                    SheetSection("Subagents", stoppingAgents, targets.target("stopAgents"))
-                    SheetRow("Explore the auth module", "0:42", mono = false, stopping = stoppingAgents)
-                    SheetRow("Review the API changes", "1:18", mono = false, stopping = stoppingAgents)
+                    PopoverCard {
+                        PopoverHeading("Agents")
+                        PopoverRow("Explore the auth module", "0:42", mono = false, openModifier = Modifier)
+                        PopoverRow("Review the API changes", "1:18", mono = false, openModifier = Modifier)
+                        OcDivider(Modifier.padding(vertical = OcSpacing.xs))
+                        PopoverHeading("Shells")
+                        PopoverRow("npm run dev", "3:05", mono = true, openModifier = Modifier)
+                        OcDivider(Modifier.padding(top = OcSpacing.xs))
+                        Row(
+                            Modifier.fillMaxWidth().padding(horizontal = OcSpacing.md, vertical = OcSpacing.xs),
+                            horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm),
+                        ) {
+                            BStopButton("All", Modifier.weight(1f).then(targets.target("stopAll")), spinner = stopping)
+                            BStopButton("Agents", Modifier.weight(1f))
+                            BStopButton("Shells", Modifier.weight(1f))
+                        }
+                    }
+                    Spacer(Modifier.height(OcSpacing.xs))
                 }
             }
-            AnimatedVisibility(commands, exit = fadeOut() + shrinkVertically()) {
-                Column {
-                    SheetSection("Commands", stoppingCommands, targets.target("stopCommands"))
-                    SheetRow("npm run dev", "3:05", mono = true, stopping = stoppingCommands)
-                    SheetRow("pytest -q tests/", "0:31", mono = true, stopping = stoppingCommands)
-                }
+            Row(Modifier.fillMaxWidth().heightIn(min = 28.dp), horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm)) {
+                AnimatedVisibility(running, exit = fadeOut()) { BChip("1 shell") }
+                AnimatedVisibility(running, exit = fadeOut()) { BChip("2 agents", targets.target("chipAgents")) }
             }
+            Spacer(Modifier.height(OcSpacing.xs))
+            DemoComposer()
         }
         AnimatedVisibility(
-            !agents && !commands,
+            !running,
             modifier = Modifier.align(Alignment.Center),
             enter = fadeIn(),
             exit = fadeOut(),
         ) { Text("Nothing is running", style = MaterialTheme.typography.bodyMedium, color = c.textMuted) }
         finger.Draw()
-    }
-}
-
-@Composable
-private fun SheetSection(title: String, stopping: Boolean, stopModifier: Modifier) {
-    Row(
-        Modifier.fillMaxWidth().padding(horizontal = OcSpacing.lg),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(title, style = MaterialTheme.typography.titleSmall, color = OcTheme.colors.textBase, modifier = Modifier.weight(1f))
-        BStopButton("Stop all", stopModifier, spinner = stopping)
-    }
-}
-
-@Composable
-private fun SheetRow(label: String, time: String, mono: Boolean, stopping: Boolean) {
-    val c = OcTheme.colors
-    Row(
-        Modifier.fillMaxWidth().heightIn(min = 30.dp).padding(horizontal = OcSpacing.lg),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm),
-    ) {
-        BRunningDots(c.textMuted)
-        Text(
-            label,
-            style = if (mono) OcTheme.mono.code else MaterialTheme.typography.bodyMedium,
-            color = c.textBase,
-            maxLines = 1,
-            overflow = TextOverflow.MiddleEllipsis,
-            modifier = Modifier.weight(1f),
-        )
-        Text(time, style = OcTheme.mono.label, color = c.textMuted)
-        Text(
-            "Stop",
-            style = MaterialTheme.typography.labelLarge,
-            color = if (stopping) c.textFaint else c.danger.fg,
-            modifier = Modifier.padding(horizontal = OcSpacing.xs),
-        )
     }
 }

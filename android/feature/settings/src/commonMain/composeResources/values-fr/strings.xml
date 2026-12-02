@@ -6,6 +6,8 @@
     <string name="settings_active">Actif</string>
     <string name="settings_password">Mot de passe</string>
     <string name="settings_paired">Associé</string>
+    <string name="settings_route_local">Local</string>
+    <string name="settings_route_remote">Distant (OpenTunnel)</string>
     <string name="settings_server_actions">Actions du serveur</string>
     <string name="settings_rename">Renommer</string>
     <string name="settings_remove">Retirer</string>
@@ -83,7 +85,7 @@
     <string name="settings_unread_sessions_dot_sub">Un point à côté de l'heure marque une réponse que vous n'avez pas ouverte ; la session reste dans son jour</string>
     <string name="settings_unread_sessions_group_sub">Un point marque une réponse que vous n'avez pas ouverte, et ces sessions sont regroupées au-dessus des jours</string>
     <string name="settings_confirm_stop">Confirmer avant d’arrêter les commandes</string>
-    <string name="settings_confirm_stop_sub">Demander confirmation avant d’arrêter une commande en arrière-plan depuis la feuille En cours</string>
+    <string name="settings_confirm_stop_sub">Demander confirmation avant d’arrêter un shell ou un sous-agent en cours</string>
     <string name="settings_running_chips">Tâches en cours au-dessus de la zone de message</string>
     <string name="settings_running_chips_sub">Des puces au-dessus de la zone de message comptent les shells et sous-agents en cours ; touchez-en une pour les suivre ou les arrêter</string>
     <string name="settings_show_cost">Afficher le coût</string>
@@ -294,6 +296,9 @@
     <string name="github_star_banner_sub">Une étoile sur GitHub aide d'autres personnes à la trouver.</string>
     <string name="github_star_star">Étoile</string>
     <string name="github_star_banner_dismiss">Ne plus afficher</string>
+    <string name="remote_access_banner_title">Accédez à votre serveur de partout</string>
+    <string name="remote_access_banner_body">Plus besoin de VPN ni de Tailscale. Lancez %1$s une seule fois sur votre ordinateur : l'application découvre la nouvelle adresse toute seule et bascule entre votre réseau et une adresse OpenTunnel chiffrée.</string>
+    <string name="remote_access_banner_dismiss">Fermer</string>
     <string name="github_star_title">Vous aimez l'application ?</string>
     <string name="github_star_body">C'est gratuit et open source. Une étoile sur GitHub aide d'autres personnes à la trouver.</string>
     <string name="github_star_button">Mettre une étoile sur GitHub</string>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_l_tunnel_routes_title">家里和外出，同一台服务器</string>
+    <string name="tips_l_tunnel_routes_body">在电脑上运行 opencode pair --remote 并配对一次：应用会记住服务器的所有地址。在家时直接通过本地网络连接；外出时通过加密的 OpenTunnel 地址连接。网络变化时会自动切换，会话页面会显示“本地”或“远程 (OpenTunnel)”。</string>
+    <string name="tips_l_tunnel_routes_demo">手机离开家里的 Wi-Fi：应用通过 OpenTunnel 重新连接并显示“远程”；回到 Wi-Fi 后切回本地地址。</string>
+    <string name="tips_l_tunnel_routes_wifi">家里的 Wi-Fi</string>
+    <string name="tips_l_tunnel_routes_mobile">移动数据</string>
+    <string name="tips_l_tunnel_routes_connected">已连接 · %1$s</string>
+    <string name="tips_l_tunnel_routes_reconnecting">正在重新连接…</string>
+</resources>

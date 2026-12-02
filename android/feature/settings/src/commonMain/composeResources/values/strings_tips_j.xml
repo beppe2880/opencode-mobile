@@ -10,6 +10,9 @@
     <string name="tips_j_hide_keyboard_answer">The test **ParserTest** expects a trailing newline. I added it to `fixtures/input.txt` and the build passes again.</string>
     <string name="tips_j_ios_demo_title">The offline demo on iPhone and iPad</string>
     <string name="tips_j_ios_demo_body">On iPhone and iPad too, tap Try without a server on the Connect screen to explore sample sessions and scripted replies. Nothing leaves your device.</string>
+    <string name="tips_j_app_lock_title">Lock the app with your face or fingerprint</string>
+    <string name="tips_j_app_lock_body">Turn on App lock in Settings → Security: OpenCode asks for your face, a fingerprint or the device passcode before showing your sessions. Choose when it asks again, when you leave the app and when you turn the screen off, right away or after some minutes. On trusted Wi-Fi networks, or with the server on your local network, it opens without asking.</string>
+    <string name="tips_j_app_lock_demo">The app comes back locked; Unlock opens the system prompt and a fingerprint shows the sessions again.</string>
     <string name="tips_j_compact_search_title">Compact session search</string>
     <string name="tips_j_compact_search_body">Tap the magnifying glass next to Settings to search. Your query stays visible while you browse the results, and filters are always available in the top bar.</string>
     <string name="tips_j_compact_search_demo">The magnifying glass in the top bar is tapped; the search field opens and typing checkout leaves only the matching session.</string>

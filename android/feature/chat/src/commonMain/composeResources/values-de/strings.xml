@@ -134,6 +134,10 @@
     <string name="chat_attach">Anhängen</string>
     <string name="chat_attach_photo">Foto</string>
     <string name="chat_attach_file">Datei</string>
+    <string name="chat_attach_paste">Bild einfügen</string>
+    <string name="chat_paste_copied_image">Kopiertes Bild einfügen</string>
+    <string name="chat_paste_dismiss">Kopiertes Bild ausblenden</string>
+    <string name="chat_paste_no_image">Kein Bild in der Zwischenablage</string>
     <string name="chat_remove_attachment">%1$s entfernen</string>
     <string name="chat_open_image">Bild öffnen</string>
     <string name="chat_close_preview">Schließen</string>
@@ -142,6 +146,7 @@
     <string name="chat_tool_media_video">Video: %1$s, %2$s</string>
     <string name="chat_tool_media_file">Datei vom Agenten: %1$s, %2$s</string>
     <string name="chat_attachment_failed">Datei konnte nicht angehängt werden (max. 10 MB)</string>
+    <string name="chat_attachments_limit">Bis zu %1$d Anhänge gleichzeitig</string>
     <string name="chat_dictation_start">Diktieren</string>
     <string name="chat_dictation_stop">Diktat beenden</string>
     <string name="chat_dictation_listening">Hört zu</string>
@@ -218,19 +223,17 @@
     <string name="chat_untitled">Unbenannte Sitzung</string>
     <string name="chat_running_empty">Keine Subagenten oder Befehle aktiv</string>
     <string name="chat_running_error">Laufende Vorgänge konnten nicht aktualisiert werden</string>
-    <string name="chat_running_unassigned">Andere Befehle in diesem Projekt</string>
+    <string name="chat_running_unassigned">Nicht zugeordnete Befehle</string>
+    <plurals name="chat_running_unassigned_count">
+        <item quantity="one">%1$d nicht zugeordneter Befehl</item>
+        <item quantity="other">%1$d nicht zugeordnete Befehle</item>
+    </plurals>
     <string name="chat_running_unassigned_hint">Für diese Befehle ist kein Sitzungsbesitzer bekannt.</string>
     <string name="chat_running_no_output">Noch keine Ausgabe</string>
-    <string name="chat_running_elapsed">Verstrichen: %1$s</string>
     <string name="chat_running_refresh">Laufende Vorgänge aktualisieren</string>
     <string name="chat_running_stop_title">Diesen Befehl beenden?</string>
     <string name="chat_running_stop_message">%1$s\n\nDer Befehl wird beendet und seine Ausgabe ist nicht mehr verfügbar.</string>
-    <string name="chat_running_subagents">Subagenten</string>
-    <string name="chat_running_commands">Befehle</string>
     <string name="chat_running_stop_all">Alle beenden</string>
-    <string name="chat_running_stop_all_commands">Alle Befehle beenden</string>
-    <string name="chat_running_stop_all_agents">Alle Subagenten beenden</string>
-    <string name="chat_running_stop_agent_description">Subagent %1$s beenden</string>
     <plurals name="chat_running_stop_all_commands_title">
         <item quantity="one">%1$d Befehl beenden?</item>
         <item quantity="other">%1$d Befehle beenden?</item>
@@ -284,6 +287,9 @@
     <string name="chat_running_open_shell_description">Shell-Ausgabe öffnen: %1$s</string>
     <string name="chat_running_stop_agents_label">Agenten stoppen</string>
     <string name="chat_running_stop_shells_label">Shells beenden</string>
+    <string name="chat_running_stop_short_all">Alle</string>
+    <string name="chat_running_stop_short_agents">Agenten</string>
+    <string name="chat_running_stop_short_shells">Shells</string>
     <string name="chat_running_stop_everything_description">Alles Laufende stoppen</string>
     <string name="chat_running_stop_everything_title">Alles Laufende stoppen?</string>
     <string name="chat_running_stop_everything_message">Die Subagenten werden unterbrochen und die von dieser Sitzung gestarteten Befehle beendet. Diese Sitzung und andere Befehle im Projekt laufen weiter.</string>
@@ -300,6 +306,7 @@
     <string name="chat_preview_stop_asks">Einen Befehl im Blatt Laufend zu stoppen, fragt zuerst nach</string>
     <string name="chat_preview_stop_direct">Einen Befehl im Blatt Laufend zu stoppen, beendet ihn sofort</string>
     <string name="chat_btw_title">Nebenfrage</string>
+    <string name="chat_btw_discard">Nebenfrage verwerfen</string>
     <string name="chat_btw_ask">Nebenfrage stellen</string>
     <string name="chat_btw_text_only">Nebenfragen unterstützen nur Text. Entferne Anhänge vor dem Senden.</string>
     <string name="chat_btw_unavailable">Nebenfragen nicht verfügbar. Prüfe, ob der Server /btw unterstützt.</string>
