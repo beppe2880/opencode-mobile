@@ -35,9 +35,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.selios.reend.components.core.ReEndCountUpText
+import com.selios.reend.components.core.reEndCountUpFormat
 import com.selios.reend.components.core.reEndFocusVisible
 import com.selios.reend.foundation.theme.Inter
 import com.selios.reend.foundation.theme.ReEndColors
+import com.selios.reend.foundation.theme.ReEndEasing
+import com.selios.reend.foundation.theme.ReEndFieldMotion
 import com.selios.reend.foundation.theme.ReEndSpace
 import com.selios.reend.foundation.theme.ReEndTheme
 import com.selios.reend.foundation.theme.saira
@@ -161,10 +164,16 @@ fun ReEndStat(
             if (animateValue) {
                 val numeric = value.toDoubleOrNull()
                 if (numeric != null) {
+                    // Durante el conteo, los enteros se redondean (nada de 8.99999999) y
+                    // los decimales se fijan a 2 (costes); el redondeo también es exacto
+                    // para el valor final.
+                    val integral = numeric.isFinite() && numeric == kotlin.math.floor(numeric)
                     ReEndCountUpText(
                         to = numeric,
-                        decimals = 0,
-                        format = { formatStatNumber(it) },
+                        durationMillis = ReEndFieldMotion.SETTLE_NUMBERS,
+                        easing = ReEndEasing.ease,
+                        decimals = if (integral) 0 else 2,
+                        format = { v -> reEndCountUpFormat(v, if (integral) 0 else 2) },
                         style = TextStyle(
                             fontFamily = saira(800, 112f),
                             fontWeight = FontWeight.ExtraBold,

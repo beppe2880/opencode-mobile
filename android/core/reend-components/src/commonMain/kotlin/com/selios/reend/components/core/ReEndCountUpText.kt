@@ -20,8 +20,8 @@ import com.selios.reend.foundation.theme.ReEndTheme
 import kotlin.math.pow
 import kotlin.math.roundToLong
 
-/** Duración normativa del conteo (`06-interactive.md` §3.5: 1500 ms). */
-const val ReEndCountUpDurationMillis: Int = 1500
+/** Duración del conteo en móvil: los números se asientan en ≤ 700 ms (field-bloom). */
+const val ReEndCountUpDurationMillis: Int = 600
 
 /**
  * Progreso lineal de un conteo.

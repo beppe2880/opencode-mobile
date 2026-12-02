@@ -195,6 +195,9 @@ object ReEndFieldMotion {
     const val DELAY_ASSEMBLE = 80
     const val DELAY_STROKE = 420
 
+    /** Los números grandes ruedan y se asientan (360–700 ms, solo una vez). */
+    const val SETTLE_NUMBERS = 600
+
     // Escalones de stagger (solo estos tres).
     const val STAGGER_ROW = 38
     const val STAGGER_SEGMENT = 45
