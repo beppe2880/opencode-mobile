@@ -33,8 +33,8 @@
     <string name="tips_b_model_demo">Ein Finger tippt mehrmals auf die Modelltaste im Nachrichtenfeld; sie wechselt von Haiku 5.5 Medium zu Opus 5.5 High, GPT-5.2 High und Gemini 3 Pro, jeweils mit dem Logo des Anbieters.</string>
 
     <string name="tips_b_stopall_title">Alles mit einem Tipp stoppen</string>
-    <string name="tips_b_stopall_body">Das Blatt Laufend gruppiert Subagenten und Befehle, jeweils mit einer Schaltfläche Alle stoppen. Jede Zeile hat außerdem ihr eigenes Stoppen.</string>
-    <string name="tips_b_stopall_demo">Im Blatt Laufend tippt ein Finger in der Sektion Befehle auf Alle stoppen, dann in der Sektion Subagenten, und beide Listen leeren sich.</string>
+    <string name="tips_b_stopall_body">Tippe auf einen Chip über dem Nachrichtenfeld: Unter der Liste beendet Alle die Subagenten und Shells dieses Chats auf einmal, oder du beendest nur die Agenten oder die Shells. Jeder Eintrag hat außerdem sein eigenes Stoppen.</string>
+    <string name="tips_b_stopall_demo">Ein Finger tippt auf den Agenten-Chip, und die Liste der laufenden Agenten und Shells öffnet sich mit einer Reihe von Stopp-Schaltflächen darunter; der Finger tippt auf Alle und die Liste leert sich.</string>
 
     <string name="tips_b_search_title">Ein Projekt in Sekunden finden</string>
     <string name="tips_b_search_body">Bei vielen Projekten hat das Blatt Neue Sitzung ein Suchfeld. Tippe ein paar Buchstaben, und alle passenden Projekte erscheinen, auch die eingeklappten.</string>

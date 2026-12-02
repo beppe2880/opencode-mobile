@@ -233,7 +233,8 @@ internal fun ChatState.withSettings(s: AppSettings): ChatState = copy(
     questionsCollapsedByDefault = s.questionsCollapsed,
     headerStyle = s.chatHeaderStyle,
     runningChips = s.runningChips,
-    runningPanel = runningPanel.takeIf { s.runningChips },
+    workOpen = workOpen && !s.runningChips,
+    runningPanel = runningPanel?.takeIf { s.runningChips || it.item != null },
 )
 
 /** The folder name of the header line, when [line] includes it. */
@@ -243,7 +244,7 @@ internal fun headerFolder(line: ChatHeaderLine, directory: String): String? =
 data class SessionPeek(val id: String, val title: String)
 
 /**
- * A section of the Running sheet that can be stopped at once: the subagents, or the commands
+ * A section of the running list that can be stopped at once: the subagents, or the commands
  * attributed to this session (never the unassigned ones).
  */
 enum class RunningGroup { Agents, Commands }

@@ -218,19 +218,17 @@
     <string name="chat_untitled">Sessão sem título</string>
     <string name="chat_running_empty">Nenhum subagente ou comando em execução</string>
     <string name="chat_running_error">Não foi possível atualizar o trabalho em execução</string>
-    <string name="chat_running_unassigned">Outros comandos neste projeto</string>
+    <string name="chat_running_unassigned">Comandos não atribuídos</string>
+    <plurals name="chat_running_unassigned_count">
+        <item quantity="one">%1$d comando não atribuído</item>
+        <item quantity="other">%1$d comandos não atribuídos</item>
+    </plurals>
     <string name="chat_running_unassigned_hint">Esses comandos não têm um proprietário de sessão conhecido.</string>
     <string name="chat_running_no_output">Ainda sem saída</string>
-    <string name="chat_running_elapsed">Decorrido: %1$s</string>
     <string name="chat_running_refresh">Atualizar trabalho em execução</string>
     <string name="chat_running_stop_title">Parar este comando?</string>
     <string name="chat_running_stop_message">%1$s\n\nO comando é encerrado e sua saída não está mais disponível.</string>
-    <string name="chat_running_subagents">Subagentes</string>
-    <string name="chat_running_commands">Comandos</string>
     <string name="chat_running_stop_all">Parar tudo</string>
-    <string name="chat_running_stop_all_commands">Parar todos os comandos</string>
-    <string name="chat_running_stop_all_agents">Parar todos os subagentes</string>
-    <string name="chat_running_stop_agent_description">Parar subagente %1$s</string>
     <plurals name="chat_running_stop_all_commands_title">
         <item quantity="one">Parar %1$d comando?</item>
         <item quantity="other">Parar %1$d comandos?</item>
@@ -284,6 +282,9 @@
     <string name="chat_running_open_shell_description">Abrir a saída do shell: %1$s</string>
     <string name="chat_running_stop_agents_label">Parar agentes</string>
     <string name="chat_running_stop_shells_label">Parar shells</string>
+    <string name="chat_running_stop_short_all">Tudo</string>
+    <string name="chat_running_stop_short_agents">Agentes</string>
+    <string name="chat_running_stop_short_shells">Shells</string>
     <string name="chat_running_stop_everything_description">Parar tudo o que está em execução</string>
     <string name="chat_running_stop_everything_title">Parar tudo o que está em execução?</string>
     <string name="chat_running_stop_everything_message">Os subagentes são interrompidos e os comandos iniciados por esta sessão são encerrados. Esta sessão e os outros comandos do projeto continuam em execução.</string>

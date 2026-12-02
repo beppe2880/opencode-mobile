@@ -33,8 +33,8 @@
     <string name="tips_b_model_demo">A finger taps the model button in the message box several times; it changes from Haiku 5.5 Medium to Opus 5.5 High, GPT-5.2 High and Gemini 3 Pro, each with its provider mark.</string>
 
     <string name="tips_b_stopall_title">Stop everything with one tap</string>
-    <string name="tips_b_stopall_body">The Running sheet groups subagents and commands, each with a Stop all button. Every row also has its own Stop.</string>
-    <string name="tips_b_stopall_demo">In the Running sheet, a finger taps Stop all on the Commands section, then on the Subagents section, and both lists empty.</string>
+    <string name="tips_b_stopall_body">Tap a running chip above the message box: below the list, All stops this chat's subagents and shells at once, or stop just the agents or the shells. Each item also has its own Stop.</string>
+    <string name="tips_b_stopall_demo">A finger taps the agents chip and the list of running agents and shells opens with a row of Stop buttons below it; the finger taps All and the list empties.</string>
 
     <string name="tips_b_search_title">Find a project in seconds</string>
     <string name="tips_b_search_body">With many projects, the New session sheet has a search field. Type a few letters and every project that matches shows up, even the ones that were folded away.</string>

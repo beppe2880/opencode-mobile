@@ -85,7 +85,7 @@
     <string name="settings_unread_sessions_dot_sub">Ein Punkt neben der Uhrzeit markiert eine Antwort, die du nicht geöffnet hast; die Sitzung bleibt an ihrem Tag</string>
     <string name="settings_unread_sessions_group_sub">Ein Punkt markiert eine Antwort, die du nicht geöffnet hast; diese Sitzungen sind über den Tagen gruppiert</string>
     <string name="settings_confirm_stop">Vor dem Beenden von Befehlen bestätigen</string>
-    <string name="settings_confirm_stop_sub">Vor dem Beenden eines Hintergrundbefehls aus dem Blatt „Laufend“ nachfragen</string>
+    <string name="settings_confirm_stop_sub">Vor dem Beenden einer laufenden Shell oder eines Subagenten nachfragen</string>
     <string name="settings_running_chips">Laufende Arbeit über dem Nachrichtenfeld</string>
     <string name="settings_running_chips_sub">Chips über dem Nachrichtenfeld zählen laufende Shells und Subagenten; tippe auf einen, um sie zu verfolgen oder zu beenden</string>
     <string name="settings_show_cost">Kosten anzeigen</string>

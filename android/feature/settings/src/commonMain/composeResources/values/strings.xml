@@ -87,7 +87,7 @@
     <string name="settings_unread_sessions_dot_sub">A dot next to the time marks a reply you have not opened; the session stays in its day</string>
     <string name="settings_unread_sessions_group_sub">A dot marks a reply you have not opened, and those sessions are grouped above the days</string>
     <string name="settings_confirm_stop">Confirm before stopping commands</string>
-    <string name="settings_confirm_stop_sub">Ask before stopping a background command from the Running sheet</string>
+    <string name="settings_confirm_stop_sub">Ask before stopping a running shell or subagent</string>
     <string name="settings_running_chips">Running work above the message box</string>
     <string name="settings_running_chips_sub">Chips above the message box count the running shells and subagents; tap one to follow or stop them</string>
     <string name="settings_show_cost">Show cost</string>

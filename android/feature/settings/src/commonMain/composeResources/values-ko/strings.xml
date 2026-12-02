@@ -85,7 +85,7 @@
     <string name="settings_unread_sessions_dot_sub">시간 옆의 점은 아직 열지 않은 응답을 표시합니다. 세션은 원래 날짜에 그대로 있습니다</string>
     <string name="settings_unread_sessions_group_sub">점은 아직 열지 않은 응답을 표시하며, 이런 세션은 날짜 위에 별도로 묶입니다</string>
     <string name="settings_confirm_stop">명령 중지 전 확인</string>
-    <string name="settings_confirm_stop_sub">실행 중 시트에서 백그라운드 명령을 중지하기 전에 확인합니다</string>
+    <string name="settings_confirm_stop_sub">실행 중인 셸이나 하위 에이전트를 중지하기 전에 확인합니다</string>
     <string name="settings_running_chips">메시지 상자 위에 실행 중인 작업 표시</string>
     <string name="settings_running_chips_sub">메시지 상자 위의 칩에 실행 중인 셸과 하위 에이전트 수가 표시됩니다. 탭하면 확인하거나 중지할 수 있습니다</string>
     <string name="settings_show_cost">비용 표시</string>

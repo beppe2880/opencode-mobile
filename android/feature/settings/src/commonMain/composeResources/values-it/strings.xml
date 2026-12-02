@@ -85,7 +85,7 @@
     <string name="settings_unread_sessions_dot_sub">Un punto accanto all'orario segna una risposta che non hai aperto; la sessione resta nel suo giorno</string>
     <string name="settings_unread_sessions_group_sub">Un punto segna una risposta che non hai aperto, e queste sessioni sono raggruppate sopra i giorni</string>
     <string name="settings_confirm_stop">Conferma prima di interrompere i comandi</string>
-    <string name="settings_confirm_stop_sub">Chiedi conferma prima di interrompere un comando in background dal pannello In esecuzione</string>
+    <string name="settings_confirm_stop_sub">Chiedi conferma prima di fermare una shell o un subagente in esecuzione</string>
     <string name="settings_running_chips">Attività in corso sopra la casella del messaggio</string>
     <string name="settings_running_chips_sub">Dei chip sopra la casella del messaggio contano le shell e i subagenti in esecuzione; toccane uno per seguirli o fermarli</string>
     <string name="settings_show_cost">Mostra costo</string>
