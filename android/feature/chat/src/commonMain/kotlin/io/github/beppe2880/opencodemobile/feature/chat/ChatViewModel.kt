@@ -695,7 +695,6 @@ class ChatViewModel(
             val active = async { sessions.active() }
             val perms = async { chat.permissions(sessionId) }
             val pendingForms = async { chat.forms(sessionId) }
-            val inbox = async { chat.inbox(sessionId) }
 
             val sessionResult = session.await()
             val transcriptResult = transcript.await()
@@ -716,7 +715,6 @@ class ChatViewModel(
             val lastAssistant = messages.lastOrNull { it is Message.Assistant } as? Message.Assistant
             val activeIds = active.await().getOrNull()
             val permissionList = perms.await().getOrNull()
-            val queuedList = inbox.await().getOrNull()?.queuedOnly()
             sessionSelection(s.agent ?: lastAssistant?.agent, s.model ?: lastAssistant?.model)
             updateState {
                 it.copy(
@@ -728,7 +726,6 @@ class ChatViewModel(
                     // the connection, a fresh server view must not leave the button disabled.
                     stopping = if (activeIds != null) false else it.stopping,
                     permissions = permissionList ?: it.permissions,
-                    queued = queuedList ?: it.queued,
                     recentModels = recentModels(),
                     loading = false,
                     synced = true,
@@ -736,6 +733,8 @@ class ChatViewModel(
                 )
             }
             rebuild()
+            // Steered prompts go after the transcript; an inbox event meanwhile cancels a stale read.
+            refreshQueue()
             reportViewed()
             // `/mcps` can open the panel before the project directory is known.
             if (currentState.mcps?.servers == null && mcpJob?.isActive != true) refreshMcps()
@@ -1216,15 +1215,7 @@ class ChatViewModel(
                 refreshChangedFiles()
             }
             is ServerEvent.InboxEnqueued -> {
-                val sent = messages.filter { it is Message.User && it.id.startsWith(LOCAL_PREFIX) && it.text == event.text }
-                // The inbox entry takes the local prompt's place with its images and files, in
-                // one update, so the thumbnails do not blink.
-                val local = sent.firstOrNull() as? Message.User
-                messages = TranscriptReducer.reduce(messages - sent.toSet(), event).map { message ->
-                    if (local == null || message !is Message.User || message.id != event.inboxId || message.attachments > 0) return@map message
-                    if (local.images.isNotEmpty()) sentImages[message.id] = local.images
-                    message.copy(attachments = local.attachments, images = local.images, files = local.files)
-                }
+                enqueued(event)
                 rebuild()
                 refreshQueue()
             }
@@ -1244,10 +1235,32 @@ class ChatViewModel(
         }
     }
 
+    /** Shows an inbox entry as a pending prompt, once; [rebuild] hides it while it is [ChatState.queued]. */
+    private fun enqueued(event: ServerEvent.InboxEnqueued) {
+        val sent = messages.filter { it is Message.User && it.id.startsWith(LOCAL_PREFIX) && it.text == event.text }
+        // The inbox entry takes the local prompt's place with its images and files, in
+        // one update, so the thumbnails do not blink.
+        val local = sent.firstOrNull() as? Message.User
+        messages = TranscriptReducer.reduce(messages - sent.toSet(), event).map { message ->
+            if (local == null || message !is Message.User || message.id != event.inboxId || message.attachments > 0) return@map message
+            if (local.images.isNotEmpty()) sentImages[message.id] = local.images
+            message.copy(attachments = local.attachments, images = local.images, files = local.files)
+        }
+    }
+
+    /**
+     * Reads the inbox: queued prompts go above the composer, steered ones wait in the transcript
+     * as pending prompts until delivered. These are shown even when their [ServerEvent.InboxEnqueued]
+     * was missed: the chat opened later, the app restarted or another client sent them. Inbox
+     * events cancel the read in flight, so a stale list cannot bring back a cancelled prompt.
+     */
     private fun refreshQueue() {
         queueJob?.cancel()
         queueJob = viewModelScope.launch {
             chat.inbox(sessionId).onSuccess { list ->
+                list.filter { it.delivery == PromptDelivery.Steer && messages.none { m -> m.id == it.id } }
+                    .sortedBy { it.createdAt }
+                    .forEach { enqueued(ServerEvent.InboxEnqueued(sessionId, it.id, it.text, it.createdAt)) }
                 updateState { it.copy(queued = list.queuedOnly()) }
                 rebuild()
             }

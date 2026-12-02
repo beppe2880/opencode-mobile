@@ -1587,6 +1587,83 @@ class ChatViewModelTest {
         assertTrue(vm.state.value.queued.isEmpty())
     }
 
+    private fun ChatViewModel.users() = state.value.items.filterIsInstance<ChatItem.User>()
+
+    @Test
+    fun `steered prompts waiting in the inbox show as pending when the chat opens`() = runTest(main.testDispatcher) {
+        chat.inbox = listOf(
+            QueuedPrompt("s3", "later", PromptDelivery.Steer, 30),
+            QueuedPrompt("q1", "queued", PromptDelivery.Queue, 10),
+            QueuedPrompt("s2", "stop that", PromptDelivery.Steer, 20),
+        )
+        val vm = vm()
+        advanceUntilIdle()
+
+        assertEquals(listOf("u1", "s2", "s3"), vm.users().map { it.key })
+        assertTrue(vm.users().drop(1).all { it.pending && !it.sending })
+        assertEquals(listOf("q1"), vm.state.value.queued.map { it.id })
+
+        // A reload while they still wait, and the live event arriving late, keep each once.
+        events.flow.emit(ServerEvent.InboxEnqueued("s1", "s2", "stop that", 20))
+        events.flow.emit(ServerEvent.StepEnded("s1", "a9", "stop", 0.0, TokenUsage(), 60))
+        advanceUntilIdle()
+        assertEquals(listOf("u1", "s2", "s3"), vm.users().map { it.key })
+
+        // Delivered: the server's copy takes its place.
+        chat.inbox = chat.inbox.filterNot { it.id == "s2" }
+        chat.transcript += Message.User("s2", 20, "stop that")
+        events.flow.emit(ServerEvent.InboxDelivered("s1", "s2"))
+        advanceUntilIdle()
+        assertEquals(listOf("u1", "s2", "s3"), vm.users().map { it.key })
+        assertEquals(listOf(false, false, true), vm.users().map { it.pending })
+
+        chat.inbox = chat.inbox.filterNot { it.id == "s3" }
+        events.flow.emit(ServerEvent.InboxCancelled("s1", "s3"))
+        events.flow.emit(ServerEvent.StepEnded("s1", "a9", "stop", 0.0, TokenUsage(), 60))
+        advanceUntilIdle()
+        assertEquals(listOf("u1", "s2"), vm.users().map { it.key })
+        assertEquals(listOf("q1"), vm.state.value.queued.map { it.id })
+    }
+
+    @Test
+    fun `a prompt moved between queue and steer elsewhere moves between the queue and the transcript`() = runTest(main.testDispatcher) {
+        chat.inbox = listOf(QueuedPrompt("q1", "queued", PromptDelivery.Queue, 10))
+        val vm = vm()
+        advanceUntilIdle()
+        assertEquals(listOf("u1"), vm.users().map { it.key })
+
+        chat.inbox = listOf(QueuedPrompt("q1", "queued", PromptDelivery.Steer, 10))
+        events.flow.emit(ServerEvent.InboxDeliveryChanged("s1", "q1", PromptDelivery.Steer))
+        advanceUntilIdle()
+        assertTrue(vm.state.value.queued.isEmpty())
+        assertEquals(listOf("u1", "q1"), vm.users().map { it.key })
+        assertTrue(vm.users().last().pending)
+
+        chat.inbox = listOf(QueuedPrompt("q1", "queued", PromptDelivery.Queue, 10))
+        events.flow.emit(ServerEvent.InboxDeliveryChanged("s1", "q1", PromptDelivery.Queue))
+        advanceUntilIdle()
+        assertEquals(listOf("q1"), vm.state.value.queued.map { it.id })
+        assertEquals(listOf("u1"), vm.users().map { it.key })
+    }
+
+    @Test
+    fun `a steered prompt sent from here shows once when the inbox is read before its event`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.DraftChanged("look"))
+        vm.onEvent(ChatEvent.Send)
+        chat.inbox = listOf(QueuedPrompt("msg_9", "look", PromptDelivery.Steer, 50))
+        // Another inbox change makes the chat read the inbox first.
+        events.flow.emit(ServerEvent.InboxCancelled("s1", "other"))
+        advanceUntilIdle()
+        assertEquals(listOf("u1", "msg_9"), vm.users().map { it.key })
+
+        events.flow.emit(ServerEvent.InboxEnqueued("s1", "msg_9", "look", 50))
+        advanceUntilIdle()
+        assertEquals(listOf("u1", "msg_9"), vm.users().map { it.key })
+        assertTrue(vm.users().last().pending)
+    }
+
     @Test
     fun `a bang draft runs in the shell instead of going to the agent`() = runTest(main.testDispatcher) {
         val vm = vm()
