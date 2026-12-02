@@ -262,6 +262,7 @@
     <string name="chat_running_share">分享</string>
     <string name="chat_running_open_session">打开会话</string>
     <string name="chat_running_agent_untitled">子代理</string>
+    <string name="chat_running_agent_waiting">等待后台命令</string>
     <string name="chat_running_open">打开</string>
     <string name="chat_running_open_agent_description">打开代理会话：%1$s</string>
     <string name="chat_running_open_shell_description">打开 Shell 输出：%1$s</string>

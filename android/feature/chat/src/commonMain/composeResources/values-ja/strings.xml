@@ -262,6 +262,7 @@
     <string name="chat_running_share">共有</string>
     <string name="chat_running_open_session">セッションを開く</string>
     <string name="chat_running_agent_untitled">サブエージェント</string>
+    <string name="chat_running_agent_waiting">バックグラウンドのコマンドを待機中</string>
     <string name="chat_running_open">開く</string>
     <string name="chat_running_open_agent_description">エージェントのセッションを開く：%1$s</string>
     <string name="chat_running_open_shell_description">シェルの出力を開く：%1$s</string>

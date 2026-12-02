@@ -362,6 +362,7 @@
     <string name="chat_running_share">مشاركة</string>
     <string name="chat_running_open_session">فتح الجلسة</string>
     <string name="chat_running_agent_untitled">وكيل فرعي</string>
+    <string name="chat_running_agent_waiting">بانتظار الأوامر في الخلفية</string>
     <string name="chat_running_open">فتح</string>
     <string name="chat_running_open_agent_description">فتح جلسة الوكيل: %1$s</string>
     <string name="chat_running_open_shell_description">فتح مخرجات الصدفة: %1$s</string>
