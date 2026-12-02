@@ -15,12 +15,16 @@ import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
@@ -71,6 +75,10 @@ import io.github.beppe2880.opencodemobile.core.domain.SettingsPart
 import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
 import io.github.beppe2880.opencodemobile.core.domain.ShareRepository
 import io.github.beppe2880.opencodemobile.core.domain.SharedContent
+import com.selios.reend.components.field.ReEndNavRail
+import com.selios.reend.components.field.ReEndTabBar
+import com.selios.reend.components.field.ReEndTabSpec
+import com.selios.reend.foundation.theme.ReEndTheme
 import io.github.beppe2880.opencodemobile.core.ui.components.LocalEditMode
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButtonVariant
@@ -115,6 +123,10 @@ import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.WhatsNewRout
 import io.github.beppe2880.opencodemobile.feature.terminal.TerminalRoute
 import io.github.beppe2880.opencodemobile.shared.resources.Res
 import io.github.beppe2880.opencodemobile.shared.resources.app_hide_sessions
+import io.github.beppe2880.opencodemobile.shared.resources.app_nav_approvals
+import io.github.beppe2880.opencodemobile.shared.resources.app_nav_deck
+import io.github.beppe2880.opencodemobile.shared.resources.app_nav_sessions
+import io.github.beppe2880.opencodemobile.shared.resources.app_nav_settings
 import io.github.beppe2880.opencodemobile.shared.resources.app_select_session
 import io.github.beppe2880.opencodemobile.shared.resources.app_select_session_message
 import io.github.beppe2880.opencodemobile.shared.resources.app_session_drawer
@@ -299,22 +311,40 @@ fun AppNavHost(
         }
     }
 
-    Box(Modifier.fillMaxSize()) {
-        NavHost(
-            navController = navController,
-            startDestination = start,
-            enterTransition = {
-                fadeIn(tween(220)) + slideInHorizontally(tween(220)) { width -> width / 12 }
-            },
-            exitTransition = { fadeOut(tween(160)) },
-            popEnterTransition = { fadeIn(tween(180)) },
-            popExitTransition = {
-                fadeOut(tween(160)) + slideOutHorizontally(tween(180)) { width -> width / 12 }
-            },
-            modifier = modifier.onSizeChanged { width = with(density) { it.width.toDp() } },
-        ) {
-            composable<ConnectDestination> { entry ->
-                val args = entry.toRoute<ConnectDestination>()
+    // Consola: 4 celdas (Sessions / Deck / Approvals / Settings). En ancho ≥ 600 dp la
+    // barra pasa a rail lateral; en teléfono es barra inferior. Sin drawer de navegación.
+    val navTabItems = listOf(
+        ReEndTabSpec("sessions", "Sessions", stringResource(Res.string.app_nav_sessions)),
+        ReEndTabSpec("deck", "Deck", stringResource(Res.string.app_nav_deck)),
+        ReEndTabSpec("approvals", "Approvals", stringResource(Res.string.app_nav_approvals)),
+        ReEndTabSpec("settings", "Settings", stringResource(Res.string.app_nav_settings)),
+    )
+    val selectedTabId = when {
+        topEntry?.destination?.hasRoute<CommandDeckDestination>() == true -> "deck"
+        topEntry?.destination?.hasRoute<ApprovalsDestination>() == true -> "approvals"
+        topEntry?.destination?.hasRoute<SettingsDestination>() == true -> "settings"
+        topEntry?.destination?.hasRoute<SessionsDestination>() == true -> "sessions"
+        else -> ""
+    }
+    val showTabs = hasActiveServer && selectedTabId.isNotEmpty()
+    fun selectTab(id: String) {
+        val target: Any = when (id) {
+            "sessions" -> SessionsDestination
+            "deck" -> CommandDeckDestination
+            "approvals" -> ApprovalsDestination
+            else -> return
+        }
+        if (selectedTabId == id) return
+        navController.navigate(target) {
+            popUpTo(0) { saveState = true }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
+    val navHostModifier = modifier.onSizeChanged { width = with(density) { it.width.toDp() } }
+    val navHostContent: androidx.navigation.NavGraphBuilder.() -> Unit = {
+        composable<ConnectDestination> { entry ->
+            val args = entry.toRoute<ConnectDestination>()
                 TacticalBackdrop {
                     ConnectRoute(
                         // Only for a first connection: "Add server" from Settings is for real servers.
@@ -492,6 +522,59 @@ fun AppNavHost(
                 val args = entry.toRoute<FileDestination>()
                 TacticalBackdrop {
                     FileViewerRoute(directory = args.directory, path = args.path, onBack = { navController.popBackStack() })
+                }
+            }
+        }
+
+        Box(Modifier.fillMaxSize()) {
+        // Consola field-bloom: barra de 4 celdas abajo (teléfono) o rail lateral (≥ 600 dp).
+        // La barra toma la zona de navegación del sistema; el contenido vive encima.
+        Column(Modifier.fillMaxSize()) {
+            if ((width ?: 0.dp) >= ListDetailMinWidth) {
+                Row(Modifier.fillMaxSize()) {
+                    if (showTabs) {
+                        ReEndNavRail(items = navTabItems, selectedId = selectedTabId, onSelect = { selectTab(it.id) })
+                    }
+                    NavHost(
+                        navController = navController,
+                        startDestination = start,
+                        enterTransition = {
+                            fadeIn(tween(220)) + slideInHorizontally(tween(220)) { width -> width / 12 }
+                        },
+                        exitTransition = { fadeOut(tween(160)) },
+                        popEnterTransition = { fadeIn(tween(180)) },
+                        popExitTransition = {
+                            fadeOut(tween(160)) + slideOutHorizontally(tween(180)) { width -> width / 12 }
+                        },
+                        modifier = navHostModifier,
+                    ) {
+                        navHostContent()
+                    }
+                }
+            } else {
+                NavHost(
+                    navController = navController,
+                    startDestination = start,
+                    enterTransition = {
+                        fadeIn(tween(220)) + slideInHorizontally(tween(220)) { width -> width / 12 }
+                    },
+                    exitTransition = { fadeOut(tween(160)) },
+                    popEnterTransition = { fadeIn(tween(180)) },
+                    popExitTransition = {
+                        fadeOut(tween(160)) + slideOutHorizontally(tween(180)) { width -> width / 12 }
+                    },
+                    modifier = navHostModifier,
+                ) {
+                    navHostContent()
+                }
+            }
+            if (showTabs) {
+                Box(
+                    Modifier
+                        .background(ReEndTheme.colors.background)
+                        .windowInsetsPadding(WindowInsets.navigationBars),
+                ) {
+                    ReEndTabBar(items = navTabItems, selectedId = selectedTabId, onSelect = { selectTab(it.id) })
                 }
             }
         }

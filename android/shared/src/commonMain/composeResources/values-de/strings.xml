@@ -9,4 +9,8 @@
     <string name="app_share_discard">Verwerfen</string>
     <string name="app_demo_label">Demo · Simulierte Antworten</string>
     <string name="app_demo_exit">Demo verlassen</string>
+    <string name="app_nav_sessions">Sitzungen</string>
+    <string name="app_nav_deck">Konsole</string>
+    <string name="app_nav_approvals">Genehmigungen</string>
+    <string name="app_nav_settings">Einstellungen</string>
 </resources>

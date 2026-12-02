@@ -9,4 +9,8 @@
     <string name="app_share_discard">丢弃</string>
     <string name="app_demo_label">演示 · 模拟回复</string>
     <string name="app_demo_exit">退出演示</string>
+    <string name="app_nav_sessions">会话</string>
+    <string name="app_nav_deck">控制台</string>
+    <string name="app_nav_approvals">待批</string>
+    <string name="app_nav_settings">设置</string>
 </resources>

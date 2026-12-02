@@ -9,4 +9,8 @@
     <string name="app_share_discard">破棄</string>
     <string name="app_demo_label">デモ · 模擬応答</string>
     <string name="app_demo_exit">デモを終了</string>
+    <string name="app_nav_sessions">セッション</string>
+    <string name="app_nav_deck">コンソール</string>
+    <string name="app_nav_approvals">承認</string>
+    <string name="app_nav_settings">設定</string>
 </resources>

@@ -9,4 +9,8 @@
     <string name="app_share_discard">تجاهل</string>
     <string name="app_demo_label">عرض تجريبي · ردود محاكاة</string>
     <string name="app_demo_exit">إنهاء العرض</string>
+    <string name="app_nav_sessions">الجلسات</string>
+    <string name="app_nav_deck">وحدة التحكم</string>
+    <string name="app_nav_approvals">الموافقات</string>
+    <string name="app_nav_settings">الإعدادات</string>
 </resources>

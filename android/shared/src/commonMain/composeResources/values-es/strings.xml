@@ -9,4 +9,8 @@
     <string name="app_share_discard">Descartar</string>
     <string name="app_demo_label">Demo · Respuestas simuladas</string>
     <string name="app_demo_exit">Salir de la demo</string>
+    <string name="app_nav_sessions">Sesiones</string>
+    <string name="app_nav_deck">Consola</string>
+    <string name="app_nav_approvals">Aprobaciones</string>
+    <string name="app_nav_settings">Ajustes</string>
 </resources>

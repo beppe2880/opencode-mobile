@@ -9,4 +9,8 @@
     <string name="app_share_discard">Отклонить</string>
     <string name="app_demo_label">Демо · Имитация ответов</string>
     <string name="app_demo_exit">Выйти из демо</string>
+    <string name="app_nav_sessions">Сессии</string>
+    <string name="app_nav_deck">Консоль</string>
+    <string name="app_nav_approvals">Подтверждения</string>
+    <string name="app_nav_settings">Настройки</string>
 </resources>

@@ -9,4 +9,8 @@
     <string name="app_share_discard">Discard</string>
     <string name="app_demo_label">Demo · Scripted responses</string>
     <string name="app_demo_exit">Exit demo</string>
+    <string name="app_nav_sessions">Sessions</string>
+    <string name="app_nav_deck">Deck</string>
+    <string name="app_nav_approvals">Approvals</string>
+    <string name="app_nav_settings">Settings</string>
 </resources>
