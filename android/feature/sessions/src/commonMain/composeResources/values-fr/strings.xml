@@ -137,4 +137,6 @@
     <string name="sessions_browse_hide_hidden">Masquer les dossiers cachés</string>
     <string name="sessions_browse_recent">Dossiers récents</string>
     <string name="sessions_browse_pick">Utiliser</string>
+    <string name="sessions_hud_pinned">Épinglés · %1$d</string>
+    <string name="sessions_hud_running">En cours · %1$d</string>
 </resources>

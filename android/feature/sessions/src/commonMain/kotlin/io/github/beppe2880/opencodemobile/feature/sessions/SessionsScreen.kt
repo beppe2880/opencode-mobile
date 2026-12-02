@@ -106,11 +106,16 @@ import androidx.compose.ui.unit.sp
 import com.selios.reend.components.core.ReEndButton
 import com.selios.reend.components.core.ReEndButtonSize
 import com.selios.reend.components.core.ReEndButtonVariant
+import com.selios.reend.components.core.ReEndCountUpDurationMillis
+import com.selios.reend.components.core.ReEndCountUpText
+import com.selios.reend.components.core.reEndCountUpFormat
 import com.selios.reend.components.field.ReEndEyebrow
 import com.selios.reend.components.field.ReEndFieldRow
 import com.selios.reend.components.field.ReEndPairTitle
 import com.selios.reend.components.field.ReEndSearchField
+import com.selios.reend.components.field.ReEndSegmentedProgress
 import com.selios.reend.foundation.theme.ReEndTheme
+import com.selios.reend.foundation.theme.reEndHatch
 import com.selios.reend.foundation.theme.saira
 import io.github.beppe2880.opencodemobile.core.domain.ConnectionState
 import io.github.beppe2880.opencodemobile.core.domain.Project
@@ -192,6 +197,8 @@ import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_fi
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_filter_status
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_filters
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_filters_active
+import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_hud_pinned
+import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_hud_running
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_interrupted
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_mark_all_read
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_mark_all_read_count
@@ -372,58 +379,70 @@ fun SessionsScreen(
                         )
                     }
                     state.isEmpty -> item(key = "empty") { EmptyContent(state, onEvent) }
-                    else -> state.groups.forEach { group ->
-                        item(key = "group-${group.bucket}", contentType = "group") {
-                            if (group.bucket == DayBucket.Unread) {
-                                UnreadGroupHeader(group.sessions.size, state.markingAllRead, state.selectionMode, onEvent)
-                            } else {
-                                SessionsGroupHeader(
-                                    label = stringResource(group.bucket.label()),
-                                    count = group.sessions.size,
-                                    modifier = Modifier
-                                        .padding(top = OcSpacing.sm)
-                                        .testTag("sessions_group_${group.bucket.name.lowercase()}"),
+                    else -> {
+                        if (state.refreshing) {
+                            // Live status HUD while the list refreshes, on the opaque paper.
+                            item(key = "hud", contentType = "hud") { SessionsHud(state) }
+                        }
+                        state.groups.forEach { group ->
+                            item(key = "group-${group.bucket}", contentType = "group") {
+                                if (group.bucket == DayBucket.Unread) {
+                                    UnreadGroupHeader(group.sessions.size, state.markingAllRead, state.selectionMode, onEvent)
+                                } else {
+                                    SessionsGroupHeader(
+                                        label = stringResource(group.bucket.label()),
+                                        count = group.sessions.size,
+                                        modifier = Modifier
+                                            .padding(top = OcSpacing.sm)
+                                            .testTag("sessions_group_${group.bucket.name.lowercase()}"),
+                                    )
+                                }
+                            }
+                            items(group.sessions, key = { it.id }, contentType = { "session" }) { session ->
+                                val pinned = session.id in state.pinned
+                                val entranceIndex = entranceOrders[session.id] ?: Int.MAX_VALUE
+                                SessionRow(
+                                    session = session,
+                                    running = session.id in state.running,
+                                    selected = session.id == selectedSessionId,
+                                    selectionMode = state.selectionMode,
+                                    checked = session.id in state.selection,
+                                    now = now,
+                                    onClick = {
+                                        if (state.selectionMode) {
+                                            onEvent(SessionsEvent.ToggleSelection(session.id))
+                                        } else {
+                                            onEvent(SessionsEvent.Open(session.id))
+                                        }
+                                    },
+                                    onLongClick = {
+                                        if (state.selectionMode) {
+                                            onEvent(SessionsEvent.ToggleSelection(session.id))
+                                        } else {
+                                            onEvent(SessionsEvent.StartSelection(session.id))
+                                        }
+                                    },
+                                    onSwipeDelete = { onEvent(SessionsEvent.RequestDelete(session)) },
+                                    onSwipeArchive = if (!inDrawer && !state.selectionMode && state.archiveSupported) {
+                                        { onEvent(SessionsEvent.SetArchived(session, session.archivedAt == null)) }
+                                    } else {
+                                        null
+                                    },
+                                    modifier = Modifier.animateItem().editable(SettingsPart.SessionRows, LocalEditMode.current),
+                                    compact = compact,
+                                    work = if (state.showRunningWork) state.work[session.id] ?: RunningWork() else null,
+                                    swipeToDelete = !inDrawer && !state.selectionMode,
+                                    pinned = pinned,
+                                    muted = session.id in state.muted,
+                                    onTogglePin = { onEvent(SessionsEvent.SetPinned(session.id, !pinned)) },
+                                    waiting = state.waiting[session.id],
+                                    showUnread = state.unreadSessions != UnreadSessions.Off,
+                                    markedUnread = session.id in state.manualUnread,
+                                    entrance = !entranceDone && entranceIndex < ENTRANCE_ROWS,
+                                    entranceOrder = entranceIndex.coerceAtMost(ENTRANCE_ROWS - 1),
+                                    listNumber = entranceOrders[session.id]?.plus(1),
                                 )
                             }
-                        }
-                        items(group.sessions, key = { it.id }, contentType = { "session" }) { session ->
-                            val pinned = session.id in state.pinned
-                            val entranceIndex = entranceOrders[session.id] ?: Int.MAX_VALUE
-                            SessionRow(
-                                session = session,
-                                running = session.id in state.running,
-                                selected = session.id == selectedSessionId,
-                                selectionMode = state.selectionMode,
-                                checked = session.id in state.selection,
-                                now = now,
-                                onClick = {
-                                    if (state.selectionMode) {
-                                        onEvent(SessionsEvent.ToggleSelection(session.id))
-                                    } else {
-                                        onEvent(SessionsEvent.Open(session.id))
-                                    }
-                                },
-                                onLongClick = {
-                                    if (state.selectionMode) {
-                                        onEvent(SessionsEvent.ToggleSelection(session.id))
-                                    } else {
-                                        onEvent(SessionsEvent.StartSelection(session.id))
-                                    }
-                                },
-                                onSwipeDelete = { onEvent(SessionsEvent.RequestDelete(session)) },
-                                modifier = Modifier.animateItem().editable(SettingsPart.SessionRows, LocalEditMode.current),
-                                compact = compact,
-                                work = if (state.showRunningWork) state.work[session.id] ?: RunningWork() else null,
-                                swipeToDelete = !inDrawer && !state.selectionMode,
-                                pinned = pinned,
-                                muted = session.id in state.muted,
-                                onTogglePin = { onEvent(SessionsEvent.SetPinned(session.id, !pinned)) },
-                                waiting = state.waiting[session.id],
-                                showUnread = state.unreadSessions != UnreadSessions.Off,
-                                markedUnread = session.id in state.manualUnread,
-                                entrance = !entranceDone && entranceIndex < ENTRANCE_ROWS,
-                                entranceOrder = entranceIndex.coerceAtMost(ENTRANCE_ROWS - 1),
-                            )
                         }
                     }
                 }
@@ -443,6 +462,77 @@ internal fun sessionRowIndex(groups: List<SessionGroup>, sessionId: String): Int
         index += group.sessions.size
     }
     return null
+}
+
+/**
+ * Live status HUD shown while the list refreshes: the `// SYNC` eyebrow over a marching segmented
+ * band, then the real counts in 字段 style. Fields without data are left out; everything sits on
+ * the opaque paper, no backdrop contours through.
+ */
+@Composable
+private fun SessionsHud(state: SessionsState) {
+    val c = OcTheme.colors
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(c.bgBase)
+            .padding(horizontal = OcSpacing.gutter, vertical = OcSpacing.sm),
+        verticalArrangement = Arrangement.spacedBy(OcSpacing.xs),
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().testTag("sessions_hud_sync"),
+            verticalArrangement = Arrangement.spacedBy(OcSpacing.xs),
+        ) {
+            ReEndEyebrow("SYNC", slash = true, color = c.textMuted)
+            // progress = null: the accent block marches while the refresh is under way.
+            ReEndSegmentedProgress(progress = null)
+        }
+        val fields = buildList {
+            if (state.unreadSessions != UnreadSessions.Off) {
+                add(stringResource(Res.string.sessions_unread_count, state.unreadShown.size))
+            }
+            add(stringResource(Res.string.sessions_hud_pinned, state.pinned.size))
+            add(stringResource(Res.string.sessions_hud_running, state.running.size))
+        }
+        if (fields.isNotEmpty()) {
+            ReEndFieldRow(fields, modifier = Modifier.fillMaxWidth().testTag("sessions_hud_counts"))
+        }
+    }
+}
+
+/**
+ * The header's "N sessions" count: it counts up on first appearance (600 ms, reduce motion aware),
+ * then settles instantly. Only offered while the localized template keeps the number as plain
+ * digits, so the animated value can be substituted.
+ */
+@Composable
+private fun SessionCountField(total: Int) {
+    var countedUp by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        if (!countedUp) {
+            delay(ReEndCountUpDurationMillis.toLong() + 60)
+            countedUp = true
+        }
+    }
+    val template = stringResource(Res.string.sessions_total_count, Int.MAX_VALUE)
+    val marker = Int.MAX_VALUE.toString()
+    if (!countedUp && template.contains(marker)) {
+        ReEndCountUpText(
+            to = total,
+            from = 0,
+            durationMillis = ReEndCountUpDurationMillis,
+            format = { value -> template.replaceFirst(marker, reEndCountUpFormat(value)) },
+            style = TextStyle(
+                fontFamily = saira(400, 112f),
+                fontSize = 13.sp,
+                lineHeight = 13.sp * 1.5f,
+                fontFeatureSettings = "tnum",
+            ),
+            color = ReEndTheme.colors.textSecondary,
+        )
+    } else {
+        ReEndFieldRow(listOf(stringResource(Res.string.sessions_total_count, total)))
+    }
 }
 
 @Composable
@@ -712,7 +802,7 @@ private fun ListHeader(
             eyebrow = "SESSIONS",
             title = stringResource(Res.string.sessions_title_fallback),
         )
-        if (total > 0) ReEndFieldRow(listOf(stringResource(Res.string.sessions_total_count, total)))
+        if (total > 0) SessionCountField(total)
         top()
         ProjectFilter(state, onEvent, enabled)
         ReEndSearchField(
@@ -972,57 +1062,67 @@ private fun EmptyContent(state: SessionsState, onEvent: (SessionsEvent) -> Unit)
         state.filters.date == SessionDateFilter.AnyTime &&
         state.filters.outcomes.isEmpty() &&
         !filtered
-    OcEmptyState(
-        icon = when {
-            unreadOnly -> Icons.Outlined.MarkEmailRead
-            archivedOnly -> Icons.Outlined.Archive
-            state.filters.isActive -> Icons.Outlined.FilterAlt
-            filtered -> Icons.Outlined.SearchOff
-            else -> Icons.Outlined.ChatBubbleOutline
-        },
-        title = stringResource(
-            when {
-                unreadOnly -> Res.string.sessions_empty_unread_title
-                archivedOnly -> Res.string.sessions_empty_archived_title
-                state.filters.isActive -> Res.string.sessions_empty_filter_title
-                filtered -> Res.string.sessions_empty_search_title
-                else -> Res.string.sessions_empty_title
-            },
-        ),
-        message = stringResource(
-            when {
-                unreadOnly -> Res.string.sessions_empty_unread_message
-                archivedOnly -> Res.string.sessions_empty_archived_message
-                state.filters.isActive -> Res.string.sessions_empty_filter_message
-                filtered -> Res.string.sessions_empty_search_message
-                else -> Res.string.sessions_empty_message
-            },
-        ),
-        action = when {
-            state.filters.isActive -> {
-                {
-                    OcButton(
-                        text = stringResource(Res.string.sessions_clear_filters),
-                        onClick = { onEvent(SessionsEvent.ResetFilters) },
-                        variant = OcButtonVariant.Secondary,
-                        compact = true,
-                        modifier = Modifier.testTag("sessions_empty_clear_filters"),
-                    )
-                }
-            }
-            filtered -> null
-            else -> {
-                {
-                    OcButton(
-                        text = stringResource(Res.string.sessions_new),
-                        onClick = { onEvent(SessionsEvent.StartNewSession) },
-                        leadingIcon = Icons.Outlined.Add,
-                        modifier = Modifier.testTag("sessions_empty_new_button"),
-                    )
-                }
-            }
-        },
-    )
+    // The empty state keeps its copy, action and tags, framed by a hatch band behind a paper block.
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .reEndHatch(ReEndTheme.colors.foreground)
+            .padding(8.dp),
+    ) {
+        Box(modifier = Modifier.fillMaxWidth().background(OcTheme.colors.bgBase)) {
+            OcEmptyState(
+                icon = when {
+                    unreadOnly -> Icons.Outlined.MarkEmailRead
+                    archivedOnly -> Icons.Outlined.Archive
+                    state.filters.isActive -> Icons.Outlined.FilterAlt
+                    filtered -> Icons.Outlined.SearchOff
+                    else -> Icons.Outlined.ChatBubbleOutline
+                },
+                title = stringResource(
+                    when {
+                        unreadOnly -> Res.string.sessions_empty_unread_title
+                        archivedOnly -> Res.string.sessions_empty_archived_title
+                        state.filters.isActive -> Res.string.sessions_empty_filter_title
+                        filtered -> Res.string.sessions_empty_search_title
+                        else -> Res.string.sessions_empty_title
+                    },
+                ),
+                message = stringResource(
+                    when {
+                        unreadOnly -> Res.string.sessions_empty_unread_message
+                        archivedOnly -> Res.string.sessions_empty_archived_message
+                        state.filters.isActive -> Res.string.sessions_empty_filter_message
+                        filtered -> Res.string.sessions_empty_search_message
+                        else -> Res.string.sessions_empty_message
+                    },
+                ),
+                action = when {
+                    state.filters.isActive -> {
+                        {
+                            OcButton(
+                                text = stringResource(Res.string.sessions_clear_filters),
+                                onClick = { onEvent(SessionsEvent.ResetFilters) },
+                                variant = OcButtonVariant.Secondary,
+                                compact = true,
+                                modifier = Modifier.testTag("sessions_empty_clear_filters"),
+                            )
+                        }
+                    }
+                    filtered -> null
+                    else -> {
+                        {
+                            OcButton(
+                                text = stringResource(Res.string.sessions_new),
+                                onClick = { onEvent(SessionsEvent.StartNewSession) },
+                                leadingIcon = Icons.Outlined.Add,
+                                modifier = Modifier.testTag("sessions_empty_new_button"),
+                            )
+                        }
+                    }
+                },
+            )
+        }
+    }
 }
 
 private fun LazyListScope.skeletonItems(reduceMotion: Boolean) {

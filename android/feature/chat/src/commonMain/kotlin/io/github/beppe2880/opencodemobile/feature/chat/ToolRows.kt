@@ -1,6 +1,8 @@
 package io.github.beppe2880.opencodemobile.feature.chat
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -25,10 +27,16 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -43,7 +51,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.selios.reend.foundation.theme.ReEndEasing
 import com.selios.reend.foundation.theme.ReEndTheme
+import com.selios.reend.foundation.theme.reEndHatch
 import io.github.beppe2880.opencodemobile.core.domain.Part
 import io.github.beppe2880.opencodemobile.core.domain.ToolStatus
 import io.github.beppe2880.opencodemobile.core.ui.components.OcIconButton
@@ -271,7 +281,8 @@ private fun GroupSummary(
                 )
                 when {
                     running -> OcSpinner(size = 10.dp)
-                    failed -> ToolDiamond(ReEndTheme.colors.primary, description = stringResource(Res.string.chat_tool_failed), size = 10.dp)
+                    // field-bloom: the failed mark is the amber accent token, readable on light paper.
+                    failed -> ToolDiamond(ReEndTheme.colors.textAccent, description = stringResource(Res.string.chat_tool_failed), size = 10.dp)
                 }
             }
         }
@@ -302,6 +313,20 @@ private fun ToolRow(
         if (directory.isNotEmpty() && arg.startsWith("$directory/")) arg.removePrefix("$directory/") else arg
     }
     val running = tool.status == ToolStatus.Running || tool.status == ToolStatus.Streaming
+    // One-shot done pass: when a row leaves "working" a signal band sweeps left→right once
+    // (600ms mech) and stops; under reduced motion it snaps to the final, band-free state.
+    val reduceMotion = ReEndTheme.reduceMotion
+    val signal = ReEndTheme.colors.trace
+    val sweep = remember { Animatable(0f) }
+    var wasWorking by remember { mutableStateOf(false) }
+    LaunchedEffect(tool.status) {
+        val was = wasWorking
+        wasWorking = running
+        if (!was || running || reduceMotion) return@LaunchedEffect
+        sweep.snapTo(0f)
+        sweep.animateTo(1f, tween(DONE_PASS_MS, easing = ReEndEasing.mech))
+        sweep.snapTo(1f)
+    }
     // Followed kinds open while they run and, in the group the agent is still working on, once done.
     val open = expanded || (live?.covers(tool) == true && (running || inLiveGroup))
     val statusLabel = when (tool.status) {
@@ -311,7 +336,28 @@ private fun ToolRow(
     }
     // With full commands on, the argument gets its own full-width lines under the title.
     val wrapArgument = fullCommand && !argument.isNullOrEmpty()
-    Column(Modifier.fillMaxWidth()) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .drawWithContent {
+                drawContent()
+                val value = sweep.value
+                if (value <= 0f || value >= 1f) return@drawWithContent
+                // A soft signal band crossing the row from the left and leaving on the right.
+                val band = size.width * DONE_PASS_BAND
+                val x = (size.width + band) * value - band
+                drawRect(
+                    brush = Brush.horizontalGradient(
+                        0f to Color.Transparent,
+                        0.3f to signal,
+                        0.7f to signal,
+                        1f to Color.Transparent,
+                        startX = x,
+                        endX = x + band,
+                    ),
+                )
+            },
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -361,7 +407,15 @@ private fun ToolRow(
                     )
                 }
                 if (github.isNotEmpty()) GitHubLinkActions(github, partId = tool.callId, onCopy = onCopy)
-                ToolStatusIcon(tool.status)
+                // field-bloom "trabajando": the status area hatches while the tool runs.
+                Box(
+                    modifier = Modifier
+                        .size(20.dp)
+                        .let { if (running) it.reEndHatch(ReEndTheme.colors.foreground) else it },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    ToolStatusIcon(tool.status)
+                }
             }
             if (wrapArgument) {
                 Text(
@@ -398,9 +452,16 @@ private fun ToolDiffs(tool: Part.Tool, directory: String, full: Boolean, onToggl
     }
 }
 
+/** Duration of the one-shot done pass across a completed tool row. */
+private const val DONE_PASS_MS = 600
+
+/** Width of the done-pass band, relative to the row. */
+private const val DONE_PASS_BAND = 0.22f
+
 /**
  * field-bloom: tool rows are log records. The status is a diamond — ink for running/waiting
- * work, the accent for a failed call; completed rows keep a quiet ink diamond. Never red.
+ * work, the amber accent token for a failed call; completed rows keep a quiet ink diamond.
+ * Never red: `primary` itself never draws a line or mark in the light theme.
  */
 @Composable
 private fun ToolDiamond(color: Color, size: Dp = 8.dp, description: String? = null) {
@@ -419,7 +480,7 @@ private fun ToolStatusIcon(status: ToolStatus) {
     when (status) {
         ToolStatus.Streaming, ToolStatus.Running -> ToolDiamond(re.foreground)
         ToolStatus.Completed -> ToolDiamond(re.textSecondary)
-        ToolStatus.Error -> ToolDiamond(re.primary)
+        ToolStatus.Error -> ToolDiamond(re.textAccent)
     }
 }
 
@@ -442,7 +503,8 @@ private fun ToolOutput(tool: Part.Tool, full: Boolean, onToggleFull: () -> Unit,
         modifier = Modifier
             .fillMaxWidth()
             .padding(start = OcSpacing.md, end = OcSpacing.md, bottom = OcSpacing.sm)
-            .background(re.surface1)
+            // field-bloom: nested inside the group's island, the output tints surface2 instead of white.
+            .background(re.surface2)
             .border(1.dp, if (error) re.foreground else re.border),
     ) {
         SelectionContainer {

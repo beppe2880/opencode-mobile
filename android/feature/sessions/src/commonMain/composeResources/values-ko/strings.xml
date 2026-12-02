@@ -134,4 +134,6 @@
     <string name="sessions_browse_hide_hidden">숨김 폴더 감추기</string>
     <string name="sessions_browse_recent">최근 폴더</string>
     <string name="sessions_browse_pick">사용</string>
+    <string name="sessions_hud_pinned">고정됨 · %1$d</string>
+    <string name="sessions_hud_running">실행 중 · %1$d</string>
 </resources>

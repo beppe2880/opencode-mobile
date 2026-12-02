@@ -137,4 +137,6 @@
     <string name="sessions_browse_hide_hidden">Ocultar carpetas ocultas</string>
     <string name="sessions_browse_recent">Carpetas recientes</string>
     <string name="sessions_browse_pick">Usar</string>
+    <string name="sessions_hud_pinned">Fijados · %1$d</string>
+    <string name="sessions_hud_running">En ejecución · %1$d</string>
 </resources>

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="chat_composer_eyebrow">موجه</string>
     <string name="chat_composer_placeholder">اسأل عن أي شيء…</string>
     <string name="chat_send">إرسال</string>
     <string name="chat_stop">إيقاف</string>

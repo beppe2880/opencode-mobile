@@ -1,10 +1,14 @@
 package io.github.beppe2880.opencodemobile.feature.sessions
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,15 +20,19 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.PushPin
+import androidx.compose.material.icons.outlined.Archive
 import androidx.compose.material.icons.outlined.Circle
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.NotificationsOff
+import androidx.compose.material.icons.outlined.Unarchive
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
@@ -36,6 +44,10 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -44,8 +56,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -73,6 +88,8 @@ import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_pi
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_pinned
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_running_a11y
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_select
+import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_short_archive
+import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_short_unarchive
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_unpin
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_unread
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_untitled
@@ -97,6 +114,8 @@ internal fun SessionRow(
     onClick: () -> Unit,
     onLongClick: () -> Unit,
     onSwipeDelete: () -> Unit,
+    /** Settled start-to-end swipe: archive or restore; null keeps that side inert. */
+    onSwipeArchive: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
     /** A narrow list (beside the chat): the time moves under the title so the title keeps the width. */
     compact: Boolean = false,
@@ -119,6 +138,8 @@ internal fun SessionRow(
     entrance: Boolean = false,
     /** Stagger slot of this row within the entrance, in row steps. */
     entranceOrder: Int = 0,
+    /** The row's number in the list; the current session draws it in accent fill. */
+    listNumber: Int? = null,
 ) {
     val c = OcTheme.colors
     val haptics = LocalTacticalHaptics.current
@@ -133,6 +154,35 @@ internal fun SessionRow(
         }
     }
     val currentOnDelete by rememberUpdatedState(onSwipeDelete)
+    val currentOnArchive by rememberUpdatedState(onSwipeArchive)
+    // Press hint: a trace bar falls on the leading edge and the row shifts 6dp (200 ms, snap);
+    // entirely off under reduce motion.
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val pressHint = pressed && !ReEndTheme.reduceMotion
+    val pressTrace by animateFloatAsState(
+        targetValue = if (pressHint) 1f else 0f,
+        animationSpec = tween(durationMillis = if (ReEndTheme.reduceMotion) 0 else ReEndFieldMotion.ROW, easing = ReEndEasing.snap),
+        label = "sessionRowPressTrace",
+    )
+    val pressShift by animateDpAsState(
+        targetValue = if (pressHint) ReEndFieldMotion.ROW_SHIFT_DP.dp else 0.dp,
+        animationSpec = tween(durationMillis = if (ReEndTheme.reduceMotion) 0 else ReEndFieldMotion.ROW, easing = ReEndEasing.snap),
+        label = "sessionRowPressShift",
+    )
+    // Current-session trace: a 3dp bar of colors.trace on the leading edge and the row's number
+    // tag in accent fill, both drawn behind the row so the layout never changes.
+    val reendColors = ReEndTheme.colors
+    val currentSession = selected && !selectionMode
+    val tagStyle = TextStyle(
+        fontFamily = saira(600, 112f),
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 9.sp,
+        fontFeatureSettings = "tnum",
+    )
+    val textMeasurer = rememberTextMeasurer()
+    val tagText = if (currentSession) listNumber?.toString()?.padStart(2, '0') else null
+    val tagResult = remember(tagText) { tagText?.let { textMeasurer.measure(AnnotatedString(it), tagStyle) } }
     // Only a settled swipe asks for confirmation (onDismiss reacts to the settled value, so a
     // drag crossing back does not cancel anything), then the row slides back: a cancelled
     // delete leaves it in place and swipeable again.
@@ -154,22 +204,58 @@ internal fun SessionRow(
     val unread = showUnread && (session.isUnread || markedUnread) && !running
     SwipeToDismissBox(
         state = dismissState,
-        enableDismissFromStartToEnd = false,
-        gesturesEnabled = swipeToDelete && !selectionMode,
+        enableDismissFromStartToEnd = onSwipeArchive != null,
+        gesturesEnabled = (swipeToDelete || onSwipeArchive != null) && !selectionMode,
         modifier = modifier.graphicsLayer {
             alpha = enter.value
             translationY = (1f - enter.value) * 12.dp.toPx()
         },
         onDismiss = {
-            currentOnDelete()
+            if (dismissState.dismissDirection == SwipeToDismissBoxValue.StartToEnd) {
+                currentOnArchive?.invoke()
+            } else {
+                currentOnDelete()
+            }
             scope.launch { dismissState.reset() }
         },
         backgroundContent = {
-            Box(
-                modifier = Modifier.fillMaxSize().background(c.danger.bg).padding(horizontal = OcSpacing.xl),
-                contentAlignment = Alignment.CenterEnd,
-            ) {
-                Icon(Icons.Outlined.Delete, contentDescription = null, tint = c.danger.fg)
+            if (dismissState.dismissDirection == SwipeToDismissBoxValue.StartToEnd) {
+                // Archive chip: cut corners, ink on chip; red stays reserved for delete.
+                Box(
+                    modifier = Modifier.fillMaxSize().background(c.bgBase),
+                    contentAlignment = Alignment.CenterStart,
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .clip(CutCornerShape(bottomEnd = 10.dp))
+                            .background(reendColors.surface3)
+                            .padding(horizontal = OcSpacing.md, vertical = OcSpacing.xs),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs),
+                    ) {
+                        val archived = session.archivedAt != null
+                        Icon(
+                            if (archived) Icons.Outlined.Unarchive else Icons.Outlined.Archive,
+                            contentDescription = null,
+                            tint = reendColors.foreground,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Text(
+                            stringResource(
+                                if (archived) Res.string.sessions_short_unarchive else Res.string.sessions_short_archive,
+                            ),
+                            style = TextStyle(fontFamily = saira(600, 112f), fontSize = 12.sp, fontFeatureSettings = "tnum"),
+                            color = reendColors.foreground,
+                        )
+                    }
+                }
+            } else {
+                Box(
+                    modifier = Modifier.fillMaxSize().background(c.danger.bg).padding(horizontal = OcSpacing.xl),
+                    contentAlignment = Alignment.CenterEnd,
+                ) {
+                    Icon(Icons.Outlined.Delete, contentDescription = null, tint = c.danger.fg)
+                }
             }
         },
     ) {
@@ -177,10 +263,50 @@ internal fun SessionRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(if ((checked && selectionMode) || (selected && !selectionMode)) c.layer02 else c.bgBase)
+                .drawBehind {
+                    if (currentSession) {
+                        drawRect(reendColors.trace, size = Size(3.dp.toPx(), size.height))
+                    }
+                    if (pressTrace > 0f) {
+                        drawRect(
+                            reendColors.trace,
+                            size = Size(ReEndFieldMotion.ROW_TRACE_DP.dp.toPx(), size.height * pressTrace),
+                        )
+                    }
+                    val result = tagResult
+                    if (result != null) {
+                        // The number tag, in accent fill with a cut bottom-end corner, sits inside
+                        // the leading gutter; wider numbers may reach a little over the avatar.
+                        val tagWidth = result.size.width + 6.dp.toPx()
+                        val tagHeight = 15.dp.toPx()
+                        val cut = 4.dp.toPx()
+                        val left = 3.dp.toPx()
+                        val top = (size.height - tagHeight) / 2f
+                        val path = Path().apply {
+                            moveTo(left, top)
+                            lineTo(left + tagWidth, top)
+                            lineTo(left + tagWidth, top + tagHeight - cut)
+                            lineTo(left + tagWidth - cut, top + tagHeight)
+                            lineTo(left, top + tagHeight)
+                            close()
+                        }
+                        drawPath(path, reendColors.primary)
+                        drawText(
+                            result,
+                            color = reendColors.primaryForeground,
+                            topLeft = Offset(
+                                left + (tagWidth - result.size.width) / 2f,
+                                top + (tagHeight - result.size.height) / 2f,
+                            ),
+                        )
+                    }
+                }
+                .graphicsLayer { translationX = pressShift.toPx() }
                 .then(
                     if (selectionMode) {
                         Modifier.selectable(
                             selected = checked,
+                            interactionSource = interaction,
                             role = Role.Checkbox,
                             onClick = {
                                 haptics.selection()
@@ -189,6 +315,7 @@ internal fun SessionRow(
                         )
                     } else {
                         Modifier.combinedClickable(
+                            interactionSource = interaction,
                             onClick = {
                                 haptics.selection()
                                 onClick()

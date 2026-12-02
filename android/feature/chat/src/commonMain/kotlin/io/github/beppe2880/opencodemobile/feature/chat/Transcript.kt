@@ -1,6 +1,8 @@
 package io.github.beppe2880.opencodemobile.feature.chat
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -34,6 +36,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableStateSetOf
 import androidx.compose.runtime.remember
@@ -48,6 +51,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -56,6 +60,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import com.selios.reend.foundation.theme.ReEndEasing
 import com.selios.reend.foundation.theme.ReEndTheme
 import io.github.beppe2880.opencodemobile.core.domain.SettingsPart
 import io.github.beppe2880.opencodemobile.core.ui.components.LocalEditMode
@@ -81,12 +86,28 @@ import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_message_ac
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_new_messages
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_older_failed
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_older_retry
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
 /** Rows from the oldest loaded one at which the next older page is requested. */
 private const val LOAD_OLDER_WITHIN = 8
+
+/** Rise of the first-load entrance of a transcript row. */
+private val ENTRANCE_RISE = 8.dp
+
+/** Time between the entrance of two consecutive rows of the first visible batch. */
+private const val ENTRANCE_STAGGER_MS = 38L
+
+/** Duration of one row's entrance (alpha + rise). */
+private const val ENTRANCE_DURATION_MS = 220
+
+/** Rows that stagger in on the first load; anything later shows in place. */
+private const val ENTRANCE_MAX_ROWS = 12
+
+/** How long after the transcript first shows new rows may still join the entrance. */
+private const val ENTRANCE_WINDOW_MS = 900L
 
 /**
  * The scrolling transcript: follows new content while at the bottom, restores the saved
@@ -198,6 +219,15 @@ internal fun Transcript(
     val followed = remember(state.sessionId) { mutableStateSetOf<String>() }
     LaunchedEffect(liveGroupKey) { liveGroupKey?.let(followed::add) }
     val keptOpen: (String) -> Boolean = { key -> state.keepLiveStepsOpen && key != liveGroupKey && key in followed }
+    // First-load entrance: while the window is open, rows composing claim a stagger position.
+    val reduceMotion = ReEndTheme.reduceMotion
+    var entranceOpen by remember(state.sessionId) { mutableStateOf(!reduceMotion) }
+    val entranceCount = remember(state.sessionId) { mutableIntStateOf(0) }
+    LaunchedEffect(state.sessionId, reduceMotion) {
+        if (reduceMotion) return@LaunchedEffect
+        delay(ENTRANCE_WINDOW_MS)
+        entranceOpen = false
+    }
     TranscriptLocals(state) {
         QuoteSelection(onQuote = { onEvent(ChatEvent.Quote(it)) }) {
             Box(Modifier.fillMaxSize()) {
@@ -211,17 +241,36 @@ internal fun Transcript(
                 ) {
                     olderHistory(state, onEvent)
                     items(state.items, key = { it.key }, contentType = { it::class }) { item ->
-                        TranscriptItem(
-                            item = item,
-                            state = state,
-                            onEvent = onEvent,
-                            onCopy = onCopy,
-                            cache = cache,
-                            modifier = Modifier.widthIn(max = OcSpacing.contentMaxWidth).fillMaxWidth().padding(horizontal = OcSpacing.gutter),
-                            liveGroupKey = liveGroupKey,
-                            keptOpen = keptOpen,
-                            onUserActions = { actionsFor = it },
-                        )
+                        // A row that composes during the entrance window claims a stagger position;
+                        // later rows claim past the batch and show in place.
+                        var claim by remember(item.key) { mutableIntStateOf(-1) }
+                        LaunchedEffect(entranceOpen) {
+                            if (claim >= 0) return@LaunchedEffect
+                            if (entranceOpen) {
+                                claim = entranceCount.intValue
+                                entranceCount.intValue = claim + 1
+                            } else {
+                                claim = ENTRANCE_MAX_ROWS
+                            }
+                        }
+                        EntranceRow(
+                            claim = claim,
+                            modifier = Modifier
+                                .widthIn(max = OcSpacing.contentMaxWidth)
+                                .fillMaxWidth()
+                                .padding(horizontal = OcSpacing.gutter),
+                        ) {
+                            TranscriptItem(
+                                item = item,
+                                state = state,
+                                onEvent = onEvent,
+                                onCopy = onCopy,
+                                cache = cache,
+                                liveGroupKey = liveGroupKey,
+                                keptOpen = keptOpen,
+                                onUserActions = { actionsFor = it },
+                            )
+                        }
                     }
                 }
                 AnimatedVisibility(
@@ -291,6 +340,36 @@ internal fun Transcript(
 internal suspend fun LazyListState.scrollToLatest() {
     val last = layoutInfo.totalItemsCount - 1
     if (last >= 0) scrollToItem(last, Int.MAX_VALUE)
+}
+
+/**
+ * First-load entrance of a transcript row: alpha and an 8dp rise, 38ms between rows, snap
+ * curve. [claim] is the row's position among the rows that first appeared; [ENTRANCE_MAX_ROWS]
+ * or an unclaimed row ([claim] < 0) show in place, and reduce-motion snaps to the final state.
+ */
+@Composable
+private fun EntranceRow(claim: Int, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    val reduceMotion = ReEndTheme.reduceMotion
+    val progress = remember { Animatable(0f) }
+    LaunchedEffect(claim, reduceMotion) {
+        when {
+            claim < 0 -> Unit
+            claim >= ENTRANCE_MAX_ROWS || reduceMotion -> progress.snapTo(1f)
+            else -> {
+                delay(claim * ENTRANCE_STAGGER_MS)
+                progress.animateTo(1f, tween(ENTRANCE_DURATION_MS, easing = ReEndEasing.snap))
+                progress.snapTo(1f)
+            }
+        }
+    }
+    Box(
+        modifier.graphicsLayer {
+            alpha = progress.value
+            translationY = (1f - progress.value) * ENTRANCE_RISE.toPx()
+        },
+    ) {
+        content()
+    }
 }
 
 /** The chat text size and the tool output length of the settings, for transcript rows. */

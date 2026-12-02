@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="chat_composer_eyebrow">프롬프트</string>
     <string name="chat_composer_placeholder">무엇이든 물어보세요…</string>
     <string name="chat_send">보내기</string>
     <string name="chat_stop">중지</string>

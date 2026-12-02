@@ -1,6 +1,5 @@
 package io.github.beppe2880.opencodemobile.feature.command
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -16,7 +15,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -25,6 +26,9 @@ import com.selios.reend.components.content.ReEndCodeBlock
 import com.selios.reend.components.core.ReEndButton
 import com.selios.reend.components.core.ReEndButtonSize
 import com.selios.reend.components.core.ReEndButtonVariant
+import com.selios.reend.components.data.ReEndList
+import com.selios.reend.components.data.ReEndListItem
+import com.selios.reend.components.field.ReEndPairTitle
 import com.selios.reend.components.inputs.ReEndInput
 import com.selios.reend.components.signature.ReEndPanelStatus
 import com.selios.reend.components.signature.ReEndTacticalBadge
@@ -33,9 +37,10 @@ import com.selios.reend.components.signature.ReEndTacticalPanel
 import com.selios.reend.components.signature.ReEndWarningBanner
 import com.selios.reend.components.signature.ReEndWarningLevel
 import com.selios.reend.foundation.theme.JetBrainsMono
-import com.selios.reend.foundation.theme.Orbitron
 import com.selios.reend.foundation.theme.ReEndTheme
+import com.selios.reend.foundation.theme.saira
 import io.github.beppe2880.opencodemobile.core.ui.components.TacticalBackdrop
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun StudioScreen(
@@ -57,64 +62,62 @@ fun StudioScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-            ) {
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        text = "OPENCODE // STUDIO",
-                        color = colors.primary,
-                        style = TextStyle(
-                            fontFamily = JetBrainsMono,
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = 10.sp,
-                            letterSpacing = 0.18.sp,
-                        ),
+            PowerIn(0) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    ReEndPairTitle(
+                        eyebrow = stringResource(CommandStrings.studioEyebrow),
+                        title = stringResource(CommandStrings.studioTitle),
+                        modifier = Modifier.weight(1f),
                     )
-                    Text(
-                        text = "GENERATE · SEARCH · VOICE",
-                        color = colors.foreground,
-                        style = TextStyle(fontFamily = Orbitron, fontWeight = FontWeight.Bold, fontSize = 22.sp),
-                    )
+                    ReEndButton(
+                        onClick = { onEvent(StudioEvent.Back) },
+                        variant = ReEndButtonVariant.Secondary,
+                        size = ReEndButtonSize.Sm,
+                        modifier = Modifier.testTag("studio_back"),
+                    ) { Text(stringResource(CommandStrings.commandBack)) }
                 }
-                ReEndButton(
-                    onClick = { onEvent(StudioEvent.Back) },
-                    variant = ReEndButtonVariant.Secondary,
-                    size = ReEndButtonSize.Sm,
-                ) { Text("BACK") }
             }
             state.error?.let {
                 ReEndWarningBanner(level = ReEndWarningLevel.Alert) { Text(it.resolve()) }
             }
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                StudioTab.entries.chunked(3).forEach { row ->
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        row.forEach { tab ->
-                            ReEndButton(
-                                onClick = { onEvent(StudioEvent.SelectTab(tab)) },
-                                variant = if (state.tab == tab) ReEndButtonVariant.Primary else ReEndButtonVariant.Secondary,
-                                size = ReEndButtonSize.Sm,
-                                modifier = Modifier.weight(1f),
-                            ) {
-                                Text(
-                                    text = tab.name.uppercase(),
-                                    color = if (state.tab == tab) colors.background else colors.foreground,
-                                    style = TextStyle(fontFamily = JetBrainsMono, fontSize = 9.sp),
-                                )
+            PowerIn(1) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().testTag("studio_tabs"),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    StudioTab.entries.chunked(3).forEach { row ->
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            row.forEach { tab ->
+                                ReEndButton(
+                                    onClick = { onEvent(StudioEvent.SelectTab(tab)) },
+                                    variant = if (state.tab == tab) ReEndButtonVariant.Primary else ReEndButtonVariant.Secondary,
+                                    size = ReEndButtonSize.Sm,
+                                    modifier = Modifier.weight(1f).testTag("studio_tab_" + tab.name.lowercase()),
+                                ) {
+                                    Text(
+                                        text = tab.name.uppercase(),
+                                        color = if (state.tab == tab) colors.background else colors.foreground,
+                                        style = sairaTabStyle(),
+                                    )
+                                }
                             }
                         }
                     }
                 }
             }
-            ModelAndPrompt(state, onEvent, showAspect = state.tab == StudioTab.Image || state.tab == StudioTab.Video)
-            when (state.tab) {
-                StudioTab.Text -> TextTab(state, onEvent)
-                StudioTab.Image -> ImageTab(state, onEvent)
-                StudioTab.Video -> VideoTab(state, onEvent)
-                StudioTab.Search -> SearchTab(state, onEvent)
-                StudioTab.Voice -> VoiceTab(state, onEvent)
+            PowerIn(2) { ModelAndPrompt(state, onEvent, showAspect = state.tab == StudioTab.Image || state.tab == StudioTab.Video) }
+            PowerIn(3) {
+                when (state.tab) {
+                    StudioTab.Text -> TextTab(state, onEvent)
+                    StudioTab.Image -> ImageTab(state, onEvent)
+                    StudioTab.Video -> VideoTab(state, onEvent)
+                    StudioTab.Search -> SearchTab(state, onEvent)
+                    StudioTab.Voice -> VoiceTab(state, onEvent)
+                }
             }
             Spacer(Modifier.height(24.dp))
         }
@@ -149,11 +152,14 @@ private fun ModelAndPrompt(state: StudioState, onEvent: (StudioEvent) -> Unit, s
 @Composable
 private fun TextTab(state: StudioState, onEvent: (StudioEvent) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        ReEndButton(
-            onClick = { onEvent(StudioEvent.GenerateText) },
-            size = ReEndButtonSize.Sm,
-            loading = state.busy,
-        ) { Text("GENERATE TEXT") }
+        ButtonBusy(busy = state.busy) {
+            ReEndButton(
+                onClick = { onEvent(StudioEvent.GenerateText) },
+                size = ReEndButtonSize.Sm,
+                loading = state.busy,
+                modifier = Modifier.testTag("studio_generate_text"),
+            ) { Text("GENERATE TEXT") }
+        }
         if (state.textResult.isNotBlank()) {
             ReEndTacticalPanel(title = "RESPONSE", status = ReEndPanelStatus.Online) {
                 ReEndCodeBlock(
@@ -171,11 +177,14 @@ private fun TextTab(state: StudioState, onEvent: (StudioEvent) -> Unit) {
 @Composable
 private fun ImageTab(state: StudioState, onEvent: (StudioEvent) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        ReEndButton(
-            onClick = { onEvent(StudioEvent.GenerateImage) },
-            size = ReEndButtonSize.Sm,
-            loading = state.busy,
-        ) { Text("GENERATE IMAGE") }
+        ButtonBusy(busy = state.busy) {
+            ReEndButton(
+                onClick = { onEvent(StudioEvent.GenerateImage) },
+                size = ReEndButtonSize.Sm,
+                loading = state.busy,
+                modifier = Modifier.testTag("studio_generate_image"),
+            ) { Text("GENERATE IMAGE") }
+        }
         state.images?.let { images ->
             ReEndTacticalPanel(title = "IMAGES / ${images.files.size}", status = ReEndPanelStatus.Online) {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -202,11 +211,14 @@ private fun ImageTab(state: StudioState, onEvent: (StudioEvent) -> Unit) {
 private fun VideoTab(state: StudioState, onEvent: (StudioEvent) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            ReEndButton(
-                onClick = { onEvent(StudioEvent.GenerateVideo) },
-                size = ReEndButtonSize.Sm,
-                loading = state.busy,
-            ) { Text("GENERATE VIDEO") }
+            ButtonBusy(busy = state.busy) {
+                ReEndButton(
+                    onClick = { onEvent(StudioEvent.GenerateVideo) },
+                    size = ReEndButtonSize.Sm,
+                    loading = state.busy,
+                    modifier = Modifier.testTag("studio_generate_video"),
+                ) { Text("GENERATE VIDEO") }
+            }
             ReEndButton(
                 onClick = { onEvent(StudioEvent.RefreshVideo) },
                 variant = ReEndButtonVariant.Secondary,
@@ -237,7 +249,7 @@ private fun VideoTab(state: StudioState, onEvent: (StudioEvent) -> Unit) {
 @Composable
 private fun SearchTab(state: StudioState, onEvent: (StudioEvent) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        ReEndTacticalPanel(title = "PROVIDERS", status = ReEndPanelStatus.Online) {
+        ReEndTacticalPanel(title = "PROVIDERS", status = ReEndPanelStatus.Online, modifier = Modifier.testTag("studio_providers_list")) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (state.searchProviders.isEmpty()) {
                     Text("No web search providers.", color = ReEndTheme.colors.mutedForeground)
@@ -258,7 +270,7 @@ private fun SearchTab(state: StudioState, onEvent: (StudioEvent) -> Unit) {
                                     } else {
                                         ReEndTheme.colors.foreground
                                     },
-                                    style = TextStyle(fontFamily = JetBrainsMono, fontSize = 9.sp),
+                                    style = sairaTabStyle(),
                                 )
                             }
                         }
@@ -269,35 +281,40 @@ private fun SearchTab(state: StudioState, onEvent: (StudioEvent) -> Unit) {
                     onValueChange = { onEvent(StudioEvent.SearchQueryChanged(it)) },
                     placeholder = "query",
                 )
-                ReEndButton(
-                    onClick = { onEvent(StudioEvent.RunSearch) },
-                    size = ReEndButtonSize.Sm,
-                    loading = state.busy,
-                ) { Text("SEARCH") }
+                ButtonBusy(busy = state.busy) {
+                    ReEndButton(
+                        onClick = { onEvent(StudioEvent.RunSearch) },
+                        size = ReEndButtonSize.Sm,
+                        loading = state.busy,
+                        modifier = Modifier.testTag("studio_search"),
+                    ) { Text("SEARCH") }
+                }
             }
         }
         state.searchResults?.let { results ->
             ReEndTacticalPanel(title = "RESULTS / ${results.hits.size}", status = ReEndPanelStatus.Online) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                ReEndList(count = results.hits.size) {
                     results.hits.forEach { hit ->
-                        Column(
-                            modifier = Modifier.fillMaxWidth().background(ReEndTheme.colors.surface1).padding(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(2.dp),
-                        ) {
-                            Text(
-                                text = hit.title.orEmpty().ifBlank { hit.url.orEmpty() },
-                                color = ReEndTheme.colors.foreground,
-                                style = TextStyle(fontFamily = Orbitron, fontWeight = FontWeight.Bold, fontSize = 12.sp),
-                            )
-                            hit.url?.let {
-                                Text(it, color = ReEndTheme.colors.primary, style = TextStyle(fontFamily = JetBrainsMono, fontSize = 9.sp))
-                            }
-                            hit.snippet?.let {
+                        ReEndListItem {
+                            Column(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalArrangement = Arrangement.spacedBy(2.dp),
+                            ) {
                                 Text(
-                                    text = it.take(180),
-                                    color = ReEndTheme.colors.mutedForeground,
-                                    style = TextStyle(fontFamily = JetBrainsMono, fontSize = 10.sp),
+                                    text = hit.title.orEmpty().ifBlank { hit.url.orEmpty() },
+                                    color = ReEndTheme.colors.textPrimary,
+                                    style = TextStyle(fontFamily = saira(700), fontWeight = FontWeight.Bold, fontSize = 12.sp),
                                 )
+                                hit.url?.let {
+                                    Text(it, color = ReEndTheme.colors.primary, style = TextStyle(fontFamily = JetBrainsMono, fontSize = 9.sp))
+                                }
+                                hit.snippet?.let {
+                                    Text(
+                                        text = it.take(180),
+                                        color = ReEndTheme.colors.mutedForeground,
+                                        style = TextStyle(fontSize = 10.sp, lineHeight = 10.sp * 1.5f),
+                                    )
+                                }
                             }
                         }
                     }
@@ -310,7 +327,7 @@ private fun SearchTab(state: StudioState, onEvent: (StudioEvent) -> Unit) {
 @Composable
 private fun VoiceTab(state: StudioState, onEvent: (StudioEvent) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        ReEndTacticalPanel(title = "VOICE ENGINES / ${state.voiceEngines.size}", status = ReEndPanelStatus.Online) {
+        ReEndTacticalPanel(title = "VOICE ENGINES / ${state.voiceEngines.size}", status = ReEndPanelStatus.Online, modifier = Modifier.testTag("studio_voice_list")) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (state.voiceEngines.isEmpty()) {
                     Text("No server voice engines.", color = ReEndTheme.colors.mutedForeground)
@@ -319,13 +336,13 @@ private fun VoiceTab(state: StudioState, onEvent: (StudioEvent) -> Unit) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(Modifier.weight(1f)) {
                             Text(
                                 text = engine.name.uppercase(),
-                                color = ReEndTheme.colors.foreground,
-                                style = TextStyle(fontFamily = Orbitron, fontWeight = FontWeight.Bold, fontSize = 12.sp),
+                                color = ReEndTheme.colors.textPrimary,
+                                style = TextStyle(fontFamily = saira(700), fontWeight = FontWeight.Bold, fontSize = 12.sp),
                             )
                             Text(
                                 text = "${engine.provider} · ${engine.model} · ${engine.transports.joinToString("/")}",
@@ -348,6 +365,7 @@ private fun VoiceTab(state: StudioState, onEvent: (StudioEvent) -> Unit) {
                     onClick = { onEvent(StudioEvent.StartVoice) },
                     size = ReEndButtonSize.Sm,
                     enabled = state.selectedVoice != null && !state.busy,
+                    modifier = Modifier.testTag("studio_open_session"),
                 ) { Text("OPEN SESSION") }
             }
         }

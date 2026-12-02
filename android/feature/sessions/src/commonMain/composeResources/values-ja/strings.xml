@@ -134,4 +134,6 @@
     <string name="sessions_browse_hide_hidden">隠しフォルダーを非表示</string>
     <string name="sessions_browse_recent">最近使ったフォルダー</string>
     <string name="sessions_browse_pick">使う</string>
+    <string name="sessions_hud_pinned">ピン留め · %1$d</string>
+    <string name="sessions_hud_running">実行中 · %1$d</string>
 </resources>

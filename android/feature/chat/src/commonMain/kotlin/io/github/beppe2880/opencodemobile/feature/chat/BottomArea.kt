@@ -1,13 +1,18 @@
 package io.github.beppe2880.opencodemobile.feature.chat
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
@@ -36,10 +41,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.selios.reend.components.field.ReEndEyebrow
+import com.selios.reend.components.field.ReEndFieldRow
 import com.selios.reend.components.field.ReEndNotice
+import com.selios.reend.components.field.ReEndSegmentedProgress
+import com.selios.reend.foundation.theme.ReEndEasing
+import com.selios.reend.foundation.theme.ReEndTheme
 import io.github.beppe2880.opencodemobile.core.domain.ConnectionState
 import io.github.beppe2880.opencodemobile.core.domain.QueuedPrompt
 import io.github.beppe2880.opencodemobile.core.domain.SettingsPart
@@ -49,12 +61,17 @@ import io.github.beppe2880.opencodemobile.core.ui.components.OcButtonVariant
 import io.github.beppe2880.opencodemobile.core.ui.components.OcCard
 import io.github.beppe2880.opencodemobile.core.ui.components.OcIconButton
 import io.github.beppe2880.opencodemobile.core.ui.components.editable
+import io.github.beppe2880.opencodemobile.core.ui.text.formatCost
+import io.github.beppe2880.opencodemobile.core.ui.text.formatTokenTotal
+import io.github.beppe2880.opencodemobile.core.ui.text.formatTokens
+import io.github.beppe2880.opencodemobile.core.ui.text.runningSummary
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.feature.chat.resources.Res
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_background_action
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_background_hint
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_context
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_offline
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_queue_edit
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_queue_remove
@@ -63,6 +80,7 @@ import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_queue_titl
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_restore
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_reverted
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_unauthorized
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_working
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -95,8 +113,8 @@ internal fun BottomArea(
             ConnectionState.Connected, ConnectionState.Connecting -> null
         }
         offline?.let { message ->
-            // field-bloom: the banner is the yellow-flag notice, in both states.
-            Box(Modifier.fillMaxWidth().testTag("chat_offline_banner")) {
+            // field-bloom: the banner is the yellow-flag notice, in both states; it wipes in from the left.
+            WipeIn(Modifier.fillMaxWidth().testTag("chat_offline_banner")) {
                 ReEndNotice(text = stringResource(message))
             }
         }
@@ -128,10 +146,10 @@ internal fun BottomArea(
             }
         }
         state.backgroundable?.let { work ->
-            BackgroundHint(work, onMove = { onEvent(ChatEvent.MoveToBackground) })
+            WipeIn { BackgroundHint(work, onMove = { onEvent(ChatEvent.MoveToBackground) }) }
         }
         if (state.revertedCount > 0) {
-            RevertBanner(state.revertedCount, onRestore = { onEvent(ChatEvent.RestoreRevert) })
+            WipeIn { RevertBanner(state.revertedCount, onRestore = { onEvent(ChatEvent.RestoreRevert) }) }
         }
         if (state.queued.isNotEmpty()) {
             QueuedPrompts(state.queued, onEvent)
@@ -143,6 +161,8 @@ internal fun BottomArea(
         if (state.suggestions.isNotEmpty()) {
             SuggestionList(state.suggestions, onPick = { onEvent(ChatEvent.PickSuggestion(it)) })
         }
+        // Live numbers of the chat, one row of real data above the composer.
+        HudStrip(state)
         Composer(
             state,
             onEvent,
@@ -168,10 +188,13 @@ private fun BackgroundHint(work: BackgroundableWork, onMove: () -> Unit) {
     }
     if (!visible) return
     val c = OcTheme.colors
+    val re = ReEndTheme.colors
+    // field-bloom: a white island with an ink hairline, not white-on-white on the paper.
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(c.layer01, RoundedCornerShape(OcRadius.lg))
+            .background(re.surface1, RoundedCornerShape(OcRadius.lg))
+            .border(1.dp, re.border, RoundedCornerShape(OcRadius.lg))
             .padding(start = OcSpacing.md, end = OcSpacing.xs)
             .testTag("chat_background_hint"),
         verticalAlignment = Alignment.CenterVertically,
@@ -196,10 +219,13 @@ private fun BackgroundHint(work: BackgroundableWork, onMove: () -> Unit) {
 @Composable
 private fun RevertBanner(count: Int, onRestore: () -> Unit) {
     val c = OcTheme.colors
+    val re = ReEndTheme.colors
+    // field-bloom: a white island with an ink hairline, not white-on-white on the paper.
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(c.layer01, RoundedCornerShape(OcRadius.lg))
+            .background(re.surface1, RoundedCornerShape(OcRadius.lg))
+            .border(1.dp, re.border, RoundedCornerShape(OcRadius.lg))
             .padding(start = OcSpacing.md, end = OcSpacing.xs)
             .testTag("chat_revert_banner"),
         verticalAlignment = Alignment.CenterVertically,
@@ -328,3 +354,91 @@ private fun SuggestionList(suggestions: List<Suggestion>, onPick: (Suggestion) -
         }
     }
 }
+
+/**
+ * field-bloom HUD: a 字段 row of real numbers above the composer — the context the next step
+ * uses, what runs right now, and the cost and tokens of the last finished turn. Hidden
+ * entirely when there is nothing to show; while a message streams a segmented band runs
+ * (progress is never invented, so no percentage is claimed).
+ */
+@Composable
+private fun HudStrip(state: ChatState) {
+    val re = ReEndTheme.colors
+    val context = state.context
+    val work = state.work
+    val footer = state.items.lastOrNull { it is ChatItem.Footer } as? ChatItem.Footer
+    val streaming = state.running && state.items.any {
+        (it is ChatItem.Text && it.streaming) ||
+            (it is ChatItem.Reasoning && it.streaming) ||
+            (it is ChatItem.Thoughts && it.streaming)
+    }
+    // Every entry reads straight out of the state; nothing is filled in.
+    val fields = buildList {
+        if (context != null) {
+            val label = context.percent?.let { "$it%" } ?: formatTokens(context.tokens)
+            add("chat_hud_context" to "${stringResource(Res.string.chat_context)} $label")
+        }
+        if (!work.isEmpty) add("chat_hud_running" to runningSummary(work))
+        if (footer != null) {
+            val parts = listOfNotNull(
+                formatCost(footer.cost).takeIf { it.isNotEmpty() },
+                formatTokenTotal(footer.totalTokens).takeIf { footer.totalTokens > 0 },
+            )
+            if (parts.isNotEmpty()) add("chat_hud_cost" to parts.joinToString(" · "))
+        }
+    }
+    if (fields.isEmpty() && !streaming) return
+    Column(Modifier.fillMaxWidth()) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            fields.forEachIndexed { index, (tag, text) ->
+                if (index > 0) Text("│", style = MaterialTheme.typography.labelSmall, color = re.borderStrong)
+                Box(Modifier.testTag(tag)) {
+                    ReEndFieldRow(listOf(text))
+                }
+            }
+            Spacer(Modifier.weight(1f))
+        }
+        if (streaming) {
+            ReEndEyebrow(stringResource(Res.string.chat_working), slash = true, modifier = Modifier.padding(top = 4.dp))
+            ReEndSegmentedProgress(
+                progress = null,
+                modifier = Modifier.fillMaxWidth().padding(top = 4.dp).testTag("chat_hud_stream"),
+            )
+        }
+    }
+}
+
+/**
+ * Notices and banners wipe in from the left once (280ms mech); under reduced motion they are
+ * there at once. The reveal clips the drawn content, so nothing shifts.
+ */
+@Composable
+private fun WipeIn(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    val reduceMotion = ReEndTheme.reduceMotion
+    val progress = remember { Animatable(if (reduceMotion) 1f else 0f) }
+    LaunchedEffect(reduceMotion) {
+        if (reduceMotion) {
+            progress.snapTo(1f)
+        } else {
+            progress.snapTo(0f)
+            progress.animateTo(1f, tween(WIPE_MS, easing = ReEndEasing.mech))
+            progress.snapTo(1f)
+        }
+    }
+    Box(
+        modifier.drawWithContent {
+            if (progress.value >= 1f) {
+                drawContent()
+            } else {
+                clipRect(0f, 0f, size.width * progress.value, size.height) { this@drawWithContent.drawContent() }
+            }
+        },
+    ) {
+        content()
+    }
+}
+
+private const val WIPE_MS = 280

@@ -15,22 +15,25 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.selios.reend.components.core.ReEndButton
 import com.selios.reend.components.core.ReEndButtonSize
 import com.selios.reend.components.core.ReEndButtonVariant
+import com.selios.reend.components.data.ReEndDescriptionList
+import com.selios.reend.components.field.ReEndPairTitle
 import com.selios.reend.components.signature.ReEndPanelStatus
 import com.selios.reend.components.signature.ReEndTacticalPanel
 import com.selios.reend.components.signature.ReEndWarningBanner
 import com.selios.reend.components.signature.ReEndWarningLevel
 import com.selios.reend.foundation.theme.JetBrainsMono
-import com.selios.reend.foundation.theme.Orbitron
 import com.selios.reend.foundation.theme.ReEndTheme
 import io.github.beppe2880.opencodemobile.core.ui.components.TacticalBackdrop
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun DiagnosticsScreen(
@@ -39,6 +42,7 @@ fun DiagnosticsScreen(
     modifier: Modifier = Modifier,
 ) {
     val colors = ReEndTheme.colors
+    val acted = rememberActedKey()
     TacticalBackdrop(modifier = modifier.fillMaxSize(), interactive = true) {
         Column(
             modifier = Modifier
@@ -48,145 +52,135 @@ fun DiagnosticsScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-            ) {
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        text = "OPENCODE // DIAGNOSTICS",
-                        color = colors.primary,
-                        style = TextStyle(
-                            fontFamily = JetBrainsMono,
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = 10.sp,
-                            letterSpacing = 0.18.sp,
-                        ),
+            PowerIn(0) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    ReEndPairTitle(
+                        eyebrow = stringResource(CommandStrings.diagnosticsEyebrow),
+                        title = stringResource(CommandStrings.diagnosticsTitle),
+                        modifier = Modifier.weight(1f),
                     )
-                    Text(
-                        text = "SERVER HEALTH",
-                        color = colors.foreground,
-                        style = TextStyle(fontFamily = Orbitron, fontWeight = FontWeight.Bold, fontSize = 24.sp),
-                    )
+                    ReEndButton(
+                        onClick = { onEvent(DiagnosticsEvent.Back) },
+                        variant = ReEndButtonVariant.Secondary,
+                        size = ReEndButtonSize.Sm,
+                        modifier = Modifier.testTag("diagnostics_back"),
+                    ) { Text(stringResource(CommandStrings.commandBack)) }
                 }
-                ReEndButton(
-                    onClick = { onEvent(DiagnosticsEvent.Back) },
-                    variant = ReEndButtonVariant.Secondary,
-                    size = ReEndButtonSize.Sm,
-                ) { Text("BACK") }
             }
             state.error?.let {
                 ReEndWarningBanner(level = ReEndWarningLevel.Alert) { Text(it.resolve()) }
             }
-            ReEndTacticalPanel(title = "SERVER", status = ReEndPanelStatus.Online) {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    DiagnosticLine("VERSION", state.info?.version ?: "—")
-                    DiagnosticLine("HOSTNAME", state.info?.hostname ?: "—")
-                    DiagnosticLine("PID", state.info?.pid?.toString() ?: "—")
-                    DiagnosticLine("PERSISTENT PTY", state.info?.persistentPty?.toString() ?: "—")
-                    state.info?.urls?.forEach { DiagnosticLine("URL", it) }
+            PowerIn(1) {
+                ReEndTacticalPanel(title = "SERVER", status = ReEndPanelStatus.Online) {
+                    ReEndDescriptionList {
+                        FieldTerm("VERSION", state.info?.version ?: "—")
+                        FieldTerm("HOSTNAME", state.info?.hostname ?: "—")
+                        FieldTerm("PID", state.info?.pid?.toString() ?: "—")
+                        FieldTerm("PERSISTENT PTY", state.info?.persistentPty?.toString() ?: "—")
+                        state.info?.urls?.forEach { FieldTerm("URL", it) }
+                    }
                 }
             }
-            ReEndTacticalPanel(
-                title = "LOADED LOCATIONS / ${state.locations.size}",
-                status = ReEndPanelStatus.Online,
-            ) {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    if (state.locations.isEmpty()) {
-                        Text("No locations loaded.", color = colors.mutedForeground)
-                    }
-                    state.locations.forEach { location ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                text = location.directory ?: "—",
-                                color = colors.foreground,
-                                style = TextStyle(fontFamily = JetBrainsMono, fontSize = 10.sp),
-                                modifier = Modifier.weight(1f),
-                            )
-                            ReEndButton(
-                                onClick = { onEvent(DiagnosticsEvent.Evict(location.directory)) },
-                                variant = ReEndButtonVariant.Ghost,
-                                size = ReEndButtonSize.Sm,
-                                enabled = !state.busy,
-                            ) { Text("EVICT", color = colors.red) }
+            PowerIn(2) {
+                ReEndTacticalPanel(
+                    title = "LOADED LOCATIONS / ${state.locations.size}",
+                    status = ReEndPanelStatus.Online,
+                    modifier = Modifier.testTag("diagnostics_locations_list"),
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        if (state.locations.isEmpty()) {
+                            Text("No locations loaded.", color = colors.mutedForeground)
                         }
-                    }
-                }
-            }
-            ReEndTacticalPanel(title = "HEAP DUMP", status = ReEndPanelStatus.Warning) {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(
-                        text = "Writes a full heap snapshot on the server. Can pause every request while it runs.",
-                        color = colors.mutedForeground,
-                        style = TextStyle(fontFamily = JetBrainsMono, fontSize = 10.sp),
-                    )
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        ReEndButton(
-                            onClick = { onEvent(DiagnosticsEvent.RequestHeapDump) },
-                            variant = ReEndButtonVariant.Danger,
-                            size = ReEndButtonSize.Sm,
-                            enabled = !state.busy,
-                        ) { Text("HEAP DUMP") }
-                        ReEndButton(
-                            onClick = { onEvent(DiagnosticsEvent.Refresh) },
-                            variant = ReEndButtonVariant.Secondary,
-                            size = ReEndButtonSize.Sm,
-                            enabled = !state.busy,
-                        ) { Text("REFRESH") }
-                    }
-                    if (state.confirmHeapDump) {
-                        ReEndWarningBanner(level = ReEndWarningLevel.Alert) {
-                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Text("Take a heap dump of the server process now?")
-                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        state.locations.forEach { location ->
+                            DoneFlash(
+                                busy = state.busy && acted.value == "evict:${location.directory}",
+                                failed = state.error != null,
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Text(
+                                        text = location.directory ?: "—",
+                                        color = colors.foreground,
+                                        style = TextStyle(fontFamily = JetBrainsMono, fontSize = 10.sp),
+                                        modifier = Modifier.weight(1f),
+                                    )
                                     ReEndButton(
-                                        onClick = { onEvent(DiagnosticsEvent.ConfirmHeapDump) },
-                                        variant = ReEndButtonVariant.Danger,
-                                        size = ReEndButtonSize.Sm,
-                                    ) { Text("CONFIRM") }
-                                    ReEndButton(
-                                        onClick = { onEvent(DiagnosticsEvent.DismissHeapDump) },
+                                        onClick = {
+                                            acted.value = "evict:${location.directory}"
+                                            onEvent(DiagnosticsEvent.Evict(location.directory))
+                                        },
                                         variant = ReEndButtonVariant.Ghost,
                                         size = ReEndButtonSize.Sm,
-                                    ) { Text("CANCEL") }
+                                        enabled = !state.busy,
+                                    ) { Text("EVICT", color = colors.red) }
                                 }
                             }
                         }
                     }
-                    state.heap?.let { heap ->
-                        DiagnosticLine("PATH", heap.path ?: "—")
-                        DiagnosticLine("USED", "${heap.usedBytes / 1_048_576} MB")
-                        DiagnosticLine("TOTAL", "${heap.totalBytes / 1_048_576} MB")
+                }
+            }
+            PowerIn(3) {
+                ReEndTacticalPanel(title = "HEAP DUMP", status = ReEndPanelStatus.Warning) {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(
+                            text = "Writes a full heap snapshot on the server. Can pause every request while it runs.",
+                            color = colors.mutedForeground,
+                            style = TextStyle(fontSize = 10.sp, lineHeight = 10.sp * 1.5f),
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            ReEndButton(
+                                onClick = { onEvent(DiagnosticsEvent.RequestHeapDump) },
+                                variant = ReEndButtonVariant.Danger,
+                                size = ReEndButtonSize.Sm,
+                                enabled = !state.busy,
+                                modifier = Modifier.testTag("diagnostics_heap_dump"),
+                            ) { Text("HEAP DUMP") }
+                            ReEndButton(
+                                onClick = { onEvent(DiagnosticsEvent.Refresh) },
+                                variant = ReEndButtonVariant.Secondary,
+                                size = ReEndButtonSize.Sm,
+                                enabled = !state.busy,
+                                modifier = Modifier.testTag("diagnostics_refresh"),
+                            ) { Text("REFRESH") }
+                        }
+                        if (state.confirmHeapDump) {
+                            ReEndWarningBanner(level = ReEndWarningLevel.Alert) {
+                                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Text("Take a heap dump of the server process now?")
+                                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                        ReEndButton(
+                                            onClick = { onEvent(DiagnosticsEvent.ConfirmHeapDump) },
+                                            variant = ReEndButtonVariant.Danger,
+                                            size = ReEndButtonSize.Sm,
+                                            modifier = Modifier.testTag("diagnostics_confirm_heap_dump"),
+                                        ) { Text("CONFIRM") }
+                                        ReEndButton(
+                                            onClick = { onEvent(DiagnosticsEvent.DismissHeapDump) },
+                                            variant = ReEndButtonVariant.Ghost,
+                                            size = ReEndButtonSize.Sm,
+                                        ) { Text("CANCEL") }
+                                    }
+                                }
+                            }
+                        }
+                        state.heap?.let { heap ->
+                            ReEndDescriptionList {
+                                FieldTerm("PATH", heap.path ?: "—")
+                                FieldTerm("USED", "${heap.usedBytes / 1_048_576} MB")
+                                FieldTerm("TOTAL", "${heap.totalBytes / 1_048_576} MB")
+                            }
+                        }
                     }
                 }
             }
             Spacer(Modifier.height(24.dp))
         }
-    }
-}
-
-@Composable
-private fun DiagnosticLine(label: String, value: String) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        Text(
-            text = label,
-            color = ReEndTheme.colors.mutedForeground,
-            style = TextStyle(fontFamily = JetBrainsMono, fontSize = 9.sp),
-            modifier = Modifier.weight(1f),
-        )
-        Text(
-            text = value,
-            color = ReEndTheme.colors.foreground,
-            style = TextStyle(fontFamily = JetBrainsMono, fontSize = 11.sp),
-            modifier = Modifier.weight(2f),
-        )
     }
 }

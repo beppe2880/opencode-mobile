@@ -393,7 +393,8 @@ private fun ThoughtText(text: String) {
         color = c.textMuted,
         modifier = Modifier
             .padding(start = OcSpacing.xs, top = OcSpacing.xs)
-            .background(c.layer01, RoundedCornerShape(OcRadius.md))
+            // field-bloom: a tinted surface, not a white block on the paper.
+            .background(ReEndTheme.colors.surface2, RoundedCornerShape(OcRadius.md))
             .padding(OcSpacing.md),
     )
 }

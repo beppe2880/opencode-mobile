@@ -104,9 +104,10 @@ fun CommandDeckScreen(
                 ReEndSkeletonCard(lines = 2)
                 ReEndSkeletonText(lines = 3)
             } else {
-                DeckStats(state)
-                DeckUpperBoards(state, now, onEvent)
-                DeckFeed(state)
+                PowerIn(0) { DeckStats(state) }
+                PowerIn(1) { DeckUpperBoards(state, now, onEvent) }
+                PowerIn(2) { DeckTopology(state) }
+                PowerIn(3) { DeckFeed(state) }
             }
             Spacer(Modifier.height(24.dp))
         }
@@ -179,14 +180,16 @@ private fun DeckTitleBlock(state: CommandDeckState, onEvent: (CommandDeckEvent) 
                 title = stringResource(CommandStrings.commandDeckPairTitle),
                 modifier = Modifier.weight(1f),
             )
-            ReEndButton(
-                onClick = { onEvent(CommandDeckEvent.Refresh) },
-                variant = ReEndButtonVariant.Secondary,
-                size = ReEndButtonSize.Sm,
-                loading = state.refreshing,
-                modifier = Modifier.testTag("deck_refresh"),
-            ) {
-                Text(stringResource(CommandStrings.commandSync))
+            ButtonBusy(busy = state.refreshing) {
+                ReEndButton(
+                    onClick = { onEvent(CommandDeckEvent.Refresh) },
+                    variant = ReEndButtonVariant.Secondary,
+                    size = ReEndButtonSize.Sm,
+                    loading = state.refreshing,
+                    modifier = Modifier.testTag("deck_refresh"),
+                ) {
+                    Text(stringResource(CommandStrings.commandSync))
+                }
             }
         }
         ReEndFieldRow(
@@ -340,6 +343,38 @@ private fun OperationCard(session: Session, running: Boolean, now: Long, onClick
         tags = listOfNotNull(session.agent?.uppercase(), session.model?.id?.substringAfterLast('/')?.uppercase()),
         onClick = onClick,
     )
+}
+
+/**
+ * Topology board: running sessions grouped by agent tag with per-group counts, or by
+ * project directory when no agent tag is present. Real data only; hidden when empty.
+ */
+@Composable
+private fun DeckTopology(state: CommandDeckState) {
+    val running = state.sessions.filter { it.id in state.runningIds }
+    if (running.isEmpty()) return
+    val groups: List<Pair<String, Int>> = running
+        .groupBy { it.agent?.trim()?.uppercase().orEmpty() }
+        .let { byAgent ->
+            if (byAgent.keys.any { it.isNotEmpty() }) {
+                byAgent.map { (agent, sessions) ->
+                    (agent.ifEmpty { stringResource(CommandStrings.commandUntitled).uppercase() }) to sessions.size
+                }
+            } else {
+                running.groupBy { it.directoryName }.map { (directory, sessions) -> directory to sessions.size }
+            }
+        }
+    ReEndTacticalPanel(
+        modifier = Modifier.testTag("deck_topology"),
+        title = stringResource(CommandStrings.deckTopology),
+        status = ReEndPanelStatus.Online,
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            groups.sortedByDescending { it.second }.forEach { (tag, count) ->
+                ReEndFieldRow(fields = listOf(tag.take(24), "× $count"))
+            }
+        }
+    }
 }
 
 @Composable

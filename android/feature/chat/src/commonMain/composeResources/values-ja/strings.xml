@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="chat_composer_eyebrow">プロンプト</string>
     <string name="chat_composer_placeholder">何でも聞いてください…</string>
     <string name="chat_send">送信</string>
     <string name="chat_stop">停止</string>

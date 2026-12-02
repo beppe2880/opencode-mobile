@@ -17,11 +17,14 @@ import io.github.beppe2880.opencodemobile.feature.command.resources.approvals_sa
 import io.github.beppe2880.opencodemobile.feature.command.resources.approvals_saved_rules
 import io.github.beppe2880.opencodemobile.feature.command.resources.approvals_session
 import io.github.beppe2880.opencodemobile.feature.command.resources.approvals_title
+import io.github.beppe2880.opencodemobile.feature.command.resources.brief_eyebrow
+import io.github.beppe2880.opencodemobile.feature.command.resources.brief_loading
 import io.github.beppe2880.opencodemobile.feature.command.resources.command_active_count
 import io.github.beppe2880.opencodemobile.feature.command.resources.command_active_operations
 import io.github.beppe2880.opencodemobile.feature.command.resources.command_active_ops
 import io.github.beppe2880.opencodemobile.feature.command.resources.command_approvals
 import io.github.beppe2880.opencodemobile.feature.command.resources.command_awaiting_usage
+import io.github.beppe2880.opencodemobile.feature.command.resources.command_back
 import io.github.beppe2880.opencodemobile.feature.command.resources.command_cost_7d
 import io.github.beppe2880.opencodemobile.feature.command.resources.command_deck_eyebrow
 import io.github.beppe2880.opencodemobile.feature.command.resources.command_deck_overline
@@ -54,6 +57,9 @@ import io.github.beppe2880.opencodemobile.feature.command.resources.command_trac
 import io.github.beppe2880.opencodemobile.feature.command.resources.command_untitled
 import io.github.beppe2880.opencodemobile.feature.command.resources.command_uplink
 import io.github.beppe2880.opencodemobile.feature.command.resources.command_usage
+import io.github.beppe2880.opencodemobile.feature.command.resources.deck_topology
+import io.github.beppe2880.opencodemobile.feature.command.resources.diagnostics_eyebrow
+import io.github.beppe2880.opencodemobile.feature.command.resources.diagnostics_title
 import io.github.beppe2880.opencodemobile.feature.command.resources.harness_activate
 import io.github.beppe2880.opencodemobile.feature.command.resources.harness_add
 import io.github.beppe2880.opencodemobile.feature.command.resources.harness_agents_panel
@@ -69,6 +75,7 @@ import io.github.beppe2880.opencodemobile.feature.command.resources.harness_cred
 import io.github.beppe2880.opencodemobile.feature.command.resources.harness_credential_label
 import io.github.beppe2880.opencodemobile.feature.command.resources.harness_credentials_panel
 import io.github.beppe2880.opencodemobile.feature.command.resources.harness_disconnect
+import io.github.beppe2880.opencodemobile.feature.command.resources.harness_eyebrow
 import io.github.beppe2880.opencodemobile.feature.command.resources.harness_hostname
 import io.github.beppe2880.opencodemobile.feature.command.resources.harness_jobs
 import io.github.beppe2880.opencodemobile.feature.command.resources.harness_limits_unavailable
@@ -132,6 +139,12 @@ import io.github.beppe2880.opencodemobile.feature.command.resources.lab_ready
 import io.github.beppe2880.opencodemobile.feature.command.resources.lab_signature
 import io.github.beppe2880.opencodemobile.feature.command.resources.lab_signature_preview
 import io.github.beppe2880.opencodemobile.feature.command.resources.lab_title
+import io.github.beppe2880.opencodemobile.feature.command.resources.ops_eyebrow
+import io.github.beppe2880.opencodemobile.feature.command.resources.ops_title
+import io.github.beppe2880.opencodemobile.feature.command.resources.studio_eyebrow
+import io.github.beppe2880.opencodemobile.feature.command.resources.studio_title
+import io.github.beppe2880.opencodemobile.feature.command.resources.workspace_eyebrow
+import io.github.beppe2880.opencodemobile.feature.command.resources.workspace_title
 
 /** Typed resource handles for the tactical screens. */
 internal object CommandStrings {

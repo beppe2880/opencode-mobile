@@ -137,4 +137,6 @@
     <string name="sessions_browse_hide_hidden">Nascondi cartelle nascoste</string>
     <string name="sessions_browse_recent">Cartelle recenti</string>
     <string name="sessions_browse_pick">Usa</string>
+    <string name="sessions_hud_pinned">Fissati · %1$d</string>
+    <string name="sessions_hud_running">In esecuzione · %1$d</string>
 </resources>

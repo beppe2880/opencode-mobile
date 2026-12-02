@@ -137,4 +137,6 @@
     <string name="sessions_browse_hide_hidden">Ocultar pastas ocultas</string>
     <string name="sessions_browse_recent">Pastas recentes</string>
     <string name="sessions_browse_pick">Usar</string>
+    <string name="sessions_hud_pinned">Fixados · %1$d</string>
+    <string name="sessions_hud_running">Em execução · %1$d</string>
 </resources>

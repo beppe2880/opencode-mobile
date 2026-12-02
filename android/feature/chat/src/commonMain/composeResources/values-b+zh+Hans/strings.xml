@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="chat_composer_eyebrow">提示词</string>
     <string name="chat_composer_placeholder">随便问点什么…</string>
     <string name="chat_send">发送</string>
     <string name="chat_stop">停止</string>

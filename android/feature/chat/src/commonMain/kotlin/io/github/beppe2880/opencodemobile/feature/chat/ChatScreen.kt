@@ -80,6 +80,7 @@ import io.github.beppe2880.opencodemobile.core.ui.components.OcErrorState
 import io.github.beppe2880.opencodemobile.core.ui.components.OcIconButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcModelPicker
 import io.github.beppe2880.opencodemobile.core.ui.components.OcPulsingDot
+import io.github.beppe2880.opencodemobile.core.ui.components.OcSnackbarHost
 import io.github.beppe2880.opencodemobile.core.ui.components.OcTextInputDialog
 import io.github.beppe2880.opencodemobile.core.ui.components.OcTopBar
 import io.github.beppe2880.opencodemobile.core.ui.components.SessionMuteSheet
@@ -179,7 +180,7 @@ fun ChatScreen(
             }
         },
         snackbarHost = {
-            SnackbarHost(
+            OcSnackbarHost(
                 snackbarHostState,
                 // Above the bottom area, and above the keyboard when it is up: the content
                 // column rises with the IME, so the snackbar must follow it.

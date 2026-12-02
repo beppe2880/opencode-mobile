@@ -92,7 +92,9 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.selios.reend.components.field.ReEndEyebrow
 import com.selios.reend.foundation.theme.ReEndTheme
+import com.selios.reend.foundation.theme.reEndHatch
 import io.github.beppe2880.opencodemobile.core.domain.Agent
 import io.github.beppe2880.opencodemobile.core.domain.PromptAttachment
 import io.github.beppe2880.opencodemobile.core.domain.PromptDelivery
@@ -117,6 +119,7 @@ import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_attach
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_attach_file
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_attach_photo
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_btw_ask
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_composer_eyebrow
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_composer_placeholder
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_dictation_listening
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_dictation_start
@@ -233,6 +236,12 @@ internal fun Composer(
             }
             // With the waveform style the message box itself becomes the recorder, then a
             // "Transcribing…" line, then the text again with the transcript at the cursor.
+            // field-bloom: the panel is named like a form field — a `// PROMPT` eyebrow over the input.
+            ReEndEyebrow(
+                stringResource(Res.string.chat_composer_eyebrow),
+                slash = true,
+                modifier = Modifier.padding(bottom = OcSpacing.xxs),
+            )
             AnimatedContent(
                 targetState = box,
                 transitionSpec = { voiceBoxTransition(reducedMotion) },
@@ -364,16 +373,28 @@ internal fun Composer(
                         }
                     }
                     if (!state.running || state.draft.isNotBlank()) {
-                        OcRoundIconButton(
-                            icon = if (state.running) Icons.AutoMirrored.Outlined.Send else Icons.Outlined.ArrowUpward,
-                            contentDescription = stringResource(if (state.isBtw) Res.string.chat_btw_ask else Res.string.chat_send),
-                            onClick = {
-                                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                onEvent(ChatEvent.Send)
-                            },
-                            enabled = state.canSend,
-                            modifier = Modifier.testTag("chat_send_button"),
-                        )
+                        // field-bloom: while the prompt is in flight the send area hatches — it
+                        // cannot take another one until the server answers.
+                        Box {
+                            OcRoundIconButton(
+                                icon = if (state.running) Icons.AutoMirrored.Outlined.Send else Icons.Outlined.ArrowUpward,
+                                contentDescription = stringResource(if (state.isBtw) Res.string.chat_btw_ask else Res.string.chat_send),
+                                onClick = {
+                                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    onEvent(ChatEvent.Send)
+                                },
+                                enabled = state.canSend,
+                                modifier = Modifier.testTag("chat_send_button"),
+                            )
+                            if (state.sending) {
+                                Box(
+                                    Modifier
+                                        .matchParentSize()
+                                        .clip(CircleShape)
+                                        .reEndHatch(ReEndTheme.colors.foreground),
+                                )
+                            }
+                        }
                     }
                 }
             }

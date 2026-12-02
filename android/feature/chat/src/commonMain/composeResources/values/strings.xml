@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="chat_composer_eyebrow">Prompt</string>
     <string name="chat_composer_placeholder">Ask anything…</string>
     <string name="chat_send">Send</string>
     <string name="chat_stop">Stop</string>

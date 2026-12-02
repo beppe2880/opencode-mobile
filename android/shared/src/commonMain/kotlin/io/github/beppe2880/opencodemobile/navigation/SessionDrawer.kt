@@ -1,5 +1,6 @@
 package io.github.beppe2880.opencodemobile.navigation
 
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -61,6 +62,7 @@ import io.github.beppe2880.opencodemobile.shared.resources.Res
 import io.github.beppe2880.opencodemobile.shared.resources.app_session_drawer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
@@ -197,6 +199,34 @@ internal fun SessionDrawerHost(
         }
     }
     val label = stringResource(Res.string.app_session_drawer)
+    // The ink scrim eases in on the 200ms mech band; the sheet's own settle carries it back out.
+    val scrimReveal = remember { Animatable(0f) }
+    LaunchedEffect(drawer.visible) {
+        if (drawer.visible) {
+            if (scrimReveal.value < 1f) {
+                if (reduceMotion) {
+                    scrimReveal.snapTo(1f)
+                } else {
+                    scrimReveal.animateTo(1f, tween(durationMillis = ReEndFieldMotion.SCRIM_IN, easing = ReEndEasing.mech))
+                }
+            }
+        } else {
+            scrimReveal.snapTo(0f)
+        }
+    }
+    // The rows inside the sheet enter once: a beat after the sheet lands (the 38ms row stagger),
+    // they fade in and rise; skipped entirely under reduce motion.
+    val listEnter = remember { Animatable(if (reduceMotion) 1f else 0f) }
+    LaunchedEffect(drawer.visible) {
+        if (drawer.visible) {
+            if (listEnter.value < 1f) {
+                delay(ReEndFieldMotion.STAGGER_ROW.toLong())
+                listEnter.animateTo(1f, tween(durationMillis = ReEndFieldMotion.COME, easing = ReEndEasing.snap))
+            }
+        } else {
+            listEnter.snapTo(if (reduceMotion) 1f else 0f)
+        }
+    }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val sheetHeight = (maxHeight * DRAWER_FRACTION).coerceAtMost(DrawerMaxHeight)
         val sheetHeightPx = with(density) { sheetHeight.toPx() }
@@ -211,7 +241,7 @@ internal fun SessionDrawerHost(
             Box(
                 Modifier
                     .fillMaxSize()
-                    .graphicsLayer { alpha = drawer.fraction }
+                    .graphicsLayer { alpha = drawer.fraction * scrimReveal.value }
                     .background(ReEndTheme.colors.foreground.copy(alpha = 0.5f))
                     .pointerInput(drawer) { detectTapGestures { drawer.close() } }
                     .semantics {
@@ -259,7 +289,14 @@ internal fun SessionDrawerHost(
                                 .background(ReEndTheme.colors.foreground),
                         )
                     }
-                    Box(Modifier.weight(1f)) {
+                    Box(
+                        Modifier
+                            .weight(1f)
+                            .graphicsLayer {
+                                alpha = listEnter.value
+                                translationY = (1f - listEnter.value) * 12.dp.toPx()
+                            },
+                    ) {
                         val list: @Composable () -> Unit = {
                             SessionsRoute(
                                 onOpenChat = { id ->

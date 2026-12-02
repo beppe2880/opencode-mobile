@@ -137,4 +137,6 @@
     <string name="sessions_browse_hide_hidden">Hide hidden folders</string>
     <string name="sessions_browse_recent">Recent folders</string>
     <string name="sessions_browse_pick">Use</string>
+    <string name="sessions_hud_pinned">Pinned · %1$d</string>
+    <string name="sessions_hud_running">Running · %1$d</string>
 </resources>
