@@ -422,6 +422,9 @@ sealed interface ChatEvent {
     data class BtwOpen(val open: Boolean) : ChatEvent
     data class BtwQuestion(val text: String) : ChatEvent
     data object AskBtw : ChatEvent
+
+    /** Discards the side question and its answer. */
+    data object DismissBtw : ChatEvent
     data object Stop : ChatEvent
 
     /** Moves the running shell command or subagent to the background (TUI ctrl+b). */

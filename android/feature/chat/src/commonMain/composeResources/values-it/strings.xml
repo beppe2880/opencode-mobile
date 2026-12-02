@@ -301,6 +301,7 @@
     <string name="chat_preview_stop_asks">Interrompere un comando dal foglio In esecuzione chiede prima conferma</string>
     <string name="chat_preview_stop_direct">Interrompere un comando dal foglio In esecuzione lo termina subito</string>
     <string name="chat_btw_title">Domanda a parte</string>
+    <string name="chat_btw_discard">Scarta domanda a parte</string>
     <string name="chat_btw_ask">Chiedi a parte</string>
     <string name="chat_btw_text_only">Le domande a parte supportano solo testo. Rimuovi gli allegati prima di inviare.</string>
     <string name="chat_btw_unavailable">Domande a parte non disponibili. Verifica che il server supporti /btw.</string>

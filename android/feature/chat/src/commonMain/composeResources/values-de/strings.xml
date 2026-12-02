@@ -301,6 +301,7 @@
     <string name="chat_preview_stop_asks">Einen Befehl im Blatt Laufend zu stoppen, fragt zuerst nach</string>
     <string name="chat_preview_stop_direct">Einen Befehl im Blatt Laufend zu stoppen, beendet ihn sofort</string>
     <string name="chat_btw_title">Nebenfrage</string>
+    <string name="chat_btw_discard">Nebenfrage verwerfen</string>
     <string name="chat_btw_ask">Nebenfrage stellen</string>
     <string name="chat_btw_text_only">Nebenfragen unterstützen nur Text. Entferne Anhänge vor dem Senden.</string>
     <string name="chat_btw_unavailable">Nebenfragen nicht verfügbar. Prüfe, ob der Server /btw unterstützt.</string>

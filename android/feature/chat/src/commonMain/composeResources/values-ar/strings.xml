@@ -381,6 +381,7 @@
     <string name="chat_preview_stop_asks">إيقاف أمر من لائحة «قيد التشغيل» يطلب تأكيداً أولاً</string>
     <string name="chat_preview_stop_direct">إيقاف أمر من لائحة «قيد التشغيل» ينهيه فوراً</string>
     <string name="chat_btw_title">سؤال جانبي</string>
+    <string name="chat_btw_discard">إلغاء السؤال الجانبي</string>
     <string name="chat_btw_ask">اسأل جانبياً</string>
     <string name="chat_btw_text_only">الأسئلة الجانبية تدعم النص فقط. أزل المرفقات قبل الإرسال.</string>
     <string name="chat_btw_unavailable">الأسئلة الجانبية غير متاحة. تحقق من دعم الخادم للأمر /btw.</string>

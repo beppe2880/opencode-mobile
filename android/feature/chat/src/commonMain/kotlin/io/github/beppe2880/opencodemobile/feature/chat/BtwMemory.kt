@@ -47,6 +47,14 @@ class BtwMemory(parentScope: CoroutineScope) {
         }
     }
 
+    /** Forgets the session's side question; one still waiting for its answer is kept. */
+    fun remove(serverId: String, sessionId: String) {
+        synchronized(lock) {
+            val key = serverId to sessionId
+            if (answers.value[key]?.loading != true) answers.value -= key
+        }
+    }
+
     /** Returns false when this session already has a request or the app owner has closed. */
     fun ask(serverId: String, sessionId: String, question: String, generate: suspend () -> Result<String>): Boolean {
         val key = serverId to sessionId

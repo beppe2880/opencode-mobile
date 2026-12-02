@@ -301,6 +301,7 @@
     <string name="chat_preview_stop_asks">Stopping a command from the Running sheet asks first</string>
     <string name="chat_preview_stop_direct">Stopping a command from the Running sheet ends it at once</string>
     <string name="chat_btw_title">Side question</string>
+    <string name="chat_btw_discard">Discard side question</string>
     <string name="chat_btw_ask">Ask aside</string>
     <string name="chat_btw_text_only">Side questions support text only. Remove attachments before sending.</string>
     <string name="chat_btw_unavailable">Side questions are unavailable. Check that your server supports /btw.</string>

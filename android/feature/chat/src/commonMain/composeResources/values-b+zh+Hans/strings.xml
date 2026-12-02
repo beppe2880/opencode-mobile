@@ -281,6 +281,7 @@
     <string name="chat_preview_stop_asks">从“运行中”面板停止命令前会先询问</string>
     <string name="chat_preview_stop_direct">从“运行中”面板停止命令会立即结束它</string>
     <string name="chat_btw_title">旁支问题</string>
+    <string name="chat_btw_discard">丢弃旁支问题</string>
     <string name="chat_btw_ask">单独提问</string>
     <string name="chat_btw_text_only">旁支问题仅支持文本。请先移除附件再发送。</string>
     <string name="chat_btw_unavailable">旁支问题不可用。请检查服务器是否支持 /btw。</string>

@@ -142,6 +142,56 @@ class ChatViewModelTest {
     }
 
     @Test
+    fun `closing a side question that was never asked leaves no chip`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.DraftChanged("/btw"))
+        vm.onEvent(ChatEvent.Send)
+        assertTrue(vm.state.value.btwOpen)
+        assertNotNull(vm.state.value.btw)
+
+        vm.onEvent(ChatEvent.BtwOpen(false))
+
+        assertNull(vm.state.value.btw)
+        assertFalse(vm.state.value.btwOpen)
+        assertNull(vm().state.value.btw)
+    }
+
+    @Test
+    fun `closing a typed side question keeps it for later`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.DraftChanged("/btw"))
+        vm.onEvent(ChatEvent.Send)
+        vm.onEvent(ChatEvent.BtwQuestion("Why?"))
+
+        vm.onEvent(ChatEvent.BtwOpen(false))
+
+        assertEquals("Why?", vm.state.value.btw!!.question)
+        assertFalse(vm.state.value.btwOpen)
+    }
+
+    @Test
+    fun `an answered side question can be discarded, a pending one cannot`() = runTest(main.testDispatcher) {
+        chat.generateGate = CompletableDeferred()
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.DraftChanged("/btw Why?"))
+        vm.onEvent(ChatEvent.Send)
+        runCurrent()
+
+        vm.onEvent(ChatEvent.DismissBtw)
+        assertTrue(vm.state.value.btw!!.loading)
+
+        chat.generateGate!!.complete(Unit)
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.DismissBtw)
+
+        assertNull(vm.state.value.btw)
+        assertNull(vm().state.value.btw)
+    }
+
+    @Test
     fun `side question failure while away is visible and retryable on return`() = runTest(main.testDispatcher) {
         chat.generateGate = CompletableDeferred()
         chat.generateResult = Result.failure(OpenCodeError.Unreachable("offline"))
