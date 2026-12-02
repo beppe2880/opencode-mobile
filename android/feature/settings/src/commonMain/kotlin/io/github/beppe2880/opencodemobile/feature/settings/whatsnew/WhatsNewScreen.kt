@@ -20,14 +20,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.BugReport
-import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.NewReleases
 import androidx.compose.material.icons.outlined.Refresh
@@ -37,9 +36,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -55,26 +52,29 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.selios.reend.components.field.ReEndNotice
+import com.selios.reend.components.field.ReEndPageHeader
 import com.selios.reend.foundation.theme.ReEndTheme
+import com.selios.reend.foundation.theme.saira
 import io.github.beppe2880.opencodemobile.core.domain.AppRelease
 import io.github.beppe2880.opencodemobile.core.domain.AppVersion
 import io.github.beppe2880.opencodemobile.core.ui.components.OcBadge
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButtonVariant
-import io.github.beppe2880.opencodemobile.core.ui.components.OcCard
 import io.github.beppe2880.opencodemobile.core.ui.components.OcDivider
 import io.github.beppe2880.opencodemobile.core.ui.components.OcEmptyState
 import io.github.beppe2880.opencodemobile.core.ui.components.OcErrorState
 import io.github.beppe2880.opencodemobile.core.ui.components.OcIconButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSkeleton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSpinner
-import io.github.beppe2880.opencodemobile.core.ui.components.OcTopBar
-import io.github.beppe2880.opencodemobile.core.ui.resources.oc_back
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_retry
 import io.github.beppe2880.opencodemobile.core.ui.text.formatMediumDate
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
@@ -98,7 +98,6 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.whats_new_n
 import io.github.beppe2880.opencodemobile.feature.settings.resources.whats_new_offline
 import io.github.beppe2880.opencodemobile.feature.settings.resources.whats_new_open_change
 import io.github.beppe2880.opencodemobile.feature.settings.resources.whats_new_refresh
-import io.github.beppe2880.opencodemobile.feature.settings.resources.whats_new_title
 import io.github.beppe2880.opencodemobile.feature.settings.resources.whats_new_type_fixed
 import io.github.beppe2880.opencodemobile.feature.settings.resources.whats_new_type_new
 import io.github.beppe2880.opencodemobile.feature.settings.resources.whats_new_type_other
@@ -109,18 +108,21 @@ import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 import io.github.beppe2880.opencodemobile.core.ui.resources.Res as UiRes
 
-/** Room for the timeline's line and dots beside the days. */
-private val RailWidth = 28.dp
+/** Width of the date ledger on the left of every day, rail included. */
+private val DateWidth = 92.dp
 
-/** The line runs through the middle of the dots. */
+/** Space before the date so the timeline rail and its dots stay in the clear. */
+private val DateInset = 20.dp
+
+/** The line runs through the middle of the dots, in the date column. */
 private val RailCenter = 8.dp
 
-/** Height of a day's first line, which the dot is centred on. */
-private val DayHeaderHeight = 28.dp
+/** Height of the date's first line, which the dot is centred on. */
+private val DotCenter = 8.dp
 
 /**
- * The release history as a timeline of days, newest first: each day with its date, the last
- * version published that day and its changes as New, Fixed and Other.
+ * The release history as a timeline of days, newest first: a date column on the left, the last
+ * version published that day and its changes as New, Fixed and Other on a board.
  */
 @Composable
 fun WhatsNewScreen(state: WhatsNewState, onEvent: (WhatsNewEvent) -> Unit, modifier: Modifier = Modifier) {
@@ -129,17 +131,14 @@ fun WhatsNewScreen(state: WhatsNewState, onEvent: (WhatsNewEvent) -> Unit, modif
         modifier = modifier.testTag("whats_new_page"),
         containerColor = c.bgDeep,
         contentWindowInsets = WindowInsets(0),
-        topBar = {
-            OcTopBar(
+    ) { padding ->
+        Column(Modifier.fillMaxSize().padding(padding)) {
+            ReEndPageHeader(
+                eyebrow = "Releases",
                 title = stringResource(Res.string.feature_section_changelog),
-                leading = {
-                    OcIconButton(
-                        icon = Icons.AutoMirrored.Outlined.ArrowBack,
-                        contentDescription = stringResource(UiRes.string.oc_back),
-                        onClick = { onEvent(WhatsNewEvent.Back) },
-                        modifier = Modifier.testTag("whats_new_back_button"),
-                    )
-                },
+                fields = listOfNotNull(state.installedVersion.takeIf { it.isNotBlank() }),
+                back = { onEvent(WhatsNewEvent.Back) },
+                backTestTag = "whats_new_back_button",
                 actions = {
                     when {
                         // Without days the placeholders already say it is loading.
@@ -153,50 +152,49 @@ fun WhatsNewScreen(state: WhatsNewState, onEvent: (WhatsNewEvent) -> Unit, modif
                     }
                 },
             )
-        },
-    ) { padding ->
-        Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
-            LazyColumn(
-                // Wide windows keep the lines at a readable length, in the middle.
-                modifier = Modifier.widthIn(max = 640.dp).fillMaxSize().testTag("whats_new_list"),
-                contentPadding = PaddingValues(
-                    start = OcSpacing.gutter,
-                    end = OcSpacing.gutter,
-                    top = OcSpacing.lg,
-                    bottom = OcSpacing.xxl + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
-                ),
-            ) {
-                when {
-                    state.days.isNotEmpty() -> {
-                        if (state.failed) item(key = "offline", contentType = "notice") { OfflineNotice(onRetry = { onEvent(WhatsNewEvent.Refresh) }) }
-                        itemsIndexed(state.days, key = { _, day -> day.date.toString() }, contentType = { _, _ -> "day" }) { index, day ->
-                            Day(
-                                day = day,
-                                first = index == 0,
-                                last = index == state.days.lastIndex,
-                                installedVersion = state.installedVersion,
-                                update = state.update,
-                                onEvent = onEvent,
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                LazyColumn(
+                    // Wide windows keep the lines at a readable length, in the middle.
+                    modifier = Modifier.widthIn(max = 720.dp).fillMaxSize().testTag("whats_new_list"),
+                    contentPadding = PaddingValues(
+                        start = OcSpacing.gutter,
+                        end = OcSpacing.gutter,
+                        top = OcSpacing.lg,
+                        bottom = OcSpacing.xxl + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
+                    ),
+                ) {
+                    when {
+                        state.days.isNotEmpty() -> {
+                            if (state.failed) item(key = "offline", contentType = "notice") { OfflineNotice(onRetry = { onEvent(WhatsNewEvent.Refresh) }) }
+                            itemsIndexed(state.days, key = { _, day -> day.date.toString() }, contentType = { _, _ -> "day" }) { index, day ->
+                                Day(
+                                    day = day,
+                                    first = index == 0,
+                                    last = index == state.days.lastIndex,
+                                    installedVersion = state.installedVersion,
+                                    update = state.update,
+                                    onEvent = onEvent,
+                                )
+                            }
+                        }
+                        state.loading -> items(3, key = { "skeleton$it" }, contentType = { "skeleton" }) { DaySkeleton() }
+                        state.failed -> item(key = "error") {
+                            OcErrorState(
+                                title = stringResource(Res.string.whats_new_error),
+                                message = stringResource(Res.string.update_check_failed),
+                                onRetry = { onEvent(WhatsNewEvent.Refresh) },
+                                modifier = Modifier.testTag("whats_new_error"),
+                                retryTestTag = "whats_new_retry_button",
                             )
                         }
-                    }
-                    state.loading -> items(3, key = { "skeleton$it" }, contentType = { "skeleton" }) { DaySkeleton() }
-                    state.failed -> item(key = "error") {
-                        OcErrorState(
-                            title = stringResource(Res.string.whats_new_error),
-                            message = stringResource(Res.string.update_check_failed),
-                            onRetry = { onEvent(WhatsNewEvent.Refresh) },
-                            modifier = Modifier.testTag("whats_new_error"),
-                            retryTestTag = "whats_new_retry_button",
-                        )
-                    }
-                    else -> item(key = "empty") {
-                        OcEmptyState(
-                            icon = Icons.Outlined.NewReleases,
-                            title = stringResource(Res.string.whats_new_empty),
-                            message = stringResource(Res.string.whats_new_empty_message),
-                            modifier = Modifier.testTag("whats_new_empty"),
-                        )
+                        else -> item(key = "empty") {
+                            OcEmptyState(
+                                icon = Icons.Outlined.NewReleases,
+                                title = stringResource(Res.string.whats_new_empty),
+                                message = stringResource(Res.string.whats_new_empty_message),
+                                modifier = Modifier.testTag("whats_new_empty"),
+                            )
+                        }
                     }
                 }
             }
@@ -205,8 +203,8 @@ fun WhatsNewScreen(state: WhatsNewState, onEvent: (WhatsNewEvent) -> Unit, modif
 }
 
 /**
- * One day of the timeline: a dot on the line, the date with the version published that day, its
- * changes in a card and, when the version is newer than the installed one, the update action.
+ * One day of the timeline: its date in the left ledger column, a dot on the line and, on the right,
+ * the version published that day with its changes on a board and the update action.
  */
 @Composable
 private fun Day(
@@ -228,86 +226,106 @@ private fun Day(
         day.installed -> re.trace
         else -> re.foreground
     }
-    Column(
+    Row(
         modifier = Modifier
             .fillMaxWidth()
             .drawBehind {
                 val x = RailCenter.toPx().let { if (rtl) size.width - it else it }
-                val y = DayHeaderHeight.toPx() / 2
+                val y = DotCenter.toPx()
                 // The line joins the dots: it starts at the first one and ends at the last.
                 drawLine(line, Offset(x, if (first) y else 0f), Offset(x, if (last) y else size.height), strokeWidth = 1.dp.toPx())
                 drawCircle(halo, radius = 7.dp.toPx(), center = Offset(x, y))
                 drawCircle(dot, radius = 4.dp.toPx(), center = Offset(x, y))
             }
-            .padding(start = RailWidth, bottom = OcSpacing.xl)
             .testTag("whats_new_day_${day.date}"),
-        verticalArrangement = Arrangement.spacedBy(OcSpacing.sm),
     ) {
-        DayHeader(day, installedVersion)
-        if (day.alsoIncludes.isNotEmpty()) {
-            Text(
-                stringResource(Res.string.whats_new_also_includes, day.alsoIncludes.joinToString(", ")),
-                style = MaterialTheme.typography.bodySmall,
-                color = c.textMuted,
-                modifier = Modifier.testTag("whats_new_also_${day.date}"),
-            )
-        }
-        // The day's changes on a square board of the field-bloom grammar.
+        DateColumn(day.date, Modifier.width(DateWidth).padding(start = DateInset, end = OcSpacing.sm, bottom = OcSpacing.xl))
         Column(
-            Modifier
-                .fillMaxWidth()
-                .background(re.surface1)
-                .border(1.dp, re.border),
+            Modifier.weight(1f).padding(bottom = OcSpacing.xl),
+            verticalArrangement = Arrangement.spacedBy(OcSpacing.sm),
         ) {
-            if (day.groups.isEmpty()) {
+            DayHeader(day, installedVersion)
+            if (day.alsoIncludes.isNotEmpty()) {
                 Text(
-                    stringResource(Res.string.whats_new_no_notes),
+                    stringResource(Res.string.whats_new_also_includes, day.alsoIncludes.joinToString(", ")),
                     style = MaterialTheme.typography.bodySmall,
                     color = c.textMuted,
-                    modifier = Modifier.padding(OcSpacing.lg),
+                    modifier = Modifier.testTag("whats_new_also_${day.date}"),
                 )
             }
-            day.groups.forEachIndexed { index, group ->
-                if (index > 0) OcDivider()
-                ChangeGroup(group, tagPrefix = "whats_new_change_${day.date}", onEvent = onEvent)
+            // The day's changes on a square board of the field-bloom grammar.
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .background(re.surface1)
+                    .border(1.dp, re.border),
+            ) {
+                if (day.groups.isEmpty()) {
+                    Text(
+                        stringResource(Res.string.whats_new_no_notes),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = c.textMuted,
+                        modifier = Modifier.padding(OcSpacing.lg),
+                    )
+                }
+                day.groups.forEachIndexed { index, group ->
+                    if (index > 0) OcDivider()
+                    ChangeGroup(group, tagPrefix = "whats_new_change_${day.date}", onEvent = onEvent)
+                }
             }
-        }
-        if (day.updateAvailable && update != null) {
-            OcButton(
-                text = stringResource(
-                    when (update.kind) {
-                        UpdateActionKind.Download -> Res.string.update_download
-                        UpdateActionKind.ReleaseNotes -> Res.string.update_release_notes
-                        UpdateActionKind.Store -> Res.string.update_install
-                    },
-                ),
-                onClick = { onEvent(WhatsNewEvent.Update) },
-                // One call to action: the newest day stands out, the days between follow quietly.
-                variant = if (first) OcButtonVariant.Primary else OcButtonVariant.Secondary,
-                leadingIcon = if (update.kind == UpdateActionKind.ReleaseNotes) null else Icons.Outlined.Download,
-                compact = true,
-                modifier = Modifier.testTag("whats_new_update_${day.date}"),
-            )
+            if (day.updateAvailable && update != null) {
+                OcButton(
+                    text = stringResource(
+                        when (update.kind) {
+                            UpdateActionKind.Download -> Res.string.update_download
+                            UpdateActionKind.ReleaseNotes -> Res.string.update_release_notes
+                            UpdateActionKind.Store -> Res.string.update_install
+                        },
+                    ),
+                    onClick = { onEvent(WhatsNewEvent.Update) },
+                    // One call to action: the newest day stands out, the days between follow quietly.
+                    variant = if (first) OcButtonVariant.Primary else OcButtonVariant.Secondary,
+                    leadingIcon = if (update.kind == UpdateActionKind.ReleaseNotes) null else Icons.Outlined.Download,
+                    compact = true,
+                    modifier = Modifier.testTag("whats_new_update_${day.date}"),
+                )
+            }
         }
     }
 }
 
-/** The date, then the version of the day as a pill and the mark of the installed version. */
+/** The date ledger on the left of a day: the date, then nothing else made up. */
+@Composable
+private fun DateColumn(date: LocalDate, modifier: Modifier = Modifier) {
+    val re = ReEndTheme.colors
+    val text = remember(date) { formatMediumDate(date) }
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(
+            text = text,
+            style = TextStyle(
+                fontFamily = saira(600),
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 12.sp,
+                lineHeight = 12.sp * 1.35f,
+                color = re.textPrimary,
+            ),
+            maxLines = 4,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.semantics { heading() },
+        )
+    }
+}
+
+/** The version of the day as a pill and the mark of the installed version. */
 @Composable
 private fun DayHeader(day: WhatsNewDay, installedVersion: String) {
     val c = OcTheme.colors
-    val date = remember(day.date) { formatMediumDate(day.date) }
     Row(
-        modifier = Modifier.fillMaxWidth().heightIn(min = DayHeaderHeight),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 20.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm),
     ) {
-        Text(
-            date,
-            style = MaterialTheme.typography.titleSmall,
-            color = c.textBase,
-            modifier = Modifier.weight(1f).semantics { heading() },
-        )
+        VersionPill(day.version, highlighted = day.updateAvailable)
         if (day.installed) {
             // Another version of the same day may be the installed one.
             val same = AppVersion.parse(day.version) == AppVersion.parse(installedVersion)
@@ -322,7 +340,6 @@ private fun DayHeader(day: WhatsNewDay, installedVersion: String) {
                 modifier = Modifier.testTag("whats_new_installed"),
             )
         }
-        VersionPill(day.version, highlighted = day.updateAvailable)
     }
 }
 
@@ -464,14 +481,14 @@ private fun OfflineNotice(onRetry: () -> Unit) {
 
 @Composable
 private fun DaySkeleton() {
-    Column(
-        modifier = Modifier.fillMaxWidth().padding(start = RailWidth, bottom = OcSpacing.xl).clearAndSetSemantics { },
-        verticalArrangement = Arrangement.spacedBy(OcSpacing.sm),
-    ) {
-        Box(Modifier.height(DayHeaderHeight), contentAlignment = Alignment.CenterStart) {
-            OcSkeleton(Modifier.width(120.dp).height(16.dp))
+    Row(Modifier.fillMaxWidth().padding(bottom = OcSpacing.xl).clearAndSetSemantics { }) {
+        Column(Modifier.width(DateWidth).padding(start = DateInset)) {
+            OcSkeleton(Modifier.width(80.dp).height(14.dp))
         }
-        OcSkeleton(Modifier.fillMaxWidth().height(132.dp), RoundedCornerShape(OcRadius.lg))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(OcSpacing.sm)) {
+            OcSkeleton(Modifier.width(120.dp).height(16.dp))
+            OcSkeleton(Modifier.fillMaxWidth().height(132.dp), RoundedCornerShape(OcRadius.lg))
+        }
     }
 }
 
@@ -517,14 +534,4 @@ private fun WhatsNewScreenPreview() {
             onEvent = {},
         )
     }
-}
-
-@Composable
-private fun SectionHeader(text: String, modifier: Modifier = Modifier) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.titleMedium,
-        color = OcTheme.colors.textBase,
-        modifier = modifier.padding(bottom = OcSpacing.md).semantics { heading() },
-    )
 }

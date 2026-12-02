@@ -6,12 +6,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -19,7 +20,6 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -40,7 +40,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -57,7 +56,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import com.selios.reend.components.field.ReEndEyebrow
+import com.selios.reend.components.field.ReEndFilterChip
+import com.selios.reend.components.field.ReEndIndexEntry
+import com.selios.reend.components.field.ReEndLedger
+import com.selios.reend.components.field.ReEndLedgerEntry
+import com.selios.reend.components.field.ReEndReadingPage
 import com.selios.reend.components.field.ReEndSearchField
+import com.selios.reend.components.field.ReEndSideIndex
+import com.selios.reend.components.signature.ReEndTacticalPanel
 import com.selios.reend.foundation.theme.ReEndTheme
 import io.github.beppe2880.opencodemobile.core.domain.AppSettings
 import io.github.beppe2880.opencodemobile.core.domain.CredentialKind
@@ -127,6 +133,7 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_ar
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_demo_server
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_demo_server_hint
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_github_star_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_ledger_server_url
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_live_demo
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_live_demo_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_paired
@@ -182,30 +189,31 @@ fun SettingsScreen(
     // Hoisted above the pages, so Back from a category finds the first page where it was left.
     val homeState = rememberLazyListState()
     BoxWithConstraints(modifier) {
-        val wide = maxWidth >= ListDetailMinWidth
+        // 阅读页 de tres columnas: from 1100 dp the index, the sheet and the margin stay apart;
+        // between 600 and 1099 the index becomes a wrapping chip row above the sheet.
+        val threeColumn = maxWidth >= ReadingPageMinWidth
+        val medium = maxWidth >= ListDetailMinWidth
         // The large screen options only do something where the app can show the chat beside the list.
         val wideWindow = isWideWindow()
-        val home: @Composable (selected: SettingsArea?, onBack: () -> Unit, homeModifier: Modifier) -> Unit = { selected, onBack, homeModifier ->
-            SettingsHome(state, onEvent, preview, areas, screen, demo, onOpenLiveDemo, homeState, selected, onBack, homeModifier)
-        }
-        if (list && wide) {
-            // Categories on the left, the open one (or the first) on the right; Back leaves Settings.
-            val shown = state.area ?: areas.first()
-            val paneWidth = (maxWidth * 0.4f).coerceIn(ListPaneMinWidth, ListPaneMaxWidth)
-            Row(Modifier.fillMaxSize()) {
-                home(shown, { onEvent(SettingsEvent.Leave) }, Modifier.width(paneWidth).fillMaxHeight())
-                VerticalDivider(color = OcTheme.colors.borderBase)
-                CategoryScreen(shown, state, onEvent, showBack = false, wide = wideWindow, screen = screen, demo = demo, modifier = Modifier.weight(1f))
-            }
-        } else {
-            OcBackHandler(enabled = state.area != null) { onEvent(SettingsEvent.CloseArea) }
-            AnimatedContent(targetState = state.area, label = "settings_area") { area ->
-                when {
-                    area == null -> home(null, { onEvent(SettingsEvent.Back) }, Modifier)
-                    // Servers and about have no preview: both styles show their page.
-                    !list && SettingsPart.of(area).isNotEmpty() -> AreaScreen(state, onEvent, preview, screen)
-                    else -> CategoryScreen(area, state, onEvent, showBack = true, wide = wideWindow, screen = screen, demo = demo)
-                }
+        OcBackHandler(enabled = state.area != null) { onEvent(SettingsEvent.CloseArea) }
+        AnimatedContent(targetState = state.area, label = "settings_area") { area ->
+            when {
+                area == null -> SettingsHome(
+                    state = state,
+                    onEvent = onEvent,
+                    preview = preview,
+                    areas = areas,
+                    screen = screen,
+                    demo = demo,
+                    onOpenLiveDemo = onOpenLiveDemo,
+                    listState = homeState,
+                    showIndexChips = medium && !threeColumn,
+                    onBack = { onEvent(SettingsEvent.Back) },
+                    modifier = Modifier,
+                )
+                // Servers and about have no preview: both styles show their page.
+                !list && SettingsPart.of(area).isNotEmpty() -> AreaScreen(state, onEvent, preview, screen)
+                else -> CategoryScreen(area, state, onEvent, showBack = true, wide = wideWindow, screen = screen, demo = demo)
             }
         }
     }
@@ -244,12 +252,11 @@ fun SettingsScreen(
     }
 }
 
-/** From this width the List style shows the categories beside the open one, like the session list beside the chat. */
-private val ListDetailMinWidth = 600.dp
+/** From this width the reading page keeps its index column and its margin ledger. */
+private val ReadingPageMinWidth = 1100.dp
 
-/** Bounds of the width of the categories beside the open one, which gets the rest. */
-private val ListPaneMinWidth = 280.dp
-private val ListPaneMaxWidth = 360.dp
+/** The chip row stands in for the index column from this width up. */
+private val ListDetailMinWidth = 600.dp
 
 /** Matches the width at which the app shows the chat beside the session list. */
 private val SplitViewMinWidth = 600.dp
@@ -259,10 +266,10 @@ private val SplitViewMinWidth = 600.dp
 internal fun isWideWindow(): Boolean = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() } >= SplitViewMinWidth
 
 /**
- * The first screen of Settings, in the style the user picked at its top, with a search for any
- * category or option under it: in the List style one row per category with its current values;
- * in the Preview style the categories with a live miniature of their preview, then servers,
- * usage, reset and versions. Both offer the live demo where there is one.
+ * The first screen of Settings as a 阅读页: the real categories in the side index (a wrapping
+ * chip row between 600 and 1099 dp), the index rows and search in the sheet, and the app and
+ * server facts in the margin ledger. The List/Preview choice stays as the sheet's density
+ * control, and the search, servers, usage, reset and about rows keep their places.
  */
 @Composable
 private fun SettingsHome(
@@ -274,13 +281,15 @@ private fun SettingsHome(
     demo: Boolean,
     onOpenLiveDemo: (() -> Unit)?,
     listState: LazyListState,
-    /** The category open beside the list on wide windows. */
-    selected: SettingsArea?,
+    /** Between 600 and 1099 dp: the index is a wrapping chip row above the sheet. */
+    showIndexChips: Boolean,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val list = state.settings.settingsStyle == SettingsStyle.List
     val c = OcTheme.colors
+    val previewed = areas.filter { SettingsPart.of(it).isNotEmpty() }
+    val results = searchResults(state.query, areas, screen)
     Scaffold(
         modifier = modifier,
         containerColor = androidx.compose.ui.graphics.Color.Transparent,
@@ -299,63 +308,149 @@ private fun SettingsHome(
             )
         },
     ) { padding ->
-        BoxWithConstraints(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
-            val width = minOf(maxWidth, 840.dp)
-            val previewed = areas.filter { SettingsPart.of(it).isNotEmpty() }
-            val results = searchResults(state.query, areas, screen)
-            LazyColumn(
-                state = listState,
-                // Opaque paper column: the prose never reads over the backdrop contours.
-                modifier = Modifier.widthIn(max = if (list) 640.dp else 840.dp).fillMaxSize()
-                    .background(ReEndTheme.colors.background)
-                    .testTag("settings_list"),
-                contentPadding = PaddingValues(
-                    start = OcSpacing.gutter,
-                    end = OcSpacing.gutter,
-                    top = OcSpacing.lg,
-                    bottom = OcSpacing.xxl + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
-                ),
-                verticalArrangement = Arrangement.spacedBy(OcSpacing.sm),
-            ) {
-                item(key = "style") { StylePicker(state.settings.settingsStyle, onEvent, onOpenLiveDemo) }
-                item(key = "search") {
-                    ReEndSearchField(
-                        value = state.query,
-                        onValueChange = { onEvent(SettingsEvent.QueryChanged(it)) },
-                        hint = stringResource(Res.string.settings_search),
-                        modifier = Modifier.padding(bottom = OcSpacing.sm).testTag("settings_search_field"),
-                    )
-                }
-                if (results != null) {
-                    if (results.isEmpty()) {
-                        item(key = "no_results") {
-                            Text(
-                                stringResource(Res.string.settings_search_empty),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = c.textMuted,
-                                modifier = Modifier.padding(OcSpacing.lg),
-                            )
+        ReEndReadingPage(
+            modifier = Modifier.fillMaxSize().padding(padding),
+            sideIndex = { SettingsIndex(areas, state, onEvent) },
+            margin = { SettingsLedger(state) },
+            sheet = {
+                LazyColumn(
+                    state = listState,
+                    // Opaque paper sheet: the prose never reads over the backdrop contours.
+                    modifier = Modifier.fillMaxSize()
+                        .background(ReEndTheme.colors.background)
+                        .testTag("settings_list"),
+                    contentPadding = PaddingValues(
+                        start = OcSpacing.gutter,
+                        end = OcSpacing.gutter,
+                        top = OcSpacing.lg,
+                        bottom = OcSpacing.xxl + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
+                    ),
+                    verticalArrangement = Arrangement.spacedBy(OcSpacing.sm),
+                ) {
+                    if (showIndexChips) {
+                        item(key = "index_chips") {
+                            SettingsIndexChips(areas, state, onEvent, Modifier.padding(bottom = OcSpacing.sm))
                         }
-                    } else {
-                        item(key = "results") { SearchResults(results, list, onEvent) }
                     }
-                    return@LazyColumn
+                    item(key = "style") { StylePicker(state.settings.settingsStyle, onEvent, onOpenLiveDemo) }
+                    item(key = "search") {
+                        ReEndSearchField(
+                            value = state.query,
+                            onValueChange = { onEvent(SettingsEvent.QueryChanged(it)) },
+                            hint = stringResource(Res.string.settings_search),
+                            modifier = Modifier.padding(bottom = OcSpacing.sm).testTag("settings_search_field"),
+                        )
+                    }
+                    if (results != null) {
+                        if (results.isEmpty()) {
+                            item(key = "no_results") {
+                                Text(
+                                    stringResource(Res.string.settings_search_empty),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = c.textMuted,
+                                    modifier = Modifier.padding(OcSpacing.lg),
+                                )
+                            }
+                        } else {
+                            item(key = "results") { SearchResults(results, list, onEvent) }
+                        }
+                        return@LazyColumn
+                    }
+                    if (list) {
+                        categoryRows(areas, state, onEvent, demo, state.area)
+                        return@LazyColumn
+                    }
+                    item(key = "areas_title") { IndexEyebrow(stringResource(Res.string.settings_areas)) }
+                    previewed.forEach { area ->
+                        item(key = "areas_${area.name}") { AreaIndexEntry(area, state, preview, onEvent) }
+                    }
+                    item(key = "servers") { ServersSection(state, onEvent, demo) }
+                    if (state.activeServerId != null) item(key = "usage") { UsageSection(onEvent) }
+                    item(key = "reset") { ResetSection(onEvent) }
+                    item(key = "about") { AboutSection(state, onEvent, showUpdateNotice = false) }
                 }
-                if (list) {
-                    categoryRows(areas, state, onEvent, demo, selected)
-                    return@LazyColumn
-                }
-                item(key = "areas_title") { IndexEyebrow(stringResource(Res.string.settings_areas)) }
-                previewed.forEach { area ->
-                    item(key = "areas_${area.name}") { AreaIndexEntry(area, state, preview, onEvent) }
-                }
-                item(key = "servers") { ServersSection(state, onEvent, demo) }
-                if (state.activeServerId != null) item(key = "usage") { UsageSection(onEvent) }
-                item(key = "reset") { ResetSection(onEvent) }
-                item(key = "about") { AboutSection(state, onEvent, showUpdateNotice = false) }
-            }
+            },
+        )
+    }
+}
+
+/** One real entry of the settings index: a category or the Usage screen, with a count when known. */
+private data class SettingsIndexItem(
+    val id: String,
+    val label: String,
+    val count: String?,
+    /** Null opens the Usage screen. */
+    val area: SettingsArea?,
+)
+
+/** The index items of this device, in page order: servers, usage under them, then the app. */
+@Composable
+private fun settingsIndexItems(areas: List<SettingsArea>, state: SettingsState): List<SettingsIndexItem> = buildList {
+    areas.forEach { area ->
+        val count = if (area == SettingsArea.Servers) state.servers.size.takeIf { it > 0 }?.toString() else null
+        add(SettingsIndexItem(area.name, area.label(), count, area))
+        if (area == SettingsArea.Servers && state.activeServerId != null) {
+            add(SettingsIndexItem("usage", stringResource(Res.string.settings_usage), null, null))
         }
     }
+}
+
+/** The wide reading page's index column: real categories, with the open one marked. */
+@Composable
+private fun SettingsIndex(areas: List<SettingsArea>, state: SettingsState, onEvent: (SettingsEvent) -> Unit) {
+    val items = settingsIndexItems(areas, state)
+    ReEndSideIndex(
+        entries = items.map { ReEndIndexEntry(it.id, it.label, it.count) },
+        selectedId = state.area?.name.orEmpty(),
+        onSelect = { entry ->
+            val item = items.firstOrNull { it.id == entry.id } ?: return@ReEndSideIndex
+            if (item.area == null) onEvent(SettingsEvent.OpenUsage) else onEvent(SettingsEvent.OpenArea(item.area))
+        },
+        title = "Index",
+    )
+}
+
+/** Between 600 and 1099 dp the index wraps above the sheet; every chip opens its category. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SettingsIndexChips(
+    areas: List<SettingsArea>,
+    state: SettingsState,
+    onEvent: (SettingsEvent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val items = settingsIndexItems(areas, state)
+    FlowRow(
+        modifier = modifier.fillMaxWidth().testTag("settings_index_chips"),
+        horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs),
+        verticalArrangement = Arrangement.spacedBy(OcSpacing.xs),
+    ) {
+        items.forEach { item ->
+            ReEndFilterChip(
+                label = item.label,
+                count = item.count?.toIntOrNull(),
+                selected = state.area?.name == item.id,
+                onClick = { if (item.area == null) onEvent(SettingsEvent.OpenUsage) else onEvent(SettingsEvent.OpenArea(item.area)) },
+            )
+        }
+    }
+}
+
+/** The margin ledger: app and server facts that are already on this device; nothing invented. */
+@Composable
+private fun SettingsLedger(state: SettingsState) {
+    val appLabel = stringResource(Res.string.settings_app_version)
+    val serverVersionLabel = stringResource(Res.string.settings_server_version)
+    val serverUrlLabel = stringResource(Res.string.settings_ledger_server_url)
+    val serversLabel = stringResource(Res.string.settings_servers)
+    val active = state.servers.firstOrNull { it.id == state.activeServerId }
+    val entries = buildList {
+        if (state.appVersion.isNotEmpty()) add(ReEndLedgerEntry(appLabel, state.appVersion))
+        state.serverVersion?.takeIf { it.isNotEmpty() }?.let { add(ReEndLedgerEntry(serverVersionLabel, it)) }
+        active?.baseUrl?.takeIf { it.isNotEmpty() }?.let { add(ReEndLedgerEntry(serverUrlLabel, it)) }
+        if (state.servers.isNotEmpty()) add(ReEndLedgerEntry(serversLabel, state.servers.size.toString()))
+    }
+    if (entries.isNotEmpty()) ReEndLedger(title = "LEDGER", entries = entries)
 }
 
 /** The width of the compact preview strip of an index row. */
@@ -510,32 +605,33 @@ internal fun Section(title: String?, content: @Composable () -> Unit) {
 }
 
 @Composable
-internal fun ServersSection(state: SettingsState, onEvent: (SettingsEvent) -> Unit, demo: Boolean, titled: Boolean = true) {
+internal fun ServersSection(state: SettingsState, onEvent: (SettingsEvent) -> Unit, demo: Boolean) {
     val c = OcTheme.colors
-    Section(if (titled) stringResource(Res.string.settings_servers) else null) {
-        OcCard {
-            if (demo) {
-                OcListRow(
-                    title = stringResource(Res.string.settings_demo_server),
-                    subtitle = stringResource(Res.string.settings_demo_server_hint),
-                    leading = { Icon(Icons.Outlined.Science, null, tint = c.iconMuted, modifier = Modifier.size(20.dp)) },
-                    modifier = Modifier.testTag("settings_demo_server"),
-                )
-                OcDivider()
-            } else {
-                state.servers.forEach { server ->
-                    ServerRow(server, active = server.id == state.activeServerId, onEvent = onEvent)
-                    OcDivider()
-                }
-            }
+    ReEndTacticalPanel(
+        title = stringResource(Res.string.settings_servers),
+        modifier = Modifier.fillMaxWidth().padding(bottom = OcSpacing.lg),
+    ) {
+        if (demo) {
             OcListRow(
-                title = stringResource(Res.string.settings_add_server),
-                titleColor = c.textAccent,
-                onClick = { onEvent(SettingsEvent.AddServer) },
-                leading = { Icon(Icons.Outlined.Add, null, tint = c.textAccent, modifier = Modifier.size(20.dp)) },
-                modifier = Modifier.testTag("settings_add_server_button"),
+                title = stringResource(Res.string.settings_demo_server),
+                subtitle = stringResource(Res.string.settings_demo_server_hint),
+                leading = { Icon(Icons.Outlined.Science, null, tint = c.iconMuted, modifier = Modifier.size(20.dp)) },
+                modifier = Modifier.testTag("settings_demo_server"),
             )
+            OcDivider()
+        } else {
+            state.servers.forEach { server ->
+                ServerRow(server, active = server.id == state.activeServerId, onEvent = onEvent)
+                OcDivider()
+            }
         }
+        OcListRow(
+            title = stringResource(Res.string.settings_add_server),
+            titleColor = c.textAccent,
+            onClick = { onEvent(SettingsEvent.AddServer) },
+            leading = { Icon(Icons.Outlined.Add, null, tint = c.textAccent, modifier = Modifier.size(20.dp)) },
+            modifier = Modifier.testTag("settings_add_server_button"),
+        )
     }
 }
 
@@ -587,17 +683,18 @@ private fun ServerRow(server: ServerProfile, active: Boolean, onEvent: (Settings
 
 @Composable
 internal fun UsageSection(onEvent: (SettingsEvent) -> Unit) {
-    Section(stringResource(Res.string.usage_title)) {
-        OcCard {
-            OcListRow(
-                title = stringResource(Res.string.settings_usage),
-                subtitle = stringResource(Res.string.settings_usage_sub),
-                onClick = { onEvent(SettingsEvent.OpenUsage) },
-                leading = { Icon(Icons.Outlined.QueryStats, contentDescription = null, tint = OcTheme.colors.iconMuted) },
-                trailing = { Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, tint = OcTheme.colors.iconMuted) },
-                modifier = Modifier.testTag("settings_usage_row"),
-            )
-        }
+    ReEndTacticalPanel(
+        title = stringResource(Res.string.usage_title),
+        modifier = Modifier.fillMaxWidth().padding(bottom = OcSpacing.lg),
+    ) {
+        OcListRow(
+            title = stringResource(Res.string.settings_usage),
+            subtitle = stringResource(Res.string.settings_usage_sub),
+            onClick = { onEvent(SettingsEvent.OpenUsage) },
+            leading = { Icon(Icons.Outlined.QueryStats, contentDescription = null, tint = OcTheme.colors.iconMuted) },
+            trailing = { Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, tint = OcTheme.colors.iconMuted) },
+            modifier = Modifier.testTag("settings_usage_row"),
+        )
     }
 }
 
@@ -632,8 +729,11 @@ internal fun ResetSection(onEvent: (SettingsEvent) -> Unit) {
 @Composable
 internal fun AboutSection(state: SettingsState, onEvent: (SettingsEvent) -> Unit, showUpdateNotice: Boolean) {
     val c = OcTheme.colors
-    Section(stringResource(Res.string.settings_about)) {
-        OcCard {
+    ReEndTacticalPanel(
+        title = stringResource(Res.string.settings_about),
+        modifier = Modifier.fillMaxWidth().padding(bottom = OcSpacing.lg),
+    ) {
+        Column {
             AboutRow(stringResource(Res.string.settings_app_version), state.appVersion)
             OcDivider()
             OcListRow(

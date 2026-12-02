@@ -3,6 +3,7 @@ package io.github.beppe2880.opencodemobile.feature.settings.usage
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -19,7 +20,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.QueryStats
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -30,7 +30,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
@@ -38,8 +40,17 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.selios.reend.components.core.ReEndCountUpText
 import com.selios.reend.components.data.ReEndStat
+import com.selios.reend.components.field.ReEndEyebrow
+import com.selios.reend.components.field.ReEndLedger
+import com.selios.reend.components.field.ReEndLedgerEntry
 import com.selios.reend.components.field.ReEndNotice
+import com.selios.reend.components.field.ReEndPageHeader
+import com.selios.reend.components.field.ReEndTabBar
+import com.selios.reend.components.field.ReEndTabSpec
+import com.selios.reend.components.field.ReEndWorkBoard
 import com.selios.reend.components.signature.ReEndTacticalPanel
+import com.selios.reend.foundation.theme.ReEndEasing
+import com.selios.reend.foundation.theme.ReEndFieldMotion
 import com.selios.reend.foundation.theme.ReEndTheme
 import com.selios.reend.foundation.theme.saira
 import io.github.beppe2880.opencodemobile.core.domain.DailyActivity
@@ -49,23 +60,18 @@ import io.github.beppe2880.opencodemobile.core.domain.TokenUsage
 import io.github.beppe2880.opencodemobile.core.domain.UsageStats
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButtonVariant
-import io.github.beppe2880.opencodemobile.core.ui.components.OcCard
 import io.github.beppe2880.opencodemobile.core.ui.components.OcEmptyState
-import io.github.beppe2880.opencodemobile.core.ui.components.OcIconButton
-import io.github.beppe2880.opencodemobile.core.ui.components.OcSegment
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSkeleton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSpinner
-import io.github.beppe2880.opencodemobile.core.ui.components.OcTopBar
-import io.github.beppe2880.opencodemobile.core.ui.resources.oc_back
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_retry
 import io.github.beppe2880.opencodemobile.core.ui.text.formatCost
+import io.github.beppe2880.opencodemobile.core.ui.text.formatDecimal
 import io.github.beppe2880.opencodemobile.core.ui.text.formatInteger
 import io.github.beppe2880.opencodemobile.core.ui.text.formatMediumDate
 import io.github.beppe2880.opencodemobile.core.ui.text.formatTokens
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
-import io.github.beppe2880.opencodemobile.feature.settings.customize.FieldSegmentedControl
 import io.github.beppe2880.opencodemobile.feature.settings.resources.Res
 import io.github.beppe2880.opencodemobile.feature.settings.resources.usage_active_days
 import io.github.beppe2880.opencodemobile.feature.settings.resources.usage_activity
@@ -94,81 +100,70 @@ import io.github.beppe2880.opencodemobile.core.ui.resources.Res as UiRes
 
 @Composable
 fun UsageScreen(state: UsageState, onEvent: (UsageEvent) -> Unit, modifier: Modifier = Modifier) {
-    val c = OcTheme.colors
     Scaffold(
-        modifier = modifier,
+        modifier = modifier.testTag("usage_page"),
         containerColor = androidx.compose.ui.graphics.Color.Transparent,
         contentWindowInsets = WindowInsets(0),
-        topBar = {
-            OcTopBar(
-                title = stringResource(Res.string.usage_title),
-                leading = {
-                    OcIconButton(
-                        icon = Icons.AutoMirrored.Outlined.ArrowBack,
-                        contentDescription = stringResource(UiRes.string.oc_back),
-                        onClick = { onEvent(UsageEvent.Back) },
-                        modifier = Modifier.testTag("usage_back_button"),
-                    )
-                },
-                actions = { if (state.loading && state.stats != null) OcSpinner(Modifier.padding(end = OcSpacing.lg)) },
-            )
-        },
     ) { padding ->
-        Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
-            LazyColumn(
-                modifier = Modifier.widthIn(max = 640.dp).fillMaxSize().testTag("usage_list"),
-                contentPadding = PaddingValues(
-                    start = OcSpacing.gutter,
-                    end = OcSpacing.gutter,
-                    top = OcSpacing.lg,
-                    bottom = OcSpacing.xxl + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
-                ),
-                verticalArrangement = Arrangement.spacedBy(OcSpacing.md),
-            ) {
-                item(key = "period") {
-                    FieldSegmentedControl(
-                        segments = listOf(
-                            OcSegment(UsagePeriod.Today, stringResource(Res.string.usage_today), "usage_period_today"),
-                            OcSegment(UsagePeriod.Week, stringResource(Res.string.usage_week), "usage_period_week"),
-                            OcSegment(UsagePeriod.Month, stringResource(Res.string.usage_month), "usage_period_month"),
-                        ),
-                        selected = state.period,
-                        onSelect = { onEvent(UsageEvent.SelectPeriod(it)) },
-                    )
-                }
-                val stats = state.stats
-                when {
-                    stats == null && state.error != null -> item(key = "error") {
-                        // A yellow flag, not a red state: the error is a notice with a retry.
-                        Column(verticalArrangement = Arrangement.spacedBy(OcSpacing.sm)) {
-                            ReEndNotice(
-                                text = stringResource(Res.string.usage_error),
-                                modifier = Modifier.fillMaxWidth().testTag("usage_error"),
-                            )
-                            Text(state.error.resolve(), style = MaterialTheme.typography.bodySmall, color = c.textMuted)
-                            OcButton(
-                                text = stringResource(UiRes.string.oc_retry),
-                                onClick = { onEvent(UsageEvent.Retry) },
-                                variant = OcButtonVariant.Secondary,
-                                modifier = Modifier.testTag("usage_retry_button"),
+        Column(Modifier.fillMaxSize().padding(padding)) {
+            ReEndPageHeader(
+                eyebrow = "Usage",
+                title = stringResource(Res.string.usage_title),
+                fields = periodFields(state),
+                back = { onEvent(UsageEvent.Back) },
+                backTestTag = "usage_back_button",
+                actions = {
+                    if (state.loading && state.stats != null) OcSpinner(Modifier.padding(end = OcSpacing.lg))
+                },
+                modifier = Modifier.testTag("usage_header"),
+            )
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                LazyColumn(
+                    modifier = Modifier.widthIn(max = 1100.dp).fillMaxSize().testTag("usage_list"),
+                    contentPadding = PaddingValues(
+                        start = OcSpacing.gutter,
+                        end = OcSpacing.gutter,
+                        top = OcSpacing.md,
+                        bottom = OcSpacing.xxl + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
+                    ),
+                    verticalArrangement = Arrangement.spacedBy(OcSpacing.md),
+                ) {
+                    item(key = "period") {
+                        PeriodSegments(state.period, onSelect = { onEvent(UsageEvent.SelectPeriod(it)) })
+                    }
+                    val stats = state.stats
+                    when {
+                        stats == null && state.error != null -> item(key = "error") {
+                            // A yellow flag, not a red state: the error is a notice with a retry.
+                            Column(verticalArrangement = Arrangement.spacedBy(OcSpacing.sm)) {
+                                ReEndNotice(
+                                    text = stringResource(Res.string.usage_error),
+                                    modifier = Modifier.fillMaxWidth().testTag("usage_error"),
+                                )
+                                Text(state.error.resolve(), style = MaterialTheme.typography.bodySmall, color = OcTheme.colors.textMuted)
+                                OcButton(
+                                    text = stringResource(UiRes.string.oc_retry),
+                                    onClick = { onEvent(UsageEvent.Retry) },
+                                    variant = OcButtonVariant.Secondary,
+                                    modifier = Modifier.testTag("usage_retry_button"),
+                                )
+                            }
+                        }
+                        stats == null -> items(3, key = { "skeleton$it" }) {
+                            OcSkeleton(Modifier.fillMaxWidth().height(96.dp), RoundedCornerShape(OcRadius.lg))
+                        }
+                        stats.steps == 0L -> item(key = "empty") {
+                            OcEmptyState(
+                                icon = Icons.Outlined.QueryStats,
+                                title = stringResource(Res.string.usage_empty),
+                                message = stringResource(Res.string.usage_empty_message),
+                                modifier = Modifier.testTag("usage_empty"),
                             )
                         }
-                    }
-                    stats == null -> items(3, key = { "skeleton$it" }) {
-                        OcSkeleton(Modifier.fillMaxWidth().height(96.dp), RoundedCornerShape(OcRadius.lg))
-                    }
-                    stats.steps == 0L -> item(key = "empty") {
-                        OcEmptyState(
-                            icon = Icons.Outlined.QueryStats,
-                            title = stringResource(Res.string.usage_empty),
-                            message = stringResource(Res.string.usage_empty_message),
-                            modifier = Modifier.testTag("usage_empty"),
-                        )
-                    }
-                    else -> {
-                        item(key = "summary") { Summary(stats) }
-                        if (state.period != UsagePeriod.Today) item(key = "activity") { Activity(stats.activity, state.period) }
-                        item(key = "models") { Models(stats, state.modelNames) }
+                        else -> {
+                            item(key = "work") { WorkBoards(stats, state.period, state.modelNames) }
+                            item(key = "summary") { Summary(stats) }
+                        }
                     }
                 }
             }
@@ -176,113 +171,138 @@ fun UsageScreen(state: UsageState, onEvent: (UsageEvent) -> Unit, modifier: Modi
     }
 }
 
+/** The period as the console's segment control; the current segment carries the signal fill. */
+@Composable
+private fun PeriodSegments(selected: UsagePeriod, onSelect: (UsagePeriod) -> Unit) {
+    ReEndTabBar(
+        items = listOf(
+            ReEndTabSpec(UsagePeriod.Today.name, "01", stringResource(Res.string.usage_today)),
+            ReEndTabSpec(UsagePeriod.Week.name, "07", stringResource(Res.string.usage_week)),
+            ReEndTabSpec(UsagePeriod.Month.name, "30", stringResource(Res.string.usage_month)),
+        ),
+        selectedId = selected.name,
+        onSelect = { onSelect(UsagePeriod.valueOf(it.id)) },
+        modifier = Modifier.fillMaxWidth().testTag("usage_period"),
+    )
+}
+
+/** Period name, then the real span of the days the server reported. */
+@Composable
+private fun periodFields(state: UsageState): List<String> {
+    val name = stringResource(
+        when (state.period) {
+            UsagePeriod.Today -> Res.string.usage_today
+            UsagePeriod.Week -> Res.string.usage_week
+            UsagePeriod.Month -> Res.string.usage_month
+        },
+    )
+    val days = state.stats?.activity.orEmpty()
+    val span = when {
+        days.size > 1 -> dayLabel(days.first().date, long = true) + " – " + dayLabel(days.last().date, long = true)
+        days.size == 1 -> dayLabel(days.first().date, long = true)
+        else -> null
+    }
+    return listOfNotNull(name, span)
+}
+
+/** The two console boards: the activity chart leads, the model ledger follows. */
+@Composable
+private fun WorkBoards(stats: UsageStats, period: UsagePeriod, names: Map<String, ModelName>) {
+    ReEndWorkBoard(
+        primary = { Activity(stats.activity, period) },
+        secondary = { Models(stats, names) },
+    )
+}
+
+/** Every headline figure of the period, one board each; the cost settles with a count-up. */
 @Composable
 private fun Summary(stats: UsageStats) {
-    val re = ReEndTheme.colors
-    ReEndTacticalPanel(
-        title = stringResource(Res.string.usage_title).uppercase(),
+    Column(
         modifier = Modifier.fillMaxWidth().testTag("usage_summary"),
+        verticalArrangement = Arrangement.spacedBy(OcSpacing.md),
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(OcSpacing.md)) {
-            ReEndStat(
-                value = formatCost(stats.cost).ifEmpty { "$0" },
-                label = stringResource(Res.string.usage_cost),
-                modifier = Modifier.fillMaxWidth().testTag("usage_cost"),
-                description = if (stats.activeDays > 1) {
-                    pluralStringResource(Res.plurals.usage_active_days, stats.activeDays.toInt(), stats.activeDays.toInt()) +
-                        if (stats.streak > 1) " · " + pluralStringResource(Res.plurals.usage_streak, stats.streak.toInt(), stats.streak.toInt()) else ""
-                } else {
-                    null
-                },
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm)) {
-                CountUpFigure(stringResource(Res.string.usage_prompts), stats.prompts, Modifier.weight(1f))
-                CountUpFigure(stringResource(Res.string.usage_sessions), stats.sessions, Modifier.weight(1f))
-                CountUpFigure(stringResource(Res.string.usage_steps), stats.steps, Modifier.weight(1f))
+        CostBoard(stats)
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            if (maxWidth >= 560.dp) {
+                Row(horizontalArrangement = Arrangement.spacedBy(OcSpacing.md)) {
+                    FigureBoard(stringResource(Res.string.usage_prompts), formatInteger(stats.prompts), "usage_prompts", Modifier.weight(1f))
+                    FigureBoard(stringResource(Res.string.usage_sessions), formatInteger(stats.sessions), "usage_sessions", Modifier.weight(1f))
+                    FigureBoard(stringResource(Res.string.usage_steps), formatInteger(stats.steps), "usage_steps", Modifier.weight(1f))
+                }
+            } else {
+                Column(verticalArrangement = Arrangement.spacedBy(OcSpacing.md)) {
+                    FigureBoard(stringResource(Res.string.usage_prompts), formatInteger(stats.prompts), "usage_prompts", Modifier.fillMaxWidth())
+                    FigureBoard(stringResource(Res.string.usage_sessions), formatInteger(stats.sessions), "usage_sessions", Modifier.fillMaxWidth())
+                    FigureBoard(stringResource(Res.string.usage_steps), formatInteger(stats.steps), "usage_steps", Modifier.fillMaxWidth())
+                }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm)) {
-                Figure(
-                    stringResource(Res.string.usage_input),
-                    formatTokens(stats.tokens.input + stats.tokens.cacheRead + stats.tokens.cacheWrite),
-                    Modifier.weight(1f),
-                )
-                Figure(stringResource(Res.string.usage_output), formatTokens(stats.tokens.output + stats.tokens.reasoning), Modifier.weight(1f))
-                Figure(
-                    stringResource(Res.string.usage_cached),
-                    cachedShare(stats.tokens)?.let { "$it%" } ?: "–",
-                    Modifier.weight(1f),
-                )
+        }
+        TokenLedger(stats.tokens)
+    }
+}
+
+/** One headline figure on its own board. */
+@Composable
+private fun FigureBoard(label: String, value: String, tag: String, modifier: Modifier = Modifier) {
+    ReEndStat(value = value, label = label, modifier = modifier.testTag(tag))
+}
+
+/** The cost as its own board, counting up to the real figure. */
+@Composable
+private fun CostBoard(stats: UsageStats) {
+    val re = ReEndTheme.colors
+    val decimals = if (stats.cost > 0.0 && stats.cost < 0.01) 4 else 2
+    val description = if (stats.activeDays > 1) {
+        pluralStringResource(Res.plurals.usage_active_days, stats.activeDays.toInt(), stats.activeDays.toInt()) +
+            if (stats.streak > 1) " · " + pluralStringResource(Res.plurals.usage_streak, stats.streak.toInt(), stats.streak.toInt()) else ""
+    } else {
+        null
+    }
+    ReEndTacticalPanel(
+        title = stringResource(Res.string.usage_cost),
+        modifier = Modifier.fillMaxWidth().testTag("usage_cost"),
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(OcSpacing.xs)) {
+            ReEndCountUpText(
+                to = stats.cost,
+                durationMillis = ReEndFieldMotion.SETTLE_NUMBERS,
+                easing = ReEndEasing.ease,
+                decimals = decimals,
+                format = { value -> if (stats.cost <= 0.0) "$0" else "$" + formatDecimal(value, decimals) },
+                style = TextStyle(
+                    fontFamily = saira(800, 112f),
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 40.sp,
+                    lineHeight = 40.sp * 0.9f,
+                    fontFeatureSettings = "tnum",
+                ),
+                color = re.textPrimary,
+            )
+            if (description != null) {
+                ReEndEyebrow(description)
             }
         }
     }
+}
+
+/** Input, output and cache figures on the ledger rows of the console. */
+@Composable
+private fun TokenLedger(tokens: TokenUsage) {
+    ReEndLedger(
+        title = "Tokens",
+        entries = listOfNotNull(
+            ReEndLedgerEntry(stringResource(Res.string.usage_input), formatTokens(tokens.input + tokens.cacheRead + tokens.cacheWrite)),
+            ReEndLedgerEntry(stringResource(Res.string.usage_output), formatTokens(tokens.output + tokens.reasoning)),
+            ReEndLedgerEntry(stringResource(Res.string.usage_cached), cachedShare(tokens)?.let { "$it%" } ?: "–"),
+        ),
+        modifier = Modifier.testTag("usage_tokens"),
+    )
 }
 
 /** Share of the input read from the provider cache, which is what keeps long sessions cheap. */
 private fun cachedShare(tokens: TokenUsage): Int? {
     val input = tokens.input + tokens.cacheRead + tokens.cacheWrite
     return if (input == 0L) null else (tokens.cacheRead * 100 / input).toInt()
-}
-
-/** A big figure that counts up (gated by reduced motion inside ReEndCountUpText). */
-@Composable
-private fun CountUpFigure(label: String, value: Long, modifier: Modifier = Modifier) {
-    val re = ReEndTheme.colors
-    Column(modifier.semantics(mergeDescendants = true) {}) {
-        Text(
-            label.uppercase(),
-            style = androidx.compose.ui.text.TextStyle(
-                fontFamily = saira(600, 125f),
-                fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
-                fontSize = 11.sp,
-                letterSpacing = 0.14.em,
-            ),
-            color = re.mutedForeground,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        ReEndCountUpText(
-            to = value,
-            format = { formatInteger(it.toLong()) },
-            style = androidx.compose.ui.text.TextStyle(
-                fontFamily = saira(800, 112f),
-                fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold,
-                fontSize = 28.sp,
-                lineHeight = 28.sp,
-                fontFeatureSettings = "tnum",
-                color = re.textPrimary,
-            ),
-        )
-    }
-}
-
-@Composable
-private fun Figure(label: String, value: String, modifier: Modifier = Modifier) {
-    val re = ReEndTheme.colors
-    Column(modifier.semantics(mergeDescendants = true) {}) {
-        Text(
-            label.uppercase(),
-            style = androidx.compose.ui.text.TextStyle(
-                fontFamily = saira(600, 125f),
-                fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
-                fontSize = 11.sp,
-                letterSpacing = 0.14.em,
-            ),
-            color = re.mutedForeground,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Text(
-            value,
-            style = androidx.compose.ui.text.TextStyle(
-                fontFamily = saira(600, 112f),
-                fontSize = 15.sp,
-                lineHeight = 15.sp * 1.4f,
-                fontFeatureSettings = "tnum",
-            ),
-            color = re.textPrimary,
-            maxLines = 1,
-        )
-    }
 }
 
 /** One bar per day; the chart is announced as a sentence instead of bar by bar. */
@@ -299,7 +319,7 @@ private fun Activity(days: List<DailyActivity>, period: UsagePeriod) {
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(OcSpacing.sm)) {
             Row(
-                modifier = Modifier.fillMaxWidth().height(96.dp).semantics { contentDescription = description },
+                modifier = Modifier.fillMaxWidth().height(160.dp).semantics { contentDescription = description },
                 horizontalArrangement = Arrangement.spacedBy(if (period == UsagePeriod.Week) OcSpacing.sm else 2.dp),
                 verticalAlignment = Alignment.Bottom,
             ) {
@@ -324,7 +344,7 @@ private fun Activity(days: List<DailyActivity>, period: UsagePeriod) {
                             color = c.textFaint,
                             maxLines = 1,
                             modifier = Modifier.weight(1f),
-                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                            textAlign = TextAlign.Center,
                         )
                     }
                 }

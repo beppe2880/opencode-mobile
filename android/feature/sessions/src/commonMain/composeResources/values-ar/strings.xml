@@ -151,4 +151,5 @@
     <string name="sessions_browse_pick">استخدام</string>
     <string name="sessions_hud_pinned">مثبّتة · %1$d</string>
     <string name="sessions_hud_running">قيد التشغيل · %1$d</string>
+    <string name="sessions_ledger_synced">تمت المزامنة</string>
 </resources>

@@ -135,4 +135,20 @@
     <string name="approvals_auto_approve">АВТО-ОДОБРЕНИЕ (%1$d)</string>
     <string name="approvals_saved_empty">Нет сохранённых правил. Используйте ВСЕГДА в запросе, чтобы создать правило.</string>
     <string name="approvals_revoke">ОТОЗВАТЬ</string>
+
+    <!-- Console field labels shared by the forms of the command screens. -->
+    <string name="field_label_name">Имя</string>
+    <string name="field_label_title">Заголовок</string>
+    <string name="field_label_trigger">Триггер</string>
+    <string name="field_label_action">Действие</string>
+    <string name="field_label_file">Файл</string>
+    <string name="field_label_content">Содержимое</string>
+    <string name="field_label_model">Модель</string>
+    <string name="field_label_prompt">Промпт</string>
+    <string name="field_label_aspect">Пропорции</string>
+    <string name="field_label_query">Запрос</string>
+    <string name="field_label_branch">Ветка</string>
+    <string name="field_label_key">Ключ</string>
+    <string name="field_label_value">Значение</string>
+    <string name="approvals_filter_all">Все</string>
 </resources>

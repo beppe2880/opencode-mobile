@@ -136,4 +136,5 @@
     <string name="sessions_browse_pick">사용</string>
     <string name="sessions_hud_pinned">고정됨 · %1$d</string>
     <string name="sessions_hud_running">실행 중 · %1$d</string>
+    <string name="sessions_ledger_synced">동기화됨</string>
 </resources>

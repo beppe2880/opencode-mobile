@@ -7,11 +7,14 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBars
@@ -21,16 +24,16 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.ContentPaste
-import androidx.compose.material.icons.outlined.ErrorOutline
-import androidx.compose.material.icons.outlined.QrCodeScanner
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Science
 import androidx.compose.material.icons.outlined.Terminal
@@ -46,9 +49,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.StrokeJoin
@@ -62,6 +67,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -69,21 +75,30 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import com.selios.reend.components.core.ReEndButton
+import com.selios.reend.components.core.ReEndButtonSize
+import com.selios.reend.components.core.ReEndButtonVariant
 import com.selios.reend.components.field.ReEndEyebrow
+import com.selios.reend.components.field.ReEndFieldRow
 import com.selios.reend.components.field.ReEndNotice
+import com.selios.reend.components.field.ReEndRecordRow
+import com.selios.reend.components.field.ReEndTicker
+import com.selios.reend.components.field.ReEndTickerItem
 import com.selios.reend.components.field.ReEndTriStrip
 import com.selios.reend.components.signature.ReEndTacticalPanel
 import com.selios.reend.foundation.theme.ReEndEasing
 import com.selios.reend.foundation.theme.ReEndFieldMotion
+import com.selios.reend.foundation.theme.ReEndTheme
+import com.selios.reend.foundation.theme.ReEndTopographicBackground
 import com.selios.reend.foundation.theme.reEndHatch
 import com.selios.reend.foundation.theme.saira
 import io.github.beppe2880.opencodemobile.core.domain.ServerProfile
-import io.github.beppe2880.opencodemobile.core.ui.components.OcBadge
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButtonVariant
 import io.github.beppe2880.opencodemobile.core.ui.components.OcCard
@@ -92,7 +107,6 @@ import io.github.beppe2880.opencodemobile.core.ui.components.OcIconButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcListRow
 import io.github.beppe2880.opencodemobile.core.ui.components.OcLogo
 import io.github.beppe2880.opencodemobile.core.ui.components.OcPasswordField
-import io.github.beppe2880.opencodemobile.core.ui.components.OcProjectAvatar
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSegment
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSegmentedControl
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSpinner
@@ -131,8 +145,14 @@ import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_try_
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_url_label
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_url_placeholder
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_warning_public_http
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import io.github.beppe2880.opencodemobile.core.ui.resources.Res as UiRes
+
+/** Width from which the page breaks into the two-column showcase. */
+private val ShowcaseBreakpoint = 900.dp
+
+private val FrameShape = CutCornerShape(topStart = 52.dp, bottomEnd = 52.dp)
 
 @Composable
 fun ConnectScreen(
@@ -147,7 +167,9 @@ fun ConnectScreen(
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     secretFocusRequester: FocusRequester = remember { FocusRequester() },
 ) {
-    val c = OcTheme.colors
+    val urlFocusRequester = remember { FocusRequester() }
+    val manualBoard = remember { BringIntoViewRequester() }
+    val scope = rememberCoroutineScope()
     Scaffold(
         modifier = modifier,
         containerColor = androidx.compose.ui.graphics.Color.Transparent,
@@ -161,43 +183,117 @@ fun ConnectScreen(
                 .windowInsetsPadding(WindowInsets.statusBars),
             contentAlignment = Alignment.TopCenter,
         ) {
-            Column(
-                modifier = Modifier
-                    .widthIn(max = 560.dp)
-                    .fillMaxSize()
-                    .imePadding()
-                    .verticalScroll(rememberScrollState())
-                    .windowInsetsPadding(WindowInsets.navigationBars)
-                    .padding(horizontal = OcSpacing.xl, vertical = OcSpacing.lg),
-                verticalArrangement = Arrangement.spacedBy(OcSpacing.lg),
-            ) {
-                if (showBack) {
-                    OcIconButton(
-                        icon = Icons.AutoMirrored.Outlined.ArrowBack,
-                        contentDescription = stringResource(UiRes.string.oc_back),
-                        onClick = onBack,
-                        modifier = Modifier.padding(start = 0.dp).testTag("connect_back_button"),
+            BoxWithConstraints(Modifier.fillMaxSize()) {
+                val wide = maxWidth >= ShowcaseBreakpoint
+                val fields = connectFields(state.url)
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .widthIn(max = 1200.dp)
+                        .align(Alignment.TopCenter)
+                        .imePadding()
+                        .verticalScroll(rememberScrollState())
+                        .windowInsetsPadding(WindowInsets.navigationBars)
+                        .padding(horizontal = OcSpacing.xl, vertical = OcSpacing.lg),
+                    verticalArrangement = Arrangement.spacedBy(OcSpacing.lg),
+                ) {
+                    if (showBack) {
+                        OcIconButton(
+                            icon = Icons.AutoMirrored.Outlined.ArrowBack,
+                            contentDescription = stringResource(UiRes.string.oc_back),
+                            onClick = onBack,
+                            modifier = Modifier.padding(start = 0.dp).testTag("connect_back_button"),
+                        )
+                    }
+                    banner()
+                    ReEndTriStrip()
+                    if (wide) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(OcSpacing.xl),
+                            verticalAlignment = Alignment.Top,
+                        ) {
+                            Hero(
+                                addMode = showBack,
+                                fields = fields,
+                                busy = state.busy,
+                                onConnect = {
+                                    if (state.canSubmit) {
+                                        onEvent(ConnectEvent.Submit)
+                                    } else {
+                                        scope.launch {
+                                            manualBoard.bringIntoView()
+                                            runCatching {
+                                                if (state.url.isBlank()) urlFocusRequester.requestFocus() else secretFocusRequester.requestFocus()
+                                            }
+                                        }
+                                    }
+                                },
+                                onScan = { onEvent(ConnectEvent.OpenScanner) },
+                                onPaste = onPaste,
+                                modifier = Modifier.weight(1.4f),
+                            )
+                            SignalFrame(state = state, modifier = Modifier.weight(1f).height(320.dp))
+                        }
+                    } else {
+                        Hero(
+                            addMode = showBack,
+                            fields = fields,
+                            busy = state.busy,
+                            onConnect = {
+                                if (state.canSubmit) {
+                                    onEvent(ConnectEvent.Submit)
+                                } else {
+                                    scope.launch {
+                                        manualBoard.bringIntoView()
+                                        runCatching {
+                                            if (state.url.isBlank()) urlFocusRequester.requestFocus() else secretFocusRequester.requestFocus()
+                                        }
+                                    }
+                                }
+                            },
+                            onScan = { onEvent(ConnectEvent.OpenScanner) },
+                            onPaste = onPaste,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        SignalFrame(state = state, modifier = Modifier.fillMaxWidth().height(288.dp))
+                    }
+                    if (state.discovering || state.newDiscovered.isNotEmpty()) {
+                        DiscoveredServers(
+                            urls = state.newDiscovered,
+                            discovering = state.discovering,
+                            enabled = !state.busy,
+                            onSelect = { onEvent(ConnectEvent.UseDiscovered(it)) },
+                            onRescan = { onEvent(ConnectEvent.Rediscover) },
+                        )
+                    }
+                    PairHint()
+                    ManualSection(
+                        state = state,
+                        onEvent = onEvent,
+                        urlFocusRequester = urlFocusRequester,
+                        secretFocusRequester = secretFocusRequester,
+                        modifier = Modifier.bringIntoViewRequester(manualBoard),
                     )
+                    if (state.servers.isNotEmpty()) {
+                        SavedServersIndex(state.servers, state.activeServerId, onSelect = { onEvent(ConnectEvent.SelectServer(it)) })
+                    }
+                    if (wide && state.servers.isNotEmpty()) {
+                        val numbered = state.servers.withIndex()
+                            .associate { (index, server) -> (index + 1).toString().padStart(2, '0') to server }
+                            .toList()
+                        ReEndTicker(
+                            items = numbered.takeLast(3).map { (number, server) ->
+                                ReEndTickerItem(number = number, label = hostOf(server.baseUrl))
+                            },
+                            onClick = { item ->
+                                numbered.firstOrNull { (number, _) -> number == item.number }?.second
+                                    ?.let { onEvent(ConnectEvent.SelectServer(it.id)) }
+                            },
+                        )
+                    }
+                    if (onTryDemo != null) TryDemo(onClick = onTryDemo, enabled = true)
                 }
-                banner()
-                ReEndTriStrip()
-                Hero(addMode = showBack)
-                if (state.discovering || state.newDiscovered.isNotEmpty()) {
-                    DiscoveredServers(
-                        urls = state.newDiscovered,
-                        discovering = state.discovering,
-                        enabled = !state.busy,
-                        onSelect = { onEvent(ConnectEvent.UseDiscovered(it)) },
-                        onRescan = { onEvent(ConnectEvent.Rediscover) },
-                    )
-                }
-                QuickActions(onScan = { onEvent(ConnectEvent.OpenScanner) }, onPaste = onPaste, busy = state.busy)
-                PairHint()
-                ManualSection(state = state, onEvent = onEvent, secretFocusRequester = secretFocusRequester)
-                if (state.servers.isNotEmpty()) {
-                    SavedServers(state.servers, state.activeServerId, onSelect = { onEvent(ConnectEvent.SelectServer(it)) })
-                }
-                if (onTryDemo != null) TryDemo(onClick = onTryDemo, enabled = true)
             }
         }
         if (state.scannerOpen) {
@@ -209,40 +305,186 @@ fun ConnectScreen(
     }
 }
 
+/**
+ * The real protocol and host of the URL field, once it reads as a full address; empty while the
+ * field is blank or not yet a valid address, so the row never shows a made-up server.
+ */
+internal fun connectFields(url: String): List<String> {
+    val text = url.trim()
+    if ("://" !in text) return emptyList()
+    val scheme = text.substringBefore("://")
+    if (!scheme.equals("http", ignoreCase = true) && !scheme.equals("https", ignoreCase = true)) return emptyList()
+    val authority = text.substringAfter("://")
+        .substringBefore('/')
+        .substringBefore('?')
+        .substringBefore('#')
+        .substringAfterLast('@')
+    if (authority.isEmpty() || authority.any { it.isWhitespace() }) return emptyList()
+    return listOf(scheme.uppercase(), authority)
+}
+
+/** `192.168.1.10:4096` for the rows of the saved-servers index. */
+private fun hostOf(baseUrl: String): String = baseUrl.substringAfter("://").trimEnd('/')
+
+/** The name of the selected local server, from the URL its profile points at. */
+private fun activeHost(server: ServerProfile?): String? = server?.baseUrl?.let(::hostOf)
+
 @Composable
-private fun Hero(addMode: Boolean) {
+private fun Hero(
+    addMode: Boolean,
+    fields: List<String>,
+    busy: Boolean,
+    onConnect: () -> Unit,
+    onScan: () -> Unit,
+    onPaste: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val c = OcTheme.colors
-    val reduceMotion = com.selios.reend.foundation.theme.ReEndTheme.reduceMotion
+    val reduceMotion = ReEndTheme.reduceMotion
     Column(
-        modifier = Modifier.fillMaxWidth().padding(top = if (addMode) 0.dp else OcSpacing.xl),
+        modifier = modifier.padding(top = if (addMode) 0.dp else OcSpacing.sm),
         verticalArrangement = Arrangement.spacedBy(OcSpacing.md),
     ) {
+        if (fields.isNotEmpty()) {
+            ReEndFieldRow(fields)
+        }
         if (addMode) {
             OcLogo(size = 48.dp)
-            Text(
-                text = stringResource(Res.string.connect_add_title),
-                style = MaterialTheme.typography.headlineSmall,
-                color = c.textBase,
-                modifier = Modifier.semantics { heading() },
-            )
         } else {
-            // Exhibición: 字标 sólido + hueco con entrada de drive (recorte 620 ms mech,
-            // línea hueca 140 ms después). Solo la pantalla de arranque.
             ReEndEyebrow("Connect", slash = true)
             WordmarkDriveIn(solid = "OPENCODE", hollow = "MOBILE", reduceMotion = reduceMotion)
         }
-        if (!addMode) {
-            Text(
-                text = stringResource(Res.string.connect_title),
-                style = MaterialTheme.typography.titleMedium,
-                color = c.textBase,
-                modifier = Modifier.semantics { heading() },
-            )
-        }
+        MarkerLine(stringResource(if (addMode) Res.string.connect_add_title else Res.string.connect_title))
         Text(
             text = stringResource(Res.string.connect_subtitle),
             style = MaterialTheme.typography.bodyMedium,
             color = c.textMuted,
+        )
+        Column(verticalArrangement = Arrangement.spacedBy(OcSpacing.sm)) {
+            // One primary action per group; the other ways in stay quiet.
+            ReEndButton(
+                onClick = onConnect,
+                size = ReEndButtonSize.Lg,
+                enabled = !busy,
+                modifier = Modifier.fillMaxWidth().testTag("connect_entry_button"),
+            ) {
+                Text(stringResource(Res.string.connect_submit))
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm)) {
+                ReEndButton(
+                    onClick = onScan,
+                    variant = ReEndButtonVariant.Secondary,
+                    enabled = !busy,
+                    modifier = Modifier.weight(1f).testTag("connect_scan_button"),
+                ) {
+                    Text(stringResource(Res.string.connect_scan))
+                }
+                ReEndButton(
+                    onClick = onPaste,
+                    variant = ReEndButtonVariant.Secondary,
+                    enabled = !busy,
+                    modifier = Modifier.weight(1f).testTag("connect_paste_button"),
+                ) {
+                    Text(stringResource(Res.string.connect_paste))
+                }
+            }
+        }
+    }
+}
+
+/** Signal block: the one sentence that says what this page does. */
+@Composable
+private fun MarkerLine(text: String, modifier: Modifier = Modifier) {
+    val re = ReEndTheme.colors
+    Box(
+        modifier
+            .clip(CutCornerShape(bottomEnd = 10.dp))
+            .background(re.primary)
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+    ) {
+        Text(
+            text = text,
+            style = TextStyle(
+                fontFamily = saira(600),
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 20.sp,
+                lineHeight = 20.sp * 1.35f,
+            ),
+            color = re.primaryForeground,
+        )
+    }
+}
+
+/**
+ * The visual of the page: a cut frame with contour lines, a hard hatch shadow and the ink plate
+ * that states where the app points right now.
+ */
+@Composable
+private fun SignalFrame(state: ConnectState, modifier: Modifier = Modifier) {
+    val re = ReEndTheme.colors
+    Box(modifier) {
+        Box(
+            Modifier
+                .matchParentSize()
+                .offset(x = 8.dp, y = 8.dp)
+                .reEndHatch(re.foreground, 0.22f),
+        )
+        Box(
+            Modifier
+                .matchParentSize()
+                .clip(FrameShape)
+                .background(re.surface1),
+        ) {
+            ReEndTopographicBackground(
+                modifier = Modifier.fillMaxSize(),
+                color = re.foreground.copy(alpha = 0.09f),
+                interactive = false,
+            ) {
+                ServerPlate(state, Modifier.align(Alignment.BottomStart).padding(16.dp))
+            }
+        }
+    }
+}
+
+/** The plate on the frame: the current connection state, or the pairing hint when there is none. */
+@Composable
+private fun ServerPlate(state: ConnectState, modifier: Modifier = Modifier) {
+    val re = ReEndTheme.colors
+    val active = state.servers.firstOrNull { it.id == state.activeServerId }
+    val value = when (val probe = state.probe) {
+        is ProbeResult.Reachable -> stringResource(Res.string.connect_probe_ok, probe.version)
+        is ProbeResult.NeedsPairing -> stringResource(Res.string.connect_probe_needs_pairing)
+        is ProbeResult.Failed -> probe.message.resolve()
+        null -> activeHost(active) ?: stringResource(Res.string.connect_hint_title)
+    }
+    Column(
+        modifier
+            .background(re.foreground)
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        Text(
+            text = "SERVER",
+            style = TextStyle(
+                fontFamily = saira(600, 125f),
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 10.sp,
+                letterSpacing = 0.14.em,
+            ),
+            color = re.background.copy(alpha = 0.7f),
+        )
+        Text(
+            text = value,
+            style = TextStyle(
+                fontFamily = saira(600, 112f),
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 15.sp,
+                lineHeight = 15.sp * 1.4f,
+                fontFeatureSettings = "tnum",
+            ),
+            color = re.background,
+            maxLines = 3,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }
@@ -252,17 +494,16 @@ private fun Hero(addMode: Boolean) {
 private fun WordmarkDriveIn(solid: String, hollow: String, reduceMotion: Boolean) {
     var started by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { started = true }
-    val c = OcTheme.colors
     val density = LocalDensity.current
     val strokePx = with(density) { 2.dp.toPx() }
-    val solidStyle = androidx.compose.ui.text.TextStyle(
+    val solidStyle = TextStyle(
         fontFamily = saira(800, 125f),
         fontWeight = FontWeight.ExtraBold,
         fontSize = 38.sp,
         lineHeight = 38.sp * 0.84f,
         letterSpacing = (-0.02).em,
     )
-    val hollowStyle = androidx.compose.ui.text.TextStyle(
+    val hollowStyle = TextStyle(
         fontFamily = saira(800, 125f),
         fontWeight = FontWeight.ExtraBold,
         fontSize = 38.sp,
@@ -270,14 +511,16 @@ private fun WordmarkDriveIn(solid: String, hollow: String, reduceMotion: Boolean
         letterSpacing = (-0.02).em,
         drawStyle = Stroke(width = strokePx, miter = 4f, join = StrokeJoin.Miter),
     )
-    WordmarkLine(solid.uppercase(), solidStyle, started, reduceMotion, delay = 0)
-    WordmarkLine(hollow.uppercase(), hollowStyle, started, reduceMotion, delay = ReEndFieldMotion.DELAY_DRIVE)
+    Column(Modifier.semantics { heading() }) {
+        WordmarkLine(solid.uppercase(), solidStyle, started, reduceMotion, delay = 0)
+        WordmarkLine(hollow.uppercase(), hollowStyle, started, reduceMotion, delay = ReEndFieldMotion.DELAY_DRIVE)
+    }
 }
 
 @Composable
 private fun WordmarkLine(
     text: String,
-    style: androidx.compose.ui.text.TextStyle,
+    style: TextStyle,
     started: Boolean,
     reduceMotion: Boolean,
     delay: Int,
@@ -303,7 +546,7 @@ private fun WordmarkLine(
             style = style,
             color = c.textBase,
             maxLines = 1,
-            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            overflow = TextOverflow.Ellipsis,
         )
         if (fraction < 1f) {
             Box(
@@ -420,28 +663,6 @@ private fun DiscoveredServers(
     }
 }
 
-@Composable
-private fun QuickActions(onScan: () -> Unit, onPaste: () -> Unit, busy: Boolean) {
-    Column(verticalArrangement = Arrangement.spacedBy(OcSpacing.sm)) {
-        OcButton(
-            text = stringResource(Res.string.connect_scan),
-            onClick = onScan,
-            enabled = !busy,
-            leadingIcon = Icons.Outlined.QrCodeScanner,
-            variant = OcButtonVariant.Secondary,
-            modifier = Modifier.fillMaxWidth().testTag("connect_scan_button"),
-        )
-        OcButton(
-            text = stringResource(Res.string.connect_paste),
-            onClick = onPaste,
-            enabled = !busy,
-            leadingIcon = Icons.Outlined.ContentPaste,
-            variant = OcButtonVariant.Secondary,
-            modifier = Modifier.fillMaxWidth().testTag("connect_paste_button"),
-        )
-    }
-}
-
 /** Stands in for the command in connect_hint_body so it can be styled. */
 private const val COMMAND_SLOT = "\u0000"
 
@@ -477,9 +698,15 @@ private fun PairHint() {
 }
 
 @Composable
-private fun ManualSection(state: ConnectState, onEvent: (ConnectEvent) -> Unit, secretFocusRequester: FocusRequester) {
+private fun ManualSection(
+    state: ConnectState,
+    onEvent: (ConnectEvent) -> Unit,
+    urlFocusRequester: FocusRequester,
+    secretFocusRequester: FocusRequester,
+    modifier: Modifier = Modifier,
+) {
     val c = OcTheme.colors
-    Column(verticalArrangement = Arrangement.spacedBy(OcSpacing.md)) {
+    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(OcSpacing.md)) {
         // Marco con corte y sombra de 斜线纹 dura: el formulario vive en un board opaco.
         // El título del board ya dice qué es; sin divisor repetido.
         Box(Modifier.fillMaxWidth()) {
@@ -501,7 +728,7 @@ private fun ManualSection(state: ConnectState, onEvent: (ConnectEvent) -> Unit, 
                         enabled = !state.submitting,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Next, autoCorrectEnabled = false),
                         keyboardActions = KeyboardActions(onNext = { secretFocusRequester.requestFocus() }),
-                        modifier = Modifier.testTag("connect_url_field"),
+                        modifier = Modifier.focusRequester(urlFocusRequester).testTag("connect_url_field"),
                     )
                     val publicCleartext = remember(state.url) { isPublicCleartext(state.url) }
                     AnimatedVisibility(visible = publicCleartext) {
@@ -610,25 +837,27 @@ private fun ProbeLine(state: ConnectState) {
     }
 }
 
+/** The saved servers as the page index: number, address, name and the mark of the active one. */
 @Composable
-private fun SavedServers(servers: List<ServerProfile>, activeId: String?, onSelect: (String) -> Unit) {
-    val c = OcTheme.colors
-    Column(verticalArrangement = Arrangement.spacedBy(OcSpacing.sm)) {
-        Text(stringResource(Res.string.connect_saved_servers), style = MaterialTheme.typography.labelMedium, color = c.textMuted)
-        OcCard {
+private fun SavedServersIndex(servers: List<ServerProfile>, activeId: String?, onSelect: (String) -> Unit) {
+    val re = ReEndTheme.colors
+    val active = stringResource(Res.string.connect_active)
+    ReEndTacticalPanel(
+        title = stringResource(Res.string.connect_saved_servers),
+        modifier = Modifier.fillMaxWidth().testTag("connect_saved_servers"),
+    ) {
+        Column {
             servers.forEachIndexed { index, server ->
-                if (index > 0) OcDivider()
-                OcListRow(
+                if (index > 0) {
+                    Box(Modifier.fillMaxWidth().height(1.dp).background(re.border))
+                }
+                ReEndRecordRow(
+                    number = (index + 1).toString().padStart(2, '0'),
+                    numberCurrent = server.id == activeId,
+                    fields = listOf(hostOf(server.baseUrl)),
                     title = server.name,
-                    subtitle = server.baseUrl,
-                    monoSubtitle = true,
+                    trailing = if (server.id == activeId) active else null,
                     onClick = { onSelect(server.id) },
-                    leading = { OcProjectAvatar(server.name, size = 28.dp) },
-                    trailing = if (server.id == activeId) {
-                        { OcBadge(stringResource(Res.string.connect_active), c.success) }
-                    } else {
-                        null
-                    },
                     modifier = Modifier.testTag("connect_server_${server.id}"),
                 )
             }

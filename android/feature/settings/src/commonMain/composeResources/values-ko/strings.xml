@@ -238,6 +238,7 @@
     <string name="settings_about">정보</string>
     <string name="settings_app_version">앱 버전</string>
     <string name="settings_server_version">서버 버전</string>
+    <string name="settings_ledger_server_url">서버 주소</string>
     <string name="settings_api_version">OpenCode API</string>
     <string name="settings_unknown">사용 불가</string>
     <string name="settings_update_notice">업데이트 알림</string>

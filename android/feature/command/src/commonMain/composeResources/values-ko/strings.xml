@@ -135,4 +135,20 @@
     <string name="approvals_auto_approve">자동 승인 (%1$d)</string>
     <string name="approvals_saved_empty">저장된 규칙이 없습니다. 요청에서 “항상”을 사용하면 생성됩니다.</string>
     <string name="approvals_revoke">철회</string>
+
+    <!-- Console field labels shared by the forms of the command screens. -->
+    <string name="field_label_name">이름</string>
+    <string name="field_label_title">제목</string>
+    <string name="field_label_trigger">트리거</string>
+    <string name="field_label_action">작업</string>
+    <string name="field_label_file">파일</string>
+    <string name="field_label_content">내용</string>
+    <string name="field_label_model">모델</string>
+    <string name="field_label_prompt">프롬프트</string>
+    <string name="field_label_aspect">비율</string>
+    <string name="field_label_query">검색</string>
+    <string name="field_label_branch">브랜치</string>
+    <string name="field_label_key">키</string>
+    <string name="field_label_value">값</string>
+    <string name="approvals_filter_all">전체</string>
 </resources>

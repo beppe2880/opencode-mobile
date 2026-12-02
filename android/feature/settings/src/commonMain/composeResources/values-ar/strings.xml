@@ -253,6 +253,7 @@
     <string name="settings_about">حول التطبيق</string>
     <string name="settings_app_version">إصدار التطبيق</string>
     <string name="settings_server_version">إصدار الخادم</string>
+    <string name="settings_ledger_server_url">عنوان الخادم</string>
     <string name="settings_api_version">واجهة OpenCode API</string>
     <string name="settings_unknown">غير متاح</string>
     <string name="settings_update_notice">إشعار التحديث</string>

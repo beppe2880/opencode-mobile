@@ -6,6 +6,7 @@ import io.github.beppe2880.opencodemobile.feature.command.resources.approvals_al
 import io.github.beppe2880.opencodemobile.feature.command.resources.approvals_auto_approve
 import io.github.beppe2880.opencodemobile.feature.command.resources.approvals_empty
 import io.github.beppe2880.opencodemobile.feature.command.resources.approvals_fields
+import io.github.beppe2880.opencodemobile.feature.command.resources.approvals_filter_all
 import io.github.beppe2880.opencodemobile.feature.command.resources.approvals_open_form
 import io.github.beppe2880.opencodemobile.feature.command.resources.approvals_overline
 import io.github.beppe2880.opencodemobile.feature.command.resources.approvals_pair_eyebrow
@@ -60,6 +61,19 @@ import io.github.beppe2880.opencodemobile.feature.command.resources.command_usag
 import io.github.beppe2880.opencodemobile.feature.command.resources.deck_topology
 import io.github.beppe2880.opencodemobile.feature.command.resources.diagnostics_eyebrow
 import io.github.beppe2880.opencodemobile.feature.command.resources.diagnostics_title
+import io.github.beppe2880.opencodemobile.feature.command.resources.field_label_action
+import io.github.beppe2880.opencodemobile.feature.command.resources.field_label_aspect
+import io.github.beppe2880.opencodemobile.feature.command.resources.field_label_branch
+import io.github.beppe2880.opencodemobile.feature.command.resources.field_label_content
+import io.github.beppe2880.opencodemobile.feature.command.resources.field_label_file
+import io.github.beppe2880.opencodemobile.feature.command.resources.field_label_key
+import io.github.beppe2880.opencodemobile.feature.command.resources.field_label_model
+import io.github.beppe2880.opencodemobile.feature.command.resources.field_label_name
+import io.github.beppe2880.opencodemobile.feature.command.resources.field_label_prompt
+import io.github.beppe2880.opencodemobile.feature.command.resources.field_label_query
+import io.github.beppe2880.opencodemobile.feature.command.resources.field_label_title
+import io.github.beppe2880.opencodemobile.feature.command.resources.field_label_trigger
+import io.github.beppe2880.opencodemobile.feature.command.resources.field_label_value
 import io.github.beppe2880.opencodemobile.feature.command.resources.harness_activate
 import io.github.beppe2880.opencodemobile.feature.command.resources.harness_add
 import io.github.beppe2880.opencodemobile.feature.command.resources.harness_agents_panel
@@ -292,4 +306,18 @@ internal object CommandStrings {
     val briefLoading = Res.string.brief_loading
     val harnessEyebrow = Res.string.harness_eyebrow
     val deckTopology = Res.string.deck_topology
+    val approvalsFilterAll = Res.string.approvals_filter_all
+    val fieldName = Res.string.field_label_name
+    val fieldTitle = Res.string.field_label_title
+    val fieldTrigger = Res.string.field_label_trigger
+    val fieldAction = Res.string.field_label_action
+    val fieldFile = Res.string.field_label_file
+    val fieldContent = Res.string.field_label_content
+    val fieldModel = Res.string.field_label_model
+    val fieldPrompt = Res.string.field_label_prompt
+    val fieldAspect = Res.string.field_label_aspect
+    val fieldQuery = Res.string.field_label_query
+    val fieldBranch = Res.string.field_label_branch
+    val fieldKey = Res.string.field_label_key
+    val fieldValue = Res.string.field_label_value
 }

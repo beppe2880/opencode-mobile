@@ -206,51 +206,51 @@ fun ChatScreen(
                 modifier = Modifier.fillMaxSize(),
                 margin = if (wide) ({ ChatMarginLedger(state) }) else null,
                 sheet = {
-                Column(
-                    modifier = Modifier.fillMaxSize(),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    // Keyed so a chat replaced in place (list + detail) starts without a leftover drag.
-                    key(state.sessionId) {
-                        SessionSwipe(
-                            previous = state.previousSession,
-                            next = state.nextSession,
-                            // Without a drawer here the drawer swipe does nothing.
-                            mode = if (drawerSwipe && sessionDrawer != null) ChatSwipe.SessionDrawer else state.swipe,
-                            drawer = sessionDrawer,
-                            onSwitch = { onEvent(ChatEvent.SwitchSession(it)) },
-                            modifier = Modifier.weight(1f).fillMaxWidth(),
-                            sensitivity = state.swipeSensitivity,
-                        ) {
-                            when {
-                                state.loading -> TranscriptSkeleton()
-                                state.error != null -> OcErrorState(
-                                    title = stringResource(Res.string.chat_error_title),
-                                    message = state.error.resolve(),
-                                    onRetry = { onEvent(ChatEvent.Retry) },
-                                    retryTestTag = "chat_retry_button",
-                                    modifier = Modifier.align(Alignment.Center),
-                                )
-                                state.items.isEmpty() -> OcEmptyState(
-                                    icon = Icons.Outlined.ChatBubbleOutline,
-                                    title = stringResource(Res.string.chat_empty_title),
-                                    message = stringResource(Res.string.chat_empty_message, state.directory.ifEmpty { "~" }),
-                                    modifier = Modifier.align(Alignment.Center),
-                                )
-                                else -> Transcript(state, onEvent, onCopy, listState, markdownCache)
+                    Column(
+                        modifier = Modifier.fillMaxSize(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        // Keyed so a chat replaced in place (list + detail) starts without a leftover drag.
+                        key(state.sessionId) {
+                            SessionSwipe(
+                                previous = state.previousSession,
+                                next = state.nextSession,
+                                // Without a drawer here the drawer swipe does nothing.
+                                mode = if (drawerSwipe && sessionDrawer != null) ChatSwipe.SessionDrawer else state.swipe,
+                                drawer = sessionDrawer,
+                                onSwitch = { onEvent(ChatEvent.SwitchSession(it)) },
+                                modifier = Modifier.weight(1f).fillMaxWidth(),
+                                sensitivity = state.swipeSensitivity,
+                            ) {
+                                when {
+                                    state.loading -> TranscriptSkeleton()
+                                    state.error != null -> OcErrorState(
+                                        title = stringResource(Res.string.chat_error_title),
+                                        message = state.error.resolve(),
+                                        onRetry = { onEvent(ChatEvent.Retry) },
+                                        retryTestTag = "chat_retry_button",
+                                        modifier = Modifier.align(Alignment.Center),
+                                    )
+                                    state.items.isEmpty() -> OcEmptyState(
+                                        icon = Icons.Outlined.ChatBubbleOutline,
+                                        title = stringResource(Res.string.chat_empty_title),
+                                        message = stringResource(Res.string.chat_empty_message, state.directory.ifEmpty { "~" }),
+                                        modifier = Modifier.align(Alignment.Center),
+                                    )
+                                    else -> Transcript(state, onEvent, onCopy, listState, markdownCache)
+                                }
                             }
                         }
+                        Box(
+                            Modifier.fillMaxWidth()
+                                .onSizeChanged { bottomBarHeight = it.height }
+                                .onGloballyPositioned { bottomAreaTop = it.positionInWindow().y },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            BottomArea(state, onEvent, onAttachPhoto, onAttachFile, voice, onDictate, onVoice, onHoldVoice)
+                        }
                     }
-                    Box(
-                        Modifier.fillMaxWidth()
-                            .onSizeChanged { bottomBarHeight = it.height }
-                            .onGloballyPositioned { bottomAreaTop = it.positionInWindow().y },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        BottomArea(state, onEvent, onAttachPhoto, onAttachFile, voice, onDictate, onVoice, onHoldVoice)
-                    }
-                }
-            },
+                },
             )
         }
     }

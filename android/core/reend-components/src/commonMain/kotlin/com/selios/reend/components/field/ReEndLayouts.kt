@@ -36,6 +36,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -71,6 +72,7 @@ fun ReEndPageHeader(
     modifier: Modifier = Modifier,
     fields: List<String> = emptyList(),
     back: (() -> Unit)? = null,
+    backTestTag: String? = null,
     actions: (@Composable RowScope.() -> Unit)? = null,
     compact: Boolean = false,
 ) {
@@ -89,6 +91,7 @@ fun ReEndPageHeader(
                         .size(36.dp)
                         .clip(CutCornerShape(bottomEnd = 8.dp))
                         .border(1.dp, colors.borderStrong, CutCornerShape(bottomEnd = 8.dp))
+                        .then(if (backTestTag != null) Modifier.testTag(backTestTag) else Modifier)
                         .clickable(
                             interactionSource = remember { MutableInteractionSource() },
                             indication = null,

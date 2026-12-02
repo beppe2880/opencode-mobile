@@ -238,6 +238,7 @@
     <string name="settings_about">关于</string>
     <string name="settings_app_version">应用版本</string>
     <string name="settings_server_version">服务器版本</string>
+    <string name="settings_ledger_server_url">服务器地址</string>
     <string name="settings_api_version">OpenCode API</string>
     <string name="settings_unknown">不可用</string>
     <string name="settings_update_notice">更新提示</string>

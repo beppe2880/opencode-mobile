@@ -29,13 +29,14 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.selios.reend.components.field.ReEndHatchBand
 import com.selios.reend.foundation.theme.Inter
 import com.selios.reend.foundation.theme.ReEndTheme
 import com.selios.reend.foundation.theme.saira
 
-/**
+/*
  * Console chrome shared by the command screens: the underline tab row, the two-column
  * form ledger, the board leader line drawn toward the dial and the hatch empty state.
  */
@@ -94,7 +95,7 @@ internal fun CommandUnderlineTabs(
                         fontFamily = saira(600),
                         fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                         fontSize = 12.sp,
-                        letterSpacing = 0.04.sp,
+                        letterSpacing = 0.04.em,
                     ),
                     color = if (selected) colors.textPrimary else colors.textSecondary,
                     maxLines = 1,

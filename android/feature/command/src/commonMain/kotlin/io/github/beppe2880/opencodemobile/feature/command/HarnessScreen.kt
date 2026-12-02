@@ -1,7 +1,6 @@
 package io.github.beppe2880.opencodemobile.feature.command
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,13 +19,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.selios.reend.components.content.ReEndCodeBlock
 import com.selios.reend.components.core.ReEndButton
 import com.selios.reend.components.core.ReEndButtonSize
 import com.selios.reend.components.core.ReEndButtonVariant
@@ -35,11 +34,11 @@ import com.selios.reend.components.data.ReEndList
 import com.selios.reend.components.data.ReEndListItem
 import com.selios.reend.components.data.ReEndStat
 import com.selios.reend.components.data.ReEndTrend
-import com.selios.reend.components.field.ReEndPairTitle
+import com.selios.reend.components.field.ReEndPageHeader
+import com.selios.reend.components.field.ReEndWorkBoard
 import com.selios.reend.components.inputs.ReEndInput
 import com.selios.reend.components.signature.ReEndHoloCard
 import com.selios.reend.components.signature.ReEndPanelStatus
-import com.selios.reend.components.signature.ReEndScanDivider
 import com.selios.reend.components.signature.ReEndTacticalBadge
 import com.selios.reend.components.signature.ReEndTacticalBadgeVariant
 import com.selios.reend.components.signature.ReEndTacticalPanel
@@ -56,6 +55,10 @@ import io.github.beppe2880.opencodemobile.core.domain.SkillSummary
 import io.github.beppe2880.opencodemobile.core.ui.components.TacticalBackdrop
 import org.jetbrains.compose.resources.stringResource
 
+/**
+ * Harness — console subpage: merged page header with the real registry counts, an
+ * underline tab row, the stats row and boards grouped in 3:2 work boards.
+ */
 @Composable
 fun HarnessScreen(
     state: HarnessState,
@@ -68,76 +71,59 @@ fun HarnessScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .windowInsetsPadding(WindowInsets.safeDrawing)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+                .verticalScroll(rememberScrollState()),
         ) {
-            PowerIn(0) { HarnessHeader(state, onEvent) }
-            PowerIn(1) { HarnessTabs(state, onEvent) }
-            PowerIn(2) { HarnessStats(state) }
-            PowerIn(3) { HarnessBody(state, onOpenDesignLab, onEvent) }
-            Spacer(Modifier.height(24.dp))
-        }
-    }
-}
-
-@Composable
-private fun HarnessHeader(state: HarnessState, onEvent: (HarnessEvent) -> Unit) {
-    val colors = ReEndTheme.colors
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-        ) {
-            ReEndPairTitle(
+            ReEndPageHeader(
                 eyebrow = stringResource(CommandStrings.harnessEyebrow),
                 title = stringResource(CommandStrings.harnessTitle),
-                modifier = Modifier.weight(1f),
+                fields = listOf(
+                    state.directory.ifBlank { stringResource(CommandStrings.harnessNoLocation) },
+                    state.serverName.ifBlank { "OPENCODE" },
+                ),
+                back = { onEvent(HarnessEvent.Back) },
+                backTestTag = "harness_back",
+                actions = {
+                    ButtonBusy(busy = state.refreshing) {
+                        ReEndButton(
+                            onClick = { onEvent(HarnessEvent.Refresh) },
+                            variant = ReEndButtonVariant.Secondary,
+                            size = ReEndButtonSize.Sm,
+                            loading = state.refreshing,
+                            modifier = Modifier.testTag("harness_scan"),
+                        ) {
+                            Text(stringResource(CommandStrings.harnessScan), style = sairaLabelStyle())
+                        }
+                    }
+                },
             )
-            ButtonBusy(busy = state.refreshing) {
-                ReEndButton(
-                    onClick = { onEvent(HarnessEvent.Refresh) },
-                    variant = ReEndButtonVariant.Secondary,
-                    size = ReEndButtonSize.Sm,
-                    loading = state.refreshing,
-                    modifier = Modifier.testTag("harness_scan"),
-                ) {
-                    Text(stringResource(CommandStrings.harnessScan), style = sairaLabelStyle())
-                }
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                PowerIn(0) { HarnessTabs(state, onEvent) }
+                PowerIn(1) { HarnessStats(state) }
+                PowerIn(2) { HarnessBody(state, onOpenDesignLab, onEvent) }
+                Spacer(Modifier.height(24.dp))
             }
         }
-        Text(
-            text = state.directory.ifBlank { stringResource(CommandStrings.harnessNoLocation) },
-            color = colors.mutedForeground,
-            style = androidx.compose.ui.text.TextStyle(fontFamily = JetBrainsMono, fontSize = 10.sp),
-            maxLines = 1,
-        )
-        ReEndScanDivider(label = stringResource(CommandStrings.harnessRegistry))
     }
 }
 
 @Composable
 private fun HarnessTabs(state: HarnessState, onEvent: (HarnessEvent) -> Unit) {
-    Row(
-        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).testTag("harness_tabs"),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        HarnessTab.entries.forEach { tab ->
-            ReEndButton(
-                onClick = { onEvent(HarnessEvent.SelectTab(tab)) },
-                variant = if (state.tab == tab) ReEndButtonVariant.Primary else ReEndButtonVariant.Secondary,
-                size = ReEndButtonSize.Sm,
-                modifier = Modifier.testTag("harness_tab_" + tab.name.lowercase()),
-            ) {
-                Text(
-                    text = stringResource(tab.label),
-                    color = if (state.tab == tab) ReEndTheme.colors.background else ReEndTheme.colors.foreground,
-                    style = sairaTabStyle(),
-                )
-            }
-        }
+    val options = HarnessTab.entries.map { tab ->
+        CommandTabOption(tab.name.lowercase(), stringResource(tab.label))
     }
+    CommandUnderlineTabs(
+        options = options,
+        selectedId = state.tab.name.lowercase(),
+        onSelect = { option ->
+            HarnessTab.entries.firstOrNull { it.name.lowercase() == option.id }?.let { onEvent(HarnessEvent.SelectTab(it)) }
+        },
+        tagPrefix = "harness",
+    )
 }
 
 @Composable
@@ -202,100 +188,122 @@ private fun HarnessSystem(state: HarnessState, onOpenDesignLab: () -> Unit, onEv
         ) {
             Text(stringResource(CommandStrings.harnessOpenLab))
         }
-        ReEndTacticalPanel(title = stringResource(CommandStrings.harnessServer), status = ReEndPanelStatus.Online) {
-            val info = state.serverInfo
-            ReEndDescriptionList {
-                FieldTerm(stringResource(CommandStrings.harnessVersion), info?.version ?: "unknown")
-                FieldTerm(stringResource(CommandStrings.harnessHostname), info?.hostname ?: "—")
-                FieldTerm(stringResource(CommandStrings.harnessPid), info?.pid?.toString() ?: "—")
-                FieldTerm(stringResource(CommandStrings.harnessPersistentPty), info?.persistentPty?.toString() ?: "—")
-                info?.urls?.forEach { FieldTerm(stringResource(CommandStrings.harnessUrl), it) }
-            }
-        }
-        ReEndTacticalPanel(title = stringResource(CommandStrings.harnessPlugins, state.plugins.size), status = ReEndPanelStatus.Online) {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                if (state.plugins.isEmpty()) {
-                    Text(
-                        text = stringResource(CommandStrings.harnessNoPlugins),
-                        color = colors.mutedForeground,
-                        style = TextStyle(fontSize = 11.sp),
-                    )
-                }
-                state.plugins.forEach { plugin ->
-                    FieldTerm(plugin.id.take(22), "${plugin.state}  srv=${plugin.server ?: "—"} gui=${plugin.gui ?: "—"}")
-                }
-            }
-        }
-        ReEndTacticalPanel(
-            title = stringResource(CommandStrings.harnessUsageLimits),
-            status = if (state.limits == null) ReEndPanelStatus.Warning else ReEndPanelStatus.Online,
-        ) {
-            val limits = state.limits
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                if (limits == null) {
-                    Text(
-                        text = stringResource(CommandStrings.harnessLimitsUnavailable),
-                        color = colors.mutedForeground,
-                        style = TextStyle(fontSize = 11.sp),
-                    )
-                } else {
+        ReEndWorkBoard(
+            primary = {
+                ReEndTacticalPanel(title = stringResource(CommandStrings.harnessServer), status = ReEndPanelStatus.Online) {
+                    val info = state.serverInfo
                     ReEndDescriptionList {
-                        FieldTerm(stringResource(CommandStrings.harnessWorkspace), limits.workspaceName ?: "—")
-                        limits.rolling?.let { FieldTerm(stringResource(CommandStrings.harnessRolling), "${it.percent.toInt()}%  limited=${it.limited}") }
-                        limits.weekly?.let { FieldTerm(stringResource(CommandStrings.harnessWeekly), "${it.percent.toInt()}%  limited=${it.limited}") }
-                        limits.monthly?.let { FieldTerm(stringResource(CommandStrings.harnessMonthly), "${it.percent.toInt()}%  limited=${it.limited}") }
-                        limits.budgets.take(6).forEach { budget ->
-                            FieldTerm(
-                                stringResource(CommandStrings.harnessBudget),
-                                "$" + (budget.spentUsd * 100).toInt() / 100.0 + " / $" + (budget.limitUsd * 100).toInt() / 100.0,
+                        FieldTerm(stringResource(CommandStrings.harnessVersion), info?.version ?: "unknown")
+                        FieldTerm(stringResource(CommandStrings.harnessHostname), info?.hostname ?: "—")
+                        FieldTerm(stringResource(CommandStrings.harnessPid), info?.pid?.toString() ?: "—")
+                        FieldTerm(stringResource(CommandStrings.harnessPersistentPty), info?.persistentPty?.toString() ?: "—")
+                        info?.urls?.forEach { FieldTerm(stringResource(CommandStrings.harnessUrl), it) }
+                    }
+                }
+            },
+            secondary = {
+                ReEndTacticalPanel(title = stringResource(CommandStrings.harnessPlugins, state.plugins.size), status = ReEndPanelStatus.Online) {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        if (state.plugins.isEmpty()) {
+                            Text(
+                                text = stringResource(CommandStrings.harnessNoPlugins),
+                                color = colors.mutedForeground,
+                                style = TextStyle(fontSize = 11.sp),
                             )
                         }
+                        state.plugins.forEach { plugin ->
+                            FieldTerm(plugin.id.take(22), "${plugin.state}  srv=${plugin.server ?: "—"} gui=${plugin.gui ?: "—"}")
+                        }
                     }
                 }
-            }
-        }
-        ReEndTacticalPanel(title = stringResource(CommandStrings.harnessAutomations, state.automations.size), status = ReEndPanelStatus.Online) {
-            ReEndList(modifier = Modifier.testTag("harness_automations_list"), count = state.automations.size) {
-                state.automations.take(10).forEach { automation ->
-                    ReEndListItem {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-                        ) {
-                            Column(Modifier.weight(1f)) {
-                                Text(automation.name.take(22), style = sairaEntityStyle(), color = colors.textPrimary)
-                                Text(
-                                    "${automation.status}  runs=${automation.runCount}",
-                                    color = colors.mutedForeground,
-                                    style = TextStyle(fontFamily = JetBrainsMono, fontSize = 10.sp),
-                                )
-                            }
-                            ReEndButton(
-                                onClick = { onEvent(HarnessEvent.ToggleAutomation(automation.id, automation.status != "paused")) },
-                                variant = ReEndButtonVariant.Ghost,
-                                size = ReEndButtonSize.Sm,
-                            ) {
-                                Text(stringResource(if (automation.status == "paused") CommandStrings.harnessResume else CommandStrings.harnessPause))
+            },
+        )
+        ReEndWorkBoard(
+            primary = {
+                ReEndTacticalPanel(
+                    title = stringResource(CommandStrings.harnessUsageLimits),
+                    status = if (state.limits == null) ReEndPanelStatus.Warning else ReEndPanelStatus.Online,
+                ) {
+                    val limits = state.limits
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        if (limits == null) {
+                            Text(
+                                text = stringResource(CommandStrings.harnessLimitsUnavailable),
+                                color = colors.mutedForeground,
+                                style = TextStyle(fontSize = 11.sp),
+                            )
+                        } else {
+                            ReEndDescriptionList {
+                                FieldTerm(stringResource(CommandStrings.harnessWorkspace), limits.workspaceName ?: "—")
+                                limits.rolling?.let {
+                                    FieldTerm(stringResource(CommandStrings.harnessRolling), "${it.percent.toInt()}%  limited=${it.limited}")
+                                }
+                                limits.weekly?.let { FieldTerm(stringResource(CommandStrings.harnessWeekly), "${it.percent.toInt()}%  limited=${it.limited}") }
+                                limits.monthly?.let {
+                                    FieldTerm(stringResource(CommandStrings.harnessMonthly), "${it.percent.toInt()}%  limited=${it.limited}")
+                                }
+                                limits.budgets.take(6).forEach { budget ->
+                                    FieldTerm(
+                                        stringResource(CommandStrings.harnessBudget),
+                                        "$" + (budget.spentUsd * 100).toInt() / 100.0 + " / $" + (budget.limitUsd * 100).toInt() / 100.0,
+                                    )
+                                }
                             }
                         }
                     }
                 }
-            }
-        }
-        ReEndTacticalPanel(title = stringResource(CommandStrings.harnessJobs, state.jobs.size), status = ReEndPanelStatus.Online) {
-            ReEndDescriptionList(modifier = Modifier.testTag("harness_jobs_list")) {
-                state.jobs.take(10).forEach { job ->
-                    FieldTerm(job.kind.uppercase(), "${job.status}  ${job.title?.take(28) ?: job.id.take(12)}")
+            },
+            secondary = {
+                ReEndTacticalPanel(title = stringResource(CommandStrings.harnessAutomations, state.automations.size), status = ReEndPanelStatus.Online) {
+                    ReEndList(modifier = Modifier.testTag("harness_automations_list"), count = state.automations.size) {
+                        state.automations.take(10).forEach { automation ->
+                            ReEndListItem {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Column(Modifier.weight(1f)) {
+                                        Text(automation.name.take(22), style = sairaEntityStyle(), color = colors.textPrimary)
+                                        Text(
+                                            "${automation.status}  runs=${automation.runCount}",
+                                            color = colors.mutedForeground,
+                                            style = TextStyle(fontFamily = JetBrainsMono, fontSize = 10.sp),
+                                        )
+                                    }
+                                    ReEndButton(
+                                        onClick = { onEvent(HarnessEvent.ToggleAutomation(automation.id, automation.status != "paused")) },
+                                        variant = ReEndButtonVariant.Ghost,
+                                        size = ReEndButtonSize.Sm,
+                                    ) {
+                                        Text(stringResource(if (automation.status == "paused") CommandStrings.harnessResume else CommandStrings.harnessPause))
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
-            }
-        }
-        ReEndTacticalPanel(title = stringResource(CommandStrings.harnessArtifacts, state.artifacts.size), status = ReEndPanelStatus.Online) {
-            ReEndDescriptionList(modifier = Modifier.testTag("harness_artifacts_list")) {
-                state.artifacts.take(10).forEach { artifact ->
-                    FieldTerm(artifact.provider.uppercase(), artifact.title.take(32))
+            },
+        )
+        ReEndWorkBoard(
+            primary = {
+                ReEndTacticalPanel(title = stringResource(CommandStrings.harnessJobs, state.jobs.size), status = ReEndPanelStatus.Online) {
+                    ReEndDescriptionList(modifier = Modifier.testTag("harness_jobs_list")) {
+                        state.jobs.take(10).forEach { job ->
+                            FieldTerm(job.kind.uppercase(), "${job.status}  ${job.title?.take(28) ?: job.id.take(12)}")
+                        }
+                    }
                 }
-            }
-        }
+            },
+            secondary = {
+                ReEndTacticalPanel(title = stringResource(CommandStrings.harnessArtifacts, state.artifacts.size), status = ReEndPanelStatus.Online) {
+                    ReEndDescriptionList(modifier = Modifier.testTag("harness_artifacts_list")) {
+                        state.artifacts.take(10).forEach { artifact ->
+                            FieldTerm(artifact.provider.uppercase(), artifact.title.take(32))
+                        }
+                    }
+                }
+            },
+        )
     }
 }
 
@@ -317,13 +325,13 @@ private fun ModelRow(model: ModelInfo) {
     val colors = ReEndTheme.colors
     Row(
         modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
-        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+        verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(
             text = model.name,
             color = colors.foreground,
-            style = androidx.compose.ui.text.TextStyle(fontFamily = JetBrainsMono, fontSize = 12.sp, fontWeight = FontWeight.Medium),
+            style = TextStyle(fontFamily = JetBrainsMono, fontSize = 12.sp, fontWeight = FontWeight.Medium),
             modifier = Modifier.weight(1f),
         )
         ReEndTacticalBadge(variant = ReEndTacticalBadgeVariant.Default) {
@@ -332,7 +340,7 @@ private fun ModelRow(model: ModelInfo) {
         Text(
             text = "${(model.contextLimit / 1000)}K",
             color = colors.mutedForeground,
-            style = androidx.compose.ui.text.TextStyle(fontFamily = JetBrainsMono, fontSize = 10.sp),
+            style = TextStyle(fontFamily = JetBrainsMono, fontSize = 10.sp),
         )
     }
 }
@@ -344,10 +352,10 @@ private fun CommandRow(command: Command) {
         Text(
             text = "/${command.name}",
             color = colors.primary,
-            style = androidx.compose.ui.text.TextStyle(fontFamily = JetBrainsMono, fontSize = 12.sp, fontWeight = FontWeight.SemiBold),
+            style = TextStyle(fontFamily = JetBrainsMono, fontSize = 12.sp, fontWeight = FontWeight.SemiBold),
         )
         command.description?.takeIf { it.isNotBlank() }?.let {
-            Text(text = it, color = colors.mutedForeground, style = androidx.compose.ui.text.TextStyle(fontSize = 11.sp))
+            Text(text = it, color = colors.mutedForeground, style = TextStyle(fontSize = 11.sp))
         }
     }
 }
@@ -357,7 +365,7 @@ private fun McpRow(mcp: McpServer, onToggle: () -> Unit) {
     val colors = ReEndTheme.colors
     Row(
         modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
-        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+        verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Box(
@@ -371,7 +379,7 @@ private fun McpRow(mcp: McpServer, onToggle: () -> Unit) {
         Text(
             text = mcp.name,
             color = colors.foreground,
-            style = androidx.compose.ui.text.TextStyle(fontFamily = JetBrainsMono, fontSize = 12.sp),
+            style = TextStyle(fontFamily = JetBrainsMono, fontSize = 12.sp),
             modifier = Modifier.weight(1f),
         )
         ReEndTacticalBadge(
@@ -399,68 +407,80 @@ private fun McpRow(mcp: McpServer, onToggle: () -> Unit) {
 
 @Composable
 private fun HarnessMcp(state: HarnessState, onEvent: (HarnessEvent) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        ReEndTacticalPanel(
-            title = stringResource(CommandStrings.harnessMcpPanel),
-            status = ReEndPanelStatus.Online,
-            modifier = Modifier.testTag("harness_mcp_list"),
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                if (state.mcps.isEmpty()) {
-                    Text(
-                        text = stringResource(CommandStrings.harnessLimitsUnavailable),
-                        color = ReEndTheme.colors.mutedForeground,
-                        style = TextStyle(fontSize = 11.sp),
-                    )
-                }
-                state.mcps.forEach { mcp ->
-                    val connected = mcp.status == io.github.beppe2880.opencodemobile.core.domain.McpStatus.Connected
-                    DoneFlash(
-                        busy = "mcp:${mcp.name}" in state.busy,
-                        failed = state.error != null,
-                    ) {
-                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            McpRow(mcp) { onEvent(HarnessEvent.ToggleMcp(mcp.name, !connected)) }
-                            ReEndButton(
-                                onClick = { onEvent(HarnessEvent.RemoveMcp(mcp.name)) },
-                                variant = ReEndButtonVariant.Ghost,
-                                size = ReEndButtonSize.Sm,
-                                enabled = "mcp:${mcp.name}" !in state.busy,
-                            ) {
-                                Text(stringResource(CommandStrings.harnessRemove), color = ReEndTheme.colors.red)
+    ReEndWorkBoard(
+        primary = {
+            ReEndTacticalPanel(
+                title = stringResource(CommandStrings.harnessMcpPanel),
+                status = ReEndPanelStatus.Online,
+                modifier = Modifier.testTag("harness_mcp_list"),
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    if (state.mcps.isEmpty()) {
+                        Text(
+                            text = stringResource(CommandStrings.harnessLimitsUnavailable),
+                            color = ReEndTheme.colors.mutedForeground,
+                            style = TextStyle(fontSize = 11.sp),
+                        )
+                    }
+                    state.mcps.forEach { mcp ->
+                        val connected = mcp.status == io.github.beppe2880.opencodemobile.core.domain.McpStatus.Connected
+                        DoneFlash(
+                            busy = "mcp:${mcp.name}" in state.busy,
+                            failed = state.error != null,
+                        ) {
+                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                McpRow(mcp) { onEvent(HarnessEvent.ToggleMcp(mcp.name, !connected)) }
+                                ReEndButton(
+                                    onClick = { onEvent(HarnessEvent.RemoveMcp(mcp.name)) },
+                                    variant = ReEndButtonVariant.Ghost,
+                                    size = ReEndButtonSize.Sm,
+                                    enabled = "mcp:${mcp.name}" !in state.busy,
+                                ) {
+                                    Text(stringResource(CommandStrings.harnessRemove), color = ReEndTheme.colors.red)
+                                }
                             }
                         }
                     }
                 }
             }
-        }
-        ReEndTacticalPanel(title = stringResource(CommandStrings.harnessAdd), status = ReEndPanelStatus.Online) {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                ReEndInput(
-                    value = state.newMcpName,
-                    onValueChange = { onEvent(HarnessEvent.NewMcpNameChanged(it)) },
-                    placeholder = stringResource(CommandStrings.harnessMcpName),
-                )
-                ReEndInput(
-                    value = state.newMcpValue,
-                    onValueChange = { onEvent(HarnessEvent.NewMcpValueChanged(it)) },
-                    placeholder = stringResource(CommandStrings.harnessMcpCommand),
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    ReEndButton(onClick = { onEvent(HarnessEvent.AddMcpLocal) }, size = ReEndButtonSize.Sm) {
-                        Text(stringResource(CommandStrings.harnessMcpAddLocal))
-                    }
-                    ReEndButton(
-                        onClick = { onEvent(HarnessEvent.AddMcpRemote) },
-                        variant = ReEndButtonVariant.Secondary,
-                        size = ReEndButtonSize.Sm,
-                    ) {
-                        Text(stringResource(CommandStrings.harnessMcpAddRemote))
+        },
+        secondary = {
+            ReEndTacticalPanel(title = stringResource(CommandStrings.harnessAdd), status = ReEndPanelStatus.Online) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    CommandFormLedger(
+                        rows = listOf(
+                            CommandFormRow(stringResource(CommandStrings.harnessMcpName)) {
+                                ReEndInput(
+                                    value = state.newMcpName,
+                                    onValueChange = { onEvent(HarnessEvent.NewMcpNameChanged(it)) },
+                                    placeholder = stringResource(CommandStrings.harnessMcpName),
+                                )
+                            },
+                            CommandFormRow(stringResource(CommandStrings.harnessMcpCommand)) {
+                                ReEndInput(
+                                    value = state.newMcpValue,
+                                    onValueChange = { onEvent(HarnessEvent.NewMcpValueChanged(it)) },
+                                    placeholder = stringResource(CommandStrings.harnessMcpCommand),
+                                )
+                            },
+                        ),
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        ReEndButton(onClick = { onEvent(HarnessEvent.AddMcpLocal) }, size = ReEndButtonSize.Sm) {
+                            Text(stringResource(CommandStrings.harnessMcpAddLocal))
+                        }
+                        ReEndButton(
+                            onClick = { onEvent(HarnessEvent.AddMcpRemote) },
+                            variant = ReEndButtonVariant.Secondary,
+                            size = ReEndButtonSize.Sm,
+                        ) {
+                            Text(stringResource(CommandStrings.harnessMcpAddRemote))
+                        }
                     }
                 }
             }
-        }
-    }
+        },
+    )
 }
 
 @Composable
@@ -513,7 +533,7 @@ private fun SkillRow(skill: SkillSummary) {
             Text(
                 text = it,
                 color = ReEndTheme.colors.textMuted,
-                style = androidx.compose.ui.text.TextStyle(fontFamily = JetBrainsMono, fontSize = 9.sp),
+                style = TextStyle(fontFamily = JetBrainsMono, fontSize = 9.sp),
             )
         }
     }
@@ -521,48 +541,62 @@ private fun SkillRow(skill: SkillSummary) {
 
 @Composable
 private fun HarnessCredentials(state: HarnessState, onEvent: (HarnessEvent) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        ReEndTacticalPanel(
-            title = stringResource(CommandStrings.harnessCredentialsPanel, state.credentials.size),
-            status = ReEndPanelStatus.Online,
-            modifier = Modifier.testTag("harness_credentials_list"),
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                if (state.credentials.isEmpty()) {
-                    Text(
-                        text = stringResource(CommandStrings.harnessNoCredentials),
-                        color = ReEndTheme.colors.mutedForeground,
-                        style = TextStyle(fontSize = 11.sp),
-                    )
+    ReEndWorkBoard(
+        primary = {
+            ReEndTacticalPanel(
+                title = stringResource(CommandStrings.harnessCredentialsPanel, state.credentials.size),
+                status = ReEndPanelStatus.Online,
+                modifier = Modifier.testTag("harness_credentials_list"),
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    if (state.credentials.isEmpty()) {
+                        Text(
+                            text = stringResource(CommandStrings.harnessNoCredentials),
+                            color = ReEndTheme.colors.mutedForeground,
+                            style = TextStyle(fontSize = 11.sp),
+                        )
+                    }
+                    state.credentials.forEach { credential -> CredentialRow(credential, state.busy, state.error != null, onEvent) }
                 }
-                state.credentials.forEach { credential -> CredentialRow(credential, state.busy, state.error != null, onEvent) }
             }
-        }
-        ReEndTacticalPanel(title = stringResource(CommandStrings.harnessCredentialCreate), status = ReEndPanelStatus.Online) {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                ReEndInput(
-                    value = state.newCredentialIntegration,
-                    onValueChange = { onEvent(HarnessEvent.NewCredentialIntegrationChanged(it)) },
-                    placeholder = stringResource(CommandStrings.harnessCredentialIntegration),
-                )
-                ReEndInput(
-                    value = state.newCredentialKey,
-                    onValueChange = { onEvent(HarnessEvent.NewCredentialKeyChanged(it)) },
-                    placeholder = stringResource(CommandStrings.harnessCredentialKey),
-                )
-                ReEndInput(
-                    value = state.newCredentialLabel,
-                    onValueChange = { onEvent(HarnessEvent.NewCredentialLabelChanged(it)) },
-                    placeholder = stringResource(CommandStrings.harnessCredentialLabel),
-                )
-                ReEndButton(
-                    onClick = { onEvent(HarnessEvent.CreateCredential) },
-                    size = ReEndButtonSize.Sm,
-                    enabled = "cred:new" !in state.busy,
-                ) { Text(stringResource(CommandStrings.harnessCredentialCreate)) }
+        },
+        secondary = {
+            ReEndTacticalPanel(title = stringResource(CommandStrings.harnessCredentialCreate), status = ReEndPanelStatus.Online) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    CommandFormLedger(
+                        rows = listOf(
+                            CommandFormRow(stringResource(CommandStrings.harnessCredentialIntegration)) {
+                                ReEndInput(
+                                    value = state.newCredentialIntegration,
+                                    onValueChange = { onEvent(HarnessEvent.NewCredentialIntegrationChanged(it)) },
+                                    placeholder = stringResource(CommandStrings.harnessCredentialIntegration),
+                                )
+                            },
+                            CommandFormRow(stringResource(CommandStrings.harnessCredentialKey)) {
+                                ReEndInput(
+                                    value = state.newCredentialKey,
+                                    onValueChange = { onEvent(HarnessEvent.NewCredentialKeyChanged(it)) },
+                                    placeholder = stringResource(CommandStrings.harnessCredentialKey),
+                                )
+                            },
+                            CommandFormRow(stringResource(CommandStrings.harnessCredentialLabel)) {
+                                ReEndInput(
+                                    value = state.newCredentialLabel,
+                                    onValueChange = { onEvent(HarnessEvent.NewCredentialLabelChanged(it)) },
+                                    placeholder = stringResource(CommandStrings.harnessCredentialLabel),
+                                )
+                            },
+                        ),
+                    )
+                    ReEndButton(
+                        onClick = { onEvent(HarnessEvent.CreateCredential) },
+                        size = ReEndButtonSize.Sm,
+                        enabled = "cred:new" !in state.busy,
+                    ) { Text(stringResource(CommandStrings.harnessCredentialCreate)) }
+                }
             }
-        }
-    }
+        },
+    )
 }
 
 @Composable
@@ -579,7 +613,7 @@ private fun CredentialRow(
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
                 Text(
@@ -649,7 +683,7 @@ private fun PluginRow(plugin: HarnessPlugin, busy: Set<String>, failed: Boolean,
         Row(
             modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
                 Text(

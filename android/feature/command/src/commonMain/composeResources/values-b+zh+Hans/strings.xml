@@ -135,4 +135,20 @@
     <string name="approvals_auto_approve">自动批准 (%1$d)</string>
     <string name="approvals_saved_empty">暂无已存规则。在请求上使用“始终”即可创建。</string>
     <string name="approvals_revoke">撤销</string>
+
+    <!-- Console field labels shared by the forms of the command screens. -->
+    <string name="field_label_name">名称</string>
+    <string name="field_label_title">标题</string>
+    <string name="field_label_trigger">触发器</string>
+    <string name="field_label_action">操作</string>
+    <string name="field_label_file">文件</string>
+    <string name="field_label_content">内容</string>
+    <string name="field_label_model">模型</string>
+    <string name="field_label_prompt">提示词</string>
+    <string name="field_label_aspect">比例</string>
+    <string name="field_label_query">查询</string>
+    <string name="field_label_branch">分支</string>
+    <string name="field_label_key">键</string>
+    <string name="field_label_value">值</string>
+    <string name="approvals_filter_all">全部</string>
 </resources>

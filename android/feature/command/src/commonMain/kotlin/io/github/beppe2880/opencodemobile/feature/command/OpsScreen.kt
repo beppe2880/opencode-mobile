@@ -26,10 +26,10 @@ import com.selios.reend.components.core.ReEndButtonSize
 import com.selios.reend.components.core.ReEndButtonVariant
 import com.selios.reend.components.data.ReEndList
 import com.selios.reend.components.data.ReEndListItem
-import com.selios.reend.components.field.ReEndPairTitle
+import com.selios.reend.components.field.ReEndPageHeader
+import com.selios.reend.components.field.ReEndWorkBoard
 import com.selios.reend.components.inputs.ReEndInput
 import com.selios.reend.components.signature.ReEndPanelStatus
-import com.selios.reend.components.signature.ReEndScanDivider
 import com.selios.reend.components.signature.ReEndTacticalBadge
 import com.selios.reend.components.signature.ReEndTacticalBadgeVariant
 import com.selios.reend.components.signature.ReEndTacticalPanel
@@ -42,162 +42,173 @@ import io.github.beppe2880.opencodemobile.core.ui.text.relativeTime
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock
 
+/**
+ * Ops — console subpage: merged header with the real board counts, underline tabs and
+ * boards grouped in 3:2 work boards (list + form ledger).
+ */
 @Composable
 fun OpsScreen(
     state: OpsState,
     onEvent: (OpsEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val colors = ReEndTheme.colors
     val now = Clock.System.now().toEpochMilliseconds()
     TacticalBackdrop(modifier = modifier.fillMaxSize(), interactive = true) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .windowInsetsPadding(WindowInsets.safeDrawing)
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+                .verticalScroll(rememberScrollState()),
         ) {
-            PowerIn(0) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    ReEndPairTitle(
-                        eyebrow = stringResource(CommandStrings.opsEyebrow),
-                        title = stringResource(CommandStrings.opsTitle),
-                        modifier = Modifier.weight(1f),
-                    )
-                    ReEndButton(
-                        onClick = { onEvent(OpsEvent.Back) },
-                        variant = ReEndButtonVariant.Secondary,
-                        size = ReEndButtonSize.Sm,
-                        modifier = Modifier.testTag("ops_back"),
-                    ) { Text(stringResource(CommandStrings.commandBack)) }
+            ReEndPageHeader(
+                eyebrow = stringResource(CommandStrings.opsEyebrow),
+                title = stringResource(CommandStrings.opsTitle),
+                fields = listOf(
+                    stringResource(CommandStrings.harnessAutomations, state.automations.size),
+                    stringResource(CommandStrings.harnessJobs, state.jobs.size),
+                ),
+                back = { onEvent(OpsEvent.Back) },
+                backTestTag = "ops_back",
+            )
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                PowerIn(0) { OpsTabs(state, onEvent) }
+                state.error?.let {
+                    ReEndWarningBanner(level = ReEndWarningLevel.Alert) { Text(it.resolve()) }
                 }
-            }
-            state.error?.let {
-                ReEndWarningBanner(level = ReEndWarningLevel.Alert) { Text(it.resolve()) }
-            }
-            PowerIn(1) {
-                Row(modifier = Modifier.fillMaxWidth().testTag("ops_tabs"), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    OpsTab.entries.forEach { tab ->
-                        ReEndButton(
-                            onClick = { onEvent(OpsEvent.SelectTab(tab)) },
-                            variant = if (state.tab == tab) ReEndButtonVariant.Primary else ReEndButtonVariant.Secondary,
-                            size = ReEndButtonSize.Sm,
-                            modifier = Modifier.weight(1f).testTag("ops_tab_" + tab.name.lowercase()),
-                        ) {
-                            Text(
-                                text = tab.name.uppercase(),
-                                color = if (state.tab == tab) colors.background else colors.foreground,
-                                style = sairaTabStyle(),
-                            )
-                        }
+                PowerIn(1) {
+                    when (state.tab) {
+                        OpsTab.Automations -> Automations(state, now, onEvent)
+                        OpsTab.Jobs -> Jobs(state, onEvent)
+                        OpsTab.Artifacts -> Artifacts(state, onEvent)
                     }
                 }
+                Spacer(Modifier.height(24.dp))
             }
-            PowerIn(2) {
-                when (state.tab) {
-                    OpsTab.Automations -> Automations(state, now, onEvent)
-                    OpsTab.Jobs -> Jobs(state, onEvent)
-                    OpsTab.Artifacts -> Artifacts(state, onEvent)
-                }
-            }
-            Spacer(Modifier.height(24.dp))
         }
     }
 }
 
 @Composable
+private fun OpsTabs(state: OpsState, onEvent: (OpsEvent) -> Unit) {
+    CommandUnderlineTabs(
+        options = OpsTab.entries.map { tab -> CommandTabOption(tab.name.lowercase(), tab.name.uppercase()) },
+        selectedId = state.tab.name.lowercase(),
+        onSelect = { option ->
+            OpsTab.entries.firstOrNull { it.name.lowercase() == option.id }?.let { onEvent(OpsEvent.SelectTab(it)) }
+        },
+        tagPrefix = "ops",
+    )
+}
+
+@Composable
 private fun Automations(state: OpsState, now: Long, onEvent: (OpsEvent) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        ReEndTacticalPanel(title = "AUTOMATIONS / ${state.automations.size}", status = ReEndPanelStatus.Online) {
-            ReEndList(modifier = Modifier.testTag("ops_automations_list"), count = state.automations.size) {
-                if (state.automations.isEmpty()) {
-                    Text("No automations on this server.", color = ReEndTheme.colors.mutedForeground)
-                }
-                state.automations.forEach { automation ->
-                    DoneFlash(
-                        busy = "auto:${automation.id}" in state.busy,
-                        failed = state.error != null,
-                    ) {
-                        ReEndListItem {
-                            Column(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalArrangement = Arrangement.spacedBy(4.dp),
-                            ) {
-                                Row(
+    ReEndWorkBoard(
+        primary = {
+            ReEndTacticalPanel(title = "AUTOMATIONS / ${state.automations.size}", status = ReEndPanelStatus.Online) {
+                ReEndList(modifier = Modifier.testTag("ops_automations_list"), count = state.automations.size) {
+                    if (state.automations.isEmpty()) {
+                        Text("No automations on this server.", color = ReEndTheme.colors.mutedForeground)
+                    }
+                    state.automations.forEach { automation ->
+                        DoneFlash(
+                            busy = "auto:${automation.id}" in state.busy,
+                            failed = state.error != null,
+                        ) {
+                            ReEndListItem {
+                                Column(
                                     modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
+                                    verticalArrangement = Arrangement.spacedBy(4.dp),
                                 ) {
-                                    Column(Modifier.weight(1f)) {
-                                        Text(
-                                            text = automation.name.uppercase(),
-                                            color = ReEndTheme.colors.textPrimary,
-                                            style = sairaEntityStyle(),
-                                        )
-                                        Text(
-                                            text = "${automation.status} · runs ${automation.runCount}" +
-                                                (automation.nextDueAt?.let { " · next ${relativeTime(it, now)}" } ?: ""),
-                                            color = ReEndTheme.colors.mutedForeground,
-                                            style = TextStyle(fontFamily = JetBrainsMono, fontSize = 10.sp),
-                                        )
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        Column(Modifier.weight(1f)) {
+                                            Text(
+                                                text = automation.name.uppercase(),
+                                                color = ReEndTheme.colors.textPrimary,
+                                                style = sairaEntityStyle(),
+                                            )
+                                            Text(
+                                                text = "${automation.status} · runs ${automation.runCount}" +
+                                                    (automation.nextDueAt?.let { " · next ${relativeTime(it, now)}" } ?: ""),
+                                                color = ReEndTheme.colors.mutedForeground,
+                                                style = TextStyle(fontFamily = JetBrainsMono, fontSize = 10.sp),
+                                            )
+                                        }
+                                        ReEndTacticalBadge(
+                                            variant = if (automation.status == "paused") {
+                                                ReEndTacticalBadgeVariant.Warning
+                                            } else {
+                                                ReEndTacticalBadgeVariant.Success
+                                            },
+                                        ) { Text(automation.status.uppercase()) }
                                     }
-                                    ReEndTacticalBadge(
-                                        variant = if (automation.status == "paused") ReEndTacticalBadgeVariant.Warning else ReEndTacticalBadgeVariant.Success,
-                                    ) { Text(automation.status.uppercase()) }
-                                }
-                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    ReEndButton(
-                                        onClick = { onEvent(OpsEvent.ToggleAutomation(automation.id, automation.status != "paused")) },
-                                        variant = ReEndButtonVariant.Secondary,
-                                        size = ReEndButtonSize.Sm,
-                                        enabled = "auto:${automation.id}" !in state.busy,
-                                    ) { Text(if (automation.status == "paused") "RESUME" else "PAUSE") }
-                                    ReEndButton(
-                                        onClick = { onEvent(OpsEvent.DeleteAutomation(automation.id)) },
-                                        variant = ReEndButtonVariant.Danger,
-                                        size = ReEndButtonSize.Sm,
-                                        enabled = "auto:${automation.id}" !in state.busy,
-                                    ) { Text("DELETE") }
+                                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                        ReEndButton(
+                                            onClick = { onEvent(OpsEvent.ToggleAutomation(automation.id, automation.status != "paused")) },
+                                            variant = ReEndButtonVariant.Secondary,
+                                            size = ReEndButtonSize.Sm,
+                                            enabled = "auto:${automation.id}" !in state.busy,
+                                        ) { Text(if (automation.status == "paused") "RESUME" else "PAUSE") }
+                                        ReEndButton(
+                                            onClick = { onEvent(OpsEvent.DeleteAutomation(automation.id)) },
+                                            variant = ReEndButtonVariant.Danger,
+                                            size = ReEndButtonSize.Sm,
+                                            enabled = "auto:${automation.id}" !in state.busy,
+                                        ) { Text("DELETE") }
+                                    }
                                 }
                             }
                         }
                     }
                 }
             }
-        }
-        ReEndScanDivider(label = "NEW AUTOMATION")
-        ReEndTacticalPanel(title = "TRIGGER + ACTION", status = ReEndPanelStatus.Online) {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                ReEndInput(
-                    value = state.newAutomationName,
-                    onValueChange = { onEvent(OpsEvent.AutomationNameChanged(it)) },
-                    placeholder = "name",
-                )
-                ReEndInput(
-                    value = state.newAutomationTrigger,
-                    onValueChange = { onEvent(OpsEvent.AutomationTriggerChanged(it)) },
-                    placeholder = "trigger JSON",
-                )
-                ReEndInput(
-                    value = state.newAutomationAction,
-                    onValueChange = { onEvent(OpsEvent.AutomationActionChanged(it)) },
-                    placeholder = "action JSON",
-                )
-                ReEndButton(
-                    onClick = { onEvent(OpsEvent.CreateAutomation) },
-                    size = ReEndButtonSize.Sm,
-                    enabled = "auto:new" !in state.busy,
-                    modifier = Modifier.testTag("ops_create_automation"),
-                ) { Text("CREATE AUTOMATION") }
+        },
+        secondary = {
+            ReEndTacticalPanel(title = "NEW AUTOMATION", status = ReEndPanelStatus.Online) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    CommandFormLedger(
+                        rows = listOf(
+                            CommandFormRow(stringResource(CommandStrings.fieldName)) {
+                                ReEndInput(
+                                    value = state.newAutomationName,
+                                    onValueChange = { onEvent(OpsEvent.AutomationNameChanged(it)) },
+                                    placeholder = stringResource(CommandStrings.fieldName),
+                                )
+                            },
+                            CommandFormRow(stringResource(CommandStrings.fieldTrigger)) {
+                                ReEndInput(
+                                    value = state.newAutomationTrigger,
+                                    onValueChange = { onEvent(OpsEvent.AutomationTriggerChanged(it)) },
+                                    placeholder = "trigger JSON",
+                                )
+                            },
+                            CommandFormRow(stringResource(CommandStrings.fieldAction)) {
+                                ReEndInput(
+                                    value = state.newAutomationAction,
+                                    onValueChange = { onEvent(OpsEvent.AutomationActionChanged(it)) },
+                                    placeholder = "action JSON",
+                                )
+                            },
+                        ),
+                    )
+                    ReEndButton(
+                        onClick = { onEvent(OpsEvent.CreateAutomation) },
+                        size = ReEndButtonSize.Sm,
+                        enabled = "auto:new" !in state.busy,
+                        modifier = Modifier.testTag("ops_create_automation"),
+                    ) { Text("CREATE AUTOMATION") }
+                }
             }
-        }
-    }
+        },
+    )
 }
 
 @Composable
@@ -248,71 +259,85 @@ private fun Jobs(state: OpsState, onEvent: (OpsEvent) -> Unit) {
 
 @Composable
 private fun Artifacts(state: OpsState, onEvent: (OpsEvent) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        ReEndTacticalPanel(title = "ARTIFACTS / ${state.artifacts.size}", status = ReEndPanelStatus.Online) {
-            ReEndList(modifier = Modifier.testTag("ops_artifacts_list"), count = state.artifacts.size) {
-                if (state.artifacts.isEmpty()) {
-                    Text("No published artifacts.", color = ReEndTheme.colors.mutedForeground)
-                }
-                state.artifacts.forEach { artifact ->
-                    DoneFlash(
-                        busy = "artifact:${artifact.id}" in state.busy,
-                        failed = state.error != null,
-                    ) {
-                        ReEndListItem {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Column(Modifier.weight(1f)) {
-                                    Text(
-                                        text = artifact.title.uppercase(),
-                                        color = ReEndTheme.colors.textPrimary,
-                                        style = sairaEntityStyle(),
-                                    )
-                                    Text(
-                                        text = "${artifact.provider} · ${artifact.url}",
-                                        color = ReEndTheme.colors.mutedForeground,
-                                        style = TextStyle(fontFamily = JetBrainsMono, fontSize = 10.sp),
-                                    )
+    ReEndWorkBoard(
+        primary = {
+            ReEndTacticalPanel(title = "ARTIFACTS / ${state.artifacts.size}", status = ReEndPanelStatus.Online) {
+                ReEndList(modifier = Modifier.testTag("ops_artifacts_list"), count = state.artifacts.size) {
+                    if (state.artifacts.isEmpty()) {
+                        Text("No published artifacts.", color = ReEndTheme.colors.mutedForeground)
+                    }
+                    state.artifacts.forEach { artifact ->
+                        DoneFlash(
+                            busy = "artifact:${artifact.id}" in state.busy,
+                            failed = state.error != null,
+                        ) {
+                            ReEndListItem {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Column(Modifier.weight(1f)) {
+                                        Text(
+                                            text = artifact.title.uppercase(),
+                                            color = ReEndTheme.colors.textPrimary,
+                                            style = sairaEntityStyle(),
+                                        )
+                                        Text(
+                                            text = "${artifact.provider} · ${artifact.url}",
+                                            color = ReEndTheme.colors.mutedForeground,
+                                            style = TextStyle(fontFamily = JetBrainsMono, fontSize = 10.sp),
+                                        )
+                                    }
+                                    ReEndButton(
+                                        onClick = { onEvent(OpsEvent.DeleteArtifact(artifact.id)) },
+                                        variant = ReEndButtonVariant.Danger,
+                                        size = ReEndButtonSize.Sm,
+                                        enabled = "artifact:${artifact.id}" !in state.busy,
+                                    ) { Text("DELETE") }
                                 }
-                                ReEndButton(
-                                    onClick = { onEvent(OpsEvent.DeleteArtifact(artifact.id)) },
-                                    variant = ReEndButtonVariant.Danger,
-                                    size = ReEndButtonSize.Sm,
-                                    enabled = "artifact:${artifact.id}" !in state.busy,
-                                ) { Text("DELETE") }
                             }
                         }
                     }
                 }
             }
-        }
-        ReEndTacticalPanel(title = "PUBLISH ARTIFACT", status = ReEndPanelStatus.Online) {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                ReEndInput(
-                    value = state.newArtifactTitle,
-                    onValueChange = { onEvent(OpsEvent.ArtifactTitleChanged(it)) },
-                    placeholder = "title",
-                )
-                ReEndInput(
-                    value = state.newArtifactFile,
-                    onValueChange = { onEvent(OpsEvent.ArtifactFileChanged(it)) },
-                    placeholder = "file name",
-                )
-                ReEndInput(
-                    value = state.newArtifactContent,
-                    onValueChange = { onEvent(OpsEvent.ArtifactContentChanged(it)) },
-                    placeholder = "file content (HTML/Markdown)",
-                )
-                ReEndButton(
-                    onClick = { onEvent(OpsEvent.CreateArtifact) },
-                    size = ReEndButtonSize.Sm,
-                    enabled = "artifact:new" !in state.busy,
-                    modifier = Modifier.testTag("ops_publish_artifact"),
-                ) { Text("PUBLISH") }
+        },
+        secondary = {
+            ReEndTacticalPanel(title = "PUBLISH ARTIFACT", status = ReEndPanelStatus.Online) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    CommandFormLedger(
+                        rows = listOf(
+                            CommandFormRow(stringResource(CommandStrings.fieldTitle)) {
+                                ReEndInput(
+                                    value = state.newArtifactTitle,
+                                    onValueChange = { onEvent(OpsEvent.ArtifactTitleChanged(it)) },
+                                    placeholder = stringResource(CommandStrings.fieldTitle),
+                                )
+                            },
+                            CommandFormRow(stringResource(CommandStrings.fieldFile)) {
+                                ReEndInput(
+                                    value = state.newArtifactFile,
+                                    onValueChange = { onEvent(OpsEvent.ArtifactFileChanged(it)) },
+                                    placeholder = stringResource(CommandStrings.fieldFile),
+                                )
+                            },
+                            CommandFormRow(stringResource(CommandStrings.fieldContent)) {
+                                ReEndInput(
+                                    value = state.newArtifactContent,
+                                    onValueChange = { onEvent(OpsEvent.ArtifactContentChanged(it)) },
+                                    placeholder = stringResource(CommandStrings.fieldContent),
+                                )
+                            },
+                        ),
+                    )
+                    ReEndButton(
+                        onClick = { onEvent(OpsEvent.CreateArtifact) },
+                        size = ReEndButtonSize.Sm,
+                        enabled = "artifact:new" !in state.busy,
+                        modifier = Modifier.testTag("ops_publish_artifact"),
+                    ) { Text("PUBLISH") }
+                }
             }
-        }
-    }
+        },
+    )
 }

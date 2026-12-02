@@ -241,6 +241,7 @@
     <string name="settings_about">Acerca de</string>
     <string name="settings_app_version">Versión de la app</string>
     <string name="settings_server_version">Versión del servidor</string>
+    <string name="settings_ledger_server_url">Dirección del servidor</string>
     <string name="settings_api_version">API de OpenCode</string>
     <string name="settings_unknown">No disponible</string>
     <string name="settings_update_notice">Aviso de actualización</string>

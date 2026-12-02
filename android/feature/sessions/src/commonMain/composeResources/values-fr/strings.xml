@@ -139,4 +139,5 @@
     <string name="sessions_browse_pick">Utiliser</string>
     <string name="sessions_hud_pinned">Épinglés · %1$d</string>
     <string name="sessions_hud_running">En cours · %1$d</string>
+    <string name="sessions_ledger_synced">Synchronisé</string>
 </resources>

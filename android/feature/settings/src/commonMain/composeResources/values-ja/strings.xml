@@ -238,6 +238,7 @@
     <string name="settings_about">このアプリについて</string>
     <string name="settings_app_version">アプリのバージョン</string>
     <string name="settings_server_version">サーバーのバージョン</string>
+    <string name="settings_ledger_server_url">サーバーアドレス</string>
     <string name="settings_api_version">OpenCode API</string>
     <string name="settings_unknown">利用不可</string>
     <string name="settings_update_notice">アップデートの通知</string>

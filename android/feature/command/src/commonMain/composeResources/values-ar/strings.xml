@@ -135,4 +135,20 @@
     <string name="approvals_auto_approve">الموافقة التلقائية (%1$d)</string>
     <string name="approvals_saved_empty">لا توجد قواعد محفوظة. استخدم دائماً على أحد الطلبات لإنشاء قاعدة.</string>
     <string name="approvals_revoke">إلغاء</string>
+
+    <!-- Console field labels shared by the forms of the command screens. -->
+    <string name="field_label_name">الاسم</string>
+    <string name="field_label_title">العنوان</string>
+    <string name="field_label_trigger">المشغّل</string>
+    <string name="field_label_action">الإجراء</string>
+    <string name="field_label_file">الملف</string>
+    <string name="field_label_content">المحتوى</string>
+    <string name="field_label_model">النموذج</string>
+    <string name="field_label_prompt">الموجّه</string>
+    <string name="field_label_aspect">النسبة</string>
+    <string name="field_label_query">الاستعلام</string>
+    <string name="field_label_branch">الفرع</string>
+    <string name="field_label_key">المفتاح</string>
+    <string name="field_label_value">القيمة</string>
+    <string name="approvals_filter_all">الكل</string>
 </resources>

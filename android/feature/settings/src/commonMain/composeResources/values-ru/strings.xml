@@ -247,6 +247,7 @@
     <string name="settings_about">О приложении</string>
     <string name="settings_app_version">Версия приложения</string>
     <string name="settings_server_version">Версия сервера</string>
+    <string name="settings_ledger_server_url">Адрес сервера</string>
     <string name="settings_api_version">API OpenCode</string>
     <string name="settings_unknown">Недоступно</string>
     <string name="settings_update_notice">Уведомление об обновлении</string>

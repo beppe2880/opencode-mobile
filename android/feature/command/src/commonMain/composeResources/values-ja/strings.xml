@@ -135,4 +135,20 @@
     <string name="approvals_auto_approve">自動承認 (%1$d)</string>
     <string name="approvals_saved_empty">保存済みルールはありません。リクエストで「常に」を使用すると作成できます。</string>
     <string name="approvals_revoke">取り消す</string>
+
+    <!-- Console field labels shared by the forms of the command screens. -->
+    <string name="field_label_name">名前</string>
+    <string name="field_label_title">タイトル</string>
+    <string name="field_label_trigger">トリガー</string>
+    <string name="field_label_action">アクション</string>
+    <string name="field_label_file">ファイル</string>
+    <string name="field_label_content">内容</string>
+    <string name="field_label_model">モデル</string>
+    <string name="field_label_prompt">プロンプト</string>
+    <string name="field_label_aspect">比率</string>
+    <string name="field_label_query">検索</string>
+    <string name="field_label_branch">ブランチ</string>
+    <string name="field_label_key">キー</string>
+    <string name="field_label_value">値</string>
+    <string name="approvals_filter_all">すべて</string>
 </resources>

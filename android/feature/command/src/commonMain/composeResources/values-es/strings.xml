@@ -135,4 +135,20 @@
     <string name="approvals_auto_approve">AUTOAPROBACIÓN (%1$d)</string>
     <string name="approvals_saved_empty">No hay reglas guardadas. Usa SIEMPRE en una solicitud para crear una.</string>
     <string name="approvals_revoke">REVOCAR</string>
+
+    <!-- Console field labels shared by the forms of the command screens. -->
+    <string name="field_label_name">Nombre</string>
+    <string name="field_label_title">Título</string>
+    <string name="field_label_trigger">Disparador</string>
+    <string name="field_label_action">Acción</string>
+    <string name="field_label_file">Archivo</string>
+    <string name="field_label_content">Contenido</string>
+    <string name="field_label_model">Modelo</string>
+    <string name="field_label_prompt">Prompt</string>
+    <string name="field_label_aspect">Proporción</string>
+    <string name="field_label_query">Consulta</string>
+    <string name="field_label_branch">Rama</string>
+    <string name="field_label_key">Clave</string>
+    <string name="field_label_value">Valor</string>
+    <string name="approvals_filter_all">Todos</string>
 </resources>

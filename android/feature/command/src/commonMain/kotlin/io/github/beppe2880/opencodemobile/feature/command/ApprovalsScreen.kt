@@ -1,8 +1,6 @@
 package io.github.beppe2880.opencodemobile.feature.command
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -19,6 +17,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -31,9 +33,9 @@ import com.selios.reend.components.core.ReEndButtonSize
 import com.selios.reend.components.core.ReEndButtonVariant
 import com.selios.reend.components.data.ReEndSkeletonText
 import com.selios.reend.components.field.ReEndFieldRow
-import com.selios.reend.components.field.ReEndHatchBand
+import com.selios.reend.components.field.ReEndFilterChip
 import com.selios.reend.components.field.ReEndNotice
-import com.selios.reend.components.field.ReEndPairTitle
+import com.selios.reend.components.field.ReEndPageHeader
 import com.selios.reend.components.field.ReEndSegmentedProgress
 import com.selios.reend.components.signature.ReEndPanelStatus
 import com.selios.reend.components.signature.ReEndTacticalBadge
@@ -46,9 +48,13 @@ import com.selios.reend.foundation.theme.saira
 import io.github.beppe2880.opencodemobile.core.ui.components.TacticalBackdrop
 import org.jetbrains.compose.resources.stringResource
 
+/** Local kind filter over the queue; no new server state is needed. */
+private enum class ApprovalFilter { All, Permissions, Forms }
+
 /**
- * Approvals — field-bloom queue: every pending request is its own board with a
- * single primary ALLOW; saved auto-approve rules keep their own board.
+ * Approvals — console subpage: page header with the real pending/saved counts, a filter
+ * strip with live counts, one board per request (ALLOW primary / ALWAYS / REJECT, kind
+ * badge, form open, session shortcut) and the auto-approve rules board with REVOKE.
  */
 @Composable
 fun ApprovalsScreen(
@@ -56,71 +62,117 @@ fun ApprovalsScreen(
     onEvent: (ApprovalsEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    var filter by remember { mutableStateOf(ApprovalFilter.All) }
     TacticalBackdrop(modifier = modifier.fillMaxSize(), interactive = true) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+                .verticalScroll(rememberScrollState()),
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                ReEndPairTitle(
-                    eyebrow = stringResource(CommandStrings.approvalsPairEyebrow),
-                    title = stringResource(CommandStrings.approvalsTitle),
-                    modifier = Modifier.weight(1f),
-                )
-                ReEndButton(
-                    onClick = { onEvent(ApprovalsEvent.Refresh) },
-                    variant = ReEndButtonVariant.Secondary,
-                    size = ReEndButtonSize.Sm,
-                    loading = state.refreshing,
-                    modifier = Modifier.testTag("approvals_refresh"),
-                ) {
-                    Text(stringResource(CommandStrings.commandSync))
-                }
-            }
-            ReEndFieldRow(
+            ReEndPageHeader(
+                eyebrow = stringResource(CommandStrings.approvalsPairEyebrow),
+                title = stringResource(CommandStrings.approvalsTitle),
                 fields = listOf(
                     stringResource(CommandStrings.approvalsPending, state.items.size),
                     stringResource(CommandStrings.approvalsAutoApprove, state.saved.size),
                 ),
+                actions = {
+                    ReEndButton(
+                        onClick = { onEvent(ApprovalsEvent.Refresh) },
+                        variant = ReEndButtonVariant.Secondary,
+                        size = ReEndButtonSize.Sm,
+                        loading = state.refreshing,
+                        modifier = Modifier.testTag("approvals_refresh"),
+                    ) {
+                        Text(stringResource(CommandStrings.commandSync))
+                    }
+                },
             )
-            state.error?.let { error ->
-                ReEndNotice(text = error.resolve())
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                state.error?.let { error ->
+                    ReEndNotice(text = error.resolve())
+                }
+                if (state.loading) {
+                    ReEndSegmentedProgress(progress = null, label = stringResource(CommandStrings.commandSyncing))
+                    ReEndSkeletonText(lines = 4)
+                } else {
+                    ApprovalsFilterStrip(state, filter) { filter = it }
+                    ApprovalsQueue(state, filter, onEvent)
+                    SavedRulesBoard(state, onEvent)
+                }
+                Spacer(Modifier.height(24.dp))
             }
-            if (state.loading) {
-                ReEndSegmentedProgress(progress = null, label = stringResource(CommandStrings.commandSyncing))
-                ReEndSkeletonText(lines = 4)
-            } else {
-                ApprovalsQueue(state, onEvent)
-                SavedRulesBoard(state, onEvent)
-            }
-            Spacer(Modifier.height(24.dp))
         }
+    }
+}
+
+/** Filter strip: All / Permissions / Forms with the real counts derived from the queue. */
+@Composable
+private fun ApprovalsFilterStrip(
+    state: ApprovalsState,
+    filter: ApprovalFilter,
+    onFilter: (ApprovalFilter) -> Unit,
+) {
+    val permissions = state.items.count { it.kind == ApprovalKind.Permission }
+    val forms = state.items.count { it.kind == ApprovalKind.Form }
+    Row(
+        modifier = Modifier.fillMaxWidth().testTag("approvals_filters"),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        ReEndFilterChip(
+            label = stringResource(CommandStrings.approvalsFilterAll),
+            count = state.items.size,
+            selected = filter == ApprovalFilter.All,
+            onClick = { onFilter(ApprovalFilter.All) },
+            modifier = Modifier.testTag("approvals_filter_all"),
+        )
+        ReEndFilterChip(
+            label = ApprovalKind.Permission.name.uppercase() + "S",
+            count = permissions,
+            selected = filter == ApprovalFilter.Permissions,
+            onClick = { onFilter(ApprovalFilter.Permissions) },
+            modifier = Modifier.testTag("approvals_filter_permissions"),
+        )
+        ReEndFilterChip(
+            label = ApprovalKind.Form.name.uppercase() + "S",
+            count = forms,
+            selected = filter == ApprovalFilter.Forms,
+            onClick = { onFilter(ApprovalFilter.Forms) },
+            modifier = Modifier.testTag("approvals_filter_forms"),
+        )
     }
 }
 
 @Composable
 private fun ApprovalsQueue(
     state: ApprovalsState,
+    filter: ApprovalFilter,
     onEvent: (ApprovalsEvent) -> Unit,
 ) {
+    val visible = state.items.filter { item ->
+        when (filter) {
+            ApprovalFilter.All -> true
+            ApprovalFilter.Permissions -> item.kind == ApprovalKind.Permission
+            ApprovalFilter.Forms -> item.kind == ApprovalKind.Form
+        }
+    }
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .testTag("approvals_queue"),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        if (state.items.isEmpty()) {
-            HatchEmpty(stringResource(CommandStrings.approvalsEmpty))
+        if (visible.isEmpty()) {
+            CommandHatchEmpty(stringResource(CommandStrings.approvalsEmpty))
         }
-        state.items.forEach { item ->
+        visible.forEach { item ->
             ApprovalBoard(item, state.busy.contains(item.requestId), onEvent)
         }
     }
@@ -226,7 +278,7 @@ private fun SavedRulesBoard(
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (state.saved.isEmpty()) {
-                HatchEmpty(stringResource(CommandStrings.approvalsSavedEmpty))
+                CommandHatchEmpty(stringResource(CommandStrings.approvalsSavedEmpty))
             }
             state.saved.forEach { rule ->
                 Row(
@@ -258,27 +310,6 @@ private fun SavedRulesBoard(
                     ) { Text(stringResource(CommandStrings.approvalsRevoke)) }
                 }
             }
-        }
-    }
-}
-
-/** Empty state: hatched band with the sentence set on an opaque paper chip. */
-@Composable
-private fun HatchEmpty(text: String, modifier: Modifier = Modifier) {
-    val colors = ReEndTheme.colors
-    Box(modifier = modifier.fillMaxWidth()) {
-        ReEndHatchBand(modifier = Modifier.matchParentSize(), height = 56.dp)
-        Box(
-            modifier = Modifier
-                .align(Alignment.Center)
-                .background(colors.surface1)
-                .padding(horizontal = 12.dp, vertical = 6.dp),
-        ) {
-            Text(
-                text = text,
-                color = colors.textSecondary,
-                style = TextStyle(fontFamily = Inter, fontSize = 13.sp, lineHeight = 13.sp * 1.5f),
-            )
         }
     }
 }

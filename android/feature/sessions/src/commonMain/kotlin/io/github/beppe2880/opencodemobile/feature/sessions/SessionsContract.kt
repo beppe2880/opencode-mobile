@@ -76,6 +76,8 @@ enum class SessionWaiting { Permission, Answer }
 @Immutable
 data class SessionsState(
     val serverName: String = "",
+    /** The address of the server shown, when the profile has one. */
+    val serverHost: String = "",
     val connection: ConnectionState = ConnectionState.Disconnected,
     val query: String = "",
     val projects: List<Project> = emptyList(),
@@ -105,6 +107,8 @@ data class SessionsState(
     val loading: Boolean = true,
     val refreshing: Boolean = false,
     val error: UiText? = null,
+    /** When the server last listed the sessions shown, in epoch millis; null before the first answer. */
+    val lastSyncedAt: Long? = null,
     val newSession: NewSessionState? = null,
     /**
      * Shared from another app, waiting for the user to pick its chat (Settings: sharing opens
