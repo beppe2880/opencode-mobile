@@ -77,65 +77,81 @@ fun ReEndPageHeader(
     compact: Boolean = false,
 ) {
     val colors = ReEndTheme.colors
-    Column(modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = if (compact) 8.dp else 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            if (back != null) {
-                Box(
-                    modifier = Modifier
-                        .size(36.dp)
-                        .clip(CutCornerShape(bottomEnd = 8.dp))
-                        .border(1.dp, colors.borderStrong, CutCornerShape(bottomEnd = 8.dp))
-                        .then(if (backTestTag != null) Modifier.testTag(backTestTag) else Modifier)
-                        .clickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = null,
-                            role = Role.Button,
-                            onClick = back,
-                        ),
-                    contentAlignment = Alignment.Center,
-                ) {
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        val narrow = maxWidth < 480.dp
+        Column(Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = if (compact || narrow) 8.dp else 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(if (narrow) 8.dp else 12.dp),
+            ) {
+                if (back != null) {
+                    Box(
+                        modifier = Modifier
+                            .size(if (narrow) 32.dp else 36.dp)
+                            .clip(CutCornerShape(bottomEnd = 8.dp))
+                            .border(1.dp, colors.borderStrong, CutCornerShape(bottomEnd = 8.dp))
+                            .then(if (backTestTag != null) Modifier.testTag(backTestTag) else Modifier)
+                            .clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = null,
+                                role = Role.Button,
+                                onClick = back,
+                            ),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            "‹",
+                            style = TextStyle(fontFamily = saira(500), fontSize = 18.sp),
+                            color = colors.textPrimary,
+                        )
+                    }
+                }
+                Column(Modifier.weight(1f)) {
+                    if (!narrow) {
+                        ReEndEyebrow(eyebrow, slash = true)
+                        Spacer(Modifier.height(2.dp))
+                    }
                     Text(
-                        "‹",
-                        style = TextStyle(fontFamily = saira(500), fontSize = 20.sp),
+                        text = title,
+                        style = TextStyle(
+                            fontFamily = saira(700),
+                            fontWeight = FontWeight.Bold,
+                            fontSize = if (compact || narrow) 18.sp else 22.sp,
+                            lineHeight = if (compact || narrow) 22.sp else 26.sp,
+                        ),
                         color = colors.textPrimary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    if (!narrow && fields.isNotEmpty()) {
+                        Spacer(Modifier.height(4.dp))
+                        ReEndFieldRow(fields)
+                    }
+                }
+                if (actions != null) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(if (narrow) 4.dp else 8.dp),
+                        content = actions,
                     )
                 }
             }
-            Column(Modifier.weight(1f)) {
-                ReEndEyebrow(eyebrow, slash = true)
-                Spacer(Modifier.height(2.dp))
-                Text(
-                    text = title,
-                    style = TextStyle(
-                        fontFamily = saira(700),
-                        fontWeight = FontWeight.Bold,
-                        fontSize = if (compact) 20.sp else 22.sp,
-                        lineHeight = if (compact) 24.sp else 26.sp,
-                    ),
-                    color = colors.textPrimary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                if (fields.isNotEmpty()) {
-                    Spacer(Modifier.height(4.dp))
-                    ReEndFieldRow(fields)
+            // En anchos de pane, los campos van en su propia línea: nunca se apilan en
+            // una columna de letras al comprimirse contra las acciones.
+            if (narrow && fields.isNotEmpty()) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
+                ) {
+                    ReEndFieldRow(fields, modifier = Modifier.weight(1f))
                 }
             }
-            if (actions != null) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    content = actions,
-                )
-            }
+            Box(Modifier.fillMaxWidth().height(1.dp).background(colors.border))
         }
-        Box(Modifier.fillMaxWidth().height(1.dp).background(colors.border))
     }
 }
 

@@ -183,6 +183,7 @@ private fun PeriodSegments(selected: UsagePeriod, onSelect: (UsagePeriod) -> Uni
         selectedId = selected.name,
         onSelect = { onSelect(UsagePeriod.valueOf(it.id)) },
         modifier = Modifier.fillMaxWidth().testTag("usage_period"),
+        inkCurrent = true,
     )
 }
 

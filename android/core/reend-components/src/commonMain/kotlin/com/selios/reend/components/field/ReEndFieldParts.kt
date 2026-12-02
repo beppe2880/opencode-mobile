@@ -497,6 +497,8 @@ fun ReEndTabBar(
     selectedId: String,
     onSelect: (ReEndTabSpec) -> Unit,
     modifier: Modifier = Modifier,
+    /** Segmentos (densidad/período): el actual se rellena en tinta, no en acento. */
+    inkCurrent: Boolean = false,
 ) {
     val colors = ReEndTheme.colors
     val reduceMotion = ReEndTheme.reduceMotion
@@ -507,7 +509,7 @@ fun ReEndTabBar(
         animationSpec = tween(durationMillis = if (reduceMotion) 0 else ReEndFieldMotion.TAB_MOVE, easing = ReEndEasing.mech),
         label = "tabBlock",
     )
-    BoxWithFraction(blockFraction = blockFraction, items = items, selectedId = selectedId, onSelect = onSelect, colors = colors, modifier = modifier)
+    BoxWithFraction(blockFraction = blockFraction, items = items, selectedId = selectedId, onSelect = onSelect, colors = colors, modifier = modifier, inkCurrent = inkCurrent)
 }
 
 /** Implementación del tabbar: bloque deslizante + etiquetas en Saira. */
@@ -519,7 +521,10 @@ private fun BoxWithFraction(
     onSelect: (ReEndTabSpec) -> Unit,
     colors: com.selios.reend.foundation.theme.ReEndColors,
     modifier: Modifier = Modifier,
+    inkCurrent: Boolean = false,
 ) {
+    val blockColor = if (inkCurrent) colors.foreground else colors.primary
+    val onBlock = if (inkCurrent) colors.background else colors.primaryForeground
     val shape = CutCornerShape(bottomEnd = 8.dp)
     Row(
         modifier = modifier
@@ -528,7 +533,7 @@ private fun BoxWithFraction(
             .drawBehind {
                 val cell = size.width / items.size.coerceAtLeast(1)
                 drawRect(
-                    colors.primary,
+                    blockColor,
                     topLeft = androidx.compose.ui.geometry.Offset(cell * blockFraction, 0f),
                     size = androidx.compose.ui.geometry.Size(cell, size.height),
                 )
@@ -567,7 +572,7 @@ private fun BoxWithFraction(
                             fontWeight = FontWeight.SemiBold,
                             letterSpacing = 0.14.em,
                         ),
-                        color = if (selected) colors.primaryForeground else colors.textSecondary,
+                        color = if (selected) onBlock else colors.textSecondary,
                         maxLines = 1,
                     )
                     Text(
@@ -577,7 +582,7 @@ private fun BoxWithFraction(
                             fontSize = 14.sp,
                             fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
                         ),
-                        color = if (selected) colors.primaryForeground else colors.textPrimary,
+                        color = if (selected) onBlock else colors.textPrimary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
