@@ -1,0 +1,20 @@
+<resources>
+    <string name="chat_image_actions">Bildaktionen</string>
+    <string name="chat_image_copy">Bild kopieren</string>
+    <string name="chat_image_select">Bilder auswählen</string>
+    <string name="chat_image_loading">Bilder werden vorbereitet…</string>
+    <string name="chat_image_export_failed">Bilder konnten nicht kopiert oder geteilt werden.</string>
+    <plurals name="chat_image_selected_count">
+        <item quantity="one">%1$d ausgewählt</item>
+        <item quantity="other">%1$d ausgewählt</item>
+    </plurals>
+    <string name="chat_image_selection_close">Auswahl beenden</string>
+    <string name="chat_image_select_all">Alles auswählen</string>
+    <string name="chat_image_deselect_all">Alle abwählen</string>
+    <string name="chat_image_skipped">Einige Bilder konnten nicht geladen werden und wurden ausgelassen.</string>
+    <string name="chat_image_position">Bild %1$d von %2$d</string>
+    <string name="chat_image_full_screen">Vollbild</string>
+    <string name="chat_image_view_full_screen">Im Vollbild anzeigen</string>
+    <string name="chat_image_select_message">Alle Bilder dieser Nachricht auswählen</string>
+    <string name="chat_image_deselect_message">Alle Bilder dieser Nachricht abwählen</string>
+</resources>

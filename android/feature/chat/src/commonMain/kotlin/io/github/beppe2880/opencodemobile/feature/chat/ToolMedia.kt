@@ -86,17 +86,11 @@ internal fun dataUriHead(uri: String, maxBytes: Int = 64 * 1024): ByteArray? {
     }
 }
 
-/** Decodes the whole base64 payload of a `data:` URI; null when malformed or over [maxBytes]. */
-internal fun dataUriBytes(file: ToolFile, maxBytes: Long = MAX_INLINE_MEDIA_BYTES): ByteArray? {
-    if (!file.hasInlinePayload || (file.inlineBytes ?: Long.MAX_VALUE) > maxBytes) return null
-    val uri = file.uri
-    val start = uri.indexOf(',') + 1
-    if (!uri.substring(0, start - 1).endsWith(";base64", ignoreCase = true)) return null
-    return try {
-        Base64.Default.withPadding(Base64.PaddingOption.PRESENT_OPTIONAL).decode(uri, start, uri.length)
-    } catch (e: IllegalArgumentException) {
-        null
-    }
+/** Decodes the whole payload of an inline image; null when malformed or over [maxBytes]. */
+internal fun dataUriBytes(file: ToolFile, maxBytes: Long = MAX_INLINE_MEDIA_BYTES): ByteArray? = try {
+    decodeImageDataUri(file.uri, maxBytes)
+} catch (e: IllegalArgumentException) {
+    null
 }
 
 /**

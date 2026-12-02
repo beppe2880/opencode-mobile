@@ -13,6 +13,8 @@
     <string name="tips_j_app_lock_title">顔や指紋でアプリをロック</string>
     <string name="tips_j_app_lock_body">設定 → セキュリティ で「アプリのロック」をオンにすると、セッションを表示する前に顔、指紋、またはデバイスのパスコードを求めます。再確認するタイミングを選べます。アプリを離れたときと画面をオフにしたときに、すぐ確認するか、数分後に確認するかを設定できます。信頼できる Wi-Fi ネットワーク上、またはサーバーがローカルネットワーク上にあるときは、確認なしで開きます。</string>
     <string name="tips_j_app_lock_demo">アプリに戻るとロックされています。ロック解除を押すとシステムの認証が開き、指紋認証でセッションが再び表示されます。</string>
+    <string name="tips_j_image_actions_title">チャットの画像をコピー・共有</string>
+    <string name="tips_j_image_actions_body">チャットの画像を長押しして選択し、ほかのメッセージやツールの画像もタップして、まとめて共有できます。「すべて選択」でチャット内のすべての画像を選択します。コピーは画像を 1 枚だけ選択しているときに使えます。</string>
     <string name="tips_j_compact_search_title">コンパクトなセッション検索</string>
     <string name="tips_j_compact_search_body">設定の横にある虫眼鏡をタップして検索します。結果を閲覧している間も検索語は表示され、フィルターは上部のバーからいつでも使えます。</string>
     <string name="tips_j_compact_search_demo">上部バーの虫眼鏡をタップすると検索欄が開き、checkout と入力すると一致するセッションだけが残ります。</string>
