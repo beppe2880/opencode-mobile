@@ -2,7 +2,9 @@ package io.github.beppe2880.opencodemobile.feature.files
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -14,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
@@ -35,10 +38,16 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
@@ -49,9 +58,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.selios.reend.components.field.ReEndEyebrow
+import com.selios.reend.components.field.ReEndSegmentedProgress
+import com.selios.reend.foundation.theme.ReEndTheme
+import com.selios.reend.foundation.theme.reEndHatch
 import io.github.beppe2880.opencodemobile.core.domain.FileContent
 import io.github.beppe2880.opencodemobile.core.ui.components.OcEmptyState
 import io.github.beppe2880.opencodemobile.core.ui.components.OcErrorState
@@ -66,10 +79,13 @@ import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.feature.files.resources.Res
 import io.github.beppe2880.opencodemobile.feature.files.resources.file_binary_message
 import io.github.beppe2880.opencodemobile.feature.files.resources.file_binary_title
+import io.github.beppe2880.opencodemobile.feature.files.resources.file_cancel_edit
 import io.github.beppe2880.opencodemobile.feature.files.resources.file_copy
+import io.github.beppe2880.opencodemobile.feature.files.resources.file_edit
 import io.github.beppe2880.opencodemobile.feature.files.resources.file_empty
 import io.github.beppe2880.opencodemobile.feature.files.resources.file_error_title
 import io.github.beppe2880.opencodemobile.feature.files.resources.file_reload
+import io.github.beppe2880.opencodemobile.feature.files.resources.file_save
 import io.github.beppe2880.opencodemobile.feature.files.resources.file_truncated
 import io.github.beppe2880.opencodemobile.feature.files.resources.file_wrap_lines
 import io.github.beppe2880.opencodemobile.feature.files.resources.file_wrap_off
@@ -95,9 +111,27 @@ fun FileViewerScreen(
         containerColor = androidx.compose.ui.graphics.Color.Transparent,
         contentWindowInsets = WindowInsets(0),
         topBar = {
+            val path = state.displayPath.takeIf { it != state.name }
             OcTopBar(
                 title = state.name,
-                subtitle = state.displayPath.takeIf { it != state.name },
+                subtitleContent = if (path == null) {
+                    null
+                } else {
+                    {
+                        // Field-row grammar under the title; the path itself stays monospace.
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            ReEndEyebrow("PATH")
+                            Text(
+                                text = path,
+                                style = OcTheme.mono.codeSmall,
+                                color = c.textMuted,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                    }
+                },
                 leading = {
                     OcIconButton(
                         icon = Icons.AutoMirrored.Outlined.ArrowBack,
@@ -131,7 +165,7 @@ fun FileViewerScreen(
                         )
                         OcIconButton(
                             icon = Icons.Outlined.Edit,
-                            contentDescription = "Edit file",
+                            contentDescription = stringResource(Res.string.file_edit),
                             onClick = { onEvent(FileViewerEvent.Edit) },
                             modifier = Modifier.testTag("file_edit_button"),
                         )
@@ -139,13 +173,13 @@ fun FileViewerScreen(
                     if (state.editing) {
                         OcIconButton(
                             icon = Icons.Outlined.Close,
-                            contentDescription = "Cancel edit",
+                            contentDescription = stringResource(Res.string.file_cancel_edit),
                             onClick = { onEvent(FileViewerEvent.CancelEdit) },
                             modifier = Modifier.testTag("file_cancel_edit_button"),
                         )
                         OcIconButton(
                             icon = Icons.Outlined.Check,
-                            contentDescription = "Save file",
+                            contentDescription = stringResource(Res.string.file_save),
                             onClick = { onEvent(FileViewerEvent.Save) },
                             enabled = !state.saving,
                             modifier = Modifier.testTag("file_save_button"),
@@ -175,7 +209,14 @@ fun FileViewerScreen(
                         modifier = Modifier.align(Alignment.Center),
                     )
                 } else {
-                    OcSpinner(Modifier.align(Alignment.Center).testTag("file_loading"), size = 20.dp)
+                    // Field-bloom loading: a wandering accent block instead of a spinner.
+                    ReEndSegmentedProgress(
+                        progress = null,
+                        modifier = Modifier
+                            .align(Alignment.Center)
+                            .padding(horizontal = OcSpacing.gutter)
+                            .testTag("file_loading"),
+                    )
                 }
 
                 is FileContent.Text -> if (state.editing) {
@@ -196,36 +237,69 @@ fun FileViewerScreen(
 
                 is FileContent.Image -> ImageView(content, state.name, Modifier.padding(bottom = bottom))
 
-                is FileContent.Binary -> OcEmptyState(
-                    icon = Icons.Outlined.InsertDriveFile,
-                    title = stringResource(Res.string.file_binary_title),
-                    message = stringResource(Res.string.file_binary_message, content.mime, fileSize(content.size)),
-                    modifier = Modifier.align(Alignment.Center).testTag("file_binary"),
-                )
+                is FileContent.Binary -> HatchedFrame(
+                    modifier = Modifier.align(Alignment.Center).widthIn(max = 360.dp),
+                ) {
+                    OcEmptyState(
+                        icon = Icons.Outlined.InsertDriveFile,
+                        title = stringResource(Res.string.file_binary_title),
+                        message = stringResource(Res.string.file_binary_message, content.mime, fileSize(content.size)),
+                        modifier = Modifier.testTag("file_binary"),
+                    )
+                }
             }
         }
     }
 }
 
-/** Plain monospace editor for the whole file; the wrap toggle applies to the preview. */
+/** Monospace editor for the whole file; the wrap toggle applies to the preview. */
 @Composable
 private fun Editor(draft: String, onDraft: (String) -> Unit, modifier: Modifier = Modifier) {
     val c = OcTheme.colors
+    val trace = ReEndTheme.colors.trace
     val scroll = rememberScrollState()
-    androidx.compose.foundation.text.BasicTextField(
-        value = draft,
-        onValueChange = onDraft,
+    var focused by remember { mutableStateOf(false) }
+    Box(
         modifier = modifier
-            .fillMaxSize()
-            .padding(horizontal = 12.dp, vertical = 8.dp)
-            .verticalScroll(scroll)
-            .testTag("file_editor"),
-        textStyle = androidx.compose.ui.text.TextStyle(
-            color = c.textBase,
-            fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
-            fontSize = 12.sp,
-        ),
-    )
+            .onFocusChanged { focused = it.hasFocus }
+            .drawBehind {
+                // Field-bloom focus: a 2 dp trace line under the editor container.
+                if (focused) {
+                    drawRect(
+                        trace,
+                        topLeft = Offset(0f, size.height - 2.dp.toPx()),
+                        size = Size(size.width, 2.dp.toPx()),
+                    )
+                }
+            },
+    ) {
+        androidx.compose.foundation.text.BasicTextField(
+            value = draft,
+            onValueChange = onDraft,
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 12.dp, vertical = 8.dp)
+                .verticalScroll(scroll)
+                .testTag("file_editor"),
+            textStyle = OcTheme.mono.codeSmall.copy(color = c.textBase),
+        )
+    }
+}
+
+/** Empty card over a hatched frame band; the paper block carries the message. */
+@Composable
+private fun HatchedFrame(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    val c = OcTheme.colors
+    Box(
+        modifier = modifier
+            .reEndHatch(c.textBase)
+            .border(1.dp, c.borderBase)
+            .padding(OcSpacing.lg),
+    ) {
+        Box(Modifier.background(c.bgBase).padding(vertical = OcSpacing.md)) {
+            content()
+        }
+    }
 }
 
 /** Numbered, highlighted lines; without wrapping, the whole file scrolls sideways together. */
@@ -310,12 +384,14 @@ private fun ImageView(content: FileContent.Image, name: String, modifier: Modifi
     Box(modifier.fillMaxSize().background(OcTheme.colors.bgDeep), contentAlignment = Alignment.Center) {
         val image = decoded?.first
         if (decoded != null && image == null) {
-            OcEmptyState(
-                icon = Icons.Outlined.InsertDriveFile,
-                title = stringResource(Res.string.file_binary_title),
-                message = stringResource(Res.string.file_binary_message, content.mime, fileSize(content.size)),
-                modifier = Modifier.testTag("file_binary"),
-            )
+            HatchedFrame(modifier = Modifier.widthIn(max = 360.dp)) {
+                OcEmptyState(
+                    icon = Icons.Outlined.InsertDriveFile,
+                    title = stringResource(Res.string.file_binary_title),
+                    message = stringResource(Res.string.file_binary_message, content.mime, fileSize(content.size)),
+                    modifier = Modifier.testTag("file_binary"),
+                )
+            }
         } else if (image != null) {
             Image(
                 bitmap = image,

@@ -56,4 +56,7 @@
     <string name="terminal_selection_unavailable">전체 화면 터미널 앱이나 마우스 모드에서는 텍스트를 선택할 수 없습니다.</string>
     <string name="terminal_selection_position">%1$d행, %2$d열</string>
     <string name="terminal_selection_tap_word">선택할 단어를 탭하세요</string>
+    <string name="file_edit">파일 편집</string>
+    <string name="file_cancel_edit">편집 취소</string>
+    <string name="file_save">파일 저장</string>
 </resources>

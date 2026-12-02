@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
@@ -34,14 +35,18 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -53,6 +58,8 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import com.selios.reend.components.field.ReEndEyebrow
+import com.selios.reend.foundation.theme.ReEndTheme
 import io.github.beppe2880.opencodemobile.core.domain.AttachedImageSize
 import io.github.beppe2880.opencodemobile.core.domain.NoticeKind
 import io.github.beppe2880.opencodemobile.core.ui.components.OcChip
@@ -83,7 +90,9 @@ import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_thought
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_thought_for
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_thought_times
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_thoughts_count
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_user_you
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_working
+import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -104,12 +113,15 @@ internal fun UserBubble(
     imageSize: AttachedImageSize = AttachedImageSize.Medium,
 ) {
     val c = OcTheme.colors
+    val re = ReEndTheme.colors
     // The bubble and what is under it keep clear of the start edge; images use the transcript width.
     val inset = Modifier.padding(start = 48.dp)
     Column(
         modifier = modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.End,
     ) {
+        // field-bloom: the prompt row is marked with a `// YOU` eyebrow, not a color change.
+        ReEndEyebrow(text = stringResource(Res.string.chat_user_you).uppercase(), slash = true, modifier = inset.padding(bottom = OcSpacing.xxs))
         if (item.images.isNotEmpty()) {
             // Sized like the images read by tools, from the same width; several scroll sideways.
             BoxWithConstraints(Modifier.alpha(if (item.pending) PENDING_ALPHA else 1f).padding(bottom = OcSpacing.xs)) {
@@ -136,10 +148,11 @@ internal fun UserBubble(
         }
         // Quoted parts of the transcript are dimmed, so the question stands out.
         val quoted = remember(item.text, c.textMuted) { styledQuotes(item.text, SpanStyle(color = c.textMuted)) }
+        // field-bloom: an opaque island on the paper — white panel, 1dp hairline border.
         val bubble = inset
             .alpha(if (item.pending) PENDING_ALPHA else 1f)
-            .clip(RoundedCornerShape(OcRadius.lg))
-            .background(c.userBubbleBg)
+            .background(re.surface1)
+            .border(1.dp, re.border)
         if (item.text.isBlank() && item.images.isNotEmpty()) {
             // Images only: no empty bubble below them.
         } else if (onLongPress != null) {
@@ -147,7 +160,7 @@ internal fun UserBubble(
             Text(
                 text = quoted,
                 style = MaterialTheme.typography.bodyMedium,
-                color = c.userBubbleText,
+                color = re.textPrimary,
                 modifier = bubble
                     .combinedClickable(
                         onClickLabel = null,
@@ -163,7 +176,7 @@ internal fun UserBubble(
                 Text(
                     text = quoted,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = c.userBubbleText,
+                    color = re.textPrimary,
                     modifier = bubble.padding(horizontal = OcSpacing.md, vertical = 10.dp),
                 )
             }
@@ -244,10 +257,37 @@ internal fun AssistantText(item: ChatItem.Text, cache: MarkdownCache, modifier: 
             }
         }
         if (item.streaming) {
-            OcPulsingDot(OcTheme.colors.textMuted, Modifier.padding(top = OcSpacing.xs), size = 6.dp)
+            // field-bloom: a stepped block cursor instead of a pulsing dot.
+            StreamingCursor(Modifier.padding(top = OcSpacing.xs))
         }
     }
 }
+
+/**
+ * The streaming cursor: a 2×14dp block that blinks in discrete 500ms steps (a timer, not an
+ * infinite transition). With reduce-motion it freezes solid.
+ */
+@Composable
+private fun StreamingCursor(modifier: Modifier = Modifier) {
+    val colors = ReEndTheme.colors
+    val reduceMotion = ReEndTheme.reduceMotion
+    var visible by remember { mutableStateOf(true) }
+    if (!reduceMotion) {
+        LaunchedEffect(Unit) {
+            while (true) {
+                delay(CURSOR_BLINK_MS)
+                visible = !visible
+            }
+        }
+    }
+    Box(
+        modifier = modifier
+            .size(width = 2.dp, height = 14.dp)
+            .background(if (reduceMotion || visible) colors.trace else Color.Transparent),
+    )
+}
+
+private const val CURSOR_BLINK_MS = 500L
 
 @Composable
 internal fun ReasoningBlock(
@@ -450,43 +490,53 @@ internal fun NoticeRow(
 
 @Composable
 internal fun ErrorRow(item: ChatItem.Error, modifier: Modifier = Modifier) {
-    val c = OcTheme.colors
+    val re = ReEndTheme.colors
+    // field-bloom: the yellow-flag notice — white panel, ink border, accent flag. Red is for delete only.
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .background(c.danger.bg, RoundedCornerShape(OcRadius.md))
-            .border(1.dp, c.danger.border, RoundedCornerShape(OcRadius.md))
+            .background(re.surface1)
+            .border(1.dp, re.foreground)
             .padding(OcSpacing.md),
+        verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm),
     ) {
-        Icon(Icons.Outlined.ErrorOutline, null, tint = c.danger.fg, modifier = Modifier.size(16.dp))
-        SelectionContainer { Text(item.text, style = MaterialTheme.typography.bodySmall, color = c.danger.fg) }
+        Box(
+            modifier = Modifier
+                .size(18.dp)
+                .clip(CutCornerShape(bottomEnd = 4.dp))
+                .background(re.primary),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text("!", style = MaterialTheme.typography.labelMedium, color = re.primaryForeground)
+        }
+        SelectionContainer { Text(item.text, style = MaterialTheme.typography.bodySmall, color = re.textPrimary) }
     }
 }
 
 @Composable
 internal fun ShellBlock(item: ChatItem.Shell, modifier: Modifier = Modifier) {
-    val c = OcTheme.colors
+    val re = ReEndTheme.colors
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(c.layer01, RoundedCornerShape(OcRadius.md))
-            .border(1.dp, c.borderBase, RoundedCornerShape(OcRadius.md))
+            .background(re.surface1)
+            .border(1.dp, re.border)
             .padding(OcSpacing.md),
         verticalArrangement = Arrangement.spacedBy(OcSpacing.xs),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm)) {
-            Text("$ ${item.command}", style = OcTheme.mono.code, color = c.textBase, modifier = Modifier.weight(1f, fill = false))
+            Text("$ ${item.command}", style = OcTheme.mono.code, color = re.textPrimary, modifier = Modifier.weight(1f, fill = false))
             if (item.status == "running") OcSpinner(Modifier.testTag("chat_shell_running"))
         }
         if (item.output.isNotBlank()) {
             Text(
                 item.output.trimEnd().lines().takeLast(LocalOutputLines.current).joinToString("\n"),
                 style = OcTheme.mono.codeSmall,
-                color = c.textMuted,
+                color = re.textMuted,
             )
         }
-        item.exit?.let { Text(stringResource(Res.string.chat_shell_exit, it), style = OcTheme.mono.codeSmall, color = c.textFaint) }
+        item.exit?.let { Text(stringResource(Res.string.chat_shell_exit, it), style = OcTheme.mono.codeSmall, color = re.textSecondary) }
     }
 }
 

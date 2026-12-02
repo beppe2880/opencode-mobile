@@ -122,4 +122,17 @@
     <string name="harness_credential_create">STORE KEY</string>
     <string name="harness_activate">ACTIVATE</string>
     <string name="harness_model_config">MODEL CONFIG</string>
+    <string name="command_deck_eyebrow">DECK</string>
+    <string name="command_deck_pair_title">Command deck</string>
+    <string name="command_syncing">SYNCING</string>
+    <string name="command_link_workspace">WORKSPACE</string>
+    <string name="command_link_ops">AUTOMATIONS · JOBS</string>
+    <string name="command_link_studio">STUDIO · GENERATE</string>
+    <string name="command_link_diagnostics">DIAGNOSTICS</string>
+    <string name="command_link_sessions">SESSIONS</string>
+    <string name="approvals_pair_eyebrow">APPROVALS</string>
+    <string name="approvals_saved_rules">SAVED RULES</string>
+    <string name="approvals_auto_approve">AUTO-APPROVE (%1$d)</string>
+    <string name="approvals_saved_empty">No saved rules. Use ALWAYS on a request to create one.</string>
+    <string name="approvals_revoke">REVOKE</string>
 </resources>

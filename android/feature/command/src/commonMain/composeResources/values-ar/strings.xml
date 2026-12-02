@@ -122,4 +122,17 @@
     <string name="harness_credential_create">حفظ المفتاح</string>
     <string name="harness_activate">تنشيط</string>
     <string name="harness_model_config">إعداد النموذج</string>
+    <string name="command_deck_eyebrow">السطح</string>
+    <string name="command_deck_pair_title">سطح القيادة</string>
+    <string name="command_syncing">جارٍ المزامنة</string>
+    <string name="command_link_workspace">مساحة العمل</string>
+    <string name="command_link_ops">الأتمتة · المهام</string>
+    <string name="command_link_studio">الاستوديو · إنشاء</string>
+    <string name="command_link_diagnostics">التشخيص</string>
+    <string name="command_link_sessions">الجلسات</string>
+    <string name="approvals_pair_eyebrow">التفويضات</string>
+    <string name="approvals_saved_rules">القواعد المحفوظة</string>
+    <string name="approvals_auto_approve">الموافقة التلقائية (%1$d)</string>
+    <string name="approvals_saved_empty">لا توجد قواعد محفوظة. استخدم دائماً على أحد الطلبات لإنشاء قاعدة.</string>
+    <string name="approvals_revoke">إلغاء</string>
 </resources>

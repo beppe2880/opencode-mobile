@@ -1,5 +1,7 @@
 package io.github.beppe2880.opencodemobile.feature.sessions
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -26,12 +28,15 @@ import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -39,8 +44,15 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.selios.reend.foundation.theme.ReEndEasing
+import com.selios.reend.foundation.theme.ReEndFieldMotion
+import com.selios.reend.foundation.theme.ReEndTheme
+import com.selios.reend.foundation.theme.saira
 import io.github.beppe2880.opencodemobile.core.domain.RunningWork
 import io.github.beppe2880.opencodemobile.core.domain.Session
 import io.github.beppe2880.opencodemobile.core.domain.SessionOutcome
@@ -66,6 +78,7 @@ import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_un
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_untitled
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_waiting_answer
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_waiting_permission
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -102,9 +115,23 @@ internal fun SessionRow(
     showUnread: Boolean = true,
     /** Marked unread by hand on this device, on top of the server's unread state. */
     markedUnread: Boolean = false,
+    /** One-shot entrance on the list's first appearance; the list stops offering it after its first batch. */
+    entrance: Boolean = false,
+    /** Stagger slot of this row within the entrance, in row steps. */
+    entranceOrder: Int = 0,
 ) {
     val c = OcTheme.colors
     val haptics = LocalTacticalHaptics.current
+    // Gentle entrance: the first visible batch fades in and rises, staggered by row; skipped
+    // entirely under reduce motion.
+    val entranceAllowed = entrance && !ReEndTheme.reduceMotion
+    val enter = remember { Animatable(if (entranceAllowed) 0f else 1f) }
+    LaunchedEffect(entrance) {
+        if (enter.value < 1f) {
+            delay(entranceOrder * ReEndFieldMotion.STAGGER_ROW.toLong())
+            enter.animateTo(1f, tween(durationMillis = ReEndFieldMotion.COME, easing = ReEndEasing.snap))
+        }
+    }
     val currentOnDelete by rememberUpdatedState(onSwipeDelete)
     // Only a settled swipe asks for confirmation (onDismiss reacts to the settled value, so a
     // drag crossing back does not cancel anything), then the row slides back: a cancelled
@@ -129,7 +156,10 @@ internal fun SessionRow(
         state = dismissState,
         enableDismissFromStartToEnd = false,
         gesturesEnabled = swipeToDelete && !selectionMode,
-        modifier = modifier,
+        modifier = modifier.graphicsLayer {
+            alpha = enter.value
+            translationY = (1f - enter.value) * 12.dp.toPx()
+        },
         onDismiss = {
             currentOnDelete()
             scope.launch { dismissState.reset() }
@@ -204,13 +234,19 @@ internal fun SessionRow(
                 OcProjectAvatar(session.directoryName)
             }
             Column(modifier = Modifier.weight(1f)) {
+                // Record-row typography: the title in Saira 500, fields in tabular Saira.
+                val titleStyle = TextStyle(
+                    fontFamily = saira(500),
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 16.sp,
+                    lineHeight = 16.sp * 1.5f,
+                )
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs)) {
                     if (muted) Icon(
                         Icons.Outlined.NotificationsOff, contentDescription = stringResource(Res.string.sessions_muted), tint = c.textFaint,
                         modifier = Modifier.size(16.dp).testTag("session_row_muted_${session.id}"),
                     )
                     if (pinned) {
-                        val titleStyle = MaterialTheme.typography.bodyMedium
                         Icon(
                             Icons.Filled.PushPin,
                             contentDescription = stringResource(Res.string.sessions_pinned),
@@ -223,7 +259,7 @@ internal fun SessionRow(
                     }
                     Text(
                         text = session.displayTitle(),
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = titleStyle,
                         color = if (session.title.isBlank()) c.textMuted else c.textBase,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -262,7 +298,12 @@ internal fun SessionRow(
                     ) {
                         Text(
                             text = relativeTime(session.updatedAt, now),
-                            style = MaterialTheme.typography.labelSmall,
+                            // The time is the row's 字段: tabular Saira.
+                            style = TextStyle(
+                                fontFamily = saira(400, 112f),
+                                fontSize = 13.sp,
+                                fontFeatureSettings = "tnum",
+                            ),
                             color = c.textFaint,
                             maxLines = 1,
                         )

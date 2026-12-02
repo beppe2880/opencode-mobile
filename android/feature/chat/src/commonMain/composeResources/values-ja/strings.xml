@@ -188,6 +188,8 @@
     <string name="chat_older_retry">再試行</string>
     <string name="chat_open_file">ファイルを開く</string>
     <string name="chat_more">その他のオプション</string>
+    <string name="chat_brief">作戦ブリーフィング</string>
+    <string name="chat_user_you">あなた</string>
     <string name="chat_mcps">MCP サーバー</string>
     <string name="chat_pin">固定</string>
     <string name="chat_unpin">固定を解除</string>

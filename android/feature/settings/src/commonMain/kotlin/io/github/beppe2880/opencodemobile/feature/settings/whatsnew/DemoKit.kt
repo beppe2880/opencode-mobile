@@ -46,6 +46,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import com.selios.reend.foundation.theme.ReEndTheme
 import io.github.beppe2880.opencodemobile.core.ui.markdown.MarkdownCache
 import io.github.beppe2880.opencodemobile.core.ui.markdown.OcMarkdown
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
@@ -82,13 +83,15 @@ import kotlin.math.roundToInt
  */
 
 /**
- * Runs [script] in a loop while [active]; when not active (another card is in view, or the demo is
- * not on screen) shows [finalFrame], the state that best explains the feature at a glance.
+ * Runs [script] in a loop while [active] and motion is allowed; when not active (another card is
+ * in view, or the demo is not on screen) or with reduced motion, shows [finalFrame], the state
+ * that best explains the feature at a glance.
  */
 @Composable
 internal fun DemoLoop(active: Boolean, finalFrame: suspend () -> Unit, script: suspend () -> Unit) {
-    LaunchedEffect(active) {
-        if (!active) {
+    val reduceMotion = ReEndTheme.reduceMotion
+    LaunchedEffect(active, reduceMotion) {
+        if (!active || reduceMotion) {
             finalFrame()
             return@LaunchedEffect
         }

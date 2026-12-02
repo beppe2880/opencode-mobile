@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -59,6 +60,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.selios.reend.components.field.ReEndNotice
+import com.selios.reend.components.signature.ReEndTacticalPanel
 import io.github.beppe2880.opencodemobile.core.domain.SettingsArea
 import io.github.beppe2880.opencodemobile.core.ui.components.OcCard
 import io.github.beppe2880.opencodemobile.core.ui.components.OcDivider
@@ -72,6 +75,8 @@ import io.github.beppe2880.opencodemobile.core.ui.text.label
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
+import io.github.beppe2880.opencodemobile.feature.settings.customize.IndexEyebrow
+import io.github.beppe2880.opencodemobile.feature.settings.customize.IndexRow
 import io.github.beppe2880.opencodemobile.feature.settings.customize.SettingOptionControl
 import io.github.beppe2880.opencodemobile.feature.settings.customize.anchor
 import io.github.beppe2880.opencodemobile.feature.settings.customize.area
@@ -80,10 +85,14 @@ import io.github.beppe2880.opencodemobile.feature.settings.customize.description
 import io.github.beppe2880.opencodemobile.feature.settings.customize.summary
 import io.github.beppe2880.opencodemobile.feature.settings.customize.visibleGroups
 import io.github.beppe2880.opencodemobile.feature.settings.resources.Res
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_about
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_areas
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_large_screens_narrow
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_servers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
@@ -94,7 +103,7 @@ import io.github.beppe2880.opencodemobile.core.ui.resources.Res as UiRes
  * category with its options in groups, the dependent ones nested under the option they need.
  */
 
-/** The categories as rows of the first page, in three cards: servers (with usage under them), the app, then updates and about. */
+/** The categories as rows of the first page, in three index groups: servers (with usage under them), the app, then updates and about. */
 internal fun LazyListScope.categoryRows(
     areas: List<SettingsArea>,
     state: SettingsState,
@@ -103,22 +112,24 @@ internal fun LazyListScope.categoryRows(
     /** The category shown beside the list on wide windows. */
     selected: SettingsArea?,
 ) {
-    val cards = listOf(
-        areas.filter { it == SettingsArea.Servers },
-        areas.filter { it != SettingsArea.Servers && it != SettingsArea.Updates && it != SettingsArea.About },
-        areas.filter { it == SettingsArea.Updates || it == SettingsArea.About },
-    ).filter { it.isNotEmpty() }
-    cards.forEachIndexed { i, card ->
+    val groups = listOf<Pair<List<SettingsArea>, StringResource>>(
+        areas.filter { it == SettingsArea.Servers } to Res.string.settings_servers,
+        areas.filter { it != SettingsArea.Servers && it != SettingsArea.Updates && it != SettingsArea.About } to Res.string.settings_areas,
+        areas.filter { it == SettingsArea.Updates || it == SettingsArea.About } to Res.string.settings_about,
+    ).filter { it.first.isNotEmpty() }
+    groups.forEachIndexed { i, entry ->
+        val group = entry.first
+        val title = entry.second
         item(key = "categories_$i") {
-            OcCard(Modifier.padding(bottom = OcSpacing.sm)) {
-                card.forEachIndexed { j, area ->
-                    if (j > 0) OcDivider()
+            Column(Modifier.padding(bottom = OcSpacing.sm)) {
+                IndexEyebrow(stringResource(title))
+                group.forEach { area ->
                     CategoryRow(area, state, onEvent, demo, selected = area == selected)
                 }
             }
         }
         // Usage stays on the first page, right under the servers, as before the categories.
-        if (card.first() == SettingsArea.Servers && state.activeServerId != null) {
+        if (group.first() == SettingsArea.Servers && state.activeServerId != null) {
             item(key = "usage") { UsageSection(onEvent) }
         }
     }
@@ -126,16 +137,13 @@ internal fun LazyListScope.categoryRows(
 
 @Composable
 private fun CategoryRow(area: SettingsArea, state: SettingsState, onEvent: (SettingsEvent) -> Unit, demo: Boolean, selected: Boolean) {
-    val c = OcTheme.colors
     val values = summary(area, state, demo).map { it.text() }
-    OcListRow(
+    IndexRow(
         title = area.label(),
-        subtitle = values.joinToString(" · ").ifEmpty { stringResource(area.description) },
+        description = values.joinToString(" · ").ifEmpty { stringResource(area.description) },
         onClick = { onEvent(SettingsEvent.OpenArea(area)) },
-        leading = { Icon(area.icon, contentDescription = null, tint = if (selected) c.textAccent else c.iconMuted) },
-        trailing = { Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, tint = c.iconMuted) },
+        selected = selected,
         modifier = Modifier
-            .background(if (selected) c.layer02 else Color.Transparent)
             .semantics { this.selected = selected }
             .testTag("settings_category_${area.name.lowercase()}"),
     )
@@ -257,32 +265,50 @@ private fun CategoryOptions(
         if (area == SettingsArea.LargeScreens) LargeScreensNotice(screen, wide, Modifier.padding(bottom = OcSpacing.lg))
         visibleGroups(area, state.settings, state.notificationsOn, screen).forEach { group ->
             val content: @Composable () -> Unit = {
-                OcCard {
-                    group.options.forEachIndexed { i, option ->
-                        val indent = NestIndent * option.depthIn(group)
-                        // A nested option's divider starts at its indent, so it reads as part of its parent.
-                        if (i > 0) OcDivider(Modifier.padding(start = indent))
-                        val focused = option == target
-                        Box(
-                            Modifier
-                                .then(
-                                    if (focused) {
-                                        Modifier.onGloballyPositioned { placed = it }
-                                    } else {
-                                        Modifier
-                                    },
-                                )
-                                .background(if (focused) c.info.bg.copy(alpha = c.info.bg.alpha * highlight.value) else Color.Transparent)
-                                .padding(start = indent)
-                                .testTag("settings_option_${option.name.lowercase()}"),
-                        ) {
-                            SettingOptionControl(option, state, onEvent)
+                group.options.forEachIndexed { i, option ->
+                    val indent = NestIndent * option.depthIn(group)
+                    // A nested option's divider starts at its indent, so it reads as part of its parent.
+                    val focused = option == target
+                    Column(
+                        Modifier
+                            .then(
+                                if (focused) {
+                                    Modifier.onGloballyPositioned { placed = it }
+                                } else {
+                                    Modifier
+                                },
+                            )
+                            .background(if (focused) c.info.bg.copy(alpha = c.info.bg.alpha * highlight.value) else Color.Transparent)
+                            .padding(start = indent)
+                            .testTag("settings_option_${option.name.lowercase()}"),
+                    ) {
+                        SettingOptionControl(option, state, onEvent)
+                        // Hairline between the option rows of the group.
+                        if (i < group.options.lastIndex) {
+                            Box(
+                                Modifier
+                                    .padding(start = indent + 16.dp)
+                                    .fillMaxWidth()
+                                    .height(1.dp)
+                                    .background(c.borderBase),
+                            )
                         }
                     }
                 }
             }
             val title = group.title
-            if (title != null) Section(stringResource(title), content) else Column(Modifier.padding(bottom = OcSpacing.lg)) { content() }
+            if (title != null) {
+                Column(Modifier.padding(bottom = OcSpacing.lg)) {
+                    ReEndTacticalPanel(
+                        title = stringResource(title).uppercase(),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        content()
+                    }
+                }
+            } else {
+                Column(Modifier.padding(bottom = OcSpacing.lg)) { content() }
+            }
         }
     }
 }
@@ -290,19 +316,10 @@ private fun CategoryOptions(
 /** On a narrow window that unfolding would not widen (a tablet in split screen): the large screen options wait for a wide one. */
 @Composable
 internal fun NarrowWindowNote(modifier: Modifier = Modifier) {
-    val c = OcTheme.colors
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(c.layer01, RoundedCornerShape(OcRadius.lg))
-            .padding(OcSpacing.md)
-            .testTag("settings_large_screens_note"),
-        horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(Icons.Outlined.Info, contentDescription = null, tint = c.iconMuted, modifier = Modifier.size(18.dp))
-        Text(stringResource(Res.string.settings_large_screens_narrow), style = MaterialTheme.typography.bodySmall, color = c.textMuted)
-    }
+    ReEndNotice(
+        text = stringResource(Res.string.settings_large_screens_narrow),
+        modifier = modifier.fillMaxWidth().testTag("settings_large_screens_note"),
+    )
 }
 
 /** Indent of an option under the one it depends on, per level. */

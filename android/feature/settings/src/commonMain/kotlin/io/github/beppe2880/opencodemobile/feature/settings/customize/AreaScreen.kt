@@ -65,6 +65,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.selios.reend.foundation.theme.ReEndTheme
 import io.github.beppe2880.opencodemobile.core.domain.SettingsArea
 import io.github.beppe2880.opencodemobile.core.domain.SettingsPart
 import io.github.beppe2880.opencodemobile.core.ui.components.OcCard
@@ -367,7 +368,7 @@ private fun PartOptions(part: SettingsPart, state: SettingsState, onEvent: (Sett
     }
 }
 
-/** The options of [part] that apply in a card; those switched off by another one say which. */
+/** The options of [part] that apply in a board; those switched off by another one say which. */
 @Composable
 internal fun PartOptionsCard(
     part: SettingsPart,
@@ -379,6 +380,7 @@ internal fun PartOptionsCard(
     inPreview: Boolean = true,
 ) {
     val c = OcTheme.colors
+    val re = ReEndTheme.colors
     val options = part.options.filter { it.availableOn(screen) }
     val shown = options.filter { it.appliesTo(state.settings, state.notificationsOn) }
     // The switch to turn on first: past the ones that do not apply themselves (live kinds before the interval).
@@ -387,28 +389,38 @@ internal fun PartOptionsCard(
         while (parent != null && !parent.appliesTo(state.settings, state.notificationsOn)) parent = parent.requires ?: break
         parent
     }.distinct()
-    OcCard(borderColor = if (highlighted) c.textAccent else c.borderBase) {
+    // A square board on the deep background: hairline-separated option rows, no card-in-card.
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .background(re.surface1)
+            .border(1.dp, if (highlighted) re.trace else re.border),
+    ) {
         if (!part.shownWith(state.settings)) {
             Text(
                 stringResource(Res.string.settings_part_hidden),
                 style = MaterialTheme.typography.bodySmall,
                 color = c.textMuted,
-                modifier = Modifier.fillMaxWidth().padding(start = OcSpacing.lg, end = OcSpacing.lg, top = OcSpacing.md),
+                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = OcSpacing.md),
             )
         }
         shown.forEachIndexed { i, option ->
-            if (i > 0) OcDivider()
+            if (i > 0) {
+                Box(Modifier.padding(start = 16.dp).fillMaxWidth().height(1.dp).background(c.borderBase))
+            }
             Box(Modifier.background(if (state.focus == option) c.info.bg else Color.Transparent)) {
                 SettingOptionControl(option, state, onEvent)
             }
         }
         needs.forEach { parent ->
-            if (shown.isNotEmpty()) OcDivider()
+            if (shown.isNotEmpty()) {
+                Box(Modifier.padding(start = 16.dp).fillMaxWidth().height(1.dp).background(c.borderBase))
+            }
             Text(
                 stringResource(Res.string.settings_option_needs, stringResource(parent.titleRes)),
                 style = MaterialTheme.typography.bodySmall,
                 color = c.textMuted,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = OcSpacing.lg, vertical = OcSpacing.md),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = OcSpacing.md),
             )
         }
     }

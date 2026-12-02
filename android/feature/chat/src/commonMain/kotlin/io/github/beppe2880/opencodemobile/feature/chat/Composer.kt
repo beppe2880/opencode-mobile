@@ -7,7 +7,6 @@ import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.SizeTransform
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
@@ -36,6 +35,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -92,6 +92,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.selios.reend.foundation.theme.ReEndTheme
 import io.github.beppe2880.opencodemobile.core.domain.Agent
 import io.github.beppe2880.opencodemobile.core.domain.PromptAttachment
 import io.github.beppe2880.opencodemobile.core.domain.PromptDelivery
@@ -184,17 +185,13 @@ internal fun Composer(
         cloud is CloudVoicePhase.Recording -> if (cloud.held) BoxMode.Held else BoxMode.Recorder
         else -> BoxMode.Transcribing
     }
-    // The outline takes the selected agent's color, like the agent dot in the selector.
-    val agentColor by animateColorAsState(
-        if (state.agentColorOutline) c.agents.forAgent(state.agent ?: state.agents.firstOrNull()?.id ?: "build") else c.borderStrong,
-        label = "composer_outline",
-    )
+    // field-bloom: a square panel with a cut bottom-end corner, a 1dp borderStrong hairline
+    // instead of the agent-colored outline, and no shadow.
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(OcRadius.xl),
-        color = c.bgBase,
-        border = BorderStroke(1.dp, agentColor),
-        shadowElevation = 2.dp,
+        shape = CutCornerShape(bottomEnd = 8.dp),
+        color = ReEndTheme.colors.surface1,
+        border = BorderStroke(1.dp, ReEndTheme.colors.borderStrong),
     ) {
         Column(Modifier.padding(start = OcSpacing.md, end = OcSpacing.xs, top = OcSpacing.sm, bottom = OcSpacing.xs)) {
             AnimatedVisibility(visible = (state.running || state.btwMode) && state.draft.isNotBlank() && (!state.isShell || state.isBtw)) {
@@ -250,7 +247,7 @@ internal fun Composer(
                                 if (it.text != state.draft) onEvent(ChatEvent.DraftChanged(it.text))
                             },
                             textStyle = MaterialTheme.typography.bodyMedium.copy(color = c.textBase),
-                            cursorBrush = SolidColor(c.bgAccent),
+                            cursorBrush = SolidColor(ReEndTheme.colors.trace),
                             visualTransformation = quoteStyle,
                             minLines = 1,
                             maxLines = 6,
@@ -338,18 +335,33 @@ internal fun Composer(
                         }
                     }
                     if (state.running) {
-                        OcRoundIconButton(
-                            icon = Icons.Filled.Stop,
-                            contentDescription = stringResource(Res.string.chat_stop),
-                            onClick = {
-                                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                onEvent(ChatEvent.Stop)
-                            },
-                            enabled = !state.stopping,
-                            container = c.danger.bg,
-                            content = c.danger.fg,
-                            modifier = Modifier.testTag("chat_stop_button"),
-                        )
+                        // field-bloom: stop is ink-on-chip; red stays for delete actions only.
+                        val re = ReEndTheme.colors
+                        val shape = CutCornerShape(bottomEnd = 6.dp)
+                        Box(
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clip(shape)
+                                .background(re.surface3)
+                                .border(1.dp, re.borderStrong, shape)
+                                .clickable(
+                                    enabled = !state.stopping,
+                                    role = Role.Button,
+                                    onClick = {
+                                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                        onEvent(ChatEvent.Stop)
+                                    },
+                                )
+                                .testTag("chat_stop_button"),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                Icons.Filled.Stop,
+                                contentDescription = stringResource(Res.string.chat_stop),
+                                tint = if (state.stopping) re.textSecondary else re.foreground,
+                                modifier = Modifier.size(20.dp),
+                            )
+                        }
                     }
                     if (!state.running || state.draft.isNotBlank()) {
                         OcRoundIconButton(
@@ -460,7 +472,8 @@ internal fun VoiceStrip(phase: CloudVoicePhase, provider: String, onVoice: (Voic
     ) {
         when (phase) {
             is CloudVoicePhase.Recording -> {
-                OcPulsingDot(c.danger.fg)
+                // field-bloom: the live mark is the trace color, not red.
+                OcPulsingDot(ReEndTheme.colors.trace)
                 Text(
                     stringResource(Res.string.chat_voice_recording, formatElapsed(phase.elapsedMs)),
                     style = MaterialTheme.typography.labelMedium,
@@ -478,11 +491,12 @@ internal fun VoiceStrip(phase: CloudVoicePhase, provider: String, onVoice: (Voic
                 )
             }
             is CloudVoicePhase.Failed -> {
-                Icon(Icons.Outlined.ErrorOutline, contentDescription = null, tint = c.danger.fg, modifier = Modifier.size(16.dp))
+                // field-bloom: attention reads in ink/accent; red is for delete only.
+                Icon(Icons.Outlined.ErrorOutline, contentDescription = null, tint = ReEndTheme.colors.trace, modifier = Modifier.size(16.dp))
                 Text(
                     voiceErrorText(phase, provider),
                     style = MaterialTheme.typography.labelMedium,
-                    color = c.danger.fg,
+                    color = ReEndTheme.colors.textPrimary,
                     modifier = Modifier.weight(1f).testTag("chat_voice_error"),
                 )
                 OcButton(
@@ -527,11 +541,11 @@ private fun ShellHint(directory: String) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs),
     ) {
-        Icon(Icons.Outlined.Terminal, contentDescription = null, tint = c.textAccent, modifier = Modifier.size(14.dp))
+        Icon(Icons.Outlined.Terminal, contentDescription = null, tint = ReEndTheme.colors.trace, modifier = Modifier.size(14.dp))
         Text(
             text = if (directory.isEmpty()) stringResource(Res.string.chat_shell_hint) else stringResource(Res.string.chat_shell_hint_in, directory),
             style = MaterialTheme.typography.labelSmall,
-            color = c.textAccent,
+            color = ReEndTheme.colors.trace,
             maxLines = 1,
             overflow = TextOverflow.StartEllipsis,
         )

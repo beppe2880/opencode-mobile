@@ -10,4 +10,7 @@
     <string name="file_binary_title">Нет предпросмотра для этого файла</string>
     <string name="file_binary_message">Это не текстовый файл и не изображение (%1$s, %2$s).</string>
     <string name="file_truncated">Показаны первые %1$s из %2$s.</string>
+    <string name="file_edit">Редактировать файл</string>
+    <string name="file_cancel_edit">Отменить редактирование</string>
+    <string name="file_save">Сохранить файл</string>
 </resources>

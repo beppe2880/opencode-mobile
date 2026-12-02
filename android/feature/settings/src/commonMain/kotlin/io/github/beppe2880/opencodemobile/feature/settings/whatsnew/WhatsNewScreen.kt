@@ -59,6 +59,8 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.selios.reend.components.field.ReEndNotice
+import com.selios.reend.foundation.theme.ReEndTheme
 import io.github.beppe2880.opencodemobile.core.domain.AppRelease
 import io.github.beppe2880.opencodemobile.core.domain.AppVersion
 import io.github.beppe2880.opencodemobile.core.ui.components.OcBadge
@@ -216,13 +218,15 @@ private fun Day(
     onEvent: (WhatsNewEvent) -> Unit,
 ) {
     val c = OcTheme.colors
+    val re = ReEndTheme.colors
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val line = c.borderStrong
+    val line = re.borderStrong
     val halo = c.bgDeep
+    // Ink dots; the day that has an update carries the trace accent, the installed one marks "here".
     val dot = when {
-        day.updateAvailable -> c.bgAccent
-        day.installed -> c.success.fg
-        else -> c.layer04
+        day.updateAvailable -> re.primary
+        day.installed -> re.trace
+        else -> re.foreground
     }
     Column(
         modifier = Modifier
@@ -248,7 +252,13 @@ private fun Day(
                 modifier = Modifier.testTag("whats_new_also_${day.date}"),
             )
         }
-        OcCard(Modifier.fillMaxWidth()) {
+        // The day's changes on a square board of the field-bloom grammar.
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .background(re.surface1)
+                .border(1.dp, re.border),
+        ) {
             if (day.groups.isEmpty()) {
                 Text(
                     stringResource(Res.string.whats_new_no_notes),
@@ -430,24 +440,17 @@ private fun ScopeLabel(scope: String) {
 /** Above the kept releases when GitHub could not be reached. */
 @Composable
 private fun OfflineNotice(onRetry: () -> Unit) {
-    val c = OcTheme.colors
-    Row(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(bottom = OcSpacing.lg)
-            .clip(RoundedCornerShape(OcRadius.lg))
-            .background(c.layer01)
-            .padding(start = OcSpacing.md, end = OcSpacing.xs, top = OcSpacing.xs, bottom = OcSpacing.xs)
             .testTag("whats_new_offline"),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm),
+        verticalArrangement = Arrangement.spacedBy(OcSpacing.xs),
     ) {
-        Icon(Icons.Outlined.CloudOff, contentDescription = null, tint = c.iconMuted, modifier = Modifier.size(18.dp))
-        Text(
-            stringResource(Res.string.whats_new_offline),
-            style = MaterialTheme.typography.bodySmall,
-            color = c.textMuted,
-            modifier = Modifier.weight(1f).padding(vertical = OcSpacing.xs).semantics { liveRegion = LiveRegionMode.Polite },
+        // A yellow flag, not a red state: the offline notice is a banner with a retry.
+        ReEndNotice(
+            text = stringResource(Res.string.whats_new_offline),
+            modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
         )
         OcButton(
             text = stringResource(UiRes.string.oc_retry),

@@ -56,4 +56,7 @@
     <string name="terminal_selection_unavailable">La selezione del testo non è disponibile nelle app terminale a schermo intero o in modalità mouse.</string>
     <string name="terminal_selection_position">Riga %1$d, colonna %2$d</string>
     <string name="terminal_selection_tap_word">Tocca una parola per selezionarla</string>
+    <string name="file_edit">Modifica file</string>
+    <string name="file_cancel_edit">Annulla modifica</string>
+    <string name="file_save">Salva file</string>
 </resources>

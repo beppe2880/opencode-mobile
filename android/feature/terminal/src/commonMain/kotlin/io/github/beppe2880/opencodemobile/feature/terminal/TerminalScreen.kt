@@ -21,7 +21,6 @@ import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Fullscreen
 import androidx.compose.material.icons.outlined.TextFields
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -37,6 +36,10 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.selios.reend.components.field.ReEndEyebrow
+import com.selios.reend.components.field.ReEndNotice
 import io.github.beppe2880.opencodemobile.core.domain.SettingsPart
 import io.github.beppe2880.opencodemobile.core.domain.TerminalLink
 import io.github.beppe2880.opencodemobile.core.ui.components.LocalEditMode
@@ -179,9 +182,27 @@ fun TerminalScreen(
 
 @Composable
 private fun TopBar(state: TerminalState, onEvent: (TerminalEvent) -> Unit, selectionAvailable: Boolean, onSelect: () -> Unit) {
+    val directory = state.directory.takeIf { it.isNotEmpty() }
     OcTopBar(
         title = state.title.ifEmpty { stringResource(Res.string.terminal_title) },
-        subtitle = state.directory,
+        subtitleContent = if (directory == null) {
+            null
+        } else {
+            {
+                // Field-row grammar under the title; the path itself stays monospace.
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    ReEndEyebrow("PATH")
+                    Text(
+                        text = directory,
+                        style = OcTheme.mono.codeSmall,
+                        color = OcTheme.colors.textMuted,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+        },
         leading = {
             OcIconButton(
                 icon = Icons.AutoMirrored.Outlined.ArrowBack,
@@ -231,15 +252,15 @@ private fun LinkBanner(link: TerminalLink, onRestart: () -> Unit, modifier: Modi
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .background(c.layer02)
+            .background(c.bgBase)
             .padding(horizontal = OcSpacing.gutter, vertical = OcSpacing.sm)
             .semantics { liveRegion = LiveRegionMode.Polite }
             .testTag("terminal_link_banner"),
-        horizontalArrangement = Arrangement.spacedBy(OcSpacing.md),
+        horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (link == TerminalLink.Reconnecting) OcSpinner()
-        Text(text, style = MaterialTheme.typography.bodyMedium, color = c.textBase, modifier = Modifier.weight(1f))
+        // Field-bloom flag bar: a yellow flag with the notice, never red.
+        ReEndNotice(text, Modifier.weight(1f))
         if (link == TerminalLink.Exited) {
             OcButton(
                 text = stringResource(Res.string.terminal_new),

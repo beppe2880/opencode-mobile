@@ -10,4 +10,7 @@
     <string name="file_binary_title">此文件无法预览</string>
     <string name="file_binary_message">这既不是文本文件也不是图片（%1$s，%2$s）。</string>
     <string name="file_truncated">仅显示前 %1$s（共 %2$s）。</string>
+    <string name="file_edit">编辑文件</string>
+    <string name="file_cancel_edit">取消编辑</string>
+    <string name="file_save">保存文件</string>
 </resources>

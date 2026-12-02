@@ -56,4 +56,7 @@
     <string name="terminal_selection_unavailable">全屏终端应用或鼠标模式下无法选择文本。</string>
     <string name="terminal_selection_position">第 %1$d 行，第 %2$d 列</string>
     <string name="terminal_selection_tap_word">点按一个词以选中它</string>
+    <string name="file_edit">编辑文件</string>
+    <string name="file_cancel_edit">取消编辑</string>
+    <string name="file_save">保存文件</string>
 </resources>

@@ -56,4 +56,7 @@
     <string name="terminal_selection_unavailable">تحديد النص غير متاح في تطبيقات الطرفية بملء الشاشة أو في وضع الفأرة.</string>
     <string name="terminal_selection_position">الصف %1$d، العمود %2$d</string>
     <string name="terminal_selection_tap_word">اضغط على كلمة لتحديدها</string>
+    <string name="file_edit">تعديل الملف</string>
+    <string name="file_cancel_edit">إلغاء التعديل</string>
+    <string name="file_save">حفظ الملف</string>
 </resources>

@@ -56,6 +56,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import com.selios.reend.components.field.ReEndEyebrow
+import com.selios.reend.components.field.ReEndSearchField
+import com.selios.reend.foundation.theme.ReEndTheme
 import io.github.beppe2880.opencodemobile.core.domain.AppSettings
 import io.github.beppe2880.opencodemobile.core.domain.CredentialKind
 import io.github.beppe2880.opencodemobile.core.domain.DEFAULT_LIST_PANE_FRACTION
@@ -77,9 +80,7 @@ import io.github.beppe2880.opencodemobile.core.ui.components.OcDivider
 import io.github.beppe2880.opencodemobile.core.ui.components.OcIconButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcListRow
 import io.github.beppe2880.opencodemobile.core.ui.components.OcProjectAvatar
-import io.github.beppe2880.opencodemobile.core.ui.components.OcSearchField
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSegment
-import io.github.beppe2880.opencodemobile.core.ui.components.OcSegmentedControl
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSliderRow
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSpinner
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSwitchRow
@@ -99,6 +100,9 @@ import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.feature.settings.customize.AreaPreview
 import io.github.beppe2880.opencodemobile.feature.settings.customize.AreaPreviewContent
 import io.github.beppe2880.opencodemobile.feature.settings.customize.AreaScreen
+import io.github.beppe2880.opencodemobile.feature.settings.customize.FieldSegmentedControl
+import io.github.beppe2880.opencodemobile.feature.settings.customize.IndexEyebrow
+import io.github.beppe2880.opencodemobile.feature.settings.customize.IndexRow
 import io.github.beppe2880.opencodemobile.feature.settings.customize.SettingOption
 import io.github.beppe2880.opencodemobile.feature.settings.customize.SettingOptionControl
 import io.github.beppe2880.opencodemobile.feature.settings.customize.area
@@ -297,12 +301,14 @@ private fun SettingsHome(
     ) { padding ->
         BoxWithConstraints(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
             val width = minOf(maxWidth, 840.dp)
-            val columns = ((width - OcSpacing.gutter * 2) / AreaCardMinWidth).toInt().coerceIn(2, 4)
             val previewed = areas.filter { SettingsPart.of(it).isNotEmpty() }
             val results = searchResults(state.query, areas, screen)
             LazyColumn(
                 state = listState,
-                modifier = Modifier.widthIn(max = if (list) 640.dp else 840.dp).fillMaxSize().testTag("settings_list"),
+                // Opaque paper column: the prose never reads over the backdrop contours.
+                modifier = Modifier.widthIn(max = if (list) 640.dp else 840.dp).fillMaxSize()
+                    .background(ReEndTheme.colors.background)
+                    .testTag("settings_list"),
                 contentPadding = PaddingValues(
                     start = OcSpacing.gutter,
                     end = OcSpacing.gutter,
@@ -313,10 +319,10 @@ private fun SettingsHome(
             ) {
                 item(key = "style") { StylePicker(state.settings.settingsStyle, onEvent, onOpenLiveDemo) }
                 item(key = "search") {
-                    OcSearchField(
+                    ReEndSearchField(
                         value = state.query,
                         onValueChange = { onEvent(SettingsEvent.QueryChanged(it)) },
-                        placeholder = stringResource(Res.string.settings_search),
+                        hint = stringResource(Res.string.settings_search),
                         modifier = Modifier.padding(bottom = OcSpacing.sm).testTag("settings_search_field"),
                     )
                 }
@@ -339,14 +345,9 @@ private fun SettingsHome(
                     categoryRows(areas, state, onEvent, demo, selected)
                     return@LazyColumn
                 }
-                item(key = "areas_title") { SectionTitle(stringResource(Res.string.settings_areas)) }
-                previewed.chunked(columns).forEachIndexed { row, chunk ->
-                    item(key = "areas_$row") {
-                        Row(horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm)) {
-                            chunk.forEach { area -> AreaCard(area, state, preview, onEvent, Modifier.weight(1f)) }
-                            repeat(columns - chunk.size) { Spacer(Modifier.weight(1f)) }
-                        }
-                    }
+                item(key = "areas_title") { IndexEyebrow(stringResource(Res.string.settings_areas)) }
+                previewed.forEach { area ->
+                    item(key = "areas_${area.name}") { AreaIndexEntry(area, state, preview, onEvent) }
                 }
                 item(key = "servers") { ServersSection(state, onEvent, demo) }
                 if (state.activeServerId != null) item(key = "usage") { UsageSection(onEvent) }
@@ -357,7 +358,34 @@ private fun SettingsHome(
     }
 }
 
-private val AreaCardMinWidth = 168.dp
+/** The width of the compact preview strip of an index row. */
+private val AreaStripWidth = 120.dp
+
+/**
+ * A category of the Preview style as a row of the index: name, description, chevron, with the
+ * miniature of its preview as a compact strip under the label. The list reads as rows first.
+ */
+@Composable
+private fun AreaIndexEntry(area: SettingsArea, state: SettingsState, preview: AreaPreviewContent, onEvent: (SettingsEvent) -> Unit) {
+    Column(Modifier.fillMaxWidth()) {
+        IndexRow(
+            title = area.label(),
+            description = stringResource(area.description),
+            onClick = { onEvent(SettingsEvent.OpenArea(area)) },
+            modifier = Modifier.testTag("settings_area_${area.name.lowercase()}"),
+        )
+        OcThumbnail(
+            scale = THUMBNAIL_SCALE,
+            modifier = Modifier
+                .padding(start = 4.dp, bottom = OcSpacing.sm)
+                .width(AreaStripWidth)
+                .height(64.dp)
+                .background(OcTheme.colors.bgBase),
+        ) {
+            Column { AreaPreview(area, PartPreview(state.settings, marks = false, still = true), preview, updateTarget = state.updateTarget) }
+        }
+    }
+}
 
 /**
  * How Settings looks: the list or the previews, kept for next time, and the live demo where the
@@ -366,7 +394,7 @@ private val AreaCardMinWidth = 168.dp
 @Composable
 private fun StylePicker(style: SettingsStyle, onEvent: (SettingsEvent) -> Unit, onOpenLiveDemo: (() -> Unit)?) {
     Column(Modifier.padding(bottom = OcSpacing.lg), verticalArrangement = Arrangement.spacedBy(OcSpacing.sm)) {
-        OcSegmentedControl(
+        FieldSegmentedControl(
             segments = listOf(
                 OcSegment(SettingsStyle.List, stringResource(Res.string.settings_style_list), "settings_style_list"),
                 OcSegment(SettingsStyle.Preview, stringResource(Res.string.settings_style_preview), "settings_style_preview"),
@@ -422,69 +450,33 @@ private fun searchResults(query: String, areas: List<SettingsArea>, screen: Scre
 
 @Composable
 private fun SearchResults(results: SearchHits, list: Boolean, onEvent: (SettingsEvent) -> Unit) {
-    val c = OcTheme.colors
     Column(verticalArrangement = Arrangement.spacedBy(OcSpacing.md)) {
         if (results.areas.isNotEmpty()) {
-            OcCard {
-                results.areas.forEachIndexed { i, area ->
-                    if (i > 0) OcDivider()
-                    OcListRow(
+            Column {
+                results.areas.forEach { area ->
+                    IndexRow(
                         title = area.label(),
-                        subtitle = stringResource(area.description),
+                        description = stringResource(area.description),
                         onClick = { onEvent(SettingsEvent.OpenArea(area)) },
-                        leading = { Icon(area.icon, contentDescription = null, tint = c.iconMuted) },
-                        trailing = { Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, tint = c.iconMuted) },
                         modifier = Modifier.testTag("settings_result_area_${area.name.lowercase()}"),
                     )
                 }
             }
         }
         if (results.options.isNotEmpty()) {
-            OcCard {
-                results.options.forEachIndexed { i, option ->
-                    if (i > 0) OcDivider()
+            Column {
+                results.options.forEach { option ->
                     // Where the option is: its category and the group of its page, or the part of the preview.
                     val place = if (list) option.group.title?.let { stringResource(it) } else option.part.label()
-                    OcListRow(
+                    IndexRow(
                         title = stringResource(option.titleRes),
-                        subtitle = place?.let { stringResource(Res.string.settings_search_result, option.area.label(), it) } ?: option.area.label(),
+                        description = place?.let { stringResource(Res.string.settings_search_result, option.area.label(), it) }
+                            ?: option.area.label(),
                         onClick = { onEvent(SettingsEvent.OpenArea(option.area, option = option)) },
-                        trailing = { Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, tint = c.iconMuted) },
                         modifier = Modifier.testTag("settings_result_${option.name.lowercase()}"),
                     )
                 }
             }
-        }
-    }
-}
-
-/** A group of settings: a live miniature of its preview, its name and what it covers. */
-@Composable
-private fun AreaCard(area: SettingsArea, state: SettingsState, preview: AreaPreviewContent, onEvent: (SettingsEvent) -> Unit, modifier: Modifier) {
-    val c = OcTheme.colors
-    val name = area.label()
-    OcCard(
-        onClick = { onEvent(SettingsEvent.OpenArea(area)) },
-        modifier = modifier.testTag("settings_area_${area.name.lowercase()}"),
-    ) {
-        OcThumbnail(
-            scale = THUMBNAIL_SCALE,
-            modifier = Modifier.fillMaxWidth().height(112.dp).background(c.bgBase),
-        ) {
-            Column {
-                AreaPreview(area, PartPreview(state.settings, marks = false, still = true), preview, updateTarget = state.updateTarget)
-            }
-        }
-        OcDivider()
-        Column(Modifier.padding(horizontal = OcSpacing.md, vertical = OcSpacing.sm)) {
-            Text(name, style = MaterialTheme.typography.titleSmall, color = c.textBase, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text(
-                stringResource(area.description),
-                style = MaterialTheme.typography.bodySmall,
-                color = c.textMuted,
-                maxLines = 3,
-                overflow = TextOverflow.Ellipsis,
-            )
         }
     }
 }
@@ -621,7 +613,7 @@ internal fun <T> ChoiceRow(title: String, subtitle: String, choices: List<OcSegm
             Text(title, style = MaterialTheme.typography.bodyMedium, color = c.textBase)
             Text(subtitle, style = MaterialTheme.typography.bodySmall, color = c.textMuted)
         }
-        OcSegmentedControl(segments = choices, selected = selected, onSelect = onSelect)
+        FieldSegmentedControl(segments = choices, selected = selected, onSelect = onSelect)
     }
 }
 

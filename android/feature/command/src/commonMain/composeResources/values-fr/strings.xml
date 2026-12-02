@@ -122,4 +122,17 @@
     <string name="harness_credential_create">ENREGISTRER LA CLÉ</string>
     <string name="harness_activate">ACTIVER</string>
     <string name="harness_model_config">CONFIG DES MODÈLES</string>
+    <string name="command_deck_eyebrow">PASSERELLE</string>
+    <string name="command_deck_pair_title">Passerelle de commandement</string>
+    <string name="command_syncing">SYNCHRONISATION</string>
+    <string name="command_link_workspace">WORKSPACE</string>
+    <string name="command_link_ops">AUTOMATISATIONS · TÂCHES</string>
+    <string name="command_link_studio">STUDIO · GÉNÉRER</string>
+    <string name="command_link_diagnostics">DIAGNOSTIC</string>
+    <string name="command_link_sessions">SESSIONS</string>
+    <string name="approvals_pair_eyebrow">AUTORISATIONS</string>
+    <string name="approvals_saved_rules">RÈGLES ENREGISTRÉES</string>
+    <string name="approvals_auto_approve">AUTO-APPROBATION (%1$d)</string>
+    <string name="approvals_saved_empty">Aucune règle enregistrée. Utilisez TOUJOURS sur une requête pour en créer une.</string>
+    <string name="approvals_revoke">RÉVOQUER</string>
 </resources>

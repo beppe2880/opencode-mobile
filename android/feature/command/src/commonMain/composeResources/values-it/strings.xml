@@ -122,4 +122,17 @@
     <string name="harness_credential_create">SALVA CHIAVE</string>
     <string name="harness_activate">ATTIVA</string>
     <string name="harness_model_config">CONFIG MODELLI</string>
+    <string name="command_deck_eyebrow">PONTE</string>
+    <string name="command_deck_pair_title">Ponte di comando</string>
+    <string name="command_syncing">SINCRONIZZAZIONE</string>
+    <string name="command_link_workspace">WORKSPACE</string>
+    <string name="command_link_ops">AUTOMAZIONI · JOB</string>
+    <string name="command_link_studio">STUDIO · GENERA</string>
+    <string name="command_link_diagnostics">DIAGNOSTICA</string>
+    <string name="command_link_sessions">SESSIONI</string>
+    <string name="approvals_pair_eyebrow">AUTORIZZAZIONI</string>
+    <string name="approvals_saved_rules">REGOLE SALVATE</string>
+    <string name="approvals_auto_approve">AUTO-APPROVA (%1$d)</string>
+    <string name="approvals_saved_empty">Nessuna regola salvata. Usa SEMPRE su una richiesta per crearne una.</string>
+    <string name="approvals_revoke">REVOCARE</string>
 </resources>

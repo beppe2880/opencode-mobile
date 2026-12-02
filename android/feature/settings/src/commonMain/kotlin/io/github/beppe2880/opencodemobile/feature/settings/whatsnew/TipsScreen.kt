@@ -1,6 +1,7 @@
 package io.github.beppe2880.opencodemobile.feature.settings.whatsnew
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -47,14 +48,20 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.selios.reend.components.signature.ReEndTacticalPanel
+import com.selios.reend.foundation.theme.Inter
+import com.selios.reend.foundation.theme.ReEndTheme
+import com.selios.reend.foundation.theme.saira
 import io.github.beppe2880.opencodemobile.core.domain.AppVersion
+import io.github.beppe2880.opencodemobile.core.ui.components.LocalTacticalHaptics
 import io.github.beppe2880.opencodemobile.core.ui.components.OcBadge
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButtonVariant
-import io.github.beppe2880.opencodemobile.core.ui.components.OcCard
 import io.github.beppe2880.opencodemobile.core.ui.components.OcIconButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcTopBar
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_back
@@ -161,21 +168,26 @@ private fun VersionSection(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(OcSpacing.md)) {
         VersionHeader(version, cards.size, status, onClick = onOpenVersion)
-        when (layout) {
-            TipsLayout.Carousel -> {
-                val pager = rememberPagerState { cards.size }
-                HorizontalPager(
-                    state = pager,
-                    contentPadding = PaddingValues(end = if (cards.size > 1) 40.dp else 0.dp),
-                    pageSpacing = OcSpacing.sm,
-                    verticalAlignment = Alignment.Top,
-                ) { page ->
-                    FeatureTile(cards[page], active = pager.settledPage == page, onClick = { onOpenFeature(cards[page].id) })
+        // Each version is a board of the field-bloom grammar.
+        ReEndTacticalPanel(title = version.uppercase(), modifier = Modifier.fillMaxWidth()) {
+            Column(verticalArrangement = Arrangement.spacedBy(OcSpacing.sm)) {
+                when (layout) {
+                    TipsLayout.Carousel -> {
+                        val pager = rememberPagerState { cards.size }
+                        HorizontalPager(
+                            state = pager,
+                            contentPadding = PaddingValues(end = if (cards.size > 1) 40.dp else 0.dp),
+                            pageSpacing = OcSpacing.sm,
+                            verticalAlignment = Alignment.Top,
+                        ) { page ->
+                            FeatureTile(cards[page], active = pager.settledPage == page, onClick = { onOpenFeature(cards[page].id) })
+                        }
+                        if (cards.size > 1) PagerDots(cards.size, pager.currentPage)
+                    }
+                    TipsLayout.List -> cards.forEach { card ->
+                        FeatureTile(card, active = true, onClick = { onOpenFeature(card.id) })
+                    }
                 }
-                if (cards.size > 1) PagerDots(cards.size, pager.currentPage)
-            }
-            TipsLayout.List -> cards.forEach { card ->
-                FeatureTile(card, active = true, onClick = { onOpenFeature(card.id) })
             }
         }
     }
@@ -197,18 +209,34 @@ private fun PagerDots(count: Int, current: Int) {
 /** A feature in the list of its version: its demo, title and first lines; tapping opens its page. */
 @Composable
 private fun FeatureTile(card: FeatureCard, active: Boolean, onClick: () -> Unit) {
-    val c = OcTheme.colors
-    OcCard(modifier = Modifier.fillMaxWidth().testTag("feature_tile_${card.id}"), onClick = onClick) {
+    val re = ReEndTheme.colors
+    val haptics = LocalTacticalHaptics.current
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            // A square board: hairline border, no rounded corners.
+            .background(re.surface1)
+            .border(1.dp, re.border)
+            .clickable(role = Role.Button) {
+                haptics.selection()
+                onClick()
+            }
+            .testTag("feature_tile_${card.id}"),
+    ) {
         DemoStage(card, active, height = 200.dp)
         Column(
             Modifier.padding(start = OcSpacing.lg, end = OcSpacing.lg, top = OcSpacing.xs, bottom = OcSpacing.lg),
             verticalArrangement = Arrangement.spacedBy(OcSpacing.xs),
         ) {
-            Text(stringResource(card.title), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold), color = c.textBase)
+            Text(
+                stringResource(card.title),
+                style = TextStyle(fontFamily = saira(600), fontWeight = FontWeight.SemiBold, fontSize = 16.sp, lineHeight = 16.sp * 1.4f),
+                color = re.textPrimary,
+            )
             Text(
                 stringResource(card.body),
-                style = MaterialTheme.typography.bodyMedium,
-                color = c.textMuted,
+                style = TextStyle(fontFamily = Inter, fontSize = 13.sp, lineHeight = 13.sp * 1.5f),
+                color = re.textSecondary,
                 maxLines = 2,
                 minLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -244,7 +272,7 @@ fun FeatureRoute(id: String, onBack: () -> Unit, modifier: Modifier = Modifier) 
                     .padding(horizontal = OcSpacing.gutter, vertical = OcSpacing.lg),
                 verticalArrangement = Arrangement.spacedBy(OcSpacing.md),
             ) {
-                OcCard(Modifier.fillMaxWidth()) { DemoStage(card, active = true, height = 320.dp) }
+                DemoStage(card, active = true, height = 320.dp)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm)) {
                     OcBadge(stringResource(Res.string.feature_new), c.success)
                     Text(stringResource(Res.string.tips_version, card.version), style = MaterialTheme.typography.labelMedium, color = c.textFaint)

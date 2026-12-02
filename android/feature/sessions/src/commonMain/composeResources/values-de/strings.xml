@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="sessions_title_fallback">Sitzungen</string>
+    <string name="sessions_total_count">%1$d Sitzungen</string>
     <string name="sessions_search">Sitzungen suchen</string>
     <string name="sessions_all_projects">Alle Projekte</string>
     <string name="sessions_settings">Einstellungen</string>

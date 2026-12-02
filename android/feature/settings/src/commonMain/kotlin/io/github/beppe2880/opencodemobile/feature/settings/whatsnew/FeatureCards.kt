@@ -57,6 +57,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
@@ -182,9 +183,10 @@ internal fun DemoStage(card: FeatureCard, active: Boolean, height: Dp = DEMO_HEI
             .padding(OcSpacing.sm)
             .fillMaxWidth()
             .height(height)
-            .clip(RoundedCornerShape(OcRadius.md))
+            // A square board of the field-bloom grammar: no rounded corners.
+            .clipToBounds()
             .background(c.layer01)
-            .border(1.dp, c.borderMuted, RoundedCornerShape(OcRadius.md))
+            .border(1.dp, c.borderMuted)
             .clearAndSetSemantics { contentDescription = description },
     ) {
         card.demo(active)

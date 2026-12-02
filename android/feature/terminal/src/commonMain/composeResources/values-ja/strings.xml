@@ -56,4 +56,7 @@
     <string name="terminal_selection_unavailable">全画面のターミナルアプリやマウスモードではテキストを選択できません。</string>
     <string name="terminal_selection_position">%1$d 行、%2$d 列</string>
     <string name="terminal_selection_tap_word">単語をタップして選択</string>
+    <string name="file_edit">ファイルを編集</string>
+    <string name="file_cancel_edit">編集をキャンセル</string>
+    <string name="file_save">ファイルを保存</string>
 </resources>

@@ -10,4 +10,7 @@
     <string name="file_binary_title">لا توجد معاينة لهذا الملف</string>
     <string name="file_binary_message">ليس ملفًا نصيًا ولا صورة (%1$s، %2$s).</string>
     <string name="file_truncated">عرض أول %1$s من %2$s.</string>
+    <string name="file_edit">تعديل الملف</string>
+    <string name="file_cancel_edit">إلغاء التعديل</string>
+    <string name="file_save">حفظ الملف</string>
 </resources>

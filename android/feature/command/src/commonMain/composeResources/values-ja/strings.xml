@@ -122,4 +122,17 @@
     <string name="harness_credential_create">キーを保存</string>
     <string name="harness_activate">有効化</string>
     <string name="harness_model_config">モデル設定</string>
+    <string name="command_deck_eyebrow">デッキ</string>
+    <string name="command_deck_pair_title">コマンドデッキ</string>
+    <string name="command_syncing">同期中</string>
+    <string name="command_link_workspace">ワークスペース</string>
+    <string name="command_link_ops">オートメーション · ジョブ</string>
+    <string name="command_link_studio">スタジオ · 生成</string>
+    <string name="command_link_diagnostics">診断</string>
+    <string name="command_link_sessions">セッション</string>
+    <string name="approvals_pair_eyebrow">承認</string>
+    <string name="approvals_saved_rules">保存済みルール</string>
+    <string name="approvals_auto_approve">自動承認 (%1$d)</string>
+    <string name="approvals_saved_empty">保存済みルールはありません。リクエストで「常に」を使用すると作成できます。</string>
+    <string name="approvals_revoke">取り消す</string>
 </resources>

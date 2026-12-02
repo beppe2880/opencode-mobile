@@ -221,6 +221,8 @@
     <string name="chat_older_retry">Повторить</string>
     <string name="chat_open_file">Открыть файл</string>
     <string name="chat_more">Другие действия</string>
+    <string name="chat_brief">Брифинг операции</string>
+    <string name="chat_user_you">Вы</string>
     <string name="chat_mcps">Серверы MCP</string>
     <string name="chat_pin">Закрепить</string>
     <string name="chat_unpin">Открепить</string>

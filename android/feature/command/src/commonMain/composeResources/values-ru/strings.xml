@@ -122,4 +122,17 @@
     <string name="harness_credential_create">СОХРАНИТЬ КЛЮЧ</string>
     <string name="harness_activate">АКТИВИРОВАТЬ</string>
     <string name="harness_model_config">КОНФИГ МОДЕЛЕЙ</string>
+    <string name="command_deck_eyebrow">МОСТ</string>
+    <string name="command_deck_pair_title">Командный мост</string>
+    <string name="command_syncing">СИНХРОНИЗАЦИЯ</string>
+    <string name="command_link_workspace">WORKSPACE</string>
+    <string name="command_link_ops">АВТОМАТИЗАЦИИ · ЗАДАЧИ</string>
+    <string name="command_link_studio">СТУДИЯ · ГЕНЕРАЦИЯ</string>
+    <string name="command_link_diagnostics">ДИАГНОСТИКА</string>
+    <string name="command_link_sessions">СЕССИИ</string>
+    <string name="approvals_pair_eyebrow">АВТОРИЗАЦИИ</string>
+    <string name="approvals_saved_rules">СОХРАНЁННЫЕ ПРАВИЛА</string>
+    <string name="approvals_auto_approve">АВТО-ОДОБРЕНИЕ (%1$d)</string>
+    <string name="approvals_saved_empty">Нет сохранённых правил. Используйте ВСЕГДА в запросе, чтобы создать правило.</string>
+    <string name="approvals_revoke">ОТОЗВАТЬ</string>
 </resources>

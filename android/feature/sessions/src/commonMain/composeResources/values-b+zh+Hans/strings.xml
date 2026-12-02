@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="sessions_title_fallback">会话</string>
+    <string name="sessions_total_count">%1$d 个会话</string>
     <string name="sessions_search">搜索会话</string>
     <string name="sessions_all_projects">所有项目</string>
     <string name="sessions_settings">设置</string>

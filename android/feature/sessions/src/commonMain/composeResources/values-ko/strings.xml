@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="sessions_title_fallback">세션</string>
+    <string name="sessions_total_count">세션 %1$d개</string>
     <string name="sessions_search">세션 검색</string>
     <string name="sessions_all_projects">모든 프로젝트</string>
     <string name="sessions_settings">설정</string>

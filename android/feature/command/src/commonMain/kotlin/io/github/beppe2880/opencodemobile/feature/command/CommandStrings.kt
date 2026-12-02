@@ -3,13 +3,18 @@ package io.github.beppe2880.opencodemobile.feature.command
 import io.github.beppe2880.opencodemobile.feature.command.resources.Res
 import io.github.beppe2880.opencodemobile.feature.command.resources.approvals_allow
 import io.github.beppe2880.opencodemobile.feature.command.resources.approvals_always
+import io.github.beppe2880.opencodemobile.feature.command.resources.approvals_auto_approve
 import io.github.beppe2880.opencodemobile.feature.command.resources.approvals_empty
 import io.github.beppe2880.opencodemobile.feature.command.resources.approvals_fields
 import io.github.beppe2880.opencodemobile.feature.command.resources.approvals_open_form
 import io.github.beppe2880.opencodemobile.feature.command.resources.approvals_overline
+import io.github.beppe2880.opencodemobile.feature.command.resources.approvals_pair_eyebrow
 import io.github.beppe2880.opencodemobile.feature.command.resources.approvals_pending
 import io.github.beppe2880.opencodemobile.feature.command.resources.approvals_queue
 import io.github.beppe2880.opencodemobile.feature.command.resources.approvals_reject
+import io.github.beppe2880.opencodemobile.feature.command.resources.approvals_revoke
+import io.github.beppe2880.opencodemobile.feature.command.resources.approvals_saved_empty
+import io.github.beppe2880.opencodemobile.feature.command.resources.approvals_saved_rules
 import io.github.beppe2880.opencodemobile.feature.command.resources.approvals_session
 import io.github.beppe2880.opencodemobile.feature.command.resources.approvals_title
 import io.github.beppe2880.opencodemobile.feature.command.resources.command_active_count
@@ -18,12 +23,19 @@ import io.github.beppe2880.opencodemobile.feature.command.resources.command_acti
 import io.github.beppe2880.opencodemobile.feature.command.resources.command_approvals
 import io.github.beppe2880.opencodemobile.feature.command.resources.command_awaiting_usage
 import io.github.beppe2880.opencodemobile.feature.command.resources.command_cost_7d
+import io.github.beppe2880.opencodemobile.feature.command.resources.command_deck_eyebrow
 import io.github.beppe2880.opencodemobile.feature.command.resources.command_deck_overline
+import io.github.beppe2880.opencodemobile.feature.command.resources.command_deck_pair_title
 import io.github.beppe2880.opencodemobile.feature.command.resources.command_deck_title
 import io.github.beppe2880.opencodemobile.feature.command.resources.command_degraded
 import io.github.beppe2880.opencodemobile.feature.command.resources.command_event_stream
 import io.github.beppe2880.opencodemobile.feature.command.resources.command_harness
+import io.github.beppe2880.opencodemobile.feature.command.resources.command_link_diagnostics
+import io.github.beppe2880.opencodemobile.feature.command.resources.command_link_ops
+import io.github.beppe2880.opencodemobile.feature.command.resources.command_link_sessions
 import io.github.beppe2880.opencodemobile.feature.command.resources.command_link_stable
+import io.github.beppe2880.opencodemobile.feature.command.resources.command_link_studio
+import io.github.beppe2880.opencodemobile.feature.command.resources.command_link_workspace
 import io.github.beppe2880.opencodemobile.feature.command.resources.command_links
 import io.github.beppe2880.opencodemobile.feature.command.resources.command_new_operation
 import io.github.beppe2880.opencodemobile.feature.command.resources.command_no_operations
@@ -35,6 +47,7 @@ import io.github.beppe2880.opencodemobile.feature.command.resources.command_reso
 import io.github.beppe2880.opencodemobile.feature.command.resources.command_settings
 import io.github.beppe2880.opencodemobile.feature.command.resources.command_steps
 import io.github.beppe2880.opencodemobile.feature.command.resources.command_sync
+import io.github.beppe2880.opencodemobile.feature.command.resources.command_syncing
 import io.github.beppe2880.opencodemobile.feature.command.resources.command_telemetry
 import io.github.beppe2880.opencodemobile.feature.command.resources.command_tokens
 import io.github.beppe2880.opencodemobile.feature.command.resources.command_tracked
@@ -124,7 +137,10 @@ import io.github.beppe2880.opencodemobile.feature.command.resources.lab_title
 internal object CommandStrings {
     val commandDeckOverline = Res.string.command_deck_overline
     val commandDeckTitle = Res.string.command_deck_title
+    val commandDeckEyebrow = Res.string.command_deck_eyebrow
+    val commandDeckPairTitle = Res.string.command_deck_pair_title
     val commandSync = Res.string.command_sync
+    val commandSyncing = Res.string.command_syncing
     val commandUplink = Res.string.command_uplink
     val commandLinkStable = Res.string.command_link_stable
     val commandDegraded = Res.string.command_degraded
@@ -148,6 +164,11 @@ internal object CommandStrings {
     val commandUsage = Res.string.command_usage
     val commandApprovals = Res.string.command_approvals
     val commandOpsBoard = Res.string.command_ops_board
+    val commandLinkWorkspace = Res.string.command_link_workspace
+    val commandLinkOps = Res.string.command_link_ops
+    val commandLinkStudio = Res.string.command_link_studio
+    val commandLinkDiagnostics = Res.string.command_link_diagnostics
+    val commandLinkSessions = Res.string.command_link_sessions
     val commandNewOperation = Res.string.command_new_operation
     val commandSettings = Res.string.command_settings
     val commandPalettePlaceholder = Res.string.command_palette_placeholder
@@ -202,6 +223,11 @@ internal object CommandStrings {
     val approvalsOpenForm = Res.string.approvals_open_form
     val approvalsSession = Res.string.approvals_session
     val approvalsFields = Res.string.approvals_fields
+    val approvalsPairEyebrow = Res.string.approvals_pair_eyebrow
+    val approvalsSavedRules = Res.string.approvals_saved_rules
+    val approvalsAutoApprove = Res.string.approvals_auto_approve
+    val approvalsSavedEmpty = Res.string.approvals_saved_empty
+    val approvalsRevoke = Res.string.approvals_revoke
     val labOverline = Res.string.lab_overline
     val labTitle = Res.string.lab_title
     val labCount = Res.string.lab_count

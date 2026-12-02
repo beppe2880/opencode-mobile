@@ -4,7 +4,6 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -30,8 +29,6 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
@@ -60,8 +57,6 @@ import androidx.compose.material3.DateRangePicker
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PlainTooltip
@@ -102,10 +97,21 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.selios.reend.components.core.ReEndButton
+import com.selios.reend.components.core.ReEndButtonSize
+import com.selios.reend.components.core.ReEndButtonVariant
+import com.selios.reend.components.field.ReEndEyebrow
+import com.selios.reend.components.field.ReEndFieldRow
+import com.selios.reend.components.field.ReEndPairTitle
+import com.selios.reend.components.field.ReEndSearchField
+import com.selios.reend.foundation.theme.ReEndTheme
+import com.selios.reend.foundation.theme.saira
 import io.github.beppe2880.opencodemobile.core.domain.ConnectionState
 import io.github.beppe2880.opencodemobile.core.domain.Project
 import io.github.beppe2880.opencodemobile.core.domain.RunningWork
@@ -123,8 +129,6 @@ import io.github.beppe2880.opencodemobile.core.ui.components.OcEmptyState
 import io.github.beppe2880.opencodemobile.core.ui.components.OcErrorState
 import io.github.beppe2880.opencodemobile.core.ui.components.OcIconButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcInfoDialog
-import io.github.beppe2880.opencodemobile.core.ui.components.OcSearchField
-import io.github.beppe2880.opencodemobile.core.ui.components.OcSectionHeader
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSkeleton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcStatusDot
 import io.github.beppe2880.opencodemobile.core.ui.components.OcTextInputDialog
@@ -135,10 +139,10 @@ import io.github.beppe2880.opencodemobile.core.ui.components.exposeTestTags
 import io.github.beppe2880.opencodemobile.core.ui.platform.OcBackHandler
 import io.github.beppe2880.opencodemobile.core.ui.platform.sessionNotificationsSupported
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_cancel
+import io.github.beppe2880.opencodemobile.core.ui.resources.oc_clear
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_close
 import io.github.beppe2880.opencodemobile.core.ui.sample.SampleData
 import io.github.beppe2880.opencodemobile.core.ui.text.formatMediumDate
-import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.Res
@@ -223,6 +227,7 @@ import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_sh
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_this_week
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_title_fallback
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_today
+import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_total_count
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_unarchive
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_unmute
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_unpin
@@ -277,9 +282,10 @@ fun SessionsScreen(
             value = nowProvider()
         }
     }
+    // Opaque paper: the list column and header must not show the backdrop's contours behind prose.
     Scaffold(
         modifier = modifier,
-        containerColor = androidx.compose.ui.graphics.Color.Transparent,
+        containerColor = c.bgBase,
         contentWindowInsets = WindowInsets(0),
         topBar = {
             if (state.selectionMode) SelectionTopBar(state, onEvent) else SessionsTopBar(state, onEvent, demo, onOpenCommandDeck, onOpenCommandPalette)
@@ -287,20 +293,23 @@ fun SessionsScreen(
         snackbarHost = { SnackbarHost(snackbarHostState, Modifier.windowInsetsPadding(WindowInsets.navigationBars)) },
         floatingActionButton = {
             if (!state.selectionMode && (!state.isEmpty || state.query.isNotEmpty() || state.directoryFilter != null)) {
-                val newLabel = stringResource(Res.string.sessions_new)
-                ExtendedFloatingActionButton(
+                // Square cut-corner primary action, docked bottom-end: no shadow, no rounding.
+                ReEndButton(
                     onClick = { onEvent(SessionsEvent.StartNewSession) },
-                    // Material clears the semantics of the (animated) text: the icon names the button.
-                    icon = { Icon(Icons.Outlined.Add, contentDescription = newLabel) },
-                    text = { Text(newLabel) },
-                    containerColor = c.bgInverse,
-                    contentColor = c.textInverse,
-                    shape = RoundedCornerShape(OcRadius.lg),
-                    elevation = FloatingActionButtonDefaults.elevation(2.dp, 2.dp, 2.dp, 2.dp),
+                    variant = ReEndButtonVariant.Primary,
+                    size = ReEndButtonSize.Sm,
                     modifier = Modifier
                         .windowInsetsPadding(WindowInsets.navigationBars)
                         .testTag("sessions_new_button"),
-                )
+                ) {
+                    Icon(
+                        Icons.Outlined.Add,
+                        contentDescription = null,
+                        tint = ReEndTheme.colors.primaryForeground,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Text(stringResource(Res.string.sessions_new))
+                }
             }
         },
     ) { padding ->
@@ -311,6 +320,19 @@ fun SessionsScreen(
         ) {
             var listWidthPx by remember { mutableIntStateOf(Int.MAX_VALUE) }
             val listState = rememberLazyListState()
+            // One gentle entrance for the first visible batch when the list first appears;
+            // over after a moment, and skipped entirely under reduce motion.
+            var entranceDone by rememberSaveable { mutableStateOf(false) }
+            val reduceMotion = ReEndTheme.reduceMotion
+            LaunchedEffect(state.loading, state.error, state.isEmpty, state.groups) {
+                if (!entranceDone && !state.loading && state.error == null && !state.isEmpty && state.groups.isNotEmpty()) {
+                    delay(1_200)
+                    entranceDone = true
+                }
+            }
+            val entranceOrders = remember(state.groups) {
+                state.groups.flatMap { it.sessions }.withIndex().associate { (index, session) -> session.id to index }
+            }
             if (inDrawer && selectedSessionId != null) {
                 var revealed by remember(selectedSessionId) { mutableStateOf(false) }
                 LaunchedEffect(selectedSessionId, state.groups, state.loading) {
@@ -340,7 +362,7 @@ fun SessionsScreen(
                     }
                 }
                 when {
-                    state.loading -> skeletonItems()
+                    state.loading -> skeletonItems(reduceMotion)
                     state.error != null -> item(key = "error") {
                         OcErrorState(
                             title = stringResource(Res.string.sessions_error_title),
@@ -355,14 +377,18 @@ fun SessionsScreen(
                             if (group.bucket == DayBucket.Unread) {
                                 UnreadGroupHeader(group.sessions.size, state.markingAllRead, state.selectionMode, onEvent)
                             } else {
-                                OcSectionHeader(
-                                    stringResource(group.bucket.label()),
-                                    Modifier.padding(top = OcSpacing.sm).testTag("sessions_group_${group.bucket.name.lowercase()}"),
+                                SessionsGroupHeader(
+                                    label = stringResource(group.bucket.label()),
+                                    count = group.sessions.size,
+                                    modifier = Modifier
+                                        .padding(top = OcSpacing.sm)
+                                        .testTag("sessions_group_${group.bucket.name.lowercase()}"),
                                 )
                             }
                         }
                         items(group.sessions, key = { it.id }, contentType = { "session" }) { session ->
                             val pinned = session.id in state.pinned
+                            val entranceIndex = entranceOrders[session.id] ?: Int.MAX_VALUE
                             SessionRow(
                                 session = session,
                                 running = session.id in state.running,
@@ -395,6 +421,8 @@ fun SessionsScreen(
                                 waiting = state.waiting[session.id],
                                 showUnread = state.unreadSessions != UnreadSessions.Off,
                                 markedUnread = session.id in state.manualUnread,
+                                entrance = !entranceDone && entranceIndex < ENTRANCE_ROWS,
+                                entranceOrder = entranceIndex.coerceAtMost(ENTRANCE_ROWS - 1),
                             )
                         }
                     }
@@ -673,19 +701,37 @@ private fun ListHeader(
     top: @Composable () -> Unit,
     enabled: Boolean = true,
 ) {
+    // Reading-page header: the `// SESSIONS` eyebrow above the localized title, with the
+    // real count, all on opaque paper.
+    val total = state.groups.sumOf { it.sessions.size }
     Column(
         modifier = Modifier.padding(horizontal = OcSpacing.gutter, vertical = OcSpacing.md),
         verticalArrangement = Arrangement.spacedBy(OcSpacing.sm),
     ) {
+        ReEndPairTitle(
+            eyebrow = "SESSIONS",
+            title = stringResource(Res.string.sessions_title_fallback),
+        )
+        if (total > 0) ReEndFieldRow(listOf(stringResource(Res.string.sessions_total_count, total)))
         top()
         ProjectFilter(state, onEvent, enabled)
-        OcSearchField(
+        ReEndSearchField(
             value = state.query,
-            onValueChange = { onEvent(SessionsEvent.QueryChanged(it)) },
-            placeholder = stringResource(Res.string.sessions_search),
+            onValueChange = { if (enabled) onEvent(SessionsEvent.QueryChanged(it)) },
+            hint = stringResource(Res.string.sessions_search),
             modifier = Modifier.testTag("sessions_search_field"),
-            trailingContent = { FilterAction(state, onEvent, enabled) },
-            enabled = enabled,
+            trailing = {
+                if (state.query.isNotEmpty()) {
+                    OcIconButton(
+                        icon = Icons.Outlined.Close,
+                        contentDescription = stringResource(UiRes.string.oc_clear),
+                        onClick = { onEvent(SessionsEvent.QueryChanged("")) },
+                        enabled = enabled,
+                        iconSize = 18.dp,
+                    )
+                }
+                FilterAction(state, onEvent, enabled)
+            },
         )
         if (state.filters.isActive) ActiveFilterSummary(state, onEvent, enabled)
     }
@@ -710,12 +756,12 @@ private fun FilterAction(state: SessionsState, onEvent: (SessionsEvent) -> Unit,
             modifier = Modifier.testTag("sessions_filters_button"),
         )
         if (count > 0) {
+            // Square badge: the grammar keeps only the cut shapes, no rounding.
             Box(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .padding(top = 2.dp, end = 2.dp)
                     .size(16.dp)
-                    .clip(CircleShape)
                     .background(c.bgAccent),
                 contentAlignment = Alignment.Center,
             ) {
@@ -726,6 +772,28 @@ private fun FilterAction(state: SessionsState, onEvent: (SessionsEvent) -> Unit,
                 )
             }
         }
+    }
+}
+
+/** The group's eyebrow (`// TODAY`), its real row count on the right, and a 1dp hairline below. */
+@Composable
+private fun SessionsGroupHeader(label: String, count: Int, modifier: Modifier = Modifier) {
+    val c = OcTheme.colors
+    val fieldStyle = TextStyle(fontFamily = saira(400, 112f), fontSize = 13.sp, fontFeatureSettings = "tnum")
+    Column(modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.padding(horizontal = OcSpacing.gutter, vertical = OcSpacing.xs),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            ReEndEyebrow(label.uppercase(), slash = true, color = c.textMuted)
+            Spacer(Modifier.weight(1f))
+            Text(
+                text = count.toString(),
+                style = fieldStyle,
+                color = c.textFaint,
+            )
+        }
+        Box(Modifier.fillMaxWidth().height(1.dp).background(c.borderBase))
     }
 }
 
@@ -957,19 +1025,38 @@ private fun EmptyContent(state: SessionsState, onEvent: (SessionsEvent) -> Unit)
     )
 }
 
-private fun LazyListScope.skeletonItems() {
+private fun LazyListScope.skeletonItems(reduceMotion: Boolean) {
     items(8, key = { "skeleton-$it" }, contentType = { "skeleton" }) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = OcSpacing.gutter, vertical = OcSpacing.md),
             horizontalArrangement = Arrangement.spacedBy(OcSpacing.md),
         ) {
-            OcSkeleton(Modifier.size(20.dp))
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                OcSkeleton(Modifier.width((140 + (it * 37) % 120).dp).height(12.dp))
-                OcSkeleton(Modifier.width(72.dp).height(10.dp))
+            if (reduceMotion) {
+                // Static skeleton blocks: no shimmer sweep under reduce motion.
+                SkeletonBlock(Modifier.size(20.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    SkeletonBlock(Modifier.width((140 + (it * 37) % 120).dp).height(12.dp))
+                    SkeletonBlock(Modifier.width(72.dp).height(10.dp))
+                }
+            } else {
+                OcSkeleton(Modifier.size(20.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    OcSkeleton(Modifier.width((140 + (it * 37) % 120).dp).height(12.dp))
+                    OcSkeleton(Modifier.width(72.dp).height(10.dp))
+                }
             }
         }
     }
+}
+
+/** A static skeleton block, same block color and shape as [OcSkeleton] without the shimmer. */
+@Composable
+private fun SkeletonBlock(modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .clip(MaterialTheme.shapes.extraSmall)
+            .background(OcTheme.colors.layer03),
+    )
 }
 
 /** The Unread group's header, with its count and the action that marks them all as read. */
@@ -980,33 +1067,47 @@ private fun UnreadGroupHeader(
     selectionMode: Boolean,
     onEvent: (SessionsEvent) -> Unit,
 ) {
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(top = OcSpacing.sm, end = OcSpacing.gutter - OcSpacing.sm),
-        verticalAlignment = Alignment.CenterVertically,
+    val c = OcTheme.colors
+    val fieldStyle = TextStyle(fontFamily = saira(400, 112f), fontSize = 13.sp, fontFeatureSettings = "tnum")
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = OcSpacing.sm)
+            .testTag("sessions_group_unread"),
     ) {
-        OcSectionHeader(
-            stringResource(Res.string.sessions_unread_count, count),
-            Modifier.weight(1f).testTag("sessions_group_unread"),
-        )
-        if (selectionMode) {
-            // Keep the row height stable while the action is unavailable.
-            Spacer(Modifier.height(48.dp))
-        } else {
-            TextButton(
-                onClick = { onEvent(SessionsEvent.MarkUnreadGroupRead) },
-                enabled = !marking,
-                modifier = Modifier.testTag("sessions_mark_all_read"),
-            ) {
-                val tint = if (marking) OcTheme.colors.textFaint else OcTheme.colors.textAccent
-                Icon(MarkReadIcon, contentDescription = null, tint = tint, modifier = Modifier.size(16.dp))
-                Spacer(Modifier.width(OcSpacing.xs))
-                Text(
-                    stringResource(Res.string.sessions_mark_all_read),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = tint,
-                )
+        Row(
+            modifier = Modifier.padding(
+                start = OcSpacing.gutter,
+                end = OcSpacing.gutter - OcSpacing.sm,
+                bottom = OcSpacing.xs,
+            ),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            ReEndEyebrow(stringResource(Res.string.sessions_unread).uppercase(), slash = true, color = c.textMuted)
+            Spacer(Modifier.width(OcSpacing.xs))
+            Text(text = count.toString(), style = fieldStyle, color = c.textFaint)
+            Spacer(Modifier.weight(1f))
+            if (selectionMode) {
+                // Keep the row height stable while the action is unavailable.
+                Spacer(Modifier.height(48.dp))
+            } else {
+                TextButton(
+                    onClick = { onEvent(SessionsEvent.MarkUnreadGroupRead) },
+                    enabled = !marking,
+                    modifier = Modifier.testTag("sessions_mark_all_read"),
+                ) {
+                    val tint = if (marking) OcTheme.colors.textFaint else OcTheme.colors.textAccent
+                    Icon(MarkReadIcon, contentDescription = null, tint = tint, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(OcSpacing.xs))
+                    Text(
+                        stringResource(Res.string.sessions_mark_all_read),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = tint,
+                    )
+                }
             }
         }
+        Box(Modifier.fillMaxWidth().height(1.dp).background(c.borderBase))
     }
 }
 
@@ -1325,3 +1426,6 @@ private fun SessionsEmptyPreview() {
 
 /** Below this width the session rows show their time under the title. */
 private val CompactListWidth = 360.dp
+
+/** Rows of the first visible batch that get the entrance stagger. */
+private const val ENTRANCE_ROWS = 9

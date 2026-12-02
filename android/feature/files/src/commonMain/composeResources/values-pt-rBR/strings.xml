@@ -10,4 +10,7 @@
     <string name="file_binary_title">Sem pré-visualização para este arquivo</string>
     <string name="file_binary_message">Não é um arquivo de texto nem uma imagem (%1$s, %2$s).</string>
     <string name="file_truncated">Mostrando os primeiros %1$s de %2$s.</string>
+    <string name="file_edit">Editar arquivo</string>
+    <string name="file_cancel_edit">Cancelar edição</string>
+    <string name="file_save">Salvar arquivo</string>
 </resources>

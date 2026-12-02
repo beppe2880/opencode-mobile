@@ -65,6 +65,7 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.selios.reend.foundation.theme.ReEndTheme
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderStyle
 import io.github.beppe2880.opencodemobile.core.domain.ChatSwipe
 import io.github.beppe2880.opencodemobile.core.domain.ConnectionState
@@ -93,6 +94,7 @@ import io.github.beppe2880.opencodemobile.core.ui.text.runningSummary
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.feature.chat.resources.Res
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_brief
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_changes_files
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_changes_open
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_delete
@@ -152,7 +154,8 @@ fun ChatScreen(
     BtwAutoOpen(state, allowed = !contextOpen && !externalOverlayOpen, onEvent)
     Scaffold(
         modifier = modifier,
-        containerColor = androidx.compose.ui.graphics.Color.Transparent,
+        // field-bloom: one opaque paper surface for the whole chat; no backdrop behind text.
+        containerColor = ReEndTheme.colors.background,
         contentWindowInsets = WindowInsets(0),
         topBar = {
             Column {
@@ -385,7 +388,7 @@ internal fun ChatTopBar(
             )
             OcIconButton(
                 icon = Icons.Outlined.Info,
-                contentDescription = "Operation brief",
+                contentDescription = stringResource(Res.string.chat_brief),
                 onClick = onBrief,
                 modifier = Modifier.testTag("chat_brief_button"),
             )

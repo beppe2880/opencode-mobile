@@ -23,7 +23,6 @@ import androidx.compose.ui.unit.dp
 import io.github.beppe2880.opencodemobile.core.domain.SessionShortcut
 import io.github.beppe2880.opencodemobile.core.ui.components.OcIconButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcListRow
-import io.github.beppe2880.opencodemobile.core.ui.components.OcSwitchRow
 import io.github.beppe2880.opencodemobile.core.ui.platform.sessionNotificationsSupported
 import io.github.beppe2880.opencodemobile.feature.settings.resources.Res
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_shortcut_archive
@@ -70,7 +69,7 @@ internal fun SessionShortcutsControl(
                     val index = reorderable.indexOf(shortcut)
                     val tag = "settings_session_shortcut_${shortcut.name.lowercase()}"
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        OcSwitchRow(
+                        FieldSwitchRow(
                             title = label,
                             checked = shortcut in enabled,
                             onCheckedChange = { onChange(if (it) shortcuts + shortcut else shortcuts - shortcut) },

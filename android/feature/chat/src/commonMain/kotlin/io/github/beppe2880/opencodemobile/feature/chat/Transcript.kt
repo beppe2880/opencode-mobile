@@ -44,8 +44,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -54,6 +56,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import com.selios.reend.foundation.theme.ReEndTheme
 import io.github.beppe2880.opencodemobile.core.domain.SettingsPart
 import io.github.beppe2880.opencodemobile.core.ui.components.LocalEditMode
 import io.github.beppe2880.opencodemobile.core.ui.components.OcBottomSheet
@@ -500,11 +503,25 @@ internal fun TranscriptSkeleton() {
         verticalArrangement = Arrangement.spacedBy(OcSpacing.lg, Alignment.Bottom),
     ) {
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
-            OcSkeleton(Modifier.widthIn(max = 240.dp).fillMaxWidth(0.7f).height(56.dp), RoundedCornerShape(OcRadius.lg))
+            SkeletonBlock(Modifier.widthIn(max = 240.dp).fillMaxWidth(0.7f).height(56.dp), RoundedCornerShape(OcRadius.lg))
         }
-        OcSkeleton(Modifier.fillMaxWidth(0.4f).height(12.dp))
-        OcSkeleton(Modifier.fillMaxWidth().height(12.dp))
-        OcSkeleton(Modifier.fillMaxWidth(0.85f).height(12.dp))
-        OcSkeleton(Modifier.fillMaxWidth(0.6f).height(12.dp))
+        SkeletonBlock(Modifier.fillMaxWidth(0.4f).height(12.dp))
+        SkeletonBlock(Modifier.fillMaxWidth().height(12.dp))
+        SkeletonBlock(Modifier.fillMaxWidth(0.85f).height(12.dp))
+        SkeletonBlock(Modifier.fillMaxWidth(0.6f).height(12.dp))
+    }
+}
+
+/** A skeleton block: the shared shimmer, or a static chip-colored block with reduce-motion on. */
+@Composable
+private fun SkeletonBlock(modifier: Modifier, shape: Shape = RoundedCornerShape(OcRadius.xs)) {
+    if (ReEndTheme.reduceMotion) {
+        Box(
+            modifier
+                .clip(shape)
+                .background(ReEndTheme.colors.surface3),
+        )
+    } else {
+        OcSkeleton(modifier, shape)
     }
 }

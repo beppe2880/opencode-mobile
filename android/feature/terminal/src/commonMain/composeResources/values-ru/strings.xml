@@ -56,4 +56,7 @@
     <string name="terminal_selection_unavailable">Выделение текста недоступно в полноэкранных терминальных приложениях и в режиме мыши.</string>
     <string name="terminal_selection_position">Строка %1$d, столбец %2$d</string>
     <string name="terminal_selection_tap_word">Нажмите на слово, чтобы выделить его</string>
+    <string name="file_edit">Редактировать файл</string>
+    <string name="file_cancel_edit">Отменить редактирование</string>
+    <string name="file_save">Сохранить файл</string>
 </resources>

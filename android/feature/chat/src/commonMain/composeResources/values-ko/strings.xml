@@ -188,6 +188,8 @@
     <string name="chat_older_retry">다시 시도</string>
     <string name="chat_open_file">파일 열기</string>
     <string name="chat_more">추가 옵션</string>
+    <string name="chat_brief">작전 브리핑</string>
+    <string name="chat_user_you">나</string>
     <string name="chat_mcps">MCP 서버</string>
     <string name="chat_pin">고정</string>
     <string name="chat_unpin">고정 해제</string>

@@ -122,4 +122,17 @@
     <string name="harness_credential_create">保存密钥</string>
     <string name="harness_activate">激活</string>
     <string name="harness_model_config">模型配置</string>
+    <string name="command_deck_eyebrow">甲板</string>
+    <string name="command_deck_pair_title">指挥甲板</string>
+    <string name="command_syncing">同步中</string>
+    <string name="command_link_workspace">工作区</string>
+    <string name="command_link_ops">自动化 · 任务</string>
+    <string name="command_link_studio">工作室 · 生成</string>
+    <string name="command_link_diagnostics">诊断</string>
+    <string name="command_link_sessions">会话</string>
+    <string name="approvals_pair_eyebrow">审批</string>
+    <string name="approvals_saved_rules">已存规则</string>
+    <string name="approvals_auto_approve">自动批准 (%1$d)</string>
+    <string name="approvals_saved_empty">暂无已存规则。在请求上使用“始终”即可创建。</string>
+    <string name="approvals_revoke">撤销</string>
 </resources>

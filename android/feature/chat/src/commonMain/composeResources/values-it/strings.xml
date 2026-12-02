@@ -199,6 +199,8 @@
     <string name="chat_older_retry">Riprova</string>
     <string name="chat_open_file">Apri file</string>
     <string name="chat_more">Altre opzioni</string>
+    <string name="chat_brief">Brief operativo</string>
+    <string name="chat_user_you">Tu</string>
     <string name="chat_mcps">Server MCP</string>
     <string name="chat_pin">Fissa</string>
     <string name="chat_unpin">Non fissare più</string>

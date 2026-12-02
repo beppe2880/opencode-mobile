@@ -243,6 +243,8 @@
     <string name="chat_older_retry">إعادة المحاولة</string>
     <string name="chat_open_file">فتح الملف</string>
     <string name="chat_more">خيارات أخرى</string>
+    <string name="chat_brief">موجز العملية</string>
+    <string name="chat_user_you">أنت</string>
     <string name="chat_mcps">خوادم MCP</string>
     <string name="chat_pin">تثبيت</string>
     <string name="chat_unpin">إلغاء التثبيت</string>

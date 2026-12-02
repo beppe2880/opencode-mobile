@@ -40,7 +40,6 @@ import io.github.beppe2880.opencodemobile.core.ui.components.OcButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButtonVariant
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSegment
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSliderRow
-import io.github.beppe2880.opencodemobile.core.ui.components.OcSwitchRow
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.feature.settings.ChoiceRow
@@ -411,7 +410,7 @@ internal fun SettingOptionControl(option: SettingOption, state: SettingsState, o
     val subtitle = stringResource(option.descriptionRes)
     val tag = "settings_${option.tag}"
     fun switch(checked: Boolean, event: (Boolean) -> SettingsEvent, sub: String = subtitle): @Composable () -> Unit = {
-        OcSwitchRow(title = title, subtitle = sub, checked = checked, onCheckedChange = { onEvent(event(it)) }, modifier = modifier.testTag("${tag}_switch"))
+        FieldSwitchRow(title = title, subtitle = sub, checked = checked, onCheckedChange = { onEvent(event(it)) }, modifier = modifier.testTag("${tag}_switch"))
     }
     when (option) {
         SettingOption.Theme -> ChoiceRow(

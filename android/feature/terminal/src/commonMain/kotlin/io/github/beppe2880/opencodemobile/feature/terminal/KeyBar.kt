@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,12 +15,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.FullscreenExit
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -30,7 +32,6 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import io.github.beppe2880.opencodemobile.core.ui.components.OcDivider
 import io.github.beppe2880.opencodemobile.core.ui.components.OcIconButton
-import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.feature.terminal.resources.Res
@@ -147,7 +148,9 @@ internal fun KeyButton(
     selected: Boolean = false,
 ) {
     val c = OcTheme.colors
-    val shape = RoundedCornerShape(OcRadius.sm)
+    // Field-bloom chip: square with a cut bottom-right corner, hairline border, no ripple.
+    val shape = CutCornerShape(bottomEnd = 8.dp)
+    val interaction = remember { MutableInteractionSource() }
     val active = state != null && state != ModifierState.Off
     val highlighted = active || selected
     val description = key.description()
@@ -164,7 +167,12 @@ internal fun KeyButton(
             .widthIn(min = 44.dp)
             .background(if (highlighted) c.bgAccent else c.layer02, shape)
             .border(1.dp, if (highlighted) c.bgAccent else c.borderBase, shape)
-            .clickable(role = Role.Button, onClick = onClick)
+            .clickable(
+                interactionSource = interaction,
+                indication = null,
+                role = Role.Button,
+                onClick = onClick,
+            )
             .semantics {
                 if (description != null) contentDescription = description
                 if (stateText != null) stateDescription = stateText
@@ -185,7 +193,7 @@ internal fun KeyButton(
                     .padding(bottom = OcSpacing.xs)
                     .width(16.dp)
                     .height(2.dp)
-                    .background(c.onAccent, RoundedCornerShape(1.dp)),
+                    .background(c.onAccent),
             )
         }
     }

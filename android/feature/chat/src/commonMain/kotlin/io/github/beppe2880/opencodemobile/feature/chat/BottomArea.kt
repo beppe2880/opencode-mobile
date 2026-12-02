@@ -3,6 +3,7 @@ package io.github.beppe2880.opencodemobile.feature.chat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -20,7 +21,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.material.icons.automirrored.outlined.Undo
 import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Schedule
@@ -39,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.selios.reend.components.field.ReEndNotice
 import io.github.beppe2880.opencodemobile.core.domain.ConnectionState
 import io.github.beppe2880.opencodemobile.core.domain.QueuedPrompt
 import io.github.beppe2880.opencodemobile.core.domain.SettingsPart
@@ -79,7 +80,6 @@ internal fun BottomArea(
     onVoice: (VoiceInputEvent) -> Unit = {},
     onHoldVoice: () -> Unit = {},
 ) {
-    val c = OcTheme.colors
     val editMode = LocalEditMode.current
     Column(
         modifier = Modifier
@@ -90,18 +90,14 @@ internal fun BottomArea(
         verticalArrangement = Arrangement.spacedBy(OcSpacing.sm),
     ) {
         val offline = when (state.connection) {
-            ConnectionState.Reconnecting, ConnectionState.Disconnected -> Res.string.chat_offline to c.warning.fg
-            ConnectionState.Unauthorized -> Res.string.chat_unauthorized to c.danger.fg
+            ConnectionState.Reconnecting, ConnectionState.Disconnected -> Res.string.chat_offline
+            ConnectionState.Unauthorized -> Res.string.chat_unauthorized
             ConnectionState.Connected, ConnectionState.Connecting -> null
         }
-        offline?.let { (message, color) ->
-            Row(
-                modifier = Modifier.fillMaxWidth().testTag("chat_offline_banner"),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs, Alignment.CenterHorizontally),
-            ) {
-                Icon(Icons.Outlined.CloudOff, null, tint = color, modifier = Modifier.size(14.dp))
-                Text(stringResource(message), style = MaterialTheme.typography.labelSmall, color = color)
+        offline?.let { message ->
+            // field-bloom: the banner is the yellow-flag notice, in both states.
+            Box(Modifier.fillMaxWidth().testTag("chat_offline_banner")) {
+                ReEndNotice(text = stringResource(message))
             }
         }
         state.permissions.firstOrNull()?.let { request ->

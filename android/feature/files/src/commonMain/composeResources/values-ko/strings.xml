@@ -10,4 +10,7 @@
     <string name="file_binary_title">이 파일은 미리 볼 수 없습니다</string>
     <string name="file_binary_message">텍스트 파일도 이미지도 아닙니다(%1$s, %2$s).</string>
     <string name="file_truncated">%2$s 중 처음 %1$s을(를) 표시합니다.</string>
+    <string name="file_edit">파일 편집</string>
+    <string name="file_cancel_edit">편집 취소</string>
+    <string name="file_save">파일 저장</string>
 </resources>

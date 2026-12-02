@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -19,8 +20,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
-import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.FileOpen
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -29,8 +28,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.AnnotatedString
@@ -39,7 +41,9 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.selios.reend.foundation.theme.ReEndTheme
 import io.github.beppe2880.opencodemobile.core.domain.Part
 import io.github.beppe2880.opencodemobile.core.domain.ToolStatus
 import io.github.beppe2880.opencodemobile.core.ui.components.OcIconButton
@@ -102,10 +106,20 @@ internal fun ToolsGroup(
                 modifier = Modifier
                     .padding(top = OcSpacing.xs)
                     .fillMaxWidth()
-                    .border(1.dp, c.borderBase, RoundedCornerShape(OcRadius.lg))
+                    .border(1.dp, ReEndTheme.colors.border, RoundedCornerShape(OcRadius.lg))
                     .padding(vertical = OcSpacing.xs),
             ) {
                 item.tools.forEachIndexed { index, tool ->
+                    if (index > 0) {
+                        // field-bloom: the log rows read as records, hairline-separated.
+                        Box(
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = OcSpacing.md)
+                                .height(1.dp)
+                                .background(ReEndTheme.colors.border),
+                        )
+                    }
                     // Call ids repeat across steps; the group key plus position is unique.
                     val id = "${item.key}#$index"
                     ToolRow(
@@ -257,12 +271,7 @@ private fun GroupSummary(
                 )
                 when {
                     running -> OcSpinner(size = 10.dp)
-                    failed -> Icon(
-                        Icons.Outlined.ErrorOutline,
-                        stringResource(Res.string.chat_tool_failed),
-                        tint = c.danger.fg,
-                        modifier = Modifier.size(14.dp),
-                    )
+                    failed -> ToolDiamond(ReEndTheme.colors.primary, description = stringResource(Res.string.chat_tool_failed), size = 10.dp)
                 }
             }
         }
@@ -389,19 +398,36 @@ private fun ToolDiffs(tool: Part.Tool, directory: String, full: Boolean, onToggl
     }
 }
 
+/**
+ * field-bloom: tool rows are log records. The status is a diamond — ink for running/waiting
+ * work, the accent for a failed call; completed rows keep a quiet ink diamond. Never red.
+ */
+@Composable
+private fun ToolDiamond(color: Color, size: Dp = 8.dp, description: String? = null) {
+    Box(
+        modifier = Modifier
+            .size(size)
+            .rotate(45f)
+            .background(color)
+            .let { m -> if (description != null) m.semantics { contentDescription = description } else m },
+    )
+}
+
 @Composable
 private fun ToolStatusIcon(status: ToolStatus) {
-    val c = OcTheme.colors
+    val re = ReEndTheme.colors
     when (status) {
-        ToolStatus.Streaming, ToolStatus.Running -> OcSpinner(size = 12.dp)
-        ToolStatus.Completed -> Icon(Icons.Outlined.CheckCircle, null, tint = c.success.fg, modifier = Modifier.size(14.dp))
-        ToolStatus.Error -> Icon(Icons.Outlined.ErrorOutline, null, tint = c.danger.fg, modifier = Modifier.size(14.dp))
+        ToolStatus.Streaming, ToolStatus.Running -> ToolDiamond(re.foreground)
+        ToolStatus.Completed -> ToolDiamond(re.textSecondary)
+        ToolStatus.Error -> ToolDiamond(re.primary)
     }
 }
 
 @Composable
 private fun ToolOutput(tool: Part.Tool, full: Boolean, onToggleFull: () -> Unit, live: Boolean = false) {
-    val c = OcTheme.colors
+    val re = ReEndTheme.colors
+    // field-bloom: an opaque island on the paper; an error is attention (ink border), not red.
+    val error = tool.error != null
     val raw = (tool.error ?: tool.output).orEmpty().trimEnd()
     val lines = raw.lines()
     val previewLines = LocalOutputLines.current
@@ -416,13 +442,14 @@ private fun ToolOutput(tool: Part.Tool, full: Boolean, onToggleFull: () -> Unit,
         modifier = Modifier
             .fillMaxWidth()
             .padding(start = OcSpacing.md, end = OcSpacing.md, bottom = OcSpacing.sm)
-            .background(if (tool.error != null) c.danger.bg else c.layer01, RoundedCornerShape(OcRadius.md)),
+            .background(re.surface1)
+            .border(1.dp, if (error) re.foreground else re.border),
     ) {
         SelectionContainer {
             Text(
                 text = shown.ifEmpty { stringResource(Res.string.chat_no_output) },
                 style = OcTheme.mono.codeSmall,
-                color = if (tool.error != null) c.danger.fg else c.textMuted,
+                color = if (error) re.textPrimary else re.textMuted,
                 softWrap = false,
                 modifier = Modifier
                     .horizontalScroll(rememberScrollState())
@@ -433,7 +460,7 @@ private fun ToolOutput(tool: Part.Tool, full: Boolean, onToggleFull: () -> Unit,
             Text(
                 text = stringResource(if (full) Res.string.chat_show_less else Res.string.chat_show_more),
                 style = MaterialTheme.typography.labelMedium,
-                color = c.textAccent,
+                color = re.trace,
                 modifier = Modifier
                     .clickable(role = Role.Button, onClick = onToggleFull)
                     .heightIn(min = 40.dp)
