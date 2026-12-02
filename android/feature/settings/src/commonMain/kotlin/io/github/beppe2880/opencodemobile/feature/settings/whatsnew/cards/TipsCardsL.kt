@@ -34,7 +34,7 @@ internal val tipsCardsL: List<FeatureCard> = listOf(
         body = Res.string.tips_l_servers_body,
         demoDescription = Res.string.tips_l_servers_demo,
         author = "Andrease11",
-        pullRequest = null,
+        pullRequest = 307,
         demo = { ServersFromSessionsDemo(it) },
     ),
 )
