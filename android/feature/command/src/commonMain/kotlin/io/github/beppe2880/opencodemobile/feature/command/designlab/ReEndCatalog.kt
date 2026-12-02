@@ -5,7 +5,7 @@ package io.github.beppe2880.opencodemobile.feature.command.designlab
  * ReEndCatalogTest fails when the library gains a component without a catalogue entry.
  */
 object ReEndCatalog {
-    const val TOTAL: Int = 210
+    const val TOTAL: Int = 221
 
     val entries: List<CatalogEntry> = listOf(
         CatalogEntry("content", "ReEndBlogCard"),
@@ -218,6 +218,17 @@ object ReEndCatalog {
         CatalogEntry("field", "ReEndHatchBand"),
         CatalogEntry("field", "ReEndSegmentedProgress"),
         CatalogEntry("field", "ReEndNotice"),
+        CatalogEntry("field", "ReEndPageHeader"),
+        CatalogEntry("field", "ReEndReadingPage"),
+        CatalogEntry("field", "ReEndLedgerEntry"),
+        CatalogEntry("field", "ReEndLedger"),
+        CatalogEntry("field", "ReEndIndexEntry"),
+        CatalogEntry("field", "ReEndSideIndex"),
+        CatalogEntry("field", "ReEndTickerItem"),
+        CatalogEntry("field", "ReEndTicker"),
+        CatalogEntry("field", "ReEndWorkBoard"),
+        CatalogEntry("field", "ReEndDialSegment"),
+        CatalogEntry("field", "ReEndSegmentedDial"),
     )
 }
 
