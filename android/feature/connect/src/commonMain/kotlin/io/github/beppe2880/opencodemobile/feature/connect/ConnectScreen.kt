@@ -4,6 +4,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -62,12 +63,25 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import com.selios.reend.components.field.ReEndEyebrow
 import com.selios.reend.components.field.ReEndNotice
 import com.selios.reend.components.field.ReEndTriStrip
-import com.selios.reend.components.field.ReEndWordmark
 import com.selios.reend.components.signature.ReEndTacticalPanel
+import com.selios.reend.foundation.theme.ReEndEasing
+import com.selios.reend.foundation.theme.ReEndFieldMotion
 import com.selios.reend.foundation.theme.reEndHatch
+import com.selios.reend.foundation.theme.saira
 import io.github.beppe2880.opencodemobile.core.domain.ServerProfile
 import io.github.beppe2880.opencodemobile.core.ui.components.OcBadge
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButton
@@ -198,6 +212,7 @@ fun ConnectScreen(
 @Composable
 private fun Hero(addMode: Boolean) {
     val c = OcTheme.colors
+    val reduceMotion = com.selios.reend.foundation.theme.ReEndTheme.reduceMotion
     Column(
         modifier = Modifier.fillMaxWidth().padding(top = if (addMode) 0.dp else OcSpacing.xl),
         verticalArrangement = Arrangement.spacedBy(OcSpacing.md),
@@ -211,9 +226,10 @@ private fun Hero(addMode: Boolean) {
                 modifier = Modifier.semantics { heading() },
             )
         } else {
-            // Exhibición: 字标 sólido + hueco, 眉标 encima. Solo la pantalla de arranque.
+            // Exhibición: 字标 sólido + hueco con entrada de drive (recorte 620 ms mech,
+            // línea hueca 140 ms después). Solo la pantalla de arranque.
             ReEndEyebrow("Connect", slash = true)
-            ReEndWordmark(solid = "OPENCODE", hollow = "MOBILE", fontSize = 38.sp)
+            WordmarkDriveIn(solid = "OPENCODE", hollow = "MOBILE", reduceMotion = reduceMotion)
         }
         if (!addMode) {
             Text(
@@ -228,6 +244,77 @@ private fun Hero(addMode: Boolean) {
             style = MaterialTheme.typography.bodyMedium,
             color = c.textMuted,
         )
+    }
+}
+
+/** Entrada del 字标: cada línea se revela de izquierda a derecha (curva mech); la hueca 140 ms después. */
+@Composable
+private fun WordmarkDriveIn(solid: String, hollow: String, reduceMotion: Boolean) {
+    var started by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { started = true }
+    val c = OcTheme.colors
+    val density = LocalDensity.current
+    val strokePx = with(density) { 2.dp.toPx() }
+    val solidStyle = androidx.compose.ui.text.TextStyle(
+        fontFamily = saira(800, 125f),
+        fontWeight = FontWeight.ExtraBold,
+        fontSize = 38.sp,
+        lineHeight = 38.sp * 0.84f,
+        letterSpacing = (-0.02).em,
+    )
+    val hollowStyle = androidx.compose.ui.text.TextStyle(
+        fontFamily = saira(800, 125f),
+        fontWeight = FontWeight.ExtraBold,
+        fontSize = 38.sp,
+        lineHeight = 38.sp * 0.84f,
+        letterSpacing = (-0.02).em,
+        drawStyle = Stroke(width = strokePx, miter = 4f, join = StrokeJoin.Miter),
+    )
+    WordmarkLine(solid.uppercase(), solidStyle, started, reduceMotion, delay = 0)
+    WordmarkLine(hollow.uppercase(), hollowStyle, started, reduceMotion, delay = ReEndFieldMotion.DELAY_DRIVE)
+}
+
+@Composable
+private fun WordmarkLine(
+    text: String,
+    style: androidx.compose.ui.text.TextStyle,
+    started: Boolean,
+    reduceMotion: Boolean,
+    delay: Int,
+) {
+    var begin by remember { mutableStateOf(false) }
+    LaunchedEffect(started) {
+        if (reduceMotion) {
+            begin = true
+        } else {
+            kotlinx.coroutines.delay(delay.toLong())
+            begin = started
+        }
+    }
+    val fraction by animateFloatAsState(
+        targetValue = if (begin) 1f else 0f,
+        animationSpec = tween(durationMillis = if (reduceMotion) 0 else ReEndFieldMotion.DRIVE, easing = ReEndEasing.mech),
+        label = "wordmarkLine",
+    )
+    val c = OcTheme.colors
+    Box(Modifier.fillMaxWidth()) {
+        Text(
+            text = text,
+            style = style,
+            color = c.textBase,
+            maxLines = 1,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+        )
+        if (fraction < 1f) {
+            Box(
+                Modifier
+                    .matchParentSize()
+                    .graphicsLayer {
+                        translationX = size.width * (1f - fraction)
+                    }
+                    .background(c.bgDeep),
+            )
+        }
     }
 }
 
