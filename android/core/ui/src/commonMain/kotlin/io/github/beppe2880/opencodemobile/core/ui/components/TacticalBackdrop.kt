@@ -17,13 +17,12 @@ import io.github.beppe2880.opencodemobile.core.domain.EffectsLevel
 val LocalEffectsLevel = staticCompositionLocalOf { EffectsLevel.Balanced }
 
 /**
- * The tactical background used by the command screens: a topographic field with a dimming
- * layer so content stays readable.
+ * Fondo único de pantalla (field-bloom): contornos topográficos de tinta al 9 %.
  *
- * The topographic lines only move with [EffectsLevel.Full]; the default Balanced level keeps
- * them static, so an idle screen draws nothing continuously. [neural] is a deliberate opt-in
- * for short-lived AI activity (a generation in progress, live operations): it adds the
- * particle network on top, and it is never on for a screen that is merely open.
+ * El papel/paneles del contenido son opacos, así que la prosa nunca se lee sobre los
+ * contornos. Las líneas solo se mueven con [EffectsLevel.Full]; el nivel Balanced las
+ * mantiene estáticas. [neural] es opt-in para trabajo vivo (generación en curso) y
+ * comunica estado; nunca se activa para una pantalla que está simplemente abierta.
  */
 @Composable
 fun TacticalBackdrop(
@@ -42,18 +41,17 @@ fun TacticalBackdrop(
     } else {
         ReEndTopographicBackground(
             modifier = modifier.fillMaxSize(),
-            color = colors.primary.copy(alpha = 0.12f),
+            color = colors.foreground.copy(alpha = 0.09f),
             bands = 12,
             centers = 3,
             animate = animate,
             interactive = interactive && animate,
         ) {
-            Box(Modifier.fillMaxSize().background(colors.background.copy(alpha = 0.72f)))
             if (neural && !reduceMotion && level != EffectsLevel.Minimal) {
                 ReEndParticleField(
                     modifier = Modifier.fillMaxSize(),
                     count = if (level == EffectsLevel.Full) neuralParticles * 2 else neuralParticles,
-                    color = colors.primary,
+                    color = colors.foreground,
                     speed = ReEndParticleSpeed.Slow,
                     minAlpha = 0.10f,
                     maxAlpha = 0.24f,

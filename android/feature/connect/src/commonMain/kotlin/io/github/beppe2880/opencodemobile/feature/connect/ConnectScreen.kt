@@ -8,11 +8,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
@@ -44,6 +46,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -54,6 +57,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
@@ -171,7 +175,7 @@ fun ConnectScreen(
                 if (state.servers.isNotEmpty()) {
                     SavedServers(state.servers, state.activeServerId, onSelect = { onEvent(ConnectEvent.SelectServer(it)) })
                 }
-                if (onTryDemo != null) TryDemo(onClick = onTryDemo, enabled = !state.busy)
+                if (onTryDemo != null) TryDemo(onClick = onTryDemo, enabled = true)
             }
         }
         if (state.scannerOpen) {
@@ -208,6 +212,7 @@ private fun Hero(addMode: Boolean) {
 /** A quiet way in for people without a server yet, below every way to connect one. */
 @Composable
 private fun TryDemo(onClick: () -> Unit, enabled: Boolean) {
+    val c = OcTheme.colors
     Column(
         modifier = Modifier.fillMaxWidth().padding(top = OcSpacing.md),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -216,17 +221,35 @@ private fun TryDemo(onClick: () -> Unit, enabled: Boolean) {
         Text(
             text = stringResource(Res.string.connect_try_demo_hint),
             style = MaterialTheme.typography.bodySmall,
-            color = OcTheme.colors.textMuted,
+            color = c.textMuted,
             textAlign = TextAlign.Center,
         )
-        OcButton(
-            text = stringResource(Res.string.connect_try_demo),
-            onClick = onClick,
-            enabled = enabled,
-            variant = OcButtonVariant.Ghost,
-            leadingIcon = Icons.Outlined.Science,
-            modifier = Modifier.testTag("connect_try_demo"),
-        )
+        Row(
+            modifier = Modifier
+                .heightIn(min = 48.dp)
+                .clickable(
+                    enabled = enabled,
+                    role = Role.Button,
+                    onClick = onClick,
+                )
+                .padding(horizontal = 16.dp, vertical = 12.dp)
+                .testTag("connect_try_demo"),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Icon(
+                Icons.Outlined.Science,
+                contentDescription = null,
+                tint = if (enabled) c.textBase else c.textFaint,
+                modifier = Modifier.size(18.dp),
+            )
+            Text(
+                text = stringResource(Res.string.connect_try_demo),
+                style = MaterialTheme.typography.labelLarge,
+                color = if (enabled) c.textBase else c.textFaint,
+                textDecoration = TextDecoration.Underline,
+            )
+        }
     }
 }
 

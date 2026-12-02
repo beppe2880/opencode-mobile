@@ -1103,3 +1103,18 @@ internal fun reEndSegmentLength(segment: ReEndLineSegment): Float = hypot(
     segment.end.x - segment.start.x,
     segment.end.y - segment.start.y,
 )
+
+/**
+ * field-bloom: 线纹 (hatch) — rayas diagonales "/" de 1.5 dp con periodo 6.5 dp medido
+ * perpendicular a la raya (paso horizontal 9.2 dp). Se usa en estado vacío, bandas de
+ * título, sombra dura de marcos y trabajo en curso; tinta al 22 % por defecto.
+ */
+fun Modifier.reEndHatch(
+    color: Color,
+    alpha: Float = 0.22f,
+): Modifier = reEndDiagonalLines(
+    color = color.copy(alpha = alpha),
+    spacing = 9.2.dp,
+    strokeWidth = 1.5.dp,
+    angleDegrees = -45f,
+)
