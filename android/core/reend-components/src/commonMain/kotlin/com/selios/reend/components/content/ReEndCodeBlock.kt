@@ -827,19 +827,17 @@ private fun TerminalCursor(
     reduceMotion: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    // `cursorBlink 1s step-end` del catálogo (alpha duro 1 → 0 al 50 %).
-    val phase = reEndInfiniteFloat(
-        spec = ReEndMotionSpecs.cursorBlinkLoop(),
-        initialValue = 0f,
-        targetValue = 1f,
-        label = "code-cursor-blink",
-        reduceMotion = reduceMotion,
-    )
-    val alpha = when {
-        reduceMotion -> 1f
-        phase < 0.5f -> 1f
-        else -> 0f
+    // `cursorBlink 1s step-end`: a timer toggles the alpha twice a second instead of an
+    // animation clock repainting the block on every frame.
+    var visible by remember { mutableStateOf(true) }
+    LaunchedEffect(reduceMotion) {
+        if (reduceMotion) return@LaunchedEffect
+        while (true) {
+            delay(500)
+            visible = !visible
+        }
     }
+    val alpha = if (reduceMotion || visible) 1f else 0f
     Box(
         modifier = modifier
             .size(width = 8.dp, height = 16.dp)

@@ -84,13 +84,24 @@ navigation, overlays, signature, utility, patterns and platform.
 
 ## Effects budget
 
-`TacticalBackdrop` uses the topographic layer and a small particle field. New screens use
-`ReEndTopographicBackground` directly. Effects are disabled by `ReEndTheme.reduceMotion`; motion
-loops stop when reduced motion is active. The system is designed to be layered:
+`TacticalBackdrop` uses only the topographic layer and a scrim. The particle network is not a
+background: it is opt-in (`neural = true`) for short-lived moments such as a generation in
+progress, where it communicates that the model is working. Screens that merely sit open draw
+no frames.
+
+- Contours animate only with `EffectsLevel.Full`; the default `Balanced` keeps them static and
+  disables pointer interaction, so an idle screen costs nothing.
+- The backdrop never runs an animation clock in `Balanced`, `Minimal` or `Off`.
+- Loading feedback (spinners, pulsing dots, status diamonds, stream cursors) advances in
+  discrete steps on timers instead of `rememberInfiniteTransition`. An indeterminate spinner
+  or a pulsing dot used to repaint the whole window at the display rate while visible.
+- `ReEndTheme.reduceMotion` still freezes every remaining loop.
+
+Layers, in order:
 
 1. background contours and scrim;
-2. radial glow / diagonal lines (where used);
-3. particles;
+2. neural particle field (only during live work);
+3. radial glow / diagonal lines (where used);
 4. scanlines / HUD;
 5. content.
 

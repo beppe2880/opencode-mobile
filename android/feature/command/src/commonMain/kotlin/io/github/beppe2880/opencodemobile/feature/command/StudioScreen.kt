@@ -44,7 +44,11 @@ fun StudioScreen(
     modifier: Modifier = Modifier,
 ) {
     val colors = ReEndTheme.colors
-    TacticalBackdrop(modifier = modifier.fillMaxSize(), interactive = true) {
+    TacticalBackdrop(
+        modifier = modifier.fillMaxSize(),
+        interactive = true,
+        neural = state.busy,
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()

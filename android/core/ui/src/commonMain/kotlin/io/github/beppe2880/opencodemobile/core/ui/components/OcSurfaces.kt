@@ -20,13 +20,16 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -50,6 +53,7 @@ import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcStateColors
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
+import kotlinx.coroutines.delay
 
 /** Hairline-bordered surface. Clickable when [onClick] is provided. */
 @Composable
@@ -139,32 +143,44 @@ fun OcProjectAvatar(name: String, modifier: Modifier = Modifier, size: Dp = 20.d
     }
 }
 
-/** Dot that pulses while something is running. */
+/**
+ * Diamond that marks a running session or live work. It does not pulse: an always-on
+ * animation made the session list and the chat repaint at the display rate for as long as
+ * they were open, which drained the battery without adding information.
+ */
 @Composable
 fun OcPulsingDot(color: Color, modifier: Modifier = Modifier, size: Dp = 8.dp, pulsing: Boolean = true) {
-    val alpha = if (pulsing) {
-        val transition = rememberInfiniteTransition(label = "pulse")
-        val value by transition.animateFloat(
-            initialValue = 1f,
-            targetValue = 0.3f,
-            animationSpec = infiniteRepeatable(tween(800, easing = LinearEasing), RepeatMode.Reverse),
-            label = "pulseAlpha",
-        )
-        value
-    } else {
-        1f
-    }
     Box(
         modifier = modifier
             .size(size)
             .graphicsLayer { rotationZ = 45f }
-            .drawBehind { drawRect(color = color, alpha = alpha) },
+            .drawBehind { drawRect(color = color) },
     )
 }
 
+/**
+ * Small loading arc. It advances in 30-degree steps on a ~100 ms timer: an indeterminate
+ * [CircularProgressIndicator] repaints every frame while visible, which kept live chats and
+ * running rows at the display refresh rate.
+ */
 @Composable
 fun OcSpinner(modifier: Modifier = Modifier, size: Dp = 14.dp, color: Color = OcTheme.colors.textMuted) {
-    CircularProgressIndicator(modifier = modifier.size(size), strokeWidth = 1.5.dp, color = color)
+    var step by remember { mutableStateOf(0) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(100)
+            step = (step + 1) % 12
+        }
+    }
+    androidx.compose.foundation.Canvas(modifier.size(size)) {
+        drawArc(
+            color = color,
+            startAngle = step * 30f,
+            sweepAngle = 270f,
+            useCenter = false,
+            style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.5.dp.toPx()),
+        )
+    }
 }
 
 /** Shimmering placeholder block used by skeleton loaders. */

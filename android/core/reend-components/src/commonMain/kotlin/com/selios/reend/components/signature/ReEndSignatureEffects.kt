@@ -392,6 +392,8 @@ fun ReEndDataStream(
     messages: List<ReEndDataStreamMessage> = ReEndDataStreamMessage.Defaults,
     speed: Int = 3,
     messageType: ReEndDataStreamColorMode? = null,
+    /** Keeps cycling the messages forever; command surfaces pass false so an idle panel is static. */
+    loop: Boolean = true,
 ) {
     val colors = ReEndTheme.colors
     val reduceMotion = ReEndTheme.reduceMotion
@@ -401,40 +403,43 @@ fun ReEndDataStream(
     // solo reinicia el índice del intervalo. Por eso el estado no se keya por mensajes.
     var lines by remember { mutableStateOf(emptyList<Pair<Long, ReEndDataStreamMessage>>()) }
     var nextLineId by remember { mutableStateOf(0L) }
+    // A finite pass stops the chrome animations once every message has been shown, so an
+    // idle command panel does not keep drawing frames.
+    var streaming by remember { mutableStateOf(false) }
 
-    LaunchedEffect(messages, intervalMs) {
+    LaunchedEffect(messages, intervalMs, loop) {
         if (messages.isEmpty()) return@LaunchedEffect
+        streaming = true
         var i = 0
-        while (true) {
+        while (loop || i < messages.size) {
             delay(intervalMs.toLong())
             lines = (lines + (nextLineId++ to messages[i % messages.size])).takeLast(8)
             i++
         }
+        streaming = false
     }
 
-    // Cursor: `cursorBlink 1s step-end` (visible 0–50 %, oculto 51–100 %).
-    val cursorPhase = reEndInfiniteFloat(
-        spec = ReEndMotionSpecs.cursorBlinkLoop(),
-        initialValue = 0f,
-        targetValue = 1f,
-        label = "cursor-blink",
-        reduceMotion = reduceMotion,
-    )
-    val cursorAlpha = when {
-        reduceMotion -> 1f
-        cursorPhase < 0.5f -> 1f
-        else -> 0f
-    }
+    val animateChrome = streaming && !reduceMotion
 
-    // Punto verde: `animate-pulse` 2 s ease-in-out (opacity 1 → .5 → 1).
-    val pulseAlpha = reEndInfiniteFloat(
-        spec = ReEndMotionSpecs.pulseAlphaLoop(),
-        initialValue = 1f,
-        targetValue = 0.5f,
-        label = "live-pulse",
-        reduceMotion = reduceMotion,
-        frozenValue = 1f,
-    )
+    // Cursor and live dot: timers toggling their alpha, not animation clocks. They only run
+    // while lines are still arriving, so an idle panel draws nothing.
+    var blink by remember { mutableStateOf(true) }
+    var pulse by remember { mutableStateOf(true) }
+    LaunchedEffect(animateChrome) {
+        if (!animateChrome) {
+            blink = true
+            pulse = true
+            return@LaunchedEffect
+        }
+        var tick = 0
+        while (true) {
+            delay(500)
+            blink = !blink
+            if (++tick % 2 == 0) pulse = !pulse
+        }
+    }
+    val cursorAlpha = if (blink) 1f else 0f
+    val pulseAlpha = if (pulse) 1f else 0.5f
 
     // `text-xs` = 12 px / 16 px.
     val monoLine = TextStyle(fontFamily = JetBrainsMono, fontSize = 12.sp, lineHeight = 16.sp)

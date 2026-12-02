@@ -17,26 +17,26 @@ import io.github.beppe2880.opencodemobile.core.domain.EffectsLevel
 val LocalEffectsLevel = staticCompositionLocalOf { EffectsLevel.Balanced }
 
 /**
- * Shared tactical backdrop: topographic contours, particles and a translucent scrim.
- * Screens use a transparent container so the contours remain visible without hurting
- * text contrast.
+ * The tactical background used by the command screens: a topographic field with a dimming
+ * layer so content stays readable.
+ *
+ * The topographic lines only move with [EffectsLevel.Full]; the default Balanced level keeps
+ * them static, so an idle screen draws nothing continuously. [neural] is a deliberate opt-in
+ * for short-lived AI activity (a generation in progress, live operations): it adds the
+ * particle network on top, and it is never on for a screen that is merely open.
  */
 @Composable
 fun TacticalBackdrop(
     modifier: Modifier = Modifier,
     interactive: Boolean = false,
-    particleCount: Int = 10,
+    neural: Boolean = false,
+    neuralParticles: Int = 8,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val colors = ReEndTheme.colors
     val reduceMotion = ReEndTheme.reduceMotion
     val level = LocalEffectsLevel.current
-    val animate = !reduceMotion && level != EffectsLevel.Minimal && level != EffectsLevel.Off
-    val count = when (level) {
-        EffectsLevel.Full -> particleCount * 2
-        EffectsLevel.Balanced -> particleCount
-        EffectsLevel.Minimal, EffectsLevel.Off -> 0
-    }
+    val animate = !reduceMotion && level == EffectsLevel.Full
     if (level == EffectsLevel.Off) {
         Box(modifier.fillMaxSize().background(colors.background), content = content)
     } else {
@@ -46,17 +46,17 @@ fun TacticalBackdrop(
             bands = 12,
             centers = 3,
             animate = animate,
-            interactive = interactive,
+            interactive = interactive && animate,
         ) {
             Box(Modifier.fillMaxSize().background(colors.background.copy(alpha = 0.72f)))
-            if (!reduceMotion && count > 0) {
+            if (neural && !reduceMotion && level != EffectsLevel.Minimal) {
                 ReEndParticleField(
                     modifier = Modifier.fillMaxSize(),
-                    count = count,
+                    count = if (level == EffectsLevel.Full) neuralParticles * 2 else neuralParticles,
                     color = colors.primary,
                     speed = ReEndParticleSpeed.Slow,
-                    minAlpha = 0.12f,
-                    maxAlpha = 0.32f,
+                    minAlpha = 0.10f,
+                    maxAlpha = 0.24f,
                 )
             }
             content()

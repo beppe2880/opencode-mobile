@@ -286,6 +286,7 @@ private fun CommandFeed(state: CommandDeckState) {
             ReEndDataStream(
                 modifier = Modifier.fillMaxWidth().height(110.dp),
                 speed = 4,
+                loop = false,
             )
         } else {
             ReEndDataStream(
@@ -302,6 +303,7 @@ private fun CommandFeed(state: CommandDeckState) {
                 },
                 modifier = Modifier.fillMaxWidth().height(130.dp),
                 speed = 4,
+                loop = false,
             )
         }
     }

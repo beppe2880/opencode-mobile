@@ -101,6 +101,30 @@ Referencia: `docs/opencode-cli-parity.md`. Servidor objetivo **2.4.3**.
 | `bun test` | 180 pass, 0 fail (quedan 27 strings del card ReEnd de una entrega anterior) |
 | `testDebugUnitTest` raíz | No ejecutable en Termux aarch64: Kotlin/Native no soporta este host |
 
+## Presupuesto de animación (2026-12-02)
+
+El dispositivo se calentaba con la app abierta. Medido con `dumpsys gfxinfo` en
+`emulator-5554` (efectos `Balanced`):
+
+| Cambio | Antes | Después |
+|---|---|---|
+| Command Deck inactivo | 610 frames / 5 s (≈120 fps), 82–86 % CPU | 0 frames / 5 s, 0 % CPU |
+| Operation Brief inactivo | — | 0 frames / 5 s |
+| Chat + lista inactivos | ≈610 frames / 5 s | 0 frames / 5 s |
+| Chat con shell en ejecución | ≈610 frames / 5 s | ≈50 frames / 5 s (spinner por pasos) |
+
+Correcciones:
+- La red neuronal de partículas sale del fondo global; solo se activa con
+  `TacticalBackdrop(neural = true)` mientras Studio genera.
+- La topografía solo anima con `EffectsLevel.Full`; `Balanced` la deja estática y sin
+  interacción.
+- El diamante de estado de los paneles ya no pulsa.
+- `OcPulsingDot` (sesiones en ejecución, cabecera del chat) es estático.
+- `OcSpinner` y `ReEndDiamondSpinner` giran en pasos por temporizador, no con
+  `InfiniteTransition`.
+- El cursor de los bloques de código y el chrome del event stream parpadean con
+  temporizadores y se detienen al terminar.
+
 ## Pendientes inmediatos
 
 - [x] Atribución de fuentes y nota de licencia ReEnd (NOTICE + docs/licenses).

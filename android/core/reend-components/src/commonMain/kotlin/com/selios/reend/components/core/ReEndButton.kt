@@ -19,7 +19,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,6 +43,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.selios.reend.components.core.reEndFocusVisible
@@ -303,17 +308,21 @@ fun ReEndDiamondSpinner(
     spinning: Boolean = true,
 ) {
     val resolved = if (color == Color.Unspecified) ReEndTheme.colors.primary else color
-    val rotation = reEndInfiniteFloat(
-        spec = ReEndMotionSpecs.loopSpec(ReEndKeyframe.DiamondSpin),
-        initialValue = 0f,
-        targetValue = 360f,
-        label = "diamond-spin",
-    )
+    // Stepped rotation on a ~90 ms timer: a spinner that redraws every frame keeps the whole
+    // window at the display rate for as long as it is visible.
+    var step by remember { mutableStateOf(0) }
+    LaunchedEffect(spinning) {
+        if (!spinning) return@LaunchedEffect
+        while (true) {
+            delay(90)
+            step = (step + 1) % 12
+        }
+    }
     val shape = ReEndClipCornerShape(8.dp)
     Box(
         modifier = modifier
             .size(16.dp)
-            .graphicsLayer { rotationZ = if (spinning) rotation else 0f }
+            .graphicsLayer { rotationZ = if (spinning) step * 30f else 0f }
             .border(2.dp, resolved, shape),
     )
 }

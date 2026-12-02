@@ -209,7 +209,7 @@ fun ReEndTacticalPanel(
             }
             Spacer(Modifier.weight(1f))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                ReEndStatusDiamond(color = panelStatusColor(status, colors), pulsing = status == ReEndPanelStatus.Scanning && !reduceMotion)
+                ReEndStatusDiamond(color = panelStatusColor(status, colors))
                 Spacer(Modifier.width(8.dp))
                 Text(
                     text = panelStatusLabel(status),
@@ -249,23 +249,16 @@ fun ReEndTacticalPanel(
     }
 }
 
+/**
+ * Status diamond. It stays still: a 2 s opacity loop on a scanning badge kept every panel
+ * repainting at the display rate even when nothing changed, which is not worth the battery.
+ */
 @Composable
-private fun ReEndStatusDiamond(color: Color, pulsing: Boolean) {
-    // Tailwind `animate-pulse`: 2 s ease-in-out, opacity 1 → .5 → 1.
-    val alpha = reEndInfiniteFloat(
-        spec = ReEndMotionSpecs.pulseAlphaLoop(),
-        initialValue = 1f,
-        targetValue = 0.5f,
-        label = "status-diamond-pulse",
-        frozenValue = 1f,
-    )
+private fun ReEndStatusDiamond(color: Color) {
     Box(
         Modifier
             .size(8.dp)
-            .graphicsLayer {
-                rotationZ = 45f
-                this.alpha = if (pulsing) alpha else 1f
-            }
+            .graphicsLayer { rotationZ = 45f }
             .background(color)
             .clearAndSetSemantics {},
     )
