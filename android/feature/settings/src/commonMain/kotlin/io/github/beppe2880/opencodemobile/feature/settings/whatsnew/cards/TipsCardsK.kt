@@ -35,7 +35,7 @@ internal val tipsCardsK: List<FeatureCard> = listOfNotNull(
         demoDescription = Res.string.tips_k_paste_demo,
         author = "buddhistblueberry",
         // Filled with the upstream pull request number once it is opened.
-        pullRequest = null,
+        pullRequest = 310,
         demo = { PasteImageDemo(it) },
     ),
 )
