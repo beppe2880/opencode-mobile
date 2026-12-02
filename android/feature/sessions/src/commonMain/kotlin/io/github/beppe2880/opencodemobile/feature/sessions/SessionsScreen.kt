@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -32,6 +33,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
@@ -50,6 +52,7 @@ import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.NotificationsOff
 import androidx.compose.material.icons.outlined.PushPin
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.SearchOff
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Unarchive
@@ -84,9 +87,13 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -94,6 +101,7 @@ import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -207,6 +215,7 @@ import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_ro
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_route_remote
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_save
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_search
+import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_search_close
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_selected_count
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_selection_actions
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_selection_close
@@ -233,6 +242,8 @@ import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_un
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_untitled
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_yesterday
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.dropWhile
+import kotlinx.coroutines.flow.first
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
@@ -253,7 +264,7 @@ fun SessionsScreen(
     selectedSessionId: String? = null,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     nowProvider: () -> Long = { Clock.System.now().toEpochMilliseconds() },
-    /** Drawn under the list header (project filter and search), above the sessions, such as the app update notice; may draw nothing. */
+    /** Drawn under the list header, above the sessions, such as the app update notice; may draw nothing. */
     banner: @Composable () -> Unit = {},
     /** Drawn at the top of the list header, above the project filter, such as the What's New button; may draw nothing. */
     headerTop: @Composable () -> Unit = {},
@@ -267,8 +278,43 @@ fun SessionsScreen(
 ) {
     val c = OcTheme.colors
     val focusManager = LocalFocusManager.current
+    val keyboard = LocalSoftwareKeyboardController.current
+    val searchFocus = remember { FocusRequester() }
+    var requestSearchFocus by remember { mutableStateOf(false) }
+    var searchFocused by remember { mutableStateOf(false) }
+    val showSearch = state.query.isNotEmpty() || requestSearchFocus || searchFocused
+    val closeEmptySearch = showSearch && state.query.isEmpty()
+    val dismissSearchInput = {
+        requestSearchFocus = false
+        focusManager.clearFocus()
+    }
+    LaunchedEffect(requestSearchFocus) {
+        if (requestSearchFocus) {
+            if (searchFocus.requestFocus()) keyboard?.show()
+            requestSearchFocus = false
+        }
+    }
+    // Android Back dismisses the IME before reaching the app's Back handler.
+    // Release focus on that transition without hiding an active query.
+    val ime = WindowInsets.ime
+    val density = LocalDensity.current
+    LaunchedEffect(searchFocused, ime, density) {
+        if (searchFocused) {
+            snapshotFlow { ime.getBottom(density) > 0 }
+                .dropWhile { !it }
+                .first { !it }
+            dismissSearchInput()
+        }
+    }
     LaunchedEffect(state.selectionMode) {
-        if (state.selectionMode) focusManager.clearFocus()
+        if (state.selectionMode) dismissSearchInput()
+    }
+    // Zero while the split view hides the list: Back then belongs to the panes around it.
+    var screenWidthPx by remember { mutableIntStateOf(1) }
+    // After the keyboard (which Back hides first), Back clears the query and closes the search.
+    OcBackHandler(enabled = !state.selectionMode && showSearch && screenWidthPx > 0) {
+        if (state.query.isNotEmpty()) onEvent(SessionsEvent.QueryChanged(""))
+        dismissSearchInput()
     }
     OcBackHandler(enabled = state.selectionMode) { onEvent(SessionsEvent.ExitSelection) }
     val now by produceState(nowProvider()) {
@@ -278,11 +324,41 @@ fun SessionsScreen(
         }
     }
     Scaffold(
-        modifier = modifier,
+        modifier = modifier.onSizeChanged { screenWidthPx = it.width },
         containerColor = c.bgBase,
         contentWindowInsets = WindowInsets(0),
         topBar = {
-            if (state.selectionMode) SelectionTopBar(state, onEvent) else SessionsTopBar(state, onEvent, demo)
+            Column {
+                if (state.selectionMode) {
+                    SelectionTopBar(state, onEvent)
+                } else {
+                    SessionsTopBar(
+                        state = state,
+                        onEvent = onEvent,
+                        demo = demo,
+                        closeEmptySearch = closeEmptySearch,
+                        onSearch = {
+                            if (closeEmptySearch) dismissSearchInput() else requestSearchFocus = true
+                        },
+                        onLeaveSearch = { if (showSearch) dismissSearchInput() },
+                    )
+                }
+                // Keep the current query visible even when the list header has scrolled away.
+                if (showSearch) {
+                    OcSearchField(
+                        value = state.query,
+                        onValueChange = { onEvent(SessionsEvent.QueryChanged(it)) },
+                        placeholder = stringResource(Res.string.sessions_search),
+                        modifier = Modifier
+                            .padding(horizontal = OcSpacing.gutter, vertical = OcSpacing.xs)
+                            .testTag("sessions_search_field")
+                            .focusRequester(searchFocus)
+                            .onFocusChanged { searchFocused = it.isFocused },
+                        enabled = !state.selectionMode,
+                        keyboardActions = KeyboardActions(onSearch = { dismissSearchInput() }),
+                    )
+                }
+            }
         },
         snackbarHost = { SnackbarHost(snackbarHostState, Modifier.windowInsetsPadding(WindowInsets.navigationBars)) },
         floatingActionButton = {
@@ -330,7 +406,7 @@ fun SessionsScreen(
             ) {
                 item(key = "header", contentType = "header") {
                     // In the first item: a banner appearing later pushes the list down instead
-                    // of opening above the scroll position. Under the search, right above the chats.
+                    // of opening above the scroll position. Right above the chats.
                     // Kept mounted while selecting, so removing it cannot move the rows under
                     // the finger; only its controls are disabled.
                     Column {
@@ -374,6 +450,8 @@ fun SessionsScreen(
                                     if (state.selectionMode) {
                                         onEvent(SessionsEvent.ToggleSelection(session.id))
                                     } else {
+                                        // The split view keeps the list, and the keyboard would cover the chat.
+                                        if (searchFocused) dismissSearchInput()
                                         onEvent(SessionsEvent.Open(session.id))
                                     }
                                 },
@@ -418,7 +496,14 @@ internal fun sessionRowIndex(groups: List<SessionGroup>, sessionId: String): Int
 }
 
 @Composable
-private fun SessionsTopBar(state: SessionsState, onEvent: (SessionsEvent) -> Unit, demo: Boolean) {
+private fun SessionsTopBar(
+    state: SessionsState,
+    onEvent: (SessionsEvent) -> Unit,
+    demo: Boolean,
+    closeEmptySearch: Boolean,
+    onSearch: () -> Unit,
+    onLeaveSearch: () -> Unit,
+) {
     val c = OcTheme.colors
     val (label, color) = when (state.connection) {
         ConnectionState.Connected -> Res.string.sessions_connection_connected to c.success.fg
@@ -440,10 +525,23 @@ private fun SessionsTopBar(state: SessionsState, onEvent: (SessionsEvent) -> Uni
         },
         titleAccessory = { if (!demo) OcStatusDot(color, Modifier.testTag("sessions_connection_indicator")) },
         actions = {
+            FilterAction(state) {
+                onLeaveSearch()
+                onEvent(SessionsEvent.OpenFilters)
+            }
+            OcIconButton(
+                icon = if (closeEmptySearch) Icons.Outlined.Close else Icons.Outlined.Search,
+                contentDescription = stringResource(if (closeEmptySearch) Res.string.sessions_search_close else Res.string.sessions_search),
+                onClick = onSearch,
+                modifier = Modifier.testTag("sessions_search_button"),
+            )
             OcIconButton(
                 icon = Icons.Outlined.Settings,
                 contentDescription = stringResource(Res.string.sessions_settings),
-                onClick = { onEvent(SessionsEvent.OpenSettings) },
+                onClick = {
+                    onLeaveSearch()
+                    onEvent(SessionsEvent.OpenSettings)
+                },
                 modifier = Modifier.testTag("sessions_settings_button"),
             )
         },
@@ -669,20 +767,12 @@ private fun ListHeader(
     ) {
         top()
         ProjectFilter(state, onEvent, enabled)
-        OcSearchField(
-            value = state.query,
-            onValueChange = { onEvent(SessionsEvent.QueryChanged(it)) },
-            placeholder = stringResource(Res.string.sessions_search),
-            modifier = Modifier.testTag("sessions_search_field"),
-            trailingContent = { FilterAction(state, onEvent, enabled) },
-            enabled = enabled,
-        )
         if (state.filters.isActive) ActiveFilterSummary(state, onEvent, enabled)
     }
 }
 
 @Composable
-private fun FilterAction(state: SessionsState, onEvent: (SessionsEvent) -> Unit, enabled: Boolean = true) {
+private fun FilterAction(state: SessionsState, onClick: () -> Unit) {
     val c = OcTheme.colors
     val count = state.filters.activeCount
     Box {
@@ -693,10 +783,8 @@ private fun FilterAction(state: SessionsState, onEvent: (SessionsEvent) -> Unit,
             } else {
                 stringResource(Res.string.sessions_filters)
             },
-            onClick = { onEvent(SessionsEvent.OpenFilters) },
-            enabled = enabled,
-            tint = if (count > 0) c.textAccent else c.iconMuted,
-            iconSize = 18.dp,
+            onClick = onClick,
+            tint = if (count > 0) c.textAccent else c.iconBase,
             modifier = Modifier.testTag("sessions_filters_button"),
         )
         if (count > 0) {

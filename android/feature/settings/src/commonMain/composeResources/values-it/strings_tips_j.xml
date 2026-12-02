@@ -15,4 +15,8 @@
     <string name="tips_j_app_lock_demo">L'app torna bloccata; Sblocca apre la richiesta di sistema e un'impronta mostra di nuovo le sessioni.</string>
     <string name="tips_j_image_actions_title">Copia e condividi le immagini della chat</string>
     <string name="tips_j_image_actions_body">Tieni premuta un'immagine nella chat per selezionarla, poi tocca altre immagini, anche di altri messaggi o strumenti, e condividile insieme. Seleziona tutto sceglie ogni immagine della chat; Copia funziona quando è selezionata una sola immagine.</string>
+    <string name="tips_j_compact_search_title">Ricerca compatta delle sessioni</string>
+    <string name="tips_j_compact_search_body">Tocca la lente accanto a Impostazioni per cercare. Il testo della ricerca rimane visibile mentre scorri i risultati e i filtri sono sempre disponibili nella barra in alto.</string>
+    <string name="tips_j_compact_search_demo">Viene toccata la lente nella barra in alto; si apre il campo di ricerca e scrivendo checkout resta solo la sessione corrispondente.</string>
+    <string name="tips_j_compact_search_placeholder">Cerca sessioni</string>
 </resources>

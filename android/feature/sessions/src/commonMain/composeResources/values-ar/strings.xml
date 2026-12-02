@@ -2,6 +2,7 @@
 <resources>
     <string name="sessions_title_fallback">الجلسات</string>
     <string name="sessions_search">البحث عن جلسات</string>
+    <string name="sessions_search_close">إغلاق البحث</string>
     <string name="sessions_all_projects">كل المشاريع</string>
     <string name="sessions_settings">الإعدادات</string>
     <string name="sessions_new">جلسة جديدة</string>

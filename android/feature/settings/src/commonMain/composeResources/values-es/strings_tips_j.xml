@@ -15,4 +15,8 @@
     <string name="tips_j_app_lock_demo">La app vuelve bloqueada; Desbloquear abre la petición del sistema y una huella vuelve a mostrar las sesiones.</string>
     <string name="tips_j_image_actions_title">Copia y comparte imágenes del chat</string>
     <string name="tips_j_image_actions_body">Mantén pulsada una imagen del chat para seleccionarla, luego toca otras imágenes, incluso de otros mensajes o herramientas, y compártelas juntas. Seleccionar todo elige todas las imágenes del chat; Copiar funciona cuando hay una sola imagen seleccionada.</string>
+    <string name="tips_j_compact_search_title">Búsqueda compacta de sesiones</string>
+    <string name="tips_j_compact_search_body">Toca la lupa junto a Ajustes para buscar. La consulta sigue visible mientras recorres los resultados y los filtros siempre están disponibles en la barra superior.</string>
+    <string name="tips_j_compact_search_demo">Se toca la lupa de la barra superior; se abre el campo de búsqueda y al escribir checkout solo queda la sesión que coincide.</string>
+    <string name="tips_j_compact_search_placeholder">Buscar sesiones</string>
 </resources>

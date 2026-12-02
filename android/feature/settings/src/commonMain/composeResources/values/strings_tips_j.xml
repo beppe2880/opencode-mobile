@@ -15,4 +15,8 @@
     <string name="tips_j_app_lock_demo">The app comes back locked; Unlock opens the system prompt and a fingerprint shows the sessions again.</string>
     <string name="tips_j_image_actions_title">Copy and share chat images</string>
     <string name="tips_j_image_actions_body">Long-press an image in the chat to select it, then tap other images, even from other messages or tools, and share them together. Select all picks every image in the chat; Copy works when one image is selected.</string>
+    <string name="tips_j_compact_search_title">Compact session search</string>
+    <string name="tips_j_compact_search_body">Tap the magnifying glass next to Settings to search. Your query stays visible while you browse the results, and filters are always available in the top bar.</string>
+    <string name="tips_j_compact_search_demo">The magnifying glass in the top bar is tapped; the search field opens and typing checkout leaves only the matching session.</string>
+    <string name="tips_j_compact_search_placeholder">Search sessions</string>
 </resources>

@@ -15,4 +15,8 @@
     <string name="tips_j_app_lock_demo">应用返回时已锁定；点按“解锁”会打开系统验证，指纹验证后即可再次看到会话。</string>
     <string name="tips_j_image_actions_title">复制和分享聊天图片</string>
     <string name="tips_j_image_actions_body">在聊天中长按一张图片即可选择它，然后点按其他图片（包括其他消息或工具中的图片），一起分享。全选会选中聊天中的所有图片；只选中一张图片时可以复制。</string>
+    <string name="tips_j_compact_search_title">紧凑的会话搜索</string>
+    <string name="tips_j_compact_search_body">点按设置旁边的放大镜即可搜索。浏览结果时，搜索词会保持可见，筛选器也始终可从顶部栏打开。</string>
+    <string name="tips_j_compact_search_demo">点按顶部栏中的放大镜；搜索框打开，输入 checkout 后只剩下匹配的会话。</string>
+    <string name="tips_j_compact_search_placeholder">搜索会话</string>
 </resources>

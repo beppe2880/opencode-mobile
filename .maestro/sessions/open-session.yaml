@@ -18,10 +18,27 @@ env:
     commands:
       - tapOn:
           id: notifications_intro_cancel_button
+- assertNotVisible:
+    id: sessions_search_field
+- assertVisible:
+    id: sessions_filters_button
 - tapOn:
+    id: sessions_search_button
+- assertVisible:
+    id: sessions_search_field
+# Let the keyboard finish opening: Back then hides it and the empty search closes.
+- waitForAnimationToEnd
+- pressKey: back
+- assertNotVisible:
+    id: sessions_search_field
+- tapOn:
+    id: sessions_search_button
+- assertVisible:
     id: sessions_search_field
 - inputText: ${OC_SESSION_QUERY}
 - hideKeyboard
+- assertVisible:
+    id: sessions_search_field
 - extendedWaitUntil:
     visible:
       id: "session_row_.*"
@@ -38,5 +55,13 @@ env:
 - takeScreenshot: .maestro/output/sessions-open-session
 - tapOn:
     id: chat_back_button
+- assertVisible:
+    id: sessions_list
+- assertVisible:
+    id: sessions_search_field
+# Back clears the query and closes the search before leaving the list.
+- pressKey: back
+- assertNotVisible:
+    id: sessions_search_field
 - assertVisible:
     id: sessions_list

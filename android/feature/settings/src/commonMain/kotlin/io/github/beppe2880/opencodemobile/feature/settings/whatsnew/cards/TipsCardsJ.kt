@@ -6,12 +6,16 @@ import androidx.compose.material.icons.outlined.Collections
 import androidx.compose.material.icons.outlined.KeyboardHide
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Science
+import androidx.compose.material.icons.outlined.Search
 import io.github.beppe2880.opencodemobile.feature.settings.resources.Res
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_session_shortcuts
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_d_offline_demo
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_j_app_lock_body
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_j_app_lock_demo
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_j_app_lock_title
+import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_j_compact_search_body
+import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_j_compact_search_demo
+import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_j_compact_search_title
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_j_hide_keyboard_body
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_j_hide_keyboard_demo
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_j_hide_keyboard_title
@@ -61,6 +65,17 @@ internal val tipsCardsJ: List<FeatureCard> = listOf(
         pullRequest = 287,
         morePullRequests = listOf(290),
         demo = { SessionBulkActionsDemo(it, shortcuts = true) },
+    ),
+    FeatureCard(
+        id = "compact-session-search",
+        version = "0.21.0",
+        icon = Icons.Outlined.Search,
+        title = Res.string.tips_j_compact_search_title,
+        body = Res.string.tips_j_compact_search_body,
+        demoDescription = Res.string.tips_j_compact_search_demo,
+        author = "Andrease11",
+        pullRequest = 294,
+        demo = { CompactSearchDemo(it) },
     ),
     FeatureCard(
         id = "hide-keyboard-after-send",

@@ -15,4 +15,8 @@
     <string name="tips_j_app_lock_demo">Die App kehrt gesperrt zurück; Entsperren öffnet die Systemabfrage, und ein Fingerabdruck zeigt die Sitzungen wieder an.</string>
     <string name="tips_j_image_actions_title">Chatbilder kopieren und teilen</string>
     <string name="tips_j_image_actions_body">Halte ein Bild im Chat gedrückt, um es auszuwählen, tippe dann weitere Bilder an, auch aus anderen Nachrichten oder Tools, und teile sie zusammen. Alles auswählen wählt jedes Bild im Chat; Kopieren geht, wenn genau ein Bild ausgewählt ist.</string>
+    <string name="tips_j_compact_search_title">Kompakte Sitzungssuche</string>
+    <string name="tips_j_compact_search_body">Tippe auf die Lupe neben den Einstellungen, um zu suchen. Deine Suchanfrage bleibt beim Durchsehen der Ergebnisse sichtbar, und die Filter sind immer in der oberen Leiste verfügbar.</string>
+    <string name="tips_j_compact_search_demo">Die Lupe in der oberen Leiste wird angetippt; das Suchfeld öffnet sich, und nach Eingabe von checkout bleibt nur die passende Sitzung übrig.</string>
+    <string name="tips_j_compact_search_placeholder">Sitzungen suchen</string>
 </resources>
