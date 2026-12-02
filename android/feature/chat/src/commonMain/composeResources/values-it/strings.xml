@@ -134,6 +134,7 @@
     <string name="chat_attach">Allega</string>
     <string name="chat_attach_photo">Foto</string>
     <string name="chat_attach_file">File</string>
+    <string name="chat_attach_paste">Incolla immagine</string>
     <string name="chat_remove_attachment">Rimuovi %1$s</string>
     <string name="chat_open_image">Apri immagine</string>
     <string name="chat_close_preview">Chiudi</string>
@@ -141,7 +142,8 @@
     <string name="chat_tool_media_image">Immagine letta dall'agente: %1$s</string>
     <string name="chat_tool_media_video">Video: %1$s, %2$s</string>
     <string name="chat_tool_media_file">File dall'agente: %1$s, %2$s</string>
-    <string name="chat_attachment_failed">Impossibile allegare il file (max 10 MB)</string>
+    <string name="chat_attachment_failed">Impossibile allegare il file. Potrebbe essere troppo grande o illeggibile.</string>
+    <string name="chat_attachments_limit">Fino a %1$d allegati alla volta</string>
     <string name="chat_dictation_start">Detta</string>
     <string name="chat_dictation_stop">Interrompi dettatura</string>
     <string name="chat_dictation_listening">In ascolto</string>

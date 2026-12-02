@@ -39,6 +39,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldDecorator
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.placeCursorAtEnd
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.material.icons.filled.Mic
@@ -47,6 +51,7 @@ import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.ArrowUpward
 import androidx.compose.material.icons.outlined.AttachFile
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.ContentPaste
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Mic
@@ -65,8 +70,10 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -87,9 +94,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.beppe2880.opencodemobile.core.domain.Agent
@@ -114,6 +119,7 @@ import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.feature.chat.resources.Res
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_attach
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_attach_file
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_attach_paste
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_attach_photo
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_btw_ask
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_composer_placeholder
@@ -143,6 +149,7 @@ import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_voice_reco
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_voice_retry
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_voice_stop
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_voice_transcribing
+import kotlinx.coroutines.flow.distinctUntilChanged
 import org.jetbrains.compose.resources.stringResource
 
 /** Bottom composer card: attachments, text input, agent + model selectors, send / stop. */
@@ -152,6 +159,7 @@ internal fun Composer(
     onEvent: (ChatEvent) -> Unit,
     onAttachPhoto: () -> Unit,
     onAttachFile: () -> Unit,
+    onPaste: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
     voice: VoiceInput? = null,
     onDictate: () -> Unit = {},
@@ -218,20 +226,53 @@ internal fun Composer(
                     keyboard?.show()
                 }
             }
-            val quoteStyle = remember(c) { QuoteVisualTransformation(SpanStyle(color = c.textMuted)) }
-            // Keeps the selection; when the ViewModel rewrites the draft (picked mention or
-            // command, reverted prompt) the cursor moves to the end of the new text.
-            var field by remember { mutableStateOf(TextFieldValue(state.draft, TextRange(state.draft.length))) }
-            val value = if (field.text == state.draft) field else TextFieldValue(state.draft, TextRange(state.draft.length))
-            LaunchedEffect(value) { field = value }
+            val quoteStyle = remember(c) { QuoteOutputTransformation(SpanStyle(color = c.textMuted)) }
+            // Pasting a screenshot, or inserting a clipboard image from the keyboard, attaches it.
+            val contentReceiver = rememberComposerContentReceiver { read -> onEvent(ChatEvent.ReadAttachments(read)) }
+            // On iOS the field's own edit menu also gets a "Paste image" item.
+            val pasteMenu = rememberComposerPasteMenu(onPaste)
+            // The field keeps its own selection. When the ViewModel rewrites the draft (picked
+            // mention or command, reverted prompt, send) the new text replaces it, cursor at the end.
+            val text = rememberTextFieldState(state.draft)
+            LaunchedEffect(state.draft) {
+                if (text.text.toString() != state.draft) {
+                    text.edit {
+                        replace(0, length, state.draft)
+                        placeCursorAtEnd()
+                    }
+                }
+            }
+            // Typing, pasting and the keyboard report through the field; the ViewModel follows.
+            val draft by rememberUpdatedState(state.draft)
+            LaunchedEffect(text) {
+                snapshotFlow { text.text.toString() }
+                    .distinctUntilChanged()
+                    .collect { if (it != draft) onEvent(ChatEvent.DraftChanged(it)) }
+            }
             // A cloud transcript goes where the cursor is, ready to edit; it is never sent by itself.
             voice?.transcript?.let { pending ->
                 LaunchedEffect(pending.id) {
-                    val current = if (field.text == state.draft) field else TextFieldValue(state.draft, TextRange(state.draft.length))
-                    val (text, cursor) = insertSpoken(current.text, current.selection.min, current.selection.max, pending.text)
-                    field = TextFieldValue(text, TextRange(cursor))
-                    onEvent(ChatEvent.DraftChanged(text))
+                    val (spoken, cursor) = insertSpoken(text.text.toString(), text.selection.min, text.selection.max, pending.text)
+                    text.edit {
+                        replace(0, length, spoken)
+                        placeCursorBeforeCharAt(cursor)
+                    }
+                    onEvent(ChatEvent.DraftChanged(spoken))
                     onVoice(VoiceInputEvent.TranscriptInserted(pending.id))
+                }
+            }
+            // The placeholder is a decoration of the field, like the decoration box it replaces.
+            val decorator = remember(placeholder, c) {
+                object : TextFieldDecorator {
+                    @Composable
+                    override fun Decoration(innerTextField: @Composable () -> Unit) {
+                        Box(contentAlignment = Alignment.CenterStart) {
+                            if (text.text.isEmpty()) {
+                                Text(placeholder, style = MaterialTheme.typography.bodyMedium, color = c.textFaint)
+                            }
+                            innerTextField()
+                        }
+                    }
                 }
             }
             // With the waveform style the message box itself becomes the recorder, then a
@@ -244,32 +285,22 @@ internal fun Composer(
                 when (mode) {
                     BoxMode.Editor -> {
                         BasicTextField(
-                            value = value,
-                            onValueChange = {
-                                field = it
-                                if (it.text != state.draft) onEvent(ChatEvent.DraftChanged(it.text))
-                            },
-                            textStyle = MaterialTheme.typography.bodyMedium.copy(color = c.textBase),
-                            cursorBrush = SolidColor(c.bgAccent),
-                            visualTransformation = quoteStyle,
-                            minLines = 1,
-                            maxLines = 6,
-                            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                            state = text,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(end = OcSpacing.sm, top = OcSpacing.xs, bottom = OcSpacing.xs)
                                 .heightIn(min = 40.dp)
                                 .focusRequester(focus)
                                 .semantics { contentDescription = placeholder }
+                                .then(contentReceiver)
+                                .then(pasteMenu)
                                 .testTag("chat_composer_field"),
-                            decorationBox = { inner ->
-                                Box(contentAlignment = Alignment.CenterStart) {
-                                    if (state.draft.isEmpty()) {
-                                        Text(placeholder, style = MaterialTheme.typography.bodyMedium, color = c.textFaint)
-                                    }
-                                    inner()
-                                }
-                            },
+                            textStyle = MaterialTheme.typography.bodyMedium.copy(color = c.textBase),
+                            cursorBrush = SolidColor(c.bgAccent),
+                            outputTransformation = quoteStyle,
+                            lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 1, maxHeightInLines = 6),
+                            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                            decorator = decorator,
                         )
                     }
                     BoxMode.Held -> HeldRecorderBar(elapsedMs, level, reducedMotion, holdCancel)
@@ -298,7 +329,7 @@ internal fun Composer(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs),
                     ) {
-                        if (!state.isBtw) AttachButton(onAttachPhoto, onAttachFile)
+                        if (!state.isBtw) AttachButton(onAttachPhoto, onAttachFile, onPaste)
                         AgentSelector(state.agents, state.agent, onSelect = { onEvent(ChatEvent.SelectAgent(it)) })
                         ModelButton(
                             model = state.model,
@@ -539,7 +570,7 @@ private fun ShellHint(directory: String) {
 }
 
 @Composable
-private fun AttachButton(onAttachPhoto: () -> Unit, onAttachFile: () -> Unit) {
+private fun AttachButton(onAttachPhoto: () -> Unit, onAttachFile: () -> Unit, onPaste: (() -> Unit)? = null) {
     val c = OcTheme.colors
     var open by rememberSaveable { mutableStateOf(false) }
     Box {
@@ -567,6 +598,15 @@ private fun AttachButton(onAttachPhoto: () -> Unit, onAttachFile: () -> Unit) {
                     onAttachFile()
                 },
                 modifier = Modifier.testTag("chat_attach_file"),
+            )
+            if (onPaste != null) DropdownMenuItem(
+                text = { Text(stringResource(Res.string.chat_attach_paste), color = c.textBase) },
+                leadingIcon = { Icon(Icons.Outlined.ContentPaste, null, tint = c.iconBase) },
+                onClick = {
+                    open = false
+                    onPaste()
+                },
+                modifier = Modifier.testTag("chat_attach_paste"),
             )
         }
     }

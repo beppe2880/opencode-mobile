@@ -52,6 +52,7 @@ import io.github.beppe2880.opencodemobile.core.ui.text.UiText
 import io.github.beppe2880.opencodemobile.core.ui.text.toUiText
 import io.github.beppe2880.opencodemobile.feature.chat.resources.Res
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_attachment_failed
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_attachments_limit
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_btw_text_only
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_export_failed
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_nothing_to_redo
@@ -390,7 +391,16 @@ class ChatViewModel(
                 s.copy(toggledPermissions = s.toggledPermissions.toggle(event.requestId, event.collapsed != s.permissionsCollapsedByDefault))
             }
             ChatEvent.Back -> sendEffect(ChatEffect.NavigateBack)
-            is ChatEvent.AddAttachments -> updateState { s -> s.copy(attachments = (s.attachments + event.attachments).distinctBy { it.uri }) }
+            is ChatEvent.AddAttachments -> addAttachments(event.attachments)
+            is ChatEvent.ReadAttachments -> when (val result = event.result) {
+                is AttachmentReadResult.Success -> {
+                    if (result.skipped > 0) {
+                        sendEffect(ChatEffect.ShowMessage(UiText.Resource(Res.string.chat_attachment_failed)))
+                    }
+                    addAttachments(result.attachments)
+                }
+                is AttachmentReadResult.Failed -> sendEffect(ChatEffect.ShowMessage(UiText.Resource(Res.string.chat_attachment_failed)))
+            }
             is ChatEvent.RemoveAttachment -> updateState { s -> s.copy(attachments = s.attachments.filterNot { it.uri == event.uri }) }
             is ChatEvent.PreviewAttachment -> previewAttachment(event.uri)
             is ChatEvent.OpenImage -> openImage(event.messageId, event.index)
@@ -398,7 +408,6 @@ class ChatViewModel(
             is ChatEvent.LoadToolMedia -> loadToolMedia(event.messageId, event.callId)
             is ChatEvent.PreviewPage -> showPreviewPage(event.index)
             ChatEvent.ClosePreview -> closePreview()
-            ChatEvent.AttachmentFailed -> sendEffect(ChatEffect.ShowMessage(UiText.Resource(Res.string.chat_attachment_failed)))
             is ChatEvent.PickSuggestion -> pickSuggestion(event.suggestion)
             is ChatEvent.FormAnswerChanged -> updateState { s ->
                 s.copy(formAnswers = if (event.answer == null) s.formAnswers - event.key else s.formAnswers + (event.key to event.answer))
@@ -454,6 +463,25 @@ class ChatViewModel(
             is ChatEvent.SteerQueued -> steerQueued(event.id)
             is ChatEvent.EditQueued -> editQueued(event.id)
             is ChatEvent.RemoveQueued -> removeQueued(event.id)
+        }
+    }
+
+    /**
+     * Adds attachments from any source. The merge and the cap run inside one [updateState], so
+     * two reads arriving together cannot both start from the same snapshot and drop a file.
+     * Mentions are files the prompt references, not uploads: they never count.
+     */
+    private fun addAttachments(attachments: List<PromptAttachment>) {
+        var overflow = false
+        updateState { s ->
+            val merged = (s.attachments + attachments).distinctBy { it.uri }
+            val uploads = merged.filter { it.mention == null }
+            val kept = merged.filter { it.mention != null } + uploads.take(AttachmentLimits.MAX_PICKED)
+            overflow = uploads.size > AttachmentLimits.MAX_PICKED
+            s.copy(attachments = kept)
+        }
+        if (overflow) {
+            sendEffect(ChatEffect.ShowMessage(UiText.Resource(Res.string.chat_attachments_limit, listOf(AttachmentLimits.MAX_PICKED))))
         }
     }
 

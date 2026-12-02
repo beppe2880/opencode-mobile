@@ -11,4 +11,8 @@
     <string name="tips_k_notification_reply_sent">Reply sent</string>
     <string name="tips_k_notification_question_session">Add a cache</string>
     <string name="tips_k_notification_question">Question: Which database?</string>
+    <string name="tips_k_paste_title">Paste images into the message box</string>
+    <string name="tips_k_paste_body">Copy a screenshot or any image, then paste it into the message box. On Android, paste from the clipboard or insert it from the keyboard; on iOS, tap Paste image in the text field's edit menu or the + menu. The image becomes a normal attachment: same size and count limits, removable before sending.</string>
+    <string name="tips_k_paste_demo">A copied screenshot is pasted into the message box and becomes an attachment.</string>
+    <string name="tips_k_paste_clipboard">Screenshot copied</string>
 </resources>

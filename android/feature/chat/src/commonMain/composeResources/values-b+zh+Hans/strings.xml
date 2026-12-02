@@ -125,6 +125,7 @@
     <string name="chat_attach">添加附件</string>
     <string name="chat_attach_photo">照片</string>
     <string name="chat_attach_file">文件</string>
+    <string name="chat_attach_paste">粘贴图片</string>
     <string name="chat_remove_attachment">移除 %1$s</string>
     <string name="chat_open_image">打开图片</string>
     <string name="chat_close_preview">关闭</string>
@@ -132,7 +133,8 @@
     <string name="chat_tool_media_image">智能体读取的图片：%1$s</string>
     <string name="chat_tool_media_video">视频：%1$s，%2$s</string>
     <string name="chat_tool_media_file">来自智能体的文件：%1$s，%2$s</string>
-    <string name="chat_attachment_failed">无法添加附件（最大 10 MB）</string>
+    <string name="chat_attachment_failed">无法附加该文件。它可能太大或无法读取。</string>
+    <string name="chat_attachments_limit">一次最多 %1$d 个附件</string>
     <string name="chat_dictation_start">听写</string>
     <string name="chat_dictation_stop">停止听写</string>
     <string name="chat_dictation_listening">正在聆听</string>

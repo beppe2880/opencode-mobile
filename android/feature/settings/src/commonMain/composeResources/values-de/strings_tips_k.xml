@@ -11,4 +11,8 @@
     <string name="tips_k_notification_reply_sent">Antwort gesendet</string>
     <string name="tips_k_notification_question_session">Cache hinzufügen</string>
     <string name="tips_k_notification_question">Frage: Welche Datenbank?</string>
+    <string name="tips_k_paste_title">Bilder in das Nachrichtenfeld einfügen</string>
+    <string name="tips_k_paste_body">Kopiere einen Screenshot oder ein beliebiges Bild und füge es in das Nachrichtenfeld ein. Unter Android fügst du aus der Zwischenablage ein oder sendest es über die Tastatur; unter iOS tippst du im Bearbeitungsmenü des Textfelds oder im +-Menü auf Bild einfügen. Das Bild wird ein normaler Anhang: gleiche Größen- und Anzahlgrenzen, vor dem Senden entfernbar.</string>
+    <string name="tips_k_paste_demo">Ein kopierter Screenshot wird in das Nachrichtenfeld eingefügt und zu einem Anhang.</string>
+    <string name="tips_k_paste_clipboard">Screenshot kopiert</string>
 </resources>

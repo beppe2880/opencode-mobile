@@ -62,6 +62,8 @@ import io.github.beppe2880.opencodemobile.core.domain.shellOwners
 import io.github.beppe2880.opencodemobile.core.testing.MainDispatcherRule
 import io.github.beppe2880.opencodemobile.core.ui.text.UiText
 import io.github.beppe2880.opencodemobile.feature.chat.resources.Res
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_attachment_failed
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_attachments_limit
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_running_stop_agents_failed
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_running_stop_commands_failed
 import kotlinx.coroutines.CompletableDeferred
@@ -1657,6 +1659,49 @@ class ChatViewModelTest {
         assertEquals(1, vm.state.value.items.filterIsInstance<ChatItem.User>().last().attachments)
         advanceUntilIdle()
         assertEquals(listOf(photo), chat.sentAttachments)
+    }
+
+    @Test
+    fun `adding more than five uploads keeps the first five and says so`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        val photos = (1..6).map { PromptAttachment("data:image/png;base64,AA==$it", "shot$it.png", "image/png") }
+
+        vm.onEvent(ChatEvent.AddAttachments(photos))
+
+        assertEquals(photos.take(5), vm.state.value.uploads)
+        assertEquals(
+            ChatEffect.ShowMessage(UiText.Resource(Res.string.chat_attachments_limit, listOf(5))),
+            vm.effect.first(),
+        )
+    }
+
+    @Test
+    fun `the upload cap never drops mentions`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        val note = PromptAttachment("data:text/plain;base64,QQ==", "note.txt", "text/plain", mention = "note.txt")
+        val photos = (1..6).map { PromptAttachment("data:image/png;base64,AA==$it", "shot$it.png", "image/png") }
+
+        vm.onEvent(ChatEvent.AddAttachments(listOf(note) + photos))
+
+        assertEquals(listOf(note) + photos.take(5), vm.state.value.attachments)
+        assertTrue(vm.state.value.uploads.none { it.mention != null })
+    }
+
+    @Test
+    fun `a failed read shows the attachment error and keeps the readable files`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        val photo = PromptAttachment("data:image/png;base64,AA==", "shot.png", "image/png")
+
+        vm.onEvent(ChatEvent.ReadAttachments(listOf(null, photo).toReadResult()))
+
+        assertEquals(listOf(photo), vm.state.value.uploads)
+        assertEquals(
+            ChatEffect.ShowMessage(UiText.Resource(Res.string.chat_attachment_failed)),
+            vm.effect.first(),
+        )
     }
 
     @Test

@@ -11,4 +11,8 @@
     <string name="tips_k_notification_reply_sent">تم إرسال الرد</string>
     <string name="tips_k_notification_question_session">إضافة ذاكرة تخزين مؤقت</string>
     <string name="tips_k_notification_question">سؤال: أي قاعدة بيانات؟</string>
+    <string name="tips_k_paste_title">لصق الصور في مربع الرسالة</string>
+    <string name="tips_k_paste_body">انسخ لقطة شاشة أو أي صورة ثم الصقها في مربع الرسالة. على Android، الصقها من الحافظة أو أدخلها من لوحة المفاتيح؛ وعلى iOS، اضغط «لصق صورة» في قائمة تحرير حقل النص أو في قائمة +. تصبح الصورة مرفقًا عاديًا: الحدود نفسها للحجم والعدد، ويمكن إزالته قبل الإرسال.</string>
+    <string name="tips_k_paste_demo">تُلصق لقطة الشاشة المنسوخة في مربع الرسالة وتصبح مرفقًا.</string>
+    <string name="tips_k_paste_clipboard">تم نسخ لقطة الشاشة</string>
 </resources>

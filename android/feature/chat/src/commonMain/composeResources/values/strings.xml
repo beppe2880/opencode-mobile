@@ -134,6 +134,7 @@
     <string name="chat_attach">Attach</string>
     <string name="chat_attach_photo">Photo</string>
     <string name="chat_attach_file">File</string>
+    <string name="chat_attach_paste">Paste image</string>
     <string name="chat_remove_attachment">Remove %1$s</string>
     <string name="chat_open_image">Open image</string>
     <string name="chat_close_preview">Close</string>
@@ -141,7 +142,8 @@
     <string name="chat_tool_media_image">Image read by the agent: %1$s</string>
     <string name="chat_tool_media_video">Video: %1$s, %2$s</string>
     <string name="chat_tool_media_file">File from the agent: %1$s, %2$s</string>
-    <string name="chat_attachment_failed">Could not attach the file (max 10 MB)</string>
+    <string name="chat_attachment_failed">Couldn't attach that file. It may be too large or unreadable.</string>
+    <string name="chat_attachments_limit">Up to %1$d attachments at a time</string>
     <string name="chat_dictation_start">Dictate</string>
     <string name="chat_dictation_stop">Stop dictation</string>
     <string name="chat_dictation_listening">Listening</string>

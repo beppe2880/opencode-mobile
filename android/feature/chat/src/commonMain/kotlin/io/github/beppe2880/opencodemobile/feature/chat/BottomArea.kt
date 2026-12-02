@@ -152,6 +152,7 @@ internal fun BottomArea(
             onEvent,
             onAttachPhoto,
             onAttachFile,
+            onPaste = rememberPasteImageAction { read -> onEvent(ChatEvent.ReadAttachments(read)) },
             modifier = Modifier.editable(SettingsPart.ComposerBox, editMode),
             voice = voice,
             onDictate = onDictate,
