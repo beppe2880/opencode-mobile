@@ -3299,9 +3299,29 @@ class ChatViewModelTest {
     fun `toggle flips expansion relative to the default`() = runTest(main.testDispatcher) {
         val vm = vm()
         advanceUntilIdle()
-        vm.onEvent(ChatEvent.Toggle("g:x"))
-        assertTrue(vm.state.value.isExpanded("g:x"))
-        assertFalse(vm.state.value.isExpanded("g:x", defaultExpanded = true))
+        vm.onEvent(ChatEvent.Toggle("o:x"))
+        assertTrue(vm.state.value.isExpanded("o:x"))
+        assertFalse(vm.state.value.isExpanded("o:x", defaultExpanded = true))
+    }
+
+    @Test
+    fun `manual group expansion overrides changing defaults without affecting other groups`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        val tools = "g:tools"
+        val activity = "a:activity"
+
+        assertTrue(vm.state.value.isGroupExpanded(tools, defaultExpanded = true))
+        assertFalse(vm.state.value.isGroupExpanded(tools, defaultExpanded = false))
+
+        vm.onEvent(ChatEvent.SetGroupExpanded(tools, false))
+        assertFalse(vm.state.value.isGroupExpanded(tools, defaultExpanded = true))
+        assertFalse(vm.state.value.isGroupExpanded(tools, defaultExpanded = false))
+        assertTrue(vm.state.value.isGroupExpanded(activity, defaultExpanded = true))
+
+        vm.onEvent(ChatEvent.SetGroupExpanded(tools, true))
+        assertTrue(vm.state.value.isGroupExpanded(tools, defaultExpanded = true))
+        assertTrue(vm.state.value.isGroupExpanded(tools, defaultExpanded = false))
     }
 
     @Test

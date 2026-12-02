@@ -322,6 +322,7 @@ internal fun TranscriptItem(
     // Rows show a part of the chat settings: the live demo's edit mode opens its options.
     val modifier = item.part()?.let { modifier.editable(it, LocalEditMode.current) } ?: modifier
     val onToggle: (String) -> Unit = { key -> onEvent(ChatEvent.Toggle(key)) }
+    val onSetGroupExpanded: (String, Boolean) -> Unit = { key, expanded -> onEvent(ChatEvent.SetGroupExpanded(key, expanded)) }
     when (item) {
         is ChatItem.User -> UserBubble(
             item = item,
@@ -371,7 +372,9 @@ internal fun TranscriptItem(
             ToolsGroup(
                 item = item,
                 directory = state.directory,
-                expanded = state.isExpanded("g:${item.key}", defaultToolsExpanded || keptOpen(item.key)),
+                defaultExpanded = defaultToolsExpanded || keptOpen(item.key),
+                isGroupExpanded = state::isGroupExpanded,
+                onSetGroupExpanded = onSetGroupExpanded,
                 isExpanded = isExpanded,
                 onToggle = onToggle,
                 onOpenSession = { onEvent(ChatEvent.OpenSession(it)) },
@@ -388,7 +391,9 @@ internal fun TranscriptItem(
             ActivityGroup(
                 item = item,
                 directory = state.directory,
-                expanded = state.isExpanded("a:${item.key}", defaultToolsExpanded || keptOpen(item.key)),
+                defaultExpanded = defaultToolsExpanded || keptOpen(item.key),
+                isGroupExpanded = state::isGroupExpanded,
+                onSetGroupExpanded = onSetGroupExpanded,
                 inLiveGroup = item.key == liveGroupKey,
                 details = state.showToolDetails || keptOpen(item.key),
                 defaultToolsExpanded = defaultToolsExpanded,
