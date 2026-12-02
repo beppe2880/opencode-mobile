@@ -572,14 +572,9 @@ private fun DrawScope.drawCartesianLine(
             lineTo(points.last().x, bounds.bottom)
             close()
         }
-        drawPath(
-            path = area,
-            brush = Brush.verticalGradient(
-                colors = listOf(color.copy(alpha = 0.25f), color.copy(alpha = 0f)),
-                startY = bounds.top,
-                endY = bounds.bottom,
-            ),
-        )
+        // field-bloom: sin degradados decorativos. Relleno sólido suave; la línea de
+        // datos es la protagonista.
+        drawPath(path = area, color = color.copy(alpha = 0.08f))
     }
     if (points.size >= 2) {
         val line = Path().apply {

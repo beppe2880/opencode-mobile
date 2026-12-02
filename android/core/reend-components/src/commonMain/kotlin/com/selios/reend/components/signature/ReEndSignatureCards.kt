@@ -30,7 +30,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
@@ -226,33 +225,25 @@ private fun missionPriorityLabel(p: ReEndMissionPriority): String = when (p) {
     ReEndMissionPriority.Critical -> "CRITICAL"
 }
 
-private fun missionPriorityColor(colors: ReEndColors, p: ReEndMissionPriority): Color = when (p) {
-    ReEndMissionPriority.Low -> colors.mutedForeground
-    ReEndMissionPriority.Medium -> colors.blue
-    ReEndMissionPriority.High -> colors.orange
-    ReEndMissionPriority.Critical -> colors.destructive
-}
+// field-bloom: la prioridad es un campo de datos, no un color. El estado se lee por la
+// forma del badge: 实线框 = en curso, 虚线 = pendiente, acento = requiere atención.
+private fun missionPriorityColor(colors: ReEndColors, p: ReEndMissionPriority): Color = colors.textSecondary
 
-private fun missionPriorityBorder(colors: ReEndColors, p: ReEndMissionPriority): Color = when (p) {
-    ReEndMissionPriority.Low -> colors.border
-    ReEndMissionPriority.Medium -> colors.blue.copy(alpha = 0.3f)
-    ReEndMissionPriority.High -> colors.orange.copy(alpha = 0.4f)
-    ReEndMissionPriority.Critical -> colors.destructive.copy(alpha = 0.5f)
-}
+private fun missionPriorityBorder(colors: ReEndColors, p: ReEndMissionPriority): Color = colors.border
 
 private data class MissionStatusBadge(val label: String, val fg: Color, val border: Color, val bg: Color)
 
 private fun missionStatusBadge(colors: ReEndColors, s: ReEndMissionStatus): MissionStatusBadge = when (s) {
     ReEndMissionStatus.Active ->
-        MissionStatusBadge("ACTIVE", colors.green, colors.green.copy(alpha = 0.4f), colors.green.copy(alpha = 0.1f))
+        MissionStatusBadge("ACTIVE", colors.textPrimary, colors.foreground, Color.Transparent)
     ReEndMissionStatus.Completed ->
         MissionStatusBadge("COMPLETED", colors.mutedForeground, colors.border, colors.surface1)
     ReEndMissionStatus.Failed ->
-        MissionStatusBadge("FAILED", colors.destructive, colors.destructive.copy(alpha = 0.4f), colors.destructive.copy(alpha = 0.1f))
+        MissionStatusBadge("FAILED", colors.primaryForeground, colors.primary, colors.primary)
     ReEndMissionStatus.Pending ->
-        MissionStatusBadge("PENDING", colors.orange, colors.orange.copy(alpha = 0.4f), colors.orange.copy(alpha = 0.1f))
+        MissionStatusBadge("PENDING", colors.textSecondary, colors.borderStrong, Color.Transparent)
     ReEndMissionStatus.Classified ->
-        MissionStatusBadge("CLASSIFIED", colors.primary, colors.primary.copy(alpha = 0.4f), colors.primary.copy(alpha = 0.1f))
+        MissionStatusBadge("CLASSIFIED", colors.textSecondary, colors.borderStrong, Color.Transparent)
 }
 
 /**
@@ -295,11 +286,6 @@ fun ReEndMissionCard(
         animationSpec = reEndTween(ReEndDuration.normal, easing = ReEndEasing.sharp),
         label = "mission-lift",
     )
-    val elevation by animateDpAsState(
-        targetValue = if (clickable && hovered) 10.dp else 0.dp,
-        animationSpec = reEndTween(ReEndDuration.normal, easing = ReEndEasing.sharp),
-        label = "mission-elevation",
-    )
     val progressFraction by animateFloatAsState(
         targetValue = (clamped ?: 0) / 100f,
         animationSpec = reEndTween(ReEndDuration.slow, easing = ReEndEasing.sharp),
@@ -312,19 +298,6 @@ fun ReEndMissionCard(
                 alpha = opacity
                 translationY = -lift.toPx()
             }
-            .then(
-                if (priority == ReEndMissionPriority.Critical) {
-                    Modifier.shadow(
-                        elevation = 12.dp,
-                        shape = shape,
-                        ambientColor = colors.destructive.copy(alpha = 0.1f),
-                        spotColor = colors.destructive.copy(alpha = 0.1f),
-                    )
-                } else {
-                    Modifier
-                },
-            )
-            .then(if (elevation > 0.dp) Modifier.shadow(elevation, shape) else Modifier)
             .clip(shape)
             .background(colors.surface1)
             .then(
@@ -349,7 +322,7 @@ fun ReEndMissionCard(
             // Las esquinas se pintan por encima del contenido (::before/::after).
             .drawWithContent {
                 drawContent()
-                drawCornerBrackets(colors.primary.copy(alpha = 0.4f))
+                drawCornerBrackets(colors.trace.copy(alpha = 0.4f))
             },
     ) {
         Column {

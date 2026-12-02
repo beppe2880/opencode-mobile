@@ -373,7 +373,7 @@ private fun PairHint() {
                 val command = stringResource(Res.string.connect_hint_command).replace(' ', '\u00A0')
                 val (before, after) = stringResource(Res.string.connect_hint_body, COMMAND_SLOT).split(COMMAND_SLOT, limit = 2)
                     .let { it.first() to it.getOrElse(1) { "" } }
-                val commandStyle = SpanStyle(color = c.textAccent, fontFamily = OcTheme.mono.code.fontFamily, fontWeight = FontWeight.Medium)
+                val commandStyle = SpanStyle(color = c.textBase, fontFamily = OcTheme.mono.code.fontFamily, fontWeight = FontWeight.Medium)
                 Text(
                     text = buildAnnotatedString {
                         append(before)
@@ -393,12 +393,8 @@ private fun PairHint() {
 private fun ManualSection(state: ConnectState, onEvent: (ConnectEvent) -> Unit, secretFocusRequester: FocusRequester) {
     val c = OcTheme.colors
     Column(verticalArrangement = Arrangement.spacedBy(OcSpacing.md)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(OcSpacing.md)) {
-            OcDivider(Modifier.weight(1f))
-            ReEndEyebrow(stringResource(Res.string.connect_manual), slash = true)
-            OcDivider(Modifier.weight(1f))
-        }
         // Marco con corte y sombra de 斜线纹 dura: el formulario vive en un board opaco.
+        // El título del board ya dice qué es; sin divisor repetido.
         Box(Modifier.fillMaxWidth()) {
             Box(
                 Modifier
