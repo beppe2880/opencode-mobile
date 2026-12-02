@@ -327,7 +327,11 @@ private fun SearchTab(state: StudioState, onEvent: (StudioEvent) -> Unit) {
 @Composable
 private fun VoiceTab(state: StudioState, onEvent: (StudioEvent) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        ReEndTacticalPanel(title = "VOICE ENGINES / ${state.voiceEngines.size}", status = ReEndPanelStatus.Online, modifier = Modifier.testTag("studio_voice_list")) {
+        ReEndTacticalPanel(
+            title = "VOICE ENGINES / ${state.voiceEngines.size}",
+            status = ReEndPanelStatus.Online,
+            modifier = Modifier.testTag("studio_voice_list"),
+        ) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (state.voiceEngines.isEmpty()) {
                     Text("No server voice engines.", color = ReEndTheme.colors.mutedForeground)

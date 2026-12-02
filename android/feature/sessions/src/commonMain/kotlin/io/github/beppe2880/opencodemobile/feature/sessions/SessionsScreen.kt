@@ -61,7 +61,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
+import io.github.beppe2880.opencodemobile.core.ui.components.OcSnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -297,7 +297,7 @@ fun SessionsScreen(
         topBar = {
             if (state.selectionMode) SelectionTopBar(state, onEvent) else SessionsTopBar(state, onEvent, demo, onOpenCommandDeck, onOpenCommandPalette)
         },
-        snackbarHost = { SnackbarHost(snackbarHostState, Modifier.windowInsetsPadding(WindowInsets.navigationBars)) },
+        snackbarHost = { OcSnackbarHost(snackbarHostState, Modifier.windowInsetsPadding(WindowInsets.navigationBars)) },
         floatingActionButton = {
             if (!state.selectionMode && (!state.isEmpty || state.query.isNotEmpty() || state.directoryFilter != null)) {
                 // Square cut-corner primary action, docked bottom-end: no shadow, no rounding.

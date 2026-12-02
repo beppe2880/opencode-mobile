@@ -26,11 +26,11 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.selios.reend.components.data.ReEndDescriptionList
 import com.selios.reend.components.content.ReEndCodeBlock
 import com.selios.reend.components.core.ReEndButton
 import com.selios.reend.components.core.ReEndButtonSize
 import com.selios.reend.components.core.ReEndButtonVariant
+import com.selios.reend.components.data.ReEndDescriptionList
 import com.selios.reend.components.data.ReEndList
 import com.selios.reend.components.data.ReEndListItem
 import com.selios.reend.components.data.ReEndStat
@@ -155,17 +155,29 @@ private fun HarnessStats(state: HarnessState) {
 @Composable
 private fun HarnessBody(state: HarnessState, onOpenDesignLab: () -> Unit, onEvent: (HarnessEvent) -> Unit) {
     when (state.tab) {
-        HarnessTab.Agents -> ReEndTacticalPanel(title = stringResource(CommandStrings.harnessAgentsPanel), status = ReEndPanelStatus.Online, modifier = Modifier.testTag("harness_agents_list")) {
+        HarnessTab.Agents -> ReEndTacticalPanel(
+            title = stringResource(CommandStrings.harnessAgentsPanel),
+            status = ReEndPanelStatus.Online,
+            modifier = Modifier.testTag("harness_agents_list"),
+        ) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 state.agents.forEach { agent -> AgentCard(agent) }
             }
         }
-        HarnessTab.Models -> ReEndTacticalPanel(title = stringResource(CommandStrings.harnessModelsPanel), status = ReEndPanelStatus.Online, modifier = Modifier.testTag("harness_models_list")) {
+        HarnessTab.Models -> ReEndTacticalPanel(
+            title = stringResource(CommandStrings.harnessModelsPanel),
+            status = ReEndPanelStatus.Online,
+            modifier = Modifier.testTag("harness_models_list"),
+        ) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 state.models.take(40).forEach { model -> ModelRow(model) }
             }
         }
-        HarnessTab.Commands -> ReEndTacticalPanel(title = stringResource(CommandStrings.harnessCommandsPanel), status = ReEndPanelStatus.Online, modifier = Modifier.testTag("harness_commands_list")) {
+        HarnessTab.Commands -> ReEndTacticalPanel(
+            title = stringResource(CommandStrings.harnessCommandsPanel),
+            status = ReEndPanelStatus.Online,
+            modifier = Modifier.testTag("harness_commands_list"),
+        ) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 state.commands.forEach { command -> CommandRow(command) }
             }
@@ -388,7 +400,11 @@ private fun McpRow(mcp: McpServer, onToggle: () -> Unit) {
 @Composable
 private fun HarnessMcp(state: HarnessState, onEvent: (HarnessEvent) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        ReEndTacticalPanel(title = stringResource(CommandStrings.harnessMcpPanel), status = ReEndPanelStatus.Online, modifier = Modifier.testTag("harness_mcp_list")) {
+        ReEndTacticalPanel(
+            title = stringResource(CommandStrings.harnessMcpPanel),
+            status = ReEndPanelStatus.Online,
+            modifier = Modifier.testTag("harness_mcp_list"),
+        ) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 if (state.mcps.isEmpty()) {
                     Text(
