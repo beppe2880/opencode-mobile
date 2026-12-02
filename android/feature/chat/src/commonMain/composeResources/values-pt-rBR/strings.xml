@@ -300,6 +300,7 @@
     <string name="chat_preview_stop_asks">Parar um comando pela folha Em execução pede confirmação primeiro</string>
     <string name="chat_preview_stop_direct">Parar um comando pela folha Em execução o encerra imediatamente</string>
     <string name="chat_btw_title">Pergunta à parte</string>
+    <string name="chat_btw_discard">Descartar pergunta à parte</string>
     <string name="chat_btw_ask">Perguntar à parte</string>
     <string name="chat_btw_text_only">Perguntas à parte aceitam apenas texto. Remova os anexos antes de enviar.</string>
     <string name="chat_btw_unavailable">Perguntas à parte indisponíveis. Verifique se o servidor aceita /btw.</string>

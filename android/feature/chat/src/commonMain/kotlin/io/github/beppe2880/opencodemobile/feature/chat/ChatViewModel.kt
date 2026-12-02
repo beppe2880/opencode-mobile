@@ -359,7 +359,15 @@ class ChatViewModel(
             is ChatEvent.DeliveryChanged -> updateState { it.copy(delivery = event.delivery) }
             ChatEvent.Send -> send()
             is ChatEvent.BtwMode -> updateState { it.copy(btwMode = event.selected) }
-            is ChatEvent.BtwOpen -> updateState { it.copy(btwOpen = event.open) }
+            is ChatEvent.BtwOpen -> {
+                // Closing a side question that was never asked or typed leaves nothing behind.
+                if (!event.open && currentState.btw == BtwState()) {
+                    dismissBtw()
+                } else {
+                    updateState { it.copy(btwOpen = event.open) }
+                }
+            }
+            ChatEvent.DismissBtw -> dismissBtw()
             is ChatEvent.BtwQuestion -> {
                 btwMemory.put(serverId, sessionId, BtwState(question = event.text))
                 updateState { it.copy(btw = btwMemory.get(serverId, sessionId)) }
@@ -1537,6 +1545,11 @@ class ChatViewModel(
             sendEffect(ChatEffect.BtwSent)
             askBtw(question)
         }
+    }
+
+    private fun dismissBtw() {
+        btwMemory.remove(serverId, sessionId)
+        updateState { it.copy(btw = btwMemory.get(serverId, sessionId), btwOpen = false) }
     }
 
     private fun askBtw(question: String) {

@@ -281,6 +281,7 @@
     <string name="chat_preview_stop_asks">「実行中」シートからコマンドを停止すると、まず確認されます</string>
     <string name="chat_preview_stop_direct">「実行中」シートからコマンドを停止すると、すぐに終了します</string>
     <string name="chat_btw_title">別の質問</string>
+    <string name="chat_btw_discard">別の質問を破棄</string>
     <string name="chat_btw_ask">別に質問</string>
     <string name="chat_btw_text_only">別の質問はテキストのみ対応しています。送信前に添付ファイルを削除してください。</string>
     <string name="chat_btw_unavailable">別の質問は利用できません。サーバーが /btw に対応しているか確認してください。</string>

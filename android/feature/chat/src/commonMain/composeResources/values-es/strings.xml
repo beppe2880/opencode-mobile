@@ -300,6 +300,7 @@
     <string name="chat_preview_stop_asks">Detener un comando desde la hoja En ejecución pide confirmación primero</string>
     <string name="chat_preview_stop_direct">Detener un comando desde la hoja En ejecución lo termina al instante</string>
     <string name="chat_btw_title">Pregunta aparte</string>
+    <string name="chat_btw_discard">Descartar pregunta aparte</string>
     <string name="chat_btw_ask">Preguntar aparte</string>
     <string name="chat_btw_text_only">Las preguntas aparte solo admiten texto. Quita los archivos adjuntos antes de enviar.</string>
     <string name="chat_btw_unavailable">Preguntas aparte no disponibles. Comprueba que el servidor admite /btw.</string>
