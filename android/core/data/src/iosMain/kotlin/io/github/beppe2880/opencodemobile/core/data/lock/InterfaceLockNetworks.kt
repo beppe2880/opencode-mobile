@@ -21,7 +21,7 @@ import platform.posix.sockaddr_in
  * and cellular (`pdp_ip*`) are skipped. The Wi-Fi name needs the Access Wi-Fi Information
  * entitlement, which the app does not have yet: it is never known.
  */
-internal class InterfaceLocalNetworks : LocalNetworks {
+internal class InterfaceLockNetworks : LockNetworks {
 
     override suspend fun currentName(): String? = null
 

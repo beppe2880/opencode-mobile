@@ -5,6 +5,7 @@ import io.github.beppe2880.opencodemobile.core.data.resultOf
 import io.github.beppe2880.opencodemobile.core.domain.ConnectTarget
 import io.github.beppe2880.opencodemobile.core.domain.CredentialKind
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
+import io.github.beppe2880.opencodemobile.core.domain.ServerAddresses
 import io.github.beppe2880.opencodemobile.core.domain.ServerInfo
 import io.github.beppe2880.opencodemobile.core.domain.ServerProfile
 import io.github.beppe2880.opencodemobile.core.domain.ServerRepository
@@ -18,14 +19,21 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.concurrent.Volatile
 import kotlin.uuid.Uuid
 
 /**
@@ -33,6 +41,11 @@ import kotlin.uuid.Uuid
  * anything is saved; saving a server whose address is already known updates that entry.
  * The store is read on [ioDispatcher] in [scope] (it may touch the Keystore); [loaded] turns true
  * when done and changes wait for it.
+ *
+ * Each server keeps every address it reports in `/api/info`. [reroute] probes them all at once
+ * and moves the server to a direct address answering within [directGraceMillis], otherwise to its
+ * OpenTunnel relay as soon as it answers. Addresses on networks the phone is not on (per
+ * [localNetworks]) are skipped, and the route that worked is remembered for each network.
  */
 internal class StoredServerRepository(
     private val store: ServerStore,
@@ -43,9 +56,16 @@ internal class StoredServerRepository(
     private val newId: () -> String = { Uuid.random().toString() },
     /** Drops data kept for a removed server, such as cached transcripts. */
     private val onRemoved: suspend (serverId: String) -> Unit = {},
-) : ServerRepository {
+    private val localNetworks: LocalNetworks = LocalNetworks.Unknown,
+    private val routeProbeTimeoutMillis: Long = ROUTE_PROBE_TIMEOUT_MILLIS,
+    private val directGraceMillis: Long = DIRECT_GRACE_MILLIS,
+    private val isRelay: (String) -> Boolean = ServerAddresses::isTunnel,
+) : ServerRepository, ServerRoutes {
 
     private val mutex = Mutex()
+    private val routeMutex = Mutex()
+
+    @Volatile
     private var stored = StoredServers()
 
     private val _servers = MutableStateFlow(emptyList<ServerProfile>())
@@ -82,14 +102,14 @@ internal class StoredServerRepository(
     override suspend fun pair(baseUrl: String, code: String, name: String?): Result<ServerProfile> = resultOf {
         val url = normalize(baseUrl)
         val token = factory.redeemPairing(url, code.trim())
-        fetchInfo(url, BasicCredentials(password = token))
-        saveAndActivate(url, token, CredentialKind.PairingToken, name)
+        val info = fetchInfo(url, BasicCredentials(password = token))
+        saveAndActivate(url, token, CredentialKind.PairingToken, name, info.urls)
     }
 
     override suspend fun addWithPassword(baseUrl: String, password: String, name: String?): Result<ServerProfile> = resultOf {
         val url = normalize(baseUrl)
-        fetchInfo(url, BasicCredentials(password = password))
-        saveAndActivate(url, password, CredentialKind.Password, name)
+        val info = fetchInfo(url, BasicCredentials(password = password))
+        saveAndActivate(url, password, CredentialKind.Password, name, info.urls)
     }
 
     override suspend fun activate(serverId: String) = update { current ->
@@ -113,22 +133,139 @@ internal class StoredServerRepository(
 
     override fun parseConnectTarget(raw: String): ConnectTarget? = ConnectLinkParser.parse(raw)
 
-    private suspend fun fetchInfo(baseUrl: String, credentials: BasicCredentials?): ServerInfo {
-        val api = factory.create(baseUrl, credentials).server
-        return awaitBody { api.serverInfo() }.toDomain()
+    override suspend fun reroute(serverId: String): Boolean = routeMutex.withLock {
+        try {
+            rerouteLocked(serverId)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            // Best effort, like refresh: a failed probe or save keeps the current address.
+            false
+        }
     }
+
+    private suspend fun rerouteLocked(serverId: String): Boolean {
+        _loaded.first { it }
+        val server = stored.profiles.firstOrNull { it.id == serverId } ?: return false
+        val subnets = localNetworks.subnets()
+        val network = networkKey(subnets)
+        val candidates = (listOf(server.baseUrl) + server.addresses).distinct()
+            .filter { isRelay(it) || worthProbing(it, subnets, inUse = it == server.baseUrl) }
+        if (candidates.isEmpty() || candidates == listOf(server.baseUrl)) return false
+        val remembered = network?.let { server.networkRoutes[it] }?.takeIf { it in candidates }
+        val credentials = BasicCredentials(server.username, server.secret)
+        val best = bestRoute(server.baseUrl, remembered ?: server.baseUrl, candidates, credentials) ?: return false
+        var changed = false
+        update { current ->
+            current.copy(
+                profiles = current.profiles.map { profile ->
+                    // Skip if the server was edited or re-paired meanwhile.
+                    if (profile.id != serverId || profile.baseUrl != server.baseUrl || profile.secret != server.secret) return@map profile
+                    changed = best != profile.baseUrl
+                    profile.copy(baseUrl = best, networkRoutes = network?.let { remember(profile.networkRoutes, it, best) } ?: profile.networkRoutes)
+                },
+            )
+        }
+        return changed
+    }
+
+    override suspend fun refresh(serverId: String) {
+        try {
+            _loaded.first { it }
+            val server = stored.profiles.firstOrNull { it.id == serverId } ?: return
+            val urls = fetchInfo(server.baseUrl, BasicCredentials(server.username, server.secret)).urls
+            if (urls.isEmpty()) return
+            update { current ->
+                current.copy(profiles = current.profiles.map { if (it.id == serverId) it.copy(addresses = knownAddresses(it.baseUrl, urls)) else it })
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            // Best effort: the addresses known so far stay.
+        }
+    }
+
+    /**
+     * Probes every address at once. A [current] direct address that still answers within the
+     * full probe time is kept (unless another route is remembered for this network), so a slow
+     * but working route never flips back and forth. Otherwise
+     * a direct address answering within [directGraceMillis] wins, [preferred] (the route
+     * remembered for this network) first; then the relay as soon as it answers, then a slower
+     * direct address. Null when none answers: the current address stays.
+     */
+    private suspend fun bestRoute(
+        current: String,
+        preferred: String,
+        candidates: List<String>,
+        credentials: BasicCredentials,
+    ): String? = coroutineScope {
+        val direct = candidates.filterNot(isRelay)
+        val stay = async { preferred == current && current in direct && answers(current, credentials) }
+        val usual = async { preferred != current && preferred in direct && answers(preferred, credentials) }
+        val others = async { firstAnswering(direct - preferred - current, credentials) }
+        val relay = async { firstAnswering(candidates.filter(isRelay), credentials) }
+        val firstDirect: suspend () -> String? = { if (usual.await()) preferred else others.await() }
+        val chosen = if (stay.await()) {
+            current
+        } else {
+            withTimeoutOrNull(directGraceMillis) { firstDirect() } ?: relay.await() ?: firstDirect()
+        }
+        listOf(stay, usual, others, relay).forEach { it.cancel() }
+        chosen
+    }
+
+    private suspend fun firstAnswering(urls: List<String>, credentials: BasicCredentials): String? = channelFlow {
+        urls.forEach { url -> launch { if (answers(url, credentials)) send(url) } }
+    }.firstOrNull()
+
+    /** [routes] with [network] mapped to [url], keeping the most recent [MAX_NETWORKS] networks. */
+    private fun remember(routes: Map<String, String>, network: String, url: String): Map<String, String> =
+        (routes - network + (network to url)).entries.toList().takeLast(MAX_NETWORKS).associate { it.key to it.value }
+
+    /** Whether the same server answers on [url] with these credentials in time. */
+    private suspend fun answers(url: String, credentials: BasicCredentials): Boolean = withTimeoutOrNull(routeProbeTimeoutMillis) {
+        try {
+            fetchInfo(url, credentials)
+            true
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            false
+        }
+    } == true
+
+    private suspend fun fetchInfo(baseUrl: String, credentials: BasicCredentials?): ServerInfo {
+        val client = factory.create(baseUrl, credentials)
+        return try {
+            awaitBody { client.server.serverInfo() }.toDomain()
+        } finally {
+            client.close()
+        }
+    }
+
+    /**
+     * [baseUrl] first, then the [reported] addresses usable from a phone: HTTPS, or plain HTTP
+     * only towards a local or VPN host so the secret never crosses the internet unencrypted.
+     */
+    private fun knownAddresses(baseUrl: String, reported: List<String>): List<String> =
+        (listOf(baseUrl) + reported.mapNotNull(ConnectLinkParser::normalizeBaseUrl).filterNot(ServerAddresses::isPublicCleartext))
+            .distinct()
 
     private suspend fun saveAndActivate(
         baseUrl: String,
         secret: String,
         credential: CredentialKind,
         name: String?,
+        reported: List<String>,
     ): ServerProfile {
         lateinit var saved: ServerProfile
+        val addresses = knownAddresses(baseUrl, reported)
         update { current ->
+            // The relay address is unique to a server: pairing again through another route finds it.
             val existing = current.profiles.firstOrNull { it.baseUrl == baseUrl }
+                ?: current.profiles.firstOrNull { profile -> profile.addresses.any { isRelay(it) && it in addresses } }
             val label = name?.trim()?.takeIf { it.isNotEmpty() }
-            saved = existing?.copy(name = label ?: existing.name, secret = secret, credential = credential)
+            saved = existing?.copy(name = label ?: existing.name, baseUrl = baseUrl, secret = secret, credential = credential, addresses = addresses)
                 ?: ServerProfile(
                     id = newId(),
                     name = label ?: baseUrl.substringAfter("://"),
@@ -136,6 +273,7 @@ internal class StoredServerRepository(
                     secret = secret,
                     credential = credential,
                     addedAt = clock(),
+                    addresses = addresses,
                 )
             StoredServers(current.profiles.filterNot { it.id == saved.id } + saved, saved.id)
         }
@@ -147,8 +285,11 @@ internal class StoredServerRepository(
         mutex.withLock {
             val next = transform(stored)
             if (next == stored) return@withLock
-            withContext(ioDispatcher) { store.save(next) }
-            publish(next)
+            // Saved and published together, so a cancelled caller cannot leave them apart.
+            withContext(NonCancellable) {
+                withContext(ioDispatcher) { store.save(next) }
+                publish(next)
+            }
         }
     }
 
@@ -163,4 +304,10 @@ internal class StoredServerRepository(
 
     private fun StoredServers.sortedProfiles() = profiles.sortedByDescending { it.addedAt }
     private fun StoredServers.activeProfile() = profiles.firstOrNull { it.id == activeId }
+
+    private companion object {
+        const val ROUTE_PROBE_TIMEOUT_MILLIS = 3_000L
+        const val DIRECT_GRACE_MILLIS = 1_000L
+        const val MAX_NETWORKS = 8
+    }
 }

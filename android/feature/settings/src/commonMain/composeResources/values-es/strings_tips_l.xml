@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_l_tunnel_routes_title">En casa y fuera, el mismo servidor</string>
+    <string name="tips_l_tunnel_routes_body">Ejecuta opencode pair --remote en tu ordenador y empareja una vez: la app recuerda todas las direcciones del servidor. En casa se conecta directamente por tu red; fuera de casa, por una dirección OpenTunnel cifrada. Cambia sola cuando cambia la red, y la pantalla de Sesiones muestra Local o Remoto (OpenTunnel).</string>
+    <string name="tips_l_tunnel_routes_demo">El teléfono sale del Wi-Fi de casa: la app vuelve a conectar por OpenTunnel y muestra Remoto; al volver al Wi-Fi regresa a la dirección local.</string>
+    <string name="tips_l_tunnel_routes_wifi">Wi-Fi de casa</string>
+    <string name="tips_l_tunnel_routes_mobile">Datos móviles</string>
+    <string name="tips_l_tunnel_routes_connected">Conectado · %1$s</string>
+    <string name="tips_l_tunnel_routes_reconnecting">Reconectando…</string>
+</resources>

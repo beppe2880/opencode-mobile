@@ -63,6 +63,9 @@
     <string name="sessions_connection_reconnecting">再接続中…</string>
     <string name="sessions_connection_disconnected">オフライン</string>
     <string name="sessions_connection_unauthorized">認証の期限切れ · 再ペアリング</string>
+    <string name="sessions_status_with_route">%1$s · %2$s</string>
+    <string name="sessions_route_local">ローカル</string>
+    <string name="sessions_route_remote">リモート (OpenTunnel)</string>
     <string name="sessions_demo_server">デモ</string>
     <string name="sessions_demo_status">サンプルセッション · サーバーなし</string>
     <string name="sessions_pinned">固定済み</string>

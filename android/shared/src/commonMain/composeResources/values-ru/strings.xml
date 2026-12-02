@@ -7,4 +7,6 @@
     <string name="app_session_drawer">Список чатов</string>
     <string name="app_share_needs_server">Подключитесь к серверу, чтобы начать сессию с общим контентом. До этого он будет ждать здесь.</string>
     <string name="app_share_discard">Отклонить</string>
+    <string name="app_demo_label">Демо · Имитация ответов</string>
+    <string name="app_demo_exit">Выйти из демо</string>
 </resources>

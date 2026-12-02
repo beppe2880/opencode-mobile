@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_k_notification_reply_title">Répondre et choisir depuis les notifications</string>
+    <string name="tips_k_notification_reply_body">Quand une session se termine, appuyez sur Répondre sur sa notification pour envoyer le prochain prompt sans ouvrir l'application. Une question à choix unique affiche ses options sous forme de boutons : appuyez sur l'une d'elles pour répondre. Les autres questions ouvrent toujours le chat.</string>
+    <string name="tips_k_notification_reply_demo">Une session terminée reçoit son prochain prompt via Répondre sur sa notification ; ensuite, une question reçoit sa réponse en touchant l'une de ses options.</string>
+    <string name="tips_k_notification_reply_session">Corriger le bug de connexion</string>
+    <string name="tips_k_notification_finished">Terminée</string>
+    <string name="tips_k_notification_reply">Répondre</string>
+    <string name="tips_k_notification_reply_hint">Saisissez votre réponse</string>
+    <string name="tips_k_notification_reply_prompt">Ajoute maintenant un test pour cela</string>
+    <string name="tips_k_notification_reply_sent">Réponse envoyée</string>
+    <string name="tips_k_notification_question_session">Ajouter un cache</string>
+    <string name="tips_k_notification_question">Question : quelle base de données ?</string>
+</resources>

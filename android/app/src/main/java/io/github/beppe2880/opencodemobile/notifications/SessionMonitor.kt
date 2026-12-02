@@ -46,8 +46,15 @@ interface MonitorNotifier {
 
     /** Removes a [permission] or [question] notification by request or form id. */
     fun cancelAttention(id: String)
+
     fun finished(sessionId: String, title: String, outcome: SessionOutcome)
     fun cancelFinished(sessionId: String)
+
+    /** Replaces the finished notification after an inline reply was sent. */
+    fun replySent(sessionId: String, sessionTitle: String?)
+
+    /** Replaces the notification of the answered request or form with a failure message. */
+    fun showReplyFailed(id: String)
 }
 
 /**

@@ -7,6 +7,7 @@ import io.github.beppe2880.opencodemobile.core.domain.ModelInfo
 import io.github.beppe2880.opencodemobile.core.domain.ModelRef
 import io.github.beppe2880.opencodemobile.core.domain.Project
 import io.github.beppe2880.opencodemobile.core.domain.RunningWork
+import io.github.beppe2880.opencodemobile.core.domain.ServerRoute
 import io.github.beppe2880.opencodemobile.core.domain.Session
 import io.github.beppe2880.opencodemobile.core.domain.SessionOutcome
 import io.github.beppe2880.opencodemobile.core.domain.SessionShortcut
@@ -76,6 +77,8 @@ enum class SessionWaiting { Permission, Answer }
 @Immutable
 data class SessionsState(
     val serverName: String = "",
+    /** Local or OpenTunnel; null when the server has a single kind of address. */
+    val serverRoute: ServerRoute? = null,
     val connection: ConnectionState = ConnectionState.Disconnected,
     val query: String = "",
     val projects: List<Project> = emptyList(),

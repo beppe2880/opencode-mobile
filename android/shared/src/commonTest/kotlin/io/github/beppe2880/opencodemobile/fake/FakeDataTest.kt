@@ -5,11 +5,11 @@ import io.github.beppe2880.opencodemobile.core.domain.Message
 import io.github.beppe2880.opencodemobile.core.domain.Part
 import io.github.beppe2880.opencodemobile.core.domain.PromptDelivery
 import kotlinx.coroutines.test.runTest
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
-import org.junit.Test
 import org.koin.dsl.koinApplication
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class FakeDataTest {
     @Test
@@ -42,7 +42,7 @@ class FakeDataTest {
     }
 
     @Test
-    fun `the demo binds provider integrations, which every chat resolves`() = runTest {
+    fun `every chat resolves the provider integrations of the demo`() = runTest {
         val koin = koinApplication { modules(fakeDataModule) }.koin
         assertTrue(koin.get<IntegrationRepository>().listKeys("demo", "/demo").getOrThrow().isEmpty())
     }

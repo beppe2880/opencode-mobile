@@ -7,4 +7,6 @@
     <string name="app_session_drawer">Chatliste</string>
     <string name="app_share_needs_server">Verbinde dich mit einem Server, um mit dem geteilten Inhalt eine Sitzung zu starten. Bis dahin wartet er hier.</string>
     <string name="app_share_discard">Verwerfen</string>
+    <string name="app_demo_label">Demo · Simulierte Antworten</string>
+    <string name="app_demo_exit">Demo verlassen</string>
 </resources>

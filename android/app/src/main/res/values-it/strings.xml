@@ -21,8 +21,12 @@
     <string name="notif_failed">Non riuscita</string>
     <string name="notif_interrupted">Interrotta</string>
     <string name="notif_untitled">Sessione senza titolo</string>
+    <string name="notif_reply_action">Rispondi</string>
+    <string name="notif_reply_hint">Scrivi la tua risposta</string>
     <string name="notif_attention_public">Una sessione aspetta una tua risposta</string>
     <string name="notif_reply_failed">Impossibile inviare la risposta. Apri la sessione per rispondere.</string>
+    <string name="notif_reply_sent">Risposta inviata</string>
+    <string name="notif_question_more">%1$s\nApri l’app per vedere le altre opzioni (%2$d).</string>
     <string name="notif_intro_title">Ricevi notifiche sulle sessioni</string>
     <string name="notif_intro_text">Mentre una sessione è in corso, l\'app resta connessa al tuo server in background per avvisarti quando l\'agente chiede un permesso o una risposta, e quando ha finito. Puoi consentire o rifiutare una modifica direttamente dalla notifica.\n\nLe notifiche arrivano direttamente dal tuo server, senza altri servizi in mezzo. Puoi disattivarle quando vuoi nelle Impostazioni.</string>
     <string name="notif_intro_allow">Consenti</string>
@@ -48,6 +52,4 @@
     <string name="widget_preview_server">Il mio server · 1 in esecuzione</string>
     <string name="widget_preview_session">Correggi il reindirizzamento del login</string>
     <string name="widget_preview_session_2">Aggiungi la modalità scura alle impostazioni</string>
-    <string name="app_demo_label">Demo · Risposte simulate</string>
-    <string name="app_demo_exit">Esci dalla demo</string>
 </resources>

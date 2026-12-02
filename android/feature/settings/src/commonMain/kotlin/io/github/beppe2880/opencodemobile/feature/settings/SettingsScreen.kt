@@ -64,6 +64,7 @@ import io.github.beppe2880.opencodemobile.core.domain.LIVE_INTERVAL_CHOICES
 import io.github.beppe2880.opencodemobile.core.domain.NewChatModel
 import io.github.beppe2880.opencodemobile.core.domain.SelectionApply
 import io.github.beppe2880.opencodemobile.core.domain.ServerProfile
+import io.github.beppe2880.opencodemobile.core.domain.ServerRoute
 import io.github.beppe2880.opencodemobile.core.domain.SettingsArea
 import io.github.beppe2880.opencodemobile.core.domain.SettingsPart
 import io.github.beppe2880.opencodemobile.core.domain.SettingsStyle
@@ -138,6 +139,8 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_re
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_reset_message
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_reset_section
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_reset_title
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_route_local
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_route_remote
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_save
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_search
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_search_empty
@@ -552,9 +555,11 @@ private fun ServerRow(server: ServerProfile, active: Boolean, onEvent: (Settings
     val c = OcTheme.colors
     var menu by rememberSaveable(server.id) { mutableStateOf(false) }
     val kind = stringResource(if (server.credential == CredentialKind.Password) Res.string.settings_password else Res.string.settings_paired)
+    val route = server.route?.let { stringResource(if (it == ServerRoute.Remote) Res.string.settings_route_remote else Res.string.settings_route_local) }
     OcListRow(
         title = server.name,
-        subtitle = "${server.baseUrl} · $kind",
+        // The route goes first: the address after it may be cut off.
+        subtitle = if (route == null) "${server.baseUrl} · $kind" else "$route · $kind · ${server.baseUrl}",
         monoSubtitle = true,
         onClick = { if (!active) onEvent(SettingsEvent.SelectServer(server.id)) },
         leading = { OcProjectAvatar(server.name, size = 28.dp) },

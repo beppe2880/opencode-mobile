@@ -12,12 +12,13 @@ import io.github.beppe2880.opencodemobile.core.data.events.NetworkMonitor
 import io.github.beppe2880.opencodemobile.core.data.events.ProcessLifecycleVisibility
 import io.github.beppe2880.opencodemobile.core.data.integration.AndroidOAuthPlatform
 import io.github.beppe2880.opencodemobile.core.data.integration.OAuthPlatform
-import io.github.beppe2880.opencodemobile.core.data.lock.AndroidLocalNetworks
-import io.github.beppe2880.opencodemobile.core.data.lock.LocalNetworks
+import io.github.beppe2880.opencodemobile.core.data.lock.AndroidLockNetworks
+import io.github.beppe2880.opencodemobile.core.data.lock.LockNetworks
 import io.github.beppe2880.opencodemobile.core.data.lock.PowerScreenState
 import io.github.beppe2880.opencodemobile.core.data.lock.ScreenState
 import io.github.beppe2880.opencodemobile.core.data.server.EncryptedServerStore
 import io.github.beppe2880.opencodemobile.core.data.server.LanServerDiscovery
+import io.github.beppe2880.opencodemobile.core.data.server.LocalNetworks
 import io.github.beppe2880.opencodemobile.core.data.server.ServerStore
 import io.github.beppe2880.opencodemobile.core.data.server.encryptedPreferences
 import io.github.beppe2880.opencodemobile.core.data.share.FileShareStore
@@ -29,6 +30,7 @@ import io.github.beppe2880.opencodemobile.core.domain.VoiceRecorder
 import io.github.beppe2880.opencodemobile.core.network.OpenCodeClientFactory
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.Module
+import org.koin.dsl.binds
 import org.koin.dsl.module
 import java.io.File
 
@@ -42,8 +44,9 @@ internal actual val platformDataModule: Module = module {
     single<AppVisibility> { ProcessLifecycleVisibility() }
     single<ScreenState> { PowerScreenState(androidContext()) }
     single { cacheDatabase(androidContext()) }
-    single<LocalNetworks> { AndroidLocalNetworks(androidContext()) }
-    single<ServerDiscovery> { LanServerDiscovery(get()) }
+    single<LockNetworks> { AndroidLockNetworks(androidContext()) }
+    single { LanServerDiscovery(androidContext().getSystemService(ConnectivityManager::class.java)) } binds
+        arrayOf(ServerDiscovery::class, LocalNetworks::class)
     single<NetworkMonitor> { ConnectivityNetworkMonitor(androidContext().getSystemService(ConnectivityManager::class.java)) }
     single<Settings>(SettingsStore) { SharedPreferencesSettings(androidContext().getSharedPreferences("settings", Context.MODE_PRIVATE)) }
     // What another app shared, until it is used: private and never backed up.

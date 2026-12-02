@@ -6,6 +6,8 @@
     <string name="settings_active">使用中</string>
     <string name="settings_password">パスワード</string>
     <string name="settings_paired">ペアリング済み</string>
+    <string name="settings_route_local">ローカル</string>
+    <string name="settings_route_remote">リモート (OpenTunnel)</string>
     <string name="settings_server_actions">サーバー操作</string>
     <string name="settings_rename">名前を変更</string>
     <string name="settings_remove">削除</string>
@@ -291,6 +293,9 @@
     <string name="github_star_banner_sub">GitHubでスターを付けると、他の人が見つけやすくなります。</string>
     <string name="github_star_star">スター</string>
     <string name="github_star_banner_dismiss">今後表示しない</string>
+    <string name="remote_access_banner_title">どこからでもサーバーに接続</string>
+    <string name="remote_access_banner_body">VPN や Tailscale はもう必要ありません。パソコンで %1$s を一度実行してください。アプリは新しいアドレスを自動で取得し、ご自宅のネットワークと暗号化された OpenTunnel アドレスを自動で切り替えます。</string>
+    <string name="remote_access_banner_dismiss">閉じる</string>
     <string name="github_star_title">アプリはお気に入りですか？</string>
     <string name="github_star_body">無料のオープンソースです。GitHubでスターを付けると、他の人が見つけやすくなります。</string>
     <string name="github_star_button">GitHubでスターを付ける</string>

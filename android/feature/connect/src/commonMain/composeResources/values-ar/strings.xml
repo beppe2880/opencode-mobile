@@ -18,6 +18,7 @@
     <string name="connect_probe_needs_pairing">الخادم متاح. سيصادق رمز الاقتران على هذا الجهاز.</string>
     <string name="connect_hint_title">الحصول على رمز QR للاقتران</string>
     <string name="connect_hint_body">على الحاسوب الذي يشغّل OpenCode، نفّذ %1$s وامسح رمز QR الظاهر. تنتهي صلاحية الرموز بعد بضع دقائق.</string>
+    <string name="connect_hint_remote">للوصول إلى الخادم من أي مكان، نفّذ %1$s بدلاً من ذلك: يتبدّل التطبيق تلقائياً بين الشبكة المحلية وعنوان OpenTunnel المشفّر.</string>
     <string name="connect_saved_servers">الخوادم المحفوظة</string>
     <string name="connect_discovered_title">تم العثور عليها في هذه الشبكة</string>
     <string name="connect_discovering">جارٍ البحث عن خوادم OpenCode في هذه الشبكة…</string>

@@ -7,4 +7,6 @@
     <string name="app_session_drawer">Chat list</string>
     <string name="app_share_needs_server">Connect to a server to start a session with the shared content. It waits here until then.</string>
     <string name="app_share_discard">Discard</string>
+    <string name="app_demo_label">Demo · Scripted responses</string>
+    <string name="app_demo_exit">Exit demo</string>
 </resources>

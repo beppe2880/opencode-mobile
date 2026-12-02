@@ -18,7 +18,7 @@ internal class Subnet(val address: ByteArray, val prefixLength: Int) {
 }
 
 /** The phone's local networks: Wi-Fi and Ethernet, never VPN tunnels or mobile data. */
-internal interface LocalNetworks : WifiNetworks {
+internal interface LockNetworks : WifiNetworks {
     /** The IPv4 subnets of the Wi-Fi and Ethernet interfaces. */
     fun subnets(): List<Subnet>
 }

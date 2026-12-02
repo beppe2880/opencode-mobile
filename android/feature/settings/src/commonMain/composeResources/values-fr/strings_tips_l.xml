@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_l_tunnel_routes_title">Chez soi comme ailleurs, même serveur</string>
+    <string name="tips_l_tunnel_routes_body">Lancez opencode pair --remote sur votre ordinateur et associez une seule fois : l'application retient toutes les adresses du serveur. Chez vous, elle se connecte directement via votre réseau ; ailleurs, via une adresse OpenTunnel chiffrée. Elle bascule toute seule quand le réseau change, et l'écran Sessions affiche Local ou Distant (OpenTunnel).</string>
+    <string name="tips_l_tunnel_routes_demo">Le téléphone quitte le Wi-Fi de la maison : l'application se reconnecte via OpenTunnel et affiche Distant ; de retour sur le Wi-Fi, elle revient à l'adresse locale.</string>
+    <string name="tips_l_tunnel_routes_wifi">Wi-Fi de la maison</string>
+    <string name="tips_l_tunnel_routes_mobile">Données mobiles</string>
+    <string name="tips_l_tunnel_routes_connected">Connecté · %1$s</string>
+    <string name="tips_l_tunnel_routes_reconnecting">Reconnexion…</string>
+</resources>

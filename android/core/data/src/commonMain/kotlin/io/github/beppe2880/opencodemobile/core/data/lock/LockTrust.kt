@@ -18,7 +18,7 @@ internal class LockTrust(
     private val settings: SettingsRepository,
     private val servers: ServerRepository,
     private val clients: OpenCodeClients,
-    private val networks: LocalNetworks,
+    private val networks: LockNetworks,
 ) {
     suspend fun trusted(): Boolean {
         val s = settings.settings.value

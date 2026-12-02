@@ -51,6 +51,7 @@ import io.github.beppe2880.opencodemobile.core.domain.PromptDelivery
 import io.github.beppe2880.opencodemobile.core.domain.QueuedPrompt
 import io.github.beppe2880.opencodemobile.core.domain.RECENT_FOLDERS
 import io.github.beppe2880.opencodemobile.core.domain.RecentModelRepository
+import io.github.beppe2880.opencodemobile.core.domain.RemoteAccessNoticeRepository
 import io.github.beppe2880.opencodemobile.core.domain.ServerDiscovery
 import io.github.beppe2880.opencodemobile.core.domain.ServerEvent
 import io.github.beppe2880.opencodemobile.core.domain.ServerInfo
@@ -94,16 +95,22 @@ import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.onSubscription
 import kotlinx.coroutines.launch
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.plus
+import kotlinx.datetime.toLocalDateTime
 import org.koin.dsl.module
 import org.koin.dsl.onClose
-import java.time.Instant
-import java.time.ZoneId
+import kotlin.time.Clock
+import kotlin.time.Instant
 
 /**
  * In-memory data layer with realistic sample data for UI work on the emulator without a
  * server. Used by the runtime demo in every build; `-PfakeData=true` opens it on launch.
  * Prompts stream a scripted reply through [FakeEvents] so live states can be inspected.
  */
+internal fun nowMillis(): Long = Clock.System.now().toEpochMilliseconds()
+
 val fakeDataModule = module {
     single(AppScope) { CoroutineScope(SupervisorJob() + Dispatchers.Default) } onClose { it?.cancel() }
     single { FakeStore() }
@@ -164,6 +171,14 @@ val fakeDataModule = module {
             override suspend fun dismissBanner() = Unit
         }
     }
+    // The demo has no history before remote access: the notice never shows.
+    single<RemoteAccessNoticeRepository> {
+        object : RemoteAccessNoticeRepository {
+            override val visible: StateFlow<Boolean> = MutableStateFlow(false)
+            override suspend fun check() = Unit
+            override suspend fun dismiss() = Unit
+        }
+    }
     single<McpRepository> {
         object : McpRepository {
             private var servers = listOf(McpServer("demo", McpStatus.Connected))
@@ -192,7 +207,7 @@ val fakeDataModule = module {
         object : FileRepository {
             override suspend fun read(directory: String, path: String): Result<FileContent> {
                 val text = "// Demo file: $path\n\nfun main() = println(\"Hello from the demo\")\n"
-                return Result.success(FileContent.Text(text, text.toByteArray().size.toLong(), false))
+                return Result.success(FileContent.Text(text, text.encodeToByteArray().size.toLong(), false))
             }
         }
     }
@@ -213,7 +228,7 @@ val fakeDataModule = module {
 private const val LATENCY = 350L
 
 internal class FakeStore {
-    private val now = System.currentTimeMillis()
+    private val now = nowMillis()
     private val shift = now - SampleData.NOW
     val sessions = MutableStateFlow(SampleData.sessions.map { it.copy(createdAt = it.createdAt + shift, updatedAt = it.updatedAt + shift) })
     val transcripts = mutableMapOf<String, List<Message>>()
@@ -282,12 +297,12 @@ internal class FakeServers : ServerRepository {
     private fun save(baseUrl: String, kind: CredentialKind, name: String?): ServerProfile {
         val existing = _servers.value.firstOrNull { it.baseUrl == baseUrl }
         val profile = existing ?: ServerProfile(
-            id = "srv-${System.nanoTime()}",
+            id = "srv-${nowMillis()}",
             name = name ?: baseUrl.substringAfter("://").substringBefore(':'),
             baseUrl = baseUrl,
             secret = "x",
             credential = kind,
-            addedAt = System.currentTimeMillis(),
+            addedAt = nowMillis(),
         )
         if (existing == null) _servers.value = listOf(profile) + _servers.value
         _activeServer.value = profile
@@ -346,7 +361,7 @@ internal class FakeSessions(private val store: FakeStore, private val events: Fa
 
     override suspend fun create(directory: String, agent: String?, model: ModelRef?): Result<Session> {
         delay(LATENCY)
-        val now = System.currentTimeMillis()
+        val now = nowMillis()
         val session = Session(
             id = "ses_$now", parentId = null, projectId = "p", title = "New session",
             directory = directory, agent = agent ?: "build", model = model ?: SampleData.haiku,
@@ -372,7 +387,7 @@ internal class FakeSessions(private val store: FakeStore, private val events: Fa
 
     override suspend fun setArchived(sessionId: String, archived: Boolean): Result<Unit> {
         delay(LATENCY)
-        val now = System.currentTimeMillis()
+        val now = nowMillis()
         store.sessions.value = store.sessions.value.map {
             if (it.id == sessionId) it.copy(archivedAt = if (archived) now else null) else it
         }
@@ -383,7 +398,7 @@ internal class FakeSessions(private val store: FakeStore, private val events: Fa
         delay(LATENCY)
         val original = store.sessions.value.firstOrNull { it.id == sessionId }
             ?: return Result.failure(OpenCodeError.NotFound("session"))
-        val now = System.currentTimeMillis()
+        val now = nowMillis()
         val fork = original.copy(id = "ses_$now", title = "${original.title} (fork #1)", createdAt = now, updatedAt = now)
         val history = store.transcripts[sessionId].orEmpty()
         store.sessions.value = listOf(fork) + store.sessions.value
@@ -404,12 +419,12 @@ internal class FakeSessions(private val store: FakeStore, private val events: Fa
 
     override suspend fun usage(from: Long, to: Long, timeZone: String): Result<UsageStats> {
         delay(LATENCY)
-        val zone = ZoneId.of(timeZone)
-        val first = Instant.ofEpochMilli(from).atZone(zone).toLocalDate()
-        val last = Instant.ofEpochMilli(to).atZone(zone).toLocalDate()
+        val zone = TimeZone.of(timeZone)
+        val first = Instant.fromEpochMilliseconds(from).toLocalDateTime(zone).date
+        val last = Instant.fromEpochMilliseconds(to).toLocalDateTime(zone).date
         // Counted back from today, so today always has activity.
         val pattern = longArrayOf(184, 47, 158, 312, 96, 241, 0, 205, 266, 131)
-        val days = generateSequence(first) { it.plusDays(1) }.takeWhile { !it.isAfter(last) }.toList()
+        val days = generateSequence(first) { it.plus(1, DateTimeUnit.DAY) }.takeWhile { it <= last }.toList()
         val activity = days.mapIndexed { i, day -> DailyActivity(day.toString(), pattern[(days.size - 1 - i) % pattern.size]) }
         val steps = activity.sumOf { it.steps }
         fun tokens(share: Double) = TokenUsage(
@@ -456,7 +471,7 @@ internal class FakeChat(private val store: FakeStore, private val events: FakeEv
         attachments: List<PromptAttachment>,
     ): Result<Unit> {
         delay(150)
-        val now = System.currentTimeMillis()
+        val now = nowMillis()
         if (delivery == PromptDelivery.Queue && sessionId in store.running) {
             store.inbox[sessionId] = store.inbox[sessionId].orEmpty() + QueuedPrompt("in_$now", text, delivery, now)
             events.emit(ServerEvent.InboxEnqueued(sessionId, "in_$now", text, now))
@@ -469,7 +484,7 @@ internal class FakeChat(private val store: FakeStore, private val events: FakeEv
     }
 
     private suspend fun simulateReply(sessionId: String, prompt: String) {
-        val id = "a_${System.currentTimeMillis()}"
+        val id = "a_${nowMillis()}"
         val session = store.sessions.value.firstOrNull { it.id == sessionId }
         val agent = session?.agent ?: "build"
         val model = session?.model ?: SampleData.haiku
@@ -480,18 +495,18 @@ internal class FakeChat(private val store: FakeStore, private val events: FakeEv
         }
         store.running += sessionId
         events.emit(ServerEvent.ExecutionStarted(sessionId))
-        val start = System.currentTimeMillis()
+        val start = nowMillis()
         send(ServerEvent.StepStarted(sessionId, id, agent, model, start))
         send(ServerEvent.ReasoningStarted(sessionId, id, 0, start))
         "Let me look at the project before answering.".chunked(6).forEach {
             delay(60)
             send(ServerEvent.ReasoningDelta(sessionId, id, 0, it))
         }
-        send(ServerEvent.ReasoningEnded(sessionId, id, 0, "", System.currentTimeMillis()))
-        send(ServerEvent.ToolInputStarted(sessionId, id, "c_$id", "read", System.currentTimeMillis()))
+        send(ServerEvent.ReasoningEnded(sessionId, id, 0, "", nowMillis()))
+        send(ServerEvent.ToolInputStarted(sessionId, id, "c_$id", "read", nowMillis()))
         send(ServerEvent.ToolCalled(sessionId, id, "c_$id", """{"filePath":"${session?.directory}/README.md"}"""))
         delay(700)
-        send(ServerEvent.ToolSucceeded(sessionId, id, "c_$id", "1: # Project\n2: Sample readme", emptyMap(), System.currentTimeMillis()))
+        send(ServerEvent.ToolSucceeded(sessionId, id, "c_$id", "1: # Project\n2: Sample readme", emptyMap(), nowMillis()))
         val answer = "You asked: **${prompt.take(60)}**.\n\nThis is the demo, so this reply is scripted and nothing left your phone. Connected to your OpenCode server, the agent would answer here while it reads and edits your project, with `inline code` and code blocks like this one:\n\n```kotlin\nfun main() = println(\"hello\")\n```\n\nTo try it for real, tap **Exit demo** and connect your server."
         send(ServerEvent.TextStarted(sessionId, id, 1))
         answer.chunked(8).forEach {
@@ -499,7 +514,7 @@ internal class FakeChat(private val store: FakeStore, private val events: FakeEv
             send(ServerEvent.TextDelta(sessionId, id, 1, it))
         }
         send(ServerEvent.TextEnded(sessionId, id, 1, answer))
-        val end = System.currentTimeMillis()
+        val end = nowMillis()
         send(ServerEvent.StepEnded(sessionId, id, "stop", 0.0042, TokenUsage(input = 1200, output = 180), end))
         val final = emitted.fold(store.transcripts[sessionId].orEmpty()) { acc, e -> TranscriptReducer.reduce(acc, e) }
         store.transcripts[sessionId] = final
@@ -525,7 +540,7 @@ internal class FakeChat(private val store: FakeStore, private val events: FakeEv
 
     override suspend fun shell(sessionId: String, command: String): Result<Unit> {
         delay(600)
-        val now = System.currentTimeMillis()
+        val now = nowMillis()
         val output = FakeSamples.shellOutput(command)
         store.transcripts[sessionId] = store.transcripts[sessionId].orEmpty() +
             Message.Shell("sh_$now", now, command, "completed", output, "0")

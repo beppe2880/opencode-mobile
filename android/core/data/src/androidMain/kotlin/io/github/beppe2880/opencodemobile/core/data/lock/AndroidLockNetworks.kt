@@ -12,7 +12,7 @@ import kotlinx.coroutines.withContext
 import java.net.Inet4Address
 
 /** Wi-Fi and Ethernet networks from [ConnectivityManager]; the Wi-Fi name needs the location permission. */
-internal class AndroidLocalNetworks(private val context: Context) : LocalNetworks {
+internal class AndroidLockNetworks(private val context: Context) : LockNetworks {
 
     private val connectivity = context.getSystemService(ConnectivityManager::class.java)
 
