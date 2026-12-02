@@ -147,7 +147,6 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_se
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_search_result
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_server_actions
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_server_version
-import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_servers
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_style_list
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_style_preview
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_switch
@@ -169,8 +168,6 @@ fun SettingsScreen(
     preview: AreaPreviewContent,
     modifier: Modifier = Modifier,
     showNotifications: Boolean = notificationsSupported,
-    /** The offline demo: one demo entry instead of the saved servers. */
-    demo: Boolean = false,
     /** Opens the offline demo to change settings on its real screens; null where there is none (iOS, the demo itself). */
     onOpenLiveDemo: (() -> Unit)? = null,
     /** Whether this device folds or can give the app a wide window: phones have no large screen options. */
@@ -185,7 +182,7 @@ fun SettingsScreen(
         // The large screen options only do something where the app can show the chat beside the list.
         val wideWindow = isWideWindow()
         val home: @Composable (selected: SettingsArea?, onBack: () -> Unit, homeModifier: Modifier) -> Unit = { selected, onBack, homeModifier ->
-            SettingsHome(state, onEvent, preview, areas, screen, demo, onOpenLiveDemo, homeState, selected, onBack, homeModifier)
+            SettingsHome(state, onEvent, preview, areas, screen, onOpenLiveDemo, homeState, selected, onBack, homeModifier)
         }
         if (list && wide) {
             // Categories on the left, the open one (or the first) on the right; Back leaves Settings.
@@ -194,30 +191,19 @@ fun SettingsScreen(
             Row(Modifier.fillMaxSize()) {
                 home(shown, { onEvent(SettingsEvent.Leave) }, Modifier.width(paneWidth).fillMaxHeight())
                 VerticalDivider(color = OcTheme.colors.borderBase)
-                CategoryScreen(shown, state, onEvent, showBack = false, wide = wideWindow, screen = screen, demo = demo, modifier = Modifier.weight(1f))
+                CategoryScreen(shown, state, onEvent, showBack = false, wide = wideWindow, screen = screen, modifier = Modifier.weight(1f))
             }
         } else {
             OcBackHandler(enabled = state.area != null) { onEvent(SettingsEvent.CloseArea) }
             AnimatedContent(targetState = state.area, label = "settings_area") { area ->
                 when {
                     area == null -> home(null, { onEvent(SettingsEvent.Back) }, Modifier)
-                    // Servers and about have no preview: both styles show their page.
+                    // Categories without a preview go straight to their page.
                     !list && SettingsPart.of(area).isNotEmpty() -> AreaScreen(state, onEvent, preview, screen)
-                    else -> CategoryScreen(area, state, onEvent, showBack = true, wide = wideWindow, screen = screen, demo = demo)
+                    else -> CategoryScreen(area, state, onEvent, showBack = true, wide = wideWindow, screen = screen)
                 }
             }
         }
-    }
-    state.renaming?.let { server ->
-        OcTextInputDialog(
-            title = stringResource(Res.string.settings_rename_title),
-            initialValue = server.name,
-            confirmLabel = stringResource(Res.string.settings_save),
-            label = stringResource(Res.string.settings_rename_label),
-            onConfirm = { onEvent(SettingsEvent.ConfirmRename(it)) },
-            onDismiss = { onEvent(SettingsEvent.DismissDialog) },
-            testTagPrefix = "settings_rename",
-        )
     }
     if (state.resetting) {
         OcConfirmDialog(
@@ -228,6 +214,21 @@ fun SettingsScreen(
             onConfirm = { onEvent(SettingsEvent.ConfirmReset) },
             onDismiss = { onEvent(SettingsEvent.DismissDialog) },
             testTagPrefix = "settings_reset",
+        )
+    }
+}
+
+@Composable
+internal fun ServerDialogs(state: SettingsState, onEvent: (SettingsEvent) -> Unit) {
+    state.renaming?.let { server ->
+        OcTextInputDialog(
+            title = stringResource(Res.string.settings_rename_title),
+            initialValue = server.name,
+            confirmLabel = stringResource(Res.string.settings_save),
+            label = stringResource(Res.string.settings_rename_label),
+            onConfirm = { onEvent(SettingsEvent.ConfirmRename(it)) },
+            onDismiss = { onEvent(SettingsEvent.DismissDialog) },
+            testTagPrefix = "settings_rename",
         )
     }
     state.removing?.let { server ->
@@ -260,7 +261,7 @@ internal fun isWideWindow(): Boolean = with(LocalDensity.current) { LocalWindowI
 /**
  * The first screen of Settings, in the style the user picked at its top, with a search for any
  * category or option under it: in the List style one row per category with its current values;
- * in the Preview style the categories with a live miniature of their preview, then servers,
+ * in the Preview style the categories with a live miniature of their preview, then
  * usage, reset and versions. Both offer the live demo where there is one.
  */
 @Composable
@@ -270,7 +271,6 @@ private fun SettingsHome(
     preview: AreaPreviewContent,
     areas: List<SettingsArea>,
     screen: ScreenCapabilities,
-    demo: Boolean,
     onOpenLiveDemo: (() -> Unit)?,
     listState: LazyListState,
     /** The category open beside the list on wide windows. */
@@ -339,7 +339,7 @@ private fun SettingsHome(
                     return@LazyColumn
                 }
                 if (list) {
-                    categoryRows(areas, state, onEvent, demo, selected)
+                    categoryRows(areas, state, onEvent, selected)
                     return@LazyColumn
                 }
                 item(key = "areas_title") { SectionTitle(stringResource(Res.string.settings_areas)) }
@@ -351,7 +351,6 @@ private fun SettingsHome(
                         }
                     }
                 }
-                item(key = "servers") { ServersSection(state, onEvent, demo) }
                 if (state.activeServerId != null) item(key = "usage") { UsageSection(onEvent) }
                 item(key = "reset") { ResetSection(onEvent) }
                 item(key = "about") { AboutSection(state, onEvent, showUpdateNotice = false) }
@@ -521,9 +520,9 @@ internal fun Section(title: String?, content: @Composable () -> Unit) {
 }
 
 @Composable
-internal fun ServersSection(state: SettingsState, onEvent: (SettingsEvent) -> Unit, demo: Boolean, titled: Boolean = true) {
+internal fun ServersSection(state: SettingsState, onEvent: (SettingsEvent) -> Unit, demo: Boolean) {
     val c = OcTheme.colors
-    Section(if (titled) stringResource(Res.string.settings_servers) else null) {
+    Section(null) {
         OcCard {
             if (demo) {
                 OcListRow(

@@ -95,40 +95,37 @@ import io.github.beppe2880.opencodemobile.core.ui.resources.Res as UiRes
  * category with its options in groups, the dependent ones nested under the option they need.
  */
 
-/** The categories as rows of the first page, in three cards: servers (with usage under them), the app, then updates and about. */
+/** The categories as rows of the first page, followed by usage when connected, updates and about. */
 internal fun LazyListScope.categoryRows(
     areas: List<SettingsArea>,
     state: SettingsState,
     onEvent: (SettingsEvent) -> Unit,
-    demo: Boolean,
     /** The category shown beside the list on wide windows. */
     selected: SettingsArea?,
 ) {
     val cards = listOf(
-        areas.filter { it == SettingsArea.Servers },
-        areas.filter { it != SettingsArea.Servers && it != SettingsArea.Updates && it != SettingsArea.About },
+        areas.filter { it != SettingsArea.Updates && it != SettingsArea.About },
         areas.filter { it == SettingsArea.Updates || it == SettingsArea.About },
-    ).filter { it.isNotEmpty() }
+    )
     cards.forEachIndexed { i, card ->
         item(key = "categories_$i") {
             OcCard(Modifier.padding(bottom = OcSpacing.sm)) {
                 card.forEachIndexed { j, area ->
                     if (j > 0) OcDivider()
-                    CategoryRow(area, state, onEvent, demo, selected = area == selected)
+                    CategoryRow(area, state, onEvent, selected = area == selected)
                 }
             }
         }
-        // Usage stays on the first page, right under the servers, as before the categories.
-        if (card.first() == SettingsArea.Servers && state.activeServerId != null) {
+        if (i == 0 && state.activeServerId != null) {
             item(key = "usage") { UsageSection(onEvent) }
         }
     }
 }
 
 @Composable
-private fun CategoryRow(area: SettingsArea, state: SettingsState, onEvent: (SettingsEvent) -> Unit, demo: Boolean, selected: Boolean) {
+private fun CategoryRow(area: SettingsArea, state: SettingsState, onEvent: (SettingsEvent) -> Unit, selected: Boolean) {
     val c = OcTheme.colors
-    val values = summary(area, state, demo).map { it.text() }
+    val values = summary(area, state).map { it.text() }
     OcListRow(
         title = area.label(),
         subtitle = values.joinToString(" · ").ifEmpty { stringResource(area.description) },
@@ -181,7 +178,7 @@ internal fun CategoryScreen(
     showBack: Boolean,
     wide: Boolean,
     screen: ScreenCapabilities,
-    demo: Boolean,
+    demo: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val c = OcTheme.colors
@@ -219,7 +216,7 @@ internal fun CategoryScreen(
                     .testTag("category_${area.name.lowercase()}"),
             ) {
                 when (area) {
-                    SettingsArea.Servers -> ServersSection(state, onEvent, demo, titled = false)
+                    SettingsArea.Servers -> ServersSection(state, onEvent, demo)
                     SettingsArea.About -> {
                         AboutSection(state, onEvent, showUpdateNotice = false)
                         ResetSection(onEvent)

@@ -244,6 +244,7 @@ fun SettingOption.depthIn(group: OptionGroup): Int = generateSequence(parent) { 
 fun visibleAreas(notifications: Boolean, screen: ScreenCapabilities, sharing: Boolean = shareTargetSupported): List<SettingsArea> =
     SettingsArea.entries.filter { area ->
         when (area) {
+            SettingsArea.Servers -> false
             SettingsArea.Notifications -> notifications
             SettingsArea.Sharing -> sharing
             SettingsArea.LargeScreens -> screen.largeScreen

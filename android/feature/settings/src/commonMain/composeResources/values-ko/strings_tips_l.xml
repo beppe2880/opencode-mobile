@@ -7,4 +7,7 @@
     <string name="tips_l_tunnel_routes_mobile">모바일 데이터</string>
     <string name="tips_l_tunnel_routes_connected">연결됨 · %1$s</string>
     <string name="tips_l_tunnel_routes_reconnecting">다시 연결 중…</string>
+    <string name="tips_l_servers_title">세션에서 서버 관리</string>
+    <string name="tips_l_servers_body">세션 화면 상단의 서버 이름을 탭하면 저장된 서버로 전환하거나 서버를 관리하고 새 서버를 추가할 수 있습니다.</string>
+    <string name="tips_l_servers_demo">서버 이름을 탭해 서버 화면을 열고 활성 서버를 Desktop에서 Laptop으로 바꿉니다.</string>
 </resources>

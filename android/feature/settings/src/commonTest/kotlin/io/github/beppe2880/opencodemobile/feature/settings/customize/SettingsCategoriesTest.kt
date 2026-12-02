@@ -184,10 +184,10 @@ class SettingsCategoriesTest {
 
     @Test
     fun platformsListOnlyTheirCategories() {
-        assertEquals(SettingsArea.entries, visibleAreas(notifications = true, ScreenCapabilities.Foldable, sharing = true))
+        assertEquals(SettingsArea.entries - SettingsArea.Servers, visibleAreas(notifications = true, ScreenCapabilities.Foldable, sharing = true))
         val ios = visibleAreas(notifications = false, ScreenCapabilities.Phone, sharing = false)
         assertFalse(SettingsArea.Sharing in ios || SettingsArea.Notifications in ios || SettingsArea.LargeScreens in ios)
-        assertEquals(SettingsArea.Servers, ios.first())
+        assertEquals(SettingsArea.Appearance, ios.first())
         assertEquals(SettingsArea.About, ios.last())
     }
 

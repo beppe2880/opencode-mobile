@@ -9,4 +9,7 @@
     <!-- %1$s is how the server is reached: settings_route_local or settings_route_remote. -->
     <string name="tips_l_tunnel_routes_connected">Connected · %1$s</string>
     <string name="tips_l_tunnel_routes_reconnecting">Reconnecting…</string>
+    <string name="tips_l_servers_title">Servers in Sessions</string>
+    <string name="tips_l_servers_body">Tap the server name at the top of Sessions to switch between saved servers, manage them, or add another one.</string>
+    <string name="tips_l_servers_demo">The server name opens the Servers page, where Laptop replaces Desktop as the active server.</string>
 </resources>
