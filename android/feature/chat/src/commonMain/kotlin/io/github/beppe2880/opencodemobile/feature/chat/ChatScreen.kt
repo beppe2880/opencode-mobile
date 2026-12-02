@@ -65,6 +65,9 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.selios.reend.components.field.ReEndLedger
+import com.selios.reend.components.field.ReEndLedgerEntry
+import com.selios.reend.components.field.ReEndReadingPage
 import com.selios.reend.foundation.theme.ReEndTheme
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderStyle
 import io.github.beppe2880.opencodemobile.core.domain.ChatSwipe
@@ -188,53 +191,67 @@ fun ChatScreen(
             )
         },
     ) { padding ->
-        Column(
-            modifier = Modifier
+        // 详情 en hoja de lectura: el transcript vive en la hoja; en pantallas anchas el
+        // margen derecho muestra la telemetría real de la sesión (ledger). En medianas no
+        // se apila bajo el sheet: el composer queda al pie.
+        androidx.compose.foundation.layout.BoxWithConstraints(
+            Modifier
                 .fillMaxSize()
                 .padding(padding)
                 .consumeWindowInsets(padding)
                 .imePadding(),
-            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            // Keyed so a chat replaced in place (list + detail) starts without a leftover drag.
-            key(state.sessionId) {
-                SessionSwipe(
-                    previous = state.previousSession,
-                    next = state.nextSession,
-                    // Without a drawer here the drawer swipe does nothing.
-                    mode = if (drawerSwipe && sessionDrawer != null) ChatSwipe.SessionDrawer else state.swipe,
-                    drawer = sessionDrawer,
-                    onSwitch = { onEvent(ChatEvent.SwitchSession(it)) },
-                    modifier = Modifier.weight(1f).fillMaxWidth(),
-                    sensitivity = state.swipeSensitivity,
+            val wide = maxWidth >= 1100.dp
+            ReEndReadingPage(
+                modifier = Modifier.fillMaxSize(),
+                margin = if (wide) ({ ChatMarginLedger(state) }) else null,
+                sheet = {
+                Column(
+                    modifier = Modifier.fillMaxSize(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    when {
-                        state.loading -> TranscriptSkeleton()
-                        state.error != null -> OcErrorState(
-                            title = stringResource(Res.string.chat_error_title),
-                            message = state.error.resolve(),
-                            onRetry = { onEvent(ChatEvent.Retry) },
-                            retryTestTag = "chat_retry_button",
-                            modifier = Modifier.align(Alignment.Center),
-                        )
-                        state.items.isEmpty() -> OcEmptyState(
-                            icon = Icons.Outlined.ChatBubbleOutline,
-                            title = stringResource(Res.string.chat_empty_title),
-                            message = stringResource(Res.string.chat_empty_message, state.directory.ifEmpty { "~" }),
-                            modifier = Modifier.align(Alignment.Center),
-                        )
-                        else -> Transcript(state, onEvent, onCopy, listState, markdownCache)
+                    // Keyed so a chat replaced in place (list + detail) starts without a leftover drag.
+                    key(state.sessionId) {
+                        SessionSwipe(
+                            previous = state.previousSession,
+                            next = state.nextSession,
+                            // Without a drawer here the drawer swipe does nothing.
+                            mode = if (drawerSwipe && sessionDrawer != null) ChatSwipe.SessionDrawer else state.swipe,
+                            drawer = sessionDrawer,
+                            onSwitch = { onEvent(ChatEvent.SwitchSession(it)) },
+                            modifier = Modifier.weight(1f).fillMaxWidth(),
+                            sensitivity = state.swipeSensitivity,
+                        ) {
+                            when {
+                                state.loading -> TranscriptSkeleton()
+                                state.error != null -> OcErrorState(
+                                    title = stringResource(Res.string.chat_error_title),
+                                    message = state.error.resolve(),
+                                    onRetry = { onEvent(ChatEvent.Retry) },
+                                    retryTestTag = "chat_retry_button",
+                                    modifier = Modifier.align(Alignment.Center),
+                                )
+                                state.items.isEmpty() -> OcEmptyState(
+                                    icon = Icons.Outlined.ChatBubbleOutline,
+                                    title = stringResource(Res.string.chat_empty_title),
+                                    message = stringResource(Res.string.chat_empty_message, state.directory.ifEmpty { "~" }),
+                                    modifier = Modifier.align(Alignment.Center),
+                                )
+                                else -> Transcript(state, onEvent, onCopy, listState, markdownCache)
+                            }
+                        }
+                    }
+                    Box(
+                        Modifier.fillMaxWidth()
+                            .onSizeChanged { bottomBarHeight = it.height }
+                            .onGloballyPositioned { bottomAreaTop = it.positionInWindow().y },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        BottomArea(state, onEvent, onAttachPhoto, onAttachFile, voice, onDictate, onVoice, onHoldVoice)
                     }
                 }
-            }
-            Box(
-                Modifier.fillMaxWidth()
-                    .onSizeChanged { bottomBarHeight = it.height }
-                    .onGloballyPositioned { bottomAreaTop = it.positionInWindow().y },
-                contentAlignment = Alignment.Center,
-            ) {
-                BottomArea(state, onEvent, onAttachPhoto, onAttachFile, voice, onDictate, onVoice, onHoldVoice)
-            }
+            },
+            )
         }
     }
     if (state.modelSheetOpen) {
@@ -618,5 +635,26 @@ private fun ChatScreenPreview() {
 private fun ChatScreenRunningPreview() {
     OcTheme(darkTheme = androidx.compose.foundation.isSystemInDarkTheme()) {
         ChatScreen(state = previewState(running = true), onEvent = {}, onCopy = {})
+    }
+}
+
+/** Margen de lectura: telemetría real de la sesión; se oculta si no hay datos. */
+@Composable
+private fun ChatMarginLedger(state: ChatState) {
+    val context = state.context
+    val workCount = state.work.agents.size + state.work.commands.size
+    val entries = buildList {
+        if (context != null) {
+            context.percent?.let {
+                add(ReEndLedgerEntry("Context", "$it %", attention = it >= 90))
+            }
+            add(ReEndLedgerEntry("Tokens", context.tokens.toString()))
+        }
+        state.modelLabel?.let { add(ReEndLedgerEntry("Model", it.name)) }
+        if (state.directory.isNotBlank()) add(ReEndLedgerEntry("Directory", state.directory.substringAfterLast('/')))
+        if (workCount > 0) add(ReEndLedgerEntry("Running", workCount.toString()))
+    }
+    if (entries.isNotEmpty()) {
+        ReEndLedger("Session", entries)
     }
 }
