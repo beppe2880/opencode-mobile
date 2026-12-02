@@ -6,6 +6,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -63,6 +64,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.selios.reend.components.field.ReEndEyebrow
 import com.selios.reend.components.field.ReEndSegmentedProgress
+import com.selios.reend.components.field.ReEndTriStrip
 import com.selios.reend.foundation.theme.ReEndTheme
 import com.selios.reend.foundation.theme.reEndHatch
 import io.github.beppe2880.opencodemobile.core.domain.FileContent
@@ -112,88 +114,101 @@ fun FileViewerScreen(
         contentWindowInsets = WindowInsets(0),
         topBar = {
             val path = state.displayPath.takeIf { it != state.name }
-            OcTopBar(
-                title = state.name,
-                subtitleContent = if (path == null) {
-                    null
-                } else {
-                    {
-                        // Field-row grammar under the title; the path itself stays monospace.
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            ReEndEyebrow("PATH")
-                            Text(
-                                text = path,
-                                style = OcTheme.mono.codeSmall,
-                                color = c.textMuted,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f),
+            // Consola Ice: tira tricolor bajo la barra, como en Chat y Sessions.
+            Column {
+                OcTopBar(
+                    title = state.name,
+                    subtitleContent = if (path == null) {
+                        null
+                    } else {
+                        {
+                            // Field-row grammar under the title; the path itself stays monospace.
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                ReEndEyebrow("PATH")
+                                Text(
+                                    text = path,
+                                    style = OcTheme.mono.codeSmall,
+                                    color = c.textMuted,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f, fill = false),
+                                )
+                                (content as? FileContent.Text)?.text?.takeIf { it.isNotEmpty() }?.let { text ->
+                                    ReEndEyebrow("LINES")
+                                    Text(
+                                        text = (text.count { it == '\n' } + 1).toString(),
+                                        style = OcTheme.mono.codeSmall,
+                                        color = c.textMuted,
+                                        maxLines = 1,
+                                    )
+                                }
+                            }
+                        }
+                    },
+                    leading = {
+                        OcIconButton(
+                            icon = Icons.AutoMirrored.Outlined.ArrowBack,
+                            contentDescription = stringResource(UiRes.string.oc_back),
+                            onClick = { onEvent(FileViewerEvent.Back) },
+                            modifier = Modifier.testTag("file_back_button"),
+                        )
+                    },
+                    titleAccessory = { if (state.loading && content != null) OcSpinner(Modifier.testTag("file_reloading")) },
+                    actions = {
+                        if (content is FileContent.Text && content.text.isNotEmpty()) {
+                            val wrapLabel = stringResource(Res.string.file_wrap_lines)
+                            val stateLabel = stringResource(if (state.wrap) Res.string.file_wrap_on else Res.string.file_wrap_off)
+                            OcIconButton(
+                                icon = Icons.AutoMirrored.Outlined.WrapText,
+                                contentDescription = wrapLabel,
+                                onClick = { onEvent(FileViewerEvent.ToggleWrap) },
+                                tint = if (state.wrap) c.textAccent else c.iconBase,
+                                modifier = Modifier
+                                    .semantics {
+                                        role = Role.Switch
+                                        stateDescription = stateLabel
+                                    }
+                                    .testTag("file_wrap_button"),
+                            )
+                            OcIconButton(
+                                icon = Icons.Outlined.ContentCopy,
+                                contentDescription = stringResource(Res.string.file_copy),
+                                onClick = { onCopy(content.text) },
+                                modifier = Modifier.testTag("file_copy_button"),
+                            )
+                            OcIconButton(
+                                icon = Icons.Outlined.Edit,
+                                contentDescription = stringResource(Res.string.file_edit),
+                                onClick = { onEvent(FileViewerEvent.Edit) },
+                                modifier = Modifier.testTag("file_edit_button"),
                             )
                         }
-                    }
-                },
-                leading = {
-                    OcIconButton(
-                        icon = Icons.AutoMirrored.Outlined.ArrowBack,
-                        contentDescription = stringResource(UiRes.string.oc_back),
-                        onClick = { onEvent(FileViewerEvent.Back) },
-                        modifier = Modifier.testTag("file_back_button"),
-                    )
-                },
-                titleAccessory = { if (state.loading && content != null) OcSpinner(Modifier.testTag("file_reloading")) },
-                actions = {
-                    if (content is FileContent.Text && content.text.isNotEmpty()) {
-                        val wrapLabel = stringResource(Res.string.file_wrap_lines)
-                        val stateLabel = stringResource(if (state.wrap) Res.string.file_wrap_on else Res.string.file_wrap_off)
+                        if (state.editing) {
+                            OcIconButton(
+                                icon = Icons.Outlined.Close,
+                                contentDescription = stringResource(Res.string.file_cancel_edit),
+                                onClick = { onEvent(FileViewerEvent.CancelEdit) },
+                                modifier = Modifier.testTag("file_cancel_edit_button"),
+                            )
+                            OcIconButton(
+                                icon = Icons.Outlined.Check,
+                                contentDescription = stringResource(Res.string.file_save),
+                                onClick = { onEvent(FileViewerEvent.Save) },
+                                enabled = !state.saving,
+                                modifier = Modifier.testTag("file_save_button"),
+                            )
+                        }
                         OcIconButton(
-                            icon = Icons.AutoMirrored.Outlined.WrapText,
-                            contentDescription = wrapLabel,
-                            onClick = { onEvent(FileViewerEvent.ToggleWrap) },
-                            tint = if (state.wrap) c.textAccent else c.iconBase,
-                            modifier = Modifier
-                                .semantics {
-                                    role = Role.Switch
-                                    stateDescription = stateLabel
-                                }
-                                .testTag("file_wrap_button"),
+                            icon = Icons.Outlined.Refresh,
+                            contentDescription = stringResource(Res.string.file_reload),
+                            onClick = { onEvent(FileViewerEvent.Reload) },
+                            enabled = !state.loading,
+                            modifier = Modifier.testTag("file_reload_button"),
                         )
-                        OcIconButton(
-                            icon = Icons.Outlined.ContentCopy,
-                            contentDescription = stringResource(Res.string.file_copy),
-                            onClick = { onCopy(content.text) },
-                            modifier = Modifier.testTag("file_copy_button"),
-                        )
-                        OcIconButton(
-                            icon = Icons.Outlined.Edit,
-                            contentDescription = stringResource(Res.string.file_edit),
-                            onClick = { onEvent(FileViewerEvent.Edit) },
-                            modifier = Modifier.testTag("file_edit_button"),
-                        )
-                    }
-                    if (state.editing) {
-                        OcIconButton(
-                            icon = Icons.Outlined.Close,
-                            contentDescription = stringResource(Res.string.file_cancel_edit),
-                            onClick = { onEvent(FileViewerEvent.CancelEdit) },
-                            modifier = Modifier.testTag("file_cancel_edit_button"),
-                        )
-                        OcIconButton(
-                            icon = Icons.Outlined.Check,
-                            contentDescription = stringResource(Res.string.file_save),
-                            onClick = { onEvent(FileViewerEvent.Save) },
-                            enabled = !state.saving,
-                            modifier = Modifier.testTag("file_save_button"),
-                        )
-                    }
-                    OcIconButton(
-                        icon = Icons.Outlined.Refresh,
-                        contentDescription = stringResource(Res.string.file_reload),
-                        onClick = { onEvent(FileViewerEvent.Reload) },
-                        enabled = !state.loading,
-                        modifier = Modifier.testTag("file_reload_button"),
-                    )
-                },
-            )
+                    },
+                )
+                ReEndTriStrip()
+            }
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { padding ->

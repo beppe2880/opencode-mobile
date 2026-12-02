@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
@@ -19,6 +19,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -30,6 +31,7 @@ import io.github.beppe2880.opencodemobile.core.ui.components.OcBadge
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButtonVariant
 import io.github.beppe2880.opencodemobile.core.ui.components.OcIconButton
+import io.github.beppe2880.opencodemobile.core.ui.components.OcLedgerTag
 import io.github.beppe2880.opencodemobile.core.ui.components.OcListRow
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSearchField
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSectionHeader
@@ -70,6 +72,10 @@ internal fun providerGroups(integrations: List<KeyIntegration>, query: String): 
 internal fun ProviderPicker(state: ProviderConnectionState, onEvent: (ProviderConnectionEvent) -> Unit, onClose: () -> Unit) {
     val c = OcTheme.colors
     val groups = providerGroups(state.integrations, state.query)
+    val ledgerNumbers = remember(groups) {
+        var n = 0
+        buildMap<String, Int> { groups.values.forEach { list -> list.forEach { put(it.id, ++n) } } }
+    }
     val listState = rememberLazyListState()
     LaunchedEffect(state.query) { listState.scrollToItem(0) }
 
@@ -126,12 +132,17 @@ internal fun ProviderPicker(state: ProviderConnectionState, onEvent: (ProviderCo
                         Modifier.testTag("provider_group_${group.name.lowercase()}").semantics { heading() },
                     )
                 }
-                items(providers, key = { it.id }) { provider ->
+                itemsIndexed(providers, key = { _, it -> it.id }) { _, provider ->
                     OcListRow(
                         title = provider.name,
                         onClick = { onEvent(ProviderConnectionEvent.Select(provider.id)) },
                         modifier = Modifier.testTag("provider_select_${provider.id}"),
-                        leading = { ProviderListMark(provider.id) },
+                        leading = {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm)) {
+                                OcLedgerTag(number = ledgerNumbers[provider.id] ?: 0, current = provider.connected)
+                                ProviderListMark(provider.id)
+                            }
+                        },
                         trailing = {
                             if (provider.connected) OcBadge(stringResource(Res.string.chat_providers_status_connected), c.success)
                         },

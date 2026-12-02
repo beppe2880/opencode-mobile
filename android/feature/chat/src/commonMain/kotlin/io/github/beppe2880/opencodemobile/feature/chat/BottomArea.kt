@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Send
@@ -60,6 +61,7 @@ import io.github.beppe2880.opencodemobile.core.ui.components.OcButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButtonVariant
 import io.github.beppe2880.opencodemobile.core.ui.components.OcCard
 import io.github.beppe2880.opencodemobile.core.ui.components.OcIconButton
+import io.github.beppe2880.opencodemobile.core.ui.components.OcLedgerTag
 import io.github.beppe2880.opencodemobile.core.ui.components.editable
 import io.github.beppe2880.opencodemobile.core.ui.text.formatCost
 import io.github.beppe2880.opencodemobile.core.ui.text.formatTokenTotal
@@ -265,14 +267,16 @@ private fun QueuedPrompts(queued: List<QueuedPrompt>, onEvent: (ChatEvent) -> Un
             )
         }
         LazyColumn(Modifier.heightIn(max = 200.dp)) {
-            items(queued, key = { it.id }) { prompt ->
+            itemsIndexed(queued, key = { _, it -> it.id }) { index, prompt ->
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(start = OcSpacing.md, end = OcSpacing.xxs)
                         .testTag("chat_queued_${prompt.id}"),
                     verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs),
                 ) {
+                    OcLedgerTag(number = index + 1)
                     Text(
                         prompt.text,
                         style = MaterialTheme.typography.bodySmall,
@@ -314,7 +318,7 @@ private fun SuggestionList(suggestions: List<Suggestion>, onPick: (Suggestion) -
     val c = OcTheme.colors
     OcCard(modifier = Modifier.fillMaxWidth().testTag("chat_suggestions"), shape = RoundedCornerShape(OcRadius.lg)) {
         LazyColumn(Modifier.heightIn(max = 220.dp)) {
-            items(suggestions, key = { it.key }) { suggestion ->
+            itemsIndexed(suggestions, key = { _, it -> it.key }) { index, suggestion ->
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -325,6 +329,7 @@ private fun SuggestionList(suggestions: List<Suggestion>, onPick: (Suggestion) -
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm),
                 ) {
+                    OcLedgerTag(number = index + 1)
                     when (suggestion) {
                         is Suggestion.File -> {
                             Icon(Icons.Outlined.Description, null, tint = c.iconMuted, modifier = Modifier.size(16.dp))

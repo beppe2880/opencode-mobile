@@ -391,6 +391,7 @@ fun SessionsScreen(
                                     headerTop()
                                     val total = state.groups.sumOf { it.sessions.size }
                                     if (total > 0) SessionCountField(total)
+                                    SessionsLiveCounts(state)
                                     ReEndSearchField(
                                         value = state.query,
                                         onValueChange = { if (!state.selectionMode) onEvent(SessionsEvent.QueryChanged(it)) },
@@ -581,6 +582,28 @@ private fun SessionCountField(total: Int) {
         )
     } else {
         ReEndFieldRow(listOf(stringResource(Res.string.sessions_total_count, total)))
+    }
+}
+
+/**
+ * Consola Ice: cinta viva bajo el conteo — no leídas, fijadas y en ejecución,
+ * solo cuando hay algo que mirar. Números reales del estado.
+ */
+@Composable
+private fun SessionsLiveCounts(state: SessionsState) {
+    val fields = buildList {
+        if (state.unreadSessions != UnreadSessions.Off && state.unreadShown.isNotEmpty()) {
+            add(stringResource(Res.string.sessions_unread_count, state.unreadShown.size))
+        }
+        if (state.pinned.isNotEmpty()) {
+            add(stringResource(Res.string.sessions_hud_pinned, state.pinned.size))
+        }
+        if (state.running.isNotEmpty()) {
+            add(stringResource(Res.string.sessions_hud_running, state.running.size))
+        }
+    }
+    if (fields.isNotEmpty()) {
+        ReEndFieldRow(fields, modifier = Modifier.fillMaxWidth().testTag("sessions_telemetry"))
     }
 }
 

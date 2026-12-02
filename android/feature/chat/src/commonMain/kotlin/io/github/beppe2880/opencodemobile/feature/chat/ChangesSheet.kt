@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ExpandLess
@@ -40,6 +41,7 @@ import io.github.beppe2880.opencodemobile.core.ui.components.OcBottomSheet
 import io.github.beppe2880.opencodemobile.core.ui.components.OcEmptyState
 import io.github.beppe2880.opencodemobile.core.ui.components.OcErrorState
 import io.github.beppe2880.opencodemobile.core.ui.components.OcIconButton
+import io.github.beppe2880.opencodemobile.core.ui.components.OcLedgerTag
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSegment
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSegmentedControl
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSkeleton
@@ -142,10 +144,11 @@ internal fun ChangesSheet(state: ChatState, panel: ChangesPanel, onEvent: (ChatE
                         modifier = Modifier.testTag("chat_changes_empty"),
                     )
                 }
-                else -> items(files, key = { "file:${it.path}" }) { file ->
+                else -> itemsIndexed(files, key = { _, it -> "file:${it.path}" }) { index, file ->
                     val expanded = state.isExpanded("changes:${file.path}", defaultExpanded = files.size <= EXPANDED_FILES)
                     ChangedFile(
                         file = file,
+                        number = index + 1,
                         directory = state.directory,
                         expanded = expanded,
                         full = state.isExpanded("changes-full:${file.path}"),
@@ -162,6 +165,7 @@ internal fun ChangesSheet(state: ChatState, panel: ChangesPanel, onEvent: (ChatE
 @Composable
 private fun ChangedFile(
     file: FileDiff,
+    number: Int,
     directory: String,
     expanded: Boolean,
     full: Boolean,
@@ -187,6 +191,7 @@ private fun ChangedFile(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs),
         ) {
+            OcLedgerTag(number = number)
             FileDiffHeader(file, directory, Modifier.weight(1f))
             if (file.status != "deleted") {
                 OcIconButton(

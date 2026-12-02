@@ -38,6 +38,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -115,6 +116,32 @@ fun OcBadge(text: String, colors: OcStateColors, modifier: Modifier = Modifier) 
             .background(colors.bg)
             .border(1.dp, colors.border, ReEndClipCornerShape(8.dp))
             .padding(horizontal = 8.dp, vertical = 2.dp),
+    )
+}
+
+/**
+ * Consola Ice: número de registro `No.001` para filas de listas (sheets, colas, grupos).
+ * Relleno ice = posición actual/seleccionado; chip quieto en otro caso.
+ */
+@Composable
+fun OcLedgerTag(number: Int, current: Boolean = false, modifier: Modifier = Modifier) {
+    val c = OcTheme.colors
+    Text(
+        text = "No." + number.toString().padStart(3, '0'),
+        style = androidx.compose.ui.text.TextStyle(
+            fontFamily = JetBrainsMono,
+            fontWeight = FontWeight.Medium,
+            fontSize = 10.sp,
+            letterSpacing = 0.08.em,
+            fontFeatureSettings = "tnum",
+        ),
+        color = if (current) c.onAccent else c.textMuted,
+        maxLines = 1,
+        modifier = modifier
+            .clip(ReEndClipCornerShape(6.dp))
+            .background(if (current) c.bgAccent else c.layer02)
+            .padding(horizontal = 8.dp, vertical = 2.dp)
+            .testTag("ledger_tag_$number"),
     )
 }
 

@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Extension
 import androidx.compose.material.icons.outlined.Refresh
@@ -28,6 +28,7 @@ import io.github.beppe2880.opencodemobile.core.ui.components.OcBottomSheet
 import io.github.beppe2880.opencodemobile.core.ui.components.OcEmptyState
 import io.github.beppe2880.opencodemobile.core.ui.components.OcErrorState
 import io.github.beppe2880.opencodemobile.core.ui.components.OcIconButton
+import io.github.beppe2880.opencodemobile.core.ui.components.OcLedgerTag
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSpinner
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
@@ -97,7 +98,7 @@ internal fun McpSheet(directory: String, panel: McpPanel, onEvent: (ChatEvent) -
                     )
                 }
             }
-            items(panel.servers.orEmpty(), key = { it.name }) { server ->
+            itemsIndexed(panel.servers.orEmpty(), key = { _, it -> it.name }) { index, server ->
                 val status = stringResource(
                     when (server.status) {
                         McpStatus.Connected -> Res.string.chat_mcps_connected
@@ -108,6 +109,7 @@ internal fun McpSheet(directory: String, panel: McpPanel, onEvent: (ChatEvent) -
                     },
                 )
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm)) {
+                    OcLedgerTag(number = index + 1, current = server.status == McpStatus.Connected)
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(OcSpacing.xxs)) {
                         Text(server.name, style = MaterialTheme.typography.bodyMedium, color = c.textBase)
                         Text(

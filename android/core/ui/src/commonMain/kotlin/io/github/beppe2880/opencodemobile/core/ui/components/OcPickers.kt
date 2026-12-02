@@ -150,6 +150,14 @@ fun OcModelPicker(
             modifier = Modifier.padding(horizontal = OcSpacing.lg, vertical = OcSpacing.sm).testTag("model_picker_search_field"),
         )
         val listState = rememberLazyListState()
+        val ledgerNumbers = remember(sections) {
+            var n = 0
+            buildMap<String, Int> {
+                sections.forEach { section ->
+                    section.models.forEach { model -> put("${section.key}-${model.ref.key}", ++n) }
+                }
+            }
+        }
         LazyColumn(state = listState, modifier = Modifier.fillMaxWidth().heightIn(max = 560.dp)) {
             if (sections.isEmpty()) {
                 item("empty") {
@@ -170,6 +178,7 @@ fun OcModelPicker(
                     ModelRow(
                         model = model,
                         selected = isSelected,
+                        number = ledgerNumbers["${section.key}-${model.ref.key}"] ?: 0,
                         variant = selected?.variant?.takeIf { isSelected },
                         mark = providerMark,
                         onClick = { onSelect(model.ref) },
@@ -217,6 +226,7 @@ private fun VariantRow(variants: List<String>, selected: String?, onSelect: (Str
 private fun ModelRow(
     model: ModelInfo,
     selected: Boolean,
+    number: Int,
     variant: String?,
     mark: (@Composable (providerId: String, providerName: String) -> Unit)?,
     onClick: () -> Unit,
@@ -233,6 +243,7 @@ private fun ModelRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(OcSpacing.md),
     ) {
+        OcLedgerTag(number = number, current = selected)
         if (mark != null) mark(model.providerId, model.providerName)
         Column(modifier = Modifier.weight(1f)) {
             if (mark == null) {
