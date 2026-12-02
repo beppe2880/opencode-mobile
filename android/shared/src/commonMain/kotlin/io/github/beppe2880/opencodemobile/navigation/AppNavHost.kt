@@ -85,6 +85,7 @@ import io.github.beppe2880.opencodemobile.feature.files.FileViewerRoute
 import io.github.beppe2880.opencodemobile.feature.sessions.SessionsRoute
 import io.github.beppe2880.opencodemobile.feature.settings.AppInfo
 import io.github.beppe2880.opencodemobile.feature.settings.SettingsRoute
+import io.github.beppe2880.opencodemobile.feature.settings.notice.RemoteAccessBannerRoute
 import io.github.beppe2880.opencodemobile.feature.settings.star.GitHubStarBannerRoute
 import io.github.beppe2880.opencodemobile.feature.settings.update.UpdateNoticeRoute
 import io.github.beppe2880.opencodemobile.feature.settings.update.UpdateNoticeSample
@@ -691,6 +692,8 @@ private fun UpdateBanner() {
         UpdateNoticeSample(style, koinInject<AppInfo>().updateTarget, modifier, compact = true)
     } else {
         UpdateNoticeRoute(modifier)
+        // Once, for people who used the app before remote access; never in the demo's edit mode.
+        RemoteAccessBannerRoute(Modifier.padding(start = OcSpacing.gutter, end = OcSpacing.gutter, bottom = OcSpacing.md))
         // Once, after a while of use; never in the demo's edit mode.
         GitHubStarBannerRoute(Modifier.padding(start = OcSpacing.gutter, end = OcSpacing.gutter, bottom = OcSpacing.md))
     }

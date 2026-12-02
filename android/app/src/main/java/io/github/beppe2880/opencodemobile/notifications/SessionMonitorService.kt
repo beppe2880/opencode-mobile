@@ -96,7 +96,7 @@ class SessionMonitorService : Service() {
         private const val UPDATE_INTERVAL_MS = 1_000L
         private const val STOP_DELAY_MS = 3_000L
 
-        /** Starts the service; only allowed while the app is in the foreground. */
+        /** Starts the service; allowed from the foreground or from a notification action tap. */
         fun start(context: Context) {
             // Without notifications the user could not see anything it does.
             if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return

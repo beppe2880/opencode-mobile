@@ -18,6 +18,7 @@
     <string name="connect_probe_needs_pairing">Servidor acessível. O código de pareamento autenticará este dispositivo.</string>
     <string name="connect_hint_title">Obter um QR de pareamento</string>
     <string name="connect_hint_body">No computador que executa o OpenCode, execute %1$s e leia o código QR exibido. Os códigos expiram em poucos minutos.</string>
+    <string name="connect_hint_remote">Para acessar o servidor de qualquer lugar, execute %1$s: o app alterna sozinho entre a rede local e um endereço OpenTunnel criptografado.</string>
     <string name="connect_saved_servers">Servidores salvos</string>
     <string name="connect_discovered_title">Encontrados nesta rede</string>
     <string name="connect_discovering">Buscando servidores OpenCode nesta rede…</string>

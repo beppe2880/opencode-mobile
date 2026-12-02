@@ -147,11 +147,21 @@ internal fun BottomArea(
         if (state.suggestions.isNotEmpty()) {
             SuggestionList(state.suggestions, onPick = { onEvent(ChatEvent.PickSuggestion(it)) })
         }
+        val clipboardImage = rememberClipboardImageOffer { read -> onEvent(ChatEvent.ReadAttachments(read)) }
+        val paste = rememberPasteImageAction { read -> onEvent(ChatEvent.ReadAttachments(read)) }
         Composer(
             state,
             onEvent,
             onAttachPhoto,
             onAttachFile,
+            // A paste from a menu uses the offered copy too.
+            onPaste = paste?.let { action ->
+                {
+                    clipboardImage.dismiss()
+                    action()
+                }
+            },
+            clipboardImage = clipboardImage,
             modifier = Modifier.editable(SettingsPart.ComposerBox, editMode),
             voice = voice,
             onDictate = onDictate,

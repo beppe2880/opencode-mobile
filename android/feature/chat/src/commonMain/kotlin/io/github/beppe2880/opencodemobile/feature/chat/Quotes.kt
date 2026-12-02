@@ -1,12 +1,12 @@
 package io.github.beppe2880.opencodemobile.feature.chat
 
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.text.input.OutputTransformation
+import androidx.compose.foundation.text.input.TextFieldBuffer
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.input.OffsetMapping
-import androidx.compose.ui.text.input.TransformedText
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.withStyle
 
 /** Marks a quoted part of a message: `↳ "quoted text"`. */
@@ -73,11 +73,13 @@ internal fun styledQuotes(text: String, style: SpanStyle): AnnotatedString {
 }
 
 /** Shows the composer's quote lines in [style]; the text itself is unchanged. */
-internal class QuoteVisualTransformation(private val style: SpanStyle) : VisualTransformation {
-    override fun filter(text: AnnotatedString): TransformedText =
-        TransformedText(styledQuotes(text.text, style), OffsetMapping.Identity)
+@OptIn(ExperimentalFoundationApi::class)
+internal class QuoteOutputTransformation(private val style: SpanStyle) : OutputTransformation {
+    override fun TextFieldBuffer.transformOutput() {
+        for (range in quoteRanges(asCharSequence().toString())) addStyle(style, range.first, range.last + 1)
+    }
 
-    override fun equals(other: Any?): Boolean = other is QuoteVisualTransformation && other.style == style
+    override fun equals(other: Any?): Boolean = other is QuoteOutputTransformation && other.style == style
 
     override fun hashCode(): Int = style.hashCode()
 }

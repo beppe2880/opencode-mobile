@@ -134,6 +134,10 @@
     <string name="chat_attach">Adjuntar</string>
     <string name="chat_attach_photo">Foto</string>
     <string name="chat_attach_file">Archivo</string>
+    <string name="chat_attach_paste">Pegar imagen</string>
+    <string name="chat_paste_copied_image">Pegar imagen copiada</string>
+    <string name="chat_paste_dismiss">Ocultar la imagen copiada</string>
+    <string name="chat_paste_no_image">No hay ninguna imagen en el portapapeles</string>
     <string name="chat_remove_attachment">Quitar %1$s</string>
     <string name="chat_open_image">Abrir imagen</string>
     <string name="chat_close_preview">Cerrar</string>
@@ -142,6 +146,7 @@
     <string name="chat_tool_media_video">Vídeo: %1$s, %2$s</string>
     <string name="chat_tool_media_file">Archivo del agente: %1$s, %2$s</string>
     <string name="chat_attachment_failed">No se pudo adjuntar el archivo (máx. 10 MB)</string>
+    <string name="chat_attachments_limit">Hasta %1$d archivos adjuntos a la vez</string>
     <string name="chat_dictation_start">Dictar</string>
     <string name="chat_dictation_stop">Detener dictado</string>
     <string name="chat_dictation_listening">Escuchando</string>
@@ -218,19 +223,17 @@
     <string name="chat_untitled">Sesión sin título</string>
     <string name="chat_running_empty">No hay subagentes ni comandos en ejecución</string>
     <string name="chat_running_error">No se pudo actualizar el trabajo en ejecución</string>
-    <string name="chat_running_unassigned">Otros comandos de este proyecto</string>
+    <string name="chat_running_unassigned">Comandos sin asignar</string>
+    <plurals name="chat_running_unassigned_count">
+        <item quantity="one">%1$d comando sin asignar</item>
+        <item quantity="other">%1$d comandos sin asignar</item>
+    </plurals>
     <string name="chat_running_unassigned_hint">Estos comandos no tienen un propietario de sesión conocido.</string>
     <string name="chat_running_no_output">Aún no hay salida</string>
-    <string name="chat_running_elapsed">Transcurrido: %1$s</string>
     <string name="chat_running_refresh">Actualizar trabajo en ejecución</string>
     <string name="chat_running_stop_title">¿Detener este comando?</string>
     <string name="chat_running_stop_message">%1$s\n\nEl comando se termina y su salida ya no está disponible.</string>
-    <string name="chat_running_subagents">Subagentes</string>
-    <string name="chat_running_commands">Comandos</string>
     <string name="chat_running_stop_all">Detener todo</string>
-    <string name="chat_running_stop_all_commands">Detener todos los comandos</string>
-    <string name="chat_running_stop_all_agents">Detener todos los subagentes</string>
-    <string name="chat_running_stop_agent_description">Detener el subagente %1$s</string>
     <plurals name="chat_running_stop_all_commands_title">
         <item quantity="one">¿Detener %1$d comando?</item>
         <item quantity="other">¿Detener %1$d comandos?</item>
@@ -284,6 +287,9 @@
     <string name="chat_running_open_shell_description">Abrir la salida de la shell: %1$s</string>
     <string name="chat_running_stop_agents_label">Detener agentes</string>
     <string name="chat_running_stop_shells_label">Detener shells</string>
+    <string name="chat_running_stop_short_all">Todo</string>
+    <string name="chat_running_stop_short_agents">Agentes</string>
+    <string name="chat_running_stop_short_shells">Shells</string>
     <string name="chat_running_stop_everything_description">Detener todo lo que se está ejecutando</string>
     <string name="chat_running_stop_everything_title">¿Detener todo lo que se está ejecutando?</string>
     <string name="chat_running_stop_everything_message">Los subagentes se interrumpen y los comandos iniciados por esta sesión terminan. Esta sesión y los demás comandos del proyecto siguen ejecutándose.</string>
@@ -300,6 +306,7 @@
     <string name="chat_preview_stop_asks">Detener un comando desde la hoja En ejecución pide confirmación primero</string>
     <string name="chat_preview_stop_direct">Detener un comando desde la hoja En ejecución lo termina al instante</string>
     <string name="chat_btw_title">Pregunta aparte</string>
+    <string name="chat_btw_discard">Descartar pregunta aparte</string>
     <string name="chat_btw_ask">Preguntar aparte</string>
     <string name="chat_btw_text_only">Las preguntas aparte solo admiten texto. Quita los archivos adjuntos antes de enviar.</string>
     <string name="chat_btw_unavailable">Preguntas aparte no disponibles. Comprueba que el servidor admite /btw.</string>

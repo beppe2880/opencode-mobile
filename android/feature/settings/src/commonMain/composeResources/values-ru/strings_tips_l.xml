@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_l_tunnel_routes_title">Дома и вне дома, один сервер</string>
+    <string name="tips_l_tunnel_routes_body">Выполните opencode pair --remote на компьютере и выполните сопряжение один раз: приложение запоминает все адреса сервера. Дома оно подключается напрямую через сеть, вне дома — через зашифрованный адрес OpenTunnel. При смене сети переключается само, а на экране сессий показывается «Локально» или «Удалённо (OpenTunnel)».</string>
+    <string name="tips_l_tunnel_routes_demo">Телефон выходит из домашнего Wi-Fi: приложение переподключается через OpenTunnel и показывает «Удалённо»; вернувшись в Wi-Fi, оно снова использует локальный адрес.</string>
+    <string name="tips_l_tunnel_routes_wifi">Домашний Wi-Fi</string>
+    <string name="tips_l_tunnel_routes_mobile">Мобильная сеть</string>
+    <string name="tips_l_tunnel_routes_connected">Подключено · %1$s</string>
+    <string name="tips_l_tunnel_routes_reconnecting">Переподключение…</string>
+</resources>

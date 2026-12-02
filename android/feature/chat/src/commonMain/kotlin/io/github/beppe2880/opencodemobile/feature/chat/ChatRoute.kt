@@ -126,10 +126,7 @@ fun ChatRoute(
     // Per session: in list + detail the same route shows another session after a swipe.
     val listState = rememberSaveable(sessionId, saver = LazyListState.Saver) { LazyListState() }
 
-    val attachments = rememberAttachmentPicker { read ->
-        if (read.any { it == null }) viewModel.onEvent(ChatEvent.AttachmentFailed)
-        read.filterNotNull().takeIf { it.isNotEmpty() }?.let { viewModel.onEvent(ChatEvent.AddAttachments(it)) }
-    }
+    val attachments = rememberAttachmentPicker { read -> viewModel.onEvent(ChatEvent.ReadAttachments(read)) }
     val dictation = rememberDictation()
     val startDictation = {
         val typed = viewModel.state.value.draft

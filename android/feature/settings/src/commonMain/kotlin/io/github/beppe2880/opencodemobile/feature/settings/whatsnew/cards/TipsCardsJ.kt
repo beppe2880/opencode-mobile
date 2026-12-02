@@ -4,10 +4,14 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Checklist
 import androidx.compose.material.icons.outlined.Collections
 import androidx.compose.material.icons.outlined.KeyboardHide
+import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Science
 import io.github.beppe2880.opencodemobile.feature.settings.resources.Res
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_session_shortcuts
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_d_offline_demo
+import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_j_app_lock_body
+import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_j_app_lock_demo
+import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_j_app_lock_title
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_j_hide_keyboard_body
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_j_hide_keyboard_demo
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_j_hide_keyboard_title
@@ -25,7 +29,7 @@ import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.FeatureCard
 internal val tipsCardsJ: List<FeatureCard> = listOf(
     FeatureCard(
         id = "chat-image-actions",
-        version = "0.20.0",
+        version = "0.21.0",
         icon = Icons.Outlined.Collections,
         title = Res.string.tips_j_image_actions_title,
         body = Res.string.tips_j_image_actions_body,
@@ -79,5 +83,16 @@ internal val tipsCardsJ: List<FeatureCard> = listOf(
         author = "beppe2880",
         pullRequest = 297,
         demo = { OfflineDemo(it) },
+    ),
+    FeatureCard(
+        id = "app-lock",
+        version = "0.21.0",
+        icon = Icons.Outlined.Lock,
+        title = Res.string.tips_j_app_lock_title,
+        body = Res.string.tips_j_app_lock_body,
+        demoDescription = Res.string.tips_j_app_lock_demo,
+        author = "beppe2880",
+        pullRequest = 292,
+        demo = { AppLockDemo(it) },
     ),
 )

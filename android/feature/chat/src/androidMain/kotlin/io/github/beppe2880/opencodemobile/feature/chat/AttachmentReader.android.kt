@@ -23,17 +23,19 @@ import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.getString
 import java.io.ByteArrayOutputStream
 import java.io.IOException
+import java.nio.ByteBuffer
 import kotlin.math.max
 
 @Composable
-internal actual fun rememberAttachmentPicker(onRead: (List<PromptAttachment?>) -> Unit): AttachmentPicker {
+internal actual fun rememberAttachmentPicker(onRead: (AttachmentReadResult) -> Unit): AttachmentPicker {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val currentOnRead by rememberUpdatedState(onRead)
     val readAttachments: (List<Uri>) -> Unit = { uris ->
         if (uris.isNotEmpty()) {
             scope.launch {
-                currentOnRead(withContext(Dispatchers.IO) { uris.map { AttachmentReader.read(context.contentResolver, it) } })
+                val read = withContext(Dispatchers.IO) { uris.map { AttachmentReader.read(context.contentResolver, it) } }
+                currentOnRead(read.toReadResult())
             }
         }
     }
@@ -60,15 +62,35 @@ internal object AttachmentReader {
     private const val KEEP_IMAGE_BYTES = AttachmentLimits.KEEP_IMAGE_BYTES
     private const val JPEG_QUALITY = AttachmentLimits.JPEG_QUALITY
 
+    /** A received file taken into memory while the permission of the app that sent it is valid. */
+    class Received(val name: String, val mime: String, val bytes: ByteArray)
+
     /** Null when the file cannot be read or is too large. */
-    fun read(resolver: ContentResolver, uri: Uri): PromptAttachment? = try {
-        val mime = resolver.getType(uri) ?: "application/octet-stream"
+    fun read(resolver: ContentResolver, uri: Uri): PromptAttachment? = snapshot(resolver, uri)?.let { encode(it) }
+
+    /**
+     * The file taken into memory with its name and type, while the sending app's permission is
+     * still valid: the downsample and the encoding can wait. Null when it cannot be read or is
+     * too large. Blocking, but it only copies bytes.
+     */
+    fun snapshot(resolver: ContentResolver, uri: Uri, type: String? = null): Received? = try {
+        val mime = type ?: resolver.getType(uri) ?: "application/octet-stream"
         val name = displayName(resolver, uri) ?: uri.lastPathSegment ?: "file"
-        val original = readBounded(resolver, uri) ?: return null
-        val (bytes, type, fileName) = if (mime.startsWith("image/") && mime != "image/gif" && needsDownscale(original)) {
-            Triple(downscale(resolver, uri, original), "image/jpeg", name.substringBeforeLast('.') + ".jpg")
+        readBounded(resolver, uri)?.let { Received(name, mime, it) }
+    } catch (e: IOException) {
+        null
+    } catch (e: SecurityException) {
+        null
+    } catch (e: IllegalArgumentException) {
+        null
+    }
+
+    /** The attachment for [received]; large images are downscaled and re-encoded. Blocking. */
+    fun encode(received: Received): PromptAttachment? = try {
+        val (bytes, type, fileName) = if (received.mime.startsWith("image/") && received.mime != "image/gif" && needsDownscale(received.bytes)) {
+            Triple(downscale(received.bytes), "image/jpeg", received.name.substringBeforeLast('.') + ".jpg")
         } else {
-            Triple(original, mime, name)
+            Triple(received.bytes, received.mime, received.name)
         }
         PromptAttachment(
             uri = "data:$type;base64," + Base64.encodeToString(bytes, Base64.NO_WRAP),
@@ -77,9 +99,8 @@ internal object AttachmentReader {
         )
     } catch (e: IOException) {
         null
-    } catch (e: SecurityException) {
-        null
-    } catch (e: IllegalArgumentException) {
+    } catch (e: RuntimeException) {
+        // Whatever the image decoder or an untrusted provider throws, only this file is lost.
         null
     }
 
@@ -109,10 +130,10 @@ internal object AttachmentReader {
         return max(bounds.outWidth, bounds.outHeight) > MAX_IMAGE_SIDE
     }
 
-    private fun downscale(resolver: ContentResolver, uri: Uri, bytes: ByteArray): ByteArray {
+    private fun downscale(bytes: ByteArray): ByteArray {
         val bitmap = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             // ImageDecoder also applies the EXIF rotation of camera photos.
-            ImageDecoder.decodeBitmap(ImageDecoder.createSource(resolver, uri)) { decoder, info, _ ->
+            ImageDecoder.decodeBitmap(ImageDecoder.createSource(ByteBuffer.wrap(bytes))) { decoder, info, _ ->
                 decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
                 val side = max(info.size.width, info.size.height)
                 if (side > MAX_IMAGE_SIDE) {

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_k_notification_reply_title">الرد والإجابة من الإشعارات</string>
+    <string name="tips_k_notification_reply_body">عند انتهاء جلسة، اضغط «رد» في إشعارها لإرسال المطالبة التالية دون فتح التطبيق. يعرض السؤال ذو الخيار الواحد خياراته كأزرار: اضغط أحدها للإجابة. الأسئلة الأخرى ما تزال تفتح المحادثة.</string>
+    <string name="tips_k_notification_reply_demo">تحصل الجلسة المنتهية على مطالبتها التالية من «رد» في إشعارها؛ ثم يُجاب عن سؤال بالضغط على أحد خياراته.</string>
+    <string name="tips_k_notification_reply_session">إصلاح خطأ تسجيل الدخول</string>
+    <string name="tips_k_notification_finished">انتهت</string>
+    <string name="tips_k_notification_reply">رد</string>
+    <string name="tips_k_notification_reply_hint">اكتب ردك</string>
+    <string name="tips_k_notification_reply_prompt">أضف الآن اختبارًا لذلك</string>
+    <string name="tips_k_notification_reply_sent">تم إرسال الرد</string>
+    <string name="tips_k_notification_question_session">إضافة ذاكرة تخزين مؤقت</string>
+    <string name="tips_k_notification_question">سؤال: أي قاعدة بيانات؟</string>
+    <string name="tips_k_paste_title">لصق الصور في مربع الرسالة</string>
+    <string name="tips_k_paste_body">انسخ لقطة شاشة أو أي صورة: بعدها مباشرةً يظهر زر «لصق الصورة المنسوخة» فوق مربع الرسالة، ويرفقها بنقرة واحدة. يمكنك أيضًا لصقها بنفسك: على Android من حقل النص أو لوحة المفاتيح، وعلى iOS بالخيار «لصق صورة» في قائمة تحرير حقل النص أو في قائمة +. تصبح الصورة مرفقًا عاديًا: الحدود نفسها للحجم والعدد، ويمكن إزالتها قبل الإرسال.</string>
+    <string name="tips_k_paste_demo">بعد نسخ لقطة شاشة مباشرةً، يرفقها زر فوق مربع الرسالة.</string>
+    <string name="tips_k_paste_clipboard">لصق الصورة المنسوخة</string>
+</resources>

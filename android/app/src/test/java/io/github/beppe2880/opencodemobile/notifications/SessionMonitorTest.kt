@@ -315,6 +315,8 @@ private class RecordingNotifier : MonitorNotifier {
     override fun cancelAttention(id: String) { log += "cancel $id" }
     override fun finished(sessionId: String, title: String, outcome: SessionOutcome) { log += "finished $sessionId $title $outcome" }
     override fun cancelFinished(sessionId: String) { log += "cancelFinished $sessionId" }
+    override fun replySent(sessionId: String, sessionTitle: String?) { log += "replySent $sessionId $sessionTitle" }
+    override fun showReplyFailed(id: String) { log += "showReplyFailed $id" }
 }
 
 private class FakeEvents : EventRepository {

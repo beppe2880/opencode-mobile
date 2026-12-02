@@ -6,6 +6,8 @@
     <string name="settings_active">Aktiv</string>
     <string name="settings_password">Passwort</string>
     <string name="settings_paired">Gekoppelt</string>
+    <string name="settings_route_local">Lokal</string>
+    <string name="settings_route_remote">Remote (OpenTunnel)</string>
     <string name="settings_server_actions">Serveraktionen</string>
     <string name="settings_rename">Umbenennen</string>
     <string name="settings_remove">Entfernen</string>
@@ -83,7 +85,7 @@
     <string name="settings_unread_sessions_dot_sub">Ein Punkt neben der Uhrzeit markiert eine Antwort, die du nicht geöffnet hast; die Sitzung bleibt an ihrem Tag</string>
     <string name="settings_unread_sessions_group_sub">Ein Punkt markiert eine Antwort, die du nicht geöffnet hast; diese Sitzungen sind über den Tagen gruppiert</string>
     <string name="settings_confirm_stop">Vor dem Beenden von Befehlen bestätigen</string>
-    <string name="settings_confirm_stop_sub">Vor dem Beenden eines Hintergrundbefehls aus dem Blatt „Laufend“ nachfragen</string>
+    <string name="settings_confirm_stop_sub">Vor dem Beenden einer laufenden Shell oder eines Subagenten nachfragen</string>
     <string name="settings_running_chips">Laufende Arbeit über dem Nachrichtenfeld</string>
     <string name="settings_running_chips_sub">Chips über dem Nachrichtenfeld zählen laufende Shells und Subagenten; tippe auf einen, um sie zu verfolgen oder zu beenden</string>
     <string name="settings_show_cost">Kosten anzeigen</string>
@@ -294,6 +296,9 @@
     <string name="github_star_banner_sub">Ein Stern auf GitHub hilft anderen, sie zu finden.</string>
     <string name="github_star_star">Stern</string>
     <string name="github_star_banner_dismiss">Nicht mehr anzeigen</string>
+    <string name="remote_access_banner_title">Erreiche deinen Server von überall</string>
+    <string name="remote_access_banner_body">VPN oder Tailscale werden nicht mehr benötigt. Führe %1$s einmal auf deinem Computer aus: Die App erfährt die neue Adresse selbst und wechselt zwischen deinem Netzwerk und einer verschlüsselten OpenTunnel-Adresse.</string>
+    <string name="remote_access_banner_dismiss">Schließen</string>
     <string name="github_star_title">Gefällt dir die App?</string>
     <string name="github_star_body">Sie ist kostenlos und Open Source. Ein Stern auf GitHub hilft anderen, sie zu finden.</string>
     <string name="github_star_button">Stern auf GitHub setzen</string>

@@ -134,6 +134,10 @@
     <string name="chat_attach">Joindre</string>
     <string name="chat_attach_photo">Photo</string>
     <string name="chat_attach_file">Fichier</string>
+    <string name="chat_attach_paste">Coller l’image</string>
+    <string name="chat_paste_copied_image">Coller l’image copiée</string>
+    <string name="chat_paste_dismiss">Masquer l’image copiée</string>
+    <string name="chat_paste_no_image">Aucune image dans le presse-papiers</string>
     <string name="chat_remove_attachment">Retirer %1$s</string>
     <string name="chat_open_image">Ouvrir l’image</string>
     <string name="chat_close_preview">Fermer</string>
@@ -142,6 +146,7 @@
     <string name="chat_tool_media_video">Vidéo : %1$s, %2$s</string>
     <string name="chat_tool_media_file">Fichier de l’agent : %1$s, %2$s</string>
     <string name="chat_attachment_failed">Impossible de joindre le fichier (10 Mo max.)</string>
+    <string name="chat_attachments_limit">Jusqu’à %1$d pièces jointes à la fois</string>
     <string name="chat_dictation_start">Dicter</string>
     <string name="chat_dictation_stop">Arrêter la dictée</string>
     <string name="chat_dictation_listening">Écoute en cours</string>
@@ -218,19 +223,17 @@
     <string name="chat_untitled">Session sans titre</string>
     <string name="chat_running_empty">Aucun sous-agent ni commande en cours</string>
     <string name="chat_running_error">Impossible d'actualiser les tâches en cours</string>
-    <string name="chat_running_unassigned">Autres commandes de ce projet</string>
+    <string name="chat_running_unassigned">Commandes non attribuées</string>
+    <plurals name="chat_running_unassigned_count">
+        <item quantity="one">%1$d commande non attribuée</item>
+        <item quantity="other">%1$d commandes non attribuées</item>
+    </plurals>
     <string name="chat_running_unassigned_hint">Ces commandes n'ont pas de propriétaire de session connu.</string>
     <string name="chat_running_no_output">Aucune sortie pour le moment</string>
-    <string name="chat_running_elapsed">Écoulé : %1$s</string>
     <string name="chat_running_refresh">Actualiser les tâches en cours</string>
     <string name="chat_running_stop_title">Arrêter cette commande ?</string>
     <string name="chat_running_stop_message">%1$s\n\nLa commande est arrêtée et sa sortie n’est plus disponible.</string>
-    <string name="chat_running_subagents">Sous-agents</string>
-    <string name="chat_running_commands">Commandes</string>
     <string name="chat_running_stop_all">Tout arrêter</string>
-    <string name="chat_running_stop_all_commands">Arrêter toutes les commandes</string>
-    <string name="chat_running_stop_all_agents">Arrêter tous les sous-agents</string>
-    <string name="chat_running_stop_agent_description">Arrêter le sous-agent %1$s</string>
     <plurals name="chat_running_stop_all_commands_title">
         <item quantity="one">Arrêter %1$d commande ?</item>
         <item quantity="other">Arrêter %1$d commandes ?</item>
@@ -284,6 +287,9 @@
     <string name="chat_running_open_shell_description">Ouvrir la sortie du shell : %1$s</string>
     <string name="chat_running_stop_agents_label">Arrêter les agents</string>
     <string name="chat_running_stop_shells_label">Arrêter les shells</string>
+    <string name="chat_running_stop_short_all">Tout</string>
+    <string name="chat_running_stop_short_agents">Agents</string>
+    <string name="chat_running_stop_short_shells">Shells</string>
     <string name="chat_running_stop_everything_description">Arrêter tout ce qui s’exécute</string>
     <string name="chat_running_stop_everything_title">Arrêter tout ce qui s’exécute ?</string>
     <string name="chat_running_stop_everything_message">Les sous-agents sont interrompus et les commandes lancées par cette session sont arrêtées. Cette session et les autres commandes du projet continuent.</string>
@@ -300,6 +306,7 @@
     <string name="chat_preview_stop_asks">Arrêter une commande depuis la feuille En cours demande d’abord confirmation</string>
     <string name="chat_preview_stop_direct">Arrêter une commande depuis la feuille En cours la termine immédiatement</string>
     <string name="chat_btw_title">Question à part</string>
+    <string name="chat_btw_discard">Supprimer la question à part</string>
     <string name="chat_btw_ask">Demander à part</string>
     <string name="chat_btw_text_only">Les questions à part acceptent uniquement du texte. Retirez les pièces jointes avant l’envoi.</string>
     <string name="chat_btw_unavailable">Questions à part indisponibles. Vérifiez que le serveur prend en charge /btw.</string>

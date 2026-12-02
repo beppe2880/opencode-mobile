@@ -134,6 +134,10 @@
     <string name="chat_attach">Allega</string>
     <string name="chat_attach_photo">Foto</string>
     <string name="chat_attach_file">File</string>
+    <string name="chat_attach_paste">Incolla immagine</string>
+    <string name="chat_paste_copied_image">Incolla immagine copiata</string>
+    <string name="chat_paste_dismiss">Nascondi l'immagine copiata</string>
+    <string name="chat_paste_no_image">Nessuna immagine negli appunti</string>
     <string name="chat_remove_attachment">Rimuovi %1$s</string>
     <string name="chat_open_image">Apri immagine</string>
     <string name="chat_close_preview">Chiudi</string>
@@ -142,6 +146,7 @@
     <string name="chat_tool_media_video">Video: %1$s, %2$s</string>
     <string name="chat_tool_media_file">File dall'agente: %1$s, %2$s</string>
     <string name="chat_attachment_failed">Impossibile allegare il file (max 10 MB)</string>
+    <string name="chat_attachments_limit">Fino a %1$d allegati alla volta</string>
     <string name="chat_dictation_start">Detta</string>
     <string name="chat_dictation_stop">Interrompi dettatura</string>
     <string name="chat_dictation_listening">In ascolto</string>
@@ -218,19 +223,17 @@
     <string name="chat_untitled">Sessione senza titolo</string>
     <string name="chat_running_empty">Nessun sottoagente o comando in esecuzione</string>
     <string name="chat_running_error">Impossibile aggiornare le attività in esecuzione</string>
-    <string name="chat_running_unassigned">Altri comandi in questo progetto</string>
+    <string name="chat_running_unassigned">Comandi non assegnati</string>
+    <plurals name="chat_running_unassigned_count">
+        <item quantity="one">%1$d comando non assegnato</item>
+        <item quantity="other">%1$d comandi non assegnati</item>
+    </plurals>
     <string name="chat_running_unassigned_hint">Questi comandi non hanno un proprietario di sessione noto.</string>
     <string name="chat_running_no_output">Nessun output ancora</string>
-    <string name="chat_running_elapsed">Trascorso: %1$s</string>
     <string name="chat_running_refresh">Aggiorna attività in esecuzione</string>
     <string name="chat_running_stop_title">Interrompere questo comando?</string>
     <string name="chat_running_stop_message">%1$s\n\nIl comando viene terminato e il suo output non è più disponibile.</string>
-    <string name="chat_running_subagents">Sottoagenti</string>
-    <string name="chat_running_commands">Comandi</string>
     <string name="chat_running_stop_all">Ferma tutto</string>
-    <string name="chat_running_stop_all_commands">Ferma tutti i comandi</string>
-    <string name="chat_running_stop_all_agents">Ferma tutti i sottoagenti</string>
-    <string name="chat_running_stop_agent_description">Ferma il sottoagente %1$s</string>
     <plurals name="chat_running_stop_all_commands_title">
         <item quantity="one">Fermare %1$d comando?</item>
         <item quantity="other">Fermare %1$d comandi?</item>
@@ -284,6 +287,9 @@
     <string name="chat_running_open_shell_description">Apri l'output della shell: %1$s</string>
     <string name="chat_running_stop_agents_label">Ferma gli agenti</string>
     <string name="chat_running_stop_shells_label">Ferma le shell</string>
+    <string name="chat_running_stop_short_all">Tutto</string>
+    <string name="chat_running_stop_short_agents">Agenti</string>
+    <string name="chat_running_stop_short_shells">Shell</string>
     <string name="chat_running_stop_everything_description">Ferma tutto ciò che è in esecuzione</string>
     <string name="chat_running_stop_everything_title">Fermare tutto ciò che è in esecuzione?</string>
     <string name="chat_running_stop_everything_message">I subagenti vengono interrotti e i comandi avviati da questa sessione vengono terminati. Questa sessione e gli altri comandi del progetto continuano.</string>
@@ -300,6 +306,7 @@
     <string name="chat_preview_stop_asks">Interrompere un comando dal foglio In esecuzione chiede prima conferma</string>
     <string name="chat_preview_stop_direct">Interrompere un comando dal foglio In esecuzione lo termina subito</string>
     <string name="chat_btw_title">Domanda a parte</string>
+    <string name="chat_btw_discard">Scarta domanda a parte</string>
     <string name="chat_btw_ask">Chiedi a parte</string>
     <string name="chat_btw_text_only">Le domande a parte supportano solo testo. Rimuovi gli allegati prima di inviare.</string>
     <string name="chat_btw_unavailable">Domande a parte non disponibili. Verifica che il server supporti /btw.</string>

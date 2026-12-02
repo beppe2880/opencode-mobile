@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_k_notification_reply_title">通过通知回复和作答</string>
+    <string name="tips_k_notification_reply_body">会话结束后，点按其通知上的“回复”即可无需打开应用发送下一条提示。单选题会以按钮形式显示选项：点按其一即可作答。其他问题仍会打开聊天。</string>
+    <string name="tips_k_notification_reply_demo">已完成的会话通过通知上的“回复”接收下一条提示；随后点按选项之一即可回答问题。</string>
+    <string name="tips_k_notification_reply_session">修复登录 bug</string>
+    <string name="tips_k_notification_finished">已完成</string>
+    <string name="tips_k_notification_reply">回复</string>
+    <string name="tips_k_notification_reply_hint">输入你的回复</string>
+    <string name="tips_k_notification_reply_prompt">现在为它添加一个测试</string>
+    <string name="tips_k_notification_reply_sent">回复已发送</string>
+    <string name="tips_k_notification_question_session">添加缓存</string>
+    <string name="tips_k_notification_question">问题：使用哪个数据库？</string>
+    <string name="tips_k_paste_title">将图片粘贴到消息框</string>
+    <string name="tips_k_paste_body">复制截图或任意图片后，消息框上方会立即出现“粘贴已复制的图片”按钮，点按一次即可添加为附件。你也可以自行粘贴：在 Android 上从文本框或键盘粘贴，在 iOS 上使用文本编辑菜单或 + 菜单中的“粘贴图片”。图片会成为普通附件：大小和数量限制相同，发送前可移除。</string>
+    <string name="tips_k_paste_demo">复制截图后，消息框上方的按钮可将其添加为附件。</string>
+    <string name="tips_k_paste_clipboard">粘贴已复制的图片</string>
+</resources>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_k_notification_reply_title">Antworten und auswählen aus Benachrichtigungen</string>
+    <string name="tips_k_notification_reply_body">Wenn eine Sitzung endet, tippe auf Antworten in ihrer Benachrichtigung, um den nächsten Prompt zu senden, ohne die App zu öffnen. Eine Frage mit einer Auswahl zeigt ihre Optionen als Schaltflächen: tippe auf eine, um zu antworten. Andere Fragen öffnen weiterhin den Chat.</string>
+    <string name="tips_k_notification_reply_demo">Eine beendete Sitzung erhält ihren nächsten Prompt über Antworten in der Benachrichtigung; danach wird eine Frage beantwortet, indem man eine ihrer Optionen antippt.</string>
+    <string name="tips_k_notification_reply_session">Login-Fehler beheben</string>
+    <string name="tips_k_notification_finished">Fertig</string>
+    <string name="tips_k_notification_reply">Antworten</string>
+    <string name="tips_k_notification_reply_hint">Antwort eingeben</string>
+    <string name="tips_k_notification_reply_prompt">Füge jetzt einen Test dafür hinzu</string>
+    <string name="tips_k_notification_reply_sent">Antwort gesendet</string>
+    <string name="tips_k_notification_question_session">Cache hinzufügen</string>
+    <string name="tips_k_notification_question">Frage: Welche Datenbank?</string>
+    <string name="tips_k_paste_title">Bilder in das Nachrichtenfeld einfügen</string>
+    <string name="tips_k_paste_body">Kopiere einen Screenshot oder ein beliebiges Bild: Direkt danach erscheint über dem Nachrichtenfeld die Schaltfläche Kopiertes Bild einfügen, die es mit einem Tipp anhängt. Du kannst es auch selbst einfügen: unter Android aus dem Textfeld oder der Tastatur, unter iOS über Bild einfügen im Bearbeitungsmenü des Textfelds oder im +-Menü. Das Bild wird ein normaler Anhang: gleiche Größen- und Anzahlgrenzen, vor dem Senden entfernbar.</string>
+    <string name="tips_k_paste_demo">Direkt nach dem Kopieren eines Screenshots hängt eine Schaltfläche über dem Nachrichtenfeld ihn an.</string>
+    <string name="tips_k_paste_clipboard">Kopiertes Bild einfügen</string>
+</resources>

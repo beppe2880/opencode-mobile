@@ -10,8 +10,13 @@ import io.github.beppe2880.opencodemobile.core.data.events.NetworkMonitor
 import io.github.beppe2880.opencodemobile.core.data.events.PathNetworkMonitor
 import io.github.beppe2880.opencodemobile.core.data.integration.OAuthPlatform
 import io.github.beppe2880.opencodemobile.core.data.integration.UnsupportedOAuthPlatform
+import io.github.beppe2880.opencodemobile.core.data.lock.AlwaysOnScreenState
+import io.github.beppe2880.opencodemobile.core.data.lock.InterfaceLockNetworks
+import io.github.beppe2880.opencodemobile.core.data.lock.LockNetworks
+import io.github.beppe2880.opencodemobile.core.data.lock.ScreenState
 import io.github.beppe2880.opencodemobile.core.data.server.InterfaceServerDiscovery
 import io.github.beppe2880.opencodemobile.core.data.server.KeychainServerStore
+import io.github.beppe2880.opencodemobile.core.data.server.LocalNetworks
 import io.github.beppe2880.opencodemobile.core.data.server.ServerStore
 import io.github.beppe2880.opencodemobile.core.data.share.MemoryShareStore
 import io.github.beppe2880.opencodemobile.core.data.share.ShareStore
@@ -20,6 +25,7 @@ import io.github.beppe2880.opencodemobile.core.domain.ServerDiscovery
 import io.github.beppe2880.opencodemobile.core.domain.VoiceRecorder
 import io.github.beppe2880.opencodemobile.core.network.OpenCodeClientFactory
 import org.koin.core.module.Module
+import org.koin.dsl.binds
 import org.koin.dsl.module
 import platform.Foundation.NSUserDefaults
 import kotlin.experimental.ExperimentalNativeApi
@@ -30,8 +36,10 @@ internal actual val platformDataModule: Module = module {
     single { OpenCodeClientFactory(debugLogging = Platform.isDebugBinary) }
     single<ServerStore> { KeychainServerStore() }
     single<AppVisibility> { ApplicationStateVisibility() }
+    single<ScreenState> { AlwaysOnScreenState() }
     single { cacheDatabase() }
-    single<ServerDiscovery> { InterfaceServerDiscovery() }
+    single<LockNetworks> { InterfaceLockNetworks() }
+    single { InterfaceServerDiscovery() } binds arrayOf(ServerDiscovery::class, LocalNetworks::class)
     single<NetworkMonitor> { PathNetworkMonitor() }
     single<Settings>(SettingsStore) { NSUserDefaultsSettings(NSUserDefaults(suiteName = "settings")) }
     // Nothing can be shared to the iOS app yet (no share extension).

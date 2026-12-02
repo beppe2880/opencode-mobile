@@ -33,8 +33,8 @@
     <string name="tips_b_model_demo">指でメッセージ欄のモデルボタンを何度かタップすると、Haiku 5.5 Medium から Opus 5.5 High、GPT-5.2 High、Gemini 3 Pro へと切り替わり、それぞれにプロバイダーのマークが表示されます。</string>
 
     <string name="tips_b_stopall_title">ワンタップですべて停止</string>
-    <string name="tips_b_stopall_body">実行中のシートでは、サブエージェントとコマンドがそれぞれ「すべて停止」ボタン付きでまとめられます。各行にも個別の「停止」があります。</string>
-    <string name="tips_b_stopall_demo">実行中のシートで、指がコマンドのセクションの「すべて停止」、次にサブエージェントのセクションの「すべて停止」をタップすると、両方の一覧が空になります。</string>
+    <string name="tips_b_stopall_body">メッセージ欄の上のチップをタップすると、一覧の下の「すべて」でこのチャットのサブエージェントとシェルをまとめて停止したり、エージェントだけ・シェルだけを停止したりできます。各項目にも個別の「停止」があります。</string>
+    <string name="tips_b_stopall_demo">指がエージェントのチップをタップすると、実行中のエージェントとシェルの一覧が開き、その下に停止ボタンが1列に並びます。指が「すべて」をタップすると一覧が空になります。</string>
 
     <string name="tips_b_search_title">プロジェクトを数秒で見つける</string>
     <string name="tips_b_search_body">プロジェクトが多い場合、新規セッションのシートに検索欄が表示されます。数文字入力すると、折りたたまれていたものも含めて一致するプロジェクトがすべて表示されます。</string>

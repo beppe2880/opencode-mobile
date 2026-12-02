@@ -49,7 +49,7 @@ import kotlin.io.encoding.Base64
 import kotlin.math.max
 
 @Composable
-internal actual fun rememberAttachmentPicker(onRead: (List<PromptAttachment?>) -> Unit): AttachmentPicker {
+internal actual fun rememberAttachmentPicker(onRead: (AttachmentReadResult) -> Unit): AttachmentPicker {
     val scope = rememberCoroutineScope()
     val currentOnRead by rememberUpdatedState(onRead)
     return remember(scope) { IosAttachmentPicker(scope) { currentOnRead(it) } }
@@ -58,7 +58,7 @@ internal actual fun rememberAttachmentPicker(onRead: (List<PromptAttachment?>) -
 /** PHPicker for photos and the document picker for files, presented over the top view controller. */
 private class IosAttachmentPicker(
     private val scope: CoroutineScope,
-    private val onRead: (List<PromptAttachment?>) -> Unit,
+    private val onRead: (AttachmentReadResult) -> Unit,
 ) : AttachmentPicker {
 
     // UIKit keeps delegates weakly: these references keep them alive while a picker is shown.
@@ -69,7 +69,7 @@ private class IosAttachmentPicker(
             if (results.isEmpty()) return
             scope.launch {
                 val read = results.map { result -> async { readPhoto(result) } }.awaitAll()
-                onRead(read)
+                onRead(read.toReadResult())
             }
         }
     }
@@ -79,7 +79,7 @@ private class IosAttachmentPicker(
             val urls = didPickDocumentsAtURLs.filterIsInstance<NSURL>()
             if (urls.isEmpty()) return
             scope.launch {
-                onRead(withContext(Dispatchers.IO) { urls.map { readFile(it) } })
+                onRead(withContext(Dispatchers.IO) { urls.map { readFile(it) } }.toReadResult())
             }
         }
     }
@@ -135,7 +135,7 @@ private fun readFile(url: NSURL): PromptAttachment? {
  * [AttachmentLimits.MAX_IMAGE_SIDE] pixels on the longer side.
  */
 @OptIn(ExperimentalForeignApi::class)
-private object AttachmentEncoder {
+internal object AttachmentEncoder {
     private val PASSTHROUGH_IMAGES = setOf("image/jpeg", "image/png", "image/gif", "image/webp")
 
     fun encode(data: NSData, mime: String, name: String): PromptAttachment? {

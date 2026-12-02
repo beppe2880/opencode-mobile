@@ -16,7 +16,7 @@ import org.koin.core.component.inject
 class PermissionActionReceiver : BroadcastReceiver(), KoinComponent {
 
     private val chat: ChatRepository by inject()
-    private val notifier: AndroidMonitorNotifier by inject()
+    private val notifier: MonitorNotifier by inject()
 
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != ACTION_REPLY) return
@@ -27,8 +27,8 @@ class PermissionActionReceiver : BroadcastReceiver(), KoinComponent {
         val result = goAsync()
         get<CoroutineScope>(AppScope).launch {
             try {
-                chat.replyPermission(sessionId, requestId, decision)
-                    .onFailure { notifier.showReplyFailed(requestId) }
+                NotificationActions(chat, notifier) { SessionMonitorService.start(context) }
+                    .answerPermission(sessionId, requestId, decision)
             } finally {
                 result.finish()
             }

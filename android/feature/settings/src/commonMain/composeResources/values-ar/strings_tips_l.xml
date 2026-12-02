@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_l_tunnel_routes_title">في المنزل وخارجه، الخادم نفسه</string>
+    <string name="tips_l_tunnel_routes_body">نفّذ opencode pair --remote على الحاسوب واقرن مرة واحدة: يتذكّر التطبيق كل عناوين الخادم. في المنزل يتصل مباشرةً عبر شبكتك؛ خارجه، عبر عنوان OpenTunnel مشفّر. يتبدّل تلقائياً عند تغيّر الشبكة، وتعرض شاشة الجلسات الخيار «محلي» أو «عن بُعد (OpenTunnel)».</string>
+    <string name="tips_l_tunnel_routes_demo">يغادر الهاتف شبكة Wi-Fi المنزلية: يعيد التطبيق الاتصال عبر OpenTunnel ويعرض «عن بُعد»؛ وعند العودة إلى Wi-Fi يعود إلى العنوان المحلي.</string>
+    <string name="tips_l_tunnel_routes_wifi">Wi-Fi المنزلية</string>
+    <string name="tips_l_tunnel_routes_mobile">بيانات الجوال</string>
+    <string name="tips_l_tunnel_routes_connected">متصل · %1$s</string>
+    <string name="tips_l_tunnel_routes_reconnecting">إعادة الاتصال…</string>
+</resources>

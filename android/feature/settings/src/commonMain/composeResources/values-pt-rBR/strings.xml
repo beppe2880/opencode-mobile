@@ -6,6 +6,8 @@
     <string name="settings_active">Ativo</string>
     <string name="settings_password">Senha</string>
     <string name="settings_paired">Pareado</string>
+    <string name="settings_route_local">Local</string>
+    <string name="settings_route_remote">Remoto (OpenTunnel)</string>
     <string name="settings_server_actions">Ações do servidor</string>
     <string name="settings_rename">Renomear</string>
     <string name="settings_remove">Remover</string>
@@ -83,7 +85,7 @@
     <string name="settings_unread_sessions_dot_sub">Um ponto ao lado da hora marca uma resposta que você não abriu; a sessão continua no seu dia</string>
     <string name="settings_unread_sessions_group_sub">Um ponto marca uma resposta que você não abriu, e essas sessões ficam agrupadas acima dos dias</string>
     <string name="settings_confirm_stop">Confirmar antes de parar comandos</string>
-    <string name="settings_confirm_stop_sub">Perguntar antes de parar um comando em segundo plano na folha Em execução</string>
+    <string name="settings_confirm_stop_sub">Perguntar antes de parar um shell ou subagente em execução</string>
     <string name="settings_running_chips">Trabalho em execução acima da caixa de mensagem</string>
     <string name="settings_running_chips_sub">Chips acima da caixa de mensagem contam os shells e subagentes em execução; toque em um para acompanhá-los ou pará-los</string>
     <string name="settings_show_cost">Mostrar custo</string>
@@ -294,6 +296,9 @@
     <string name="github_star_banner_sub">Uma estrela no GitHub ajuda outras pessoas a encontrá-lo.</string>
     <string name="github_star_star">Estrela</string>
     <string name="github_star_banner_dismiss">Não mostrar novamente</string>
+    <string name="remote_access_banner_title">Acesse seu servidor de qualquer lugar</string>
+    <string name="remote_access_banner_body">Não é mais preciso VPN nem Tailscale. Execute %1$s uma vez no seu computador: o app descobre o novo endereço sozinho e alterna entre sua rede e um endereço OpenTunnel criptografado.</string>
+    <string name="remote_access_banner_dismiss">Fechar</string>
     <string name="github_star_title">Gostando do app?</string>
     <string name="github_star_body">É gratuito e de código aberto. Uma estrela no GitHub ajuda outras pessoas a encontrá-lo.</string>
     <string name="github_star_button">Dar estrela no GitHub</string>

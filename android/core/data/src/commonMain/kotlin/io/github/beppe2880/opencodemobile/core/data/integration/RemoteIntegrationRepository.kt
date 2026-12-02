@@ -71,10 +71,17 @@ internal class RemoteIntegrationRepository(
             val credential = oauth.authorize(provider, openBrowser)
             oauth.awaitForeground()
             currentCoroutineContext().ensureActive()
-            oauthStep(ProviderOAuthStage.ServerChanged) {
-                require(servers.servers.value.firstOrNull { it.id == serverId } == profile && servers.activeServer.value?.id == serverId)
+            // The route may have changed meanwhile (local network or OpenTunnel): same server and
+            // credentials, through an address still safe for OAuth tokens.
+            val current = oauthStep(ProviderOAuthStage.ServerChanged) {
+                val now = servers.servers.value.firstOrNull { it.id == serverId }
+                require(
+                    now != null && now.username == profile.username && now.secret == profile.secret &&
+                        protectedOAuthTransport(now.baseUrl) && servers.activeServer.value?.id == serverId,
+                )
+                now
             }
-            val api = targetClient.credentials
+            val api = clients.forProfile(current).credentials
             oauthStep(ProviderOAuthStage.Import) {
                 awaitSuccess {
                     api.credentialCreate(

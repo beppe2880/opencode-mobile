@@ -6,6 +6,8 @@
     <string name="settings_active">نشط</string>
     <string name="settings_password">كلمة المرور</string>
     <string name="settings_paired">مقترن</string>
+    <string name="settings_route_local">محلي</string>
+    <string name="settings_route_remote">عن بُعد (OpenTunnel)</string>
     <string name="settings_server_actions">إجراءات الخادم</string>
     <string name="settings_rename">إعادة تسمية</string>
     <string name="settings_remove">إزالة</string>
@@ -83,7 +85,7 @@
     <string name="settings_unread_sessions_dot_sub">تظهر نقطة بجوار الوقت للرد الذي لم تفتحه؛ وتبقى الجلسة في يومها</string>
     <string name="settings_unread_sessions_group_sub">تشير النقطة إلى رد لم تفتحه، وتُجمع هذه الجلسات فوق الأيام</string>
     <string name="settings_confirm_stop">تأكيد قبل إيقاف الأوامر</string>
-    <string name="settings_confirm_stop_sub">اطلب التأكيد قبل إيقاف أمر خلفي من ورقة قيد التشغيل</string>
+    <string name="settings_confirm_stop_sub">اطلب التأكيد قبل إيقاف صدفة أو وكيل فرعي قيد التشغيل</string>
     <string name="settings_running_chips">العمل الجاري فوق مربع الرسالة</string>
     <string name="settings_running_chips_sub">تعرض شرائح فوق مربع الرسالة عدد الصدفات والوكلاء الفرعيين قيد التشغيل؛ اضغط على إحداها لمتابعتها أو إيقافها</string>
     <string name="settings_show_cost">إظهار التكلفة</string>
@@ -306,6 +308,9 @@
     <string name="github_star_banner_sub">تساعد النجمة على GitHub الآخرين في العثور عليه.</string>
     <string name="github_star_star">نجمة</string>
     <string name="github_star_banner_dismiss">عدم الإظهار مرة أخرى</string>
+    <string name="remote_access_banner_title">الوصول إلى خادمك من أي مكان</string>
+    <string name="remote_access_banner_body">لم تعد تحتاج إلى VPN أو Tailscale. نفّذ %1$s مرة واحدة على حاسوبك: يتعلم التطبيق العنوان الجديد بنفسه ويتبدّل بين شبكتك وعنوان OpenTunnel المشفّر.</string>
+    <string name="remote_access_banner_dismiss">إغلاق</string>
     <string name="github_star_title">هل يعجبك التطبيق؟</string>
     <string name="github_star_body">التطبيق مجاني ومفتوح المصدر. تساعد النجمة على GitHub الآخرين في العثور عليه.</string>
     <string name="github_star_button">ضع نجمة على GitHub</string>

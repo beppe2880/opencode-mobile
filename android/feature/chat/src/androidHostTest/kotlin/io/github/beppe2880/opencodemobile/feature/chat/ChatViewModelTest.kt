@@ -62,6 +62,9 @@ import io.github.beppe2880.opencodemobile.core.domain.shellOwners
 import io.github.beppe2880.opencodemobile.core.testing.MainDispatcherRule
 import io.github.beppe2880.opencodemobile.core.ui.text.UiText
 import io.github.beppe2880.opencodemobile.feature.chat.resources.Res
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_attachment_failed
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_attachments_limit
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_paste_no_image
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_running_stop_agents_failed
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_running_stop_commands_failed
 import kotlinx.coroutines.CompletableDeferred
@@ -139,6 +142,56 @@ class ChatViewModelTest {
         assertFalse(returnedAfterCompletion.state.value.btwOpen)
         assertEquals(1, chat.generations.size)
         assertTrue(chat.prompts.isEmpty())
+    }
+
+    @Test
+    fun `closing a side question that was never asked leaves no chip`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.DraftChanged("/btw"))
+        vm.onEvent(ChatEvent.Send)
+        assertTrue(vm.state.value.btwOpen)
+        assertNotNull(vm.state.value.btw)
+
+        vm.onEvent(ChatEvent.BtwOpen(false))
+
+        assertNull(vm.state.value.btw)
+        assertFalse(vm.state.value.btwOpen)
+        assertNull(vm().state.value.btw)
+    }
+
+    @Test
+    fun `closing a typed side question keeps it for later`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.DraftChanged("/btw"))
+        vm.onEvent(ChatEvent.Send)
+        vm.onEvent(ChatEvent.BtwQuestion("Why?"))
+
+        vm.onEvent(ChatEvent.BtwOpen(false))
+
+        assertEquals("Why?", vm.state.value.btw!!.question)
+        assertFalse(vm.state.value.btwOpen)
+    }
+
+    @Test
+    fun `an answered side question can be discarded, a pending one cannot`() = runTest(main.testDispatcher) {
+        chat.generateGate = CompletableDeferred()
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.DraftChanged("/btw Why?"))
+        vm.onEvent(ChatEvent.Send)
+        runCurrent()
+
+        vm.onEvent(ChatEvent.DismissBtw)
+        assertTrue(vm.state.value.btw!!.loading)
+
+        chat.generateGate!!.complete(Unit)
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.DismissBtw)
+
+        assertNull(vm.state.value.btw)
+        assertNull(vm().state.value.btw)
     }
 
     @Test
@@ -351,7 +404,7 @@ class ChatViewModelTest {
     }
 
     @Test
-    fun `running polling stops off screen and output is read only with sheet open`() = runTest(main.testDispatcher) {
+    fun `running polling stops off screen and the list does not fetch output`() = runTest(main.testDispatcher) {
         chat.runningCommands = listOf(RunningCommand("shell", "build", "/repo", 1, "s1"))
         val vm = vm()
         advanceUntilIdle()
@@ -361,13 +414,56 @@ class ChatViewModelTest {
         assertTrue(chat.tailReads.isEmpty())
         vm.onEvent(ChatEvent.RunningSheet(true))
         runCurrent()
-        assertEquals(listOf("shell"), chat.tailReads)
-        assertEquals("last line", vm.state.value.workOutput["shell"])
+        assertTrue(chat.tailReads.isEmpty())
+        // The list shows no output: it refreshes at the slow pace, not the live output's.
+        val opened = chat.runningReads
+        advanceTimeBy(6_000)
+        runCurrent()
+        assertEquals(opened, chat.runningReads)
+        advanceTimeBy(10_000)
+        runCurrent()
+        assertEquals(opened + 1, chat.runningReads)
         vm.onEvent(ChatEvent.Visible(false))
         val reads = chat.runningReads
         advanceTimeBy(20_000)
         runCurrent()
         assertEquals(reads, chat.runningReads)
+    }
+
+    @Test
+    fun `unassigned shell opens from the header list and can be stopped independently`() = runTest(main.testDispatcher) {
+        settings.settings.value = AppSettings(runningChips = false, confirmStopCommand = true)
+        chat.runningCommands = listOf(
+            RunningCommand("watch", "npm run watch", "/repo", 1),
+            RunningCommand("other", "npm test", "/repo", 2, "s2"),
+        )
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.Visible(true))
+        runCurrent()
+        assertTrue(vm.state.value.work.isEmpty)
+        assertTrue(vm.state.value.showsRunningLine)
+
+        vm.onEvent(ChatEvent.RunningSheet(true))
+        runCurrent()
+        assertTrue(chat.tailReads.isEmpty())
+        vm.onEvent(ChatEvent.ShowRunningItem(RunningGroup.Commands, "other"))
+        assertTrue(vm.state.value.workOpen)
+        vm.onEvent(ChatEvent.ShowRunningItem(RunningGroup.Commands, "watch"))
+        runCurrent()
+        assertFalse(vm.state.value.workOpen)
+        assertEquals("watch", vm.state.value.runningPanel?.item?.id)
+        assertEquals(listOf("watch"), chat.tailReads)
+        assertEquals("last line", vm.state.value.workOutput["watch"])
+
+        vm.onEvent(ChatEvent.StopCommand("watch"))
+        assertEquals("watch", vm.state.value.confirmingStop)
+        vm.onEvent(ChatEvent.ConfirmStopCommand)
+        runCurrent()
+        assertNotNull(vm.state.value.runningPanel?.endedAt)
+        assertFalse(vm.state.value.showsRunningLine)
+        assertEquals(listOf("other"), chat.runningCommands.map { it.id })
+        vm.onEvent(ChatEvent.Visible(false))
     }
 
     @Test
@@ -700,7 +796,8 @@ class ChatViewModelTest {
     }
 
     @Test
-    fun `chat polls running work every 15 s and every 5 s with the sheet open`() = runTest(main.testDispatcher) {
+    fun `chat polls running work every 15 s and every 5 s with live output open`() = runTest(main.testDispatcher) {
+        chat.runningCommands = listOf(RunningCommand("shell", "build", "/repo", 1, "s1"))
         val vm = vm()
         advanceUntilIdle()
         vm.onEvent(ChatEvent.Visible(true))
@@ -712,7 +809,7 @@ class ChatViewModelTest {
         advanceTimeBy(1_100)
         runCurrent()
         assertEquals(2, chat.runningReads)
-        vm.onEvent(ChatEvent.RunningSheet(true))
+        vm.onEvent(ChatEvent.ShowRunningItem(RunningGroup.Commands, "shell"))
         runCurrent()
         val opened = chat.runningReads
         advanceTimeBy(15_100)
@@ -1657,6 +1754,63 @@ class ChatViewModelTest {
         assertEquals(1, vm.state.value.items.filterIsInstance<ChatItem.User>().last().attachments)
         advanceUntilIdle()
         assertEquals(listOf(photo), chat.sentAttachments)
+    }
+
+    @Test
+    fun `adding more than five uploads keeps the first five and says so`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        val photos = (1..6).map { PromptAttachment("data:image/png;base64,AA==$it", "shot$it.png", "image/png") }
+
+        vm.onEvent(ChatEvent.AddAttachments(photos))
+
+        assertEquals(photos.take(5), vm.state.value.uploads)
+        assertEquals(
+            ChatEffect.ShowMessage(UiText.Resource(Res.string.chat_attachments_limit, listOf(5))),
+            vm.effect.first(),
+        )
+    }
+
+    @Test
+    fun `the upload cap never drops mentions`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        val note = PromptAttachment("data:text/plain;base64,QQ==", "note.txt", "text/plain", mention = "note.txt")
+        val photos = (1..6).map { PromptAttachment("data:image/png;base64,AA==$it", "shot$it.png", "image/png") }
+
+        vm.onEvent(ChatEvent.AddAttachments(listOf(note) + photos))
+
+        assertEquals(listOf(note) + photos.take(5), vm.state.value.attachments)
+        assertTrue(vm.state.value.uploads.none { it.mention != null })
+    }
+
+    @Test
+    fun `a failed read shows the attachment error and keeps the readable files`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        val photo = PromptAttachment("data:image/png;base64,AA==", "shot.png", "image/png")
+
+        vm.onEvent(ChatEvent.ReadAttachments(listOf(null, photo).toReadResult()))
+
+        assertEquals(listOf(photo), vm.state.value.uploads)
+        assertEquals(
+            ChatEffect.ShowMessage(UiText.Resource(Res.string.chat_attachment_failed)),
+            vm.effect.first(),
+        )
+    }
+
+    @Test
+    fun `a paste without an image says the clipboard holds none`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+
+        vm.onEvent(ChatEvent.ReadAttachments(AttachmentReadResult.NoImage))
+
+        assertTrue(vm.state.value.uploads.isEmpty())
+        assertEquals(
+            ChatEffect.ShowMessage(UiText.Resource(Res.string.chat_paste_no_image)),
+            vm.effect.first(),
+        )
     }
 
     @Test

@@ -152,6 +152,10 @@
     <string name="chat_attach">Прикрепить</string>
     <string name="chat_attach_photo">Фото</string>
     <string name="chat_attach_file">Файл</string>
+    <string name="chat_attach_paste">Вставить изображение</string>
+    <string name="chat_paste_copied_image">Вставить скопированное изображение</string>
+    <string name="chat_paste_dismiss">Скрыть скопированное изображение</string>
+    <string name="chat_paste_no_image">В буфере обмена нет изображения</string>
     <string name="chat_remove_attachment">Удалить %1$s</string>
     <string name="chat_open_image">Открыть изображение</string>
     <string name="chat_close_preview">Закрыть</string>
@@ -160,6 +164,7 @@
     <string name="chat_tool_media_video">Видео: %1$s, %2$s</string>
     <string name="chat_tool_media_file">Файл от агента: %1$s, %2$s</string>
     <string name="chat_attachment_failed">Не удалось прикрепить файл (макс. 10 МБ)</string>
+    <string name="chat_attachments_limit">До %1$d вложений за раз</string>
     <string name="chat_dictation_start">Диктовать</string>
     <string name="chat_dictation_stop">Остановить диктовку</string>
     <string name="chat_dictation_listening">Слушаю</string>
@@ -240,19 +245,19 @@
     <string name="chat_untitled">Сессия без названия</string>
     <string name="chat_running_empty">Субагенты и команды не выполняются</string>
     <string name="chat_running_error">Не удалось обновить выполняемые задачи</string>
-    <string name="chat_running_unassigned">Другие команды в этом проекте</string>
+    <string name="chat_running_unassigned">Непривязанные команды</string>
+    <plurals name="chat_running_unassigned_count">
+        <item quantity="one">%1$d непривязанная команда</item>
+        <item quantity="few">%1$d непривязанные команды</item>
+        <item quantity="many">%1$d непривязанных команд</item>
+        <item quantity="other">%1$d непривязанных команд</item>
+    </plurals>
     <string name="chat_running_unassigned_hint">Для этих команд не известен владелец сеанса.</string>
     <string name="chat_running_no_output">Вывода пока нет</string>
-    <string name="chat_running_elapsed">Прошло: %1$s</string>
     <string name="chat_running_refresh">Обновить выполняемые задачи</string>
     <string name="chat_running_stop_title">Остановить эту команду?</string>
     <string name="chat_running_stop_message">%1$s\n\nКоманда завершается, и её вывод больше не доступен.</string>
-    <string name="chat_running_subagents">Субагенты</string>
-    <string name="chat_running_commands">Команды</string>
     <string name="chat_running_stop_all">Остановить все</string>
-    <string name="chat_running_stop_all_commands">Остановить все команды</string>
-    <string name="chat_running_stop_all_agents">Остановить всех субагентов</string>
-    <string name="chat_running_stop_agent_description">Остановить субагента %1$s</string>
     <plurals name="chat_running_stop_all_commands_title">
         <item quantity="one">Остановить %1$d команду?</item>
         <item quantity="few">Остановить %1$d команды?</item>
@@ -322,6 +327,9 @@
     <string name="chat_running_open_shell_description">Открыть вывод оболочки: %1$s</string>
     <string name="chat_running_stop_agents_label">Остановить агентов</string>
     <string name="chat_running_stop_shells_label">Остановить оболочки</string>
+    <string name="chat_running_stop_short_all">Все</string>
+    <string name="chat_running_stop_short_agents">Агенты</string>
+    <string name="chat_running_stop_short_shells">Оболочки</string>
     <string name="chat_running_stop_everything_description">Остановить всё, что выполняется</string>
     <string name="chat_running_stop_everything_title">Остановить всё, что выполняется?</string>
     <string name="chat_running_stop_everything_message">Субагенты будут прерваны, а команды, запущенные этим сеансом, завершены. Этот сеанс и другие команды проекта продолжат работу.</string>
@@ -338,6 +346,7 @@
     <string name="chat_preview_stop_asks">Остановка команды из листа «Выполняется» сначала запрашивает подтверждение</string>
     <string name="chat_preview_stop_direct">Остановка команды из листа «Выполняется» сразу её завершает</string>
     <string name="chat_btw_title">Отдельный вопрос</string>
+    <string name="chat_btw_discard">Удалить отдельный вопрос</string>
     <string name="chat_btw_ask">Спросить отдельно</string>
     <string name="chat_btw_text_only">Отдельные вопросы поддерживают только текст. Удалите вложения перед отправкой.</string>
     <string name="chat_btw_unavailable">Отдельные вопросы недоступны. Проверьте поддержку /btw на сервере.</string>

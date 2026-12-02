@@ -110,7 +110,7 @@ class SessionsViewModel(
     init {
         viewModelScope.launch { mutes.muted.collect { ids -> updateState { it.copy(muted = ids) } } }
         viewModelScope.launch {
-            servers.activeServer.collect { server -> updateState { it.copy(serverName = server?.name.orEmpty()) } }
+            servers.activeServer.collect { server -> updateState { it.copy(serverName = server?.name.orEmpty(), serverRoute = server?.route) } }
         }
         viewModelScope.launch {
             servers.activeServer.map { it?.id }.distinctUntilChanged().collect(::onServerChanged)

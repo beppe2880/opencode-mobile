@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_k_notification_reply_title">Reply and answer from notifications</string>
+    <string name="tips_k_notification_reply_body">When a session finishes, tap Reply on its notification to send the next prompt without opening the app. A question with a single choice shows its options as buttons: tap one to answer. Other questions still open the chat.</string>
+    <string name="tips_k_notification_reply_demo">A finished session gets its next prompt from Reply on its notification; then a question is answered by tapping one of its options.</string>
+    <string name="tips_k_notification_reply_session">Fix login bug</string>
+    <string name="tips_k_notification_finished">Finished</string>
+    <string name="tips_k_notification_reply">Reply</string>
+    <string name="tips_k_notification_reply_hint">Type your reply</string>
+    <string name="tips_k_notification_reply_prompt">Now add a test for it</string>
+    <string name="tips_k_notification_reply_sent">Reply sent</string>
+    <string name="tips_k_notification_question_session">Add a cache</string>
+    <string name="tips_k_notification_question">Question: Which database?</string>
+    <string name="tips_k_paste_title">Paste images into the message box</string>
+    <string name="tips_k_paste_body">Copy a screenshot or any image: right after, a Paste copied image button appears above the message box and attaches it with one tap. You can also paste it yourself: on Android from the text field or the keyboard, on iOS with Paste image in the text field's edit menu or the + menu. The image becomes a normal attachment: same size and count limits, removable before sending.</string>
+    <string name="tips_k_paste_demo">Right after a screenshot is copied, a button above the message box attaches it.</string>
+    <string name="tips_k_paste_clipboard">Paste copied image</string>
+</resources>
