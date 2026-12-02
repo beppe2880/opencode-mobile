@@ -77,7 +77,11 @@ fun DemoHost(
             OcTheme(
                 darkTheme = dark,
                 openCodeTheme = preferences.openCodeTheme,
-                accentMode = if (preferences.accentMode == AccentMode.Lime) ReEndAccentMode.Lime else ReEndAccentMode.Yellow,
+                accentMode = when (preferences.accentMode) {
+                    AccentMode.Lime -> ReEndAccentMode.Lime
+                    AccentMode.Yellow -> ReEndAccentMode.Yellow
+                    AccentMode.Ice -> ReEndAccentMode.Ice
+                },
                 reduceMotion = preferences.effectsLevel == EffectsLevel.Off,
             ) {
                 // Destination back handlers take precedence; back from the demo root exits it.

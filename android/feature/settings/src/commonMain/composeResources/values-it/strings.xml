@@ -448,6 +448,7 @@
     <string name="tips_l_reend_body">HUD aerospaziale, mappe topografiche, pannelli con angoli tagliati, tipografia dati Orbitron e telemetria animata in tutta l’app. Il Command Deck e l’Harness Registry espongono l’harness OpenCode.</string>
     <string name="tips_l_reend_demo">Una dashboard tattica con curve topografiche, schede di telemetria e righe missione.</string>
     <string name="settings_accent_mode">Accento</string>
+    <string name="settings_accent_mode_ice">Ice</string>
     <string name="settings_accent_mode_yellow">Giallo</string>
     <string name="settings_accent_mode_lime">Lime</string>
     <string name="settings_accent_mode_sub">Accento di segnale ReEnd usato da azioni, anelli di focus e indicatori live.</string>

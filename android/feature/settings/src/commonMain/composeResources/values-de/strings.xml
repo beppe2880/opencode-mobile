@@ -445,6 +445,7 @@
         <item quantity="other">%1$d Funktionen</item>
     </plurals>
     <string name="settings_accent_mode">Akzent</string>
+    <string name="settings_accent_mode_ice">Ice</string>
     <string name="settings_accent_mode_yellow">Gelb</string>
     <string name="settings_accent_mode_lime">Limette</string>
     <string name="settings_accent_mode_sub">ReEnd-Signalakzent für Aktionen, Fokusringe und Live-Indikatoren.</string>

@@ -47,6 +47,7 @@ import io.github.beppe2880.opencodemobile.feature.settings.SettingsEvent
 import io.github.beppe2880.opencodemobile.feature.settings.SettingsState
 import io.github.beppe2880.opencodemobile.feature.settings.resources.Res
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_accent_mode
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_accent_mode_ice
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_accent_mode_lime
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_accent_mode_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_accent_mode_yellow
@@ -428,6 +429,7 @@ internal fun SettingOptionControl(option: SettingOption, state: SettingsState, o
             title = title,
             subtitle = subtitle,
             choices = listOf(
+                OcSegment(AccentMode.Ice, stringResource(Res.string.settings_accent_mode_ice), "settings_accent_ice"),
                 OcSegment(AccentMode.Yellow, stringResource(Res.string.settings_accent_mode_yellow), "settings_accent_yellow"),
                 OcSegment(AccentMode.Lime, stringResource(Res.string.settings_accent_mode_lime), "settings_accent_lime"),
             ),

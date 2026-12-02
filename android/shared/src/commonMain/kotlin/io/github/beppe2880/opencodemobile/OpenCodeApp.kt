@@ -65,7 +65,11 @@ fun OpenCodeApp(
         OcTheme(
             darkTheme = dark,
             openCodeTheme = appSettings.openCodeTheme,
-            accentMode = if (appSettings.accentMode == AccentMode.Lime) ReEndAccentMode.Lime else ReEndAccentMode.Yellow,
+            accentMode = when (appSettings.accentMode) {
+                AccentMode.Lime -> ReEndAccentMode.Lime
+                AccentMode.Yellow -> ReEndAccentMode.Yellow
+                AccentMode.Ice -> ReEndAccentMode.Ice
+            },
             reduceMotion = appSettings.effectsLevel == EffectsLevel.Off,
         ) {
             Box(modifier.fillMaxSize().background(OcTheme.colors.bgBase).dismissKeyboardOnTap()) {

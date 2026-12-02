@@ -114,11 +114,11 @@ internal fun UserBubble(
 ) {
     val c = OcTheme.colors
     val re = ReEndTheme.colors
-    // The bubble and what is under it keep clear of the start edge; images use the transcript width.
-    val inset = Modifier.padding(start = 48.dp)
+    // Consola Ice: ledger izquierda, burbuja fill ice con corte = clicable.
+    val inset = Modifier.padding(end = 48.dp)
     Column(
         modifier = modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.End,
+        horizontalAlignment = Alignment.Start,
     ) {
         // field-bloom: the prompt row is marked with a `// YOU` eyebrow, not a color change.
         ReEndEyebrow(text = stringResource(Res.string.chat_user_you).uppercase(), slash = true, modifier = inset.padding(bottom = OcSpacing.xxs))
@@ -148,19 +148,22 @@ internal fun UserBubble(
         }
         // Quoted parts of the transcript are dimmed, so the question stands out.
         val quoted = remember(item.text, c.textMuted) { styledQuotes(item.text, SpanStyle(color = c.textMuted)) }
-        // field-bloom: an opaque island on the paper — white panel, 1dp hairline border.
+        // Consola Ice: fill ice = clicable/posición, corte abajo-derecha tight, texto tinta.
+        val iceShape = CutCornerShape(topStart = 0.dp, topEnd = 0.dp, bottomEnd = 5.dp, bottomStart = 0.dp)
         val bubble = inset
             .alpha(if (item.pending) PENDING_ALPHA else 1f)
-            .background(re.surface1)
-            .border(1.dp, re.border)
+            .background(re.primary, iceShape)
+            .clip(iceShape)
+            // Padding extra a la derecha para que el texto nunca toque el corte.
+            .padding(end = 5.dp)
         if (item.text.isBlank() && item.images.isNotEmpty()) {
             // Images only: no empty bubble below them.
         } else if (onLongPress != null) {
             // Long press opens the message actions (copy, undo), replacing text selection.
             Text(
                 text = quoted,
-                style = MaterialTheme.typography.bodyMedium,
-                color = re.textPrimary,
+                style = MaterialTheme.typography.bodyMedium.copy(color = re.primaryForeground),
+                color = re.primaryForeground,
                 modifier = bubble
                     .combinedClickable(
                         onClickLabel = null,
@@ -175,8 +178,8 @@ internal fun UserBubble(
             SelectionContainer {
                 Text(
                     text = quoted,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = re.textPrimary,
+                    style = MaterialTheme.typography.bodyMedium.copy(color = re.primaryForeground),
+                    color = re.primaryForeground,
                     modifier = bubble.padding(horizontal = OcSpacing.md, vertical = 10.dp),
                 )
             }

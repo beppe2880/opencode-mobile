@@ -1,5 +1,6 @@
 package io.github.beppe2880.opencodemobile.feature.chat
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -163,6 +164,11 @@ fun ChatScreen(
         contentWindowInsets = WindowInsets(0),
         topBar = {
             Column {
+                ChatConsoleHeader(
+                    state = state,
+                    showBack = false,
+                    onBack = { onEvent(ChatEvent.Back) },
+                )
                 ChatTopBar(
                     state,
                     showBack,
@@ -512,6 +518,7 @@ private const val SEPARATOR = " · "
 @Composable
 internal fun RunningLine(work: RunningWork, style: ChatHeaderStyle, onClick: () -> Unit) {
     val c = OcTheme.colors
+    val re = ReEndTheme.colors
     val textStyle = MaterialTheme.typography.bodySmall
     val iconSize = with(LocalDensity.current) { textStyle.fontSize.toDp() }
     val summary = runningSummary(work)
@@ -522,22 +529,29 @@ internal fun RunningLine(work: RunningWork, style: ChatHeaderStyle, onClick: () 
                 .testTag("chat_running_button")
                 .clickable(onClickLabel = stringResource(UiRes.string.oc_running), role = Role.Button, onClick = onClick)
                 .clearAndSetSemantics { contentDescription = summary }
-                .heightIn(min = 32.dp)
-                .padding(horizontal = OcSpacing.gutter, vertical = OcSpacing.xs),
+                .heightIn(min = 32.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(OcSpacing.md),
         ) {
-            OcPulsingDot(c.info.fg)
-            if (style == ChatHeaderStyle.Icons) {
-                for ((icon, count) in listOf(Icons.Outlined.SmartToy to work.agents.size, Icons.Outlined.Terminal to work.commands.size)) {
-                    if (count == 0) continue
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(OcSpacing.xxs)) {
-                        Icon(icon, contentDescription = null, tint = c.textMuted, modifier = Modifier.size(iconSize))
-                        Text(formatInteger(count.toLong()), style = textStyle, color = c.textMuted, maxLines = 1)
+            // Consola Ice: trace lateral 4dp marca posición, sin dot pulsante decorativo.
+            Box(Modifier.size(width = 4.dp, height = 32.dp).background(re.trace))
+            Row(
+                modifier = Modifier.weight(1f).padding(horizontal = OcSpacing.gutter, vertical = OcSpacing.xs),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(OcSpacing.md),
+            ) {
+                // Punto estado sólido (no pulsante) en ice.
+                Box(Modifier.size(8.dp).background(re.primary).testTag("chat_running_dot"))
+                if (style == ChatHeaderStyle.Icons) {
+                    for ((icon, count) in listOf(Icons.Outlined.SmartToy to work.agents.size, Icons.Outlined.Terminal to work.commands.size)) {
+                        if (count == 0) continue
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(OcSpacing.xxs)) {
+                            Icon(icon, contentDescription = null, tint = c.textMuted, modifier = Modifier.size(iconSize))
+                            Text(formatInteger(count.toLong()), style = textStyle, color = c.textMuted, maxLines = 1)
+                        }
                     }
+                } else {
+                    Text(summary, style = textStyle, color = c.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-            } else {
-                Text(summary, style = textStyle, color = c.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         OcDivider()

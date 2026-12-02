@@ -98,7 +98,7 @@ fun ThemeMode.isDark(): Boolean = when (this) {
 fun OcTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     openCodeTheme: String? = null,
-    accentMode: ReEndAccentMode = ReEndAccentMode.Yellow,
+    accentMode: ReEndAccentMode = ReEndAccentMode.Ice,
     reduceMotion: Boolean = false,
     content: @Composable () -> Unit,
 ) {

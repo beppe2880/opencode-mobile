@@ -441,6 +441,7 @@
         <item quantity="other">%1$d 项功能</item>
     </plurals>
     <string name="settings_accent_mode">强调色</string>
+    <string name="settings_accent_mode_ice">Ice</string>
     <string name="settings_accent_mode_yellow">黄色</string>
     <string name="settings_accent_mode_lime">青柠</string>
     <string name="settings_accent_mode_sub">用于操作、焦点环和实时指示器的 ReEnd 信号强调色。</string>

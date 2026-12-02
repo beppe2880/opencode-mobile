@@ -466,8 +466,8 @@ interface CatalogRepository {
 
 enum class ThemeMode { System, Light, Dark }
 
-/** The ReEnd brand accent: classic safety yellow or the alternate lime signal. */
-enum class AccentMode { Yellow, Lime }
+/** The ReEnd brand accent: ice aeroespacial (default), classic safety yellow or lime signal. */
+enum class AccentMode { Ice, Yellow, Lime }
 
 /** How much decorative motion and background work the interface runs. */
 enum class EffectsLevel { Full, Balanced, Minimal, Off }
@@ -596,8 +596,8 @@ fun AppSettings.reset(): AppSettings = AppSettings(notificationsIntroShown = not
 
 data class AppSettings(
     val theme: ThemeMode = ThemeMode.System,
-    /** ReEnd accent: yellow (default) or lime. */
-    val accentMode: AccentMode = AccentMode.Yellow,
+    /** ReEnd accent: ice (default), yellow or lime. */
+    val accentMode: AccentMode = AccentMode.Ice,
     /** Decorative motion budget: full, balanced, minimal or off. */
     val effectsLevel: EffectsLevel = EffectsLevel.Balanced,
     val showReasoning: Boolean = true,

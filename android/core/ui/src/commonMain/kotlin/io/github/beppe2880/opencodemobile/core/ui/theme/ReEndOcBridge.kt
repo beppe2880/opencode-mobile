@@ -39,9 +39,9 @@ fun ReEndColors.toOcColors(syntax: OcColors): OcColors = syntax.copy(
     textBase = foreground,
     textMuted = mutedForeground,
     textFaint = textMuted,
-    // El acento puro (#FFFA00) es invisible como texto en el tema claro (1.1:1):
-    // en claro el acento tipográfico es ámbar oscuro legible; en oscuro, el acento.
-    textAccent = if (isDark) primary else androidx.compose.ui.graphics.Color(0xFF7A5B00),
+    // Acento puro invisible como texto en claro: en claro se usa la variante oscura
+    // legible (ámbar para yellow, iceDark para ice); en oscuro, el acento.
+    textAccent = if (isDark) textAccent else textAccent,
     textInverse = primaryForeground,
     textCodePath = blueLight,
     bgCodePath = surface2,

@@ -9,8 +9,8 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
-/** Modo de acento dual (v3.0): amarillo por defecto, lima alternativo. */
-enum class ReEndAccentMode { Yellow, Lime }
+/** Modo de acento triple (ice-console): amarillo clásico, lima alternativo, ice aeroespacial. */
+enum class ReEndAccentMode { Yellow, Lime, Ice }
 
 val LocalReEndColors = staticCompositionLocalOf { ReEndColors.Dark }
 val LocalReEndTypography = staticCompositionLocalOf { ReEndTypographyDefaults }
@@ -59,7 +59,7 @@ object ReEndTheme {
  */
 fun reEndThemeColors(
     darkTheme: Boolean = true,
-    accentMode: ReEndAccentMode = ReEndAccentMode.Yellow,
+    accentMode: ReEndAccentMode = ReEndAccentMode.Ice,
     highContrast: Boolean = false,
     colors: ReEndColors? = null,
 ): ReEndColors {
@@ -74,6 +74,31 @@ fun reEndThemeColors(
             textAccent = base.lime,
             accentForeground = base.lime,
         )
+        ReEndAccentMode.Ice -> if (base.isDark) {
+            base.copy(
+                primary = base.ice,
+                primaryForeground = base.black,
+                ring = base.ice,
+                textAccent = base.ice,
+                accentForeground = base.ice,
+                borderAccent = base.ice.copy(alpha = 0.4f),
+                accentActive = base.ice,
+                yellowGlow = base.iceGlow,
+                chart1 = base.ice,
+            )
+        } else {
+            base.copy(
+                primary = base.ice,
+                primaryForeground = base.black,
+                ring = base.black,
+                textAccent = base.iceDark,
+                accentForeground = base.iceDark,
+                borderAccent = base.black,
+                accentActive = base.iceDark,
+                chart1 = base.black,
+                chart2 = base.iceDark,
+            )
+        }
     }
     return reEndHighContrastColors(accented, enabled = highContrast)
 }
@@ -123,7 +148,7 @@ internal fun ReEndThemeProvider(
  * `highContrast`.
  *
  * @param darkTheme `true` para el modo oscuro (por defecto), `false` para el claro.
- * @param accentMode amarillo (default) o lima.
+ * @param accentMode amarillo clásico, lima o ice (default).
  * @param reduceMotion suprime bucles decorativos y transiciones para accesibilidad.
  * @param colors override de marca first-class. Si no es `null`, sustituye la paleta
  *   resuelta y se ignoran [darkTheme]/[accentMode]; los componentes que leen
@@ -134,7 +159,7 @@ internal fun ReEndThemeProvider(
 @Composable
 fun ReEndTheme(
     darkTheme: Boolean = true,
-    accentMode: ReEndAccentMode = ReEndAccentMode.Yellow,
+    accentMode: ReEndAccentMode = ReEndAccentMode.Ice,
     reduceMotion: Boolean = false,
     colors: ReEndColors? = null,
     typography: ReEndTypography? = null,
@@ -157,7 +182,7 @@ fun ReEndTheme(
  * Tema raíz de ReEnd con capa de alto contraste aditiva.
  *
  * @param darkTheme `true` para el modo oscuro (por defecto), `false` para el claro.
- * @param accentMode amarillo (default) o lima.
+ * @param accentMode amarillo clásico, lima o ice (default).
  * @param reduceMotion suprime bucles decorativos y transiciones para accesibilidad.
  * @param highContrast refuerza bordes y textos atenuados sin cambiar acentos ni
  *   superficies. Android no expone `forced-colors`, así que la preferencia es
@@ -171,7 +196,7 @@ fun ReEndTheme(
 @Composable
 fun ReEndTheme(
     darkTheme: Boolean = true,
-    accentMode: ReEndAccentMode = ReEndAccentMode.Yellow,
+    accentMode: ReEndAccentMode = ReEndAccentMode.Ice,
     reduceMotion: Boolean = false,
     highContrast: Boolean,
     colors: ReEndColors? = null,

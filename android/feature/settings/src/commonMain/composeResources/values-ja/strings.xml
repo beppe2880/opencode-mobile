@@ -441,6 +441,7 @@
         <item quantity="other">%1$d 件の機能</item>
     </plurals>
     <string name="settings_accent_mode">アクセント</string>
+    <string name="settings_accent_mode_ice">Ice</string>
     <string name="settings_accent_mode_yellow">イエロー</string>
     <string name="settings_accent_mode_lime">ライム</string>
     <string name="settings_accent_mode_sub">アクション、フォーカスリング、ライブ表示に使う ReEnd のシグナルアクセント。</string>

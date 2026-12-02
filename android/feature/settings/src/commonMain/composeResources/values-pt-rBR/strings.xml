@@ -445,6 +445,7 @@
         <item quantity="other">%1$d recursos</item>
     </plurals>
     <string name="settings_accent_mode">Acento</string>
+    <string name="settings_accent_mode_ice">Ice</string>
     <string name="settings_accent_mode_yellow">Amarelo</string>
     <string name="settings_accent_mode_lime">Lima</string>
     <string name="settings_accent_mode_sub">Acento de sinal ReEnd usado por ações, anéis de foco e indicadores ao vivo.</string>

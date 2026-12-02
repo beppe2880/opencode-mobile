@@ -453,6 +453,7 @@
         <item quantity="other">%1$d функции</item>
     </plurals>
     <string name="settings_accent_mode">Акцент</string>
+    <string name="settings_accent_mode_ice">Ice</string>
     <string name="settings_accent_mode_yellow">Жёлтый</string>
     <string name="settings_accent_mode_lime">Лайм</string>
     <string name="settings_accent_mode_sub">Акцент сигнала ReEnd для действий, колец фокуса и живых индикаторов.</string>

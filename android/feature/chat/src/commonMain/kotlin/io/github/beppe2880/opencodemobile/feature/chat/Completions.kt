@@ -36,10 +36,10 @@ internal object Completions {
     /** A complete `/name arguments` prompt. */
     data class Slash(val name: String, val arguments: String)
 
-    /** `/name` being typed as the whole draft. */
+    /** `/name` being typed as the whole draft. Kept for reference; parsing is manual for KMP metadata. */
     private val SLASH_PREFIX = Regex("/(\\S*)")
 
-    private val SLASH_COMMAND = Regex("/(\\S+)(?:\\s+(.*))?", RegexOption.DOT_MATCHES_ALL)
+    private val SLASH_COMMAND = Regex("/(\\S+)(?:\\s+(.*))?")
 
     /** `@query` as the last word of the draft (start of text or after whitespace). */
     private val MENTION = Regex("(?:^|(?<=\\s))@(\\S*)$")
@@ -48,25 +48,57 @@ internal object Completions {
     fun shell(text: String): String? =
         text.trim().takeIf { it.startsWith("!") }?.drop(1)?.trim()
 
-    fun slash(text: String): Slash? =
-        SLASH_COMMAND.matchEntire(text)?.let { Slash(it.groupValues[1], it.groupValues[2].trim()) }
+    fun slash(text: String): Slash? {
+        if (!text.startsWith("/")) return null
+        val rest = text.drop(1)
+        if (rest.isEmpty() || rest[0].isWhitespace()) return null
+        val split = rest.indexOfFirst { it.isWhitespace() }
+        return if (split == -1) {
+            Slash(rest, "")
+        } else {
+            Slash(rest.substring(0, split), rest.substring(split + 1).trim())
+        }
+    }
 
     /** Built-in and server commands matching a draft that is only `/name`; null for other drafts. */
     fun slashSuggestions(draft: String, commands: List<Command>): List<Suggestion.Slash>? {
-        val query = SLASH_PREFIX.matchEntire(draft)?.groupValues?.get(1) ?: return null
+        if (!draft.startsWith("/")) return null
+        val query = draft.drop(1)
+        if (query.any { it.isWhitespace() }) return null
         val builtins = Builtin.entries.map { Suggestion.Slash(it.command, UiText.Resource(it.description)) }
         val server = commands.map { Suggestion.Slash(it.name, it.description?.let(UiText::Raw)) }
         return (builtins + server).filter { it.name.startsWith(query, ignoreCase = true) }
     }
 
     /** The file query of an `@mention` being typed at the end of [draft]. */
-    fun mentionQuery(draft: String): String? = MENTION.find(draft)?.groupValues?.get(1)
+    fun mentionQuery(draft: String): String? = mentionRange(draft)?.let { draft.substring(it.first + 1, it.last + 1) }
 
     /** Replaces the `@mention` being typed with [path]; the file goes with the prompt as an attachment. */
     fun pickFile(draft: String, directory: String, path: String): Pair<String, PromptAttachment>? {
-        val match = MENTION.find(draft) ?: return null
+        val range = mentionRange(draft) ?: return null
         val token = "@$path"
         val attachment = PromptAttachment(uri = "file://" + directory.trimEnd('/') + "/" + path, name = path, mention = token)
-        return draft.substring(0, match.range.first) + token + " " to attachment
+        return draft.substring(0, range.first) + token + " " to attachment
+    }
+
+    /**
+     * Range of the `@query` mention at the end of [draft], including the `@`.
+     * Manual scan (no Regex find) for KMP metadata: last `@` preceded by start/whitespace,
+     * followed only by non-whitespace until the end.
+     */
+    private fun mentionRange(draft: String): IntRange? {
+        if (draft.isEmpty()) return null
+        var at = draft.lastIndexOf('@')
+        while (at >= 0) {
+            val beforeOk = at == 0 || draft[at - 1].isWhitespace()
+            if (beforeOk) {
+                var end = at + 1
+                while (end < draft.length && !draft[end].isWhitespace()) end++
+                if (end == draft.length) return at..draft.length - 1
+            }
+            if (at == 0) break
+            at = draft.lastIndexOf('@', at - 1)
+        }
+        return null
     }
 }

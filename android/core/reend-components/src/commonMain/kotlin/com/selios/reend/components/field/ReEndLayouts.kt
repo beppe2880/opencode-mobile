@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.sp
 import com.selios.reend.foundation.theme.Inter
 import com.selios.reend.foundation.theme.ReEndTheme
 import com.selios.reend.foundation.theme.saira
+import kotlin.math.PI
 import kotlin.math.atan2
 import kotlin.math.sqrt
 
@@ -452,7 +453,7 @@ fun ReEndSegmentedDial(
                     val radius = sqrt(dx * dx + dy * dy)
                     val inner = this.size.width * 0.28f
                     if (radius < inner) return@detectTapGestures
-                    val angle = (Math.toDegrees(atan2(dy.toDouble(), dx.toDouble())).toFloat() + 360f) % 360f
+                    val angle = ((atan2(dy.toDouble(), dx.toDouble()) * 180.0 / PI).toFloat() + 360f) % 360f
                     val index = (((angle + 90f) % 360f) / sweep).toInt() % count
                     lastTapIndex = index
                     onSelect(segments[index])

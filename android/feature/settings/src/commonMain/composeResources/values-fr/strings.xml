@@ -445,6 +445,7 @@
         <item quantity="other">%1$d fonctionnalités</item>
     </plurals>
     <string name="settings_accent_mode">Accent</string>
+    <string name="settings_accent_mode_ice">Ice</string>
     <string name="settings_accent_mode_yellow">Jaune</string>
     <string name="settings_accent_mode_lime">Lime</string>
     <string name="settings_accent_mode_sub">Accent de signal ReEnd utilisé par les actions, anneaux de focus et indicateurs live.</string>

@@ -373,25 +373,44 @@ internal fun Composer(
                         }
                     }
                     if (!state.running || state.draft.isNotBlank()) {
-                        // field-bloom: while the prompt is in flight the send area hatches — it
-                        // cannot take another one until the server answers.
-                        Box {
-                            OcRoundIconButton(
-                                icon = if (state.running) Icons.AutoMirrored.Outlined.Send else Icons.Outlined.ArrowUpward,
-                                contentDescription = stringResource(if (state.isBtw) Res.string.chat_btw_ask else Res.string.chat_send),
-                                onClick = {
-                                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                    onEvent(ChatEvent.Send)
-                                },
-                                enabled = state.canSend,
-                                modifier = Modifier.testTag("chat_send_button"),
-                            )
+                        // Consola Ice: ENVIAR fill ice corte tight, 48dp táctil; hatch mientras envía.
+                        val reSend = ReEndTheme.colors
+                        val sendShape = CutCornerShape(bottomEnd = 6.dp)
+                        Box(
+                            modifier = Modifier.size(48.dp).testTag("chat_send_button_touch"),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(40.dp)
+                                    .clip(sendShape)
+                                    .background(if (state.canSend) reSend.primary else reSend.surface3)
+                                    .border(1.dp, if (state.canSend) reSend.primary else reSend.border, sendShape)
+                                    .clickable(
+                                        enabled = state.canSend,
+                                        role = Role.Button,
+                                        onClickLabel = stringResource(if (state.isBtw) Res.string.chat_btw_ask else Res.string.chat_send),
+                                        onClick = {
+                                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                            onEvent(ChatEvent.Send)
+                                        },
+                                    )
+                                    .testTag("chat_send_button"),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    if (state.running) Icons.AutoMirrored.Outlined.Send else Icons.Outlined.ArrowUpward,
+                                    contentDescription = null,
+                                    tint = if (state.canSend) reSend.primaryForeground else reSend.textSecondary,
+                                    modifier = Modifier.size(20.dp),
+                                )
+                            }
                             if (state.sending) {
                                 Box(
                                     Modifier
-                                        .matchParentSize()
-                                        .clip(CircleShape)
-                                        .reEndHatch(ReEndTheme.colors.foreground),
+                                        .size(40.dp)
+                                        .clip(sendShape)
+                                        .reEndHatch(reSend.foreground),
                                 )
                             }
                         }

@@ -461,6 +461,7 @@
         <item quantity="other">%1$d ميزة</item>
     </plurals>
     <string name="settings_accent_mode">لون التمييز</string>
+    <string name="settings_accent_mode_ice">Ice</string>
     <string name="settings_accent_mode_yellow">أصفر</string>
     <string name="settings_accent_mode_lime">ليموني</string>
     <string name="settings_accent_mode_sub">لون إشارة ReEnd المستخدم في الإجراءات وحلقات التركيز ومؤشرات البث.</string>

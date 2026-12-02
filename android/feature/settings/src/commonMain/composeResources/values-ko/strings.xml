@@ -441,6 +441,7 @@
         <item quantity="other">기능 %1$d개</item>
     </plurals>
     <string name="settings_accent_mode">강조 색상</string>
+    <string name="settings_accent_mode_ice">Ice</string>
     <string name="settings_accent_mode_yellow">노랑</string>
     <string name="settings_accent_mode_lime">라임</string>
     <string name="settings_accent_mode_sub">작업, 포커스 링, 라이브 표시에 사용되는 ReEnd 신호 강조 색상.</string>

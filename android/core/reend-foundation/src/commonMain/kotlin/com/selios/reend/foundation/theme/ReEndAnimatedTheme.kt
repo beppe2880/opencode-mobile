@@ -45,7 +45,7 @@ import androidx.compose.ui.graphics.Color
 @Composable
 fun ReEndAnimatedTheme(
     darkTheme: Boolean = true,
-    accentMode: ReEndAccentMode = ReEndAccentMode.Yellow,
+    accentMode: ReEndAccentMode = ReEndAccentMode.Ice,
     reduceMotion: Boolean = false,
     highContrast: Boolean = false,
     colors: ReEndColors? = null,
@@ -88,7 +88,7 @@ fun ReEndAnimatedTheme(
 @Composable
 fun ReEndThemeTransition(
     darkTheme: Boolean = true,
-    accentMode: ReEndAccentMode = ReEndAccentMode.Yellow,
+    accentMode: ReEndAccentMode = ReEndAccentMode.Ice,
     reduceMotion: Boolean = false,
     highContrast: Boolean = false,
     colors: ReEndColors? = null,
@@ -151,6 +151,9 @@ private fun rememberReEndAnimatedColors(
         limeDark = transition.animateToken(contentSpec, "limeDark") { it.limeDark },
         limeGlow = transition.animateToken(contentSpec, "limeGlow") { it.limeGlow },
         accentActive = transition.animateToken(contentSpec, "accentActive") { it.accentActive },
+        ice = transition.animateToken(contentSpec, "ice") { it.ice },
+        iceDark = transition.animateToken(contentSpec, "iceDark") { it.iceDark },
+        iceGlow = transition.animateToken(contentSpec, "iceGlow") { it.iceGlow },
         // ── Semantic ──
         background = transition.animateToken(backgroundSpec, "background") { it.background },
         foreground = transition.animateToken(contentSpec, "foreground") { it.foreground },

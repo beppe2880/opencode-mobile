@@ -1,13 +1,18 @@
 package io.github.beppe2880.opencodemobile.feature.chat
 
 import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material3.Icon
@@ -18,6 +23,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -26,13 +32,12 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import com.selios.reend.foundation.theme.ReEndTheme
 import io.github.beppe2880.opencodemobile.core.domain.PermissionDecision
 import io.github.beppe2880.opencodemobile.core.domain.PermissionRequest
 import io.github.beppe2880.opencodemobile.core.ui.components.LocalTacticalHaptics
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButtonVariant
-import io.github.beppe2880.opencodemobile.core.ui.components.OcCard
-import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.feature.chat.resources.Res
@@ -60,21 +65,26 @@ internal fun PermissionCard(
     modifier: Modifier = Modifier,
 ) {
     val c = OcTheme.colors
+    val re = ReEndTheme.colors
     val collapse by rememberUpdatedState(onCollapse)
-    OcCard(
+    // Consola Ice: panel recto blanco + bandera ice 4dp, sin radius, sin warning amarillo.
+    // Principal = AUTORIZAR (fill ice corte), secundaria = rechazar.
+    Row(
         modifier = modifier
             .fillMaxWidth()
             .animateContentSize()
+            .background(re.surface1)
+            .border(1.dp, re.border)
             .semantics { liveRegion = LiveRegionMode.Polite }
             .testTag("permission_card"),
-        color = if (c.isDark) c.layer01 else c.warning.bg,
-        borderColor = c.warning.border,
-        shape = RoundedCornerShape(OcRadius.xl),
     ) {
-        if (collapsed) {
-            CollapsedPermission(request, pendingCount, onExpand = { collapse(false) })
-        } else {
-            ExpandedPermission(request, pendingCount, replying, onCollapse = { collapse(true) }, onReply)
+        Box(Modifier.width(4.dp).fillMaxHeight().background(re.primary))
+        Column(Modifier.weight(1f)) {
+            if (collapsed) {
+                CollapsedPermission(request, pendingCount, onExpand = { collapse(false) })
+            } else {
+                ExpandedPermission(request, pendingCount, replying, onCollapse = { collapse(true) }, onReply)
+            }
         }
     }
 }
