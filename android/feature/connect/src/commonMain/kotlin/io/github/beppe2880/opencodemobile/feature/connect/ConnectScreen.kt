@@ -30,7 +30,6 @@ import androidx.compose.material.icons.outlined.QrCodeScanner
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Science
 import androidx.compose.material.icons.outlined.Terminal
-import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material.icons.outlined.Wifi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -60,6 +59,14 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.unit.sp
+import com.selios.reend.components.field.ReEndEyebrow
+import com.selios.reend.components.field.ReEndNotice
+import com.selios.reend.components.field.ReEndTriStrip
+import com.selios.reend.components.field.ReEndWordmark
+import com.selios.reend.components.signature.ReEndTacticalPanel
+import com.selios.reend.foundation.theme.reEndHatch
 import androidx.compose.ui.unit.dp
 import io.github.beppe2880.opencodemobile.core.domain.ServerProfile
 import io.github.beppe2880.opencodemobile.core.ui.components.OcBadge
@@ -159,6 +166,7 @@ fun ConnectScreen(
                     )
                 }
                 banner()
+                ReEndTriStrip()
                 Hero(addMode = showBack)
                 if (state.discovering || state.newDiscovered.isNotEmpty()) {
                     DiscoveredServers(
@@ -194,13 +202,27 @@ private fun Hero(addMode: Boolean) {
         modifier = Modifier.fillMaxWidth().padding(top = if (addMode) 0.dp else OcSpacing.xl),
         verticalArrangement = Arrangement.spacedBy(OcSpacing.md),
     ) {
-        OcLogo(size = 48.dp)
-        Text(
-            text = stringResource(if (addMode) Res.string.connect_add_title else Res.string.connect_title),
-            style = MaterialTheme.typography.headlineSmall,
-            color = c.textBase,
-            modifier = Modifier.semantics { heading() },
-        )
+        if (addMode) {
+            OcLogo(size = 48.dp)
+            Text(
+                text = stringResource(Res.string.connect_add_title),
+                style = MaterialTheme.typography.headlineSmall,
+                color = c.textBase,
+                modifier = Modifier.semantics { heading() },
+            )
+        } else {
+            // Exhibición: 字标 sólido + hueco, 眉标 encima. Solo la pantalla de arranque.
+            ReEndEyebrow("Connect", slash = true)
+            ReEndWordmark(solid = "OPENCODE", hollow = "MOBILE", fontSize = 38.sp)
+        }
+        if (!addMode) {
+            Text(
+                text = stringResource(Res.string.connect_title),
+                style = MaterialTheme.typography.titleMedium,
+                color = c.textBase,
+                modifier = Modifier.semantics { heading() },
+            )
+        }
         Text(
             text = stringResource(Res.string.connect_subtitle),
             style = MaterialTheme.typography.bodyMedium,
@@ -319,7 +341,7 @@ private fun QuickActions(onScan: () -> Unit, onPaste: () -> Unit, busy: Boolean)
             onClick = onScan,
             enabled = !busy,
             leadingIcon = Icons.Outlined.QrCodeScanner,
-            variant = OcButtonVariant.Inverse,
+            variant = OcButtonVariant.Secondary,
             modifier = Modifier.fillMaxWidth().testTag("connect_scan_button"),
         )
         OcButton(
@@ -373,83 +395,94 @@ private fun ManualSection(state: ConnectState, onEvent: (ConnectEvent) -> Unit, 
     Column(verticalArrangement = Arrangement.spacedBy(OcSpacing.md)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(OcSpacing.md)) {
             OcDivider(Modifier.weight(1f))
-            Text(stringResource(Res.string.connect_manual), style = MaterialTheme.typography.labelMedium, color = c.textFaint)
+            ReEndEyebrow(stringResource(Res.string.connect_manual), slash = true)
             OcDivider(Modifier.weight(1f))
         }
-        OcTextField(
-            value = state.url,
-            onValueChange = { onEvent(ConnectEvent.UrlChanged(it)) },
-            label = stringResource(Res.string.connect_url_label),
-            placeholder = stringResource(Res.string.connect_url_placeholder),
-            error = state.urlError?.resolve(),
-            mono = true,
-            enabled = !state.submitting,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Next, autoCorrectEnabled = false),
-            keyboardActions = KeyboardActions(onNext = { secretFocusRequester.requestFocus() }),
-            modifier = Modifier.testTag("connect_url_field"),
-        )
-        val publicCleartext = remember(state.url) { isPublicCleartext(state.url) }
-        AnimatedVisibility(visible = publicCleartext) {
-            Row(
-                modifier = Modifier.fillMaxWidth().testTag("connect_cleartext_warning"),
-                horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm),
-            ) {
-                Icon(Icons.Outlined.WarningAmber, contentDescription = null, tint = c.warning.fg, modifier = Modifier.size(16.dp))
-                Text(stringResource(Res.string.connect_warning_public_http), style = MaterialTheme.typography.bodySmall, color = c.warning.fg)
+        // Marco con corte y sombra de 斜线纹 dura: el formulario vive en un board opaco.
+        Box(Modifier.fillMaxWidth()) {
+            Box(
+                Modifier
+                    .matchParentSize()
+                    .offset(x = 8.dp, y = 8.dp)
+                    .reEndHatch(c.textBase, 0.22f),
+            )
+            ReEndTacticalPanel(title = stringResource(Res.string.connect_manual)) {
+                Column(verticalArrangement = Arrangement.spacedBy(OcSpacing.md)) {
+                    OcTextField(
+                        value = state.url,
+                        onValueChange = { onEvent(ConnectEvent.UrlChanged(it)) },
+                        label = stringResource(Res.string.connect_url_label),
+                        placeholder = stringResource(Res.string.connect_url_placeholder),
+                        error = state.urlError?.resolve(),
+                        mono = true,
+                        enabled = !state.submitting,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Next, autoCorrectEnabled = false),
+                        keyboardActions = KeyboardActions(onNext = { secretFocusRequester.requestFocus() }),
+                        modifier = Modifier.testTag("connect_url_field"),
+                    )
+                    val publicCleartext = remember(state.url) { isPublicCleartext(state.url) }
+                    AnimatedVisibility(visible = publicCleartext) {
+                        ReEndNotice(
+                            text = stringResource(Res.string.connect_warning_public_http),
+                            modifier = Modifier.fillMaxWidth().testTag("connect_cleartext_warning"),
+                        )
+                    }
+                    OcSegmentedControl(
+                        segments = listOf(
+                            OcSegment(AuthMethod.PairingCode, stringResource(Res.string.connect_method_code), "connect_method_code"),
+                            OcSegment(AuthMethod.Password, stringResource(Res.string.connect_method_password), "connect_method_password"),
+                        ),
+                        selected = state.method,
+                        onSelect = { onEvent(ConnectEvent.MethodChanged(it)) },
+                    )
+                    val submit = KeyboardActions(onDone = { onEvent(ConnectEvent.Submit) })
+                    when (state.method) {
+                        AuthMethod.PairingCode -> OcTextField(
+                            value = state.secret,
+                            onValueChange = { onEvent(ConnectEvent.SecretChanged(it)) },
+                            label = stringResource(Res.string.connect_code_label),
+                            error = state.secretError?.resolve(),
+                            mono = true,
+                            enabled = !state.submitting,
+                            keyboardOptions = KeyboardOptions(
+                                keyboardType = KeyboardType.Ascii,
+                                capitalization = KeyboardCapitalization.None,
+                                autoCorrectEnabled = false,
+                                imeAction = ImeAction.Done,
+                            ),
+                            keyboardActions = submit,
+                            modifier = Modifier.focusRequester(secretFocusRequester).testTag("connect_code_field"),
+                        )
+                        AuthMethod.Password -> OcPasswordField(
+                            value = state.secret,
+                            onValueChange = { onEvent(ConnectEvent.SecretChanged(it)) },
+                            label = stringResource(Res.string.connect_password_label),
+                            error = state.secretError?.resolve(),
+                            keyboardActions = submit,
+                            modifier = Modifier.focusRequester(secretFocusRequester).testTag("connect_password_field"),
+                        )
+                    }
+                    ProbeLine(state)
+                    Row(horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm)) {
+                        OcButton(
+                            text = stringResource(Res.string.connect_test),
+                            onClick = { onEvent(ConnectEvent.TestConnection) },
+                            variant = OcButtonVariant.Secondary,
+                            loading = state.probing,
+                            enabled = !state.submitting && state.url.isNotBlank(),
+                            modifier = Modifier.weight(1f).testTag("connect_test_button"),
+                        )
+                        // Una sola acción primaria en el grupo.
+                        OcButton(
+                            text = stringResource(Res.string.connect_submit),
+                            onClick = { onEvent(ConnectEvent.Submit) },
+                            loading = state.submitting,
+                            enabled = state.canSubmit,
+                            modifier = Modifier.weight(1f).testTag("connect_submit_button"),
+                        )
+                    }
+                }
             }
-        }
-        OcSegmentedControl(
-            segments = listOf(
-                OcSegment(AuthMethod.PairingCode, stringResource(Res.string.connect_method_code), "connect_method_code"),
-                OcSegment(AuthMethod.Password, stringResource(Res.string.connect_method_password), "connect_method_password"),
-            ),
-            selected = state.method,
-            onSelect = { onEvent(ConnectEvent.MethodChanged(it)) },
-        )
-        val submit = KeyboardActions(onDone = { onEvent(ConnectEvent.Submit) })
-        when (state.method) {
-            AuthMethod.PairingCode -> OcTextField(
-                value = state.secret,
-                onValueChange = { onEvent(ConnectEvent.SecretChanged(it)) },
-                label = stringResource(Res.string.connect_code_label),
-                error = state.secretError?.resolve(),
-                mono = true,
-                enabled = !state.submitting,
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Ascii,
-                    capitalization = KeyboardCapitalization.None,
-                    autoCorrectEnabled = false,
-                    imeAction = ImeAction.Done,
-                ),
-                keyboardActions = submit,
-                modifier = Modifier.focusRequester(secretFocusRequester).testTag("connect_code_field"),
-            )
-            AuthMethod.Password -> OcPasswordField(
-                value = state.secret,
-                onValueChange = { onEvent(ConnectEvent.SecretChanged(it)) },
-                label = stringResource(Res.string.connect_password_label),
-                error = state.secretError?.resolve(),
-                keyboardActions = submit,
-                modifier = Modifier.focusRequester(secretFocusRequester).testTag("connect_password_field"),
-            )
-        }
-        ProbeLine(state)
-        Row(horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm)) {
-            OcButton(
-                text = stringResource(Res.string.connect_test),
-                onClick = { onEvent(ConnectEvent.TestConnection) },
-                variant = OcButtonVariant.Secondary,
-                loading = state.probing,
-                enabled = !state.submitting && state.url.isNotBlank(),
-                modifier = Modifier.weight(1f).testTag("connect_test_button"),
-            )
-            OcButton(
-                text = stringResource(Res.string.connect_submit),
-                onClick = { onEvent(ConnectEvent.Submit) },
-                loading = state.submitting,
-                enabled = state.canSubmit,
-                modifier = Modifier.weight(1f).testTag("connect_submit_button"),
-            )
         }
     }
 }
@@ -457,25 +490,39 @@ private fun ManualSection(state: ConnectState, onEvent: (ConnectEvent) -> Unit, 
 @Composable
 private fun ProbeLine(state: ConnectState) {
     val c = OcTheme.colors
-    val (text, color, icon) = when {
-        state.submitError != null -> Triple(state.submitError.resolve(), c.danger.fg, Icons.Outlined.ErrorOutline)
-        state.probe is ProbeResult.Reachable ->
-            Triple(stringResource(Res.string.connect_probe_ok, state.probe.version), c.success.fg, Icons.Outlined.CheckCircle)
-        state.probe is ProbeResult.NeedsPairing -> Triple(stringResource(Res.string.connect_probe_needs_pairing), c.success.fg, Icons.Outlined.CheckCircle)
-        state.probe is ProbeResult.Failed -> Triple(state.probe.message.resolve(), c.danger.fg, Icons.Outlined.ErrorOutline)
-        else -> Triple(null, c.textMuted, null)
+    val errorText = state.submitError?.resolve()
+        ?: (state.probe as? ProbeResult.Failed)?.message?.resolve()
+    val okText = when (val probe = state.probe) {
+        is ProbeResult.Reachable -> stringResource(Res.string.connect_probe_ok, probe.version)
+        is ProbeResult.NeedsPairing -> stringResource(Res.string.connect_probe_needs_pairing)
+        else -> null
     }
-    AnimatedVisibility(visible = text != null || state.probing) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .semantics { liveRegion = LiveRegionMode.Polite }
-                .testTag("connect_probe_result"),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm),
-        ) {
-            if (state.probing) OcSpinner() else if (icon != null) Icon(icon, null, tint = color, modifier = Modifier.size(16.dp))
-            Text(text.orEmpty(), style = MaterialTheme.typography.bodySmall, color = color)
+    Column(verticalArrangement = Arrangement.spacedBy(OcSpacing.sm)) {
+        // Errores y avisos: bandera amarilla, nunca rojo. El rojo solo borra.
+        if (errorText != null) {
+            ReEndNotice(
+                text = errorText,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .semantics { liveRegion = LiveRegionMode.Polite }
+                    .testTag("connect_probe_result"),
+            )
+        } else if (okText != null || state.probing) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .semantics { liveRegion = LiveRegionMode.Polite }
+                    .testTag("connect_probe_result"),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm),
+            ) {
+                if (state.probing) {
+                    OcSpinner()
+                } else {
+                    Icon(Icons.Outlined.CheckCircle, contentDescription = null, tint = c.textBase, modifier = Modifier.size(16.dp))
+                }
+                Text(okText.orEmpty(), style = MaterialTheme.typography.bodySmall, color = c.textBase)
+            }
         }
     }
 }
