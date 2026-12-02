@@ -104,12 +104,14 @@ navigation, overlays, signature, utility, patterns and platform.
 | Screen | Route | ReEnd surface |
 |---|---|---|
 | Navigation shell | tabs + rail | 4-cell bar (Sessions/Deck/Approvals/Settings) sliding signal block 280 ms mech; rail ≥ 600 dp; bar owns the navigation-bar inset |
-| Connect | `ConnectDestination` | exhibition: solid/hollow wordmark, `// CONNECT`, board with hatch shadow, signal-flag notices |
-| Sessions | `SessionsDestination` | reading page on opaque paper: `// SESSIONS` + real count, `//` search, eyebrow group headers with counts, record rows, square docked primary, session sheet (cut 26, hatch band, 40×4 handle, ink scrim, mech 360/240) |
-| Chat | `ChatDestination` | one opaque paper surface: `// YOU` islands, log-record tool rows with status diamonds, signal-flag errors, square cut composer, stepped streaming cursor |
-| Command Deck | `CommandDeckDestination` | console: dark command bar (both themes), `// DECK`, count-up stat boards, chart + operations boards, live feed board |
-| Approvals | `ApprovalsDestination` | per-request boards with signal diamonds, ALLOW sole primary, revoke stays red |
-| Settings | `SettingsDestination` | reading index of trace-bar rows, square switches, ink-filled segments; Usage boards with count-up figures; Tips/Changelog boards |
+| Connect | `ConnectDestination` | 展示页: two columns ≥ 900 dp — fields/wordmark/marker/intro/entries left, cut frame + topographic + hatch shadow + ink plate right; manual board; saved servers as numbered record rows; ticker |
+| Sessions | `SessionsDestination` | 阅读页: single fused `ReEndPageHeader` (server state as fields, no second title) + tri-strip, `//` search, wrapping filters, eyebrow group headers with counts, record rows, real ledger margin (unread/running/pinned/synced) on wide pages, split detail preserved |
+| Chat | `ChatDestination` | 详情 sheet + docked composer; `// YOU` / `// PROMPT`, log-record tool rows, live HUD (context/commands/tokens), real telemetry margin ≥ 1100 dp |
+| Command Deck | `CommandDeckDestination` | 控制台: dark command bar, `// DECK`, count-up stat boards, boards | segmented dial (real session/agent segments) | boards ≥ 992 dp with leader lines, 3:2 feed/ledger work board, stacked below |
+| Approvals | `ApprovalsDestination` | fused header + real All/Permissions/Forms filter strip + per-request boards (ALLOW sole primary) + auto-approve rules board |
+| Settings | `SettingsDestination` | 阅读页 de tres columnas: side index (Servers/Usage/Appearance/…) + 640 sheet + real margin ledger; medium = chip index + ledger below; boards for servers/usage/about |
+| Usage / Tips / Changelog | settings routes | Usage: 3:2 chart/models work boards, stat boards, ink period segments; Tips: reading page with version boards + record rows (carousel as density); Changelog: date-ledger day boards |
+| Harness/Ops/Studio/Diagnostics/Workspace/Brief | command routes | fused headers, underline tabs, 3:2 work boards, two-column form ledgers |
 | Harness/Ops/Studio/Diagnostics/Workspace/Brief | command routes | ReEnd tables/lists/description lists; no debug tables; JetBrains Mono only for raw data |
 | Terminal / Files | `TerminalDestination` / `FileDestination` | outer frame only; the xterm WebView and syntax highlighting keep their colours |
 | ReEnd Lab | `DesignLabDestination` | signature previews and 210-symbol catalogue |
