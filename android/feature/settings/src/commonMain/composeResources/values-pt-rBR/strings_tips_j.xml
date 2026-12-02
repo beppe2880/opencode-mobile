@@ -19,4 +19,8 @@
     <string name="tips_j_compact_search_body">Toque na lupa ao lado de Configurações para buscar. O termo da busca continua visível enquanto você percorre os resultados, e os filtros ficam sempre disponíveis na barra superior.</string>
     <string name="tips_j_compact_search_demo">A lupa da barra superior é tocada; o campo de busca se abre e, ao digitar checkout, só a sessão correspondente continua na lista.</string>
     <string name="tips_j_compact_search_placeholder">Buscar sessões</string>
+    <string name="tips_j_undo_keyboard_title">Manter o teclado fechado após Desfazer</string>
+    <string name="tips_j_undo_keyboard_body">Desfazer devolve a mensagem para a caixa de mensagem e abre o teclado para você editar e reenviar. Desative Abrir o teclado após Desfazer em Configurações → Caixa de mensagem quando desfizer apenas para reverter mudanças ou ler o chat: a mensagem continua esperando na caixa de mensagem, com o teclado fechado.</string>
+    <string name="tips_j_undo_keyboard_demo">Uma mensagem é desfeita; o texto volta para a caixa de mensagem enquanto o teclado fica fechado e o chat ocupa a tela inteira.</string>
+    <string name="tips_j_undo_keyboard_undo">Desfazer a partir daqui</string>
 </resources>

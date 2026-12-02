@@ -19,4 +19,8 @@
     <string name="tips_j_compact_search_body">点按设置旁边的放大镜即可搜索。浏览结果时，搜索词会保持可见，筛选器也始终可从顶部栏打开。</string>
     <string name="tips_j_compact_search_demo">点按顶部栏中的放大镜；搜索框打开，输入 checkout 后只剩下匹配的会话。</string>
     <string name="tips_j_compact_search_placeholder">搜索会话</string>
+    <string name="tips_j_undo_keyboard_title">撤销后保持键盘收起</string>
+    <string name="tips_j_undo_keyboard_body">撤销会把消息放回消息框，并打开键盘，方便你编辑后重新发送。如果你只是撤销以回滚更改或阅读聊天，请在 设置 → 消息框 中关闭“撤销后打开键盘”：消息仍会留在消息框中，键盘保持收起。</string>
+    <string name="tips_j_undo_keyboard_demo">撤销一条消息；它的内容回到消息框中，键盘保持收起，聊天占满整个屏幕。</string>
+    <string name="tips_j_undo_keyboard_undo">从此处撤销</string>
 </resources>
