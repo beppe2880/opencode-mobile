@@ -210,6 +210,8 @@ internal fun Transcript(
         }
         if (state.synced) seenNewest = newest
     }
+    // Ledger consola: número de registro por fila, del orden real del transcript.
+    val ledger = remember(state.items) { buildLedger(state.items) }
     // While the agent works, its newest tool group stays open between one tool and the next.
     val liveGroupKey = remember(state.items, state.running, state.live) {
         if (!state.running || state.live == null) null
@@ -266,6 +268,7 @@ internal fun Transcript(
                                 onEvent = onEvent,
                                 onCopy = onCopy,
                                 cache = cache,
+                                ledger = ledger[item.key],
                                 liveGroupKey = liveGroupKey,
                                 keptOpen = keptOpen,
                                 onUserActions = { actionsFor = it },
@@ -384,8 +387,35 @@ internal fun TranscriptLocals(state: ChatState, content: @Composable () -> Unit)
 }
 
 /**
+ * Ledger del transcript: numera solo las filas registro (prompt, respuesta,
+ * herramientas, actividad, error, shell) en orden real. Cajas plegables
+ * (reasoning, notices, footer, working) no numeran.
+ */
+internal fun buildLedger(items: List<ChatItem>): Map<String, LedgerMark> {
+    var n = 0
+    return buildMap {
+        for (item in items) {
+            val label = when (item) {
+                is ChatItem.User -> "TÚ"
+                is ChatItem.Text -> "AGENTE"
+                is ChatItem.Tools -> "TOOL"
+                is ChatItem.Activity -> "ACT"
+                is ChatItem.Error -> "ERROR"
+                is ChatItem.Shell -> "SHELL"
+                else -> null
+            }
+            if (label != null) {
+                n++
+                put(item.key, LedgerMark(n, label))
+            }
+        }
+    }
+}
+
+/**
  * One transcript row as the settings in [state] show it. [liveGroupKey] is the group followed
  * live, [keptOpen] tells the groups kept open after it; [onUserActions] opens a prompt's actions.
+ * [ledger] is the record number of this row, null for non-record rows.
  */
 @Composable
 internal fun TranscriptItem(
@@ -395,6 +425,7 @@ internal fun TranscriptItem(
     onCopy: (String) -> Unit,
     cache: MarkdownCache,
     modifier: Modifier = Modifier,
+    ledger: LedgerMark? = null,
     liveGroupKey: String? = null,
     keptOpen: (String) -> Boolean = { false },
     onUserActions: ((String) -> Unit)? = null,
@@ -402,80 +433,86 @@ internal fun TranscriptItem(
     val defaultToolsExpanded = state.expandToolsByDefault
     val isExpanded: (String) -> Boolean = { key -> state.isExpanded(key) }
     // Rows show a part of the chat settings: the live demo's edit mode opens its options.
-    val modifier = item.part()?.let { modifier.editable(it, LocalEditMode.current) } ?: modifier
+    val rowModifier = item.part()?.let { Modifier.editable(it, LocalEditMode.current) } ?: Modifier
     val onToggle: (String) -> Unit = { key -> onEvent(ChatEvent.Toggle(key)) }
-    when (item) {
-        is ChatItem.User -> UserBubble(
-            item = item,
-            modifier = modifier,
-            onLongPress = if (item.pending || onUserActions == null) null else { { onUserActions(item.key) } },
-            onOpenImage = { onEvent(ChatEvent.OpenImage(item.key, it)) },
-            imageSize = state.attachedImageSize,
-            directory = state.directory,
-            onOpenFile = { onEvent(ChatEvent.OpenFile(it)) },
-        )
-        is ChatItem.Text -> AssistantText(item, cache, modifier)
-        is ChatItem.Reasoning -> ReasoningBlock(
-            item = item,
-            expanded = state.isExpanded("r:${item.key}"),
-            onToggle = { onToggle("r:${item.key}") },
-            modifier = modifier,
-            live = state.live,
-        )
-        is ChatItem.Thoughts -> ThoughtsGroup(
-            item = item,
-            expanded = state.isExpanded("t:${item.key}"),
-            isExpanded = isExpanded,
-            onToggle = onToggle,
-            modifier = modifier,
-            live = state.live,
-        )
-        is ChatItem.Tools -> WithToolMedia(item.media, state, onEvent, modifier) { groupModifier ->
-            ToolsGroup(
+    // Consola Ice: cada fila registro lleva su número de ledger encima.
+    Column(modifier = modifier) {
+        ledger?.let { mark ->
+            ChatLedgerIndex(mark.number, mark.label, Modifier.padding(bottom = OcSpacing.xxs))
+        }
+        when (item) {
+            is ChatItem.User -> UserBubble(
                 item = item,
+                modifier = rowModifier,
+                onLongPress = if (item.pending || onUserActions == null) null else { { onUserActions(item.key) } },
+                onOpenImage = { onEvent(ChatEvent.OpenImage(item.key, it)) },
+                imageSize = state.attachedImageSize,
                 directory = state.directory,
-                expanded = state.isExpanded("g:${item.key}", defaultToolsExpanded || keptOpen(item.key)),
+                onOpenFile = { onEvent(ChatEvent.OpenFile(it)) },
+            )
+            is ChatItem.Text -> AssistantText(item, cache, rowModifier)
+            is ChatItem.Reasoning -> ReasoningBlock(
+                item = item,
+                expanded = state.isExpanded("r:${item.key}"),
+                onToggle = { onToggle("r:${item.key}") },
+                modifier = rowModifier,
+                live = state.live,
+            )
+            is ChatItem.Thoughts -> ThoughtsGroup(
+                item = item,
+                expanded = state.isExpanded("t:${item.key}"),
                 isExpanded = isExpanded,
                 onToggle = onToggle,
-                onOpenSession = { onEvent(ChatEvent.OpenSession(it)) },
-                onOpenFile = { onEvent(ChatEvent.OpenFile(it)) },
-                modifier = groupModifier,
+                modifier = rowModifier,
                 live = state.live,
-                fullCommands = state.showFullCommands,
-                inLiveGroup = item.key == liveGroupKey,
-                details = state.showToolDetails || keptOpen(item.key),
-                onCopy = onCopy,
             )
-        }
-        is ChatItem.Activity -> WithToolMedia(item.media, state, onEvent, modifier) { groupModifier ->
-            ActivityGroup(
+            is ChatItem.Tools -> WithToolMedia(item.media, state, onEvent, rowModifier) { groupModifier ->
+                ToolsGroup(
+                    item = item,
+                    directory = state.directory,
+                    expanded = state.isExpanded("g:${item.key}", defaultToolsExpanded || keptOpen(item.key)),
+                    isExpanded = isExpanded,
+                    onToggle = onToggle,
+                    onOpenSession = { onEvent(ChatEvent.OpenSession(it)) },
+                    onOpenFile = { onEvent(ChatEvent.OpenFile(it)) },
+                    modifier = groupModifier,
+                    live = state.live,
+                    fullCommands = state.showFullCommands,
+                    inLiveGroup = item.key == liveGroupKey,
+                    details = state.showToolDetails || keptOpen(item.key),
+                    onCopy = onCopy,
+                )
+            }
+            is ChatItem.Activity -> WithToolMedia(item.media, state, onEvent, rowModifier) { groupModifier ->
+                ActivityGroup(
+                    item = item,
+                    directory = state.directory,
+                    expanded = state.isExpanded("a:${item.key}", defaultToolsExpanded || keptOpen(item.key)),
+                    inLiveGroup = item.key == liveGroupKey,
+                    details = state.showToolDetails || keptOpen(item.key),
+                    defaultToolsExpanded = defaultToolsExpanded,
+                    isExpanded = isExpanded,
+                    onToggle = onToggle,
+                    onOpenSession = { onEvent(ChatEvent.OpenSession(it)) },
+                    onOpenFile = { onEvent(ChatEvent.OpenFile(it)) },
+                    modifier = groupModifier,
+                    live = state.live,
+                    fullCommands = state.showFullCommands,
+                    onCopy = onCopy,
+                )
+            }
+            is ChatItem.Error -> ErrorRow(item, rowModifier)
+            is ChatItem.Notice -> NoticeRow(
                 item = item,
-                directory = state.directory,
-                expanded = state.isExpanded("a:${item.key}", defaultToolsExpanded || keptOpen(item.key)),
-                inLiveGroup = item.key == liveGroupKey,
-                details = state.showToolDetails || keptOpen(item.key),
-                defaultToolsExpanded = defaultToolsExpanded,
-                isExpanded = isExpanded,
-                onToggle = onToggle,
-                onOpenSession = { onEvent(ChatEvent.OpenSession(it)) },
-                onOpenFile = { onEvent(ChatEvent.OpenFile(it)) },
-                modifier = groupModifier,
-                live = state.live,
-                fullCommands = state.showFullCommands,
-                onCopy = onCopy,
+                cache = cache,
+                expanded = state.isExpanded("n:${item.key}"),
+                onToggle = { onToggle("n:${item.key}") },
+                modifier = rowModifier,
             )
+            is ChatItem.Shell -> ShellBlock(item, rowModifier)
+            is ChatItem.Footer -> TurnFooter(item, onCopy, rowModifier.padding(bottom = OcSpacing.md), showCost = state.showCost)
+            is ChatItem.Working -> WorkingRow(rowModifier)
         }
-        is ChatItem.Error -> ErrorRow(item, modifier)
-        is ChatItem.Notice -> NoticeRow(
-            item = item,
-            cache = cache,
-            expanded = state.isExpanded("n:${item.key}"),
-            onToggle = { onToggle("n:${item.key}") },
-            modifier = modifier,
-        )
-        is ChatItem.Shell -> ShellBlock(item, modifier)
-        is ChatItem.Footer -> TurnFooter(item, onCopy, modifier.padding(bottom = OcSpacing.md), showCost = state.showCost)
-        is ChatItem.Working -> WorkingRow(modifier)
     }
 }
 

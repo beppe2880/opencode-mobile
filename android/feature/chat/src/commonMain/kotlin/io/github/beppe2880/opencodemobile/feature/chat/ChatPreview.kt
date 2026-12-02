@@ -138,9 +138,10 @@ fun AppearancePreview(preview: PartPreview, modifier: Modifier = Modifier) {
         }
         OcCustomizable(SettingsPart.TextSize, preview, Modifier.padding(horizontal = OcSpacing.md, vertical = OcSpacing.sm)) {
             TranscriptLocals(state) {
+                val ledger = remember(state.items) { buildLedger(state.items) }
                 Column(verticalArrangement = Arrangement.spacedBy(OcSpacing.sm)) {
                     state.items.filter { it is ChatItem.User || it is ChatItem.Text }.forEach { item ->
-                        TranscriptItem(item, state, onEvent = {}, onCopy = {}, cache = cache, modifier = Modifier.fillMaxWidth())
+                        TranscriptItem(item, state, onEvent = {}, onCopy = {}, cache = cache, modifier = Modifier.fillMaxWidth(), ledger = ledger[item.key])
                     }
                 }
             }
@@ -291,13 +292,15 @@ private fun VoicePreview(settings: AppSettings) {
 @Composable
 private fun Transcript(state: ChatState, preview: PartPreview, cache: MarkdownCache, liveGroupKey: String?) {
     TranscriptLocals(state) {
+        val ledger = remember(state.items) { buildLedger(state.items) }
         Column(
             modifier = Modifier.fillMaxWidth().padding(horizontal = OcSpacing.sm, vertical = OcSpacing.sm),
             verticalArrangement = Arrangement.spacedBy(OcSpacing.sm),
         ) {
             state.items.forEach { item ->
                 val row: @Composable () -> Unit = {
-                    TranscriptItem(item, state, onEvent = {}, onCopy = {}, cache = cache, modifier = Modifier.fillMaxWidth(), liveGroupKey = liveGroupKey)
+                    TranscriptItem(item, state, onEvent = {
+                    }, onCopy = {}, cache = cache, modifier = Modifier.fillMaxWidth(), ledger = ledger[item.key], liveGroupKey = liveGroupKey)
                 }
                 val part = item.part()
                 if (part == null) Box(Modifier.padding(horizontal = OcSpacing.sm)) { row() } else OcCustomizable(part, preview, content = row)

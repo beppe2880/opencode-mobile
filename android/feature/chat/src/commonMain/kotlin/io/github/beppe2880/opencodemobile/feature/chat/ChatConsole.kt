@@ -145,6 +145,8 @@ private fun telemetryFields(state: ChatState): List<String> {
  * Ledger número para transcript: `001 │ TÚ` con trace lateral 4dp.
  * Corte = clicable, recto = no.
  */
+data class LedgerMark(val number: Int, val label: String)
+
 @Composable
 fun ChatLedgerIndex(
     index: Int,

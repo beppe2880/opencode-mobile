@@ -40,6 +40,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.selios.reend.components.field.ReEndEyebrow
 import com.selios.reend.components.field.ReEndNotice
+import com.selios.reend.components.field.ReEndTriStrip
 import io.github.beppe2880.opencodemobile.core.domain.SettingsPart
 import io.github.beppe2880.opencodemobile.core.domain.TerminalLink
 import io.github.beppe2880.opencodemobile.core.ui.components.LocalEditMode
@@ -95,19 +96,23 @@ fun TerminalScreen(
         contentWindowInsets = WindowInsets(0),
         topBar = {
             if (!state.fullscreen) {
-                TopBar(
-                    state,
-                    onEvent,
-                    selectionAvailable = selectionAvailable,
-                    onSelect = {
-                        // Explained on demand: a permanent note would resize full-screen apps.
-                        if (selectionAvailable) {
-                            surface.toggleSelectionMode()
-                        } else {
-                            scope.launch { snackbarHostState.showSnackbar(selectionUnavailable) }
-                        }
-                    },
-                )
+                Column {
+                    TopBar(
+                        state,
+                        onEvent,
+                        selectionAvailable = selectionAvailable,
+                        onSelect = {
+                            // Explained on demand: a permanent note would resize full-screen apps.
+                            if (selectionAvailable) {
+                                surface.toggleSelectionMode()
+                            } else {
+                                scope.launch { snackbarHostState.showSnackbar(selectionUnavailable) }
+                            }
+                        },
+                    )
+                    // Consola Ice: tira tricolor bajo la barra, como en Chat y Sessions.
+                    ReEndTriStrip()
+                }
             }
         },
     ) { padding ->
