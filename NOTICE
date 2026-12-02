@@ -23,3 +23,10 @@ The API client in android/core/api is generated from the OpenCode server's OpenA
 The OpenCode themes (android/core/ui/.../theme/generated/OpenCodeThemes.kt) are the colors of the
 OpenCode terminal app's built-in themes (copied in tools/themes/assets), resolved with OpenCode's
 @opencode/theme package. Copyright (c) 2025 opencode, MIT License (docs/licenses/OpenCode-MIT.txt).
+
+The Endfield UI design skill is vendored for design reference under
+.opencode/skills/endfield-ui (https://github.com/hhikr/endfield-ui-skill, commit
+96702a36317b4c76538d1a20ed6beaae4e6067e2, 2026-10-18). The repository ships no LICENSE file;
+its SKILL.md states that the code, templates, tokens and rules may be used freely. It contains
+no game assets. Its Saira font sample (templates/flutter/fonts/Saira.ttf) is licensed under the
+SIL Open Font License 1.1 (license beside the font).
