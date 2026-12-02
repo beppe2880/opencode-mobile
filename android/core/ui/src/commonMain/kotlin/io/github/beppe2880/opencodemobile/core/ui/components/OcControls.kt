@@ -140,22 +140,22 @@ fun <T> OcSegmentedControl(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(OcRadius.md))
-            .background(c.layer02)
-            .padding(3.dp)
+            .clip(RoundedCornerShape(0.dp))
+            .background(Color.Transparent)
+            .padding(0.dp)
             .selectableGroup(),
-        horizontalArrangement = Arrangement.spacedBy(3.dp),
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         segments.forEach { segment ->
             val isSelected = segment.value == selected
             Box(
                 modifier = Modifier
                     .weight(1f)
-                    .heightIn(min = 40.dp)
-                    .clip(RoundedCornerShape(OcRadius.sm))
-                    .background(if (isSelected) c.bgBase else Color.Transparent)
+                    .heightIn(min = 44.dp)
+                    .clip(RoundedCornerShape(0.dp))
+                    .background(if (isSelected) c.textBase else Color.Transparent)
                     .then(
-                        if (isSelected) Modifier.border(1.dp, c.borderBase, RoundedCornerShape(OcRadius.sm)) else Modifier,
+                        if (isSelected) Modifier else Modifier.border(1.dp, c.borderBase, RoundedCornerShape(0.dp)),
                     )
                     .selectable(
                         selected = isSelected,
@@ -171,7 +171,9 @@ fun <T> OcSegmentedControl(
                 Text(
                     text = segment.label,
                     style = MaterialTheme.typography.labelLarge,
-                    color = if (isSelected) c.textBase else c.textMuted,
+                    // Segmento actual: tinta 反白. El amarillo queda reservado para la
+                    // posición en navegación y las acciones primarias.
+                    color = if (isSelected) c.bgBase else c.textMuted,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )

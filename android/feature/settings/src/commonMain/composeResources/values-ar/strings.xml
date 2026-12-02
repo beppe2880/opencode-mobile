@@ -473,4 +473,7 @@
     <string name="tips_m_parity_title">التكافؤ مع CLI</string>
     <string name="tips_m_parity_body">Operation Brief، والموافقات العامة مع القواعد المحفوظة، وworktrees ووحدة تحكم VCS، والأتمتة، والمهام، والمنتجات، والتوليد، والبحث، وصوت الخادم، والتشخيص — قدرات CLI التي كان التطبيق يفتقدها.</string>
     <string name="tips_m_parity_demo">قياسات Operation Brief، وشارات الموافقة، واختصارات مساحة العمل والاستوديو.</string>
+    <string name="tips_n_field_bloom_title">Endfield UI v2</string>
+    <string name="tips_n_field_bloom_body">ينتقل التطبيق كله إلى قواعد field-bloom: لون أصفر وحيد، زوايا مقصوصة، خط Saira، خلفيات بخطوط تضاريسية وحركة ميكانيكية في كل شاشة.</string>
+    <string name="tips_n_field_bloom_demo">صفحة قراءة مصغرة: شريط ثلاثي الألوان، صفوف تسجل بتدرج 38 ملّي ثانية، ولوحة أرقام بعدّ تصاعدي.</string>
 </resources>

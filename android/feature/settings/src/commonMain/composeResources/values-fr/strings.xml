@@ -457,4 +457,7 @@
     <string name="tips_m_parity_title">Parité avec la CLI</string>
     <string name="tips_m_parity_body">Operation Brief, approbations globales avec règles enregistrées, worktrees et console VCS de l'espace de travail, automatisations, tâches, artefacts, génération, recherche, voix du serveur et diagnostics : les capacités de la CLI qui manquaient à l'application.</string>
     <string name="tips_m_parity_demo">Télémétrie d'Operation Brief, badges d'approbation, raccourcis espace de travail et studio.</string>
+    <string name="tips_n_field_bloom_title">Endfield UI v2</string>
+    <string name="tips_n_field_bloom_body">Toute l'application passe à la grammaire field-bloom : un seul accent jaune, coins coupés, typographie Saira, fonds en courbes de niveau et mouvement mécanique sur chaque écran.</string>
+    <string name="tips_n_field_bloom_demo">Page de lecture en miniature : bande tricolore, lignes de registre avec décalage de 38 ms et un tableau de chiffres en comptage.</string>
 </resources>

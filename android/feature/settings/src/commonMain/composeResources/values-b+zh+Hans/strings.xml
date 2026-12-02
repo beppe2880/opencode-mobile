@@ -453,4 +453,7 @@
     <string name="tips_m_parity_title">与 CLI 对等</string>
     <string name="tips_m_parity_body">Operation Brief、带保存规则的全局审批、工作区 worktree 与 VCS 控制台、自动化、任务、制品、生成、搜索、服务器语音和诊断——应用此前缺失的 CLI 能力。</string>
     <string name="tips_m_parity_demo">Operation Brief 遥测、审批徽标、工作区与工作室快捷入口。</string>
+    <string name="tips_n_field_bloom_title">Endfield UI v2</string>
+    <string name="tips_n_field_bloom_body">整个应用切换到 field-bloom 语法：唯一黄色强调、切角、Saira 字体、等高线背景，每屏都是机械动效。</string>
+    <string name="tips_n_field_bloom_demo">迷你阅读页：三色条、38ms 错开的记录行，以及带计数动画的数字看板。</string>
 </resources>

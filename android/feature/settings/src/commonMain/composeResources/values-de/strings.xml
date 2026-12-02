@@ -457,4 +457,7 @@
     <string name="tips_m_parity_title">CLI-Parität</string>
     <string name="tips_m_parity_body">Operation Brief, globale Freigaben mit gespeicherten Regeln, Worktrees und VCS-Konsole, Automatisierungen, Jobs, Artefakte, Generierung, Suche, Server-Sprache und Diagnose — die CLI-Fähigkeiten, die der App fehlten.</string>
     <string name="tips_m_parity_demo">Operation-Brief-Telemetrie, Freigabe-Badges, Workspace- und Studio-Verknüpfungen.</string>
+    <string name="tips_n_field_bloom_title">Endfield UI v2</string>
+    <string name="tips_n_field_bloom_body">Die ganze App wechselt zur Field-bloom-Grammatik: ein gelber Akzent, Fasen, Saira-Schrift, Konturenhintergründe und mechanische Bewegung auf jedem Bildschirm.</string>
+    <string name="tips_n_field_bloom_demo">Miniatur-Leseansicht: Tricolor-Streifen, Datensatzzeilen mit 38-ms-Staffelung und ein Zahlen-Board mit Anzähler.</string>
 </resources>

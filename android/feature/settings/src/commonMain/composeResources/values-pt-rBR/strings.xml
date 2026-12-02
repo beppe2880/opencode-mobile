@@ -457,4 +457,7 @@
     <string name="tips_m_parity_title">Paridade com a CLI</string>
     <string name="tips_m_parity_body">Operation Brief, aprovações globais com regras salvas, worktrees e console VCS do workspace, automações, jobs, artefatos, geração, busca, voz do servidor e diagnóstico — os recursos da CLI que faltavam no app.</string>
     <string name="tips_m_parity_demo">Telemetria do Operation Brief, selos de aprovação, atalhos de workspace e estúdio.</string>
+    <string name="tips_n_field_bloom_title">Endfield UI v2</string>
+    <string name="tips_n_field_bloom_body">Todo o app passa à gramática field-bloom: um único acento amarelo, cortes, tipografia Saira, fundos de contornos e movimento mecânico em cada tela.</string>
+    <string name="tips_n_field_bloom_demo">Página de leitura em miniatura: faixa tricolor, linhas de registro com escalonamento de 38 ms e um painel de números com contagem.</string>
 </resources>

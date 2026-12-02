@@ -107,6 +107,7 @@ import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCa
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsK
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsL
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsM
+import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsN
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -146,7 +147,7 @@ private const val REPOSITORY = "https://github.com/beppe2880/opencode-mobile"
 /** Every card, newest version first within the page (the page groups and sorts them by version). */
 internal val featureCards: List<FeatureCard> by lazy {
     baseCards + tipsCardsA + tipsCardsB + tipsCardsC + tipsCardsD + tipsCardsE + tipsCardsF + tipsCardsG + tipsCardsH + tipsCardsI +
-        tipsCardsJ + tipsCardsK + tipsCardsL + tipsCardsM
+        tipsCardsJ + tipsCardsK + tipsCardsL + tipsCardsM + tipsCardsN
 }
 
 private val baseCards = listOf(

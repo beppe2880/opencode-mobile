@@ -453,4 +453,7 @@
     <string name="tips_m_parity_title">CLI との同等性</string>
     <string name="tips_m_parity_body">Operation Brief、保存済みルール付きのグローバル承認、ワークスペースの worktree と VCS コンソール、自動化、ジョブ、アーティファクト、生成、検索、サーバー音声、診断 — アプリに足りなかった CLI 機能。</string>
     <string name="tips_m_parity_demo">Operation Brief のテレメトリ、承認バッジ、ワークスペースとスタジオのショートカット。</string>
+    <string name="tips_n_field_bloom_title">Endfield UI v2</string>
+    <string name="tips_n_field_bloom_body">アプリ全体が field-bloom の文法に切り替わります：単一の黄色アクセント、切り欠き、Saira 書体、等高線の背景、そして全画面に機械的なモーション。</string>
+    <string name="tips_n_field_bloom_demo">ミニ読書ページ：トリコロール帯、38ms 遅延のレコード行、カウントアップする数字ボード。</string>
 </resources>

@@ -39,7 +39,9 @@ fun ReEndColors.toOcColors(syntax: OcColors): OcColors = syntax.copy(
     textBase = foreground,
     textMuted = mutedForeground,
     textFaint = textMuted,
-    textAccent = primary,
+    // El acento puro (#FFFA00) es invisible como texto en el tema claro (1.1:1):
+    // en claro el acento tipográfico es ámbar oscuro legible; en oscuro, el acento.
+    textAccent = if (isDark) primary else androidx.compose.ui.graphics.Color(0xFF7A5B00),
     textInverse = primaryForeground,
     textCodePath = blueLight,
     bgCodePath = surface2,
@@ -50,7 +52,8 @@ fun ReEndColors.toOcColors(syntax: OcColors): OcColors = syntax.copy(
     iconBase = foreground,
     iconMuted = mutedForeground,
     userBubbleBg = surface2,
-    userBubbleText = primary,
+    // El texto del prompt del usuario marca posición: trace (tinta en claro, acento en oscuro).
+    userBubbleText = trace,
     scrim = androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.72f),
     success = state(green, greenSoft),
     warning = state(orange, orangeSoft),

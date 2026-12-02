@@ -465,4 +465,7 @@
     <string name="tips_m_parity_title">Паритет с CLI</string>
     <string name="tips_m_parity_body">Operation Brief, глобальные подтверждения с сохранёнными правилами, worktrees и консоль VCS, автоматизации, задания, артефакты, генерация, поиск, голос сервера и диагностика — возможности CLI, которых не хватало приложению.</string>
     <string name="tips_m_parity_demo">Телеметрия Operation Brief, значки подтверждений, ярлыки рабочего пространства и студии.</string>
+    <string name="tips_n_field_bloom_title">Endfield UI v2</string>
+    <string name="tips_n_field_bloom_body">Все приложение переходит на грамматику field-bloom: один жёлтый акцент, срезанные углы, шрифт Saira, фоны с изолиниями и механическое движение на каждом экране.</string>
+    <string name="tips_n_field_bloom_demo">Миниатюрная страница чтения: трёхцветная полоса, строки записей с задержкой 38 мс и панель чисел со счётом.</string>
 </resources>

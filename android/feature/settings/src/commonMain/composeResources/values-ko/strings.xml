@@ -453,4 +453,7 @@
     <string name="tips_m_parity_title">CLI 동등성</string>
     <string name="tips_m_parity_body">Operation Brief, 저장된 규칙이 있는 전역 승인, 워크스페이스 worktree와 VCS 콘솔, 자동화, 작업, 아티팩트, 생성, 검색, 서버 음성 및 진단 — 앱에 없던 CLI 기능.</string>
     <string name="tips_m_parity_demo">Operation Brief 텔레메트리, 승인 배지, 워크스페이스 및 스튜디오 바로가기.</string>
+    <string name="tips_n_field_bloom_title">Endfield UI v2</string>
+    <string name="tips_n_field_bloom_body">앱 전체가 field-bloom 문법으로 전환됩니다: 단일 노란 강조, 컷 코너, Saira 서체, 등고선 배경, 그리고 모든 화면의 기계적 모션.</string>
+    <string name="tips_n_field_bloom_demo">미니 읽기 페이지: 트리컬러 띠, 38ms 스태거의 기록 행, 카운트업 숫자 보드.</string>
 </resources>
