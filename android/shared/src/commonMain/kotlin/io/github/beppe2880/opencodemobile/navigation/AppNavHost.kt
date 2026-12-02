@@ -332,6 +332,7 @@ fun AppNavHost(
             "sessions" -> SessionsDestination
             "deck" -> CommandDeckDestination
             "approvals" -> ApprovalsDestination
+            "settings" -> SettingsDestination()
             else -> return
         }
         if (selectedTabId == id) return
