@@ -282,6 +282,7 @@
     <string name="chat_running_share">Share</string>
     <string name="chat_running_open_session">Open session</string>
     <string name="chat_running_agent_untitled">Subagent</string>
+    <string name="chat_running_agent_waiting">Waiting for background commands</string>
     <string name="chat_running_open">Open</string>
     <string name="chat_running_open_agent_description">Open agent session: %1$s</string>
     <string name="chat_running_open_shell_description">Open shell output: %1$s</string>

@@ -77,6 +77,8 @@ class RunningChipsTest {
         assertEquals(listOf("early", "late"), work.entries(RunningGroup.Commands).map { it.id })
         assertEquals(RunningEntry("early", RunningGroup.Commands, "npm test", startedAt = 1_000), work.entries(RunningGroup.Commands).first())
         assertEquals(RunningEntry("a1", RunningGroup.Agents, "Find the tests", "explore", 1_000), work.entries(RunningGroup.Agents).single())
+        val waiting = RunningWork(agents = listOf(agent("a1", "Start the stack").copy(waiting = true)))
+        assertTrue(waiting.entries(RunningGroup.Agents).single().waiting)
     }
 
     @Test

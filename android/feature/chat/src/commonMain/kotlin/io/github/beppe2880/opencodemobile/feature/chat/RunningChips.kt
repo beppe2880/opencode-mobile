@@ -6,7 +6,8 @@ import io.github.beppe2880.opencodemobile.core.domain.RunningWork
 /**
  * One item the running chips list: a shell command ([RunningGroup.Commands]) or a subagent
  * ([RunningGroup.Agents]). [label] is the command line or the subagent's task; [agent] the
- * subagent's agent; [startedAt] is on the server clock, null when unknown.
+ * subagent's agent; [startedAt] is on the server clock, null when unknown; [waiting] marks a
+ * subagent that only waits for its background commands.
  */
 data class RunningEntry(
     val id: String,
@@ -14,6 +15,7 @@ data class RunningEntry(
     val label: String,
     val agent: String? = null,
     val startedAt: Long? = null,
+    val waiting: Boolean = false,
 )
 
 /** A chip above the composer: how many items of [group] run. */
@@ -33,7 +35,7 @@ data class RunningPanel(
 /** The items of [group], oldest first; subagents keep the server's order. */
 internal fun RunningWork.entries(group: RunningGroup): List<RunningEntry> = when (group) {
     RunningGroup.Commands -> commands.shellEntries()
-    RunningGroup.Agents -> agents.map { RunningEntry(it.session.id, group, it.session.title, it.session.agent, it.startedAt) }
+    RunningGroup.Agents -> agents.map { RunningEntry(it.session.id, group, it.session.title, it.session.agent, it.startedAt, it.waiting) }
 }
 
 internal fun List<RunningCommand>.shellEntries(): List<RunningEntry> =
