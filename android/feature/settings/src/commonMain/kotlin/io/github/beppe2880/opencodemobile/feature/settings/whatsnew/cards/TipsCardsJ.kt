@@ -3,10 +3,14 @@ package io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Checklist
 import androidx.compose.material.icons.outlined.KeyboardHide
+import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Science
 import io.github.beppe2880.opencodemobile.feature.settings.resources.Res
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_session_shortcuts
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_d_offline_demo
+import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_j_app_lock_body
+import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_j_app_lock_demo
+import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_j_app_lock_title
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_j_hide_keyboard_body
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_j_hide_keyboard_demo
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_j_hide_keyboard_title
@@ -65,5 +69,16 @@ internal val tipsCardsJ: List<FeatureCard> = listOf(
         author = "beppe2880",
         pullRequest = 297,
         demo = { OfflineDemo(it) },
+    ),
+    FeatureCard(
+        id = "app-lock",
+        version = "0.21.0",
+        icon = Icons.Outlined.Lock,
+        title = Res.string.tips_j_app_lock_title,
+        body = Res.string.tips_j_app_lock_body,
+        demoDescription = Res.string.tips_j_app_lock_demo,
+        author = "beppe2880",
+        pullRequest = 292,
+        demo = { AppLockDemo(it) },
     ),
 )

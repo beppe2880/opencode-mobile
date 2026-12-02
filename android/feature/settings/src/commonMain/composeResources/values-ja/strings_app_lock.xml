@@ -1,0 +1,56 @@
+<resources>
+    <string name="settings_area_security_sub">顔、指紋、またはデバイスのパスコードでアプリをロック</string>
+    <string name="settings_app_lock">アプリのロック</string>
+    <string name="settings_app_lock_sub">アプリを開く前に、顔、指紋、またはデバイスのパスコードを求めます。</string>
+    <string name="settings_app_lock_unavailable">このデバイスで先に画面ロックを設定してください：顔、指紋、またはパスコード。</string>
+    <!-- The system prompt shown when turning the lock on. -->
+    <string name="settings_app_lock_confirm_title">アプリのロックをオンにする</string>
+    <string name="settings_app_lock_confirm_subtitle">本人確認をして OpenCode をロックします</string>
+    <string name="settings_group_app_lock_when">再度ロックするタイミング</string>
+    <string name="settings_app_lock_on_leave">アプリを離れた後</string>
+    <string name="settings_app_lock_on_leave_sub">別のアプリやホーム画面に移動したとき</string>
+    <string name="settings_app_lock_on_screen_off">画面をオフにした後</string>
+    <string name="settings_app_lock_on_screen_off_sub">アプリを開いている間</string>
+    <string name="settings_group_app_lock_trusted">確認しない</string>
+    <string name="settings_app_lock_wifi">信頼できる Wi-Fi ネットワーク上では</string>
+    <string name="settings_app_lock_wifi_sub">これらのネットワークに接続している間は、確認なしでアプリが開きます。ネットワーク名の読み取りには位置情報の許可が必要です。</string>
+    <string name="settings_app_lock_wifi_add">現在の Wi-Fi を追加</string>
+    <!-- %1$s is the name of the Wi-Fi network. -->
+    <string name="settings_app_lock_wifi_remove">%1$s を削除</string>
+    <string name="settings_app_lock_wifi_denied">位置情報の許可がないと、接続中の Wi-Fi ネットワークを判別できません。</string>
+    <string name="settings_app_lock_wifi_missing">Wi-Fi ネットワークが見つかりません。Wi-Fi に接続し、位置情報をオンにして、もう一度お試しください。</string>
+    <string name="settings_app_lock_local_server">サーバーがローカルネットワーク上にあるとき</string>
+    <string name="settings_app_lock_local_server_sub">端末と同じ Wi-Fi でサーバーが応答している間は、確認なしでアプリが開きます。VPN は含まれません。</string>
+    <!-- When the app lock asks again: the current choice in a chip, and the choices in its menu. -->
+    <string name="settings_app_lock_immediately">すぐに</string>
+    <string name="settings_app_lock_never">しない</string>
+    <!-- In the chip, as short as possible: "5 min". -->
+    <string name="settings_app_lock_minutes">%1$d 分</string>
+    <plurals name="settings_app_lock_hours">
+        <item quantity="other">%1$d 時間</item>
+    </plurals>
+    <plurals name="settings_app_lock_after_minutes">
+        <item quantity="other">%1$d 分後</item>
+    </plurals>
+    <plurals name="settings_app_lock_after_hours">
+        <item quantity="other">%1$d 時間後</item>
+    </plurals>
+    <string name="settings_app_lock_custom">カスタム…</string>
+    <string name="settings_app_lock_custom_title">再確認までに離れている時間</string>
+    <string name="settings_app_lock_custom_label">分、1～1440</string>
+    <string name="settings_summary_app_lock_always">すぐに</string>
+    <!-- Short: "5 min", inside the summary lines below. -->
+    <string name="settings_summary_app_lock_minutes">%1$d 分後</string>
+    <!-- %1$s is "every time" or "after 5 min". -->
+    <string name="settings_summary_app_lock_leave">離れたとき：%1$s</string>
+    <string name="settings_summary_app_lock_screen_off">画面オフ：%1$s</string>
+    <string name="settings_summary_app_lock_launch">起動時のみ</string>
+    <plurals name="settings_summary_app_lock_wifi">
+        <item quantity="other">信頼できる Wi-Fi %1$d 件</item>
+    </plurals>
+    <string name="settings_summary_app_lock_local_server">ローカルサーバーを信頼</string>
+    <!-- The preview of the lock screen in Settings. -->
+    <string name="settings_preview_lock_title">OpenCode はロックされています</string>
+    <string name="settings_preview_lock_unlock">ロック解除</string>
+    <string name="settings_preview_lock_off">確認なしで開きます</string>
+</resources>

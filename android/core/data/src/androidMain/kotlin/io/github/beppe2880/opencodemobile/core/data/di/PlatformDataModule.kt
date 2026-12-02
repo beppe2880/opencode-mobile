@@ -12,6 +12,10 @@ import io.github.beppe2880.opencodemobile.core.data.events.NetworkMonitor
 import io.github.beppe2880.opencodemobile.core.data.events.ProcessLifecycleVisibility
 import io.github.beppe2880.opencodemobile.core.data.integration.AndroidOAuthPlatform
 import io.github.beppe2880.opencodemobile.core.data.integration.OAuthPlatform
+import io.github.beppe2880.opencodemobile.core.data.lock.AndroidLockNetworks
+import io.github.beppe2880.opencodemobile.core.data.lock.LockNetworks
+import io.github.beppe2880.opencodemobile.core.data.lock.PowerScreenState
+import io.github.beppe2880.opencodemobile.core.data.lock.ScreenState
 import io.github.beppe2880.opencodemobile.core.data.server.EncryptedServerStore
 import io.github.beppe2880.opencodemobile.core.data.server.LanServerDiscovery
 import io.github.beppe2880.opencodemobile.core.data.server.LocalNetworks
@@ -38,7 +42,9 @@ internal actual val platformDataModule: Module = module {
     }
     single<ServerStore> { EncryptedServerStore(androidContext()) }
     single<AppVisibility> { ProcessLifecycleVisibility() }
+    single<ScreenState> { PowerScreenState(androidContext()) }
     single { cacheDatabase(androidContext()) }
+    single<LockNetworks> { AndroidLockNetworks(androidContext()) }
     single { LanServerDiscovery(androidContext().getSystemService(ConnectivityManager::class.java)) } binds
         arrayOf(ServerDiscovery::class, LocalNetworks::class)
     single<NetworkMonitor> { ConnectivityNetworkMonitor(androidContext().getSystemService(ConnectivityManager::class.java)) }

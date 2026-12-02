@@ -17,6 +17,10 @@ import io.github.beppe2880.opencodemobile.core.data.events.SseEventRepository
 import io.github.beppe2880.opencodemobile.core.data.files.RemoteFileRepository
 import io.github.beppe2880.opencodemobile.core.data.integration.BrowserOAuth
 import io.github.beppe2880.opencodemobile.core.data.integration.RemoteIntegrationRepository
+import io.github.beppe2880.opencodemobile.core.data.lock.LockNetworks
+import io.github.beppe2880.opencodemobile.core.data.lock.LockTrust
+import io.github.beppe2880.opencodemobile.core.data.lock.ScreenState
+import io.github.beppe2880.opencodemobile.core.data.lock.VisibilityAppLock
 import io.github.beppe2880.opencodemobile.core.data.mcp.RemoteMcpRepository
 import io.github.beppe2880.opencodemobile.core.data.notice.PreferencesRemoteAccessNoticeRepository
 import io.github.beppe2880.opencodemobile.core.data.server.LocalNetworks
@@ -35,6 +39,7 @@ import io.github.beppe2880.opencodemobile.core.data.terminal.RemoteTerminalRepos
 import io.github.beppe2880.opencodemobile.core.data.update.GitHubUpdateRepository
 import io.github.beppe2880.opencodemobile.core.data.update.GitHubWhatsNewRepository
 import io.github.beppe2880.opencodemobile.core.data.vcs.RemoteVcsRepository
+import io.github.beppe2880.opencodemobile.core.domain.AppLock
 import io.github.beppe2880.opencodemobile.core.domain.CatalogRepository
 import io.github.beppe2880.opencodemobile.core.domain.ChatRepository
 import io.github.beppe2880.opencodemobile.core.domain.DraftRepository
@@ -59,6 +64,7 @@ import io.github.beppe2880.opencodemobile.core.domain.UnreadSessionRepository
 import io.github.beppe2880.opencodemobile.core.domain.UpdateRepository
 import io.github.beppe2880.opencodemobile.core.domain.VcsRepository
 import io.github.beppe2880.opencodemobile.core.domain.WhatsNewRepository
+import io.github.beppe2880.opencodemobile.core.domain.WifiNetworks
 import io.github.beppe2880.opencodemobile.core.network.GitHubReleases
 import io.github.beppe2880.opencodemobile.core.network.SpeechToTextClient
 import kotlinx.coroutines.CoroutineScope
@@ -82,7 +88,7 @@ internal val DraftsStore = named("drafts")
 internal val SttKeysStore = named("stt_keys")
 
 /**
- * Platform bindings: `OpenCodeClientFactory`, `ServerStore`, `CacheDatabase`, `AppVisibility`,
+ * Platform bindings: `OpenCodeClientFactory`, `ServerStore`, `CacheDatabase`, `AppVisibility`, `ScreenState`, `LockNetworks`, `LocalNetworks`,
  * `ServerDiscovery`, `NetworkMonitor`, `ShareStore`, `VoiceRecorder` and the [SettingsStore] /
  * [DraftsStore] / [SttKeysStore] [Settings].
  */
@@ -150,4 +156,10 @@ val dataModule = module {
     }
     single<GitHubStarRepository> { PreferencesGitHubStarRepository(get(SettingsStore)) }
     single<RemoteAccessNoticeRepository> { PreferencesRemoteAccessNoticeRepository(get(SettingsStore), get()) }
+    single<WifiNetworks> { get<LockNetworks>() }
+    single<AppLock> {
+        val trust = LockTrust(get(), get(), get(), get())
+        // The screen apart: some phones only pause the app when the screen turns off.
+        VisibilityAppLock(get(), get<AppVisibility>().isVisible, get<ScreenState>().on, get(AppScope), trusted = trust::trusted)
+    }
 }
