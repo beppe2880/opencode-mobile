@@ -135,4 +135,18 @@
     <string name="approvals_auto_approve">AUTO-APPROVE (%1$d)</string>
     <string name="approvals_saved_empty">No saved rules. Use ALWAYS on a request to create one.</string>
     <string name="approvals_revoke">REVOKE</string>
+
+    <string name="command_back">BACK</string>
+    <string name="ops_eyebrow">OPERATIONS</string>
+    <string name="ops_title">AUTOMATIONS · JOBS · ARTIFACTS</string>
+    <string name="studio_eyebrow">STUDIO</string>
+    <string name="studio_title">GENERATE · SEARCH · VOICE</string>
+    <string name="diagnostics_eyebrow">DIAGNOSTICS</string>
+    <string name="diagnostics_title">SERVER HEALTH</string>
+    <string name="workspace_eyebrow">WORKSPACE</string>
+    <string name="workspace_title">PROJECTS + WORKTREES</string>
+    <string name="brief_eyebrow">OPERATION BRIEF</string>
+    <string name="brief_loading">Loading operation…</string>
+    <string name="harness_eyebrow">HARNESS REGISTRY</string>
+    <string name="deck_topology">TOPOLOGY</string>
 </resources>

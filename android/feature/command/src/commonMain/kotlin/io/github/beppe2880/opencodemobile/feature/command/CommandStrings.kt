@@ -266,4 +266,17 @@ internal object CommandStrings {
     val harnessCredentialCreate = Res.string.harness_credential_create
     val harnessActivate = Res.string.harness_activate
     val harnessModelConfig = Res.string.harness_model_config
+    val commandBack = Res.string.command_back
+    val opsEyebrow = Res.string.ops_eyebrow
+    val opsTitle = Res.string.ops_title
+    val studioEyebrow = Res.string.studio_eyebrow
+    val studioTitle = Res.string.studio_title
+    val diagnosticsEyebrow = Res.string.diagnostics_eyebrow
+    val diagnosticsTitle = Res.string.diagnostics_title
+    val workspaceEyebrow = Res.string.workspace_eyebrow
+    val workspaceTitle = Res.string.workspace_title
+    val briefEyebrow = Res.string.brief_eyebrow
+    val briefLoading = Res.string.brief_loading
+    val harnessEyebrow = Res.string.harness_eyebrow
+    val deckTopology = Res.string.deck_topology
 }

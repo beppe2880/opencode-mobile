@@ -135,4 +135,17 @@
     <string name="approvals_auto_approve">AUTO-APPROVA (%1$d)</string>
     <string name="approvals_saved_empty">Nessuna regola salvata. Usa SEMPRE su una richiesta per crearne una.</string>
     <string name="approvals_revoke">REVOCARE</string>
+    <string name="command_back">INDIETRO</string>
+    <string name="ops_eyebrow">OPERAZIONI</string>
+    <string name="ops_title">AUTOMAZIONI · JOB · ARTEFATTI</string>
+    <string name="studio_eyebrow">STUDIO</string>
+    <string name="studio_title">GENERA · CERCA · VOCE</string>
+    <string name="diagnostics_eyebrow">DIAGNOSTICA</string>
+    <string name="diagnostics_title">SALUTE DEL SERVER</string>
+    <string name="workspace_eyebrow">WORKSPACE</string>
+    <string name="workspace_title">PROGETTI + WORKTREE</string>
+    <string name="brief_eyebrow">BRIEF OPERATIVO</string>
+    <string name="brief_loading">Caricamento operazione…</string>
+    <string name="harness_eyebrow">REGISTRO HARNESS</string>
+    <string name="deck_topology">TOPOLOGIA</string>
 </resources>
