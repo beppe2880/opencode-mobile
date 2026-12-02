@@ -11,4 +11,8 @@
     <string name="tips_k_notification_reply_sent">Respuesta enviada</string>
     <string name="tips_k_notification_question_session">Añadir una caché</string>
     <string name="tips_k_notification_question">Pregunta: ¿qué base de datos?</string>
+    <string name="tips_k_paste_title">Pega imágenes en el cuadro de mensaje</string>
+    <string name="tips_k_paste_body">Copia una captura o cualquier imagen: justo después aparece un botón Pegar imagen copiada encima del cuadro de mensaje que la adjunta con un toque. También puedes pegarla tú: en Android desde el campo de texto o el teclado; en iOS con Pegar imagen en el menú de edición del campo de texto o en el menú +. La imagen se convierte en un adjunto normal: mismos límites de tamaño y cantidad, y se puede quitar antes de enviar.</string>
+    <string name="tips_k_paste_demo">Justo después de copiar una captura, un botón encima del cuadro de mensaje la adjunta.</string>
+    <string name="tips_k_paste_clipboard">Pegar imagen copiada</string>
 </resources>

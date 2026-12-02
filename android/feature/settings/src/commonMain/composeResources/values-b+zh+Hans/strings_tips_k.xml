@@ -11,4 +11,8 @@
     <string name="tips_k_notification_reply_sent">回复已发送</string>
     <string name="tips_k_notification_question_session">添加缓存</string>
     <string name="tips_k_notification_question">问题：使用哪个数据库？</string>
+    <string name="tips_k_paste_title">将图片粘贴到消息框</string>
+    <string name="tips_k_paste_body">复制截图或任意图片后，消息框上方会立即出现“粘贴已复制的图片”按钮，点按一次即可添加为附件。你也可以自行粘贴：在 Android 上从文本框或键盘粘贴，在 iOS 上使用文本编辑菜单或 + 菜单中的“粘贴图片”。图片会成为普通附件：大小和数量限制相同，发送前可移除。</string>
+    <string name="tips_k_paste_demo">复制截图后，消息框上方的按钮可将其添加为附件。</string>
+    <string name="tips_k_paste_clipboard">粘贴已复制的图片</string>
 </resources>

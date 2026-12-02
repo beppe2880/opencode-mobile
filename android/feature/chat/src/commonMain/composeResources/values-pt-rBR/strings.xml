@@ -134,6 +134,10 @@
     <string name="chat_attach">Anexar</string>
     <string name="chat_attach_photo">Foto</string>
     <string name="chat_attach_file">Arquivo</string>
+    <string name="chat_attach_paste">Colar imagem</string>
+    <string name="chat_paste_copied_image">Colar imagem copiada</string>
+    <string name="chat_paste_dismiss">Ocultar a imagem copiada</string>
+    <string name="chat_paste_no_image">Não há imagem na área de transferência</string>
     <string name="chat_remove_attachment">Remover %1$s</string>
     <string name="chat_open_image">Abrir imagem</string>
     <string name="chat_close_preview">Fechar</string>
@@ -142,6 +146,7 @@
     <string name="chat_tool_media_video">Vídeo: %1$s, %2$s</string>
     <string name="chat_tool_media_file">Arquivo do agente: %1$s, %2$s</string>
     <string name="chat_attachment_failed">Não foi possível anexar o arquivo (máx. 10 MB)</string>
+    <string name="chat_attachments_limit">Até %1$d anexos por vez</string>
     <string name="chat_dictation_start">Ditar</string>
     <string name="chat_dictation_stop">Parar ditado</string>
     <string name="chat_dictation_listening">Ouvindo</string>

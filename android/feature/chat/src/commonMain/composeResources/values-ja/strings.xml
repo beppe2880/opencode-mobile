@@ -125,6 +125,10 @@
     <string name="chat_attach">添付</string>
     <string name="chat_attach_photo">写真</string>
     <string name="chat_attach_file">ファイル</string>
+    <string name="chat_attach_paste">画像を貼り付け</string>
+    <string name="chat_paste_copied_image">コピーした画像を貼り付け</string>
+    <string name="chat_paste_dismiss">コピーした画像を非表示</string>
+    <string name="chat_paste_no_image">クリップボードに画像がありません</string>
     <string name="chat_remove_attachment">%1$s を削除</string>
     <string name="chat_open_image">画像を開く</string>
     <string name="chat_close_preview">閉じる</string>
@@ -133,6 +137,7 @@
     <string name="chat_tool_media_video">動画: %1$s、%2$s</string>
     <string name="chat_tool_media_file">エージェントからのファイル: %1$s、%2$s</string>
     <string name="chat_attachment_failed">ファイルを添付できませんでした（最大 10 MB）</string>
+    <string name="chat_attachments_limit">一度に最大%1$d件の添付ファイル</string>
     <string name="chat_dictation_start">音声入力</string>
     <string name="chat_dictation_stop">音声入力を停止</string>
     <string name="chat_dictation_listening">聞き取り中</string>

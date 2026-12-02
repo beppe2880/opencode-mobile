@@ -170,6 +170,10 @@
     <string name="chat_attach">إرفاق</string>
     <string name="chat_attach_photo">صورة</string>
     <string name="chat_attach_file">ملف</string>
+    <string name="chat_attach_paste">لصق صورة</string>
+    <string name="chat_paste_copied_image">لصق الصورة المنسوخة</string>
+    <string name="chat_paste_dismiss">إخفاء الصورة المنسوخة</string>
+    <string name="chat_paste_no_image">لا توجد صورة في الحافظة</string>
     <string name="chat_remove_attachment">إزالة %1$s</string>
     <string name="chat_open_image">فتح الصورة</string>
     <string name="chat_close_preview">إغلاق</string>
@@ -178,6 +182,7 @@
     <string name="chat_tool_media_video">فيديو: %1$s، %2$s</string>
     <string name="chat_tool_media_file">ملف من الوكيل: %1$s، %2$s</string>
     <string name="chat_attachment_failed">تعذر إرفاق الملف (الحد الأقصى 10 MB)</string>
+    <string name="chat_attachments_limit">حتى %1$d مرفقات في المرة الواحدة</string>
     <string name="chat_dictation_start">الإملاء الصوتي</string>
     <string name="chat_dictation_stop">إيقاف الإملاء</string>
     <string name="chat_dictation_listening">جارٍ الاستماع</string>

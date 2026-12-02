@@ -134,6 +134,10 @@
     <string name="chat_attach">Joindre</string>
     <string name="chat_attach_photo">Photo</string>
     <string name="chat_attach_file">Fichier</string>
+    <string name="chat_attach_paste">Coller l’image</string>
+    <string name="chat_paste_copied_image">Coller l’image copiée</string>
+    <string name="chat_paste_dismiss">Masquer l’image copiée</string>
+    <string name="chat_paste_no_image">Aucune image dans le presse-papiers</string>
     <string name="chat_remove_attachment">Retirer %1$s</string>
     <string name="chat_open_image">Ouvrir l’image</string>
     <string name="chat_close_preview">Fermer</string>
@@ -142,6 +146,7 @@
     <string name="chat_tool_media_video">Vidéo : %1$s, %2$s</string>
     <string name="chat_tool_media_file">Fichier de l’agent : %1$s, %2$s</string>
     <string name="chat_attachment_failed">Impossible de joindre le fichier (10 Mo max.)</string>
+    <string name="chat_attachments_limit">Jusqu’à %1$d pièces jointes à la fois</string>
     <string name="chat_dictation_start">Dicter</string>
     <string name="chat_dictation_stop">Arrêter la dictée</string>
     <string name="chat_dictation_listening">Écoute en cours</string>

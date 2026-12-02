@@ -125,6 +125,10 @@
     <string name="chat_attach">첨부</string>
     <string name="chat_attach_photo">사진</string>
     <string name="chat_attach_file">파일</string>
+    <string name="chat_attach_paste">이미지 붙여넣기</string>
+    <string name="chat_paste_copied_image">복사한 이미지 붙여넣기</string>
+    <string name="chat_paste_dismiss">복사한 이미지 숨기기</string>
+    <string name="chat_paste_no_image">클립보드에 이미지가 없습니다</string>
     <string name="chat_remove_attachment">%1$s 제거</string>
     <string name="chat_open_image">이미지 열기</string>
     <string name="chat_close_preview">닫기</string>
@@ -133,6 +137,7 @@
     <string name="chat_tool_media_video">동영상: %1$s, %2$s</string>
     <string name="chat_tool_media_file">에이전트의 파일: %1$s, %2$s</string>
     <string name="chat_attachment_failed">파일을 첨부할 수 없습니다 (최대 10 MB)</string>
+    <string name="chat_attachments_limit">한 번에 최대 %1$d개 첨부 파일</string>
     <string name="chat_dictation_start">받아쓰기</string>
     <string name="chat_dictation_stop">받아쓰기 중지</string>
     <string name="chat_dictation_listening">듣는 중</string>
