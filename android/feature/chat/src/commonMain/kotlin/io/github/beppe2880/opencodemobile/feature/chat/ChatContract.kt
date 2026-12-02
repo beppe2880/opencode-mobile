@@ -372,15 +372,18 @@ sealed interface AttachmentReadResult {
     /** The files that could be read; [skipped] ones could not be read and were left out. */
     data class Success(val attachments: List<PromptAttachment>, val skipped: Int = 0) : AttachmentReadResult
 
-    /** Nothing could be read: the source was empty, unsupported or unreadable. */
-    data class Failed(val cause: Throwable? = null) : AttachmentReadResult
+    /** Nothing could be read: the files were unsupported, unreadable or too large. */
+    data object Failed : AttachmentReadResult
+
+    /** A paste found no image on the clipboard. */
+    data object NoImage : AttachmentReadResult
 }
 
 /** Folds one entry per offered file, null for one that could not be read, into a result. */
 fun List<PromptAttachment?>.toReadResult(): AttachmentReadResult {
     val attachments = filterNotNull()
     val skipped = size - attachments.size
-    return if (attachments.isEmpty()) AttachmentReadResult.Failed() else AttachmentReadResult.Success(attachments, skipped)
+    return if (attachments.isEmpty()) AttachmentReadResult.Failed else AttachmentReadResult.Success(attachments, skipped)
 }
 
 sealed interface ChatEvent {

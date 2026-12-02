@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.ContentPaste
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -78,7 +79,7 @@ internal fun PasteImageDemo(active: Boolean) {
     }
 }
 
-/** The image waiting on the pasteboard, before the user pastes it. */
+/** The offer of the image just copied, as the composer shows it before the user taps it. */
 @Composable
 private fun ClipboardChip(modifier: Modifier = Modifier) {
     val c = OcTheme.colors
@@ -90,17 +91,13 @@ private fun ClipboardChip(modifier: Modifier = Modifier) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs),
     ) {
-        Box(
-            Modifier.size(28.dp).clip(RoundedCornerShape(OcRadius.sm)).background(c.layer02),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(Icons.Outlined.Image, contentDescription = null, tint = c.iconBase, modifier = Modifier.size(16.dp))
-        }
+        Icon(Icons.Outlined.ContentPaste, contentDescription = null, tint = c.iconBase, modifier = Modifier.size(16.dp))
         Text(
             stringResource(Res.string.tips_k_paste_clipboard),
             style = MaterialTheme.typography.labelSmall,
             color = c.textBase,
         )
+        Icon(Icons.Outlined.Close, contentDescription = null, tint = c.textFaint, modifier = Modifier.size(14.dp))
     }
 }
 

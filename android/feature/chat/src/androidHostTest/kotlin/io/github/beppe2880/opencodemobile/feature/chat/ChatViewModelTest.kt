@@ -64,6 +64,7 @@ import io.github.beppe2880.opencodemobile.core.ui.text.UiText
 import io.github.beppe2880.opencodemobile.feature.chat.resources.Res
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_attachment_failed
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_attachments_limit
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_paste_no_image
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_running_stop_agents_failed
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_running_stop_commands_failed
 import kotlinx.coroutines.CompletableDeferred
@@ -1700,6 +1701,20 @@ class ChatViewModelTest {
         assertEquals(listOf(photo), vm.state.value.uploads)
         assertEquals(
             ChatEffect.ShowMessage(UiText.Resource(Res.string.chat_attachment_failed)),
+            vm.effect.first(),
+        )
+    }
+
+    @Test
+    fun `a paste without an image says the clipboard holds none`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+
+        vm.onEvent(ChatEvent.ReadAttachments(AttachmentReadResult.NoImage))
+
+        assertTrue(vm.state.value.uploads.isEmpty())
+        assertEquals(
+            ChatEffect.ShowMessage(UiText.Resource(Res.string.chat_paste_no_image)),
             vm.effect.first(),
         )
     }

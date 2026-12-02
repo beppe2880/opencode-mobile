@@ -127,6 +127,8 @@ import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_dictation_
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_dictation_start
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_dictation_stop
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_open_image
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_paste_copied_image
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_paste_dismiss
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_queue
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_remove_attachment
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_send
@@ -160,6 +162,8 @@ internal fun Composer(
     onAttachPhoto: () -> Unit,
     onAttachFile: () -> Unit,
     onPaste: (() -> Unit)? = null,
+    /** An image copied a moment ago, offered above the text. */
+    clipboardImage: ClipboardImageOffer? = null,
     modifier: Modifier = Modifier,
     voice: VoiceInput? = null,
     onDictate: () -> Unit = {},
@@ -216,6 +220,9 @@ internal fun Composer(
                     onPreview = { onEvent(ChatEvent.PreviewAttachment(it)) },
                 )
             }
+            AnimatedVisibility(visible = clipboardImage?.available == true && !state.isBtw && box == BoxMode.Editor) {
+                CopiedImageChip(onPaste = { clipboardImage?.paste() }, onDismiss = { clipboardImage?.dismiss() })
+            }
             val placeholder = stringResource(Res.string.chat_composer_placeholder)
             // A quote from the transcript: the cursor waits after it with the keyboard open.
             val focus = remember { FocusRequester() }
@@ -228,13 +235,26 @@ internal fun Composer(
             }
             val quoteStyle = remember(c) { QuoteOutputTransformation(SpanStyle(color = c.textMuted)) }
             // Pasting a screenshot, or inserting a clipboard image from the keyboard, attaches it.
-            val contentReceiver = rememberComposerContentReceiver { read -> onEvent(ChatEvent.ReadAttachments(read)) }
+            val contentReceiver = rememberComposerContentReceiver { read ->
+                clipboardImage?.dismiss()
+                onEvent(ChatEvent.ReadAttachments(read))
+            }
             // On iOS the field's own edit menu also gets a "Paste image" item.
             val pasteMenu = rememberComposerPasteMenu(onPaste)
-            // The field keeps its own selection. When the ViewModel rewrites the draft (picked
-            // mention or command, reverted prompt, send) the new text replaces it, cursor at the end.
+            // The field owns the text and its selection; the ViewModel follows what it reports.
             val text = rememberTextFieldState(state.draft)
+            // Reported texts the draft has not come back with yet, oldest first. A draft among
+            // them is the field's own typing arriving late: replacing the text with it would drop
+            // what was typed since. Any other draft is a rewrite by the ViewModel (picked mention
+            // or command, reverted prompt, send) and replaces the text, cursor at the end.
+            val reported = remember { ArrayDeque<String>() }
             LaunchedEffect(state.draft) {
+                val echo = reported.indexOf(state.draft)
+                if (echo >= 0) {
+                    repeat(echo + 1) { reported.removeFirst() }
+                    return@LaunchedEffect
+                }
+                reported.clear()
                 if (text.text.toString() != state.draft) {
                     text.edit {
                         replace(0, length, state.draft)
@@ -242,12 +262,16 @@ internal fun Composer(
                     }
                 }
             }
-            // Typing, pasting and the keyboard report through the field; the ViewModel follows.
             val draft by rememberUpdatedState(state.draft)
             LaunchedEffect(text) {
                 snapshotFlow { text.text.toString() }
                     .distinctUntilChanged()
-                    .collect { if (it != draft) onEvent(ChatEvent.DraftChanged(it)) }
+                    .collect {
+                        if (it != draft) {
+                            reported.addLast(it)
+                            onEvent(ChatEvent.DraftChanged(it))
+                        }
+                    }
             }
             // A cloud transcript goes where the cursor is, ready to edit; it is never sent by itself.
             voice?.transcript?.let { pending ->
@@ -257,7 +281,6 @@ internal fun Composer(
                         replace(0, length, spoken)
                         placeCursorBeforeCharAt(cursor)
                     }
-                    onEvent(ChatEvent.DraftChanged(spoken))
                     onVoice(VoiceInputEvent.TranscriptInserted(pending.id))
                 }
             }
@@ -634,6 +657,22 @@ private fun AttachmentChips(attachments: List<PromptAttachment>, onRemove: (Stri
             }
         }
     }
+}
+
+/** Offers the image just copied: tapping attaches it, the X hides the offer for this copy. */
+@Composable
+private fun CopiedImageChip(onPaste: () -> Unit, onDismiss: () -> Unit) {
+    OcChip(
+        text = stringResource(Res.string.chat_paste_copied_image),
+        onClick = onPaste,
+        leadingIcon = Icons.Outlined.ContentPaste,
+        trailingIcon = Icons.Outlined.Close,
+        onTrailingClick = onDismiss,
+        trailingContentDescription = stringResource(Res.string.chat_paste_dismiss),
+        modifier = Modifier
+            .padding(top = OcSpacing.xs)
+            .testTag("chat_paste_copied_image"),
+    )
 }
 
 @Composable

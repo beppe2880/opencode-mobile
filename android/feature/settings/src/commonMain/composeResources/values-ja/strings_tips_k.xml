@@ -12,7 +12,7 @@
     <string name="tips_k_notification_question_session">キャッシュを追加</string>
     <string name="tips_k_notification_question">質問：どのデータベースを使いますか？</string>
     <string name="tips_k_paste_title">画像をメッセージ欄に貼り付け</string>
-    <string name="tips_k_paste_body">スクリーンショットや任意の画像をコピーして、メッセージ欄に貼り付けます。Android ではクリップボードから貼り付けるか、キーボードから挿入します。iOS ではテキスト欄の編集メニューまたは + メニューの「画像を貼り付け」をタップします。画像は通常の添付ファイルになり、サイズと数の上限は同じで、送信前に削除できます。</string>
-    <string name="tips_k_paste_demo">コピーしたスクリーンショットがメッセージ欄に貼り付けられ、添付ファイルになります。</string>
-    <string name="tips_k_paste_clipboard">スクリーンショットをコピーしました</string>
+    <string name="tips_k_paste_body">スクリーンショットや任意の画像をコピーすると、直後にメッセージ欄の上へ「コピーした画像を貼り付け」ボタンが表示され、ワンタップで添付できます。自分で貼り付けることもできます。Android ではテキスト欄またはキーボードから、iOS ではテキスト欄の編集メニューまたは + メニューの「画像を貼り付け」から。画像は通常の添付ファイルになり、サイズと数の上限は同じで、送信前に削除できます。</string>
+    <string name="tips_k_paste_demo">コピーしたスクリーンショットの直後に、メッセージ欄の上のボタンで添付できます。</string>
+    <string name="tips_k_paste_clipboard">コピーした画像を貼り付け</string>
 </resources>

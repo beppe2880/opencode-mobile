@@ -153,6 +153,9 @@
     <string name="chat_attach_photo">Фото</string>
     <string name="chat_attach_file">Файл</string>
     <string name="chat_attach_paste">Вставить изображение</string>
+    <string name="chat_paste_copied_image">Вставить скопированное изображение</string>
+    <string name="chat_paste_dismiss">Скрыть скопированное изображение</string>
+    <string name="chat_paste_no_image">В буфере обмена нет изображения</string>
     <string name="chat_remove_attachment">Удалить %1$s</string>
     <string name="chat_open_image">Открыть изображение</string>
     <string name="chat_close_preview">Закрыть</string>
@@ -160,7 +163,7 @@
     <string name="chat_tool_media_image">Изображение, прочитанное агентом: %1$s</string>
     <string name="chat_tool_media_video">Видео: %1$s, %2$s</string>
     <string name="chat_tool_media_file">Файл от агента: %1$s, %2$s</string>
-    <string name="chat_attachment_failed">Не удалось прикрепить файл. Возможно, он слишком большой или не читается.</string>
+    <string name="chat_attachment_failed">Не удалось прикрепить файл (макс. 10 МБ)</string>
     <string name="chat_attachments_limit">До %1$d вложений за раз</string>
     <string name="chat_dictation_start">Диктовать</string>
     <string name="chat_dictation_stop">Остановить диктовку</string>

@@ -28,13 +28,12 @@ internal val tipsCardsK: List<FeatureCard> = listOfNotNull(
     ) else null,
     FeatureCard(
         id = "paste-image",
-        version = "0.20.0",
+        version = "0.21.0",
         icon = Icons.Outlined.ContentPaste,
         title = Res.string.tips_k_paste_title,
         body = Res.string.tips_k_paste_body,
         demoDescription = Res.string.tips_k_paste_demo,
         author = "buddhistblueberry",
-        // Filled with the upstream pull request number once it is opened.
         pullRequest = 310,
         demo = { PasteImageDemo(it) },
     ),

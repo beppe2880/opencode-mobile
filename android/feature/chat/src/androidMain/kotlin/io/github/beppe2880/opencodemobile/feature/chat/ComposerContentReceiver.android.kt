@@ -35,7 +35,7 @@ internal actual fun rememberComposerContentReceiver(onRead: (AttachmentReadResul
                 if (type?.lowercase()?.startsWith("image/") != true) return@consume false
                 // A pasted image is readable only while this callback runs: copy the bytes now,
                 // downsample and encode after it returns. A failed read is reported, never dropped.
-                val file = runCatching { AttachmentReader.snapshot(resolver, uri, type) }.getOrNull()
+                val file = AttachmentReader.snapshot(resolver, uri, type)
                 if (file == null) failed = true else received += file
                 true
             }

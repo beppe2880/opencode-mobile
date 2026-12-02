@@ -12,7 +12,7 @@
     <string name="tips_k_notification_question_session">Ajouter un cache</string>
     <string name="tips_k_notification_question">Question : quelle base de données ?</string>
     <string name="tips_k_paste_title">Coller des images dans la zone de message</string>
-    <string name="tips_k_paste_body">Copiez une capture d'écran ou une image, puis collez-la dans la zone de message. Sur Android, collez depuis le presse-papiers ou insérez-la depuis le clavier ; sur iOS, touchez Coller l'image dans le menu d'édition du champ de texte ou dans le menu +. L'image devient une pièce jointe normale : mêmes limites de taille et de nombre, supprimable avant l'envoi.</string>
-    <string name="tips_k_paste_demo">Une capture copiée est collée dans la zone de message et devient une pièce jointe.</string>
-    <string name="tips_k_paste_clipboard">Capture copiée</string>
+    <string name="tips_k_paste_body">Copiez une capture d’écran ou une image : juste après, un bouton Coller l’image copiée apparaît au-dessus de la zone de message et l’attache d’une simple touche. Vous pouvez aussi la coller vous-même : sur Android depuis le champ de texte ou le clavier, sur iOS avec Coller l’image dans le menu d’édition du champ de texte ou dans le menu +. L’image devient une pièce jointe normale : mêmes limites de taille et de nombre, supprimable avant l’envoi.</string>
+    <string name="tips_k_paste_demo">Juste après la copie d’une capture d’écran, un bouton au-dessus de la zone de message l’attache.</string>
+    <string name="tips_k_paste_clipboard">Coller l’image copiée</string>
 </resources>
