@@ -77,6 +77,20 @@ class RunningChipsTest {
         assertEquals(listOf("early", "late"), work.entries(RunningGroup.Commands).map { it.id })
         assertEquals(RunningEntry("early", RunningGroup.Commands, "npm test", startedAt = 1_000), work.entries(RunningGroup.Commands).first())
         assertEquals(RunningEntry("a1", RunningGroup.Agents, "Find the tests", "explore", 1_000), work.entries(RunningGroup.Agents).single())
+        val waiting = RunningWork(agents = listOf(agent("a1", "Start the stack").copy(waiting = true)))
+        assertTrue(waiting.entries(RunningGroup.Agents).single().waiting)
+    }
+
+    @Test
+    fun `a shell a subagent started links to the session that started it`() {
+        val own = command("own", 1_000)
+        val direct = command("direct", 2_000).copy(sessionId = "a1", subagentId = "a1")
+        val nested = command("nested", 3_000).copy(sessionId = "a1-child", subagentId = "a1")
+        val entries = RunningWork(commands = listOf(own, direct, nested)).entries(RunningGroup.Commands)
+        assertEquals(listOf(null, "a1", "a1-child"), entries.map { it.subagent })
+        assertNull(listOf(command("external", 0).copy(sessionId = null)).shellEntries().single().subagent)
+        val state = ChatState(work = RunningWork(commands = listOf(direct)))
+        assertEquals("a1", state.runningEntry(RunningGroup.Commands, "direct")?.subagent)
     }
 
     @Test

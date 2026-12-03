@@ -282,9 +282,11 @@
     <string name="chat_running_share">Teilen</string>
     <string name="chat_running_open_session">Sitzung öffnen</string>
     <string name="chat_running_agent_untitled">Subagent</string>
+    <string name="chat_running_agent_waiting">Wartet auf Hintergrundbefehle</string>
     <string name="chat_running_open">Öffnen</string>
     <string name="chat_running_open_agent_description">Agentensitzung öffnen: %1$s</string>
     <string name="chat_running_open_shell_description">Shell-Ausgabe öffnen: %1$s</string>
+    <string name="chat_running_open_subagent">Agent öffnen</string>
     <string name="chat_running_stop_agents_label">Agenten stoppen</string>
     <string name="chat_running_stop_shells_label">Shells beenden</string>
     <string name="chat_running_stop_short_all">Alle</string>

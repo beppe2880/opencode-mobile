@@ -643,20 +643,39 @@ class ChatViewModel(
         targetIds.forEach { commandStops[it] = job }
     }
 
-    /** Interrupts the listed subagents' child sessions concurrently; never this session itself. */
+    /**
+     * Interrupts the listed subagents' child sessions concurrently; never this session itself. A
+     * subagent that only waits for its background commands has nothing to interrupt: those
+     * commands are stopped instead.
+     */
     private fun stopAgents(ids: List<String>) {
-        val running = currentState.work.agents.map { it.session.id }.toSet()
+        val running = currentState.work.agents.associateBy { it.session.id }
         val targets = ids.distinct().filter { it != sessionId && it in running && agentStops[it]?.isActive != true }
         if (targets.isEmpty()) return
         val targetIds = targets.toSet()
+        // Stop all may already be stopping them as commands.
+        val shells = currentState.work.commands.filter { running[it.subagentId]?.waiting == true && commandStops[it.id]?.isActive != true }
         updateState { it.copy(stoppingAgents = it.stoppingAgents + targetIds) }
         val job = viewModelScope.launch {
             try {
-                val failures = stopConcurrently(targets, { it }) { chat.interrupt(it) }
+                val failures = stopConcurrently(targets, { it }) { id ->
+                    if (running[id]?.waiting != true) return@stopConcurrently chat.interrupt(id)
+                    val own = shells.filter { it.subagentId == id }
+                    stopConcurrently(own, {
+                        it.id
+                    }) { chat.stopShell(it.directory, it.id) }.values.firstOrNull()?.let { Result.failure(it) } ?: Result.success(Unit)
+                }
                 val stopped = targetIds - failures.keys
                 if (stopped.isNotEmpty()) {
                     workJob?.cancel()
-                    updateState { s -> s.copy(work = s.work.copy(agents = s.work.agents.filterNot { it.session.id in stopped })) }
+                    updateState { s ->
+                        s.copy(
+                            work = s.work.copy(
+                                agents = s.work.agents.filterNot { it.session.id in stopped },
+                                commands = s.work.commands.filterNot { it.subagentId in stopped && running[it.subagentId]?.waiting == true },
+                            ),
+                        )
+                    }
                     refreshRunning()
                 }
                 reportStopFailures(failures.values, targets.size, Res.plurals.chat_running_stop_agents_failed)

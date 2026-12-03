@@ -95,6 +95,7 @@ import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.feature.chat.resources.Res
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_running_agent_untitled
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_running_agent_waiting
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_running_chip_agents
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_running_chip_agents_description
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_running_chip_shells
@@ -109,6 +110,7 @@ import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_running_op
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_running_open_agent_description
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_running_open_session
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_running_open_shell_description
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_running_open_subagent
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_running_refresh
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_running_share
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_running_status_ended
@@ -437,7 +439,16 @@ private fun RunningRow(entry: RunningEntry, state: ChatState, now: Long, onClick
                 maxLines = 1,
                 overflow = TextOverflow.MiddleEllipsis,
             )
-            entry.agent?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = c.textMuted, maxLines = 1) }
+            val waiting = if (entry.waiting) stringResource(Res.string.chat_running_agent_waiting) else null
+            listOfNotNull(entry.agent, waiting).takeIf { it.isNotEmpty() }?.let {
+                Text(
+                    it.joinToString(" · "),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = c.textMuted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
         runningElapsedMs(entry, null, now, state.clockOffsetMs)?.let {
             Text(formatElapsedClock(it), style = OcTheme.mono.label, color = c.textMuted, maxLines = 1)
@@ -564,7 +575,7 @@ private fun entryLabel(entry: RunningEntry): String =
     entry.label.ifBlank { entry.agent ?: stringResource(Res.string.chat_running_agent_untitled) }
 
 /**
- * One running item: the command (copy, share) or subagent (open its session) in the header, the
+ * One running item: the command (copy, share, open the subagent that started it) or subagent (open its session) in the header, the
  * live output that follows the end while scrolled there, and how long it runs with its Stop.
  */
 @Composable
@@ -615,6 +626,14 @@ internal fun RunningItemSheet(
                     modifier = Modifier.weight(1f).semantics { heading() },
                 )
                 if (shell) {
+                    item.subagent?.let { subagent ->
+                        OcIconButton(
+                            Icons.AutoMirrored.Outlined.OpenInNew,
+                            contentDescription = stringResource(Res.string.chat_running_open_subagent),
+                            onClick = { onEvent(ChatEvent.OpenSession(subagent)) },
+                            modifier = Modifier.testTag("running_item_open_subagent"),
+                        )
+                    }
                     OcIconButton(
                         Icons.Outlined.ContentCopy,
                         contentDescription = stringResource(Res.string.chat_running_copy_command),
@@ -693,6 +712,14 @@ private fun AgentActivity(item: RunningEntry, onOpen: () -> Unit) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(OcSpacing.sm)) {
         Text(entryLabel(item), style = MaterialTheme.typography.bodyMedium, color = c.textBase)
         item.agent?.let { Text(it, style = MaterialTheme.typography.labelMedium, color = c.textMuted) }
+        if (item.waiting) {
+            Text(
+                stringResource(Res.string.chat_running_agent_waiting),
+                style = MaterialTheme.typography.bodySmall,
+                color = c.textMuted,
+                modifier = Modifier.testTag("running_item_waiting"),
+            )
+        }
         OcButton(
             text = stringResource(Res.string.chat_running_open_session),
             onClick = onOpen,
