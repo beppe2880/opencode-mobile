@@ -1,20 +1,20 @@
 name: PR Title
 
+# pull_request, not pull_request_target: the check only reads the title, so it needs no write
+# token, and GitHub blocks pull_request_target on public repositories by default.
 on:
-  pull_request_target:
+  pull_request:
     # labeled/unlabeled: ignoreLabels below take effect as soon as a label changes.
     types: [opened, edited, synchronize, reopened, labeled, unlabeled]
 
 permissions:
   pull-requests: read
-  statuses: write
 
 jobs:
   validate:
     name: Validate PR title
     runs-on: ubuntu-latest
     # Only on the main repository, not on forks.
-    # pull_request_target runs with write permissions: never check out PR code here.
     if: ${{ !github.event.repository.fork }}
     timeout-minutes: 2
     steps:
