@@ -4,6 +4,10 @@ name: PR Standards
 # in a single comment, and clears the labels once fixed. compliance-close.yml closes the ones
 # still not fixed after 72 hours. For every author, "Platforms tested" sets needs:ios-check or
 # needs:android-check while only one platform is ticked.
+#
+# pull_request_target, because labeling and commenting on pull requests from forks needs a write
+# token. GitHub blocks it on public repositories by default: the repository's Actions policy
+# "Allow pull_request_target for PR Standards" allows it for this workflow only.
 
 on:
   pull_request_target:
