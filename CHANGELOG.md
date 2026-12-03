@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.22.0](https://github.com/beppe2880/opencode-mobile/compare/v0.21.0...v0.22.0) (2026-12-03)
+
+
+### Features
+
+* **chat:** Setting to keep the keyboard closed after Undo ([#315](https://github.com/beppe2880/opencode-mobile/issues/315)) ([d4e07c8](https://github.com/beppe2880/opencode-mobile/commit/d4e07c8172eab80330f6e324274fc35dff2ef37c))
+
+
+### Bug fixes
+
+* **chat:** Show background commands started by subagents ([#317](https://github.com/beppe2880/opencode-mobile/issues/317)) ([3791ed4](https://github.com/beppe2880/opencode-mobile/commit/3791ed4393820c83db7e550df75888e12bf3d6d5))
+* **chat:** Show steered prompts until they are delivered ([#321](https://github.com/beppe2880/opencode-mobile/issues/321)) ([a59a607](https://github.com/beppe2880/opencode-mobile/commit/a59a607724ea87f490d57fb9608e3abfb7ecb5ec))
+
 ## [0.21.0](https://github.com/beppe2880/opencode-mobile/compare/v0.20.0...v0.21.0) (2026-12-02)
 
 
