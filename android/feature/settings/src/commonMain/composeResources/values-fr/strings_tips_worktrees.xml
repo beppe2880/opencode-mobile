@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_l_worktrees_title">Arbres de travail depuis la discussion</string>
+    <string name="tips_l_worktrees_body">Touchez la branche pour choisir ou créer un arbre de travail, puis déplacer la discussion actuelle ou en démarrer une nouvelle. Le bouton Diff affiche toujours les modifications.</string>
+    <string name="tips_l_worktrees_demo">Un appui sur main affiche les arbres de travail. La même discussion est déplacée vers feature-ui.</string>
+</resources>

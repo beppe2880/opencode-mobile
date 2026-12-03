@@ -25,6 +25,9 @@ sealed class OpenCodeError(message: String, cause: Throwable? = null) : Exceptio
 
     class NotFound(message: String, val httpStatus: Int? = null) : OpenCodeError(message)
 
+    /** The server refused to remove a worktree without forcing it. */
+    class WorktreeRemovalBlocked : OpenCodeError("Git refused to remove the worktree without force")
+
     /** Any other HTTP or decoding failure. [tag] is the server `_tag` when present. */
     class Server(val status: Int, val tag: String?, message: String) : OpenCodeError(message)
 }
@@ -75,6 +78,15 @@ interface EventRepository {
     fun keepAliveInBackground(enabled: Boolean) {}
 }
 
+data class ProjectWorktrees(val root: String?, val directories: List<String>)
+
+interface WorktreeRepository {
+    suspend fun list(projectId: String): Result<ProjectWorktrees>
+    suspend fun refresh(projectId: String): Result<Unit>
+    suspend fun create(projectId: String, name: String): Result<String>
+    suspend fun remove(serverId: String, projectId: String, directory: String, force: Boolean = false): Result<Unit>
+}
+
 interface SessionRepository {
     /**
      * Root sessions (no parent), newest first. [search] filters by title on the server.
@@ -100,6 +112,11 @@ interface SessionRepository {
 
     suspend fun get(sessionId: String): Result<Session>
     suspend fun create(directory: String, agent: String? = null, model: ModelRef? = null): Result<Session>
+
+    /** Moves an existing session without interrupting an active turn. */
+    suspend fun move(serverId: String, sessionId: String, directory: String): Result<Unit> =
+        Result.failure(OpenCodeError.NotFound("Moving sessions is not available"))
+
     suspend fun rename(sessionId: String, title: String): Result<Unit>
     suspend fun delete(sessionId: String): Result<Unit>
 

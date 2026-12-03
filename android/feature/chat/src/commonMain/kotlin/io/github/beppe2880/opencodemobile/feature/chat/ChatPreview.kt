@@ -239,7 +239,6 @@ private fun PreviewTopBar(state: ChatState) {
         onBack = {},
         onContext = {},
         onChanges = {},
-        onHeaderChanges = {},
         onTerminal = {},
         onMcps = {},
         applyStatusBarInset = false,

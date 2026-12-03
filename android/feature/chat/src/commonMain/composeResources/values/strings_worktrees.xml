@@ -1,0 +1,26 @@
+<resources>
+    <string name="chat_worktrees_title">Worktrees</string>
+    <string name="chat_worktrees_hint">Choose a worktree, then move this chat or start a new one.</string>
+    <string name="chat_worktrees_destination_hint">Moving a chat keeps its history but leaves local Git changes in the original worktree.</string>
+    <string name="chat_worktrees_move_chat">Move this chat here</string>
+    <string name="chat_worktrees_new_chat">New chat here</string>
+    <string name="chat_worktrees_move_queued">Move requested. If the chat is running, it will move after the current turn.</string>
+    <string name="chat_worktrees_current">Current worktree</string>
+    <string name="chat_worktrees_main">Main checkout</string>
+    <string name="chat_worktrees_empty">No worktrees found.</string>
+    <string name="chat_worktrees_search">Search worktrees</string>
+    <string name="chat_worktrees_no_matches">No matching worktrees.</string>
+    <string name="chat_worktrees_refresh">Refresh worktrees</string>
+    <string name="chat_worktrees_create">Create worktree</string>
+    <string name="chat_worktrees_name">Worktree name</string>
+    <string name="chat_worktrees_remove">Remove %1$s</string>
+    <string name="chat_worktrees_remove_confirm">Remove</string>
+    <string name="chat_worktrees_remove_message">Remove the checkout at %1$s? Its chats will not be deleted.</string>
+    <string name="chat_worktrees_loading">Loading worktrees…</string>
+    <string name="chat_worktrees_creating">Creating worktree and running project setup…</string>
+    <string name="chat_worktrees_removing">Removing worktree…</string>
+    <string name="chat_worktrees_opening">Opening a new chat…</string>
+    <string name="chat_worktrees_remove_blocked">Git refused to remove this worktree without force. Review its local changes before removing it.</string>
+    <string name="chat_worktrees_force_remove">Force removal</string>
+    <string name="chat_worktrees_force_warning">This will remove the checkout at:\n%1$s\n\nUncommitted changes and untracked files there may be permanently lost. Saved chats will not be deleted.\n\nType “%2$s” to confirm.</string>
+</resources>

@@ -16,7 +16,13 @@ sealed interface ServerEvent {
         val sessionId: String
     }
 
-    data class SessionChanged(override val sessionId: String, val deleted: Boolean = false) : SessionScoped
+    data class SessionChanged(
+        override val sessionId: String,
+        val deleted: Boolean = false,
+        val relocation: SessionLocation? = null,
+    ) : SessionScoped
+
+    data class SessionLocation(val directory: String, val projectId: String)
 
     /** A client reported the idle transition [idleAt] as viewed; the server stores it as `time.viewed`. */
     data class Viewed(override val sessionId: String, val idleAt: Long) : SessionScoped

@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_l_worktrees_title">チャットからワークツリーを開く</string>
+    <string name="tips_l_worktrees_body">ブランチをタップしてワークツリーを選択または作成し、現在のチャットを移動するか、新しいチャットを開始できます。変更の確認には引き続き Diff ボタンを使います。</string>
+    <string name="tips_l_worktrees_demo">main をタップするとワークツリーが表示されます。同じチャットが feature-ui に移動します。</string>
+</resources>

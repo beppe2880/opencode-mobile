@@ -1,0 +1,26 @@
+<resources>
+    <string name="chat_worktrees_title">工作树</string>
+    <string name="chat_worktrees_hint">选择工作树，然后移动当前聊天或开启新聊天。</string>
+    <string name="chat_worktrees_destination_hint">移动聊天会保留历史记录，但本地 Git 更改仍留在原工作树中。</string>
+    <string name="chat_worktrees_move_chat">将当前聊天移到这里</string>
+    <string name="chat_worktrees_new_chat">在此开启新聊天</string>
+    <string name="chat_worktrees_move_queued">已请求移动。若聊天正在执行，将在本轮结束后移动。</string>
+    <string name="chat_worktrees_current">当前工作树</string>
+    <string name="chat_worktrees_main">主工作副本</string>
+    <string name="chat_worktrees_empty">未找到工作树。</string>
+    <string name="chat_worktrees_search">搜索工作树</string>
+    <string name="chat_worktrees_no_matches">没有匹配的工作树。</string>
+    <string name="chat_worktrees_refresh">刷新工作树</string>
+    <string name="chat_worktrees_create">创建工作树</string>
+    <string name="chat_worktrees_name">工作树名称</string>
+    <string name="chat_worktrees_remove">移除 %1$s</string>
+    <string name="chat_worktrees_remove_confirm">移除</string>
+    <string name="chat_worktrees_remove_message">要移除 %1$s 处的工作副本吗？其中的聊天不会被删除。</string>
+    <string name="chat_worktrees_loading">正在加载工作树…</string>
+    <string name="chat_worktrees_creating">正在创建工作树并设置项目…</string>
+    <string name="chat_worktrees_removing">正在移除工作树…</string>
+    <string name="chat_worktrees_opening">正在打开新聊天…</string>
+    <string name="chat_worktrees_remove_blocked">Git 拒绝在不强制的情况下移除此工作树。移除前请检查本地更改。</string>
+    <string name="chat_worktrees_force_remove">强制移除</string>
+    <string name="chat_worktrees_force_warning">将移除以下位置的工作副本：\n%1$s\n\n其中未提交的更改和未跟踪的文件可能会永久丢失。已保存的聊天不会被删除。\n\n输入“%2$s”以确认。</string>
+</resources>

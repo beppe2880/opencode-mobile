@@ -104,7 +104,7 @@
     <string name="settings_header_style_icons_sub">أيقونات قبل المجلد والفرع وعدد الملفات المعدّلة</string>
     <string name="settings_header_style_short_sub">كلمات مختصرة، مثلًا “main · 4 ملفات”</string>
     <string name="settings_header_style_full_sub">كلمات كاملة، مثلًا “main · 4 ملفات معدّلة”</string>
-    <string name="settings_header_opens">النقر على سطر الرأس يفتح</string>
+    <string name="settings_header_opens">علامة تبويب Diff الأولى</string>
     <string name="settings_header_opens_sub">التغييرات التي تعرضها الورقة أولًا</string>
     <string name="settings_header_opens_folder">تغييرات المجلد</string>
     <string name="settings_header_opens_session">تغييرات الجلسة</string>

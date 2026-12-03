@@ -46,6 +46,16 @@ class EventMappingTest {
     }
 
     @Test
+    fun `a move announces the same session and its new checkout`() {
+        val payload = """{"id":"evt_3","created":1,"type":"session.moved","durable":{"aggregateID":"ses_1","seq":1,"version":1},""" +
+            """"data":{"sessionID":"ses_1","location":{"directory":"/trees/feature"},"projectID":"project"}}"""
+        assertEquals(
+            ServerEvent.SessionChanged("ses_1", relocation = ServerEvent.SessionLocation("/trees/feature", "project")),
+            decodeEvent(payload)?.toDomain(),
+        )
+    }
+
+    @Test
     fun `a viewed event carries the idle transition a client reported`() {
         val payload = """{"id":"evt_4","created":1,"type":"session.viewed","durable":{"aggregateID":"ses_1","seq":0,"version":1},""" +
             """"data":{"sessionID":"ses_1","idle":1791910789786}}"""

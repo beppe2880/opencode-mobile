@@ -1,0 +1,26 @@
+<resources>
+    <string name="chat_worktrees_title">Worktree</string>
+    <string name="chat_worktrees_hint">Scegli un worktree, poi sposta questa chat o avviane una nuova.</string>
+    <string name="chat_worktrees_destination_hint">Spostando la chat mantieni la cronologia, ma le modifiche Git locali restano nel worktree di partenza.</string>
+    <string name="chat_worktrees_move_chat">Sposta questa chat qui</string>
+    <string name="chat_worktrees_new_chat">Nuova chat qui</string>
+    <string name="chat_worktrees_move_queued">Spostamento richiesto. Se la chat è in esecuzione, si sposterà alla fine del turno.</string>
+    <string name="chat_worktrees_current">Worktree corrente</string>
+    <string name="chat_worktrees_main">Checkout principale</string>
+    <string name="chat_worktrees_empty">Nessun worktree trovato.</string>
+    <string name="chat_worktrees_search">Cerca worktree</string>
+    <string name="chat_worktrees_no_matches">Nessun worktree corrisponde alla ricerca.</string>
+    <string name="chat_worktrees_refresh">Aggiorna i worktree</string>
+    <string name="chat_worktrees_create">Crea worktree</string>
+    <string name="chat_worktrees_name">Nome del worktree</string>
+    <string name="chat_worktrees_remove">Rimuovi %1$s</string>
+    <string name="chat_worktrees_remove_confirm">Rimuovi</string>
+    <string name="chat_worktrees_remove_message">Rimuovere il checkout in %1$s? Le sue chat non saranno eliminate.</string>
+    <string name="chat_worktrees_loading">Caricamento dei worktree…</string>
+    <string name="chat_worktrees_creating">Creazione del worktree e configurazione del progetto…</string>
+    <string name="chat_worktrees_removing">Rimozione del worktree…</string>
+    <string name="chat_worktrees_opening">Apertura di una nuova chat…</string>
+    <string name="chat_worktrees_remove_blocked">Git non rimuove questo worktree senza forzare. Controlla le modifiche locali prima di rimuoverlo.</string>
+    <string name="chat_worktrees_force_remove">Forza rimozione</string>
+    <string name="chat_worktrees_force_warning">Il checkout verrà rimosso da:\n%1$s\n\nLe modifiche non salvate in un commit e i file non tracciati potrebbero andare persi definitivamente. Le chat salvate non saranno eliminate.\n\nDigita “%2$s” per confermare.</string>
+</resources>

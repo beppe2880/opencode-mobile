@@ -63,6 +63,7 @@ import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_paste_no_i
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_running_stop_agents_failed
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_running_stop_commands_failed
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_session_deleted
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_worktrees_move_queued
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -101,7 +102,7 @@ class ChatViewModel(
     private val unreadStore: UnreadSessionRepository,
     private val clock: () -> Long = { Clock.System.now().toEpochMilliseconds() },
     private val btwMemory: BtwMemory,
-    private val serverId: String = "",
+    internal val serverId: String = "",
     private val exportDispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : BaseViewModel<ChatState, ChatEvent, ChatEffect>(
     ChatState(sessionId = sessionId, savedScroll = scroll.get(sessionId), btw = btwMemory.get(serverId, sessionId)),
@@ -148,6 +149,8 @@ class ChatViewModel(
     private var mcpJob: Job? = null
     private var branchJob: Job? = null
     private var changedJob: Job? = null
+    private var catalogJob: Job? = null
+    private var locationRevision = 0
     private val changingMcps = mutableSetOf<String>()
 
     /** Models of the most recently updated sessions, across every project. */
@@ -183,7 +186,9 @@ class ChatViewModel(
     private var liveOutputIntervalMs: Long = settings.settings.value.liveOutputIntervalMs
 
     private var headerLine: ChatHeaderLine = settings.settings.value.chatHeaderLine
-    private var headerOpens: ChangesScope = settings.settings.value.headerOpens
+
+    // Keep the existing persisted preference; the branch header itself now opens worktrees.
+    private var defaultDiffScope: ChangesScope = settings.settings.value.headerOpens
 
     /** The header line shows the branch and the changed files, which are then kept up to date. */
     private val vcsInHeader: Boolean get() = headerLine != ChatHeaderLine.Folder
@@ -218,7 +223,7 @@ class ChatViewModel(
         // Header from the session list, so the title shows before anything loads.
         sessions.cached(sessionId)?.let { s ->
             revertMessageId = s.revertMessageId
-            updateState { it.copy(title = s.title, directory = s.directory, archived = s.archivedAt != null) }
+            updateState { it.copy(title = s.title, directory = s.directory, projectId = s.projectId, archived = s.archivedAt != null) }
             sessionSelection(s.agent, s.model)
         }
         drafts.load(sessionId).takeIf { it.isNotEmpty() }?.let { text -> updateState { it.copy(draft = text) } }
@@ -248,7 +253,7 @@ class ChatViewModel(
                 confirmStop = s.confirmStopCommand
                 val vcsTurnedOn = s.chatHeaderLine != ChatHeaderLine.Folder && !vcsInHeader
                 headerLine = s.chatHeaderLine
-                headerOpens = s.headerOpens
+                defaultDiffScope = s.headerOpens
                 if (vcsTurnedOn) refreshBranch()
                 updateState { it.withSettings(s) }
                 rebuild()
@@ -460,13 +465,16 @@ class ChatViewModel(
             ChatEvent.RestoreRevert -> restoreRevert()
             is ChatEvent.Fork -> fork(event.messageId)
             ChatEvent.OpenChanges -> {
-                loadChanges(currentState.changes?.scope ?: ChangesScope.Session)
-                // Offers the folder's changes once it is known to be a repository.
-                if (inRepository == null) refreshBranch(force = true)
+                val openScope = currentState.changes?.scope
+                if (openScope == null && defaultDiffScope == ChangesScope.Folder && inRepository == null && currentState.directory.isNotEmpty()) {
+                    // The folder-only header does not probe Git until Diff is opened.
+                    refreshBranch(force = true, openPreferredDiff = true)
+                } else {
+                    loadChanges(openScope ?: preferredDiffScope())
+                    if (inRepository == null) refreshBranch(force = true)
+                }
             }
-            ChatEvent.OpenHeaderChanges -> loadChanges(
-                if (headerOpens == ChangesScope.Folder && inRepository == true) ChangesScope.Folder else ChangesScope.Session,
-            )
+            is ChatEvent.MoveWorktree -> moveWorktree(event.directory)
             is ChatEvent.SetPinned -> {
                 pins.setPinned(sessionId, event.pinned)
                 updateState { it.copy(pinned = sessionId in pins.pinned()) }
@@ -706,6 +714,7 @@ class ChatViewModel(
     }
 
     private fun loadAll() {
+        val revision = locationRevision
         updateState { it.copy(loading = messages.isEmpty(), error = null) }
         viewModelScope.launch {
             if (messages.isEmpty()) showCached()
@@ -734,11 +743,11 @@ class ChatViewModel(
             val lastAssistant = messages.lastOrNull { it is Message.Assistant } as? Message.Assistant
             val activeIds = active.await().getOrNull()
             val permissionList = perms.await().getOrNull()
+            if (locationRevision == revision) updateSessionLocation(s.directory, s.projectId)
             sessionSelection(s.agent ?: lastAssistant?.agent, s.model ?: lastAssistant?.model)
             updateState {
                 it.copy(
                     title = s.title,
-                    directory = s.directory,
                     archived = s.archivedAt != null,
                     running = activeIds?.contains(sessionId) ?: it.running,
                     // Stop only asks the server to interrupt. If its ExecutionEnded was lost with
@@ -757,7 +766,7 @@ class ChatViewModel(
             reportViewed()
             // `/mcps` can open the panel before the project directory is known.
             if (currentState.mcps?.servers == null && mcpJob?.isActive != true) refreshMcps()
-            loadCatalog(s.directory)
+            loadCatalog(currentState.directory)
             refreshBranch()
             prefetchNeighbors()
         }
@@ -1070,8 +1079,8 @@ class ChatViewModel(
     }
 
     private fun loadCatalog(directory: String) {
-        if (currentState.models.isNotEmpty()) return
-        viewModelScope.launch {
+        if (directory.isBlank() || currentState.models.isNotEmpty() || catalogJob?.isActive == true) return
+        catalogJob = viewModelScope.launch {
             val agents = async { catalog.agents(directory) }
             val models = async { catalog.models(directory) }
             val commands = async { catalog.commands(directory) }
@@ -1157,6 +1166,66 @@ class ChatViewModel(
         sendEffect(ChatEffect.NavigateBack)
     }
 
+    private fun moveWorktree(directory: String) {
+        if (directory.isBlank() || directory == currentState.directory || currentState.movingToWorktree != null) return
+        updateState { it.copy(movingToWorktree = directory) }
+        viewModelScope.launch {
+            sessions.move(serverId, sessionId, directory).fold(
+                onSuccess = {
+                    // Acceptance is not completion: a busy session delivers the move after the turn.
+                    val revision = locationRevision
+                    sessions.get(sessionId).onSuccess { session ->
+                        if (locationRevision == revision) updateSessionLocation(session.directory, session.projectId)
+                    }
+                    if (currentState.movingToWorktree != null) {
+                        sendEffect(ChatEffect.ShowMessage(UiText.Resource(Res.string.chat_worktrees_move_queued)))
+                    }
+                },
+                onFailure = { error ->
+                    updateState { it.copy(movingToWorktree = null) }
+                    sendEffect(ChatEffect.ShowMessage(error.toUiText()))
+                },
+            )
+        }
+    }
+
+    /** Keeps the transcript, draft and navigation in place, but drops data read from the old checkout. */
+    private fun updateSessionLocation(directory: String, projectId: String) {
+        val previous = currentState
+        if (directory == previous.directory && projectId == previous.projectId) return
+        locationRevision++
+        catalogJob?.cancel()
+        catalogJob = null
+        branchJob?.cancel()
+        changedJob?.cancel()
+        changesJob?.cancel()
+        mcpJob?.cancel()
+        suggestJob?.cancel()
+        branch = null
+        inRepository = null
+        changedFiles = 0
+        updateState {
+            it.copy(
+                directory = directory,
+                projectId = projectId,
+                movingToWorktree = it.movingToWorktree?.takeUnless { target -> target == directory },
+                vcs = null,
+                folderChanges = false,
+                changes = null,
+                agents = emptyList(),
+                models = emptyList(),
+                commands = emptyList(),
+                suggestions = emptyList(),
+                mcps = it.mcps?.copy(servers = null),
+            )
+        }
+        if (previous.directory.isNotEmpty()) {
+            loadCatalog(directory)
+            refreshBranch()
+            refreshMcps()
+        }
+    }
+
     private fun onServerEvent(event: ServerEvent) {
         if (event == ServerEvent.Connected || event is ServerEvent.ExecutionStarted || event is ServerEvent.ExecutionEnded ||
             event is ServerEvent.ToolProgress || event is ServerEvent.ToolSucceeded
@@ -1192,7 +1261,9 @@ class ChatViewModel(
                 // The new idle watermark is read from the session: the reload only reads messages.
                 viewModelScope.launch {
                     if (!chatVisible.value) return@launch
+                    val revision = locationRevision
                     sessions.get(sessionId).onSuccess { s ->
+                        if (locationRevision == revision) updateSessionLocation(s.directory, s.projectId)
                         sessionIdleAt = s.idleAt
                         sessionViewedAt = s.viewedAt
                         reportViewed()
@@ -1202,6 +1273,7 @@ class ChatViewModel(
             is ServerEvent.SessionChanged -> if (event.deleted) {
                 leaveDeletedChat(inform = !deleteRequested)
             } else {
+                event.relocation?.let { updateSessionLocation(it.directory, it.projectId) }
                 viewModelScope.launch {
                     sessions.get(sessionId).onSuccess { s ->
                         updateState { it.copy(title = s.title, archived = s.archivedAt != null) }
@@ -2004,7 +2076,10 @@ class ChatViewModel(
      * the header nothing is asked unless [force]d by the changes sheet, which needs to know
      * whether the folder is a repository.
      */
-    private fun refreshBranch(force: Boolean = false) {
+    private fun preferredDiffScope(): ChangesScope =
+        if (defaultDiffScope == ChangesScope.Folder && inRepository == true) ChangesScope.Folder else ChangesScope.Session
+
+    private fun refreshBranch(force: Boolean = false, openPreferredDiff: Boolean = false) {
         val directory = currentState.directory
         if ((!vcsInHeader && !force) || directory.isEmpty()) return
         branchJob?.cancel()
@@ -2015,6 +2090,7 @@ class ChatViewModel(
                 updateState { it.copy(folderChanges = found != null) }
                 if (found != null && vcsInHeader) loadChangedFiles(directory) else showVcs()
             }
+            if (openPreferredDiff && currentState.changes == null) loadChanges(preferredDiffScope())
         }
     }
 

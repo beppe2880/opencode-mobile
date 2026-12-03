@@ -1,0 +1,26 @@
+<resources>
+    <string name="chat_worktrees_title">Arbres de travail</string>
+    <string name="chat_worktrees_hint">Choisissez un arbre de travail, puis déplacez cette discussion ou démarrez-en une nouvelle.</string>
+    <string name="chat_worktrees_destination_hint">Le déplacement conserve l’historique, mais les modifications Git locales restent dans l’arbre d’origine.</string>
+    <string name="chat_worktrees_move_chat">Déplacer la discussion ici</string>
+    <string name="chat_worktrees_new_chat">Nouvelle discussion ici</string>
+    <string name="chat_worktrees_move_queued">Déplacement demandé. Si un tour est en cours, la discussion sera déplacée à sa fin.</string>
+    <string name="chat_worktrees_current">Arbre de travail actuel</string>
+    <string name="chat_worktrees_main">Copie de travail principale</string>
+    <string name="chat_worktrees_empty">Aucun arbre de travail trouvé.</string>
+    <string name="chat_worktrees_search">Rechercher des arbres de travail</string>
+    <string name="chat_worktrees_no_matches">Aucun arbre de travail ne correspond à la recherche.</string>
+    <string name="chat_worktrees_refresh">Actualiser les arbres de travail</string>
+    <string name="chat_worktrees_create">Créer un arbre de travail</string>
+    <string name="chat_worktrees_name">Nom de l’arbre de travail</string>
+    <string name="chat_worktrees_remove">Retirer %1$s</string>
+    <string name="chat_worktrees_remove_confirm">Retirer</string>
+    <string name="chat_worktrees_remove_message">Retirer la copie dans %1$s ? Ses discussions ne seront pas supprimées.</string>
+    <string name="chat_worktrees_loading">Chargement des arbres de travail…</string>
+    <string name="chat_worktrees_creating">Création de l’arbre et configuration du projet…</string>
+    <string name="chat_worktrees_removing">Retrait de l’arbre de travail…</string>
+    <string name="chat_worktrees_opening">Ouverture d’une nouvelle discussion…</string>
+    <string name="chat_worktrees_remove_blocked">Git refuse de retirer cet arbre de travail sans forcer. Vérifiez les modifications locales avant de le retirer.</string>
+    <string name="chat_worktrees_force_remove">Forcer le retrait</string>
+    <string name="chat_worktrees_force_warning">La copie de travail suivante sera retirée :\n%1$s\n\nLes modifications non validées et les fichiers non suivis peuvent être définitivement perdus. Les discussions enregistrées ne seront pas supprimées.\n\nSaisissez « %2$s » pour confirmer.</string>
+</resources>

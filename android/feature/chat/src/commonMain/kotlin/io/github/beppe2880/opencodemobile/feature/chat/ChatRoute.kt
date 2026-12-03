@@ -82,6 +82,18 @@ fun ChatRoute(
     val scope = rememberCoroutineScope()
     val focusManager = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
+    val worktreePicker: WorktreePickerViewModel =
+        koinViewModel(key = "worktrees-${viewModel.serverId}-$sessionId") { parametersOf(viewModel.serverId) }
+    val worktreeState by worktreePicker.state.collectAsStateWithLifecycle()
+    CollectEffect(worktreePicker.effect) { effect ->
+        when (effect) {
+            is WorktreePickerEffect.OpenSession -> onOpenSession(effect.sessionId)
+            is WorktreePickerEffect.MoveSession -> viewModel.onEvent(ChatEvent.MoveWorktree(effect.directory))
+        }
+    }
+    if (worktreeState.projectId != null) {
+        WorktreePickerSheet(worktreeState, worktreePicker::onEvent, movePending = state.movingToWorktree != null)
+    }
     // The running archive-undo snackbar, so a new one replaces only its own predecessor.
     var archiveUndoJob by remember { mutableStateOf<Job?>(null) }
     val export = rememberTranscriptExport(
@@ -240,7 +252,16 @@ fun ChatRoute(
     }
 
     ChatScreen(
-        externalOverlayOpen = providersOpen,
+        externalOverlayOpen = providersOpen || worktreeState.projectId != null,
+        onOpenWorktrees = if (state.projectId.isNotBlank()) {
+            {
+                focusManager.clearFocus()
+                keyboard?.hide()
+                worktreePicker.onEvent(WorktreePickerEvent.Open(state.projectId, state.directory))
+            }
+        } else {
+            null
+        },
         state = state,
         onEvent = viewModel::onEvent,
         onExportImages = imageExport,

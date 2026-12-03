@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_l_worktrees_title">Рабочие деревья из чата</string>
+    <string name="tips_l_worktrees_body">Нажмите на ветку, чтобы выбрать или создать рабочее дерево, а затем переместить текущий чат или начать новый. Кнопка Diff по-прежнему показывает изменения.</string>
+    <string name="tips_l_worktrees_demo">Нажатие на main показывает рабочие деревья. Тот же чат перемещается в feature-ui.</string>
+</resources>

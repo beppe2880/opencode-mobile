@@ -30,6 +30,7 @@ import io.github.beppe2880.opencodemobile.core.data.session.PreferencesMutedSess
 import io.github.beppe2880.opencodemobile.core.data.session.PreferencesPinnedSessionRepository
 import io.github.beppe2880.opencodemobile.core.data.session.PreferencesUnreadSessionRepository
 import io.github.beppe2880.opencodemobile.core.data.session.RemoteSessionRepository
+import io.github.beppe2880.opencodemobile.core.data.session.RemoteWorktreeRepository
 import io.github.beppe2880.opencodemobile.core.data.settings.PreferencesSettingsRepository
 import io.github.beppe2880.opencodemobile.core.data.share.StoredShareRepository
 import io.github.beppe2880.opencodemobile.core.data.star.PreferencesGitHubStarRepository
@@ -65,6 +66,7 @@ import io.github.beppe2880.opencodemobile.core.domain.UpdateRepository
 import io.github.beppe2880.opencodemobile.core.domain.VcsRepository
 import io.github.beppe2880.opencodemobile.core.domain.WhatsNewRepository
 import io.github.beppe2880.opencodemobile.core.domain.WifiNetworks
+import io.github.beppe2880.opencodemobile.core.domain.WorktreeRepository
 import io.github.beppe2880.opencodemobile.core.network.GitHubReleases
 import io.github.beppe2880.opencodemobile.core.network.SpeechToTextClient
 import kotlinx.coroutines.CoroutineScope
@@ -128,6 +130,7 @@ val dataModule = module {
     } binds arrayOf(ServerRepository::class, ServerRoutes::class)
     single<EventRepository> { SseEventRepository(get(), get(), get(), get(), get(AppScope), lists = get(), routes = get()) }
     single<SessionRepository> { RemoteSessionRepository(get(), get()) }
+    single<WorktreeRepository> { RemoteWorktreeRepository(get()) }
     single<ChatRepository> { RemoteChatRepository(get(), get()) }
     single<CatalogRepository> { RemoteCatalogRepository(get()) }
     single<TerminalRepository> { RemoteTerminalRepository(get(), network = get()) }

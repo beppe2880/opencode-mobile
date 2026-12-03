@@ -15,7 +15,10 @@ fun OpenCodeEvent.toDomain(): ServerEvent? = when (this) {
     // A fork is a new session, announced with this event instead of session.created.
     is OpenCodeEvent.SessionforkedWrapper -> value.data.sessionID?.let { ServerEvent.SessionChanged(it) }
     is OpenCodeEvent.SessionrenamedWrapper -> ServerEvent.SessionChanged(value.data.sessionID)
-    is OpenCodeEvent.SessionmovedWrapper -> ServerEvent.SessionChanged(value.data.sessionID)
+    is OpenCodeEvent.SessionmovedWrapper -> ServerEvent.SessionChanged(
+        value.data.sessionID,
+        relocation = ServerEvent.SessionLocation(value.data.location.directory, value.data.projectID),
+    )
     is OpenCodeEvent.SessionmetadataupdatedWrapper -> ServerEvent.SessionChanged(value.data.sessionID)
     is OpenCodeEvent.SessiondeletedWrapper -> ServerEvent.SessionChanged(value.data.sessionID, deleted = true)
     is OpenCodeEvent.SessionarchivedWrapper -> ServerEvent.SessionChanged(value.data.sessionID)

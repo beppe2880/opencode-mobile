@@ -106,7 +106,7 @@
     <string name="settings_header_style_icons_sub">Icons before the folder, the branch and the number of changed files</string>
     <string name="settings_header_style_short_sub">Short words, for example "main · 4 files"</string>
     <string name="settings_header_style_full_sub">Full words, for example "main · 4 files changed"</string>
-    <string name="settings_header_opens">Tapping the header line opens</string>
+    <string name="settings_header_opens">Initial Diff tab</string>
     <string name="settings_header_opens_sub">Which changes the sheet shows first</string>
     <string name="settings_header_opens_folder">Folder changes</string>
     <string name="settings_header_opens_session">Session changes</string>
