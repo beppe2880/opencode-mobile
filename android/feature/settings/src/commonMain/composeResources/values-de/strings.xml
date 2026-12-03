@@ -134,6 +134,8 @@
     <string name="settings_agent_outline_sub">Nachrichtenfeld in der Farbe des ausgewählten Agenten umranden</string>
     <string name="settings_hide_keyboard_after_send">Tastatur nach dem Senden ausblenden</string>
     <string name="settings_hide_keyboard_after_send_sub">Schließt die Tastatur, sobald eine Nachricht gesendet ist, damit die Antwort den ganzen Bildschirm nutzt; tippe auf das Nachrichtenfeld, um wieder zu schreiben</string>
+    <string name="settings_open_keyboard_after_undo">Tastatur nach Rückgängig öffnen</string>
+    <string name="settings_open_keyboard_after_undo_sub">Nach „Rückgängig“ kommt die Nachricht zurück in das Nachrichtenfeld und lässt sich sofort bearbeiten; ausschalten, damit die Tastatur geschlossen bleibt und du zuerst den Chat lesen kannst</string>
     <string name="settings_dictation">Spracheingabe</string>
     <string name="settings_dictation_sub">Mikrofon-Taste im Nachrichtenfeld, nutzt die Spracherkennung des Telefons</string>
     <string name="settings_dictation_cloud_sub">Mikrofon-Taste im Nachrichtenfeld, nutzt den Cloud-Anbieter unten</string>

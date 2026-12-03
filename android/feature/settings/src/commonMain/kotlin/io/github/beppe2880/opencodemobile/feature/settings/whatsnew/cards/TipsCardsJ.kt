@@ -26,6 +26,9 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_j_ios_
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_j_sessions_bulk_body
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_j_sessions_bulk_demo
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_j_sessions_bulk_title
+import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_j_undo_keyboard_body
+import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_j_undo_keyboard_demo
+import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_j_undo_keyboard_title
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_session_shortcuts_body
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.FeatureCard
 
@@ -109,5 +112,16 @@ internal val tipsCardsJ: List<FeatureCard> = listOf(
         author = "beppe2880",
         pullRequest = 292,
         demo = { AppLockDemo(it) },
+    ),
+    FeatureCard(
+        id = "undo-keyboard",
+        version = "0.22.0",
+        icon = Icons.Outlined.KeyboardHide,
+        title = Res.string.tips_j_undo_keyboard_title,
+        body = Res.string.tips_j_undo_keyboard_body,
+        demoDescription = Res.string.tips_j_undo_keyboard_demo,
+        author = "beppe2880",
+        pullRequest = 315,
+        demo = { UndoKeyboardDemo(it) },
     ),
 )

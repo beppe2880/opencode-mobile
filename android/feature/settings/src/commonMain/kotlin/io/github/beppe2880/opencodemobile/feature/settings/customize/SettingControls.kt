@@ -135,6 +135,8 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_no
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_notify_permissions_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_notify_questions
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_notify_questions_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_open_keyboard_after_undo
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_open_keyboard_after_undo_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_opencode_theme
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_opencode_theme_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_output_lines
@@ -290,6 +292,7 @@ internal val SettingOption.titleRes: StringResource
         SettingOption.LiveOther -> Res.string.settings_live_other
         SettingOption.AgentOutline -> Res.string.settings_agent_outline
         SettingOption.HideKeyboardAfterSend -> Res.string.settings_hide_keyboard_after_send
+        SettingOption.OpenKeyboardAfterUndo -> Res.string.settings_open_keyboard_after_undo
         SettingOption.Dictation -> Res.string.settings_dictation
         SettingOption.VoiceMode -> Res.string.settings_voice_mode
         SettingOption.VoiceProvider -> Res.string.settings_voice_provider
@@ -365,6 +368,7 @@ internal val SettingOption.descriptionRes: StringResource
         SettingOption.LiveOther -> Res.string.settings_live_other_sub
         SettingOption.AgentOutline -> Res.string.settings_agent_outline_sub
         SettingOption.HideKeyboardAfterSend -> Res.string.settings_hide_keyboard_after_send_sub
+        SettingOption.OpenKeyboardAfterUndo -> Res.string.settings_open_keyboard_after_undo_sub
         SettingOption.Dictation -> Res.string.settings_dictation_sub
         SettingOption.VoiceMode -> Res.string.settings_voice_mode_cloud_sub
         SettingOption.VoiceProvider -> Res.string.settings_voice_provider_sub
@@ -552,6 +556,7 @@ internal fun SettingOptionControl(option: SettingOption, state: SettingsState, o
         SettingOption.LiveOther -> switch(settings.liveOther, SettingsEvent::LiveOtherChanged)()
         SettingOption.AgentOutline -> switch(settings.agentColorOutline, SettingsEvent::AgentColorOutlineChanged)()
         SettingOption.HideKeyboardAfterSend -> switch(settings.hideKeyboardAfterSend, SettingsEvent::HideKeyboardAfterSendChanged)()
+        SettingOption.OpenKeyboardAfterUndo -> switch(settings.openKeyboardAfterUndo, SettingsEvent::OpenKeyboardAfterUndoChanged)()
         SettingOption.Dictation -> switch(
             settings.dictation,
             SettingsEvent::DictationChanged,
@@ -843,6 +848,7 @@ private val SettingOption.tag: String
         SettingOption.LiveOther -> "live_other"
         SettingOption.AgentOutline -> "agent_outline"
         SettingOption.HideKeyboardAfterSend -> "hide_keyboard_after_send"
+        SettingOption.OpenKeyboardAfterUndo -> "open_keyboard_after_undo"
         SettingOption.Dictation -> "dictation"
         SettingOption.VoiceMode -> "voice_mode"
         SettingOption.VoiceProvider -> "voice_provider"

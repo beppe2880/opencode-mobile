@@ -19,4 +19,8 @@
     <string name="tips_j_compact_search_body">設定の横にある虫眼鏡をタップして検索します。結果を閲覧している間も検索語は表示され、フィルターは上部のバーからいつでも使えます。</string>
     <string name="tips_j_compact_search_demo">上部バーの虫眼鏡をタップすると検索欄が開き、checkout と入力すると一致するセッションだけが残ります。</string>
     <string name="tips_j_compact_search_placeholder">セッションを検索</string>
+    <string name="tips_j_undo_keyboard_title">取り消し後もキーボードを閉じたままにする</string>
+    <string name="tips_j_undo_keyboard_body">取り消すと、メッセージが入力欄に戻り、編集して送り直せるようキーボードが開きます。変更を元に戻すだけ、またはチャットを読むだけの場合は、設定 → 入力欄 で「取り消し後にキーボードを開く」をオフにしてください。メッセージは入力欄に残り、キーボードは閉じたままになります。</string>
+    <string name="tips_j_undo_keyboard_demo">メッセージを取り消すと、その内容が入力欄に戻り、キーボードは閉じたまま、チャットが画面全体を使います。</string>
+    <string name="tips_j_undo_keyboard_undo">ここから取り消す</string>
 </resources>

@@ -136,6 +136,8 @@
     <string name="settings_agent_outline_sub">Outline the message box in the color of the selected agent</string>
     <string name="settings_hide_keyboard_after_send">Hide keyboard after sending</string>
     <string name="settings_hide_keyboard_after_send_sub">Close the keyboard once a message is sent, so the answer gets the whole screen; tap the message box to type again</string>
+    <string name="settings_open_keyboard_after_undo">Open the keyboard after Undo</string>
+    <string name="settings_open_keyboard_after_undo_sub">After Undo the prompt goes back into the message box ready to edit; turn off to keep the keyboard closed and read the chat first</string>
     <string name="settings_dictation">Voice input</string>
     <string name="settings_dictation_sub">Microphone button in the message box, using the phone's speech recognition</string>
     <string name="settings_dictation_cloud_sub">Microphone button in the message box, using the cloud provider below</string>

@@ -627,6 +627,8 @@ data class AppSettings(
     val agentColorOutline: Boolean = true,
     /** Once a message is sent, the keyboard closes and the message box loses the focus, leaving the transcript the whole screen. */
     val hideKeyboardAfterSend: Boolean = false,
+    /** After Undo the reverted prompt returns to the message box focused, with the keyboard open; off it waits there with the keyboard closed. */
+    val openKeyboardAfterUndo: Boolean = true,
     /** A microphone button in the composer dictates through the system speech recognizer. */
     val dictation: Boolean = true,
     /** With [dictation]: what turns the voice into text. */

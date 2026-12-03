@@ -134,6 +134,8 @@
     <string name="settings_agent_outline_sub">تحديد مربع الرسالة بلون الوكيل المختار</string>
     <string name="settings_hide_keyboard_after_send">إخفاء لوحة المفاتيح بعد الإرسال</string>
     <string name="settings_hide_keyboard_after_send_sub">إغلاق لوحة المفاتيح بعد إرسال رسالة، لتأخذ الإجابة الشاشة كاملة؛ اضغط على مربع الرسالة للكتابة من جديد</string>
+    <string name="settings_open_keyboard_after_undo">فتح لوحة المفاتيح بعد التراجع</string>
+    <string name="settings_open_keyboard_after_undo_sub">بعد التراجع تعود الرسالة إلى مربع الرسالة جاهزةً للتعديل؛ أوقفه لإبقاء لوحة المفاتيح مغلقة وقراءة المحادثة أولاً</string>
     <string name="settings_dictation">الإدخال الصوتي</string>
     <string name="settings_dictation_sub">زر الميكروفون في مربع الرسالة، باستخدام التعرف على الكلام في الهاتف</string>
     <string name="settings_dictation_cloud_sub">زر الميكروفون في مربع الرسالة، باستخدام مزود السحابة أدناه</string>

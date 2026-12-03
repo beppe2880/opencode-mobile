@@ -19,4 +19,8 @@
     <string name="tips_j_compact_search_body">설정 옆의 돋보기를 눌러 검색하세요. 결과를 둘러보는 동안에도 검색어는 계속 표시되며, 필터는 상단 바에서 언제든 사용할 수 있습니다.</string>
     <string name="tips_j_compact_search_demo">상단 바의 돋보기를 탭하면 검색창이 열리고, checkout을 입력하면 일치하는 세션만 남습니다.</string>
     <string name="tips_j_compact_search_placeholder">세션 검색</string>
+    <string name="tips_j_undo_keyboard_title">되돌리기 후 키보드를 닫아 두기</string>
+    <string name="tips_j_undo_keyboard_body">되돌리기를 하면 메시지가 메시지 상자로 돌아가고 키보드가 열려 수정한 뒤 다시 보낼 수 있습니다. 변경 사항만 되돌리거나 채팅을 읽으려는 경우에는 설정 → 메시지 상자에서 '되돌리기 후 키보드 열기'를 끄세요. 메시지는 메시지 상자에 남고 키보드는 닫힌 상태로 유지됩니다.</string>
+    <string name="tips_j_undo_keyboard_demo">메시지를 되돌리면 내용이 메시지 상자로 돌아가고, 키보드는 닫힌 채로 채팅이 화면 전체를 사용합니다.</string>
+    <string name="tips_j_undo_keyboard_undo">여기부터 되돌리기</string>
 </resources>

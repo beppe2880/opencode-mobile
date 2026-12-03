@@ -51,7 +51,7 @@ class SettingOptionsTest {
         assertEquals(SettingsPart.PendingCards, SettingOption.RunningChips.part)
         assertEquals(SettingsArea.Chat, SettingOption.RunningChips.area)
         assertEquals(
-            listOf(SettingOption.AgentOutline, SettingOption.HideKeyboardAfterSend, SettingOption.Dictation),
+            listOf(SettingOption.AgentOutline, SettingOption.HideKeyboardAfterSend, SettingOption.OpenKeyboardAfterUndo, SettingOption.Dictation),
             SettingsPart.ComposerBox.options,
         )
         assertEquals(SettingsPart.VoiceInput, SettingOption.Dictation.part)

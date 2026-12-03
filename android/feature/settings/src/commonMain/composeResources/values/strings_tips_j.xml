@@ -19,4 +19,8 @@
     <string name="tips_j_compact_search_body">Tap the magnifying glass next to Settings to search. Your query stays visible while you browse the results, and filters are always available in the top bar.</string>
     <string name="tips_j_compact_search_demo">The magnifying glass in the top bar is tapped; the search field opens and typing checkout leaves only the matching session.</string>
     <string name="tips_j_compact_search_placeholder">Search sessions</string>
+    <string name="tips_j_undo_keyboard_title">Keep the keyboard closed after Undo</string>
+    <string name="tips_j_undo_keyboard_body">Undo puts the prompt back into the message box and opens the keyboard so you can edit and resend it. Turn off Open the keyboard after Undo in Settings → Message box when you undo only to roll back changes or to read the chat: the prompt still waits in the message box, with the keyboard closed.</string>
+    <string name="tips_j_undo_keyboard_demo">A message is undone; its prompt goes back into the message box while the keyboard stays closed and the chat keeps the whole screen.</string>
+    <string name="tips_j_undo_keyboard_undo">Undo from here</string>
 </resources>
