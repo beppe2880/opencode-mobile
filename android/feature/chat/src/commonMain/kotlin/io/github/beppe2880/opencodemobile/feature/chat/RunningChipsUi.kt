@@ -110,6 +110,7 @@ import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_running_op
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_running_open_agent_description
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_running_open_session
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_running_open_shell_description
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_running_open_subagent
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_running_refresh
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_running_share
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_running_status_ended
@@ -574,7 +575,7 @@ private fun entryLabel(entry: RunningEntry): String =
     entry.label.ifBlank { entry.agent ?: stringResource(Res.string.chat_running_agent_untitled) }
 
 /**
- * One running item: the command (copy, share) or subagent (open its session) in the header, the
+ * One running item: the command (copy, share, open the subagent that started it) or subagent (open its session) in the header, the
  * live output that follows the end while scrolled there, and how long it runs with its Stop.
  */
 @Composable
@@ -625,6 +626,14 @@ internal fun RunningItemSheet(
                     modifier = Modifier.weight(1f).semantics { heading() },
                 )
                 if (shell) {
+                    item.subagent?.let { subagent ->
+                        OcIconButton(
+                            Icons.AutoMirrored.Outlined.OpenInNew,
+                            contentDescription = stringResource(Res.string.chat_running_open_subagent),
+                            onClick = { onEvent(ChatEvent.OpenSession(subagent)) },
+                            modifier = Modifier.testTag("running_item_open_subagent"),
+                        )
+                    }
                     OcIconButton(
                         Icons.Outlined.ContentCopy,
                         contentDescription = stringResource(Res.string.chat_running_copy_command),

@@ -326,6 +326,7 @@
     <string name="chat_running_open">Открыть</string>
     <string name="chat_running_open_agent_description">Открыть сеанс агента: %1$s</string>
     <string name="chat_running_open_shell_description">Открыть вывод оболочки: %1$s</string>
+    <string name="chat_running_open_subagent">Открыть агента</string>
     <string name="chat_running_stop_agents_label">Остановить агентов</string>
     <string name="chat_running_stop_shells_label">Остановить оболочки</string>
     <string name="chat_running_stop_short_all">Все</string>

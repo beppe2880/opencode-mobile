@@ -266,6 +266,7 @@
     <string name="chat_running_open">開く</string>
     <string name="chat_running_open_agent_description">エージェントのセッションを開く：%1$s</string>
     <string name="chat_running_open_shell_description">シェルの出力を開く：%1$s</string>
+    <string name="chat_running_open_subagent">エージェントを開く</string>
     <string name="chat_running_stop_agents_label">エージェントを停止</string>
     <string name="chat_running_stop_shells_label">シェルを停止</string>
     <string name="chat_running_stop_short_all">すべて</string>

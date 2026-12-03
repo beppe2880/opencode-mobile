@@ -7,7 +7,8 @@ import io.github.beppe2880.opencodemobile.core.domain.RunningWork
  * One item the running chips list: a shell command ([RunningGroup.Commands]) or a subagent
  * ([RunningGroup.Agents]). [label] is the command line or the subagent's task; [agent] the
  * subagent's agent; [startedAt] is on the server clock, null when unknown; [waiting] marks a
- * subagent that only waits for its background commands.
+ * subagent that only waits for its background commands. [subagent] is, for a shell a subagent
+ * started, the session that started it, to open from its sheet; null for this chat's own shells.
  */
 data class RunningEntry(
     val id: String,
@@ -16,6 +17,7 @@ data class RunningEntry(
     val agent: String? = null,
     val startedAt: Long? = null,
     val waiting: Boolean = false,
+    val subagent: String? = null,
 )
 
 /** A chip above the composer: how many items of [group] run. */
@@ -38,8 +40,10 @@ internal fun RunningWork.entries(group: RunningGroup): List<RunningEntry> = when
     RunningGroup.Agents -> agents.map { RunningEntry(it.session.id, group, it.session.title, it.session.agent, it.startedAt, it.waiting) }
 }
 
-internal fun List<RunningCommand>.shellEntries(): List<RunningEntry> =
-    sortedBy { it.startedAt }.map { RunningEntry(it.id, RunningGroup.Commands, it.command, startedAt = it.startedAt) }
+/** A shell a subagent started links to that session, at any depth: its transcript holds the call. */
+internal fun List<RunningCommand>.shellEntries(): List<RunningEntry> = sortedBy { it.startedAt }.map {
+    RunningEntry(it.id, RunningGroup.Commands, it.command, startedAt = it.startedAt, subagent = it.subagentId?.let { sub -> it.sessionId ?: sub })
+}
 
 internal fun ChatState.runningEntry(group: RunningGroup, id: String): RunningEntry? =
     work.entries(group).firstOrNull { it.id == id }

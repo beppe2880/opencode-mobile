@@ -82,6 +82,18 @@ class RunningChipsTest {
     }
 
     @Test
+    fun `a shell a subagent started links to the session that started it`() {
+        val own = command("own", 1_000)
+        val direct = command("direct", 2_000).copy(sessionId = "a1", subagentId = "a1")
+        val nested = command("nested", 3_000).copy(sessionId = "a1-child", subagentId = "a1")
+        val entries = RunningWork(commands = listOf(own, direct, nested)).entries(RunningGroup.Commands)
+        assertEquals(listOf(null, "a1", "a1-child"), entries.map { it.subagent })
+        assertNull(listOf(command("external", 0).copy(sessionId = null)).shellEntries().single().subagent)
+        val state = ChatState(work = RunningWork(commands = listOf(direct)))
+        assertEquals("a1", state.runningEntry(RunningGroup.Commands, "direct")?.subagent)
+    }
+
+    @Test
     fun `elapsed time reads like a stopwatch`() {
         assertEquals("0:00", formatElapsedClock(0))
         assertEquals("0:07", formatElapsedClock(7_900))

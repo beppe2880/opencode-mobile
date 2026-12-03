@@ -286,6 +286,7 @@
     <string name="chat_running_open">Apri</string>
     <string name="chat_running_open_agent_description">Apri la sessione dell'agente: %1$s</string>
     <string name="chat_running_open_shell_description">Apri l'output della shell: %1$s</string>
+    <string name="chat_running_open_subagent">Apri agente</string>
     <string name="chat_running_stop_agents_label">Ferma gli agenti</string>
     <string name="chat_running_stop_shells_label">Ferma le shell</string>
     <string name="chat_running_stop_short_all">Tutto</string>
