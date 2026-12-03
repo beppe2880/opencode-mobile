@@ -1,0 +1,26 @@
+<resources>
+    <string name="chat_worktrees_title">Árboles de trabajo</string>
+    <string name="chat_worktrees_hint">Elige un árbol de trabajo y luego mueve este chat o inicia uno nuevo.</string>
+    <string name="chat_worktrees_destination_hint">Al mover el chat se conserva su historial, pero los cambios locales de Git se quedan en el árbol original.</string>
+    <string name="chat_worktrees_move_chat">Mover este chat aquí</string>
+    <string name="chat_worktrees_new_chat">Nuevo chat aquí</string>
+    <string name="chat_worktrees_move_queued">Traslado solicitado. Si el chat está en ejecución, se moverá al finalizar el turno.</string>
+    <string name="chat_worktrees_current">Árbol de trabajo actual</string>
+    <string name="chat_worktrees_main">Copia principal</string>
+    <string name="chat_worktrees_empty">No se encontraron árboles de trabajo.</string>
+    <string name="chat_worktrees_search">Buscar árboles de trabajo</string>
+    <string name="chat_worktrees_no_matches">Ningún árbol de trabajo coincide con la búsqueda.</string>
+    <string name="chat_worktrees_refresh">Actualizar árboles de trabajo</string>
+    <string name="chat_worktrees_create">Crear árbol de trabajo</string>
+    <string name="chat_worktrees_name">Nombre del árbol de trabajo</string>
+    <string name="chat_worktrees_remove">Quitar %1$s</string>
+    <string name="chat_worktrees_remove_confirm">Quitar</string>
+    <string name="chat_worktrees_remove_message">¿Quitar la copia de %1$s? Sus chats no se eliminarán.</string>
+    <string name="chat_worktrees_loading">Cargando árboles de trabajo…</string>
+    <string name="chat_worktrees_creating">Creando el árbol y configurando el proyecto…</string>
+    <string name="chat_worktrees_removing">Quitando el árbol de trabajo…</string>
+    <string name="chat_worktrees_opening">Abriendo un chat nuevo…</string>
+    <string name="chat_worktrees_remove_blocked">Git no puede quitar este árbol de trabajo sin forzar la operación. Revisa los cambios locales antes de quitarlo.</string>
+    <string name="chat_worktrees_force_remove">Forzar eliminación</string>
+    <string name="chat_worktrees_force_warning">Se quitará la copia de trabajo en:\n%1$s\n\nLos cambios sin confirmar y los archivos no rastreados podrían perderse de forma permanente. Los chats guardados no se eliminarán.\n\nEscribe “%2$s” para confirmar.</string>
+</resources>

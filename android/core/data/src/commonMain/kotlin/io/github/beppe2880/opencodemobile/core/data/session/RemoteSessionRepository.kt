@@ -4,6 +4,8 @@ import io.github.beppe2880.opencodemobile.api.apis.SessionApi
 import io.github.beppe2880.opencodemobile.api.models.LocationPublicRef
 import io.github.beppe2880.opencodemobile.api.models.SessionCreateRequest
 import io.github.beppe2880.opencodemobile.api.models.SessionForkRequest
+import io.github.beppe2880.opencodemobile.api.models.SessionInboxDelivery
+import io.github.beppe2880.opencodemobile.api.models.SessionMoveRequest
 import io.github.beppe2880.opencodemobile.api.models.SessionUpdateRequest
 import io.github.beppe2880.opencodemobile.api.models.SessionViewRequest
 import io.github.beppe2880.opencodemobile.core.data.ConcurrentMap
@@ -157,6 +159,11 @@ internal class RemoteSessionRepository(
         val api = clients.active().sessions
         val request = SessionCreateRequest(location = LocationPublicRef(directory), agent = agent, model = model?.toApi())
         awaitBody { api.sessionCreate(request) }.data.toDomain().also { remember(listOf(it)) }
+    }
+
+    override suspend fun move(serverId: String, sessionId: String, directory: String): Result<Unit> = resultOf {
+        val api = clients.forServer(serverId).sessions
+        awaitSuccess { api.sessionMove(sessionId, SessionMoveRequest(directory, SessionInboxDelivery.QUEUE)) }
     }
 
     override suspend fun rename(sessionId: String, title: String): Result<Unit> = resultOf {

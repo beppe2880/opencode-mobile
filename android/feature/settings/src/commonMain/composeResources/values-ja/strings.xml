@@ -104,7 +104,7 @@
     <string name="settings_header_style_icons_sub">フォルダ、ブランチ、変更ファイル数の前にアイコンを表示</string>
     <string name="settings_header_style_short_sub">短い表記（例：「main · 4 件」）</string>
     <string name="settings_header_style_full_sub">完全な表記（例：「main · 変更 4 件」）</string>
-    <string name="settings_header_opens">ヘッダー行をタップすると開くのは</string>
+    <string name="settings_header_opens">Diff の初期タブ</string>
     <string name="settings_header_opens_sub">シートで最初に表示する変更</string>
     <string name="settings_header_opens_folder">フォルダの変更</string>
     <string name="settings_header_opens_session">セッションの変更</string>

@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_l_worktrees_title">أشجار العمل من المحادثة</string>
+    <string name="tips_l_worktrees_body">اضغط على الفرع لاختيار شجرة عمل أو إنشائها، ثم انقل المحادثة الحالية أو ابدأ محادثة جديدة. يظل زر Diff مخصصًا لعرض التغييرات.</string>
+    <string name="tips_l_worktrees_demo">يؤدي الضغط على main إلى عرض أشجار العمل. تنتقل المحادثة نفسها إلى feature-ui.</string>
+</resources>

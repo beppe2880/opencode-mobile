@@ -4,6 +4,7 @@ import io.github.beppe2880.opencodemobile.api.infrastructure.HttpResponse
 import io.github.beppe2880.opencodemobile.api.models.SessionGenerateResponse
 import io.github.beppe2880.opencodemobile.api.models.SessionMessagesResponse
 import io.github.beppe2880.opencodemobile.api.models.SessionsResponse
+import io.github.beppe2880.opencodemobile.api.models.WorktreeErrorEncoded
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
 import io.ktor.client.network.sockets.SocketTimeoutException
 import io.ktor.client.plugins.HttpRequestTimeoutException
@@ -94,6 +95,10 @@ val OpenCodeError.isTimeout: Boolean
 /** Maps a non-2xx response with an optional `{ "_tag", "message" }` JSON body. */
 internal fun httpError(status: Int, body: String?): OpenCodeError {
     val (tag, message) = parseErrorBody(body)
+    if (status == 400 && tag == WorktreeErrorEncoded.Tag.WORKTREE_ERROR.value && body != null) {
+        val worktreeError = runCatching { OpenCodeJson.decodeFromString<WorktreeErrorEncoded>(body) }.getOrNull()
+        if (worktreeError?.`data`?.forceRequired == true) return OpenCodeError.WorktreeRemovalBlocked()
+    }
     return when (status) {
         401 -> OpenCodeError.Unauthorized(message ?: "Authentication failed", httpStatus = status)
         404 -> OpenCodeError.NotFound(message ?: "Not found", httpStatus = status)

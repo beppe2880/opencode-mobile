@@ -104,7 +104,7 @@
     <string name="settings_header_style_icons_sub">Значки перед папкой, веткой и количеством изменённых файлов</string>
     <string name="settings_header_style_short_sub">Короткие слова, например «main · 4 файла»</string>
     <string name="settings_header_style_full_sub">Полные слова, например «main · 4 изменённых файла»</string>
-    <string name="settings_header_opens">Нажатие на строку заголовка открывает</string>
+    <string name="settings_header_opens">Начальная вкладка Diff</string>
     <string name="settings_header_opens_sub">Какие изменения панель показывает первыми</string>
     <string name="settings_header_opens_folder">Изменения папки</string>
     <string name="settings_header_opens_session">Изменения сессии</string>

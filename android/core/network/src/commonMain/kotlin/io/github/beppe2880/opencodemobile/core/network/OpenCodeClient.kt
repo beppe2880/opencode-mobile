@@ -16,6 +16,7 @@ import io.github.beppe2880.opencodemobile.api.apis.ServerApi
 import io.github.beppe2880.opencodemobile.api.apis.SessionApi
 import io.github.beppe2880.opencodemobile.api.apis.ShellApi
 import io.github.beppe2880.opencodemobile.api.apis.VcsApi
+import io.github.beppe2880.opencodemobile.api.apis.WorktreeApi
 import io.github.beppe2880.opencodemobile.api.infrastructure.wrap
 import io.github.beppe2880.opencodemobile.api.models.OpenCodeEvent
 import io.github.beppe2880.opencodemobile.api.models.OpenCodeEventSerializer
@@ -82,6 +83,7 @@ class OpenCodeClient internal constructor(
     val pty: PtyApi = PtyApi(baseUrl, http)
     val shells: ShellApi = ShellApi(baseUrl, http)
     val vcs: VcsApi = VcsApi(baseUrl, http)
+    val worktrees: WorktreeApi = WorktreeApi(baseUrl, http)
 
     /**
      * The generated request with a call-local download listener; no global callback to leak

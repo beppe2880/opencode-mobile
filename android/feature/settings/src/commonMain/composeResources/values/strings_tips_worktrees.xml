@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_l_worktrees_title">Worktrees from chat</string>
+    <string name="tips_l_worktrees_body">Tap the branch to choose or create a worktree, then move the current chat or start a new one. The Diff button still shows changes.</string>
+    <string name="tips_l_worktrees_demo">A tap on main shows the worktrees. The same chat is moved to feature-ui.</string>
+</resources>

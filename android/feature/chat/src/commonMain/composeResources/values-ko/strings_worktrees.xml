@@ -1,0 +1,26 @@
+<resources>
+    <string name="chat_worktrees_title">워크트리</string>
+    <string name="chat_worktrees_hint">워크트리를 선택한 후 이 채팅을 이동하거나 새 채팅을 시작하세요.</string>
+    <string name="chat_worktrees_destination_hint">채팅 기록은 유지되지만 로컬 Git 변경 사항은 원래 워크트리에 남습니다.</string>
+    <string name="chat_worktrees_move_chat">이 채팅을 여기로 이동</string>
+    <string name="chat_worktrees_new_chat">여기서 새 채팅 시작</string>
+    <string name="chat_worktrees_move_queued">이동을 요청했습니다. 채팅 실행 중에는 현재 작업이 끝난 뒤 이동합니다.</string>
+    <string name="chat_worktrees_current">현재 워크트리</string>
+    <string name="chat_worktrees_main">기본 작업 복사본</string>
+    <string name="chat_worktrees_empty">워크트리를 찾을 수 없습니다.</string>
+    <string name="chat_worktrees_search">워크트리 검색</string>
+    <string name="chat_worktrees_no_matches">검색과 일치하는 워크트리가 없습니다.</string>
+    <string name="chat_worktrees_refresh">워크트리 새로고침</string>
+    <string name="chat_worktrees_create">워크트리 만들기</string>
+    <string name="chat_worktrees_name">워크트리 이름</string>
+    <string name="chat_worktrees_remove">%1$s 제거</string>
+    <string name="chat_worktrees_remove_confirm">제거</string>
+    <string name="chat_worktrees_remove_message">%1$s의 작업 복사본을 제거할까요? 채팅은 삭제되지 않습니다.</string>
+    <string name="chat_worktrees_loading">워크트리 불러오는 중…</string>
+    <string name="chat_worktrees_creating">워크트리를 만들고 프로젝트를 설정하는 중…</string>
+    <string name="chat_worktrees_removing">워크트리 제거 중…</string>
+    <string name="chat_worktrees_opening">새 채팅을 여는 중…</string>
+    <string name="chat_worktrees_remove_blocked">Git에서 이 워크트리를 강제 옵션 없이 제거할 수 없습니다. 제거 전에 로컬 변경 사항을 확인하세요.</string>
+    <string name="chat_worktrees_force_remove">강제로 제거</string>
+    <string name="chat_worktrees_force_warning">다음 위치의 작업 복사본이 제거됩니다.\n%1$s\n\n커밋하지 않은 변경 사항과 추적되지 않는 파일은 영구적으로 손실될 수 있습니다. 저장된 채팅은 삭제되지 않습니다.\n\n확인하려면 “%2$s”를 입력하세요.</string>
+</resources>

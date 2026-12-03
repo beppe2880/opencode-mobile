@@ -2,11 +2,13 @@ package io.github.beppe2880.opencodemobile.core.network
 
 import io.github.beppe2880.opencodemobile.api.models.OpenCodeEvent
 import io.github.beppe2880.opencodemobile.api.models.SessionUpdateRequest
+import io.github.beppe2880.opencodemobile.api.models.WorktreeRemoveInput
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import kotlinx.serialization.json.Json
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import org.junit.After
@@ -74,6 +76,46 @@ class OpenCodeClientTest {
         assertNull(empty.getHeader("Content-Type"))
         assertEquals(0L, empty.bodySize)
         assertTrue(server.takeRequest().getHeader("Content-Type")!!.startsWith("application/json"))
+    }
+
+    @Test
+    fun `only deletes with a declared body send JSON`() = runBlocking {
+        server.enqueue(MockResponse().setResponseCode(204))
+        server.enqueue(MockResponse().setResponseCode(204))
+        server.enqueue(MockResponse().setResponseCode(204))
+        val client = factory.create(baseUrl, BasicCredentials(password = "p"))
+
+        awaitSuccess { client.worktrees.worktreeRemove(WorktreeRemoveInput("project", "/tmp/worktree", force = false)) }
+        awaitSuccess { client.worktrees.worktreeRemove(WorktreeRemoveInput("project", "/tmp/worktree", force = true)) }
+        awaitSuccess { client.sessions.sessionRemove("ses_1") }
+
+        val worktree = server.takeRequest()
+        assertEquals("DELETE", worktree.method)
+        assertEquals("/api/worktree", worktree.path)
+        assertTrue(worktree.getHeader("Content-Type")!!.startsWith("application/json"))
+        assertEquals(
+            Json.parseToJsonElement("""{"projectID":"project","directory":"/tmp/worktree","force":false}"""),
+            Json.parseToJsonElement(worktree.body.readUtf8()),
+        )
+        val forced = server.takeRequest()
+        assertEquals("DELETE", forced.method)
+        assertEquals("/api/worktree", forced.path)
+        assertEquals(
+            Json.parseToJsonElement("""{"projectID":"project","directory":"/tmp/worktree","force":true}"""),
+            Json.parseToJsonElement(forced.body.readUtf8()),
+        )
+        val session = server.takeRequest()
+        assertEquals("DELETE", session.method)
+        assertNull(session.getHeader("Content-Type"))
+        assertEquals(0L, session.bodySize)
+    }
+
+    @Test
+    fun `worktree refusal without force is distinct from other bad requests`() {
+        val response = """{"_tag":"WorktreeError","name":"WorktreeError","data":{"message":"contains modified files","forceRequired":true}}"""
+        assertTrue(httpError(400, response) is OpenCodeError.WorktreeRemovalBlocked)
+        assertTrue(httpError(400, response.replace("true", "false")) is OpenCodeError.Server)
+        assertTrue(httpError(400, """{"_tag":"WorktreeError","data":null}""") is OpenCodeError.Server)
     }
 
     @Test

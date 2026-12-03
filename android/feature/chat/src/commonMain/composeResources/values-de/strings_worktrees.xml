@@ -1,0 +1,26 @@
+<resources>
+    <string name="chat_worktrees_title">Worktrees</string>
+    <string name="chat_worktrees_hint">Wähle einen Worktree und verschiebe diesen Chat oder starte einen neuen.</string>
+    <string name="chat_worktrees_destination_hint">Der Chatverlauf bleibt erhalten. Lokale Git-Änderungen bleiben im ursprünglichen Worktree.</string>
+    <string name="chat_worktrees_move_chat">Chat hierher verschieben</string>
+    <string name="chat_worktrees_new_chat">Neuer Chat hier</string>
+    <string name="chat_worktrees_move_queued">Verschieben angefordert. Ein laufender Zug wird zuerst beendet.</string>
+    <string name="chat_worktrees_current">Aktueller Worktree</string>
+    <string name="chat_worktrees_main">Haupt-Checkout</string>
+    <string name="chat_worktrees_empty">Keine Worktrees gefunden.</string>
+    <string name="chat_worktrees_search">Worktrees suchen</string>
+    <string name="chat_worktrees_no_matches">Keine passenden Worktrees gefunden.</string>
+    <string name="chat_worktrees_refresh">Worktrees aktualisieren</string>
+    <string name="chat_worktrees_create">Worktree erstellen</string>
+    <string name="chat_worktrees_name">Name des Worktrees</string>
+    <string name="chat_worktrees_remove">%1$s entfernen</string>
+    <string name="chat_worktrees_remove_confirm">Entfernen</string>
+    <string name="chat_worktrees_remove_message">Checkout unter %1$s entfernen? Die zugehörigen Chats bleiben erhalten.</string>
+    <string name="chat_worktrees_loading">Worktrees werden geladen…</string>
+    <string name="chat_worktrees_creating">Worktree wird erstellt und das Projekt eingerichtet…</string>
+    <string name="chat_worktrees_removing">Worktree wird entfernt…</string>
+    <string name="chat_worktrees_opening">Neuer Chat wird geöffnet…</string>
+    <string name="chat_worktrees_remove_blocked">Git entfernt diesen Worktree nur mit erzwungener Ausführung. Prüfe vorher die lokalen Änderungen.</string>
+    <string name="chat_worktrees_force_remove">Entfernen erzwingen</string>
+    <string name="chat_worktrees_force_warning">Dieser Checkout wird entfernt:\n%1$s\n\nNicht committete Änderungen und nicht verfolgte Dateien können dauerhaft verloren gehen. Gespeicherte Chats werden nicht gelöscht.\n\nGib zur Bestätigung „%2$s“ ein.</string>
+</resources>

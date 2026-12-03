@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_l_worktrees_title">Árvores de trabalho no chat</string>
+    <string name="tips_l_worktrees_body">Toque no branch para escolher ou criar uma árvore de trabalho. Depois mova o chat atual ou inicie um novo. O botão Diff ainda mostra as alterações.</string>
+    <string name="tips_l_worktrees_demo">Tocar em main mostra as árvores de trabalho. O mesmo chat é movido para feature-ui.</string>
+</resources>

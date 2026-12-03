@@ -48,6 +48,8 @@ data class ChatState(
     /** The server supports archiving sessions. */
     val archiveSupported: Boolean = true,
     val directory: String = "",
+    val projectId: String = "",
+    val movingToWorktree: String? = null,
     val agent: String? = null,
     val model: ModelRef? = null,
     val items: List<ChatItem> = emptyList(),
@@ -565,7 +567,7 @@ sealed interface ChatEvent {
     data object OpenChanges : ChatEvent
 
     /** The header line was tapped: opens the folder or the session changes (setting). */
-    data object OpenHeaderChanges : ChatEvent
+    data class MoveWorktree(val directory: String) : ChatEvent
     data object OpenMcps : ChatEvent
 
     /** Pins the session to the top of the session list, or unpins it. */

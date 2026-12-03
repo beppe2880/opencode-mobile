@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_l_worktrees_title">Worktrees aus dem Chat öffnen</string>
+    <string name="tips_l_worktrees_body">Tippe auf den Branch, wähle oder erstelle einen Worktree und verschiebe den aktuellen Chat oder starte einen neuen. Die Diff-Schaltfläche zeigt weiterhin Änderungen.</string>
+    <string name="tips_l_worktrees_demo">Ein Tipp auf main zeigt die Worktrees. Derselbe Chat wird zu feature-ui verschoben.</string>
+</resources>

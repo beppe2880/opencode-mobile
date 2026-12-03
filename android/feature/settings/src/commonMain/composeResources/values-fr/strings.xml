@@ -104,7 +104,7 @@
     <string name="settings_header_style_icons_sub">Icônes avant le dossier, la branche et le nombre de fichiers modifiés</string>
     <string name="settings_header_style_short_sub">Mots courts, par exemple « main · 4 fichiers »</string>
     <string name="settings_header_style_full_sub">Mots complets, par exemple « main · 4 fichiers modifiés »</string>
-    <string name="settings_header_opens">Appuyer sur la ligne d'en-tête ouvre</string>
+    <string name="settings_header_opens">Onglet Diff initial</string>
     <string name="settings_header_opens_sub">Les modifications affichées en premier dans la feuille</string>
     <string name="settings_header_opens_folder">Modifications du dossier</string>
     <string name="settings_header_opens_session">Modifications de la session</string>

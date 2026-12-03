@@ -1,0 +1,26 @@
+<resources>
+    <string name="chat_worktrees_title">Рабочие деревья</string>
+    <string name="chat_worktrees_hint">Выберите рабочее дерево, чтобы переместить этот чат или начать новый.</string>
+    <string name="chat_worktrees_destination_hint">История чата сохранится, но локальные изменения Git останутся в исходном дереве.</string>
+    <string name="chat_worktrees_move_chat">Переместить чат сюда</string>
+    <string name="chat_worktrees_new_chat">Новый чат здесь</string>
+    <string name="chat_worktrees_move_queued">Перемещение запрошено. Если чат занят, он переместится после текущего хода.</string>
+    <string name="chat_worktrees_current">Текущее рабочее дерево</string>
+    <string name="chat_worktrees_main">Основная рабочая копия</string>
+    <string name="chat_worktrees_empty">Рабочие деревья не найдены.</string>
+    <string name="chat_worktrees_search">Поиск рабочих деревьев</string>
+    <string name="chat_worktrees_no_matches">Нет рабочих деревьев, соответствующих запросу.</string>
+    <string name="chat_worktrees_refresh">Обновить рабочие деревья</string>
+    <string name="chat_worktrees_create">Создать рабочее дерево</string>
+    <string name="chat_worktrees_name">Имя рабочего дерева</string>
+    <string name="chat_worktrees_remove">Удалить %1$s</string>
+    <string name="chat_worktrees_remove_confirm">Удалить</string>
+    <string name="chat_worktrees_remove_message">Удалить рабочую копию в %1$s? Её чаты останутся.</string>
+    <string name="chat_worktrees_loading">Загрузка рабочих деревьев…</string>
+    <string name="chat_worktrees_creating">Создание рабочего дерева и настройка проекта…</string>
+    <string name="chat_worktrees_removing">Удаление рабочего дерева…</string>
+    <string name="chat_worktrees_opening">Открытие нового чата…</string>
+    <string name="chat_worktrees_remove_blocked">Git отказывается удалять это рабочее дерево без принудительного удаления. Сначала проверьте локальные изменения.</string>
+    <string name="chat_worktrees_force_remove">Удалить принудительно</string>
+    <string name="chat_worktrees_force_warning">Будет удалена рабочая копия:\n%1$s\n\nИзменения без коммита и неотслеживаемые файлы могут быть безвозвратно потеряны. Сохранённые чаты не удаляются.\n\nВведите «%2$s» для подтверждения.</string>
+</resources>

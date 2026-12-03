@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_l_worktrees_title">从聊天打开工作树</string>
+    <string name="tips_l_worktrees_body">点击分支选择或创建工作树，然后移动当前聊天或开启新聊天。Diff 按钮仍用于查看更改。</string>
+    <string name="tips_l_worktrees_demo">点击 main 会显示工作树。同一个聊天被移到 feature-ui。</string>
+</resources>
