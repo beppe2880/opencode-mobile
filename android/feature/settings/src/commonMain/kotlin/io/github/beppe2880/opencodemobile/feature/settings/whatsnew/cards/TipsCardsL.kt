@@ -22,7 +22,7 @@ internal val tipsCardsL: List<FeatureCard> = listOf(
         body = Res.string.tips_l_worktrees_body,
         demoDescription = Res.string.tips_l_worktrees_demo,
         author = "Andrease11",
-        pullRequest = null,
+        pullRequest = 325,
         demo = { ChatWorktreesDemo(it) },
     ),
     FeatureCard(
