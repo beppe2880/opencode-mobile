@@ -115,7 +115,7 @@ internal val tipsCardsJ: List<FeatureCard> = listOf(
     ),
     FeatureCard(
         id = "undo-keyboard",
-        version = "0.21.0",
+        version = "0.22.0",
         icon = Icons.Outlined.KeyboardHide,
         title = Res.string.tips_j_undo_keyboard_title,
         body = Res.string.tips_j_undo_keyboard_body,
