@@ -341,9 +341,10 @@ fun AppNavHost(
         composable<SettingsDestination> { entry ->
             val area = entry.toRoute<SettingsDestination>().area
             SettingsRoute(
-                initialArea = SettingsArea.entries.firstOrNull { it.name == area && it != SettingsArea.Servers },
+                initialArea = SettingsArea.entries.firstOrNull { it.name == area },
                 demo = isDemo,
                 onBack = { navController.popBackStack() },
+                onAddServer = onConnectServer ?: { navController.navigate(ConnectDestination(addServer = true)) },
                 onOpenUsage = { navController.navigate(UsageDestination) },
                 onOpenWhatsNew = navController::openWhatsNew,
                 preview = settingsPreviews,
@@ -353,7 +354,7 @@ fun AppNavHost(
         composable<ServersDestination> {
             ServersRoute(
                 demo = isDemo,
-                onBack = { navController.popBackStack() },
+                onBack = { navController.popBackStack(SessionsDestination, inclusive = false) },
                 onAddServer = onConnectServer ?: { navController.navigate(ConnectDestination(addServer = true)) },
             )
         }

@@ -147,6 +147,7 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_se
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_search_result
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_server_actions
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_server_version
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_servers
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_style_list
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_style_preview
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_switch
@@ -168,6 +169,8 @@ fun SettingsScreen(
     preview: AreaPreviewContent,
     modifier: Modifier = Modifier,
     showNotifications: Boolean = notificationsSupported,
+    /** The offline demo: one demo entry instead of the saved servers. */
+    demo: Boolean = false,
     /** Opens the offline demo to change settings on its real screens; null where there is none (iOS, the demo itself). */
     onOpenLiveDemo: (() -> Unit)? = null,
     /** Whether this device folds or can give the app a wide window: phones have no large screen options. */
@@ -182,7 +185,7 @@ fun SettingsScreen(
         // The large screen options only do something where the app can show the chat beside the list.
         val wideWindow = isWideWindow()
         val home: @Composable (selected: SettingsArea?, onBack: () -> Unit, homeModifier: Modifier) -> Unit = { selected, onBack, homeModifier ->
-            SettingsHome(state, onEvent, preview, areas, screen, onOpenLiveDemo, homeState, selected, onBack, homeModifier)
+            SettingsHome(state, onEvent, preview, areas, screen, demo, onOpenLiveDemo, homeState, selected, onBack, homeModifier)
         }
         if (list && wide) {
             // Categories on the left, the open one (or the first) on the right; Back leaves Settings.
@@ -191,20 +194,21 @@ fun SettingsScreen(
             Row(Modifier.fillMaxSize()) {
                 home(shown, { onEvent(SettingsEvent.Leave) }, Modifier.width(paneWidth).fillMaxHeight())
                 VerticalDivider(color = OcTheme.colors.borderBase)
-                CategoryScreen(shown, state, onEvent, showBack = false, wide = wideWindow, screen = screen, modifier = Modifier.weight(1f))
+                CategoryScreen(shown, state, onEvent, showBack = false, wide = wideWindow, screen = screen, demo = demo, modifier = Modifier.weight(1f))
             }
         } else {
             OcBackHandler(enabled = state.area != null) { onEvent(SettingsEvent.CloseArea) }
             AnimatedContent(targetState = state.area, label = "settings_area") { area ->
                 when {
                     area == null -> home(null, { onEvent(SettingsEvent.Back) }, Modifier)
-                    // Categories without a preview go straight to their page.
+                    // Servers and about have no preview: both styles show their page.
                     !list && SettingsPart.of(area).isNotEmpty() -> AreaScreen(state, onEvent, preview, screen)
-                    else -> CategoryScreen(area, state, onEvent, showBack = true, wide = wideWindow, screen = screen)
+                    else -> CategoryScreen(area, state, onEvent, showBack = true, wide = wideWindow, screen = screen, demo = demo)
                 }
             }
         }
     }
+    ServerDialogs(state, onEvent)
     if (state.resetting) {
         OcConfirmDialog(
             title = stringResource(Res.string.settings_reset_title),
@@ -261,7 +265,7 @@ internal fun isWideWindow(): Boolean = with(LocalDensity.current) { LocalWindowI
 /**
  * The first screen of Settings, in the style the user picked at its top, with a search for any
  * category or option under it: in the List style one row per category with its current values;
- * in the Preview style the categories with a live miniature of their preview, then
+ * in the Preview style the categories with a live miniature of their preview, then servers,
  * usage, reset and versions. Both offer the live demo where there is one.
  */
 @Composable
@@ -271,6 +275,7 @@ private fun SettingsHome(
     preview: AreaPreviewContent,
     areas: List<SettingsArea>,
     screen: ScreenCapabilities,
+    demo: Boolean,
     onOpenLiveDemo: (() -> Unit)?,
     listState: LazyListState,
     /** The category open beside the list on wide windows. */
@@ -339,7 +344,7 @@ private fun SettingsHome(
                     return@LazyColumn
                 }
                 if (list) {
-                    categoryRows(areas, state, onEvent, selected)
+                    categoryRows(areas, state, onEvent, demo, selected)
                     return@LazyColumn
                 }
                 item(key = "areas_title") { SectionTitle(stringResource(Res.string.settings_areas)) }
@@ -351,6 +356,7 @@ private fun SettingsHome(
                         }
                     }
                 }
+                item(key = "servers") { ServersSection(state, onEvent, demo) }
                 if (state.activeServerId != null) item(key = "usage") { UsageSection(onEvent) }
                 item(key = "reset") { ResetSection(onEvent) }
                 item(key = "about") { AboutSection(state, onEvent, showUpdateNotice = false) }
@@ -520,9 +526,15 @@ internal fun Section(title: String?, content: @Composable () -> Unit) {
 }
 
 @Composable
-internal fun ServersSection(state: SettingsState, onEvent: (SettingsEvent) -> Unit, demo: Boolean) {
+internal fun ServersSection(
+    state: SettingsState,
+    onEvent: (SettingsEvent) -> Unit,
+    demo: Boolean,
+    titled: Boolean = true,
+    selectActiveServer: Boolean = false,
+) {
     val c = OcTheme.colors
-    Section(null) {
+    Section(if (titled) stringResource(Res.string.settings_servers) else null) {
         OcCard {
             if (demo) {
                 OcListRow(
@@ -534,7 +546,7 @@ internal fun ServersSection(state: SettingsState, onEvent: (SettingsEvent) -> Un
                 OcDivider()
             } else {
                 state.servers.forEach { server ->
-                    ServerRow(server, active = server.id == state.activeServerId, onEvent = onEvent)
+                    ServerRow(server, active = server.id == state.activeServerId, selectActiveServer, onEvent)
                     OcDivider()
                 }
             }
@@ -550,7 +562,7 @@ internal fun ServersSection(state: SettingsState, onEvent: (SettingsEvent) -> Un
 }
 
 @Composable
-private fun ServerRow(server: ServerProfile, active: Boolean, onEvent: (SettingsEvent) -> Unit) {
+private fun ServerRow(server: ServerProfile, active: Boolean, selectActiveServer: Boolean, onEvent: (SettingsEvent) -> Unit) {
     val c = OcTheme.colors
     var menu by rememberSaveable(server.id) { mutableStateOf(false) }
     val kind = stringResource(if (server.credential == CredentialKind.Password) Res.string.settings_password else Res.string.settings_paired)
@@ -560,7 +572,7 @@ private fun ServerRow(server: ServerProfile, active: Boolean, onEvent: (Settings
         // The route goes first: the address after it may be cut off.
         subtitle = if (route == null) "${server.baseUrl} · $kind" else "$route · $kind · ${server.baseUrl}",
         monoSubtitle = true,
-        onClick = { if (!active) onEvent(SettingsEvent.SelectServer(server.id)) },
+        onClick = { if (!active || selectActiveServer) onEvent(SettingsEvent.SelectServer(server.id)) },
         leading = { OcProjectAvatar(server.name, size = 28.dp) },
         trailing = {
             if (active) OcBadge(stringResource(Res.string.settings_active), c.success)

@@ -16,6 +16,7 @@ import org.koin.core.parameter.parametersOf
 @Composable
 fun SettingsRoute(
     onBack: () -> Unit,
+    onAddServer: () -> Unit,
     modifier: Modifier = Modifier,
     onOpenUsage: () -> Unit = {},
     onOpenWhatsNew: () -> Unit = {},
@@ -42,7 +43,7 @@ fun SettingsRoute(
     CollectEffect(viewModel.effect) { effect ->
         when (effect) {
             SettingsEffect.NavigateBack -> onBack()
-            SettingsEffect.OpenConnect -> Unit
+            SettingsEffect.OpenConnect -> onAddServer()
             SettingsEffect.OpenUsage -> onOpenUsage()
             SettingsEffect.OpenWhatsNew -> onOpenWhatsNew()
             is SettingsEffect.OpenUrl -> runCatching { uriHandler.openUri(effect.url) }
@@ -53,6 +54,6 @@ fun SettingsRoute(
     }
     // The demo's update repository never finds one: the check works and says so.
     UpdateCheckHost {
-        SettingsScreen(state = state, onEvent = viewModel::onEvent, preview = preview, modifier = modifier, onOpenLiveDemo = onOpenLiveDemo)
+        SettingsScreen(state = state, onEvent = viewModel::onEvent, preview = preview, modifier = modifier, demo = demo, onOpenLiveDemo = onOpenLiveDemo)
     }
 }

@@ -14,16 +14,27 @@ fun ServersRoute(demo: Boolean, onBack: () -> Unit, onAddServer: () -> Unit) {
     val viewModel: SettingsViewModel = koinViewModel()
     val state by viewModel.state.collectAsStateWithLifecycle()
     CollectEffect(viewModel.effect) { effect ->
-        if (effect == SettingsEffect.OpenConnect) onAddServer()
+        when (effect) {
+            SettingsEffect.NavigateBack -> onBack()
+            SettingsEffect.OpenConnect -> onAddServer()
+            else -> Unit
+        }
     }
     CategoryScreen(
         area = SettingsArea.Servers,
         state = state,
-        onEvent = { if (it == SettingsEvent.CloseArea) onBack() else viewModel.onEvent(it) },
+        onEvent = { event ->
+            when (event) {
+                SettingsEvent.CloseArea -> onBack()
+                is SettingsEvent.SelectServer -> viewModel.onEvent(event.copy(returnToSessions = true))
+                else -> viewModel.onEvent(event)
+            }
+        },
         showBack = true,
         wide = isWideWindow(),
         screen = rememberScreenCapabilities(),
         demo = demo,
+        selectActiveServer = true,
     )
     ServerDialogs(state, viewModel::onEvent)
 }

@@ -125,7 +125,7 @@ sealed interface SettingsEvent {
 
     /** The terminal key bar goes back to its default keys. */
     data object ResetTerminalKeys : SettingsEvent
-    data class SelectServer(val serverId: String) : SettingsEvent
+    data class SelectServer(val serverId: String, val returnToSessions: Boolean = false) : SettingsEvent
     data class RequestRename(val server: ServerProfile) : SettingsEvent
     data class ConfirmRename(val name: String) : SettingsEvent
     data class RequestRemove(val server: ServerProfile) : SettingsEvent
