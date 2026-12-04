@@ -35,7 +35,8 @@ data class RunningSnapshot(
  * Costs per refresh: one active-sessions request, one shell list per distinct directory, and
  * for each running session that is not a root one session request. A session's parent never
  * changes, so without [details] parents are remembered and the session request happens once per
- * running session. Only with [details] (the chat sheet) are child transcripts read, to show when
+ * running session. Commands owned by subagents count for their root; their owners' parents are
+ * remembered the same way. Only with [details] (the chat sheet) are child transcripts read, to show when
  * each subagent started and which agent it runs.
  */
 class RunningWorkLoader(
@@ -43,6 +44,10 @@ class RunningWorkLoader(
     private val chat: ChatRepository,
 ) {
     private val parents = mutableMapOf<String, String?>()
+
+    private companion object {
+        const val MAX_DEPTH = 8
+    }
 
     /**
      * [shellOwners] maps shell IDs to the session whose transcript started them (older servers do
@@ -55,7 +60,6 @@ class RunningWorkLoader(
         shellOwners: Map<String, String> = emptyMap(),
     ): Result<RunningSnapshot> {
         val active = sessions.active().getOrElse { return Result.failure(it) }
-        parents.keys.retainAll(active)
         val rootIds = roots.mapTo(HashSet()) { it.id }
         val errors = mutableMapOf<String, Throwable>()
         val children = mutableListOf<RunningAgent>()
@@ -90,7 +94,14 @@ class RunningWorkLoader(
                 emptyList()
             }
         }
-        val attributed = commands.map { it.copy(sessionId = it.sessionId ?: shellOwners[it.id]) }
+        val owners = commands.mapNotNull { it.sessionId ?: shellOwners[it.id] }.toSet()
+        // A subagent may end its turn while its shell keeps running: the shell belongs to its root.
+        val ownerRoots = owners.associateWith { rootOf(it, rootIds) }
+        val attributed = commands.map { command ->
+            val owner = command.sessionId ?: shellOwners[command.id]
+            command.copy(sessionId = owner?.let { ownerRoots[it] ?: it })
+        }
+        parents.keys.retainAll(active + owners)
         return Result.success(
             RunningSnapshot(
                 sessions = roots.associate { root ->
@@ -100,6 +111,22 @@ class RunningWorkLoader(
                 errors = errors,
             ),
         )
+    }
+
+    /** The root among [rootIds] that [id] descends from, or null when none or unreadable. */
+    private suspend fun rootOf(id: String, rootIds: Set<String>): String? {
+        var current = id
+        repeat(MAX_DEPTH) {
+            if (current in rootIds) return current
+            val parent = if (current in parents) {
+                parents[current]
+            } else {
+                val session = sessions.get(current).getOrNull() ?: return null
+                session.parentId.also { parents[current] = it }
+            }
+            current = parent ?: return null
+        }
+        return null
     }
 
     /** A remembered child for counting: only its ID and parent matter. */

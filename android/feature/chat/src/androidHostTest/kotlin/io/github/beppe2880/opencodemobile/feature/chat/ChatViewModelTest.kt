@@ -386,6 +386,22 @@ class ChatViewModelTest {
     }
 
     @Test
+    fun `commands of an idle subagent count for its root`() = runTest(main.testDispatcher) {
+        val child = FakeSessions(model).get("s1").getOrThrow().copy(id = "child", parentId = "s1")
+        val sessions = FakeSessions(model, others = listOf(child))
+        val root = sessions.get("s1").getOrThrow()
+        chat.runningCommands = listOf(RunningCommand("tests", "gradle test", "/repo", 1, sessionId = "child"))
+        val loader = RunningWorkLoader(sessions, chat)
+        repeat(2) {
+            val result = loader.load(listOf(root)).getOrThrow()
+            assertEquals(listOf("tests"), result.sessions["s1"]!!.commands.map { it.id })
+            assertTrue(result.sessions["s1"]!!.agents.isEmpty())
+        }
+        // The owner's parent is remembered: read once.
+        assertEquals(listOf("child"), sessions.gets)
+    }
+
+    @Test
     fun `running child survives idle parent and disappears on execution ended`() = runTest(main.testDispatcher) {
         val child = FakeSessions(model).get("s1").getOrThrow().copy(id = "child", parentId = "s1", agent = "scout")
         val sessions = FakeSessions(model, others = listOf(child)).apply { activeIds = setOf("child") }
