@@ -7,4 +7,7 @@
     <string name="tips_l_tunnel_routes_mobile">移动数据</string>
     <string name="tips_l_tunnel_routes_connected">已连接 · %1$s</string>
     <string name="tips_l_tunnel_routes_reconnecting">正在重新连接…</string>
+    <string name="tips_l_servers_title">在会话页面管理服务器</string>
+    <string name="tips_l_servers_body">点按会话页面顶部的服务器名称，即可切换或管理已保存的服务器，也可以添加新服务器。</string>
+    <string name="tips_l_servers_demo">点按服务器名称后打开服务器页面，当前服务器从 Desktop 切换到 Laptop。</string>
 </resources>

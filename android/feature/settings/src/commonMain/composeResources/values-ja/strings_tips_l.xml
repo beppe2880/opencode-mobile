@@ -7,4 +7,7 @@
     <string name="tips_l_tunnel_routes_mobile">モバイルデータ</string>
     <string name="tips_l_tunnel_routes_connected">接続済み · %1$s</string>
     <string name="tips_l_tunnel_routes_reconnecting">再接続中…</string>
+    <string name="tips_l_servers_title">セッションからサーバーを管理</string>
+    <string name="tips_l_servers_body">セッション画面の上部にあるサーバー名をタップすると、保存済みのサーバーの切り替えや管理、新しいサーバーの追加ができます。</string>
+    <string name="tips_l_servers_demo">サーバー名をタップしてサーバー画面を開き、使用中のサーバーを Desktop から Laptop に切り替えます。</string>
 </resources>

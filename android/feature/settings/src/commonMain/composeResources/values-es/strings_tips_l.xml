@@ -7,4 +7,7 @@
     <string name="tips_l_tunnel_routes_mobile">Datos móviles</string>
     <string name="tips_l_tunnel_routes_connected">Conectado · %1$s</string>
     <string name="tips_l_tunnel_routes_reconnecting">Reconectando…</string>
+    <string name="tips_l_servers_title">Servidores en Sesiones</string>
+    <string name="tips_l_servers_body">Toca el nombre del servidor en la parte superior de Sesiones para cambiar de servidor, gestionar los guardados o añadir otro.</string>
+    <string name="tips_l_servers_demo">El nombre del servidor abre la página Servidores, donde Laptop sustituye a Desktop como servidor activo.</string>
 </resources>

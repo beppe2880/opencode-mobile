@@ -7,4 +7,7 @@
     <string name="tips_l_tunnel_routes_mobile">Мобильная сеть</string>
     <string name="tips_l_tunnel_routes_connected">Подключено · %1$s</string>
     <string name="tips_l_tunnel_routes_reconnecting">Переподключение…</string>
+    <string name="tips_l_servers_title">Серверы в разделе «Сеансы»</string>
+    <string name="tips_l_servers_body">Нажмите на имя сервера вверху раздела «Сеансы», чтобы переключиться на другой сохранённый сервер, управлять серверами или добавить новый.</string>
+    <string name="tips_l_servers_demo">Имя сервера открывает страницу «Серверы», где Laptop становится активным вместо Desktop.</string>
 </resources>

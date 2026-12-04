@@ -7,4 +7,7 @@
     <string name="tips_l_tunnel_routes_mobile">Mobilfunkdaten</string>
     <string name="tips_l_tunnel_routes_connected">Verbunden · %1$s</string>
     <string name="tips_l_tunnel_routes_reconnecting">Verbindung wird neu aufgebaut…</string>
+    <string name="tips_l_servers_title">Server in Sitzungen</string>
+    <string name="tips_l_servers_body">Tippe oben in Sitzungen auf den Servernamen, um gespeicherte Server zu wechseln, zu verwalten oder einen weiteren hinzuzufügen.</string>
+    <string name="tips_l_servers_demo">Der Servername öffnet die Server-Seite. Dort löst Laptop den Server Desktop als aktiven Server ab.</string>
 </resources>
