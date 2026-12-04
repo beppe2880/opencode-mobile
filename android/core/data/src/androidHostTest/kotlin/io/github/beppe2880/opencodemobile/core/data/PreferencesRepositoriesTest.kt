@@ -112,6 +112,7 @@ class PreferencesRepositoriesTest {
             unreadSessions = UnreadSessions.Off,
             runningChips = false,
             hideKeyboardAfterSend = true,
+            openKeyboardAfterUndo = false,
             questionsCollapsed = true,
             permissionsCollapsed = true,
             terminalKeys = keys,
@@ -162,6 +163,8 @@ class PreferencesRepositoriesTest {
         assertTrue(AppSettings().closeModelPickerOnSelect)
         assertEquals(true, prefs.values["hide_keyboard_after_send"])
         assertFalse(AppSettings().hideKeyboardAfterSend)
+        assertEquals(false, prefs.values["open_keyboard_after_undo"])
+        assertTrue(AppSettings().openKeyboardAfterUndo)
         assertEquals(AppSettings(), PreferencesSettingsRepository(SharedPreferencesSettings(InMemoryPreferences())).settings.value)
     }
 

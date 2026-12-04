@@ -98,6 +98,8 @@ data class ChatState(
     val agentColorOutline: Boolean = true,
     /** A sent message closes the keyboard (setting). */
     val hideKeyboardAfterSend: Boolean = false,
+    /** Undo focuses the message box with its prompt; off it lets go of the keyboard (setting). */
+    val openKeyboardAfterUndo: Boolean = true,
     /** The microphone button of the composer (setting). */
     val dictation: Boolean = true,
     /** Uploaded files and picked `@` mentions for the next prompt. */
@@ -231,6 +233,7 @@ internal fun ChatState.withSettings(s: AppSettings): ChatState = copy(
     swipeSensitivity = s.swipeSensitivity,
     agentColorOutline = s.agentColorOutline,
     hideKeyboardAfterSend = s.hideKeyboardAfterSend,
+    openKeyboardAfterUndo = s.openKeyboardAfterUndo,
     closeModelPickerOnSelect = s.closeModelPickerOnSelect,
     dictation = s.dictation,
     permissionsCollapsedByDefault = s.permissionsCollapsed,
@@ -609,7 +612,10 @@ sealed interface ChatEffect {
     data object NavigateBack : ChatEffect
     data object PromptSent : ChatEffect
 
-    /** A message reached the server with the hide keyboard setting on: the message box lets go of the keyboard. */
+    /**
+     * A message reached the server with the hide keyboard setting on, or Undo restored a prompt
+     * with the open keyboard setting off: the message box lets go of the keyboard.
+     */
     data object HideKeyboard : ChatEffect
     data object BtwSent : ChatEffect
     data class OpenSession(val sessionId: String) : ChatEffect

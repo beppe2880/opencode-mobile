@@ -224,7 +224,7 @@ internal fun Composer(
                 CopiedImageChip(onPaste = { clipboardImage?.paste() }, onDismiss = { clipboardImage?.dismiss() })
             }
             val placeholder = stringResource(Res.string.chat_composer_placeholder)
-            // A quote from the transcript: the cursor waits after it with the keyboard open.
+            // A quote from the transcript or an undone prompt: the cursor waits after it with the keyboard open.
             val focus = remember { FocusRequester() }
             val keyboard = LocalSoftwareKeyboardController.current
             LaunchedEffect(state.composerFocus) {

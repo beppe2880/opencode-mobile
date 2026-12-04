@@ -262,9 +262,11 @@
     <string name="chat_running_share">공유</string>
     <string name="chat_running_open_session">세션 열기</string>
     <string name="chat_running_agent_untitled">하위 에이전트</string>
+    <string name="chat_running_agent_waiting">백그라운드 명령 대기 중</string>
     <string name="chat_running_open">열기</string>
     <string name="chat_running_open_agent_description">에이전트 세션 열기: %1$s</string>
     <string name="chat_running_open_shell_description">셸 출력 열기: %1$s</string>
+    <string name="chat_running_open_subagent">에이전트 열기</string>
     <string name="chat_running_stop_agents_label">에이전트 모두 중지</string>
     <string name="chat_running_stop_shells_label">셸 모두 중지</string>
     <string name="chat_running_stop_short_all">모두</string>

@@ -1,5 +1,34 @@
 # Changelog
 
+## [0.22.0](https://github.com/beppe2880/opencode-mobile/compare/v0.21.0...v0.22.0) (2026-12-03)
+
+
+### Features
+
+* **chat:** Setting to keep the keyboard closed after Undo ([#315](https://github.com/beppe2880/opencode-mobile/issues/315)) ([d4e07c8](https://github.com/beppe2880/opencode-mobile/commit/d4e07c8172eab80330f6e324274fc35dff2ef37c))
+
+
+### Bug fixes
+
+* **chat:** Show background commands started by subagents ([#317](https://github.com/beppe2880/opencode-mobile/issues/317)) ([3791ed4](https://github.com/beppe2880/opencode-mobile/commit/3791ed4393820c83db7e550df75888e12bf3d6d5))
+* **chat:** Show steered prompts until they are delivered ([#321](https://github.com/beppe2880/opencode-mobile/issues/321)) ([a59a607](https://github.com/beppe2880/opencode-mobile/commit/a59a607724ea87f490d57fb9608e3abfb7ecb5ec))
+
+## [0.21.0](https://github.com/beppe2880/opencode-mobile/compare/v0.20.0...v0.21.0) (2026-12-02)
+
+
+### Features
+
+* **chat:** Add Image Paste from clipboard and keyboard ([#310](https://github.com/beppe2880/opencode-mobile/issues/310)) ([4789900](https://github.com/beppe2880/opencode-mobile/commit/4789900788e85cbdb231cc43f71dd5dc68e864d1))
+* **chat:** Copy and share images from the chat ([#298](https://github.com/beppe2880/opencode-mobile/issues/298)) ([a3c260b](https://github.com/beppe2880/opencode-mobile/commit/a3c260b1c79f0559171cc5300adbc7efc2a3e222))
+* **sessions:** Compact session search into the top bar ([#294](https://github.com/beppe2880/opencode-mobile/issues/294)) ([72b6deb](https://github.com/beppe2880/opencode-mobile/commit/72b6debf64a29c39fa9d44f609c878afa02bcc85))
+* **settings:** Lock the app with Face ID, a fingerprint or the device passcode ([#292](https://github.com/beppe2880/opencode-mobile/issues/292)) ([3bef05e](https://github.com/beppe2880/opencode-mobile/commit/3bef05e7d569ea5246af820fb3e171dfb008f87a))
+
+
+### Bug fixes
+
+* **chat:** Consolidate running work into status chips ([#293](https://github.com/beppe2880/opencode-mobile/issues/293)) ([6c060d3](https://github.com/beppe2880/opencode-mobile/commit/6c060d3f940b08d33b71c126e381e1cfaf5e8c41))
+* **chat:** Let side question chips be discarded ([#312](https://github.com/beppe2880/opencode-mobile/issues/312)) ([8609422](https://github.com/beppe2880/opencode-mobile/commit/8609422c3a867a4c86a603e431ac472c83771f0a))
+
 ## [0.20.0](https://github.com/beppe2880/opencode-mobile/compare/v0.19.0...v0.20.0) (2026-12-01)
 
 

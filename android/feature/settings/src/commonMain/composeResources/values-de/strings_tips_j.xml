@@ -19,4 +19,8 @@
     <string name="tips_j_compact_search_body">Tippe auf die Lupe neben den Einstellungen, um zu suchen. Deine Suchanfrage bleibt beim Durchsehen der Ergebnisse sichtbar, und die Filter sind immer in der oberen Leiste verfügbar.</string>
     <string name="tips_j_compact_search_demo">Die Lupe in der oberen Leiste wird angetippt; das Suchfeld öffnet sich, und nach Eingabe von checkout bleibt nur die passende Sitzung übrig.</string>
     <string name="tips_j_compact_search_placeholder">Sitzungen suchen</string>
+    <string name="tips_j_undo_keyboard_title">Tastatur nach Rückgängig geschlossen lassen</string>
+    <string name="tips_j_undo_keyboard_body">Rückgängig legt die Nachricht zurück in das Nachrichtenfeld und öffnet die Tastatur, damit du sie bearbeiten und erneut senden kannst. Schalte unter Einstellungen → Nachrichtenfeld die Option Tastatur nach Rückgängig öffnen aus, wenn du nur Änderungen zurücknehmen oder den Chat lesen willst: Die Nachricht wartet weiterhin im Nachrichtenfeld, und die Tastatur bleibt geschlossen.</string>
+    <string name="tips_j_undo_keyboard_demo">Eine Nachricht wird rückgängig gemacht; ihr Text kehrt in das Nachrichtenfeld zurück, während die Tastatur geschlossen bleibt und der Chat den ganzen Bildschirm nutzt.</string>
+    <string name="tips_j_undo_keyboard_undo">Ab hier rückgängig machen</string>
 </resources>

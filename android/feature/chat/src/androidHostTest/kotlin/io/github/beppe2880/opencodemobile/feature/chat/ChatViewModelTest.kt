@@ -589,6 +589,99 @@ class ChatViewModelTest {
     }
 
     @Test
+    fun `a shell started by an idle subagent counts under the root and the subagent waits for it`() = runTest(main.testDispatcher) {
+        val root = FakeSessions(model).get("s1").getOrThrow()
+        val child = root.copy(id = "child", parentId = "s1", title = "Start the stack", agent = "general")
+        val sessions = FakeSessions(model, others = listOf(child))
+        chat.runningCommands = listOf(RunningCommand("devenv", "devenv up", "/repo", 1, "child"))
+        val loader = RunningWorkLoader(sessions, chat)
+        repeat(3) {
+            val work = loader.load(listOf(root)).getOrThrow().sessions["s1"]!!
+            assertEquals(listOf(RunningCommand("devenv", "devenv up", "/repo", 1, "child", subagentId = "child")), work.commands)
+            val agent = work.agents.single()
+            assertEquals("child", agent.session.id)
+            assertTrue(agent.waiting)
+        }
+        // The owner's parent is remembered; counting reads no transcript.
+        assertEquals(listOf("child"), sessions.gets)
+        assertEquals(0, chat.messageReads)
+        // The sheet shows the waiting subagent's task and agent.
+        val detailed = loader.load(listOf(root), details = true).getOrThrow().sessions["s1"]!!.agents.single()
+        assertEquals("Start the stack", detailed.session.title)
+        assertEquals("general", detailed.session.agent)
+        assertTrue(detailed.waiting)
+    }
+
+    @Test
+    fun `a shell started by a nested subagent counts under the root through its top subagent`() = runTest(main.testDispatcher) {
+        val root = FakeSessions(model).get("s1").getOrThrow()
+        val child = root.copy(id = "child", parentId = "s1")
+        val grandchild = root.copy(id = "grandchild", parentId = "child")
+        val sessions = FakeSessions(model, others = listOf(child, grandchild))
+        chat.runningCommands = listOf(RunningCommand("watch", "npm run watch", "/repo", 1, "grandchild"))
+        val work = RunningWorkLoader(sessions, chat).load(listOf(root)).getOrThrow().sessions["s1"]!!
+        assertEquals("child", work.commands.single().subagentId)
+        assertEquals("grandchild", work.commands.single().sessionId)
+        assertEquals(listOf("child" to true), work.agents.map { it.session.id to it.waiting })
+    }
+
+    @Test
+    fun `a running subagent with shells is listed once and not as waiting`() = runTest(main.testDispatcher) {
+        val root = FakeSessions(model).get("s1").getOrThrow()
+        val child = root.copy(id = "child", parentId = "s1")
+        val sessions = FakeSessions(model, others = listOf(child)).apply { activeIds = setOf("child") }
+        chat.runningCommands = listOf(RunningCommand("watch", "npm run watch", "/repo", 1, "child"))
+        val work = RunningWorkLoader(sessions, chat).load(listOf(root)).getOrThrow().sessions["s1"]!!
+        assertEquals(listOf("child" to false), work.agents.map { it.session.id to it.waiting })
+        assertEquals(listOf("watch"), work.commands.map { it.id })
+        assertEquals(listOf("child"), sessions.gets)
+    }
+
+    @Test
+    fun `root shells, shells without owner and shells of other or unreadable sessions keep their place`() = runTest(main.testDispatcher) {
+        val root = FakeSessions(model).get("s1").getOrThrow()
+        val stranger = root.copy(id = "stranger", parentId = null)
+        val sessions = FakeSessions(model, others = listOf(stranger)).apply { failing = setOf("broken") }
+        chat.runningCommands = listOf(
+            RunningCommand("own", "build", "/repo", 1, "s1"),
+            RunningCommand("unknown", "watch", "/repo", 1),
+            RunningCommand("other", "test", "/repo", 1, "stranger"),
+            RunningCommand("lost", "serve", "/repo", 1, "broken"),
+        )
+        val result = RunningWorkLoader(sessions, chat).load(listOf(root)).getOrThrow()
+        val work = result.sessions["s1"]!!
+        assertEquals(listOf(RunningCommand("own", "build", "/repo", 1, "s1")), work.commands)
+        assertTrue(work.agents.isEmpty())
+        assertEquals(listOf("unknown"), result.unassigned.map { it.id })
+        // An unreadable owner is skipped, not fatal.
+        assertTrue(result.errors.isEmpty())
+    }
+
+    @Test
+    fun `stopping a subagent waiting for its shells stops them instead of interrupting it`() = runTest(main.testDispatcher) {
+        settings.settings.value = AppSettings(confirmStopCommand = false)
+        val child = FakeSessions(model).get("s1").getOrThrow().copy(id = "child", parentId = "s1")
+        val sessions = FakeSessions(model, others = listOf(child))
+        chat.runningCommands = listOf(
+            RunningCommand("devenv", "devenv up", "/repo", 1, "child"),
+            RunningCommand("own", "build", "/repo", 1, "s1"),
+        )
+        val vm = vm(sessions)
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.Visible(true))
+        runCurrent()
+        assertEquals(listOf("child"), vm.state.value.work.agents.map { it.session.id })
+
+        vm.onEvent(ChatEvent.StopAgent("child"))
+        runCurrent()
+        assertTrue(chat.interrupts.isEmpty())
+        assertEquals(listOf("devenv"), chat.stops)
+        assertTrue(vm.state.value.work.agents.isEmpty())
+        assertEquals(listOf("own"), vm.state.value.work.commands.map { it.id })
+        vm.onEvent(ChatEvent.Visible(false))
+    }
+
+    @Test
     fun `elapsed time follows the server clock and is never negative`() {
         assertEquals(15_000, elapsedMs(startedAt = 100_000, deviceNow = 98_000, offsetMs = 17_000))
         assertEquals(0, elapsedMs(startedAt = 100_000, deviceNow = 90_000, offsetMs = 0))
@@ -1587,6 +1680,83 @@ class ChatViewModelTest {
         assertTrue(vm.state.value.queued.isEmpty())
     }
 
+    private fun ChatViewModel.users() = state.value.items.filterIsInstance<ChatItem.User>()
+
+    @Test
+    fun `steered prompts waiting in the inbox show as pending when the chat opens`() = runTest(main.testDispatcher) {
+        chat.inbox = listOf(
+            QueuedPrompt("s3", "later", PromptDelivery.Steer, 30),
+            QueuedPrompt("q1", "queued", PromptDelivery.Queue, 10),
+            QueuedPrompt("s2", "stop that", PromptDelivery.Steer, 20),
+        )
+        val vm = vm()
+        advanceUntilIdle()
+
+        assertEquals(listOf("u1", "s2", "s3"), vm.users().map { it.key })
+        assertTrue(vm.users().drop(1).all { it.pending && !it.sending })
+        assertEquals(listOf("q1"), vm.state.value.queued.map { it.id })
+
+        // A reload while they still wait, and the live event arriving late, keep each once.
+        events.flow.emit(ServerEvent.InboxEnqueued("s1", "s2", "stop that", 20))
+        events.flow.emit(ServerEvent.StepEnded("s1", "a9", "stop", 0.0, TokenUsage(), 60))
+        advanceUntilIdle()
+        assertEquals(listOf("u1", "s2", "s3"), vm.users().map { it.key })
+
+        // Delivered: the server's copy takes its place.
+        chat.inbox = chat.inbox.filterNot { it.id == "s2" }
+        chat.transcript += Message.User("s2", 20, "stop that")
+        events.flow.emit(ServerEvent.InboxDelivered("s1", "s2"))
+        advanceUntilIdle()
+        assertEquals(listOf("u1", "s2", "s3"), vm.users().map { it.key })
+        assertEquals(listOf(false, false, true), vm.users().map { it.pending })
+
+        chat.inbox = chat.inbox.filterNot { it.id == "s3" }
+        events.flow.emit(ServerEvent.InboxCancelled("s1", "s3"))
+        events.flow.emit(ServerEvent.StepEnded("s1", "a9", "stop", 0.0, TokenUsage(), 60))
+        advanceUntilIdle()
+        assertEquals(listOf("u1", "s2"), vm.users().map { it.key })
+        assertEquals(listOf("q1"), vm.state.value.queued.map { it.id })
+    }
+
+    @Test
+    fun `a prompt moved between queue and steer elsewhere moves between the queue and the transcript`() = runTest(main.testDispatcher) {
+        chat.inbox = listOf(QueuedPrompt("q1", "queued", PromptDelivery.Queue, 10))
+        val vm = vm()
+        advanceUntilIdle()
+        assertEquals(listOf("u1"), vm.users().map { it.key })
+
+        chat.inbox = listOf(QueuedPrompt("q1", "queued", PromptDelivery.Steer, 10))
+        events.flow.emit(ServerEvent.InboxDeliveryChanged("s1", "q1", PromptDelivery.Steer))
+        advanceUntilIdle()
+        assertTrue(vm.state.value.queued.isEmpty())
+        assertEquals(listOf("u1", "q1"), vm.users().map { it.key })
+        assertTrue(vm.users().last().pending)
+
+        chat.inbox = listOf(QueuedPrompt("q1", "queued", PromptDelivery.Queue, 10))
+        events.flow.emit(ServerEvent.InboxDeliveryChanged("s1", "q1", PromptDelivery.Queue))
+        advanceUntilIdle()
+        assertEquals(listOf("q1"), vm.state.value.queued.map { it.id })
+        assertEquals(listOf("u1"), vm.users().map { it.key })
+    }
+
+    @Test
+    fun `a steered prompt sent from here shows once when the inbox is read before its event`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.DraftChanged("look"))
+        vm.onEvent(ChatEvent.Send)
+        chat.inbox = listOf(QueuedPrompt("msg_9", "look", PromptDelivery.Steer, 50))
+        // Another inbox change makes the chat read the inbox first.
+        events.flow.emit(ServerEvent.InboxCancelled("s1", "other"))
+        advanceUntilIdle()
+        assertEquals(listOf("u1", "msg_9"), vm.users().map { it.key })
+
+        events.flow.emit(ServerEvent.InboxEnqueued("s1", "msg_9", "look", 50))
+        advanceUntilIdle()
+        assertEquals(listOf("u1", "msg_9"), vm.users().map { it.key })
+        assertTrue(vm.users().last().pending)
+    }
+
     @Test
     fun `a bang draft runs in the shell instead of going to the agent`() = runTest(main.testDispatcher) {
         val vm = vm()
@@ -1829,6 +1999,59 @@ class ChatViewModelTest {
         advanceUntilIdle()
         assertEquals(listOf("u1"), vm.state.value.items.map { it.key })
         assertEquals(0, vm.state.value.revertedCount)
+    }
+
+    @Test
+    fun `by default undo focuses the message box with the restored prompt`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        assertTrue(vm.state.value.openKeyboardAfterUndo)
+        val effects = effectsOf(vm)
+
+        vm.onEvent(ChatEvent.Revert("u1"))
+        advanceUntilIdle()
+        assertEquals("hello", vm.state.value.draft)
+        assertEquals(1, vm.state.value.composerFocus)
+        assertFalse(ChatEffect.HideKeyboard in effects)
+
+        vm.onEvent(ChatEvent.RestoreRevert)
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.Undo)
+        advanceUntilIdle()
+        assertEquals(2, vm.state.value.composerFocus)
+    }
+
+    @Test
+    fun `with the setting off undo restores the prompt and keeps the keyboard closed`() = runTest(main.testDispatcher) {
+        settings.settings.value = AppSettings(openKeyboardAfterUndo = false)
+        val vm = vm()
+        advanceUntilIdle()
+        assertFalse(vm.state.value.openKeyboardAfterUndo)
+        val effects = effectsOf(vm)
+
+        vm.onEvent(ChatEvent.Revert("u1"))
+        advanceUntilIdle()
+        assertEquals("hello", vm.state.value.draft)
+        assertEquals(1, vm.state.value.revertedCount)
+        assertEquals(0, vm.state.value.composerFocus)
+        assertEquals(listOf<ChatEffect>(ChatEffect.HideKeyboard), effects)
+
+        vm.onEvent(ChatEvent.RestoreRevert)
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.Undo)
+        advanceUntilIdle()
+        assertEquals("hello", vm.state.value.draft)
+        assertEquals(0, vm.state.value.composerFocus)
+        assertEquals(listOf<ChatEffect>(ChatEffect.HideKeyboard, ChatEffect.HideKeyboard), effects)
+    }
+
+    @Test
+    fun `with the setting off quoting still opens the keyboard`() = runTest(main.testDispatcher) {
+        settings.settings.value = AppSettings(openKeyboardAfterUndo = false)
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.Quote("part"))
+        assertEquals(1, vm.state.value.composerFocus)
     }
 
     @Test

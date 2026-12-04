@@ -643,20 +643,39 @@ class ChatViewModel(
         targetIds.forEach { commandStops[it] = job }
     }
 
-    /** Interrupts the listed subagents' child sessions concurrently; never this session itself. */
+    /**
+     * Interrupts the listed subagents' child sessions concurrently; never this session itself. A
+     * subagent that only waits for its background commands has nothing to interrupt: those
+     * commands are stopped instead.
+     */
     private fun stopAgents(ids: List<String>) {
-        val running = currentState.work.agents.map { it.session.id }.toSet()
+        val running = currentState.work.agents.associateBy { it.session.id }
         val targets = ids.distinct().filter { it != sessionId && it in running && agentStops[it]?.isActive != true }
         if (targets.isEmpty()) return
         val targetIds = targets.toSet()
+        // Stop all may already be stopping them as commands.
+        val shells = currentState.work.commands.filter { running[it.subagentId]?.waiting == true && commandStops[it.id]?.isActive != true }
         updateState { it.copy(stoppingAgents = it.stoppingAgents + targetIds) }
         val job = viewModelScope.launch {
             try {
-                val failures = stopConcurrently(targets, { it }) { chat.interrupt(it) }
+                val failures = stopConcurrently(targets, { it }) { id ->
+                    if (running[id]?.waiting != true) return@stopConcurrently chat.interrupt(id)
+                    val own = shells.filter { it.subagentId == id }
+                    stopConcurrently(own, {
+                        it.id
+                    }) { chat.stopShell(it.directory, it.id) }.values.firstOrNull()?.let { Result.failure(it) } ?: Result.success(Unit)
+                }
                 val stopped = targetIds - failures.keys
                 if (stopped.isNotEmpty()) {
                     workJob?.cancel()
-                    updateState { s -> s.copy(work = s.work.copy(agents = s.work.agents.filterNot { it.session.id in stopped })) }
+                    updateState { s ->
+                        s.copy(
+                            work = s.work.copy(
+                                agents = s.work.agents.filterNot { it.session.id in stopped },
+                                commands = s.work.commands.filterNot { it.subagentId in stopped && running[it.subagentId]?.waiting == true },
+                            ),
+                        )
+                    }
                     refreshRunning()
                 }
                 reportStopFailures(failures.values, targets.size, Res.plurals.chat_running_stop_agents_failed)
@@ -695,7 +714,6 @@ class ChatViewModel(
             val active = async { sessions.active() }
             val perms = async { chat.permissions(sessionId) }
             val pendingForms = async { chat.forms(sessionId) }
-            val inbox = async { chat.inbox(sessionId) }
 
             val sessionResult = session.await()
             val transcriptResult = transcript.await()
@@ -716,7 +734,6 @@ class ChatViewModel(
             val lastAssistant = messages.lastOrNull { it is Message.Assistant } as? Message.Assistant
             val activeIds = active.await().getOrNull()
             val permissionList = perms.await().getOrNull()
-            val queuedList = inbox.await().getOrNull()?.queuedOnly()
             sessionSelection(s.agent ?: lastAssistant?.agent, s.model ?: lastAssistant?.model)
             updateState {
                 it.copy(
@@ -728,7 +745,6 @@ class ChatViewModel(
                     // the connection, a fresh server view must not leave the button disabled.
                     stopping = if (activeIds != null) false else it.stopping,
                     permissions = permissionList ?: it.permissions,
-                    queued = queuedList ?: it.queued,
                     recentModels = recentModels(),
                     loading = false,
                     synced = true,
@@ -736,6 +752,8 @@ class ChatViewModel(
                 )
             }
             rebuild()
+            // Steered prompts go after the transcript; an inbox event meanwhile cancels a stale read.
+            refreshQueue()
             reportViewed()
             // `/mcps` can open the panel before the project directory is known.
             if (currentState.mcps?.servers == null && mcpJob?.isActive != true) refreshMcps()
@@ -1216,15 +1234,7 @@ class ChatViewModel(
                 refreshChangedFiles()
             }
             is ServerEvent.InboxEnqueued -> {
-                val sent = messages.filter { it is Message.User && it.id.startsWith(LOCAL_PREFIX) && it.text == event.text }
-                // The inbox entry takes the local prompt's place with its images and files, in
-                // one update, so the thumbnails do not blink.
-                val local = sent.firstOrNull() as? Message.User
-                messages = TranscriptReducer.reduce(messages - sent.toSet(), event).map { message ->
-                    if (local == null || message !is Message.User || message.id != event.inboxId || message.attachments > 0) return@map message
-                    if (local.images.isNotEmpty()) sentImages[message.id] = local.images
-                    message.copy(attachments = local.attachments, images = local.images, files = local.files)
-                }
+                enqueued(event)
                 rebuild()
                 refreshQueue()
             }
@@ -1244,10 +1254,32 @@ class ChatViewModel(
         }
     }
 
+    /** Shows an inbox entry as a pending prompt, once; [rebuild] hides it while it is [ChatState.queued]. */
+    private fun enqueued(event: ServerEvent.InboxEnqueued) {
+        val sent = messages.filter { it is Message.User && it.id.startsWith(LOCAL_PREFIX) && it.text == event.text }
+        // The inbox entry takes the local prompt's place with its images and files, in
+        // one update, so the thumbnails do not blink.
+        val local = sent.firstOrNull() as? Message.User
+        messages = TranscriptReducer.reduce(messages - sent.toSet(), event).map { message ->
+            if (local == null || message !is Message.User || message.id != event.inboxId || message.attachments > 0) return@map message
+            if (local.images.isNotEmpty()) sentImages[message.id] = local.images
+            message.copy(attachments = local.attachments, images = local.images, files = local.files)
+        }
+    }
+
+    /**
+     * Reads the inbox: queued prompts go above the composer, steered ones wait in the transcript
+     * as pending prompts until delivered. These are shown even when their [ServerEvent.InboxEnqueued]
+     * was missed: the chat opened later, the app restarted or another client sent them. Inbox
+     * events cancel the read in flight, so a stale list cannot bring back a cancelled prompt.
+     */
     private fun refreshQueue() {
         queueJob?.cancel()
         queueJob = viewModelScope.launch {
             chat.inbox(sessionId).onSuccess { list ->
+                list.filter { it.delivery == PromptDelivery.Steer && messages.none { m -> m.id == it.id } }
+                    .sortedBy { it.createdAt }
+                    .forEach { enqueued(ServerEvent.InboxEnqueued(sessionId, it.id, it.text, it.createdAt)) }
                 updateState { it.copy(queued = list.queuedOnly()) }
                 rebuild()
             }
@@ -1840,14 +1872,18 @@ class ChatViewModel(
                 onSuccess = {
                     revertMessageId = messageId
                     val restored = restoredImages(message)
+                    val openKeyboard = currentState.openKeyboardAfterUndo
                     updateState { s ->
                         s.copy(
                             reverting = false,
                             draft = message.text,
                             attachments = (s.attachments + restored).distinctBy { it.uri },
+                            composerFocus = if (openKeyboard) s.composerFocus + 1 else s.composerFocus,
                         )
                     }
                     rebuild()
+                    // The message box may still hold the focus from before, which reopens the keyboard.
+                    if (!openKeyboard) sendEffect(ChatEffect.HideKeyboard)
                 },
                 onFailure = { error ->
                     updateState { it.copy(reverting = false) }

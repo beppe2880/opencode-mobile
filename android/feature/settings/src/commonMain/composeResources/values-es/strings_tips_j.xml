@@ -19,4 +19,8 @@
     <string name="tips_j_compact_search_body">Toca la lupa junto a Ajustes para buscar. La consulta sigue visible mientras recorres los resultados y los filtros siempre están disponibles en la barra superior.</string>
     <string name="tips_j_compact_search_demo">Se toca la lupa de la barra superior; se abre el campo de búsqueda y al escribir checkout solo queda la sesión que coincide.</string>
     <string name="tips_j_compact_search_placeholder">Buscar sesiones</string>
+    <string name="tips_j_undo_keyboard_title">Mantener el teclado cerrado tras Deshacer</string>
+    <string name="tips_j_undo_keyboard_body">Deshacer devuelve el mensaje al cuadro del mensaje y abre el teclado para que puedas editarlo y reenviarlo. Desactiva Abrir el teclado tras Deshacer en Ajustes → Cuadro del mensaje cuando solo deshagas para revertir cambios o leer el chat: el mensaje sigue esperando en el cuadro, con el teclado cerrado.</string>
+    <string name="tips_j_undo_keyboard_demo">Se deshace un mensaje; su texto vuelve al cuadro del mensaje mientras el teclado permanece cerrado y el chat ocupa toda la pantalla.</string>
+    <string name="tips_j_undo_keyboard_undo">Deshacer desde aquí</string>
 </resources>

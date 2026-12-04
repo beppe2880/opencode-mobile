@@ -19,4 +19,8 @@
     <string name="tips_j_compact_search_body">Touchez la loupe à côté des paramètres pour lancer une recherche. Votre requête reste visible pendant que vous parcourez les résultats, et les filtres sont toujours accessibles dans la barre supérieure.</string>
     <string name="tips_j_compact_search_demo">La loupe de la barre du haut est touchée ; le champ de recherche s'ouvre et la saisie de checkout ne laisse que la session correspondante.</string>
     <string name="tips_j_compact_search_placeholder">Rechercher des sessions</string>
+    <string name="tips_j_undo_keyboard_title">Garder le clavier fermé après Annuler</string>
+    <string name="tips_j_undo_keyboard_body">Annuler remet le message dans le champ de message et ouvre le clavier pour que vous puissiez le modifier et le renvoyer. Désactivez Ouvrir le clavier après Annuler dans Paramètres → Champ de message si vous annulez seulement pour revenir en arrière ou lire le chat : le message attend toujours dans le champ, clavier fermé.</string>
+    <string name="tips_j_undo_keyboard_demo">Un message est annulé ; son texte revient dans le champ de message pendant que le clavier reste fermé et que le chat occupe tout l'écran.</string>
+    <string name="tips_j_undo_keyboard_undo">Annuler à partir d’ici</string>
 </resources>

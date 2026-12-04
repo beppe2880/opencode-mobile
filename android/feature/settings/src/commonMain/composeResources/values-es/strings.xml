@@ -134,6 +134,8 @@
     <string name="settings_agent_outline_sub">Delinear el cuadro del mensaje con el color del agente seleccionado</string>
     <string name="settings_hide_keyboard_after_send">Ocultar el teclado al enviar</string>
     <string name="settings_hide_keyboard_after_send_sub">Cierra el teclado al enviar un mensaje, para que la respuesta ocupe toda la pantalla; toca el cuadro del mensaje para volver a escribir</string>
+    <string name="settings_open_keyboard_after_undo">Abrir el teclado tras Deshacer</string>
+    <string name="settings_open_keyboard_after_undo_sub">Tras Deshacer, el mensaje vuelve al cuadro del mensaje listo para editarlo; desactívalo para mantener el teclado cerrado y leer antes el chat</string>
     <string name="settings_dictation">Entrada de voz</string>
     <string name="settings_dictation_sub">Botón del micrófono en el cuadro del mensaje, usando el reconocimiento de voz del teléfono</string>
     <string name="settings_dictation_cloud_sub">Botón del micrófono en el cuadro del mensaje, usando el proveedor en la nube de abajo</string>
