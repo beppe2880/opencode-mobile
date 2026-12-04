@@ -369,12 +369,13 @@ internal fun TranscriptItem(
             live = state.live,
         )
         is ChatItem.Tools -> WithToolMedia(item.media, state, onEvent, modifier) { groupModifier ->
+            val key = "g:${item.key}"
             ToolsGroup(
                 item = item,
                 directory = state.directory,
                 defaultExpanded = defaultToolsExpanded || keptOpen(item.key),
-                isGroupExpanded = state::isGroupExpanded,
-                onSetGroupExpanded = onSetGroupExpanded,
+                manual = state.groupExpansion[key],
+                onExpandedChange = { onSetGroupExpanded(key, it) },
                 isExpanded = isExpanded,
                 onToggle = onToggle,
                 onOpenSession = { onEvent(ChatEvent.OpenSession(it)) },
@@ -392,7 +393,8 @@ internal fun TranscriptItem(
                 item = item,
                 directory = state.directory,
                 defaultExpanded = defaultToolsExpanded || keptOpen(item.key),
-                isGroupExpanded = state::isGroupExpanded,
+                manual = state.groupExpansion["a:${item.key}"],
+                toolGroupExpansion = state.groupExpansion,
                 onSetGroupExpanded = onSetGroupExpanded,
                 inLiveGroup = item.key == liveGroupKey,
                 details = state.showToolDetails || keptOpen(item.key),

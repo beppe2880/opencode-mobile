@@ -75,9 +75,9 @@ data class ChatState(
     val recentModels: List<ModelRef> = emptyList(),
     val modelSheetOpen: Boolean = false,
     val closeModelPickerOnSelect: Boolean = true,
-    /** Keys whose expansion differs from the default (see [isExpanded]). */
+    /** Row keys whose expansion differs from the default (see [ChatEvent.Toggle]). */
     val toggled: Set<String> = emptySet(),
-    /** Manual group choices take precedence over both settings and live follow. */
+    /** Absolute expansion choices for groups (see [ChatEvent.SetGroupExpanded]). */
     val groupExpansion: Map<String, Boolean> = emptyMap(),
     val expandToolsByDefault: Boolean = false,
     /** Which running work stays open (settings); null when following is off. */
@@ -205,8 +205,6 @@ data class ChatState(
     val modelLabel: ModelLabel? get() = model?.let(models::labelFor)
 
     fun isExpanded(key: String, defaultExpanded: Boolean = false): Boolean = (key in toggled) != defaultExpanded
-
-    fun isGroupExpanded(key: String, defaultExpanded: Boolean): Boolean = groupExpansion[key] ?: defaultExpanded
 
     fun isPermissionCollapsed(requestId: String): Boolean = (requestId in toggledPermissions) != permissionsCollapsedByDefault
 
@@ -493,7 +491,11 @@ sealed interface ChatEvent {
 
     /** The transcript scrolled; null once back at the bottom. */
     data class ScrollMoved(val anchor: ScrollMemory.Anchor?) : ChatEvent
+
+    /** Flips a row relative to its default expansion. */
     data class Toggle(val key: String) : ChatEvent
+
+    /** Sets a group's expansion regardless of its default or live follow. */
     data class SetGroupExpanded(val key: String, val expanded: Boolean) : ChatEvent
     data class SelectAgent(val agent: String) : ChatEvent
     data class ModelSheet(val open: Boolean) : ChatEvent

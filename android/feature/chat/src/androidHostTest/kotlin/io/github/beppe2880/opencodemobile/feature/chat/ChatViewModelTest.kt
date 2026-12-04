@@ -3305,26 +3305,6 @@ class ChatViewModelTest {
     }
 
     @Test
-    fun `manual group expansion overrides changing defaults without affecting other groups`() = runTest(main.testDispatcher) {
-        val vm = vm()
-        advanceUntilIdle()
-        val tools = "g:tools"
-        val activity = "a:activity"
-
-        assertTrue(vm.state.value.isGroupExpanded(tools, defaultExpanded = true))
-        assertFalse(vm.state.value.isGroupExpanded(tools, defaultExpanded = false))
-
-        vm.onEvent(ChatEvent.SetGroupExpanded(tools, false))
-        assertFalse(vm.state.value.isGroupExpanded(tools, defaultExpanded = true))
-        assertFalse(vm.state.value.isGroupExpanded(tools, defaultExpanded = false))
-        assertTrue(vm.state.value.isGroupExpanded(activity, defaultExpanded = true))
-
-        vm.onEvent(ChatEvent.SetGroupExpanded(tools, true))
-        assertTrue(vm.state.value.isGroupExpanded(tools, defaultExpanded = true))
-        assertTrue(vm.state.value.isGroupExpanded(tools, defaultExpanded = false))
-    }
-
-    @Test
     fun `immediately, variants switch the reasoning level and a new model starts from its default`() = runTest(main.testDispatcher) {
         settings.settings.value = AppSettings(selectionApply = SelectionApply.Immediately)
         val vm = vm()
