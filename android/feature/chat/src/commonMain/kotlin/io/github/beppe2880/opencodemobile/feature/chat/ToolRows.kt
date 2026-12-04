@@ -63,12 +63,18 @@ import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_tool_runni
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_used_tools
 import org.jetbrains.compose.resources.stringResource
 
+/** A manual choice overrides settings and automatic expansion for live work. */
+internal fun groupOpen(manual: Boolean?, defaultExpanded: Boolean, followed: Boolean): Boolean =
+    manual ?: (defaultExpanded || followed)
+
 /** "Used 2 Read, Shell" summary row; expands into per-tool rows. */
 @Composable
 internal fun ToolsGroup(
     item: ChatItem.Tools,
     directory: String,
-    expanded: Boolean,
+    defaultExpanded: Boolean,
+    manual: Boolean?,
+    onExpandedChange: (Boolean) -> Unit,
     isExpanded: (String) -> Boolean,
     onToggle: (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -84,15 +90,15 @@ internal fun ToolsGroup(
     onCopy: (String) -> Unit = {},
 ) {
     val c = OcTheme.colors
-    // Work in progress stays open so it can be followed live; it folds back once done.
-    val open = expanded || (live != null && (inLiveGroup || item.running) && item.tools.any(live::covers))
+    val followed = live != null && (inLiveGroup || item.running) && item.tools.any(live::covers)
+    val open = groupOpen(manual, defaultExpanded, followed)
     Column(modifier = modifier.fillMaxWidth()) {
         GroupSummary(
             summary = toolsSummary(item.tools, thinking = null),
             running = item.running,
             failed = item.failed > 0,
             expanded = open,
-            onToggle = { onToggle("g:${item.key}") },
+            onToggle = { onExpandedChange(!open) },
             testTag = "chat_tools_${item.key}",
             tools = item.tools,
             onCopy = onCopy,
@@ -133,8 +139,11 @@ internal fun ToolsGroup(
 internal fun ActivityGroup(
     item: ChatItem.Activity,
     directory: String,
-    expanded: Boolean,
+    defaultExpanded: Boolean,
     defaultToolsExpanded: Boolean,
+    manual: Boolean?,
+    toolGroupExpansion: Map<String, Boolean>,
+    onSetGroupExpanded: (String, Boolean) -> Unit,
     isExpanded: (String) -> Boolean,
     onToggle: (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -157,14 +166,15 @@ internal fun ActivityGroup(
     }
     val followed = live != null &&
         (item.tools.any(live::covers) || (live.thinking && item.thoughts.any { it.streaming }))
-    val open = expanded || (followed && (inLiveGroup || item.running))
+    val key = "a:${item.key}"
+    val open = groupOpen(manual, defaultExpanded, followed && (inLiveGroup || item.running))
     Column(modifier = modifier.fillMaxWidth()) {
         GroupSummary(
             summary = toolsSummary(item.tools, thinking),
             running = item.running,
             failed = item.failed > 0,
             expanded = open,
-            onToggle = { onToggle("a:${item.key}") },
+            onToggle = { onSetGroupExpanded(key, !open) },
             testTag = "chat_activity_${item.key}",
             tools = item.tools,
             onCopy = onCopy,
@@ -190,20 +200,25 @@ internal fun ActivityGroup(
                             onToggle = onToggle,
                             live = live,
                         )
-                        is ChatItem.Tools -> ToolsGroup(
-                            item = entry,
-                            directory = directory,
-                            expanded = isExpanded("g:${entry.key}") != (defaultToolsExpanded || details),
-                            isExpanded = isExpanded,
-                            onToggle = onToggle,
-                            onOpenSession = onOpenSession,
-                            onOpenFile = onOpenFile,
-                            live = live,
-                            fullCommands = fullCommands,
-                            inLiveGroup = inLiveGroup && entry === latestTools,
-                            details = details,
-                            onCopy = onCopy,
-                        )
+                        is ChatItem.Tools -> {
+                            val toolKey = "g:${entry.key}"
+                            ToolsGroup(
+                                item = entry,
+                                directory = directory,
+                                defaultExpanded = defaultToolsExpanded || details,
+                                manual = toolGroupExpansion[toolKey],
+                                onExpandedChange = { onSetGroupExpanded(toolKey, it) },
+                                isExpanded = isExpanded,
+                                onToggle = onToggle,
+                                onOpenSession = onOpenSession,
+                                onOpenFile = onOpenFile,
+                                live = live,
+                                fullCommands = fullCommands,
+                                inLiveGroup = inLiveGroup && entry === latestTools,
+                                details = details,
+                                onCopy = onCopy,
+                            )
+                        }
                         else -> Unit
                     }
                 }
