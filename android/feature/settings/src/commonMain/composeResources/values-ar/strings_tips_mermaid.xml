@@ -1,5 +1,5 @@
 <resources>
     <string name="tips_m_mermaid_title">مخططات Mermaid</string>
-    <string name="tips_m_mermaid_body">تُرسم كتل Mermaid في الردود كمخططات فور اكتمالها، بألوان السمة التي تستخدمها. بدّل إلى الشيفرة لقراءة المصدر، واضغط على مخطط لفتحه بملء الشاشة وتكبيره.</string>
+    <string name="tips_m_mermaid_body">تُرسم كتل Mermaid في الردود كمخططات فور اكتمالها، بألوان السمة التي تستخدمها. بدّل إلى الشيفرة لقراءة المصدر، أو افتح المخطط بملء الشاشة بزره لتكبيره.</string>
     <string name="tips_m_mermaid_demo">يصل رد وتتحول كتلة Mermaid فيه من شيفرة إلى مخطط.</string>
 </resources>

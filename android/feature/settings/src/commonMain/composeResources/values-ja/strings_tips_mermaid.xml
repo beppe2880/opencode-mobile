@@ -1,5 +1,5 @@
 <resources>
     <string name="tips_m_mermaid_title">Mermaid 図</string>
-    <string name="tips_m_mermaid_body">返信内の Mermaid ブロックは、完成するとテーマの色で図として描画されます。「コード」に切り替えるとソースを読めます。図をタップすると全画面で開いて拡大できます。</string>
+    <string name="tips_m_mermaid_body">返信内の Mermaid ブロックは、完成するとテーマの色で図として描画されます。「コード」に切り替えるとソースを読めます。図の全画面ボタンで全画面表示して拡大できます。</string>
     <string name="tips_m_mermaid_demo">返信が届き、Mermaid ブロックがコードから図に変わります。</string>
 </resources>

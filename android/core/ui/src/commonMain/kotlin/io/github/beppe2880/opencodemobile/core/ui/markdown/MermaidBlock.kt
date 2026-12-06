@@ -2,7 +2,6 @@ package io.github.beppe2880.opencodemobile.core.ui.markdown
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.calculatePan
@@ -27,6 +26,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccountTree
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.OpenInFull
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -96,10 +96,10 @@ internal fun MermaidBlock(fence: MermaidFence, code: @Composable () -> Unit) {
     val view = mermaidView(closed = true, showCode = showCode, rendered = result?.let { it is MermaidResult.Ready })
     val description = stringResource(Res.string.oc_mermaid_description, fence.type)
     Column(Modifier.fillMaxWidth().padding(vertical = OcSpacing.xs).testTag("markdown_mermaid")) {
-        MermaidHeader(view, onShowCode = { showCode = it })
+        MermaidHeader(view, onShowCode = { showCode = it }, onOpen = { fullScreen = true })
         val ready = result as? MermaidResult.Ready
         if (view == MermaidView.Diagram && ready != null) {
-            MermaidImage(ready, description, onOpen = { fullScreen = true })
+            MermaidImage(ready, description)
             if (fullScreen) MermaidViewer(ready, description, onDismiss = { fullScreen = false })
         } else {
             code()
@@ -108,7 +108,7 @@ internal fun MermaidBlock(fence: MermaidFence, code: @Composable () -> Unit) {
 }
 
 @Composable
-private fun MermaidHeader(view: MermaidView, onShowCode: (Boolean) -> Unit) {
+private fun MermaidHeader(view: MermaidView, onShowCode: (Boolean) -> Unit, onOpen: () -> Unit) {
     val c = OcTheme.colors
     Row(
         Modifier.fillMaxWidth().padding(bottom = OcSpacing.xs),
@@ -128,9 +128,22 @@ private fun MermaidHeader(view: MermaidView, onShowCode: (Boolean) -> Unit) {
                 color = c.textMuted,
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("markdown_mermaid_failed"),
             )
-            MermaidView.Diagram, MermaidView.Code -> Row(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs)) {
-                MermaidToggle(stringResource(Res.string.oc_mermaid_diagram), view == MermaidView.Diagram, "markdown_mermaid_show_diagram") { onShowCode(false) }
-                MermaidToggle(stringResource(Res.string.oc_mermaid_code), view == MermaidView.Code, "markdown_mermaid_show_code") { onShowCode(true) }
+            MermaidView.Diagram, MermaidView.Code -> {
+                Row(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs)) {
+                    MermaidToggle(stringResource(Res.string.oc_mermaid_diagram), view == MermaidView.Diagram, "markdown_mermaid_show_diagram") {
+                        onShowCode(false)
+                    }
+                    MermaidToggle(stringResource(Res.string.oc_mermaid_code), view == MermaidView.Code, "markdown_mermaid_show_code") { onShowCode(true) }
+                }
+                if (view == MermaidView.Diagram) {
+                    OcIconButton(
+                        icon = Icons.Outlined.OpenInFull,
+                        contentDescription = stringResource(Res.string.oc_mermaid_open),
+                        onClick = onOpen,
+                        tint = c.iconMuted,
+                        modifier = Modifier.testTag("markdown_mermaid_open"),
+                    )
+                }
             }
             MermaidView.Streaming -> Unit
         }
@@ -152,17 +165,15 @@ private fun MermaidToggle(label: String, selected: Boolean, tag: String, onClick
     )
 }
 
-/** The diagram at its size, or as wide as the message when wider; a tap opens it full screen. */
+/** The diagram at its size, or as wide as the message when wider. */
 @Composable
-private fun MermaidImage(ready: MermaidResult.Ready, description: String, onOpen: () -> Unit) {
+private fun MermaidImage(ready: MermaidResult.Ready, description: String) {
     val colors = OcTheme.colors
-    val openLabel = stringResource(Res.string.oc_mermaid_open)
     BoxWithConstraints(
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(OcRadius.md))
             .background(mermaidBackground(colors))
-            .clickable(onClickLabel = openLabel, role = Role.Image, onClick = onOpen)
             .padding(OcSpacing.sm)
             .testTag("markdown_mermaid_diagram"),
         contentAlignment = Alignment.Center,
