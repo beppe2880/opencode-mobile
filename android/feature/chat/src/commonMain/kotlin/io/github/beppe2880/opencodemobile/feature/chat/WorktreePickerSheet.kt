@@ -2,11 +2,13 @@ package io.github.beppe2880.opencodemobile.feature.chat
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -242,7 +244,12 @@ internal fun WorktreePickerSheet(
                                     color = c.textMuted,
                                 )
                             }
-                            if (isCurrent) Icon(Icons.Outlined.Check, contentDescription = null, tint = c.textAccent)
+                            if (isCurrent) {
+                                // Same box and size as the remove button, so both icons share one column.
+                                Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                                    Icon(Icons.Outlined.Check, contentDescription = null, modifier = Modifier.size(20.dp), tint = c.textAccent)
+                                }
+                            }
                         }
                         if (state.canRemove(directory)) {
                             OcIconButton(
