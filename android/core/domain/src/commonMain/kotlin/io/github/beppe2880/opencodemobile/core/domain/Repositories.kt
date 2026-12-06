@@ -78,8 +78,16 @@ interface EventRepository {
     fun keepAliveInBackground(enabled: Boolean) {}
 }
 
-/** A project's checkouts; [branches] maps a directory to its branch once known. */
-data class ProjectWorktrees(val root: String?, val directories: List<String>, val branches: Map<String, String> = emptyMap())
+/**
+ * A project's checkouts; [branches] maps a directory to its branch once known. [vcs] is the
+ * project's version control ("git"), null outside a repository, where there are no worktrees.
+ */
+data class ProjectWorktrees(
+    val root: String?,
+    val directories: List<String>,
+    val branches: Map<String, String> = emptyMap(),
+    val vcs: String? = null,
+)
 
 interface WorktreeRepository {
     /** The last [list] of the active server, shown at once while it is read again. */

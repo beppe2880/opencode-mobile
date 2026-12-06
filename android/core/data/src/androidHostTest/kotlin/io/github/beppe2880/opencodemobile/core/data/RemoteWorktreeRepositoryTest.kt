@@ -46,14 +46,14 @@ class RemoteWorktreeRepositoryTest {
             override fun dispatch(request: RecordedRequest): MockResponse = when (request.path) {
                 "/api/project" -> MockResponse().setBody(
                     """[{"id":"other","canonical":"/other","time":{"created":1,"updated":1,"active":1},"sandboxes":[]},
-                        {"id":"p","canonical":"/repo","time":{"created":1,"updated":1,"active":1},"sandboxes":[]}]""",
+                        {"id":"p","canonical":"/repo","vcs":"git","time":{"created":1,"updated":1,"active":1},"sandboxes":[]}]""",
                 )
                 "/api/worktree?projectID=p" -> MockResponse().setBody("""[{"directory":"/trees/feature","strategy":"git"}]""")
                 else -> MockResponse().setResponseCode(404)
             }
         }
 
-        val expected = ProjectWorktrees("/repo", listOf("/trees/feature"), mapOf("/repo" to "repo", "/trees/feature" to "feature"))
+        val expected = ProjectWorktrees("/repo", listOf("/trees/feature"), mapOf("/repo" to "repo", "/trees/feature" to "feature"), vcs = "git")
         assertEquals(expected, worktrees.list("p").getOrThrow())
     }
 
@@ -65,7 +65,7 @@ class RemoteWorktreeRepositoryTest {
                 synchronized(paths) { paths += request.path.orEmpty() }
                 return when (request.path) {
                     "/api/project" -> MockResponse().setBody(
-                        """[{"id":"p","canonical":"/repo","time":{"created":1,"updated":1,"active":1},"sandboxes":[]}]""",
+                        """[{"id":"p","canonical":"/repo","vcs":"git","time":{"created":1,"updated":1,"active":1},"sandboxes":[]}]""",
                     )
                     "/api/worktree?projectID=p" -> MockResponse().setBody("""[{"directory":"/trees/feature","strategy":"git"}]""")
                     "/api/worktree/refresh" -> MockResponse().setResponseCode(204)
@@ -83,6 +83,22 @@ class RemoteWorktreeRepositoryTest {
         worktrees.refresh("p").getOrThrow()
         worktrees.list("p").getOrThrow()
         assertEquals(4, branchReads.size)
+    }
+
+    @Test
+    fun `outside a repository no branch is asked for`() = runBlocking {
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse = when (request.path) {
+                "/api/project" -> MockResponse().setBody(
+                    """[{"id":"p","canonical":"/plain","time":{"created":1,"updated":1,"active":1},"sandboxes":[]}]""",
+                )
+                "/api/worktree?projectID=p" -> MockResponse().setBody("[]")
+                else -> MockResponse().setResponseCode(404)
+            }
+        }
+
+        assertEquals(ProjectWorktrees("/plain", emptyList()), worktrees.list("p").getOrThrow())
+        assertTrue(branchReads.isEmpty())
     }
 
     @Test

@@ -260,7 +260,11 @@ fun ChatRoute(
 
     ChatScreen(
         externalOverlayOpen = providersOpen || worktreeState.open,
-        onOpenWorktrees = if (state.projectId.isNotBlank()) {
+        // Worktrees exist only in a repository: known from the branch line or the read-ahead project.
+        onOpenWorktrees = if (
+            state.projectId.isNotBlank() &&
+            (state.folderChanges || (worktreeState.projectId == state.projectId && worktreeState.inventory?.vcs != null))
+        ) {
             {
                 focusManager.clearFocus()
                 keyboard?.hide()

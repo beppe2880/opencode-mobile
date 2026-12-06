@@ -35,17 +35,19 @@ internal class RemoteWorktreeRepository(
         val server = server()
         val client = clients.active()
         coroutineScope {
-            // The main checkout of a project does not move: read it once.
-            val knownRoot = inventories[server to projectId]?.root
-            val root = if (knownRoot != null) {
+            // The main checkout of a project and its version control do not change: read them once.
+            val known = inventories[server to projectId]?.takeIf { it.root != null }
+            val project = if (known != null) {
                 null
             } else {
-                async { awaitBody { client.projects.projectList() }.firstOrNull { it.id == projectId }?.canonical }
+                async { awaitBody { client.projects.projectList() }.firstOrNull { it.id == projectId } }
             }
             val saved = awaitBody { client.worktrees.worktreeList(projectId) }.map { it.directory }
-            val inventory = ProjectWorktrees(knownRoot ?: root?.await(), saved)
+            val info = project?.await()
+            val inventory = ProjectWorktrees(known?.root ?: info?.canonical, saved, vcs = known?.vcs ?: info?.vcs)
             val directories = (listOfNotNull(inventory.root) + inventory.directories).distinct()
-            directories.filter { branches[server to it] == null }
+            // Outside a repository there is no branch to ask for.
+            directories.filter { inventory.vcs != null && branches[server to it] == null }
                 .map { directory -> async { vcs.branch(directory).getOrNull()?.current?.let { directory to it } } }
                 .awaitAll()
                 .filterNotNull()
