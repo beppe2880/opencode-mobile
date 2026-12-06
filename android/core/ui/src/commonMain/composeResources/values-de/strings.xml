@@ -88,7 +88,7 @@
     <string name="oc_mermaid_diagram">Diagramm</string>
     <string name="oc_mermaid_code">Code</string>
     <string name="oc_mermaid_rendering">Diagramm wird erstellt</string>
-    <string name="oc_mermaid_failed">Dieses Diagramm kann nicht gezeichnet werden</string>
+    <string name="oc_mermaid_failed">Dieses Diagramm kann nicht angezeigt werden</string>
     <string name="oc_mermaid_description">Mermaid-Diagramm: %1$s</string>
     <string name="oc_mermaid_open">Im Vollbild öffnen</string>
 </resources>
