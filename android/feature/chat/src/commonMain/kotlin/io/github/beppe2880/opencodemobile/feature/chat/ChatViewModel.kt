@@ -1,6 +1,7 @@
 package io.github.beppe2880.opencodemobile.feature.chat
 
 import androidx.lifecycle.viewModelScope
+import io.github.beppe2880.opencodemobile.core.domain.CachedMedia
 import io.github.beppe2880.opencodemobile.core.domain.CatalogRepository
 import io.github.beppe2880.opencodemobile.core.domain.ChangesScope
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderLine
@@ -1972,7 +1973,8 @@ class ChatViewModel(
     private suspend fun restoredImages(undone: Message.User): List<PromptAttachment> {
         val message = withSentImages(undone)
         if (message.images.isEmpty()) return emptyList()
-        val known = message.images.map { it.dataUri }
+        // The server needs the content: a cached file is fetched again like a dropped payload.
+        val known = message.images.map { image -> image.dataUri?.takeUnless(CachedMedia::isCached) }
         val uris = if (known.all { it != null }) known
         else images.get(message.id) ?: chat.messageImages(sessionId, message.id).getOrNull().orEmpty()
         return message.images.mapIndexedNotNull { i, image ->

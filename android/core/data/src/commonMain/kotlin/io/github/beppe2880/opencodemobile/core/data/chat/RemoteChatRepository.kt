@@ -18,6 +18,7 @@ import io.github.beppe2880.opencodemobile.api.models.SessionSwitchModelRequest
 import io.github.beppe2880.opencodemobile.core.data.ConcurrentMap
 import io.github.beppe2880.opencodemobile.core.data.OpenCodeClients
 import io.github.beppe2880.opencodemobile.core.data.cache.CachedEntry
+import io.github.beppe2880.opencodemobile.core.data.cache.FileMediaCache
 import io.github.beppe2880.opencodemobile.core.data.cache.MessageCache
 import io.github.beppe2880.opencodemobile.core.data.files.fileLocation
 import io.github.beppe2880.opencodemobile.core.data.resultOf
@@ -57,11 +58,13 @@ import kotlin.io.encoding.Base64
 
 /**
  * Chat operations on the active server. Transcripts are mirrored in [cache]; [maxMessages]
- * bounds how much history one session keeps.
+ * bounds how much history one session keeps. Message pages are streamed, their inline images
+ * moved to [media] while they are read; cached messages refer to those files.
  */
 internal class RemoteChatRepository(
     private val clients: OpenCodeClients,
     private val cache: MessageCache,
+    private val media: FileMediaCache,
     private val maxMessages: Int = 1_000,
 ) : ChatRepository {
 
@@ -110,6 +113,7 @@ internal class RemoteChatRepository(
             val olderCursor = if (fetched.reachedAnchor) stored.olderCursor else fetched.olderCursor
             val max = maxOf(maxMessages, newer.size)
             cache.write(serverId, sessionId, kept.lastOrNull()?.id, newer.toEntries(), olderCursor, max)
+            media.settle()
             (kept + newer).takeLast(max).toTranscript()
         }
     }
@@ -162,18 +166,18 @@ internal class RemoteChatRepository(
         syncLock.withLock {
             val key = serverId to sessionId
             val stored = cache.read(serverId, sessionId)
-            val api = clients.active().sessions
             val cursor = stored.olderCursor
             if (cursor == null) {
                 // A cache below the cap without a cursor holds the complete history.
                 if (stored.entries.size < maxMessages) return@withLock null
                 return@withLock olderBeyondCache(sessionId, key, stored.entries)
             }
-            val page = awaitBody { api.sessionMessageList(sessionId, limit = PAGE_SIZE.toString(), cursor = cursor) }
+            val page = page(sessionId, PAGE_SIZE, cursor)
             val known = stored.entries.mapTo(HashSet()) { it.id }
             val older = page.data.asReversed().map { it.toStored() }.filter { it.id !in known }
             val next = page.cursor.next.takeIf { page.data.receivedCount == PAGE_SIZE }
             cache.prepend(serverId, sessionId, older.toEntries(), next, maxMessages)
+            media.settle()
             // Did not fit entirely: what follows is read without the cache.
             if (stored.entries.size + older.size > maxMessages) beyondCache[key] = Beyond(next) else beyondCache.remove(key)
             older.toTranscript()
@@ -186,22 +190,23 @@ internal class RemoteChatRepository(
      * which only keeps the newest entries).
      */
     private suspend fun olderBeyondCache(sessionId: String, key: Pair<String, String>, cached: List<CachedEntry>): List<Message>? {
-        val api = clients.active().sessions
         beyondCache[key]?.let { beyond ->
             val cursor = beyond.cursor ?: return null
-            val page = awaitBody { api.sessionMessageList(sessionId, limit = PAGE_SIZE.toString(), cursor = cursor) }
+            val page = page(sessionId, PAGE_SIZE, cursor)
             beyondCache[key] = Beyond(page.cursor.next.takeIf { page.data.receivedCount == PAGE_SIZE })
+            media.settle()
             return page.data.asReversed().map { it.toStored() }.toTranscript()
         }
         val oldestCached = cached.firstOrNull()?.id ?: return null
         var cursor: String? = null
         repeat(cached.size / PAGE_SIZE + 2) {
-            val page = awaitBody { api.sessionMessageList(sessionId, limit = PAGE_SIZE.toString(), cursor = cursor) }
+            val page = page(sessionId, PAGE_SIZE, cursor)
             val more = page.data.receivedCount == PAGE_SIZE && page.cursor.next != null
             val newestFirst = page.data.map { it.toStored() }
             val index = newestFirst.indexOfFirst { it.id == oldestCached }
             if (index >= 0) {
                 beyondCache[key] = Beyond(page.cursor.next.takeIf { more })
+                media.settle()
                 return newestFirst.drop(index + 1).asReversed().toTranscript()
             }
             if (!more) return null
@@ -225,10 +230,10 @@ internal class RemoteChatRepository(
                     val stored = cache.read(serverId, sessionId)
                     val complete = stored.entries.isNotEmpty() && stored.olderCursor == null
                     if (stored.entries.size >= lastMessages || complete) return@withLock
-                    val api = clients.active().sessions
-                    val page = awaitBody { api.sessionMessageList(sessionId, limit = lastMessages.toString()) }
+                    val page = page(sessionId, lastMessages)
                     val next = page.cursor.next.takeIf { page.data.receivedCount == lastMessages }
                     cache.write(serverId, sessionId, null, page.data.asReversed().map { it.toStored() }.toEntries(), next, maxMessages)
+                    media.settle()
                 }
             }
         }
@@ -244,13 +249,12 @@ internal class RemoteChatRepository(
      * otherwise paging continues until the anchor or the history cap.
      */
     private suspend fun fetchNewer(sessionId: String, anchor: String?): Fetched {
-        val api = clients.active().sessions
         val newestFirst = mutableListOf<Stored>()
         var cursor: String? = null
         var pageSize = NEWEST_PAGE_SIZE
         var more: Boolean
         do {
-            val page = awaitBody { api.sessionMessageList(sessionId, limit = pageSize.toString(), cursor = cursor) }
+            val page = page(sessionId, pageSize, cursor)
             for (info in page.data) {
                 val stored = info.toStored()
                 if (stored.id == anchor) return Fetched(newestFirst, reachedAnchor = true)
@@ -263,6 +267,15 @@ internal class RemoteChatRepository(
         return Fetched(newestFirst, reachedAnchor = false, olderCursor = cursor.takeIf { more })
     }
 
+    /** A message page, newest first unless [order] says otherwise, its images moved to [media]. */
+    private suspend fun page(
+        sessionId: String,
+        limit: Int,
+        cursor: String? = null,
+        order: SessionApi.OrderSessionMessageList? = null,
+        type: SessionApi.TypeSessionMessageList? = null,
+    ) = clients.active().messagePage(sessionId, media, limit, cursor, order, type)
+
     private fun SessionMessageInfo.toStored(): Stored = MessageCodec.encode(this).let { Stored(it.id, it.json, this) }
 
     private fun List<Stored>.toEntries(): List<CachedEntry> = map { CachedEntry(it.id, it.json) }
@@ -272,7 +285,15 @@ internal class RemoteChatRepository(
         Stored(entry.id, entry.json, MessageCodec.decode(entry.json) ?: return null)
     }
 
-    private fun List<Stored>.toTranscript(): List<Message> = mapNotNull { it.info.toDomain() }
+    private suspend fun List<Stored>.toTranscript(): List<Message> = mapNotNull { it.info.toDomain() }.resolveMedia()
+
+    /** Points the messages at their cached media files, marking those as just used. */
+    private suspend fun List<Message>.resolveMedia(): List<Message> {
+        val names = flatMap { it.cachedMediaNames() }
+        if (names.isEmpty()) return this
+        val paths = media.resolve(names)
+        return map { it.withMediaPaths(paths) }
+    }
 
     override suspend fun prompt(
         sessionId: String,
@@ -406,21 +427,13 @@ internal class RemoteChatRepository(
 
     /** Message ids sort by creation, so the prompts are paged newest first until one is older. */
     override suspend fun previousPrompt(sessionId: String, beforeMessageId: String?): Result<Message.User?> = resultOf {
-        val api = clients.active().sessions
         var cursor: String? = null
         repeat(MAX_PROMPT_PAGES) {
-            val page = awaitBody {
-                api.sessionMessageList(
-                    sessionId,
-                    limit = PROMPT_PAGE_SIZE.toString(),
-                    order = SessionApi.OrderSessionMessageList.DESC,
-                    cursor = cursor,
-                    type = SessionApi.TypeSessionMessageList.USER,
-                )
-            }
+            val page = page(sessionId, PROMPT_PAGE_SIZE, cursor, SessionApi.OrderSessionMessageList.DESC, SessionApi.TypeSessionMessageList.USER)
+            media.settle()
             page.data.mapNotNull { it.toDomain() as? Message.User }
                 .firstOrNull { beforeMessageId == null || it.id < beforeMessageId }
-                ?.let { return@resultOf it }
+                ?.let { return@resultOf listOf(it).resolveMedia().single() as Message.User }
             cursor = page.cursor.next.takeIf { page.data.receivedCount == PROMPT_PAGE_SIZE } ?: return@resultOf null
         }
         null
@@ -456,8 +469,8 @@ internal class RemoteChatRepository(
     }
 
     private suspend fun firstUserMessage(sessionId: String, order: SessionApi.OrderSessionMessageList): String? {
-        val api = clients.active().sessions
-        val page = awaitBody { api.sessionMessageList(sessionId, limit = "1", order = order, type = SessionApi.TypeSessionMessageList.USER) }
+        val page = page(sessionId, 1, order = order, type = SessionApi.TypeSessionMessageList.USER)
+        media.settle()
         return page.data.firstOrNull()?.toDomain()?.id
     }
 

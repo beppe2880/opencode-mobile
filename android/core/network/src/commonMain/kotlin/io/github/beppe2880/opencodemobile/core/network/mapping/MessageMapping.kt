@@ -10,6 +10,7 @@ import io.github.beppe2880.opencodemobile.api.models.SessionMessageCompaction
 import io.github.beppe2880.opencodemobile.api.models.SessionMessageIdle
 import io.github.beppe2880.opencodemobile.api.models.SessionMessageInfo
 import io.github.beppe2880.opencodemobile.api.models.SessionMessageShell
+import io.github.beppe2880.opencodemobile.core.domain.CachedMedia
 import io.github.beppe2880.opencodemobile.core.domain.ImageAttachment
 import io.github.beppe2880.opencodemobile.core.domain.Message
 import io.github.beppe2880.opencodemobile.core.domain.ModelRef
@@ -36,8 +37,11 @@ fun SessionMessageInfo.toDomain(): Message? = when (this) {
             text = text.orEmpty(),
             attachments = files.orEmpty().size,
             images = files.orEmpty().filter { it.mime.startsWith("image/") }.map { file ->
-                // Stored copies have the payload emptied (see MessageCodec.slim).
-                ImageAttachment(file.name, file.mime, file.data.takeIf { it.isNotEmpty() }?.let { "data:${file.mime};base64,$it" })
+                // Stored copies have the payload emptied (see MessageCodec.slim); pages moved it to the media cache.
+                val uri = file.data.takeIf { it.isNotEmpty() }?.let { data ->
+                    if (CachedMedia.isCached(data)) CachedMedia.uri(file.mime, CachedMedia.location(data)) else "data:${file.mime};base64,$data"
+                }
+                ImageAttachment(file.name, file.mime, uri)
             },
             files = files.orEmpty().filterNot { it.mime.startsWith("image/") }.mapNotNull { it.serverPath() },
         )

@@ -3,6 +3,7 @@ package io.github.beppe2880.opencodemobile.core.data.di
 import com.russhwolf.settings.KeychainSettings
 import com.russhwolf.settings.NSUserDefaultsSettings
 import com.russhwolf.settings.Settings
+import io.github.beppe2880.opencodemobile.core.data.cache.FileMediaCache
 import io.github.beppe2880.opencodemobile.core.data.cache.cacheDatabase
 import io.github.beppe2880.opencodemobile.core.data.events.AppVisibility
 import io.github.beppe2880.opencodemobile.core.data.events.ApplicationStateVisibility
@@ -27,7 +28,10 @@ import io.github.beppe2880.opencodemobile.core.network.OpenCodeClientFactory
 import org.koin.core.module.Module
 import org.koin.dsl.binds
 import org.koin.dsl.module
+import platform.Foundation.NSCachesDirectory
+import platform.Foundation.NSSearchPathForDirectoriesInDomains
 import platform.Foundation.NSUserDefaults
+import platform.Foundation.NSUserDomainMask
 import kotlin.experimental.ExperimentalNativeApi
 
 @OptIn(ExperimentalNativeApi::class)
@@ -38,6 +42,11 @@ internal actual val platformDataModule: Module = module {
     single<AppVisibility> { ApplicationStateVisibility() }
     single<ScreenState> { AlwaysOnScreenState() }
     single { cacheDatabase() }
+    // In Caches, like the transcripts: the system may purge it, and images are fetched again.
+    single(MediaCacheDir) {
+        val caches = NSSearchPathForDirectoriesInDomains(NSCachesDirectory, NSUserDomainMask, true).first() as String
+        "$caches/${FileMediaCache.DIRECTORY}"
+    }
     single<LockNetworks> { InterfaceLockNetworks() }
     single { InterfaceServerDiscovery() } binds arrayOf(ServerDiscovery::class, LocalNetworks::class)
     single<NetworkMonitor> { PathNetworkMonitor() }

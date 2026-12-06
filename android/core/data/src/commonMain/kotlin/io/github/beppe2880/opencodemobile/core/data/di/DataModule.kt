@@ -3,9 +3,11 @@ package io.github.beppe2880.opencodemobile.core.data.di
 import com.russhwolf.settings.Settings
 import io.github.beppe2880.opencodemobile.core.data.OpenCodeClients
 import io.github.beppe2880.opencodemobile.core.data.cache.CacheDatabase
+import io.github.beppe2880.opencodemobile.core.data.cache.FileMediaCache
 import io.github.beppe2880.opencodemobile.core.data.cache.ListCache
 import io.github.beppe2880.opencodemobile.core.data.cache.MessageCache
 import io.github.beppe2880.opencodemobile.core.data.cache.RoomListCache
+import io.github.beppe2880.opencodemobile.core.data.cache.RoomMediaIndex
 import io.github.beppe2880.opencodemobile.core.data.cache.RoomMessageCache
 import io.github.beppe2880.opencodemobile.core.data.catalog.PreferencesFolderPreferences
 import io.github.beppe2880.opencodemobile.core.data.catalog.PreferencesRecentModelRepository
@@ -74,6 +76,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.withContext
+import kotlinx.io.files.Path
 import org.koin.core.module.Module
 import org.koin.core.qualifier.named
 import org.koin.dsl.binds
@@ -89,10 +92,13 @@ internal val DraftsStore = named("drafts")
 /** Qualifier of the secure store of speech-to-text API keys (EncryptedSharedPreferences / Keychain), never backed up. */
 internal val SttKeysStore = named("stt_keys")
 
+/** Qualifier of the absolute path of the media cache folder, inside the platform cache folder. */
+internal val MediaCacheDir = named("media_cache_dir")
+
 /**
  * Platform bindings: `OpenCodeClientFactory`, `ServerStore`, `CacheDatabase`, `AppVisibility`, `ScreenState`, `LockNetworks`, `LocalNetworks`,
- * `ServerDiscovery`, `NetworkMonitor`, `ShareStore`, `VoiceRecorder` and the [SettingsStore] /
- * [DraftsStore] / [SttKeysStore] [Settings].
+ * `ServerDiscovery`, `NetworkMonitor`, `ShareStore`, `VoiceRecorder`, the [SettingsStore] /
+ * [DraftsStore] / [SttKeysStore] [Settings] and the [MediaCacheDir] path.
  */
 internal expect val platformDataModule: Module
 
@@ -103,6 +109,7 @@ val dataModule = module {
 
     single<MessageCache> { RoomMessageCache(get<CacheDatabase>().messages()) }
     single<ListCache> { RoomListCache(get<CacheDatabase>().lists()) }
+    single { FileMediaCache(Path(get<String>(MediaCacheDir)), RoomMediaIndex(get<CacheDatabase>().media())) }
 
     single {
         val messages = get<MessageCache>()
@@ -131,7 +138,7 @@ val dataModule = module {
     single<EventRepository> { SseEventRepository(get(), get(), get(), get(), get(AppScope), lists = get(), routes = get()) }
     single<SessionRepository> { RemoteSessionRepository(get(), get()) }
     single<WorktreeRepository> { RemoteWorktreeRepository(get(), get()) }
-    single<ChatRepository> { RemoteChatRepository(get(), get()) }
+    single<ChatRepository> { RemoteChatRepository(get(), get(), get()) }
     single<CatalogRepository> { RemoteCatalogRepository(get()) }
     single<TerminalRepository> { RemoteTerminalRepository(get(), network = get()) }
     single<FileRepository> { RemoteFileRepository(get()) }

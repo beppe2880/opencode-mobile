@@ -157,9 +157,8 @@ private fun ToolMediaItem(
     if (waiting) LaunchedEffect(item.fetchKey) { currentOnLoad(item) }
     val decoded by produceState<Decoded>(Decoded.Pending, file.uri, decodable) {
         if (decodable) {
-            value = withContext(Dispatchers.Default) {
-                dataUriBytes(file)?.let { decodeImage(it, CARD_DECODE_SIDE) }
-            }?.let { Decoded.Ready(it) } ?: Decoded.Failed
+            value = withContext(Dispatchers.Default) { decodeDataImage(file.uri, CARD_DECODE_SIDE) }
+                ?.let { Decoded.Ready(it) } ?: Decoded.Failed
         }
     }
     val image = decoded

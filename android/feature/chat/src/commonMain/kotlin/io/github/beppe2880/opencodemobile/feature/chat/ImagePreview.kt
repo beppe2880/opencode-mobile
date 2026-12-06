@@ -59,6 +59,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import io.github.beppe2880.opencodemobile.core.domain.AttachedImageSize
+import io.github.beppe2880.opencodemobile.core.domain.CachedMedia
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSpinner
 import io.github.beppe2880.opencodemobile.core.ui.components.exposeTestTags
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcDarkColors
@@ -78,9 +79,16 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
 
-/** Decodes a base64 `data:` image, downsampled so its longer side is about [maxSide] pixels. */
+/**
+ * Decodes a base64 `data:` image or a [CachedMedia] file, downsampled so its longer side is
+ * about [maxSide] pixels.
+ */
 internal fun decodeDataImage(dataUri: String, maxSide: Int): ImageBitmap? = try {
-    decodeImage(decodeImageDataUri(dataUri), maxSide)
+    if (CachedMedia.isCached(dataUri)) {
+        decodeImageFile(CachedMedia.location(dataUri), maxSide)
+    } else {
+        decodeImage(decodeImageDataUri(dataUri), maxSide)
+    }
 } catch (e: IllegalArgumentException) {
     null
 }
@@ -90,6 +98,12 @@ internal fun decodeDataImage(dataUri: String, maxSide: Int): ImageBitmap? = try 
  * least twice [maxSide]; null when the format is not supported.
  */
 internal expect fun decodeImage(bytes: ByteArray, maxSide: Int): ImageBitmap?
+
+/** Decodes the image file at [path] as [decodeImage]; null when it is missing or not supported. */
+internal expect fun decodeImageFile(path: String, maxSide: Int): ImageBitmap?
+
+/** The first [maxBytes] of the file at [path] (all of it when shorter); null when it cannot be read. */
+internal expect fun readFileHead(path: String, maxBytes: Int): ByteArray?
 
 /** Full-screen dialog drawn behind the system bars. */
 internal expect fun edgeToEdgeDialogProperties(): DialogProperties
