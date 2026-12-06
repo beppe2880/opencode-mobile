@@ -396,6 +396,9 @@ class ChatViewModel(
             is ChatEvent.Toggle -> updateState {
                 it.copy(toggled = if (event.key in it.toggled) it.toggled - event.key else it.toggled + event.key)
             }
+            is ChatEvent.SetGroupExpanded -> updateState {
+                it.copy(groupExpansion = it.groupExpansion + (event.key to event.expanded))
+            }
             is ChatEvent.SelectAgent -> selectAgent(event.agent)
             is ChatEvent.ModelSheet -> updateState { it.copy(modelSheetOpen = event.open) }
             is ChatEvent.SelectModel -> selectModel(event.model)
