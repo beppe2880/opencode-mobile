@@ -51,8 +51,13 @@ transport-specific decision.
   from the newest page of 50.
 - The sessions list calls `prefetch` for its 5 most recent sessions: sessions not cached
   yet store their last 2 messages, so they open with content.
-- The cache is disposable (destructive migrations), keeps the 50 most recently synced
-  sessions per server and is cleared when a server is removed.
+- The cache keeps the 50 most recently synced sessions per server and is cleared when a
+  server is removed. Schema changes add a Room `Migration` (schemas exported to
+  `core/data/schemas`, tested from a database built with the previous schema in
+  `CacheDatabaseUpgradeTest`) so updates keep history; versions without a migration fall
+  back to a destructive one. `CacheDatabaseHolder` replaces a file that cannot be opened or
+  validated, and the Room caches never throw: an unreadable session or list is dropped and
+  fetched again.
 - Reload messages after `ServerEvent.Connected` (reconnect), step end, execution
   end and structural changes, then `TranscriptReducer.merge` keeps queued prompts
   and the live assistant message that the server has not persisted yet.

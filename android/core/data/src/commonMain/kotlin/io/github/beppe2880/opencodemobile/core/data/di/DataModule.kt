@@ -2,7 +2,7 @@ package io.github.beppe2880.opencodemobile.core.data.di
 
 import com.russhwolf.settings.Settings
 import io.github.beppe2880.opencodemobile.core.data.OpenCodeClients
-import io.github.beppe2880.opencodemobile.core.data.cache.CacheDatabase
+import io.github.beppe2880.opencodemobile.core.data.cache.CacheDatabaseHolder
 import io.github.beppe2880.opencodemobile.core.data.cache.FileMediaCache
 import io.github.beppe2880.opencodemobile.core.data.cache.ListCache
 import io.github.beppe2880.opencodemobile.core.data.cache.MessageCache
@@ -96,7 +96,7 @@ internal val SttKeysStore = named("stt_keys")
 internal val MediaCacheDir = named("media_cache_dir")
 
 /**
- * Platform bindings: `OpenCodeClientFactory`, `ServerStore`, `CacheDatabase`, `AppVisibility`, `ScreenState`, `LockNetworks`, `LocalNetworks`,
+ * Platform bindings: `OpenCodeClientFactory`, `ServerStore`, `CacheDatabaseHolder`, `AppVisibility`, `ScreenState`, `LockNetworks`, `LocalNetworks`,
  * `ServerDiscovery`, `NetworkMonitor`, `ShareStore`, `VoiceRecorder`, the [SettingsStore] /
  * [DraftsStore] / [SttKeysStore] [Settings] and the [MediaCacheDir] path.
  */
@@ -107,9 +107,18 @@ val dataModule = module {
     single(AppScope) { CoroutineScope(SupervisorJob() + Dispatchers.Default) }
     single { OpenCodeClients(get(), get()) }
 
-    single<MessageCache> { RoomMessageCache(get<CacheDatabase>().messages()) }
-    single<ListCache> { RoomListCache(get<CacheDatabase>().lists()) }
-    single { FileMediaCache(Path(get<String>(MediaCacheDir)), RoomMediaIndex(get<CacheDatabase>().media())) }
+    single<MessageCache> {
+        val database = get<CacheDatabaseHolder>()
+        RoomMessageCache({ database.get().messages() })
+    }
+    single<ListCache> {
+        val database = get<CacheDatabaseHolder>()
+        RoomListCache({ database.get().lists() })
+    }
+    single {
+        val database = get<CacheDatabaseHolder>()
+        FileMediaCache(Path(get<String>(MediaCacheDir)), RoomMediaIndex { database.get().media() })
+    }
 
     single {
         val messages = get<MessageCache>()

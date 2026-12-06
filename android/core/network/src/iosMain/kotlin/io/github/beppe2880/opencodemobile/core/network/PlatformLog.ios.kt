@@ -2,7 +2,7 @@ package io.github.beppe2880.opencodemobile.core.network
 
 import platform.Foundation.NSLog
 
-internal actual fun logWarning(tag: String, message: String) {
+actual fun logWarning(tag: String, message: String) {
     NSLog("%s: %s", tag, message)
 }
 

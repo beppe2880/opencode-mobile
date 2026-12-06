@@ -56,15 +56,15 @@ internal interface MediaIndex {
     suspend fun remove(names: List<String>)
 }
 
-internal class RoomMediaIndex(private val dao: MediaFileDao) : MediaIndex {
-    override suspend fun add(files: List<MediaFileEntity>) = dao.upsert(files)
+internal class RoomMediaIndex(private val dao: suspend () -> MediaFileDao) : MediaIndex {
+    override suspend fun add(files: List<MediaFileEntity>) = dao().upsert(files)
 
     // Old SQLite versions take at most 999 parameters.
-    override suspend fun touch(names: List<String>, now: Long) = names.chunked(MAX_PARAMS).forEach { dao.touch(it, now) }
-    override suspend fun totalBytes(): Long = dao.totalBytes()
-    override suspend fun leastRecentlyUsed(limit: Int): List<MediaFileEntity> = dao.leastRecentlyUsed(limit)
-    override suspend fun names(): Set<String> = dao.names().toSet()
-    override suspend fun remove(names: List<String>) = names.chunked(MAX_PARAMS).forEach { dao.delete(it) }
+    override suspend fun touch(names: List<String>, now: Long) = names.chunked(MAX_PARAMS).forEach { dao().touch(it, now) }
+    override suspend fun totalBytes(): Long = dao().totalBytes()
+    override suspend fun leastRecentlyUsed(limit: Int): List<MediaFileEntity> = dao().leastRecentlyUsed(limit)
+    override suspend fun names(): Set<String> = dao().names().toSet()
+    override suspend fun remove(names: List<String>) = names.chunked(MAX_PARAMS).forEach { dao().delete(it) }
 
     private companion object {
         const val MAX_PARAMS = 500
@@ -109,7 +109,7 @@ internal class FileMediaCache(
         if (names.isEmpty()) return emptyMap()
         return withContext(Dispatchers.IO) {
             val found = names.toSet().associateWith { Path(directory, it) }.filterValues { SystemFileSystem.exists(it) }
-            if (found.isNotEmpty()) index.touch(found.keys.toList(), clock())
+            if (found.isNotEmpty()) cacheOperation("Marking media as used", {}) { index.touch(found.keys.toList(), clock()) }
             found.mapValues { it.value.toString() }
         }
     }
@@ -117,25 +117,29 @@ internal class FileMediaCache(
     /**
      * Records the files written since the last call and evicts the least recently used ones
      * above [maxBytes]. The first call of the process also removes files the index does not know
-     * (written before a crash) and index entries without a file (the cache was cleared).
+     * (written before a crash, or kept when the database was reset) and index entries without a
+     * file (the cache folder was cleared). A failing index never fails the sync that wrote the
+     * files; files it could not record are swept later, and messages then fetch them again.
      */
     suspend fun settle() = withContext(Dispatchers.IO) {
-        settleLock.withLock {
-            val added = synchronized(lock) { pending.toList().also { pending.clear() } }
-            if (added.isNotEmpty()) index.add(added.map { (name, bytes) -> MediaFileEntity(name, bytes, clock()) })
-            if (!swept) {
-                swept = true
-                sweep()
-            }
-            var total = index.totalBytes()
-            while (total > maxBytes) {
-                val oldest = index.leastRecentlyUsed(EVICTION_BATCH).ifEmpty { break }
-                for (file in oldest) {
-                    if (total <= maxBytes) break
-                    SystemFileSystem.delete(Path(directory, file.name), mustExist = false)
-                    index.remove(listOf(file.name))
-                    total -= file.bytes
-                }
+        settleLock.withLock { cacheOperation("Settling the media cache", {}) { settleLocked() } }
+    }
+
+    private suspend fun settleLocked() {
+        val added = synchronized(lock) { pending.toList().also { pending.clear() } }
+        if (added.isNotEmpty()) index.add(added.map { (name, bytes) -> MediaFileEntity(name, bytes, clock()) })
+        if (!swept) {
+            swept = true
+            sweep()
+        }
+        var total = index.totalBytes()
+        while (total > maxBytes) {
+            val oldest = index.leastRecentlyUsed(EVICTION_BATCH).ifEmpty { break }
+            for (file in oldest) {
+                if (total <= maxBytes) break
+                SystemFileSystem.delete(Path(directory, file.name), mustExist = false)
+                index.remove(listOf(file.name))
+                total -= file.bytes
             }
         }
     }
@@ -174,14 +178,15 @@ internal class FileMediaCache(
             close()
             val name = hash.toULong().toString(16).padStart(16, '0') + "-" + size
             val target = Path(directory, name)
+            // Together, so a settle never records (and evicts) a file before it is in place.
             synchronized(lock) {
+                if (SystemFileSystem.exists(target)) {
+                    SystemFileSystem.delete(path, mustExist = false)
+                } else {
+                    SystemFileSystem.atomicMove(path, target)
+                }
                 pending[name] = size
                 writing -= id
-            }
-            if (SystemFileSystem.exists(target)) {
-                SystemFileSystem.delete(path, mustExist = false)
-            } else {
-                SystemFileSystem.atomicMove(path, target)
             }
             return name
         }
