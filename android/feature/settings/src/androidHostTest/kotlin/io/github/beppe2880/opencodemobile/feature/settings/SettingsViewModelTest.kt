@@ -500,6 +500,33 @@ class SettingsViewModelTest {
     }
 
     @Test
+    fun `selecting a different server in the Sessions picker activates it before leaving`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        vm.onEvent(SettingsEvent.SelectServer("b", returnToSessions = true))
+        assertEquals(SettingsEffect.NavigateBack, vm.effect.first())
+        assertEquals("b", servers.activeServer.value?.id)
+    }
+
+    @Test
+    fun `selecting the active server in the Sessions picker also leaves`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        vm.onEvent(SettingsEvent.SelectServer("a", returnToSessions = true))
+        assertEquals(SettingsEffect.NavigateBack, vm.effect.first())
+        assertEquals("a", servers.activeServer.value?.id)
+    }
+
+    @Test
+    fun `selecting a server from Settings does not navigate away`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        val effect = async { vm.effect.first() }
+        vm.onEvent(SettingsEvent.SelectServer("b"))
+        advanceUntilIdle()
+        assertEquals("b", vm.state.value.activeServerId)
+        assertFalse(effect.isCompleted)
+        effect.cancel()
+    }
+
+    @Test
     fun `add server opens connect`() = runTest(main.testDispatcher) {
         val vm = vm()
         vm.onEvent(SettingsEvent.AddServer)

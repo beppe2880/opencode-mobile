@@ -178,6 +178,7 @@ fun OcTopBar(
     titleAccessory: (@Composable RowScope.() -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
     applyStatusBarInset: Boolean = true,
+    titleModifier: Modifier = Modifier,
 ) {
     val c = OcTheme.colors
     Column(
@@ -194,7 +195,10 @@ fun OcTopBar(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             leading?.invoke()
-            Column(modifier = Modifier.weight(1f).padding(start = if (leading == null) 0.dp else OcSpacing.xs)) {
+            Column(
+                modifier = Modifier.weight(1f).padding(start = if (leading == null) 0.dp else OcSpacing.xs).then(titleModifier),
+                verticalArrangement = Arrangement.Center,
+            ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm)) {
                     Text(
                         text = title,

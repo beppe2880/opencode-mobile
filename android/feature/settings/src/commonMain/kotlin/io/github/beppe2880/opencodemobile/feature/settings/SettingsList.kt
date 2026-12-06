@@ -183,6 +183,7 @@ internal fun CategoryScreen(
     screen: ScreenCapabilities,
     demo: Boolean,
     modifier: Modifier = Modifier,
+    selectActiveServer: Boolean = false,
 ) {
     val c = OcTheme.colors
     val scroll = rememberScrollState()
@@ -219,7 +220,7 @@ internal fun CategoryScreen(
                     .testTag("category_${area.name.lowercase()}"),
             ) {
                 when (area) {
-                    SettingsArea.Servers -> ServersSection(state, onEvent, demo, titled = false)
+                    SettingsArea.Servers -> ServersSection(state, onEvent, demo, titled = false, selectActiveServer = selectActiveServer)
                     SettingsArea.About -> {
                         AboutSection(state, onEvent, showUpdateNotice = false)
                         ResetSection(onEvent)

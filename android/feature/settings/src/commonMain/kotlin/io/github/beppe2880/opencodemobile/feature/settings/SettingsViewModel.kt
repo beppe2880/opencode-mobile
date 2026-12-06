@@ -75,7 +75,11 @@ class SettingsViewModel(
             is SettingsEvent.SelectPart -> updateState { it.copy(area = event.part.area, selected = event.part, focus = null) }
             is SettingsEvent.PreviewRunning -> updateState { it.copy(running = event.running) }
             is SettingsEvent.QueryChanged -> updateState { it.copy(query = event.query) }
-            is SettingsEvent.SelectServer -> viewModelScope.launch { servers.activate(event.serverId) }
+            is SettingsEvent.SelectServer -> viewModelScope.launch {
+                servers.activate(event.serverId)
+                // Finish persisting the selection before leaving this ViewModel's scope.
+                if (event.returnToSessions) sendEffect(SettingsEffect.NavigateBack)
+            }
             is SettingsEvent.RequestRename -> updateState { it.copy(renaming = event.server) }
             is SettingsEvent.RequestRemove -> updateState { it.copy(removing = event.server) }
             SettingsEvent.DismissDialog -> updateState { it.copy(renaming = null, removing = null, resetting = false) }

@@ -36,6 +36,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Archive
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
@@ -141,6 +142,7 @@ import io.github.beppe2880.opencodemobile.core.ui.components.editable
 import io.github.beppe2880.opencodemobile.core.ui.components.exposeTestTags
 import io.github.beppe2880.opencodemobile.core.ui.platform.OcBackHandler
 import io.github.beppe2880.opencodemobile.core.ui.platform.sessionNotificationsSupported
+import io.github.beppe2880.opencodemobile.core.ui.resources.oc_area_servers
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_cancel
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_close
 import io.github.beppe2880.opencodemobile.core.ui.sample.SampleData
@@ -275,6 +277,7 @@ fun SessionsScreen(
      * not swipe to delete since that swipe closes the drawer (delete stays in the row actions).
      */
     inDrawer: Boolean = false,
+    onOpenServers: (() -> Unit)? = null,
 ) {
     val c = OcTheme.colors
     val focusManager = LocalFocusManager.current
@@ -341,6 +344,7 @@ fun SessionsScreen(
                             if (closeEmptySearch) dismissSearchInput() else requestSearchFocus = true
                         },
                         onLeaveSearch = { if (showSearch) dismissSearchInput() },
+                        onOpenServers = onOpenServers,
                     )
                 }
                 // Keep the current query visible even when the list header has scrolled away.
@@ -503,6 +507,7 @@ private fun SessionsTopBar(
     closeEmptySearch: Boolean,
     onSearch: () -> Unit,
     onLeaveSearch: () -> Unit,
+    onOpenServers: (() -> Unit)?,
 ) {
     val c = OcTheme.colors
     val (label, color) = when (state.connection) {
@@ -523,7 +528,19 @@ private fun SessionsTopBar(
                 stringResource(if (state.serverRoute == ServerRoute.Remote) Res.string.sessions_route_remote else Res.string.sessions_route_local),
             )
         },
-        titleAccessory = { if (!demo) OcStatusDot(color, Modifier.testTag("sessions_connection_indicator")) },
+        titleAccessory = {
+            if (!demo) OcStatusDot(color, Modifier.testTag("sessions_connection_indicator"))
+            if (onOpenServers != null) {
+                Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, Modifier.size(16.dp), tint = c.iconMuted)
+            }
+        },
+        titleModifier = if (onOpenServers == null) Modifier else Modifier
+            .heightIn(min = 48.dp)
+            .clickable(onClickLabel = stringResource(UiRes.string.oc_area_servers), role = Role.Button) {
+                onLeaveSearch()
+                onOpenServers()
+            }
+            .testTag("sessions_servers_button"),
         actions = {
             FilterAction(state) {
                 onLeaveSearch()

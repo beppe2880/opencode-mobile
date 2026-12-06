@@ -208,17 +208,7 @@ fun SettingsScreen(
             }
         }
     }
-    state.renaming?.let { server ->
-        OcTextInputDialog(
-            title = stringResource(Res.string.settings_rename_title),
-            initialValue = server.name,
-            confirmLabel = stringResource(Res.string.settings_save),
-            label = stringResource(Res.string.settings_rename_label),
-            onConfirm = { onEvent(SettingsEvent.ConfirmRename(it)) },
-            onDismiss = { onEvent(SettingsEvent.DismissDialog) },
-            testTagPrefix = "settings_rename",
-        )
-    }
+    ServerDialogs(state, onEvent)
     if (state.resetting) {
         OcConfirmDialog(
             title = stringResource(Res.string.settings_reset_title),
@@ -228,6 +218,21 @@ fun SettingsScreen(
             onConfirm = { onEvent(SettingsEvent.ConfirmReset) },
             onDismiss = { onEvent(SettingsEvent.DismissDialog) },
             testTagPrefix = "settings_reset",
+        )
+    }
+}
+
+@Composable
+internal fun ServerDialogs(state: SettingsState, onEvent: (SettingsEvent) -> Unit) {
+    state.renaming?.let { server ->
+        OcTextInputDialog(
+            title = stringResource(Res.string.settings_rename_title),
+            initialValue = server.name,
+            confirmLabel = stringResource(Res.string.settings_save),
+            label = stringResource(Res.string.settings_rename_label),
+            onConfirm = { onEvent(SettingsEvent.ConfirmRename(it)) },
+            onDismiss = { onEvent(SettingsEvent.DismissDialog) },
+            testTagPrefix = "settings_rename",
         )
     }
     state.removing?.let { server ->
@@ -521,7 +526,13 @@ internal fun Section(title: String?, content: @Composable () -> Unit) {
 }
 
 @Composable
-internal fun ServersSection(state: SettingsState, onEvent: (SettingsEvent) -> Unit, demo: Boolean, titled: Boolean = true) {
+internal fun ServersSection(
+    state: SettingsState,
+    onEvent: (SettingsEvent) -> Unit,
+    demo: Boolean,
+    titled: Boolean = true,
+    selectActiveServer: Boolean = false,
+) {
     val c = OcTheme.colors
     Section(if (titled) stringResource(Res.string.settings_servers) else null) {
         OcCard {
@@ -535,7 +546,7 @@ internal fun ServersSection(state: SettingsState, onEvent: (SettingsEvent) -> Un
                 OcDivider()
             } else {
                 state.servers.forEach { server ->
-                    ServerRow(server, active = server.id == state.activeServerId, onEvent = onEvent)
+                    ServerRow(server, active = server.id == state.activeServerId, selectActiveServer, onEvent)
                     OcDivider()
                 }
             }
@@ -551,7 +562,7 @@ internal fun ServersSection(state: SettingsState, onEvent: (SettingsEvent) -> Un
 }
 
 @Composable
-private fun ServerRow(server: ServerProfile, active: Boolean, onEvent: (SettingsEvent) -> Unit) {
+private fun ServerRow(server: ServerProfile, active: Boolean, selectActiveServer: Boolean, onEvent: (SettingsEvent) -> Unit) {
     val c = OcTheme.colors
     var menu by rememberSaveable(server.id) { mutableStateOf(false) }
     val kind = stringResource(if (server.credential == CredentialKind.Password) Res.string.settings_password else Res.string.settings_paired)
@@ -561,7 +572,7 @@ private fun ServerRow(server: ServerProfile, active: Boolean, onEvent: (Settings
         // The route goes first: the address after it may be cut off.
         subtitle = if (route == null) "${server.baseUrl} · $kind" else "$route · $kind · ${server.baseUrl}",
         monoSubtitle = true,
-        onClick = { if (!active) onEvent(SettingsEvent.SelectServer(server.id)) },
+        onClick = { if (!active || selectActiveServer) onEvent(SettingsEvent.SelectServer(server.id)) },
         leading = { OcProjectAvatar(server.name, size = 28.dp) },
         trailing = {
             if (active) OcBadge(stringResource(Res.string.settings_active), c.success)

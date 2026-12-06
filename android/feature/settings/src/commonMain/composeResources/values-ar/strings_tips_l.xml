@@ -7,4 +7,7 @@
     <string name="tips_l_tunnel_routes_mobile">بيانات الجوال</string>
     <string name="tips_l_tunnel_routes_connected">متصل · %1$s</string>
     <string name="tips_l_tunnel_routes_reconnecting">إعادة الاتصال…</string>
+    <string name="tips_l_servers_title">الخوادم في الجلسات</string>
+    <string name="tips_l_servers_body">اضغط على اسم الخادم أعلى شاشة الجلسات للتبديل بين الخوادم المحفوظة أو إدارتها أو إضافة خادم آخر.</string>
+    <string name="tips_l_servers_demo">يفتح اسم الخادم صفحة الخوادم، حيث يصبح Laptop الخادم النشط بدلاً من Desktop.</string>
 </resources>
