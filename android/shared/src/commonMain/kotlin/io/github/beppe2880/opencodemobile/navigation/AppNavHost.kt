@@ -84,6 +84,7 @@ import io.github.beppe2880.opencodemobile.feature.connect.ConnectRoute
 import io.github.beppe2880.opencodemobile.feature.files.FileViewerRoute
 import io.github.beppe2880.opencodemobile.feature.sessions.SessionsRoute
 import io.github.beppe2880.opencodemobile.feature.settings.AppInfo
+import io.github.beppe2880.opencodemobile.feature.settings.ServersRoute
 import io.github.beppe2880.opencodemobile.feature.settings.SettingsRoute
 import io.github.beppe2880.opencodemobile.feature.settings.notice.RemoteAccessBannerRoute
 import io.github.beppe2880.opencodemobile.feature.settings.star.GitHubStarBannerRoute
@@ -122,6 +123,9 @@ data class ChatDestination(val sessionId: String)
 /** Settings, on the first page or at the category named [area] (a [SettingsArea] name). */
 @Serializable
 data class SettingsDestination(val area: String? = null)
+
+@Serializable
+data object ServersDestination
 
 @Serializable
 data object UsageDestination
@@ -288,6 +292,8 @@ fun AppNavHost(
                 demo = isDemo,
                 onOpenChatFullScreen = navController::openChat,
                 onOpenSettings = { navController.navigate(SettingsDestination()) },
+                // Rapid taps should still leave one page to pop when returning to Sessions.
+                onOpenServers = { navController.navigate(ServersDestination) { launchSingleTop = true } },
                 onOpenWhatsNew = navController::openWhatsNew,
                 openNewSession = pendingNewSession,
                 onNewSessionOpened = { pendingNewSession = false },
@@ -343,6 +349,13 @@ fun AppNavHost(
                 onOpenWhatsNew = navController::openWhatsNew,
                 preview = settingsPreviews,
                 onOpenLiveDemo = onCustomizeInDemo,
+            )
+        }
+        composable<ServersDestination> {
+            ServersRoute(
+                demo = isDemo,
+                onBack = { navController.popBackStack(SessionsDestination, inclusive = false) },
+                onAddServer = onConnectServer ?: { navController.navigate(ConnectDestination(addServer = true)) },
             )
         }
         composable<UsageDestination> {
@@ -417,6 +430,7 @@ private fun SessionsListDetail(
     demo: Boolean,
     onOpenChatFullScreen: (String) -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenServers: () -> Unit,
     onOpenWhatsNew: () -> Unit,
     onOpenTerminal: (String) -> Unit,
     onOpenFile: (String, String) -> Unit,
@@ -464,6 +478,7 @@ private fun SessionsListDetail(
             SessionsRoute(
                 onOpenChat = onOpenChatFullScreen,
                 onOpenSettings = onOpenSettings,
+                onOpenServers = onOpenServers,
                 openNewSession = openNewSession,
                 onNewSessionOpened = onNewSessionOpened,
                 banner = { UpdateBanner() },
@@ -543,6 +558,7 @@ private fun SessionsListDetail(
                 SessionsRoute(
                     onOpenChat = select,
                     onOpenSettings = onOpenSettings,
+                    onOpenServers = onOpenServers,
                     selectedSessionId = current,
                     openNewSession = openNewSession,
                     onNewSessionOpened = {
