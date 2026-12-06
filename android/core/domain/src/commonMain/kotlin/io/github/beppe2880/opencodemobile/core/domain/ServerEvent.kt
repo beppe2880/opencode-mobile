@@ -12,6 +12,9 @@ sealed interface ServerEvent {
     /** The project in [directory] switched to [branch] (null: detached HEAD). */
     data class BranchChanged(val directory: String?, val branch: String?) : ServerEvent
 
+    /** A worktree of [projectId] was created, removed or found by a refresh. */
+    data class WorktreesChanged(val projectId: String) : ServerEvent
+
     sealed interface SessionScoped : ServerEvent {
         val sessionId: String
     }

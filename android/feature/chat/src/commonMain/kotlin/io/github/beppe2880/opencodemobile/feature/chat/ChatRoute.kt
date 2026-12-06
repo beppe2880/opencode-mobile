@@ -6,6 +6,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -91,7 +92,13 @@ fun ChatRoute(
             is WorktreePickerEffect.MoveSession -> viewModel.onEvent(ChatEvent.MoveWorktree(effect.directory))
         }
     }
-    if (worktreeState.projectId != null) {
+    // Read ahead while the chat shows, so the picker opens with its list.
+    LaunchedEffect(state.projectId, state.directory) {
+        if (state.projectId.isNotBlank() && state.directory.isNotBlank()) {
+            worktreePicker.onEvent(WorktreePickerEvent.Prefetch(state.projectId, state.directory))
+        }
+    }
+    if (worktreeState.open) {
         WorktreePickerSheet(worktreeState, worktreePicker::onEvent, movePending = state.movingToWorktree != null)
     }
     // The running archive-undo snackbar, so a new one replaces only its own predecessor.
@@ -252,7 +259,7 @@ fun ChatRoute(
     }
 
     ChatScreen(
-        externalOverlayOpen = providersOpen || worktreeState.projectId != null,
+        externalOverlayOpen = providersOpen || worktreeState.open,
         onOpenWorktrees = if (state.projectId.isNotBlank()) {
             {
                 focusManager.clearFocus()

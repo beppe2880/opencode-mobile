@@ -1,15 +1,17 @@
 package io.github.beppe2880.opencodemobile.feature.chat
 
-import io.github.beppe2880.opencodemobile.core.domain.FileDiff
+import io.github.beppe2880.opencodemobile.core.domain.ConnectionState
+import io.github.beppe2880.opencodemobile.core.domain.EventRepository
 import io.github.beppe2880.opencodemobile.core.domain.ModelRef
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
 import io.github.beppe2880.opencodemobile.core.domain.ProjectWorktrees
-import io.github.beppe2880.opencodemobile.core.domain.VcsBranch
-import io.github.beppe2880.opencodemobile.core.domain.VcsRepository
+import io.github.beppe2880.opencodemobile.core.domain.ServerEvent
 import io.github.beppe2880.opencodemobile.core.domain.WorktreeRepository
 import io.github.beppe2880.opencodemobile.core.testing.MainDispatcherRule
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
@@ -35,38 +37,96 @@ class WorktreePickerViewModelTest {
         assertEquals(choices.withIndex().toList(), choices.matchingWorktrees(" "))
         assertTrue(choices.matchingWorktrees("missing").isEmpty())
     }
-    private val vcs = object : VcsRepository {
-        override suspend fun branch(directory: String): Result<VcsBranch?> = when (directory) {
-            "/repo" -> Result.success(VcsBranch("main", "main"))
-            "/repo/feature" -> Result.success(VcsBranch("feature-login", "main"))
-            else -> Result.failure(OpenCodeError.Unreachable("offline"))
-        }
-        override suspend fun changedFiles(directory: String): Result<List<String>> = Result.success(emptyList())
-        override suspend fun workingChanges(directory: String): Result<List<FileDiff>> = Result.success(emptyList())
+    private val events = object : EventRepository {
+        override val connection = MutableStateFlow(ConnectionState.Connected)
+        val flow = MutableSharedFlow<ServerEvent>(extraBufferCapacity = 16)
+        override val events = flow
+    }
+
+    private fun model() = WorktreePickerViewModel(worktrees, sessions, events, "server")
+
+    @Test
+    fun `read ahead lets the picker open with its list and no spinner`() = runTest(main.testDispatcher) {
+        val model = model()
+        model.onEvent(WorktreePickerEvent.Prefetch("project", "/repo"))
+        advanceUntilIdle()
+        assertFalse(model.state.value.open)
+        assertEquals(listOf("list:project"), worktrees.requests)
+        worktrees.listGate = CompletableDeferred()
+        model.onEvent(WorktreePickerEvent.Open("project", "/repo"))
+        runCurrent()
+        // Shown at once from what was read ahead, while it is read again quietly.
+        assertTrue(model.state.value.open)
+        assertNull(model.state.value.operation)
+        assertEquals(listOf("/repo", "/repo/feature", "/trees/release"), model.state.value.choices)
+        assertEquals("feature-login", model.state.value.branches["/repo/feature"])
+        worktrees.inventory = worktrees.inventory.copy(directories = worktrees.inventory.directories + "/trees/new")
+        worktrees.listGate?.complete(Unit)
+        advanceUntilIdle()
+        assertTrue("/trees/new" in model.state.value.choices)
     }
 
     @Test
-    fun `rows learn their branch and search matches it`() = runTest(main.testDispatcher) {
-        val model = WorktreePickerViewModel(worktrees, sessions, vcs, "server")
+    fun `a closed picker keeps its list and a new view model starts from the cache`() = runTest(main.testDispatcher) {
+        val model = model()
         model.onEvent(WorktreePickerEvent.Open("project", "/repo"))
         advanceUntilIdle()
-        // A failed lookup leaves the row with its folder name only.
-        assertEquals(mapOf("/repo" to "main", "/repo/feature" to "feature-login"), model.state.value.branches)
-        val choices = model.state.value.choices
-        assertEquals(listOf(IndexedValue(1, "/repo/feature")), choices.matchingWorktrees("login", model.state.value.branches))
+        model.onEvent(WorktreePickerEvent.Dismiss)
+        assertFalse(model.state.value.open)
+        assertNotNull(model.state.value.inventory)
+        worktrees.listGate = CompletableDeferred()
+        val other = model()
+        other.onEvent(WorktreePickerEvent.Open("project", "/repo"))
+        runCurrent()
+        assertNull(other.state.value.operation)
+        assertEquals(3, other.state.value.choices.size)
+        worktrees.listGate?.complete(Unit)
+    }
+
+    @Test
+    fun `server events reread the worktrees and update a branch`() = runTest(main.testDispatcher) {
+        val model = model()
+        model.onEvent(WorktreePickerEvent.Prefetch("project", "/repo"))
+        advanceUntilIdle()
+        worktrees.inventory = worktrees.inventory.copy(directories = worktrees.inventory.directories + "/trees/terminal")
+        events.flow.emit(ServerEvent.WorktreesChanged("other"))
+        advanceUntilIdle()
+        assertEquals(1, worktrees.requests.count { it == "list:project" })
+        events.flow.emit(ServerEvent.WorktreesChanged("project"))
+        advanceUntilIdle()
+        assertTrue("/trees/terminal" in model.state.value.choices)
+        events.flow.emit(ServerEvent.BranchChanged("/repo/feature", "feature-signup"))
+        advanceUntilIdle()
+        assertEquals("feature-signup", model.state.value.branches["/repo/feature"])
+        assertEquals("/repo/feature" to "feature-signup", worktrees.branchUpdates.last())
+        assertEquals(listOf(IndexedValue(1, "/repo/feature")), model.state.value.choices.matchingWorktrees("signup", model.state.value.branches))
     }
 
     private val worktrees = object : WorktreeRepository {
-        var inventory = ProjectWorktrees("/repo", listOf("/repo", "/repo/feature", "/trees/release"))
+        var inventory = ProjectWorktrees(
+            "/repo",
+            listOf("/repo", "/repo/feature", "/trees/release"),
+            mapOf("/repo" to "main", "/repo/feature" to "feature-login"),
+        )
+        var cache: ProjectWorktrees? = null
+        val branchUpdates = mutableListOf<Pair<String, String?>>()
         var gate: CompletableDeferred<Unit>? = null
+        var listGate: CompletableDeferred<Unit>? = null
         val removed = mutableListOf<String>()
         val removalAttempts = mutableListOf<Triple<String, String, Boolean>>()
         var refusal: OpenCodeError? = null
         val requests = mutableListOf<String>()
 
+        override fun cached(projectId: String) = cache
+
         override suspend fun list(projectId: String): Result<ProjectWorktrees> {
             requests += "list:$projectId"
-            return Result.success(inventory)
+            listGate?.await()
+            return Result.success(inventory).also { cache = inventory }
+        }
+
+        override fun branchChanged(directory: String, branch: String?) {
+            branchUpdates += directory to branch
         }
 
         override suspend fun refresh(projectId: String): Result<Unit> {
@@ -90,7 +150,7 @@ class WorktreePickerViewModelTest {
 
     @Test
     fun `existing worktree opens a new chat at its directory`() = runTest(main.testDispatcher) {
-        val model = WorktreePickerViewModel(worktrees, sessions, vcs, "server")
+        val model = model()
         model.onEvent(WorktreePickerEvent.Open("project", "/repo/feature/nested"))
         advanceUntilIdle()
         assertEquals("/repo/feature", model.state.value.currentWorktree)
@@ -104,12 +164,12 @@ class WorktreePickerViewModelTest {
         advanceUntilIdle()
         assertEquals("/trees/release", sessions.creates.single().first)
         assertEquals(WorktreePickerEffect.OpenSession("s-new"), model.effect.first())
-        assertNull(model.state.value.projectId)
+        assertFalse(model.state.value.open)
     }
 
     @Test
     fun `new checkout stays selectable after a failed session create`() = runTest(main.testDispatcher) {
-        val model = WorktreePickerViewModel(worktrees, sessions, vcs, "server")
+        val model = model()
         worktrees.gate = CompletableDeferred()
         sessions.createResult = Result.failure(OpenCodeError.Unreachable("offline"))
         model.onEvent(WorktreePickerEvent.Open("project", "/repo"))
@@ -135,7 +195,7 @@ class WorktreePickerViewModelTest {
 
     @Test
     fun `moving requires an explicit destination outside the current worktree`() = runTest(main.testDispatcher) {
-        val model = WorktreePickerViewModel(worktrees, sessions, vcs, "server")
+        val model = model()
         model.onEvent(WorktreePickerEvent.Open("project", "/repo/feature/subdir"))
         advanceUntilIdle()
         model.onEvent(WorktreePickerEvent.Choose("/repo/feature"))
@@ -150,7 +210,7 @@ class WorktreePickerViewModelTest {
 
     @Test
     fun `refresh discovers worktrees and removal requires confirmation`() = runTest(main.testDispatcher) {
-        val model = WorktreePickerViewModel(worktrees, sessions, vcs, "server")
+        val model = model()
         model.onEvent(WorktreePickerEvent.Open("project", "/repo/feature/subdir"))
         advanceUntilIdle()
         assertFalse(model.state.value.canRemove("/repo"))
@@ -169,7 +229,7 @@ class WorktreePickerViewModelTest {
 
     @Test
     fun `force requires an explicit refusal followed by an exact name confirmation`() = runTest(main.testDispatcher) {
-        val model = WorktreePickerViewModel(worktrees, sessions, vcs, "server")
+        val model = model()
         model.onEvent(WorktreePickerEvent.Open("project", "/repo/feature/subdir"))
         advanceUntilIdle()
         model.onEvent(WorktreePickerEvent.RequestForceRemove)
@@ -199,7 +259,7 @@ class WorktreePickerViewModelTest {
 
     @Test
     fun `generic failure and stale refusal cannot unlock force`() = runTest(main.testDispatcher) {
-        val model = WorktreePickerViewModel(worktrees, sessions, vcs, "server")
+        val model = model()
         model.onEvent(WorktreePickerEvent.Open("project", "/repo"))
         advanceUntilIdle()
         worktrees.refusal = OpenCodeError.Server(400, null, "unrelated bad request")

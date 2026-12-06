@@ -139,7 +139,11 @@ val fakeDataModule = module {
                 listOf("${root(projectId)}-worktrees/feature-ui")
             }
 
+            override fun cached(projectId: String) = saved[projectId]?.let { ProjectWorktrees(root(projectId), it) }
+
             override suspend fun list(projectId: String) = Result.success(ProjectWorktrees(root(projectId), directories(projectId)))
+
+            override fun branchChanged(directory: String, branch: String?) = Unit
 
             override suspend fun refresh(projectId: String) = Result.success(Unit)
 

@@ -10,6 +10,7 @@ fun OpenCodeEvent.toDomain(): ServerEvent? = when (this) {
     is OpenCodeEvent.ServerconnectedWrapper -> ServerEvent.Connected
     is OpenCodeEvent.McpstatuschangedWrapper -> ServerEvent.McpsChanged
     is OpenCodeEvent.VcsbranchupdatedWrapper -> ServerEvent.BranchChanged(value.location?.directory, value.data.branch)
+    is OpenCodeEvent.WorktreeupdatedWrapper -> ServerEvent.WorktreesChanged(value.data.projectID)
 
     is OpenCodeEvent.SessioncreatedWrapper -> ServerEvent.SessionChanged(value.data.sessionID)
     // A fork is a new session, announced with this event instead of session.created.

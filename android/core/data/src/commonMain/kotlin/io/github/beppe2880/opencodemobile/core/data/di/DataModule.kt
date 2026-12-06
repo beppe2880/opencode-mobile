@@ -130,7 +130,7 @@ val dataModule = module {
     } binds arrayOf(ServerRepository::class, ServerRoutes::class)
     single<EventRepository> { SseEventRepository(get(), get(), get(), get(), get(AppScope), lists = get(), routes = get()) }
     single<SessionRepository> { RemoteSessionRepository(get(), get()) }
-    single<WorktreeRepository> { RemoteWorktreeRepository(get()) }
+    single<WorktreeRepository> { RemoteWorktreeRepository(get(), get()) }
     single<ChatRepository> { RemoteChatRepository(get(), get()) }
     single<CatalogRepository> { RemoteCatalogRepository(get()) }
     single<TerminalRepository> { RemoteTerminalRepository(get(), network = get()) }

@@ -78,13 +78,21 @@ interface EventRepository {
     fun keepAliveInBackground(enabled: Boolean) {}
 }
 
-data class ProjectWorktrees(val root: String?, val directories: List<String>)
+/** A project's checkouts; [branches] maps a directory to its branch once known. */
+data class ProjectWorktrees(val root: String?, val directories: List<String>, val branches: Map<String, String> = emptyMap())
 
 interface WorktreeRepository {
+    /** The last [list] of the active server, shown at once while it is read again. */
+    fun cached(projectId: String): ProjectWorktrees?
     suspend fun list(projectId: String): Result<ProjectWorktrees>
+
+    /** Also forgets the branches read before, so the next [list] reads them again. */
     suspend fun refresh(projectId: String): Result<Unit>
     suspend fun create(projectId: String, name: String): Result<String>
     suspend fun remove(serverId: String, projectId: String, directory: String, force: Boolean = false): Result<Unit>
+
+    /** A checkout switched branch (from the event stream). */
+    fun branchChanged(directory: String, branch: String?)
 }
 
 interface SessionRepository {

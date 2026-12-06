@@ -1,8 +1,11 @@
 package io.github.beppe2880.opencodemobile.core.data
 
 import io.github.beppe2880.opencodemobile.core.data.session.RemoteWorktreeRepository
+import io.github.beppe2880.opencodemobile.core.domain.FileDiff
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
 import io.github.beppe2880.opencodemobile.core.domain.ProjectWorktrees
+import io.github.beppe2880.opencodemobile.core.domain.VcsBranch
+import io.github.beppe2880.opencodemobile.core.domain.VcsRepository
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import okhttp3.mockwebserver.Dispatcher
@@ -18,11 +21,20 @@ import org.junit.Test
 class RemoteWorktreeRepositoryTest {
     private val server = MockWebServer()
     private lateinit var worktrees: RemoteWorktreeRepository
+    private val branchReads = mutableListOf<String>()
+    private val vcs = object : VcsRepository {
+        override suspend fun branch(directory: String): Result<VcsBranch?> {
+            synchronized(branchReads) { branchReads += directory }
+            return Result.success(VcsBranch(directory.substringAfterLast('/'), "main"))
+        }
+        override suspend fun changedFiles(directory: String): Result<List<String>> = Result.success(emptyList())
+        override suspend fun workingChanges(directory: String): Result<List<FileDiff>> = Result.success(emptyList())
+    }
 
     @Before
     fun setUp() {
         server.start()
-        worktrees = RemoteWorktreeRepository(TestGraph.activeOn(server).clients)
+        worktrees = RemoteWorktreeRepository(TestGraph.activeOn(server).clients, vcs)
     }
 
     @After
@@ -41,7 +53,36 @@ class RemoteWorktreeRepositoryTest {
             }
         }
 
-        assertEquals(ProjectWorktrees("/repo", listOf("/trees/feature")), worktrees.list("p").getOrThrow())
+        val expected = ProjectWorktrees("/repo", listOf("/trees/feature"), mapOf("/repo" to "repo", "/trees/feature" to "feature"))
+        assertEquals(expected, worktrees.list("p").getOrThrow())
+    }
+
+    @Test
+    fun `a second read reuses the root and branches and only lists the worktrees`() = runBlocking {
+        val paths = mutableListOf<String>()
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse {
+                synchronized(paths) { paths += request.path.orEmpty() }
+                return when (request.path) {
+                    "/api/project" -> MockResponse().setBody(
+                        """[{"id":"p","canonical":"/repo","time":{"created":1,"updated":1,"active":1},"sandboxes":[]}]""",
+                    )
+                    "/api/worktree?projectID=p" -> MockResponse().setBody("""[{"directory":"/trees/feature","strategy":"git"}]""")
+                    "/api/worktree/refresh" -> MockResponse().setResponseCode(204)
+                    else -> MockResponse().setResponseCode(404)
+                }
+            }
+        }
+        assertEquals(null, worktrees.cached("p"))
+        val first = worktrees.list("p").getOrThrow()
+        assertEquals(first, worktrees.cached("p"))
+        worktrees.list("p").getOrThrow()
+        assertEquals(listOf("/api/project", "/api/worktree?projectID=p", "/api/worktree?projectID=p"), paths.sorted())
+        assertEquals(listOf("/repo", "/trees/feature"), branchReads.sorted())
+        // An explicit refresh reads the branches again.
+        worktrees.refresh("p").getOrThrow()
+        worktrees.list("p").getOrThrow()
+        assertEquals(4, branchReads.size)
     }
 
     @Test
