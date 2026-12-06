@@ -18,7 +18,7 @@ internal val tipsCardsM: List<FeatureCard> = listOf(
         body = Res.string.tips_m_mermaid_body,
         demoDescription = Res.string.tips_m_mermaid_demo,
         author = "beppe2880",
-        pullRequest = 330,
+        pullRequest = 336,
         demo = { MermaidDemo(it) },
     ),
 )
