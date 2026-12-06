@@ -206,12 +206,12 @@ val LARGE_SCREEN_OPTIONS: List<SettingOption> = listOf(
 )
 
 /**
- * Whether the option changes anything with [settings]: a folder path alone has no style and is
- * not a line to tap, and the kinds of a switched off feature are hidden. [notificationsOn] is the
+ * Whether the option changes anything with [settings]: a folder path alone has no style (the
+ * initial Diff tab applies to the Diff button, so it stays), and the kinds of a switched off feature are hidden. [notificationsOn] is the
  * notification switch together with the system permission.
  */
 fun SettingOption.appliesTo(settings: AppSettings, notificationsOn: Boolean = settings.notifications): Boolean = when (this) {
-    SettingOption.HeaderStyle, SettingOption.HeaderOpens -> settings.chatHeaderLine != ChatHeaderLine.Folder
+    SettingOption.HeaderStyle -> settings.chatHeaderLine != ChatHeaderLine.Folder
     SettingOption.KeepLiveOpen, SettingOption.LiveThinking, SettingOption.LiveShell, SettingOption.LiveEdits,
     SettingOption.LiveReads, SettingOption.LiveOther,
     -> settings.followRunningTools

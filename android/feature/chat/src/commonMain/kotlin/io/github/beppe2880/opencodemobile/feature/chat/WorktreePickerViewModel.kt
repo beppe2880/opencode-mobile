@@ -4,12 +4,15 @@ import androidx.lifecycle.viewModelScope
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
 import io.github.beppe2880.opencodemobile.core.domain.ProjectWorktrees
 import io.github.beppe2880.opencodemobile.core.domain.SessionRepository
+import io.github.beppe2880.opencodemobile.core.domain.VcsRepository
 import io.github.beppe2880.opencodemobile.core.domain.WorktreeRepository
 import io.github.beppe2880.opencodemobile.core.mvi.BaseViewModel
 import io.github.beppe2880.opencodemobile.core.ui.text.UiText
 import io.github.beppe2880.opencodemobile.core.ui.text.toUiText
 import io.github.beppe2880.opencodemobile.feature.chat.resources.Res
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_worktrees_remove_blocked
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.launch
 
 data class WorktreePickerState(
@@ -23,6 +26,8 @@ data class WorktreePickerState(
     val confirmingForce: Boolean = false,
     val destination: String? = null,
     val error: UiText? = null,
+    /** The branch checked out in each worktree, once known. */
+    val branches: Map<String, String> = emptyMap(),
 ) {
     val choices: List<String>
         get() = (listOfNotNull(inventory?.root) + inventory?.directories.orEmpty()).distinctBy(::worktreePath)
@@ -43,9 +48,11 @@ data class WorktreePickerState(
 internal fun String.worktreeName(): String =
     trimEnd('/', '\\').substringAfterLast('/').substringAfterLast('\\').ifEmpty { this }
 
-internal fun List<String>.matchingWorktrees(query: String): List<IndexedValue<String>> {
+internal fun List<String>.matchingWorktrees(query: String, branches: Map<String, String> = emptyMap()): List<IndexedValue<String>> {
     val name = query.trim()
-    return withIndex().filter { it.value.worktreeName().contains(name, ignoreCase = true) }
+    return withIndex().filter {
+        it.value.worktreeName().contains(name, ignoreCase = true) || branches[it.value]?.contains(name, ignoreCase = true) == true
+    }
 }
 
 private fun worktreePath(directory: String): String = directory.replace('\\', '/').trimEnd('/')
@@ -83,6 +90,7 @@ sealed interface WorktreePickerEffect {
 class WorktreePickerViewModel(
     private val worktrees: WorktreeRepository,
     private val sessions: SessionRepository,
+    private val vcs: VcsRepository,
     private val serverId: String,
 ) : BaseViewModel<WorktreePickerState, WorktreePickerEvent, WorktreePickerEffect>(WorktreePickerState()) {
     override fun onEvent(event: WorktreePickerEvent) {
@@ -109,6 +117,7 @@ class WorktreePickerViewModel(
                         val inventory = it.inventory ?: ProjectWorktrees(null, emptyList())
                         it.copy(inventory = inventory.copy(directories = inventory.directories + directory), destination = directory)
                     }
+                    loadBranches(listOf(directory))
                 }
             }
             is WorktreePickerEvent.RequestRemove -> if (currentState.canRemove(event.directory)) {
@@ -162,6 +171,15 @@ class WorktreePickerViewModel(
     private suspend fun read(project: String) {
         val inventory = worktrees.list(project).getOrThrow()
         updateState { it.copy(inventory = inventory) }
+        loadBranches(currentState.choices)
+    }
+
+    /** Branches are a detail: the list shows without them and a failure leaves the folder name alone. */
+    private fun loadBranches(directories: List<String>) = viewModelScope.launch {
+        val found = directories.map { directory ->
+            async { vcs.branch(directory).getOrNull()?.current?.let { directory to it } }
+        }.awaitAll().filterNotNull()
+        if (found.isNotEmpty()) updateState { it.copy(branches = it.branches + found) }
     }
 
     private suspend fun startSession(directory: String) {

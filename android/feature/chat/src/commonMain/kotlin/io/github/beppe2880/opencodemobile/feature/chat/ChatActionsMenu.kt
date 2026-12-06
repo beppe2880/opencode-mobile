@@ -14,6 +14,7 @@ import androidx.compose.material.icons.outlined.Archive
 import androidx.compose.material.icons.outlined.Compress
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.DriveFileRenameOutline
+import androidx.compose.material.icons.outlined.FolderCopy
 import androidx.compose.material.icons.outlined.Hub
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.NotificationsOff
@@ -65,6 +66,7 @@ import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_unarchive
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_undo
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_unmute
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_unpin
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_worktrees_title
 import org.jetbrains.compose.resources.stringResource
 
 internal val ChatState.menuReady: Boolean
@@ -80,6 +82,8 @@ internal fun ChatActionsMenu(
     expanded: Boolean,
     availableHeightPx: Float,
     onDismiss: () -> Unit,
+    /** Also reachable from the branch line, which a folder-only header does not show. */
+    onOpenWorktrees: (() -> Unit)? = null,
     onEvent: (ChatEvent) -> Unit,
 ) {
     val density = LocalDensity.current
@@ -144,6 +148,12 @@ internal fun ChatActionsMenu(
         MenuGroup(stringResource(Res.string.chat_menu_tools))
         MenuAction(stringResource(Res.string.chat_providers), Icons.Outlined.VpnKey, "chat_providers_menu_item", ready) { act(ChatEvent.OpenProviders) }
         MenuAction(stringResource(Res.string.chat_mcps), Icons.Outlined.Hub, "chat_mcps_menu_item", ready) { act(ChatEvent.OpenMcps) }
+        if (onOpenWorktrees != null) {
+            MenuAction(stringResource(Res.string.chat_worktrees_title), Icons.Outlined.FolderCopy, "chat_worktrees_menu_item", ready) {
+                onDismiss()
+                onOpenWorktrees()
+            }
+        }
         OcDivider()
         MenuAction(
             stringResource(Res.string.chat_delete), Icons.Outlined.Delete, "chat_menu_delete",

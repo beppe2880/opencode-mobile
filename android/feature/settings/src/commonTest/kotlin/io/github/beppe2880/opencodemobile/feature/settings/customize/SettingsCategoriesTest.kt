@@ -175,7 +175,7 @@ class SettingsCategoriesTest {
         assertEquals(SettingOption.VoiceMode, SettingOption.VoiceKey.anchor(defaults, true))
         assertEquals(SettingOption.Dictation, SettingOption.VoiceKey.anchor(AppSettings(dictation = false), true))
         assertEquals(SettingOption.VoiceKey, SettingOption.VoiceKey.anchor(AppSettings(voiceEngine = VoiceEngine.Cloud), true))
-        assertEquals(SettingOption.HeaderLine, SettingOption.HeaderOpens.anchor(AppSettings(chatHeaderLine = ChatHeaderLine.Folder), true))
+        assertEquals(SettingOption.HeaderLine, SettingOption.HeaderStyle.anchor(AppSettings(chatHeaderLine = ChatHeaderLine.Folder), true))
         assertEquals(SettingOption.FollowRunning, SettingOption.LiveInterval.anchor(AppSettings(followRunningTools = false), true))
         assertEquals(SettingOption.Notifications, SettingOption.NotifyFinished.anchor(defaults, notificationsOn = false))
         // The width of the list beside the chat comes back by choosing it over the panel.

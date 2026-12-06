@@ -51,7 +51,7 @@ fun sharedModule(appInfo: AppInfo): Module = module {
         )
     }
     viewModel { VoiceInputViewModel(get(), get(), get()) }
-    viewModel { params -> WorktreePickerViewModel(get(), get(), params.get()) }
+    viewModel { params -> WorktreePickerViewModel(get(), get(), get(), params.get()) }
     viewModel { ProviderConnectionViewModel(get(), get(), get()) }
     viewModel { params -> SettingsViewModel(get(), get(), get(), get(), get(), params.getOrNull(), wifi = get()) }
     viewModel { UsageViewModel(get(), get()) }

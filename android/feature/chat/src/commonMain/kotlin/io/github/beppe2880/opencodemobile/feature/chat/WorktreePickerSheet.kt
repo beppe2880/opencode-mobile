@@ -200,7 +200,7 @@ internal fun WorktreePickerSheet(
                 }
             }
             val choices = state.choices
-            val matches = choices.matchingWorktrees(query)
+            val matches = choices.matchingWorktrees(query, state.branches)
             val current = state.currentWorktree
             if (state.inventory != null && matches.isEmpty()) {
                 val message = if (choices.isEmpty()) Res.string.chat_worktrees_empty else Res.string.chat_worktrees_no_matches
@@ -227,11 +227,13 @@ internal fun WorktreePickerSheet(
                         ) {
                             Column(Modifier.weight(1f)) {
                                 Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleSmall)
-                                val detail = when {
+                                val place = when {
                                     isCurrent -> stringResource(Res.string.chat_worktrees_current)
                                     directory == state.inventory?.root -> stringResource(Res.string.chat_worktrees_main)
                                     else -> directory
                                 }
+                                // The header shows the branch, so the row names it too.
+                                val detail = state.branches[directory]?.let { "$it · $place" } ?: place
                                 Text(
                                     detail,
                                     maxLines = 1,

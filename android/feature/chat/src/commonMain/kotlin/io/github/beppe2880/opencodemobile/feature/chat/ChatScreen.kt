@@ -424,6 +424,7 @@ internal fun ChatTopBar(
                     // Read layout positions only while open so streaming and IME movement don't invalidate the closed menu.
                     availableHeightPx = if (menuOpen) bottomAreaTop() - menuAnchorBottom else Float.NaN,
                     onDismiss = { menuOpen = false },
+                    onOpenWorktrees = onOpenWorktrees,
                 ) { event ->
                     when (event) {
                         is ChatEvent.SetMuted -> if (event.muted) choosingMute = true else onMenuEvent(event)
@@ -484,12 +485,13 @@ private fun VcsSubtitle(line: VcsLine, style: ChatHeaderStyle, opensWorktrees: B
     val part: @Composable (VcsPart) -> Unit = { VcsPartView(it, textStyle, color, iconSize) }
     val rest: @Composable () -> Unit = {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs)) {
-            if (opensWorktrees) Icon(Icons.Outlined.KeyboardArrowDown, null, Modifier.size(iconSize), tint = color)
             if (icons) {
                 Row(horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm)) { text.rest.forEach { part(it) } }
             } else {
                 part(VcsPart(null, text.rest.joinToString(SEPARATOR) { it.text }))
             }
+            // At the end, so it reads as belonging to the whole line rather than to the folder.
+            if (opensWorktrees) Icon(Icons.Outlined.KeyboardArrowDown, null, Modifier.size(iconSize), tint = color)
         }
     }
     val folder = text.folder
