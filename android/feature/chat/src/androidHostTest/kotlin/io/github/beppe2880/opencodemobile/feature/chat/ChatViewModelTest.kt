@@ -1513,7 +1513,11 @@ class ChatViewModelTest {
 
         vm.onEvent(ChatEvent.OpenHeaderChanges)
         advanceUntilIdle()
-        assertEquals(ChangesScope.Session, vm.state.value.changes?.scope)
+        // The server has no session diff outside a repository: the sheet lists the same files as the header.
+        val changes = vm.state.value.changes!!
+        assertEquals(ChangesScope.Session, changes.scope)
+        assertTrue(changes.fromTranscript)
+        assertEquals(listOf("a.kt" to 2, "b.kt" to 1), changes.files?.map { it.path to it.additions })
     }
 
     @Test

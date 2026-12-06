@@ -56,6 +56,7 @@ import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_changes_em
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_changes_error
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_changes_files
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_changes_folder
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_changes_from_transcript
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_changes_last_turn
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_changes_session
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_collapsed
@@ -113,6 +114,14 @@ internal fun ChangesSheet(state: ChatState, panel: ChangesPanel, onEvent: (ChatE
                             style = MaterialTheme.typography.bodySmall,
                             color = c.textMuted,
                         )
+                        if (panel.fromTranscript) {
+                            Text(
+                                stringResource(Res.string.chat_changes_from_transcript),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = c.textMuted,
+                                modifier = Modifier.testTag("chat_changes_from_transcript"),
+                            )
+                        }
                     }
                 }
             }

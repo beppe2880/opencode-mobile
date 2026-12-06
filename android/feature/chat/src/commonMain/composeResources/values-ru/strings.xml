@@ -95,6 +95,7 @@
     <string name="chat_changes_empty">Нет изменённых файлов</string>
     <string name="chat_changes_empty_session">Агент не изменил ни одного файла в этой сессии.</string>
     <string name="chat_changes_empty_turn">Агент не изменил ни одного файла в последнем ходе.</string>
+    <string name="chat_changes_from_transcript">Это не репозиторий Git: показаны правки, сделанные инструментами агента. Изменения, внесённые командами shell, не отображаются.</string>
     <string name="chat_changes_error">Не удалось загрузить изменения</string>
     <string name="chat_expanded">Развёрнуто</string>
     <string name="chat_collapsed">Свёрнуто</string>

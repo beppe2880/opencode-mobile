@@ -68,6 +68,7 @@
     <string name="chat_changes_empty">没有已更改的文件</string>
     <string name="chat_changes_empty_session">智能体在此会话中未编辑任何文件。</string>
     <string name="chat_changes_empty_turn">智能体在最近一轮中未编辑任何文件。</string>
+    <string name="chat_changes_from_transcript">不是 Git 仓库：以下是智能体工具所做的编辑。shell 命令所做的更改不会列出。</string>
     <string name="chat_changes_error">无法加载变更</string>
     <string name="chat_expanded">已展开</string>
     <string name="chat_collapsed">已折叠</string>

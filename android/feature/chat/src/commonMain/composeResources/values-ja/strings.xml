@@ -68,6 +68,7 @@
     <string name="chat_changes_empty">変更されたファイルはありません</string>
     <string name="chat_changes_empty_session">このセッションでエージェントはファイルを編集していません。</string>
     <string name="chat_changes_empty_turn">直近のターンでエージェントはファイルを編集していません。</string>
+    <string name="chat_changes_from_transcript">Gitリポジトリではありません。これはエージェントのツールによる編集です。シェルコマンドによる変更は表示されません。</string>
     <string name="chat_changes_error">変更を読み込めませんでした</string>
     <string name="chat_expanded">展開済み</string>
     <string name="chat_collapsed">折りたたみ済み</string>
