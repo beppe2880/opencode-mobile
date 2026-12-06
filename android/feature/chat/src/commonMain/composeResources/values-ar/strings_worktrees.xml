@@ -1,0 +1,26 @@
+<resources>
+    <string name="chat_worktrees_title">أشجار العمل</string>
+    <string name="chat_worktrees_hint">اختر شجرة عمل ثم انقل هذه المحادثة أو ابدأ محادثة جديدة.</string>
+    <string name="chat_worktrees_destination_hint">يحتفظ النقل بسجل المحادثة، لكن تغييرات Git المحلية تبقى في شجرة العمل الأصلية.</string>
+    <string name="chat_worktrees_move_chat">نقل هذه المحادثة إلى هنا</string>
+    <string name="chat_worktrees_new_chat">محادثة جديدة هنا</string>
+    <string name="chat_worktrees_move_queued">تم طلب النقل. إذا كانت المحادثة قيد التنفيذ، فستُنقل بعد انتهاء الدور الحالي.</string>
+    <string name="chat_worktrees_current">شجرة العمل الحالية</string>
+    <string name="chat_worktrees_main">نسخة العمل الرئيسية</string>
+    <string name="chat_worktrees_empty">لم يتم العثور على أشجار عمل.</string>
+    <string name="chat_worktrees_search">البحث في أشجار العمل</string>
+    <string name="chat_worktrees_no_matches">لا توجد أشجار عمل تطابق البحث.</string>
+    <string name="chat_worktrees_refresh">تحديث أشجار العمل</string>
+    <string name="chat_worktrees_create">إنشاء شجرة عمل</string>
+    <string name="chat_worktrees_name">اسم شجرة العمل</string>
+    <string name="chat_worktrees_remove">إزالة %1$s</string>
+    <string name="chat_worktrees_remove_confirm">إزالة</string>
+    <string name="chat_worktrees_remove_message">هل تريد إزالة نسخة العمل في %1$s؟ لن تُحذف محادثاتها.</string>
+    <string name="chat_worktrees_loading">جارٍ تحميل أشجار العمل…</string>
+    <string name="chat_worktrees_creating">جارٍ إنشاء شجرة العمل وإعداد المشروع…</string>
+    <string name="chat_worktrees_removing">جارٍ إزالة شجرة العمل…</string>
+    <string name="chat_worktrees_opening">جارٍ فتح محادثة جديدة…</string>
+    <string name="chat_worktrees_remove_blocked">رفض Git إزالة شجرة العمل دون فرض الإزالة. راجع التغييرات المحلية قبل إزالتها.</string>
+    <string name="chat_worktrees_force_remove">فرض الإزالة</string>
+    <string name="chat_worktrees_force_warning">ستُزال نسخة العمل في المسار:\n%1$s\n\nقد تفقد التغييرات التي لم تُثبّت والملفات غير المتتبعة نهائيًا. لن تُحذف المحادثات المحفوظة.\n\nاكتب «%2$s» للتأكيد.</string>
+</resources>

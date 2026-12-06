@@ -9,8 +9,10 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
@@ -25,12 +27,18 @@ fun OcBottomSheet(
     modifier: Modifier = Modifier,
     testTag: String? = null,
     skipPartiallyExpanded: Boolean = true,
+    dismissEnabled: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val c = OcTheme.colors
+    val canDismiss = rememberUpdatedState(dismissEnabled)
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = skipPartiallyExpanded),
+        sheetState = rememberModalBottomSheetState(
+            skipPartiallyExpanded = skipPartiallyExpanded,
+            confirmValueChange = { it != SheetValue.Hidden || canDismiss.value },
+        ),
+        sheetGesturesEnabled = dismissEnabled,
         modifier = (if (testTag != null) modifier.testTag(testTag) else modifier)
             .statusBarsPadding()
             .exposeTestTags(),

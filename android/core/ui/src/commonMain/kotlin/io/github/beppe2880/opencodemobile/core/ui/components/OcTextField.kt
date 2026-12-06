@@ -27,6 +27,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -233,6 +234,7 @@ fun OcSearchField(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
+    clearTestTag: String? = null,
 ) {
     val c = OcTheme.colors
     val text = rememberSyncedText(value)
@@ -253,6 +255,7 @@ fun OcSearchField(
                     icon = Icons.Outlined.Close,
                     contentDescription = stringResource(Res.string.oc_clear),
                     onClick = { onValueChange("") },
+                    modifier = clearTestTag?.let { Modifier.testTag(it) } ?: Modifier,
                     enabled = enabled,
                     tint = c.iconMuted,
                     iconSize = 18.dp,

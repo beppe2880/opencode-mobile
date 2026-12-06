@@ -104,7 +104,7 @@
     <string name="settings_header_style_icons_sub">在文件夹、分支和已更改文件数前显示图标</string>
     <string name="settings_header_style_short_sub">简短文字，例如“main · 4 个文件”</string>
     <string name="settings_header_style_full_sub">完整文字，例如“main · 已更改 4 个文件”</string>
-    <string name="settings_header_opens">点击标题栏将打开</string>
+    <string name="settings_header_opens">Diff 初始标签页</string>
     <string name="settings_header_opens_sub">面板优先显示哪些更改</string>
     <string name="settings_header_opens_folder">文件夹更改</string>
     <string name="settings_header_opens_session">会话更改</string>

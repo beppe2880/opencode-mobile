@@ -114,7 +114,7 @@ object SampleData {
     ) = Session(
         id = id,
         parentId = null,
-        projectId = "p",
+        projectId = projects.firstOrNull { it.directory == dir }?.id ?: "p",
         title = title,
         directory = dir,
         agent = agent,

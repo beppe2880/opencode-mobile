@@ -27,6 +27,7 @@ import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Difference
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.LinkOff
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.NotificationsOff
@@ -121,6 +122,7 @@ import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_vcs_edits_
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_vcs_files_edited
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_vcs_files_short
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_vcs_folder_description
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_worktrees_title
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import io.github.beppe2880.opencodemobile.core.ui.resources.Res as UiRes
@@ -149,6 +151,7 @@ internal fun ChatScreen(
     onShare: ((String) -> Unit)? = null,
     onExportImages: (suspend (List<PreviewImage>, ImageExportMode) -> Unit)? = null,
     externalOverlayOpen: Boolean = false,
+    onOpenWorktrees: (() -> Unit)? = null,
 ) {
     val c = OcTheme.colors
     val focus = LocalFocusManager.current
@@ -174,7 +177,7 @@ internal fun ChatScreen(
                     onBack = { onEvent(ChatEvent.Back) },
                     onContext = { contextOpen = true },
                     onChanges = { onEvent(ChatEvent.OpenChanges) },
-                    onHeaderChanges = { onEvent(ChatEvent.OpenHeaderChanges) },
+                    onOpenWorktrees = onOpenWorktrees,
                     onTerminal = { onEvent(ChatEvent.OpenTerminal) },
                     onMcps = { onEvent(ChatEvent.OpenMcps) },
                     onProviders = { onEvent(ChatEvent.OpenProviders) },
@@ -325,7 +328,6 @@ internal fun ChatTopBar(
     onBack: () -> Unit,
     onContext: () -> Unit,
     onChanges: () -> Unit,
-    onHeaderChanges: () -> Unit,
     onTerminal: () -> Unit,
     onMcps: () -> Unit,
     onProviders: () -> Unit = {},
@@ -334,6 +336,7 @@ internal fun ChatTopBar(
     onMenuEvent: (ChatEvent) -> Unit = {},
     applyStatusBarInset: Boolean = true,
     bottomAreaTop: () -> Float = { Float.NaN },
+    onOpenWorktrees: (() -> Unit)? = null,
 ) {
     val c = OcTheme.colors
     val editMode = LocalEditMode.current
@@ -342,7 +345,13 @@ internal fun ChatTopBar(
         // Blank until the session is known, then a placeholder until the server names it.
         title = state.title.ifBlank { if (state.directory.isEmpty()) " " else stringResource(Res.string.chat_untitled) },
         subtitle = state.directory.takeIf { it.isNotEmpty() },
-        subtitleContent = state.vcs?.let { line -> { VcsSubtitle(line, state.headerStyle, onHeaderChanges) } }
+        subtitleContent = state.vcs?.let { line ->
+            val worktrees = onOpenWorktrees?.takeUnless { line.agentEdits }
+            val subtitle: @Composable () -> Unit = {
+                VcsSubtitle(line, state.headerStyle, worktrees != null, worktrees ?: onChanges)
+            }
+            subtitle
+        }
             ?: editMode?.takeIf { it.active && state.directory.isNotEmpty() }?.let { mode ->
                 // The folder path alone, marked so its setting can bring the branch line back.
                 {
@@ -415,6 +424,7 @@ internal fun ChatTopBar(
                     // Read layout positions only while open so streaming and IME movement don't invalidate the closed menu.
                     availableHeightPx = if (menuOpen) bottomAreaTop() - menuAnchorBottom else Float.NaN,
                     onDismiss = { menuOpen = false },
+                    onOpenWorktrees = onOpenWorktrees,
                 ) { event ->
                     when (event) {
                         is ChatEvent.SetMuted -> if (event.muted) choosingMute = true else onMenuEvent(event)
@@ -437,11 +447,11 @@ internal fun ChatTopBar(
 }
 
 /**
- * "folder · branch · 3 files changed" under the title, in the [style] of the setting; opens the
- * changes sheet. On narrow screens the folder name shrinks first so the branch stays readable.
+ * "folder · branch · 3 files changed" under the title. In a repository the branch line opens
+ * the worktree picker. On narrow screens the folder name shrinks first.
  */
 @Composable
-private fun VcsSubtitle(line: VcsLine, style: ChatHeaderStyle, onClick: () -> Unit) {
+private fun VcsSubtitle(line: VcsLine, style: ChatHeaderStyle, opensWorktrees: Boolean, onClick: () -> Unit) {
     val n = line.files
     val detached = stringResource(Res.string.chat_vcs_detached)
     val strings = VcsStrings(
@@ -462,19 +472,26 @@ private fun VcsSubtitle(line: VcsLine, style: ChatHeaderStyle, onClick: () -> Un
     // Icons follow the text size, font scale included.
     val iconSize = with(LocalDensity.current) { textStyle.fontSize.toDp() }
     val icons = style == ChatHeaderStyle.Icons
-    // The 56dp top bar has no room for a 48dp target: the changes button is the full-size alternative.
     val modifier = Modifier
         .editable(SettingsPart.Header, LocalEditMode.current)
         .testTag("chat_vcs_line")
-        .clickable(onClickLabel = stringResource(Res.string.chat_changes_open), role = Role.Button, onClick = onClick)
+        .clickable(
+            onClickLabel = stringResource(if (opensWorktrees) Res.string.chat_worktrees_title else Res.string.chat_changes_open),
+            role = Role.Button,
+            onClick = onClick,
+        )
         // One sentence for screen readers instead of the icons and fragments.
         .clearAndSetSemantics { contentDescription = description }
     val part: @Composable (VcsPart) -> Unit = { VcsPartView(it, textStyle, color, iconSize) }
     val rest: @Composable () -> Unit = {
-        if (icons) {
-            Row(horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm)) { text.rest.forEach { part(it) } }
-        } else {
-            part(VcsPart(null, text.rest.joinToString(SEPARATOR) { it.text }))
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs)) {
+            if (icons) {
+                Row(horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm)) { text.rest.forEach { part(it) } }
+            } else {
+                part(VcsPart(null, text.rest.joinToString(SEPARATOR) { it.text }))
+            }
+            // At the end, so it reads as belonging to the whole line rather than to the folder.
+            if (opensWorktrees) Icon(Icons.Outlined.KeyboardArrowDown, null, Modifier.size(iconSize), tint = color)
         }
     }
     val folder = text.folder

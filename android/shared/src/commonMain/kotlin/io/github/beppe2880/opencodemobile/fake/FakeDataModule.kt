@@ -46,6 +46,7 @@ import io.github.beppe2880.opencodemobile.core.domain.PermissionDecision
 import io.github.beppe2880.opencodemobile.core.domain.PermissionRequest
 import io.github.beppe2880.opencodemobile.core.domain.PinnedSessionRepository
 import io.github.beppe2880.opencodemobile.core.domain.Project
+import io.github.beppe2880.opencodemobile.core.domain.ProjectWorktrees
 import io.github.beppe2880.opencodemobile.core.domain.PromptAttachment
 import io.github.beppe2880.opencodemobile.core.domain.PromptDelivery
 import io.github.beppe2880.opencodemobile.core.domain.QueuedPrompt
@@ -79,6 +80,7 @@ import io.github.beppe2880.opencodemobile.core.domain.VoiceRecorder
 import io.github.beppe2880.opencodemobile.core.domain.WhatsNewHistory
 import io.github.beppe2880.opencodemobile.core.domain.WhatsNewRepository
 import io.github.beppe2880.opencodemobile.core.domain.WifiNetworks
+import io.github.beppe2880.opencodemobile.core.domain.WorktreeRepository
 import io.github.beppe2880.opencodemobile.core.network.ConnectLinkParser
 import io.github.beppe2880.opencodemobile.core.ui.sample.SampleData
 import kotlinx.coroutines.CoroutineScope
@@ -126,6 +128,38 @@ val fakeDataModule = module {
     single { FakeEvents() }
     single<EventRepository> { get<FakeEvents>() }
     single<SessionRepository> { FakeSessions(get(), get()) }
+    single<WorktreeRepository> {
+        object : WorktreeRepository {
+            private val saved = mutableMapOf<String, List<String>>()
+
+            private fun root(projectId: String) = SampleData.projects.firstOrNull { it.id == projectId }?.directory
+                ?: SampleData.projects.first().directory
+
+            private fun directories(projectId: String) = saved.getOrPut(projectId) {
+                listOf("${root(projectId)}-worktrees/feature-ui")
+            }
+
+            override fun cached(projectId: String) = saved[projectId]?.let { ProjectWorktrees(root(projectId), it, vcs = "git") }
+
+            override suspend fun list(projectId: String) = Result.success(ProjectWorktrees(root(projectId), directories(projectId), vcs = "git"))
+
+            override fun branchChanged(directory: String, branch: String?) = Unit
+
+            override suspend fun refresh(projectId: String) = Result.success(Unit)
+
+            override suspend fun create(projectId: String, name: String): Result<String> {
+                delay(LATENCY)
+                val directory = "${root(projectId)}-worktrees/$name"
+                saved[projectId] = directories(projectId) + directory
+                return Result.success(directory)
+            }
+
+            override suspend fun remove(serverId: String, projectId: String, directory: String, force: Boolean): Result<Unit> {
+                saved[projectId] = directories(projectId) - directory
+                return Result.success(Unit)
+            }
+        }
+    }
     single<ChatRepository> { FakeChat(get(), get(), get(AppScope)) }
     single<CatalogRepository> { FakeCatalog() }
     single<SettingsRepository> { FakeSettings() }
@@ -213,7 +247,8 @@ val fakeDataModule = module {
     }
     single<VcsRepository> {
         object : VcsRepository {
-            override suspend fun branch(directory: String) = Result.success(VcsBranch("main", "main"))
+            override suspend fun branch(directory: String) =
+                Result.success(VcsBranch(if ("-worktrees/" in directory) directory.substringAfterLast('/') else "main", "main"))
             override suspend fun changedFiles(directory: String) = Result.success(FakeSamples.diffs(directory).map { it.path })
             override suspend fun workingChanges(directory: String) = Result.success(FakeSamples.diffs(directory))
         }
@@ -363,7 +398,9 @@ internal class FakeSessions(private val store: FakeStore, private val events: Fa
         delay(LATENCY)
         val now = nowMillis()
         val session = Session(
-            id = "ses_$now", parentId = null, projectId = "p", title = "New session",
+            id = "ses_$now", parentId = null,
+            projectId = SampleData.projects.firstOrNull { it.directory == directory.substringBefore("-worktrees/") }?.id ?: "p",
+            title = "New session",
             directory = directory, agent = agent ?: "build", model = model ?: SampleData.haiku,
             cost = 0.0, tokens = TokenUsage(), outcome = null, createdAt = now, updatedAt = now, archivedAt = null,
         )
@@ -376,6 +413,16 @@ internal class FakeSessions(private val store: FakeStore, private val events: Fa
         delay(LATENCY)
         store.sessions.value = store.sessions.value.map { if (it.id == sessionId) it.copy(title = title) else it }
         events.emit(ServerEvent.SessionChanged(sessionId))
+        return Result.success(Unit)
+    }
+
+    override suspend fun move(serverId: String, sessionId: String, directory: String): Result<Unit> {
+        val source = get(sessionId).getOrElse { return Result.failure(it) }
+        val project = SampleData.projects.firstOrNull { it.directory == directory.substringBefore("-worktrees/") }?.id ?: source.projectId
+        store.sessions.value = store.sessions.value.map {
+            if (it.id == sessionId) it.copy(directory = directory, projectId = project) else it
+        }
+        events.emit(ServerEvent.SessionChanged(sessionId, relocation = ServerEvent.SessionLocation(directory, project)))
         return Result.success(Unit)
     }
 

@@ -229,7 +229,7 @@ val SettingOption.group: OptionGroup get() = area.groups.first { this in it.opti
  */
 val SettingOption.parent: SettingOption?
     get() = requires ?: when (this) {
-        SettingOption.HeaderStyle, SettingOption.HeaderOpens -> SettingOption.HeaderLine
+        SettingOption.HeaderStyle -> SettingOption.HeaderLine
         else -> null
     }
 

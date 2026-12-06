@@ -12,11 +12,20 @@ sealed interface ServerEvent {
     /** The project in [directory] switched to [branch] (null: detached HEAD). */
     data class BranchChanged(val directory: String?, val branch: String?) : ServerEvent
 
+    /** A worktree of [projectId] was created, removed or found by a refresh. */
+    data class WorktreesChanged(val projectId: String) : ServerEvent
+
     sealed interface SessionScoped : ServerEvent {
         val sessionId: String
     }
 
-    data class SessionChanged(override val sessionId: String, val deleted: Boolean = false) : SessionScoped
+    data class SessionChanged(
+        override val sessionId: String,
+        val deleted: Boolean = false,
+        val relocation: SessionLocation? = null,
+    ) : SessionScoped
+
+    data class SessionLocation(val directory: String, val projectId: String)
 
     /** A client reported the idle transition [idleAt] as viewed; the server stores it as `time.viewed`. */
     data class Viewed(override val sessionId: String, val idleAt: Long) : SessionScoped

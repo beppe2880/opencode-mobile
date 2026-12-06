@@ -103,6 +103,17 @@ async function generate() {
     const path = join(PACKAGE.replaceAll(".", "/"), dir)
     await cp(join(client, "src/commonMain/kotlin", path), join(target, path), { recursive: true })
   }
+  // The Ktor generator drops every DELETE body, even when the operation declares
+  // a required JSON body (notably DELETE /api/worktree). Keep bodyless DELETEs unchanged.
+  const apiClient = join(target, PACKAGE.replaceAll(".", "/"), "infrastructure", "ApiClient.kt")
+  const apiClientSource = await Bun.file(apiClient).text()
+  const bodyGuard = "if (requestConfig.method in listOf(RequestMethod.PUT, RequestMethod.POST, RequestMethod.PATCH)) {"
+  if (!apiClientSource.includes(bodyGuard)) throw new Error("Review the Ktor DELETE-body workaround after updating the generator")
+  await Bun.write(apiClient, apiClientSource.replace(bodyGuard, [
+    "if (requestConfig.method in listOf(RequestMethod.PUT, RequestMethod.POST, RequestMethod.PATCH) ||",
+    "                (requestConfig.method == RequestMethod.DELETE && body != null && body !== io.ktor.client.utils.EmptyContent)",
+    "            ) {",
+  ].join("\n")))
   // jvm-retrofit2 models rely on the implicit `kotlin.jvm` import, which common code lacks.
   for (const file of await listFiles(target)) {
     const path = join(target, file)

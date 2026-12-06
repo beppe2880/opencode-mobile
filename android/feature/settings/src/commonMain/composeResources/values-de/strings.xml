@@ -104,7 +104,7 @@
     <string name="settings_header_style_icons_sub">Symbole vor Ordner, Branch und Anzahl geänderter Dateien</string>
     <string name="settings_header_style_short_sub">Kurze Wörter, zum Beispiel „main · 4 Dateien“</string>
     <string name="settings_header_style_full_sub">Volle Wörter, zum Beispiel „main · 4 Dateien geändert“</string>
-    <string name="settings_header_opens">Tippen auf die Kopfzeile öffnet</string>
+    <string name="settings_header_opens">Anfängliche Diff-Registerkarte</string>
     <string name="settings_header_opens_sub">Welche Änderungen das Blatt zuerst zeigt</string>
     <string name="settings_header_opens_folder">Änderungen im Ordner</string>
     <string name="settings_header_opens_session">Änderungen der Sitzung</string>

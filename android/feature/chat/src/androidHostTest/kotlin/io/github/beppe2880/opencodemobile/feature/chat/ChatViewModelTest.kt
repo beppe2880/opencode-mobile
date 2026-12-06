@@ -1436,7 +1436,7 @@ class ChatViewModelTest {
     }
 
     @Test
-    fun `tapping the header line opens the folder changes, which match its count`() = runTest(main.testDispatcher) {
+    fun `Diff initially opens the folder changes which match the header count`() = runTest(main.testDispatcher) {
         val vm = vm()
         advanceUntilIdle()
         val diffs = listOf(
@@ -1445,7 +1445,7 @@ class ChatViewModelTest {
             FileDiff("c.kt", "deleted", 0, 3, ""),
         )
         vcs.diffs = diffs
-        vm.onEvent(ChatEvent.OpenHeaderChanges)
+        vm.onEvent(ChatEvent.OpenChanges)
         advanceUntilIdle()
         assertEquals(ChangesPanel(ChangesScope.Folder, diffs, loading = false), vm.state.value.changes)
         assertEquals(listOf("/repo"), vcs.diffRequests)
@@ -1466,11 +1466,11 @@ class ChatViewModelTest {
     }
 
     @Test
-    fun `the header line can open the session changes instead`() = runTest(main.testDispatcher) {
+    fun `Diff uses the saved session scope instead of folder changes`() = runTest(main.testDispatcher) {
         settings.settings.value = AppSettings(headerOpens = ChangesScope.Session)
         val vm = vm()
         advanceUntilIdle()
-        vm.onEvent(ChatEvent.OpenHeaderChanges)
+        vm.onEvent(ChatEvent.OpenChanges)
         advanceUntilIdle()
         assertEquals(ChangesScope.Session, vm.state.value.changes?.scope)
         assertTrue(vcs.diffRequests.isEmpty())
@@ -1511,7 +1511,7 @@ class ChatViewModelTest {
         assertEquals(VcsLine("repo", null, 2, agentEdits = true), vm.state.value.vcs)
         assertEquals(0, vcs.statusRequests)
 
-        vm.onEvent(ChatEvent.OpenHeaderChanges)
+        vm.onEvent(ChatEvent.OpenChanges)
         advanceUntilIdle()
         // The server has no session diff outside a repository: the sheet lists the same files as the header.
         val changes = vm.state.value.changes!!
@@ -1549,6 +1549,7 @@ class ChatViewModelTest {
         vm.onEvent(ChatEvent.OpenChanges)
         advanceUntilIdle()
         assertTrue(vm.state.value.folderChanges)
+        assertEquals(ChangesScope.Folder, vm.state.value.changes?.scope)
         assertNull(vm.state.value.vcs)
         assertEquals(0, vcs.statusRequests)
     }
@@ -1787,6 +1788,7 @@ class ChatViewModelTest {
 
     @Test
     fun `the changes sheet loads the whole session first, then the chosen range`() = runTest(main.testDispatcher) {
+        settings.settings.value = AppSettings(headerOpens = ChangesScope.Session)
         val edit = FileDiff("src/a.kt", "modified", 1, 1, "@@ -1 +1 @@\n-a\n+b")
         chat.changesByScope[ChangesScope.Session] = Result.success(listOf(edit))
         chat.changesByScope[ChangesScope.LastTurn] = Result.failure(OpenCodeError.Unreachable("offline"))
@@ -3951,9 +3953,36 @@ class ChatViewModelTest {
         advanceUntilIdle()
         assertFalse(vm.state.value.archiveSupported)
     }
+
+    @Test
+    fun `a queued move keeps the chat and switches directory only after confirmation`() = runTest(main.testDispatcher) {
+        val sessions = FakeSessions(model).apply { activeIds = setOf("s1") }
+        val vm = vm(sessions)
+        advanceUntilIdle()
+        val transcript = vm.state.value.items
+        vm.onEvent(ChatEvent.DraftChanged("Keep this draft"))
+
+        vm.onEvent(ChatEvent.MoveWorktree("/tree/feature"))
+        vm.onEvent(ChatEvent.MoveWorktree("/tree/duplicate"))
+        advanceUntilIdle()
+        assertEquals(listOf("s1" to "/tree/feature"), sessions.moves)
+        assertEquals("/repo", vm.state.value.directory)
+        assertEquals("/tree/feature", vm.state.value.movingToWorktree)
+        assertTrue(sessions.creates.isEmpty())
+
+        sessions.sessionInfo = sessions.sessionInfo.copy(directory = "/tree/feature")
+        events.flow.emit(ServerEvent.SessionChanged("s1", relocation = ServerEvent.SessionLocation("/tree/feature", "p")))
+        advanceUntilIdle()
+        assertEquals("s1", vm.state.value.sessionId)
+        assertEquals("/tree/feature", vm.state.value.directory)
+        assertEquals("/tree/feature", vcs.branchRequests.last())
+        assertNull(vm.state.value.movingToWorktree)
+        assertEquals(transcript, vm.state.value.items)
+        assertEquals("Keep this draft", vm.state.value.draft)
+    }
 }
 
-private class FakeSessions(
+internal class FakeSessions(
     private val model: ModelRef,
     private val others: List<Session> = emptyList(),
     private val order: List<String> = emptyList(),
@@ -3983,6 +4012,11 @@ private class FakeSessions(
         creates += Triple(directory, agent, model)
         createGate?.await()
         return createResult
+    }
+    val moves = mutableListOf<Pair<String, String>>()
+    override suspend fun move(serverId: String, sessionId: String, directory: String): Result<Unit> {
+        moves += sessionId to directory
+        return Result.success(Unit)
     }
     val renames = mutableListOf<Pair<String, String>>()
     var renameResult: Result<Unit> = Result.success(Unit)

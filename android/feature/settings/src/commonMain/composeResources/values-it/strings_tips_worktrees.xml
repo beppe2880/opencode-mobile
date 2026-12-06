@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_l_worktrees_title">Worktree dalla chat</string>
+    <string name="tips_l_worktrees_body">Tocca il ramo per scegliere o creare un worktree, poi sposta la chat corrente o avviane una nuova. L’icona Diff mostra ancora le modifiche.</string>
+    <string name="tips_l_worktrees_demo">Un tocco su main mostra i worktree. La stessa chat si sposta su feature-ui.</string>
+</resources>

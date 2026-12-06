@@ -104,7 +104,7 @@
     <string name="settings_header_style_icons_sub">Icone prima della cartella, del branch e del numero di file modificati</string>
     <string name="settings_header_style_short_sub">Parole brevi, ad esempio “main · 4 file”</string>
     <string name="settings_header_style_full_sub">Parole complete, ad esempio “main · 4 file modificati”</string>
-    <string name="settings_header_opens">Toccando la riga di intestazione si apre</string>
+    <string name="settings_header_opens">Scheda iniziale di Diff</string>
     <string name="settings_header_opens_sub">Quali modifiche mostra per prima la scheda</string>
     <string name="settings_header_opens_folder">Modifiche della cartella</string>
     <string name="settings_header_opens_session">Modifiche della sessione</string>

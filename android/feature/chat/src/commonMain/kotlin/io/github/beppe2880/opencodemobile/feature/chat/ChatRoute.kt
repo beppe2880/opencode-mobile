@@ -6,6 +6,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -82,6 +83,24 @@ fun ChatRoute(
     val scope = rememberCoroutineScope()
     val focusManager = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
+    val worktreePicker: WorktreePickerViewModel =
+        koinViewModel(key = "worktrees-${viewModel.serverId}-$sessionId") { parametersOf(viewModel.serverId) }
+    val worktreeState by worktreePicker.state.collectAsStateWithLifecycle()
+    CollectEffect(worktreePicker.effect) { effect ->
+        when (effect) {
+            is WorktreePickerEffect.OpenSession -> onOpenSession(effect.sessionId)
+            is WorktreePickerEffect.MoveSession -> viewModel.onEvent(ChatEvent.MoveWorktree(effect.directory))
+        }
+    }
+    // Read ahead while the chat shows, so the picker opens with its list.
+    LaunchedEffect(state.projectId, state.directory) {
+        if (state.projectId.isNotBlank() && state.directory.isNotBlank()) {
+            worktreePicker.onEvent(WorktreePickerEvent.Prefetch(state.projectId, state.directory))
+        }
+    }
+    if (worktreeState.open) {
+        WorktreePickerSheet(worktreeState, worktreePicker::onEvent, movePending = state.movingToWorktree != null)
+    }
     // The running archive-undo snackbar, so a new one replaces only its own predecessor.
     var archiveUndoJob by remember { mutableStateOf<Job?>(null) }
     val export = rememberTranscriptExport(
@@ -240,7 +259,20 @@ fun ChatRoute(
     }
 
     ChatScreen(
-        externalOverlayOpen = providersOpen,
+        externalOverlayOpen = providersOpen || worktreeState.open,
+        // Worktrees exist only in a repository: known from the branch line or the read-ahead project.
+        onOpenWorktrees = if (
+            state.projectId.isNotBlank() &&
+            (state.folderChanges || (worktreeState.projectId == state.projectId && worktreeState.inventory?.vcs != null))
+        ) {
+            {
+                focusManager.clearFocus()
+                keyboard?.hide()
+                worktreePicker.onEvent(WorktreePickerEvent.Open(state.projectId, state.directory))
+            }
+        } else {
+            null
+        },
         state = state,
         onEvent = viewModel::onEvent,
         onExportImages = imageExport,

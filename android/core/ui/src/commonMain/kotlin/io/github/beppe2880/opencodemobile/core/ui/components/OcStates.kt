@@ -158,11 +158,15 @@ fun OcTextInputDialog(
     testTagPrefix: String,
     label: String? = null,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    message: String? = null,
+    destructive: Boolean = false,
+    trimInput: Boolean = true,
     isValid: (String) -> Boolean = { it.isNotBlank() },
 ) {
     val c = OcTheme.colors
     val value = androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(initialValue) }
-    val valid = isValid(value.value.trim())
+    val input = if (trimInput) value.value.trim() else value.value
+    val valid = isValid(input)
     AlertDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.exposeTestTags().testTag("${testTagPrefix}_dialog"),
@@ -171,20 +175,37 @@ fun OcTextInputDialog(
         shape = RoundedCornerShape(OcRadius.xl),
         title = { Text(title, style = MaterialTheme.typography.titleMedium) },
         text = {
-            OcTextField(
-                value = value.value,
-                onValueChange = { value.value = it },
-                label = label,
-                keyboardOptions = keyboardOptions,
-                modifier = Modifier.testTag("${testTagPrefix}_field"),
-            )
+            Column(Modifier.heightIn(max = 320.dp).verticalScroll(rememberScrollState())) {
+                if (message != null) {
+                    Text(
+                        message,
+                        color = c.textMuted,
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(bottom = OcSpacing.md),
+                    )
+                }
+                OcTextField(
+                    value = value.value,
+                    onValueChange = { value.value = it },
+                    label = label,
+                    keyboardOptions = keyboardOptions,
+                    modifier = Modifier.testTag("${testTagPrefix}_field"),
+                )
+            }
         },
         confirmButton = {
             TextButton(
-                onClick = { onConfirm(value.value.trim()) },
+                onClick = { onConfirm(input) },
                 enabled = valid,
                 modifier = Modifier.testTag("${testTagPrefix}_confirm_button"),
-            ) { Text(confirmLabel, color = if (valid) c.textAccent else c.textFaint) }
+            ) {
+                val color = when {
+                    !valid -> c.textFaint
+                    destructive -> c.danger.fg
+                    else -> c.textAccent
+                }
+                Text(confirmLabel, color = color)
+            }
         },
         dismissButton = {
             TextButton(onClick = onDismiss, modifier = Modifier.testTag("${testTagPrefix}_cancel_button")) {

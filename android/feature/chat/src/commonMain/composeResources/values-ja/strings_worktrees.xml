@@ -1,0 +1,26 @@
+<resources>
+    <string name="chat_worktrees_title">ワークツリー</string>
+    <string name="chat_worktrees_hint">ワークツリーを選び、このチャットを移動するか、新しいチャットを開始します。</string>
+    <string name="chat_worktrees_destination_hint">チャットの履歴は保持されますが、ローカルの Git の変更は元のワークツリーに残ります。</string>
+    <string name="chat_worktrees_move_chat">このチャットをここに移動</string>
+    <string name="chat_worktrees_new_chat">ここで新規チャット</string>
+    <string name="chat_worktrees_move_queued">移動をリクエストしました。実行中の場合はターンの終了後に移動します。</string>
+    <string name="chat_worktrees_current">現在のワークツリー</string>
+    <string name="chat_worktrees_main">メインの作業コピー</string>
+    <string name="chat_worktrees_empty">ワークツリーが見つかりませんでした。</string>
+    <string name="chat_worktrees_search">ワークツリーを検索</string>
+    <string name="chat_worktrees_no_matches">検索に一致するワークツリーはありません。</string>
+    <string name="chat_worktrees_refresh">ワークツリーを更新</string>
+    <string name="chat_worktrees_create">ワークツリーを作成</string>
+    <string name="chat_worktrees_name">ワークツリー名</string>
+    <string name="chat_worktrees_remove">%1$s を削除</string>
+    <string name="chat_worktrees_remove_confirm">削除</string>
+    <string name="chat_worktrees_remove_message">%1$s の作業コピーを削除しますか？チャットは削除されません。</string>
+    <string name="chat_worktrees_loading">ワークツリーを読み込み中…</string>
+    <string name="chat_worktrees_creating">ワークツリーを作成し、プロジェクトを設定中…</string>
+    <string name="chat_worktrees_removing">ワークツリーを削除中…</string>
+    <string name="chat_worktrees_opening">新しいチャットを開いています…</string>
+    <string name="chat_worktrees_remove_blocked">Git は強制削除なしではこのワークツリーを削除できません。削除前にローカルの変更を確認してください。</string>
+    <string name="chat_worktrees_force_remove">強制削除</string>
+    <string name="chat_worktrees_force_warning">次の作業コピーを削除します：\n%1$s\n\n未コミットの変更や未追跡のファイルは完全に失われる可能性があります。保存済みのチャットは削除されません。\n\n確認するには「%2$s」と入力してください。</string>
+</resources>

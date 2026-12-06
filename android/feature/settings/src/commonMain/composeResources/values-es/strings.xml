@@ -104,7 +104,7 @@
     <string name="settings_header_style_icons_sub">Iconos antes de la carpeta, la rama y el número de archivos modificados</string>
     <string name="settings_header_style_short_sub">Palabras cortas, por ejemplo “main · 4 archivos”</string>
     <string name="settings_header_style_full_sub">Palabras completas, por ejemplo “main · 4 archivos modificados”</string>
-    <string name="settings_header_opens">Al tocar la línea de encabezado se abre</string>
+    <string name="settings_header_opens">Pestaña inicial de Diff</string>
     <string name="settings_header_opens_sub">Qué cambios muestra primero la hoja</string>
     <string name="settings_header_opens_folder">Cambios de la carpeta</string>
     <string name="settings_header_opens_session">Cambios de la sesión</string>
