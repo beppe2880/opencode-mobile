@@ -97,20 +97,20 @@ internal class RemoteChatRepository(
     /**
      * Brings the newest part of the cached transcript up to date and returns the cached
      * transcript. Entries up to the newest settled one (all older than any running step) no
-     * longer change, so only messages after that anchor are fetched, newest first, until it
-     * shows up. Without a usable cache, or when the anchor is not found within [maxMessages],
-     * the cache restarts from the newest page and [olderMessages] fills in the history.
+     * longer change, so only newer messages are fetched, newest first, until a settled entry
+     * shows up: the newest one, or an older one when a revert removed those after it. Without
+     * a usable cache, or when no settled entry is found within [maxMessages], the cache
+     * restarts from the newest page and [olderMessages] fills in the history.
      */
     override suspend fun messages(sessionId: String): Result<List<Message>> = resultOf {
         val serverId = clients.activeProfile().id
         syncLock.withLock {
             val stored = cache.read(serverId, sessionId)
             val settled = stored.entries.decodeOrNull().orEmpty().takeWhile { MessageCodec.isSettled(it.info) }
-            val anchor = settled.lastOrNull()?.id
-            val fetched = fetchNewer(sessionId, anchor)
+            val fetched = fetchNewer(sessionId, settled.mapTo(HashSet()) { it.id })
             val newer = fetched.newestFirst.asReversed()
-            val kept = if (fetched.reachedAnchor) settled else emptyList()
-            val olderCursor = if (fetched.reachedAnchor) stored.olderCursor else fetched.olderCursor
+            val kept = fetched.anchor?.let { anchor -> settled.take(settled.indexOfFirst { it.id == anchor } + 1) }.orEmpty()
+            val olderCursor = if (fetched.anchor != null) stored.olderCursor else fetched.olderCursor
             val max = maxOf(maxMessages, newer.size)
             cache.write(serverId, sessionId, kept.lastOrNull()?.id, newer.toEntries(), olderCursor, max)
             media.settle()
@@ -241,14 +241,17 @@ internal class RemoteChatRepository(
 
     private class Stored(val id: String, val json: String, val info: SessionMessageInfo)
 
-    /** [olderCursor] continues before [newestFirst] when the anchor was not reached. */
-    private class Fetched(val newestFirst: List<Stored>, val reachedAnchor: Boolean, val olderCursor: String? = null)
+    /**
+     * [anchor] is the newest cached message found again, null when none was; [olderCursor]
+     * then continues before [newestFirst].
+     */
+    private class Fetched(val newestFirst: List<Stored>, val anchor: String?, val olderCursor: String? = null)
 
     /**
-     * Pages newest-first (the server default). Without [anchor] only the newest page is read;
-     * otherwise paging continues until the anchor or the history cap.
+     * Pages newest-first (the server default). Without [known] messages only the newest page is
+     * read; otherwise paging continues until one of them or the history cap.
      */
-    private suspend fun fetchNewer(sessionId: String, anchor: String?): Fetched {
+    private suspend fun fetchNewer(sessionId: String, known: Set<String>): Fetched {
         val newestFirst = mutableListOf<Stored>()
         var cursor: String? = null
         var pageSize = NEWEST_PAGE_SIZE
@@ -257,14 +260,14 @@ internal class RemoteChatRepository(
             val page = page(sessionId, pageSize, cursor)
             for (info in page.data) {
                 val stored = info.toStored()
-                if (stored.id == anchor) return Fetched(newestFirst, reachedAnchor = true)
+                if (stored.id in known) return Fetched(newestFirst, anchor = stored.id)
                 newestFirst += stored
             }
             cursor = page.cursor.next
             more = page.data.receivedCount == pageSize && cursor != null
             pageSize = PAGE_SIZE
-        } while (anchor != null && more && newestFirst.size < maxMessages)
-        return Fetched(newestFirst, reachedAnchor = false, olderCursor = cursor.takeIf { more })
+        } while (known.isNotEmpty() && more && newestFirst.size < maxMessages)
+        return Fetched(newestFirst, anchor = null, olderCursor = cursor.takeIf { more })
     }
 
     /** A message page, newest first unless [order] says otherwise, its images moved to [media]. */

@@ -583,6 +583,24 @@ class RemoteRepositoriesTest {
     }
 
     @Test
+    fun `after a revert paging stops at an older cached message`() = runBlocking {
+        val cache = InMemoryMessageCache()
+        val chat = RemoteChatRepository(graph.clients, cache, testMediaCache())
+        cache.sessions["s1" to "ses_1"] = CachedTranscript((1..60).map { CachedEntry("msg_$it", userMessage(it)) }, olderCursor = "c0")
+        // msg_59 and msg_60 were reverted and a new prompt sent: the newest page is full and its
+        // next page would walk the whole history again.
+        server.enqueue(page(*(listOf(61) + (58 downTo 10)).map(::userMessage).toTypedArray(), next = "c1"))
+        server.enqueue(page(*(9 downTo 1).map(::userMessage).toTypedArray()))
+
+        val synced = chat.messages("ses_1").getOrThrow()
+
+        assertEquals(((1..58) + 61).map { "msg_$it" }, synced.map { it.id })
+        assertEquals(1, server.requestCount)
+        assertEquals(synced, chat.cachedMessages("ses_1"))
+        assertEquals("c0", cache.sessions["s1" to "ses_1"]?.olderCursor)
+    }
+
+    @Test
     fun `removing a server forgets its cached transcripts`() = runBlocking {
         val cache = InMemoryMessageCache()
         cache.sessions["s1" to "ses_1"] = CachedTranscript(listOf(CachedEntry("msg_1", userMessage(1))))
