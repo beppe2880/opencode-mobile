@@ -2261,6 +2261,10 @@ class ChatViewModel(
         if (currentState.hideKeyboardAfterSend && currentState.draft.isEmpty()) sendEffect(ChatEffect.HideKeyboard)
     }
 
+    /** Whether [directory] is a repository, asking only when the header has not found out yet. */
+    private suspend fun isRepository(directory: String): Boolean =
+        inRepository ?: (vcs.branch(directory).getOrNull() != null)
+
     /** Loads [scope] into the changes sheet; files of the same scope stay shown while it reloads. */
     private fun loadChanges(scope: ChangesScope) {
         changesJob?.cancel()
@@ -2281,11 +2285,21 @@ class ChatViewModel(
             } else {
                 chat.changes(sessionId, scope)
             }
+            // The server computes session diffs only inside a repository: elsewhere the edits
+            // recorded by the agent's tools are what is known.
+            val fromTranscript = scope != ChangesScope.Folder && result.getOrNull()?.isEmpty() == true &&
+                transcriptChanges(visibleMessages(), lastTurn = scope == ChangesScope.LastTurn).isNotEmpty() &&
+                !isRepository(directory)
+            val files = if (fromTranscript) {
+                Result.success(transcriptChanges(visibleMessages(), lastTurn = scope == ChangesScope.LastTurn))
+            } else {
+                result
+            }
             updateState { s ->
                 val panel = s.changes ?: return@updateState s
                 s.copy(
-                    changes = result.fold(
-                        onSuccess = { panel.copy(files = it, loading = false, error = null) },
+                    changes = files.fold(
+                        onSuccess = { panel.copy(files = it, loading = false, error = null, fromTranscript = fromTranscript) },
                         onFailure = { panel.copy(loading = false, error = it.toUiText()) },
                     ),
                 )

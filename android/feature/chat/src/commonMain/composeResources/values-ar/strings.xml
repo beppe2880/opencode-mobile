@@ -113,6 +113,7 @@
     <string name="chat_changes_empty">لا توجد ملفات معدّلة</string>
     <string name="chat_changes_empty_session">لم يُعدِّل الوكيل أي ملف في هذه الجلسة.</string>
     <string name="chat_changes_empty_turn">لم يُعدِّل الوكيل أي ملف في الدورة الأخيرة.</string>
+    <string name="chat_changes_from_transcript">ليس مستودع Git: هذه التعديلات التي أجرتها أدوات الوكيل. التغييرات التي تُجريها أوامر الشل لا تظهر في القائمة.</string>
     <string name="chat_changes_error">تعذّر تحميل التغييرات</string>
     <string name="chat_expanded">مُوسَّع</string>
     <string name="chat_collapsed">مطوي</string>

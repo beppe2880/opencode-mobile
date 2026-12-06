@@ -77,6 +77,7 @@
     <string name="chat_changes_empty">Aucun fichier modifié</string>
     <string name="chat_changes_empty_session">L'agent n'a modifié aucun fichier dans cette session.</string>
     <string name="chat_changes_empty_turn">L'agent n'a modifié aucun fichier au cours du dernier tour.</string>
+    <string name="chat_changes_from_transcript">Ce n'est pas un dépôt Git : il s'agit des modifications effectuées par les outils de l'agent. Les modifications faites par les commandes shell ne sont pas listées.</string>
     <string name="chat_changes_error">Impossible de charger les modifications</string>
     <string name="chat_expanded">Développé</string>
     <string name="chat_collapsed">Réduit</string>

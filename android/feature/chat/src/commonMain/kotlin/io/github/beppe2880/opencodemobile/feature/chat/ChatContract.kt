@@ -348,6 +348,8 @@ data class ChangesPanel(
     val files: List<FileDiff>? = null,
     val loading: Boolean = true,
     val error: UiText? = null,
+    /** Outside a repository: the files the agent's tools edited, read from the transcript. */
+    val fromTranscript: Boolean = false,
 )
 
 /**
