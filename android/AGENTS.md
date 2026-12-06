@@ -37,7 +37,7 @@ repository boundaries.
 | `:feature:settings` | Servers, theme, display preferences, about |
 | `:feature:terminal` | Server shell over the PTY WebSocket (xterm.js from `composeResources/files/terminal` in a WebView on Android, a WKWebView on iOS), configurable key bar |
 | `:feature:files` | Read-only file viewer (`/api/fs/read`): highlighted text with line numbers, images |
-| `:core:ui` | `OcTheme` tokens, typography (Inter, IBM Plex Mono), `Oc*` components, Markdown |
+| `:core:ui` | `OcTheme` tokens, typography (Inter, IBM Plex Mono), `Oc*` components, Markdown (Mermaid fences drawn by mermaid.js from `composeResources/files/mermaid` in one offscreen web view) |
 | `:core:mvi` | `BaseViewModel`, `CollectEffect`, `OptimisticState` |
 | `:core:domain` | UI-facing models, repository interfaces, `TranscriptReducer` |
 | `:core:data` | Repository implementations, server store (EncryptedSharedPreferences / iOS Keychain), Room cache, shared event stream, `dataModule` + `platformDataModule` |

@@ -82,4 +82,11 @@
     <string name="oc_share_nothing">没有可共享的内容：OpenCode 支持文本、链接和图片</string>
     <string name="oc_shared_truncated">文本过长，已被截短</string>
     <string name="oc_models_done">完成</string>
+    <string name="oc_mermaid_title">Mermaid 图表</string>
+    <string name="oc_mermaid_diagram">图表</string>
+    <string name="oc_mermaid_code">代码</string>
+    <string name="oc_mermaid_rendering">正在生成图表</string>
+    <string name="oc_mermaid_failed">无法绘制此图表</string>
+    <string name="oc_mermaid_description">Mermaid 图表：%1$s</string>
+    <string name="oc_mermaid_open">全屏打开</string>
 </resources>

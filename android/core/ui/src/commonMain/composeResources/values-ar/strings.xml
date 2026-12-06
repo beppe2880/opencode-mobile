@@ -92,4 +92,11 @@
     <string name="oc_share_nothing">لا يوجد ما يمكن مشاركته: يقبل OpenCode النصوص والروابط والصور</string>
     <string name="oc_shared_truncated">كان النص طويلًا جدًا فاختُصر</string>
     <string name="oc_models_done">تم</string>
+    <string name="oc_mermaid_title">مخطط Mermaid</string>
+    <string name="oc_mermaid_diagram">المخطط</string>
+    <string name="oc_mermaid_code">الشيفرة</string>
+    <string name="oc_mermaid_rendering">جارٍ إنشاء المخطط</string>
+    <string name="oc_mermaid_failed">تعذّر رسم هذا المخطط</string>
+    <string name="oc_mermaid_description">مخطط Mermaid: %1$s</string>
+    <string name="oc_mermaid_open">فتح بملء الشاشة</string>
 </resources>

@@ -91,6 +91,7 @@ Screenshots and recordings may show earlier versions of the app.
 - **Answer from your phone:** approve or reject permission requests and respond to the agent's questions.
 - **Choose how the agent works:** switch agent, model and reasoning level per session, with recent models first.
 - **Voice input:** dictate with your phone's speech recognition or a configured cloud transcription provider.
+- **Rich answers:** typeset math and Mermaid diagrams, drawn offline in your theme's colors.
 
 ### Review and work
 

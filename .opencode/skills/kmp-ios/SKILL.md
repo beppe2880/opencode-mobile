@@ -59,6 +59,7 @@ Compose UI returned by `MainViewController()` in
 | Clipboard | `UIPasteboard` (iOS asks before the app pastes) |
 | QR, dictation, picker | AVFoundation, Speech + AVAudioEngine, PHPicker / document picker |
 | Terminal | xterm.js page from Compose resources in a `WKWebView` (`UIKitView`, non-cooperative touches); bridge over `WKScriptMessageHandler`, font injected as a user script |
+| Mermaid diagrams | mermaid.js page from Compose resources (`core/ui/.../files/mermaid`) in one offscreen `WKWebView`, rendered to PNG and drawn as an image; created at the first diagram, closed when idle |
 | Links | `opencodemobile://session/<id>`, `opencodemobile://new-session` (`AppLinks.kt`, `.onOpenURL` in `iOSApp.swift`) |
 | Home screen widget | WidgetKit extension `iosApp/SessionsWidget` (SwiftUI); the app writes a JSON snapshot to the App Group (`WidgetSnapshots.kt`) and calls `WidgetCenter.reloadAllTimelines` |
 | Notifications | not supported; settings section hidden |
