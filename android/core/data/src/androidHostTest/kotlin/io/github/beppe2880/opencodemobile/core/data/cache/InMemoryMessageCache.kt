@@ -13,19 +13,28 @@ internal class InMemoryMessageCache : MessageCache {
         newer: List<CachedEntry>,
         olderCursor: String?,
         max: Int,
+        updatedAt: Double?,
     ) {
         val current = read(serverId, sessionId).entries
         val kept = keepThrough?.let { id -> current.indexOfFirst { it.id == id }.takeIf { it >= 0 } }
             ?.let { current.take(it + 1) }
             .orEmpty()
         val all = kept + newer
-        sessions[serverId to sessionId] = CachedTranscript(all.takeLast(max), olderCursor.takeIf { all.size <= max })
+        sessions[serverId to sessionId] = CachedTranscript(
+            entries = all.takeLast(max),
+            olderCursor = olderCursor.takeIf { all.size <= max },
+            updatedAt = updatedAt,
+        )
     }
 
     override suspend fun prepend(serverId: String, sessionId: String, older: List<CachedEntry>, olderCursor: String?, max: Int) {
-        val current = read(serverId, sessionId).entries
-        val kept = older.takeLast((max - current.size).coerceAtLeast(0))
-        sessions[serverId to sessionId] = CachedTranscript(kept + current, olderCursor.takeIf { kept.size == older.size })
+        val stored = read(serverId, sessionId)
+        val kept = older.takeLast((max - stored.entries.size).coerceAtLeast(0))
+        sessions[serverId to sessionId] = CachedTranscript(
+            entries = kept + stored.entries,
+            olderCursor = olderCursor.takeIf { kept.size == older.size },
+            updatedAt = stored.updatedAt,
+        )
     }
 
     override suspend fun clearServer(serverId: String) {

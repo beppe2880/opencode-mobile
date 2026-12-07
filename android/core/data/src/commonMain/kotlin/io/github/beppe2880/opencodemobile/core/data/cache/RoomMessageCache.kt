@@ -36,6 +36,8 @@ internal data class SessionSyncEntity(
     val sessionId: String,
     val syncedAt: Long,
     val olderCursor: String?,
+    /** The session's `time.updated` when this transcript was fetched; null when unknown. */
+    val updatedAt: Double?,
 )
 
 @Dao
@@ -91,10 +93,14 @@ internal abstract class MessageCacheDao {
     abstract suspend fun clearSyncs(serverId: String)
 
     @Transaction
-    open suspend fun read(serverId: String, sessionId: String): CachedTranscript = CachedTranscript(
-        entries = messages(serverId, sessionId).map { CachedEntry(it.messageId, it.json) },
-        olderCursor = sync(serverId, sessionId)?.olderCursor,
-    )
+    open suspend fun read(serverId: String, sessionId: String): CachedTranscript {
+        val sync = sync(serverId, sessionId)
+        return CachedTranscript(
+            entries = messages(serverId, sessionId).map { CachedEntry(it.messageId, it.json) },
+            olderCursor = sync?.olderCursor,
+            updatedAt = sync?.updatedAt,
+        )
+    }
 
     @Transaction
     open suspend fun replaceTail(
@@ -104,6 +110,7 @@ internal abstract class MessageCacheDao {
         newer: List<CachedEntry>,
         olderCursor: String?,
         max: Int,
+        updatedAt: Double? = null,
         now: Long,
         keepSessions: Int,
     ) {
@@ -112,7 +119,7 @@ internal abstract class MessageCacheDao {
         val first = (anchor ?: -1L) + 1
         insert(newer.mapIndexed { i, e -> MessageEntity(serverId, sessionId, first + i, e.id, e.json) })
         val trimmed = trim(serverId, sessionId, max) > 0
-        finish(serverId, sessionId, olderCursor.takeUnless { trimmed }, now, keepSessions)
+        finish(serverId, sessionId, olderCursor.takeUnless { trimmed }, updatedAt, now, keepSessions)
     }
 
     @Transaction
@@ -128,11 +135,20 @@ internal abstract class MessageCacheDao {
         val kept = older.takeLast((max - count(serverId, sessionId)).coerceAtLeast(0))
         val first = (minSeq(serverId, sessionId) ?: 0L) - kept.size
         insert(kept.mapIndexed { i, e -> MessageEntity(serverId, sessionId, first + i, e.id, e.json) })
-        finish(serverId, sessionId, olderCursor.takeIf { kept.size == older.size }, now, keepSessions)
+        // Paging older history does not change the session, so its sync stamp is kept.
+        val updatedAt = sync(serverId, sessionId)?.updatedAt
+        finish(serverId, sessionId, olderCursor.takeIf { kept.size == older.size }, updatedAt, now, keepSessions)
     }
 
-    private suspend fun finish(serverId: String, sessionId: String, olderCursor: String?, now: Long, keepSessions: Int) {
-        upsertSync(SessionSyncEntity(serverId, sessionId, now, olderCursor))
+    private suspend fun finish(
+        serverId: String,
+        sessionId: String,
+        olderCursor: String?,
+        updatedAt: Double?,
+        now: Long,
+        keepSessions: Int,
+    ) {
+        upsertSync(SessionSyncEntity(serverId, sessionId, now, olderCursor, updatedAt))
         val stale = staleSessions(serverId, keepSessions)
         if (stale.isNotEmpty()) {
             deleteMessages(serverId, stale)
@@ -149,7 +165,7 @@ internal abstract class MessageCacheDao {
 
 @Database(
     entities = [MessageEntity::class, SessionSyncEntity::class, ListCacheEntity::class, MediaFileEntity::class],
-    version = 4,
+    version = 5,
     exportSchema = true,
 )
 @ConstructedBy(CacheDatabaseConstructor::class)
@@ -179,6 +195,9 @@ internal abstract class CacheDatabase : RoomDatabase() {
 /** Version 4 added the media index (`media_file`); transcripts, sync state and lists are kept. */
 internal const val CREATE_MEDIA_FILE_TABLE =
     "CREATE TABLE IF NOT EXISTS `media_file` (`name` TEXT NOT NULL, `bytes` INTEGER NOT NULL, `usedAt` INTEGER NOT NULL, PRIMARY KEY(`name`))"
+
+/** Version 5 added the session's last fetched `time.updated`; a session that has not moved skips its fetch. */
+internal const val ADD_SESSION_SYNC_UPDATED_AT = "ALTER TABLE `session_sync` ADD COLUMN `updatedAt` REAL"
 
 /** The migrations of the cache database, implemented for the platform's SQLite access. */
 internal expect fun cacheMigrations(): Array<Migration>
@@ -216,8 +235,9 @@ internal class RoomMessageCache(
         newer: List<CachedEntry>,
         olderCursor: String?,
         max: Int,
+        updatedAt: Double?,
     ) = cacheOperation("Caching a session", { forget(serverId, sessionId) }) {
-        dao().replaceTail(serverId, sessionId, keepThrough, newer, olderCursor, max, clock(), keepSessions)
+        dao().replaceTail(serverId, sessionId, keepThrough, newer, olderCursor, max, updatedAt, clock(), keepSessions)
     }
 
     override suspend fun prepend(serverId: String, sessionId: String, older: List<CachedEntry>, olderCursor: String?, max: Int) =

@@ -64,6 +64,13 @@ class CacheDatabaseUpgradeTest(private val sqlite: String) {
 
     private fun userMessage(index: Int) = """{"id":"msg_$index","time":{"created":$index},"type":"user","text":"prompt $index"}"""
 
+    private fun session(id: String = "ses_1", updated: Long = 1) =
+        MockResponse().setHeader("Content-Type", "application/json").setBody(
+            """{"data":{"id":"$id","projectID":"p","cost":0,""" +
+                """"tokens":{"input":0,"output":0,"reasoning":0,"cache":{"read":0,"write":0}},""" +
+                """"time":{"created":1,"updated":$updated},"location":{"directory":"/repo"}}}""",
+        )
+
     private fun page(vararg newestFirst: Int) = MockResponse().setHeader("Content-Type", "application/json")
         .setBody("""{"data":[${newestFirst.joinToString(",") { userMessage(it) }}],"cursor":{}}""")
 
@@ -74,6 +81,15 @@ class CacheDatabaseUpgradeTest(private val sqlite: String) {
             db.version = version
         }
     }
+
+    /** The cache as version 4 left it: version 3 plus the media index, before the sync stamp column. */
+    private fun writeVersion4() = writeDatabase(
+        4,
+        *V4_SCHEMA,
+        *(1..3).map { "INSERT INTO message VALUES ('s1', 'ses_1', ${it - 1}, 'msg_$it', '${userMessage(it)}')" }.toTypedArray(),
+        "INSERT INTO session_sync VALUES ('s1', 'ses_1', 10, 'older-cursor')",
+        "INSERT INTO list_cache VALUES ('s1', 'projects', '[]', 12)",
+    )
 
     /** The cache as 0.21/0.22 (schema version 3) left it, with sessions, a sync state and a list. */
     private fun writeVersion3(vararg extra: String) = writeDatabase(
@@ -92,6 +108,21 @@ class CacheDatabaseUpgradeTest(private val sqlite: String) {
         assertNull(lists().read("s1", "projects"))
         media().upsert(listOf(MediaFileEntity("a-1", 1, 1)))
         assertEquals(listOf("a-1"), media().names())
+    }
+
+    @Test
+    fun `version 4 is migrated keeping transcripts and adding the sync stamp`() = runBlocking {
+        writeVersion4()
+        val db = open()
+
+        val transcript = db.messages().read("s1", "ses_1")
+        assertEquals(listOf("msg_1", "msg_2", "msg_3"), transcript.entries.map { it.id })
+        assertEquals("older-cursor", transcript.olderCursor)
+        assertNull(transcript.updatedAt)
+
+        val cache = RoomMessageCache({ db.messages() })
+        cache.write("s1", "ses_1", "msg_3", listOf(CachedEntry("msg_4", userMessage(4))), null, max = 10, updatedAt = 77.0)
+        assertEquals(77.0, cache.read("s1", "ses_1").updatedAt)
     }
 
     @Test
@@ -115,6 +146,7 @@ class CacheDatabaseUpgradeTest(private val sqlite: String) {
         writeVersion3()
         val db = open()
         val chat = RemoteChatRepository(TestGraph.activeOn(server).clients, RoomMessageCache({ db.messages() }), testMediaCache())
+        server.enqueue(session())
         server.enqueue(page(4, 3, 2, 1))
 
         assertEquals(listOf("msg_1", "msg_2", "msg_3"), chat.cachedMessages("ses_1").map { it.id })
@@ -122,7 +154,7 @@ class CacheDatabaseUpgradeTest(private val sqlite: String) {
 
         assertEquals(listOf("msg_1", "msg_2", "msg_3", "msg_4"), synced.map { it.id })
         // One newest page, stopped at the cached messages; the older history is not fetched again.
-        assertEquals(1, server.requestCount)
+        assertEquals(2, server.requestCount)
         assertEquals("older-cursor", db.messages().read("s1", "ses_1").olderCursor)
     }
 
@@ -210,6 +242,7 @@ class CacheDatabaseUpgradeTest(private val sqlite: String) {
         assertEquals(emptyList<String>(), chat.cachedMessages("ses_big").map { it.id })
         assertEquals(0, db.messages().count("s1", "ses_big"))
         assertNull(db.messages().sync("s1", "ses_big"))
+        server.enqueue(session("ses_big"))
         server.enqueue(page(2, 1))
         assertEquals(listOf("msg_1", "msg_2"), chat.messages("ses_big").getOrThrow().map { it.id })
         assertEquals(listOf("msg_1", "msg_2"), cache.read("s1", "ses_big").entries.map { it.id })
@@ -225,6 +258,7 @@ class CacheDatabaseUpgradeTest(private val sqlite: String) {
         val chat = RemoteChatRepository(TestGraph.activeOn(server).clients, RoomMessageCache({ db.messages() }), testMediaCache())
 
         assertEquals(emptyList<String>(), chat.cachedMessages("ses_1"))
+        server.enqueue(session())
         server.enqueue(page(4, 3))
         assertEquals(listOf("msg_3", "msg_4"), chat.messages("ses_1").getOrThrow().map { it.id })
         assertEquals(listOf("msg_3", "msg_4"), db.messages().read("s1", "ses_1").entries.map { it.id })
@@ -275,6 +309,20 @@ class CacheDatabaseUpgradeTest(private val sqlite: String) {
         private const val BUNDLED_DRIVER = "bundled driver"
 
         /** The schema Room generated for version 3 (origin/main before the media cache). */
+        // Version 4: the version 3 tables plus `media_file`.
+        private val V4_SCHEMA = arrayOf(
+            "CREATE TABLE IF NOT EXISTS `message` (`serverId` TEXT NOT NULL, `sessionId` TEXT NOT NULL, `seq` INTEGER NOT NULL, " +
+                "`messageId` TEXT NOT NULL, `json` TEXT NOT NULL, PRIMARY KEY(`serverId`, `sessionId`, `seq`))",
+            "CREATE INDEX IF NOT EXISTS `index_message_serverId_sessionId_messageId` ON `message` (`serverId`, `sessionId`, `messageId`)",
+            "CREATE TABLE IF NOT EXISTS `session_sync` (`serverId` TEXT NOT NULL, `sessionId` TEXT NOT NULL, `syncedAt` INTEGER NOT NULL, " +
+                "`olderCursor` TEXT, PRIMARY KEY(`serverId`, `sessionId`))",
+            "CREATE TABLE IF NOT EXISTS `list_cache` (`serverId` TEXT NOT NULL, `key` TEXT NOT NULL, `json` TEXT NOT NULL, " +
+                "`savedAt` INTEGER NOT NULL, PRIMARY KEY(`serverId`, `key`))",
+            "CREATE TABLE IF NOT EXISTS `media_file` (`name` TEXT NOT NULL, `bytes` INTEGER NOT NULL, `usedAt` INTEGER NOT NULL, PRIMARY KEY(`name`))",
+            "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+            "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '4ff2f398a04598259ea63cf41b86c182')",
+        )
+
         private val V3_SCHEMA = arrayOf(
             "CREATE TABLE IF NOT EXISTS `message` (`serverId` TEXT NOT NULL, `sessionId` TEXT NOT NULL, `seq` INTEGER NOT NULL, " +
                 "`messageId` TEXT NOT NULL, `json` TEXT NOT NULL, PRIMARY KEY(`serverId`, `sessionId`, `seq`))",

@@ -26,4 +26,7 @@ internal actual fun cacheMigrations(): Array<Migration> = arrayOf(
     object : Migration(3, 4) {
         override fun migrate(connection: SQLiteConnection) = connection.execSQL(CREATE_MEDIA_FILE_TABLE)
     },
+    object : Migration(4, 5) {
+        override fun migrate(connection: SQLiteConnection) = connection.execSQL(ADD_SESSION_SYNC_UPDATED_AT)
+    },
 )

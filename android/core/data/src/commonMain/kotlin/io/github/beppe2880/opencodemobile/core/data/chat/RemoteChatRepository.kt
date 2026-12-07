@@ -100,13 +100,23 @@ internal class RemoteChatRepository(
      * shows up: the newest one, or an older one when a revert removed those after it. Without
      * a usable cache, or when no settled entry is found within [maxMessages], the cache
      * restarts from the newest page and [olderMessages] fills in the history.
+     *
+     * The session's `time.updated` is compared with the one stored with the cache first: an
+     * unchanged session returns the cached transcript without reading any message.
      */
     override suspend fun messages(sessionId: String): Result<List<Message>> = resultOf {
         val serverId = clients.activeProfile().id
         val sync = syncOf(serverId, sessionId)
         val transcript = sync.newer.withLock {
             val (stored, version) = sync.read(serverId, sessionId)
-            val settled = stored.entries.decodeOrNull().orEmpty().takeWhile { MessageCodec.isSettled(it.info) }
+            val cached = stored.entries.decodeOrNull()
+            // Read before fetching: a change that lands during the fetch then leaves a newer
+            // value on the server, and the next open fetches again instead of missing it.
+            val updatedAt = sessionUpdatedAt(sessionId)
+            if (!cached.isNullOrEmpty() && updatedAt != null && updatedAt == stored.updatedAt) {
+                return@withLock cached
+            }
+            val settled = cached.orEmpty().takeWhile { MessageCodec.isSettled(it.info) }
             val fetched = fetchNewer(sessionId, settled.mapTo(HashSet()) { it.id })
             val newer = fetched.newestFirst.asReversed()
             val max = maxOf(maxMessages, newer.size)
@@ -119,7 +129,7 @@ internal class RemoteChatRepository(
                 if (anchor == -1) return@store newer.takeLast(max)
                 val kept = anchor?.let { entries.take(it + 1) }.orEmpty()
                 val olderCursor = if (fetched.anchor != null) current.olderCursor else fetched.olderCursor
-                cache.write(serverId, sessionId, kept.lastOrNull()?.id, newer.toEntries(), olderCursor, max)
+                cache.write(serverId, sessionId, kept.lastOrNull()?.id, newer.toEntries(), olderCursor, max, updatedAt)
                 sync.writes++
                 (kept + newer).takeLast(max)
             }
@@ -149,6 +159,15 @@ internal class RemoteChatRepository(
     /** The stored transcript and the [SessionSync.writes] it reflects. */
     private suspend fun SessionSync.read(serverId: String, sessionId: String): Pair<CachedTranscript, Int> =
         store.withLock { cache.read(serverId, sessionId) to writes }
+
+    /** The session's `time.updated`, or null when the session cannot be read; the caller then fetches. */
+    private suspend fun sessionUpdatedAt(sessionId: String): Double? = try {
+        awaitBody { clients.active().sessions.sessionGet(sessionId) }.data.time.updated
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        null
+    }
 
     override suspend fun messageImages(sessionId: String, messageId: String): Result<List<String?>> = resultOf {
         val api = clients.active().sessions
