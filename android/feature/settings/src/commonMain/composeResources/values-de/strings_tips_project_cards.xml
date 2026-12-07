@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_l_project_cards_title">Projektkarten</string>
+    <string name="tips_l_project_cards_body">Neben Alle Projekte erscheinen deine Projekte als Karten, die zuletzt aktiven zuerst. Tippe auf eine, um nur ihre Sitzungen zu sehen, und erneut, um wieder alle zu sehen. Ein Punkt markiert ein Projekt mit einer Sitzung, die arbeitet oder auf dich wartet.</string>
+    <string name="tips_l_project_cards_demo">Ein Tipp auf die Karte shop zeigt nur ihre Sitzungen; ein zweiter Tipp zeigt wieder alle Projekte.</string>
+</resources>

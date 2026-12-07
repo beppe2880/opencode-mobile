@@ -84,6 +84,14 @@ data class SessionsState(
     val projects: List<Project> = emptyList(),
     val hiddenDirectories: Set<String> = emptySet(),
     val directoryFilter: String? = null,
+    /**
+     * Latest session update per project directory ([directoryKey]) that orders the project cards.
+     * Taken from an unfiltered list only when the server changes, on refresh and when the list comes
+     * back into view, so live updates never move the cards under the finger.
+     */
+    val projectActivity: Map<String, Long> = emptyMap(),
+    /** Directory ([directoryKey]) of every session listed since the server changed, for the dots of the project cards. */
+    val sessionDirectories: Map<String, String> = emptyMap(),
     /** The filters chosen in the filter sheet. */
     val filters: SessionFilters = SessionFilters(),
     /** False on servers before OpenCode 2.1.0: archive and the archived filter are hidden. */
@@ -145,6 +153,12 @@ data class SessionsState(
     /** Whether [session] counts as unread here: the server says so, or it was marked unread on this device. */
     fun isUnread(session: Session): Boolean = session.isUnread || session.id in manualUnread
     val visibleProjects: List<Project> get() = projects.filter { it.directory !in hiddenDirectories }
+
+    /** The visible projects shown as cards, most recent activity first. */
+    val projectCards: List<Project> get() = projectCards(visibleProjects, projectActivity)
+
+    /** What the sessions of each project directory ([directoryKey]) are doing, for the card dots. */
+    val projectBusy: Map<String, ProjectBusy> get() = projectBusy(running, waiting, sessionDirectories)
     val filterLabel: String? get() = directoryFilter?.let { dir -> projects.firstOrNull { it.directory == dir }?.displayName ?: dir }
 
     /** The selected sessions of the list shown, in list order. */

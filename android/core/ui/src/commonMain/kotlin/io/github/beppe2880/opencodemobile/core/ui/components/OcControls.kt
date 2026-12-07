@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -30,6 +31,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -115,6 +117,57 @@ fun OcChip(
         }
     }
 }
+
+/**
+ * A project as a selectable chip (`Role.Tab`): the [OcProjectAvatar] initial of [avatar] and [name].
+ * [dotColor] adds a trailing status dot that [dotDescription] names for accessibility services.
+ */
+@Composable
+fun OcProjectChip(
+    name: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    avatar: String = name,
+    enabled: Boolean = true,
+    dotColor: Color? = null,
+    dotDescription: String? = null,
+) {
+    val c = OcTheme.colors
+    val shape = RoundedCornerShape(OcRadius.md)
+    Row(
+        modifier = modifier
+            .minimumInteractiveComponentSize()
+            .heightIn(min = 32.dp)
+            .widthIn(max = ProjectChipMaxWidth)
+            .clip(shape)
+            .background(if (selected) c.layer03 else c.bgBase)
+            .border(1.dp, if (selected) c.borderStrong else c.borderBase, shape)
+            .selectable(selected = selected, enabled = enabled, role = Role.Tab, onClick = onClick)
+            .padding(start = 6.dp, end = 10.dp, top = 6.dp, bottom = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        OcProjectAvatar(avatar)
+        Text(
+            text = name,
+            style = MaterialTheme.typography.labelMedium,
+            color = when {
+                !enabled -> c.textFaint
+                selected -> c.textBase
+                else -> c.textMuted
+            },
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f, fill = false),
+        )
+        if (dotColor != null) {
+            OcStatusDot(dotColor, if (dotDescription == null) Modifier else Modifier.semantics { contentDescription = dotDescription })
+        }
+    }
+}
+
+private val ProjectChipMaxWidth = 200.dp
 
 data class OcSegment<T>(val value: T, val label: String, val testTag: String)
 

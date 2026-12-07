@@ -25,12 +25,15 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -99,6 +102,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
@@ -112,7 +116,10 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.offset
 import io.github.beppe2880.opencodemobile.core.domain.ConnectionState
 import io.github.beppe2880.opencodemobile.core.domain.Project
 import io.github.beppe2880.opencodemobile.core.domain.RunningWork
@@ -131,6 +138,7 @@ import io.github.beppe2880.opencodemobile.core.ui.components.OcEmptyState
 import io.github.beppe2880.opencodemobile.core.ui.components.OcErrorState
 import io.github.beppe2880.opencodemobile.core.ui.components.OcIconButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcInfoDialog
+import io.github.beppe2880.opencodemobile.core.ui.components.OcProjectChip
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSearchField
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSectionHeader
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSkeleton
@@ -215,6 +223,7 @@ import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_re
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_rename_title
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_route_local
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_route_remote
+import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_running_a11y
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_save
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_search
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_search_close
@@ -242,6 +251,8 @@ import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_un
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_unread
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_unread_count
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_untitled
+import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_waiting_answer
+import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_waiting_permission
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_yesterday
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.dropWhile
@@ -783,7 +794,7 @@ private fun ListHeader(
         verticalArrangement = Arrangement.spacedBy(OcSpacing.sm),
     ) {
         top()
-        ProjectFilter(state, onEvent, enabled)
+        ProjectBar(state, onEvent, enabled)
         if (state.filters.isActive) ActiveFilterSummary(state, onEvent, enabled)
     }
 }
@@ -924,15 +935,99 @@ private fun readStateLabel(state: SessionRead): String = when (state) {
     SessionRead.Unread -> stringResource(Res.string.sessions_unread)
 }
 
+/**
+ * The project filter followed by the project cards, in one row that scrolls edge to edge. A card
+ * filters the list to its project, like the filter menu; the selected card shows every project again.
+ */
 @Composable
-private fun ProjectFilter(state: SessionsState, onEvent: (SessionsEvent) -> Unit, enabled: Boolean = true) {
+private fun ProjectBar(state: SessionsState, onEvent: (SessionsEvent) -> Unit, enabled: Boolean) {
+    val c = OcTheme.colors
+    val cards = remember(state.projects, state.hiddenDirectories, state.projectActivity) { state.projectCards }
+    val busy = remember(state.running, state.waiting, state.sessionDirectories) { state.projectBusy }
+    val selected = state.directoryFilter?.let(::directoryKey)
+    // The selected card is the highlight; the filter keeps its label, so the cards do not move under the finger.
+    val cardSelected = cards.any { directoryKey(it.directory) == selected }
+    val rowState = rememberLazyListState()
+    // A project picked in the menu comes into view; a tapped card is in view already and stays put.
+    LaunchedEffect(selected, cards) {
+        val index = cards.indexOfFirst { directoryKey(it.directory) == selected }
+        if (index < 0) return@LaunchedEffect
+        val item = index + 1
+        val layout = rowState.layoutInfo
+        val shown = layout.visibleItemsInfo.firstOrNull { it.index == item }
+        if (shown == null || shown.offset < layout.viewportStartOffset || shown.offset + shown.size > layout.viewportEndOffset) {
+            rowState.animateScrollToItem(item)
+        }
+    }
+    LazyRow(
+        state = rowState,
+        modifier = Modifier
+            .bleedHorizontally(OcSpacing.gutter)
+            .fillMaxWidth()
+            .selectableGroup()
+            .testTag("sessions_project_bar"),
+        contentPadding = PaddingValues(horizontal = OcSpacing.gutter),
+        horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        // A lazy row does not bound its items: the chip's label needs a maximum width to show.
+        item(key = "filter", contentType = "filter") {
+            ProjectFilter(state, onEvent, enabled, Modifier.widthIn(max = ProjectFilterMaxWidth), showsSelection = !cardSelected)
+        }
+        items(cards, key = { it.id }, contentType = { "project" }) { project ->
+            val key = directoryKey(project.directory)
+            val isSelected = key == selected
+            val activity = busy[key]
+            OcProjectChip(
+                name = project.displayName,
+                avatar = key.substringAfterLast('/').ifEmpty { "/" },
+                selected = isSelected,
+                onClick = { onEvent(SessionsEvent.FilterChanged(if (isSelected) null else project.directory)) },
+                enabled = enabled,
+                dotColor = when (activity) {
+                    null -> null
+                    ProjectBusy.Working -> c.info.fg
+                    ProjectBusy.Answer, ProjectBusy.Permission -> c.warning.fg
+                },
+                dotDescription = when (activity) {
+                    null -> null
+                    ProjectBusy.Working -> stringResource(Res.string.sessions_running_a11y)
+                    ProjectBusy.Answer -> stringResource(Res.string.sessions_waiting_answer)
+                    ProjectBusy.Permission -> stringResource(Res.string.sessions_waiting_permission)
+                },
+                modifier = Modifier.testTag("sessions_project_card_${project.id}"),
+            )
+        }
+    }
+}
+
+private val ProjectFilterMaxWidth = 240.dp
+
+/** Widens the content by [padding] on both sides, over the padding of its parent. */
+private fun Modifier.bleedHorizontally(padding: Dp): Modifier = layout { measurable, constraints ->
+    val extra = padding.roundToPx() * 2
+    val placeable = measurable.measure(constraints.offset(horizontal = extra))
+    val width = constraints.constrainWidth(placeable.width - extra)
+    layout(width, placeable.height) { placeable.placeRelative(-extra / 2, 0) }
+}
+
+@Composable
+private fun ProjectFilter(
+    state: SessionsState,
+    onEvent: (SessionsEvent) -> Unit,
+    enabled: Boolean = true,
+    modifier: Modifier = Modifier,
+    /** Names and highlights the selected project; off while its project card shows the selection. */
+    showsSelection: Boolean = true,
+) {
     var expanded by rememberSaveable { mutableStateOf(false) }
-    Box {
+    val label = state.filterLabel.takeIf { showsSelection }
+    Box(modifier) {
         OcChip(
-            text = state.filterLabel ?: stringResource(Res.string.sessions_all_projects),
+            text = label ?: stringResource(Res.string.sessions_all_projects),
             onClick = { expanded = true },
             enabled = enabled,
-            selected = state.directoryFilter != null,
+            selected = label != null,
             leadingIcon = Icons.Outlined.Folder,
             trailingIcon = Icons.Outlined.ExpandMore,
             modifier = Modifier.testTag("sessions_project_filter"),

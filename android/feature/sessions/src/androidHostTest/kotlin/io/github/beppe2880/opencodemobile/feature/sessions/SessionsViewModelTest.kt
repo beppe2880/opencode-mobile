@@ -749,6 +749,201 @@ class SessionsViewModelTest {
         assertEquals(listOf("new", "p"), vm.state.value.projects.map { it.id })
     }
 
+    private fun cardProjects() = listOf(
+        Project("old", "/p/old", null, null, 50),
+        Project("today", "/p/today/", null, null, 10),
+        Project("week", "/p/week", null, null, 30),
+        Project("none", "/p/none", null, null, 40),
+    )
+
+    private fun SessionsViewModel.cards() = state.value.projectCards.map { it.id }
+
+    @Test
+    fun `project cards put the project with the latest session first and skip hidden projects`() = runTest(main.testDispatcher) {
+        sessions.serverProjects = cardProjects()
+        val vm = vm()
+        advanceUntilIdle()
+
+        // Sessions decide; a project without listed sessions falls back to its own update time.
+        assertEquals(listOf("today", "week", "old", "none"), vm.cards())
+
+        vm.onEvent(SessionsEvent.HideProject("/p/week"))
+        assertEquals(listOf("today", "old", "none"), vm.cards())
+    }
+
+    @Test
+    fun `live updates keep the card order until a refresh or the list shows again`() = runTest(main.testDispatcher) {
+        sessions.serverProjects = cardProjects()
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(SessionsEvent.Visible(true))
+        sessions.listResult = Result.success(listOf(session("old", now), session("today", now - hour)))
+
+        events.flow.emit(ServerEvent.SessionChanged("old"))
+        advanceTimeBy(2_000)
+        assertEquals(listOf("old", "today"), vm.state.value.ids())
+        assertEquals(listOf("today", "week", "old", "none"), vm.cards())
+
+        vm.onEvent(SessionsEvent.Visible(false))
+        vm.onEvent(SessionsEvent.Visible(true))
+        assertEquals(listOf("old", "today", "none", "week"), vm.cards())
+
+        sessions.listResult = Result.success(listOf(session("week", now + hour)))
+        vm.onEvent(SessionsEvent.Refresh)
+        advanceTimeBy(2_000)
+        assertEquals(listOf("week", "old", "none", "today"), vm.cards())
+        vm.onEvent(SessionsEvent.Visible(false))
+    }
+
+    @Test
+    fun `a card filters the list like the menu and a filtered list keeps the card order`() = runTest(main.testDispatcher) {
+        sessions.serverProjects = cardProjects()
+        val vm = vm()
+        advanceUntilIdle()
+        sessions.listResult = Result.success(listOf(session("old", now)))
+
+        vm.onEvent(SessionsEvent.FilterChanged("/p/old"))
+        advanceUntilIdle()
+        assertEquals("/p/old", vm.state.value.directoryFilter)
+        assertEquals("/p/old", sessions.lastDirectory)
+        assertEquals(listOf("today", "week", "old", "none"), vm.cards())
+
+        // Coming back while filtered does not reorder either: only the project's sessions are listed.
+        vm.onEvent(SessionsEvent.Visible(true))
+        assertEquals(listOf("today", "week", "old", "none"), vm.cards())
+        // The session running in another project still marks its card.
+        assertEquals(mapOf("/p/today" to ProjectBusy.Working), vm.state.value.projectBusy)
+
+        vm.onEvent(SessionsEvent.FilterChanged(null))
+        advanceTimeBy(2_000)
+        assertNull(vm.state.value.directoryFilter)
+        assertNull(sessions.lastDirectory)
+        assertEquals(listOf("today", "week", "old", "none"), vm.cards())
+        vm.onEvent(SessionsEvent.Visible(false))
+    }
+
+    @Test
+    fun `a project card keeps showing a session waiting for the user while another project is filtered`() = runTest(main.testDispatcher) {
+        sessions.serverProjects = cardProjects()
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(SessionsEvent.Visible(true))
+        chat.pendingForms = mapOf("today" to listOf(Form("f1", "today", "Which one?", emptyList())))
+        events.flow.emit(ServerEvent.FormsChanged("today"))
+        advanceTimeBy(1_000)
+        assertEquals(mapOf("/p/today" to ProjectBusy.Answer), vm.state.value.projectBusy)
+
+        sessions.listResult = Result.success(listOf(session("old", now)))
+        vm.onEvent(SessionsEvent.FilterChanged("/p/old"))
+        advanceTimeBy(2_000)
+        assertEquals(listOf("old"), vm.state.value.ids())
+        assertEquals(mapOf("/p/today" to ProjectBusy.Answer), vm.state.value.projectBusy)
+
+        // Its execution ending clears it.
+        events.flow.emit(ServerEvent.ExecutionEnded("today", SessionOutcome.Succeeded))
+        runCurrent()
+        assertTrue(vm.state.value.projectBusy.isEmpty())
+        vm.onEvent(SessionsEvent.Visible(false))
+    }
+
+    @Test
+    fun `a project filter shows its sessions from the list of every project at once, then the server's`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        val gate = CompletableDeferred<Unit>()
+        sessions.directoryGates["/p/today"] = gate
+        sessions.directoryResults["/p/today"] = Result.success(
+            listOf(session("newer", now, directory = "/p/today"), session("today", now - hour)),
+        )
+
+        vm.onEvent(SessionsEvent.FilterChanged("/p/today"))
+        runCurrent()
+        // No stored list for the project: the list of every project, narrowed here, without waiting.
+        assertEquals(listOf("today"), vm.state.value.ids())
+        assertFalse(vm.state.value.loading)
+
+        gate.complete(Unit)
+        advanceUntilIdle()
+        assertEquals(listOf("newer", "today"), vm.state.value.ids())
+
+        // Every project again: the list in memory at once, before the server answers.
+        sessions.gate = CompletableDeferred()
+        vm.onEvent(SessionsEvent.FilterChanged(null))
+        runCurrent()
+        assertEquals(listOf("today", "yesterday", "week", "old"), vm.state.value.ids())
+        sessions.gate!!.complete(Unit)
+        advanceUntilIdle()
+    }
+
+    @Test
+    fun `the answer for a project tapped before another never replaces the newer one`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        val first = CompletableDeferred<Unit>()
+        val second = CompletableDeferred<Unit>()
+        sessions.directoryGates["/p/today"] = first
+        sessions.directoryGates["/p/week"] = second
+        sessions.directoryResults["/p/today"] = Result.success(listOf(session("stale", now, directory = "/p/today")))
+        sessions.directoryResults["/p/week"] = Result.success(listOf(session("fresh", now, directory = "/p/week")))
+
+        vm.onEvent(SessionsEvent.FilterChanged("/p/today"))
+        runCurrent()
+        vm.onEvent(SessionsEvent.FilterChanged("/p/week"))
+        runCurrent()
+        assertEquals(listOf("week"), vm.state.value.ids())
+
+        first.complete(Unit)
+        advanceUntilIdle()
+        assertEquals(listOf("week"), vm.state.value.ids())
+
+        second.complete(Unit)
+        advanceUntilIdle()
+        assertEquals("/p/week", vm.state.value.directoryFilter)
+        assertEquals(listOf("fresh"), vm.state.value.ids())
+    }
+
+    @Test
+    fun `an unreachable server keeps the project's sessions narrowed from the list of every project`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        sessions.listResult = Result.failure(OpenCodeError.Unreachable("down"))
+
+        vm.onEvent(SessionsEvent.FilterChanged("/p/week"))
+        advanceUntilIdle()
+
+        assertEquals(listOf("week"), vm.state.value.ids())
+        assertNull(vm.state.value.error)
+        assertFalse(vm.state.value.loading)
+    }
+
+    @Test
+    fun `a project missing from the list of every project loads once, then shows its stored list at once`() = runTest(main.testDispatcher) {
+        sessions.storesLists = true
+        val vm = vm()
+        advanceUntilIdle()
+        sessions.directoryResults["/p/far"] = Result.success(listOf(session("far", now - 90 * 24 * hour, directory = "/p/far")))
+        sessions.directoryGates["/p/far"] = CompletableDeferred()
+
+        vm.onEvent(SessionsEvent.FilterChanged("/p/far"))
+        runCurrent()
+        // Nothing known: loading, not the sessions of every project.
+        assertTrue(vm.state.value.loading)
+        assertTrue(vm.state.value.groups.isEmpty())
+        sessions.directoryGates.remove("/p/far")!!.complete(Unit)
+        advanceUntilIdle()
+        assertEquals(listOf("far"), vm.state.value.ids())
+
+        vm.onEvent(SessionsEvent.FilterChanged(null))
+        advanceUntilIdle()
+        sessions.directoryGates["/p/far"] = CompletableDeferred()
+        vm.onEvent(SessionsEvent.FilterChanged("/p/far"))
+        runCurrent()
+        assertFalse(vm.state.value.loading)
+        assertEquals(listOf("far"), vm.state.value.ids())
+        sessions.directoryGates["/p/far"]!!.complete(Unit)
+        advanceUntilIdle()
+    }
+
     @Test
     fun `opening a new session reloads projects`() = runTest(main.testDispatcher) {
         val vm = vm()
@@ -2254,8 +2449,9 @@ class SessionsViewModelTest {
         outcome: SessionOutcome? = null,
         idleAt: Long? = null,
         viewedAt: Long? = null,
+        directory: String = "/p/$id",
     ) = Session(
-        id = id, parentId = null, projectId = "p", title = "Title $id", directory = "/p/$id",
+        id = id, parentId = null, projectId = "p", title = "Title $id", directory = directory,
         agent = "build", model = null, cost = 0.0, tokens = TokenUsage(), outcome = outcome,
         createdAt = updated, updatedAt = updated, archivedAt = archivedAt,
         idleAt = idleAt, viewedAt = viewedAt,
@@ -2291,13 +2487,25 @@ private class FakeSessionRepository(initial: List<Session>) : SessionRepository 
     /** When set, network loads wait for it. */
     var gate: CompletableDeferred<Unit>? = null
 
+    /** Network loads of a directory wait for its gate, after [gate]. */
+    val directoryGates = mutableMapOf<String?, CompletableDeferred<Unit>>()
+
+    /** Answers for a directory instead of [listResult]. */
+    val directoryResults = mutableMapOf<String?, Result<List<Session>>>()
+
+    /** Stores each successful list like the real repository: unsearched, not archived only. */
+    var storesLists = false
+
     override suspend fun list(search: String?, directory: String?, limit: Int, archived: Boolean?): Result<List<Session>> {
         gate?.await()
+        directoryGates[directory]?.await()
         listCalls++
         lastSearch = search
         lastDirectory = directory
         lastArchived = archived
-        return if (archived == true) archivedResult ?: listResult else listResult
+        val result = if (archived == true) archivedResult ?: listResult else directoryResults[directory] ?: listResult
+        if (storesLists && search == null && archived != true) result.onSuccess { storedLists["s1" to directory] = it }
+        return result
     }
     override suspend fun listUntil(
         search: String?,

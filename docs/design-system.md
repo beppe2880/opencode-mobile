@@ -130,6 +130,7 @@ control is smaller (chips 32dp, round send button 36dp inside a 48dp target).
 | `OcChip`, `OcSegmentedControl`, `OcAgentChips` | Filters, selectors (agent dot color), theme / auth method switchers (`Role.Tab`). |
 | `OcBadge` | Small state pill (Failed, Interrupted, Active). |
 | `OcProjectAvatar` | Rounded-square initial, like the web session list. |
+| `OcProjectChip` | Selectable project (`Role.Tab`): avatar initial, name, optional status dot; the project cards of the session list. |
 | `OcPulsingDot`, `OcStatusDot`, `OcSpinner`, `OcSkeleton` | Running / connection indicators and loading placeholders. |
 | `OcEmptyState`, `OcErrorState` | Centered icon + title + message + action (retry). |
 | `OcConfirmDialog`, `OcTextInputDialog`, `OcInfoDialog` | Destructive confirmations, rename flows and acknowledged messages. |

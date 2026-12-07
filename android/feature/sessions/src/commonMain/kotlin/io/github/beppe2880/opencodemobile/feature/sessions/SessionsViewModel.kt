@@ -98,6 +98,15 @@ class SessionsViewModel(
     /** The next load first shows the stored list of the server and filter. */
     private var showCachedFirst = false
 
+    /**
+     * The last list of every project read from the server, with the statuses it was read for: a
+     * project filter shows its sessions from it at once, before the server answers.
+     */
+    private var allSessions: Pair<Set<SessionStatus>, List<Session>>? = null
+
+    /** The next unfiltered list from the server orders the project cards again. */
+    private var reorderProjects = true
+
     /** Directory filter last chosen on each server while this screen lives. */
     private val filters = mutableMapOf<String, String?>()
 
@@ -161,10 +170,12 @@ class SessionsViewModel(
         when (event) {
             is SessionsEvent.Visible -> {
                 workVisible = event.visible
+                if (event.visible) reorderProjectCards()
                 restartRunningPoll()
                 requestWaitingRefresh()
             }
             SessionsEvent.Refresh -> {
+                reorderProjects = true
                 load(initial = currentState.groups.isEmpty(), pull = currentState.groups.isNotEmpty())
                 loadProjects()
             }
@@ -275,12 +286,16 @@ class SessionsViewModel(
         waitingJob?.cancel()
         sessionList = emptyList()
         listedForPin = emptySet()
+        allSessions = null
         pinnedIds = pins.pinned()
+        reorderProjects = true
         updateState {
             it.copy(
                 pinned = pinnedIds,
                 query = "",
                 projects = emptyList(),
+                projectActivity = emptyMap(),
+                sessionDirectories = emptyMap(),
                 hiddenDirectories = id?.let(folderPreferences::hiddenDirectories).orEmpty(),
                 directoryFilter = id?.let(filters::get),
                 filters = SessionFilters(),
@@ -516,7 +531,9 @@ class SessionsViewModel(
             }.awaitAll()
         }
         if (serverId != server) return
-        val next = waiting.mapNotNull { (id, w) -> w?.let { id to it } }.toMap()
+        // Running sessions a project filter leaves out keep what they waited for: their project cards show it.
+        val unlisted = currentState.waiting.filterKeys { it !in listed && it in currentState.running }
+        val next = unlisted + waiting.mapNotNull { (id, w) -> w?.let { id to it } }.toMap()
         updateState {
             // A session that starts or stops waiting enters or leaves the unread group.
             it.copy(waiting = next, groups = group(sessionList, it.filters, next.keys, it.manualUnread))
@@ -554,12 +571,16 @@ class SessionsViewModel(
             }
             val result = listSessions(filters, search, state.directoryFilter)
             val active = sessions.active().getOrNull()
+            // A newer filter or search cancels this load; never show its answer under the newer one.
+            ensureActive()
             result.fold(
                 onSuccess = { listed ->
                     val beyond = pinnedBeyond(listed, search, state.directoryFilter, filters)
                     listedForPin = beyond.mapTo(HashSet()) { it.id }
                     val list = listed + beyond
+                    if (search == null && state.directoryFilter == null) allSessions = filters.effectiveStatuses to list
                     sessionList = list
+                    noteListed(list, unfiltered = search == null && isUnfiltered(state.directoryFilter, filters), final = true)
                     val groups = group(list, filters)
                     val visible = groups.flatMapTo(HashSet()) { group -> group.sessions.map { it.id } }
                     updateState {
@@ -595,15 +616,83 @@ class SessionsViewModel(
         if (recent.isNotEmpty()) viewModelScope.launch { chat.prefetch(recent, PREFETCH_MESSAGES) }
     }
 
-    /** Replaces the list with the stored one of the current server, when there is one. */
+    /**
+     * Shows the sessions of [directory] (every project when null) known without the network, while the
+     * server is asked: at once those of the last list of every project held in memory, then together
+     * with the stored list of [directory]; without either, the stored list of every project narrowed
+     * to [directory]. With nothing known the list shows it is loading instead of another project's sessions.
+     */
     private suspend fun showCached(directory: String?) {
         val id = serverId ?: return
-        val cached = sessions.cachedList(id, directory)
         showCachedFirst = false
-        if (cached == null) return
-        sessionList = cached
-        updateState { it.copy(groups = group(cached, currentState.filters), loading = false, error = null) }
+        val statuses = currentState.filters.effectiveStatuses
+        val inMemory = allSessions?.takeIf { (loadedWith, _) -> loadedWith == statuses }?.second?.inDirectory(directory)
+        // An empty narrowing of a single page proves nothing: the project's sessions may be older.
+        val local = inMemory?.takeIf { it.isNotEmpty() || directory == null }
+        if (local != null) showKnown(local, directory)
+        val stored = sessions.cachedList(id, directory)
+        val known = when {
+            stored != null -> mergeSessions(stored, local.orEmpty())
+            local != null -> return
+            directory != null -> sessions.cachedList(id, null)?.inDirectory(directory)?.takeIf { it.isNotEmpty() }
+            else -> null
+        }
+        when {
+            known == null -> showLoading()
+            known != sessionList -> showKnown(known, directory)
+        }
+    }
+
+    /** Both lists, each session once in its latest version, most recently updated first. */
+    private fun mergeSessions(first: List<Session>, second: List<Session>): List<Session> =
+        if (second.isEmpty()) {
+            first
+        } else {
+            (first + second).groupBy { it.id }.values.map { versions -> versions.maxBy { it.updatedAt } }.sortedByDescending { it.updatedAt }
+        }
+
+    private fun showKnown(list: List<Session>, directory: String?) {
+        sessionList = list
+        noteListed(list, unfiltered = isUnfiltered(directory, currentState.filters), final = false)
+        updateState { it.copy(groups = group(list, currentState.filters), loading = false, error = null) }
         fillNewSessionDirectory()
+    }
+
+    /** Nothing known about the list asked for: the skeleton, not the sessions of the previous filter. */
+    private fun showLoading() {
+        sessionList = emptyList()
+        updateState { it.copy(groups = emptyList(), loading = true, error = null) }
+    }
+
+    /** The sessions of [directory] as the server's filter lists them; all of them when null. */
+    private fun List<Session>.inDirectory(directory: String?): List<Session> =
+        if (directory == null) this else directoryKey(directory).let { key -> filter { directoryKey(it.directory) == key } }
+
+    /** Lists every project's active sessions (a date or outcome narrowing them still shows recent ones). */
+    private fun isUnfiltered(directory: String?, filters: SessionFilters): Boolean =
+        directory == null && SessionStatus.Active in filters.effectiveStatuses
+
+    /**
+     * Remembers the directory of every listed session (for the dots of the project cards) and, when
+     * asked to and [unfiltered], orders the cards by its activity. A [final] (network) list ends the ask.
+     */
+    private fun noteListed(list: List<Session>, unfiltered: Boolean, final: Boolean) {
+        val reorder = reorderProjects && unfiltered
+        if (reorder && final) reorderProjects = false
+        updateState { state ->
+            state.copy(
+                sessionDirectories = state.sessionDirectories + list.associate { it.id to directoryKey(it.directory) },
+                projectActivity = if (reorder) projectActivity(list) else state.projectActivity,
+            )
+        }
+    }
+
+    /** Orders the project cards by the list shown, when it is unfiltered: the user is not touching them yet. */
+    private fun reorderProjectCards() {
+        val state = currentState
+        if (state.query.isBlank() && isUnfiltered(state.directoryFilter, state.filters) && sessionList.isNotEmpty()) {
+            updateState { it.copy(projectActivity = projectActivity(sessionList)) }
+        }
     }
 
     private fun loadProjects(cachedFirst: Boolean = false) {

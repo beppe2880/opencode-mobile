@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_l_project_cards_title">Cartões de projeto</string>
+    <string name="tips_l_project_cards_body">Ao lado de Todos os projetos, seus projetos aparecem como cartões, primeiro os com atividade mais recente. Toque em um para ver só as sessões dele e toque de novo para ver todas. Um ponto marca um projeto com uma sessão trabalhando ou esperando por você.</string>
+    <string name="tips_l_project_cards_demo">Um toque no cartão shop mostra só as sessões dele; um segundo toque mostra de novo todos os projetos.</string>
+</resources>
