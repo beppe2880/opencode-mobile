@@ -144,6 +144,11 @@ class SessionsViewModel(
             }
         }
         viewModelScope.launch {
+            settings.settings.map { it.projectCards }.distinctUntilChanged().collect { enabled ->
+                updateState { it.copy(showProjectCards = enabled) }
+            }
+        }
+        viewModelScope.launch {
             settings.settings.map { it.sessionShortcuts }.distinctUntilChanged().collect { shortcuts ->
                 updateState { it.copy(sessionShortcuts = shortcuts) }
             }

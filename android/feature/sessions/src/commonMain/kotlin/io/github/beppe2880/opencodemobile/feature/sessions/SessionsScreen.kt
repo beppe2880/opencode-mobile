@@ -942,7 +942,7 @@ private fun readStateLabel(state: SessionRead): String = when (state) {
 @Composable
 private fun ProjectBar(state: SessionsState, onEvent: (SessionsEvent) -> Unit, enabled: Boolean) {
     val c = OcTheme.colors
-    val cards = remember(state.projects, state.hiddenDirectories, state.projectActivity) { state.projectCards }
+    val cards = remember(state.projects, state.hiddenDirectories, state.projectActivity, state.showProjectCards) { state.projectCards }
     val busy = remember(state.running, state.waiting, state.sessionDirectories) { state.projectBusy }
     val selected = state.directoryFilter?.let(::directoryKey)
     // The selected card is the highlight; the filter keeps its label, so the cards do not move under the finger.

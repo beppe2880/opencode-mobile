@@ -85,6 +85,7 @@ internal class PreferencesSettingsRepository(
         prefs.putBoolean(KEY_SWIPE_CHATS, next.chatSwipe != ChatSwipe.Off)
         prefs.putString(KEY_SWIPE_SENSITIVITY, next.swipeSensitivity.name)
         prefs.putBoolean(KEY_RUNNING_IN_LIST, next.showRunningWorkInList)
+        prefs.putBoolean(KEY_PROJECT_CARDS, next.projectCards)
         prefs.putBoolean(KEY_CONFIRM_STOP, next.confirmStopCommand)
         prefs.putString(KEY_UNREAD_SESSIONS, next.unreadSessions.name)
         prefs.putString(KEY_SESSION_SHORTCUTS, next.sessionShortcuts.joinToString(",") { it.name })
@@ -184,6 +185,7 @@ internal class PreferencesSettingsRepository(
             swipeSensitivity = SwipeSensitivity.entries.firstOrNull { it.name == prefs.getStringOrNull(KEY_SWIPE_SENSITIVITY) }
                 ?: defaults.swipeSensitivity,
             showRunningWorkInList = prefs.getBoolean(KEY_RUNNING_IN_LIST, defaults.showRunningWorkInList),
+            projectCards = prefs.getBoolean(KEY_PROJECT_CARDS, defaults.projectCards),
             confirmStopCommand = prefs.getBoolean(KEY_CONFIRM_STOP, defaults.confirmStopCommand),
             unreadSessions = UnreadSessions.entries.firstOrNull { it.name == prefs.getStringOrNull(KEY_UNREAD_SESSIONS) }
                 ?: defaults.unreadSessions,
@@ -298,6 +300,7 @@ internal class PreferencesSettingsRepository(
         const val KEY_CHAT_SWIPE = "chat_swipe"
         const val KEY_SWIPE_SENSITIVITY = "swipe_sensitivity"
         const val KEY_RUNNING_IN_LIST = "show_running_work_in_list"
+        const val KEY_PROJECT_CARDS = "project_cards"
         const val KEY_CONFIRM_STOP = "confirm_stop_command"
         const val KEY_UNREAD_SESSIONS = "unread_sessions"
         const val KEY_SESSION_SHORTCUTS = "session_shortcuts"

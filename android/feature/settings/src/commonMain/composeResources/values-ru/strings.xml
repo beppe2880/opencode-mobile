@@ -77,6 +77,8 @@
     <string name="settings_attached_image_size_thumbnails">Миниатюры</string>
     <string name="settings_running_in_list">Показывать текущую работу в списке сессий</string>
     <string name="settings_running_in_list_sub">Считать выполняемых субагентов и фоновые команды под каждой сессией</string>
+    <string name="settings_project_cards">Показывать карточки проектов</string>
+    <string name="settings_project_cards_sub">Карточки недавно активных проектов рядом с «Все проекты», чтобы фильтровать список одним нажатием</string>
     <string name="settings_unread_sessions">Непрочитанные сессии</string>
     <string name="settings_unread_sessions_off">Выкл.</string>
     <string name="settings_unread_sessions_dot">Точка</string>

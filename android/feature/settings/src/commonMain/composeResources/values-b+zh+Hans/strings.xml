@@ -77,6 +77,8 @@
     <string name="settings_attached_image_size_thumbnails">缩略图</string>
     <string name="settings_running_in_list">在会话列表中显示运行中的工作</string>
     <string name="settings_running_in_list_sub">在每个会话下统计运行中的子代理和后台命令</string>
+    <string name="settings_project_cards">显示项目卡片</string>
+    <string name="settings_project_cards_sub">在“所有项目”旁显示最近活跃项目的卡片，一键筛选列表</string>
     <string name="settings_unread_sessions">未读会话</string>
     <string name="settings_unread_sessions_off">关闭</string>
     <string name="settings_unread_sessions_dot">圆点</string>

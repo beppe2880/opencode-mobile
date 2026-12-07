@@ -77,6 +77,8 @@
     <string name="settings_attached_image_size_thumbnails">Vorschau</string>
     <string name="settings_running_in_list">Laufende Arbeit in der Sitzungsliste anzeigen</string>
     <string name="settings_running_in_list_sub">Laufende Subagenten und Hintergrundbefehle unter jeder Sitzung zählen</string>
+    <string name="settings_project_cards">Projektkarten anzeigen</string>
+    <string name="settings_project_cards_sub">Karten der zuletzt aktiven Projekte neben „Alle Projekte“, um die Liste mit einem Tipp zu filtern</string>
     <string name="settings_unread_sessions">Ungelesene Sitzungen</string>
     <string name="settings_unread_sessions_off">Aus</string>
     <string name="settings_unread_sessions_dot">Punkt</string>

@@ -79,6 +79,8 @@
     <string name="settings_attached_image_size_thumbnails">Thumbnails</string>
     <string name="settings_running_in_list">Show running work in the session list</string>
     <string name="settings_running_in_list_sub">Count running subagents and background commands under each session</string>
+    <string name="settings_project_cards">Show project cards</string>
+    <string name="settings_project_cards_sub">Cards of the most recently active projects next to All projects, to filter the list with one tap</string>
     <string name="settings_unread_sessions">Unread sessions</string>
     <string name="settings_unread_sessions_off">Off</string>
     <string name="settings_unread_sessions_dot">Dot</string>

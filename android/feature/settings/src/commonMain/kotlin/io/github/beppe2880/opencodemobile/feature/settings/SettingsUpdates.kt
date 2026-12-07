@@ -40,6 +40,7 @@ internal fun AppSettings.updatedBy(event: SettingsEvent): AppSettings? = when (e
     is SettingsEvent.ChatSwipeChanged -> copy(chatSwipe = event.swipe)
     is SettingsEvent.SwipeSensitivityChanged -> copy(swipeSensitivity = event.sensitivity)
     is SettingsEvent.RunningInListChanged -> copy(showRunningWorkInList = event.enabled)
+    is SettingsEvent.ProjectCardsChanged -> copy(projectCards = event.enabled)
     is SettingsEvent.ConfirmStopChanged -> copy(confirmStopCommand = event.enabled)
     is SettingsEvent.UnreadSessionsChanged -> copy(unreadSessions = event.unread)
     is SettingsEvent.SessionShortcutsChanged -> copy(sessionShortcuts = event.shortcuts.distinct())

@@ -88,6 +88,7 @@ class SettingsViewModelTest {
         vm.onEvent(SettingsEvent.ChatSwipeChanged(ChatSwipe.SessionDrawer))
         vm.onEvent(SettingsEvent.SwipeSensitivityChanged(SwipeSensitivity.Low))
         vm.onEvent(SettingsEvent.RunningInListChanged(false))
+        vm.onEvent(SettingsEvent.ProjectCardsChanged(false))
         vm.onEvent(SettingsEvent.ConfirmStopChanged(false))
         vm.onEvent(SettingsEvent.UnreadSessionsChanged(UnreadSessions.Dot))
         vm.onEvent(SettingsEvent.RunningChipsChanged(false))
@@ -162,6 +163,7 @@ class SettingsViewModelTest {
                 chatSwipe = ChatSwipe.SessionDrawer,
                 swipeSensitivity = SwipeSensitivity.Low,
                 showRunningWorkInList = false,
+                projectCards = false,
                 confirmStopCommand = false,
                 unreadSessions = UnreadSessions.Dot,
                 runningChips = false,

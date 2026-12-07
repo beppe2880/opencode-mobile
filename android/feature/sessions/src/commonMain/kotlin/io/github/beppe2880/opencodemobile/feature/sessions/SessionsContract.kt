@@ -107,6 +107,8 @@ data class SessionsState(
     val waiting: Map<String, SessionWaiting> = emptyMap(),
     /** Rows show running subagents and commands (setting). */
     val showRunningWork: Boolean = true,
+    /** Project cards next to the project filter (setting). */
+    val showProjectCards: Boolean = true,
     /** How unread sessions are marked and grouped (setting). */
     val unreadSessions: UnreadSessions = UnreadSessions.DotAndGroup,
     /** Preferred toolbar slots in order; the selection bar may move them into its overflow menu. */
@@ -155,7 +157,7 @@ data class SessionsState(
     val visibleProjects: List<Project> get() = projects.filter { it.directory !in hiddenDirectories }
 
     /** The visible projects shown as cards, most recent activity first. */
-    val projectCards: List<Project> get() = projectCards(visibleProjects, projectActivity)
+    val projectCards: List<Project> get() = if (showProjectCards) projectCards(visibleProjects, projectActivity) else emptyList()
 
     /** What the sessions of each project directory ([directoryKey]) are doing, for the card dots. */
     val projectBusy: Map<String, ProjectBusy> get() = projectBusy(running, waiting, sessionDirectories)

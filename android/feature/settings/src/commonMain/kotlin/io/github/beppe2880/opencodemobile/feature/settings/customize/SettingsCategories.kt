@@ -186,7 +186,16 @@ val SettingsArea.groups: List<OptionGroup>
             ),
         )
         SettingsArea.Sessions -> listOf(
-            OptionGroup(null, listOf(SettingOption.RunningInList, SettingOption.UnreadSessions, SettingOption.SessionShortcuts, SettingOption.ConfirmStop)),
+            OptionGroup(
+                null,
+                listOf(
+                    SettingOption.RunningInList,
+                    SettingOption.ProjectCards,
+                    SettingOption.UnreadSessions,
+                    SettingOption.SessionShortcuts,
+                    SettingOption.ConfirmStop,
+                ),
+            ),
         )
         SettingsArea.LargeScreens -> listOf(
             OptionGroup(Res.string.settings_group_layout, listOf(SettingOption.SplitView, SettingOption.UnfoldedLayout, SettingOption.ListWidth)),
