@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_l_projects_picker_title">项目选择器</string>
+    <string name="tips_l_projects_picker_body">点按项目筛选器即可打开“项目”：按名称或路径搜索，用“选择文件夹”选取服务器上的文件夹，或回到“所有项目”。所选项目排在最前面。</string>
+    <string name="tips_l_projects_picker_demo">筛选器打开“项目”，所选项目 shop 排在最前；输入 dot 找到 dotfiles，点按即可查看它的会话。</string>
+</resources>

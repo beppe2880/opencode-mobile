@@ -823,6 +823,78 @@ class SessionsViewModelTest {
     }
 
     @Test
+    fun `the projects picker searches, lists the filtered project first and closes on a pick`() = runTest(main.testDispatcher) {
+        sessions.serverProjects = cardProjects()
+        folders.setDirectoryHidden("s1", "/p/none", true)
+        val vm = vm()
+        advanceUntilIdle()
+
+        vm.onEvent(SessionsEvent.OpenProjectPicker)
+        assertEquals(ProjectPickerState(), vm.state.value.projectPicker)
+        assertEquals(listOf("today", "week", "old"), vm.state.value.projectPickerRows.map { it.project?.id })
+
+        vm.onEvent(SessionsEvent.FilterChanged("/p/old"))
+        advanceUntilIdle()
+        assertNull(vm.state.value.projectPicker)
+        assertEquals("/p/old", sessions.lastDirectory)
+
+        vm.onEvent(SessionsEvent.OpenProjectPicker)
+        assertEquals(listOf("old", "today", "week"), vm.state.value.projectPickerRows.map { it.project?.id })
+        vm.onEvent(SessionsEvent.ProjectPickerQuery("WEE"))
+        assertEquals(listOf("week"), vm.state.value.projectPickerRows.map { it.project?.id })
+
+        // All projects clears the filter.
+        vm.onEvent(SessionsEvent.FilterChanged(null))
+        advanceUntilIdle()
+        assertNull(vm.state.value.directoryFilter)
+        assertNull(vm.state.value.projectPicker)
+        assertNull(sessions.lastDirectory)
+
+        vm.onEvent(SessionsEvent.OpenProjectPicker)
+        vm.onEvent(SessionsEvent.ProjectPickerQuery("old"))
+        vm.onEvent(SessionsEvent.DismissProjectPicker)
+        assertNull(vm.state.value.projectPicker)
+        vm.onEvent(SessionsEvent.OpenProjectPicker)
+        assertEquals("", vm.state.value.projectPicker!!.query)
+    }
+
+    @Test
+    fun `choose folder in the projects picker filters the list to the browsed folder`() = runTest(main.testDispatcher) {
+        sessions.serverProjects = cardProjects()
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(SessionsEvent.OpenProjectPicker)
+
+        vm.onEvent(SessionsEvent.ChooseFilterFolder)
+        advanceUntilIdle()
+        assertEquals(serverFolder.path, vm.state.value.projectPicker!!.browser!!.path)
+        assertNull(vm.state.value.newSession)
+        // Back from the start folder returns to the list.
+        vm.onEvent(SessionsEvent.CloseFolderBrowser)
+        assertEquals(ProjectPickerState(), vm.state.value.projectPicker)
+
+        vm.onEvent(SessionsEvent.ChooseFilterFolder)
+        advanceUntilIdle()
+        vm.onEvent(SessionsEvent.PickBrowsedFolder)
+        advanceUntilIdle()
+
+        assertNull(vm.state.value.projectPicker)
+        assertEquals(serverFolder.path, vm.state.value.directoryFilter)
+        assertEquals(serverFolder.path, sessions.lastDirectory)
+        assertEquals("dev", vm.state.value.filterLabel)
+        assertEquals(listOf(serverFolder.path), folders.recentFolders("s1"))
+
+        // A folder that is a project's directory selects the project.
+        vm.onEvent(SessionsEvent.OpenProjectPicker)
+        vm.onEvent(SessionsEvent.ChooseFilterFolder)
+        advanceUntilIdle()
+        vm.onEvent(SessionsEvent.PickFolder("/p/today"))
+        advanceUntilIdle()
+        assertEquals("/p/today/", vm.state.value.directoryFilter)
+        assertEquals("today", vm.state.value.projectPickerRows.first().project?.id)
+    }
+
+    @Test
     fun `a project card keeps showing a session waiting for the user while another project is filtered`() = runTest(main.testDispatcher) {
         sessions.serverProjects = cardProjects()
         val vm = vm()

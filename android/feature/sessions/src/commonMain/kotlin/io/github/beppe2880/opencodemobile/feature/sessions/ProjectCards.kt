@@ -3,7 +3,7 @@ package io.github.beppe2880.opencodemobile.feature.sessions
 import io.github.beppe2880.opencodemobile.core.domain.Project
 import io.github.beppe2880.opencodemobile.core.domain.Session
 
-/** Project cards next to the project filter; the filter menu lists every project. */
+/** Project cards next to the project filter; the Projects picker lists every project. */
 internal const val MAX_PROJECT_CARDS = 10
 
 /**

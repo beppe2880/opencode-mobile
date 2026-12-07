@@ -189,10 +189,18 @@ class SessionsViewModel(
                 scheduleReload(SEARCH_DEBOUNCE_MS)
             }
             is SessionsEvent.FilterChanged -> {
-                updateState { it.copy(directoryFilter = event.directory, selection = emptySet(), bulkDeleteCount = null) }
+                if (currentState.projectPicker?.browser != null) browseJob?.cancel()
+                updateState { it.copy(directoryFilter = event.directory, projectPicker = null, selection = emptySet(), bulkDeleteCount = null) }
                 showCachedFirst = true
                 load(initial = false)
             }
+            SessionsEvent.OpenProjectPicker -> updateState { it.copy(projectPicker = ProjectPickerState()) }
+            SessionsEvent.DismissProjectPicker -> {
+                if (currentState.projectPicker?.browser != null) browseJob?.cancel()
+                updateState { it.copy(projectPicker = null) }
+            }
+            is SessionsEvent.ProjectPickerQuery -> updatePicker { it.copy(query = event.query) }
+            SessionsEvent.ChooseFilterFolder -> chooseFilterFolder()
             SessionsEvent.OpenFilters -> updateState { it.copy(filterSheetOpen = true) }
             SessionsEvent.DismissFilters -> updateState { it.copy(filterSheetOpen = false) }
             is SessionsEvent.ToggleStatus -> toggleStatus(event.status)
@@ -264,9 +272,9 @@ class SessionsViewModel(
             is SessionsEvent.BrowseTo -> loadFolders(event.path)
             SessionsEvent.CloseFolderBrowser -> {
                 browseJob?.cancel()
-                updateNew { it.copy(browser = null) }
+                updateBrowser { null }
             }
-            SessionsEvent.PickBrowsedFolder -> pickFolder(currentState.newSession?.browser?.path)
+            SessionsEvent.PickBrowsedFolder -> pickFolder(browser()?.path)
             is SessionsEvent.PickFolder -> pickFolder(event.path)
             is SessionsEvent.NewSessionAgent -> updateNew { withDefaultModel(it.copy(agent = event.agent)) }
             is SessionsEvent.NewSessionModelPicker -> updateNew { it.copy(pickingModel = event.open) }
@@ -305,6 +313,7 @@ class SessionsViewModel(
                 directoryFilter = id?.let(filters::get),
                 filters = SessionFilters(),
                 filterSheetOpen = false,
+                projectPicker = null,
                 groups = emptyList(),
                 running = emptySet(),
                 work = emptyMap(),
@@ -1141,12 +1150,35 @@ class SessionsViewModel(
         return ServerPaths.parent(near) ?: ServerPaths.normalize(near)
     }
 
+    /** Opens the folder browser of the Projects picker near the filtered folder or the latest project. */
+    private fun chooseFilterFolder() {
+        if (currentState.projectPicker == null) return
+        val start = browseStart(currentState.directoryFilter.orEmpty(), currentState)
+        val recent = serverId?.let(folderPreferences::recentFolders).orEmpty()
+        updatePicker { it.copy(browser = FolderBrowserState(path = start.orEmpty(), recent = recent)) }
+        loadFolders(start)
+    }
+
+    /** The open folder browser: the New session sheet's, else the Projects picker's. */
+    private fun browser(): FolderBrowserState? = currentState.newSession?.browser ?: currentState.projectPicker?.browser
+
+    /** Updates the open folder browser, see [browser]. */
+    private fun updateBrowser(transform: (FolderBrowserState) -> FolderBrowserState?) = updateState { state ->
+        val new = state.newSession
+        val picker = state.projectPicker
+        when {
+            new?.browser != null -> state.copy(newSession = new.copy(browser = transform(new.browser)))
+            picker?.browser != null -> state.copy(projectPicker = picker.copy(browser = transform(picker.browser)))
+            else -> state
+        }
+    }
+
     /** Until the start folder is listed, loads fall back to the server's folder and set the start. */
     private fun loadFolders(path: String?) {
-        val browser = currentState.newSession?.browser ?: return
+        val browser = browser() ?: return
         val starting = browser.start == null
         browseJob?.cancel()
-        updateNew { it.copy(browser = it.browser?.copy(loading = true, error = null)) }
+        updateBrowser { it.copy(loading = true, error = null) }
         browseJob = viewModelScope.launch {
             var result = catalog.listFolders(path)
             ensureActive()
@@ -1154,35 +1186,40 @@ class SessionsViewModel(
             ensureActive()
             result.fold(
                 onSuccess = { listing ->
-                    updateNew {
-                        it.copy(
-                            browser = it.browser?.let { current ->
-                                current.copy(
-                                    path = listing.path,
-                                    parent = listing.parent,
-                                    folders = listing.folders,
-                                    loading = false,
-                                    error = null,
-                                    start = current.start ?: listing.path,
-                                )
-                            },
+                    updateBrowser { current ->
+                        current.copy(
+                            path = listing.path,
+                            parent = listing.parent,
+                            folders = listing.folders,
+                            loading = false,
+                            error = null,
+                            start = current.start ?: listing.path,
                         )
                     }
                 },
                 onFailure = { error ->
-                    updateNew { it.copy(browser = it.browser?.copy(loading = false, error = error.toUiText())) }
+                    updateBrowser { it.copy(loading = false, error = error.toUiText()) }
                 },
             )
         }
     }
 
-    /** Picks [path] for the new session, the browsed folder or a recent one, without browsing to it. */
+    /**
+     * Picks [path], the browsed folder or a recent one, without browsing to it: for the new session,
+     * or as the filter of the Projects picker (the project's own directory when the folder has one).
+     */
     private fun pickFolder(path: String?) {
-        if (currentState.newSession?.browser == null) return
+        val forNewSession = currentState.newSession?.browser != null
+        if (!forNewSession && currentState.projectPicker?.browser == null) return
         if (path.isNullOrBlank()) return
         serverId?.let { folderPreferences.folderPicked(it, path) }
         browseJob?.cancel()
-        updateNew { it.copy(directory = path, customDirectory = true, error = null, browser = null) }
+        if (forNewSession) {
+            updateNew { it.copy(directory = path, customDirectory = true, error = null, browser = null) }
+        } else {
+            val project = currentState.projects.firstOrNull { directoryKey(it.directory) == directoryKey(path) }
+            onEvent(SessionsEvent.FilterChanged(project?.directory ?: path))
+        }
     }
 
     /**
@@ -1257,6 +1294,9 @@ class SessionsViewModel(
 
     private fun updateNew(transform: (NewSessionState) -> NewSessionState) =
         updateState { state -> state.newSession?.let { state.copy(newSession = transform(it)) } ?: state }
+
+    private fun updatePicker(transform: (ProjectPickerState) -> ProjectPickerState) =
+        updateState { state -> state.projectPicker?.let { state.copy(projectPicker = transform(it)) } ?: state }
 
     private companion object {
         const val SEARCH_DEBOUNCE_MS = 300L

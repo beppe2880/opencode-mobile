@@ -71,6 +71,18 @@ data class NewSessionState(
     val effectiveModel: ModelRef? get() = model ?: defaultModel
 }
 
+/** The Projects picker of the project filter. */
+@Immutable
+data class ProjectPickerState(
+    val query: String = "",
+    /** Open while the user browses the server's folders to filter by one. */
+    val browser: FolderBrowserState? = null,
+)
+
+/** A row of the Projects picker: a project, or the filtered folder that has no project. */
+@Immutable
+data class ProjectPickerRow(val name: String, val directory: String, val project: Project?)
+
 /** What a running session waits for; a permission request wins over a question. */
 enum class SessionWaiting { Permission, Answer }
 
@@ -97,6 +109,8 @@ data class SessionsState(
     /** False on servers before OpenCode 2.1.0: archive and the archived filter are hidden. */
     val archiveSupported: Boolean = true,
     val filterSheetOpen: Boolean = false,
+    /** The Projects picker of the project filter; null when it is closed. */
+    val projectPicker: ProjectPickerState? = null,
     val groups: List<SessionGroup> = emptyList(),
     /** Sessions pinned on this server; those listed are in the [DayBucket.Pinned] group. */
     val pinned: Set<String> = emptySet(),
@@ -161,7 +175,14 @@ data class SessionsState(
 
     /** What the sessions of each project directory ([directoryKey]) are doing, for the card dots. */
     val projectBusy: Map<String, ProjectBusy> get() = projectBusy(running, waiting, sessionDirectories)
-    val filterLabel: String? get() = directoryFilter?.let { dir -> projects.firstOrNull { it.directory == dir }?.displayName ?: dir }
+    val filterLabel: String? get() = directoryFilter?.let { dir -> filteredProject?.displayName ?: folderName(dir) }
+
+    /** The project of [directoryFilter]; null without a filter or for a folder that has no project. */
+    val filteredProject: Project? get() = directoryFilter?.let { dir -> projects.firstOrNull { directoryKey(it.directory) == directoryKey(dir) } }
+
+    /** The rows of the Projects picker for its search, see [projectPickerRows]. */
+    val projectPickerRows: List<ProjectPickerRow>
+        get() = projectPickerRows(visibleProjects, projectActivity, directoryFilter, filteredProject, projectPicker?.query.orEmpty())
 
     /** The selected sessions of the list shown, in list order. */
     val selectedSessions: List<Session>
@@ -175,7 +196,15 @@ sealed interface SessionsEvent {
     data class Visible(val visible: Boolean) : SessionsEvent
     data object Refresh : SessionsEvent
     data class QueryChanged(val query: String) : SessionsEvent
+
+    /** Filters the list to [directory] (null: every project); closes the Projects picker. */
     data class FilterChanged(val directory: String?) : SessionsEvent
+    data object OpenProjectPicker : SessionsEvent
+    data object DismissProjectPicker : SessionsEvent
+    data class ProjectPickerQuery(val query: String) : SessionsEvent
+
+    /** Opens the folder browser in the Projects picker; the folder picked there becomes the filter. */
+    data object ChooseFilterFolder : SessionsEvent
     data object OpenFilters : SessionsEvent
     data object DismissFilters : SessionsEvent
 

@@ -19,6 +19,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.CreateNewFolder
 import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
@@ -335,7 +336,7 @@ private fun FooterLink(
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun DirectoryOption(
+internal fun DirectoryOption(
     title: String,
     path: String?,
     selected: Boolean,
@@ -343,6 +344,10 @@ private fun DirectoryOption(
     modifier: Modifier = Modifier,
     /** Offered on long press; null for rows that cannot be hidden. */
     onHide: (() -> Unit)? = null,
+    /** Shown instead of the project avatar on rows without a [path]. */
+    icon: ImageVector = Icons.Outlined.CreateNewFolder,
+    /** A check mark on the selected row only, instead of a radio button on every row. */
+    checkMark: Boolean = false,
 ) {
     val c = OcTheme.colors
     var menu by remember { mutableStateOf(false) }
@@ -366,7 +371,7 @@ private fun DirectoryOption(
             if (path != null) {
                 OcProjectAvatar(title)
             } else {
-                Icon(Icons.Outlined.CreateNewFolder, contentDescription = null, tint = c.iconMuted, modifier = Modifier.size(20.dp))
+                Icon(icon, contentDescription = null, tint = c.iconMuted, modifier = Modifier.size(20.dp))
             }
             Column(Modifier.weight(1f)) {
                 Text(title, style = MaterialTheme.typography.bodyMedium, color = c.textBase, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -374,11 +379,15 @@ private fun DirectoryOption(
                     Text(path, style = OcTheme.mono.codeSmall, color = c.textFaint, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
-            RadioButton(
-                selected = selected,
-                onClick = null,
-                colors = RadioButtonDefaults.colors(selectedColor = c.bgAccent, unselectedColor = c.iconMuted),
-            )
+            if (!checkMark) {
+                RadioButton(
+                    selected = selected,
+                    onClick = null,
+                    colors = RadioButtonDefaults.colors(selectedColor = c.bgAccent, unselectedColor = c.iconMuted),
+                )
+            } else if (selected) {
+                Icon(Icons.Outlined.Check, contentDescription = null, tint = c.textAccent, modifier = Modifier.size(20.dp))
+            }
         }
         if (onHide != null) {
             ProjectMenu(expanded = menu, onDismiss = { menu = false }, onHide = onHide)
