@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_l_project_cards_title">Project cards</string>
+    <string name="tips_l_project_cards_body">Next to All projects, your projects show as cards, the most recently active first. Tap one to see only its sessions, tap it again to see them all. A dot marks a project with a session at work or waiting for you.</string>
+    <string name="tips_l_project_cards_demo">A tap on the shop card shows only its sessions; a second tap shows every project again.</string>
+</resources>

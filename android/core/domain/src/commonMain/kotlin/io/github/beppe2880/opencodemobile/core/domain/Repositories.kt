@@ -644,6 +644,8 @@ data class AppSettings(
     val headerOpens: ChangesScope = ChangesScope.Folder,
     /** Session rows show what runs in the background (subagents, commands); refreshed while the list is visible. */
     val showRunningWorkInList: Boolean = true,
+    /** Cards of the most recently active projects next to the project filter, filtering with one tap. */
+    val projectCards: Boolean = true,
     /** Stopping a running shell or subagent asks first. */
     val confirmStopCommand: Boolean = true,
     /** How the session list marks and groups unread sessions. */

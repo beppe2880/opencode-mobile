@@ -143,6 +143,8 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_ou
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_output_lines_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_permissions_collapsed
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_permissions_collapsed_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_project_cards
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_project_cards_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_questions_collapsed
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_questions_collapsed_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_refresh_fast
@@ -307,6 +309,7 @@ internal val SettingOption.titleRes: StringResource
         SettingOption.ShareMenu -> Res.string.settings_share_menu
         SettingOption.ShareOpens -> Res.string.settings_share_opens
         SettingOption.RunningInList -> Res.string.settings_running_in_list
+        SettingOption.ProjectCards -> Res.string.settings_project_cards
         SettingOption.UnreadSessions -> Res.string.settings_unread_sessions
         SettingOption.SessionShortcuts -> Res.string.settings_session_shortcuts
         SettingOption.SwipeChats -> Res.string.settings_swipe_chats
@@ -383,6 +386,7 @@ internal val SettingOption.descriptionRes: StringResource
         SettingOption.ShareMenu -> Res.string.settings_share_menu_sub
         SettingOption.ShareOpens -> Res.string.settings_share_opens_sub
         SettingOption.RunningInList -> Res.string.settings_running_in_list_sub
+        SettingOption.ProjectCards -> Res.string.settings_project_cards_sub
         SettingOption.UnreadSessions -> Res.string.settings_unread_sessions_group_sub
         SettingOption.SessionShortcuts -> Res.string.settings_session_shortcuts_sub
         SettingOption.SwipeChats -> Res.string.settings_swipe_chats_sub
@@ -621,6 +625,7 @@ internal fun SettingOptionControl(option: SettingOption, state: SettingsState, o
             onSelect = { onEvent(SettingsEvent.ShareOpensChanged(it)) },
         )
         SettingOption.RunningInList -> switch(settings.showRunningWorkInList, SettingsEvent::RunningInListChanged)()
+        SettingOption.ProjectCards -> switch(settings.projectCards, SettingsEvent::ProjectCardsChanged)()
         SettingOption.SessionShortcuts -> SessionShortcutsControl(
             title = title,
             subtitle = subtitle,
@@ -858,6 +863,7 @@ private val SettingOption.tag: String
         SettingOption.VoiceStyle -> "voice_style"
         SettingOption.VoiceHold -> "voice_hold"
         SettingOption.RunningInList -> "running_in_list"
+        SettingOption.ProjectCards -> "project_cards"
         SettingOption.UnreadSessions -> "unread_sessions"
         SettingOption.SessionShortcuts -> "session_shortcuts"
         SettingOption.ShareMenu -> "share_menu"

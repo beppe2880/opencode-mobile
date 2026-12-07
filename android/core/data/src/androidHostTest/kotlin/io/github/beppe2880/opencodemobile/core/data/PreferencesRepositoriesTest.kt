@@ -108,6 +108,7 @@ class PreferencesRepositoriesTest {
             groupActivity = false,
             groupThoughts = false,
             showRunningWorkInList = false,
+            projectCards = false,
             confirmStopCommand = false,
             unreadSessions = UnreadSessions.Off,
             runningChips = false,

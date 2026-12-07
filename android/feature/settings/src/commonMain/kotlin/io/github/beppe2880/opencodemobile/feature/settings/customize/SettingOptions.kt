@@ -62,6 +62,7 @@ enum class SettingOption(val fields: List<String>, val requires: SettingOption? 
     ShareMenu(listOf("showInShareMenu")),
     ShareOpens(listOf("shareOpens"), requires = ShareMenu),
     RunningInList(listOf("showRunningWorkInList")),
+    ProjectCards(listOf("projectCards")),
     UnreadSessions(listOf("unreadSessions")),
     SessionShortcuts(listOf("sessionShortcuts")),
     SwipeChats(listOf("chatSwipe")),
@@ -158,7 +159,13 @@ val SettingsPart.options: List<SettingOption>
         SettingsPart.NewChat -> listOf(SettingOption.NewChatModel, SettingOption.ShareMenu, SettingOption.ShareOpens)
         SettingsPart.ShareTarget -> listOf(SettingOption.ShareMenu, SettingOption.ShareOpens)
         // The running work the rows count, and stopping it.
-        SettingsPart.SessionRows -> listOf(SettingOption.RunningInList, SettingOption.UnreadSessions, SettingOption.SessionShortcuts, SettingOption.ConfirmStop)
+        SettingsPart.SessionRows -> listOf(
+            SettingOption.RunningInList,
+            SettingOption.ProjectCards,
+            SettingOption.UnreadSessions,
+            SettingOption.SessionShortcuts,
+            SettingOption.ConfirmStop,
+        )
         SettingsPart.SwipeChats -> listOf(SettingOption.SwipeChats, SettingOption.SwipeSensitivity)
         SettingsPart.SplitView -> LARGE_SCREEN_OPTIONS
         SettingsPart.KeyBar -> listOf(SettingOption.TerminalKeys, SettingOption.TerminalKeyboard)
@@ -249,6 +256,7 @@ internal val SettingOption.searchKeywords: List<String>
         SettingOption.ListSwipe -> listOf("swipe", "gesture", "sidebar", "split")
         SettingOption.SwipeSensitivity -> listOf("swipe", "sensitivity", "gesture", "drawer", "threshold")
         SettingOption.UnreadSessions -> listOf("unread", "read", "dot", "group", "viewed")
+        SettingOption.ProjectCards -> listOf("project", "filter", "cards", "chips", "folder")
         SettingOption.SessionShortcuts -> listOf("bulk", "selection", "toolbar", "overflow", "shortcuts", "pin", "rename", "delete")
         // "Check for updates" is under this choice.
         SettingOption.UpdateNotice -> listOf("check", "update", "version", "release", "changelog")
