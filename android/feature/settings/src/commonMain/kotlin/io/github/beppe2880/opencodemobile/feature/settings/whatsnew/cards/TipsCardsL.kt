@@ -79,7 +79,7 @@ internal val tipsCardsL: List<FeatureCard> = listOf(
         body = Res.string.tips_l_projects_picker_body,
         demoDescription = Res.string.tips_l_projects_picker_demo,
         author = "beppe2880",
-        pullRequest = 339,
+        pullRequest = 340,
         demo = { ProjectsPickerDemo(it) },
     ),
 )
