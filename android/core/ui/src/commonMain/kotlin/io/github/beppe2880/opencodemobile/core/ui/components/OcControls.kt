@@ -141,7 +141,14 @@ fun OcProjectChip(
             .heightIn(min = 32.dp)
             .widthIn(max = ProjectChipMaxWidth)
             .clip(shape)
-            .background(if (selected) c.layer03 else c.bgBase)
+            // In dark themes the avatar is layer03 itself: a selected chip one layer lower keeps it visible.
+            .background(
+                when {
+                    !selected -> c.bgBase
+                    c.isDark -> c.layer02
+                    else -> c.layer03
+                },
+            )
             .border(1.dp, if (selected) c.borderStrong else c.borderBase, shape)
             .selectable(selected = selected, enabled = enabled, role = Role.Tab, onClick = onClick)
             .padding(start = 6.dp, end = 10.dp, top = 6.dp, bottom = 6.dp),
