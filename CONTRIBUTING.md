@@ -114,7 +114,8 @@ Releases are automated with [release-please](https://github.com/googleapis/relea
    `feat` bumps the minor version, `fix` and `perf` the patch version, and `!` the major
    version (minor while the version is below 1.0).
 2. When a maintainer merges it, the release is tagged, published on GitHub Releases, and the
-   signed APK, its R8 mapping file and SHA-256 checksums are attached.
+   signed APK, the signed App Bundle for Google Play, the R8 mapping file and SHA-256
+   checksums are attached.
 
 Only `feat`, `fix`, `perf`, `revert` and `docs` appear in the changelog. The app's version
 name and code come from `version.txt` (1.2.3 becomes version code 1002003).
