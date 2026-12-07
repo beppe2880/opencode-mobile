@@ -1,9 +1,7 @@
 package io.github.beppe2880.opencodemobile.feature.sessions
 
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -121,7 +119,6 @@ import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
 import io.github.beppe2880.opencodemobile.core.domain.ConnectionState
-import io.github.beppe2880.opencodemobile.core.domain.Project
 import io.github.beppe2880.opencodemobile.core.domain.RunningWork
 import io.github.beppe2880.opencodemobile.core.domain.ServerRoute
 import io.github.beppe2880.opencodemobile.core.domain.SessionOutcome
@@ -216,7 +213,6 @@ import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_ol
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_outcome_succeeded
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_pin
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_pinned
-import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_project_hide
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_read
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_rename
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_rename_label
@@ -937,7 +933,7 @@ private fun readStateLabel(state: SessionRead): String = when (state) {
 
 /**
  * The project filter followed by the project cards, in one row that scrolls edge to edge. A card
- * filters the list to its project, like the filter menu; the selected card shows every project again.
+ * filters the list to its project, like the Projects picker; the selected card shows every project again.
  */
 @Composable
 private fun ProjectBar(state: SessionsState, onEvent: (SessionsEvent) -> Unit, enabled: Boolean) {
@@ -948,7 +944,7 @@ private fun ProjectBar(state: SessionsState, onEvent: (SessionsEvent) -> Unit, e
     // The selected card is the highlight; the filter keeps its label, so the cards do not move under the finger.
     val cardSelected = cards.any { directoryKey(it.directory) == selected }
     val rowState = rememberLazyListState()
-    // A project picked in the menu comes into view; a tapped card is in view already and stays put.
+    // A project picked in the Projects picker comes into view; a tapped card is in view already and stays put.
     LaunchedEffect(selected, cards) {
         val index = cards.indexOfFirst { directoryKey(it.directory) == selected }
         if (index < 0) return@LaunchedEffect
@@ -1020,70 +1016,16 @@ private fun ProjectFilter(
     /** Names and highlights the selected project; off while its project card shows the selection. */
     showsSelection: Boolean = true,
 ) {
-    var expanded by rememberSaveable { mutableStateOf(false) }
     val label = state.filterLabel.takeIf { showsSelection }
-    Box(modifier) {
-        OcChip(
-            text = label ?: stringResource(Res.string.sessions_all_projects),
-            onClick = { expanded = true },
-            enabled = enabled,
-            selected = label != null,
-            leadingIcon = Icons.Outlined.Folder,
-            trailingIcon = Icons.Outlined.ExpandMore,
-            modifier = Modifier.testTag("sessions_project_filter"),
-        )
-        DropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { expanded = false },
-            containerColor = OcTheme.colors.bgBase,
-            modifier = Modifier.exposeTestTags(),
-        ) {
-            DropdownMenuItem(
-                text = { Text(stringResource(Res.string.sessions_all_projects)) },
-                onClick = {
-                    expanded = false
-                    onEvent(SessionsEvent.FilterChanged(null))
-                },
-                modifier = Modifier.testTag("sessions_project_all"),
-            )
-            state.visibleProjects.forEach { project ->
-                FilterProjectItem(
-                    project = project,
-                    onClick = {
-                        expanded = false
-                        onEvent(SessionsEvent.FilterChanged(project.directory))
-                    },
-                    onHide = { onEvent(SessionsEvent.HideProject(project.directory)) },
-                )
-            }
-        }
-    }
-}
-
-/** A project in the filter menu; long press offers Hide project. DropdownMenuItem has no long click. */
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-private fun FilterProjectItem(project: Project, onClick: () -> Unit, onHide: () -> Unit) {
-    var menu by remember { mutableStateOf(false) }
-    Box {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .combinedClickable(
-                    onClick = onClick,
-                    onLongClick = { menu = true },
-                    onLongClickLabel = stringResource(Res.string.sessions_project_hide),
-                )
-                .heightIn(min = 48.dp)
-                .padding(horizontal = 12.dp, vertical = OcSpacing.xs)
-                .testTag("sessions_project_${project.id}"),
-            verticalArrangement = Arrangement.Center,
-        ) {
-            Text(project.displayName, style = MaterialTheme.typography.bodyMedium, color = OcTheme.colors.textBase)
-            Text(project.directory, style = OcTheme.mono.codeSmall, color = OcTheme.colors.textFaint)
-        }
-        ProjectMenu(expanded = menu, onDismiss = { menu = false }, onHide = onHide)
-    }
+    OcChip(
+        text = label ?: stringResource(Res.string.sessions_all_projects),
+        onClick = { onEvent(SessionsEvent.OpenProjectPicker) },
+        enabled = enabled,
+        selected = label != null,
+        leadingIcon = Icons.Outlined.Folder,
+        trailingIcon = Icons.Outlined.ExpandMore,
+        modifier = modifier.testTag("sessions_project_filter"),
+    )
 }
 
 @Composable
@@ -1259,6 +1201,7 @@ private fun SessionsOverlays(state: SessionsState, onEvent: (SessionsEvent) -> U
         NewSessionSheet(state = new, projects = state.projects, onEvent = onEvent, hidden = state.hiddenDirectories)
     }
     if (state.filterSheetOpen) SessionsFilterSheet(state, onEvent)
+    state.projectPicker?.let { ProjectPickerSheet(state, it, onEvent) }
 }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)

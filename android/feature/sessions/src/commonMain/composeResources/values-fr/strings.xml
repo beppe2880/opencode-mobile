@@ -4,6 +4,7 @@
     <string name="sessions_search">Rechercher des sessions</string>
     <string name="sessions_search_close">Fermer la recherche</string>
     <string name="sessions_all_projects">Tous les projets</string>
+    <string name="sessions_projects_title">Projets</string>
     <string name="sessions_settings">Paramètres</string>
     <string name="sessions_new">Nouvelle session</string>
     <string name="sessions_today">Aujourd’hui</string>

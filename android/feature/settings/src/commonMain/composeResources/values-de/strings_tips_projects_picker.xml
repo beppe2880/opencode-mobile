@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_l_projects_picker_title">Projektauswahl</string>
+    <string name="tips_l_projects_picker_body">Tippe auf den Projektfilter, um Projekte zu öffnen: Suche nach Name oder Pfad, wähle mit Ordner auswählen einen Ordner auf dem Server oder kehre zu Alle Projekte zurück. Das ausgewählte Projekt steht oben.</string>
+    <string name="tips_l_projects_picker_demo">Der Filter öffnet Projekte mit shop, dem ausgewählten Projekt, oben; die Eingabe dot findet dotfiles und ein Tipp zeigt seine Sitzungen.</string>
+</resources>
