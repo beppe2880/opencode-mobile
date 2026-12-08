@@ -3,6 +3,7 @@ package io.github.beppe2880.opencodemobile.feature.chat
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -125,55 +126,73 @@ private fun ExpandedForm(
     onSubmit: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val c = OcTheme.colors
-    Column(
+    BoxWithConstraints(
         Modifier.padding(start = OcSpacing.md, end = OcSpacing.md, bottom = OcSpacing.md),
-        verticalArrangement = Arrangement.spacedBy(OcSpacing.sm),
     ) {
-        PendingCardHeader("form", stringResource(Res.string.chat_form_collapse), onCollapse) {
-            Icon(Icons.Outlined.HelpOutline, null, tint = c.info.fg, modifier = Modifier.size(18.dp))
-            Text(
-                stringResource(Res.string.chat_form_title),
-                style = MaterialTheme.typography.labelMedium,
-                color = c.textMuted,
-                modifier = Modifier.weight(1f),
-            )
-            if (pendingCount > 1) {
-                Text(
-                    pluralStringResource(Res.plurals.chat_form_more, pendingCount - 1, pendingCount - 1),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = c.textFaint,
+        // The title can wrap over many lines, so it always shares the fields'
+        // viewport. In a short window, let the collapse header scroll as well.
+        val scrollHeader = maxHeight < 220.dp
+        val boundedHeight = constraints.hasBoundedHeight
+        Column(verticalArrangement = Arrangement.spacedBy(OcSpacing.sm)) {
+            if (!scrollHeader) {
+                FormHeader(pendingCount, onCollapse)
+            }
+            Column(
+                modifier = Modifier
+                    .then(if (boundedHeight) Modifier.weight(1f, fill = false) else Modifier)
+                    .heightIn(max = 320.dp)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(OcSpacing.sm),
+            ) {
+                if (scrollHeader) {
+                    FormHeader(pendingCount, onCollapse)
+                }
+                Text(form.title, style = MaterialTheme.typography.titleSmall, color = OcTheme.colors.textBase)
+                Column(verticalArrangement = Arrangement.spacedBy(OcSpacing.md)) {
+                    form.fields.filter { it.isVisible(answers) }.forEach { field ->
+                        FormFieldInput(field, answers[field.key], onAnswer = { onAnswer(field.key, it) })
+                    }
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm)) {
+                OcButton(
+                    text = stringResource(Res.string.chat_form_dismiss),
+                    onClick = onDismiss,
+                    variant = OcButtonVariant.Secondary,
+                    enabled = !submitting,
+                    compact = true,
+                    modifier = Modifier.weight(1f).testTag("form_dismiss_button"),
+                )
+                OcButton(
+                    text = stringResource(Res.string.chat_form_submit),
+                    onClick = onSubmit,
+                    variant = OcButtonVariant.Inverse,
+                    enabled = form.isComplete(answers),
+                    loading = submitting,
+                    compact = true,
+                    modifier = Modifier.weight(1.4f).testTag("form_submit_button"),
                 )
             }
         }
-        Text(form.title, style = MaterialTheme.typography.titleSmall, color = c.textBase)
-        Column(
-            modifier = Modifier
-                .heightIn(max = 320.dp)
-                .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(OcSpacing.md),
-        ) {
-            form.fields.filter { it.isVisible(answers) }.forEach { field ->
-                FormFieldInput(field, answers[field.key], onAnswer = { onAnswer(field.key, it) })
-            }
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm)) {
-            OcButton(
-                text = stringResource(Res.string.chat_form_dismiss),
-                onClick = onDismiss,
-                variant = OcButtonVariant.Secondary,
-                enabled = !submitting,
-                compact = true,
-                modifier = Modifier.weight(1f).testTag("form_dismiss_button"),
-            )
-            OcButton(
-                text = stringResource(Res.string.chat_form_submit),
-                onClick = onSubmit,
-                variant = OcButtonVariant.Inverse,
-                enabled = form.isComplete(answers),
-                loading = submitting,
-                compact = true,
-                modifier = Modifier.weight(1.4f).testTag("form_submit_button"),
+    }
+}
+
+@Composable
+private fun FormHeader(pendingCount: Int, onCollapse: () -> Unit) {
+    val c = OcTheme.colors
+    PendingCardHeader("form", stringResource(Res.string.chat_form_collapse), onCollapse) {
+        Icon(Icons.Outlined.HelpOutline, null, tint = c.info.fg, modifier = Modifier.size(18.dp))
+        Text(
+            stringResource(Res.string.chat_form_title),
+            style = MaterialTheme.typography.labelMedium,
+            color = c.textMuted,
+            modifier = Modifier.weight(1f),
+        )
+        if (pendingCount > 1) {
+            Text(
+                pluralStringResource(Res.plurals.chat_form_more, pendingCount - 1, pendingCount - 1),
+                style = MaterialTheme.typography.labelSmall,
+                color = c.textFaint,
             )
         }
     }
