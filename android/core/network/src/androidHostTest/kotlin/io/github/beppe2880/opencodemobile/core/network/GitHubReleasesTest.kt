@@ -2,6 +2,7 @@ package io.github.beppe2880.opencodemobile.core.network
 
 import io.github.beppe2880.opencodemobile.core.domain.AppRelease
 import io.github.beppe2880.opencodemobile.core.domain.GitHubRateLimitException
+import io.github.beppe2880.opencodemobile.core.domain.ReleaseApk
 import kotlinx.coroutines.runBlocking
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
@@ -101,6 +102,53 @@ class GitHubReleasesTest {
     }
 
     @Test
+    fun `a release ships its APK with the checksums file beside it`() = runBlocking {
+        // The assets of v0.23.0, as GitHub lists them.
+        respond(
+            """[{"tag_name":"v0.23.0","html_url":"${PAGE}v0.23.0","body":"notes","assets":[""" +
+                """{"name":"OpenCode-Mobile-v0.23.0.apk","size":8544396,"browser_download_url":"${DOWNLOAD}v0.23.0/OpenCode-Mobile-v0.23.0.apk"},""" +
+                """{"name":"SHA256SUMS","size":120,"browser_download_url":"${DOWNLOAD}v0.23.0/SHA256SUMS"},""" +
+                """{"name":"mapping-v0.23.0.txt","size":42,"browser_download_url":"${DOWNLOAD}v0.23.0/mapping-v0.23.0.txt"}]}]""",
+        )
+
+        assertEquals(
+            listOf(
+                AppRelease(
+                    "0.23.0",
+                    PAGE + "v0.23.0",
+                    "notes",
+                    apk = ReleaseApk("${DOWNLOAD}v0.23.0/OpenCode-Mobile-v0.23.0.apk", 8_544_396, "${DOWNLOAD}v0.23.0/SHA256SUMS"),
+                ),
+            ),
+            releases.recent(),
+        )
+    }
+
+    @Test
+    fun `an APK hosted elsewhere, and a checksums file too, are not used`() = runBlocking {
+        respond(
+            """[{"tag_name":"v1.0.0","html_url":"${PAGE}v1.0.0","assets":[""" +
+                """{"name":"app.apk","size":10,"browser_download_url":"https://example.com/app.apk"},""" +
+                """{"name":"SHA256SUMS","size":10,"browser_download_url":"https://example.com/SHA256SUMS"}]}]""",
+        )
+        assertNull(releases.recent().single().apk)
+
+        respond(
+            """[{"tag_name":"v1.0.0","html_url":"${PAGE}v1.0.0","assets":[""" +
+                """{"name":"app.apk","size":10,"browser_download_url":"${DOWNLOAD}v1.0.0/app.apk"},""" +
+                """{"name":"SHA256SUMS","size":10,"browser_download_url":"https://example.com/SHA256SUMS"}]}]""",
+        )
+        // A checksums file hosted elsewhere is left out: the download refuses without one.
+        assertEquals(ReleaseApk("${DOWNLOAD}v1.0.0/app.apk", 10), releases.recent().single().apk)
+    }
+
+    @Test
+    fun `a release without an APK has none`() = runBlocking {
+        respond("[${release("v1.0.0")}]")
+        assertNull(releases.recent().single().apk)
+    }
+
+    @Test
     fun `no release yet is not an error`() = runBlocking {
         respond("[]")
         assertEquals(emptyList<AppRelease>(), releases.recent())
@@ -167,5 +215,6 @@ class GitHubReleasesTest {
 
     private companion object {
         const val PAGE = "https://github.com/beppe2880/opencode-mobile/releases/tag/"
+        const val DOWNLOAD = "https://github.com/beppe2880/opencode-mobile/releases/download/"
     }
 }

@@ -283,6 +283,23 @@
         <item quantity="other">O GitHub está limitando as verificações de atualização da sua rede. Tente novamente em cerca de %1$d minutos.</item>
     </plurals>
     <string name="update_check_rate_limited_later">O GitHub está limitando as verificações de atualização da sua rede. Tente novamente mais tarde.</string>
+    <string name="update_download_install">Baixar e instalar</string>
+    <string name="update_download_size">Baixa %1$s do GitHub e depois o Android pede para você instalar.</string>
+    <string name="update_permission_title">Permitir instalações</string>
+    <string name="update_permission_message">Para instalar atualizações, o Android precisa que você permita que o OpenCode Mobile instale apps. Ative nas configurações que vão abrir e volte aqui.</string>
+    <string name="update_permission_open">Abrir configurações</string>
+    <string name="update_downloading_title">Baixando a atualização</string>
+    <string name="update_download_progress_description">Baixando a atualização, %1$s de %2$s</string>
+    <string name="update_download_cancel">Cancelar</string>
+    <string name="update_ready_title">Pronto para instalar</string>
+    <string name="update_ready_size">%1$s · verificado</string>
+    <string name="update_ready_install">Instalar</string>
+    <string name="update_failed_title">Falha no download</string>
+    <string name="update_failed_message">Não foi possível baixar a atualização. Verifique sua conexão e tente novamente.</string>
+    <string name="update_failed_retry">Tentar novamente</string>
+    <string name="update_open_release_page">Abrir no GitHub</string>
+    <string name="update_downloaded">A versão %1$s foi baixada</string>
+    <string name="update_ready_banner">A versão %1$s está pronta para instalar</string>
     <string name="whats_new_title">Dicas &amp; novidades</string>
     <string name="whats_new_settings_sub">Tudo que mudou, versão por versão</string>
     <string name="whats_new_unseen">Novas versões</string>

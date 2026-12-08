@@ -279,6 +279,23 @@
         <item quantity="other">GitHub에서 이 네트워크의 업데이트 확인을 제한하고 있습니다. 약 %1$d분 후에 다시 시도하세요.</item>
     </plurals>
     <string name="update_check_rate_limited_later">GitHub에서 이 네트워크의 업데이트 확인을 제한하고 있습니다. 잠시 후 다시 시도하세요.</string>
+    <string name="update_download_install">다운로드 및 설치</string>
+    <string name="update_download_size">GitHub에서 %1$s을(를) 다운로드한 다음 Android가 설치를 요청합니다.</string>
+    <string name="update_permission_title">설치 허용</string>
+    <string name="update_permission_message">업데이트를 설치하려면 OpenCode Mobile이 앱을 설치하도록 허용해야 합니다. 열리는 설정에서 켠 다음 여기로 돌아오세요.</string>
+    <string name="update_permission_open">설정 열기</string>
+    <string name="update_downloading_title">업데이트 다운로드 중</string>
+    <string name="update_download_progress_description">업데이트 다운로드 중, %2$s 중 %1$s</string>
+    <string name="update_download_cancel">취소</string>
+    <string name="update_ready_title">설치 준비 완료</string>
+    <string name="update_ready_size">%1$s · 확인됨</string>
+    <string name="update_ready_install">설치</string>
+    <string name="update_failed_title">다운로드 실패</string>
+    <string name="update_failed_message">업데이트를 다운로드할 수 없습니다. 연결을 확인하고 다시 시도하세요.</string>
+    <string name="update_failed_retry">다시 시도</string>
+    <string name="update_open_release_page">GitHub에서 열기</string>
+    <string name="update_downloaded">버전 %1$s 다운로드됨</string>
+    <string name="update_ready_banner">버전 %1$s 설치 준비 완료</string>
     <string name="whats_new_title">팁 및 새 기능</string>
     <string name="whats_new_settings_sub">릴리스별로 바뀐 모든 내용</string>
     <string name="whats_new_unseen">새 릴리스</string>

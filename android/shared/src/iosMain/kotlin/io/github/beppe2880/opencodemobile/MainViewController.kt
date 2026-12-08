@@ -12,8 +12,10 @@ import androidx.compose.ui.window.ComposeUIViewController
 import io.github.beppe2880.opencodemobile.api.OpenCodeApiVersion
 import io.github.beppe2880.opencodemobile.core.data.di.AppScope
 import io.github.beppe2880.opencodemobile.core.data.di.dataModule
+import io.github.beppe2880.opencodemobile.core.domain.NoUpdateInstaller
 import io.github.beppe2880.opencodemobile.core.domain.SettingsArea
 import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
+import io.github.beppe2880.opencodemobile.core.domain.UpdateInstaller
 import io.github.beppe2880.opencodemobile.core.ui.theme.isDark
 import io.github.beppe2880.opencodemobile.core.ui.theme.isDarkTheme
 import io.github.beppe2880.opencodemobile.fake.DemoContainer
@@ -23,11 +25,15 @@ import io.github.beppe2880.opencodemobile.feature.settings.update.UpdateTarget
 import io.github.beppe2880.opencodemobile.widget.WidgetSnapshots
 import org.koin.core.Koin
 import org.koin.core.context.startKoin
+import org.koin.dsl.module
 import platform.Foundation.NSBundle
 import platform.UIKit.UIViewController
 
 private var koin: Koin? = null
 private lateinit var demoData: DemoContainer
+
+/** iOS updates come from the store: the notice never downloads an APK. */
+private val iosUpdateModule = module { single<UpdateInstaller> { NoUpdateInstaller } }
 
 /**
  * Entry point used by iosApp: starts Koin once and returns the Compose root controller.
@@ -38,9 +44,9 @@ fun MainViewController(reloadWidgets: () -> Unit): UIViewController {
     val app = koin ?: run {
         val version = NSBundle.mainBundle.objectForInfoDictionaryKey("CFBundleShortVersionString") as? String ?: "dev"
         val appInfo = AppInfo(versionName = version, apiVersion = OpenCodeApiVersion.OPENCODE, updateTarget = UpdateTarget.Ios)
-        val started = startKoin { modules(dataModule, sharedModule(appInfo)) }.koin
+        val started = startKoin { modules(dataModule, sharedModule(appInfo), iosUpdateModule) }.koin
         WidgetSnapshots(started.get(), started.get(), started.get(), started.get(), reloadWidgets).start(started.get(AppScope))
-        demoData = DemoContainer(listOf(sharedModule(appInfo)))
+        demoData = DemoContainer(listOf(sharedModule(appInfo), iosUpdateModule))
         started.also { koin = it }
     }
     // The screens move content above the keyboard themselves (imePadding); the default

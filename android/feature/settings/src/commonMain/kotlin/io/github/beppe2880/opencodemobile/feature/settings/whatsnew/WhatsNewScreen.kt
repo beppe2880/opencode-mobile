@@ -266,7 +266,7 @@ private fun Day(
             OcButton(
                 text = stringResource(
                     when (update.kind) {
-                        UpdateActionKind.Download -> Res.string.update_download
+                        UpdateActionKind.Download, UpdateActionKind.DownloadAndInstall -> Res.string.update_download
                         UpdateActionKind.ReleaseNotes -> Res.string.update_release_notes
                         UpdateActionKind.Store -> Res.string.update_install
                     },

@@ -10,6 +10,7 @@ import io.github.beppe2880.opencodemobile.core.data.update.GitHubUpdateRepositor
 import io.github.beppe2880.opencodemobile.core.domain.AppRelease
 import io.github.beppe2880.opencodemobile.core.domain.AppUpdate
 import io.github.beppe2880.opencodemobile.core.domain.GitHubRateLimitException
+import io.github.beppe2880.opencodemobile.core.domain.ReleaseApk
 import kotlinx.coroutines.test.runTest
 import kotlinx.io.IOException
 import kotlin.test.Test
@@ -41,7 +42,7 @@ class GitHubUpdateRepositoryTest {
     )
 
     private fun release(version: String) =
-        AppRelease(version, "https://github.com/beppe2880/opencode-mobile/releases/tag/v$version", "### Features\n\n* Version $version")
+        AppRelease(version, PAGE + "v$version", "### Features\n\n* Version $version")
 
     private fun update(vararg versions: String) = AppUpdate(release(versions.first()), versions.map(::release))
 
@@ -204,6 +205,31 @@ class GitHubUpdateRepositoryTest {
     }
 
     @Test
+    fun theApkOfEachReleaseIsKeptWithIt() = runTest {
+        val apk = ReleaseApk("${DOWNLOAD}v1.0.0/OpenCode-Mobile-v1.0.0.apk", 8_544_396, "${DOWNLOAD}v1.0.0/SHA256SUMS")
+        published = listOf(release("1.0.0").copy(apk = apk))
+        repository().availableUpdate("0.9.0")
+
+        // A new process within the day reads it back with the releases.
+        assertEquals(apk, repository().availableUpdate("0.9.0")?.latest?.apk)
+        assertEquals(1, fetches)
+    }
+
+    @Test
+    fun releasesSavedByTheOlderAppReadAsWithoutAnApk() = runTest {
+        prefs.putLong(GitHubUpdateRepository.KEY_CHECKED_AT, now)
+        prefs.putString(
+            KEY_RELEASES,
+            """[{"version":"1.0.0","url":"${PAGE}v1.0.0","notes":"notes","publishedAt":null}]""",
+        )
+
+        val update = repository().availableUpdate("0.9.0")
+        assertEquals(AppRelease("1.0.0", PAGE + "v1.0.0", "notes"), update?.latest)
+        assertNull(update?.latest?.apk)
+        assertEquals(0, fetches)
+    }
+
+    @Test
     fun corruptStoredReleasesCountAsNone() = runTest {
         prefs.putLong(GitHubUpdateRepository.KEY_CHECKED_AT, now)
         prefs.putString(KEY_RELEASES, "{not json")
@@ -265,5 +291,10 @@ class GitHubUpdateRepositoryTest {
         limitedFrom = now + 5L * 60 * 60 * 1000
         repository().availableUpdate("0.9.0")
         assertEquals(now + RATE_LIMIT_FALLBACK_MS, prefs.getLongOrNull(KEY_RETRY_AT))
+    }
+
+    private companion object {
+        const val PAGE = "https://github.com/beppe2880/opencode-mobile/releases/tag/"
+        const val DOWNLOAD = "https://github.com/beppe2880/opencode-mobile/releases/download/"
     }
 }

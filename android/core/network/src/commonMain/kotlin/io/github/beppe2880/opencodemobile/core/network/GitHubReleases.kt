@@ -3,6 +3,7 @@ package io.github.beppe2880.opencodemobile.core.network
 import io.github.beppe2880.opencodemobile.core.domain.AppRelease
 import io.github.beppe2880.opencodemobile.core.domain.AppVersion
 import io.github.beppe2880.opencodemobile.core.domain.GitHubRateLimitException
+import io.github.beppe2880.opencodemobile.core.domain.ReleaseApk
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.request.get
@@ -83,7 +84,13 @@ class GitHubReleases(
             .mapNotNull { release ->
                 val version = release.tagName.removePrefix("v").removePrefix("V")
                 AppVersion.parse(version)?.let {
-                    it to AppRelease(version, release.htmlUrl, release.body.orEmpty(), release.publishedAt?.let(::epochMillis))
+                    it to AppRelease(
+                        version,
+                        release.htmlUrl,
+                        release.body.orEmpty(),
+                        release.publishedAt?.let(::epochMillis),
+                        apkOf(release.assets),
+                    )
                 }
             }
             .sortedByDescending { it.first }
@@ -113,6 +120,23 @@ class GitHubReleases(
         return if (status == HttpStatusCode.TooManyRequests) GitHubRateLimitException(null) else null
     }
 
+    /**
+     * The APK the release ships, from its assets: only one hosted on this repository's releases,
+     * with the checksums file beside it when there is one. Null when it ships none.
+     */
+    private fun apkOf(assets: List<Asset>): ReleaseApk? {
+        val apk = assets.firstOrNull { it.name.endsWith(".apk") && it.downloadUrl.startsWith(DOWNLOAD_BASE) } ?: return null
+        val checksums = assets.firstOrNull { it.name == CHECKSUMS_ASSET && it.downloadUrl.startsWith(DOWNLOAD_BASE) }
+        return ReleaseApk(apk.downloadUrl, apk.size, checksums?.downloadUrl)
+    }
+
+    @Serializable
+    private class Asset(
+        val name: String,
+        val size: Long = 0,
+        @SerialName("browser_download_url") val downloadUrl: String = "",
+    )
+
     @Serializable
     private class Release(
         @SerialName("tag_name") val tagName: String,
@@ -121,6 +145,7 @@ class GitHubReleases(
         val prerelease: Boolean = false,
         val body: String? = null,
         @SerialName("published_at") val publishedAt: String? = null,
+        val assets: List<Asset> = emptyList(),
     )
 
     companion object {
@@ -132,6 +157,8 @@ class GitHubReleases(
         private const val REPOSITORY = "beppe2880/opencode-mobile"
         private const val RELEASES_URL = "https://api.github.com/repos/$REPOSITORY/releases"
         private const val RELEASES_PAGE = "https://github.com/$REPOSITORY/releases/"
+        private const val DOWNLOAD_BASE = "https://github.com/$REPOSITORY/releases/download/"
+        private const val CHECKSUMS_ASSET = "SHA256SUMS"
         private const val USER_AGENT = "opencode-mobile"
         private const val REMAINING_HEADER = "x-ratelimit-remaining"
         private const val RESET_HEADER = "x-ratelimit-reset"

@@ -283,6 +283,23 @@
         <item quantity="other">GitHub limite les vérifications de mises à jour depuis votre réseau. Réessayez dans environ %1$d minutes.</item>
     </plurals>
     <string name="update_check_rate_limited_later">GitHub limite les vérifications de mises à jour depuis votre réseau. Réessayez plus tard.</string>
+    <string name="update_download_install">Télécharger et installer</string>
+    <string name="update_download_size">Télécharge %1$s depuis GitHub, puis Android vous demande de l'installer.</string>
+    <string name="update_permission_title">Autoriser les installations</string>
+    <string name="update_permission_message">Pour installer les mises à jour, Android a besoin que vous autorisiez OpenCode Mobile à installer des applis. Activez-le dans les paramètres qui s'ouvrent, puis revenez ici.</string>
+    <string name="update_permission_open">Ouvrir les paramètres</string>
+    <string name="update_downloading_title">Téléchargement de la mise à jour</string>
+    <string name="update_download_progress_description">Téléchargement de la mise à jour, %1$s sur %2$s</string>
+    <string name="update_download_cancel">Annuler</string>
+    <string name="update_ready_title">Prêt à installer</string>
+    <string name="update_ready_size">%1$s · vérifié</string>
+    <string name="update_ready_install">Installer</string>
+    <string name="update_failed_title">Échec du téléchargement</string>
+    <string name="update_failed_message">Impossible de télécharger la mise à jour. Vérifiez votre connexion et réessayez.</string>
+    <string name="update_failed_retry">Réessayer</string>
+    <string name="update_open_release_page">Ouvrir sur GitHub</string>
+    <string name="update_downloaded">La version %1$s est téléchargée</string>
+    <string name="update_ready_banner">La version %1$s est prête à être installée</string>
     <string name="whats_new_title">Astuces et nouveautés</string>
     <string name="whats_new_settings_sub">Tout ce qui a changé, version après version</string>
     <string name="whats_new_unseen">Nouvelles versions</string>

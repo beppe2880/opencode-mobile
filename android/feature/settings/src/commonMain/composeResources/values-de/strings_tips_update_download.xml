@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_l_update_download_title">Updates in der App</string>
+    <string name="tips_l_update_download_body">Auf Android lädt Herunterladen und installieren die neue Version in der App, prüft sie anhand des Releases und öffnet den Android-Installer. Später behält den Download: Installiere ihn über das Banner oder unter Einstellungen → Updates.</string>
+    <string name="tips_l_update_download_demo">Herunterladen und installieren füllt den Kreis, während das Update lädt; nach der Prüfung öffnet Installieren den Android-Installer.</string>
+</resources>

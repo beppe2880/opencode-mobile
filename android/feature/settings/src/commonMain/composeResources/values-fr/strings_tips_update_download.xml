@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_l_update_download_title">Mises à jour dans l'app</string>
+    <string name="tips_l_update_download_body">Sur Android, Télécharger et installer récupère la nouvelle version dans l'app, la vérifie avec la release et ouvre le programme d'installation d'Android. Plus tard garde le téléchargement : installez-le depuis la bannière ou dans Paramètres → Mises à jour.</string>
+    <string name="tips_l_update_download_demo">Télécharger et installer remplit le cercle pendant le téléchargement ; une fois la mise à jour vérifiée, Installer ouvre le programme d'installation d'Android.</string>
+</resources>

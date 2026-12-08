@@ -5,6 +5,7 @@ import androidx.lifecycle.ProcessLifecycleOwner
 import io.github.beppe2880.opencodemobile.api.OpenCodeApiVersion
 import io.github.beppe2880.opencodemobile.core.data.di.AppScope
 import io.github.beppe2880.opencodemobile.core.data.stt.BackgroundRecording
+import io.github.beppe2880.opencodemobile.core.domain.UpdateInstaller
 import io.github.beppe2880.opencodemobile.feature.settings.AppInfo
 import io.github.beppe2880.opencodemobile.feature.settings.update.UpdateTarget
 import io.github.beppe2880.opencodemobile.notifications.AndroidMonitorNotifier
@@ -12,6 +13,7 @@ import io.github.beppe2880.opencodemobile.notifications.MonitorNotifier
 import io.github.beppe2880.opencodemobile.notifications.SessionMonitor
 import io.github.beppe2880.opencodemobile.notifications.SessionMonitorService
 import io.github.beppe2880.opencodemobile.share.ShareMenuSwitch
+import io.github.beppe2880.opencodemobile.update.AndroidUpdateInstaller
 import io.github.beppe2880.opencodemobile.voice.VoiceRecordingService
 import io.github.beppe2880.opencodemobile.widget.WidgetUpdater
 import kotlinx.coroutines.flow.SharingStarted
@@ -29,6 +31,9 @@ val appModule = module {
             AppInfo(versionName = BuildConfig.VERSION_NAME, apiVersion = OpenCodeApiVersion.OPENCODE, updateTarget = UpdateTarget.Android),
         ),
     )
+
+    // Downloads the update APK and opens the system installer (the update notice's installer).
+    single<UpdateInstaller> { AndroidUpdateInstaller(androidContext()) }
 
     single { AndroidMonitorNotifier(androidContext()) }
     single<MonitorNotifier> { get<AndroidMonitorNotifier>() }

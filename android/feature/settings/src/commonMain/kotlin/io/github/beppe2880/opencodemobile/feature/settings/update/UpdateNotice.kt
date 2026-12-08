@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.NewReleases
 import androidx.compose.material3.Icon
@@ -35,6 +36,7 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.Res
 import io.github.beppe2880.opencodemobile.feature.settings.resources.update_available
 import io.github.beppe2880.opencodemobile.feature.settings.resources.update_banner_open
 import io.github.beppe2880.opencodemobile.feature.settings.resources.update_dismiss
+import io.github.beppe2880.opencodemobile.feature.settings.resources.update_ready_banner
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -82,9 +84,16 @@ fun UpdateNotice(state: UpdateNoticeState, onEvent: (UpdateNoticeEvent) -> Unit,
                 .testTag("update_notice_open"),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(Icons.Outlined.NewReleases, null, tint = c.textAccent, modifier = Modifier.size(18.dp))
+            // Downloaded before: the sheet opens on Install.
+            val ready = state.downloaded?.version == release.version
+            Icon(
+                if (ready) Icons.Outlined.CheckCircle else Icons.Outlined.NewReleases,
+                null,
+                tint = if (ready) c.success.fg else c.textAccent,
+                modifier = Modifier.size(18.dp),
+            )
             Text(
-                stringResource(Res.string.update_available, release.version),
+                stringResource(if (ready) Res.string.update_ready_banner else Res.string.update_available, release.version),
                 style = MaterialTheme.typography.bodyMedium,
                 color = c.textBase,
                 // Vertical padding only shows when large text wraps above the 48 dp row.

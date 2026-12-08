@@ -299,6 +299,23 @@
         <item quantity="other">يحدّ GitHub من عمليات التحقق من التحديثات من شبكتك. حاول مرة أخرى بعد نحو %1$d دقيقة.</item>
     </plurals>
     <string name="update_check_rate_limited_later">يحدّ GitHub من عمليات التحقق من التحديثات من شبكتك. حاول مرة أخرى لاحقًا.</string>
+    <string name="update_download_install">تنزيل وتثبيت</string>
+    <string name="update_download_size">يُنزّل %1$s من GitHub، ثم يطلب منك Android تثبيته.</string>
+    <string name="update_permission_title">السماح بالتثبيت</string>
+    <string name="update_permission_message">لتثبيت التحديثات، يحتاج Android إلى أن تسمح لتطبيق OpenCode Mobile بتثبيت التطبيقات. فعّل ذلك في الإعدادات التي ستُفتح، ثم عُد إلى هنا.</string>
+    <string name="update_permission_open">فتح الإعدادات</string>
+    <string name="update_downloading_title">جارٍ تنزيل التحديث</string>
+    <string name="update_download_progress_description">جارٍ تنزيل التحديث، %1$s من %2$s</string>
+    <string name="update_download_cancel">إلغاء</string>
+    <string name="update_ready_title">جاهز للتثبيت</string>
+    <string name="update_ready_size">%1$s · تم التحقق</string>
+    <string name="update_ready_install">تثبيت</string>
+    <string name="update_failed_title">فشل التنزيل</string>
+    <string name="update_failed_message">تعذّر تنزيل التحديث. تحقّق من اتصالك وحاول مرة أخرى.</string>
+    <string name="update_failed_retry">إعادة المحاولة</string>
+    <string name="update_open_release_page">فتح على GitHub</string>
+    <string name="update_downloaded">تم تنزيل الإصدار %1$s</string>
+    <string name="update_ready_banner">الإصدار %1$s جاهز للتثبيت</string>
     <string name="whats_new_title">نصائح &amp; ميزات جديدة</string>
     <string name="whats_new_settings_sub">كل ما تغيّر، إصدارًا تلو الآخر</string>
     <string name="whats_new_unseen">إصدارات جديدة</string>
