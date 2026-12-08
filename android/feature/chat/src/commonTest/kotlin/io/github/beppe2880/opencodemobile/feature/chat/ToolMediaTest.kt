@@ -1,5 +1,6 @@
 package io.github.beppe2880.opencodemobile.feature.chat
 
+import io.github.beppe2880.opencodemobile.core.domain.CachedMedia
 import io.github.beppe2880.opencodemobile.core.domain.Message
 import io.github.beppe2880.opencodemobile.core.domain.ModelRef
 import io.github.beppe2880.opencodemobile.core.domain.Part
@@ -94,6 +95,16 @@ class ToolMediaTest {
         assertNull(dataUriBytes(ToolFile("data:text/plain,hello", "text/plain", null)))
         assertTrue(file.isDecodable())
         assertFalse(ToolFile("data:image/png;base64,", "image/png", null).isDecodable())
+    }
+
+    @Test
+    fun cachedImagesAreDecodedFromTheirFileInsteadOfFetched() {
+        val cached = ToolFile(CachedMedia.uri("image/png", "/cache/media/00ff-4096"), "image/png", "a.png")
+        assertTrue(cached.isDecodable())
+        assertFalse(cached.needsFetch())
+        assertFalse(ToolFile(CachedMedia.uri("image/png", "/cache/media/00ff-${MAX_INLINE_MEDIA_BYTES + 1}"), "image/png", null).isDecodable())
+        assertEquals("image/png", imageFileType(cached.uri)?.mime)
+        assertEquals("image/jpeg", imageFileType(CachedMedia.uri("image/jpeg", "/cache/media/1-2"))?.mime)
     }
 
     private fun assertSize(width: Float, height: Float, actual: Pair<Float, Float>) {

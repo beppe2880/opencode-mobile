@@ -191,12 +191,39 @@ class TranscriptScrollTest {
 
     @Test
     fun olderHistoryIsRequestedOnlyNearTheTop() {
-        state = chat(60).copy(items = (1..60).map { ChatItem.Text("row-$it", "Reading paragraph $it. A finished message.", false) })
+        state = rows(1..60)
         showTranscript()
         compose.runOnIdle { assertFalse(events.any { it == ChatEvent.LoadOlder }) }
         compose.onNodeWithTag("chat_transcript").performTouchInput { swipeDown() }
         update { state = state.copy(savedScroll = ScrollMemory.Anchor("row-1", 0), sessionId = "top-session") }
         compose.runOnIdle { assertTrue(events.any { it == ChatEvent.LoadOlder }) }
+    }
+
+    @Test
+    fun olderHistoryIsRequestedAgainWhileTheUserStaysAtTheTop() {
+        state = rows(1..60).copy(savedScroll = ScrollMemory.Anchor("row-1", 0))
+        showTranscript()
+        compose.runOnIdle { assertEquals(1, events.count { it == ChatEvent.LoadOlder }) }
+        update { state = state.copy(loadingOlder = true) }
+        // A short page leaves the user near the top: the next one is asked for without scrolling.
+        update { state = state.copy(loadingOlder = false, items = rows(-2..60).items) }
+        compose.runOnIdle { assertEquals(2, events.count { it == ChatEvent.LoadOlder }) }
+    }
+
+    @Test
+    fun olderPageArrivingAtTheTopKeepsTheRowBeingRead() {
+        state = rows(1..60).copy(savedScroll = ScrollMemory.Anchor("row-12", 0))
+        showTranscript()
+        // Scrolled to the very top by the user, as when reaching the oldest loaded row.
+        repeat(6) { compose.onNodeWithTag("chat_transcript").performTouchInput { swipeDown() } }
+        compose.waitForIdle()
+        compose.runOnIdle { assertFalse(list.canScrollBackward) }
+        update { state = state.copy(loadingOlder = true) }
+        compose.runOnIdle { assertEquals("row-1", list.layoutInfo.visibleItemsInfo.first().key) }
+        val before = compose.onNodeWithText("Reading paragraph 1. A finished message.", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot.top
+        update { state = state.copy(loadingOlder = false, items = rows(-39..60).items) }
+        val after = compose.onNodeWithText("Reading paragraph 1. A finished message.", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot.top
+        assertEquals("The row being read moved when the older page arrived", before, after, 1f)
     }
 
     private fun readEarlier() {
@@ -235,6 +262,11 @@ class TranscriptScrollTest {
     }
 
     private companion object {
+        fun rows(range: IntRange) = chat(60).copy(
+            hasOlder = true,
+            items = range.map { ChatItem.Text("row-$it", "Reading paragraph $it. A finished message.", false) },
+        )
+
         fun chat(paragraphs: Int) = ChatState(
             sessionId = "scroll-regression",
             loading = false,

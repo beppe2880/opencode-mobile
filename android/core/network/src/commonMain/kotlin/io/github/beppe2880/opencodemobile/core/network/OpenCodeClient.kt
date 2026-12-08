@@ -20,6 +20,8 @@ import io.github.beppe2880.opencodemobile.api.apis.WorktreeApi
 import io.github.beppe2880.opencodemobile.api.infrastructure.wrap
 import io.github.beppe2880.opencodemobile.api.models.OpenCodeEvent
 import io.github.beppe2880.opencodemobile.api.models.OpenCodeEventSerializer
+import io.github.beppe2880.opencodemobile.api.models.SessionMessagesResponse
+import io.github.beppe2880.opencodemobile.core.domain.CachedMedia
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.HttpTimeoutConfig
@@ -214,6 +216,39 @@ class OpenCodeClient internal constructor(
         } catch (e: OpenCodeError) {
             throw e
         } catch (e: IOException) {
+            throw e.toOpenCodeError()
+        }
+    }
+
+    /**
+     * One page of `/api/session/{id}/message`, as [SessionApi.sessionMessageList] returns it but
+     * streamed: the generated call holds the whole body in memory, and a page of up to 200
+     * messages with images can be tens of megabytes. Base64 payloads go to [media] while the body
+     * is read (see [MediaExtractor]), and the messages refer to them by [CachedMedia] URIs.
+     */
+    suspend fun messagePage(
+        sessionId: String,
+        media: MediaSpool,
+        limit: Int? = null,
+        cursor: String? = null,
+        order: SessionApi.OrderSessionMessageList? = null,
+        type: SessionApi.TypeSessionMessageList? = null,
+    ): SessionMessagesResponse {
+        val url = URLBuilder(baseUrl).apply {
+            appendPathSegments("api", "session", sessionId, "message")
+            limit?.let { parameters.append("limit", it.toString()) }
+            order?.let { parameters.append("order", it.value) }
+            cursor?.let { parameters.append("cursor", it) }
+            type?.let { parameters.append("type", it.value) }
+        }.build()
+        return try {
+            http.prepareGet(url).execute { response ->
+                if (!response.status.isSuccess()) throw httpError(response.status.value, response.readBounded())
+                TolerantPages.messages(OpenCodeJson, response.bodyAsChannel().extractMedia(media))
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
             throw e.toOpenCodeError()
         }
     }

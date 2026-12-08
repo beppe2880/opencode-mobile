@@ -5,7 +5,6 @@ import androidx.room.Entity
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Upsert
-import androidx.sqlite.SQLiteException
 import io.github.beppe2880.opencodemobile.core.data.nowMillis
 
 /**
@@ -79,40 +78,35 @@ internal abstract class ListCacheDao {
 
 /** [ListCache] in the Room cache database. Keeps the [keepLists] most recently saved lists per server. */
 internal class RoomListCache(
-    private val dao: ListCacheDao,
+    private val dao: suspend () -> ListCacheDao,
     private val keepLists: Int = 20,
     private val clock: () -> Long = ::nowMillis,
 ) : ListCache {
 
     /** An unreadable row is dropped: the list is simply loaded from the server again. */
-    override suspend fun read(serverId: String, key: String): String? = try {
-        dao.read(serverId, key)
-    } catch (e: SQLiteException) {
-        dao.delete(serverId, key)
-        null
-    }
+    override suspend fun read(serverId: String, key: String): String? = cacheOperation(
+        "Reading a cached list",
+        fallback = {
+            cacheOperation("Dropping a cached list", {}) { dao().delete(serverId, key) }
+            null
+        },
+    ) { dao().read(serverId, key) }
 
     /** A failed write only leaves the previous copy, never fails the load that produced it. */
-    override suspend fun write(serverId: String, key: String, json: String) {
-        try {
-            dao.write(ListCacheEntity(serverId, key, json, clock()), keepLists)
-        } catch (_: SQLiteException) {
-        }
-    }
+    override suspend fun write(serverId: String, key: String, json: String) =
+        cacheOperation("Caching a list", {}) { dao().write(ListCacheEntity(serverId, key, json, clock()), keepLists) }
 
-    override suspend fun removeSession(serverId: String, sessionId: String) {
-        try {
-            dao.sessionLists(serverId).forEach { entity ->
-                val sessions = SessionListCodec.decodeSessions(entity.json) ?: return@forEach
-                val remaining = sessions.filterNot { it.id == sessionId }
-                if (remaining.size != sessions.size) {
-                    dao.upsert(entity.copy(json = SessionListCodec.encodeSessions(remaining)))
-                }
+    // Cache invalidation is best effort; the next successful list refresh rewrites it.
+    override suspend fun removeSession(serverId: String, sessionId: String) = cacheOperation("Updating cached lists", {}) {
+        val dao = dao()
+        dao.sessionLists(serverId).forEach { entity ->
+            val sessions = SessionListCodec.decodeSessions(entity.json) ?: return@forEach
+            val remaining = sessions.filterNot { it.id == sessionId }
+            if (remaining.size != sessions.size) {
+                dao.upsert(entity.copy(json = SessionListCodec.encodeSessions(remaining)))
             }
-        } catch (_: SQLiteException) {
-            // Cache invalidation is best effort; the next successful list refresh rewrites it.
         }
     }
 
-    override suspend fun clearServer(serverId: String) = dao.clear(serverId)
+    override suspend fun clearServer(serverId: String) = cacheOperation("Clearing cached lists", {}) { dao().clear(serverId) }
 }

@@ -25,7 +25,7 @@ class RoomMessageCacheTest {
     @Before
     fun setUp() {
         db = Room.inMemoryDatabaseBuilder(RuntimeEnvironment.getApplication(), CacheDatabase::class.java).build()
-        cache = RoomMessageCache(db.messages(), keepSessions = 2, clock = { ++now })
+        cache = RoomMessageCache({ db.messages() }, keepSessions = 2, clock = { ++now })
     }
 
     @After

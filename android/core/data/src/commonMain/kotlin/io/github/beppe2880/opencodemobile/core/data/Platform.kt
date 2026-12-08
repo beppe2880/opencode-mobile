@@ -18,6 +18,8 @@ internal class ConcurrentMap<K, V> {
         synchronized(lock) { map[key] = value }
     }
 
+    fun getOrPut(key: K, create: () -> V): V = synchronized(lock) { map.getOrPut(key, create) }
+
     fun remove(key: K): V? = synchronized(lock) { map.remove(key) }
     fun removeMatching(predicate: (K) -> Boolean) { synchronized(lock) { map.keys.removeAll(predicate) } }
 }

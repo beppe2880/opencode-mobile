@@ -59,6 +59,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import io.github.beppe2880.opencodemobile.core.domain.AttachedImageSize
+import io.github.beppe2880.opencodemobile.core.domain.CachedMedia
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSpinner
 import io.github.beppe2880.opencodemobile.core.ui.components.exposeTestTags
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcDarkColors
@@ -71,16 +72,21 @@ import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_image_acti
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_image_failed
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_image_select
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_open_image
-import kotlinx.atomicfu.locks.SynchronizedObject
-import kotlinx.atomicfu.locks.synchronized
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
 
-/** Decodes a base64 `data:` image, downsampled so its longer side is about [maxSide] pixels. */
+/**
+ * Decodes a base64 `data:` image or a [CachedMedia] file, downsampled so its longer side is
+ * about [maxSide] pixels.
+ */
 internal fun decodeDataImage(dataUri: String, maxSide: Int): ImageBitmap? = try {
-    decodeImage(decodeImageDataUri(dataUri), maxSide)
+    if (CachedMedia.isCached(dataUri)) {
+        decodeImageFile(CachedMedia.location(dataUri), maxSide)
+    } else {
+        decodeImage(decodeImageDataUri(dataUri), maxSide)
+    }
 } catch (e: IllegalArgumentException) {
     null
 }
@@ -91,46 +97,38 @@ internal fun decodeDataImage(dataUri: String, maxSide: Int): ImageBitmap? = try 
  */
 internal expect fun decodeImage(bytes: ByteArray, maxSide: Int): ImageBitmap?
 
+/** Decodes the image file at [path] as [decodeImage]; null when it is missing or not supported. */
+internal expect fun decodeImageFile(path: String, maxSide: Int): ImageBitmap?
+
+/** The first [maxBytes] of the file at [path] (all of it when shorter); null when it cannot be read. */
+internal expect fun readFileHead(path: String, maxBytes: Int): ByteArray?
+
 /** Full-screen dialog drawn behind the system bars. */
 internal expect fun edgeToEdgeDialogProperties(): DialogProperties
 
 /**
- * Thumbnails decoded recently, by data URI and decoded size: a row created again shows them at
- * once instead of blinking while they decode, as when a sent prompt is confirmed under its
- * server id. Bounded by count and by pixels, as the larger sizes decode bigger bitmaps.
+ * Thumbnails and tool image cards decoded recently, by data URI and decoded size: a row created
+ * again (scrolled back into view, or a sent prompt confirmed under its server id) shows them at
+ * once instead of a placeholder while they decode. Bounded by count and by pixels, as the
+ * larger sizes decode bigger bitmaps.
  */
 private object Thumbnails {
-    private const val MAX = 24
+    private const val MAX = 48
 
-    /** About 24 MB at four bytes a pixel. */
-    private const val MAX_PIXELS = 6_000_000L
-    private val lock = SynchronizedObject()
+    /**
+     * About 40 MB at four bytes a pixel. A card ([CARD_DECODE_SIDE]) of a phone or desktop
+     * screenshot is 0.5-0.65 megapixels, so 15-20 cards stay: several screens of a transcript
+     * full of screenshots, scrolled back and forth. Bitmaps are not on the Java heap on Android.
+     */
+    private const val MAX_PIXELS = 10_000_000L
 
     private data class Key(val dataUri: String, val maxSide: Int)
 
-    // Least recently used first.
-    private val bitmaps = LinkedHashMap<Key, ImageBitmap>()
-    private var kept = 0L
+    private val bitmaps = DecodedImages<Key, ImageBitmap>(MAX, MAX_PIXELS) { it.width.toLong() * it.height }
 
-    private fun pixels(bitmap: ImageBitmap): Long = bitmap.width.toLong() * bitmap.height
+    fun get(dataUri: String, maxSide: Int): ImageBitmap? = bitmaps.get(Key(dataUri, maxSide))
 
-    fun get(dataUri: String, maxSide: Int): ImageBitmap? = synchronized(lock) {
-        val key = Key(dataUri, maxSide)
-        bitmaps.remove(key)?.also { bitmaps[key] = it }
-    }
-
-    fun put(dataUri: String, maxSide: Int, bitmap: ImageBitmap) {
-        synchronized(lock) {
-            val key = Key(dataUri, maxSide)
-            bitmaps.remove(key)?.let { kept -= pixels(it) }
-            bitmaps[key] = bitmap
-            kept += pixels(bitmap)
-            // The newest one always stays.
-            while (bitmaps.size > 1 && (bitmaps.size > MAX || kept > MAX_PIXELS)) {
-                bitmaps.remove(bitmaps.keys.first())?.let { kept -= pixels(it) }
-            }
-        }
-    }
+    fun put(dataUri: String, maxSide: Int, bitmap: ImageBitmap) = bitmaps.put(Key(dataUri, maxSide), bitmap)
 }
 
 @Composable

@@ -1,6 +1,7 @@
 package io.github.beppe2880.opencodemobile.core.data
 
 import io.github.beppe2880.opencodemobile.core.data.cache.InMemoryMessageCache
+import io.github.beppe2880.opencodemobile.core.data.cache.testMediaCache
 import io.github.beppe2880.opencodemobile.core.data.catalog.RemoteCatalogRepository
 import io.github.beppe2880.opencodemobile.core.data.chat.RemoteChatRepository
 import io.github.beppe2880.opencodemobile.core.data.events.AppVisibility
@@ -92,7 +93,7 @@ class LiveServerTest {
             scope,
         )
         val sessions = RemoteSessionRepository(graph.clients)
-        val chat = RemoteChatRepository(graph.clients, InMemoryMessageCache())
+        val chat = RemoteChatRepository(graph.clients, InMemoryMessageCache(), testMediaCache())
 
         val connected = async { withTimeout(10_000) { events.events.first { it == ServerEvent.Connected } } }
         connected.await()

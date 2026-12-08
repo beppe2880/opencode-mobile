@@ -1,6 +1,7 @@
 package io.github.beppe2880.opencodemobile.feature.chat
 
 import androidx.compose.runtime.Immutable
+import io.github.beppe2880.opencodemobile.core.domain.CachedMedia
 import io.github.beppe2880.opencodemobile.core.domain.ToolFile
 import io.github.beppe2880.opencodemobile.core.domain.ToolMediaSize
 import kotlin.io.encoding.Base64
@@ -57,10 +58,10 @@ internal fun mediaKind(file: ToolFile): MediaKind {
 
 /** An image whose content is not here: a stored copy without payload, or a file on the server. */
 internal fun ToolFile.needsFetch(): Boolean =
-    mediaKind(this) == MediaKind.Image && !hasInlinePayload && (isDataUri || serverPath != null)
+    mediaKind(this) == MediaKind.Image && !hasInlinePayload && !isCached && (isDataUri || serverPath != null)
 
-/** Inline content small enough to decode. */
-internal fun ToolFile.isDecodable(): Boolean = hasInlinePayload && (inlineBytes ?: Long.MAX_VALUE) <= MAX_INLINE_MEDIA_BYTES
+/** Inline or cached content small enough to decode. */
+internal fun ToolFile.isDecodable(): Boolean = (hasInlinePayload || isCached) && (inlineBytes ?: Long.MAX_VALUE) <= MAX_INLINE_MEDIA_BYTES
 
 /** The file name shown on cards: the last path segment, or the media type when it has no name. */
 internal val ToolFile.displayName: String
@@ -73,8 +74,9 @@ internal fun openTarget(file: ToolFile, showsImage: Boolean): MediaOpen? = when 
     else -> file.serverPath?.let { MediaOpen.ServerFile(it) }
 }
 
-/** The first [maxBytes] (about) of a base64 `data:` URI, without decoding the rest. */
+/** The first [maxBytes] (about) of a base64 `data:` URI, without decoding the rest, or of a [CachedMedia] file. */
 internal fun dataUriHead(uri: String, maxBytes: Int = 64 * 1024): ByteArray? {
+    if (CachedMedia.isCached(uri)) return readFileHead(CachedMedia.location(uri), maxBytes)
     val start = uri.indexOf(',') + 1
     if (start <= 0 || start >= uri.length || !uri.substring(0, start - 1).endsWith(";base64", ignoreCase = true)) return null
     val chars = (maxBytes + 2) / 3 * 4
@@ -147,9 +149,9 @@ private fun jpegDimensions(head: ByteArray): Pair<Int, Int>? {
     return null
 }
 
-/** Width over height of an inline image from its header; null when unknown. */
+/** Width over height of an inline or cached image from its header; null when unknown. */
 internal fun inlineAspect(file: ToolFile): Float? {
-    if (!file.hasInlinePayload) return null
+    if (!file.hasInlinePayload && !file.isCached) return null
     val (width, height) = dataUriHead(file.uri)?.let(::imageDimensions) ?: return null
     return width.toFloat() / height
 }

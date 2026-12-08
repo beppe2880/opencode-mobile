@@ -12,7 +12,7 @@ import androidx.room.RoomDatabase
 import androidx.room.RoomDatabaseConstructor
 import androidx.room.Transaction
 import androidx.room.Upsert
-import androidx.sqlite.SQLiteException
+import androidx.room.migration.Migration
 import io.github.beppe2880.opencodemobile.core.data.nowMillis
 
 /** A cached transcript entry; [seq] orders entries within a session (oldest first, may be negative). */
@@ -147,20 +147,41 @@ internal abstract class MessageCacheDao {
     }
 }
 
-@Database(entities = [MessageEntity::class, SessionSyncEntity::class, ListCacheEntity::class], version = 3, exportSchema = false)
+@Database(
+    entities = [MessageEntity::class, SessionSyncEntity::class, ListCacheEntity::class, MediaFileEntity::class],
+    version = 4,
+    exportSchema = true,
+)
 @ConstructedBy(CacheDatabaseConstructor::class)
 internal abstract class CacheDatabase : RoomDatabase() {
     abstract fun messages(): MessageCacheDao
     abstract fun lists(): ListCacheDao
+    abstract fun media(): MediaFileDao
 
     companion object {
         const val FILE_NAME = "message-cache.db"
 
-        /** A disposable cache: schema changes simply drop it and history is fetched again. */
-        fun build(builder: RoomDatabase.Builder<CacheDatabase>): CacheDatabase =
-            builder.fallbackToDestructiveMigration(dropAllTables = true).build()
+        /**
+         * Known versions are migrated, so updates keep the cached history. Any other version
+         * (older, or newer after a downgrade) is a disposable cache: it is dropped and history
+         * is fetched again. Files that cannot be opened at all are handled by [CacheDatabaseHolder].
+         *
+         * `fallbackToDestructiveMigrationOnDowngrade` must not be added: it turns required
+         * migrations back on, so versions without a migration path would fail to open.
+         */
+        fun build(builder: RoomDatabase.Builder<CacheDatabase>): CacheDatabase = builder
+            .addMigrations(*cacheMigrations())
+            .fallbackToDestructiveMigration(dropAllTables = true)
+            .build()
     }
 }
+
+/** Version 4 added the media index (`media_file`); transcripts, sync state and lists are kept. */
+internal const val CREATE_MEDIA_FILE_TABLE =
+    "CREATE TABLE IF NOT EXISTS `media_file` (`name` TEXT NOT NULL, `bytes` INTEGER NOT NULL, `usedAt` INTEGER NOT NULL, PRIMARY KEY(`name`))"
+
+/** The migrations of the cache database, implemented for the platform's SQLite access. */
+internal expect fun cacheMigrations(): Array<Migration>
 
 /** Implemented by the Room compiler for each platform. */
 @Suppress("KotlinNoActualForExpect")
@@ -170,23 +191,24 @@ internal expect object CacheDatabaseConstructor : RoomDatabaseConstructor<CacheD
 
 /** [MessageCache] backed by Room. Keeps the [keepSessions] most recently synced sessions per server. */
 internal class RoomMessageCache(
-    private val dao: MessageCacheDao,
+    private val dao: suspend () -> MessageCacheDao,
     private val keepSessions: Int = 50,
     private val clock: () -> Long = ::nowMillis,
 ) : MessageCache {
 
     /**
-     * An unreadable session (e.g. a row stored before payloads were slimmed, too big for the
-     * cursor window) is dropped and synced again rather than failing the chat forever.
+     * An unreadable session (e.g. a row too big for the cursor window) is dropped and synced
+     * again rather than failing the chat forever; the other sessions stay cached.
      */
-    override suspend fun read(serverId: String, sessionId: String): CachedTranscript = try {
-        dao.read(serverId, sessionId)
-    } catch (e: SQLiteException) {
-        dao.deleteSession(serverId, sessionId)
-        dao.deleteSyncs(serverId, listOf(sessionId))
-        CachedTranscript()
-    }
+    override suspend fun read(serverId: String, sessionId: String): CachedTranscript = cacheOperation(
+        "Reading a cached session",
+        fallback = {
+            forget(serverId, sessionId)
+            CachedTranscript()
+        },
+    ) { dao().read(serverId, sessionId) }
 
+    /** A failed write leaves no partial session: it is dropped and synced again next time. */
     override suspend fun write(
         serverId: String,
         sessionId: String,
@@ -194,10 +216,20 @@ internal class RoomMessageCache(
         newer: List<CachedEntry>,
         olderCursor: String?,
         max: Int,
-    ) = dao.replaceTail(serverId, sessionId, keepThrough, newer, olderCursor, max, clock(), keepSessions)
+    ) = cacheOperation("Caching a session", { forget(serverId, sessionId) }) {
+        dao().replaceTail(serverId, sessionId, keepThrough, newer, olderCursor, max, clock(), keepSessions)
+    }
 
     override suspend fun prepend(serverId: String, sessionId: String, older: List<CachedEntry>, olderCursor: String?, max: Int) =
-        dao.prepend(serverId, sessionId, older, olderCursor, max, clock(), keepSessions)
+        cacheOperation("Caching older messages", { forget(serverId, sessionId) }) {
+            dao().prepend(serverId, sessionId, older, olderCursor, max, clock(), keepSessions)
+        }
 
-    override suspend fun clearServer(serverId: String) = dao.clear(serverId)
+    override suspend fun clearServer(serverId: String) = cacheOperation("Clearing a server cache", {}) { dao().clear(serverId) }
+
+    private suspend fun forget(serverId: String, sessionId: String) = cacheOperation("Dropping a cached session", {}) {
+        val dao = dao()
+        dao.deleteSession(serverId, sessionId)
+        dao.deleteSyncs(serverId, listOf(sessionId))
+    }
 }

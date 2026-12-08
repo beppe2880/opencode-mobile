@@ -1,6 +1,7 @@
 package io.github.beppe2880.opencodemobile.feature.chat
 
 import androidx.lifecycle.viewModelScope
+import io.github.beppe2880.opencodemobile.core.domain.CachedMedia
 import io.github.beppe2880.opencodemobile.core.domain.CatalogRepository
 import io.github.beppe2880.opencodemobile.core.domain.ChangesScope
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderLine
@@ -114,6 +115,9 @@ class ChatViewModel(
     private var groupThoughts: Boolean = settings.settings.value.groupThoughts
     private var reloadJob: Job? = null
     private var olderJob: Job? = null
+
+    /** The cached history ended before the first sync; the sync may start the cache over. */
+    private var olderEndedBeforeSync = false
 
     /** Fetches of the open viewer's missing images, by message or tool call. */
     private val previewJobs = mutableMapOf<String, Job>()
@@ -760,9 +764,11 @@ class ChatViewModel(
                     recentModels = recentModels(),
                     loading = false,
                     synced = true,
+                    hasOlder = it.hasOlder || olderEndedBeforeSync,
                     error = null,
                 )
             }
+            olderEndedBeforeSync = false
             rebuild()
             // Steered prompts go after the transcript; an inbox event meanwhile cancels a stale read.
             refreshQueue()
@@ -780,23 +786,41 @@ class ChatViewModel(
      * the whole history up front rebuilt the list once per page and made opening chats stutter.
      */
     private fun loadOlder() {
-        if (olderJob?.isActive == true || !currentState.hasOlder || !currentState.synced) return
+        // Before the sync, pages continue the cached transcript on screen; it does not wait for the sync.
+        if (olderJob?.isActive == true || !currentState.hasOlder || (!currentState.synced && messages.isEmpty())) return
         updateState { it.copy(loadingOlder = true, olderFailed = false) }
         olderJob = viewModelScope.launch {
             val page = chat.olderMessages(sessionId)
             val older = page.getOrNull()
-            if (older != null) {
-                val known = messages.mapTo(HashSet()) { it.id }
-                val added = older.filter { it.id !in known }
-                if (added.isNotEmpty()) {
-                    messages = added + messages
-                    rebuild()
-                }
-            }
             // A failed page is offered again with a retry row; null means the history is complete.
-            updateState { it.copy(loadingOlder = false, olderFailed = page.isFailure, hasOlder = page.isFailure || older != null) }
+            val hasOlder = page.isFailure || older != null
+            // A sync that starts the cache over has older history again.
+            if (!hasOlder && !currentState.synced) olderEndedBeforeSync = true
+            val added = older.orEmpty().let { page ->
+                val known = messages.mapTo(HashSet()) { it.id }
+                page.filter { it.id !in known }
+            }
+            if (added.isNotEmpty()) messages = added + messages
+            val revealsHead = hasOlder != currentState.hasOlder
+            updateState { it.copy(loadingOlder = false, olderFailed = page.isFailure, hasOlder = hasOlder) }
+            if (added.isNotEmpty() || revealsHead) rebuild()
         }
     }
+
+    /**
+     * While older history is still to come, the leading tool and thought groups (and the footer
+     * of their partial turn) wait for it: the next page can extend them, and a group takes the
+     * key of its first member, so the row being read would lose its place in the list when the
+     * page arrives. They show with that page.
+     */
+    private fun withoutOpenHead(items: List<ChatItem>): List<ChatItem> {
+        if (!currentState.hasOlder) return items
+        val head = items.indexOfFirst { !it.extendsWithOlder() }
+        return if (head > 0) items.subList(head, items.size) else items
+    }
+
+    private fun ChatItem.extendsWithOlder() = this is ChatItem.Tools || this is ChatItem.Activity ||
+        this is ChatItem.Reasoning || this is ChatItem.Thoughts || this is ChatItem.Footer
 
     /**
      * Shown messages older than a reloaded transcript: history loaded beyond the local cache
@@ -1601,7 +1625,7 @@ class ChatViewModel(
             state.models::labelFor,
             groupActivity,
             groupThoughts,
-        )
+        ).let(::withoutOpenHead)
         val backgroundable = BackgroundableWork.find(visible)?.takeIf { it.key !in movedToBackground }
         val compactions = visible.filterIsInstance<Message.Notice>()
             .filter { it.kind == NoticeKind.Compacting || it.kind == NoticeKind.Compaction }
@@ -1972,7 +1996,8 @@ class ChatViewModel(
     private suspend fun restoredImages(undone: Message.User): List<PromptAttachment> {
         val message = withSentImages(undone)
         if (message.images.isEmpty()) return emptyList()
-        val known = message.images.map { it.dataUri }
+        // The server needs the content: a cached file is fetched again like a dropped payload.
+        val known = message.images.map { image -> image.dataUri?.takeUnless(CachedMedia::isCached) }
         val uris = if (known.all { it != null }) known
         else images.get(message.id) ?: chat.messageImages(sessionId, message.id).getOrNull().orEmpty()
         return message.images.mapIndexedNotNull { i, image ->

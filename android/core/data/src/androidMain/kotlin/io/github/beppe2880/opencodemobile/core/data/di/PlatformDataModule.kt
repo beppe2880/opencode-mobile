@@ -5,6 +5,7 @@ import android.content.pm.ApplicationInfo
 import android.net.ConnectivityManager
 import com.russhwolf.settings.Settings
 import com.russhwolf.settings.SharedPreferencesSettings
+import io.github.beppe2880.opencodemobile.core.data.cache.FileMediaCache
 import io.github.beppe2880.opencodemobile.core.data.cache.cacheDatabase
 import io.github.beppe2880.opencodemobile.core.data.events.AppVisibility
 import io.github.beppe2880.opencodemobile.core.data.events.ConnectivityNetworkMonitor
@@ -44,6 +45,8 @@ internal actual val platformDataModule: Module = module {
     single<AppVisibility> { ProcessLifecycleVisibility() }
     single<ScreenState> { PowerScreenState(androidContext()) }
     single { cacheDatabase(androidContext()) }
+    // In the cache folder: "Clear cache" removes the images, not the servers.
+    single(MediaCacheDir) { File(androidContext().cacheDir, FileMediaCache.DIRECTORY).absolutePath }
     single<LockNetworks> { AndroidLockNetworks(androidContext()) }
     single { LanServerDiscovery(androidContext().getSystemService(ConnectivityManager::class.java)) } binds
         arrayOf(ServerDiscovery::class, LocalNetworks::class)
