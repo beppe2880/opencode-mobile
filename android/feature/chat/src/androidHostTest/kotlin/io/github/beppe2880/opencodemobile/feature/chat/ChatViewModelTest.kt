@@ -2489,6 +2489,118 @@ class ChatViewModelTest {
     }
 
     @Test
+    fun `older history continues the cached transcript while the sync is still running`() = runTest(main.testDispatcher) {
+        chat.cached = listOf(Message.User("u1", 1, "one"))
+        chat.olderPages += listOf(Message.User("u0", 0, "zero"))
+        chat.gate = CompletableDeferred()
+        val vm = vm()
+        runCurrent()
+
+        vm.onEvent(ChatEvent.LoadOlder)
+        runCurrent()
+        assertFalse(vm.state.value.synced)
+        assertFalse(vm.state.value.loadingOlder)
+        assertEquals(listOf("u0", "u1"), vm.state.value.items.map { it.key })
+
+        chat.gate!!.complete(Unit)
+        advanceUntilIdle()
+        // The synced transcript starts at u1: the page loaded before it stays.
+        assertEquals(listOf("u0", "u1"), vm.state.value.items.map { it.key })
+    }
+
+    @Test
+    fun `nothing older is asked for before anything is shown`() = runTest(main.testDispatcher) {
+        chat.olderPages += listOf(Message.User("u0", 0, "zero"))
+        chat.gate = CompletableDeferred()
+        val vm = vm()
+        runCurrent()
+
+        vm.onEvent(ChatEvent.LoadOlder)
+        runCurrent()
+        assertEquals(1, chat.olderPages.size)
+        assertFalse(vm.state.value.loadingOlder)
+        chat.gate!!.complete(Unit)
+    }
+
+    @Test
+    fun `a page asked twice while it loads is requested once`() = runTest(main.testDispatcher) {
+        chat.olderPages += listOf(Message.User("u0", 0, "zero"))
+        chat.olderPages += listOf(Message.User("u-1", -1, "older"))
+        chat.olderGate = CompletableDeferred()
+        val vm = vm()
+        advanceUntilIdle()
+
+        vm.onEvent(ChatEvent.LoadOlder)
+        vm.onEvent(ChatEvent.LoadOlder)
+        runCurrent()
+        assertTrue(vm.state.value.loadingOlder)
+        chat.olderGate!!.complete(Unit)
+        advanceUntilIdle()
+
+        assertEquals(listOf("u0", "u1"), vm.state.value.items.map { it.key })
+        assertEquals(1, chat.olderPages.size)
+    }
+
+    @Test
+    fun `history the cache ended before the sync is open again once the sync is in`() = runTest(main.testDispatcher) {
+        chat.cached = listOf(Message.User("u1", 1, "one"))
+        chat.gate = CompletableDeferred()
+        val vm = vm()
+        runCurrent()
+        vm.onEvent(ChatEvent.LoadOlder)
+        runCurrent()
+        assertFalse(vm.state.value.hasOlder)
+
+        // The sync may have started the cache over from the newest page, with a cursor before it.
+        chat.gate!!.complete(Unit)
+        advanceUntilIdle()
+        assertTrue(vm.state.value.hasOlder)
+    }
+
+    @Test
+    fun `leading tool groups wait for the older page that can extend them`() = runTest(main.testDispatcher) {
+        val step = Message.Assistant(
+            id = "a2",
+            createdAt = 2,
+            agent = "build",
+            model = model,
+            completedAt = 3,
+            parts = listOf(Part.Tool("c2", "read", ToolStatus.Completed, "{}")),
+        )
+        chat.transcript = listOf(step, Message.User("u3", 3, "next"))
+        chat.olderPages += listOf(Message.User("u0", 0, "start"), readTool())
+        val vm = vm()
+        advanceUntilIdle()
+        assertEquals("u3", vm.state.value.items.first().key)
+
+        vm.onEvent(ChatEvent.LoadOlder)
+        advanceUntilIdle()
+        // The older step joined the group, which now takes the key of its first tool.
+        val group = vm.state.value.items.filterIsInstance<ChatItem.Tools>().single()
+        assertEquals("tools-a1/c1", group.key)
+        assertEquals(listOf("c1", "c2"), group.tools.map { it.callId })
+        assertEquals(listOf("u0", "tools-a1/c1"), vm.state.value.items.take(2).map { it.key })
+
+        // The history is complete: nothing is held back any more.
+        vm.onEvent(ChatEvent.LoadOlder)
+        advanceUntilIdle()
+        assertFalse(vm.state.value.hasOlder)
+    }
+
+    @Test
+    fun `a complete history shows its leading tool group`() = runTest(main.testDispatcher) {
+        chat.transcript = listOf(readTool(), Message.User("u3", 3, "next"))
+        val vm = vm()
+        advanceUntilIdle()
+        assertEquals("u3", vm.state.value.items.first().key)
+
+        vm.onEvent(ChatEvent.LoadOlder)
+        advanceUntilIdle()
+        assertFalse(vm.state.value.hasOlder)
+        assertEquals("tools-a1/c1", vm.state.value.items.first().key)
+    }
+
+    @Test
     fun `images the cache dropped are fetched once for the thumbnails and the preview`() = runTest(main.testDispatcher) {
         chat.transcript = listOf(
             Message.User(
@@ -4133,8 +4245,13 @@ private class FakeChat(var transcript: List<Message>) : ChatRepository {
 
     /** When set, returned by [olderMessages] instead of the next page. */
     var olderResult: Result<List<Message>?>? = null
-    override suspend fun olderMessages(sessionId: String): Result<List<Message>?> =
-        olderResult ?: Result.success(olderPages.removeFirstOrNull())
+
+    /** When set, [olderMessages] waits for it. */
+    var olderGate: CompletableDeferred<Unit>? = null
+    override suspend fun olderMessages(sessionId: String): Result<List<Message>?> {
+        olderGate?.await()
+        return olderResult ?: Result.success(olderPages.removeFirstOrNull())
+    }
     var images: Result<List<String?>> = Result.success(emptyList())
     val imageRequests = mutableListOf<String>()
     override suspend fun messageImages(sessionId: String, messageId: String): Result<List<String?>> {

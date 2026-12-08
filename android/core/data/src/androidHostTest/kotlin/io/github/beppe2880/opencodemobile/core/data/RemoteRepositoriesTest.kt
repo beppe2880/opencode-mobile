@@ -16,7 +16,11 @@ import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
 import io.github.beppe2880.opencodemobile.core.domain.PermissionDecision
 import io.github.beppe2880.opencodemobile.core.domain.PromptDelivery
 import io.github.beppe2880.opencodemobile.core.domain.ShellOutput
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -31,6 +35,8 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 class RemoteRepositoriesTest {
 
@@ -598,6 +604,85 @@ class RemoteRepositoriesTest {
         assertEquals(1, server.requestCount)
         assertEquals(synced, chat.cachedMessages("ses_1"))
         assertEquals("c0", cache.sessions["s1" to "ses_1"]?.olderCursor)
+    }
+
+    /** Pages by cursor; the page of [held] waits for [release] once [reached] counted its request. */
+    private fun pagesByCursor(
+        pages: Map<String?, MockResponse>,
+        held: String,
+        reached: CountDownLatch,
+        release: CountDownLatch,
+    ) = object : Dispatcher() {
+        override fun dispatch(request: RecordedRequest): MockResponse {
+            val cursor = request.requestUrl!!.queryParameter("cursor")
+            if (cursor == held) {
+                reached.countDown()
+                release.await(5, TimeUnit.SECONDS)
+            }
+            return pages[cursor] ?: MockResponse().setResponseCode(404)
+        }
+    }
+
+    @Test
+    fun `an older page is fetched and stored while a long sync catches up`() = runBlocking {
+        val cache = InMemoryMessageCache()
+        val chat = RemoteChatRepository(graph.clients, cache, testMediaCache())
+        cache.sessions["s1" to "ses_1"] = CachedTranscript((300..301).map { CachedEntry("msg_$it", userMessage(it)) }, olderCursor = "c_old")
+        val reached = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        server.dispatcher = pagesByCursor(
+            mapOf(
+                null to page(*(500 downTo 451).map(::userMessage).toTypedArray(), next = "n1"),
+                "n1" to page(*(450 downTo 290).map(::userMessage).toTypedArray(), next = "n2"),
+                "c_old" to page(*(299 downTo 100).map(::userMessage).toTypedArray(), next = "c_older"),
+            ),
+            held = "n1",
+            reached = reached,
+            release = release,
+        )
+
+        val sync = async(Dispatchers.IO) { chat.messages("ses_1").getOrThrow() }
+        assertTrue(withContext(Dispatchers.IO) { reached.await(5, TimeUnit.SECONDS) })
+        // The sync waits for its second page; the older page does not wait for the sync.
+        val older = withTimeout(5_000) { chat.olderMessages("ses_1").getOrThrow()!! }
+        assertEquals((100..299).map { "msg_$it" }, older.map { it.id })
+        release.countDown()
+
+        val synced = sync.await()
+        assertEquals((100..500).map { "msg_$it" }, synced.map { it.id })
+        assertEquals(synced.map { it.id }, chat.cachedMessages("ses_1").map { it.id })
+        // The sync kept the cursor the older page stored, not the one it read first.
+        assertEquals("c_older", cache.sessions["s1" to "ses_1"]?.olderCursor)
+    }
+
+    @Test
+    fun `an older page that a restarting sync overtook is shown but not stored`() = runBlocking {
+        val cache = InMemoryMessageCache()
+        val chat = RemoteChatRepository(graph.clients, cache, testMediaCache(), maxMessages = 60)
+        cache.sessions["s1" to "ses_1"] = CachedTranscript((30..31).map { CachedEntry("msg_$it", userMessage(it)) }, olderCursor = "c_old")
+        val reached = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        server.dispatcher = pagesByCursor(
+            mapOf(
+                null to page(*(500 downTo 451).map(::userMessage).toTypedArray(), next = "n1"),
+                "n1" to page(*(450 downTo 251).map(::userMessage).toTypedArray(), next = "n2"),
+                "c_old" to page(*(29 downTo 0).map(::userMessage).toTypedArray(), next = "c_older"),
+            ),
+            held = "c_old",
+            reached = reached,
+            release = release,
+        )
+
+        val older = async(Dispatchers.IO) { chat.olderMessages("ses_1").getOrThrow()!! }
+        assertTrue(withContext(Dispatchers.IO) { reached.await(5, TimeUnit.SECONDS) })
+        // No cached message within the cap: the cache starts over from the newest pages.
+        val synced = withTimeout(5_000) { chat.messages("ses_1").getOrThrow() }
+        assertEquals((251..500).map { "msg_$it" }, synced.map { it.id })
+        release.countDown()
+
+        assertEquals((0..29).map { "msg_$it" }, older.await().map { it.id })
+        assertEquals(synced.map { it.id }, chat.cachedMessages("ses_1").map { it.id })
+        assertEquals("n2", cache.sessions["s1" to "ses_1"]?.olderCursor)
     }
 
     @Test
