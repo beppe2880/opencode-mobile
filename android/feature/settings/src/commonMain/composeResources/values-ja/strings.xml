@@ -77,6 +77,8 @@
     <string name="settings_attached_image_size_thumbnails">サムネイル</string>
     <string name="settings_running_in_list">セッション一覧に実行中の作業を表示</string>
     <string name="settings_running_in_list_sub">各セッションの下に、実行中のサブエージェントとバックグラウンドコマンドの数を表示</string>
+    <string name="settings_project_cards">プロジェクトカードを表示</string>
+    <string name="settings_project_cards_sub">最近アクティブなプロジェクトのカードを「すべてのプロジェクト」の横に表示し、ワンタップで一覧を絞り込めます</string>
     <string name="settings_unread_sessions">未読のセッション</string>
     <string name="settings_unread_sessions_off">オフ</string>
     <string name="settings_unread_sessions_dot">ドット</string>

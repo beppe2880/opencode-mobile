@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_l_projects_picker_title">Sélecteur de projets</string>
+    <string name="tips_l_projects_picker_body">Touchez le filtre de projet pour ouvrir Projets : cherchez par nom ou chemin, choisissez un dossier du serveur avec Choisir un dossier ou revenez à Tous les projets. Le projet sélectionné est en tête.</string>
+    <string name="tips_l_projects_picker_demo">Le filtre ouvre Projets avec shop, le projet sélectionné, en tête ; taper dot trouve dotfiles et un appui affiche ses sessions.</string>
+</resources>

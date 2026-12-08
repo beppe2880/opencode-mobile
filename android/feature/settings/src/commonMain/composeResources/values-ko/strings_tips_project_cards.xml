@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_l_project_cards_title">프로젝트 카드</string>
+    <string name="tips_l_project_cards_body">'모든 프로젝트' 옆에 프로젝트가 카드로 표시되며, 최근에 활동한 프로젝트가 먼저 나옵니다. 카드를 탭하면 해당 프로젝트의 세션만 보이고, 다시 탭하면 전체가 보입니다. 점은 세션이 작업 중이거나 사용자를 기다리는 프로젝트를 표시합니다.</string>
+    <string name="tips_l_project_cards_demo">shop 카드를 탭하면 해당 세션만 보이고, 다시 탭하면 모든 프로젝트가 다시 보입니다.</string>
+</resources>

@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_l_project_cards_title">Schede dei progetti</string>
+    <string name="tips_l_project_cards_body">Accanto a Tutti i progetti, i tuoi progetti appaiono come schede, prima quelli con l'attività più recente. Toccane una per vedere solo le sue sessioni, toccala di nuovo per vederle tutte. Un punto segnala un progetto con una sessione al lavoro o in attesa di te.</string>
+    <string name="tips_l_project_cards_demo">Un tocco sulla scheda shop mostra solo le sue sessioni; un secondo tocco mostra di nuovo tutti i progetti.</string>
+</resources>

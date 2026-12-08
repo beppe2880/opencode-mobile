@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_l_project_cards_title">プロジェクトカード</string>
+    <string name="tips_l_project_cards_body">「すべてのプロジェクト」の横に、プロジェクトがカードで表示されます。最近アクティブなものが先頭です。カードをタップするとそのセッションだけが表示され、もう一度タップするとすべてに戻ります。点は、作業中またはあなたの対応を待っているセッションがあるプロジェクトを示します。</string>
+    <string name="tips_l_project_cards_demo">shop のカードをタップするとそのセッションだけが表示され、もう一度タップするとすべてのプロジェクトに戻ります。</string>
+</resources>

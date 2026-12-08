@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_l_project_cards_title">Cartes de projet</string>
+    <string name="tips_l_project_cards_body">À côté de Tous les projets, vos projets apparaissent sous forme de cartes, les plus récemment actifs en premier. Touchez-en une pour ne voir que ses sessions, touchez-la à nouveau pour toutes les voir. Un point signale un projet dont une session travaille ou vous attend.</string>
+    <string name="tips_l_project_cards_demo">Un appui sur la carte shop n’affiche que ses sessions ; un second appui affiche de nouveau tous les projets.</string>
+</resources>

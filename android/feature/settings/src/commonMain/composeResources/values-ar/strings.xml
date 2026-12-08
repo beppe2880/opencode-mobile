@@ -77,6 +77,8 @@
     <string name="settings_attached_image_size_thumbnails">صور مصغرة</string>
     <string name="settings_running_in_list">إظهار الأعمال قيد التشغيل في قائمة الجلسات</string>
     <string name="settings_running_in_list_sub">عرض عدد الوكلاء الفرعيين والأوامر الخلفية قيد التشغيل أسفل كل جلسة</string>
+    <string name="settings_project_cards">إظهار بطاقات المشاريع</string>
+    <string name="settings_project_cards_sub">بطاقات أحدث المشاريع نشاطًا بجانب «كل المشاريع»، لتصفية القائمة بضغطة واحدة</string>
     <string name="settings_unread_sessions">الجلسات غير المقروءة</string>
     <string name="settings_unread_sessions_off">إيقاف</string>
     <string name="settings_unread_sessions_dot">نقطة</string>

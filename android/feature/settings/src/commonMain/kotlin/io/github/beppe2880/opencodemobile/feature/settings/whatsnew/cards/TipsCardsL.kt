@@ -3,8 +3,16 @@ package io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccountTree
 import androidx.compose.material.icons.outlined.Dns
+import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.Public
 import io.github.beppe2880.opencodemobile.feature.settings.resources.Res
+import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_l_project_cards_body
+import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_l_project_cards_demo
+import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_l_project_cards_title
+import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_l_projects_picker_body
+import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_l_projects_picker_demo
+import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_l_projects_picker_title
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_l_servers_body
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_l_servers_demo
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_l_servers_title
@@ -51,5 +59,27 @@ internal val tipsCardsL: List<FeatureCard> = listOf(
         author = "Andrease11",
         pullRequest = 307,
         demo = { ServersFromSessionsDemo(it) },
+    ),
+    FeatureCard(
+        id = "project-cards",
+        version = "0.23.0",
+        icon = Icons.Outlined.Folder,
+        title = Res.string.tips_l_project_cards_title,
+        body = Res.string.tips_l_project_cards_body,
+        demoDescription = Res.string.tips_l_project_cards_demo,
+        author = "beppe2880",
+        pullRequest = 338,
+        demo = { ProjectCardsDemo(it) },
+    ),
+    FeatureCard(
+        id = "projects-picker",
+        version = "0.23.0",
+        icon = Icons.Outlined.FolderOpen,
+        title = Res.string.tips_l_projects_picker_title,
+        body = Res.string.tips_l_projects_picker_body,
+        demoDescription = Res.string.tips_l_projects_picker_demo,
+        author = "beppe2880",
+        pullRequest = 340,
+        demo = { ProjectsPickerDemo(it) },
     ),
 )

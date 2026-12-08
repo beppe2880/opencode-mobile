@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_l_projects_picker_title">プロジェクトの選択</string>
+    <string name="tips_l_projects_picker_body">プロジェクトフィルターをタップすると「プロジェクト」が開きます。名前やパスで検索したり、「フォルダーを選択」でサーバー上のフォルダーを選んだり、「すべてのプロジェクト」に戻したりできます。選択中のプロジェクトが先頭に表示されます。</string>
+    <string name="tips_l_projects_picker_demo">フィルターを開くと、選択中の shop が先頭の「プロジェクト」が表示されます。dot と入力すると dotfiles が見つかり、タップするとそのセッションが表示されます。</string>
+</resources>

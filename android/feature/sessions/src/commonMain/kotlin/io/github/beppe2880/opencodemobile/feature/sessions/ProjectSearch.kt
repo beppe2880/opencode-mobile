@@ -1,6 +1,7 @@
 package io.github.beppe2880.opencodemobile.feature.sessions
 
 import io.github.beppe2880.opencodemobile.core.domain.Project
+import io.github.beppe2880.opencodemobile.core.domain.ServerPaths
 
 /** Projects listed before "Show all" in the New session sheet; above it the search field appears. */
 internal const val COLLAPSED_PROJECTS = 5
@@ -18,13 +19,43 @@ internal fun visibleProjects(
     showAll: Boolean,
     selectedDirectory: String,
 ): List<Project> {
-    val words = query.lowercase().split(' ', '\t', '\n').filter { it.isNotEmpty() }
+    val words = searchWords(query)
     return when {
-        words.isNotEmpty() -> projects.filter { project ->
-            val text = (project.displayName + " " + project.directory).lowercase()
-            words.all { it in text }
-        }
+        words.isNotEmpty() -> projects.filter { matches(it.displayName, it.directory, words) }
         showAll || projects.size <= COLLAPSED_PROJECTS -> projects
         else -> (projects.take(COLLAPSED_PROJECTS) + projects.filter { it.directory == selectedDirectory }).distinctBy { it.id }
     }
+}
+
+/**
+ * The rows of the Projects picker: the filtered project (or folder without a project) first, then
+ * the other [projects] in the order of the project cards, most recent activity first. A non-blank
+ * [query] keeps the rows whose name or directory contains every word, ignoring case.
+ */
+internal fun projectPickerRows(
+    projects: List<Project>,
+    activity: Map<String, Long>,
+    directoryFilter: String?,
+    filteredProject: Project?,
+    query: String,
+): List<ProjectPickerRow> {
+    val selected = directoryFilter?.let(::directoryKey)
+    val first = directoryFilter?.let { dir ->
+        filteredProject?.let { ProjectPickerRow(it.displayName, it.directory, it) } ?: ProjectPickerRow(folderName(dir), dir, null)
+    }
+    val rest = projectCards(projects, activity, limit = Int.MAX_VALUE)
+        .filter { directoryKey(it.directory) != selected }
+        .map { ProjectPickerRow(it.displayName, it.directory, it) }
+    val words = searchWords(query)
+    return listOfNotNull(first).plus(rest).filter { words.isEmpty() || matches(it.name, it.directory, words) }
+}
+
+/** The last segment of [directory], the name of a folder that has no project. */
+internal fun folderName(directory: String): String = ServerPaths.name(directory) ?: directory
+
+private fun searchWords(query: String): List<String> = query.lowercase().split(' ', '\t', '\n').filter { it.isNotEmpty() }
+
+private fun matches(name: String, directory: String, words: List<String>): Boolean {
+    val text = "$name $directory".lowercase()
+    return words.all { it in text }
 }

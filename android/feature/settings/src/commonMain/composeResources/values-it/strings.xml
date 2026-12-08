@@ -77,6 +77,8 @@
     <string name="settings_attached_image_size_thumbnails">Miniature</string>
     <string name="settings_running_in_list">Mostra il lavoro in corso nell'elenco sessioni</string>
     <string name="settings_running_in_list_sub">Conta i sottoagenti e i comandi in background sotto ogni sessione</string>
+    <string name="settings_project_cards">Mostra le schede dei progetti</string>
+    <string name="settings_project_cards_sub">Schede dei progetti con attività più recente accanto a Tutti i progetti, per filtrare l'elenco con un tocco</string>
     <string name="settings_unread_sessions">Sessioni non lette</string>
     <string name="settings_unread_sessions_off">Disattivato</string>
     <string name="settings_unread_sessions_dot">Punto</string>
