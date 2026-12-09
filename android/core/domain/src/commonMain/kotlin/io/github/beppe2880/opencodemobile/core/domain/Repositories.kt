@@ -314,8 +314,12 @@ interface ChatRepository {
      * [Message.Synthetic] are kept as turn boundaries and are not rendered.
      * Syncs the newest part of the local copy: only messages newer than what is already stored
      * are downloaded, and a session never opened starts from its newest page.
+     *
+     * [updatedAt] is the session's `time.updated` when the caller already read it and [running]
+     * whether a step is running: an unchanged, idle session then returns the stored transcript
+     * without reading the server.
      */
-    suspend fun messages(sessionId: String): Result<List<Message>>
+    suspend fun messages(sessionId: String, updatedAt: Long? = null, running: Boolean? = null): Result<List<Message>>
 
     /** The locally stored transcript, shown before [messages] completes; empty when none. */
     suspend fun cachedMessages(sessionId: String): List<Message> = emptyList()

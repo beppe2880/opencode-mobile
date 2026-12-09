@@ -4269,7 +4269,7 @@ private class FakeChat(var transcript: List<Message>) : ChatRepository {
         prefetched += sessionIds to lastMessages
     }
     var messageReads = 0
-    override suspend fun messages(sessionId: String): Result<List<Message>> {
+    override suspend fun messages(sessionId: String, updatedAt: Long?, running: Boolean?): Result<List<Message>> {
         if (sessionId != "s1") messageReads++
         gate?.await()
         return messagesResult.map { transcript }

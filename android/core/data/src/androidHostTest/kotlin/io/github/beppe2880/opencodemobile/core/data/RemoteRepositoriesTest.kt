@@ -569,19 +569,57 @@ class RemoteRepositoriesTest {
     }
 
     @Test
-    fun `a session that has not changed is shown from the cache without reading a page`() = runBlocking {
+    fun `an unchanged idle session is shown from the cache without reading the server`() = runBlocking {
         val chat = RemoteChatRepository(graph.clients, InMemoryMessageCache(), testMediaCache())
         server.enqueue(session(updated = 1))
         server.enqueue(page(userMessage(2), userMessage(1)))
         chat.messages("ses_1").getOrThrow()
         repeat(2) { server.takeRequest() }
 
-        server.enqueue(session(updated = 1))
-        val cached = chat.messages("ses_1").getOrThrow()
+        val cached = chat.messages("ses_1", updatedAt = 1, running = false).getOrThrow()
 
         assertEquals(listOf("msg_1", "msg_2"), cached.map { it.id })
-        assertEquals("/api/session/ses_1", server.takeRequest().path)
-        assertEquals(3, server.requestCount)
+        assertEquals(2, server.requestCount)
+    }
+
+    @Test
+    fun `a running session is fetched even when its record did not move`() = runBlocking {
+        val chat = RemoteChatRepository(graph.clients, InMemoryMessageCache(), testMediaCache())
+        server.enqueue(session(updated = 1))
+        server.enqueue(page(userMessage(2), userMessage(1)))
+        chat.messages("ses_1").getOrThrow()
+        repeat(2) { server.takeRequest() }
+
+        server.enqueue(page(userMessage(3), userMessage(2), userMessage(1)))
+        val synced = chat.messages("ses_1", updatedAt = 1, running = true).getOrThrow()
+
+        assertEquals(listOf("msg_1", "msg_2", "msg_3"), synced.map { it.id })
+        assertEquals("/api/session/ses_1/message?limit=50", server.takeRequest().path)
+    }
+
+    @Test
+    fun `a session whose newest entry is still being written is fetched`() = runBlocking {
+        val chat = RemoteChatRepository(graph.clients, InMemoryMessageCache(), testMediaCache())
+        server.enqueue(session(updated = 1))
+        server.enqueue(page(assistant("msg_2", 2, completed = null), userMessage(1)))
+        chat.messages("ses_1").getOrThrow()
+        repeat(2) { server.takeRequest() }
+
+        server.enqueue(page(assistant("msg_2", 2, completed = 9), userMessage(1)))
+        val synced = chat.messages("ses_1", updatedAt = 1, running = false).getOrThrow()
+
+        assertEquals(9L, (synced.last() as Message.Assistant).completedAt)
+    }
+
+    @Test
+    fun `a session without a cache reads only its newest page`() = runBlocking {
+        val chat = RemoteChatRepository(graph.clients, InMemoryMessageCache(), testMediaCache())
+        server.enqueue(page(userMessage(2), userMessage(1)))
+
+        chat.messages("ses_1", updatedAt = 1, running = false).getOrThrow()
+
+        assertEquals("/api/session/ses_1/message?limit=50", server.takeRequest().path)
+        assertEquals(1, server.requestCount)
     }
 
     @Test
