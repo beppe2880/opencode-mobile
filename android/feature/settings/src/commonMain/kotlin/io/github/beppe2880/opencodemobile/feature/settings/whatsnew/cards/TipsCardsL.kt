@@ -38,7 +38,7 @@ internal val tipsCardsL: List<FeatureCard> = listOf(
         body = Res.string.tips_browse_files_body,
         demoDescription = Res.string.tips_browse_files_demo,
         author = "Andrease11",
-        pullRequest = null,
+        pullRequest = 353,
         demo = { BrowseFilesDemo(it) },
     ),
     FeatureCard(
