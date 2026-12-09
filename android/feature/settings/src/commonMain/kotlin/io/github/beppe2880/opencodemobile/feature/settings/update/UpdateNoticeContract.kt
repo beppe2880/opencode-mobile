@@ -49,6 +49,12 @@ sealed interface UpdateCheck {
 
     /** GitHub could not be reached. */
     data object Failed : UpdateCheck
+
+    /**
+     * GitHub refused: this network used up its requests; [retryAtMillis] is when it accepts them
+     * again, null when unknown.
+     */
+    data class RateLimited(val retryAtMillis: Long?) : UpdateCheck
 }
 
 /** The release notes of one version, read from its GitHub release. */

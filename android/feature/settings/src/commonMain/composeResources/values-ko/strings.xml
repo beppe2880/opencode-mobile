@@ -275,6 +275,10 @@
     <string name="update_check_checking">업데이트 확인 중…</string>
     <string name="update_check_latest">최신 버전을 사용 중입니다(%1$s)</string>
     <string name="update_check_failed">GitHub에 연결할 수 없습니다. 연결을 확인하고 다시 시도하세요.</string>
+    <plurals name="update_check_rate_limited">
+        <item quantity="other">GitHub에서 이 네트워크의 업데이트 확인을 제한하고 있습니다. 약 %1$d분 후에 다시 시도하세요.</item>
+    </plurals>
+    <string name="update_check_rate_limited_later">GitHub에서 이 네트워크의 업데이트 확인을 제한하고 있습니다. 잠시 후 다시 시도하세요.</string>
     <string name="whats_new_title">팁 및 새 기능</string>
     <string name="whats_new_settings_sub">릴리스별로 바뀐 모든 내용</string>
     <string name="whats_new_unseen">새 릴리스</string>

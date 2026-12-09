@@ -275,6 +275,10 @@
     <string name="update_check_checking">アップデートを確認中…</string>
     <string name="update_check_latest">最新バージョンを使用中です（%1$s）</string>
     <string name="update_check_failed">GitHub に接続できませんでした。接続を確認して、もう一度お試しください。</string>
+    <plurals name="update_check_rate_limited">
+        <item quantity="other">GitHub がこのネットワークからの更新確認を制限しています。約 %1$d 分後にもう一度お試しください。</item>
+    </plurals>
+    <string name="update_check_rate_limited_later">GitHub がこのネットワークからの更新確認を制限しています。しばらくしてからもう一度お試しください。</string>
     <string name="whats_new_title">ヒントと新機能</string>
     <string name="whats_new_settings_sub">リリースごとの変更をすべて表示</string>
     <string name="whats_new_unseen">新しいリリース</string>

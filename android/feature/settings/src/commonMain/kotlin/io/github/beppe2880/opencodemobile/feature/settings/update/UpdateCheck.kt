@@ -28,9 +28,13 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.update_chec
 import io.github.beppe2880.opencodemobile.feature.settings.resources.update_check_checking
 import io.github.beppe2880.opencodemobile.feature.settings.resources.update_check_failed
 import io.github.beppe2880.opencodemobile.feature.settings.resources.update_check_latest
+import io.github.beppe2880.opencodemobile.feature.settings.resources.update_check_rate_limited
+import io.github.beppe2880.opencodemobile.feature.settings.resources.update_check_rate_limited_later
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
+import kotlin.time.Clock
 
 /**
  * "Check for updates" under the update notice choice in Settings; null where it cannot work, such
@@ -92,18 +96,33 @@ internal fun UpdateCheckRow(check: UpdateCheck, installedVersion: String, onChec
             UpdateCheck.Checking -> stringResource(Res.string.update_check_checking)
             UpdateCheck.UpToDate -> stringResource(Res.string.update_check_latest, installedVersion)
             UpdateCheck.Failed -> stringResource(Res.string.update_check_failed)
+            is UpdateCheck.RateLimited -> rateLimitedText(check.retryAtMillis)
         }
         if (result != null) {
             Text(
                 result,
                 style = MaterialTheme.typography.bodySmall,
-                color = if (check == UpdateCheck.Failed) c.danger.fg else c.textMuted,
+                color = if (check == UpdateCheck.Failed || check is UpdateCheck.RateLimited) c.danger.fg else c.textMuted,
                 // Read out when it changes, since the focus stays on the button.
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("settings_update_check_result"),
             )
         }
     }
 }
+
+/**
+ * Why GitHub refused the check, with the minutes left until it accepts requests again (rounded
+ * up, at least one); without a time when GitHub did not say or it is already over.
+ */
+@Composable
+private fun rateLimitedText(retryAtMillis: Long?): String {
+    val left = retryAtMillis?.minus(Clock.System.now().toEpochMilliseconds())
+    if (left == null || left <= 0) return stringResource(Res.string.update_check_rate_limited_later)
+    val minutes = ((left + MINUTE_MS - 1) / MINUTE_MS).toInt().coerceAtLeast(1)
+    return pluralStringResource(Res.plurals.update_check_rate_limited, minutes, minutes)
+}
+
+private const val MINUTE_MS = 60_000L
 
 @PreviewLightDark
 @Composable

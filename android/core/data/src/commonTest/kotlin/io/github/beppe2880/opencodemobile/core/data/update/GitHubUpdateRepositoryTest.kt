@@ -3,10 +3,13 @@ package io.github.beppe2880.opencodemobile.core.data.update
 import com.russhwolf.settings.MapSettings
 import io.github.beppe2880.opencodemobile.core.data.update.GitHubUpdateRepository.Companion.CHECK_INTERVAL_MS
 import io.github.beppe2880.opencodemobile.core.data.update.GitHubUpdateRepository.Companion.KEY_RELEASES
+import io.github.beppe2880.opencodemobile.core.data.update.GitHubUpdateRepository.Companion.KEY_RETRY_AT
 import io.github.beppe2880.opencodemobile.core.data.update.GitHubUpdateRepository.Companion.KEY_URL
 import io.github.beppe2880.opencodemobile.core.data.update.GitHubUpdateRepository.Companion.KEY_VERSION
+import io.github.beppe2880.opencodemobile.core.data.update.GitHubUpdateRepository.Companion.RATE_LIMIT_FALLBACK_MS
 import io.github.beppe2880.opencodemobile.core.domain.AppRelease
 import io.github.beppe2880.opencodemobile.core.domain.AppUpdate
+import io.github.beppe2880.opencodemobile.core.domain.GitHubRateLimitException
 import kotlinx.coroutines.test.runTest
 import kotlinx.io.IOException
 import kotlin.test.Test
@@ -22,9 +25,14 @@ class GitHubUpdateRepositoryTest {
     private var failing = false
     private var fetches = 0
 
+    /** When set, the check is refused by a rate limit that asks to be asked again then. */
+    private var limitedFrom: Long? = null
+    private var limited = false
+
     private fun repository() = GitHubUpdateRepository(
         fetchReleases = {
             fetches++
+            if (limited) throw GitHubRateLimitException(limitedFrom)
             if (failing) throw IOException("offline")
             published
         },
@@ -200,5 +208,62 @@ class GitHubUpdateRepositoryTest {
         prefs.putLong(GitHubUpdateRepository.KEY_CHECKED_AT, now)
         prefs.putString(KEY_RELEASES, "{not json")
         assertNull(repository().availableUpdate("0.9.0"))
+    }
+
+    @Test
+    fun aRateLimitedCheckRemembersWhenToAskAgain() = runTest {
+        limited = true
+        limitedFrom = now + 30L * 60 * 1000
+        val repository = repository()
+
+        assertNull(repository.availableUpdate("0.9.0"))
+        assertEquals(1, fetches)
+        assertEquals(limitedFrom, prefs.getLongOrNull(KEY_RETRY_AT))
+
+        // Before that time it asks nothing, and shows what it knows.
+        now += 29L * 60 * 1000
+        assertNull(repository.availableUpdate("0.9.0"))
+        assertEquals(1, fetches)
+    }
+
+    @Test
+    fun checkNowBeforeTheTimeGitHubAsksIsAFailureWithoutARequest() = runTest {
+        limited = true
+        limitedFrom = now + 60_000
+        repository().availableUpdate("0.9.0")
+
+        val result = repository().checkNow("0.9.0")
+        assertTrue(result.isFailure)
+        assertEquals(limitedFrom, (result.exceptionOrNull() as GitHubRateLimitException).retryAtMillis)
+        assertEquals(1, fetches)
+    }
+
+    @Test
+    fun afterTheTimeItAsksAgainAndASuccessForgetsTheLimit() = runTest {
+        limited = true
+        limitedFrom = now + 60_000
+        repository().availableUpdate("0.9.0")
+
+        now += 60_001
+        limited = false
+        published = listOf(release("1.0.0"))
+        assertEquals(update("1.0.0"), repository().availableUpdate("0.9.0"))
+        assertEquals(2, fetches)
+        assertNull(prefs.getLongOrNull(KEY_RETRY_AT))
+    }
+
+    @Test
+    fun aLimitWithNoTimeBlocksForAnHour() = runTest {
+        limited = true
+        repository().availableUpdate("0.9.0")
+        assertEquals(now + RATE_LIMIT_FALLBACK_MS, prefs.getLongOrNull(KEY_RETRY_AT))
+    }
+
+    @Test
+    fun aLimitFurtherThanTwoHoursIsCutToOne() = runTest {
+        limited = true
+        limitedFrom = now + 5L * 60 * 60 * 1000
+        repository().availableUpdate("0.9.0")
+        assertEquals(now + RATE_LIMIT_FALLBACK_MS, prefs.getLongOrNull(KEY_RETRY_AT))
     }
 }

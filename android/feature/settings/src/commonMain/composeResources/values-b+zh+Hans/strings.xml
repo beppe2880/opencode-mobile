@@ -275,6 +275,10 @@
     <string name="update_check_checking">正在检查更新…</string>
     <string name="update_check_latest">当前已是最新版本（%1$s）</string>
     <string name="update_check_failed">无法连接 GitHub。请检查网络连接后重试。</string>
+    <plurals name="update_check_rate_limited">
+        <item quantity="other">GitHub 正在限制你所在网络的更新检查。请在约 %1$d 分钟后重试。</item>
+    </plurals>
+    <string name="update_check_rate_limited_later">GitHub 正在限制你所在网络的更新检查。请稍后重试。</string>
     <string name="whats_new_title">使用技巧与新功能</string>
     <string name="whats_new_settings_sub">逐个版本查看所有变更</string>
     <string name="whats_new_unseen">新版本</string>

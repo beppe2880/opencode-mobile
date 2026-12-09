@@ -280,6 +280,11 @@
     <string name="update_check_checking">Checking for updates…</string>
     <string name="update_check_latest">You're on the latest version (%1$s)</string>
     <string name="update_check_failed">Couldn't reach GitHub. Check your connection and try again.</string>
+    <plurals name="update_check_rate_limited">
+        <item quantity="one">GitHub is limiting update checks from your network. Try again in about %1$d minute.</item>
+        <item quantity="other">GitHub is limiting update checks from your network. Try again in about %1$d minutes.</item>
+    </plurals>
+    <string name="update_check_rate_limited_later">GitHub is limiting update checks from your network. Try again later.</string>
     <string name="whats_new_title">Tips &amp; new features</string>
     <string name="whats_new_settings_sub">Everything that changed, release by release</string>
     <string name="whats_new_unseen">New releases</string>

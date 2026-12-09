@@ -1,12 +1,14 @@
 package io.github.beppe2880.opencodemobile.core.network
 
 import io.github.beppe2880.opencodemobile.core.domain.AppRelease
+import io.github.beppe2880.opencodemobile.core.domain.GitHubRateLimitException
 import kotlinx.coroutines.runBlocking
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.IOException
 
@@ -20,6 +22,21 @@ class GitHubReleasesTest {
 
     private fun respond(body: String, code: Int = 200) =
         server.enqueue(MockResponse().setResponseCode(code).setHeader("Content-Type", "application/json").setBody(body))
+
+    /** A refusal that announces a rate limit with [headers]. */
+    private fun respondLimited(code: Int, vararg headers: Pair<String, String>) {
+        val response = MockResponse().setResponseCode(code).setBody("""{"message":"API rate limit exceeded"}""")
+        headers.forEach { (name, value) -> response.setHeader(name, value) }
+        server.enqueue(response)
+    }
+
+    /** What [GitHubReleases.recent] threw, or null when it did not. */
+    private suspend fun failureOf(releases: GitHubReleases = this.releases): Exception? = try {
+        releases.recent()
+        null
+    } catch (e: Exception) {
+        e
+    }
 
     private fun release(tag: String, prerelease: Boolean = false, draft: Boolean = false, url: String = PAGE + tag, body: String = "notes $tag") =
         """{"tag_name":"$tag","name":"$tag","html_url":"$url","prerelease":$prerelease,"draft":$draft,"assets":[],"body":"$body"}"""
@@ -89,6 +106,51 @@ class GitHubReleasesTest {
         assertEquals(emptyList<AppRelease>(), releases.recent())
         respond("""{"message":"Not Found"}""", code = 404)
         assertEquals(emptyList<AppRelease>(), releases.recent())
+    }
+
+    @Test
+    fun `the hourly limit says when it is over`() = runBlocking {
+        respondLimited(403, "x-ratelimit-remaining" to "0", "x-ratelimit-reset" to "1700000000")
+
+        val failure = failureOf()
+        assertTrue(failure is GitHubRateLimitException)
+        assertEquals(1_700_000_000_000, (failure as GitHubRateLimitException).retryAtMillis)
+    }
+
+    @Test
+    fun `a secondary limit asks for a wait`() = runBlocking {
+        respondLimited(429, "retry-after" to "30")
+
+        val failure = failureOf(GitHubReleases(releasesUrl = server.url("/releases").toString(), now = { 1_000_000 }))
+        assertTrue(failure is GitHubRateLimitException)
+        assertEquals(1_030_000L, (failure as GitHubRateLimitException).retryAtMillis)
+    }
+
+    @Test
+    fun `a 429 without headers is a rate limit with no time`() = runBlocking {
+        respondLimited(429)
+
+        val failure = failureOf()
+        assertTrue(failure is GitHubRateLimitException)
+        assertNull((failure as GitHubRateLimitException).retryAtMillis)
+    }
+
+    @Test
+    fun `a plain 403 is not a rate limit`() = runBlocking {
+        respondLimited(403)
+
+        val failure = failureOf()
+        assertTrue(failure is IOException)
+        assertTrue(failure !is GitHubRateLimitException)
+    }
+
+    @Test
+    fun `a 403 with requests left is not a rate limit`() = runBlocking {
+        respondLimited(403, "x-ratelimit-remaining" to "5", "x-ratelimit-reset" to "1700000000")
+
+        val failure = failureOf()
+        assertTrue(failure is IOException)
+        assertTrue(failure !is GitHubRateLimitException)
     }
 
     @Test(expected = IOException::class)
