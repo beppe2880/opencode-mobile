@@ -1,0 +1,10 @@
+<resources>
+    <string name="chat_search">Im Chat suchen</string>
+    <string name="chat_search_hint">Diesen Chat durchsuchen</string>
+    <string name="chat_search_close">Suche schließen</string>
+    <string name="chat_search_older">Älterer Treffer</string>
+    <string name="chat_search_newer">Neuerer Treffer</string>
+    <string name="chat_search_none">Keine Treffer</string>
+    <string name="chat_search_position">Treffer %1$s von %2$s</string>
+    <string name="chat_search_loading">Ältere Nachrichten werden durchsucht…</string>
+</resources>

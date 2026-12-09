@@ -1,0 +1,10 @@
+<resources>
+    <string name="chat_search">在聊天中搜索</string>
+    <string name="chat_search_hint">搜索此聊天</string>
+    <string name="chat_search_close">关闭搜索</string>
+    <string name="chat_search_older">较早的匹配</string>
+    <string name="chat_search_newer">较新的匹配</string>
+    <string name="chat_search_none">无匹配项</string>
+    <string name="chat_search_position">第 %1$s 个，共 %2$s 个匹配</string>
+    <string name="chat_search_loading">正在搜索较早的消息…</string>
+</resources>

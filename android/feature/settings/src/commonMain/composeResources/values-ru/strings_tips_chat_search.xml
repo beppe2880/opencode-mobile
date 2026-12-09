@@ -1,0 +1,9 @@
+<resources>
+    <string name="tips_m_chat_search_title">Поиск в чате</string>
+    <string name="tips_m_chat_search_body">Откройте ⋮ → Поиск в чате, чтобы найти слово в любом месте разговора, включая ранние сообщения. Совпадения подсвечиваются цветами темы, а стрелки переходят от одного к другому.</string>
+    <string name="tips_m_chat_search_demo">В строку поиска вводится retry: три совпадения подсвечиваются, и стрелки переходят от самого нового к самому старому.</string>
+    <string name="tips_m_chat_search_query">retry</string>
+    <string name="tips_m_chat_search_prompt">Почему загрузка вызывает retry три раза?</string>
+    <string name="tips_m_chat_search_answer">Каждый тайм-аут вызывает retry(), пока не будет достигнут maxAttempts.</string>
+    <string name="tips_m_chat_search_reply">Увеличьте лимит retry до 5 в config.ts.</string>
+</resources>

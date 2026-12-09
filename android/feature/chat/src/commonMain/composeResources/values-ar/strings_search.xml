@@ -1,0 +1,10 @@
+<resources>
+    <string name="chat_search">البحث في المحادثة</string>
+    <string name="chat_search_hint">ابحث في هذه المحادثة</string>
+    <string name="chat_search_close">إغلاق البحث</string>
+    <string name="chat_search_older">التطابق الأقدم</string>
+    <string name="chat_search_newer">التطابق الأحدث</string>
+    <string name="chat_search_none">لا توجد نتائج</string>
+    <string name="chat_search_position">التطابق %1$s من %2$s</string>
+    <string name="chat_search_loading">جارٍ البحث في الرسائل الأقدم…</string>
+</resources>

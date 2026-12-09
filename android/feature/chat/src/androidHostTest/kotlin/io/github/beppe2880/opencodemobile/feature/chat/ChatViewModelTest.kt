@@ -3539,6 +3539,100 @@ class ChatViewModelTest {
         assertEquals("high", vm.state.value.model?.variant)
     }
 
+    @Test
+    fun `search reads the older history until it is complete`() = runTest(main.testDispatcher) {
+        chat.olderPages += listOf(Message.User("u-1", -1, "older one"))
+        chat.olderPages += listOf(Message.User("u-3", -3, "oldest one"), Message.User("u-2", -2, "old two"))
+        val vm = vm()
+        advanceUntilIdle()
+        assertTrue(vm.state.value.hasOlder)
+
+        vm.onEvent(ChatEvent.OpenSearch)
+        advanceUntilIdle()
+
+        assertTrue(chat.olderPages.isEmpty())
+        assertFalse(vm.state.value.hasOlder)
+        assertNotNull(vm.state.value.search)
+        assertFalse(vm.state.value.search!!.loadingOlder)
+        assertEquals(listOf("u-3", "u-2", "u-1", "u1"), vm.state.value.items.map { it.key })
+    }
+
+    @Test
+    fun `a query shows the newest match and scrolls to it`() = runTest(main.testDispatcher) {
+        chat.transcript = listOf(Message.User("u1", 0, "find one"), Message.User("u2", 1, "also find me"))
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.OpenSearch)
+        advanceUntilIdle()
+        val effects = effectsOf(vm)
+
+        vm.onEvent(ChatEvent.SearchQuery("find"))
+
+        val search = vm.state.value.search!!
+        assertEquals(listOf("u2", "u1"), search.matches.map { it.rowKey })
+        assertEquals(0, search.current)
+        assertEquals(listOf<ChatEffect>(ChatEffect.ScrollToItem("u2")), effects)
+    }
+
+    @Test
+    fun `next and previous wrap around the matches`() = runTest(main.testDispatcher) {
+        chat.transcript = listOf(Message.User("u1", 0, "hit one"), Message.User("u2", 1, "hit two"))
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.OpenSearch)
+        advanceUntilIdle()
+        val effects = effectsOf(vm)
+
+        vm.onEvent(ChatEvent.SearchQuery("hit"))
+        vm.onEvent(ChatEvent.SearchNext)
+        assertEquals(1, vm.state.value.search!!.current)
+        vm.onEvent(ChatEvent.SearchNext)
+        assertEquals(0, vm.state.value.search!!.current)
+        vm.onEvent(ChatEvent.SearchPrevious)
+        assertEquals(1, vm.state.value.search!!.current)
+
+        assertEquals(
+            listOf(ChatEffect.ScrollToItem("u2"), ChatEffect.ScrollToItem("u1"), ChatEffect.ScrollToItem("u2"), ChatEffect.ScrollToItem("u1")),
+            effects,
+        )
+    }
+
+    @Test
+    fun `a streamed message updates the count without leaving the shown match`() = runTest(main.testDispatcher) {
+        chat.transcript = listOf(Message.User("u1", 0, "find one"), Message.User("u2", 1, "find two"))
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.OpenSearch)
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.SearchQuery("find"))
+        vm.onEvent(ChatEvent.SearchNext)
+        assertEquals("u1", vm.state.value.search!!.shown!!.rowKey)
+
+        // A newer prompt arrives while the older match is on screen.
+        chat.transcript = chat.transcript + Message.User("u3", 2, "find three")
+        events.flow.emit(ServerEvent.Connected)
+        advanceUntilIdle()
+
+        val search = vm.state.value.search!!
+        assertEquals(3, search.matches.size)
+        assertEquals(2, search.current)
+        assertEquals("u1", search.shown!!.rowKey)
+    }
+
+    @Test
+    fun `closing the search clears it`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.OpenSearch)
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.SearchQuery("hello"))
+        assertEquals(1, vm.state.value.search!!.matches.size)
+
+        vm.onEvent(ChatEvent.CloseSearch)
+
+        assertNull(vm.state.value.search)
+    }
+
     private fun TestScope.effectsOf(vm: ChatViewModel): List<ChatEffect> {
         val effects = mutableListOf<ChatEffect>()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.effect.collect { effects += it } }

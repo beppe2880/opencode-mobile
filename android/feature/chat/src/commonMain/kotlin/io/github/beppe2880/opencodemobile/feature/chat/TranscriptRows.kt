@@ -49,6 +49,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
@@ -62,10 +63,12 @@ import io.github.beppe2880.opencodemobile.core.ui.components.OcPulsingDot
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSpinner
 import io.github.beppe2880.opencodemobile.core.ui.markdown.MarkdownCache
 import io.github.beppe2880.opencodemobile.core.ui.markdown.OcMarkdown
+import io.github.beppe2880.opencodemobile.core.ui.text.TextHighlight
 import io.github.beppe2880.opencodemobile.core.ui.text.formatCost
 import io.github.beppe2880.opencodemobile.core.ui.text.formatDuration
 import io.github.beppe2880.opencodemobile.core.ui.text.formatTokenTotal
 import io.github.beppe2880.opencodemobile.core.ui.text.formatTokensPerSecond
+import io.github.beppe2880.opencodemobile.core.ui.text.highlighted
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
@@ -143,7 +146,8 @@ internal fun UserBubble(
             }
         }
         // Quoted parts of the transcript are dimmed, so the question stands out.
-        val quoted = remember(item.text, c.textMuted) { styledQuotes(item.text, SpanStyle(color = c.textMuted)) }
+        val highlight = searchHighlight(item.key, SearchField.UserText)
+        val quoted = remember(item.text, c.textMuted, highlight) { highlighted(styledQuotes(item.text, SpanStyle(color = c.textMuted)), highlight) }
         val bubble = inset
             .alpha(if (item.pending) PENDING_ALPHA else 1f)
             .clip(RoundedCornerShape(OcRadius.lg))
@@ -256,7 +260,7 @@ internal fun AssistantText(item: ChatItem.Text, cache: MarkdownCache, modifier: 
     Column(modifier = modifier.fillMaxWidth()) {
         if (item.text.isNotEmpty()) {
             SelectionContainer {
-                OcMarkdown(id = item.key, content = item.text, cache = cache)
+                OcMarkdown(id = item.key, content = item.text, cache = cache, highlight = searchHighlight(item.key, SearchField.Text))
             }
         }
         if (item.streaming) {
@@ -292,7 +296,7 @@ internal fun ReasoningBlock(
         }
         // Summarized thinking only arrives at the end: no empty box while it streams.
         AnimatedVisibility(visible = open && item.text.isNotBlank()) {
-            ThoughtText(item.text)
+            ThoughtText(item.text, thoughtHighlight(item.key))
         }
     }
 }
@@ -340,7 +344,7 @@ internal fun ThoughtsGroup(
             if (item.streaming) OcSpinner(size = 10.dp)
         }
         AnimatedVisibility(visible = followLatest) {
-            ThoughtText(latest.text)
+            ThoughtText(latest.text, thoughtHighlight(latest.key))
         }
         AnimatedVisibility(visible = expanded) {
             Column(
@@ -361,10 +365,10 @@ internal fun ThoughtsGroup(
 }
 
 @Composable
-private fun ThoughtText(text: String) {
+private fun ThoughtText(text: String, highlight: TextHighlight? = null) {
     val c = OcTheme.colors
     Text(
-        text = text,
+        text = remember(text, highlight) { highlighted(text, highlight) },
         style = MaterialTheme.typography.bodySmall,
         color = c.textMuted,
         modifier = Modifier
@@ -457,7 +461,14 @@ internal fun NoticeRow(
                         .padding(OcSpacing.md)
                         .testTag("chat_compaction_summary_${item.key}"),
                 ) {
-                    SelectionContainer { OcMarkdown(id = "${item.key}/summary", content = summary, cache = cache) }
+                    SelectionContainer {
+                        OcMarkdown(
+                            id = "${item.key}/summary",
+                            content = summary,
+                            cache = cache,
+                            highlight = searchHighlight(item.key, SearchField.Notice),
+                        )
+                    }
                 }
             }
         }
@@ -476,7 +487,10 @@ internal fun ErrorRow(item: ChatItem.Error, modifier: Modifier = Modifier) {
         horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm),
     ) {
         Icon(Icons.Outlined.ErrorOutline, null, tint = c.danger.fg, modifier = Modifier.size(16.dp))
-        SelectionContainer { Text(item.text, style = MaterialTheme.typography.bodySmall, color = c.danger.fg) }
+        val highlight = searchHighlight(item.key, SearchField.Error)
+        SelectionContainer {
+            Text(remember(item.text, highlight) { highlighted(item.text, highlight) }, style = MaterialTheme.typography.bodySmall, color = c.danger.fg)
+        }
     }
 }
 
@@ -492,12 +506,23 @@ internal fun ShellBlock(item: ChatItem.Shell, modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.spacedBy(OcSpacing.xs),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm)) {
-            Text("$ ${item.command}", style = OcTheme.mono.code, color = c.textBase, modifier = Modifier.weight(1f, fill = false))
+            val commandHighlight = searchHighlight(item.key, SearchField.ShellCommand)
+            Text(
+                remember(item.command, commandHighlight) { AnnotatedString("$ ") + highlighted(item.command, commandHighlight) },
+                style = OcTheme.mono.code,
+                color = c.textBase,
+                modifier = Modifier.weight(1f, fill = false),
+            )
             if (item.status == "running") OcSpinner(Modifier.testTag("chat_shell_running"))
         }
         if (item.output.isNotBlank()) {
+            val lines = item.output.trimEnd().lines()
+            val previewLines = LocalOutputLines.current
+            // Cut to its last lines, the output no longer numbers its matches like the search does.
+            val outputHighlight = searchHighlight(item.key, SearchField.ShellOutput)?.let { if (lines.size > previewLines) it.copy(current = -1) else it }
+            val shown = lines.takeLast(previewLines).joinToString("\n")
             Text(
-                item.output.trimEnd().lines().takeLast(LocalOutputLines.current).joinToString("\n"),
+                remember(shown, outputHighlight) { highlighted(shown, outputHighlight) },
                 style = OcTheme.mono.codeSmall,
                 color = c.textMuted,
             )

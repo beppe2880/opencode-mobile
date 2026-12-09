@@ -234,6 +234,10 @@ internal fun Transcript(
                     }
                 }
                 OlderHistoryStatus(state, onEvent, Modifier.align(Alignment.TopCenter).padding(top = OcSpacing.sm))
+                state.search?.let { search ->
+                    ChatSearchTicks(search, state.items, Modifier.align(Alignment.CenterEnd).padding(vertical = OcSpacing.sm))
+                    ChatSearchPill(search, onEvent, Modifier.align(Alignment.BottomEnd).padding(end = OcSpacing.md, bottom = OcSpacing.sm))
+                }
                 AnimatedVisibility(
                     visible = !stickToBottom,
                     enter = fadeIn() + scaleIn(),
@@ -324,6 +328,7 @@ internal fun TranscriptLocals(state: ChatState, content: @Composable () -> Unit)
     CompositionLocalProvider(
         LocalDensity provides Density(density.density, density.fontScale * state.chatTextScale),
         LocalOutputLines provides state.outputPreviewLines,
+        LocalChatSearch provides state.search,
         content = content,
     )
 }
@@ -345,7 +350,9 @@ internal fun TranscriptItem(
     onUserActions: ((String) -> Unit)? = null,
 ) {
     val defaultToolsExpanded = state.expandToolsByDefault
-    val isExpanded: (String) -> Boolean = { key -> state.isExpanded(key) }
+    // Keys the shown search match needs open; the rows keep their own state otherwise.
+    val revealed = state.search?.revealed.orEmpty()
+    val isExpanded: (String) -> Boolean = { key -> state.isExpanded(key) || key in revealed }
     // Rows show a part of the chat settings: the live demo's edit mode opens its options.
     val modifier = item.part()?.let { modifier.editable(it, LocalEditMode.current) } ?: modifier
     val onToggle: (String) -> Unit = { key -> onEvent(ChatEvent.Toggle(key)) }
@@ -382,14 +389,14 @@ internal fun TranscriptItem(
         is ChatItem.Text -> AssistantText(item, cache, modifier)
         is ChatItem.Reasoning -> ReasoningBlock(
             item = item,
-            expanded = state.isExpanded("r:${item.key}"),
+            expanded = isExpanded("r:${item.key}"),
             onToggle = { onToggle("r:${item.key}") },
             modifier = modifier,
             live = state.live,
         )
         is ChatItem.Thoughts -> ThoughtsGroup(
             item = item,
-            expanded = state.isExpanded("t:${item.key}"),
+            expanded = isExpanded("t:${item.key}"),
             isExpanded = isExpanded,
             onToggle = onToggle,
             modifier = modifier,
@@ -413,6 +420,7 @@ internal fun TranscriptItem(
                 inLiveGroup = item.key == liveGroupKey,
                 details = state.showToolDetails || keptOpen(item.key),
                 onCopy = onCopy,
+                revealed = revealed,
             )
         }
         is ChatItem.Activity -> WithToolMedia(item.media, state, onEvent, modifier) { groupModifier ->
@@ -434,13 +442,14 @@ internal fun TranscriptItem(
                 live = state.live,
                 fullCommands = state.showFullCommands,
                 onCopy = onCopy,
+                revealed = revealed,
             )
         }
         is ChatItem.Error -> ErrorRow(item, modifier)
         is ChatItem.Notice -> NoticeRow(
             item = item,
             cache = cache,
-            expanded = state.isExpanded("n:${item.key}"),
+            expanded = isExpanded("n:${item.key}"),
             onToggle = { onToggle("n:${item.key}") },
             modifier = modifier,
         )

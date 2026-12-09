@@ -116,6 +116,9 @@ class ChatViewModel(
     private var reloadJob: Job? = null
     private var olderJob: Job? = null
 
+    /** Reads the older history while "search in chat" is open. */
+    private var searchJob: Job? = null
+
     /** The cached history ended before the first sync; the sync may start the cache over. */
     private var olderEndedBeforeSync = false
 
@@ -400,6 +403,11 @@ class ChatViewModel(
             is ChatEvent.OpenFile -> sendEffect(ChatEffect.OpenFile(currentState.directory, event.path))
             is ChatEvent.SwitchSession -> if (currentState.swipe == ChatSwipe.SwitchChats) sendEffect(ChatEffect.SwitchSession(event.sessionId))
             ChatEvent.LoadOlder -> loadOlder()
+            ChatEvent.OpenSearch -> openSearch()
+            is ChatEvent.SearchQuery -> searchQuery(event.query)
+            ChatEvent.SearchNext -> moveSearch(1)
+            ChatEvent.SearchPrevious -> moveSearch(-1)
+            ChatEvent.CloseSearch -> closeSearch()
             // Not part of the state: only read back when the chat opens again.
             is ChatEvent.ScrollMoved -> scroll.put(sessionId, event.anchor)
             is ChatEvent.Toggle -> updateState {
@@ -805,6 +813,79 @@ class ChatViewModel(
             updateState { it.copy(loadingOlder = false, olderFailed = page.isFailure, hasOlder = hasOlder) }
             if (added.isNotEmpty() || revealsHead) rebuild()
         }
+    }
+
+    /** Opens "search in chat" empty and starts reading the history it searches ([searchHistory]). */
+    private fun openSearch() {
+        updateState { it.copy(search = ChatSearchState()) }
+        searchJob?.cancel()
+        searchJob = viewModelScope.launch { searchHistory() }
+    }
+
+    /**
+     * Reads the whole history while the search is open, so prompts and replies of older pages are
+     * found too: one older page at a time through [loadOlder], never two at once, and only while
+     * the search stays open. A maintainer wanting "load older only when needed" changes this
+     * function alone: the matches are recomputed by [rebuild] as pages arrive.
+     */
+    private suspend fun searchHistory() {
+        if (currentState.search == null) return
+        updateState { it.copy(search = it.search?.copy(loadingOlder = true)) }
+        while (currentState.search != null && currentState.hasOlder && !currentState.olderFailed) {
+            val before = messages.size
+            val previous = olderJob
+            loadOlder()
+            // No page was asked for (a page is already loading, or nothing is shown yet).
+            val page = olderJob?.takeIf { it !== previous } ?: break
+            page.join()
+            // A page that added nothing (failed, or all of it known) ends the walk.
+            if (messages.size == before) break
+        }
+        updateState { s -> s.search?.let { s.copy(search = refreshMatches(s.items, it)) } ?: s }
+        updateState { it.copy(search = it.search?.copy(loadingOlder = false)) }
+    }
+
+    /** The matches of [query] in the shown rows, newest first, with the newest one shown and scrolled to. */
+    private fun searchQuery(query: String) {
+        val search = currentState.search ?: return
+        val result = findMatches(currentState.items, query)
+        val shown = result.matches.firstOrNull()
+        updateState {
+            it.copy(search = search.copy(query = query, matches = result.matches, current = 0, capped = result.capped, revealed = shown?.reveal.orEmpty()))
+        }
+        shown?.let { sendEffect(ChatEffect.ScrollToItem(it.rowKey)) }
+    }
+
+    /** Shows the match [step] away from the shown one, wrapping around, and scrolls to its row. */
+    private fun moveSearch(step: Int) {
+        val search = currentState.search ?: return
+        val count = search.matches.size
+        if (count == 0) return
+        val current = ((search.current + step) % count + count) % count
+        val match = search.matches[current]
+        updateState { it.copy(search = search.copy(current = current, revealed = match.reveal)) }
+        sendEffect(ChatEffect.ScrollToItem(match.rowKey))
+    }
+
+    private fun closeSearch() {
+        searchJob?.cancel()
+        searchJob = null
+        updateState { it.copy(search = null) }
+    }
+
+    /**
+     * The matches of [search] for [items], keeping the shown match by identity (row, text and
+     * occurrence) while it is still there: a streamed message updates the count without moving
+     * away from it.
+     */
+    private fun refreshMatches(items: List<ChatItem>, search: ChatSearchState): ChatSearchState {
+        val result = findMatches(items, search.query)
+        val matches = result.matches
+        if (matches.isEmpty()) return search.copy(matches = matches, current = 0, capped = result.capped, revealed = emptySet())
+        val shown = search.shown
+        val kept = if (shown == null) -1 else matches.indexOfFirst { it.sameMatch(shown) }
+        val current = if (kept >= 0) kept else search.current.coerceIn(0, matches.lastIndex)
+        return search.copy(matches = matches, current = current, capped = result.capped, revealed = matches[current].reveal)
     }
 
     /**
@@ -1645,6 +1726,7 @@ class ChatViewModel(
                 context = SessionInsights.context(visible, state.models),
                 compacting = compacting,
                 vcs = vcsLine(visible),
+                search = it.search?.let { search -> refreshMatches(items, search) },
             )
         }
         // The revert point is older than the loaded history: bring it in so the chat is not blank.

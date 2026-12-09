@@ -45,6 +45,7 @@ import io.github.beppe2880.opencodemobile.core.domain.ToolStatus
 import io.github.beppe2880.opencodemobile.core.ui.components.OcIconButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSpinner
 import io.github.beppe2880.opencodemobile.core.ui.text.formatDuration
+import io.github.beppe2880.opencodemobile.core.ui.text.highlighted
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
@@ -88,10 +89,12 @@ internal fun ToolsGroup(
     details: Boolean = false,
     /** Copies a GitHub link of a row (long press on its "Open" action). */
     onCopy: (String) -> Unit = {},
+    /** Expansion keys the shown search match needs open (see [ChatSearchMatch.reveal]). */
+    revealed: Set<String> = emptySet(),
 ) {
     val c = OcTheme.colors
     val followed = live != null && (inLiveGroup || item.running) && item.tools.any(live::covers)
-    val open = groupOpen(manual, defaultExpanded, followed)
+    val open = groupOpen(manual, defaultExpanded, followed) || "g:${item.key}" in revealed
     Column(modifier = modifier.fillMaxWidth()) {
         GroupSummary(
             summary = toolsSummary(item.tools, thinking = null),
@@ -116,8 +119,9 @@ internal fun ToolsGroup(
                     val id = "${item.key}#$index"
                     ToolRow(
                         tool = tool,
+                        searchKey = "o:$id",
                         directory = directory,
-                        expanded = isExpanded("o:$id") != details,
+                        expanded = isExpanded("o:$id") != details || "o:$id" in revealed,
                         full = isExpanded("f:$id"),
                         onToggle = { onToggle("o:$id") },
                         onToggleFull = { onToggle("f:$id") },
@@ -157,6 +161,8 @@ internal fun ActivityGroup(
     details: Boolean = false,
     /** Copies a GitHub link of a row (long press on its "Open" action). */
     onCopy: (String) -> Unit = {},
+    /** Expansion keys the shown search match needs open; only its own [key] opens this row. */
+    revealed: Set<String> = emptySet(),
 ) {
     val thinking = when {
         item.thoughts.isEmpty() -> null
@@ -167,7 +173,7 @@ internal fun ActivityGroup(
     val followed = live != null &&
         (item.tools.any(live::covers) || (live.thinking && item.thoughts.any { it.streaming }))
     val key = "a:${item.key}"
-    val open = groupOpen(manual, defaultExpanded, followed && (inLiveGroup || item.running))
+    val open = groupOpen(manual, defaultExpanded, followed && (inLiveGroup || item.running)) || key in revealed
     Column(modifier = modifier.fillMaxWidth()) {
         GroupSummary(
             summary = toolsSummary(item.tools, thinking),
@@ -217,6 +223,7 @@ internal fun ActivityGroup(
                                 inLiveGroup = inLiveGroup && entry === latestTools,
                                 details = details,
                                 onCopy = onCopy,
+                                revealed = revealed,
                             )
                         }
                         else -> Unit
@@ -288,6 +295,8 @@ private fun GroupSummary(
 @Composable
 private fun ToolRow(
     tool: Part.Tool,
+    /** The reveal key of this tool in search matches ([ChatSearchMatch.reveal]). */
+    searchKey: String,
     directory: String,
     expanded: Boolean,
     full: Boolean,
@@ -384,7 +393,7 @@ private fun ToolRow(
                 // Patches change several files and have no button of their own: each diff gets one.
                 ToolDiffs(tool, directory, full, onToggleFull, onOpenFile.takeIf { file == null })
             } else {
-                ToolOutput(tool, full, onToggleFull, live = running)
+                ToolOutput(tool, full, onToggleFull, live = running, searchKey = searchKey)
             }
         }
     }
@@ -415,12 +424,18 @@ private fun ToolStatusIcon(status: ToolStatus) {
 }
 
 @Composable
-private fun ToolOutput(tool: Part.Tool, full: Boolean, onToggleFull: () -> Unit, live: Boolean = false) {
+private fun ToolOutput(tool: Part.Tool, full: Boolean, onToggleFull: () -> Unit, live: Boolean = false, searchKey: String = "") {
     val c = OcTheme.colors
     val raw = (tool.error ?: tool.output).orEmpty().trimEnd()
     val lines = raw.lines()
     val previewLines = LocalOutputLines.current
-    val truncated = !full && lines.size > previewLines
+    val field = if (tool.error != null) SearchField.ToolError else SearchField.ToolOutput
+    val inThis: (ChatSearchMatch) -> Boolean = { it.field == field && searchKey in it.reveal }
+    // The shown match is never cut off by the preview.
+    val showsMatch = LocalChatSearch.current?.shown?.let(inThis) == true
+    val truncated = !full && !showsMatch && lines.size > previewLines
+    // Cut to its last lines, the output no longer numbers its matches like the search does.
+    val highlight = searchHighlight(inThis)?.let { if (truncated && live) it.copy(current = -1) else it }
     // While the tool runs, the newest lines are the interesting ones.
     val shown = when {
         !truncated -> raw
@@ -435,7 +450,11 @@ private fun ToolOutput(tool: Part.Tool, full: Boolean, onToggleFull: () -> Unit,
     ) {
         SelectionContainer {
             Text(
-                text = shown.ifEmpty { stringResource(Res.string.chat_no_output) },
+                text = if (shown.isEmpty()) {
+                    AnnotatedString(stringResource(Res.string.chat_no_output))
+                } else {
+                    remember(shown, highlight) { highlighted(shown, highlight) }
+                },
                 style = OcTheme.mono.codeSmall,
                 color = if (tool.error != null) c.danger.fg else c.textMuted,
                 softWrap = false,

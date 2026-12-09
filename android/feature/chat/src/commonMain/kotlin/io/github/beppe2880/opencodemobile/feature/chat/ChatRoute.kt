@@ -255,6 +255,11 @@ fun ChatRoute(
             is ChatEffect.SwitchSession -> onSwitchSession(effect.sessionId)
             is ChatEffect.OpenTerminal -> onOpenTerminal(effect.directory)
             is ChatEffect.OpenFile -> onOpenFile(effect.directory, effect.path)
+            is ChatEffect.ScrollToItem -> {
+                // The list holds exactly the items of the transcript: no row precedes them.
+                val index = viewModel.state.value.items.indexOfFirst { it.key == effect.key }
+                if (index >= 0) scope.launch { listState.animateScrollToItem(index) }
+            }
         }
     }
 

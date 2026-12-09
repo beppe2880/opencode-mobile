@@ -192,6 +192,8 @@ data class ChatState(
     val headerStyle: ChatHeaderStyle = ChatHeaderStyle.Icons,
     /** The folder is a repository: the changes sheet offers its uncommitted changes. */
     val folderChanges: Boolean = false,
+    /** "Search in chat" is open; null when it is closed. */
+    val search: ChatSearchState? = null,
 ) {
     val uploads: List<PromptAttachment> get() = attachments.filter { it.mention == null }
 
@@ -211,6 +213,25 @@ data class ChatState(
     fun isPermissionCollapsed(requestId: String): Boolean = (requestId in toggledPermissions) != permissionsCollapsedByDefault
 
     fun isFormCollapsed(formId: String): Boolean = (formId in toggledForms) != questionsCollapsedByDefault
+}
+
+/** "Search in chat": what was typed, what it found, and which match is shown. */
+data class ChatSearchState(
+    /** The typed query; blank or shorter than two characters finds nothing. */
+    val query: String = "",
+    /** Every match in the loaded transcript, newest first (the newest is match 1). */
+    val matches: List<ChatSearchMatch> = emptyList(),
+    /** Index of the shown match in [matches]; 0 is the newest. */
+    val current: Int = 0,
+    /** Older history is still being read for matches. */
+    val loadingOlder: Boolean = false,
+    /** More matches exist than [matches] lists (the newest [MAX_SEARCH_MATCHES]); the UI shows "9,999+". */
+    val capped: Boolean = false,
+    /** Expansion keys the shown match needs open; only that match's, so its rows fold again after it. */
+    val revealed: Set<String> = emptySet(),
+) {
+    /** The match on screen; null before a query or when nothing matches. */
+    val shown: ChatSearchMatch? get() = matches.getOrNull(current)
 }
 
 /** Transient side conversation, never included in the transcript or saved on disk. */
@@ -490,6 +511,21 @@ sealed interface ChatEvent {
     /** Replaces this chat with a neighbor in the session list (swipe); only with [ChatSwipe.SwitchChats]. */
     data class SwitchSession(val sessionId: String) : ChatEvent
 
+    /** Opens "search in chat", empty, and reads the older history it searches. */
+    data object OpenSearch : ChatEvent
+
+    /** The typed query; the matches are recomputed and the newest one shown. */
+    data class SearchQuery(val query: String) : ChatEvent
+
+    /** The next older match, wrapping around to the newest. */
+    data object SearchNext : ChatEvent
+
+    /** The match before the shown one, wrapping around to the oldest. */
+    data object SearchPrevious : ChatEvent
+
+    /** Closes the search: no query, no matches and nothing revealed; the scroll position stays. */
+    data object CloseSearch : ChatEvent
+
     /** The user scrolled near the oldest loaded message. */
     data object LoadOlder : ChatEvent
 
@@ -633,4 +669,7 @@ sealed interface ChatEffect {
     data class SwitchSession(val sessionId: String) : ChatEffect
     data class OpenTerminal(val directory: String) : ChatEffect
     data class OpenFile(val directory: String, val path: String) : ChatEffect
+
+    /** Scrolls the transcript to the row with [key] of [ChatState.items]; nothing when it is gone. */
+    data class ScrollToItem(val key: String) : ChatEffect
 }
