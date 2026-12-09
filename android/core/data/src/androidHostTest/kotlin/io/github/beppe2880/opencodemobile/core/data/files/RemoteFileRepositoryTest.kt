@@ -1,6 +1,8 @@
 package io.github.beppe2880.opencodemobile.core.data.files
 
+import io.github.beppe2880.opencodemobile.api.models.FileSystemEntry
 import io.github.beppe2880.opencodemobile.core.domain.FileContent
+import io.github.beppe2880.opencodemobile.core.domain.WorkspaceEntry
 import io.github.beppe2880.opencodemobile.core.network.FileBytes
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -17,6 +19,40 @@ class RemoteFileRepositoryTest {
         // A sibling folder that only shares the prefix is outside.
         assertEquals("/home/me/app2" to "x.kt", fileLocation("/home/me/app", "/home/me/app2/x.kt"))
         assertEquals("/" to "etc", fileLocation("/home/me/app", "/etc"))
+        assertEquals("/" to "etc", fileLocation("/", "etc"))
+    }
+
+    @Test
+    fun `workspace folders keep only direct children and use root-relative paths`() {
+        val directory = FileSystemEntry.Type.DIRECTORY
+        val file = FileSystemEntry.Type.FILE
+        assertEquals(
+            listOf(WorkspaceEntry("docs", true), WorkspaceEntry("README.md", false)),
+            workspaceChildren(
+                "",
+                listOf(
+                    FileSystemEntry("README.md", file),
+                    FileSystemEntry("docs/", directory),
+                    FileSystemEntry("docs/guide.md", file),
+                    FileSystemEntry("../other/", directory),
+                    FileSystemEntry("/tmp/", directory),
+                    FileSystemEntry(".git/", directory),
+                ),
+                windows = false,
+            ),
+        )
+        assertEquals(
+            listOf(WorkspaceEntry("docs/guide.md", false)),
+            workspaceChildren(
+                "docs",
+                listOf(
+                    FileSystemEntry("docs\\guide.md", file),
+                    FileSystemEntry("docs\\..\\README.md", file),
+                    FileSystemEntry("C:\\docs\\outside.md", file),
+                ),
+                windows = true,
+            ),
+        )
     }
 
     @Test

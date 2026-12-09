@@ -10,4 +10,6 @@
     <string name="file_binary_title">Нет предпросмотра для этого файла</string>
     <string name="file_binary_message">Это не текстовый файл и не изображение (%1$s, %2$s).</string>
     <string name="file_truncated">Показаны первые %1$s из %2$s.</string>
+    <string name="browser_empty">Эта папка пуста</string>
+    <string name="browser_error">Не удалось открыть папку</string>
 </resources>

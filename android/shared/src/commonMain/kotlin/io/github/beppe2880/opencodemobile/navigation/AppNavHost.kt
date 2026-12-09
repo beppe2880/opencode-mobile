@@ -81,6 +81,8 @@ import io.github.beppe2880.opencodemobile.feature.chat.SessionDrawerPull
 import io.github.beppe2880.opencodemobile.feature.chat.drawerSettlesOpen
 import io.github.beppe2880.opencodemobile.feature.chat.drawerTuning
 import io.github.beppe2880.opencodemobile.feature.connect.ConnectRoute
+import io.github.beppe2880.opencodemobile.feature.files.FileBrowserRoute
+import io.github.beppe2880.opencodemobile.feature.files.FileBrowserTarget
 import io.github.beppe2880.opencodemobile.feature.files.FileViewerRoute
 import io.github.beppe2880.opencodemobile.feature.sessions.SessionsRoute
 import io.github.beppe2880.opencodemobile.feature.settings.AppInfo
@@ -151,6 +153,9 @@ data class TerminalDestination(val directory: String)
 
 @Serializable
 data class FileDestination(val directory: String, val path: String)
+
+@Serializable
+data class FileBrowserDestination(val directory: String, val folder: String = "")
 
 /**
  * Width at which Sessions and Chat are shown side by side: medium windows and up, so unfolded
@@ -301,6 +306,7 @@ fun AppNavHost(
                 onSessionSelected = { pendingSelection = null },
                 onOpenTerminal = { navController.navigate(TerminalDestination(it)) },
                 onOpenFile = { directory, path -> navController.navigate(FileDestination(directory, path)) },
+                onBrowseFiles = { navController.navigate(FileBrowserDestination(it)) { launchSingleTop = true } },
             )
         }
         composable<ChatDestination> { entry ->
@@ -331,6 +337,7 @@ fun AppNavHost(
                     onOpenSession = navController::openChat,
                     onOpenTerminal = { navController.navigate(TerminalDestination(it)) },
                     onOpenFile = { directory, path -> navController.navigate(FileDestination(directory, path)) },
+                    onBrowseFiles = { navController.navigate(FileBrowserDestination(it)) { launchSingleTop = true } },
                     onSwitchSession = switchSession,
                     sessionDrawer = drawer,
                     // Reads the window width state here, so the choice follows folding and unfolding.
@@ -389,6 +396,18 @@ fun AppNavHost(
             val args = entry.toRoute<FileDestination>()
             FileViewerRoute(directory = args.directory, path = args.path, onBack = { navController.popBackStack() })
         }
+        composable<FileBrowserDestination> { entry ->
+            val args = entry.toRoute<FileBrowserDestination>()
+            FileBrowserRoute(
+                target = FileBrowserTarget(args.directory, args.folder),
+                onBack = { navController.popBackStack() },
+                onOpenFolder = { folder ->
+                    if (navController.currentBackStackEntry == entry) navController.navigate(FileBrowserDestination(args.directory, folder))
+                },
+                onOpenFile = { path -> navController.navigate(FileDestination(args.directory, path)) { launchSingleTop = true } },
+                onOpenAncestor = { folder -> navController.popBackStack(FileBrowserDestination(args.directory, folder), inclusive = false) },
+            )
+        }
     }
 }
 
@@ -434,6 +453,7 @@ private fun SessionsListDetail(
     onOpenWhatsNew: () -> Unit,
     onOpenTerminal: (String) -> Unit,
     onOpenFile: (String, String) -> Unit,
+    onBrowseFiles: (String) -> Unit,
     openNewSession: Boolean,
     onNewSessionOpened: () -> Unit,
     /** A chat to select beside the list (moved there from full screen when the window widened). */
@@ -579,6 +599,7 @@ private fun SessionsListDetail(
                         onOpenSession = onOpenChatFullScreen,
                         onOpenTerminal = onOpenTerminal,
                         onOpenFile = onOpenFile,
+                        onBrowseFiles = onBrowseFiles,
                         onSwitchSession = select,
                         // The list is beside the chat: the swipe hides it or pulls it back.
                         sessionDrawer = swipeList.takeIf { swipeToggles },

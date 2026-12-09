@@ -10,4 +10,6 @@
     <string name="tips_l_servers_title">在会话页面管理服务器</string>
     <string name="tips_l_servers_body">点按会话页面顶部的服务器名称，即可切换或管理已保存的服务器，也可以添加新服务器。</string>
     <string name="tips_l_servers_demo">点按服务器名称后打开服务器页面，当前服务器从 Desktop 切换到 Laptop。</string>
+    <string name="tips_browse_files_body">在聊天菜单中打开「浏览文件」，即可查看当前工作树并阅读其中的文件。</string>
+    <string name="tips_browse_files_demo">文件浏览器打开 field-notes 工作树的 docs 文件夹，并显示一个文本文件。</string>
 </resources>

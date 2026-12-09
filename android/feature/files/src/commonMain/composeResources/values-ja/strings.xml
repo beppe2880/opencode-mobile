@@ -10,4 +10,6 @@
     <string name="file_binary_title">このファイルはプレビューできません</string>
     <string name="file_binary_message">テキストファイルでも画像でもありません（%1$s、%2$s）。</string>
     <string name="file_truncated">先頭の %1$s を表示（全体 %2$s）。</string>
+    <string name="browser_empty">このフォルダは空です</string>
+    <string name="browser_error">フォルダを開けませんでした</string>
 </resources>

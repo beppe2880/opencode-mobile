@@ -10,4 +10,6 @@
     <string name="tips_l_servers_title">Серверы в разделе «Сеансы»</string>
     <string name="tips_l_servers_body">Нажмите на имя сервера вверху раздела «Сеансы», чтобы переключиться на другой сохранённый сервер, управлять серверами или добавить новый.</string>
     <string name="tips_l_servers_demo">Имя сервера открывает страницу «Серверы», где Laptop становится активным вместо Desktop.</string>
+    <string name="tips_browse_files_body">Выберите «Просмотр файлов» в меню чата, чтобы просмотреть текущее рабочее дерево и прочитать его файлы.</string>
+    <string name="tips_browse_files_demo">Обозреватель открывает папку docs рабочего дерева field-notes и показывает текстовый файл.</string>
 </resources>

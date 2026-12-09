@@ -10,4 +10,6 @@
     <string name="tips_l_servers_title">セッションからサーバーを管理</string>
     <string name="tips_l_servers_body">セッション画面の上部にあるサーバー名をタップすると、保存済みのサーバーの切り替えや管理、新しいサーバーの追加ができます。</string>
     <string name="tips_l_servers_demo">サーバー名をタップしてサーバー画面を開き、使用中のサーバーを Desktop から Laptop に切り替えます。</string>
+    <string name="tips_browse_files_body">チャットメニューの「ファイルを閲覧」から、現在のワークツリーを開いてファイルを読めます。</string>
+    <string name="tips_browse_files_demo">ブラウザーが field-notes ワークツリーの docs フォルダーを開き、テキストファイルを表示します。</string>
 </resources>

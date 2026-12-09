@@ -10,4 +10,6 @@
     <string name="file_binary_title">Keine Vorschau für diese Datei</string>
     <string name="file_binary_message">Es ist weder eine Textdatei noch ein Bild (%1$s, %2$s).</string>
     <string name="file_truncated">Die ersten %1$s von %2$s werden angezeigt.</string>
+    <string name="browser_empty">Dieser Ordner ist leer</string>
+    <string name="browser_error">Ordner konnte nicht geöffnet werden</string>
 </resources>

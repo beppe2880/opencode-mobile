@@ -10,4 +10,6 @@
     <string name="file_binary_title">لا توجد معاينة لهذا الملف</string>
     <string name="file_binary_message">ليس ملفًا نصيًا ولا صورة (%1$s، %2$s).</string>
     <string name="file_truncated">عرض أول %1$s من %2$s.</string>
+    <string name="browser_empty">هذا المجلد فارغ</string>
+    <string name="browser_error">تعذر فتح المجلد</string>
 </resources>

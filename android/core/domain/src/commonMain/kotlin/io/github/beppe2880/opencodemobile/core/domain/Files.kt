@@ -3,6 +3,11 @@ package io.github.beppe2880.opencodemobile.core.domain
 /** A folder on the server's machine with its child folders, for picking a new session's directory. */
 data class FolderListing(val path: String, val parent: String?, val folders: List<String>)
 
+/** A direct child in a session's workspace. [path] is relative to the workspace root. */
+data class WorkspaceEntry(val path: String, val isDirectory: Boolean) {
+    val name: String get() = path.substringAfterLast('/')
+}
+
 /** A file read from the server, as much of it as the viewer shows. */
 sealed interface FileContent {
     /** Total size of the file in bytes. */
@@ -18,6 +23,9 @@ sealed interface FileContent {
 }
 
 interface FileRepository {
+    /** Lists a workspace folder identified by its root-relative [folder], or an empty string for the root. */
+    suspend fun list(directory: String, folder: String): Result<List<WorkspaceEntry>>
+
     /**
      * Reads [path] (absolute, or relative to [directory]) from the server, up to a few hundred
      * kilobytes. Fails with [OpenCodeError.NotFound] when the file does not exist.

@@ -1,12 +1,30 @@
 package io.github.beppe2880.opencodemobile.core.data.files
 
+import io.github.beppe2880.opencodemobile.api.models.FileSystemEntry
 import io.github.beppe2880.opencodemobile.core.data.OpenCodeClients
 import io.github.beppe2880.opencodemobile.core.data.resultOf
 import io.github.beppe2880.opencodemobile.core.domain.FileContent
 import io.github.beppe2880.opencodemobile.core.domain.FileRepository
+import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
+import io.github.beppe2880.opencodemobile.core.domain.ServerPaths
+import io.github.beppe2880.opencodemobile.core.domain.WorkspaceEntry
 import io.github.beppe2880.opencodemobile.core.network.FileBytes
+import io.github.beppe2880.opencodemobile.core.network.awaitBody
 
 internal class RemoteFileRepository(private val clients: OpenCodeClients) : FileRepository {
+
+    override suspend fun list(directory: String, folder: String): Result<List<WorkspaceEntry>> = resultOf {
+        require(directory.isNotBlank())
+        require(folder.isEmpty() || workspacePath(folder, windows = false) == folder)
+        val response = awaitBody {
+            clients.active().files.fsList(locationDirectory = directory, path = folder.ifEmpty { "." })
+        }
+        val location = response.location?.directory
+        if (location == null || ServerPaths.normalize(location) != ServerPaths.normalize(directory)) {
+            throw OpenCodeError.NotFound("The session directory is unavailable")
+        }
+        workspaceChildren(folder, response.data, ServerPaths.isWindows(directory))
+    }
 
     override suspend fun read(directory: String, path: String): Result<FileContent> = resultOf {
         val client = clients.active()
@@ -32,12 +50,30 @@ internal class RemoteFileRepository(private val clients: OpenCodeClients) : File
  * also point outside the session folder: those are read from their own folder.
  */
 internal fun fileLocation(directory: String, path: String): Pair<String, String> {
-    val base = directory.trimEnd('/')
+    val trimmed = directory.trimEnd('/')
+    val base = trimmed.ifEmpty { directory }
+    val prefix = "$trimmed/"
     return when {
         !path.startsWith("/") -> base to path.removePrefix("./")
-        base.isNotEmpty() && path.startsWith("$base/") -> base to path.removePrefix("$base/")
+        base.isNotEmpty() && path.startsWith(prefix) -> base to path.removePrefix(prefix)
         else -> path.substringBeforeLast('/').ifEmpty { "/" } to path.substringAfterLast('/')
     }
+}
+
+internal fun workspaceChildren(folder: String, entries: List<FileSystemEntry>, windows: Boolean): List<WorkspaceEntry> =
+    entries.mapNotNull { entry ->
+        val isDirectory = entry.type == FileSystemEntry.Type.DIRECTORY
+        val path = workspacePath(entry.path, windows, isDirectory) ?: return@mapNotNull null
+        if (path.substringBeforeLast('/', "") != folder || path == ".git") return@mapNotNull null
+        WorkspaceEntry(path, isDirectory)
+    }.distinctBy { it.path }
+        .sortedWith(compareBy<WorkspaceEntry> { !it.isDirectory }.thenBy { it.name.lowercase() }.thenBy { it.name })
+
+private fun workspacePath(path: String, windows: Boolean, isDirectory: Boolean = false): String? {
+    val normalized = if (windows) path.replace('\\', '/') else path
+    val relative = (if (isDirectory) normalized.trimEnd('/') else normalized).removePrefix("./")
+    if (windows && ServerPaths.isAbsolute(relative)) return null
+    return relative.takeIf { it.split('/').none { part -> part.isEmpty() || part == "." || part == ".." } }
 }
 
 internal fun fileContent(read: FileBytes): FileContent {
