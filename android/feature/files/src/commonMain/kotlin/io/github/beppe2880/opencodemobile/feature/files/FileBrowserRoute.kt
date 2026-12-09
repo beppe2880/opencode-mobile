@@ -154,7 +154,10 @@ private fun FileBreadcrumbs(rootName: String, folder: String, onOpenAncestor: (S
     val colors = OcTheme.colors
     val crumbs = folder.split('/').runningFold("") { path, name -> if (path.isEmpty()) name else "$path/$name" }
     Row(
-        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = OcSpacing.sm),
+        modifier = Modifier.fillMaxWidth()
+            // Start at the current folder, at the end of the path.
+            .horizontalScroll(rememberScrollState(), reverseScrolling = true)
+            .padding(horizontal = OcSpacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         crumbs.forEach { path ->
