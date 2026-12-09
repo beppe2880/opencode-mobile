@@ -459,6 +459,7 @@ private fun ToolOutput(tool: Part.Tool, full: Boolean, onToggleFull: () -> Unit,
                 color = if (tool.error != null) c.danger.fg else c.textMuted,
                 softWrap = false,
                 modifier = Modifier
+                    .revealMatch(highlight, shown)
                     .horizontalScroll(rememberScrollState())
                     .padding(OcSpacing.sm),
             )

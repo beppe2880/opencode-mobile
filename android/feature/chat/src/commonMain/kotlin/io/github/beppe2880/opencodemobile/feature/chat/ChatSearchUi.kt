@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.material.icons.Icons
@@ -26,17 +28,24 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import io.github.beppe2880.opencodemobile.core.ui.components.OcDivider
 import io.github.beppe2880.opencodemobile.core.ui.components.OcIconButton
@@ -46,6 +55,7 @@ import io.github.beppe2880.opencodemobile.core.ui.text.TextHighlight
 import io.github.beppe2880.opencodemobile.core.ui.text.formatInteger
 import io.github.beppe2880.opencodemobile.core.ui.text.rememberSearchHighlightStyles
 import io.github.beppe2880.opencodemobile.core.ui.text.searchFold
+import io.github.beppe2880.opencodemobile.core.ui.text.searchRanges
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.feature.chat.resources.Res
@@ -56,6 +66,7 @@ import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_search_new
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_search_none
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_search_older
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_search_position
+import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 
 /** The open "search in chat", for the transcript rows that mark its matches; null when closed. */
@@ -84,6 +95,35 @@ internal fun searchHighlight(rowKey: String, field: SearchField): TextHighlight?
 @Composable
 internal fun thoughtHighlight(thoughtKey: String): TextHighlight? =
     searchHighlight { it.field == SearchField.Reasoning && "r:$thoughtKey" in it.reveal }
+
+/**
+ * Scrolls the shown match into view once its folds have opened, with room above the composer and
+ * the pill: [text] is the text the highlight marks, the match's place in this block is estimated
+ * from its position in [text]. Nothing for a block without the shown match.
+ */
+@Composable
+internal fun Modifier.revealMatch(highlight: TextHighlight?, text: String): Modifier {
+    val current = highlight?.current ?: -1
+    if (current < 0) return this
+    val requester = remember { BringIntoViewRequester() }
+    var size by remember { mutableStateOf(IntSize.Zero) }
+    val search = LocalChatSearch.current
+    val margin = with(LocalDensity.current) { REVEAL_MARGIN.toPx() }
+    LaunchedEffect(search?.current, search?.query, current) {
+        // The folds of the match animate open first; the block has its final height after.
+        delay(REVEAL_DELAY_MS)
+        val range = searchRanges(text, highlight!!.needle).getOrNull(current) ?: return@LaunchedEffect
+        val y = size.height * (range.first.toFloat() / text.length.coerceAtLeast(1))
+        requester.bringIntoView(Rect(0f, y - margin, size.width.toFloat(), y + margin))
+    }
+    return bringIntoViewRequester(requester).onSizeChanged { size = it }
+}
+
+/** Space kept above and below the shown match: clears the pill and the composer. */
+private val REVEAL_MARGIN = 120.dp
+
+/** Folds open with a short animation; the match is brought into view after it. */
+private const val REVEAL_DELAY_MS = 350L
 
 /** Replaces the top bar while searching: the query field, focused on open, and Close. */
 @Composable

@@ -256,9 +256,12 @@ fun ChatRoute(
             is ChatEffect.OpenTerminal -> onOpenTerminal(effect.directory)
             is ChatEffect.OpenFile -> onOpenFile(effect.directory, effect.path)
             is ChatEffect.ScrollToItem -> {
-                // The list holds exactly the items of the transcript: no row precedes them.
+                // The list holds exactly the items of the transcript: no row precedes them. A row
+                // off screen is brought in first; the match itself is then scrolled into view by
+                // its text (revealMatch), which also covers a long row that is already shown.
                 val index = viewModel.state.value.items.indexOfFirst { it.key == effect.key }
-                if (index >= 0) scope.launch { listState.animateScrollToItem(index) }
+                val shown = listState.layoutInfo.visibleItemsInfo.any { it.index == index }
+                if (index >= 0 && !shown) scope.launch { listState.scrollToItem(index) }
             }
         }
     }

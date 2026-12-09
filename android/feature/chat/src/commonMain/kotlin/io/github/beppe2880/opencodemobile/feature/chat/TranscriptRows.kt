@@ -149,6 +149,7 @@ internal fun UserBubble(
         val highlight = searchHighlight(item.key, SearchField.UserText)
         val quoted = remember(item.text, c.textMuted, highlight) { highlighted(styledQuotes(item.text, SpanStyle(color = c.textMuted)), highlight) }
         val bubble = inset
+            .revealMatch(highlight, item.text)
             .alpha(if (item.pending) PENDING_ALPHA else 1f)
             .clip(RoundedCornerShape(OcRadius.lg))
             .background(c.userBubbleBg)
@@ -260,7 +261,8 @@ internal fun AssistantText(item: ChatItem.Text, cache: MarkdownCache, modifier: 
     Column(modifier = modifier.fillMaxWidth()) {
         if (item.text.isNotEmpty()) {
             SelectionContainer {
-                OcMarkdown(id = item.key, content = item.text, cache = cache, highlight = searchHighlight(item.key, SearchField.Text))
+                val highlight = searchHighlight(item.key, SearchField.Text)
+                OcMarkdown(id = item.key, content = item.text, cache = cache, highlight = highlight, modifier = Modifier.revealMatch(highlight, item.text))
             }
         }
         if (item.streaming) {
@@ -372,6 +374,7 @@ private fun ThoughtText(text: String, highlight: TextHighlight? = null) {
         style = MaterialTheme.typography.bodySmall,
         color = c.textMuted,
         modifier = Modifier
+            .revealMatch(highlight, text)
             .padding(start = OcSpacing.xs, top = OcSpacing.xs)
             .background(c.layer01, RoundedCornerShape(OcRadius.md))
             .padding(OcSpacing.md),
@@ -462,11 +465,13 @@ internal fun NoticeRow(
                         .testTag("chat_compaction_summary_${item.key}"),
                 ) {
                     SelectionContainer {
+                        val highlight = searchHighlight(item.key, SearchField.Notice)
                         OcMarkdown(
                             id = "${item.key}/summary",
                             content = summary,
                             cache = cache,
-                            highlight = searchHighlight(item.key, SearchField.Notice),
+                            highlight = highlight,
+                            modifier = Modifier.revealMatch(highlight, summary),
                         )
                     }
                 }
@@ -489,7 +494,12 @@ internal fun ErrorRow(item: ChatItem.Error, modifier: Modifier = Modifier) {
         Icon(Icons.Outlined.ErrorOutline, null, tint = c.danger.fg, modifier = Modifier.size(16.dp))
         val highlight = searchHighlight(item.key, SearchField.Error)
         SelectionContainer {
-            Text(remember(item.text, highlight) { highlighted(item.text, highlight) }, style = MaterialTheme.typography.bodySmall, color = c.danger.fg)
+            Text(
+                remember(item.text, highlight) { highlighted(item.text, highlight) },
+                style = MaterialTheme.typography.bodySmall,
+                color = c.danger.fg,
+                modifier = Modifier.revealMatch(highlight, item.text),
+            )
         }
     }
 }
@@ -523,6 +533,7 @@ internal fun ShellBlock(item: ChatItem.Shell, modifier: Modifier = Modifier) {
             val shown = lines.takeLast(previewLines).joinToString("\n")
             Text(
                 remember(shown, outputHighlight) { highlighted(shown, outputHighlight) },
+                modifier = Modifier.revealMatch(outputHighlight, shown),
                 style = OcTheme.mono.codeSmall,
                 color = c.textMuted,
             )
