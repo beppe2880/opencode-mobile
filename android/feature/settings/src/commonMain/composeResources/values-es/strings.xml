@@ -278,6 +278,11 @@
     <string name="update_check_checking">Buscando actualizaciones…</string>
     <string name="update_check_latest">Tienes la versión más reciente (%1$s)</string>
     <string name="update_check_failed">No se pudo conectar con GitHub. Comprueba tu conexión e inténtalo de nuevo.</string>
+    <plurals name="update_check_rate_limited">
+        <item quantity="one">GitHub está limitando las comprobaciones de actualizaciones desde tu red. Vuelve a intentarlo en aproximadamente %1$d minuto.</item>
+        <item quantity="other">GitHub está limitando las comprobaciones de actualizaciones desde tu red. Vuelve a intentarlo en aproximadamente %1$d minutos.</item>
+    </plurals>
+    <string name="update_check_rate_limited_later">GitHub está limitando las comprobaciones de actualizaciones desde tu red. Vuelve a intentarlo más tarde.</string>
     <string name="whats_new_title">Consejos y novedades</string>
     <string name="whats_new_settings_sub">Todo lo que ha cambiado, versión por versión</string>
     <string name="whats_new_unseen">Nuevas versiones</string>

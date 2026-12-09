@@ -36,6 +36,13 @@ interface UpdateRepository {
     suspend fun dismiss(release: AppRelease)
 }
 
+/**
+ * GitHub refused the request because this network used up its unauthenticated hourly requests.
+ * [retryAtMillis] is when GitHub accepts them again, in epoch milliseconds; null when GitHub did
+ * not say.
+ */
+class GitHubRateLimitException(val retryAtMillis: Long?) : Exception("GitHub rate limit")
+
 /** How the app announces a newer release when it opens. */
 enum class UpdateNoticeStyle {
     /** A sheet with what changed, once per app start, then the banner as a reminder. */

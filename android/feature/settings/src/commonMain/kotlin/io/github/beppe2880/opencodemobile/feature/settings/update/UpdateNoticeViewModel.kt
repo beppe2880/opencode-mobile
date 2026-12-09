@@ -2,6 +2,7 @@ package io.github.beppe2880.opencodemobile.feature.settings.update
 
 import androidx.lifecycle.viewModelScope
 import io.github.beppe2880.opencodemobile.core.domain.AppUpdate
+import io.github.beppe2880.opencodemobile.core.domain.GitHubRateLimitException
 import io.github.beppe2880.opencodemobile.core.domain.ReleaseNotes
 import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
 import io.github.beppe2880.opencodemobile.core.domain.UpdateNoticeStyle
@@ -141,7 +142,13 @@ class UpdateNoticeViewModel(
                         session.check(update)
                     }
                 },
-                onFailure = { updateState { it.copy(check = UpdateCheck.Failed) } },
+                onFailure = { e ->
+                    updateState {
+                        it.copy(
+                            check = if (e is GitHubRateLimitException) UpdateCheck.RateLimited(e.retryAtMillis) else UpdateCheck.Failed,
+                        )
+                    }
+                },
             )
         }
     }

@@ -3,6 +3,7 @@ package io.github.beppe2880.opencodemobile.feature.settings.update
 import io.github.beppe2880.opencodemobile.core.domain.AppRelease
 import io.github.beppe2880.opencodemobile.core.domain.AppSettings
 import io.github.beppe2880.opencodemobile.core.domain.AppUpdate
+import io.github.beppe2880.opencodemobile.core.domain.GitHubRateLimitException
 import io.github.beppe2880.opencodemobile.core.domain.ReleaseNote
 import io.github.beppe2880.opencodemobile.core.domain.ReleaseSectionKind
 import io.github.beppe2880.opencodemobile.core.domain.UpdateNoticeStyle
@@ -265,6 +266,29 @@ class UpdateNoticeViewModelTest {
         assertEquals(UpdateCheck.UpToDate, vm.state.value.check)
         assertFalse(vm.state.value.sheetVisible)
         assertEquals(listOf("0.9.0"), updates.checkedNowWith)
+    }
+
+    @Test
+    fun `check now says when GitHub's rate limit is over`() = runTest(main.testDispatcher) {
+        updates.now = Result.failure(GitHubRateLimitException(123L))
+        val vm = vm(automatic = false)
+        advanceUntilIdle()
+
+        vm.onEvent(UpdateNoticeEvent.CheckNow)
+        advanceUntilIdle()
+        assertEquals(UpdateCheck.RateLimited(123L), vm.state.value.check)
+        assertFalse(vm.state.value.sheetVisible)
+    }
+
+    @Test
+    fun `check now with a rate limit of no known end still says so`() = runTest(main.testDispatcher) {
+        updates.now = Result.failure(GitHubRateLimitException(null))
+        val vm = vm(automatic = false)
+        advanceUntilIdle()
+
+        vm.onEvent(UpdateNoticeEvent.CheckNow)
+        advanceUntilIdle()
+        assertEquals(UpdateCheck.RateLimited(null), vm.state.value.check)
     }
 
     @Test

@@ -290,6 +290,15 @@
     <string name="update_check_checking">جارٍ التحقق من التحديثات…</string>
     <string name="update_check_latest">أنت على أحدث إصدار (%1$s)</string>
     <string name="update_check_failed">تعذّر الوصول إلى GitHub. تحقّق من اتصالك وحاول مرة أخرى.</string>
+    <plurals name="update_check_rate_limited">
+        <item quantity="zero">يحدّ GitHub من عمليات التحقق من التحديثات من شبكتك. حاول مرة أخرى بعد نحو %1$d دقيقة.</item>
+        <item quantity="one">يحدّ GitHub من عمليات التحقق من التحديثات من شبكتك. حاول مرة أخرى بعد نحو %1$d دقيقة.</item>
+        <item quantity="two">يحدّ GitHub من عمليات التحقق من التحديثات من شبكتك. حاول مرة أخرى بعد نحو %1$d دقيقتين.</item>
+        <item quantity="few">يحدّ GitHub من عمليات التحقق من التحديثات من شبكتك. حاول مرة أخرى بعد نحو %1$d دقائق.</item>
+        <item quantity="many">يحدّ GitHub من عمليات التحقق من التحديثات من شبكتك. حاول مرة أخرى بعد نحو %1$d دقيقة.</item>
+        <item quantity="other">يحدّ GitHub من عمليات التحقق من التحديثات من شبكتك. حاول مرة أخرى بعد نحو %1$d دقيقة.</item>
+    </plurals>
+    <string name="update_check_rate_limited_later">يحدّ GitHub من عمليات التحقق من التحديثات من شبكتك. حاول مرة أخرى لاحقًا.</string>
     <string name="whats_new_title">نصائح &amp; ميزات جديدة</string>
     <string name="whats_new_settings_sub">كل ما تغيّر، إصدارًا تلو الآخر</string>
     <string name="whats_new_unseen">إصدارات جديدة</string>
