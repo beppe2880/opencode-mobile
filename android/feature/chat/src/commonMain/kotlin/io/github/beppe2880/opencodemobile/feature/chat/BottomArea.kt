@@ -127,7 +127,8 @@ internal fun BottomArea(
                     onAnswer = { key, answer -> onEvent(ChatEvent.FormAnswerChanged(key, answer)) },
                     onSubmit = { onEvent(ChatEvent.SubmitForm) },
                     onDismiss = { onEvent(ChatEvent.DismissForm) },
-                    modifier = Modifier.editable(SettingsPart.PendingCards, editMode),
+                    // Measure the composer before giving the question card the remaining height.
+                    modifier = Modifier.weight(1f, fill = false).editable(SettingsPart.PendingCards, editMode),
                 )
             }
         }
