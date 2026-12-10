@@ -60,7 +60,7 @@ fun sharedModule(appInfo: AppInfo): Module = module {
     // shared with the session list.
     single { UpdateSheetSession() }
     // Settings passes false: there the sheet only opens for "Check for updates".
-    viewModel { params -> UpdateNoticeViewModel(get(), get(), get(), get(), automatic = params.getOrNull<Boolean>() ?: true) }
+    viewModel { params -> UpdateNoticeViewModel(get(), get(), get(), get(), get(), automatic = params.getOrNull<Boolean>() ?: true) }
     viewModel { WhatsNewViewModel(get(), get()) }
     viewModel { WhatsNewButtonViewModel(get(), get(), get()) }
     // The banner above the sessions passes true: opening it counts a day of use.

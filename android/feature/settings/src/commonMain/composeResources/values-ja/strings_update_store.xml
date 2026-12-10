@@ -1,0 +1,4 @@
+<resources>
+    <string name="settings_update_from_store">アップデートは Google Play から配信されます</string>
+    <string name="settings_update_from_store_sub">新しいバージョンが Google Play に届くと、Google Play が自動でインストールします。</string>
+</resources>

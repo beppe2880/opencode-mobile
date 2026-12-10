@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="sessions_previous_server">前のサーバー</string>
+    <string name="sessions_next_server">次のサーバー</string>
+    <string name="sessions_server_position">サーバー %1$s（全 %2$s 台）</string>
+    <string name="sessions_switch_server_failed">サーバーを切り替えられませんでした。</string>
     <string name="sessions_title_fallback">セッション</string>
     <string name="sessions_search">セッションを検索</string>
     <string name="sessions_search_close">検索を閉じる</string>

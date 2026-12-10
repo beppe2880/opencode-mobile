@@ -34,6 +34,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableStateSetOf
@@ -115,10 +116,17 @@ internal fun Transcript(
         previousRows[0] = state.items
         if (before != null) Snapshot.withoutReadObservation { if (restored && !stickToBottom) listState.keepReading(before, state.items) }
     }
+    // An open search keeps its match on screen: after a theme change recreates the screen it
+    // scrolls there again instead of to the saved place.
+    val searchRow = state.search?.shownRow
     LaunchedEffect(listState, state.sessionId, state.items, state.synced) {
         if (restored || (state.items.isEmpty() && !state.synced)) return@LaunchedEffect
         val index = state.items.indexOfFirst { it.key == saved?.key }
         when {
+            searchRow != null -> {
+                stickToBottom = false
+                restored = true
+            }
             saved != null && index >= 0 -> {
                 listState.scrollToItem(index, saved.offset)
                 restored = true
@@ -151,9 +159,21 @@ internal fun Transcript(
             }
         }
     }
+    // Each move to a search match scrolls to its row; the match itself is then brought into view by
+    // its text (revealMatch), which also covers a long row that is already on screen.
+    val search = state.search
+    val searching by rememberUpdatedState(search?.shownRow != null)
+    LaunchedEffect(listState, state.sessionId, search?.jump, search?.shownRow, restored) {
+        val row = search?.shownRow ?: return@LaunchedEffect
+        if (!restored) return@LaunchedEffect
+        // Following the newest messages would pull the list away from the match.
+        stickToBottom = false
+        val index = currentRows.indexOfFirst { it.key == row }
+        if (index >= 0 && listState.layoutInfo.visibleItemsInfo.none { it.index == index }) listState.scrollToItem(index)
+    }
     LaunchedEffect(listState, state.sessionId) {
         snapshotFlow {
-            if (!restored || !stickToBottom || listState.isScrollInProgress) null
+            if (!restored || !stickToBottom || searching || listState.isScrollInProgress) null
             else {
                 val info = listState.layoutInfo
                 val last = info.visibleItemsInfo.lastOrNull()
@@ -234,8 +254,14 @@ internal fun Transcript(
                     }
                 }
                 OlderHistoryStatus(state, onEvent, Modifier.align(Alignment.TopCenter).padding(top = OcSpacing.sm))
+                state.search?.let { search ->
+                    ChatSearchTicks(search, state.items, Modifier.align(Alignment.CenterEnd).padding(vertical = OcSpacing.sm))
+                    ChatSearchNotice(search, Modifier.align(Alignment.TopCenter).padding(top = OcSpacing.sm))
+                }
+                // With a match shown it would cover the match at the end of the chat: only while there is more below.
+                val belowMatch by remember(listState) { derivedStateOf { listState.canScrollForward } }
                 AnimatedVisibility(
-                    visible = !stickToBottom,
+                    visible = !stickToBottom && (!searching || belowMatch),
                     enter = fadeIn() + scaleIn(),
                     exit = fadeOut() + scaleOut(),
                     modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = OcSpacing.sm),
@@ -324,6 +350,7 @@ internal fun TranscriptLocals(state: ChatState, content: @Composable () -> Unit)
     CompositionLocalProvider(
         LocalDensity provides Density(density.density, density.fontScale * state.chatTextScale),
         LocalOutputLines provides state.outputPreviewLines,
+        LocalChatSearch provides state.search,
         content = content,
     )
 }
@@ -345,7 +372,9 @@ internal fun TranscriptItem(
     onUserActions: ((String) -> Unit)? = null,
 ) {
     val defaultToolsExpanded = state.expandToolsByDefault
-    val isExpanded: (String) -> Boolean = { key -> state.isExpanded(key) }
+    // Folds the search opened to show its matches; the rows keep their own state otherwise.
+    val revealed = state.searchOpened
+    val isExpanded: (String) -> Boolean = { key -> state.isExpanded(key) || key in revealed }
     // Rows show a part of the chat settings: the live demo's edit mode opens its options.
     val modifier = item.part()?.let { modifier.editable(it, LocalEditMode.current) } ?: modifier
     val onToggle: (String) -> Unit = { key -> onEvent(ChatEvent.Toggle(key)) }
@@ -382,14 +411,14 @@ internal fun TranscriptItem(
         is ChatItem.Text -> AssistantText(item, cache, modifier)
         is ChatItem.Reasoning -> ReasoningBlock(
             item = item,
-            expanded = state.isExpanded("r:${item.key}"),
+            expanded = isExpanded("r:${item.key}"),
             onToggle = { onToggle("r:${item.key}") },
             modifier = modifier,
             live = state.live,
         )
         is ChatItem.Thoughts -> ThoughtsGroup(
             item = item,
-            expanded = state.isExpanded("t:${item.key}"),
+            expanded = isExpanded("t:${item.key}"),
             isExpanded = isExpanded,
             onToggle = onToggle,
             modifier = modifier,
@@ -413,6 +442,7 @@ internal fun TranscriptItem(
                 inLiveGroup = item.key == liveGroupKey,
                 details = state.showToolDetails || keptOpen(item.key),
                 onCopy = onCopy,
+                revealed = revealed,
             )
         }
         is ChatItem.Activity -> WithToolMedia(item.media, state, onEvent, modifier) { groupModifier ->
@@ -434,13 +464,14 @@ internal fun TranscriptItem(
                 live = state.live,
                 fullCommands = state.showFullCommands,
                 onCopy = onCopy,
+                revealed = revealed,
             )
         }
         is ChatItem.Error -> ErrorRow(item, modifier)
         is ChatItem.Notice -> NoticeRow(
             item = item,
             cache = cache,
-            expanded = state.isExpanded("n:${item.key}"),
+            expanded = isExpanded("n:${item.key}"),
             onToggle = { onToggle("n:${item.key}") },
             modifier = modifier,
         )

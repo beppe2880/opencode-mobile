@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="tips_l_swipe_servers_title">Swipe to switch servers</string>
+    <string name="tips_l_swipe_servers_body">Swipe left over the server name in Sessions for the next saved server, or right for the previous one. Tap or hold the name to open the server picker.</string>
+    <string name="tips_l_swipe_servers_demo">The header and session list update as the swipe switches servers.</string>
     <string name="settings_title">Settings</string>
     <string name="settings_servers">Servers</string>
     <string name="settings_add_server">Add server</string>
@@ -280,6 +283,28 @@
     <string name="update_check_checking">Checking for updates…</string>
     <string name="update_check_latest">You're on the latest version (%1$s)</string>
     <string name="update_check_failed">Couldn't reach GitHub. Check your connection and try again.</string>
+    <plurals name="update_check_rate_limited">
+        <item quantity="one">GitHub is limiting update checks from your network. Try again in about %1$d minute.</item>
+        <item quantity="other">GitHub is limiting update checks from your network. Try again in about %1$d minutes.</item>
+    </plurals>
+    <string name="update_check_rate_limited_later">GitHub is limiting update checks from your network. Try again later.</string>
+    <string name="update_download_install">Download and install</string>
+    <string name="update_download_size">Downloads %1$s from GitHub, then Android asks you to install it.</string>
+    <string name="update_permission_title">Allow installs</string>
+    <string name="update_permission_message">To install updates, Android needs you to allow OpenCode Mobile to install apps. Turn it on in the settings that open, then come back here.</string>
+    <string name="update_permission_open">Open settings</string>
+    <string name="update_downloading_title">Downloading update</string>
+    <string name="update_download_progress_description">Downloading the update, %1$s of %2$s</string>
+    <string name="update_download_cancel">Cancel</string>
+    <string name="update_ready_title">Ready to install</string>
+    <string name="update_ready_size">%1$s · verified</string>
+    <string name="update_ready_install">Install</string>
+    <string name="update_failed_title">Download failed</string>
+    <string name="update_failed_message">Couldn't download the update. Check your connection and try again.</string>
+    <string name="update_failed_retry">Try again</string>
+    <string name="update_open_release_page">Open on GitHub</string>
+    <string name="update_downloaded">Version %1$s is downloaded</string>
+    <string name="update_ready_banner">Version %1$s is ready to install</string>
     <string name="whats_new_title">Tips &amp; new features</string>
     <string name="whats_new_settings_sub">Everything that changed, release by release</string>
     <string name="whats_new_unseen">New releases</string>

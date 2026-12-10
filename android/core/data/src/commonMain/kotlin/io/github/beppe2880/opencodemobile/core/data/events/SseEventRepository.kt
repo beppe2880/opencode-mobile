@@ -30,6 +30,7 @@ import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.launch
@@ -69,6 +70,18 @@ internal class SseEventRepository(
     private val _connection = MutableStateFlow(ConnectionState.Disconnected)
     override val connection: StateFlow<ConnectionState> = _connection.asStateFlow()
 
+    private val streamConnection = MutableStateFlow<Pair<String, ConnectionState>?>(null)
+
+    override fun connectionFor(serverId: String): Flow<ConnectionState> =
+        streamConnection.map { current ->
+            current?.takeIf { it.first == serverId }?.second ?: ConnectionState.Connecting
+        }.distinctUntilChanged()
+
+    private fun updateConnection(serverId: String, state: ConnectionState) {
+        streamConnection.value = serverId to state
+        _connection.value = state
+    }
+
     private val keepAlive = MutableStateFlow(false)
 
     override fun keepAliveInBackground(enabled: Boolean) {
@@ -104,9 +117,10 @@ internal class SseEventRepository(
         var attempt = 0
         var refreshed = false
         try {
+            if (!gate.online) updateConnection(server.id, ConnectionState.Disconnected)
             while (true) {
                 gate.waitToAttempt()
-                _connection.value = if (attempt == 0) ConnectionState.Connecting else ConnectionState.Reconnecting
+                updateConnection(server.id, if (attempt == 0) ConnectionState.Connecting else ConnectionState.Reconnecting)
                 var opened = false
                 val failure = try {
                     connectOnce(server, onOpen = {
@@ -125,11 +139,11 @@ internal class SseEventRepository(
                     e
                 }
                 if (failure is OpenCodeError.Unauthorized) {
-                    _connection.value = ConnectionState.Unauthorized
+                    updateConnection(server.id, ConnectionState.Unauthorized)
                     awaitCancellation()
                 }
                 // Any other failure, or the server closing the stream, schedules the next attempt.
-                _connection.value = ConnectionState.Reconnecting
+                updateConnection(server.id, ConnectionState.Reconnecting)
                 // A stream that opened proves the route works; only a failed connection looks for another.
                 if (!opened && gate.online && routes.reroute(server.id)) awaitCancellation()
                 gate.waitAfterFailure(backoff.delayMillis(attempt++))
@@ -137,7 +151,7 @@ internal class SseEventRepository(
         } finally {
             gate.stop()
         }
-    }.onCompletion { _connection.value = ConnectionState.Disconnected }
+    }.onCompletion { updateConnection(server.id, ConnectionState.Disconnected) }
 
     private fun connectOnce(server: ServerProfile, onOpen: () -> Unit): Flow<ServerEvent> = flow {
         var open = false
@@ -145,7 +159,7 @@ internal class SseEventRepository(
             if (!open) {
                 open = true
                 onOpen()
-                _connection.value = ConnectionState.Connected
+                updateConnection(server.id, ConnectionState.Connected)
                 emit(ServerEvent.Connected)
             }
             val mapped = event.toDomain()?.takeUnless { it == ServerEvent.Connected } ?: return@collect

@@ -1,0 +1,20 @@
+<resources>
+    <string name="chat_search">Buscar en el chat</string>
+    <string name="chat_search_hint">Buscar en este chat</string>
+    <string name="chat_search_close">Cerrar búsqueda</string>
+    <string name="chat_search_older">Coincidencia anterior</string>
+    <string name="chat_search_newer">Coincidencia siguiente</string>
+    <string name="chat_search_none">Sin coincidencias</string>
+    <string name="chat_search_position">Coincidencia %1$s de %2$s</string>
+    <string name="chat_search_loading">Buscando en mensajes anteriores…</string>
+    <string name="chat_search_min_chars">Escribe al menos 2 caracteres</string>
+    <string name="chat_search_list">Todas las coincidencias</string>
+    <string name="chat_search_list_open">Mostrar todas las coincidencias</string>
+    <string name="chat_search_list_capped">Las %1$s coincidencias más recientes</string>
+    <string name="chat_search_list_yesterday">Ayer %1$s</string>
+    <string name="chat_search_kind_you">Tú</string>
+    <string name="chat_search_kind_assistant">Asistente</string>
+    <string name="chat_search_kind_error">Error</string>
+    <string name="chat_search_kind_notice">Aviso</string>
+    <string name="chat_search_kind_shell">Shell</string>
+</resources>

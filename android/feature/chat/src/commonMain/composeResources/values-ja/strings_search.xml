@@ -1,0 +1,20 @@
+<resources>
+    <string name="chat_search">チャット内を検索</string>
+    <string name="chat_search_hint">このチャットを検索</string>
+    <string name="chat_search_close">検索を閉じる</string>
+    <string name="chat_search_older">古い一致</string>
+    <string name="chat_search_newer">新しい一致</string>
+    <string name="chat_search_none">一致なし</string>
+    <string name="chat_search_position">%2$s 件中 %1$s 件目</string>
+    <string name="chat_search_loading">古いメッセージを検索中…</string>
+    <string name="chat_search_min_chars">2文字以上入力してください</string>
+    <string name="chat_search_list">すべての一致</string>
+    <string name="chat_search_list_open">すべての一致を表示</string>
+    <string name="chat_search_list_capped">最新の %1$s 件の一致</string>
+    <string name="chat_search_list_yesterday">昨日 %1$s</string>
+    <string name="chat_search_kind_you">あなた</string>
+    <string name="chat_search_kind_assistant">アシスタント</string>
+    <string name="chat_search_kind_error">エラー</string>
+    <string name="chat_search_kind_notice">お知らせ</string>
+    <string name="chat_search_kind_shell">シェル</string>
+</resources>

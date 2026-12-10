@@ -239,6 +239,24 @@ fun OcTopBar(
     actions: @Composable RowScope.() -> Unit = {},
     applyStatusBarInset: Boolean = true,
     titleModifier: Modifier = Modifier,
+) = OcTopBar(
+    titleContent = { OcTopBarTitle(title, subtitle, subtitleContent, titleAccessory) },
+    modifier = modifier,
+    leading = leading,
+    actions = actions,
+    applyStatusBarInset = applyStatusBarInset,
+    titleModifier = titleModifier,
+)
+
+/** Bar layout with custom content inside the title area. */
+@Composable
+fun OcTopBar(
+    titleContent: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    leading: (@Composable () -> Unit)? = null,
+    actions: @Composable RowScope.() -> Unit = {},
+    applyStatusBarInset: Boolean = true,
+    titleModifier: Modifier = Modifier,
 ) {
     val c = OcTheme.colors
     Column(
@@ -258,33 +276,45 @@ fun OcTopBar(
             Column(
                 modifier = Modifier.weight(1f).padding(start = if (leading == null) 0.dp else OcSpacing.xs).then(titleModifier),
                 verticalArrangement = Arrangement.Center,
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm)) {
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.titleSmall,
-                        color = c.textBase,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false).semantics { heading() },
-                    )
-                    titleAccessory?.invoke(this)
-                }
-                if (subtitleContent != null) {
-                    subtitleContent()
-                } else if (subtitle != null) {
-                    Text(
-                        text = subtitle,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = c.textMuted,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
+            ) { titleContent() }
             Row(verticalAlignment = Alignment.CenterVertically, content = actions)
         }
         OcDivider()
+    }
+}
+
+/** Default title and status layout for an [OcTopBar] title slot. */
+@Composable
+fun OcTopBarTitle(
+    title: String,
+    subtitle: String? = null,
+    subtitleContent: (@Composable () -> Unit)? = null,
+    titleAccessory: (@Composable RowScope.() -> Unit)? = null,
+) {
+    val c = OcTheme.colors
+    Column {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleSmall,
+                color = c.textBase,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false).semantics { heading() },
+            )
+            titleAccessory?.invoke(this)
+        }
+        if (subtitleContent != null) {
+            subtitleContent()
+        } else if (subtitle != null) {
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = c.textMuted,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }
 

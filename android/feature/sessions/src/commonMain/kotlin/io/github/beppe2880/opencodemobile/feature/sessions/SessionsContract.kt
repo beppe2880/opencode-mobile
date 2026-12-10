@@ -88,7 +88,10 @@ enum class SessionWaiting { Permission, Answer }
 
 @Immutable
 data class SessionsState(
+    val serverId: String? = null,
     val serverName: String = "",
+    val savedServers: List<SavedServer> = emptyList(),
+    val failedServerSwitches: Int = 0,
     /** Local or OpenTunnel; null when the server has a single kind of address. */
     val serverRoute: ServerRoute? = null,
     val connection: ConnectionState = ConnectionState.Disconnected,
@@ -150,6 +153,10 @@ data class SessionsState(
     val deleting: Session? = null,
 ) {
     val isEmpty: Boolean get() = groups.isEmpty()
+    val canSwitchServers: Boolean get() = savedServers.size > 1 && serverId != null
+
+    fun adjacentServer(direction: ServerSwitchDirection): SavedServer? =
+        adjacentServerIndex(savedServers.size, savedServers.indexOfFirst { it.id == serverId }, direction)?.let(savedServers::get)
 
     /**
      * The unread sessions the list shows, those [SessionsEvent.MarkAllRead] marks; none while unread
@@ -192,9 +199,21 @@ data class SessionsState(
     val selectionMode: Boolean get() = selectedSessions.isNotEmpty()
 }
 
+enum class ServerSwitchDirection { Previous, Next }
+
+@Immutable
+data class SavedServer(val id: String, val name: String)
+
+private fun adjacentServerIndex(size: Int, active: Int, direction: ServerSwitchDirection): Int? {
+    if (size < 2 || active < 0) return null
+    val step = if (direction == ServerSwitchDirection.Next) 1 else -1
+    return (active + step + size) % size
+}
+
 sealed interface SessionsEvent {
     data class Visible(val visible: Boolean) : SessionsEvent
     data object Refresh : SessionsEvent
+    data class SwitchServer(val fromServerId: String, val targetServerId: String) : SessionsEvent
     data class QueryChanged(val query: String) : SessionsEvent
 
     /** Filters the list to [directory] (null: every project); closes the Projects picker. */

@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="tips_l_swipe_servers_title">Server per Wischgeste wechseln</string>
+    <string name="tips_l_swipe_servers_body">Wische in Sitzungen auf dem Servernamen nach links zum nächsten oder nach rechts zum vorherigen Server. Tippe auf den Namen oder halte ihn gedrückt, um die Serverauswahl zu öffnen.</string>
+    <string name="tips_l_swipe_servers_demo">Beim Serverwechsel werden die Kopfzeile und die Sitzungsliste aktualisiert.</string>
     <string name="settings_title">Einstellungen</string>
     <string name="settings_servers">Server</string>
     <string name="settings_add_server">Server hinzufügen</string>
@@ -278,6 +281,28 @@
     <string name="update_check_checking">Suche nach Updates…</string>
     <string name="update_check_latest">Du verwendest die neueste Version (%1$s)</string>
     <string name="update_check_failed">GitHub ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.</string>
+    <plurals name="update_check_rate_limited">
+        <item quantity="one">GitHub begrenzt Update-Prüfungen aus deinem Netzwerk. Versuche es in etwa %1$d Minute erneut.</item>
+        <item quantity="other">GitHub begrenzt Update-Prüfungen aus deinem Netzwerk. Versuche es in etwa %1$d Minuten erneut.</item>
+    </plurals>
+    <string name="update_check_rate_limited_later">GitHub begrenzt Update-Prüfungen aus deinem Netzwerk. Versuche es später erneut.</string>
+    <string name="update_download_install">Herunterladen und installieren</string>
+    <string name="update_download_size">Lädt %1$s von GitHub herunter, danach fragt Android, ob du es installieren möchtest.</string>
+    <string name="update_permission_title">Installationen erlauben</string>
+    <string name="update_permission_message">Um Updates zu installieren, musst du OpenCode Mobile erlauben, Apps zu installieren. Aktiviere es in den Einstellungen, die sich öffnen, und komm dann hierher zurück.</string>
+    <string name="update_permission_open">Einstellungen öffnen</string>
+    <string name="update_downloading_title">Update wird heruntergeladen</string>
+    <string name="update_download_progress_description">Update wird heruntergeladen, %1$s von %2$s</string>
+    <string name="update_download_cancel">Abbrechen</string>
+    <string name="update_ready_title">Bereit zur Installation</string>
+    <string name="update_ready_size">%1$s · geprüft</string>
+    <string name="update_ready_install">Installieren</string>
+    <string name="update_failed_title">Download fehlgeschlagen</string>
+    <string name="update_failed_message">Das Update konnte nicht heruntergeladen werden. Prüfe deine Verbindung und versuche es erneut.</string>
+    <string name="update_failed_retry">Erneut versuchen</string>
+    <string name="update_open_release_page">Auf GitHub öffnen</string>
+    <string name="update_downloaded">Version %1$s ist heruntergeladen</string>
+    <string name="update_ready_banner">Version %1$s ist bereit zur Installation</string>
     <string name="whats_new_title">Tipps &amp; Neuerungen</string>
     <string name="whats_new_settings_sub">Alle Änderungen, Version für Version</string>
     <string name="whats_new_unseen">Neue Versionen</string>

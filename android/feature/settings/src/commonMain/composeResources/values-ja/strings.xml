@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="tips_l_swipe_servers_title">スワイプでサーバーを切り替え</string>
+    <string name="tips_l_swipe_servers_body">セッション画面のサーバー名を左にスワイプすると次のサーバーに、右にスワイプすると前のサーバーに切り替わります。名前をタップまたは長押しすると、サーバー選択画面が開きます。</string>
+    <string name="tips_l_swipe_servers_demo">スワイプでサーバーを切り替えると、ヘッダーとセッション一覧が更新されます。</string>
     <string name="settings_title">設定</string>
     <string name="settings_servers">サーバー</string>
     <string name="settings_add_server">サーバーを追加</string>
@@ -275,6 +278,27 @@
     <string name="update_check_checking">アップデートを確認中…</string>
     <string name="update_check_latest">最新バージョンを使用中です（%1$s）</string>
     <string name="update_check_failed">GitHub に接続できませんでした。接続を確認して、もう一度お試しください。</string>
+    <plurals name="update_check_rate_limited">
+        <item quantity="other">GitHub がこのネットワークからの更新確認を制限しています。約 %1$d 分後にもう一度お試しください。</item>
+    </plurals>
+    <string name="update_check_rate_limited_later">GitHub がこのネットワークからの更新確認を制限しています。しばらくしてからもう一度お試しください。</string>
+    <string name="update_download_install">ダウンロードしてインストール</string>
+    <string name="update_download_size">GitHub から %1$s をダウンロードし、その後 Android がインストールを確認します。</string>
+    <string name="update_permission_title">インストールを許可</string>
+    <string name="update_permission_message">アップデートをインストールするには、OpenCode Mobile にアプリのインストールを許可する必要があります。開いた設定でオンにしてから、ここに戻ってください。</string>
+    <string name="update_permission_open">設定を開く</string>
+    <string name="update_downloading_title">アップデートをダウンロード中</string>
+    <string name="update_download_progress_description">アップデートをダウンロード中、%2$s 中 %1$s</string>
+    <string name="update_download_cancel">キャンセル</string>
+    <string name="update_ready_title">インストールの準備完了</string>
+    <string name="update_ready_size">%1$s · 検証済み</string>
+    <string name="update_ready_install">インストール</string>
+    <string name="update_failed_title">ダウンロードに失敗しました</string>
+    <string name="update_failed_message">アップデートをダウンロードできませんでした。接続を確認して、もう一度お試しください。</string>
+    <string name="update_failed_retry">再試行</string>
+    <string name="update_open_release_page">GitHub で開く</string>
+    <string name="update_downloaded">バージョン %1$s をダウンロードしました</string>
+    <string name="update_ready_banner">バージョン %1$s をインストールできます</string>
     <string name="whats_new_title">ヒントと新機能</string>
     <string name="whats_new_settings_sub">リリースごとの変更をすべて表示</string>
     <string name="whats_new_unseen">新しいリリース</string>

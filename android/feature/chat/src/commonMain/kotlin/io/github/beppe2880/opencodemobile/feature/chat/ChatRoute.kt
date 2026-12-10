@@ -72,6 +72,8 @@ fun ChatRoute(
         viewModel.setChatVisible(true)
         onPauseOrDispose { viewModel.setChatVisible(false) }
     }
+    // Each layout keeps its own chat state: one shown again takes up the search of the other.
+    LaunchedEffect(viewModel) { viewModel.onEvent(ChatEvent.RestoreSearch) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     LifecycleStartEffect(viewModel) {
         viewModel.onEvent(ChatEvent.Visible(true))

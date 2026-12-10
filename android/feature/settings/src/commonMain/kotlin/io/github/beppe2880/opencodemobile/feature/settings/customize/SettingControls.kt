@@ -230,6 +230,8 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_un
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_unread_sessions_group_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_unread_sessions_off
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_unread_sessions_off_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_update_from_store
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_update_from_store_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_update_notice
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_update_notice_banner
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_update_notice_banner_sub
@@ -784,26 +786,40 @@ internal fun SettingOptionControl(option: SettingOption, state: SettingsState, o
         SettingOption.NotifyPermissions -> switch(settings.notifyPermissions, SettingsEvent::NotifyPermissionsChanged)()
         SettingOption.NotifyQuestions -> switch(settings.notifyQuestions, SettingsEvent::NotifyQuestionsChanged)()
         SettingOption.NotifyFinished -> switch(settings.notifyFinished, SettingsEvent::NotifyFinishedChanged)()
-        SettingOption.UpdateNotice -> androidx.compose.foundation.layout.Column(modifier) {
-            ChoiceRow(
-                title = title,
-                subtitle = stringResource(
-                    when (settings.updateNotice) {
-                        UpdateNoticeStyle.Window -> Res.string.settings_update_notice_window_sub
-                        UpdateNoticeStyle.Banner -> Res.string.settings_update_notice_banner_sub
-                        UpdateNoticeStyle.Off -> Res.string.settings_update_notice_off_sub
-                    },
-                ),
-                choices = listOf(
-                    OcSegment(UpdateNoticeStyle.Window, stringResource(Res.string.settings_update_notice_window), "settings_update_notice_window"),
-                    OcSegment(UpdateNoticeStyle.Banner, stringResource(Res.string.settings_update_notice_banner), "settings_update_notice_banner"),
-                    OcSegment(UpdateNoticeStyle.Off, stringResource(Res.string.settings_update_notice_off), "settings_update_notice_off"),
-                ),
-                selected = settings.updateNotice,
-                onSelect = { onEvent(SettingsEvent.UpdateNoticeChanged(it)) },
-            )
-            // Also with Off: that only stops the automatic checks.
-            LocalUpdateCheck.current?.invoke()
+        // Google Play updates its build on its own: nothing to choose or check here.
+        SettingOption.UpdateNotice -> if (state.updateTarget.updatedByStore) {
+            androidx.compose.foundation.layout.Column(
+                modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 56.dp)
+                    .padding(horizontal = OcSpacing.lg, vertical = OcSpacing.sm)
+                    .testTag("settings_update_from_store"),
+            ) {
+                Text(stringResource(Res.string.settings_update_from_store), style = MaterialTheme.typography.bodyMedium, color = OcTheme.colors.textBase)
+                Text(stringResource(Res.string.settings_update_from_store_sub), style = MaterialTheme.typography.bodySmall, color = OcTheme.colors.textMuted)
+            }
+        } else {
+            androidx.compose.foundation.layout.Column(modifier) {
+                ChoiceRow(
+                    title = title,
+                    subtitle = stringResource(
+                        when (settings.updateNotice) {
+                            UpdateNoticeStyle.Window -> Res.string.settings_update_notice_window_sub
+                            UpdateNoticeStyle.Banner -> Res.string.settings_update_notice_banner_sub
+                            UpdateNoticeStyle.Off -> Res.string.settings_update_notice_off_sub
+                        },
+                    ),
+                    choices = listOf(
+                        OcSegment(UpdateNoticeStyle.Window, stringResource(Res.string.settings_update_notice_window), "settings_update_notice_window"),
+                        OcSegment(UpdateNoticeStyle.Banner, stringResource(Res.string.settings_update_notice_banner), "settings_update_notice_banner"),
+                        OcSegment(UpdateNoticeStyle.Off, stringResource(Res.string.settings_update_notice_off), "settings_update_notice_off"),
+                    ),
+                    selected = settings.updateNotice,
+                    onSelect = { onEvent(SettingsEvent.UpdateNoticeChanged(it)) },
+                )
+                // Also with Off: that only stops the automatic checks.
+                LocalUpdateCheck.current?.invoke()
+            }
         }
         SettingOption.WhatsNewButton -> switch(settings.whatsNewButton, SettingsEvent::WhatsNewButtonChanged)()
         SettingOption.AppLock -> AppLockControl(title, subtitle, settings.appLock, onEvent, modifier.testTag("${tag}_switch"))

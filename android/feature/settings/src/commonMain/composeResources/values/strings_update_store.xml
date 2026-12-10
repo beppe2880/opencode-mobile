@@ -1,0 +1,4 @@
+<resources>
+    <string name="settings_update_from_store">Updates come from Google Play</string>
+    <string name="settings_update_from_store_sub">Google Play installs new versions on its own once they reach it.</string>
+</resources>

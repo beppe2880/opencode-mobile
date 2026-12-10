@@ -270,6 +270,14 @@ class WhatsNewViewModelTest {
     }
 
     @Test
+    fun `a build the store updates offers no update from GitHub`() = runTest(main.testDispatcher) {
+        repository.published = listOf(v110, v100, v090)
+        val play = page(target = UpdateTarget(releaseHasDownload = false, storeUrl = "https://play.google.com/store/apps/details?id=x", updatedByStore = true))
+        advanceUntilIdle()
+        assertNull(play.state.value.update)
+    }
+
+    @Test
     fun `on the newest version there is nothing to update to`() = runTest(main.testDispatcher) {
         repository.published = listOf(v110, v100, v090)
 

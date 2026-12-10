@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="tips_l_swipe_servers_title">Переключайте серверы жестом</string>
+    <string name="tips_l_swipe_servers_body">На экране сеансов проведите пальцем по имени сервера влево, чтобы перейти к следующему серверу, или вправо, чтобы вернуться к предыдущему. Нажмите или удерживайте имя, чтобы открыть список серверов.</string>
+    <string name="tips_l_swipe_servers_demo">При переключении сервера жестом меняются заголовок и список сеансов.</string>
     <string name="settings_title">Настройки</string>
     <string name="settings_servers">Серверы</string>
     <string name="settings_add_server">Добавить сервер</string>
@@ -284,6 +287,30 @@
     <string name="update_check_checking">Проверка обновлений…</string>
     <string name="update_check_latest">У вас последняя версия (%1$s)</string>
     <string name="update_check_failed">Не удалось связаться с GitHub. Проверьте подключение и попробуйте снова.</string>
+    <plurals name="update_check_rate_limited">
+        <item quantity="one">GitHub ограничивает проверку обновлений из вашей сети. Повторите попытку примерно через %1$d минуту.</item>
+        <item quantity="few">GitHub ограничивает проверку обновлений из вашей сети. Повторите попытку примерно через %1$d минуты.</item>
+        <item quantity="many">GitHub ограничивает проверку обновлений из вашей сети. Повторите попытку примерно через %1$d минут.</item>
+        <item quantity="other">GitHub ограничивает проверку обновлений из вашей сети. Повторите попытку примерно через %1$d минуты.</item>
+    </plurals>
+    <string name="update_check_rate_limited_later">GitHub ограничивает проверку обновлений из вашей сети. Повторите попытку позже.</string>
+    <string name="update_download_install">Скачать и установить</string>
+    <string name="update_download_size">Загрузит %1$s с GitHub, затем Android предложит установить обновление.</string>
+    <string name="update_permission_title">Разрешить установку</string>
+    <string name="update_permission_message">Чтобы устанавливать обновления, разрешите OpenCode Mobile устанавливать приложения. Включите это в открывшихся настройках и вернитесь сюда.</string>
+    <string name="update_permission_open">Открыть настройки</string>
+    <string name="update_downloading_title">Загрузка обновления</string>
+    <string name="update_download_progress_description">Загрузка обновления: %1$s из %2$s</string>
+    <string name="update_download_cancel">Отмена</string>
+    <string name="update_ready_title">Готово к установке</string>
+    <string name="update_ready_size">%1$s · проверено</string>
+    <string name="update_ready_install">Установить</string>
+    <string name="update_failed_title">Ошибка загрузки</string>
+    <string name="update_failed_message">Не удалось загрузить обновление. Проверьте подключение и повторите попытку.</string>
+    <string name="update_failed_retry">Повторить</string>
+    <string name="update_open_release_page">Открыть на GitHub</string>
+    <string name="update_downloaded">Версия %1$s загружена</string>
+    <string name="update_ready_banner">Версия %1$s готова к установке</string>
     <string name="whats_new_title">Советы &amp; новинки</string>
     <string name="whats_new_settings_sub">Все изменения по версиям</string>
     <string name="whats_new_unseen">Новые версии</string>

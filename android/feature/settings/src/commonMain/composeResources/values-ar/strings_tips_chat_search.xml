@@ -1,0 +1,15 @@
+<resources>
+    <string name="tips_m_chat_search_title">البحث في المحادثة</string>
+    <string name="tips_m_chat_search_body">افتح ⋮ ← البحث في المحادثة للعثور على كلمة في أي مكان من المحادثة، بما في ذلك الرسائل الأقدم. تُميَّز النتائج بألوان السمة، وتنتقل الأسهم من نتيجة إلى أخرى.</string>
+    <string name="tips_m_chat_search_demo">تُكتب retry في شريط البحث: تضيء نتائجها الثلاث، وتنتقل الأسهم من الأحدث إلى الأقدم.</string>
+    <string name="tips_m_chat_search_query">retry</string>
+    <string name="tips_m_chat_search_prompt">لماذا يستدعي الرفع retry ثلاث مرات؟</string>
+    <string name="tips_m_chat_search_answer">كل انتهاء مهلة يستدعي retry()‎ حتى الوصول إلى maxAttempts.</string>
+    <string name="tips_m_chat_search_reply">ارفع حد retry إلى 5 في config.ts.</string>
+    <string name="tips_m_chat_search_list_title">قائمة التطابقات</string>
+    <string name="tips_m_chat_search_list_body">المس عدد التطابقات في شريط البحث لترى كل التطابقات في قائمة: من كتبها، والتطابق داخل نصه، ومتى. المس أحدها للانتقال إليه، حتى في الرسائل الأقدم أو في الأفكار والأدوات المطوية.</string>
+    <string name="tips_m_chat_search_list_demo">يُلمس عدد التطابقات: تعرض لوحة التطابقات الثلاثة لكلمة retry، ولمس أقدمها يعرضه في المحادثة.</string>
+    <string name="tips_m_chat_search_list_sheet">كل التطابقات</string>
+    <string name="tips_m_chat_search_list_you">أنت</string>
+    <string name="tips_m_chat_search_list_assistant">المساعد</string>
+</resources>

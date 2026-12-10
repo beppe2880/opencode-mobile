@@ -4,6 +4,7 @@ import com.russhwolf.settings.MapSettings
 import io.github.beppe2880.opencodemobile.core.data.update.GitHubWhatsNewRepository.Companion.CHECK_INTERVAL_MS
 import io.github.beppe2880.opencodemobile.core.data.update.GitHubWhatsNewRepository.Companion.KEY_RELEASES
 import io.github.beppe2880.opencodemobile.core.domain.AppRelease
+import io.github.beppe2880.opencodemobile.core.domain.ReleaseApk
 import kotlinx.coroutines.test.runTest
 import kotlinx.io.IOException
 import kotlin.test.Test
@@ -82,6 +83,21 @@ class GitHubWhatsNewRepositoryTest {
         assertEquals(Result.success(emptyList<AppRelease>()), repository.refresh())
         assertEquals(emptyList<AppRelease>(), repository.history.value.releases)
         assertNull(prefs.getStringOrNull(KEY_RELEASES))
+    }
+
+    @Test
+    fun theApkOfAReleaseIsKeptWithItAndOlderOnesReadWithout() {
+        val apk = ReleaseApk("${DOWNLOAD}v1.0.0/OpenCode-Mobile-v1.0.0.apk", 8_544_396, "${DOWNLOAD}v1.0.0/SHA256SUMS")
+        val withApk = release("1.0.0").copy(notes = "notes", apk = apk)
+        prefs.putString(
+            KEY_RELEASES,
+            """[{"version":"1.0.0","url":"${PAGE}v1.0.0","notes":"notes","publishedAt":1793059200000,"apk":{"url":"${apk.url}","size":${apk.size},"checksumsUrl":"${apk.checksumsUrl}"}}]""",
+        )
+        assertEquals(listOf(withApk), repository().history.value.releases)
+
+        // Saved before the APK was kept: still read, without one.
+        prefs.putString(KEY_RELEASES, """[{"version":"1.0.0","url":"${PAGE}v1.0.0","notes":"notes"}]""")
+        assertEquals(listOf(release("1.0.0").copy(notes = "notes", publishedAt = null)), repository().history.value.releases)
     }
 
     @Test
@@ -169,5 +185,10 @@ class GitHubWhatsNewRepositoryTest {
         published = listOf(release("1.0.1"), release("1.0.0"))
         repository.refresh()
         assertTrue(repository.history.value.buttonVisible)
+    }
+
+    private companion object {
+        const val PAGE = "https://github.com/beppe2880/opencode-mobile/releases/tag/"
+        const val DOWNLOAD = "https://github.com/beppe2880/opencode-mobile/releases/download/"
     }
 }

@@ -1,0 +1,15 @@
+<resources>
+    <string name="tips_m_chat_search_title">Im Chat suchen</string>
+    <string name="tips_m_chat_search_body">Öffne ⋮ → Im Chat suchen, um ein Wort irgendwo im Gespräch zu finden, auch in älteren Nachrichten. Treffer werden in den Farben des Designs markiert, die Pfeile springen von einem zum nächsten.</string>
+    <string name="tips_m_chat_search_demo">retry wird in die Suchleiste getippt: Die drei Treffer leuchten auf, die Pfeile springen vom neuesten zum ältesten.</string>
+    <string name="tips_m_chat_search_query">retry</string>
+    <string name="tips_m_chat_search_prompt">Warum ruft der Upload retry dreimal auf?</string>
+    <string name="tips_m_chat_search_answer">Jeder Timeout ruft retry() auf, bis maxAttempts erreicht ist.</string>
+    <string name="tips_m_chat_search_reply">Erhöhe das retry-Limit in config.ts auf 5.</string>
+    <string name="tips_m_chat_search_list_title">Trefferliste</string>
+    <string name="tips_m_chat_search_list_body">Tippe auf die Trefferzahl in der Suchleiste, um alle Treffer in einer Liste zu sehen: wer es geschrieben hat, der Treffer im Text und wann. Tippe auf einen, um dorthin zu springen, auch in älteren Nachrichten oder eingeklappten Gedanken und Tools.</string>
+    <string name="tips_m_chat_search_list_demo">Die Trefferzahl wird angetippt: ein Blatt listet die drei Treffer für retry, und ein Tipp auf den ältesten zeigt ihn im Chat.</string>
+    <string name="tips_m_chat_search_list_sheet">Alle Treffer</string>
+    <string name="tips_m_chat_search_list_you">Du</string>
+    <string name="tips_m_chat_search_list_assistant">Assistent</string>
+</resources>

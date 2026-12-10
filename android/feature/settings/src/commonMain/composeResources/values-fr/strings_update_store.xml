@@ -1,0 +1,4 @@
+<resources>
+    <string name="settings_update_from_store">Les mises à jour viennent de Google Play</string>
+    <string name="settings_update_from_store_sub">Google Play installe les nouvelles versions de lui-même dès qu’elles y sont disponibles.</string>
+</resources>

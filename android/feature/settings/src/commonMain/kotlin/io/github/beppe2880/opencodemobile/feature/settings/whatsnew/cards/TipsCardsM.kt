@@ -1,0 +1,39 @@
+package io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards
+
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.List
+import androidx.compose.material.icons.outlined.Search
+import io.github.beppe2880.opencodemobile.feature.settings.resources.Res
+import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_m_chat_search_body
+import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_m_chat_search_demo
+import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_m_chat_search_list_body
+import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_m_chat_search_list_demo
+import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_m_chat_search_list_title
+import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_m_chat_search_title
+import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.FeatureCard
+
+/** Feature cards of group M; see the toolkit in ../DemoKit.kt. */
+internal val tipsCardsM: List<FeatureCard> = listOf(
+    FeatureCard(
+        id = "chat-search",
+        version = "0.24.0",
+        icon = Icons.Outlined.Search,
+        title = Res.string.tips_m_chat_search_title,
+        body = Res.string.tips_m_chat_search_body,
+        demoDescription = Res.string.tips_m_chat_search_demo,
+        author = "rollins1338",
+        pullRequest = 350,
+        demo = { ChatSearchDemo(it) },
+    ),
+    FeatureCard(
+        id = "chat-search-list",
+        version = "0.24.0",
+        icon = Icons.AutoMirrored.Outlined.List,
+        title = Res.string.tips_m_chat_search_list_title,
+        body = Res.string.tips_m_chat_search_list_body,
+        demoDescription = Res.string.tips_m_chat_search_list_demo,
+        author = "rollins1338",
+        pullRequest = 355,
+        demo = { ChatSearchListDemo(it) },
+    ),
+)

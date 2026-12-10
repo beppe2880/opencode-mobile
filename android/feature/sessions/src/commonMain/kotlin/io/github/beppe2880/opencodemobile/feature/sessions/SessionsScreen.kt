@@ -37,7 +37,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Archive
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
@@ -120,7 +119,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
 import io.github.beppe2880.opencodemobile.core.domain.ConnectionState
 import io.github.beppe2880.opencodemobile.core.domain.RunningWork
-import io.github.beppe2880.opencodemobile.core.domain.ServerRoute
 import io.github.beppe2880.opencodemobile.core.domain.SessionOutcome
 import io.github.beppe2880.opencodemobile.core.domain.SettingsPart
 import io.github.beppe2880.opencodemobile.core.domain.UnreadSessions
@@ -139,7 +137,6 @@ import io.github.beppe2880.opencodemobile.core.ui.components.OcProjectChip
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSearchField
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSectionHeader
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSkeleton
-import io.github.beppe2880.opencodemobile.core.ui.components.OcStatusDot
 import io.github.beppe2880.opencodemobile.core.ui.components.OcTextInputDialog
 import io.github.beppe2880.opencodemobile.core.ui.components.OcTopBar
 import io.github.beppe2880.opencodemobile.core.ui.components.SessionMuteSheet
@@ -147,7 +144,6 @@ import io.github.beppe2880.opencodemobile.core.ui.components.editable
 import io.github.beppe2880.opencodemobile.core.ui.components.exposeTestTags
 import io.github.beppe2880.opencodemobile.core.ui.platform.OcBackHandler
 import io.github.beppe2880.opencodemobile.core.ui.platform.sessionNotificationsSupported
-import io.github.beppe2880.opencodemobile.core.ui.resources.oc_area_servers
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_cancel
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_close
 import io.github.beppe2880.opencodemobile.core.ui.sample.SampleData
@@ -162,18 +158,11 @@ import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_ar
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_bulk_delete_message
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_bulk_delete_title
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_clear_filters
-import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_connection_connected
-import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_connection_connecting
-import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_connection_disconnected
-import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_connection_reconnecting
-import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_connection_unauthorized
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_delete
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_delete_failed_message
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_delete_failed_title
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_delete_message
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_delete_title
-import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_demo_server
-import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_demo_status
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_empty_archived_message
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_empty_archived_title
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_empty_filter_message
@@ -217,8 +206,6 @@ import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_re
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_rename
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_rename_label
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_rename_title
-import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_route_local
-import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_route_remote
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_running_a11y
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_save
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_search
@@ -237,9 +224,7 @@ import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_sh
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_short_unmute
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_short_unpin
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_short_unread
-import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_status_with_route
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_this_week
-import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_title_fallback
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_today
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_unarchive
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_unmute
@@ -516,38 +501,18 @@ private fun SessionsTopBar(
     onLeaveSearch: () -> Unit,
     onOpenServers: (() -> Unit)?,
 ) {
-    val c = OcTheme.colors
-    val (label, color) = when (state.connection) {
-        ConnectionState.Connected -> Res.string.sessions_connection_connected to c.success.fg
-        ConnectionState.Connecting -> Res.string.sessions_connection_connecting to c.warning.fg
-        ConnectionState.Reconnecting -> Res.string.sessions_connection_reconnecting to c.warning.fg
-        ConnectionState.Disconnected -> Res.string.sessions_connection_disconnected to c.danger.fg
-        ConnectionState.Unauthorized -> Res.string.sessions_connection_unauthorized to c.danger.fg
-    }
     OcTopBar(
-        title = if (demo) stringResource(Res.string.sessions_demo_server) else state.serverName.ifEmpty { stringResource(Res.string.sessions_title_fallback) },
-        subtitle = when {
-            demo -> stringResource(Res.string.sessions_demo_status)
-            state.serverRoute == null -> stringResource(label)
-            else -> stringResource(
-                Res.string.sessions_status_with_route,
-                stringResource(label),
-                stringResource(if (state.serverRoute == ServerRoute.Remote) Res.string.sessions_route_remote else Res.string.sessions_route_local),
+        titleContent = {
+            SessionsServerHeader(
+                state = state,
+                demo = demo,
+                onOpenServers = onOpenServers?.let { open -> { onLeaveSearch(); open() } },
+                onSwitch = { request ->
+                    onLeaveSearch()
+                    onEvent(request)
+                },
             )
         },
-        titleAccessory = {
-            if (!demo) OcStatusDot(color, Modifier.testTag("sessions_connection_indicator"))
-            if (onOpenServers != null) {
-                Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, Modifier.size(16.dp), tint = c.iconMuted)
-            }
-        },
-        titleModifier = if (onOpenServers == null) Modifier else Modifier
-            .heightIn(min = 48.dp)
-            .clickable(onClickLabel = stringResource(UiRes.string.oc_area_servers), role = Role.Button) {
-                onLeaveSearch()
-                onOpenServers()
-            }
-            .testTag("sessions_servers_button"),
         actions = {
             FilterAction(state) {
                 onLeaveSearch()
