@@ -235,4 +235,37 @@ class ChatSearchTest {
 
         assertEquals(listOf("b", "a", "z"), history.search(searchNeedle("find")) { true }?.map { it.messageId })
     }
+
+    @Test
+    fun `a snippet keeps the match on one line with a little context`() {
+        val (snippet, range) = searchSnippet("first line\n\n   then the needle here", 24, 6)
+        assertEquals("first line then the needle here", snippet)
+        assertEquals("needle", snippet.substring(range))
+
+        val long = "word ".repeat(40) + "needle" + " tail".repeat(60)
+        val (cut, at) = searchSnippet(long, 200, 6)
+        assertTrue(cut.startsWith("…word"))
+        assertTrue(cut.endsWith("…"))
+        assertEquals("needle", cut.substring(at))
+        assertTrue(at.first <= SNIPPET_BEFORE + 1)
+    }
+
+    @Test
+    fun `list rows label each match and mark it in its snippet`() {
+        val messages = listOf(
+            user("u1", "find the bug"),
+            assistant("a1", thought(0, "maybe find it here"), tool("c1", "bash", """{"command":"grep find"}""", output = "no find\nfind")),
+        )
+        val matches = found(messages, "find")
+        val list = ChatSearchList(messages.associateBy { it.id }, searchNeedle("find"), showReasoning = true, directory = "/work")
+        val rows = matches.map { list.row(it)!! }
+        assertEquals(
+            listOf(SearchRowKind.Tool, SearchRowKind.Tool, SearchRowKind.Tool, SearchRowKind.Thought, SearchRowKind.User),
+            rows.map { it.kind },
+        )
+        assertEquals("Shell", rows.first().tool)
+        rows.forEach { assertEquals("find", it.snippet.substring(it.highlight)) }
+        // The second "find" of the output is marked, not the first.
+        assertEquals("no find find".lastIndexOf("find"), rows.first().highlight.first)
+    }
 }

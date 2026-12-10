@@ -4,6 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
@@ -35,6 +37,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
@@ -43,9 +46,12 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -57,11 +63,13 @@ import io.github.beppe2880.opencodemobile.core.ui.text.TextHighlight
 import io.github.beppe2880.opencodemobile.core.ui.text.formatInteger
 import io.github.beppe2880.opencodemobile.core.ui.text.rememberSearchHighlightStyles
 import io.github.beppe2880.opencodemobile.core.ui.text.searchRanges
+import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.feature.chat.resources.Res
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_search_close
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_search_hint
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_search_list_open
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_search_loading
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_search_min_chars
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_search_newer
@@ -188,7 +196,7 @@ internal fun ChatSearchBar(search: ChatSearchState, onEvent: (ChatEvent) -> Unit
                 clearTestTag = "chat_search_clear",
                 modifier = Modifier.weight(1f).focusRequester(focus).testTag("chat_search_field"),
             )
-            SearchCount(search, Modifier.padding(start = OcSpacing.sm))
+            SearchCount(search, onOpenList = { onEvent(ChatEvent.SearchList(true)) }, Modifier.padding(start = OcSpacing.xs))
             // One match can be stepped to as well: it scrolls back to it.
             OcIconButton(
                 icon = Icons.Outlined.KeyboardArrowUp,
@@ -212,10 +220,11 @@ internal fun ChatSearchBar(search: ChatSearchState, onEvent: (ChatEvent) -> Unit
 /**
  * "3 / 120": tabular figures so it does not jitter while stepping, thousands grouped, "+" when the
  * search stopped at its cap, and a spinner while the count can still grow. Empty until a query
- * is long enough; "0" when nothing matches ([ChatSearchNotice] says so in words).
+ * is long enough; "0" when nothing matches ([ChatSearchNotice] says so in words). Once something
+ * matched, a tap opens the list of every match ([ChatSearchListSheet]).
  */
 @Composable
-private fun SearchCount(search: ChatSearchState, modifier: Modifier = Modifier) {
+private fun SearchCount(search: ChatSearchState, onOpenList: () -> Unit, modifier: Modifier = Modifier) {
     val c = OcTheme.colors
     if (!search.typed) return
     val count = search.matches.size
@@ -226,10 +235,25 @@ private fun SearchCount(search: ChatSearchState, modifier: Modifier = Modifier) 
         search.searching -> stringResource(Res.string.chat_search_loading)
         else -> stringResource(Res.string.chat_search_none)
     }
+    val openLabel = stringResource(Res.string.chat_search_list_open)
     Row(
         modifier = modifier
+            .clip(RoundedCornerShape(OcRadius.sm))
+            .clickable(enabled = count > 0, onClick = onOpenList)
+            .heightIn(min = 40.dp)
+            .padding(horizontal = OcSpacing.xs)
             .testTag("chat_search_count")
-            .clearAndSetSemantics { contentDescription = spoken; liveRegion = LiveRegionMode.Polite },
+            .clearAndSetSemantics {
+                contentDescription = spoken
+                liveRegion = LiveRegionMode.Polite
+                if (count > 0) {
+                    role = Role.Button
+                    onClick(label = openLabel) {
+                        onOpenList()
+                        true
+                    }
+                }
+            },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs),
     ) {

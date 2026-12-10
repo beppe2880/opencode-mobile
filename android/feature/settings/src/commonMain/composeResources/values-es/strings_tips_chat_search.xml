@@ -6,4 +6,10 @@
     <string name="tips_m_chat_search_prompt">¿Por qué la subida llama a retry tres veces?</string>
     <string name="tips_m_chat_search_answer">Cada tiempo de espera agotado llama a retry() hasta llegar a maxAttempts.</string>
     <string name="tips_m_chat_search_reply">Sube el límite de retry a 5 en config.ts.</string>
+    <string name="tips_m_chat_search_list_title">Lista de coincidencias</string>
+    <string name="tips_m_chat_search_list_body">Toca el contador de la barra de búsqueda para ver todas las coincidencias en una lista: quién lo escribió, la coincidencia en su texto y cuándo. Toca una para ir a ella, incluso en mensajes antiguos o en razonamientos y herramientas plegados.</string>
+    <string name="tips_m_chat_search_list_demo">Se toca el contador: un panel lista las tres coincidencias de retry y, al tocar la más antigua, se muestra en el chat.</string>
+    <string name="tips_m_chat_search_list_sheet">Todas las coincidencias</string>
+    <string name="tips_m_chat_search_list_you">Tú</string>
+    <string name="tips_m_chat_search_list_assistant">Asistente</string>
 </resources>

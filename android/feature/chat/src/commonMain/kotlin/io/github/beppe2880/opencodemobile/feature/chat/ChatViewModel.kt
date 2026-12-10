@@ -446,6 +446,8 @@ class ChatViewModel(
             ChatEvent.SearchNext -> moveSearch(1)
             ChatEvent.SearchPrevious -> moveSearch(-1)
             ChatEvent.CloseSearch -> closeSearch()
+            is ChatEvent.SearchList -> searchList(event.open)
+            is ChatEvent.SelectSearchMatch -> selectSearchMatch(event.match)
             ChatEvent.SearchFocused -> updateState { it.copy(search = it.search?.copy(focus = false)) }
             ChatEvent.RestoreSearch -> restoreSearch()
             // Not part of the state: only read back when the chat opens again.
@@ -886,7 +888,16 @@ class ChatViewModel(
         val typed = searchNeedle(query).length >= MIN_QUERY
         updateState {
             it.copy(
-                search = search.copy(query = query, matches = emptyList(), current = 0, capped = false, shownRow = null, rows = emptySet(), searching = typed),
+                search = search.copy(
+                    query = query,
+                    matches = emptyList(),
+                    current = 0,
+                    capped = false,
+                    shownRow = null,
+                    rows = emptySet(),
+                    searching = typed,
+                    list = null,
+                ),
             )
         }
         rememberSearch()
@@ -1027,7 +1038,8 @@ class ChatViewModel(
             else -> search.current.coerceAtMost(matches.lastIndex).coerceAtLeast(0)
         }
         val searching = !done || historyJob?.isActive == true
-        updateState { it.copy(search = search.copy(matches = matches, current = current, capped = result.capped, searching = searching)) }
+        val list = search.list?.refresh(searchedMessages())
+        updateState { it.copy(search = search.copy(matches = matches, current = current, capped = result.capped, searching = searching, list = list)) }
         // The first matches of a query are shown; later counts leave the view where it is.
         if (matches.isNotEmpty() && (newest || restored != null || previous == null)) {
             showMatch(current)
@@ -1076,6 +1088,36 @@ class ChatViewModel(
             s.copy(search = withLocations(search.copy(current = index, jump = search.jump + 1), items), searchOpened = s.searchOpened + reveal)
         }
         rememberSearch()
+    }
+
+    /** Opens or closes the list of every match; it opens only once something matched. */
+    private fun searchList(open: Boolean) {
+        val search = currentState.search ?: return
+        if (open == (search.list != null) || (open && search.matches.isEmpty())) return
+        val list = if (open) {
+            ChatSearchList(searchedMessages(), searchNeedle(search.query), showReasoning, currentState.directory)
+        } else {
+            null
+        }
+        updateState { it.copy(search = it.search?.copy(list = list)) }
+    }
+
+    /**
+     * Shows a match picked in the list: the list closes, and the match is shown like a step to it,
+     * its page of older history and its folds included.
+     */
+    private fun selectSearchMatch(match: ChatSearchMatch) {
+        updateState { it.copy(search = it.search?.copy(list = null)) }
+        val index = currentState.search?.matches?.indexOf(match) ?: -1
+        if (index >= 0) showMatch(index)
+    }
+
+    /** The messages the search reads, by id: the transcript's and the older pages read ahead. */
+    private fun searchedMessages(): Map<String, Message> {
+        val out = HashMap<String, Message>()
+        unshownPages.forEach { page -> page.forEach { out[it.id] = it } }
+        visibleMessages().forEach { out[it.id] = it }
+        return out
     }
 
     /** Closes the search; the folds of the shown match stay open, so what is on screen stays put. */

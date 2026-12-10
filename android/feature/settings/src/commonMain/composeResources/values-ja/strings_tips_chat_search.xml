@@ -6,4 +6,10 @@
     <string name="tips_m_chat_search_prompt">アップロードが retry を 3 回呼ぶのはなぜ？</string>
     <string name="tips_m_chat_search_answer">タイムアウトのたびに maxAttempts に達するまで retry() が呼ばれます。</string>
     <string name="tips_m_chat_search_reply">config.ts で retry の上限を 5 に上げます。</string>
+    <string name="tips_m_chat_search_list_title">一致の一覧</string>
+    <string name="tips_m_chat_search_list_body">検索バーの件数をタップすると、すべての一致を一覧で表示します：書いた人、本文中の一致箇所、日時。タップするとその一致へ移動します。古いメッセージや折りたたまれた思考・ツールの中でも移動できます。</string>
+    <string name="tips_m_chat_search_list_demo">件数をタップすると、retry の 3 件の一致がシートに一覧表示され、最も古いものをタップするとチャットに表示されます。</string>
+    <string name="tips_m_chat_search_list_sheet">すべての一致</string>
+    <string name="tips_m_chat_search_list_you">あなた</string>
+    <string name="tips_m_chat_search_list_assistant">アシスタント</string>
 </resources>
