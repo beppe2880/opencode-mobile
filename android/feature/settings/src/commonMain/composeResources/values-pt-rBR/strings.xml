@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="tips_l_swipe_servers_title">Deslize para trocar de servidor</string>
+    <string name="tips_l_swipe_servers_body">Em Sessões, deslize para a esquerda sobre o nome do servidor para ir ao próximo ou para a direita para voltar ao anterior. Toque ou pressione o nome para abrir o seletor de servidores.</string>
+    <string name="tips_l_swipe_servers_demo">O cabeçalho e a lista de sessões mudam quando você desliza para trocar de servidor.</string>
     <string name="settings_title">Configurações</string>
     <string name="settings_servers">Servidores</string>
     <string name="settings_add_server">Adicionar servidor</string>
@@ -77,6 +80,8 @@
     <string name="settings_attached_image_size_thumbnails">Miniaturas</string>
     <string name="settings_running_in_list">Mostrar trabalho em andamento na lista de sessões</string>
     <string name="settings_running_in_list_sub">Contar subagentes e comandos em segundo plano em cada sessão</string>
+    <string name="settings_project_cards">Mostrar cartões de projeto</string>
+    <string name="settings_project_cards_sub">Cartões dos projetos com atividade mais recente ao lado de Todos os projetos, para filtrar a lista com um toque</string>
     <string name="settings_unread_sessions">Sessões não lidas</string>
     <string name="settings_unread_sessions_off">Desligado</string>
     <string name="settings_unread_sessions_dot">Ponto</string>
@@ -276,6 +281,28 @@
     <string name="update_check_checking">Verificando atualizações…</string>
     <string name="update_check_latest">Você está na versão mais recente (%1$s)</string>
     <string name="update_check_failed">Não foi possível acessar o GitHub. Verifique sua conexão e tente novamente.</string>
+    <plurals name="update_check_rate_limited">
+        <item quantity="one">O GitHub está limitando as verificações de atualização da sua rede. Tente novamente em cerca de %1$d minuto.</item>
+        <item quantity="other">O GitHub está limitando as verificações de atualização da sua rede. Tente novamente em cerca de %1$d minutos.</item>
+    </plurals>
+    <string name="update_check_rate_limited_later">O GitHub está limitando as verificações de atualização da sua rede. Tente novamente mais tarde.</string>
+    <string name="update_download_install">Baixar e instalar</string>
+    <string name="update_download_size">Baixa %1$s do GitHub e depois o Android pede para você instalar.</string>
+    <string name="update_permission_title">Permitir instalações</string>
+    <string name="update_permission_message">Para instalar atualizações, o Android precisa que você permita que o OpenCode Mobile instale apps. Ative nas configurações que vão abrir e volte aqui.</string>
+    <string name="update_permission_open">Abrir configurações</string>
+    <string name="update_downloading_title">Baixando a atualização</string>
+    <string name="update_download_progress_description">Baixando a atualização, %1$s de %2$s</string>
+    <string name="update_download_cancel">Cancelar</string>
+    <string name="update_ready_title">Pronto para instalar</string>
+    <string name="update_ready_size">%1$s · verificado</string>
+    <string name="update_ready_install">Instalar</string>
+    <string name="update_failed_title">Falha no download</string>
+    <string name="update_failed_message">Não foi possível baixar a atualização. Verifique sua conexão e tente novamente.</string>
+    <string name="update_failed_retry">Tentar novamente</string>
+    <string name="update_open_release_page">Abrir no GitHub</string>
+    <string name="update_downloaded">A versão %1$s foi baixada</string>
+    <string name="update_ready_banner">A versão %1$s está pronta para instalar</string>
     <string name="whats_new_title">Dicas &amp; novidades</string>
     <string name="whats_new_settings_sub">Tudo que mudou, versão por versão</string>
     <string name="whats_new_unseen">Novas versões</string>

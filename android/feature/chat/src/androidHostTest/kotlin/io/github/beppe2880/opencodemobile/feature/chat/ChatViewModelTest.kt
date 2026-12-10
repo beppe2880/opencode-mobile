@@ -19,6 +19,7 @@ import io.github.beppe2880.opencodemobile.core.domain.FormAnswer
 import io.github.beppe2880.opencodemobile.core.domain.FormCondition
 import io.github.beppe2880.opencodemobile.core.domain.FormField
 import io.github.beppe2880.opencodemobile.core.domain.FormOption
+import io.github.beppe2880.opencodemobile.core.domain.HistoryPage
 import io.github.beppe2880.opencodemobile.core.domain.ImageAttachment
 import io.github.beppe2880.opencodemobile.core.domain.InMemoryPinnedSessions
 import io.github.beppe2880.opencodemobile.core.domain.InMemoryUnreadSessions
@@ -1238,7 +1239,7 @@ class ChatViewModelTest {
     private fun vm(sessions: FakeSessions = FakeSessions(model)): ChatViewModel =
         ChatViewModel("s1", sessions, chat, catalog, events, settings, drafts, ImageMemory(), scroll, mcps, recents, vcs, shares, pins, mutes = mutes, clock = {
             42
-        }, btwMemory = btwMemory, unreadStore = unread, exportDispatcher = main.testDispatcher)
+        }, btwMemory = btwMemory, unreadStore = unread, exportDispatcher = main.testDispatcher, searchDispatcher = main.testDispatcher)
 
     @Test
     fun `mute toggles are shared with the session list`() = runTest(main.testDispatcher) {
@@ -2489,6 +2490,118 @@ class ChatViewModelTest {
     }
 
     @Test
+    fun `older history continues the cached transcript while the sync is still running`() = runTest(main.testDispatcher) {
+        chat.cached = listOf(Message.User("u1", 1, "one"))
+        chat.olderPages += listOf(Message.User("u0", 0, "zero"))
+        chat.gate = CompletableDeferred()
+        val vm = vm()
+        runCurrent()
+
+        vm.onEvent(ChatEvent.LoadOlder)
+        runCurrent()
+        assertFalse(vm.state.value.synced)
+        assertFalse(vm.state.value.loadingOlder)
+        assertEquals(listOf("u0", "u1"), vm.state.value.items.map { it.key })
+
+        chat.gate!!.complete(Unit)
+        advanceUntilIdle()
+        // The synced transcript starts at u1: the page loaded before it stays.
+        assertEquals(listOf("u0", "u1"), vm.state.value.items.map { it.key })
+    }
+
+    @Test
+    fun `nothing older is asked for before anything is shown`() = runTest(main.testDispatcher) {
+        chat.olderPages += listOf(Message.User("u0", 0, "zero"))
+        chat.gate = CompletableDeferred()
+        val vm = vm()
+        runCurrent()
+
+        vm.onEvent(ChatEvent.LoadOlder)
+        runCurrent()
+        assertEquals(1, chat.olderPages.size)
+        assertFalse(vm.state.value.loadingOlder)
+        chat.gate!!.complete(Unit)
+    }
+
+    @Test
+    fun `a page asked twice while it loads is requested once`() = runTest(main.testDispatcher) {
+        chat.olderPages += listOf(Message.User("u0", 0, "zero"))
+        chat.olderPages += listOf(Message.User("u-1", -1, "older"))
+        chat.olderGate = CompletableDeferred()
+        val vm = vm()
+        advanceUntilIdle()
+
+        vm.onEvent(ChatEvent.LoadOlder)
+        vm.onEvent(ChatEvent.LoadOlder)
+        runCurrent()
+        assertTrue(vm.state.value.loadingOlder)
+        chat.olderGate!!.complete(Unit)
+        advanceUntilIdle()
+
+        assertEquals(listOf("u0", "u1"), vm.state.value.items.map { it.key })
+        assertEquals(1, chat.olderPages.size)
+    }
+
+    @Test
+    fun `history the cache ended before the sync is open again once the sync is in`() = runTest(main.testDispatcher) {
+        chat.cached = listOf(Message.User("u1", 1, "one"))
+        chat.gate = CompletableDeferred()
+        val vm = vm()
+        runCurrent()
+        vm.onEvent(ChatEvent.LoadOlder)
+        runCurrent()
+        assertFalse(vm.state.value.hasOlder)
+
+        // The sync may have started the cache over from the newest page, with a cursor before it.
+        chat.gate!!.complete(Unit)
+        advanceUntilIdle()
+        assertTrue(vm.state.value.hasOlder)
+    }
+
+    @Test
+    fun `leading tool groups wait for the older page that can extend them`() = runTest(main.testDispatcher) {
+        val step = Message.Assistant(
+            id = "a2",
+            createdAt = 2,
+            agent = "build",
+            model = model,
+            completedAt = 3,
+            parts = listOf(Part.Tool("c2", "read", ToolStatus.Completed, "{}")),
+        )
+        chat.transcript = listOf(step, Message.User("u3", 3, "next"))
+        chat.olderPages += listOf(Message.User("u0", 0, "start"), readTool())
+        val vm = vm()
+        advanceUntilIdle()
+        assertEquals("u3", vm.state.value.items.first().key)
+
+        vm.onEvent(ChatEvent.LoadOlder)
+        advanceUntilIdle()
+        // The older step joined the group, which now takes the key of its first tool.
+        val group = vm.state.value.items.filterIsInstance<ChatItem.Tools>().single()
+        assertEquals("tools-a1/c1", group.key)
+        assertEquals(listOf("c1", "c2"), group.tools.map { it.callId })
+        assertEquals(listOf("u0", "tools-a1/c1"), vm.state.value.items.take(2).map { it.key })
+
+        // The history is complete: nothing is held back any more.
+        vm.onEvent(ChatEvent.LoadOlder)
+        advanceUntilIdle()
+        assertFalse(vm.state.value.hasOlder)
+    }
+
+    @Test
+    fun `a complete history shows its leading tool group`() = runTest(main.testDispatcher) {
+        chat.transcript = listOf(readTool(), Message.User("u3", 3, "next"))
+        val vm = vm()
+        advanceUntilIdle()
+        assertEquals("u3", vm.state.value.items.first().key)
+
+        vm.onEvent(ChatEvent.LoadOlder)
+        advanceUntilIdle()
+        assertFalse(vm.state.value.hasOlder)
+        assertEquals("tools-a1/c1", vm.state.value.items.first().key)
+    }
+
+    @Test
     fun `images the cache dropped are fetched once for the thumbnails and the preview`() = runTest(main.testDispatcher) {
         chat.transcript = listOf(
             Message.User(
@@ -3427,6 +3540,353 @@ class ChatViewModelTest {
         assertEquals("high", vm.state.value.model?.variant)
     }
 
+    private fun ChatViewModel.searchFor(query: String) {
+        onEvent(ChatEvent.OpenSearch)
+        onEvent(ChatEvent.SearchQuery(query))
+    }
+
+    @Test
+    fun `search counts the whole history with its own pager, leaving the transcript's paging alone`() = runTest(main.testDispatcher) {
+        chat.olderPages += listOf(Message.User("u-1", -1, "older"))
+        chat.olderPages += listOf(Message.User("u-3", -3, "oldest find"), Message.User("u-2", -2, "old two find"))
+        val vm = vm()
+        advanceUntilIdle()
+        assertTrue(vm.state.value.hasOlder)
+        val shownBefore = vm.state.value.items.map { it.key }
+
+        vm.searchFor("two")
+        advanceUntilIdle()
+        // The pager read from the newest page to the first one.
+        assertNull(chat.historyCursors.first())
+        assertEquals(listOf("u-2"), vm.state.value.search!!.matches.map { it.messageId })
+
+        // Another query is searched in what the index kept, without reading the history again.
+        val reads = chat.historyCursors.size
+        vm.onEvent(ChatEvent.SearchQuery("find"))
+        advanceUntilIdle()
+        assertEquals(reads, chat.historyCursors.size)
+        val search = vm.state.value.search!!
+        assertFalse(search.searching)
+        assertEquals(listOf("u-2", "u-3"), search.matches.map { it.messageId })
+
+        // Showing the newest match loaded the transcript's pages up to it, the usual way.
+        assertTrue(chat.olderPages.isEmpty())
+        assertEquals(listOf("u-3", "u-2", "u-1"), vm.state.value.items.map { it.key }.filter { it !in shownBefore })
+        assertEquals("u-2", search.shownRow)
+    }
+
+    @Test
+    fun `matches older than the transcript are counted without loading them`() = runTest(main.testDispatcher) {
+        chat.transcript = listOf(Message.User("u1", 0, "find one"))
+        chat.olderPages += listOf(Message.User("u-1", -1, "nothing"))
+        chat.olderPages += listOf(Message.User("u-2", -2, "find old"))
+        val vm = vm()
+        advanceUntilIdle()
+
+        vm.searchFor("find")
+        advanceUntilIdle()
+
+        assertEquals(listOf("u1", "u-2"), vm.state.value.search!!.matches.map { it.messageId })
+        assertEquals(2, chat.olderPages.size)
+        assertEquals(listOf("u1"), vm.state.value.items.filterIsInstance<ChatItem.User>().map { it.key })
+    }
+
+    @Test
+    fun `closing the search drops what it read, and the next one reads the history again`() = runTest(main.testDispatcher) {
+        chat.transcript = listOf(Message.User("u1", 0, "find one"))
+        chat.olderPages += listOf(Message.User("u-1", -1, "find old"))
+        val vm = vm()
+        advanceUntilIdle()
+        vm.searchFor("find")
+        advanceUntilIdle()
+        val reads = chat.historyCursors.size
+
+        vm.onEvent(ChatEvent.CloseSearch)
+        vm.searchFor("find")
+        advanceUntilIdle()
+
+        assertNull(chat.historyCursors[reads])
+        assertEquals(listOf("u1", "u-1"), vm.state.value.search!!.matches.map { it.messageId })
+    }
+
+    @Test
+    fun `a failed page of history ends the count with what was read`() = runTest(main.testDispatcher) {
+        chat.transcript = listOf(Message.User("u1", 0, "find one"))
+        chat.olderPages += listOf(Message.User("u-1", -1, "find old"))
+        chat.historyResult = Result.failure(OpenCodeError.Unreachable("offline"))
+        val vm = vm()
+        advanceUntilIdle()
+
+        vm.searchFor("find")
+        advanceUntilIdle()
+
+        val search = vm.state.value.search!!
+        assertFalse(search.searching)
+        assertEquals(listOf("u1"), search.matches.map { it.messageId })
+    }
+
+    @Test
+    fun `stepping to a match in older history shows its page`() = runTest(main.testDispatcher) {
+        chat.transcript = listOf(Message.User("u1", 0, "find one"))
+        chat.olderPages += listOf(Message.User("u-1", -1, "nothing"))
+        chat.olderPages += listOf(Message.User("u-2", -2, "find old"))
+        val vm = vm()
+        advanceUntilIdle()
+
+        vm.searchFor("find")
+        advanceUntilIdle()
+        assertEquals("u1", vm.state.value.search!!.shownRow)
+        assertFalse(vm.state.value.items.any { it.key == "u-2" })
+
+        vm.onEvent(ChatEvent.SearchNext)
+        advanceUntilIdle()
+
+        assertTrue(chat.olderPages.isEmpty())
+        assertTrue(vm.state.value.items.any { it.key == "u-2" })
+        assertEquals("u-2", vm.state.value.search!!.shownRow)
+        assertEquals(1, vm.state.value.search!!.current)
+    }
+
+    @Test
+    fun `the other layout takes up a match deep in the history`() = runTest(main.testDispatcher) {
+        chat.transcript = listOf(Message.User("u1", 0, "find one"))
+        val older = listOf(listOf(Message.User("u-1", -1, "find a")), listOf(Message.User("u-2", -2, "find b")))
+        chat.olderPages += older
+        val phone = vm()
+        advanceUntilIdle()
+        phone.searchFor("find")
+        advanceUntilIdle()
+        phone.onEvent(ChatEvent.SearchPrevious)
+        advanceUntilIdle()
+        assertEquals("u-2", phone.state.value.search!!.shownRow)
+
+        // The other layout's chat starts from its newest page again.
+        chat.olderPages.addAll(0, older)
+        val wide = vm()
+        advanceUntilIdle()
+        wide.onEvent(ChatEvent.RestoreSearch)
+        advanceUntilIdle()
+
+        val search = wide.state.value.search!!
+        assertEquals(2, search.current)
+        assertEquals("u-2", search.shownRow)
+    }
+
+    @Test
+    fun `a query shows the newest match after a pause in typing`() = runTest(main.testDispatcher) {
+        chat.transcript = listOf(Message.User("u1", 0, "find one"), Message.User("u2", 1, "also find me"))
+        val vm = vm()
+        advanceUntilIdle()
+
+        vm.searchFor("find")
+        assertTrue(vm.state.value.search!!.matches.isEmpty())
+        advanceUntilIdle()
+
+        val search = vm.state.value.search!!
+        assertEquals(listOf("u2", "u1"), search.matches.map { it.messageId })
+        assertEquals(0, search.current)
+        assertEquals("u2", search.shownRow)
+        assertEquals(1, search.jump)
+    }
+
+    @Test
+    fun `a newer query cancels the search of the one before`() = runTest(main.testDispatcher) {
+        chat.transcript = listOf(Message.User("u1", 0, "ciao"), Message.User("u2", 1, "boh"))
+        val vm = vm()
+        advanceUntilIdle()
+
+        vm.searchFor("ciao")
+        vm.onEvent(ChatEvent.SearchQuery(""))
+        vm.onEvent(ChatEvent.SearchQuery("boh"))
+        advanceUntilIdle()
+
+        assertEquals(listOf("u2"), vm.state.value.search!!.matches.map { it.messageId })
+        assertEquals(1, vm.state.value.search!!.jump)
+    }
+
+    @Test
+    fun `next and previous wrap around the matches, one match included`() = runTest(main.testDispatcher) {
+        chat.transcript = listOf(Message.User("u1", 0, "hit one"), Message.User("u2", 1, "hit two"))
+        val vm = vm()
+        advanceUntilIdle()
+        vm.searchFor("hit")
+        advanceUntilIdle()
+
+        vm.onEvent(ChatEvent.SearchNext)
+        assertEquals("u1", vm.state.value.search!!.shownRow)
+        vm.onEvent(ChatEvent.SearchNext)
+        assertEquals("u2", vm.state.value.search!!.shownRow)
+        vm.onEvent(ChatEvent.SearchPrevious)
+        assertEquals("u1", vm.state.value.search!!.shownRow)
+
+        // A single match can be stepped to again: it scrolls back to it.
+        vm.onEvent(ChatEvent.SearchQuery("two"))
+        advanceUntilIdle()
+        val jump = vm.state.value.search!!.jump
+        vm.onEvent(ChatEvent.SearchNext)
+        assertEquals("u2", vm.state.value.search!!.shownRow)
+        assertEquals(jump + 1, vm.state.value.search!!.jump)
+    }
+
+    @Test
+    fun `a streamed message updates the count without leaving the shown match`() = runTest(main.testDispatcher) {
+        chat.transcript = listOf(Message.User("u1", 0, "find one"), Message.User("u2", 1, "find two"))
+        val vm = vm()
+        advanceUntilIdle()
+        vm.searchFor("find")
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.SearchNext)
+        assertEquals("u1", vm.state.value.search!!.shownRow)
+        val jump = vm.state.value.search!!.jump
+
+        // A newer prompt arrives while the older match is on screen.
+        chat.transcript = chat.transcript + Message.User("u3", 2, "find three")
+        events.flow.emit(ServerEvent.Connected)
+        advanceUntilIdle()
+
+        val search = vm.state.value.search!!
+        assertEquals(3, search.matches.size)
+        assertEquals(2, search.current)
+        assertEquals("u1", search.shownRow)
+        assertEquals(jump, search.jump)
+    }
+
+    @Test
+    fun `folds the search opened stay open while stepping, and the shown one's after closing`() = runTest(main.testDispatcher) {
+        val model = ModelRef("p", "m")
+        chat.transcript = listOf(
+            Message.User("u1", 0, "go"),
+            Message.Assistant("a1", 1, "build", model, listOf(Part.Reasoning(0, "find in a thought", startedAt = 0, completedAt = 5_000)), completedAt = 6_000),
+            Message.Assistant("a2", 2, "build", model, listOf(Part.Text(0, "find in an answer")), completedAt = 7_000),
+        )
+        val vm = vm()
+        advanceUntilIdle()
+        vm.searchFor("find")
+        advanceUntilIdle()
+        assertEquals("a2/text-0", vm.state.value.search!!.shownRow)
+
+        vm.onEvent(ChatEvent.SearchNext)
+        assertTrue("r:a1/reasoning-0" in vm.state.value.searchOpened)
+        vm.onEvent(ChatEvent.SearchNext)
+        assertTrue("r:a1/reasoning-0" in vm.state.value.searchOpened)
+
+        vm.onEvent(ChatEvent.SearchNext)
+        vm.onEvent(ChatEvent.CloseSearch)
+        assertNull(vm.state.value.search)
+        assertEquals(setOf("r:a1/reasoning-0"), vm.state.value.searchOpened)
+        // A tap folds it again.
+        vm.onEvent(ChatEvent.Toggle("r:a1/reasoning-0"))
+        assertTrue(vm.state.value.searchOpened.isEmpty())
+        assertFalse(vm.state.value.isExpanded("r:a1/reasoning-0"))
+    }
+
+    @Test
+    fun `the other layout takes up the search`() = runTest(main.testDispatcher) {
+        chat.transcript = listOf(Message.User("u1", 0, "find one"), Message.User("u2", 1, "find two"))
+        val phone = vm()
+        advanceUntilIdle()
+        phone.searchFor("find")
+        advanceUntilIdle()
+        phone.onEvent(ChatEvent.SearchNext)
+
+        val wide = vm()
+        advanceUntilIdle()
+        wide.onEvent(ChatEvent.RestoreSearch)
+        advanceUntilIdle()
+        assertEquals("find", wide.state.value.search!!.query)
+        assertEquals("u1", wide.state.value.search!!.shownRow)
+        assertFalse(wide.state.value.search!!.focus)
+
+        // Closed there, it is closed here when this layout shows again.
+        wide.onEvent(ChatEvent.CloseSearch)
+        phone.onEvent(ChatEvent.RestoreSearch)
+        assertNull(phone.state.value.search)
+    }
+
+    @Test
+    fun `picking a match in the list shows it, in older history and in a folded thought`() = runTest(main.testDispatcher) {
+        val model = ModelRef("p", "m")
+        chat.transcript = listOf(Message.User("u1", 0, "find new"))
+        chat.olderPages += listOf(Message.User("u-1", -1, "nothing"))
+        chat.olderPages += listOf(
+            Message.User("u-3", -3, "go"),
+            Message.Assistant(
+                "a-2",
+                -2,
+                "build",
+                model,
+                listOf(Part.Reasoning(0, "find in an old thought", startedAt = 0, completedAt = 5_000)),
+                completedAt = -1,
+            ),
+        )
+        val vm = vm()
+        advanceUntilIdle()
+        vm.searchFor("find")
+        advanceUntilIdle()
+        val search = vm.state.value.search!!
+        assertEquals(listOf("u1", "a-2"), search.matches.map { it.messageId })
+        assertFalse(vm.state.value.items.any { it.key == "a-2/reasoning-0" })
+
+        vm.onEvent(ChatEvent.SearchList(true))
+        advanceUntilIdle()
+        val list = vm.state.value.search!!.list!!
+        // The rows of matches the transcript does not show yet come from the index of the history.
+        val row = list.row(search.matches[1])!!
+        assertEquals(SearchRowKind.Thought, row.kind)
+        assertEquals("find", row.snippet.substring(row.highlight))
+
+        vm.onEvent(ChatEvent.SelectSearchMatch(search.matches[1]))
+        // Its page of older history loads first.
+        advanceUntilIdle()
+
+        val shown = vm.state.value.search!!
+        assertNull(shown.list)
+        assertEquals(1, shown.current)
+        assertEquals(search.jump + 1, shown.jump)
+        assertEquals("a-2/reasoning-0", shown.shownRow)
+        assertTrue("r:a-2/reasoning-0" in vm.state.value.searchOpened)
+        assertTrue(vm.state.value.items.any { it.key == "a-2/reasoning-0" })
+    }
+
+    @Test
+    fun `the list of matches opens only once something matched`() = runTest(main.testDispatcher) {
+        chat.transcript = listOf(Message.User("u1", 0, "hello"))
+        val vm = vm()
+        advanceUntilIdle()
+        vm.searchFor("zebra")
+        advanceUntilIdle()
+
+        vm.onEvent(ChatEvent.SearchList(true))
+        assertNull(vm.state.value.search!!.list)
+
+        vm.onEvent(ChatEvent.SearchQuery("hello"))
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.SearchList(true))
+        advanceUntilIdle()
+        assertNotNull(vm.state.value.search!!.list)
+        vm.onEvent(ChatEvent.SearchList(false))
+        assertNull(vm.state.value.search!!.list)
+
+        // Closed before the index was read: it stays closed.
+        vm.onEvent(ChatEvent.SearchList(true))
+        vm.onEvent(ChatEvent.SearchList(false))
+        advanceUntilIdle()
+        assertNull(vm.state.value.search!!.list)
+    }
+
+    @Test
+    fun `closing the search clears it`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        vm.searchFor("hello")
+        advanceUntilIdle()
+        assertEquals(1, vm.state.value.search!!.matches.size)
+
+        vm.onEvent(ChatEvent.CloseSearch)
+
+        assertNull(vm.state.value.search)
+    }
+
     private fun TestScope.effectsOf(vm: ChatViewModel): List<ChatEffect> {
         val effects = mutableListOf<ChatEffect>()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.effect.collect { effects += it } }
@@ -4133,8 +4593,38 @@ private class FakeChat(var transcript: List<Message>) : ChatRepository {
 
     /** When set, returned by [olderMessages] instead of the next page. */
     var olderResult: Result<List<Message>?>? = null
-    override suspend fun olderMessages(sessionId: String): Result<List<Message>?> =
-        olderResult ?: Result.success(olderPages.removeFirstOrNull())
+
+    /** When set, [olderMessages] waits for it. */
+    var olderGate: CompletableDeferred<Unit>? = null
+    override suspend fun olderMessages(sessionId: String): Result<List<Message>?> {
+        olderGate?.await()
+        olderResult?.let { return it }
+        val page = olderPages.removeFirstOrNull()
+        if (page != null) servedOlder += page
+        return Result.success(page)
+    }
+
+    /** The pages [olderMessages] returned, newest first: the server still has them for [historyPage]. */
+    private val servedOlder = mutableListOf<List<Message>>()
+
+    /** Messages per [historyPage]. */
+    var historyPageSize = 2
+
+    /** The cursor of each [historyPage] read, in order. */
+    val historyCursors = mutableListOf<String?>()
+
+    /** When set, returned by [historyPage] instead of the page. */
+    var historyResult: Result<HistoryPage>? = null
+
+    /** The whole history, older pages and transcript, newest first, [historyPageSize] at a time. */
+    override suspend fun historyPage(sessionId: String, cursor: String?): Result<HistoryPage> {
+        historyCursors += cursor
+        historyResult?.let { return it }
+        val all = (servedOlder + olderPages).reversed().flatten() + transcript
+        val end = all.size - (cursor?.toInt() ?: 0)
+        val start = (end - historyPageSize).coerceAtLeast(0)
+        return Result.success(HistoryPage(all.subList(start, end), (all.size - start).toString().takeIf { start > 0 }))
+    }
     var images: Result<List<String?>> = Result.success(emptyList())
     val imageRequests = mutableListOf<String>()
     override suspend fun messageImages(sessionId: String, messageId: String): Result<List<String?>> {

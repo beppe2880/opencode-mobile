@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_l_update_download_title">アプリ内でアップデート</string>
+    <string name="tips_l_update_download_body">Android では「ダウンロードしてインストール」で新しいバージョンをアプリ内でダウンロードし、リリースと照合してから Android のインストーラを開きます。「あとで」を選んでもダウンロードは残り、バナーまたは 設定 → アップデート からインストールできます。</string>
+    <string name="tips_l_update_download_demo">「ダウンロードしてインストール」を押すと、ダウンロードに合わせて円が満ちていきます。確認が済むと「インストール」で Android のインストーラが開きます。</string>
+</resources>

@@ -68,6 +68,9 @@ private val AlwaysLoaded: StateFlow<Boolean> = MutableStateFlow(true)
 interface EventRepository {
     val connection: StateFlow<ConnectionState>
 
+    /** Observe the connection for the server a screen is displaying during an active-server switch. */
+    fun connectionFor(serverId: String): Flow<ConnectionState> = connection
+
     /** Typed events; reconnects automatically while collected. Emits [ServerEvent.Connected] after each (re)connect. */
     val events: Flow<ServerEvent>
 
@@ -285,6 +288,12 @@ const val RECENT_FOLDERS = 5
 
 enum class PromptDelivery { Steer, Queue }
 
+/**
+ * A page of history read by [ChatRepository.historyPage]: [messages] oldest first, and the cursor to
+ * the page before them; [next] is null once the history starts with this page.
+ */
+data class HistoryPage(val messages: List<Message>, val next: String?)
+
 /** A page of a shell command's combined output; [cursor] is the byte offset after [text]. */
 data class ShellOutput(val text: String, val cursor: Long)
 
@@ -326,6 +335,13 @@ interface ChatRepository {
      * Call repeatedly to fill in older messages.
      */
     suspend fun olderMessages(sessionId: String): Result<List<Message>?> = Result.success(null)
+
+    /**
+     * One page of the history for "search in chat", read from the server with the caller's own
+     * [cursor] (null: the newest page): nothing is stored, and the transcript's [olderMessages]
+     * continues where it was. [HistoryPage.next] reads the page before it.
+     */
+    suspend fun historyPage(sessionId: String, cursor: String?): Result<HistoryPage> = Result.success(HistoryPage(emptyList(), null))
 
     /**
      * The images attached to one prompt as `data:` URIs, fetched from the server, one entry per
@@ -644,6 +660,8 @@ data class AppSettings(
     val headerOpens: ChangesScope = ChangesScope.Folder,
     /** Session rows show what runs in the background (subagents, commands); refreshed while the list is visible. */
     val showRunningWorkInList: Boolean = true,
+    /** Cards of the most recently active projects next to the project filter, filtering with one tap. */
+    val projectCards: Boolean = true,
     /** Stopping a running shell or subagent asks first. */
     val confirmStopCommand: Boolean = true,
     /** How the session list marks and groups unread sessions. */

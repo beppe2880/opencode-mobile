@@ -17,6 +17,7 @@ import io.github.beppe2880.opencodemobile.core.domain.RecentModelRepository
 import io.github.beppe2880.opencodemobile.core.domain.RunningWorkLoader
 import io.github.beppe2880.opencodemobile.core.domain.ServerEvent
 import io.github.beppe2880.opencodemobile.core.domain.ServerPaths
+import io.github.beppe2880.opencodemobile.core.domain.ServerProfile
 import io.github.beppe2880.opencodemobile.core.domain.ServerRepository
 import io.github.beppe2880.opencodemobile.core.domain.Session
 import io.github.beppe2880.opencodemobile.core.domain.SessionRepository
@@ -38,16 +39,22 @@ import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_bu
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_mark_all_read_failed
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_mark_unread_local
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_share_discarded
+import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_switch_server_failed
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -58,7 +65,7 @@ class SessionsViewModel(
     private val sessions: SessionRepository,
     private val catalog: CatalogRepository,
     private val events: EventRepository,
-    servers: ServerRepository,
+    private val servers: ServerRepository,
     private val chat: ChatRepository,
     private val settings: SettingsRepository,
     private val recents: RecentModelRepository,
@@ -93,10 +100,20 @@ class SessionsViewModel(
     private val showRunningWork: Boolean get() = settings.settings.value.showRunningWorkInList
 
     /** The saved server shown; its cached lists are shown before each server answers. */
-    private var serverId: String? = null
+    private val serverId: String? get() = currentState.serverId
+    private val serverSwitch = Mutex()
 
     /** The next load first shows the stored list of the server and filter. */
     private var showCachedFirst = false
+
+    /**
+     * The last list of every project read from the server, with the statuses it was read for: a
+     * project filter shows its sessions from it at once, before the server answers.
+     */
+    private var allSessions: Pair<Set<SessionStatus>, List<Session>>? = null
+
+    /** The next unfiltered list from the server orders the project cards again. */
+    private var reorderProjects = true
 
     /** Directory filter last chosen on each server while this screen lives. */
     private val filters = mutableMapOf<String, String?>()
@@ -110,13 +127,21 @@ class SessionsViewModel(
     init {
         viewModelScope.launch { mutes.muted.collect { ids -> updateState { it.copy(muted = ids) } } }
         viewModelScope.launch {
-            servers.activeServer.collect { server -> updateState { it.copy(serverName = server?.name.orEmpty(), serverRoute = server?.route) } }
+            servers.activeServer.collectLatest { server ->
+                if (server?.id != serverId) {
+                    onServerChanged(server)
+                } else {
+                    updateState { it.copy(serverName = server?.name.orEmpty(), serverRoute = server?.route) }
+                }
+                if (server != null) {
+                    events.connectionFor(server.id).collect { connection -> updateState { it.copy(connection = connection) } }
+                }
+            }
         }
         viewModelScope.launch {
-            servers.activeServer.map { it?.id }.distinctUntilChanged().collect(::onServerChanged)
-        }
-        viewModelScope.launch {
-            events.connection.collect { connection -> updateState { it.copy(connection = connection) } }
+            servers.servers.map { profiles -> profiles.map { SavedServer(it.id, it.name) } }.distinctUntilChanged().collect { saved ->
+                updateState { it.copy(savedServers = saved) }
+            }
         }
         viewModelScope.launch { events.events.collect(::onServerEvent) }
         viewModelScope.launch { shares.pending.collect(::onShare) }
@@ -132,6 +157,11 @@ class SessionsViewModel(
             settings.settings.map { it.showRunningWorkInList }.distinctUntilChanged().collect { enabled ->
                 updateState { it.copy(showRunningWork = enabled, work = if (enabled) it.work else emptyMap()) }
                 restartRunningPoll()
+            }
+        }
+        viewModelScope.launch {
+            settings.settings.map { it.projectCards }.distinctUntilChanged().collect { enabled ->
+                updateState { it.copy(showProjectCards = enabled) }
             }
         }
         viewModelScope.launch {
@@ -161,22 +191,33 @@ class SessionsViewModel(
         when (event) {
             is SessionsEvent.Visible -> {
                 workVisible = event.visible
+                if (event.visible) reorderProjectCards()
                 restartRunningPoll()
                 requestWaitingRefresh()
             }
             SessionsEvent.Refresh -> {
+                reorderProjects = true
                 load(initial = currentState.groups.isEmpty(), pull = currentState.groups.isNotEmpty())
                 loadProjects()
             }
+            is SessionsEvent.SwitchServer -> switchServer(event)
             is SessionsEvent.QueryChanged -> {
                 updateState { it.copy(query = event.query, selection = emptySet(), bulkDeleteCount = null) }
                 scheduleReload(SEARCH_DEBOUNCE_MS)
             }
             is SessionsEvent.FilterChanged -> {
-                updateState { it.copy(directoryFilter = event.directory, selection = emptySet(), bulkDeleteCount = null) }
+                if (currentState.projectPicker?.browser != null) browseJob?.cancel()
+                updateState { it.copy(directoryFilter = event.directory, projectPicker = null, selection = emptySet(), bulkDeleteCount = null) }
                 showCachedFirst = true
                 load(initial = false)
             }
+            SessionsEvent.OpenProjectPicker -> updateState { it.copy(projectPicker = ProjectPickerState()) }
+            SessionsEvent.DismissProjectPicker -> {
+                if (currentState.projectPicker?.browser != null) browseJob?.cancel()
+                updateState { it.copy(projectPicker = null) }
+            }
+            is SessionsEvent.ProjectPickerQuery -> updatePicker { it.copy(query = event.query) }
+            SessionsEvent.ChooseFilterFolder -> chooseFilterFolder()
             SessionsEvent.OpenFilters -> updateState { it.copy(filterSheetOpen = true) }
             SessionsEvent.DismissFilters -> updateState { it.copy(filterSheetOpen = false) }
             is SessionsEvent.ToggleStatus -> toggleStatus(event.status)
@@ -248,9 +289,9 @@ class SessionsViewModel(
             is SessionsEvent.BrowseTo -> loadFolders(event.path)
             SessionsEvent.CloseFolderBrowser -> {
                 browseJob?.cancel()
-                updateNew { it.copy(browser = null) }
+                updateBrowser { null }
             }
-            SessionsEvent.PickBrowsedFolder -> pickFolder(currentState.newSession?.browser?.path)
+            SessionsEvent.PickBrowsedFolder -> pickFolder(browser()?.path)
             is SessionsEvent.PickFolder -> pickFolder(event.path)
             is SessionsEvent.NewSessionAgent -> updateNew { withDefaultModel(it.copy(agent = event.agent)) }
             is SessionsEvent.NewSessionModelPicker -> updateNew { it.copy(pickingModel = event.open) }
@@ -259,13 +300,34 @@ class SessionsViewModel(
         }
     }
 
+    private fun switchServer(request: SessionsEvent.SwitchServer) {
+        viewModelScope.launch {
+            serverSwitch.withLock {
+                val changed = try {
+                    if (servers.activeServer.value?.id == request.fromServerId && request.targetServerId != request.fromServerId) {
+                        servers.activate(request.targetServerId)
+                        servers.activeServer.value?.id == request.targetServerId
+                    } else {
+                        false
+                    }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    sendEffect(SessionsEffect.ShowMessage(UiText.Resource(Res.string.sessions_switch_server_failed)))
+                    false
+                }
+                if (!changed) updateState { it.copy(failedServerSwitches = it.failedServerSwitches + 1) }
+            }
+        }
+    }
+
     /**
      * Shows the new server's stored lists at once instead of the previous server's, then
      * refreshes them from the network. An unreachable server keeps showing what was stored.
      */
-    private fun onServerChanged(id: String?) {
+    private fun onServerChanged(server: ServerProfile?) {
+        val id = server?.id
         serverId?.let { filters[it] = currentState.directoryFilter }
-        serverId = id
         loadJob?.cancel()
         projectsJob?.cancel()
         debounceJob?.cancel()
@@ -275,16 +337,25 @@ class SessionsViewModel(
         waitingJob?.cancel()
         sessionList = emptyList()
         listedForPin = emptySet()
+        allSessions = null
         pinnedIds = pins.pinned()
+        reorderProjects = true
         updateState {
             it.copy(
+                serverId = id,
+                serverName = server?.name.orEmpty(),
+                serverRoute = server?.route,
+                connection = if (id == null) ConnectionState.Disconnected else ConnectionState.Connecting,
                 pinned = pinnedIds,
                 query = "",
                 projects = emptyList(),
+                projectActivity = emptyMap(),
+                sessionDirectories = emptyMap(),
                 hiddenDirectories = id?.let(folderPreferences::hiddenDirectories).orEmpty(),
                 directoryFilter = id?.let(filters::get),
                 filters = SessionFilters(),
                 filterSheetOpen = false,
+                projectPicker = null,
                 groups = emptyList(),
                 running = emptySet(),
                 work = emptyMap(),
@@ -401,7 +472,7 @@ class SessionsViewModel(
             requestRunningRefresh()
         }
         when (event) {
-            ServerEvent.Connected -> load(initial = false)
+            ServerEvent.Connected -> load(initial = currentState.loading)
             is ServerEvent.ExecutionStarted -> {
                 updateState { it.copy(running = it.running + event.sessionId) }
                 requestWaitingRefresh()
@@ -516,7 +587,9 @@ class SessionsViewModel(
             }.awaitAll()
         }
         if (serverId != server) return
-        val next = waiting.mapNotNull { (id, w) -> w?.let { id to it } }.toMap()
+        // Running sessions a project filter leaves out keep what they waited for: their project cards show it.
+        val unlisted = currentState.waiting.filterKeys { it !in listed && it in currentState.running }
+        val next = unlisted + waiting.mapNotNull { (id, w) -> w?.let { id to it } }.toMap()
         updateState {
             // A session that starts or stops waiting enters or leaves the unread group.
             it.copy(waiting = next, groups = group(sessionList, it.filters, next.keys, it.manualUnread))
@@ -550,16 +623,23 @@ class SessionsViewModel(
             val filters = state.filters
             val search = state.query.trim().ifEmpty { null }
             if (showCachedFirst) {
-                if (search == null) showCached(state.directoryFilter) else showCachedFirst = false
+                if (search == null) showCached(state.directoryFilter)
+                // A reconnect can replace this load mid-read; let the replacement try the cache again.
+                ensureActive()
+                showCachedFirst = false
             }
             val result = listSessions(filters, search, state.directoryFilter)
             val active = sessions.active().getOrNull()
+            // A newer filter or search cancels this load; never show its answer under the newer one.
+            ensureActive()
             result.fold(
                 onSuccess = { listed ->
                     val beyond = pinnedBeyond(listed, search, state.directoryFilter, filters)
                     listedForPin = beyond.mapTo(HashSet()) { it.id }
                     val list = listed + beyond
+                    if (search == null && state.directoryFilter == null) allSessions = filters.effectiveStatuses to list
                     sessionList = list
+                    noteListed(list, unfiltered = search == null && isUnfiltered(state.directoryFilter, filters), final = true)
                     val groups = group(list, filters)
                     val visible = groups.flatMapTo(HashSet()) { group -> group.sessions.map { it.id } }
                     updateState {
@@ -595,15 +675,83 @@ class SessionsViewModel(
         if (recent.isNotEmpty()) viewModelScope.launch { chat.prefetch(recent, PREFETCH_MESSAGES) }
     }
 
-    /** Replaces the list with the stored one of the current server, when there is one. */
+    /**
+     * Shows the sessions of [directory] (every project when null) known without the network, while the
+     * server is asked: at once those of the last list of every project held in memory, then together
+     * with the stored list of [directory]; without either, the stored list of every project narrowed
+     * to [directory]. With nothing known the list shows it is loading instead of another project's sessions.
+     */
     private suspend fun showCached(directory: String?) {
         val id = serverId ?: return
-        val cached = sessions.cachedList(id, directory)
-        showCachedFirst = false
-        if (cached == null) return
-        sessionList = cached
-        updateState { it.copy(groups = group(cached, currentState.filters), loading = false, error = null) }
+        val statuses = currentState.filters.effectiveStatuses
+        val inMemory = allSessions?.takeIf { (loadedWith, _) -> loadedWith == statuses }?.second?.inDirectory(directory)
+        // An empty narrowing of a single page proves nothing: the project's sessions may be older.
+        val local = inMemory?.takeIf { it.isNotEmpty() || directory == null }
+        if (local != null) showKnown(local, directory)
+        val stored = sessions.cachedList(id, directory)
+        val known = when {
+            stored != null -> mergeSessions(stored, local.orEmpty())
+            local != null -> return
+            directory != null -> sessions.cachedList(id, null)?.inDirectory(directory)?.takeIf { it.isNotEmpty() }
+            else -> null
+        }
+        currentCoroutineContext().ensureActive()
+        when {
+            known == null -> showLoading()
+            known != sessionList -> showKnown(known, directory)
+        }
+    }
+
+    /** Both lists, each session once in its latest version, most recently updated first. */
+    private fun mergeSessions(first: List<Session>, second: List<Session>): List<Session> =
+        if (second.isEmpty()) {
+            first
+        } else {
+            (first + second).groupBy { it.id }.values.map { versions -> versions.maxBy { it.updatedAt } }.sortedByDescending { it.updatedAt }
+        }
+
+    private fun showKnown(list: List<Session>, directory: String?) {
+        sessionList = list
+        noteListed(list, unfiltered = isUnfiltered(directory, currentState.filters), final = false)
+        updateState { it.copy(groups = group(list, currentState.filters), loading = false, error = null) }
         fillNewSessionDirectory()
+    }
+
+    /** Nothing known about the list asked for: the skeleton, not the sessions of the previous filter. */
+    private fun showLoading() {
+        sessionList = emptyList()
+        updateState { it.copy(groups = emptyList(), loading = true, error = null) }
+    }
+
+    /** The sessions of [directory] as the server's filter lists them; all of them when null. */
+    private fun List<Session>.inDirectory(directory: String?): List<Session> =
+        if (directory == null) this else directoryKey(directory).let { key -> filter { directoryKey(it.directory) == key } }
+
+    /** Lists every project's active sessions (a date or outcome narrowing them still shows recent ones). */
+    private fun isUnfiltered(directory: String?, filters: SessionFilters): Boolean =
+        directory == null && SessionStatus.Active in filters.effectiveStatuses
+
+    /**
+     * Remembers the directory of every listed session (for the dots of the project cards) and, when
+     * asked to and [unfiltered], orders the cards by its activity. A [final] (network) list ends the ask.
+     */
+    private fun noteListed(list: List<Session>, unfiltered: Boolean, final: Boolean) {
+        val reorder = reorderProjects && unfiltered
+        if (reorder && final) reorderProjects = false
+        updateState { state ->
+            state.copy(
+                sessionDirectories = state.sessionDirectories + list.associate { it.id to directoryKey(it.directory) },
+                projectActivity = if (reorder) projectActivity(list) else state.projectActivity,
+            )
+        }
+    }
+
+    /** Orders the project cards by the list shown, when it is unfiltered: the user is not touching them yet. */
+    private fun reorderProjectCards() {
+        val state = currentState
+        if (state.query.isBlank() && isUnfiltered(state.directoryFilter, state.filters) && sessionList.isNotEmpty()) {
+            updateState { it.copy(projectActivity = projectActivity(sessionList)) }
+        }
     }
 
     private fun loadProjects(cachedFirst: Boolean = false) {
@@ -1047,12 +1195,35 @@ class SessionsViewModel(
         return ServerPaths.parent(near) ?: ServerPaths.normalize(near)
     }
 
+    /** Opens the folder browser of the Projects picker near the filtered folder or the latest project. */
+    private fun chooseFilterFolder() {
+        if (currentState.projectPicker == null) return
+        val start = browseStart(currentState.directoryFilter.orEmpty(), currentState)
+        val recent = serverId?.let(folderPreferences::recentFolders).orEmpty()
+        updatePicker { it.copy(browser = FolderBrowserState(path = start.orEmpty(), recent = recent)) }
+        loadFolders(start)
+    }
+
+    /** The open folder browser: the New session sheet's, else the Projects picker's. */
+    private fun browser(): FolderBrowserState? = currentState.newSession?.browser ?: currentState.projectPicker?.browser
+
+    /** Updates the open folder browser, see [browser]. */
+    private fun updateBrowser(transform: (FolderBrowserState) -> FolderBrowserState?) = updateState { state ->
+        val new = state.newSession
+        val picker = state.projectPicker
+        when {
+            new?.browser != null -> state.copy(newSession = new.copy(browser = transform(new.browser)))
+            picker?.browser != null -> state.copy(projectPicker = picker.copy(browser = transform(picker.browser)))
+            else -> state
+        }
+    }
+
     /** Until the start folder is listed, loads fall back to the server's folder and set the start. */
     private fun loadFolders(path: String?) {
-        val browser = currentState.newSession?.browser ?: return
+        val browser = browser() ?: return
         val starting = browser.start == null
         browseJob?.cancel()
-        updateNew { it.copy(browser = it.browser?.copy(loading = true, error = null)) }
+        updateBrowser { it.copy(loading = true, error = null) }
         browseJob = viewModelScope.launch {
             var result = catalog.listFolders(path)
             ensureActive()
@@ -1060,35 +1231,40 @@ class SessionsViewModel(
             ensureActive()
             result.fold(
                 onSuccess = { listing ->
-                    updateNew {
-                        it.copy(
-                            browser = it.browser?.let { current ->
-                                current.copy(
-                                    path = listing.path,
-                                    parent = listing.parent,
-                                    folders = listing.folders,
-                                    loading = false,
-                                    error = null,
-                                    start = current.start ?: listing.path,
-                                )
-                            },
+                    updateBrowser { current ->
+                        current.copy(
+                            path = listing.path,
+                            parent = listing.parent,
+                            folders = listing.folders,
+                            loading = false,
+                            error = null,
+                            start = current.start ?: listing.path,
                         )
                     }
                 },
                 onFailure = { error ->
-                    updateNew { it.copy(browser = it.browser?.copy(loading = false, error = error.toUiText())) }
+                    updateBrowser { it.copy(loading = false, error = error.toUiText()) }
                 },
             )
         }
     }
 
-    /** Picks [path] for the new session, the browsed folder or a recent one, without browsing to it. */
+    /**
+     * Picks [path], the browsed folder or a recent one, without browsing to it: for the new session,
+     * or as the filter of the Projects picker (the project's own directory when the folder has one).
+     */
     private fun pickFolder(path: String?) {
-        if (currentState.newSession?.browser == null) return
+        val forNewSession = currentState.newSession?.browser != null
+        if (!forNewSession && currentState.projectPicker?.browser == null) return
         if (path.isNullOrBlank()) return
         serverId?.let { folderPreferences.folderPicked(it, path) }
         browseJob?.cancel()
-        updateNew { it.copy(directory = path, customDirectory = true, error = null, browser = null) }
+        if (forNewSession) {
+            updateNew { it.copy(directory = path, customDirectory = true, error = null, browser = null) }
+        } else {
+            val project = currentState.projects.firstOrNull { directoryKey(it.directory) == directoryKey(path) }
+            onEvent(SessionsEvent.FilterChanged(project?.directory ?: path))
+        }
     }
 
     /**
@@ -1163,6 +1339,9 @@ class SessionsViewModel(
 
     private fun updateNew(transform: (NewSessionState) -> NewSessionState) =
         updateState { state -> state.newSession?.let { state.copy(newSession = transform(it)) } ?: state }
+
+    private fun updatePicker(transform: (ProjectPickerState) -> ProjectPickerState) =
+        updateState { state -> state.projectPicker?.let { state.copy(projectPicker = transform(it)) } ?: state }
 
     private companion object {
         const val SEARCH_DEBOUNCE_MS = 300L

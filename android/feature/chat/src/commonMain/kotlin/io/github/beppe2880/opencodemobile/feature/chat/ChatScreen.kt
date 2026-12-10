@@ -165,26 +165,35 @@ internal fun ChatScreen(
         if (selectingImages) focusManager.clearFocus()
     }
     OcBackHandler(enabled = selectingImages) { onEvent(ChatEvent.ExitImageSelection) }
+    // Back closes the search before it leaves the chat.
+    OcBackHandler(enabled = state.search != null && !selectingImages) { onEvent(ChatEvent.CloseSearch) }
     Scaffold(
         modifier = modifier,
         containerColor = c.bgBase,
         contentWindowInsets = WindowInsets(0),
         topBar = {
             Column {
-                if (selectingImages) ImageSelectionTopBar(state, onEvent) else ChatTopBar(
-                    state,
-                    showBack,
-                    onBack = { onEvent(ChatEvent.Back) },
-                    onContext = { contextOpen = true },
-                    onChanges = { onEvent(ChatEvent.OpenChanges) },
-                    onOpenWorktrees = onOpenWorktrees,
-                    onTerminal = { onEvent(ChatEvent.OpenTerminal) },
-                    onMcps = { onEvent(ChatEvent.OpenMcps) },
-                    onProviders = { onEvent(ChatEvent.OpenProviders) },
-                    onPin = { onEvent(ChatEvent.SetPinned(it)) },
-                    onMenuEvent = onEvent,
-                    bottomAreaTop = { bottomAreaTop },
-                )
+                val search = state.search
+                if (selectingImages) {
+                    ImageSelectionTopBar(state, onEvent)
+                } else if (search != null) {
+                    ChatSearchBar(search, onEvent)
+                } else {
+                    ChatTopBar(
+                        state,
+                        showBack,
+                        onBack = { onEvent(ChatEvent.Back) },
+                        onContext = { contextOpen = true },
+                        onChanges = { onEvent(ChatEvent.OpenChanges) },
+                        onOpenWorktrees = onOpenWorktrees,
+                        onTerminal = { onEvent(ChatEvent.OpenTerminal) },
+                        onMcps = { onEvent(ChatEvent.OpenMcps) },
+                        onProviders = { onEvent(ChatEvent.OpenProviders) },
+                        onPin = { onEvent(ChatEvent.SetPinned(it)) },
+                        onMenuEvent = onEvent,
+                        bottomAreaTop = { bottomAreaTop },
+                    )
+                }
                 if (state.showsRunningLine) {
                     RunningLine(state.work, state.headerStyle, state.unassignedCommands.size) {
                         focus.clearFocus()
@@ -278,6 +287,7 @@ internal fun ChatScreen(
     }
     state.changes?.let { ChangesSheet(state, it, onEvent) }
     state.mcps?.let { McpSheet(state.directory, it, onEvent) }
+    state.search?.let { search -> search.list?.let { ChatSearchListSheet(search, it, onEvent) } }
     if (state.btwOpen) state.btw?.let { BtwPanel(it, onEvent, onCopy) }
     if (state.workOpen) RunningListSheet(state, onEvent)
     state.runningPanel?.let { panel ->

@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_l_update_download_title">Aggiornamenti nell'app</string>
+    <string name="tips_l_update_download_body">Su Android, Scarica e installa scarica la nuova versione nell'app, la verifica con la release e apre il programma di installazione di Android. Più tardi conserva il download: installalo dal banner o da Impostazioni → Aggiornamenti.</string>
+    <string name="tips_l_update_download_demo">Scarica e installa riempie il cerchio mentre l'aggiornamento si scarica; una volta verificato, Installa apre il programma di installazione di Android.</string>
+</resources>

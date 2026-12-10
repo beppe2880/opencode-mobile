@@ -56,8 +56,18 @@ sealed interface ChatItem {
         val durationMs: Long get() = thoughts.sumOf { it.durationMs ?: 0L }
     }
 
-    /** [media]: the files the tools returned, in order, shown under the group even when folded. */
-    data class Tools(override val key: String, val tools: List<Part.Tool>, val media: List<ToolMedia> = emptyList()) : ChatItem {
+    /**
+     * [media]: the files the tools returned, in order, shown under the group even when folded.
+     * [owners]: the id of the message of each tool, in the same order (a group spans steps).
+     */
+    data class Tools(
+        override val key: String,
+        val tools: List<Part.Tool>,
+        val media: List<ToolMedia> = emptyList(),
+        val owners: List<String> = emptyList(),
+    ) : ChatItem {
+        /** The id of the message the tool at [position] belongs to; empty when unknown. */
+        fun owner(position: Int): String = owners.getOrElse(position) { "" }
         val running: Boolean get() = tools.any { it.status == ToolStatus.Running || it.status == ToolStatus.Streaming }
         val failed: Int get() = tools.count { it.status == ToolStatus.Error }
     }
@@ -188,6 +198,7 @@ object ChatItemsBuilder {
         val out = ArrayList<ChatItem>(messages.size * 2)
         var tools = ArrayList<Part.Tool>()
         var media = ArrayList<ToolMedia>()
+        var owners = ArrayList<String>()
         // Call ids are only unique per message (some providers restart at call_0 every step).
         var toolsKey = ""
         var turn = ArrayList<Message.Assistant>()
@@ -204,9 +215,10 @@ object ChatItemsBuilder {
 
         fun flushTools() {
             if (tools.isNotEmpty()) {
-                addTurnItem(ChatItem.Tools(toolsKey, tools, media))
+                addTurnItem(ChatItem.Tools(toolsKey, tools, media, owners))
                 tools = ArrayList()
                 media = ArrayList()
+                owners = ArrayList()
             }
         }
 
@@ -273,6 +285,7 @@ object ChatItemsBuilder {
                             is Part.Tool -> {
                                 if (tools.isEmpty()) toolsKey = "tools-${message.id}/${part.callId}"
                                 tools += part
+                                owners += message.id
                                 part.files.forEachIndexed { i, file -> media += ToolMedia(message.id, part.callId, i, file) }
                             }
                             is Part.Text -> if (part.text.isNotBlank() || part.streaming) {

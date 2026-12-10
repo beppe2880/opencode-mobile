@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.23.0](https://github.com/beppe2880/opencode-mobile/compare/v0.22.0...v0.23.0) (2026-12-07)
+
+
+### Features
+
+* **chat:** Manage worktrees from the chat header ([#325](https://github.com/beppe2880/opencode-mobile/issues/325)) ([ff42de6](https://github.com/beppe2880/opencode-mobile/commit/ff42de6510cd50a412e5cee138d6507ebbf81068))
+* **sessions:** Filter the session list with project cards ([#338](https://github.com/beppe2880/opencode-mobile/issues/338)) ([956b425](https://github.com/beppe2880/opencode-mobile/commit/956b42539b74479de0e7c1ef578f253dcd34bf64))
+* **sessions:** Open server management from the server name ([#307](https://github.com/beppe2880/opencode-mobile/issues/307)) ([88049cf](https://github.com/beppe2880/opencode-mobile/commit/88049cfbb739d3c179286f055d7e4229f729118a))
+* **sessions:** Projects picker with search and Choose folder ([#340](https://github.com/beppe2880/opencode-mobile/issues/340)) ([59ed2cc](https://github.com/beppe2880/opencode-mobile/commit/59ed2cc8c9b98dc3a8bc771ffe08968f8bf242b9))
+
+
+### Bug fixes
+
+* **chat:** Allow collapsing live tool groups ([#308](https://github.com/beppe2880/opencode-mobile/issues/308)) ([b6b1168](https://github.com/beppe2880/opencode-mobile/commit/b6b11689b34b90f4e7c82e03310c9d5fb710cd43))
+* **chat:** List the agent's edits as changes outside a Git repository ([#333](https://github.com/beppe2880/opencode-mobile/issues/333)) ([667fd84](https://github.com/beppe2880/opencode-mobile/commit/667fd84bca8487511109739dd764a7a2072f7135))
+* **settings:** Show the server shortcut tip with 0.23.0 ([#334](https://github.com/beppe2880/opencode-mobile/issues/334)) ([cc355b2](https://github.com/beppe2880/opencode-mobile/commit/cc355b2d1faa782364ca4ab2a33d9bdf4e31e0ad))
+
 ## [0.22.0](https://github.com/beppe2880/opencode-mobile/compare/v0.21.0...v0.22.0) (2026-12-03)
 
 

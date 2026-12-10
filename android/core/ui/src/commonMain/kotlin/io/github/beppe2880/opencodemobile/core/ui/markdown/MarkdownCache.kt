@@ -7,8 +7,11 @@ import com.mikepenz.markdown.model.State
 import org.intellij.markdown.flavours.gfm.GFMFlavourDescriptor
 import org.intellij.markdown.parser.MarkdownParser
 
-/** The parse of a message whose formulas were replaced by placeholders, and those [formulas]. */
-internal class ParsedMarkdown(val state: State, val formulas: List<MathFormula>)
+/**
+ * The parse of a message whose formulas were replaced by placeholders, and those [formulas];
+ * [text] is the parsed text, the one node offsets point into.
+ */
+internal class ParsedMarkdown(val state: State, val formulas: List<MathFormula>, val text: String)
 
 /**
  * Parses markdown once per (id, content) pair. Held above the transcript list so
@@ -34,7 +37,7 @@ class MarkdownCache {
         } catch (error: Throwable) {
             State.Error(error, ReferenceLinkHandlerImpl())
         }
-        val parsed = ParsedMarkdown(state, math.formulas)
+        val parsed = ParsedMarkdown(state, math.formulas, math.text)
         cache[id] = Entry(content, parsed)
         if (cache.size > MAX_ENTRIES) cache.remove(cache.keys.first())
         return parsed

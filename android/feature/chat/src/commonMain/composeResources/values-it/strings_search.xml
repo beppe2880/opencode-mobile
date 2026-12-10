@@ -1,0 +1,20 @@
+<resources>
+    <string name="chat_search">Cerca nella chat</string>
+    <string name="chat_search_hint">Cerca in questa chat</string>
+    <string name="chat_search_close">Chiudi ricerca</string>
+    <string name="chat_search_older">Risultato precedente</string>
+    <string name="chat_search_newer">Risultato successivo</string>
+    <string name="chat_search_none">Nessun risultato</string>
+    <string name="chat_search_position">Risultato %1$s di %2$s</string>
+    <string name="chat_search_loading">Ricerca nei messaggi precedenti…</string>
+    <string name="chat_search_min_chars">Digita almeno 2 caratteri</string>
+    <string name="chat_search_list">Tutti i risultati</string>
+    <string name="chat_search_list_open">Mostra tutti i risultati</string>
+    <string name="chat_search_list_capped">I %1$s risultati più recenti</string>
+    <string name="chat_search_list_yesterday">Ieri %1$s</string>
+    <string name="chat_search_kind_you">Tu</string>
+    <string name="chat_search_kind_assistant">Assistente</string>
+    <string name="chat_search_kind_error">Errore</string>
+    <string name="chat_search_kind_notice">Avviso</string>
+    <string name="chat_search_kind_shell">Shell</string>
+</resources>

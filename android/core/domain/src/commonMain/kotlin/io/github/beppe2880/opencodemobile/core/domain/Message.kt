@@ -1,8 +1,9 @@
 package io.github.beppe2880.opencodemobile.core.domain
 
 /**
- * An image attached to a prompt. [dataUri] is null when the local cache dropped the payload
- * (it is too large to store); [ChatRepository.messageImages] fetches it again.
+ * An image attached to a prompt. [dataUri] is a `data:` URI, or a [CachedMedia] URI when the
+ * payload is a file of the media cache; null when it is not available locally (dropped from the
+ * cache); [ChatRepository.messageImages] fetches it again.
  */
 data class ImageAttachment(val name: String?, val mime: String, val dataUri: String?)
 
@@ -139,8 +140,10 @@ enum class ToolStatus { Streaming, Running, Completed, Error }
 /**
  * A file a tool returned with its result. The `read` tool returns images and PDFs inline as a
  * base64 `data:` URI, with the path it was asked for as [name]; other tools may return `file://`
- * URIs, absolute paths or http(s) URLs. Stored transcripts keep a `data:` URI without its payload
- * (`data:image/png;base64,`, see `MessageCodec`); [ChatRepository.toolFileData] fetches it again.
+ * URIs, absolute paths or http(s) URLs. Inline content loaded from the server is moved to the
+ * media cache and referenced by a [CachedMedia] URI. Without it (dropped from the cache) the URI
+ * is a `data:` URI without its payload (`data:image/png;base64,`, see `MessageCodec`);
+ * [ChatRepository.toolFileData] fetches it again.
  */
 data class ToolFile(val uri: String, val mime: String, val name: String?) {
 
@@ -148,6 +151,9 @@ data class ToolFile(val uri: String, val mime: String, val name: String?) {
     val baseMime: String get() = mime.substringBefore(';').trim().lowercase()
 
     val isDataUri: Boolean get() = uri.startsWith("data:", ignoreCase = true)
+
+    /** Content kept as a file of the media cache. */
+    val isCached: Boolean get() = CachedMedia.isCached(uri)
 
     /** A `data:` URI that still carries its content (stored copies have it removed). */
     val hasInlinePayload: Boolean get() = isDataUri && uri.indexOf(',').let { it >= 0 && it < uri.length - 1 }
@@ -163,13 +169,14 @@ data class ToolFile(val uri: String, val mime: String, val name: String?) {
         get() = when {
             uri.startsWith("file://", ignoreCase = true) -> fileUriPath(uri)
             uri.startsWith("/") -> uri
-            isDataUri -> name?.takeIf { it.isNotBlank() && !it.contains("://") }
+            isDataUri || isCached -> name?.takeIf { it.isNotBlank() && !it.contains("://") }
             else -> null
         }
 
-    /** Size of the inline content in bytes, computed from the base64 length; null when unknown. */
+    /** Size of the inline or cached content in bytes, computed from the base64 length; null when unknown. */
     val inlineBytes: Long?
         get() {
+            if (isCached) return CachedMedia.size(uri)
             if (!hasInlinePayload) return null
             val start = uri.indexOf(',') + 1
             if (!uri.substring(5, start - 1).endsWith(";base64", ignoreCase = true)) return (uri.length - start).toLong()

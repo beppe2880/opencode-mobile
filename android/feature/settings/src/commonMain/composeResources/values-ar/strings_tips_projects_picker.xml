@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_l_projects_picker_title">منتقي المشاريع</string>
+    <string name="tips_l_projects_picker_body">اضغط على مرشح المشاريع لفتح «المشاريع»: ابحث بالاسم أو المسار، أو اختر مجلدًا على الخادم عبر «اختيار مجلد»، أو عُد إلى «كل المشاريع». يظهر المشروع المحدد أولًا.</string>
+    <string name="tips_l_projects_picker_demo">يفتح المرشح «المشاريع» والمشروع المحدد shop في الأعلى؛ كتابة dot تعثر على dotfiles والضغط عليه يعرض جلساته.</string>
+</resources>

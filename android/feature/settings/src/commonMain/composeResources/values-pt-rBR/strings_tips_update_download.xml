@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_l_update_download_title">Atualizações dentro do app</string>
+    <string name="tips_l_update_download_body">No Android, Baixar e instalar baixa a nova versão dentro do app, confere com a release e abre o instalador do Android. Depois mantém o download: instale pelo banner ou em Configurações → Atualizações.</string>
+    <string name="tips_l_update_download_demo">Baixar e instalar enche o círculo enquanto a atualização é baixada; depois da conferência, Instalar abre o instalador do Android.</string>
+</resources>

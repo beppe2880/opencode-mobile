@@ -1,9 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="sessions_previous_server">이전 서버</string>
+    <string name="sessions_next_server">다음 서버</string>
+    <string name="sessions_server_position">서버 %1$s / %2$s</string>
+    <string name="sessions_switch_server_failed">서버를 전환할 수 없습니다.</string>
     <string name="sessions_title_fallback">세션</string>
     <string name="sessions_search">세션 검색</string>
     <string name="sessions_search_close">검색 닫기</string>
     <string name="sessions_all_projects">모든 프로젝트</string>
+    <string name="sessions_projects_title">프로젝트</string>
     <string name="sessions_settings">설정</string>
     <string name="sessions_new">새 세션</string>
     <string name="sessions_today">오늘</string>

@@ -1,6 +1,7 @@
 package io.github.beppe2880.opencodemobile.core.data
 
 import io.github.beppe2880.opencodemobile.core.data.cache.InMemoryMessageCache
+import io.github.beppe2880.opencodemobile.core.data.cache.testMediaCache
 import io.github.beppe2880.opencodemobile.core.data.chat.RemoteChatRepository
 import io.github.beppe2880.opencodemobile.core.data.server.StoredServers
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
@@ -24,7 +25,7 @@ class SideQuestionRepositoryTest {
     @Before
     fun setUp() {
         server.start()
-        chat = RemoteChatRepository(TestGraph.activeOn(server).clients, cache)
+        chat = RemoteChatRepository(TestGraph.activeOn(server).clients, cache, testMediaCache())
     }
 
     @After
@@ -63,7 +64,7 @@ class SideQuestionRepositoryTest {
                     StoredServers(listOf(profile("s1", server.baseUrl()), profile("s2", other.baseUrl())), activeId = "s2"),
                 ),
             )
-            val repository = RemoteChatRepository(graph.clients, cache)
+            val repository = RemoteChatRepository(graph.clients, cache, testMediaCache())
             server.enqueue(MockResponse().setBody(generated("Original server")))
             assertEquals("Original server", repository.generate("ses_test", "Question", serverId = "s1").getOrThrow())
             assertEquals(1, server.requestCount)

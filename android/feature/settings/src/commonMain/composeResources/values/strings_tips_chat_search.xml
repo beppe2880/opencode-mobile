@@ -1,0 +1,15 @@
+<resources>
+    <string name="tips_m_chat_search_title">Search in chat</string>
+    <string name="tips_m_chat_search_body">Open ⋮ → Search in chat to find a word anywhere in the conversation, older messages included. Matches are highlighted in the theme's colors, and the arrows step from one to the next.</string>
+    <string name="tips_m_chat_search_demo">retry is typed into the search bar: its three matches light up, and the arrows step from the newest to the oldest.</string>
+    <string name="tips_m_chat_search_query">retry</string>
+    <string name="tips_m_chat_search_prompt">Why does the upload call retry three times?</string>
+    <string name="tips_m_chat_search_answer">Each timeout calls retry() until maxAttempts is reached.</string>
+    <string name="tips_m_chat_search_reply">Raise the retry limit to 5 in config.ts.</string>
+    <string name="tips_m_chat_search_list_title">List of search matches</string>
+    <string name="tips_m_chat_search_list_body">Tap the match count in the search bar to see every match in a list: who wrote it, the match in its text, and when. Tap one to jump to it, even in older messages or folded thoughts and tools.</string>
+    <string name="tips_m_chat_search_list_demo">The match count is tapped: a sheet lists the three matches of retry, and tapping the oldest shows it in the chat.</string>
+    <string name="tips_m_chat_search_list_sheet">All matches</string>
+    <string name="tips_m_chat_search_list_you">You</string>
+    <string name="tips_m_chat_search_list_assistant">Assistant</string>
+</resources>

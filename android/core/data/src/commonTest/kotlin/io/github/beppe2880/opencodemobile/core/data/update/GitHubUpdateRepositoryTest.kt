@@ -3,10 +3,14 @@ package io.github.beppe2880.opencodemobile.core.data.update
 import com.russhwolf.settings.MapSettings
 import io.github.beppe2880.opencodemobile.core.data.update.GitHubUpdateRepository.Companion.CHECK_INTERVAL_MS
 import io.github.beppe2880.opencodemobile.core.data.update.GitHubUpdateRepository.Companion.KEY_RELEASES
+import io.github.beppe2880.opencodemobile.core.data.update.GitHubUpdateRepository.Companion.KEY_RETRY_AT
 import io.github.beppe2880.opencodemobile.core.data.update.GitHubUpdateRepository.Companion.KEY_URL
 import io.github.beppe2880.opencodemobile.core.data.update.GitHubUpdateRepository.Companion.KEY_VERSION
+import io.github.beppe2880.opencodemobile.core.data.update.GitHubUpdateRepository.Companion.RATE_LIMIT_FALLBACK_MS
 import io.github.beppe2880.opencodemobile.core.domain.AppRelease
 import io.github.beppe2880.opencodemobile.core.domain.AppUpdate
+import io.github.beppe2880.opencodemobile.core.domain.GitHubRateLimitException
+import io.github.beppe2880.opencodemobile.core.domain.ReleaseApk
 import kotlinx.coroutines.test.runTest
 import kotlinx.io.IOException
 import kotlin.test.Test
@@ -22,9 +26,14 @@ class GitHubUpdateRepositoryTest {
     private var failing = false
     private var fetches = 0
 
+    /** When set, the check is refused by a rate limit that asks to be asked again then. */
+    private var limitedFrom: Long? = null
+    private var limited = false
+
     private fun repository() = GitHubUpdateRepository(
         fetchReleases = {
             fetches++
+            if (limited) throw GitHubRateLimitException(limitedFrom)
             if (failing) throw IOException("offline")
             published
         },
@@ -33,7 +42,7 @@ class GitHubUpdateRepositoryTest {
     )
 
     private fun release(version: String) =
-        AppRelease(version, "https://github.com/beppe2880/opencode-mobile/releases/tag/v$version", "### Features\n\n* Version $version")
+        AppRelease(version, PAGE + "v$version", "### Features\n\n* Version $version")
 
     private fun update(vararg versions: String) = AppUpdate(release(versions.first()), versions.map(::release))
 
@@ -136,16 +145,16 @@ class GitHubUpdateRepositoryTest {
     }
 
     @Test
-    fun theReleaseSavedByTheOlderAppIsKeptUntilTheNextCheck() = runTest {
+    fun theReleaseSavedByTheOlderAppIsUsedOfflineAndReplacedByTheNextCheck() = runTest {
         prefs.putLong(GitHubUpdateRepository.KEY_CHECKED_AT, now)
         prefs.putString(KEY_VERSION, "1.0.0")
         prefs.putString(KEY_URL, "https://github.com/beppe2880/opencode-mobile/releases/tag/v1.0.0")
+        failing = true
 
         val update = repository().availableUpdate("0.9.0")
         assertEquals(AppRelease("1.0.0", "https://github.com/beppe2880/opencode-mobile/releases/tag/v1.0.0"), update?.latest)
-        assertEquals(0, fetches)
 
-        now += CHECK_INTERVAL_MS
+        failing = false
         repository().availableUpdate("0.9.0")
         assertNull(prefs.getStringOrNull(KEY_VERSION))
         assertNull(prefs.getStringOrNull(KEY_URL))
@@ -196,9 +205,124 @@ class GitHubUpdateRepositoryTest {
     }
 
     @Test
+    fun theApkOfEachReleaseIsKeptWithIt() = runTest {
+        val apk = ReleaseApk("${DOWNLOAD}v1.0.0/OpenCode-Mobile-v1.0.0.apk", 8_544_396, "${DOWNLOAD}v1.0.0/SHA256SUMS")
+        published = listOf(release("1.0.0").copy(apk = apk))
+        repository().availableUpdate("0.9.0")
+
+        // A new process within the day reads it back with the releases.
+        assertEquals(apk, repository().availableUpdate("0.9.0")?.latest?.apk)
+        assertEquals(1, fetches)
+    }
+
+    @Test
+    fun releasesSavedByTheOlderAppAreAskedAgainWithinTheDayForTheirApk() = runTest {
+        saveAsTheOlderApp()
+        val apk = ReleaseApk("${DOWNLOAD}v1.0.0/OpenCode-Mobile-v1.0.0.apk", 8_544_396, "${DOWNLOAD}v1.0.0/SHA256SUMS")
+        published = listOf(release("1.0.0").copy(apk = apk))
+
+        // Checked an hour ago by the older app: asked again at once, so the notice can install.
+        assertEquals(apk, repository().availableUpdate("0.9.0")?.latest?.apk)
+        assertEquals(1, fetches)
+        // Then once a day again.
+        assertEquals(apk, repository().availableUpdate("0.9.0")?.latest?.apk)
+        assertEquals(1, fetches)
+    }
+
+    @Test
+    fun releasesSavedByTheOlderAppReadAsWithoutAnApkWhileOffline() = runTest {
+        saveAsTheOlderApp()
+        failing = true
+
+        val update = repository().availableUpdate("0.9.0")
+        assertEquals(AppRelease("1.0.0", PAGE + "v1.0.0", "notes"), update?.latest)
+        assertNull(update?.latest?.apk)
+        assertEquals(1, fetches)
+    }
+
+    @Test
+    fun aReleaseWithoutAnApkIsNotAskedAgainWithinTheDay() = runTest {
+        repository().availableUpdate("0.9.0")
+        assertNull(repository().availableUpdate("0.9.0")?.latest?.apk)
+        assertEquals(1, fetches)
+    }
+
+    /** What the app saved before it kept each release's APK: checked an hour ago, no format. */
+    private fun saveAsTheOlderApp() {
+        prefs.putLong(GitHubUpdateRepository.KEY_CHECKED_AT, now - 60L * 60 * 1000)
+        prefs.putString(
+            KEY_RELEASES,
+            """[{"version":"1.0.0","url":"${PAGE}v1.0.0","notes":"notes","publishedAt":null}]""",
+        )
+    }
+
+    @Test
     fun corruptStoredReleasesCountAsNone() = runTest {
         prefs.putLong(GitHubUpdateRepository.KEY_CHECKED_AT, now)
+        prefs.putInt(GitHubUpdateRepository.KEY_FORMAT, GitHubUpdateRepository.FORMAT)
         prefs.putString(KEY_RELEASES, "{not json")
         assertNull(repository().availableUpdate("0.9.0"))
+    }
+
+    @Test
+    fun aRateLimitedCheckRemembersWhenToAskAgain() = runTest {
+        limited = true
+        limitedFrom = now + 30L * 60 * 1000
+        val repository = repository()
+
+        assertNull(repository.availableUpdate("0.9.0"))
+        assertEquals(1, fetches)
+        assertEquals(limitedFrom, prefs.getLongOrNull(KEY_RETRY_AT))
+
+        // Before that time it asks nothing, and shows what it knows.
+        now += 29L * 60 * 1000
+        assertNull(repository.availableUpdate("0.9.0"))
+        assertEquals(1, fetches)
+    }
+
+    @Test
+    fun checkNowBeforeTheTimeGitHubAsksIsAFailureWithoutARequest() = runTest {
+        limited = true
+        limitedFrom = now + 60_000
+        repository().availableUpdate("0.9.0")
+
+        val result = repository().checkNow("0.9.0")
+        assertTrue(result.isFailure)
+        assertEquals(limitedFrom, (result.exceptionOrNull() as GitHubRateLimitException).retryAtMillis)
+        assertEquals(1, fetches)
+    }
+
+    @Test
+    fun afterTheTimeItAsksAgainAndASuccessForgetsTheLimit() = runTest {
+        limited = true
+        limitedFrom = now + 60_000
+        repository().availableUpdate("0.9.0")
+
+        now += 60_001
+        limited = false
+        published = listOf(release("1.0.0"))
+        assertEquals(update("1.0.0"), repository().availableUpdate("0.9.0"))
+        assertEquals(2, fetches)
+        assertNull(prefs.getLongOrNull(KEY_RETRY_AT))
+    }
+
+    @Test
+    fun aLimitWithNoTimeBlocksForAnHour() = runTest {
+        limited = true
+        repository().availableUpdate("0.9.0")
+        assertEquals(now + RATE_LIMIT_FALLBACK_MS, prefs.getLongOrNull(KEY_RETRY_AT))
+    }
+
+    @Test
+    fun aLimitFurtherThanTwoHoursIsCutToOne() = runTest {
+        limited = true
+        limitedFrom = now + 5L * 60 * 60 * 1000
+        repository().availableUpdate("0.9.0")
+        assertEquals(now + RATE_LIMIT_FALLBACK_MS, prefs.getLongOrNull(KEY_RETRY_AT))
+    }
+
+    private companion object {
+        const val PAGE = "https://github.com/beppe2880/opencode-mobile/releases/tag/"
+        const val DOWNLOAD = "https://github.com/beppe2880/opencode-mobile/releases/download/"
     }
 }

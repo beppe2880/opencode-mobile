@@ -2,7 +2,7 @@ package io.github.beppe2880.opencodemobile.core.network
 
 import android.util.Log
 
-internal actual fun logWarning(tag: String, message: String) {
+actual fun logWarning(tag: String, message: String) {
     // android.util.Log is a stub in JVM unit tests.
     runCatching { Log.w(tag, message) }
 }

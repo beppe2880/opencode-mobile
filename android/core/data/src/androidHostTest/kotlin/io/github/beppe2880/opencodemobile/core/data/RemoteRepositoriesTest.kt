@@ -3,6 +3,7 @@ package io.github.beppe2880.opencodemobile.core.data
 import io.github.beppe2880.opencodemobile.core.data.cache.CachedEntry
 import io.github.beppe2880.opencodemobile.core.data.cache.CachedTranscript
 import io.github.beppe2880.opencodemobile.core.data.cache.InMemoryMessageCache
+import io.github.beppe2880.opencodemobile.core.data.cache.testMediaCache
 import io.github.beppe2880.opencodemobile.core.data.catalog.RemoteCatalogRepository
 import io.github.beppe2880.opencodemobile.core.data.chat.RemoteChatRepository
 import io.github.beppe2880.opencodemobile.core.data.server.StoredServerRepository
@@ -15,7 +16,11 @@ import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
 import io.github.beppe2880.opencodemobile.core.domain.PermissionDecision
 import io.github.beppe2880.opencodemobile.core.domain.PromptDelivery
 import io.github.beppe2880.opencodemobile.core.domain.ShellOutput
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -30,6 +35,8 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 class RemoteRepositoriesTest {
 
@@ -110,7 +117,7 @@ class RemoteRepositoriesTest {
 
     @Test
     fun `running shell mapping keeps owner and location and stop targets that shell`() = runBlocking {
-        val chat = RemoteChatRepository(graph.clients, InMemoryMessageCache())
+        val chat = RemoteChatRepository(graph.clients, InMemoryMessageCache(), testMediaCache())
         server.enqueue(
             json(
                 """
@@ -134,7 +141,7 @@ class RemoteRepositoriesTest {
 
     @Test
     fun `a recorded running bash shell names its session and command`() = runBlocking {
-        val chat = RemoteChatRepository(graph.clients, InMemoryMessageCache())
+        val chat = RemoteChatRepository(graph.clients, InMemoryMessageCache(), testMediaCache())
         server.enqueue(json(fixture("shell_running_list.json")))
         val command = chat.runningShells("/home/user/project").getOrThrow().single()
         assertEquals("sh_19846bb5a0016Hcm0TX7E0r087", command.id)
@@ -145,7 +152,7 @@ class RemoteRepositoriesTest {
 
     @Test
     fun `output tail seeks near end instead of downloading old output`() = runBlocking {
-        val chat = RemoteChatRepository(graph.clients, InMemoryMessageCache())
+        val chat = RemoteChatRepository(graph.clients, InMemoryMessageCache(), testMediaCache())
         server.enqueue(json("""{"data":{"output":"a","cursor":1,"size":1000000,"truncated":true}}"""))
         server.enqueue(json("""{"data":{"output":"recent output","cursor":1000000,"size":1000000,"truncated":false}}"""))
         assertEquals("recent output", chat.shellTail("/repo", "sh_test").getOrThrow())
@@ -157,7 +164,7 @@ class RemoteRepositoriesTest {
 
     @Test
     fun `a new session loads its newest page first and older pages on demand`() = runBlocking {
-        val chat = RemoteChatRepository(graph.clients, InMemoryMessageCache())
+        val chat = RemoteChatRepository(graph.clients, InMemoryMessageCache(), testMediaCache())
         val newest = (254 downTo 205).joinToString(",") { userMessage(it) }
         val middle = (204 downTo 5).joinToString(",") { userMessage(it) }
         val oldest = listOf(
@@ -192,7 +199,7 @@ class RemoteRepositoriesTest {
 
     @Test
     fun `history beyond the cache cap is still loaded but not stored`() = runBlocking {
-        val chat = RemoteChatRepository(graph.clients, InMemoryMessageCache(), maxMessages = 150)
+        val chat = RemoteChatRepository(graph.clients, InMemoryMessageCache(), testMediaCache(), maxMessages = 150)
         server.enqueue(page(*(250 downTo 201).map(::userMessage).toTypedArray(), next = "c1"))
         server.enqueue(page(*(200 downTo 1).map(::userMessage).toTypedArray(), next = "c2"))
         server.enqueue(page(userMessage(0), next = "c3"))
@@ -214,7 +221,7 @@ class RemoteRepositoriesTest {
     @Test
     fun `older history is found again after a sync trimmed the cache`() = runBlocking {
         val cache = InMemoryMessageCache()
-        val chat = RemoteChatRepository(graph.clients, cache, maxMessages = 3)
+        val chat = RemoteChatRepository(graph.clients, cache, testMediaCache(), maxMessages = 3)
         server.enqueue(page(userMessage(3), userMessage(2), userMessage(1)))
         chat.messages("ses_1").getOrThrow()
         // Two new messages push the oldest two out of the capped cache, and its cursor with them.
@@ -234,7 +241,7 @@ class RemoteRepositoriesTest {
 
     @Test
     fun `undecodable messages are skipped without ending the history`() = runBlocking {
-        val chat = RemoteChatRepository(graph.clients, InMemoryMessageCache())
+        val chat = RemoteChatRepository(graph.clients, InMemoryMessageCache(), testMediaCache())
         val newest = (51 downTo 3).map(::userMessage) + """{"id":"msg_x","type":"from-the-future"}"""
         server.enqueue(page(*newest.toTypedArray(), next = "c1"))
         server.enqueue(page(userMessage(2), userMessage(1)))
@@ -247,7 +254,7 @@ class RemoteRepositoriesTest {
     @Test
     fun `prefetch stores the last messages of sessions not cached yet`() = runBlocking {
         val cache = InMemoryMessageCache()
-        val chat = RemoteChatRepository(graph.clients, cache)
+        val chat = RemoteChatRepository(graph.clients, cache, testMediaCache())
         cache.sessions["s1" to "ses_cached"] = CachedTranscript(listOf(CachedEntry("msg_1", userMessage(1))))
         server.enqueue(page(userMessage(9), userMessage(8), next = "c1"))
 
@@ -262,7 +269,7 @@ class RemoteRepositoriesTest {
     @Test
     fun `prefetch tops up sessions cached with fewer messages than asked`() = runBlocking {
         val cache = InMemoryMessageCache()
-        val chat = RemoteChatRepository(graph.clients, cache)
+        val chat = RemoteChatRepository(graph.clients, cache, testMediaCache())
         cache.sessions["s1" to "ses_short"] = CachedTranscript(listOf(CachedEntry("msg_8", userMessage(8))), olderCursor = "c0")
         server.enqueue(page(userMessage(9), userMessage(8), userMessage(7), next = "c1"))
 
@@ -533,7 +540,7 @@ class RemoteRepositoriesTest {
     @Test
     fun `a synced transcript is cached and later syncs fetch only newer messages`() = runBlocking {
         val cache = InMemoryMessageCache()
-        val chat = RemoteChatRepository(graph.clients, cache)
+        val chat = RemoteChatRepository(graph.clients, cache, testMediaCache())
         server.enqueue(page(userMessage(2), userMessage(1)))
         chat.messages("ses_1").getOrThrow()
         server.takeRequest()
@@ -553,7 +560,7 @@ class RemoteRepositoriesTest {
     @Test
     fun `a running step is fetched again until it completes`() = runBlocking {
         val cache = InMemoryMessageCache()
-        val chat = RemoteChatRepository(graph.clients, cache)
+        val chat = RemoteChatRepository(graph.clients, cache, testMediaCache())
         server.enqueue(page(assistant("msg_2", 2, completed = null), userMessage(1)))
         chat.messages("ses_1").getOrThrow()
 
@@ -567,7 +574,7 @@ class RemoteRepositoriesTest {
     @Test
     fun `history is fetched again when the cached anchor is gone or unreadable`() = runBlocking {
         val cache = InMemoryMessageCache()
-        val chat = RemoteChatRepository(graph.clients, cache)
+        val chat = RemoteChatRepository(graph.clients, cache, testMediaCache())
         server.enqueue(page(userMessage(2), userMessage(1)))
         chat.messages("ses_1").getOrThrow()
 
@@ -579,6 +586,103 @@ class RemoteRepositoriesTest {
         assertTrue(chat.cachedMessages("ses_1").isEmpty())
         server.enqueue(page(userMessage(6)))
         assertEquals(listOf("msg_6"), chat.messages("ses_1").getOrThrow().map { it.id })
+    }
+
+    @Test
+    fun `after a revert paging stops at an older cached message`() = runBlocking {
+        val cache = InMemoryMessageCache()
+        val chat = RemoteChatRepository(graph.clients, cache, testMediaCache())
+        cache.sessions["s1" to "ses_1"] = CachedTranscript((1..60).map { CachedEntry("msg_$it", userMessage(it)) }, olderCursor = "c0")
+        // msg_59 and msg_60 were reverted and a new prompt sent: the newest page is full and its
+        // next page would walk the whole history again.
+        server.enqueue(page(*(listOf(61) + (58 downTo 10)).map(::userMessage).toTypedArray(), next = "c1"))
+        server.enqueue(page(*(9 downTo 1).map(::userMessage).toTypedArray()))
+
+        val synced = chat.messages("ses_1").getOrThrow()
+
+        assertEquals(((1..58) + 61).map { "msg_$it" }, synced.map { it.id })
+        assertEquals(1, server.requestCount)
+        assertEquals(synced, chat.cachedMessages("ses_1"))
+        assertEquals("c0", cache.sessions["s1" to "ses_1"]?.olderCursor)
+    }
+
+    /** Pages by cursor; the page of [held] waits for [release] once [reached] counted its request. */
+    private fun pagesByCursor(
+        pages: Map<String?, MockResponse>,
+        held: String,
+        reached: CountDownLatch,
+        release: CountDownLatch,
+    ) = object : Dispatcher() {
+        override fun dispatch(request: RecordedRequest): MockResponse {
+            val cursor = request.requestUrl!!.queryParameter("cursor")
+            if (cursor == held) {
+                reached.countDown()
+                release.await(5, TimeUnit.SECONDS)
+            }
+            return pages[cursor] ?: MockResponse().setResponseCode(404)
+        }
+    }
+
+    @Test
+    fun `an older page is fetched and stored while a long sync catches up`() = runBlocking {
+        val cache = InMemoryMessageCache()
+        val chat = RemoteChatRepository(graph.clients, cache, testMediaCache())
+        cache.sessions["s1" to "ses_1"] = CachedTranscript((300..301).map { CachedEntry("msg_$it", userMessage(it)) }, olderCursor = "c_old")
+        val reached = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        server.dispatcher = pagesByCursor(
+            mapOf(
+                null to page(*(500 downTo 451).map(::userMessage).toTypedArray(), next = "n1"),
+                "n1" to page(*(450 downTo 290).map(::userMessage).toTypedArray(), next = "n2"),
+                "c_old" to page(*(299 downTo 100).map(::userMessage).toTypedArray(), next = "c_older"),
+            ),
+            held = "n1",
+            reached = reached,
+            release = release,
+        )
+
+        val sync = async(Dispatchers.IO) { chat.messages("ses_1").getOrThrow() }
+        assertTrue(withContext(Dispatchers.IO) { reached.await(5, TimeUnit.SECONDS) })
+        // The sync waits for its second page; the older page does not wait for the sync.
+        val older = withTimeout(5_000) { chat.olderMessages("ses_1").getOrThrow()!! }
+        assertEquals((100..299).map { "msg_$it" }, older.map { it.id })
+        release.countDown()
+
+        val synced = sync.await()
+        assertEquals((100..500).map { "msg_$it" }, synced.map { it.id })
+        assertEquals(synced.map { it.id }, chat.cachedMessages("ses_1").map { it.id })
+        // The sync kept the cursor the older page stored, not the one it read first.
+        assertEquals("c_older", cache.sessions["s1" to "ses_1"]?.olderCursor)
+    }
+
+    @Test
+    fun `an older page that a restarting sync overtook is shown but not stored`() = runBlocking {
+        val cache = InMemoryMessageCache()
+        val chat = RemoteChatRepository(graph.clients, cache, testMediaCache(), maxMessages = 60)
+        cache.sessions["s1" to "ses_1"] = CachedTranscript((30..31).map { CachedEntry("msg_$it", userMessage(it)) }, olderCursor = "c_old")
+        val reached = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        server.dispatcher = pagesByCursor(
+            mapOf(
+                null to page(*(500 downTo 451).map(::userMessage).toTypedArray(), next = "n1"),
+                "n1" to page(*(450 downTo 251).map(::userMessage).toTypedArray(), next = "n2"),
+                "c_old" to page(*(29 downTo 0).map(::userMessage).toTypedArray(), next = "c_older"),
+            ),
+            held = "c_old",
+            reached = reached,
+            release = release,
+        )
+
+        val older = async(Dispatchers.IO) { chat.olderMessages("ses_1").getOrThrow()!! }
+        assertTrue(withContext(Dispatchers.IO) { reached.await(5, TimeUnit.SECONDS) })
+        // No cached message within the cap: the cache starts over from the newest pages.
+        val synced = withTimeout(5_000) { chat.messages("ses_1").getOrThrow() }
+        assertEquals((251..500).map { "msg_$it" }, synced.map { it.id })
+        release.countDown()
+
+        assertEquals((0..29).map { "msg_$it" }, older.await().map { it.id })
+        assertEquals(synced.map { it.id }, chat.cachedMessages("ses_1").map { it.id })
+        assertEquals("n2", cache.sessions["s1" to "ses_1"]?.olderCursor)
     }
 
     @Test
@@ -599,7 +703,7 @@ class RemoteRepositoriesTest {
     @Test
     fun `prompt, switches and permission replies send the documented bodies`() = runBlocking {
         repeat(4) { server.enqueue(MockResponse().setResponseCode(204)) }
-        val chat = RemoteChatRepository(graph.clients, InMemoryMessageCache())
+        val chat = RemoteChatRepository(graph.clients, InMemoryMessageCache(), testMediaCache())
 
         chat.prompt("ses_1", "hi", PromptDelivery.Queue).getOrThrow()
         chat.switchAgent("ses_1", "plan").getOrThrow()
@@ -637,7 +741,7 @@ class RemoteRepositoriesTest {
             ),
         )
 
-        val page = RemoteChatRepository(graph.clients, InMemoryMessageCache()).shellOutput("/repo", "sh_1", 7).getOrThrow()
+        val page = RemoteChatRepository(graph.clients, InMemoryMessageCache(), testMediaCache()).shellOutput("/repo", "sh_1", 7).getOrThrow()
 
         assertEquals(ShellOutput("line 2\n", 14), page)
         assertEquals("/api/shell/sh_1/output?location%5Bdirectory%5D=%2Frepo&cursor=7", server.takeRequest().path)
@@ -656,7 +760,7 @@ class RemoteRepositoriesTest {
             ),
         )
 
-        val images = RemoteChatRepository(graph.clients, InMemoryMessageCache()).messageImages("ses_1", "msg_i").getOrThrow()
+        val images = RemoteChatRepository(graph.clients, InMemoryMessageCache(), testMediaCache()).messageImages("ses_1", "msg_i").getOrThrow()
 
         assertEquals(listOf(null, "data:image/png;base64,QUJD"), images)
     }
@@ -681,7 +785,7 @@ class RemoteRepositoriesTest {
         )
         server.enqueue(MockResponse().setHeader("Content-Type", "image/png").setBody("XYZ"))
 
-        val files = RemoteChatRepository(graph.clients, InMemoryMessageCache()).toolFileData("ses_1", "/repo", "msg_a", "call_1").getOrThrow()
+        val files = RemoteChatRepository(graph.clients, InMemoryMessageCache(), testMediaCache()).toolFileData("ses_1", "/repo", "msg_a", "call_1").getOrThrow()
 
         // Inline content is returned whatever its type; a web URL is not ours to load.
         assertEquals(listOf("data:image/png;base64,QUJD", "data:image/png;base64,WFla", "data:application/pdf;base64,QUJD", null), files)

@@ -101,6 +101,7 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_th
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_theme_light
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_theme_system
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_unfolded_layout_panel
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_update_from_store
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_update_notice_banner
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_update_notice_off
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_update_notice_window
@@ -186,7 +187,16 @@ val SettingsArea.groups: List<OptionGroup>
             ),
         )
         SettingsArea.Sessions -> listOf(
-            OptionGroup(null, listOf(SettingOption.RunningInList, SettingOption.UnreadSessions, SettingOption.SessionShortcuts, SettingOption.ConfirmStop)),
+            OptionGroup(
+                null,
+                listOf(
+                    SettingOption.RunningInList,
+                    SettingOption.ProjectCards,
+                    SettingOption.UnreadSessions,
+                    SettingOption.SessionShortcuts,
+                    SettingOption.ConfirmStop,
+                ),
+            ),
         )
         SettingsArea.LargeScreens -> listOf(
             OptionGroup(Res.string.settings_group_layout, listOf(SettingOption.SplitView, SettingOption.UnfoldedLayout, SettingOption.ListWidth)),
@@ -401,7 +411,11 @@ fun summary(area: SettingsArea, state: SettingsState, demo: Boolean = false): Li
                 if (s.appLockTrustLocalServer) res(Res.string.settings_summary_app_lock_local_server) else null,
             ).ifEmpty { listOf(res(Res.string.settings_summary_app_lock_launch)) }
         }
-        SettingsArea.Updates -> listOf(res(Res.string.settings_summary_notice, res(s.updateNotice.labelRes)))
+        SettingsArea.Updates -> if (state.updateTarget.updatedByStore) {
+            listOf(res(Res.string.settings_update_from_store))
+        } else {
+            listOf(res(Res.string.settings_summary_notice, res(s.updateNotice.labelRes)))
+        }
         SettingsArea.About -> listOfNotNull(
             res(Res.string.settings_summary_version, state.appVersion),
             state.serverVersion?.let { res(Res.string.settings_summary_server_version, it) },

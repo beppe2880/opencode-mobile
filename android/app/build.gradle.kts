@@ -101,6 +101,20 @@ android {
             buildConfigField("boolean", "USE_FAKE_DATA", "true")
         }
     }
+    // Where the app is published. `github`, the APK attached to GitHub releases, downloads and
+    // installs its own updates. `play`, the App Bundle for Google Play, has none of that code nor
+    // the install permission: Play allows updates only through Play. Their sources are in
+    // src/github and src/play; the same signing key lets users switch between the two.
+    flavorDimensions += "distribution"
+    productFlavors {
+        create("github") {
+            dimension = "distribution"
+            isDefault = true
+        }
+        create("play") {
+            dimension = "distribution"
+        }
+    }
     // The benchmark build type has no sources of its own: it compiles the release ones.
     sourceSets.getByName("benchmark").kotlin.directories.add("src/release/java")
     compileOptions {
@@ -153,3 +167,12 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
 }
+
+// With flavors the variant tasks are `lintGithubDebug`, `testPlayDebugUnitTest`, ...: the usual
+// entry points (CI, AGENTS.md) check both builds, so neither is skipped unnoticed.
+tasks.register("testDebugUnitTest") { dependsOn("testGithubDebugUnitTest", "testPlayDebugUnitTest") }
+tasks.register("lintDebug") { dependsOn("lintGithubDebug", "lintPlayDebug") }
+tasks.register("lintRelease") { dependsOn("lintGithubRelease", "lintPlayRelease") }
+
+// Both builds share the debug application id; the GitHub one is what contributors install.
+tasks.register("installDebug") { dependsOn("installGithubDebug") }

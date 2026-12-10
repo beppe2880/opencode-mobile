@@ -32,7 +32,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
@@ -61,8 +60,6 @@ import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_open_image
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_tool_media_file
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_tool_media_image
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_tool_media_video
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
 
 private val ChipMaxWidth = 280.dp
@@ -155,14 +152,8 @@ private fun ToolMediaItem(
     }
     val currentOnLoad by rememberUpdatedState(onLoad)
     if (waiting) LaunchedEffect(item.fetchKey) { currentOnLoad(item) }
-    val decoded by produceState<Decoded>(Decoded.Pending, file.uri, decodable) {
-        if (decodable) {
-            value = withContext(Dispatchers.Default) {
-                dataUriBytes(file)?.let { decodeImage(it, CARD_DECODE_SIDE) }
-            }?.let { Decoded.Ready(it) } ?: Decoded.Failed
-        }
-    }
-    val image = decoded
+    // Through the shared thumbnails, so a card scrolled back into view shows at once.
+    val image = if (decodable) rememberCachedDataImage(file.uri, CARD_DECODE_SIDE) else Decoded.Pending
     if (image is Decoded.Failed) {
         ToolFileChip(item, chipTarget(file, hidden = false), onOpen, onImageLongPress, selected, onToggle)
         return

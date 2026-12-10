@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_l_project_cards_title">بطاقات المشاريع</string>
+    <string name="tips_l_project_cards_body">بجانب «كل المشاريع» تظهر مشاريعك كبطاقات، والأحدث نشاطًا أولًا. اضغط على بطاقة لترى جلساتها فقط، واضغط عليها مرة أخرى لترى الجميع. تشير النقطة إلى مشروع فيه جلسة تعمل أو تنتظرك.</string>
+    <string name="tips_l_project_cards_demo">الضغط على بطاقة shop يعرض جلساتها فقط؛ والضغط مرة ثانية يعرض كل المشاريع من جديد.</string>
+</resources>

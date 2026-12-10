@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="tips_l_swipe_servers_title">Desliza para cambiar de servidor</string>
+    <string name="tips_l_swipe_servers_body">En Sesiones, desliza el dedo hacia la izquierda sobre el nombre del servidor para ir al siguiente, o hacia la derecha para volver al anterior. Toca o mantén pulsado el nombre para abrir el selector de servidores.</string>
+    <string name="tips_l_swipe_servers_demo">La cabecera y la lista de sesiones se actualizan cuando deslizas para cambiar de servidor.</string>
     <string name="settings_title">Ajustes</string>
     <string name="settings_servers">Servidores</string>
     <string name="settings_add_server">Añadir servidor</string>
@@ -77,6 +80,8 @@
     <string name="settings_attached_image_size_thumbnails">Miniaturas</string>
     <string name="settings_running_in_list">Mostrar trabajo en curso en la lista de sesiones</string>
     <string name="settings_running_in_list_sub">Contar subagentes y comandos en segundo plano bajo cada sesión</string>
+    <string name="settings_project_cards">Mostrar tarjetas de proyecto</string>
+    <string name="settings_project_cards_sub">Tarjetas de los proyectos con actividad más reciente junto a Todos los proyectos, para filtrar la lista con un toque</string>
     <string name="settings_unread_sessions">Sesiones sin leer</string>
     <string name="settings_unread_sessions_off">Desactivado</string>
     <string name="settings_unread_sessions_dot">Punto</string>
@@ -276,6 +281,28 @@
     <string name="update_check_checking">Buscando actualizaciones…</string>
     <string name="update_check_latest">Tienes la versión más reciente (%1$s)</string>
     <string name="update_check_failed">No se pudo conectar con GitHub. Comprueba tu conexión e inténtalo de nuevo.</string>
+    <plurals name="update_check_rate_limited">
+        <item quantity="one">GitHub está limitando las comprobaciones de actualizaciones desde tu red. Vuelve a intentarlo en aproximadamente %1$d minuto.</item>
+        <item quantity="other">GitHub está limitando las comprobaciones de actualizaciones desde tu red. Vuelve a intentarlo en aproximadamente %1$d minutos.</item>
+    </plurals>
+    <string name="update_check_rate_limited_later">GitHub está limitando las comprobaciones de actualizaciones desde tu red. Vuelve a intentarlo más tarde.</string>
+    <string name="update_download_install">Descargar e instalar</string>
+    <string name="update_download_size">Se descargan %1$s de GitHub y luego Android te pide instalarlo.</string>
+    <string name="update_permission_title">Permitir instalaciones</string>
+    <string name="update_permission_message">Para instalar actualizaciones, Android necesita que permitas a OpenCode Mobile instalar apps. Actívalo en los ajustes que se abren y vuelve aquí.</string>
+    <string name="update_permission_open">Abrir ajustes</string>
+    <string name="update_downloading_title">Descargando la actualización</string>
+    <string name="update_download_progress_description">Descargando la actualización, %1$s de %2$s</string>
+    <string name="update_download_cancel">Cancelar</string>
+    <string name="update_ready_title">Listo para instalar</string>
+    <string name="update_ready_size">%1$s · verificado</string>
+    <string name="update_ready_install">Instalar</string>
+    <string name="update_failed_title">Error en la descarga</string>
+    <string name="update_failed_message">No se pudo descargar la actualización. Comprueba tu conexión e inténtalo de nuevo.</string>
+    <string name="update_failed_retry">Reintentar</string>
+    <string name="update_open_release_page">Abrir en GitHub</string>
+    <string name="update_downloaded">La versión %1$s está descargada</string>
+    <string name="update_ready_banner">La versión %1$s está lista para instalar</string>
     <string name="whats_new_title">Consejos y novedades</string>
     <string name="whats_new_settings_sub">Todo lo que ha cambiado, versión por versión</string>
     <string name="whats_new_unseen">Nuevas versiones</string>

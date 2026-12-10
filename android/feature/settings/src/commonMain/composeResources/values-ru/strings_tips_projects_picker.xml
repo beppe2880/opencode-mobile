@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_l_projects_picker_title">Выбор проекта</string>
+    <string name="tips_l_projects_picker_body">Нажмите на фильтр проектов, чтобы открыть «Проекты»: ищите по названию или пути, выберите папку на сервере через «Выбрать папку» или вернитесь к «Все проекты». Выбранный проект показан первым.</string>
+    <string name="tips_l_projects_picker_demo">Фильтр открывает «Проекты», где выбранный проект shop стоит первым; ввод dot находит dotfiles, а нажатие показывает его сессии.</string>
+</resources>

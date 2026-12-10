@@ -1,9 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="sessions_previous_server">Предыдущий сервер</string>
+    <string name="sessions_next_server">Следующий сервер</string>
+    <string name="sessions_server_position">Сервер %1$s из %2$s</string>
+    <string name="sessions_switch_server_failed">Не удалось переключить сервер.</string>
     <string name="sessions_title_fallback">Сессии</string>
     <string name="sessions_search">Поиск сессий</string>
     <string name="sessions_search_close">Закрыть поиск</string>
     <string name="sessions_all_projects">Все проекты</string>
+    <string name="sessions_projects_title">Проекты</string>
     <string name="sessions_settings">Настройки</string>
     <string name="sessions_new">Новая сессия</string>
     <string name="sessions_today">Сегодня</string>

@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_l_projects_picker_title">Projects picker</string>
+    <string name="tips_l_projects_picker_body">Tap the project filter to open Projects: search by name or path, pick a folder on the server with Choose folder, or go back to All projects. The selected project is listed first.</string>
+    <string name="tips_l_projects_picker_demo">The filter opens Projects with shop, the selected project, first; typing dot finds dotfiles and a tap shows its sessions.</string>
+</resources>

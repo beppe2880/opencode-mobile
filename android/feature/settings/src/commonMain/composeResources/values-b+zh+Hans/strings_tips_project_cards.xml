@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_l_project_cards_title">项目卡片</string>
+    <string name="tips_l_project_cards_body">在“所有项目”旁边，你的项目以卡片显示，最近活跃的排在前面。点按一张卡片只看该项目的会话，再点一次即可查看全部。圆点表示该项目有会话正在运行或在等你处理。</string>
+    <string name="tips_l_project_cards_demo">点按 shop 卡片后只显示它的会话；再点一次又显示所有项目。</string>
+</resources>

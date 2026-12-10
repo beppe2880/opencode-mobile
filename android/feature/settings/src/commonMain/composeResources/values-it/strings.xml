@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="tips_l_swipe_servers_title">Scorri per cambiare server</string>
+    <string name="tips_l_swipe_servers_body">In Sessioni, scorri verso sinistra sul nome del server per passare al successivo, o verso destra per tornare al precedente. Tocca o tieni premuto il nome per aprire il selettore dei server.</string>
+    <string name="tips_l_swipe_servers_demo">L’intestazione e la lista delle sessioni si aggiornano quando scorri per cambiare server.</string>
     <string name="settings_title">Impostazioni</string>
     <string name="settings_servers">Server</string>
     <string name="settings_add_server">Aggiungi server</string>
@@ -77,6 +80,8 @@
     <string name="settings_attached_image_size_thumbnails">Miniature</string>
     <string name="settings_running_in_list">Mostra il lavoro in corso nell'elenco sessioni</string>
     <string name="settings_running_in_list_sub">Conta i sottoagenti e i comandi in background sotto ogni sessione</string>
+    <string name="settings_project_cards">Mostra le schede dei progetti</string>
+    <string name="settings_project_cards_sub">Schede dei progetti con attività più recente accanto a Tutti i progetti, per filtrare l'elenco con un tocco</string>
     <string name="settings_unread_sessions">Sessioni non lette</string>
     <string name="settings_unread_sessions_off">Disattivato</string>
     <string name="settings_unread_sessions_dot">Punto</string>
@@ -276,6 +281,28 @@
     <string name="update_check_checking">Verifica degli aggiornamenti…</string>
     <string name="update_check_latest">Hai l'ultima versione (%1$s)</string>
     <string name="update_check_failed">Impossibile raggiungere GitHub. Controlla la connessione e riprova.</string>
+    <plurals name="update_check_rate_limited">
+        <item quantity="one">GitHub sta limitando i controlli degli aggiornamenti dalla tua rete. Riprova tra circa %1$d minuto.</item>
+        <item quantity="other">GitHub sta limitando i controlli degli aggiornamenti dalla tua rete. Riprova tra circa %1$d minuti.</item>
+    </plurals>
+    <string name="update_check_rate_limited_later">GitHub sta limitando i controlli degli aggiornamenti dalla tua rete. Riprova più tardi.</string>
+    <string name="update_download_install">Scarica e installa</string>
+    <string name="update_download_size">Scarica %1$s da GitHub, poi Android ti chiede di installarlo.</string>
+    <string name="update_permission_title">Consenti installazioni</string>
+    <string name="update_permission_message">Per installare gli aggiornamenti, Android ha bisogno che tu consenta a OpenCode Mobile di installare app. Attivalo nelle impostazioni che si aprono, poi torna qui.</string>
+    <string name="update_permission_open">Apri impostazioni</string>
+    <string name="update_downloading_title">Download dell'aggiornamento</string>
+    <string name="update_download_progress_description">Download dell'aggiornamento, %1$s di %2$s</string>
+    <string name="update_download_cancel">Annulla</string>
+    <string name="update_ready_title">Pronto per l'installazione</string>
+    <string name="update_ready_size">%1$s · verificato</string>
+    <string name="update_ready_install">Installa</string>
+    <string name="update_failed_title">Download non riuscito</string>
+    <string name="update_failed_message">Impossibile scaricare l'aggiornamento. Controlla la connessione e riprova.</string>
+    <string name="update_failed_retry">Riprova</string>
+    <string name="update_open_release_page">Apri su GitHub</string>
+    <string name="update_downloaded">La versione %1$s è stata scaricata</string>
+    <string name="update_ready_banner">La versione %1$s è pronta per l'installazione</string>
     <string name="whats_new_title">Novità e consigli</string>
     <string name="whats_new_settings_sub">Tutte le modifiche, versione per versione</string>
     <string name="whats_new_unseen">Nuove versioni</string>

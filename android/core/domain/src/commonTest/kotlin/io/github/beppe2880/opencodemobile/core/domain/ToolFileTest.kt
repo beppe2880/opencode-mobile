@@ -27,6 +27,18 @@ class ToolFileTest {
     }
 
     @Test
+    fun cachedContentIsAFileWithTheReadName() {
+        val cached = ToolFile(CachedMedia.uri("image/png", "/cache/media/00ff-1234"), "image/png", "docs/shot.png")
+        assertTrue(cached.isCached)
+        assertFalse(cached.isDataUri)
+        assertFalse(cached.hasInlinePayload)
+        assertEquals(1234L, cached.inlineBytes)
+        assertEquals("docs/shot.png", cached.serverPath)
+        assertEquals("image/png", CachedMedia.mime(cached.uri))
+        assertEquals("/cache/media/00ff-1234", CachedMedia.location(cached.uri))
+    }
+
+    @Test
     fun serverPathComesFromFileUrisPathsOrTheReadName() {
         assertEquals("/home/me/a b.png", ToolFile("file:///home/me/a%20b.png", "image/png", null).serverPath)
         assertEquals("/srv/x.png", ToolFile("file://host/srv/x.png", "image/png", null).serverPath)

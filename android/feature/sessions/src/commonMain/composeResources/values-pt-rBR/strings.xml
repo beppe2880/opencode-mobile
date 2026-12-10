@@ -1,9 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="sessions_previous_server">Servidor anterior</string>
+    <string name="sessions_next_server">Próximo servidor</string>
+    <string name="sessions_server_position">Servidor %1$s de %2$s</string>
+    <string name="sessions_switch_server_failed">Não foi possível trocar de servidor.</string>
     <string name="sessions_title_fallback">Sessões</string>
     <string name="sessions_search">Buscar sessões</string>
     <string name="sessions_search_close">Fechar busca</string>
     <string name="sessions_all_projects">Todos os projetos</string>
+    <string name="sessions_projects_title">Projetos</string>
     <string name="sessions_settings">Configurações</string>
     <string name="sessions_new">Nova sessão</string>
     <string name="sessions_today">Hoje</string>

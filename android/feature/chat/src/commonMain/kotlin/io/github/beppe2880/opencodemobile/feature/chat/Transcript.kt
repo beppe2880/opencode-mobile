@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.CallSplit
@@ -33,6 +34,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableStateSetOf
@@ -42,6 +44,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
@@ -78,7 +81,7 @@ import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_message_ac
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_new_messages
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_older_failed
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_older_retry
-import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
@@ -98,8 +101,6 @@ internal fun Transcript(
     cache: MarkdownCache,
 ) {
     val currentRows by rememberUpdatedState(state.items)
-    val historyHeader = if (state.loadingOlder || state.olderFailed) 1 else 0
-    val currentHeader by rememberUpdatedState(historyHeader)
     val scope = rememberCoroutineScope()
     // Where the user left this chat; until it is back on screen nothing follows new messages.
     val saved = remember(state.sessionId) { state.savedScroll }
@@ -108,12 +109,26 @@ internal fun Transcript(
     // Set when content arrives while the user reads older messages; cleared at the bottom.
     var hasNew by remember(state.sessionId) { mutableStateOf(false) }
     var actionsFor by rememberSaveable { mutableStateOf<String?>(null) }
-    LaunchedEffect(listState, state.sessionId, state.items, state.synced, historyHeader) {
+    // Older rows added above the one being read leave it where it is.
+    val previousRows = remember(listState, state.sessionId) { arrayOfNulls<List<ChatItem>>(1) }
+    if (previousRows[0] !== state.items) {
+        val before = previousRows[0]
+        previousRows[0] = state.items
+        if (before != null) Snapshot.withoutReadObservation { if (restored && !stickToBottom) listState.keepReading(before, state.items) }
+    }
+    // An open search keeps its match on screen: after a theme change recreates the screen it
+    // scrolls there again instead of to the saved place.
+    val searchRow = state.search?.shownRow
+    LaunchedEffect(listState, state.sessionId, state.items, state.synced) {
         if (restored || (state.items.isEmpty() && !state.synced)) return@LaunchedEffect
         val index = state.items.indexOfFirst { it.key == saved?.key }
         when {
+            searchRow != null -> {
+                stickToBottom = false
+                restored = true
+            }
             saved != null && index >= 0 -> {
-                listState.scrollToItem(index + historyHeader, saved.offset)
+                listState.scrollToItem(index, saved.offset)
                 restored = true
             }
             // The row is gone (reverted, compacted, beyond the cache): start from the bottom.
@@ -144,9 +159,21 @@ internal fun Transcript(
             }
         }
     }
+    // Each move to a search match scrolls to its row; the match itself is then brought into view by
+    // its text (revealMatch), which also covers a long row that is already on screen.
+    val search = state.search
+    val searching by rememberUpdatedState(search?.shownRow != null)
+    LaunchedEffect(listState, state.sessionId, search?.jump, search?.shownRow, restored) {
+        val row = search?.shownRow ?: return@LaunchedEffect
+        if (!restored) return@LaunchedEffect
+        // Following the newest messages would pull the list away from the match.
+        stickToBottom = false
+        val index = currentRows.indexOfFirst { it.key == row }
+        if (index >= 0 && listState.layoutInfo.visibleItemsInfo.none { it.index == index }) listState.scrollToItem(index)
+    }
     LaunchedEffect(listState, state.sessionId) {
         snapshotFlow {
-            if (!restored || !stickToBottom || listState.isScrollInProgress) null
+            if (!restored || !stickToBottom || searching || listState.isScrollInProgress) null
             else {
                 val info = listState.layoutInfo
                 val last = info.visibleItemsInfo.lastOrNull()
@@ -158,7 +185,7 @@ internal fun Transcript(
     LaunchedEffect(listState, state.sessionId) {
         snapshotFlow {
             if (!restored || !listState.canScrollForward) null
-            else currentRows.getOrNull(listState.firstVisibleItemIndex - currentHeader)?.let {
+            else currentRows.getOrNull(listState.firstVisibleItemIndex)?.let {
                 ScrollMemory.Anchor(it.key, listState.firstVisibleItemScrollOffset)
             }
         }
@@ -167,14 +194,20 @@ internal fun Transcript(
                 onEvent(ChatEvent.ScrollMoved(anchor))
             }
     }
-    // Older history is fetched only when the user gets near the oldest loaded row.
-    LaunchedEffect(listState, state.synced) {
-        snapshotFlow {
-            val info = listState.layoutInfo
-            restored && info.totalItemsCount > 0 && listState.firstVisibleItemIndex <= LOAD_OLDER_WITHIN
+    // Older history is fetched only when the user gets near the oldest loaded row, and again
+    // after each page while the user is still there. After a failure the retry button is shown;
+    // leaving the top and coming back also tries again.
+    val canLoadOlder = state.hasOlder && !state.loadingOlder
+    LaunchedEffect(listState, canLoadOlder, state.olderFailed, state.synced) {
+        if (!canLoadOlder) return@LaunchedEffect
+        val nearTop = snapshotFlow {
+            val total = listState.layoutInfo.totalItemsCount
+            // Until the rows just added are measured, the position is that of the previous list.
+            restored && total > 0 && total == currentRows.size && listState.firstVisibleItemIndex <= LOAD_OLDER_WITHIN
         }
-            .distinctUntilChanged()
-            .collect { nearTop -> if (nearTop) onEvent(ChatEvent.LoadOlder) }
+        if (state.olderFailed) nearTop.first { !it }
+        nearTop.first { it }
+        onEvent(ChatEvent.LoadOlder)
     }
     val newest = state.items.lastOrNull { it !is ChatItem.Working }
     // Newest row once the server transcript is in; swapping cached rows for it is not news.
@@ -206,7 +239,6 @@ internal fun Transcript(
                     verticalArrangement = Arrangement.spacedBy(OcSpacing.md, Alignment.Bottom),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    olderHistory(state, onEvent)
                     items(state.items, key = { it.key }, contentType = { it::class }) { item ->
                         TranscriptItem(
                             item = item,
@@ -221,8 +253,15 @@ internal fun Transcript(
                         )
                     }
                 }
+                OlderHistoryStatus(state, onEvent, Modifier.align(Alignment.TopCenter).padding(top = OcSpacing.sm))
+                state.search?.let { search ->
+                    ChatSearchTicks(search, state.items, Modifier.align(Alignment.CenterEnd).padding(vertical = OcSpacing.sm))
+                    ChatSearchNotice(search, Modifier.align(Alignment.TopCenter).padding(top = OcSpacing.sm))
+                }
+                // With a match shown it would cover the match at the end of the chat: only while there is more below.
+                val belowMatch by remember(listState) { derivedStateOf { listState.canScrollForward } }
                 AnimatedVisibility(
-                    visible = !stickToBottom,
+                    visible = !stickToBottom && (!searching || belowMatch),
                     enter = fadeIn() + scaleIn(),
                     exit = fadeOut() + scaleOut(),
                     modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = OcSpacing.sm),
@@ -284,6 +323,20 @@ internal fun Transcript(
     }
 }
 
+/**
+ * Keeps the row being read in place when [before] becomes [after]: rows added above it move it
+ * down the list. The list usually follows its first visible row by key on its own, but a page
+ * of history arriving while a fling ends at the very top was seen to leave it at index 0, on
+ * the oldest row of that page.
+ */
+private fun LazyListState.keepReading(before: List<ChatItem>, after: List<ChatItem>) {
+    val index = firstVisibleItemIndex
+    val key = before.getOrNull(index)?.key ?: return
+    if (after.getOrNull(index)?.key == key) return
+    val moved = after.indexOfFirst { it.key == key }
+    if (moved >= 0) requestScrollToItem(moved, firstVisibleItemScrollOffset)
+}
+
 /** A positive offset beyond the last row is clamped to the actual bottom, including padding. */
 internal suspend fun LazyListState.scrollToLatest() {
     val last = layoutInfo.totalItemsCount - 1
@@ -297,6 +350,7 @@ internal fun TranscriptLocals(state: ChatState, content: @Composable () -> Unit)
     CompositionLocalProvider(
         LocalDensity provides Density(density.density, density.fontScale * state.chatTextScale),
         LocalOutputLines provides state.outputPreviewLines,
+        LocalChatSearch provides state.search,
         content = content,
     )
 }
@@ -318,7 +372,9 @@ internal fun TranscriptItem(
     onUserActions: ((String) -> Unit)? = null,
 ) {
     val defaultToolsExpanded = state.expandToolsByDefault
-    val isExpanded: (String) -> Boolean = { key -> state.isExpanded(key) }
+    // Folds the search opened to show its matches; the rows keep their own state otherwise.
+    val revealed = state.searchOpened
+    val isExpanded: (String) -> Boolean = { key -> state.isExpanded(key) || key in revealed }
     // Rows show a part of the chat settings: the live demo's edit mode opens its options.
     val modifier = item.part()?.let { modifier.editable(it, LocalEditMode.current) } ?: modifier
     val onToggle: (String) -> Unit = { key -> onEvent(ChatEvent.Toggle(key)) }
@@ -355,14 +411,14 @@ internal fun TranscriptItem(
         is ChatItem.Text -> AssistantText(item, cache, modifier)
         is ChatItem.Reasoning -> ReasoningBlock(
             item = item,
-            expanded = state.isExpanded("r:${item.key}"),
+            expanded = isExpanded("r:${item.key}"),
             onToggle = { onToggle("r:${item.key}") },
             modifier = modifier,
             live = state.live,
         )
         is ChatItem.Thoughts -> ThoughtsGroup(
             item = item,
-            expanded = state.isExpanded("t:${item.key}"),
+            expanded = isExpanded("t:${item.key}"),
             isExpanded = isExpanded,
             onToggle = onToggle,
             modifier = modifier,
@@ -386,6 +442,7 @@ internal fun TranscriptItem(
                 inLiveGroup = item.key == liveGroupKey,
                 details = state.showToolDetails || keptOpen(item.key),
                 onCopy = onCopy,
+                revealed = revealed,
             )
         }
         is ChatItem.Activity -> WithToolMedia(item.media, state, onEvent, modifier) { groupModifier ->
@@ -407,13 +464,14 @@ internal fun TranscriptItem(
                 live = state.live,
                 fullCommands = state.showFullCommands,
                 onCopy = onCopy,
+                revealed = revealed,
             )
         }
         is ChatItem.Error -> ErrorRow(item, modifier)
         is ChatItem.Notice -> NoticeRow(
             item = item,
             cache = cache,
-            expanded = state.isExpanded("n:${item.key}"),
+            expanded = isExpanded("n:${item.key}"),
             onToggle = { onToggle("n:${item.key}") },
             modifier = modifier,
         )
@@ -476,27 +534,39 @@ private fun WithToolMedia(
     }
 }
 
-private fun androidx.compose.foundation.lazy.LazyListScope.olderHistory(state: ChatState, onEvent: (ChatEvent) -> Unit) {
+/**
+ * Loading or failing older history, floating over the top of the transcript. As a row of the
+ * list it could become the row the list keeps in place, and the page arriving under it would
+ * move what the user reads.
+ */
+@Composable
+private fun OlderHistoryStatus(state: ChatState, onEvent: (ChatEvent) -> Unit, modifier: Modifier) {
+    val c = OcTheme.colors
+    val shape = RoundedCornerShape(OcRadius.md)
     if (state.loadingOlder) {
-        item(key = "loading-older") {
-            Box(Modifier.fillMaxWidth().padding(vertical = OcSpacing.sm).testTag("chat_loading_older"), contentAlignment = Alignment.Center) {
-                OcSpinner(size = 16.dp)
-            }
+        Box(
+            modifier.shadow(2.dp, CircleShape).background(c.bgBase, CircleShape).padding(OcSpacing.sm).testTag("chat_loading_older"),
+            contentAlignment = Alignment.Center,
+        ) {
+            OcSpinner(size = 16.dp)
         }
     } else if (state.olderFailed) {
-        item(key = "older-failed") {
-            Column(
-                Modifier.fillMaxWidth().padding(vertical = OcSpacing.sm).testTag("chat_older_failed"),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(OcSpacing.xs),
-            ) {
-                Text(stringResource(Res.string.chat_older_failed), style = MaterialTheme.typography.bodySmall, color = OcTheme.colors.textMuted)
-                OcChip(
-                    text = stringResource(Res.string.chat_older_retry),
-                    onClick = { onEvent(ChatEvent.LoadOlder) },
-                    modifier = Modifier.testTag("chat_older_retry_button"),
-                )
-            }
+        Column(
+            modifier
+                .padding(horizontal = OcSpacing.gutter)
+                .shadow(2.dp, shape)
+                .background(c.bgBase, shape)
+                .padding(horizontal = OcSpacing.md, vertical = OcSpacing.sm)
+                .testTag("chat_older_failed"),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(OcSpacing.xs),
+        ) {
+            Text(stringResource(Res.string.chat_older_failed), style = MaterialTheme.typography.bodySmall, color = c.textMuted)
+            OcChip(
+                text = stringResource(Res.string.chat_older_retry),
+                onClick = { onEvent(ChatEvent.LoadOlder) },
+                modifier = Modifier.testTag("chat_older_retry_button"),
+            )
         }
     }
 }

@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_l_update_download_title">التحديثات داخل التطبيق</string>
+    <string name="tips_l_update_download_body">على Android، يُنزّل «تنزيل وتثبيت» الإصدار الجديد داخل التطبيق ويتحقق منه مقابل الإصدار المنشور، ثم يفتح مثبّت Android. يحتفظ «لاحقًا» بالتنزيل: ثبّته من الشريط أو من الإعدادات ← التحديثات.</string>
+    <string name="tips_l_update_download_demo">يمتلئ الشكل الدائري أثناء تنزيل التحديث بعد «تنزيل وتثبيت»؛ وبعد التحقق منه، يفتح «تثبيت» مثبّت Android.</string>
+</resources>

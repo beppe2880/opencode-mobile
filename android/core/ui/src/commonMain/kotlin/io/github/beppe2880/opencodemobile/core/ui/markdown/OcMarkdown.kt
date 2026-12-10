@@ -32,6 +32,8 @@ import com.mikepenz.markdown.model.MarkdownTypography
 import com.mikepenz.markdown.model.markdownAnnotator
 import com.mikepenz.markdown.model.markdownInlineContent
 import dev.snipme.highlights.Highlights
+import io.github.beppe2880.opencodemobile.core.ui.text.TextHighlight
+import io.github.beppe2880.opencodemobile.core.ui.text.searchRanges
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcColors
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcMarkdownPalette
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcMonoTypography
@@ -48,6 +50,8 @@ fun OcMarkdown(
     content: String,
     cache: MarkdownCache,
     modifier: Modifier = Modifier,
+    /** Search matches to mark in the text; code blocks are not marked. */
+    highlight: TextHighlight? = null,
 ) {
     val colors = OcTheme.colors
     val typography = MaterialTheme.typography
@@ -67,8 +71,10 @@ fun OcMarkdown(
     val quoteTypography = remember(typography, colors, mono, growLines) {
         palette?.let { markdownTypography(typography, mono, colors, it, quoteText = true, growLines = growLines) }
     }
-    val annotator = remember(palette, formulas, mdTypography) {
-        mathAnnotator(if (palette != null) coloredAnnotator(palette) else markdownAnnotator(), formulas, mdTypography.inlineCode.toSpanStyle())
+    val ranges = remember(parsed, highlight?.needle) { highlight?.let { searchRanges(parsed.text, it.needle) }.orEmpty() }
+    val annotator = remember(palette, formulas, mdTypography, ranges, highlight) {
+        val base = mathAnnotator(if (palette != null) coloredAnnotator(palette) else markdownAnnotator(), formulas, mdTypography.inlineCode.toSpanStyle())
+        if (highlight == null) base else highlightAnnotator(base, ranges, highlight)
     }
     val mathContent = rememberMathInlineContent(formulas, mdTypography.paragraph, colors.isDark)
     val components = remember(highlights, quoteTypography, formulas, mathContent) {
@@ -151,7 +157,7 @@ private fun markdownColors(c: OcColors): MarkdownColors = DefaultMarkdownColors(
     inlineCodeBackground = c.layer02,
     dividerColor = c.markdown?.horizontalRule ?: c.borderBase,
     tableBackground = if (c.isDark) c.layer01 else c.layer02,
-    // Search matches in the text; the app does not highlight any yet.
+    // The renderer's own highlight colors; search matches are marked by [highlightAnnotator].
     highlightText = c.warning.fg,
     highlightBackground = c.warning.bg,
 )

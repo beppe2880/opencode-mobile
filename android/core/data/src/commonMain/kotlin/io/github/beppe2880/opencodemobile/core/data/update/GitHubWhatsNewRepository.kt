@@ -2,6 +2,7 @@ package io.github.beppe2880.opencodemobile.core.data.update
 
 import com.russhwolf.settings.Settings
 import io.github.beppe2880.opencodemobile.core.domain.AppRelease
+import io.github.beppe2880.opencodemobile.core.domain.ReleaseApk
 import io.github.beppe2880.opencodemobile.core.domain.WhatsNewHistory
 import io.github.beppe2880.opencodemobile.core.domain.WhatsNewRepository
 import kotlinx.coroutines.CancellationException
@@ -80,7 +81,9 @@ internal class GitHubWhatsNewRepository(
         if (releases.isEmpty()) {
             prefs.remove(KEY_RELEASES)
         } else {
-            val stored = releases.map { StoredRelease(it.version, it.url, it.notes, it.publishedAt) }
+            val stored = releases.map {
+                StoredRelease(it.version, it.url, it.notes, it.publishedAt, it.apk?.let { apk -> StoredApk(apk.url, apk.size, apk.checksumsUrl) })
+            }
             prefs.putString(KEY_RELEASES, StoreJson.encodeToString(StoredReleases, stored))
         }
         state.update { it.copy(releases = releases) }
@@ -97,7 +100,15 @@ internal class GitHubWhatsNewRepository(
     private fun stored(): List<AppRelease> {
         val json = prefs.getStringOrNull(KEY_RELEASES) ?: return emptyList()
         return try {
-            StoreJson.decodeFromString(StoredReleases, json).map { AppRelease(it.version, it.url, it.notes, it.publishedAt) }
+            StoreJson.decodeFromString(StoredReleases, json).map { stored ->
+                AppRelease(
+                    stored.version,
+                    stored.url,
+                    stored.notes,
+                    stored.publishedAt,
+                    stored.apk?.let { ReleaseApk(it.url, it.size, it.checksumsUrl) },
+                )
+            }
         } catch (_: SerializationException) {
             emptyList()
         } catch (_: IllegalArgumentException) {
@@ -106,7 +117,17 @@ internal class GitHubWhatsNewRepository(
     }
 
     @Serializable
-    private class StoredRelease(val version: String, val url: String, val notes: String = "", val publishedAt: Long? = null)
+    private class StoredRelease(
+        val version: String,
+        val url: String,
+        val notes: String = "",
+        val publishedAt: Long? = null,
+        val apk: StoredApk? = null,
+    )
+
+    /** The release's APK; absent from what older versions saved, which read as no APK. */
+    @Serializable
+    private class StoredApk(val url: String, val size: Long, val checksumsUrl: String? = null)
 
     internal companion object {
         const val CHECK_INTERVAL_MS = 24L * 60 * 60 * 1000

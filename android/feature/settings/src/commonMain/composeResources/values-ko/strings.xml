@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="tips_l_swipe_servers_title">스와이프로 서버 전환</string>
+    <string name="tips_l_swipe_servers_body">세션 화면에서 서버 이름을 왼쪽으로 밀면 다음 서버로, 오른쪽으로 밀면 이전 서버로 전환됩니다. 이름을 누르거나 길게 누르면 서버 선택 화면이 열립니다.</string>
+    <string name="tips_l_swipe_servers_demo">스와이프로 서버를 전환하면 헤더와 세션 목록이 바뀝니다.</string>
     <string name="settings_title">설정</string>
     <string name="settings_servers">서버</string>
     <string name="settings_add_server">서버 추가</string>
@@ -77,6 +80,8 @@
     <string name="settings_attached_image_size_thumbnails">썸네일</string>
     <string name="settings_running_in_list">세션 목록에 실행 중인 작업 표시</string>
     <string name="settings_running_in_list_sub">각 세션 아래에 실행 중인 하위 에이전트와 백그라운드 명령 수를 표시</string>
+    <string name="settings_project_cards">프로젝트 카드 표시</string>
+    <string name="settings_project_cards_sub">'모든 프로젝트' 옆에 최근 활동한 프로젝트의 카드를 표시해 한 번의 탭으로 목록을 필터링합니다</string>
     <string name="settings_unread_sessions">읽지 않은 세션</string>
     <string name="settings_unread_sessions_off">끄기</string>
     <string name="settings_unread_sessions_dot">점</string>
@@ -273,6 +278,27 @@
     <string name="update_check_checking">업데이트 확인 중…</string>
     <string name="update_check_latest">최신 버전을 사용 중입니다(%1$s)</string>
     <string name="update_check_failed">GitHub에 연결할 수 없습니다. 연결을 확인하고 다시 시도하세요.</string>
+    <plurals name="update_check_rate_limited">
+        <item quantity="other">GitHub에서 이 네트워크의 업데이트 확인을 제한하고 있습니다. 약 %1$d분 후에 다시 시도하세요.</item>
+    </plurals>
+    <string name="update_check_rate_limited_later">GitHub에서 이 네트워크의 업데이트 확인을 제한하고 있습니다. 잠시 후 다시 시도하세요.</string>
+    <string name="update_download_install">다운로드 및 설치</string>
+    <string name="update_download_size">GitHub에서 %1$s을(를) 다운로드한 다음 Android가 설치를 요청합니다.</string>
+    <string name="update_permission_title">설치 허용</string>
+    <string name="update_permission_message">업데이트를 설치하려면 OpenCode Mobile이 앱을 설치하도록 허용해야 합니다. 열리는 설정에서 켠 다음 여기로 돌아오세요.</string>
+    <string name="update_permission_open">설정 열기</string>
+    <string name="update_downloading_title">업데이트 다운로드 중</string>
+    <string name="update_download_progress_description">업데이트 다운로드 중, %2$s 중 %1$s</string>
+    <string name="update_download_cancel">취소</string>
+    <string name="update_ready_title">설치 준비 완료</string>
+    <string name="update_ready_size">%1$s · 확인됨</string>
+    <string name="update_ready_install">설치</string>
+    <string name="update_failed_title">다운로드 실패</string>
+    <string name="update_failed_message">업데이트를 다운로드할 수 없습니다. 연결을 확인하고 다시 시도하세요.</string>
+    <string name="update_failed_retry">다시 시도</string>
+    <string name="update_open_release_page">GitHub에서 열기</string>
+    <string name="update_downloaded">버전 %1$s 다운로드됨</string>
+    <string name="update_ready_banner">버전 %1$s 설치 준비 완료</string>
     <string name="whats_new_title">팁 및 새 기능</string>
     <string name="whats_new_settings_sub">릴리스별로 바뀐 모든 내용</string>
     <string name="whats_new_unseen">새 릴리스</string>

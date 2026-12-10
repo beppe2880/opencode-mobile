@@ -21,5 +21,6 @@ class OpenCodeApplication : Application() {
         koin.get<SessionMonitor>().start(koin.get(AppScope))
         koin.get<WidgetUpdater>().start(koin.get(AppScope))
         koin.get<ShareMenuSwitch>().start(koin.get(AppScope))
+        startDistribution(koin.get(AppScope))
     }
 }

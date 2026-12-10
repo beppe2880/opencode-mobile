@@ -71,12 +71,27 @@ data class NewSessionState(
     val effectiveModel: ModelRef? get() = model ?: defaultModel
 }
 
+/** The Projects picker of the project filter. */
+@Immutable
+data class ProjectPickerState(
+    val query: String = "",
+    /** Open while the user browses the server's folders to filter by one. */
+    val browser: FolderBrowserState? = null,
+)
+
+/** A row of the Projects picker: a project, or the filtered folder that has no project. */
+@Immutable
+data class ProjectPickerRow(val name: String, val directory: String, val project: Project?)
+
 /** What a running session waits for; a permission request wins over a question. */
 enum class SessionWaiting { Permission, Answer }
 
 @Immutable
 data class SessionsState(
+    val serverId: String? = null,
     val serverName: String = "",
+    val savedServers: List<SavedServer> = emptyList(),
+    val failedServerSwitches: Int = 0,
     /** Local or OpenTunnel; null when the server has a single kind of address. */
     val serverRoute: ServerRoute? = null,
     val connection: ConnectionState = ConnectionState.Disconnected,
@@ -84,11 +99,21 @@ data class SessionsState(
     val projects: List<Project> = emptyList(),
     val hiddenDirectories: Set<String> = emptySet(),
     val directoryFilter: String? = null,
+    /**
+     * Latest session update per project directory ([directoryKey]) that orders the project cards.
+     * Taken from an unfiltered list only when the server changes, on refresh and when the list comes
+     * back into view, so live updates never move the cards under the finger.
+     */
+    val projectActivity: Map<String, Long> = emptyMap(),
+    /** Directory ([directoryKey]) of every session listed since the server changed, for the dots of the project cards. */
+    val sessionDirectories: Map<String, String> = emptyMap(),
     /** The filters chosen in the filter sheet. */
     val filters: SessionFilters = SessionFilters(),
     /** False on servers before OpenCode 2.1.0: archive and the archived filter are hidden. */
     val archiveSupported: Boolean = true,
     val filterSheetOpen: Boolean = false,
+    /** The Projects picker of the project filter; null when it is closed. */
+    val projectPicker: ProjectPickerState? = null,
     val groups: List<SessionGroup> = emptyList(),
     /** Sessions pinned on this server; those listed are in the [DayBucket.Pinned] group. */
     val pinned: Set<String> = emptySet(),
@@ -99,6 +124,8 @@ data class SessionsState(
     val waiting: Map<String, SessionWaiting> = emptyMap(),
     /** Rows show running subagents and commands (setting). */
     val showRunningWork: Boolean = true,
+    /** Project cards next to the project filter (setting). */
+    val showProjectCards: Boolean = true,
     /** How unread sessions are marked and grouped (setting). */
     val unreadSessions: UnreadSessions = UnreadSessions.DotAndGroup,
     /** Preferred toolbar slots in order; the selection bar may move them into its overflow menu. */
@@ -126,6 +153,10 @@ data class SessionsState(
     val deleting: Session? = null,
 ) {
     val isEmpty: Boolean get() = groups.isEmpty()
+    val canSwitchServers: Boolean get() = savedServers.size > 1 && serverId != null
+
+    fun adjacentServer(direction: ServerSwitchDirection): SavedServer? =
+        adjacentServerIndex(savedServers.size, savedServers.indexOfFirst { it.id == serverId }, direction)?.let(savedServers::get)
 
     /**
      * The unread sessions the list shows, those [SessionsEvent.MarkAllRead] marks; none while unread
@@ -145,7 +176,20 @@ data class SessionsState(
     /** Whether [session] counts as unread here: the server says so, or it was marked unread on this device. */
     fun isUnread(session: Session): Boolean = session.isUnread || session.id in manualUnread
     val visibleProjects: List<Project> get() = projects.filter { it.directory !in hiddenDirectories }
-    val filterLabel: String? get() = directoryFilter?.let { dir -> projects.firstOrNull { it.directory == dir }?.displayName ?: dir }
+
+    /** The visible projects shown as cards, most recent activity first. */
+    val projectCards: List<Project> get() = if (showProjectCards) projectCards(visibleProjects, projectActivity) else emptyList()
+
+    /** What the sessions of each project directory ([directoryKey]) are doing, for the card dots. */
+    val projectBusy: Map<String, ProjectBusy> get() = projectBusy(running, waiting, sessionDirectories)
+    val filterLabel: String? get() = directoryFilter?.let { dir -> filteredProject?.displayName ?: folderName(dir) }
+
+    /** The project of [directoryFilter]; null without a filter or for a folder that has no project. */
+    val filteredProject: Project? get() = directoryFilter?.let { dir -> projects.firstOrNull { directoryKey(it.directory) == directoryKey(dir) } }
+
+    /** The rows of the Projects picker for its search, see [projectPickerRows]. */
+    val projectPickerRows: List<ProjectPickerRow>
+        get() = projectPickerRows(visibleProjects, projectActivity, directoryFilter, filteredProject, projectPicker?.query.orEmpty())
 
     /** The selected sessions of the list shown, in list order. */
     val selectedSessions: List<Session>
@@ -155,11 +199,31 @@ data class SessionsState(
     val selectionMode: Boolean get() = selectedSessions.isNotEmpty()
 }
 
+enum class ServerSwitchDirection { Previous, Next }
+
+@Immutable
+data class SavedServer(val id: String, val name: String)
+
+private fun adjacentServerIndex(size: Int, active: Int, direction: ServerSwitchDirection): Int? {
+    if (size < 2 || active < 0) return null
+    val step = if (direction == ServerSwitchDirection.Next) 1 else -1
+    return (active + step + size) % size
+}
+
 sealed interface SessionsEvent {
     data class Visible(val visible: Boolean) : SessionsEvent
     data object Refresh : SessionsEvent
+    data class SwitchServer(val fromServerId: String, val targetServerId: String) : SessionsEvent
     data class QueryChanged(val query: String) : SessionsEvent
+
+    /** Filters the list to [directory] (null: every project); closes the Projects picker. */
     data class FilterChanged(val directory: String?) : SessionsEvent
+    data object OpenProjectPicker : SessionsEvent
+    data object DismissProjectPicker : SessionsEvent
+    data class ProjectPickerQuery(val query: String) : SessionsEvent
+
+    /** Opens the folder browser in the Projects picker; the folder picked there becomes the filter. */
+    data object ChooseFilterFolder : SessionsEvent
     data object OpenFilters : SessionsEvent
     data object DismissFilters : SessionsEvent
 

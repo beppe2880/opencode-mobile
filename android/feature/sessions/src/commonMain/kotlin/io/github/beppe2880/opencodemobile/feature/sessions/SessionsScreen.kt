@@ -1,9 +1,7 @@
 package io.github.beppe2880.opencodemobile.feature.sessions
 
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,18 +23,20 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Archive
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
@@ -99,6 +99,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
@@ -112,11 +113,12 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.offset
 import io.github.beppe2880.opencodemobile.core.domain.ConnectionState
-import io.github.beppe2880.opencodemobile.core.domain.Project
 import io.github.beppe2880.opencodemobile.core.domain.RunningWork
-import io.github.beppe2880.opencodemobile.core.domain.ServerRoute
 import io.github.beppe2880.opencodemobile.core.domain.SessionOutcome
 import io.github.beppe2880.opencodemobile.core.domain.SettingsPart
 import io.github.beppe2880.opencodemobile.core.domain.UnreadSessions
@@ -131,10 +133,10 @@ import io.github.beppe2880.opencodemobile.core.ui.components.OcEmptyState
 import io.github.beppe2880.opencodemobile.core.ui.components.OcErrorState
 import io.github.beppe2880.opencodemobile.core.ui.components.OcIconButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcInfoDialog
+import io.github.beppe2880.opencodemobile.core.ui.components.OcProjectChip
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSearchField
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSectionHeader
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSkeleton
-import io.github.beppe2880.opencodemobile.core.ui.components.OcStatusDot
 import io.github.beppe2880.opencodemobile.core.ui.components.OcTextInputDialog
 import io.github.beppe2880.opencodemobile.core.ui.components.OcTopBar
 import io.github.beppe2880.opencodemobile.core.ui.components.SessionMuteSheet
@@ -142,7 +144,6 @@ import io.github.beppe2880.opencodemobile.core.ui.components.editable
 import io.github.beppe2880.opencodemobile.core.ui.components.exposeTestTags
 import io.github.beppe2880.opencodemobile.core.ui.platform.OcBackHandler
 import io.github.beppe2880.opencodemobile.core.ui.platform.sessionNotificationsSupported
-import io.github.beppe2880.opencodemobile.core.ui.resources.oc_area_servers
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_cancel
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_close
 import io.github.beppe2880.opencodemobile.core.ui.sample.SampleData
@@ -157,18 +158,11 @@ import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_ar
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_bulk_delete_message
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_bulk_delete_title
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_clear_filters
-import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_connection_connected
-import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_connection_connecting
-import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_connection_disconnected
-import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_connection_reconnecting
-import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_connection_unauthorized
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_delete
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_delete_failed_message
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_delete_failed_title
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_delete_message
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_delete_title
-import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_demo_server
-import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_demo_status
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_empty_archived_message
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_empty_archived_title
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_empty_filter_message
@@ -208,13 +202,11 @@ import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_ol
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_outcome_succeeded
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_pin
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_pinned
-import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_project_hide
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_read
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_rename
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_rename_label
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_rename_title
-import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_route_local
-import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_route_remote
+import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_running_a11y
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_save
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_search
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_search_close
@@ -232,9 +224,7 @@ import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_sh
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_short_unmute
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_short_unpin
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_short_unread
-import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_status_with_route
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_this_week
-import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_title_fallback
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_today
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_unarchive
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_unmute
@@ -242,6 +232,8 @@ import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_un
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_unread
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_unread_count
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_untitled
+import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_waiting_answer
+import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_waiting_permission
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_yesterday
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.dropWhile
@@ -509,38 +501,18 @@ private fun SessionsTopBar(
     onLeaveSearch: () -> Unit,
     onOpenServers: (() -> Unit)?,
 ) {
-    val c = OcTheme.colors
-    val (label, color) = when (state.connection) {
-        ConnectionState.Connected -> Res.string.sessions_connection_connected to c.success.fg
-        ConnectionState.Connecting -> Res.string.sessions_connection_connecting to c.warning.fg
-        ConnectionState.Reconnecting -> Res.string.sessions_connection_reconnecting to c.warning.fg
-        ConnectionState.Disconnected -> Res.string.sessions_connection_disconnected to c.danger.fg
-        ConnectionState.Unauthorized -> Res.string.sessions_connection_unauthorized to c.danger.fg
-    }
     OcTopBar(
-        title = if (demo) stringResource(Res.string.sessions_demo_server) else state.serverName.ifEmpty { stringResource(Res.string.sessions_title_fallback) },
-        subtitle = when {
-            demo -> stringResource(Res.string.sessions_demo_status)
-            state.serverRoute == null -> stringResource(label)
-            else -> stringResource(
-                Res.string.sessions_status_with_route,
-                stringResource(label),
-                stringResource(if (state.serverRoute == ServerRoute.Remote) Res.string.sessions_route_remote else Res.string.sessions_route_local),
+        titleContent = {
+            SessionsServerHeader(
+                state = state,
+                demo = demo,
+                onOpenServers = onOpenServers?.let { open -> { onLeaveSearch(); open() } },
+                onSwitch = { request ->
+                    onLeaveSearch()
+                    onEvent(request)
+                },
             )
         },
-        titleAccessory = {
-            if (!demo) OcStatusDot(color, Modifier.testTag("sessions_connection_indicator"))
-            if (onOpenServers != null) {
-                Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, Modifier.size(16.dp), tint = c.iconMuted)
-            }
-        },
-        titleModifier = if (onOpenServers == null) Modifier else Modifier
-            .heightIn(min = 48.dp)
-            .clickable(onClickLabel = stringResource(UiRes.string.oc_area_servers), role = Role.Button) {
-                onLeaveSearch()
-                onOpenServers()
-            }
-            .testTag("sessions_servers_button"),
         actions = {
             FilterAction(state) {
                 onLeaveSearch()
@@ -783,7 +755,7 @@ private fun ListHeader(
         verticalArrangement = Arrangement.spacedBy(OcSpacing.sm),
     ) {
         top()
-        ProjectFilter(state, onEvent, enabled)
+        ProjectBar(state, onEvent, enabled)
         if (state.filters.isActive) ActiveFilterSummary(state, onEvent, enabled)
     }
 }
@@ -924,71 +896,101 @@ private fun readStateLabel(state: SessionRead): String = when (state) {
     SessionRead.Unread -> stringResource(Res.string.sessions_unread)
 }
 
+/**
+ * The project filter followed by the project cards, in one row that scrolls edge to edge. A card
+ * filters the list to its project, like the Projects picker; the selected card shows every project again.
+ */
 @Composable
-private fun ProjectFilter(state: SessionsState, onEvent: (SessionsEvent) -> Unit, enabled: Boolean = true) {
-    var expanded by rememberSaveable { mutableStateOf(false) }
-    Box {
-        OcChip(
-            text = state.filterLabel ?: stringResource(Res.string.sessions_all_projects),
-            onClick = { expanded = true },
-            enabled = enabled,
-            selected = state.directoryFilter != null,
-            leadingIcon = Icons.Outlined.Folder,
-            trailingIcon = Icons.Outlined.ExpandMore,
-            modifier = Modifier.testTag("sessions_project_filter"),
-        )
-        DropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { expanded = false },
-            containerColor = OcTheme.colors.bgBase,
-            modifier = Modifier.exposeTestTags(),
-        ) {
-            DropdownMenuItem(
-                text = { Text(stringResource(Res.string.sessions_all_projects)) },
-                onClick = {
-                    expanded = false
-                    onEvent(SessionsEvent.FilterChanged(null))
+private fun ProjectBar(state: SessionsState, onEvent: (SessionsEvent) -> Unit, enabled: Boolean) {
+    val c = OcTheme.colors
+    val cards = remember(state.projects, state.hiddenDirectories, state.projectActivity, state.showProjectCards) { state.projectCards }
+    val busy = remember(state.running, state.waiting, state.sessionDirectories) { state.projectBusy }
+    val selected = state.directoryFilter?.let(::directoryKey)
+    // The selected card is the highlight; the filter keeps its label, so the cards do not move under the finger.
+    val cardSelected = cards.any { directoryKey(it.directory) == selected }
+    val rowState = rememberLazyListState()
+    // A project picked in the Projects picker comes into view; a tapped card is in view already and stays put.
+    LaunchedEffect(selected, cards) {
+        val index = cards.indexOfFirst { directoryKey(it.directory) == selected }
+        if (index < 0) return@LaunchedEffect
+        val item = index + 1
+        val layout = rowState.layoutInfo
+        val shown = layout.visibleItemsInfo.firstOrNull { it.index == item }
+        if (shown == null || shown.offset < layout.viewportStartOffset || shown.offset + shown.size > layout.viewportEndOffset) {
+            rowState.animateScrollToItem(item)
+        }
+    }
+    LazyRow(
+        state = rowState,
+        modifier = Modifier
+            .bleedHorizontally(OcSpacing.gutter)
+            .fillMaxWidth()
+            .selectableGroup()
+            .testTag("sessions_project_bar"),
+        contentPadding = PaddingValues(horizontal = OcSpacing.gutter),
+        horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        // A lazy row does not bound its items: the chip's label needs a maximum width to show.
+        item(key = "filter", contentType = "filter") {
+            ProjectFilter(state, onEvent, enabled, Modifier.widthIn(max = ProjectFilterMaxWidth), showsSelection = !cardSelected)
+        }
+        items(cards, key = { it.id }, contentType = { "project" }) { project ->
+            val key = directoryKey(project.directory)
+            val isSelected = key == selected
+            val activity = busy[key]
+            OcProjectChip(
+                name = project.displayName,
+                avatar = key.substringAfterLast('/').ifEmpty { "/" },
+                selected = isSelected,
+                onClick = { onEvent(SessionsEvent.FilterChanged(if (isSelected) null else project.directory)) },
+                enabled = enabled,
+                dotColor = when (activity) {
+                    null -> null
+                    ProjectBusy.Working -> c.info.fg
+                    ProjectBusy.Answer, ProjectBusy.Permission -> c.warning.fg
                 },
-                modifier = Modifier.testTag("sessions_project_all"),
+                dotDescription = when (activity) {
+                    null -> null
+                    ProjectBusy.Working -> stringResource(Res.string.sessions_running_a11y)
+                    ProjectBusy.Answer -> stringResource(Res.string.sessions_waiting_answer)
+                    ProjectBusy.Permission -> stringResource(Res.string.sessions_waiting_permission)
+                },
+                modifier = Modifier.testTag("sessions_project_card_${project.id}"),
             )
-            state.visibleProjects.forEach { project ->
-                FilterProjectItem(
-                    project = project,
-                    onClick = {
-                        expanded = false
-                        onEvent(SessionsEvent.FilterChanged(project.directory))
-                    },
-                    onHide = { onEvent(SessionsEvent.HideProject(project.directory)) },
-                )
-            }
         }
     }
 }
 
-/** A project in the filter menu; long press offers Hide project. DropdownMenuItem has no long click. */
-@OptIn(ExperimentalFoundationApi::class)
+private val ProjectFilterMaxWidth = 240.dp
+
+/** Widens the content by [padding] on both sides, over the padding of its parent. */
+private fun Modifier.bleedHorizontally(padding: Dp): Modifier = layout { measurable, constraints ->
+    val extra = padding.roundToPx() * 2
+    val placeable = measurable.measure(constraints.offset(horizontal = extra))
+    val width = constraints.constrainWidth(placeable.width - extra)
+    layout(width, placeable.height) { placeable.placeRelative(-extra / 2, 0) }
+}
+
 @Composable
-private fun FilterProjectItem(project: Project, onClick: () -> Unit, onHide: () -> Unit) {
-    var menu by remember { mutableStateOf(false) }
-    Box {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .combinedClickable(
-                    onClick = onClick,
-                    onLongClick = { menu = true },
-                    onLongClickLabel = stringResource(Res.string.sessions_project_hide),
-                )
-                .heightIn(min = 48.dp)
-                .padding(horizontal = 12.dp, vertical = OcSpacing.xs)
-                .testTag("sessions_project_${project.id}"),
-            verticalArrangement = Arrangement.Center,
-        ) {
-            Text(project.displayName, style = MaterialTheme.typography.bodyMedium, color = OcTheme.colors.textBase)
-            Text(project.directory, style = OcTheme.mono.codeSmall, color = OcTheme.colors.textFaint)
-        }
-        ProjectMenu(expanded = menu, onDismiss = { menu = false }, onHide = onHide)
-    }
+private fun ProjectFilter(
+    state: SessionsState,
+    onEvent: (SessionsEvent) -> Unit,
+    enabled: Boolean = true,
+    modifier: Modifier = Modifier,
+    /** Names and highlights the selected project; off while its project card shows the selection. */
+    showsSelection: Boolean = true,
+) {
+    val label = state.filterLabel.takeIf { showsSelection }
+    OcChip(
+        text = label ?: stringResource(Res.string.sessions_all_projects),
+        onClick = { onEvent(SessionsEvent.OpenProjectPicker) },
+        enabled = enabled,
+        selected = label != null,
+        leadingIcon = Icons.Outlined.Folder,
+        trailingIcon = Icons.Outlined.ExpandMore,
+        modifier = modifier.testTag("sessions_project_filter"),
+    )
 }
 
 @Composable
@@ -1164,6 +1166,7 @@ private fun SessionsOverlays(state: SessionsState, onEvent: (SessionsEvent) -> U
         NewSessionSheet(state = new, projects = state.projects, onEvent = onEvent, hidden = state.hiddenDirectories)
     }
     if (state.filterSheetOpen) SessionsFilterSheet(state, onEvent)
+    state.projectPicker?.let { ProjectPickerSheet(state, it, onEvent) }
 }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)

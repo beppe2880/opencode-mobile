@@ -1,6 +1,7 @@
 package io.github.beppe2880.opencodemobile.feature.chat
 
 import androidx.compose.runtime.Composable
+import io.github.beppe2880.opencodemobile.core.domain.CachedMedia
 import kotlin.io.encoding.Base64
 
 enum class ImageExportMode { Copy, Share }
@@ -8,7 +9,7 @@ enum class ImageExportMode { Copy, Share }
 internal data class ImageFileType(val mime: String, val extension: String, val uniformType: String)
 
 internal fun imageFileType(dataUri: String): ImageFileType? = when (
-    dataUri.substringBefore(',').substringBefore(';').lowercase().removePrefix("data:")
+    dataUri.substringBefore(',').substringBefore(';').lowercase().removePrefix("data:").removePrefix(CachedMedia.SCHEME)
 ) {
     "image/png" -> ImageFileType("image/png", "png", "public.png")
     "image/jpeg", "image/jpg" -> ImageFileType("image/jpeg", "jpg", "public.jpeg")
@@ -54,7 +55,12 @@ internal fun decodeImageDataUri(uri: String, maxBytes: Long = MAX_INLINE_MEDIA_B
 /** Export original bytes, not the viewer's downsampled bitmap. */
 internal fun PreviewImage.originalImage(): Pair<ImageFileType, ByteArray> {
     val uri = requireNotNull(dataUri)
-    val bytes = decodeImageDataUri(uri)
+    val bytes = if (CachedMedia.isCached(uri)) {
+        val read = requireNotNull(readFileHead(CachedMedia.location(uri), MAX_INLINE_MEDIA_BYTES.toInt() + 1))
+        read.also { require(it.isNotEmpty() && it.size <= MAX_INLINE_MEDIA_BYTES) }
+    } else {
+        decodeImageDataUri(uri)
+    }
     val type = requireNotNull(imageFileType(uri))
     return type to bytes
 }

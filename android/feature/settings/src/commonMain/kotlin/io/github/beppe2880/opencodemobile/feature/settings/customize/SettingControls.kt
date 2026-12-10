@@ -143,6 +143,8 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_ou
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_output_lines_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_permissions_collapsed
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_permissions_collapsed_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_project_cards
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_project_cards_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_questions_collapsed
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_questions_collapsed_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_refresh_fast
@@ -228,6 +230,8 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_un
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_unread_sessions_group_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_unread_sessions_off
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_unread_sessions_off_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_update_from_store
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_update_from_store_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_update_notice
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_update_notice_banner
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_update_notice_banner_sub
@@ -307,6 +311,7 @@ internal val SettingOption.titleRes: StringResource
         SettingOption.ShareMenu -> Res.string.settings_share_menu
         SettingOption.ShareOpens -> Res.string.settings_share_opens
         SettingOption.RunningInList -> Res.string.settings_running_in_list
+        SettingOption.ProjectCards -> Res.string.settings_project_cards
         SettingOption.UnreadSessions -> Res.string.settings_unread_sessions
         SettingOption.SessionShortcuts -> Res.string.settings_session_shortcuts
         SettingOption.SwipeChats -> Res.string.settings_swipe_chats
@@ -383,6 +388,7 @@ internal val SettingOption.descriptionRes: StringResource
         SettingOption.ShareMenu -> Res.string.settings_share_menu_sub
         SettingOption.ShareOpens -> Res.string.settings_share_opens_sub
         SettingOption.RunningInList -> Res.string.settings_running_in_list_sub
+        SettingOption.ProjectCards -> Res.string.settings_project_cards_sub
         SettingOption.UnreadSessions -> Res.string.settings_unread_sessions_group_sub
         SettingOption.SessionShortcuts -> Res.string.settings_session_shortcuts_sub
         SettingOption.SwipeChats -> Res.string.settings_swipe_chats_sub
@@ -621,6 +627,7 @@ internal fun SettingOptionControl(option: SettingOption, state: SettingsState, o
             onSelect = { onEvent(SettingsEvent.ShareOpensChanged(it)) },
         )
         SettingOption.RunningInList -> switch(settings.showRunningWorkInList, SettingsEvent::RunningInListChanged)()
+        SettingOption.ProjectCards -> switch(settings.projectCards, SettingsEvent::ProjectCardsChanged)()
         SettingOption.SessionShortcuts -> SessionShortcutsControl(
             title = title,
             subtitle = subtitle,
@@ -779,26 +786,40 @@ internal fun SettingOptionControl(option: SettingOption, state: SettingsState, o
         SettingOption.NotifyPermissions -> switch(settings.notifyPermissions, SettingsEvent::NotifyPermissionsChanged)()
         SettingOption.NotifyQuestions -> switch(settings.notifyQuestions, SettingsEvent::NotifyQuestionsChanged)()
         SettingOption.NotifyFinished -> switch(settings.notifyFinished, SettingsEvent::NotifyFinishedChanged)()
-        SettingOption.UpdateNotice -> androidx.compose.foundation.layout.Column(modifier) {
-            ChoiceRow(
-                title = title,
-                subtitle = stringResource(
-                    when (settings.updateNotice) {
-                        UpdateNoticeStyle.Window -> Res.string.settings_update_notice_window_sub
-                        UpdateNoticeStyle.Banner -> Res.string.settings_update_notice_banner_sub
-                        UpdateNoticeStyle.Off -> Res.string.settings_update_notice_off_sub
-                    },
-                ),
-                choices = listOf(
-                    OcSegment(UpdateNoticeStyle.Window, stringResource(Res.string.settings_update_notice_window), "settings_update_notice_window"),
-                    OcSegment(UpdateNoticeStyle.Banner, stringResource(Res.string.settings_update_notice_banner), "settings_update_notice_banner"),
-                    OcSegment(UpdateNoticeStyle.Off, stringResource(Res.string.settings_update_notice_off), "settings_update_notice_off"),
-                ),
-                selected = settings.updateNotice,
-                onSelect = { onEvent(SettingsEvent.UpdateNoticeChanged(it)) },
-            )
-            // Also with Off: that only stops the automatic checks.
-            LocalUpdateCheck.current?.invoke()
+        // Google Play updates its build on its own: nothing to choose or check here.
+        SettingOption.UpdateNotice -> if (state.updateTarget.updatedByStore) {
+            androidx.compose.foundation.layout.Column(
+                modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 56.dp)
+                    .padding(horizontal = OcSpacing.lg, vertical = OcSpacing.sm)
+                    .testTag("settings_update_from_store"),
+            ) {
+                Text(stringResource(Res.string.settings_update_from_store), style = MaterialTheme.typography.bodyMedium, color = OcTheme.colors.textBase)
+                Text(stringResource(Res.string.settings_update_from_store_sub), style = MaterialTheme.typography.bodySmall, color = OcTheme.colors.textMuted)
+            }
+        } else {
+            androidx.compose.foundation.layout.Column(modifier) {
+                ChoiceRow(
+                    title = title,
+                    subtitle = stringResource(
+                        when (settings.updateNotice) {
+                            UpdateNoticeStyle.Window -> Res.string.settings_update_notice_window_sub
+                            UpdateNoticeStyle.Banner -> Res.string.settings_update_notice_banner_sub
+                            UpdateNoticeStyle.Off -> Res.string.settings_update_notice_off_sub
+                        },
+                    ),
+                    choices = listOf(
+                        OcSegment(UpdateNoticeStyle.Window, stringResource(Res.string.settings_update_notice_window), "settings_update_notice_window"),
+                        OcSegment(UpdateNoticeStyle.Banner, stringResource(Res.string.settings_update_notice_banner), "settings_update_notice_banner"),
+                        OcSegment(UpdateNoticeStyle.Off, stringResource(Res.string.settings_update_notice_off), "settings_update_notice_off"),
+                    ),
+                    selected = settings.updateNotice,
+                    onSelect = { onEvent(SettingsEvent.UpdateNoticeChanged(it)) },
+                )
+                // Also with Off: that only stops the automatic checks.
+                LocalUpdateCheck.current?.invoke()
+            }
         }
         SettingOption.WhatsNewButton -> switch(settings.whatsNewButton, SettingsEvent::WhatsNewButtonChanged)()
         SettingOption.AppLock -> AppLockControl(title, subtitle, settings.appLock, onEvent, modifier.testTag("${tag}_switch"))
@@ -858,6 +879,7 @@ private val SettingOption.tag: String
         SettingOption.VoiceStyle -> "voice_style"
         SettingOption.VoiceHold -> "voice_hold"
         SettingOption.RunningInList -> "running_in_list"
+        SettingOption.ProjectCards -> "project_cards"
         SettingOption.UnreadSessions -> "unread_sessions"
         SettingOption.SessionShortcuts -> "session_shortcuts"
         SettingOption.ShareMenu -> "share_menu"

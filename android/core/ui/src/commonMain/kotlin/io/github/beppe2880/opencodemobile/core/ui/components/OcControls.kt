@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -30,6 +31,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -116,6 +118,64 @@ fun OcChip(
     }
 }
 
+/**
+ * A project as a selectable chip (`Role.Tab`): the [OcProjectAvatar] initial of [avatar] and [name].
+ * [dotColor] adds a trailing status dot that [dotDescription] names for accessibility services.
+ */
+@Composable
+fun OcProjectChip(
+    name: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    avatar: String = name,
+    enabled: Boolean = true,
+    dotColor: Color? = null,
+    dotDescription: String? = null,
+) {
+    val c = OcTheme.colors
+    val shape = RoundedCornerShape(OcRadius.md)
+    Row(
+        modifier = modifier
+            .minimumInteractiveComponentSize()
+            .heightIn(min = 32.dp)
+            .widthIn(max = ProjectChipMaxWidth)
+            .clip(shape)
+            // In dark themes the avatar is layer03 itself: a selected chip one layer lower keeps it visible.
+            .background(
+                when {
+                    !selected -> c.bgBase
+                    c.isDark -> c.layer02
+                    else -> c.layer03
+                },
+            )
+            .border(1.dp, if (selected) c.borderStrong else c.borderBase, shape)
+            .selectable(selected = selected, enabled = enabled, role = Role.Tab, onClick = onClick)
+            .padding(start = 6.dp, end = 10.dp, top = 6.dp, bottom = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        OcProjectAvatar(avatar)
+        Text(
+            text = name,
+            style = MaterialTheme.typography.labelMedium,
+            color = when {
+                !enabled -> c.textFaint
+                selected -> c.textBase
+                else -> c.textMuted
+            },
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f, fill = false),
+        )
+        if (dotColor != null) {
+            OcStatusDot(dotColor, if (dotDescription == null) Modifier else Modifier.semantics { contentDescription = dotDescription })
+        }
+    }
+}
+
+private val ProjectChipMaxWidth = 200.dp
+
 data class OcSegment<T>(val value: T, val label: String, val testTag: String)
 
 /** Equal-width segmented control. */
@@ -179,6 +239,24 @@ fun OcTopBar(
     actions: @Composable RowScope.() -> Unit = {},
     applyStatusBarInset: Boolean = true,
     titleModifier: Modifier = Modifier,
+) = OcTopBar(
+    titleContent = { OcTopBarTitle(title, subtitle, subtitleContent, titleAccessory) },
+    modifier = modifier,
+    leading = leading,
+    actions = actions,
+    applyStatusBarInset = applyStatusBarInset,
+    titleModifier = titleModifier,
+)
+
+/** Bar layout with custom content inside the title area. */
+@Composable
+fun OcTopBar(
+    titleContent: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    leading: (@Composable () -> Unit)? = null,
+    actions: @Composable RowScope.() -> Unit = {},
+    applyStatusBarInset: Boolean = true,
+    titleModifier: Modifier = Modifier,
 ) {
     val c = OcTheme.colors
     Column(
@@ -198,33 +276,45 @@ fun OcTopBar(
             Column(
                 modifier = Modifier.weight(1f).padding(start = if (leading == null) 0.dp else OcSpacing.xs).then(titleModifier),
                 verticalArrangement = Arrangement.Center,
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm)) {
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.titleSmall,
-                        color = c.textBase,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false).semantics { heading() },
-                    )
-                    titleAccessory?.invoke(this)
-                }
-                if (subtitleContent != null) {
-                    subtitleContent()
-                } else if (subtitle != null) {
-                    Text(
-                        text = subtitle,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = c.textMuted,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
+            ) { titleContent() }
             Row(verticalAlignment = Alignment.CenterVertically, content = actions)
         }
         OcDivider()
+    }
+}
+
+/** Default title and status layout for an [OcTopBar] title slot. */
+@Composable
+fun OcTopBarTitle(
+    title: String,
+    subtitle: String? = null,
+    subtitleContent: (@Composable () -> Unit)? = null,
+    titleAccessory: (@Composable RowScope.() -> Unit)? = null,
+) {
+    val c = OcTheme.colors
+    Column {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleSmall,
+                color = c.textBase,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false).semantics { heading() },
+            )
+            titleAccessory?.invoke(this)
+        }
+        if (subtitleContent != null) {
+            subtitleContent()
+        } else if (subtitle != null) {
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = c.textMuted,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }
 

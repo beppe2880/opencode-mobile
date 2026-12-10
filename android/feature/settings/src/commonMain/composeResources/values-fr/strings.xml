@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="tips_l_swipe_servers_title">Balayez pour changer de serveur</string>
+    <string name="tips_l_swipe_servers_body">Dans Sessions, balayez vers la gauche sur le nom du serveur pour passer au suivant, ou vers la droite pour revenir au précédent. Touchez le nom ou maintenez-le enfoncé pour ouvrir le sélecteur de serveurs.</string>
+    <string name="tips_l_swipe_servers_demo">L’en-tête et la liste des sessions se mettent à jour lorsque vous changez de serveur par balayage.</string>
     <string name="settings_title">Paramètres</string>
     <string name="settings_servers">Serveurs</string>
     <string name="settings_add_server">Ajouter un serveur</string>
@@ -77,6 +80,8 @@
     <string name="settings_attached_image_size_thumbnails">Miniatures</string>
     <string name="settings_running_in_list">Afficher le travail en cours dans la liste des sessions</string>
     <string name="settings_running_in_list_sub">Compter les sous-agents et les commandes en arrière-plan sous chaque session</string>
+    <string name="settings_project_cards">Afficher les cartes de projet</string>
+    <string name="settings_project_cards_sub">Cartes des projets les plus récemment actifs à côté de Tous les projets, pour filtrer la liste d'une touche</string>
     <string name="settings_unread_sessions">Sessions non lues</string>
     <string name="settings_unread_sessions_off">Désactivé</string>
     <string name="settings_unread_sessions_dot">Point</string>
@@ -276,6 +281,28 @@
     <string name="update_check_checking">Recherche de mises à jour…</string>
     <string name="update_check_latest">Vous utilisez la dernière version (%1$s)</string>
     <string name="update_check_failed">Impossible de joindre GitHub. Vérifiez votre connexion et réessayez.</string>
+    <plurals name="update_check_rate_limited">
+        <item quantity="one">GitHub limite les vérifications de mises à jour depuis votre réseau. Réessayez dans environ %1$d minute.</item>
+        <item quantity="other">GitHub limite les vérifications de mises à jour depuis votre réseau. Réessayez dans environ %1$d minutes.</item>
+    </plurals>
+    <string name="update_check_rate_limited_later">GitHub limite les vérifications de mises à jour depuis votre réseau. Réessayez plus tard.</string>
+    <string name="update_download_install">Télécharger et installer</string>
+    <string name="update_download_size">Télécharge %1$s depuis GitHub, puis Android vous demande de l'installer.</string>
+    <string name="update_permission_title">Autoriser les installations</string>
+    <string name="update_permission_message">Pour installer les mises à jour, Android a besoin que vous autorisiez OpenCode Mobile à installer des applis. Activez-le dans les paramètres qui s'ouvrent, puis revenez ici.</string>
+    <string name="update_permission_open">Ouvrir les paramètres</string>
+    <string name="update_downloading_title">Téléchargement de la mise à jour</string>
+    <string name="update_download_progress_description">Téléchargement de la mise à jour, %1$s sur %2$s</string>
+    <string name="update_download_cancel">Annuler</string>
+    <string name="update_ready_title">Prêt à installer</string>
+    <string name="update_ready_size">%1$s · vérifié</string>
+    <string name="update_ready_install">Installer</string>
+    <string name="update_failed_title">Échec du téléchargement</string>
+    <string name="update_failed_message">Impossible de télécharger la mise à jour. Vérifiez votre connexion et réessayez.</string>
+    <string name="update_failed_retry">Réessayer</string>
+    <string name="update_open_release_page">Ouvrir sur GitHub</string>
+    <string name="update_downloaded">La version %1$s est téléchargée</string>
+    <string name="update_ready_banner">La version %1$s est prête à être installée</string>
     <string name="whats_new_title">Astuces et nouveautés</string>
     <string name="whats_new_settings_sub">Tout ce qui a changé, version après version</string>
     <string name="whats_new_unseen">Nouvelles versions</string>

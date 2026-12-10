@@ -3,6 +3,12 @@ plugins {
     alias(libs.plugins.android.kotlin.multiplatform.library)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
+    alias(libs.plugins.androidx.room)
+}
+
+// Exported cache schemas, the baseline for writing and testing migrations.
+room {
+    schemaDirectory("$projectDir/schemas")
 }
 
 kotlin {
@@ -58,6 +64,8 @@ kotlin {
             implementation(libs.kotlinx.coroutines.test)
             implementation(libs.okhttp.mockwebserver)
             implementation(libs.robolectric)
+            // The SQLite iOS uses, built for the host, to test opening the cache as on iOS.
+            implementation(libs.androidx.sqlite.bundled.jvm)
         }
     }
 }

@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_l_update_download_title">在应用内更新</string>
+    <string name="tips_l_update_download_body">在 Android 上，“下载并安装”会在应用内下载新版本，对照发布版本进行校验，然后打开 Android 安装程序。“稍后”会保留下载：可以从横幅或 设置 → 更新 中安装。</string>
+    <string name="tips_l_update_download_demo">点按“下载并安装”后，圆圈随下载进度填满；校验完成后，“安装”会打开 Android 安装程序。</string>
+</resources>
