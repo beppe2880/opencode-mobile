@@ -1,0 +1,11 @@
+<resources>
+    <string name="chat_search">Rechercher dans le chat</string>
+    <string name="chat_search_hint">Rechercher dans ce chat</string>
+    <string name="chat_search_close">Fermer la recherche</string>
+    <string name="chat_search_older">Résultat plus ancien</string>
+    <string name="chat_search_newer">Résultat plus récent</string>
+    <string name="chat_search_none">Aucun résultat</string>
+    <string name="chat_search_position">Résultat %1$s sur %2$s</string>
+    <string name="chat_search_loading">Recherche dans les messages plus anciens…</string>
+    <string name="chat_search_min_chars">Saisissez au moins 2 caractères</string>
+</resources>

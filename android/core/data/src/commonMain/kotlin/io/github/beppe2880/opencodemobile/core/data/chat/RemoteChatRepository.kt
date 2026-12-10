@@ -28,6 +28,7 @@ import io.github.beppe2880.opencodemobile.core.domain.ChatRepository
 import io.github.beppe2880.opencodemobile.core.domain.FileDiff
 import io.github.beppe2880.opencodemobile.core.domain.Form
 import io.github.beppe2880.opencodemobile.core.domain.FormAnswer
+import io.github.beppe2880.opencodemobile.core.domain.HistoryPage
 import io.github.beppe2880.opencodemobile.core.domain.Message
 import io.github.beppe2880.opencodemobile.core.domain.ModelRef
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
@@ -223,6 +224,14 @@ internal class RemoteChatRepository(
             media.settle()
             older.toTranscript()
         }
+    }
+
+    /** A page of the history from the server for "search in chat": no cache, no transcript cursor. */
+    override suspend fun historyPage(sessionId: String, cursor: String?): Result<HistoryPage> = resultOf {
+        val page = page(sessionId, PAGE_SIZE, cursor)
+        val next = page.cursor.next.takeIf { page.data.receivedCount == PAGE_SIZE }
+        media.settle()
+        HistoryPage(page.data.asReversed().mapNotNull { it.toDomain() }.resolveMedia(), next)
     }
 
     /**

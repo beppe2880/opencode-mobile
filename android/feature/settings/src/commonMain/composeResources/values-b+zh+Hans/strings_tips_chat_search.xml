@@ -1,0 +1,9 @@
+<resources>
+    <string name="tips_m_chat_search_title">在聊天中搜索</string>
+    <string name="tips_m_chat_search_body">打开 ⋮ → 在聊天中搜索，即可在整个对话（包括较早的消息）中查找词语。匹配项以主题颜色高亮，用箭头逐个跳转。</string>
+    <string name="tips_m_chat_search_demo">在搜索栏中输入 retry：三个匹配项被高亮，箭头从最新跳到最早。</string>
+    <string name="tips_m_chat_search_query">retry</string>
+    <string name="tips_m_chat_search_prompt">为什么上传会调用 retry 三次？</string>
+    <string name="tips_m_chat_search_answer">每次超时都会调用 retry()，直到达到 maxAttempts。</string>
+    <string name="tips_m_chat_search_reply">在 config.ts 中把 retry 上限提高到 5。</string>
+</resources>

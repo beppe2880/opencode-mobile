@@ -1,0 +1,9 @@
+<resources>
+    <string name="tips_m_chat_search_title">チャット内を検索</string>
+    <string name="tips_m_chat_search_body">⋮ → チャット内を検索 で、古いメッセージも含めた会話全体から語句を探せます。一致箇所はテーマの色で強調され、矢印で順に移動できます。</string>
+    <string name="tips_m_chat_search_demo">検索バーに retry と入力すると、3 つの一致が強調され、矢印で新しいものから古いものへ移動します。</string>
+    <string name="tips_m_chat_search_query">retry</string>
+    <string name="tips_m_chat_search_prompt">アップロードが retry を 3 回呼ぶのはなぜ？</string>
+    <string name="tips_m_chat_search_answer">タイムアウトのたびに maxAttempts に達するまで retry() が呼ばれます。</string>
+    <string name="tips_m_chat_search_reply">config.ts で retry の上限を 5 に上げます。</string>
+</resources>

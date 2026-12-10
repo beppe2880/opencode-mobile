@@ -285,6 +285,12 @@ const val RECENT_FOLDERS = 5
 
 enum class PromptDelivery { Steer, Queue }
 
+/**
+ * A page of history read by [ChatRepository.historyPage]: [messages] oldest first, and the cursor to
+ * the page before them; [next] is null once the history starts with this page.
+ */
+data class HistoryPage(val messages: List<Message>, val next: String?)
+
 /** A page of a shell command's combined output; [cursor] is the byte offset after [text]. */
 data class ShellOutput(val text: String, val cursor: Long)
 
@@ -326,6 +332,13 @@ interface ChatRepository {
      * Call repeatedly to fill in older messages.
      */
     suspend fun olderMessages(sessionId: String): Result<List<Message>?> = Result.success(null)
+
+    /**
+     * One page of the history for "search in chat", read from the server with the caller's own
+     * [cursor] (null: the newest page): nothing is stored, and the transcript's [olderMessages]
+     * continues where it was. [HistoryPage.next] reads the page before it.
+     */
+    suspend fun historyPage(sessionId: String, cursor: String?): Result<HistoryPage> = Result.success(HistoryPage(emptyList(), null))
 
     /**
      * The images attached to one prompt as `data:` URIs, fetched from the server, one entry per

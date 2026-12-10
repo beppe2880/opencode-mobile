@@ -1,0 +1,9 @@
+<resources>
+    <string name="tips_m_chat_search_title">Cerca nella chat</string>
+    <string name="tips_m_chat_search_body">Apri ⋮ → Cerca nella chat per trovare una parola in tutta la conversazione, messaggi precedenti compresi. I risultati sono evidenziati con i colori del tema e le frecce passano dall'uno all'altro.</string>
+    <string name="tips_m_chat_search_demo">Si digita retry nella barra di ricerca: i tre risultati si illuminano e le frecce passano dal più recente al più vecchio.</string>
+    <string name="tips_m_chat_search_query">retry</string>
+    <string name="tips_m_chat_search_prompt">Perché l'upload chiama retry tre volte?</string>
+    <string name="tips_m_chat_search_answer">Ogni timeout chiama retry() fino a maxAttempts.</string>
+    <string name="tips_m_chat_search_reply">Porta il limite di retry a 5 in config.ts.</string>
+</resources>

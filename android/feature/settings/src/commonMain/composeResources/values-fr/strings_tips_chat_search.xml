@@ -1,0 +1,9 @@
+<resources>
+    <string name="tips_m_chat_search_title">Rechercher dans le chat</string>
+    <string name="tips_m_chat_search_body">Ouvrez ⋮ → Rechercher dans le chat pour trouver un mot n'importe où dans la conversation, anciens messages compris. Les résultats sont surlignés aux couleurs du thème, et les flèches passent de l'un à l'autre.</string>
+    <string name="tips_m_chat_search_demo">retry est saisi dans la barre de recherche : ses trois résultats s'allument et les flèches vont du plus récent au plus ancien.</string>
+    <string name="tips_m_chat_search_query">retry</string>
+    <string name="tips_m_chat_search_prompt">Pourquoi l'envoi appelle-t-il retry trois fois ?</string>
+    <string name="tips_m_chat_search_answer">Chaque délai dépassé appelle retry() jusqu'à maxAttempts.</string>
+    <string name="tips_m_chat_search_reply">Montez la limite de retry à 5 dans config.ts.</string>
+</resources>

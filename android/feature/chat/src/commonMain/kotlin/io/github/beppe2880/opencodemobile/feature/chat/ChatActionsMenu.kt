@@ -19,6 +19,7 @@ import androidx.compose.material.icons.outlined.Hub
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.NotificationsOff
 import androidx.compose.material.icons.outlined.PushPin
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Unarchive
 import androidx.compose.material.icons.outlined.VpnKey
@@ -62,6 +63,7 @@ import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_pin
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_providers
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_redo
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_rename
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_search
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_unarchive
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_undo
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_unmute
@@ -129,6 +131,10 @@ internal fun ChatActionsMenu(
             ) { act(ChatEvent.SetArchived(!state.archived)) }
         }
         MenuGroup(stringResource(Res.string.chat_menu_history))
+        MenuAction(
+            stringResource(Res.string.chat_search), Icons.Outlined.Search,
+            "chat_menu_search", state.directory.isNotBlank() && !state.loading && state.items.isNotEmpty(),
+        ) { act(ChatEvent.OpenSearch) }
         MenuAction(
             stringResource(if (state.compacting) Res.string.chat_compacting else Res.string.chat_compact),
             Icons.Outlined.Compress, "chat_menu_compact", history && state.context != null, state.compacting,
