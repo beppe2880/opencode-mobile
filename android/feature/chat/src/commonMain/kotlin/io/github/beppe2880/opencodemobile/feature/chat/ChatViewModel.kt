@@ -80,6 +80,8 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.PluralStringResource
 import kotlin.time.Clock
@@ -105,6 +107,8 @@ class ChatViewModel(
     private val btwMemory: BtwMemory,
     internal val serverId: String = "",
     private val exportDispatcher: CoroutineDispatcher = Dispatchers.Default,
+    /** Where "search in chat" scans the history, off the main thread. */
+    private val searchDispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : BaseViewModel<ChatState, ChatEvent, ChatEffect>(
     ChatState(sessionId = sessionId, savedScroll = scroll.get(sessionId), btw = btwMemory.get(serverId, sessionId)),
 ) {
@@ -116,8 +120,37 @@ class ChatViewModel(
     private var reloadJob: Job? = null
     private var olderJob: Job? = null
 
-    /** Reads the older history while "search in chat" is open. */
-    private var searchJob: Job? = null
+    /** Searches the history for "search in chat", keeping its work between searches. */
+    private val searchEngine = ChatSearchEngine()
+
+    /** The running search; the next one waits for it to end, as [searchEngine] is not thread-safe. */
+    private var scanJob: Job? = null
+
+    /** The history changed while [scanJob] ran: it searches once more when done. */
+    private var rescan = false
+
+    /** A search that takes up another layout's ([ChatEvent.RestoreSearch]) shows this match first. */
+    private var restoredMatch: ChatSearchMatch? = null
+
+    /** Reads the older history, without showing it, while "search in chat" is open. */
+    private var historyJob: Job? = null
+
+    /**
+     * Older pages the search read and the transcript does not show yet, newest page first. They
+     * are shown when the user scrolls up to them or steps to a match inside them, so a search
+     * counts the whole history without rendering it.
+     */
+    private val unshownPages = ArrayDeque<List<Message>>()
+
+    /** The history ended after [unshownPages]: once they are shown there is nothing older. */
+    private var unshownEnd = false
+
+    /** One older page is fetched at a time, for the transcript or for the search. */
+    private val olderLock = Mutex()
+
+    /** The rows [locations] were computed for. */
+    private var locationsOf: List<ChatItem>? = null
+    private var locations: Map<SearchTarget, SearchLocation> = emptyMap()
 
     /** The cached history ended before the first sync; the sync may start the cache over. */
     private var olderEndedBeforeSync = false
@@ -408,13 +441,20 @@ class ChatViewModel(
             ChatEvent.SearchNext -> moveSearch(1)
             ChatEvent.SearchPrevious -> moveSearch(-1)
             ChatEvent.CloseSearch -> closeSearch()
+            ChatEvent.SearchFocused -> updateState { it.copy(search = it.search?.copy(focus = false)) }
+            ChatEvent.RestoreSearch -> restoreSearch()
             // Not part of the state: only read back when the chat opens again.
             is ChatEvent.ScrollMoved -> scroll.put(sessionId, event.anchor)
             is ChatEvent.Toggle -> updateState {
-                it.copy(toggled = if (event.key in it.toggled) it.toggled - event.key else it.toggled + event.key)
+                // A fold the search opened closes on its first tap, whatever it was before.
+                if (event.key in it.searchOpened) {
+                    it.copy(searchOpened = it.searchOpened - event.key)
+                } else {
+                    it.copy(toggled = if (event.key in it.toggled) it.toggled - event.key else it.toggled + event.key)
+                }
             }
             is ChatEvent.SetGroupExpanded -> updateState {
-                it.copy(groupExpansion = it.groupExpansion + (event.key to event.expanded))
+                it.copy(groupExpansion = it.groupExpansion + (event.key to event.expanded), searchOpened = it.searchOpened - event.key)
             }
             is ChatEvent.SelectAgent -> selectAgent(event.agent)
             is ChatEvent.ModelSheet -> updateState { it.copy(modelSheetOpen = event.open) }
@@ -796,9 +836,19 @@ class ChatViewModel(
     private fun loadOlder() {
         // Before the sync, pages continue the cached transcript on screen; it does not wait for the sync.
         if (olderJob?.isActive == true || !currentState.hasOlder || (!currentState.synced && messages.isEmpty())) return
+        // Pages the search already read are shown without fetching them again.
+        if (showUnshownPage()) return
         updateState { it.copy(loadingOlder = true, olderFailed = false) }
         olderJob = viewModelScope.launch {
-            val page = chat.olderMessages(sessionId)
+            val page = olderLock.withLock {
+                // The search may have read the next page meanwhile: that one comes first.
+                if (unshownPages.isEmpty()) chat.olderMessages(sessionId) else null
+            }
+            if (page == null) {
+                updateState { it.copy(loadingOlder = false) }
+                showUnshownPage()
+                return@launch
+            }
             val older = page.getOrNull()
             // A failed page is offered again with a retry row; null means the history is complete.
             val hasOlder = page.isFailure || older != null
@@ -815,77 +865,236 @@ class ChatViewModel(
         }
     }
 
-    /** Opens "search in chat" empty and starts reading the history it searches ([searchHistory]). */
-    private fun openSearch() {
-        updateState { it.copy(search = ChatSearchState()) }
-        searchJob?.cancel()
-        searchJob = viewModelScope.launch { searchHistory() }
+    /**
+     * Moves pages the search read ahead into the transcript, newest first: one ([showUnshownPage])
+     * or as long as [more] says so; false when there was none to show.
+     */
+    private fun showUnshownPage(): Boolean {
+        var taken = false
+        return showUnshownPages { !taken.also { taken = true } }
+    }
+
+    private fun showUnshownPages(more: () -> Boolean): Boolean {
+        if (unshownPages.isEmpty()) return false
+        while (unshownPages.isNotEmpty() && more()) {
+            val known = messages.mapTo(HashSet()) { it.id }
+            messages = unshownPages.removeFirst().filter { it.id !in known } + messages
+        }
+        if (unshownPages.isEmpty() && unshownEnd) updateState { it.copy(hasOlder = false) }
+        rebuild()
+        return true
+    }
+
+    /** Opens "search in chat" empty; its first query starts reading the older history. */
+    private fun openSearch(focus: Boolean = true) {
+        if (currentState.search != null) return
+        updateState { it.copy(search = ChatSearchState(focus = focus)) }
+        rememberSearch()
     }
 
     /**
-     * Reads the whole history while the search is open, so prompts and replies of older pages are
-     * found too: one older page at a time through [loadOlder], never two at once, and only while
-     * the search stays open. A maintainer wanting "load older only when needed" changes this
-     * function alone: the matches are recomputed by [rebuild] as pages arrive.
+     * The typed query. The field shows it at once and every match of it is marked; the count and
+     * the shown match follow from a search in the background, after a short pause in typing, that
+     * a newer query cancels.
      */
-    private suspend fun searchHistory() {
-        if (currentState.search == null) return
-        updateState { it.copy(search = it.search?.copy(loadingOlder = true)) }
-        while (currentState.search != null && currentState.hasOlder && !currentState.olderFailed) {
-            val before = messages.size
-            val previous = olderJob
-            loadOlder()
-            // No page was asked for (a page is already loading, or nothing is shown yet).
-            val page = olderJob?.takeIf { it !== previous } ?: break
-            page.join()
-            // A page that added nothing (failed, or all of it known) ends the walk.
-            if (messages.size == before) break
-        }
-        updateState { s -> s.search?.let { s.copy(search = refreshMatches(s.items, it)) } ?: s }
-        updateState { it.copy(search = it.search?.copy(loadingOlder = false)) }
-    }
-
-    /** The matches of [query] in the shown rows, newest first, with the newest one shown and scrolled to. */
     private fun searchQuery(query: String) {
         val search = currentState.search ?: return
-        val result = findMatches(currentState.items, query)
-        val shown = result.matches.firstOrNull()
+        if (query == search.query) return
+        val typed = searchNeedle(query).length >= MIN_QUERY
         updateState {
-            it.copy(search = search.copy(query = query, matches = result.matches, current = 0, capped = result.capped, revealed = shown?.reveal.orEmpty()))
+            it.copy(
+                search = search.copy(query = query, matches = emptyList(), current = 0, capped = false, shownRow = null, rows = emptySet(), searching = typed),
+            )
         }
-        shown?.let { sendEffect(ChatEffect.ScrollToItem(it.rowKey)) }
+        rememberSearch()
+        if (!typed) {
+            scanJob?.cancel()
+            return
+        }
+        if (historyJob == null && currentState.hasOlder && !unshownEnd) historyJob = viewModelScope.launch { readHistory() }
+        requestScan(query = true)
     }
 
-    /** Shows the match [step] away from the shown one, wrapping around, and scrolls to its row. */
+    /**
+     * Reads the older history while the search is open, one page at a time, so the count covers
+     * the whole chat. Pages are kept in [unshownPages] instead of the transcript: a search keeps
+     * only its matches, and a page is shown when the user steps to a match in it.
+     */
+    private suspend fun readHistory() {
+        try {
+            while (currentState.search != null && currentState.hasOlder && !unshownEnd) {
+                val page = olderLock.withLock { chat.olderMessages(sessionId) }
+                if (page.isFailure) break
+                val older = page.getOrNull()
+                if (older == null) {
+                    unshownEnd = true
+                    if (unshownPages.isEmpty()) updateState { it.copy(hasOlder = false) }
+                    break
+                }
+                val known = HashSet<String>()
+                messages.mapTo(known) { it.id }
+                unshownPages.forEach { page -> page.mapTo(known) { it.id } }
+                val added = older.filter { it.id !in known }
+                if (added.isNotEmpty()) unshownPages.addLast(added)
+                requestScan(query = false)
+            }
+        } finally {
+            historyJob = null
+        }
+        // The count is final now.
+        requestScan(query = false)
+    }
+
+    /**
+     * Searches again: after [SEARCH_DEBOUNCE_MS] for a new [query], cancelling the search of the
+     * one before; otherwise (a streamed update, a page of history) once the running search ends.
+     */
+    private fun requestScan(query: Boolean) {
+        if (currentState.search?.typed != true) return
+        if (!query && scanJob?.isActive == true) {
+            rescan = true
+            return
+        }
+        val previous = scanJob
+        previous?.cancel()
+        rescan = false
+        scanJob = viewModelScope.launch {
+            previous?.join()
+            delay(if (query) SEARCH_DEBOUNCE_MS else SEARCH_REFRESH_MS)
+            var newest = query
+            do {
+                rescan = false
+                scan(newest)
+                newest = false
+            } while (rescan)
+        }
+    }
+
+    /**
+     * One search of the history: the messages on screen first, so the newest matches show before
+     * the older history is counted, then everything. [newest]: a new query, which shows its
+     * newest match; otherwise the shown match stays the same one.
+     */
+    private suspend fun scan(newest: Boolean) {
+        val search = currentState.search ?: return
+        val needle = searchNeedle(search.query)
+        if (needle.length < MIN_QUERY) return
+        val queued = currentState.queued.mapTo(HashSet()) { it.id }
+        val shown = visibleMessages().filterNot { it is Message.User && it.id in queued }
+        val older = unshownPages.reversed().flatten()
+        val directory = currentState.directory
+        var first = newest
+        if (older.isNotEmpty() && newest) {
+            val result = withContext(searchDispatcher) { searchEngine.search(shown, needle, showReasoning, directory) }
+            applyMatches(result, newest = true, done = false)
+            first = false
+        }
+        val result = withContext(searchDispatcher) { searchEngine.search(older + shown, needle, showReasoning, directory) }
+        applyMatches(result, newest = first, done = true)
+    }
+
+    /**
+     * Takes the matches of a search. A new query shows its newest match (or the one a restored
+     * search had); otherwise the shown match stays the same one while the count changes around it.
+     */
+    private fun applyMatches(result: ChatSearchResult, newest: Boolean, done: Boolean) {
+        val search = currentState.search ?: return
+        val matches = result.matches
+        val previous = search.shown
+        val restored = restoredMatch?.let(matches::indexOf)?.takeIf { it >= 0 }
+        if (done) restoredMatch = null
+        val kept = if (newest || previous == null) -1 else matches.indexOf(previous)
+        val current = restored ?: when {
+            kept >= 0 -> kept
+            newest || previous == null -> 0
+            else -> search.current.coerceAtMost(matches.lastIndex).coerceAtLeast(0)
+        }
+        val searching = !done || historyJob != null
+        updateState { it.copy(search = search.copy(matches = matches, current = current, capped = result.capped, searching = searching)) }
+        // The first matches of a query are shown; later counts leave the view where it is.
+        if (matches.isNotEmpty() && (newest || restored != null || previous == null)) {
+            showMatch(current)
+        } else {
+            updateState { s -> s.copy(search = s.search?.let { withLocations(it, s.items) }) }
+            rememberSearch()
+        }
+    }
+
+    /** Shows the match [step] away from the shown one, wrapping around. */
     private fun moveSearch(step: Int) {
         val search = currentState.search ?: return
         val count = search.matches.size
         if (count == 0) return
-        val current = ((search.current + step) % count + count) % count
-        val match = search.matches[current]
-        updateState { it.copy(search = search.copy(current = current, revealed = match.reveal)) }
-        sendEffect(ChatEffect.ScrollToItem(match.rowKey))
-    }
-
-    private fun closeSearch() {
-        searchJob?.cancel()
-        searchJob = null
-        updateState { it.copy(search = null) }
+        showMatch(((search.current + step) % count + count) % count)
     }
 
     /**
-     * The matches of [search] for [items], keeping the shown match by identity (row, text and
-     * occurrence) while it is still there: a streamed message updates the count without moving
-     * away from it.
+     * Shows the match at [index]: the pages up to its message join the transcript, its folds open
+     * (and stay open while the search does, so the list does not shift while stepping) and the
+     * transcript scrolls to it ([ChatSearchState.jump]).
      */
-    private fun refreshMatches(items: List<ChatItem>, search: ChatSearchState): ChatSearchState {
-        val result = findMatches(items, search.query)
-        val matches = result.matches
-        if (matches.isEmpty()) return search.copy(matches = matches, current = 0, capped = result.capped, revealed = emptySet())
-        val shown = search.shown
-        val kept = if (shown == null) -1 else matches.indexOfFirst { it.sameMatch(shown) }
-        val current = if (kept >= 0) kept else search.current.coerceIn(0, matches.lastIndex)
-        return search.copy(matches = matches, current = current, capped = result.capped, revealed = matches[current].reveal)
+    private fun showMatch(index: Int) {
+        val match = currentState.search?.matches?.getOrNull(index) ?: return
+        if (messages.none { it.id == match.messageId }) showUnshownPages { messages.none { it.id == match.messageId } }
+        val items = currentState.items
+        val reveal = locate(items)[match.target]?.reveal.orEmpty()
+        updateState { s ->
+            val search = s.search ?: return@updateState s
+            s.copy(search = withLocations(search.copy(current = index, jump = search.jump + 1), items), searchOpened = s.searchOpened + reveal)
+        }
+        rememberSearch()
+    }
+
+    /** Closes the search; the folds of the shown match stay open, so what is on screen stays put. */
+    private fun closeSearch() {
+        scanJob?.cancel()
+        historyJob?.cancel()
+        historyJob = null
+        restoredMatch = null
+        val shown = currentState.search?.shown
+        val keep = shown?.let { locate(currentState.items)[it.target]?.reveal }.orEmpty()
+        updateState { it.copy(search = null, searchOpened = keep) }
+        rememberSearch()
+    }
+
+    /** Takes up the search the other layout of this chat left ([ScrollMemory.search]). */
+    private fun restoreSearch() {
+        val saved = scroll.search(sessionId)
+        val search = currentState.search
+        when {
+            saved == null -> if (search != null) closeSearch()
+            search != null && search.query == saved.query -> {
+                val index = saved.shown?.let(search.matches::indexOf) ?: -1
+                if (index >= 0 && index != search.current) showMatch(index)
+            }
+            else -> {
+                openSearch(focus = false)
+                restoredMatch = saved.shown
+                searchQuery(saved.query)
+            }
+        }
+    }
+
+    private fun rememberSearch() {
+        scroll.putSearch(sessionId, currentState.search?.let { ScrollMemory.Search(it.query, it.shown) })
+    }
+
+    /** Where each searchable text of [items] is shown, computed once per transcript. */
+    private fun locate(items: List<ChatItem>): Map<SearchTarget, SearchLocation> {
+        if (locationsOf !== items) {
+            locations = searchLocations(items)
+            locationsOf = items
+        }
+        return locations
+    }
+
+    /** [search] with the rows of its matches and of the shown one in [items]. */
+    private fun withLocations(search: ChatSearchState, items: List<ChatItem>): ChatSearchState {
+        val at = locate(items)
+        return search.copy(
+            rows = search.matches.mapNotNullTo(HashSet()) { at[it.target]?.rowKey },
+            shownRow = search.shown?.let { at[it.target]?.rowKey },
+        )
     }
 
     /**
@@ -1726,9 +1935,10 @@ class ChatViewModel(
                 context = SessionInsights.context(visible, state.models),
                 compacting = compacting,
                 vcs = vcsLine(visible),
-                search = it.search?.let { search -> refreshMatches(items, search) },
+                search = it.search?.let { search -> withLocations(search, items) },
             )
         }
+        requestScan(query = false)
         // The revert point is older than the loaded history: bring it in so the chat is not blank.
         if (revertMessageId != null && visible.isEmpty() && messages.isNotEmpty()) loadOlder()
     }
@@ -2512,6 +2722,12 @@ class ChatViewModel(
         const val SHELL_ENDED = "session.shell.ended"
         const val LOCAL_MATCH_WINDOW = 10
         const val SUGGEST_DEBOUNCE_MS = 150L
+
+        /** Pause in typing before "search in chat" searches. */
+        const val SEARCH_DEBOUNCE_MS = 150L
+
+        /** Streamed updates within this time share one search. */
+        const val SEARCH_REFRESH_MS = 100L
         const val RUNNING_POLL_MS = 15_000L
         const val RUNNING_SHEET_POLL_MS = 5_000L
         const val RUNNING_EVENT_DEBOUNCE_MS = 1_000L

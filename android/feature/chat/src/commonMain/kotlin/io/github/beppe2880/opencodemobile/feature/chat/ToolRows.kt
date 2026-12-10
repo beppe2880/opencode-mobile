@@ -89,7 +89,7 @@ internal fun ToolsGroup(
     details: Boolean = false,
     /** Copies a GitHub link of a row (long press on its "Open" action). */
     onCopy: (String) -> Unit = {},
-    /** Expansion keys the shown search match needs open (see [ChatSearchMatch.reveal]). */
+    /** Folds the search opened to show its matches ([ChatState.searchOpened]). */
     revealed: Set<String> = emptySet(),
 ) {
     val c = OcTheme.colors
@@ -119,7 +119,7 @@ internal fun ToolsGroup(
                     val id = "${item.key}#$index"
                     ToolRow(
                         tool = tool,
-                        searchKey = "o:$id",
+                        owner = item.owner(index),
                         directory = directory,
                         expanded = isExpanded("o:$id") != details || "o:$id" in revealed,
                         full = isExpanded("f:$id"),
@@ -161,7 +161,7 @@ internal fun ActivityGroup(
     details: Boolean = false,
     /** Copies a GitHub link of a row (long press on its "Open" action). */
     onCopy: (String) -> Unit = {},
-    /** Expansion keys the shown search match needs open; only its own [key] opens this row. */
+    /** Folds the search opened ([ChatState.searchOpened]); only its own [key] opens this row. */
     revealed: Set<String> = emptySet(),
 ) {
     val thinking = when {
@@ -295,8 +295,8 @@ private fun GroupSummary(
 @Composable
 private fun ToolRow(
     tool: Part.Tool,
-    /** The reveal key of this tool in search matches ([ChatSearchMatch.reveal]). */
-    searchKey: String,
+    /** The id of the message the tool belongs to: its texts are search targets ([toolTarget]). */
+    owner: String,
     directory: String,
     expanded: Boolean,
     full: Boolean,
@@ -313,9 +313,10 @@ private fun ToolRow(
     val child = SessionInsights.childSession(tool)
     val file = ToolInfo.filePath(tool)
     val github = remember(tool.name, tool.status == ToolStatus.Streaming, tool.input, tool.output, tool.error) { GitHubLinks.forTool(tool) }
-    val argument = ToolInfo.primaryArgument(tool.input)?.let { arg ->
-        if (directory.isNotEmpty() && arg.startsWith("$directory/")) arg.removePrefix("$directory/") else arg
-    }
+    val argument = toolArgument(tool.input, directory)
+    val titleHighlight = searchHighlight(toolTarget(owner, tool.callId, SearchField.ToolName))
+    val argumentTarget = toolTarget(owner, tool.callId, SearchField.ToolArgument)
+    val argumentHighlight = searchHighlight(argumentTarget)
     val running = tool.status == ToolStatus.Running || tool.status == ToolStatus.Streaming
     // Followed kinds open while they run and, in the group the agent is still working on, once done.
     val open = expanded || (live?.covers(tool) == true && (running || inLiveGroup))
@@ -324,8 +325,9 @@ private fun ToolRow(
         ToolStatus.Completed -> stringResource(Res.string.chat_tool_completed)
         ToolStatus.Error -> stringResource(Res.string.chat_tool_failed)
     }
-    // With full commands on, the argument gets its own full-width lines under the title.
-    val wrapArgument = fullCommand && !argument.isNullOrEmpty()
+    // With full commands on, the argument gets its own full-width lines under the title; so does
+    // one holding the shown search match, which an ellipsis could hide.
+    val wrapArgument = (fullCommand || showsSearchMatch(argumentTarget)) && !argument.isNullOrEmpty()
     Column(Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier
@@ -343,12 +345,13 @@ private fun ToolRow(
                 horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm),
             ) {
                 Icon(ToolInfo.icon(tool.name), contentDescription = null, tint = c.iconMuted, modifier = Modifier.size(16.dp))
-                Text(ToolInfo.title(tool.name), style = OcTheme.mono.label, color = c.textBase)
+                val title = ToolInfo.title(tool.name)
+                Text(remember(title, titleHighlight) { highlighted(title, titleHighlight) }, style = OcTheme.mono.label, color = c.textBase)
                 if (wrapArgument) {
                     Spacer(Modifier.weight(1f))
                 } else {
                     Text(
-                        text = argument.orEmpty(),
+                        text = remember(argument, argumentHighlight) { highlighted(argument.orEmpty(), argumentHighlight) },
                         style = OcTheme.mono.codeSmall,
                         color = c.textMuted,
                         maxLines = 1,
@@ -379,11 +382,15 @@ private fun ToolRow(
                 ToolStatusIcon(tool.status)
             }
             if (wrapArgument) {
+                val layout = remember { MatchLayout() }
                 Text(
-                    text = argument.orEmpty(),
+                    text = remember(argument, argumentHighlight) { highlighted(argument.orEmpty(), argumentHighlight) },
                     style = OcTheme.mono.codeSmall,
                     color = c.textMuted,
-                    modifier = Modifier.padding(start = OcSpacing.md, end = OcSpacing.md, bottom = OcSpacing.sm),
+                    onTextLayout = { layout.result = it },
+                    modifier = Modifier
+                        .revealMatch(argumentHighlight, argument.orEmpty(), layout)
+                        .padding(start = OcSpacing.md, end = OcSpacing.md, bottom = OcSpacing.sm),
                 )
             }
         }
@@ -393,7 +400,7 @@ private fun ToolRow(
                 // Patches change several files and have no button of their own: each diff gets one.
                 ToolDiffs(tool, directory, full, onToggleFull, onOpenFile.takeIf { file == null })
             } else {
-                ToolOutput(tool, full, onToggleFull, live = running, searchKey = searchKey)
+                ToolOutput(tool, full, onToggleFull, live = running, owner = owner)
             }
         }
     }
@@ -424,18 +431,19 @@ private fun ToolStatusIcon(status: ToolStatus) {
 }
 
 @Composable
-private fun ToolOutput(tool: Part.Tool, full: Boolean, onToggleFull: () -> Unit, live: Boolean = false, searchKey: String = "") {
+private fun ToolOutput(tool: Part.Tool, full: Boolean, onToggleFull: () -> Unit, live: Boolean = false, owner: String = "") {
     val c = OcTheme.colors
-    val raw = (tool.error ?: tool.output).orEmpty().trimEnd()
+    val (field, raw) = toolBody(tool)
     val lines = raw.lines()
     val previewLines = LocalOutputLines.current
-    val field = if (tool.error != null) SearchField.ToolError else SearchField.ToolOutput
-    val inThis: (ChatSearchMatch) -> Boolean = { it.field == field && searchKey in it.reveal }
+    val target = toolTarget(owner, tool.callId, field)
     // The shown match is never cut off by the preview.
-    val showsMatch = LocalChatSearch.current?.shown?.let(inThis) == true
-    val truncated = !full && !showsMatch && lines.size > previewLines
+    val truncated = !full && !showsSearchMatch(target) && lines.size > previewLines
     // Cut to its last lines, the output no longer numbers its matches like the search does.
-    val highlight = searchHighlight(inThis)?.let { if (truncated && live) it.copy(current = -1) else it }
+    val highlight = searchHighlight(target)?.let { if (truncated && live) it.copy(current = -1) else it }
+    val layout = remember { MatchLayout() }
+    // Long lines are not wrapped: the shown match scrolls sideways into view.
+    val sideways = rememberScrollState()
     // While the tool runs, the newest lines are the interesting ones.
     val shown = when {
         !truncated -> raw
@@ -458,9 +466,10 @@ private fun ToolOutput(tool: Part.Tool, full: Boolean, onToggleFull: () -> Unit,
                 style = OcTheme.mono.codeSmall,
                 color = if (tool.error != null) c.danger.fg else c.textMuted,
                 softWrap = false,
+                onTextLayout = { layout.result = it },
                 modifier = Modifier
-                    .revealMatch(highlight, shown)
-                    .horizontalScroll(rememberScrollState())
+                    .revealMatch(highlight, shown, layout, sideways)
+                    .horizontalScroll(sideways)
                     .padding(OcSpacing.sm),
             )
         }

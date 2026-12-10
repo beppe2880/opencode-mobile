@@ -115,10 +115,17 @@ internal fun Transcript(
         previousRows[0] = state.items
         if (before != null) Snapshot.withoutReadObservation { if (restored && !stickToBottom) listState.keepReading(before, state.items) }
     }
+    // An open search keeps its match on screen: after a theme change recreates the screen it
+    // scrolls there again instead of to the saved place.
+    val searchRow = state.search?.shownRow
     LaunchedEffect(listState, state.sessionId, state.items, state.synced) {
         if (restored || (state.items.isEmpty() && !state.synced)) return@LaunchedEffect
         val index = state.items.indexOfFirst { it.key == saved?.key }
         when {
+            searchRow != null -> {
+                stickToBottom = false
+                restored = true
+            }
             saved != null && index >= 0 -> {
                 listState.scrollToItem(index, saved.offset)
                 restored = true
@@ -151,9 +158,21 @@ internal fun Transcript(
             }
         }
     }
+    // Each move to a search match scrolls to its row; the match itself is then brought into view by
+    // its text (revealMatch), which also covers a long row that is already on screen.
+    val search = state.search
+    val searching by rememberUpdatedState(search?.shownRow != null)
+    LaunchedEffect(listState, state.sessionId, search?.jump, search?.shownRow, restored) {
+        val row = search?.shownRow ?: return@LaunchedEffect
+        if (!restored) return@LaunchedEffect
+        // Following the newest messages would pull the list away from the match.
+        stickToBottom = false
+        val index = currentRows.indexOfFirst { it.key == row }
+        if (index >= 0 && listState.layoutInfo.visibleItemsInfo.none { it.index == index }) listState.scrollToItem(index)
+    }
     LaunchedEffect(listState, state.sessionId) {
         snapshotFlow {
-            if (!restored || !stickToBottom || listState.isScrollInProgress) null
+            if (!restored || !stickToBottom || searching || listState.isScrollInProgress) null
             else {
                 val info = listState.layoutInfo
                 val last = info.visibleItemsInfo.lastOrNull()
@@ -236,7 +255,7 @@ internal fun Transcript(
                 OlderHistoryStatus(state, onEvent, Modifier.align(Alignment.TopCenter).padding(top = OcSpacing.sm))
                 state.search?.let { search ->
                     ChatSearchTicks(search, state.items, Modifier.align(Alignment.CenterEnd).padding(vertical = OcSpacing.sm))
-                    ChatSearchPill(search, onEvent, Modifier.align(Alignment.BottomEnd).padding(end = OcSpacing.md, bottom = OcSpacing.sm))
+                    ChatSearchNotice(search, Modifier.align(Alignment.TopCenter).padding(top = OcSpacing.sm))
                 }
                 AnimatedVisibility(
                     visible = !stickToBottom,
@@ -350,8 +369,8 @@ internal fun TranscriptItem(
     onUserActions: ((String) -> Unit)? = null,
 ) {
     val defaultToolsExpanded = state.expandToolsByDefault
-    // Keys the shown search match needs open; the rows keep their own state otherwise.
-    val revealed = state.search?.revealed.orEmpty()
+    // Folds the search opened to show its matches; the rows keep their own state otherwise.
+    val revealed = state.searchOpened
     val isExpanded: (String) -> Boolean = { key -> state.isExpanded(key) || key in revealed }
     // Rows show a part of the chat settings: the live demo's edit mode opens its options.
     val modifier = item.part()?.let { modifier.editable(it, LocalEditMode.current) } ?: modifier

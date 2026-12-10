@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.KeyboardArrowUp
 import androidx.compose.material.icons.outlined.Search
@@ -27,6 +27,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import io.github.beppe2880.opencodemobile.core.ui.text.TextHighlight
 import io.github.beppe2880.opencodemobile.core.ui.text.highlighted
@@ -47,7 +48,7 @@ import org.jetbrains.compose.resources.stringResource
 
 /**
  * "Search in chat": the query is typed into the bar that replaced the title, every match lights
- * up, and the arrows of the pill step from the newest match to older ones.
+ * up, and the arrows next to the count step from the newest match to older ones.
  */
 @Composable
 internal fun ChatSearchDemo(active: Boolean) {
@@ -95,7 +96,7 @@ internal fun ChatSearchDemo(active: Boolean) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm),
         ) {
-            Icon(Icons.Outlined.Close, null, tint = c.iconBase, modifier = Modifier.size(18.dp))
+            Icon(Icons.AutoMirrored.Outlined.ArrowBack, null, tint = c.iconBase, modifier = Modifier.size(18.dp))
             Row(
                 Modifier.weight(1f).background(c.layer02, RoundedCornerShape(OcRadius.md)).padding(horizontal = OcSpacing.sm, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -104,6 +105,18 @@ internal fun ChatSearchDemo(active: Boolean) {
                 Icon(Icons.Outlined.Search, null, tint = c.iconMuted, modifier = Modifier.size(14.dp))
                 Text(shownQuery, style = MaterialTheme.typography.bodySmall, color = c.textBase)
             }
+            if (searching) {
+                Text(
+                    "${current + 1} / ${matches.size}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = c.textBase,
+                    modifier = Modifier
+                        .border(1.dp, if (stepped) c.borderStrong else Color.Transparent, RoundedCornerShape(OcRadius.sm))
+                        .padding(horizontal = 4.dp, vertical = 2.dp),
+                )
+            }
+            Icon(Icons.Outlined.KeyboardArrowUp, null, tint = if (searching) c.iconBase else c.iconMuted, modifier = Modifier.size(16.dp))
+            Icon(Icons.Outlined.KeyboardArrowDown, null, tint = if (searching) c.iconBase else c.iconMuted, modifier = Modifier.size(16.dp))
         }
         Box(Modifier.weight(1f).fillMaxWidth()) {
             Column(
@@ -130,22 +143,6 @@ internal fun ChatSearchDemo(active: Boolean) {
                     } else {
                         Text(styled, style = MaterialTheme.typography.bodySmall, color = c.textBase)
                     }
-                }
-            }
-            if (searching) {
-                Row(
-                    Modifier
-                        .align(Alignment.BottomEnd)
-                        .padding(OcSpacing.sm)
-                        .background(c.bgBase, RoundedCornerShape(percent = 50))
-                        .border(1.dp, if (stepped) c.borderStrong else c.borderBase, RoundedCornerShape(percent = 50))
-                        .padding(horizontal = OcSpacing.sm, vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs),
-                ) {
-                    Icon(Icons.Outlined.KeyboardArrowUp, null, tint = c.iconBase, modifier = Modifier.size(16.dp))
-                    Text("${current + 1} / ${matches.size}", style = MaterialTheme.typography.labelSmall, color = c.textBase)
-                    Icon(Icons.Outlined.KeyboardArrowDown, null, tint = c.iconBase, modifier = Modifier.size(16.dp))
                 }
             }
         }

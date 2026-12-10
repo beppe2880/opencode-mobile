@@ -60,8 +60,9 @@ fun highlighted(text: AnnotatedString, highlight: TextHighlight?): AnnotatedStri
 fun highlighted(text: String, highlight: TextHighlight?): AnnotatedString = highlighted(AnnotatedString(text), highlight)
 
 /**
- * The search highlight styles of the theme: matches on its warning border shade, the current match
- * filled with its warning color and black or white text, whichever reads better on it.
+ * The search highlight styles of the theme, told apart by strength rather than hue, so they read
+ * in light and dark themes alike: matches on a light tint of the warning color, the current match
+ * filled with the full color and black or white text, whichever reads better on it.
  */
 @Composable
 fun rememberSearchHighlightStyles(): Pair<SpanStyle, SpanStyle> {
@@ -69,9 +70,12 @@ fun rememberSearchHighlightStyles(): Pair<SpanStyle, SpanStyle> {
     return remember(warning) {
         val fill = warning.fg
         val ink = if (fill.luminance() > 0.4f) Color.Black else Color.White
-        SpanStyle(background = warning.border) to SpanStyle(background = fill, color = ink)
+        SpanStyle(background = fill.copy(alpha = MATCH_TINT)) to SpanStyle(background = fill, color = ink)
     }
 }
+
+/** Opacity of the warning color behind matches other than the current one. */
+private const val MATCH_TINT = 0.28f
 
 /** Accented letters of U+00C0..U+017F and their folded form; others only keep `Char.lowercaseChar()`. */
 private val FOLDED: Map<Char, Char> = mapOf(

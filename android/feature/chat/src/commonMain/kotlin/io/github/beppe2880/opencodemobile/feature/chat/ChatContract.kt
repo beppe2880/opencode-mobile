@@ -194,6 +194,11 @@ data class ChatState(
     val folderChanges: Boolean = false,
     /** "Search in chat" is open; null when it is closed. */
     val search: ChatSearchState? = null,
+    /**
+     * Folds the search opened to show its matches. They stay open while stepping, so the list does
+     * not shift, and the shown match's stay open after the search closes; a tap folds them again.
+     */
+    val searchOpened: Set<String> = emptySet(),
 ) {
     val uploads: List<PromptAttachment> get() = attachments.filter { it.mention == null }
 
@@ -219,19 +224,28 @@ data class ChatState(
 data class ChatSearchState(
     /** The typed query; blank or shorter than two characters finds nothing. */
     val query: String = "",
-    /** Every match in the loaded transcript, newest first (the newest is match 1). */
+    /** Every match in the history, newest first (the newest is match 1), on screen or not yet. */
     val matches: List<ChatSearchMatch> = emptyList(),
     /** Index of the shown match in [matches]; 0 is the newest. */
     val current: Int = 0,
-    /** Older history is still being read for matches. */
-    val loadingOlder: Boolean = false,
+    /** The count can still grow: older history is being read, or a search is running. */
+    val searching: Boolean = false,
     /** More matches exist than [matches] lists (the newest [MAX_SEARCH_MATCHES]); the UI shows "9,999+". */
     val capped: Boolean = false,
-    /** Expansion keys the shown match needs open; only that match's, so its rows fold again after it. */
-    val revealed: Set<String> = emptySet(),
+    /** The transcript row of the shown match; null when none is shown. */
+    val shownRow: String? = null,
+    /** Counts the moves to a match: the transcript scrolls to [shownRow] each time it changes. */
+    val jump: Int = 0,
+    /** Rows of the transcript holding matches, marked along its edge. */
+    val rows: Set<String> = emptySet(),
+    /** The field still has to take the keyboard: only right after the search opens. */
+    val focus: Boolean = true,
 ) {
     /** The match on screen; null before a query or when nothing matches. */
     val shown: ChatSearchMatch? get() = matches.getOrNull(current)
+
+    /** At least [MIN_QUERY] characters are typed, so the count means something. */
+    val typed: Boolean get() = searchNeedle(query).length >= MIN_QUERY
 }
 
 /** Transient side conversation, never included in the transcript or saved on disk. */
@@ -523,8 +537,17 @@ sealed interface ChatEvent {
     /** The match before the shown one, wrapping around to the oldest. */
     data object SearchPrevious : ChatEvent
 
-    /** Closes the search: no query, no matches and nothing revealed; the scroll position stays. */
+    /** Closes the search: no query, no matches; the scroll position and the shown match's folds stay. */
     data object CloseSearch : ChatEvent
+
+    /** The search field took the keyboard; it does not ask again (a theme change recreates the screen). */
+    data object SearchFocused : ChatEvent
+
+    /**
+     * The chat is on screen again, maybe in the other layout (folding a phone switches between the
+     * phone and the two-pane screen, each with its own chat state): take up the search left there.
+     */
+    data object RestoreSearch : ChatEvent
 
     /** The user scrolled near the oldest loaded message. */
     data object LoadOlder : ChatEvent
@@ -669,7 +692,4 @@ sealed interface ChatEffect {
     data class SwitchSession(val sessionId: String) : ChatEffect
     data class OpenTerminal(val directory: String) : ChatEffect
     data class OpenFile(val directory: String, val path: String) : ChatEffect
-
-    /** Scrolls the transcript to the row with [key] of [ChatState.items]; nothing when it is gone. */
-    data class ScrollToItem(val key: String) : ChatEffect
 }

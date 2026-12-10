@@ -71,6 +71,8 @@ fun ChatRoute(
         viewModel.setChatVisible(true)
         onPauseOrDispose { viewModel.setChatVisible(false) }
     }
+    // Each layout keeps its own chat state: one shown again takes up the search of the other.
+    LaunchedEffect(viewModel) { viewModel.onEvent(ChatEvent.RestoreSearch) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     LifecycleStartEffect(viewModel) {
         viewModel.onEvent(ChatEvent.Visible(true))
@@ -255,14 +257,6 @@ fun ChatRoute(
             is ChatEffect.SwitchSession -> onSwitchSession(effect.sessionId)
             is ChatEffect.OpenTerminal -> onOpenTerminal(effect.directory)
             is ChatEffect.OpenFile -> onOpenFile(effect.directory, effect.path)
-            is ChatEffect.ScrollToItem -> {
-                // The list holds exactly the items of the transcript: no row precedes them. A row
-                // off screen is brought in first; the match itself is then scrolled into view by
-                // its text (revealMatch), which also covers a long row that is already shown.
-                val index = viewModel.state.value.items.indexOfFirst { it.key == effect.key }
-                val shown = listState.layoutInfo.visibleItemsInfo.any { it.index == index }
-                if (index >= 0 && !shown) scope.launch { listState.scrollToItem(index) }
-            }
         }
     }
 

@@ -1238,7 +1238,7 @@ class ChatViewModelTest {
     private fun vm(sessions: FakeSessions = FakeSessions(model)): ChatViewModel =
         ChatViewModel("s1", sessions, chat, catalog, events, settings, drafts, ImageMemory(), scroll, mcps, recents, vcs, shares, pins, mutes = mutes, clock = {
             42
-        }, btwMemory = btwMemory, unreadStore = unread, exportDispatcher = main.testDispatcher)
+        }, btwMemory = btwMemory, unreadStore = unread, exportDispatcher = main.testDispatcher, searchDispatcher = main.testDispatcher)
 
     @Test
     fun `mute toggles are shared with the session list`() = runTest(main.testDispatcher) {
@@ -3539,62 +3539,110 @@ class ChatViewModelTest {
         assertEquals("high", vm.state.value.model?.variant)
     }
 
+    private fun ChatViewModel.searchFor(query: String) {
+        onEvent(ChatEvent.OpenSearch)
+        onEvent(ChatEvent.SearchQuery(query))
+    }
+
     @Test
-    fun `search reads the older history until it is complete`() = runTest(main.testDispatcher) {
-        chat.olderPages += listOf(Message.User("u-1", -1, "older one"))
-        chat.olderPages += listOf(Message.User("u-3", -3, "oldest one"), Message.User("u-2", -2, "old two"))
+    fun `search counts older history without showing it`() = runTest(main.testDispatcher) {
+        chat.olderPages += listOf(Message.User("u-1", -1, "older find"))
+        chat.olderPages += listOf(Message.User("u-3", -3, "oldest find"), Message.User("u-2", -2, "old two"))
         val vm = vm()
         advanceUntilIdle()
         assertTrue(vm.state.value.hasOlder)
+        val shownBefore = vm.state.value.items.map { it.key }
 
-        vm.onEvent(ChatEvent.OpenSearch)
+        vm.searchFor("find")
         advanceUntilIdle()
 
         assertTrue(chat.olderPages.isEmpty())
+        val search = vm.state.value.search!!
+        assertFalse(search.searching)
+        assertEquals(listOf("u-1", "u-3"), search.matches.map { it.messageId })
+        // Nothing older joined the transcript: the shown match is in the transcript's newest page.
+        assertEquals(listOf("u-1"), vm.state.value.items.map { it.key }.filter { it !in shownBefore })
+        // The pages the search read come back on scroll without fetching them again.
+        assertTrue(vm.state.value.hasOlder)
+        vm.onEvent(ChatEvent.LoadOlder)
+        advanceUntilIdle()
         assertFalse(vm.state.value.hasOlder)
-        assertNotNull(vm.state.value.search)
-        assertFalse(vm.state.value.search!!.loadingOlder)
-        assertEquals(listOf("u-3", "u-2", "u-1", "u1"), vm.state.value.items.map { it.key })
+        assertEquals(listOf("u-3", "u-2", "u-1"), vm.state.value.items.map { it.key }.filter { it !in shownBefore })
     }
 
     @Test
-    fun `a query shows the newest match and scrolls to it`() = runTest(main.testDispatcher) {
+    fun `stepping to a match in older history shows its page`() = runTest(main.testDispatcher) {
+        chat.transcript = listOf(Message.User("u1", 0, "find one"))
+        chat.olderPages += listOf(Message.User("u-1", -1, "nothing"))
+        chat.olderPages += listOf(Message.User("u-2", -2, "find old"))
+        val vm = vm()
+        advanceUntilIdle()
+
+        vm.searchFor("find")
+        advanceUntilIdle()
+        assertEquals("u1", vm.state.value.search!!.shownRow)
+        assertFalse(vm.state.value.items.any { it.key == "u-2" })
+
+        vm.onEvent(ChatEvent.SearchNext)
+
+        assertTrue(vm.state.value.items.any { it.key == "u-2" })
+        assertEquals("u-2", vm.state.value.search!!.shownRow)
+    }
+
+    @Test
+    fun `a query shows the newest match after a pause in typing`() = runTest(main.testDispatcher) {
         chat.transcript = listOf(Message.User("u1", 0, "find one"), Message.User("u2", 1, "also find me"))
         val vm = vm()
         advanceUntilIdle()
-        vm.onEvent(ChatEvent.OpenSearch)
-        advanceUntilIdle()
-        val effects = effectsOf(vm)
 
-        vm.onEvent(ChatEvent.SearchQuery("find"))
+        vm.searchFor("find")
+        assertTrue(vm.state.value.search!!.matches.isEmpty())
+        advanceUntilIdle()
 
         val search = vm.state.value.search!!
-        assertEquals(listOf("u2", "u1"), search.matches.map { it.rowKey })
+        assertEquals(listOf("u2", "u1"), search.matches.map { it.messageId })
         assertEquals(0, search.current)
-        assertEquals(listOf<ChatEffect>(ChatEffect.ScrollToItem("u2")), effects)
+        assertEquals("u2", search.shownRow)
+        assertEquals(1, search.jump)
     }
 
     @Test
-    fun `next and previous wrap around the matches`() = runTest(main.testDispatcher) {
+    fun `a newer query cancels the search of the one before`() = runTest(main.testDispatcher) {
+        chat.transcript = listOf(Message.User("u1", 0, "ciao"), Message.User("u2", 1, "boh"))
+        val vm = vm()
+        advanceUntilIdle()
+
+        vm.searchFor("ciao")
+        vm.onEvent(ChatEvent.SearchQuery(""))
+        vm.onEvent(ChatEvent.SearchQuery("boh"))
+        advanceUntilIdle()
+
+        assertEquals(listOf("u2"), vm.state.value.search!!.matches.map { it.messageId })
+        assertEquals(1, vm.state.value.search!!.jump)
+    }
+
+    @Test
+    fun `next and previous wrap around the matches, one match included`() = runTest(main.testDispatcher) {
         chat.transcript = listOf(Message.User("u1", 0, "hit one"), Message.User("u2", 1, "hit two"))
         val vm = vm()
         advanceUntilIdle()
-        vm.onEvent(ChatEvent.OpenSearch)
+        vm.searchFor("hit")
         advanceUntilIdle()
-        val effects = effectsOf(vm)
 
-        vm.onEvent(ChatEvent.SearchQuery("hit"))
         vm.onEvent(ChatEvent.SearchNext)
-        assertEquals(1, vm.state.value.search!!.current)
+        assertEquals("u1", vm.state.value.search!!.shownRow)
         vm.onEvent(ChatEvent.SearchNext)
-        assertEquals(0, vm.state.value.search!!.current)
+        assertEquals("u2", vm.state.value.search!!.shownRow)
         vm.onEvent(ChatEvent.SearchPrevious)
-        assertEquals(1, vm.state.value.search!!.current)
+        assertEquals("u1", vm.state.value.search!!.shownRow)
 
-        assertEquals(
-            listOf(ChatEffect.ScrollToItem("u2"), ChatEffect.ScrollToItem("u1"), ChatEffect.ScrollToItem("u2"), ChatEffect.ScrollToItem("u1")),
-            effects,
-        )
+        // A single match can be stepped to again: it scrolls back to it.
+        vm.onEvent(ChatEvent.SearchQuery("two"))
+        advanceUntilIdle()
+        val jump = vm.state.value.search!!.jump
+        vm.onEvent(ChatEvent.SearchNext)
+        assertEquals("u2", vm.state.value.search!!.shownRow)
+        assertEquals(jump + 1, vm.state.value.search!!.jump)
     }
 
     @Test
@@ -3602,11 +3650,11 @@ class ChatViewModelTest {
         chat.transcript = listOf(Message.User("u1", 0, "find one"), Message.User("u2", 1, "find two"))
         val vm = vm()
         advanceUntilIdle()
-        vm.onEvent(ChatEvent.OpenSearch)
+        vm.searchFor("find")
         advanceUntilIdle()
-        vm.onEvent(ChatEvent.SearchQuery("find"))
         vm.onEvent(ChatEvent.SearchNext)
-        assertEquals("u1", vm.state.value.search!!.shown!!.rowKey)
+        assertEquals("u1", vm.state.value.search!!.shownRow)
+        val jump = vm.state.value.search!!.jump
 
         // A newer prompt arrives while the older match is on screen.
         chat.transcript = chat.transcript + Message.User("u3", 2, "find three")
@@ -3616,16 +3664,68 @@ class ChatViewModelTest {
         val search = vm.state.value.search!!
         assertEquals(3, search.matches.size)
         assertEquals(2, search.current)
-        assertEquals("u1", search.shown!!.rowKey)
+        assertEquals("u1", search.shownRow)
+        assertEquals(jump, search.jump)
+    }
+
+    @Test
+    fun `folds the search opened stay open while stepping, and the shown one's after closing`() = runTest(main.testDispatcher) {
+        val model = ModelRef("p", "m")
+        chat.transcript = listOf(
+            Message.User("u1", 0, "go"),
+            Message.Assistant("a1", 1, "build", model, listOf(Part.Reasoning(0, "find in a thought", startedAt = 0, completedAt = 5_000)), completedAt = 6_000),
+            Message.Assistant("a2", 2, "build", model, listOf(Part.Text(0, "find in an answer")), completedAt = 7_000),
+        )
+        val vm = vm()
+        advanceUntilIdle()
+        vm.searchFor("find")
+        advanceUntilIdle()
+        assertEquals("a2/text-0", vm.state.value.search!!.shownRow)
+
+        vm.onEvent(ChatEvent.SearchNext)
+        assertTrue("r:a1/reasoning-0" in vm.state.value.searchOpened)
+        vm.onEvent(ChatEvent.SearchNext)
+        assertTrue("r:a1/reasoning-0" in vm.state.value.searchOpened)
+
+        vm.onEvent(ChatEvent.SearchNext)
+        vm.onEvent(ChatEvent.CloseSearch)
+        assertNull(vm.state.value.search)
+        assertEquals(setOf("r:a1/reasoning-0"), vm.state.value.searchOpened)
+        // A tap folds it again.
+        vm.onEvent(ChatEvent.Toggle("r:a1/reasoning-0"))
+        assertTrue(vm.state.value.searchOpened.isEmpty())
+        assertFalse(vm.state.value.isExpanded("r:a1/reasoning-0"))
+    }
+
+    @Test
+    fun `the other layout takes up the search`() = runTest(main.testDispatcher) {
+        chat.transcript = listOf(Message.User("u1", 0, "find one"), Message.User("u2", 1, "find two"))
+        val phone = vm()
+        advanceUntilIdle()
+        phone.searchFor("find")
+        advanceUntilIdle()
+        phone.onEvent(ChatEvent.SearchNext)
+
+        val wide = vm()
+        advanceUntilIdle()
+        wide.onEvent(ChatEvent.RestoreSearch)
+        advanceUntilIdle()
+        assertEquals("find", wide.state.value.search!!.query)
+        assertEquals("u1", wide.state.value.search!!.shownRow)
+        assertFalse(wide.state.value.search!!.focus)
+
+        // Closed there, it is closed here when this layout shows again.
+        wide.onEvent(ChatEvent.CloseSearch)
+        phone.onEvent(ChatEvent.RestoreSearch)
+        assertNull(phone.state.value.search)
     }
 
     @Test
     fun `closing the search clears it`() = runTest(main.testDispatcher) {
         val vm = vm()
         advanceUntilIdle()
-        vm.onEvent(ChatEvent.OpenSearch)
+        vm.searchFor("hello")
         advanceUntilIdle()
-        vm.onEvent(ChatEvent.SearchQuery("hello"))
         assertEquals(1, vm.state.value.search!!.matches.size)
 
         vm.onEvent(ChatEvent.CloseSearch)

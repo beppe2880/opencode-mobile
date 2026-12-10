@@ -146,7 +146,7 @@ internal fun UserBubble(
             }
         }
         // Quoted parts of the transcript are dimmed, so the question stands out.
-        val highlight = searchHighlight(item.key, SearchField.UserText)
+        val highlight = searchHighlight(SearchTarget(item.key, SearchField.UserText))
         val quoted = remember(item.text, c.textMuted, highlight) { highlighted(styledQuotes(item.text, SpanStyle(color = c.textMuted)), highlight) }
         val bubble = inset
             .revealMatch(highlight, item.text)
@@ -261,7 +261,7 @@ internal fun AssistantText(item: ChatItem.Text, cache: MarkdownCache, modifier: 
     Column(modifier = modifier.fillMaxWidth()) {
         if (item.text.isNotEmpty()) {
             SelectionContainer {
-                val highlight = searchHighlight(item.key, SearchField.Text)
+                val highlight = searchHighlight(SearchTarget(item.key, SearchField.Text))
                 OcMarkdown(id = item.key, content = item.text, cache = cache, highlight = highlight, modifier = Modifier.revealMatch(highlight, item.text))
             }
         }
@@ -298,7 +298,7 @@ internal fun ReasoningBlock(
         }
         // Summarized thinking only arrives at the end: no empty box while it streams.
         AnimatedVisibility(visible = open && item.text.isNotBlank()) {
-            ThoughtText(item.text, thoughtHighlight(item.key))
+            ThoughtText(item.text, searchHighlight(SearchTarget(item.key, SearchField.Reasoning)))
         }
     }
 }
@@ -346,7 +346,7 @@ internal fun ThoughtsGroup(
             if (item.streaming) OcSpinner(size = 10.dp)
         }
         AnimatedVisibility(visible = followLatest) {
-            ThoughtText(latest.text, thoughtHighlight(latest.key))
+            ThoughtText(latest.text, searchHighlight(SearchTarget(latest.key, SearchField.Reasoning)))
         }
         AnimatedVisibility(visible = expanded) {
             Column(
@@ -369,12 +369,14 @@ internal fun ThoughtsGroup(
 @Composable
 private fun ThoughtText(text: String, highlight: TextHighlight? = null) {
     val c = OcTheme.colors
+    val layout = remember { MatchLayout() }
     Text(
         text = remember(text, highlight) { highlighted(text, highlight) },
         style = MaterialTheme.typography.bodySmall,
         color = c.textMuted,
+        onTextLayout = { layout.result = it },
         modifier = Modifier
-            .revealMatch(highlight, text)
+            .revealMatch(highlight, text, layout)
             .padding(start = OcSpacing.xs, top = OcSpacing.xs)
             .background(c.layer01, RoundedCornerShape(OcRadius.md))
             .padding(OcSpacing.md),
@@ -465,7 +467,7 @@ internal fun NoticeRow(
                         .testTag("chat_compaction_summary_${item.key}"),
                 ) {
                     SelectionContainer {
-                        val highlight = searchHighlight(item.key, SearchField.Notice)
+                        val highlight = searchHighlight(SearchTarget(item.key, SearchField.Notice))
                         OcMarkdown(
                             id = "${item.key}/summary",
                             content = summary,
@@ -492,7 +494,7 @@ internal fun ErrorRow(item: ChatItem.Error, modifier: Modifier = Modifier) {
         horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm),
     ) {
         Icon(Icons.Outlined.ErrorOutline, null, tint = c.danger.fg, modifier = Modifier.size(16.dp))
-        val highlight = searchHighlight(item.key, SearchField.Error)
+        val highlight = searchHighlight(SearchTarget(item.key, SearchField.Error))
         SelectionContainer {
             Text(
                 remember(item.text, highlight) { highlighted(item.text, highlight) },
@@ -516,7 +518,7 @@ internal fun ShellBlock(item: ChatItem.Shell, modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.spacedBy(OcSpacing.xs),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm)) {
-            val commandHighlight = searchHighlight(item.key, SearchField.ShellCommand)
+            val commandHighlight = searchHighlight(SearchTarget(item.key, SearchField.ShellCommand))
             Text(
                 remember(item.command, commandHighlight) { AnnotatedString("$ ") + highlighted(item.command, commandHighlight) },
                 style = OcTheme.mono.code,
@@ -526,14 +528,18 @@ internal fun ShellBlock(item: ChatItem.Shell, modifier: Modifier = Modifier) {
             if (item.status == "running") OcSpinner(Modifier.testTag("chat_shell_running"))
         }
         if (item.output.isNotBlank()) {
+            val target = SearchTarget(item.key, SearchField.ShellOutput)
             val lines = item.output.trimEnd().lines()
-            val previewLines = LocalOutputLines.current
-            // Cut to its last lines, the output no longer numbers its matches like the search does.
-            val outputHighlight = searchHighlight(item.key, SearchField.ShellOutput)?.let { if (lines.size > previewLines) it.copy(current = -1) else it }
+            // Cut to its last lines, unless the shown search match is in it: then it is shown whole.
+            val previewLines = if (showsSearchMatch(target)) Int.MAX_VALUE else LocalOutputLines.current
+            // Cut, the output no longer numbers its matches like the search does.
+            val outputHighlight = searchHighlight(target)?.let { if (lines.size > previewLines) it.copy(current = -1) else it }
             val shown = lines.takeLast(previewLines).joinToString("\n")
+            val layout = remember { MatchLayout() }
             Text(
                 remember(shown, outputHighlight) { highlighted(shown, outputHighlight) },
-                modifier = Modifier.revealMatch(outputHighlight, shown),
+                onTextLayout = { layout.result = it },
+                modifier = Modifier.revealMatch(outputHighlight, shown, layout),
                 style = OcTheme.mono.codeSmall,
                 color = c.textMuted,
             )
