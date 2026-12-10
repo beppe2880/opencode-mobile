@@ -37,7 +37,7 @@ internal val tipsCardsL: List<FeatureCard> = listOf(
         body = Res.string.tips_l_swipe_servers_body,
         demoDescription = Res.string.tips_l_swipe_servers_demo,
         author = "Andrease11",
-        pullRequest = null,
+        pullRequest = 354,
         demo = { SwipeServersDemo(it) },
     ),
     FeatureCard(
