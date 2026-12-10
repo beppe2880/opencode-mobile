@@ -12,4 +12,13 @@
     <string name="file_truncated">Showing the first %1$s of %2$s.</string>
     <string name="browser_empty">This folder is empty</string>
     <string name="browser_error">Couldn't open the folder</string>
+    <string name="browser_counts">%1$s · %2$s</string>
+    <plurals name="browser_folder_count">
+        <item quantity="one">%1$s folder</item>
+        <item quantity="other">%1$s folders</item>
+    </plurals>
+    <plurals name="browser_file_count">
+        <item quantity="one">%1$s file</item>
+        <item quantity="other">%1$s files</item>
+    </plurals>
 </resources>

@@ -13,16 +13,24 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.Article
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Code
+import androidx.compose.material.icons.outlined.DataObject
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.FolderOpen
+import androidx.compose.material.icons.outlined.Image
+import androidx.compose.material.icons.outlined.PictureAsPdf
 import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.Terminal
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -31,6 +39,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
@@ -47,12 +56,18 @@ import io.github.beppe2880.opencodemobile.core.ui.components.OcSpinner
 import io.github.beppe2880.opencodemobile.core.ui.components.OcTopBar
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_back
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_browse_files
+import io.github.beppe2880.opencodemobile.core.ui.resources.oc_close
+import io.github.beppe2880.opencodemobile.core.ui.text.formatInteger
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.feature.files.resources.Res
+import io.github.beppe2880.opencodemobile.feature.files.resources.browser_counts
 import io.github.beppe2880.opencodemobile.feature.files.resources.browser_empty
 import io.github.beppe2880.opencodemobile.feature.files.resources.browser_error
+import io.github.beppe2880.opencodemobile.feature.files.resources.browser_file_count
+import io.github.beppe2880.opencodemobile.feature.files.resources.browser_folder_count
 import io.github.beppe2880.opencodemobile.feature.files.resources.file_reload
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -62,6 +77,7 @@ import io.github.beppe2880.opencodemobile.core.ui.resources.Res as UiRes
 fun FileBrowserRoute(
     target: FileBrowserTarget,
     onBack: () -> Unit,
+    onClose: () -> Unit,
     onOpenFolder: (String) -> Unit,
     onOpenFile: (String) -> Unit,
     onOpenAncestor: (String) -> Unit,
@@ -74,7 +90,7 @@ fun FileBrowserRoute(
             is FileBrowserEffect.Open -> if (effect.entry.isDirectory) onOpenFolder(effect.entry.path) else onOpenFile(effect.entry.path)
         }
     }
-    FileBrowserScreen(target, state, viewModel::onEvent, onOpenAncestor)
+    FileBrowserScreen(target, state, viewModel::onEvent, onClose, onOpenAncestor)
 }
 
 @Composable
@@ -82,9 +98,11 @@ private fun FileBrowserScreen(
     target: FileBrowserTarget,
     state: FileBrowserState,
     onEvent: (FileBrowserEvent) -> Unit,
+    onClose: () -> Unit,
     onOpenAncestor: (String) -> Unit,
 ) {
     val rootName = ServerPaths.name(target.directory) ?: target.directory
+    val entries = state.entries
     Scaffold(
         modifier = Modifier.testTag("file_browser"),
         containerColor = OcTheme.colors.bgBase,
@@ -103,17 +121,33 @@ private fun FileBrowserScreen(
                         )
                     },
                     actions = {
+                        if (state.loading && entries != null) {
+                            Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                                OcSpinner(Modifier.testTag("file_browser_refreshing"), size = 20.dp)
+                            }
+                        } else {
+                            OcIconButton(
+                                icon = Icons.Outlined.Refresh,
+                                contentDescription = stringResource(Res.string.file_reload),
+                                onClick = { onEvent(FileBrowserEvent.Reload) },
+                                enabled = !state.loading,
+                                modifier = Modifier.testTag("file_browser_reload"),
+                            )
+                        }
                         OcIconButton(
-                            icon = Icons.Outlined.Refresh,
-                            contentDescription = stringResource(Res.string.file_reload),
-                            onClick = { onEvent(FileBrowserEvent.Reload) },
-                            enabled = !state.loading,
-                            modifier = Modifier.testTag("file_browser_reload"),
+                            icon = Icons.Outlined.Close,
+                            contentDescription = stringResource(UiRes.string.oc_close),
+                            onClick = onClose,
+                            modifier = Modifier.testTag("file_browser_close"),
                         )
                     },
                 )
                 if (target.folder.isNotEmpty()) {
                     FileBreadcrumbs(rootName, target.folder, onOpenAncestor)
+                    OcDivider()
+                }
+                if (entries != null && state.error == null) {
+                    FileBrowserCounts(entries)
                     OcDivider()
                 }
             }
@@ -129,8 +163,8 @@ private fun FileBrowserScreen(
                     modifier = Modifier.align(Alignment.Center),
                     retryTestTag = "file_browser_retry",
                 )
-                state.loading && state.entries.isEmpty() -> OcSpinner(Modifier.align(Alignment.Center).testTag("file_browser_loading"))
-                state.entries.isEmpty() -> OcEmptyState(
+                entries == null -> OcSpinner(Modifier.align(Alignment.Center).testTag("file_browser_loading"))
+                entries.isEmpty() -> OcEmptyState(
                     icon = Icons.Outlined.FolderOpen,
                     title = stringResource(Res.string.browser_empty),
                     modifier = Modifier.align(Alignment.Center),
@@ -139,7 +173,7 @@ private fun FileBrowserScreen(
                     modifier = Modifier.fillMaxSize().testTag("file_browser_entries"),
                     contentPadding = PaddingValues(bottom = bottom),
                 ) {
-                    items(state.entries, key = { it.path }) { entry ->
+                    items(entries, key = { it.path }) { entry ->
                         FileBrowserRow(entry, onClick = { onEvent(FileBrowserEvent.Open(entry)) })
                         OcDivider()
                     }
@@ -147,6 +181,22 @@ private fun FileBrowserScreen(
             }
         }
     }
+}
+
+@Composable
+private fun FileBrowserCounts(entries: List<WorkspaceEntry>) {
+    val folders = entries.count { it.isDirectory }
+    val files = entries.size - folders
+    Text(
+        text = stringResource(
+            Res.string.browser_counts,
+            pluralStringResource(Res.plurals.browser_folder_count, folders, formatInteger(folders.toLong())),
+            pluralStringResource(Res.plurals.browser_file_count, files, formatInteger(files.toLong())),
+        ),
+        modifier = Modifier.testTag("file_browser_counts").padding(horizontal = OcSpacing.lg, vertical = OcSpacing.sm),
+        style = MaterialTheme.typography.labelMedium,
+        color = OcTheme.colors.textMuted,
+    )
 }
 
 @Composable
@@ -193,7 +243,7 @@ private fun FileBrowserRow(entry: WorkspaceEntry, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
-            imageVector = if (entry.isDirectory) Icons.Outlined.Folder else Icons.Outlined.Description,
+            imageVector = fileBrowserIcon(entry),
             contentDescription = null,
             tint = if (entry.isDirectory) colors.iconBase else colors.iconMuted,
         )
@@ -208,5 +258,20 @@ private fun FileBrowserRow(entry: WorkspaceEntry, onClick: () -> Unit) {
         if (entry.isDirectory) {
             Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, tint = colors.iconMuted)
         }
+    }
+}
+
+private fun fileBrowserIcon(entry: WorkspaceEntry): ImageVector {
+    if (entry.isDirectory) return Icons.Outlined.Folder
+    return when (entry.name.substringAfterLast('.', "").lowercase()) {
+        "avif", "bmp", "gif", "heic", "heif", "ico", "jpeg", "jpg", "png", "svg", "tif", "tiff", "webp" -> Icons.Outlined.Image
+        "json", "jsonc", "toml", "yaml", "yml" -> Icons.Outlined.DataObject
+        "md", "markdown", "mdx" -> Icons.AutoMirrored.Outlined.Article
+        "bash", "bat", "cmd", "fish", "ps1", "sh", "zsh" -> Icons.Outlined.Terminal
+        "pdf" -> Icons.Outlined.PictureAsPdf
+        "c", "cc", "cpp", "cs", "css", "dart", "go", "h", "hpp", "html", "java", "js", "jsx", "kt", "kts", "lua", "mjs", "php",
+        "py", "rb", "rs", "sql", "svelte", "swift", "ts", "tsx", "vue", "xml",
+        -> Icons.Outlined.Code
+        else -> Icons.Outlined.Description
     }
 }

@@ -11,7 +11,7 @@ import kotlinx.coroutines.launch
 data class FileBrowserTarget(val directory: String, val folder: String)
 
 data class FileBrowserState(
-    val entries: List<WorkspaceEntry> = emptyList(),
+    val entries: List<WorkspaceEntry>? = null,
     val loading: Boolean = true,
     val error: UiText? = null,
 )

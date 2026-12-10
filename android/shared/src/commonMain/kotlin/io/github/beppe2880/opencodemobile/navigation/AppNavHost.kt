@@ -401,6 +401,7 @@ fun AppNavHost(
             FileBrowserRoute(
                 target = FileBrowserTarget(args.directory, args.folder),
                 onBack = { navController.popBackStack() },
+                onClose = { navController.popBackStack(FileBrowserDestination(args.directory), inclusive = true) },
                 onOpenFolder = { folder ->
                     if (navController.currentBackStackEntry == entry) navController.navigate(FileBrowserDestination(args.directory, folder))
                 },
