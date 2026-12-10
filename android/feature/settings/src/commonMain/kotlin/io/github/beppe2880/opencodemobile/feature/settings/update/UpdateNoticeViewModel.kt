@@ -82,6 +82,8 @@ class UpdateNoticeViewModel(
         viewModelScope.launch {
             // An APK kept by a download of an earlier app run: offered again unless this app was
             // updated or the kept version is older than the installed one.
+            // The store announces and installs its own updates.
+            if (appInfo.updateTarget.updatedByStore) return@launch
             val kept = installer.downloaded()
             if (kept != null) {
                 if (AppVersion.isUpdate(kept.version, appInfo.versionName)) {
@@ -273,7 +275,7 @@ class UpdateNoticeViewModel(
     }
 
     private fun checkNow() {
-        if (currentState.check == UpdateCheck.Checking) return
+        if (currentState.check == UpdateCheck.Checking || appInfo.updateTarget.updatedByStore) return
         updateState { it.copy(check = UpdateCheck.Checking) }
         viewModelScope.launch {
             updates.checkNow(appInfo.versionName).fold(

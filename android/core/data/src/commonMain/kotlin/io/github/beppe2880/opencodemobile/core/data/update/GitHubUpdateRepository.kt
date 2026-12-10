@@ -21,7 +21,8 @@ import kotlin.time.Clock
  * every [CHECK_INTERVAL_MS] and keeps the releases found in [prefs], with the version dismissed
  * by the user. A check that fails is not counted, so an offline launch is retried at the next one.
  * [checkNow] asks at once and counts as the day's check when it succeeds. While GitHub's rate
- * limit lasts, neither asks it again.
+ * limit lasts, neither asks it again. Releases saved by an older version of the app lack what
+ * this one needs (the APK of each release), so they are asked again without waiting for the day.
  */
 internal class GitHubUpdateRepository(
     private val fetchReleases: suspend () -> List<AppRelease>,
@@ -68,6 +69,8 @@ internal class GitHubUpdateRepository(
 
     private fun checkDue(): Boolean {
         val last = prefs.getLongOrNull(KEY_CHECKED_AT) ?: return true
+        // Saved by an older version of the app: without the APKs, the notice would only offer the page.
+        if (prefs.getInt(KEY_FORMAT, 0) < FORMAT) return true
         val elapsed = now() - last
         // A clock moved back counts as due rather than postponing checks indefinitely.
         return elapsed !in 0 until CHECK_INTERVAL_MS
@@ -107,6 +110,7 @@ internal class GitHubUpdateRepository(
     /** Keeps [releases] as found now by a check. */
     private fun save(releases: List<AppRelease>) {
         prefs.putLong(KEY_CHECKED_AT, now())
+        prefs.putInt(KEY_FORMAT, FORMAT)
         prefs.remove(KEY_RETRY_AT)
         prefs.remove(KEY_VERSION)
         prefs.remove(KEY_URL)
@@ -172,6 +176,10 @@ internal class GitHubUpdateRepository(
         const val KEY_URL = "update_latest_url"
         const val KEY_DISMISSED = "update_dismissed_version"
         const val KEY_RETRY_AT = "update_retry_at"
+        const val KEY_FORMAT = "update_releases_format"
+
+        /** What [save] keeps of each release: 1 added the APK. Older saves have no [KEY_FORMAT]. */
+        const val FORMAT = 1
 
         /** How long a rate limit blocks checks when GitHub does not say when it is over. */
         const val RATE_LIMIT_FALLBACK_MS = 60L * 60 * 1000

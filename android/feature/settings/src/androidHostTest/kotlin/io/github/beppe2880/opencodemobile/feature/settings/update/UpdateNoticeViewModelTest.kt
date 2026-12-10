@@ -102,6 +102,24 @@ class UpdateNoticeViewModelTest {
     }
 
     @Test
+    fun `a build the store updates never announces a GitHub release, not even when asked`() = runTest(main.testDispatcher) {
+        val play = UpdateTarget(releaseHasDownload = false, storeUrl = PLAY, updatedByStore = true)
+        val list = vm(play)
+        val inSettings = vm(play, automatic = false)
+        advanceUntilIdle()
+        inSettings.onEvent(UpdateNoticeEvent.CheckNow)
+        advanceUntilIdle()
+
+        for (vm in listOf(list, inSettings)) {
+            assertNull(vm.state.value.release)
+            assertFalse(vm.state.value.sheetVisible)
+            assertFalse(vm.state.value.bannerVisible)
+        }
+        assertEquals(emptyList<String>(), updates.checkedWith)
+        assertEquals(emptyList<String>(), updates.checkedNowWith)
+    }
+
+    @Test
     fun `later closes the sheet for this app run only`() = runTest(main.testDispatcher) {
         val vm = vm()
         advanceUntilIdle()
@@ -712,6 +730,7 @@ class UpdateNoticeViewModelTest {
 
     private companion object {
         const val DOWNLOAD = "https://github.com/beppe2880/opencode-mobile/releases/download/"
+        const val PLAY = "https://play.google.com/store/apps/details?id=io.github.beppe2880.opencodemobile"
     }
 }
 

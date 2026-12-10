@@ -145,16 +145,16 @@ class GitHubUpdateRepositoryTest {
     }
 
     @Test
-    fun theReleaseSavedByTheOlderAppIsKeptUntilTheNextCheck() = runTest {
+    fun theReleaseSavedByTheOlderAppIsUsedOfflineAndReplacedByTheNextCheck() = runTest {
         prefs.putLong(GitHubUpdateRepository.KEY_CHECKED_AT, now)
         prefs.putString(KEY_VERSION, "1.0.0")
         prefs.putString(KEY_URL, "https://github.com/beppe2880/opencode-mobile/releases/tag/v1.0.0")
+        failing = true
 
         val update = repository().availableUpdate("0.9.0")
         assertEquals(AppRelease("1.0.0", "https://github.com/beppe2880/opencode-mobile/releases/tag/v1.0.0"), update?.latest)
-        assertEquals(0, fetches)
 
-        now += CHECK_INTERVAL_MS
+        failing = false
         repository().availableUpdate("0.9.0")
         assertNull(prefs.getStringOrNull(KEY_VERSION))
         assertNull(prefs.getStringOrNull(KEY_URL))
@@ -216,22 +216,50 @@ class GitHubUpdateRepositoryTest {
     }
 
     @Test
-    fun releasesSavedByTheOlderAppReadAsWithoutAnApk() = runTest {
-        prefs.putLong(GitHubUpdateRepository.KEY_CHECKED_AT, now)
-        prefs.putString(
-            KEY_RELEASES,
-            """[{"version":"1.0.0","url":"${PAGE}v1.0.0","notes":"notes","publishedAt":null}]""",
-        )
+    fun releasesSavedByTheOlderAppAreAskedAgainWithinTheDayForTheirApk() = runTest {
+        saveAsTheOlderApp()
+        val apk = ReleaseApk("${DOWNLOAD}v1.0.0/OpenCode-Mobile-v1.0.0.apk", 8_544_396, "${DOWNLOAD}v1.0.0/SHA256SUMS")
+        published = listOf(release("1.0.0").copy(apk = apk))
+
+        // Checked an hour ago by the older app: asked again at once, so the notice can install.
+        assertEquals(apk, repository().availableUpdate("0.9.0")?.latest?.apk)
+        assertEquals(1, fetches)
+        // Then once a day again.
+        assertEquals(apk, repository().availableUpdate("0.9.0")?.latest?.apk)
+        assertEquals(1, fetches)
+    }
+
+    @Test
+    fun releasesSavedByTheOlderAppReadAsWithoutAnApkWhileOffline() = runTest {
+        saveAsTheOlderApp()
+        failing = true
 
         val update = repository().availableUpdate("0.9.0")
         assertEquals(AppRelease("1.0.0", PAGE + "v1.0.0", "notes"), update?.latest)
         assertNull(update?.latest?.apk)
-        assertEquals(0, fetches)
+        assertEquals(1, fetches)
+    }
+
+    @Test
+    fun aReleaseWithoutAnApkIsNotAskedAgainWithinTheDay() = runTest {
+        repository().availableUpdate("0.9.0")
+        assertNull(repository().availableUpdate("0.9.0")?.latest?.apk)
+        assertEquals(1, fetches)
+    }
+
+    /** What the app saved before it kept each release's APK: checked an hour ago, no format. */
+    private fun saveAsTheOlderApp() {
+        prefs.putLong(GitHubUpdateRepository.KEY_CHECKED_AT, now - 60L * 60 * 1000)
+        prefs.putString(
+            KEY_RELEASES,
+            """[{"version":"1.0.0","url":"${PAGE}v1.0.0","notes":"notes","publishedAt":null}]""",
+        )
     }
 
     @Test
     fun corruptStoredReleasesCountAsNone() = runTest {
         prefs.putLong(GitHubUpdateRepository.KEY_CHECKED_AT, now)
+        prefs.putInt(GitHubUpdateRepository.KEY_FORMAT, GitHubUpdateRepository.FORMAT)
         prefs.putString(KEY_RELEASES, "{not json")
         assertNull(repository().availableUpdate("0.9.0"))
     }

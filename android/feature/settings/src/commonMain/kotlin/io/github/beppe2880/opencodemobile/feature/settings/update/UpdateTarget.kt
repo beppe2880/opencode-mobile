@@ -13,6 +13,12 @@ data class UpdateTarget(
     val storeUrl: String? = null,
     /** The app downloads the release's APK itself and hands it to the system installer. */
     val downloadsInApp: Boolean = false,
+    /**
+     * The store updates the app on its own (Google Play), and its releases reach it later than
+     * GitHub's: the app never announces a GitHub release, so it never offers an update the store
+     * does not have yet.
+     */
+    val updatedByStore: Boolean = false,
 ) {
     /** What the notice offers for [release]. */
     fun actionFor(release: AppRelease): UpdateAction = when {
