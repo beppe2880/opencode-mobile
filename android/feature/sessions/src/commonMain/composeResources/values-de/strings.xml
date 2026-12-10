@@ -2,6 +2,7 @@
 <resources>
     <string name="sessions_previous_server">Vorheriger Server</string>
     <string name="sessions_next_server">Nächster Server</string>
+    <string name="sessions_server_position">Server %1$s von %2$s</string>
     <string name="sessions_switch_server_failed">Der Server konnte nicht gewechselt werden.</string>
     <string name="sessions_title_fallback">Sitzungen</string>
     <string name="sessions_search">Sitzungen suchen</string>
