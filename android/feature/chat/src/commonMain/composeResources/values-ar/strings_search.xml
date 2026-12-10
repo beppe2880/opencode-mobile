@@ -11,6 +11,7 @@
     <string name="chat_search_list">كل التطابقات</string>
     <string name="chat_search_list_open">عرض كل التطابقات</string>
     <string name="chat_search_list_capped">أحدث %1$s تطابق</string>
+    <string name="chat_search_list_yesterday">أمس %1$s</string>
     <string name="chat_search_kind_you">أنت</string>
     <string name="chat_search_kind_assistant">المساعد</string>
     <string name="chat_search_kind_error">خطأ</string>

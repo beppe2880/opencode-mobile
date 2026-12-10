@@ -30,6 +30,9 @@ import androidx.compose.ui.unit.dp
 import io.github.beppe2880.opencodemobile.core.ui.components.OcBottomSheet
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSpinner
 import io.github.beppe2880.opencodemobile.core.ui.text.formatInteger
+import io.github.beppe2880.opencodemobile.core.ui.text.formatMediumDate
+import io.github.beppe2880.opencodemobile.core.ui.text.formatMonthDay
+import io.github.beppe2880.opencodemobile.core.ui.text.formatShortTime
 import io.github.beppe2880.opencodemobile.core.ui.text.relativeTime
 import io.github.beppe2880.opencodemobile.core.ui.text.rememberSearchHighlightStyles
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
@@ -42,10 +45,16 @@ import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_search_kin
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_search_kind_you
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_search_list
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_search_list_capped
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_search_list_yesterday
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_search_none
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_thought
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.minus
+import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock
+import kotlin.time.Instant
 
 /**
  * Every match of the search in a sheet, newest first like the count: who wrote it (or which tool),
@@ -98,7 +107,7 @@ internal fun ChatSearchListSheet(search: ChatSearchState, list: ChatSearchList, 
         ) {
             items(count = matches.size, key = { matchKey(matches[it]) }) { index ->
                 val match = matches[index]
-                SearchMatchRow(list, match, current = index == search.current, now = now) {
+                SearchMatchRow(list, match, number = index + 1, current = index == search.current, now = now) {
                     onEvent(ChatEvent.SelectSearchMatch(match))
                 }
             }
@@ -111,7 +120,7 @@ private fun matchKey(match: ChatSearchMatch): String =
     "${match.messageId}\u0000${match.target.key}\u0000${match.target.field.ordinal}\u0000${match.occurrence}"
 
 @Composable
-private fun SearchMatchRow(list: ChatSearchList, match: ChatSearchMatch, current: Boolean, now: Long, onClick: () -> Unit) {
+private fun SearchMatchRow(list: ChatSearchList, match: ChatSearchMatch, number: Int, current: Boolean, now: Long, onClick: () -> Unit) {
     val c = OcTheme.colors
     val row = remember(list, match) { list.row(match) }
     if (row == null) {
@@ -134,6 +143,14 @@ private fun SearchMatchRow(list: ChatSearchList, match: ChatSearchMatch, current
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm)) {
+            // Its number, as the count shows it ("8 / 12").
+            Text(
+                formatInteger(number.toLong()),
+                style = MaterialTheme.typography.labelMedium,
+                color = if (current) c.textBase else c.textMuted,
+                maxLines = 1,
+                modifier = Modifier.testTag("chat_search_list_number"),
+            )
             Text(
                 kindLabel(row),
                 style = MaterialTheme.typography.labelMedium,
@@ -142,7 +159,7 @@ private fun SearchMatchRow(list: ChatSearchList, match: ChatSearchMatch, current
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )
-            Text(relativeTime(row.time, now), style = MaterialTheme.typography.labelSmall, color = c.textMuted, maxLines = 1)
+            Text(matchTime(row.time, now), style = MaterialTheme.typography.labelSmall, color = c.textMuted, maxLines = 1)
         }
         Text(snippet, style = MaterialTheme.typography.bodySmall, color = c.textBase, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
@@ -158,6 +175,27 @@ private fun kindLabel(row: SearchListRow): String = when (row.kind) {
     SearchRowKind.Notice -> stringResource(Res.string.chat_search_kind_notice)
     SearchRowKind.Shell -> stringResource(Res.string.chat_search_kind_shell)
 }
+
+/**
+ * When a match was written: "5 min ago" within the hour, the time today ("11:29"), then the day
+ * with the time ("Yesterday 11:29", "Sep 30 11:29"), so the rows of one long session can be told apart.
+ */
+@Composable
+private fun matchTime(time: Long, now: Long): String {
+    if (now - time < HOUR_MILLIS) return relativeTime(time, now)
+    val zone = TimeZone.currentSystemDefault()
+    val clock = formatShortTime(time)
+    val today = Instant.fromEpochMilliseconds(now).toLocalDateTime(zone).date
+    val day = Instant.fromEpochMilliseconds(time).toLocalDateTime(zone).date
+    return when {
+        day == today -> clock
+        day == today.minus(1, DateTimeUnit.DAY) -> stringResource(Res.string.chat_search_list_yesterday, clock)
+        day.year == today.year -> formatMonthDay(day) + " " + clock
+        else -> formatMediumDate(day) + " " + clock
+    }
+}
+
+private const val HOUR_MILLIS = 60 * 60 * 1000L
 
 /** Height kept for a row whose match is gone until the count catches up. */
 private val ROW_HEIGHT = 56.dp

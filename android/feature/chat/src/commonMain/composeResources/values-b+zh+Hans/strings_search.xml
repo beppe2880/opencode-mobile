@@ -11,6 +11,7 @@
     <string name="chat_search_list">所有匹配项</string>
     <string name="chat_search_list_open">显示所有匹配项</string>
     <string name="chat_search_list_capped">最新的 %1$s 个匹配项</string>
+    <string name="chat_search_list_yesterday">昨天 %1$s</string>
     <string name="chat_search_kind_you">你</string>
     <string name="chat_search_kind_assistant">助手</string>
     <string name="chat_search_kind_error">错误</string>

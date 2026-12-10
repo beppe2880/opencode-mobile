@@ -11,6 +11,7 @@
     <string name="chat_search_list">모든 일치 항목</string>
     <string name="chat_search_list_open">모든 일치 항목 보기</string>
     <string name="chat_search_list_capped">최근 일치 항목 %1$s개</string>
+    <string name="chat_search_list_yesterday">어제 %1$s</string>
     <string name="chat_search_kind_you">나</string>
     <string name="chat_search_kind_assistant">어시스턴트</string>
     <string name="chat_search_kind_error">오류</string>

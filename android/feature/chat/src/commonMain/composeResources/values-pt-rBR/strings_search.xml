@@ -11,6 +11,7 @@
     <string name="chat_search_list">Todos os resultados</string>
     <string name="chat_search_list_open">Mostrar todos os resultados</string>
     <string name="chat_search_list_capped">Os %1$s resultados mais recentes</string>
+    <string name="chat_search_list_yesterday">Ontem %1$s</string>
     <string name="chat_search_kind_you">Você</string>
     <string name="chat_search_kind_assistant">Assistente</string>
     <string name="chat_search_kind_error">Erro</string>

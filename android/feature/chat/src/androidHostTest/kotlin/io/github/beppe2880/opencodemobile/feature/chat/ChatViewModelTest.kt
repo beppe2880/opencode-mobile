@@ -3828,13 +3828,16 @@ class ChatViewModelTest {
         assertFalse(vm.state.value.items.any { it.key == "a-2/reasoning-0" })
 
         vm.onEvent(ChatEvent.SearchList(true))
+        advanceUntilIdle()
         val list = vm.state.value.search!!.list!!
-        // The rows of matches the transcript does not show yet are built from the pages read ahead.
+        // The rows of matches the transcript does not show yet come from the index of the history.
         val row = list.row(search.matches[1])!!
         assertEquals(SearchRowKind.Thought, row.kind)
         assertEquals("find", row.snippet.substring(row.highlight))
 
         vm.onEvent(ChatEvent.SelectSearchMatch(search.matches[1]))
+        // Its page of older history loads first.
+        advanceUntilIdle()
 
         val shown = vm.state.value.search!!
         assertNull(shown.list)
@@ -3859,8 +3862,15 @@ class ChatViewModelTest {
         vm.onEvent(ChatEvent.SearchQuery("hello"))
         advanceUntilIdle()
         vm.onEvent(ChatEvent.SearchList(true))
+        advanceUntilIdle()
         assertNotNull(vm.state.value.search!!.list)
         vm.onEvent(ChatEvent.SearchList(false))
+        assertNull(vm.state.value.search!!.list)
+
+        // Closed before the index was read: it stays closed.
+        vm.onEvent(ChatEvent.SearchList(true))
+        vm.onEvent(ChatEvent.SearchList(false))
+        advanceUntilIdle()
         assertNull(vm.state.value.search!!.list)
     }
 

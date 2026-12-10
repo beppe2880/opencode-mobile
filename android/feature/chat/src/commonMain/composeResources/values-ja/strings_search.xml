@@ -11,6 +11,7 @@
     <string name="chat_search_list">すべての一致</string>
     <string name="chat_search_list_open">すべての一致を表示</string>
     <string name="chat_search_list_capped">最新の %1$s 件の一致</string>
+    <string name="chat_search_list_yesterday">昨日 %1$s</string>
     <string name="chat_search_kind_you">あなた</string>
     <string name="chat_search_kind_assistant">アシスタント</string>
     <string name="chat_search_kind_error">エラー</string>

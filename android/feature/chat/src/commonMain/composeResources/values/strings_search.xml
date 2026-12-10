@@ -11,6 +11,7 @@
     <string name="chat_search_list">All matches</string>
     <string name="chat_search_list_open">Show all matches</string>
     <string name="chat_search_list_capped">The newest %1$s matches</string>
+    <string name="chat_search_list_yesterday">Yesterday %1$s</string>
     <string name="chat_search_kind_you">You</string>
     <string name="chat_search_kind_assistant">Assistant</string>
     <string name="chat_search_kind_error">Error</string>

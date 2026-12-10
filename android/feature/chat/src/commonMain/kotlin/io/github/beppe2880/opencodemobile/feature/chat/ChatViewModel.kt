@@ -138,6 +138,9 @@ class ChatViewModel(
     /** Loads the transcript's older pages up to the match the user stepped to. */
     private var jumpJob: Job? = null
 
+    /** Opens the list of matches once the index is read; cancelled when the list closes first. */
+    private var listJob: Job? = null
+
     /** The running search; the next one waits for it to end, as [searchEngine] is not thread-safe. */
     private var scanJob: Job? = null
 
@@ -997,9 +1000,13 @@ class ChatViewModel(
             applyMatches(result, newest = true, done = false)
             first = false
         }
+        val listOpen = search.list != null
+        var indexed: Map<String, ChatSearchHistory.Entry>? = null
         val (result, stale) = withContext(searchDispatcher) {
             val live = engine.search(shown, needle, reasoning, directory)
-            val older = historyLock.withLock { history.search(needle) { it !in ids } }
+            val older = historyLock.withLock {
+                history.search(needle) { it !in ids }.also { if (listOpen) indexed = history.snapshot() }
+            }
             if (older == null) {
                 live to true
             } else {
@@ -1017,14 +1024,19 @@ class ChatViewModel(
             readHistoryIfNeeded()
         }
         // Final once no page of history is being read (the start reached, or a page failed).
-        applyMatches(result, newest = first, done = !stale && historyJob?.isActive != true)
+        applyMatches(result, newest = first, done = !stale && historyJob?.isActive != true, listHistory = indexed)
     }
 
     /**
      * Takes the matches of a search. A new query shows its newest match (or the one a restored
      * search had); otherwise the shown match stays the same one while the count changes around it.
      */
-    private fun applyMatches(result: ChatSearchResult, newest: Boolean, done: Boolean) {
+    private fun applyMatches(
+        result: ChatSearchResult,
+        newest: Boolean,
+        done: Boolean,
+        listHistory: Map<String, ChatSearchHistory.Entry>? = null,
+    ) {
         val search = currentState.search ?: return
         val matches = result.matches
         val previous = search.shown
@@ -1038,7 +1050,7 @@ class ChatViewModel(
             else -> search.current.coerceAtMost(matches.lastIndex).coerceAtLeast(0)
         }
         val searching = !done || historyJob?.isActive == true
-        val list = search.list?.refresh(searchedMessages())
+        val list = search.list?.let { list -> listHistory?.let { list.refresh(searchedMessages(), it) } ?: list }
         updateState { it.copy(search = search.copy(matches = matches, current = current, capped = result.capped, searching = searching, list = list)) }
         // The first matches of a query are shown; later counts leave the view where it is.
         if (matches.isNotEmpty() && (newest || restored != null || previous == null)) {
@@ -1090,16 +1102,30 @@ class ChatViewModel(
         rememberSearch()
     }
 
-    /** Opens or closes the list of every match; it opens only once something matched. */
+    /**
+     * Opens or closes the list of every match; it opens only once something matched. Its rows come
+     * from the transcript and from the index of the history ([ChatSearchHistory]), read under its lock.
+     */
     private fun searchList(open: Boolean) {
         val search = currentState.search ?: return
+        // A close also stops a list still being opened.
+        if (!open) listJob?.cancel()
         if (open == (search.list != null) || (open && search.matches.isEmpty())) return
-        val list = if (open) {
-            ChatSearchList(searchedMessages(), searchNeedle(search.query), showReasoning, currentState.directory)
-        } else {
-            null
+        listJob?.cancel()
+        if (!open) {
+            updateState { it.copy(search = it.search?.copy(list = null)) }
+            return
         }
-        updateState { it.copy(search = it.search?.copy(list = list)) }
+        val history = searchHistory ?: return
+        val needle = searchNeedle(search.query)
+        listJob = viewModelScope.launch {
+            val indexed = historyLock.withLock { history.snapshot() }
+            // The query changed or the search closed meanwhile: that list is not wanted any more.
+            val current = currentState.search ?: return@launch
+            if (searchNeedle(current.query) != needle || searchHistory !== history) return@launch
+            val list = ChatSearchList(searchedMessages(), indexed, needle, showReasoning, currentState.directory)
+            updateState { it.copy(search = it.search?.copy(list = list)) }
+        }
     }
 
     /**
@@ -1112,13 +1138,8 @@ class ChatViewModel(
         if (index >= 0) showMatch(index)
     }
 
-    /** The messages the search reads, by id: the transcript's and the older pages read ahead. */
-    private fun searchedMessages(): Map<String, Message> {
-        val out = HashMap<String, Message>()
-        unshownPages.forEach { page -> page.forEach { out[it.id] = it } }
-        visibleMessages().forEach { out[it.id] = it }
-        return out
-    }
+    /** The transcript's messages the search reads, by id; older ones are in [searchHistory]. */
+    private fun searchedMessages(): Map<String, Message> = visibleMessages().associateBy { it.id }
 
     /** Closes the search; the folds of the shown match stay open, so what is on screen stays put. */
     private fun closeSearch() {
@@ -1126,6 +1147,7 @@ class ChatViewModel(
         historyJob?.cancel()
         historyJob = null
         jumpJob?.cancel()
+        listJob?.cancel()
         jumpJob = null
         restoredMatch = null
         // Everything the search kept goes: the engine's texts, the index of the history, the pager.

@@ -7,6 +7,8 @@ import platform.Foundation.NSDateComponents
 import platform.Foundation.NSDateFormatter
 import platform.Foundation.NSDateFormatterMediumStyle
 import platform.Foundation.NSDateFormatterNoStyle
+import platform.Foundation.NSDateFormatterShortStyle
+import platform.Foundation.dateWithTimeIntervalSince1970
 
 actual fun formatMediumDate(date: LocalDate): String {
     val formatter = NSDateFormatter().apply {
@@ -14,6 +16,19 @@ actual fun formatMediumDate(date: LocalDate): String {
         timeStyle = NSDateFormatterNoStyle
     }
     return formatter.stringFromDate(date.toNSDate())
+}
+
+actual fun formatMonthDay(date: LocalDate): String {
+    val formatter = NSDateFormatter().apply { setLocalizedDateFormatFromTemplate("MMMd") }
+    return formatter.stringFromDate(date.toNSDate())
+}
+
+actual fun formatShortTime(epochMillis: Long): String {
+    val formatter = NSDateFormatter().apply {
+        dateStyle = NSDateFormatterNoStyle
+        timeStyle = NSDateFormatterShortStyle
+    }
+    return formatter.stringFromDate(NSDate.dateWithTimeIntervalSince1970(epochMillis / 1000.0))
 }
 
 /** Local noon of [this] day, so no time zone shift can move it to another day. */
