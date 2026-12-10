@@ -64,6 +64,7 @@ fun ChatRoute(
     onOpenTerminal: (String) -> Unit = {},
     /** Opens a file read-only: the session folder and the path, absolute or relative to it. */
     onOpenFile: (directory: String, path: String) -> Unit = { _, _ -> },
+    onBrowseFiles: (directory: String) -> Unit = {},
 ) {
     val viewModel: ChatViewModel = koinViewModel(key = "chat-$sessionId") { parametersOf(sessionId) }
     // Live shell output follows only the visible chat; suspended readers keep their cursor.
@@ -257,6 +258,7 @@ fun ChatRoute(
             is ChatEffect.SwitchSession -> onSwitchSession(effect.sessionId)
             is ChatEffect.OpenTerminal -> onOpenTerminal(effect.directory)
             is ChatEffect.OpenFile -> onOpenFile(effect.directory, effect.path)
+            is ChatEffect.BrowseFiles -> onBrowseFiles(effect.directory)
         }
     }
 

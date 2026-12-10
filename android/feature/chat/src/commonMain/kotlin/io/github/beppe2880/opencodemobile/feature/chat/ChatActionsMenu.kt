@@ -15,6 +15,7 @@ import androidx.compose.material.icons.outlined.Compress
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.DriveFileRenameOutline
 import androidx.compose.material.icons.outlined.FolderCopy
+import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.Hub
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.NotificationsOff
@@ -45,6 +46,7 @@ import io.github.beppe2880.opencodemobile.core.ui.components.OcDivider
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSpinner
 import io.github.beppe2880.opencodemobile.core.ui.components.exposeTestTags
 import io.github.beppe2880.opencodemobile.core.ui.platform.sessionNotificationsSupported
+import io.github.beppe2880.opencodemobile.core.ui.resources.oc_browse_files
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.feature.chat.resources.Res
@@ -70,6 +72,7 @@ import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_unmute
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_unpin
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_worktrees_title
 import org.jetbrains.compose.resources.stringResource
+import io.github.beppe2880.opencodemobile.core.ui.resources.Res as UiRes
 
 internal val ChatState.menuReady: Boolean
     get() = directory.isNotBlank() && !loading && error == null && connection == ConnectionState.Connected && !creatingSession && !forking && !exporting
@@ -152,6 +155,9 @@ internal fun ChatActionsMenu(
             act(ChatEvent.ExportSheet(true))
         }
         MenuGroup(stringResource(Res.string.chat_menu_tools))
+        MenuAction(
+            stringResource(UiRes.string.oc_browse_files), Icons.Outlined.FolderOpen, "chat_menu_browse_files", state.directory.isNotBlank(),
+        ) { act(ChatEvent.BrowseFiles) }
         MenuAction(stringResource(Res.string.chat_providers), Icons.Outlined.VpnKey, "chat_providers_menu_item", ready) { act(ChatEvent.OpenProviders) }
         MenuAction(stringResource(Res.string.chat_mcps), Icons.Outlined.Hub, "chat_mcps_menu_item", ready) { act(ChatEvent.OpenMcps) }
         if (onOpenWorktrees != null) {

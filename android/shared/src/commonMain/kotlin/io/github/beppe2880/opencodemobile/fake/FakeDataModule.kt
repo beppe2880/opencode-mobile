@@ -80,6 +80,7 @@ import io.github.beppe2880.opencodemobile.core.domain.VoiceRecorder
 import io.github.beppe2880.opencodemobile.core.domain.WhatsNewHistory
 import io.github.beppe2880.opencodemobile.core.domain.WhatsNewRepository
 import io.github.beppe2880.opencodemobile.core.domain.WifiNetworks
+import io.github.beppe2880.opencodemobile.core.domain.WorkspaceEntry
 import io.github.beppe2880.opencodemobile.core.domain.WorktreeRepository
 import io.github.beppe2880.opencodemobile.core.network.ConnectLinkParser
 import io.github.beppe2880.opencodemobile.core.ui.sample.SampleData
@@ -239,6 +240,14 @@ val fakeDataModule = module {
     }
     single<FileRepository> {
         object : FileRepository {
+            override suspend fun list(directory: String, folder: String): Result<List<WorkspaceEntry>> = Result.success(
+                when (folder) {
+                    "" -> listOf(WorkspaceEntry("src", true), WorkspaceEntry("README.md", false))
+                    "src" -> listOf(WorkspaceEntry("src/Main.kt", false))
+                    else -> emptyList()
+                },
+            )
+
             override suspend fun read(directory: String, path: String): Result<FileContent> {
                 val text = "// Demo file: $path\n\nfun main() = println(\"Hello from the demo\")\n"
                 return Result.success(FileContent.Text(text, text.encodeToByteArray().size.toLong(), false))

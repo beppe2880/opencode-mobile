@@ -10,4 +10,23 @@
     <string name="file_binary_title">لا توجد معاينة لهذا الملف</string>
     <string name="file_binary_message">ليس ملفًا نصيًا ولا صورة (%1$s، %2$s).</string>
     <string name="file_truncated">عرض أول %1$s من %2$s.</string>
+    <string name="browser_empty">هذا المجلد فارغ</string>
+    <string name="browser_error">تعذر فتح المجلد</string>
+    <string name="browser_counts">%1$s · %2$s</string>
+    <plurals name="browser_folder_count">
+        <item quantity="zero">المجلدات: %1$s</item>
+        <item quantity="one">المجلدات: %1$s</item>
+        <item quantity="two">المجلدات: %1$s</item>
+        <item quantity="few">المجلدات: %1$s</item>
+        <item quantity="many">المجلدات: %1$s</item>
+        <item quantity="other">المجلدات: %1$s</item>
+    </plurals>
+    <plurals name="browser_file_count">
+        <item quantity="zero">الملفات: %1$s</item>
+        <item quantity="one">الملفات: %1$s</item>
+        <item quantity="two">الملفات: %1$s</item>
+        <item quantity="few">الملفات: %1$s</item>
+        <item quantity="many">الملفات: %1$s</item>
+        <item quantity="other">الملفات: %1$s</item>
+    </plurals>
 </resources>

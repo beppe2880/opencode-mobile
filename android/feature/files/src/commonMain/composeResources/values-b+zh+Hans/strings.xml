@@ -10,4 +10,13 @@
     <string name="file_binary_title">此文件无法预览</string>
     <string name="file_binary_message">这既不是文本文件也不是图片（%1$s，%2$s）。</string>
     <string name="file_truncated">仅显示前 %1$s（共 %2$s）。</string>
+    <string name="browser_empty">此文件夹为空</string>
+    <string name="browser_error">无法打开文件夹</string>
+    <string name="browser_counts">%1$s · %2$s</string>
+    <plurals name="browser_folder_count">
+        <item quantity="other">%1$s 个文件夹</item>
+    </plurals>
+    <plurals name="browser_file_count">
+        <item quantity="other">%1$s 个文件</item>
+    </plurals>
 </resources>

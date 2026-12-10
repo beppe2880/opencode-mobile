@@ -84,6 +84,8 @@ class FileViewerViewModelTest {
 }
 
 private class FakeFiles : FileRepository {
+    override suspend fun list(directory: String, folder: String): Result<List<Nothing>> = error("Listing isn't used by the viewer")
+
     var result: Result<FileContent> = Result.success(FileContent.Text("", 0, truncated = false))
     val reads = mutableListOf<Pair<String, String>>()
 

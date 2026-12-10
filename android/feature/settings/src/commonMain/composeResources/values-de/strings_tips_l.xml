@@ -10,4 +10,6 @@
     <string name="tips_l_servers_title">Server in Sitzungen</string>
     <string name="tips_l_servers_body">Tippe oben in Sitzungen auf den Servernamen, um gespeicherte Server zu wechseln, zu verwalten oder einen weiteren hinzuzufügen.</string>
     <string name="tips_l_servers_demo">Der Servername öffnet die Server-Seite. Dort löst Laptop den Server Desktop als aktiven Server ab.</string>
+    <string name="tips_browse_files_body">Wähle Dateien durchsuchen im Chatmenü, um den aktuellen Worktree zu erkunden und seine Dateien zu lesen.</string>
+    <string name="tips_browse_files_demo">Der Browser öffnet den Ordner docs im Worktree field-notes und zeigt eine Textdatei an.</string>
 </resources>

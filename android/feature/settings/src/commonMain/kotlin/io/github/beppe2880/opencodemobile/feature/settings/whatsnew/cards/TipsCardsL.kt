@@ -7,7 +7,10 @@ import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.Public
+import io.github.beppe2880.opencodemobile.core.ui.resources.oc_browse_files
 import io.github.beppe2880.opencodemobile.feature.settings.resources.Res
+import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_browse_files_body
+import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_browse_files_demo
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_l_project_cards_body
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_l_project_cards_demo
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_l_project_cards_title
@@ -30,9 +33,21 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_l_work
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_l_worktrees_demo
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_l_worktrees_title
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.FeatureCard
+import io.github.beppe2880.opencodemobile.core.ui.resources.Res as UiRes
 
 /** Feature cards of group L; see the toolkit in ../DemoKit.kt. */
 internal val tipsCardsL: List<FeatureCard> = listOf(
+    FeatureCard(
+        id = "browse-workspace-files",
+        version = "0.24.0",
+        icon = Icons.Outlined.FolderOpen,
+        title = UiRes.string.oc_browse_files,
+        body = Res.string.tips_browse_files_body,
+        demoDescription = Res.string.tips_browse_files_demo,
+        author = "Andrease11",
+        pullRequest = 353,
+        demo = { BrowseFilesDemo(it) },
+    ),
     FeatureCard(
         id = "swipe-servers",
         version = "0.24.0",

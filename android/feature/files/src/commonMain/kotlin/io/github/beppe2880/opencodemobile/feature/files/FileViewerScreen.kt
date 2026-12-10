@@ -71,7 +71,6 @@ import io.github.beppe2880.opencodemobile.feature.files.resources.file_wrap_off
 import io.github.beppe2880.opencodemobile.feature.files.resources.file_wrap_on
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import org.jetbrains.compose.resources.decodeToImageBitmap
 import org.jetbrains.compose.resources.stringResource
 import io.github.beppe2880.opencodemobile.core.ui.resources.Res as UiRes
 
@@ -243,19 +242,18 @@ private fun CodeView(content: FileContent.Text, name: String, wrap: Boolean, bot
 
 @Composable
 private fun ImageView(content: FileContent.Image, name: String, modifier: Modifier = Modifier) {
-    // Null while decoding; a decoded null bitmap is a file the platform cannot read.
-    val decoded by produceState<Pair<ImageBitmap?, Boolean>?>(null, content) {
+    val decoded by produceState<DecodedPreview?>(null, content) {
         value = withContext(Dispatchers.Default) {
             val image = try {
-                content.bytes.decodeToImageBitmap()
+                decodeImagePreview(content.bytes)
             } catch (_: Exception) {
                 null
             }
-            image to true
+            DecodedPreview(image)
         }
     }
     Box(modifier.fillMaxSize().background(OcTheme.colors.bgDeep), contentAlignment = Alignment.Center) {
-        val image = decoded?.first
+        val image = decoded?.bitmap
         if (decoded != null && image == null) {
             OcEmptyState(
                 icon = Icons.Outlined.InsertDriveFile,
@@ -275,6 +273,8 @@ private fun ImageView(content: FileContent.Image, name: String, modifier: Modifi
         }
     }
 }
+
+private data class DecodedPreview(val bitmap: ImageBitmap?)
 
 @Composable
 private fun fileSize(bytes: Long): String = formatFileSize(bytes)

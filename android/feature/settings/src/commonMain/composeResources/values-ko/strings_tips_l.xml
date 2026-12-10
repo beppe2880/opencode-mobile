@@ -10,4 +10,6 @@
     <string name="tips_l_servers_title">세션에서 서버 관리</string>
     <string name="tips_l_servers_body">세션 화면 상단의 서버 이름을 탭하면 저장된 서버로 전환하거나 서버를 관리하고 새 서버를 추가할 수 있습니다.</string>
     <string name="tips_l_servers_demo">서버 이름을 탭해 서버 화면을 열고 활성 서버를 Desktop에서 Laptop으로 바꿉니다.</string>
+    <string name="tips_browse_files_body">채팅 메뉴에서 파일 탐색을 열어 현재 작업 트리를 살펴보고 파일을 읽을 수 있습니다.</string>
+    <string name="tips_browse_files_demo">브라우저가 field-notes 작업 트리의 docs 폴더를 열고 텍스트 파일을 표시합니다.</string>
 </resources>

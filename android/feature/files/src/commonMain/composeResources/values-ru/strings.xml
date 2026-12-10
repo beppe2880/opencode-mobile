@@ -10,4 +10,19 @@
     <string name="file_binary_title">Нет предпросмотра для этого файла</string>
     <string name="file_binary_message">Это не текстовый файл и не изображение (%1$s, %2$s).</string>
     <string name="file_truncated">Показаны первые %1$s из %2$s.</string>
+    <string name="browser_empty">Эта папка пуста</string>
+    <string name="browser_error">Не удалось открыть папку</string>
+    <string name="browser_counts">%1$s · %2$s</string>
+    <plurals name="browser_folder_count">
+        <item quantity="one">%1$s папка</item>
+        <item quantity="few">%1$s папки</item>
+        <item quantity="many">%1$s папок</item>
+        <item quantity="other">%1$s папки</item>
+    </plurals>
+    <plurals name="browser_file_count">
+        <item quantity="one">%1$s файл</item>
+        <item quantity="few">%1$s файла</item>
+        <item quantity="many">%1$s файлов</item>
+        <item quantity="other">%1$s файла</item>
+    </plurals>
 </resources>

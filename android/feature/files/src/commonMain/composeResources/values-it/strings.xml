@@ -10,4 +10,15 @@
     <string name="file_binary_title">Nessuna anteprima per questo file</string>
     <string name="file_binary_message">Non è un file di testo né un'immagine (%1$s, %2$s).</string>
     <string name="file_truncated">Mostrati i primi %1$s di %2$s.</string>
+    <string name="browser_empty">Questa cartella è vuota</string>
+    <string name="browser_error">Impossibile aprire la cartella</string>
+    <string name="browser_counts">%1$s · %2$s</string>
+    <plurals name="browser_folder_count">
+        <item quantity="one">%1$s cartella</item>
+        <item quantity="other">%1$s cartelle</item>
+    </plurals>
+    <plurals name="browser_file_count">
+        <item quantity="one">%1$s file</item>
+        <item quantity="other">%1$s file</item>
+    </plurals>
 </resources>

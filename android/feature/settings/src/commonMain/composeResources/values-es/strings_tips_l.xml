@@ -10,4 +10,6 @@
     <string name="tips_l_servers_title">Servidores en Sesiones</string>
     <string name="tips_l_servers_body">Toca el nombre del servidor en la parte superior de Sesiones para cambiar de servidor, gestionar los guardados o añadir otro.</string>
     <string name="tips_l_servers_demo">El nombre del servidor abre la página Servidores, donde Laptop sustituye a Desktop como servidor activo.</string>
+    <string name="tips_browse_files_body">Abre Explorar archivos en el menú del chat para recorrer el árbol de trabajo actual y leer sus archivos.</string>
+    <string name="tips_browse_files_demo">El explorador abre la carpeta docs del árbol de trabajo field-notes y muestra un archivo de texto.</string>
 </resources>

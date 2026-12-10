@@ -11,6 +11,7 @@ import io.github.beppe2880.opencodemobile.feature.chat.ScrollMemory
 import io.github.beppe2880.opencodemobile.feature.chat.VoiceInputViewModel
 import io.github.beppe2880.opencodemobile.feature.chat.WorktreePickerViewModel
 import io.github.beppe2880.opencodemobile.feature.connect.ConnectViewModel
+import io.github.beppe2880.opencodemobile.feature.files.FileBrowserViewModel
 import io.github.beppe2880.opencodemobile.feature.files.FileViewerViewModel
 import io.github.beppe2880.opencodemobile.feature.sessions.SessionsViewModel
 import io.github.beppe2880.opencodemobile.feature.settings.AppInfo
@@ -68,6 +69,7 @@ fun sharedModule(appInfo: AppInfo): Module = module {
     single { TerminalTimelines() }
     viewModel { params -> TerminalViewModel(params.get(), get(), get(), get()) }
     viewModel { params -> FileViewerViewModel(params.get(), get()) }
+    viewModel { params -> FileBrowserViewModel(params.get(), get()) }
     // Home screen widget: Glance on Android, WidgetKit on iOS.
     single { WidgetLoader(get(), get(), mutes = get()) }
 }
