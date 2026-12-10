@@ -68,6 +68,9 @@ private val AlwaysLoaded: StateFlow<Boolean> = MutableStateFlow(true)
 interface EventRepository {
     val connection: StateFlow<ConnectionState>
 
+    /** Observe the connection for the server a screen is displaying during an active-server switch. */
+    fun connectionFor(serverId: String): Flow<ConnectionState> = connection
+
     /** Typed events; reconnects automatically while collected. Emits [ServerEvent.Connected] after each (re)connect. */
     val events: Flow<ServerEvent>
 

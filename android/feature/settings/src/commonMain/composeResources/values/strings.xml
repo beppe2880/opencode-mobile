@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="tips_l_swipe_servers_title">Swipe to switch servers</string>
+    <string name="tips_l_swipe_servers_body">Swipe left over the server name in Sessions for the next saved server, or right for the previous one. Tap or hold the name to open the server picker.</string>
+    <string name="tips_l_swipe_servers_demo">The header and session list update as the swipe switches servers.</string>
     <string name="settings_title">Settings</string>
     <string name="settings_servers">Servers</string>
     <string name="settings_add_server">Add server</string>

@@ -17,6 +17,9 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_l_proj
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_l_servers_body
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_l_servers_demo
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_l_servers_title
+import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_l_swipe_servers_body
+import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_l_swipe_servers_demo
+import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_l_swipe_servers_title
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_l_tunnel_routes_body
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_l_tunnel_routes_demo
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_l_tunnel_routes_title
@@ -30,6 +33,17 @@ import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.FeatureCard
 
 /** Feature cards of group L; see the toolkit in ../DemoKit.kt. */
 internal val tipsCardsL: List<FeatureCard> = listOf(
+    FeatureCard(
+        id = "swipe-servers",
+        version = "0.24.0",
+        icon = Icons.Outlined.Dns,
+        title = Res.string.tips_l_swipe_servers_title,
+        body = Res.string.tips_l_swipe_servers_body,
+        demoDescription = Res.string.tips_l_swipe_servers_demo,
+        author = "Andrease11",
+        pullRequest = 354,
+        demo = { SwipeServersDemo(it) },
+    ),
     FeatureCard(
         id = "chat-worktrees",
         version = "0.23.0",

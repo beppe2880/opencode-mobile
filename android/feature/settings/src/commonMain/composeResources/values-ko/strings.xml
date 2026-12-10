@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="tips_l_swipe_servers_title">스와이프로 서버 전환</string>
+    <string name="tips_l_swipe_servers_body">세션 화면에서 서버 이름을 왼쪽으로 밀면 다음 서버로, 오른쪽으로 밀면 이전 서버로 전환됩니다. 이름을 누르거나 길게 누르면 서버 선택 화면이 열립니다.</string>
+    <string name="tips_l_swipe_servers_demo">스와이프로 서버를 전환하면 헤더와 세션 목록이 바뀝니다.</string>
     <string name="settings_title">설정</string>
     <string name="settings_servers">서버</string>
     <string name="settings_add_server">서버 추가</string>

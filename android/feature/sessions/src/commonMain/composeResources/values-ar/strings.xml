@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="sessions_previous_server">الخادم السابق</string>
+    <string name="sessions_next_server">الخادم التالي</string>
+    <string name="sessions_server_position">الخادم %1$s من %2$s</string>
+    <string name="sessions_switch_server_failed">تعذر تبديل الخادم.</string>
     <string name="sessions_title_fallback">الجلسات</string>
     <string name="sessions_search">البحث عن جلسات</string>
     <string name="sessions_search_close">إغلاق البحث</string>

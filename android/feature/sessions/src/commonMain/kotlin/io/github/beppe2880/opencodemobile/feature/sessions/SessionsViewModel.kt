@@ -17,6 +17,7 @@ import io.github.beppe2880.opencodemobile.core.domain.RecentModelRepository
 import io.github.beppe2880.opencodemobile.core.domain.RunningWorkLoader
 import io.github.beppe2880.opencodemobile.core.domain.ServerEvent
 import io.github.beppe2880.opencodemobile.core.domain.ServerPaths
+import io.github.beppe2880.opencodemobile.core.domain.ServerProfile
 import io.github.beppe2880.opencodemobile.core.domain.ServerRepository
 import io.github.beppe2880.opencodemobile.core.domain.Session
 import io.github.beppe2880.opencodemobile.core.domain.SessionRepository
@@ -38,16 +39,22 @@ import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_bu
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_mark_all_read_failed
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_mark_unread_local
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_share_discarded
+import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_switch_server_failed
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -58,7 +65,7 @@ class SessionsViewModel(
     private val sessions: SessionRepository,
     private val catalog: CatalogRepository,
     private val events: EventRepository,
-    servers: ServerRepository,
+    private val servers: ServerRepository,
     private val chat: ChatRepository,
     private val settings: SettingsRepository,
     private val recents: RecentModelRepository,
@@ -93,7 +100,8 @@ class SessionsViewModel(
     private val showRunningWork: Boolean get() = settings.settings.value.showRunningWorkInList
 
     /** The saved server shown; its cached lists are shown before each server answers. */
-    private var serverId: String? = null
+    private val serverId: String? get() = currentState.serverId
+    private val serverSwitch = Mutex()
 
     /** The next load first shows the stored list of the server and filter. */
     private var showCachedFirst = false
@@ -119,13 +127,21 @@ class SessionsViewModel(
     init {
         viewModelScope.launch { mutes.muted.collect { ids -> updateState { it.copy(muted = ids) } } }
         viewModelScope.launch {
-            servers.activeServer.collect { server -> updateState { it.copy(serverName = server?.name.orEmpty(), serverRoute = server?.route) } }
+            servers.activeServer.collectLatest { server ->
+                if (server?.id != serverId) {
+                    onServerChanged(server)
+                } else {
+                    updateState { it.copy(serverName = server?.name.orEmpty(), serverRoute = server?.route) }
+                }
+                if (server != null) {
+                    events.connectionFor(server.id).collect { connection -> updateState { it.copy(connection = connection) } }
+                }
+            }
         }
         viewModelScope.launch {
-            servers.activeServer.map { it?.id }.distinctUntilChanged().collect(::onServerChanged)
-        }
-        viewModelScope.launch {
-            events.connection.collect { connection -> updateState { it.copy(connection = connection) } }
+            servers.servers.map { profiles -> profiles.map { SavedServer(it.id, it.name) } }.distinctUntilChanged().collect { saved ->
+                updateState { it.copy(savedServers = saved) }
+            }
         }
         viewModelScope.launch { events.events.collect(::onServerEvent) }
         viewModelScope.launch { shares.pending.collect(::onShare) }
@@ -184,6 +200,7 @@ class SessionsViewModel(
                 load(initial = currentState.groups.isEmpty(), pull = currentState.groups.isNotEmpty())
                 loadProjects()
             }
+            is SessionsEvent.SwitchServer -> switchServer(event)
             is SessionsEvent.QueryChanged -> {
                 updateState { it.copy(query = event.query, selection = emptySet(), bulkDeleteCount = null) }
                 scheduleReload(SEARCH_DEBOUNCE_MS)
@@ -283,13 +300,34 @@ class SessionsViewModel(
         }
     }
 
+    private fun switchServer(request: SessionsEvent.SwitchServer) {
+        viewModelScope.launch {
+            serverSwitch.withLock {
+                val changed = try {
+                    if (servers.activeServer.value?.id == request.fromServerId && request.targetServerId != request.fromServerId) {
+                        servers.activate(request.targetServerId)
+                        servers.activeServer.value?.id == request.targetServerId
+                    } else {
+                        false
+                    }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    sendEffect(SessionsEffect.ShowMessage(UiText.Resource(Res.string.sessions_switch_server_failed)))
+                    false
+                }
+                if (!changed) updateState { it.copy(failedServerSwitches = it.failedServerSwitches + 1) }
+            }
+        }
+    }
+
     /**
      * Shows the new server's stored lists at once instead of the previous server's, then
      * refreshes them from the network. An unreachable server keeps showing what was stored.
      */
-    private fun onServerChanged(id: String?) {
+    private fun onServerChanged(server: ServerProfile?) {
+        val id = server?.id
         serverId?.let { filters[it] = currentState.directoryFilter }
-        serverId = id
         loadJob?.cancel()
         projectsJob?.cancel()
         debounceJob?.cancel()
@@ -304,6 +342,10 @@ class SessionsViewModel(
         reorderProjects = true
         updateState {
             it.copy(
+                serverId = id,
+                serverName = server?.name.orEmpty(),
+                serverRoute = server?.route,
+                connection = if (id == null) ConnectionState.Disconnected else ConnectionState.Connecting,
                 pinned = pinnedIds,
                 query = "",
                 projects = emptyList(),
@@ -430,7 +472,7 @@ class SessionsViewModel(
             requestRunningRefresh()
         }
         when (event) {
-            ServerEvent.Connected -> load(initial = false)
+            ServerEvent.Connected -> load(initial = currentState.loading)
             is ServerEvent.ExecutionStarted -> {
                 updateState { it.copy(running = it.running + event.sessionId) }
                 requestWaitingRefresh()
@@ -581,7 +623,10 @@ class SessionsViewModel(
             val filters = state.filters
             val search = state.query.trim().ifEmpty { null }
             if (showCachedFirst) {
-                if (search == null) showCached(state.directoryFilter) else showCachedFirst = false
+                if (search == null) showCached(state.directoryFilter)
+                // A reconnect can replace this load mid-read; let the replacement try the cache again.
+                ensureActive()
+                showCachedFirst = false
             }
             val result = listSessions(filters, search, state.directoryFilter)
             val active = sessions.active().getOrNull()
@@ -638,7 +683,6 @@ class SessionsViewModel(
      */
     private suspend fun showCached(directory: String?) {
         val id = serverId ?: return
-        showCachedFirst = false
         val statuses = currentState.filters.effectiveStatuses
         val inMemory = allSessions?.takeIf { (loadedWith, _) -> loadedWith == statuses }?.second?.inDirectory(directory)
         // An empty narrowing of a single page proves nothing: the project's sessions may be older.
@@ -651,6 +695,7 @@ class SessionsViewModel(
             directory != null -> sessions.cachedList(id, null)?.inDirectory(directory)?.takeIf { it.isNotEmpty() }
             else -> null
         }
+        currentCoroutineContext().ensureActive()
         when {
             known == null -> showLoading()
             known != sessionList -> showKnown(known, directory)

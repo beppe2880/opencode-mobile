@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="tips_l_swipe_servers_title">Scorri per cambiare server</string>
+    <string name="tips_l_swipe_servers_body">In Sessioni, scorri verso sinistra sul nome del server per passare al successivo, o verso destra per tornare al precedente. Tocca o tieni premuto il nome per aprire il selettore dei server.</string>
+    <string name="tips_l_swipe_servers_demo">L’intestazione e la lista delle sessioni si aggiornano quando scorri per cambiare server.</string>
     <string name="settings_title">Impostazioni</string>
     <string name="settings_servers">Server</string>
     <string name="settings_add_server">Aggiungi server</string>

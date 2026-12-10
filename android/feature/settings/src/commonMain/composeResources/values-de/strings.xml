@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="tips_l_swipe_servers_title">Server per Wischgeste wechseln</string>
+    <string name="tips_l_swipe_servers_body">Wische in Sitzungen auf dem Servernamen nach links zum nächsten oder nach rechts zum vorherigen Server. Tippe auf den Namen oder halte ihn gedrückt, um die Serverauswahl zu öffnen.</string>
+    <string name="tips_l_swipe_servers_demo">Beim Serverwechsel werden die Kopfzeile und die Sitzungsliste aktualisiert.</string>
     <string name="settings_title">Einstellungen</string>
     <string name="settings_servers">Server</string>
     <string name="settings_add_server">Server hinzufügen</string>

@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="tips_l_swipe_servers_title">滑动切换服务器</string>
+    <string name="tips_l_swipe_servers_body">在会话页面的服务器名称上向左滑动可切换到下一个服务器，向右滑动可返回上一个。点按或长按名称可打开服务器选择器。</string>
+    <string name="tips_l_swipe_servers_demo">滑动切换服务器时，标题栏和会话列表随之更新。</string>
     <string name="settings_title">设置</string>
     <string name="settings_servers">服务器</string>
     <string name="settings_add_server">添加服务器</string>
