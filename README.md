@@ -13,25 +13,28 @@
 <p align="center">
   <a href="https://github.com/beppe2880/opencode-mobile/releases/latest"><img src="https://img.shields.io/github/v/release/beppe2880/opencode-mobile?style=flat-square&amp;color=5865f2" alt="Latest release"></a>
   <a href="#get-the-app"><img src="https://img.shields.io/badge/Android-8.0%2B-3ddc84?style=flat-square&amp;logo=android&amp;logoColor=white" alt="Android 8.0 or newer"></a>
-  <a href="#get-the-app"><img src="https://img.shields.io/badge/iOS-15%2B-111111?style=flat-square&amp;logo=apple&amp;logoColor=white" alt="iOS 15 or newer; TestFlight beta"></a>
+  <a href="https://apps.apple.com/app/id6835207636"><img src="https://img.shields.io/badge/App_Store-iOS_15%2B-111111?style=flat-square&amp;logo=apple&amp;logoColor=white" alt="App Store, iOS 15 or newer"></a>
   <a href="https://github.com/beppe2880/opencode-mobile/actions/workflows/ci.yml"><img src="https://github.com/beppe2880/opencode-mobile/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="MIT license"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/beppe2880/opencode-mobile/releases/latest"><strong>Download Android APK</strong></a>
+  <a href="https://apps.apple.com/app/id6835207636"><strong>Get it on the App Store</strong></a>
   &nbsp; · &nbsp;
-  <a href="https://testflight.apple.com/join/Z7wVBAn3"><strong>Join the iOS beta on TestFlight</strong></a>
+  <a href="#google-play-beta"><strong>Join the Google Play beta</strong></a>
+  &nbsp; · &nbsp;
+  <a href="https://github.com/beppe2880/opencode-mobile/releases/latest"><strong>Download Android APK</strong></a>
   &nbsp; · &nbsp;
   <a href="#connect-in-two-steps"><strong>Quick start</strong></a>
 </p>
 
 <p align="center">
-  <img src="docs/media/android-and-ios.png" width="1000" alt="OpenCode Mobile running on Android and iPhone, with dark-theme chat and syntax-highlighted Kotlin code on both platforms; Android is available as an APK on GitHub and iOS as a TestFlight beta, with the Play Store and App Store coming soon">
+  <img src="docs/media/android-and-ios.png" width="1000" alt="OpenCode Mobile running on Android and iPhone, with dark-theme chat and syntax-highlighted Kotlin code on both platforms; Android is available as an APK on GitHub and as a Google Play beta, iOS on the App Store and as a TestFlight beta">
 </p>
 
 <p align="center">
-  Android APK available now · iOS beta on TestFlight<br>
+  On the App Store as <strong>OpenCode Community</strong> · Android APK and Google Play beta<br>
+  No account, no tracking: the app talks only to your own OpenCode server.<br>
   <sub>Independent community project. Not affiliated with or endorsed by the OpenCode team.</sub>
 </p>
 
@@ -57,16 +60,18 @@ sessions, so you can pick up a conversation on your phone while the work stays o
 
 <table>
   <tr>
-    <th>Follow a run and approve the next step</th>
+    <th>Pick a project, follow the run, review the edits</th>
+    <th>Watch subagents work in parallel</th>
     <th>Track usage and make it yours</th>
   </tr>
   <tr>
-    <td align="center"><img src="docs/media/agent-run.gif" width="280" alt="Android demo: an agent edits files, asks a question and waits for permission"></td>
-    <td align="center"><img src="docs/media/usage-and-settings.gif" width="280" alt="Android demo: daily usage statistics, model costs and appearance settings"></td>
+    <td align="center"><img src="docs/media/agent-run.gif" width="250" alt="Android demo: filter sessions with a project card, pick a project, then follow an agent run and open its file changes as diffs"></td>
+    <td align="center"><img src="docs/media/subagents.gif" width="250" alt="Android demo: subagents run in parallel and their results come back to the main conversation"></td>
+    <td align="center"><img src="docs/media/usage-and-settings.gif" width="250" alt="Android demo: daily usage statistics, model costs and appearance settings"></td>
   </tr>
 </table>
 
-*Recorded on Android with sample data. The opening image shows Android and iOS app captures.*
+*Recorded on Android with disposable demo sessions. The opening image shows Android and iOS app captures.*
 
 <details>
 <summary><strong>More screenshots: sessions, light theme and model selection</strong></summary>
@@ -97,14 +102,20 @@ Screenshots and recordings may show earlier versions of the app.
 - **Inspect changes** for a whole session or just the last turn, with file diffs one tap away.
 - **Read files** with syntax highlighting, line numbers and image previews.
 - **Open a terminal** in the session's directory on the server, with a configurable key bar for Esc, Ctrl and arrows.
-- **Manage context:** stop, undo, redo, compact or fork a session from a prompt.
-- **Manage MCP connections** for the current project.
+- **Manage context:** stop, undo, redo, compact or fork a session from a prompt, or ask a quick `/btw` side question.
+- **Search in a chat** and jump to any match from a list.
+- **Manage worktrees** from the chat header and **MCP connections** for the current project.
+- **Export a session** as Markdown or JSON; copy, share or paste images.
 
 ### Pick up where you left off
 
+- **Projects at a glance:** filter the session list with project cards, or search every project and open a folder from the Projects picker.
+- **Unread sessions first**, filters, archive, per-session mute and bulk actions on many sessions at once.
 - **Cached transcripts** and incremental sync for large conversations.
 - **Swipe right for the chat list** (or between chats), with saved drafts and remembered reading positions.
-- **Multiple saved servers**, QR pairing and discovery on your Wi-Fi network.
+- **Multiple saved servers**, switched with a swipe on the list header, QR pairing and discovery on your Wi-Fi network.
+- **Reach your server from anywhere** with `opencode pair --remote`: the app switches between your network and an encrypted OpenTunnel address, no VPN needed.
+- **Lock the app** with Face ID, a fingerprint or the device passcode.
 - **Usage statistics** by day and model: cost, tokens and activity over 1, 7 or 30 days.
 - **Home screen widgets** for running and recent sessions.
 - **Light and dark themes**, optionally in the colors of an OpenCode terminal theme (markdown
@@ -119,10 +130,11 @@ Russian, Simplified Chinese, Japanese, Korean and Arabic.
 | --- | --- | --- |
 | Live chat, permissions, diffs, files and terminal | Yes | Yes |
 | Voice input, usage statistics and home screen widget | Yes | Yes |
-| Background session notifications and permission replies from notifications | Yes | — |
+| Background session notifications, with replies and permission answers from the notification | Yes | — |
 | Start a session from another app's share menu | Yes | — |
+| Download and install updates inside the app | GitHub APK | Through the App Store |
 | Offline demo with sample sessions | Yes | Yes |
-| Installation | Release APK | TestFlight beta |
+| Installation | Release APK or Google Play beta | App Store or TestFlight beta |
 
 On Android, choose which notifications you receive: permission requests, questions and finished
 sessions. On iOS, live updates resume when you return to the app.
@@ -168,11 +180,22 @@ Servers, usage statistics and **About and reset** live in the same screen.
 | Android | iPhone / iPad |
 | --- | --- |
 | **Android 8.0+** | **iOS 15+** |
-| [Download the latest APK](https://github.com/beppe2880/opencode-mobile/releases/latest) | [Join the beta on TestFlight](https://testflight.apple.com/join/Z7wVBAn3) |
-| Open the APK on your phone and allow installation from your browser or file manager when prompted. Release assets include SHA-256 checksums. | Open the link on your iPhone or iPad, install Apple's TestFlight app, then install **OpenCodeCommunity**. Beta places are limited; you can also [build the app from source](#ios). |
+| [Download the latest APK](https://github.com/beppe2880/opencode-mobile/releases/latest) or [join the Google Play beta](#google-play-beta) | [Get **OpenCode Community** on the App Store](https://apps.apple.com/app/id6835207636) |
+| Open the APK on your phone and allow installation from your browser or file manager when prompted. Release assets include SHA-256 checksums. The APK checks for new releases and can install them for you. | Want new versions before they reach the App Store? [Join the beta on TestFlight](https://testflight.apple.com/join/Z7wVBAn3) (places are limited), or [build the app from source](#ios). |
 
-You also need an **[OpenCode 2.x](https://opencode.ai) server** that your phone can reach,
-on the same Wi-Fi or through a VPN such as WireGuard or Tailscale.
+### Google Play beta
+
+The Play Store version is a public beta while Google reviews new apps. It is the same app,
+signed with the same key as the GitHub APK, so it updates a version you already installed.
+
+1. Join the [tester group](https://groups.google.com/g/opencodecommunity-testers).
+2. With the same Google account, open the [testing page](https://play.google.com/apps/testing/io.github.beppe2880.opencodemobile) and tap **Become a tester**.
+3. Install the app from the Play Store.
+
+### What else you need
+
+An **[OpenCode 2.x](https://opencode.ai) server** that your phone can reach: on the same
+Wi-Fi, through `opencode pair --remote`, or through a VPN such as WireGuard or Tailscale.
 
 **Just looking around?** Tap **Try without a server** on the initial connection
 screen to explore sample sessions and scripted replies. **Exit demo** returns to your real
@@ -190,6 +213,10 @@ opencode pair
 
 It prints one-time links and a QR code with your computer's addresses. To select a specific
 address, such as a VPN IP, use `opencode pair --url http://<address>:4096`.
+
+**Away from home?** Run `opencode pair --remote` once instead. The app learns an encrypted
+OpenTunnel address and switches by itself between it and your local network, so you don't need
+a VPN.
 
 **2. Scan it on your phone**
 
