@@ -2339,6 +2339,24 @@ class ChatViewModelTest {
     }
 
     @Test
+    fun `a question with optional options is not sent until one is picked`() = runTest(main.testDispatcher) {
+        chat.forms = listOf(
+            Form("f1", "s1", "Which layout?", listOf(FormField.Text("layout", options = listOf(FormOption("planted", "Planted"))))),
+        )
+        val vm = vm()
+        advanceUntilIdle()
+
+        vm.onEvent(ChatEvent.SubmitForm)
+        advanceUntilIdle()
+        assertTrue(chat.formReplies.isEmpty())
+
+        vm.onEvent(ChatEvent.FormAnswerChanged("layout", FormAnswer.Text("planted")))
+        vm.onEvent(ChatEvent.SubmitForm)
+        advanceUntilIdle()
+        assertEquals(listOf("f1" to mapOf<String, FormAnswer>("layout" to FormAnswer.Text("planted"))), chat.formReplies)
+    }
+
+    @Test
     fun `collapsing a question keeps its answers and tells the server nothing`() = runTest(main.testDispatcher) {
         chat.forms = listOf(Form("f1", "s1", "Which storage?", listOf(FormField.Text("choice", required = true))))
         val vm = vm()

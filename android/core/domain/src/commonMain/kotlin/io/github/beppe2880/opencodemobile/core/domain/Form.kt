@@ -114,16 +114,23 @@ fun Form.initialAnswers(): Map<String, FormAnswer> =
 fun Form.reply(answers: Map<String, FormAnswer>): Map<String, FormAnswer> =
     presetAnswers + fields.filter { it.isVisible(answers) }.mapNotNull { field -> answers[field.key]?.let { field.key to it } }
 
-/** Whether every visible required field has a non-empty answer. */
-fun Form.isComplete(answers: Map<String, FormAnswer>): Boolean =
-    fields.filter { it.required && it.isVisible(answers) }.all { field ->
-        when (val answer = answers[field.key]) {
-            null -> false
-            is FormAnswer.Text -> answer.value.isNotBlank()
-            is FormAnswer.Choices -> answer.values.isNotEmpty()
-            is FormAnswer.Bool, is FormAnswer.Number -> true
-        }
-    }
+/**
+ * Whether the reply can be sent: every visible required field has a non-empty answer, and so
+ * does at least one visible field. A reply with nothing in it reaches the agent as unanswered,
+ * which is what Dismiss is for.
+ */
+fun Form.isComplete(answers: Map<String, FormAnswer>): Boolean {
+    val visible = fields.filter { it !is FormField.External && it.isVisible(answers) }
+    return visible.filter { it.required }.all { answers[it.key].isFilled() } &&
+        (visible.isEmpty() || visible.any { answers[it.key].isFilled() })
+}
+
+private fun FormAnswer?.isFilled(): Boolean = when (this) {
+    null -> false
+    is FormAnswer.Text -> value.isNotBlank()
+    is FormAnswer.Choices -> values.isNotEmpty()
+    is FormAnswer.Bool, is FormAnswer.Number -> true
+}
 
 /** A file sent with a prompt: a `data:` URI for uploads, `file://` for files on the server. */
 data class PromptAttachment(
