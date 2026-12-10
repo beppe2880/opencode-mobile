@@ -120,8 +120,23 @@ class ChatViewModel(
     private var reloadJob: Job? = null
     private var olderJob: Job? = null
 
-    /** Searches the history for "search in chat", keeping its work between searches. */
-    private val searchEngine = ChatSearchEngine()
+    /**
+     * Searches the transcript for "search in chat", keeping its work between searches; null while
+     * the search is closed, so closing it frees everything the search kept.
+     */
+    private var searchEngine: ChatSearchEngine? = null
+
+    /** The history the search read with its own pager and the transcript does not show: a light index. */
+    private var searchHistory: ChatSearchHistory? = null
+
+    /** Where the search's own reading of the history is ([ChatRepository.historyPage]). */
+    private var searchPager: ChatSearchPager? = null
+
+    /** [searchHistory] is read by a search and added to by [readHistory], one at a time. */
+    private val historyLock = Mutex()
+
+    /** Loads the transcript's older pages up to the match the user stepped to. */
+    private var jumpJob: Job? = null
 
     /** The running search; the next one waits for it to end, as [searchEngine] is not thread-safe. */
     private var scanJob: Job? = null
@@ -132,20 +147,10 @@ class ChatViewModel(
     /** A search that takes up another layout's ([ChatEvent.RestoreSearch]) shows this match first. */
     private var restoredMatch: ChatSearchMatch? = null
 
-    /** Reads the older history, without showing it, while "search in chat" is open. */
+    /** Reads the history with the search's own pager, without showing it, while "search in chat" is open. */
     private var historyJob: Job? = null
 
-    /**
-     * Older pages the search read and the transcript does not show yet, newest page first. They
-     * are shown when the user scrolls up to them or steps to a match inside them, so a search
-     * counts the whole history without rendering it.
-     */
-    private val unshownPages = ArrayDeque<List<Message>>()
-
-    /** The history ended after [unshownPages]: once they are shown there is nothing older. */
-    private var unshownEnd = false
-
-    /** One older page is fetched at a time, for the transcript or for the search. */
+    /** One older page of the transcript is fetched at a time, on scroll or for a match. */
     private val olderLock = Mutex()
 
     /** The rows [locations] were computed for. */
@@ -836,58 +841,36 @@ class ChatViewModel(
     private fun loadOlder() {
         // Before the sync, pages continue the cached transcript on screen; it does not wait for the sync.
         if (olderJob?.isActive == true || !currentState.hasOlder || (!currentState.synced && messages.isEmpty())) return
-        // Pages the search already read are shown without fetching them again.
-        if (showUnshownPage()) return
-        updateState { it.copy(loadingOlder = true, olderFailed = false) }
-        olderJob = viewModelScope.launch {
-            val page = olderLock.withLock {
-                // The search may have read the next page meanwhile: that one comes first.
-                if (unshownPages.isEmpty()) chat.olderMessages(sessionId) else null
-            }
-            if (page == null) {
-                updateState { it.copy(loadingOlder = false) }
-                showUnshownPage()
-                return@launch
-            }
-            val older = page.getOrNull()
-            // A failed page is offered again with a retry row; null means the history is complete.
-            val hasOlder = page.isFailure || older != null
-            // A sync that starts the cache over has older history again.
-            if (!hasOlder && !currentState.synced) olderEndedBeforeSync = true
-            val added = older.orEmpty().let { page ->
-                val known = messages.mapTo(HashSet()) { it.id }
-                page.filter { it.id !in known }
-            }
-            if (added.isNotEmpty()) messages = added + messages
-            val revealsHead = hasOlder != currentState.hasOlder
-            updateState { it.copy(loadingOlder = false, olderFailed = page.isFailure, hasOlder = hasOlder) }
-            if (added.isNotEmpty() || revealsHead) rebuild()
-        }
+        olderJob = viewModelScope.launch { loadOlderPage() }
     }
 
     /**
-     * Moves pages the search read ahead into the transcript, newest first: one ([showUnshownPage])
-     * or as long as [more] says so; false when there was none to show.
+     * Fetches the transcript's next older page and shows it; false when nothing was added because
+     * the history is complete or the page failed.
      */
-    private fun showUnshownPage(): Boolean {
-        var taken = false
-        return showUnshownPages { !taken.also { taken = true } }
+    private suspend fun loadOlderPage(): Boolean {
+        updateState { it.copy(loadingOlder = true, olderFailed = false) }
+        val page = olderLock.withLock { chat.olderMessages(sessionId) }
+        val older = page.getOrNull()
+        // A failed page is offered again with a retry row; null means the history is complete.
+        val hasOlder = page.isFailure || older != null
+        // A sync that starts the cache over has older history again.
+        if (!hasOlder && !currentState.synced) olderEndedBeforeSync = true
+        val known = messages.mapTo(HashSet()) { it.id }
+        val added = older.orEmpty().filter { it.id !in known }
+        if (added.isNotEmpty()) messages = added + messages
+        val revealsHead = hasOlder != currentState.hasOlder
+        updateState { it.copy(loadingOlder = false, olderFailed = page.isFailure, hasOlder = hasOlder) }
+        if (added.isNotEmpty() || revealsHead) rebuild()
+        return hasOlder && page.isSuccess
     }
 
-    private fun showUnshownPages(more: () -> Boolean): Boolean {
-        if (unshownPages.isEmpty()) return false
-        while (unshownPages.isNotEmpty() && more()) {
-            val known = messages.mapTo(HashSet()) { it.id }
-            messages = unshownPages.removeFirst().filter { it.id !in known } + messages
-        }
-        if (unshownPages.isEmpty() && unshownEnd) updateState { it.copy(hasOlder = false) }
-        rebuild()
-        return true
-    }
-
-    /** Opens "search in chat" empty; its first query starts reading the older history. */
+    /** Opens "search in chat" empty; its first query starts reading the history. */
     private fun openSearch(focus: Boolean = true) {
         if (currentState.search != null) return
+        searchEngine = ChatSearchEngine()
+        searchHistory = ChatSearchHistory()
+        searchPager = ChatSearchPager()
         updateState { it.copy(search = ChatSearchState(focus = focus)) }
         rememberSearch()
     }
@@ -911,35 +894,45 @@ class ChatViewModel(
             scanJob?.cancel()
             return
         }
-        if (historyJob == null && currentState.hasOlder && !unshownEnd) historyJob = viewModelScope.launch { readHistory() }
+        readHistoryIfNeeded()
         requestScan(query = true)
     }
 
+    /** Starts reading the history with the search's pager, unless it is read or being read. */
+    private fun readHistoryIfNeeded() {
+        val pager = searchPager ?: return
+        if (historyJob != null || pager.complete || (!currentState.hasOlder && !pager.started)) return
+        historyJob = viewModelScope.launch { readHistory(pager) }
+    }
+
     /**
-     * Reads the older history while the search is open, one page at a time, so the count covers
-     * the whole chat. Pages are kept in [unshownPages] instead of the transcript: a search keeps
-     * only its matches, and a page is shown when the user steps to a match in it.
+     * Reads the history while the search is open, one page at a time from the newest, with the
+     * search's own cursor: the transcript's paging stays where it is. Of each message the
+     * transcript does not show only its texts and matches are kept ([ChatSearchHistory]), so the
+     * count covers the whole chat without keeping or rendering it.
      */
-    private suspend fun readHistory() {
+    private suspend fun readHistory(pager: ChatSearchPager) {
         try {
-            while (currentState.search != null && currentState.hasOlder && !unshownEnd) {
-                val page = olderLock.withLock { chat.olderMessages(sessionId) }
-                if (page.isFailure) break
-                val older = page.getOrNull()
-                if (older == null) {
-                    unshownEnd = true
-                    if (unshownPages.isEmpty()) updateState { it.copy(hasOlder = false) }
-                    break
+            while (currentState.search != null && searchPager === pager && !pager.complete) {
+                val page = chat.historyPage(sessionId, pager.cursor).getOrNull() ?: break
+                val needle = currentState.search?.let { searchNeedle(it.query) } ?: break
+                val shown = messages.mapTo(HashSet()) { it.id }
+                val directory = currentState.directory
+                val reasoning = showReasoning
+                val entries = withContext(searchDispatcher) {
+                    page.messages.asReversed()
+                        .filter { it.id !in shown }
+                        .map { ChatSearchHistory.entry(it, needle, reasoning, directory) }
                 }
-                val known = HashSet<String>()
-                messages.mapTo(known) { it.id }
-                unshownPages.forEach { page -> page.mapTo(known) { it.id } }
-                val added = older.filter { it.id !in known }
-                if (added.isNotEmpty()) unshownPages.addLast(added)
+                // Replaced meanwhile (closed, or read again for another query): the page is not this index's.
+                if (searchPager !== pager) break
+                val history = searchHistory ?: break
+                historyLock.withLock { history.add(entries) }
+                pager.advance(page.next)
                 requestScan(query = false)
             }
         } finally {
-            historyJob = null
+            if (searchPager === pager) historyJob = null
         }
         // The count is final now.
         requestScan(query = false)
@@ -977,20 +970,43 @@ class ChatViewModel(
      */
     private suspend fun scan(newest: Boolean) {
         val search = currentState.search ?: return
+        val engine = searchEngine ?: return
+        val history = searchHistory ?: return
         val needle = searchNeedle(search.query)
         if (needle.length < MIN_QUERY) return
         val queued = currentState.queued.mapTo(HashSet()) { it.id }
         val shown = visibleMessages().filterNot { it is Message.User && it.id in queued }
-        val older = unshownPages.reversed().flatten()
+        val ids = messages.mapTo(HashSet()) { it.id }
         val directory = currentState.directory
+        val reasoning = showReasoning
         var first = newest
-        if (older.isNotEmpty() && newest) {
-            val result = withContext(searchDispatcher) { searchEngine.search(shown, needle, showReasoning, directory) }
+        val hasHistory = historyLock.withLock { history.size > 0 }
+        if (hasHistory && newest) {
+            val result = withContext(searchDispatcher) { engine.search(shown, needle, reasoning, directory) }
             applyMatches(result, newest = true, done = false)
             first = false
         }
-        val result = withContext(searchDispatcher) { searchEngine.search(older + shown, needle, showReasoning, directory) }
-        applyMatches(result, newest = first, done = true)
+        val (result, stale) = withContext(searchDispatcher) {
+            val live = engine.search(shown, needle, reasoning, directory)
+            val older = historyLock.withLock { history.search(needle) { it !in ids } }
+            if (older == null) {
+                live to true
+            } else {
+                val room = MAX_SEARCH_MATCHES - live.matches.size
+                val capped = live.capped || older.size > room
+                ChatSearchResult(live.matches + older.take(room.coerceAtLeast(0)), capped) to false
+            }
+        }
+        if (stale) {
+            // The history kept only the matches of another query: it is read again for this one.
+            historyJob?.cancel()
+            historyJob = null
+            searchHistory = ChatSearchHistory()
+            searchPager = ChatSearchPager()
+            readHistoryIfNeeded()
+        }
+        // Final once no page of history is being read (the start reached, or a page failed).
+        applyMatches(result, newest = first, done = !stale && historyJob?.isActive != true)
     }
 
     /**
@@ -1002,14 +1018,15 @@ class ChatViewModel(
         val matches = result.matches
         val previous = search.shown
         val restored = restoredMatch?.let(matches::indexOf)?.takeIf { it >= 0 }
-        if (done) restoredMatch = null
+        // A restored match deep in the history is only found once its page is read.
+        if (done || restored != null) restoredMatch = null
         val kept = if (newest || previous == null) -1 else matches.indexOf(previous)
         val current = restored ?: when {
             kept >= 0 -> kept
             newest || previous == null -> 0
             else -> search.current.coerceAtMost(matches.lastIndex).coerceAtLeast(0)
         }
-        val searching = !done || historyJob != null
+        val searching = !done || historyJob?.isActive == true
         updateState { it.copy(search = search.copy(matches = matches, current = current, capped = result.capped, searching = searching)) }
         // The first matches of a query are shown; later counts leave the view where it is.
         if (matches.isNotEmpty() && (newest || restored != null || previous == null)) {
@@ -1025,6 +1042,7 @@ class ChatViewModel(
         val search = currentState.search ?: return
         val count = search.matches.size
         if (count == 0) return
+        restoredMatch = null
         showMatch(((search.current + step) % count + count) % count)
     }
 
@@ -1035,7 +1053,22 @@ class ChatViewModel(
      */
     private fun showMatch(index: Int) {
         val match = currentState.search?.matches?.getOrNull(index) ?: return
-        if (messages.none { it.id == match.messageId }) showUnshownPages { messages.none { it.id == match.messageId } }
+        jumpJob?.cancel()
+        jumpJob = null
+        if (messages.none { it.id == match.messageId }) {
+            // Older than the transcript: its pages load the usual way, then it is shown.
+            updateState { s -> s.copy(search = s.search?.copy(current = index)) }
+            rememberSearch()
+            jumpJob = viewModelScope.launch {
+                while (messages.none { it.id == match.messageId } && currentState.hasOlder) {
+                    if (!loadOlderPage()) break
+                }
+                jumpJob = null
+                val at = currentState.search?.matches?.indexOf(match) ?: -1
+                if (at >= 0 && messages.any { it.id == match.messageId }) showMatch(at)
+            }
+            return
+        }
         val items = currentState.items
         val reveal = locate(items)[match.target]?.reveal.orEmpty()
         updateState { s ->
@@ -1050,7 +1083,13 @@ class ChatViewModel(
         scanJob?.cancel()
         historyJob?.cancel()
         historyJob = null
+        jumpJob?.cancel()
+        jumpJob = null
         restoredMatch = null
+        // Everything the search kept goes: the engine's texts, the index of the history, the pager.
+        searchEngine = null
+        searchHistory = null
+        searchPager = null
         val shown = currentState.search?.shown
         val keep = shown?.let { locate(currentState.items)[it.target]?.reveal }.orEmpty()
         updateState { it.copy(search = null, searchOpened = keep) }

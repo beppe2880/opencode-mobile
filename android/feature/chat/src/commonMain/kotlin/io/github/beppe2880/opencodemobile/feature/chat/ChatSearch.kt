@@ -160,7 +160,8 @@ internal fun searchLocations(items: List<ChatItem>): Map<SearchTarget, SearchLoc
  * - a query that extends the previous one ("zeb" → "zebr") skips the messages that did not match.
  *
  * Not thread-safe: one search at a time, which the caller guarantees by waiting for the previous
- * search to end before starting the next. Searches check for cancellation between messages.
+ * search to end before starting the next. Searches check for cancellation between messages. One
+ * engine lives while the search is open, so closing the search frees what it kept.
  */
 internal class ChatSearchEngine {
     private class Folded(val message: Message, val texts: List<Pair<SearchTarget, String>>)
@@ -215,19 +216,7 @@ internal class ChatSearchEngine {
             ?: searchTexts(message, showReasoning, directory)
                 .map { (target, text) -> target to foldForSearch(text) }
                 .also { folded[message.id] = Folded(message, it) }
-        val out = ArrayList<ChatSearchMatch>(0)
-        for (index in texts.indices.reversed()) {
-            val (target, text) = texts[index]
-            val starts = ArrayList<Int>(0)
-            var from = 0
-            while (true) {
-                val at = text.indexOf(needle, from)
-                if (at < 0) break
-                starts += at
-                from = at + needle.length
-            }
-            for (occurrence in starts.indices.reversed()) out += ChatSearchMatch(message.id, target, occurrence)
-        }
+        val out = findMatches(message.id, texts, needle, folded = true)
         hits[message.id] = Hits(message, needle, out)
         return out
     }

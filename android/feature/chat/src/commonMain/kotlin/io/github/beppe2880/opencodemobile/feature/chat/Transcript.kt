@@ -34,6 +34,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableStateSetOf
@@ -257,8 +258,10 @@ internal fun Transcript(
                     ChatSearchTicks(search, state.items, Modifier.align(Alignment.CenterEnd).padding(vertical = OcSpacing.sm))
                     ChatSearchNotice(search, Modifier.align(Alignment.TopCenter).padding(top = OcSpacing.sm))
                 }
+                // With a match shown it would cover the match at the end of the chat: only while there is more below.
+                val belowMatch by remember(listState) { derivedStateOf { listState.canScrollForward } }
                 AnimatedVisibility(
-                    visible = !stickToBottom,
+                    visible = !stickToBottom && (!searching || belowMatch),
                     enter = fadeIn() + scaleIn(),
                     exit = fadeOut() + scaleOut(),
                     modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = OcSpacing.sm),

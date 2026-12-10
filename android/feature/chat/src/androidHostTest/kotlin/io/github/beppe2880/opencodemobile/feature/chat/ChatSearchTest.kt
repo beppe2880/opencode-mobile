@@ -200,4 +200,39 @@ class ChatSearchTest {
         assertTrue(search(messages, "er", engine).capped)
         assertEquals(listOf("u6"), search(messages, "module 6 and", engine).matches.map { it.messageId })
     }
+
+    private fun entries(history: List<Message>, query: String) =
+        history.asReversed().map { ChatSearchHistory.entry(it, searchNeedle(query), showReasoning = true, directory = "/work") }
+
+    @Test
+    fun `the history index searches another query in the texts it kept`() = runBlocking {
+        val history = ChatSearchHistory()
+        history.add(entries(listOf(user("a", "zebra one"), user("b", "zebu two"), user("c", "nothing")), "zeb"))
+
+        assertEquals(listOf("b", "a"), history.search(searchNeedle("zeb")) { true }?.map { it.messageId })
+        assertEquals(listOf("a"), history.search(searchNeedle("zebr")) { true }?.map { it.messageId })
+        // Messages the transcript shows now are left to its own search.
+        assertEquals(listOf("b"), history.search(searchNeedle("zeb")) { it != "a" }?.map { it.messageId })
+    }
+
+    @Test
+    fun `past its budget the history index keeps only matches, and another query reads it again`() = runBlocking {
+        val history = ChatSearchHistory(maxChars = 12)
+        history.add(entries(listOf(user("a", "old zebra"), user("b", "new zebra")), "zebra"))
+
+        assertTrue(history.truncated)
+        // The same query still counts every message.
+        assertEquals(listOf("b", "a"), history.search(searchNeedle("zebra")) { true }?.map { it.messageId })
+        // Another one cannot: the older message's texts were not kept.
+        assertEquals(null, history.search(searchNeedle("old")) { true })
+    }
+
+    @Test
+    fun `a page that overlaps the history read so far adds nothing twice`() = runBlocking {
+        val history = ChatSearchHistory()
+        history.add(entries(listOf(user("a", "find"), user("b", "find")), "find"))
+        history.add(entries(listOf(user("z", "find"), user("a", "find")), "find"))
+
+        assertEquals(listOf("b", "a", "z"), history.search(searchNeedle("find")) { true }?.map { it.messageId })
+    }
 }
