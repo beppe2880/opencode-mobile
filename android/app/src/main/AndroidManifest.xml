@@ -13,8 +13,6 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
-    <!-- The update notice downloads the release's APK and hands it to the system installer. -->
-    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <application
         android:name=".OpenCodeApplication"
@@ -91,15 +89,5 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/sessions_widget_info" />
         </receiver>
-        <!-- The downloaded update APK, read only by the system installer. -->
-        <provider
-            android:name=".update.UpdateFileProvider"
-            android:authorities="${applicationId}.updates"
-            android:exported="false"
-            android:grantUriPermissions="true">
-            <meta-data
-                android:name="android.support.FILE_PROVIDER_PATHS"
-                android:resource="@xml/update_paths" />
-        </provider>
     </application>
 </manifest>
