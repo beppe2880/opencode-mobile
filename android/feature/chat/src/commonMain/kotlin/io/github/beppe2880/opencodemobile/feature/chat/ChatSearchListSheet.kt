@@ -19,15 +19,19 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.beppe2880.opencodemobile.core.ui.components.OcBottomSheet
+import io.github.beppe2880.opencodemobile.core.ui.components.OcDivider
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSpinner
 import io.github.beppe2880.opencodemobile.core.ui.text.formatInteger
 import io.github.beppe2880.opencodemobile.core.ui.text.formatMediumDate
@@ -68,6 +72,8 @@ internal fun ChatSearchListSheet(search: ChatSearchState, list: ChatSearchList, 
     val now = remember { Clock.System.now().toEpochMilliseconds() }
     // The shown match near the top, with the newer matches above it in reach.
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = (search.current - 2).coerceAtLeast(0))
+    // Near the end of a short list the first row can sit cut at the top: a line marks the edge.
+    val scrolled by remember { derivedStateOf { listState.canScrollBackward } }
     OcBottomSheet(onDismiss = { onEvent(ChatEvent.SearchList(false)) }, testTag = "chat_search_list_sheet") {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = OcSpacing.lg).padding(bottom = OcSpacing.xs),
@@ -99,6 +105,8 @@ internal fun ChatSearchListSheet(search: ChatSearchState, list: ChatSearchList, 
                 modifier = Modifier.padding(OcSpacing.lg),
             )
         }
+        // Always laid out, so showing it does not move the list.
+        OcDivider(Modifier.alpha(if (scrolled) 1f else 0f))
         LazyColumn(
             // A fixed height keeps the sheet still while the count grows.
             modifier = Modifier.fillMaxWidth().fillMaxHeight(0.7f).testTag("chat_search_list"),
