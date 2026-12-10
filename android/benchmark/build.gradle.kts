@@ -14,6 +14,8 @@ android {
         // Emulators only give relative numbers (frame counts, before/after); see the
         // android-benchmarks skill. On a phone pass `-Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.suppressErrors=`.
         testInstrumentationRunnerArguments["androidx.benchmark.suppressErrors"] = "EMULATOR"
+        // The app has a `github` and a `play` build; both run the same code measured here.
+        missingDimensionStrategy("distribution", "github")
     }
 
     buildTypes {

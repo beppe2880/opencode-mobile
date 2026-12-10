@@ -6,7 +6,6 @@ import io.github.beppe2880.opencodemobile.api.OpenCodeApiVersion
 import io.github.beppe2880.opencodemobile.core.data.di.AppScope
 import io.github.beppe2880.opencodemobile.core.data.stt.BackgroundRecording
 import io.github.beppe2880.opencodemobile.feature.settings.AppInfo
-import io.github.beppe2880.opencodemobile.feature.settings.update.UpdateTarget
 import io.github.beppe2880.opencodemobile.notifications.AndroidMonitorNotifier
 import io.github.beppe2880.opencodemobile.notifications.MonitorNotifier
 import io.github.beppe2880.opencodemobile.notifications.SessionMonitor
@@ -26,9 +25,12 @@ private val AppVisible = named("AppVisible")
 val appModule = module {
     includes(
         sharedModule(
-            AppInfo(versionName = BuildConfig.VERSION_NAME, apiVersion = OpenCodeApiVersion.OPENCODE, updateTarget = UpdateTarget.Android),
+            AppInfo(versionName = BuildConfig.VERSION_NAME, apiVersion = OpenCodeApiVersion.OPENCODE, updateTarget = distributionUpdateTarget),
         ),
     )
+
+    // How updates install: the GitHub build downloads the APK itself, the Play build leaves it to Play.
+    includes(distributionModule)
 
     single { AndroidMonitorNotifier(androidContext()) }
     single<MonitorNotifier> { get<AndroidMonitorNotifier>() }

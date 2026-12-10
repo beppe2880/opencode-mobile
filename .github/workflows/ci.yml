@@ -37,18 +37,20 @@ jobs:
       - name: Release code shrunk by R8
         working-directory: android
         # The benchmark build type is the release build signed with the debug key, so R8 runs here
-        # without the release secrets. Classes that libraries create by reflection need their
-        # no-argument constructors: without them the widget loads forever in release (#106).
+        # without the release secrets, for the GitHub APK and the Play bundle alike. Classes that
+        # libraries create by reflection need their no-argument constructors: without them the
+        # widget loads forever in release (#106).
         run: |
           ./gradlew :app:assembleBenchmark --console=plain
-          seeds=app/build/outputs/mapping/benchmark/seeds.txt
-          for constructor in \
-            'androidx.work.OverwritingInputMerger: OverwritingInputMerger()' \
-            'io.github.beppe2880.opencodemobile.widget.RefreshWidgetAction: RefreshWidgetAction()'; do
-            if ! grep -qxF "$constructor" "$seeds"; then
-              echo "::error::R8 removed $constructor; check android/app/proguard-rules.pro."
-              exit 1
-            fi
+          for seeds in app/build/outputs/mapping/githubBenchmark/seeds.txt app/build/outputs/mapping/playBenchmark/seeds.txt; do
+            for constructor in \
+              'androidx.work.OverwritingInputMerger: OverwritingInputMerger()' \
+              'io.github.beppe2880.opencodemobile.widget.RefreshWidgetAction: RefreshWidgetAction()'; do
+              if ! grep -qxF "$constructor" "$seeds"; then
+                echo "::error::R8 removed $constructor from $seeds; check android/app/proguard-rules.pro."
+                exit 1
+              fi
+            done
           done
       - name: Compile shared code and common tests for iOS
         # Kotlin/Native compiles iOS klibs on Linux too; only linking needs macOS. The tests catch

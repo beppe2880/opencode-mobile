@@ -1,0 +1,4 @@
+<resources>
+    <string name="settings_update_from_store">التحديثات تأتي من Google Play</string>
+    <string name="settings_update_from_store_sub">يثبّت Google Play الإصدارات الجديدة تلقائيًا عند وصولها إليه.</string>
+</resources>

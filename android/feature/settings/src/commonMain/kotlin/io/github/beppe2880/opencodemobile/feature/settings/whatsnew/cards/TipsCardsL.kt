@@ -3,6 +3,7 @@ package io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccountTree
 import androidx.compose.material.icons.outlined.Dns
+import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.Public
@@ -19,6 +20,9 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_l_serv
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_l_tunnel_routes_body
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_l_tunnel_routes_demo
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_l_tunnel_routes_title
+import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_l_update_download_body
+import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_l_update_download_demo
+import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_l_update_download_title
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_l_worktrees_body
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_l_worktrees_demo
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_l_worktrees_title
@@ -81,5 +85,16 @@ internal val tipsCardsL: List<FeatureCard> = listOf(
         author = "beppe2880",
         pullRequest = 340,
         demo = { ProjectsPickerDemo(it) },
+    ),
+    FeatureCard(
+        id = "update-download",
+        version = "0.24.0",
+        icon = Icons.Outlined.Download,
+        title = Res.string.tips_l_update_download_title,
+        body = Res.string.tips_l_update_download_body,
+        demoDescription = Res.string.tips_l_update_download_demo,
+        author = "rollins1338",
+        pullRequest = 348,
+        demo = { UpdateDownloadDemo(it) },
     ),
 )

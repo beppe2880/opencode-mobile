@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_l_update_download_title">Updates inside the app</string>
+    <string name="tips_l_update_download_body">On Android, Download and install gets the new version inside the app, checks it against the release and opens Android's installer. Later keeps the download: install it from the banner or Settings → Updates.</string>
+    <string name="tips_l_update_download_demo">Download and install fills the circle as the update downloads; once it is checked, Install opens Android's installer.</string>
+</resources>

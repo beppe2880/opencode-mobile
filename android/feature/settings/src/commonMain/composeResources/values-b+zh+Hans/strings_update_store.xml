@@ -1,0 +1,4 @@
+<resources>
+    <string name="settings_update_from_store">更新由 Google Play 提供</string>
+    <string name="settings_update_from_store_sub">新版本上架 Google Play 后，Google Play 会自动安装。</string>
+</resources>

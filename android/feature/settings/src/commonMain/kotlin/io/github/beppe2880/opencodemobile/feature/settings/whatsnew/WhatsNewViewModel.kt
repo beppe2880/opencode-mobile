@@ -64,7 +64,8 @@ class WhatsNewViewModel(
         updateState {
             it.copy(
                 days = whatsNewTimeline(releases, installed, zone()),
-                update = newest?.let(appInfo.updateTarget::actionFor),
+                // The store's own build gets updates from the store, which may not have it yet.
+                update = newest?.takeUnless { appInfo.updateTarget.updatedByStore }?.let(appInfo.updateTarget::actionFor),
             )
         }
         if (releases.isNotEmpty()) viewModelScope.launch { repository.markSeen() }

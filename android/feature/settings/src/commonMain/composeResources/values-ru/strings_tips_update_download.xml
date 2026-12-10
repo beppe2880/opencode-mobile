@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_l_update_download_title">Обновления внутри приложения</string>
+    <string name="tips_l_update_download_body">На Android «Скачать и установить» загружает новую версию внутри приложения, сверяет её с релизом и открывает установщик Android. «Позже» сохраняет загрузку: установите её из баннера или в разделе Настройки → Обновления.</string>
+    <string name="tips_l_update_download_demo">«Скачать и установить» заполняет круг по мере загрузки; после проверки «Установить» открывает установщик Android.</string>
+</resources>

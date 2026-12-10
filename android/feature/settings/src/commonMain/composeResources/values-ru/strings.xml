@@ -291,6 +291,23 @@
         <item quantity="other">GitHub ограничивает проверку обновлений из вашей сети. Повторите попытку примерно через %1$d минуты.</item>
     </plurals>
     <string name="update_check_rate_limited_later">GitHub ограничивает проверку обновлений из вашей сети. Повторите попытку позже.</string>
+    <string name="update_download_install">Скачать и установить</string>
+    <string name="update_download_size">Загрузит %1$s с GitHub, затем Android предложит установить обновление.</string>
+    <string name="update_permission_title">Разрешить установку</string>
+    <string name="update_permission_message">Чтобы устанавливать обновления, разрешите OpenCode Mobile устанавливать приложения. Включите это в открывшихся настройках и вернитесь сюда.</string>
+    <string name="update_permission_open">Открыть настройки</string>
+    <string name="update_downloading_title">Загрузка обновления</string>
+    <string name="update_download_progress_description">Загрузка обновления: %1$s из %2$s</string>
+    <string name="update_download_cancel">Отмена</string>
+    <string name="update_ready_title">Готово к установке</string>
+    <string name="update_ready_size">%1$s · проверено</string>
+    <string name="update_ready_install">Установить</string>
+    <string name="update_failed_title">Ошибка загрузки</string>
+    <string name="update_failed_message">Не удалось загрузить обновление. Проверьте подключение и повторите попытку.</string>
+    <string name="update_failed_retry">Повторить</string>
+    <string name="update_open_release_page">Открыть на GitHub</string>
+    <string name="update_downloaded">Версия %1$s загружена</string>
+    <string name="update_ready_banner">Версия %1$s готова к установке</string>
     <string name="whats_new_title">Советы &amp; новинки</string>
     <string name="whats_new_settings_sub">Все изменения по версиям</string>
     <string name="whats_new_unseen">Новые версии</string>

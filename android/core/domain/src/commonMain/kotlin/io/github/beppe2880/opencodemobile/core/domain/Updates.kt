@@ -1,11 +1,33 @@
 package io.github.beppe2880.opencodemobile.core.domain
 
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
+
 /**
  * A published release of the app: its version (tag), the page to download it from and its
  * release notes as published (Markdown, read with [ReleaseNotes.parse]). [publishedAt] is when
  * it was published, in epoch milliseconds; null when unknown (releases saved by older versions).
+ * [apk] is the build the release ships, when it has one and the app can install it itself.
  */
-data class AppRelease(val version: String, val url: String, val notes: String = "", val publishedAt: Long? = null)
+data class AppRelease(
+    val version: String,
+    val url: String,
+    val notes: String = "",
+    val publishedAt: Long? = null,
+    val apk: ReleaseApk? = null,
+)
+
+/**
+ * The APK attached to a release: where to download it, its size in bytes and, when the release
+ * publishes one, the checksums file to check it against.
+ */
+data class ReleaseApk(val url: String, val size: Long, val checksumsUrl: String? = null)
+
+/**
+ * The APK of a newer release that was downloaded and checked, kept on disk until it is installed
+ * or the version is skipped.
+ */
+data class DownloadedUpdate(val version: String, val size: Long)
 
 /** A newer release of the app than the installed one. */
 data class AppUpdate(
@@ -97,4 +119,61 @@ class AppVersion private constructor(
             return !candidate.isPreRelease && candidate > current
         }
     }
+}
+
+/** How the download of a release's APK inside the app is going. */
+sealed interface UpdateDownloadProgress {
+    /** [downloaded] of [total] bytes so far. */
+    data class Progress(val downloaded: Long, val total: Long) : UpdateDownloadProgress
+
+    /** The APK is complete and checked against the release's checksums. */
+    data object Done : UpdateDownloadProgress
+}
+
+/**
+ * Downloads an update's APK inside the app and hands it to the system installer (Android).
+ * On iOS the update is installed from the store, so [NoUpdateInstaller] answers instead.
+ */
+interface UpdateInstaller {
+    /** This platform downloads and installs updates inside the app. */
+    val supported: Boolean
+
+    /** The system lets this app install apps; false until the user allows it in the settings. */
+    fun canInstall(): Boolean
+
+    /** Opens the system setting where the user allows this app to install apps. */
+    fun openInstallSettings()
+
+    /**
+     * Downloads [release]'s APK: [UpdateDownloadProgress.Progress] as the bytes arrive, at most
+     * about every 100 ms, then [UpdateDownloadProgress.Done]. Throws IOException
+     * when the download or its checks fail. A cancelled collector deletes the partial file.
+     */
+    fun download(release: AppRelease): Flow<UpdateDownloadProgress>
+
+    /** Opens the system installer for the APK of [version] that [download] kept. */
+    fun install(version: String)
+
+    /** The APK [download] kept and checked, or null when there is none (or its name is not a version). */
+    fun downloaded(): DownloadedUpdate?
+
+    /** Deletes every APK [download] kept. */
+    fun deleteDownloaded()
+}
+
+/** [UpdateInstaller] of the platforms that install updates from their store (iOS) and of tests. */
+object NoUpdateInstaller : UpdateInstaller {
+    override val supported: Boolean = false
+
+    override fun canInstall(): Boolean = false
+
+    override fun openInstallSettings() = Unit
+
+    override fun download(release: AppRelease): Flow<UpdateDownloadProgress> = emptyFlow()
+
+    override fun install(version: String) = Unit
+
+    override fun downloaded(): DownloadedUpdate? = null
+
+    override fun deleteDownloaded() = Unit
 }
