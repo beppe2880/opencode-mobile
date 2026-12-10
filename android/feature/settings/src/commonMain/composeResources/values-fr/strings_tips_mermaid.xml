@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_m_mermaid_title">Diagrammes Mermaid</string>
+    <string name="tips_m_mermaid_body">Les blocs Mermaid des réponses sont dessinés en diagrammes dès qu'ils sont complets, aux couleurs de votre thème. Passez à Code pour lire la source, ouvrez un diagramme en plein écran avec son bouton pour zoomer.</string>
+    <string name="tips_m_mermaid_demo">Une réponse arrive et son bloc Mermaid passe du code au diagramme.</string>
+</resources>

@@ -82,4 +82,11 @@
     <string name="oc_share_nothing">共有するものがありません：OpenCodeはテキスト、リンク、画像を受け付けます</string>
     <string name="oc_shared_truncated">テキストが長すぎたため短縮されました</string>
     <string name="oc_models_done">完了</string>
+    <string name="oc_mermaid_title">Mermaid 図</string>
+    <string name="oc_mermaid_diagram">図</string>
+    <string name="oc_mermaid_code">コード</string>
+    <string name="oc_mermaid_rendering">図を作成中</string>
+    <string name="oc_mermaid_failed">この図は描画できません</string>
+    <string name="oc_mermaid_description">Mermaid 図: %1$s</string>
+    <string name="oc_mermaid_open">全画面で開く</string>
 </resources>

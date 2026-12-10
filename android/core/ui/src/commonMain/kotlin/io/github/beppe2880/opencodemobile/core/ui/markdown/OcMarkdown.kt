@@ -97,13 +97,17 @@ fun OcMarkdown(
                 }
             },
             codeFence = {
-                MarkdownHighlightedCodeFence(
-                    content = it.content,
-                    node = it.node,
-                    style = it.typography.code,
-                    highlightsBuilder = highlights,
-                    showHeader = true,
-                )
+                val code = @Composable {
+                    MarkdownHighlightedCodeFence(
+                        content = it.content,
+                        node = it.node,
+                        style = it.typography.code,
+                        highlightsBuilder = highlights,
+                        showHeader = true,
+                    )
+                }
+                val mermaid = remember(it.content, it.node) { mermaidFenceOf(it.content.substring(it.node.startOffset, it.node.endOffset)) }
+                if (mermaid == null) code() else MermaidBlock(mermaid, code)
             },
             codeBlock = {
                 MarkdownHighlightedCodeBlock(

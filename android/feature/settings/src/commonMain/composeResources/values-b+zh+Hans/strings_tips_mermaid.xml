@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_m_mermaid_title">Mermaid 图表</string>
+    <string name="tips_m_mermaid_body">回复中的 Mermaid 代码块完整后会绘制为图表，并使用你的主题颜色。切换到“代码”可查看源码，或使用图表上的按钮全屏打开以放大。</string>
+    <string name="tips_m_mermaid_demo">回复逐步到达，其中的 Mermaid 代码块从代码变成图表。</string>
+</resources>

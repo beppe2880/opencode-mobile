@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_m_mermaid_title">Mermaid diagrams</string>
+    <string name="tips_m_mermaid_body">Mermaid blocks in replies are drawn as diagrams once they are complete, in the colors of your theme. Switch to Code to read the source, or open a diagram full screen with its button to zoom in.</string>
+    <string name="tips_m_mermaid_demo">A reply streams in and its Mermaid block turns from code into a diagram.</string>
+</resources>

@@ -14,3 +14,7 @@ The API client in android/core/api is generated from the OpenCode server's OpenA
 The OpenCode themes (android/core/ui/.../theme/generated/OpenCodeThemes.kt) are the colors of the
 OpenCode terminal app's built-in themes (copied in tools/themes/assets), resolved with OpenCode's
 @opencode/theme package. Copyright (c) 2025 opencode, MIT License (docs/licenses/OpenCode-MIT.txt).
+
+Mermaid 12.4.1 (android/core/ui/src/commonMain/composeResources/files/mermaid/mermaid.min.js), bundled
+to draw diagrams in chat: Copyright (c) 2014 - 2022 Knut Sveidqvist, MIT License (LICENSE-mermaid
+and THIRD_PARTY_NOTICES-mermaid next to it).

@@ -34,6 +34,7 @@ kotlin {
             implementation(libs.highlights)
             implementation(libs.latex.renderer)
             implementation(libs.latex.fonts.katex)
+            implementation(libs.kotlinx.coroutines.core)
         }
         androidMain.dependencies {
             implementation(libs.androidx.activity.compose)
@@ -44,6 +45,7 @@ kotlin {
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
+            implementation(libs.kotlinx.coroutines.test)
         }
         getByName("androidHostTest").dependencies {
             implementation(project(":core:testing"))

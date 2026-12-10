@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_m_mermaid_title">Mermaid-Diagramme</string>
+    <string name="tips_m_mermaid_body">Mermaid-Blöcke in Antworten werden als Diagramme gezeichnet, sobald sie vollständig sind, in den Farben deines Designs. Wechsle zu Code, um den Quelltext zu lesen, oder öffne ein Diagramm mit seiner Schaltfläche im Vollbild, um zu zoomen.</string>
+    <string name="tips_m_mermaid_demo">Eine Antwort kommt an und ihr Mermaid-Block wird von Code zum Diagramm.</string>
+</resources>

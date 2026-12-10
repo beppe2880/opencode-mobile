@@ -84,4 +84,11 @@
     <string name="oc_share_nothing">Nada para compartilhar: o OpenCode aceita texto, links e imagens</string>
     <string name="oc_shared_truncated">O texto era longo demais e foi encurtado</string>
     <string name="oc_models_done">Concluído</string>
+    <string name="oc_mermaid_title">Diagrama Mermaid</string>
+    <string name="oc_mermaid_diagram">Diagrama</string>
+    <string name="oc_mermaid_code">Código</string>
+    <string name="oc_mermaid_rendering">Gerando o diagrama</string>
+    <string name="oc_mermaid_failed">Não é possível desenhar este diagrama</string>
+    <string name="oc_mermaid_description">Diagrama Mermaid: %1$s</string>
+    <string name="oc_mermaid_open">Abrir em tela cheia</string>
 </resources>

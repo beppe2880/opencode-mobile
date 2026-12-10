@@ -1,0 +1,21 @@
+<!doctype html>
+<!--
+  Offscreen renderer of Mermaid diagrams in chat. Vendored from npm, see LICENSE-mermaid and
+  THIRD_PARTY_NOTICES-mermaid: mermaid 12.4.1 (mermaid.min.js).
+  The page only talks to the app through the OcMermaid bridge; it loads nothing from the network.
+-->
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:">
+  <meta name="viewport" content="width=1024">
+  <style>
+    html, body { margin: 0; padding: 0; background: transparent; }
+  </style>
+  <script src="mermaid.min.js"></script>
+  <script src="render.js"></script>
+</head>
+<body>
+</body>
+</html>
