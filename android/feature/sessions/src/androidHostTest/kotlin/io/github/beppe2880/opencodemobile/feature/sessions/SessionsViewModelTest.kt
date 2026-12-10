@@ -104,6 +104,62 @@ class SessionsViewModelTest {
         )
 
     @Test
+    fun `server switching follows saved order and wraps in both directions`() = runTest(main.testDispatcher) {
+        val third = servers.servers.value.first().copy(id = "s3", name = "Studio")
+        servers.servers.value += third
+        val vm = vm()
+        advanceUntilIdle()
+        assertTrue(vm.state.value.canSwitchServers)
+
+        for ((direction, expected) in listOf(
+            ServerSwitchDirection.Previous to "Studio",
+            ServerSwitchDirection.Next to "Desk",
+            ServerSwitchDirection.Next to "Laptop",
+            ServerSwitchDirection.Previous to "Desk",
+        )) {
+            val state = vm.state.value
+            val target = checkNotNull(state.adjacentServer(direction))
+            assertEquals(expected, target.name)
+            vm.onEvent(SessionsEvent.SwitchServer(checkNotNull(state.serverId), target.id))
+            advanceUntilIdle()
+            assertEquals(expected, servers.activeServer.value?.name)
+            assertEquals(expected, vm.state.value.serverName)
+        }
+    }
+
+    @Test
+    fun `server switching activates the previewed server even if saved order changes`() = runTest(main.testDispatcher) {
+        val (desk, laptop) = servers.servers.value
+        val studio = desk.copy(id = "s3", name = "Studio")
+        servers.servers.value = listOf(desk, laptop, studio)
+        val vm = vm()
+        advanceUntilIdle()
+        val preview = checkNotNull(vm.state.value.adjacentServer(ServerSwitchDirection.Next))
+
+        servers.servers.value = listOf(desk, studio, laptop)
+        advanceUntilIdle()
+        assertEquals(studio.id, vm.state.value.adjacentServer(ServerSwitchDirection.Next)?.id)
+
+        vm.onEvent(SessionsEvent.SwitchServer(desk.id, preview.id))
+        advanceUntilIdle()
+        assertEquals(laptop, servers.activeServer.value)
+    }
+
+    @Test
+    fun `server switching is unavailable with only one server`() = runTest(main.testDispatcher) {
+        val onlyServer = servers.servers.value.first()
+        servers.servers.value = listOf(onlyServer)
+        val vm = vm()
+        advanceUntilIdle()
+
+        assertFalse(vm.state.value.canSwitchServers)
+        vm.onEvent(SessionsEvent.SwitchServer(onlyServer.id, "removed"))
+        advanceUntilIdle()
+        assertEquals(onlyServer, servers.activeServer.value)
+        assertEquals(1, vm.state.value.failedServerSwitches)
+    }
+
+    @Test
     fun `pinning from the row actions moves the session to the pinned group and back`() = runTest(main.testDispatcher) {
         val vm = vm()
         advanceUntilIdle()
@@ -919,6 +975,34 @@ class SessionsViewModelTest {
     }
 
     @Test
+    fun `a live connection during a server switch does not skip the cached sessions`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+
+        val cache = CompletableDeferred<Unit>()
+        val network = CompletableDeferred<Unit>()
+        sessions.cacheGate = cache
+        sessions.gate = network
+        sessions.storedLists["s2" to null] = listOf(session("cached", now))
+        sessions.listResult = Result.success(listOf(session("fresh", now)))
+
+        servers.activate("s2")
+        runCurrent()
+        events.flow.emit(ServerEvent.Connected)
+        runCurrent()
+        assertTrue(vm.state.value.loading)
+
+        cache.complete(Unit)
+        runCurrent()
+        assertEquals(listOf("cached"), vm.state.value.ids())
+        assertFalse(vm.state.value.loading)
+
+        network.complete(Unit)
+        advanceUntilIdle()
+        assertEquals(listOf("fresh"), vm.state.value.ids())
+    }
+
+    @Test
     fun `a project filter shows its sessions from the list of every project at once, then the server's`() = runTest(main.testDispatcher) {
         val vm = vm()
         advanceUntilIdle()
@@ -1177,7 +1261,7 @@ class SessionsViewModelTest {
     fun `without an active server folder preferences are unchanged and browser recents are empty`() = runTest(main.testDispatcher) {
         folders.setDirectoryHidden("s1", "/p/today", true)
         folders.folderPicked("s1", "/work")
-        servers.activate("missing")
+        servers.activeServer.value = null
         val vm = vm()
         advanceUntilIdle()
         newSession(vm)
@@ -2555,6 +2639,7 @@ private class FakeSessionRepository(initial: List<Session>) : SessionRepository 
     val createdModels = mutableListOf<ModelRef?>()
     val storedLists = mutableMapOf<Pair<String, String?>, List<Session>>()
     val storedProjects = mutableMapOf<String, List<Project>>()
+    var cacheGate: CompletableDeferred<Unit>? = null
 
     /** When set, network loads wait for it. */
     var gate: CompletableDeferred<Unit>? = null
@@ -2589,7 +2674,10 @@ private class FakeSessionRepository(initial: List<Session>) : SessionRepository 
         untilCalls += notBefore
         return listResult
     }
-    override suspend fun cachedList(serverId: String, directory: String?): List<Session>? = storedLists[serverId to directory]
+    override suspend fun cachedList(serverId: String, directory: String?): List<Session>? {
+        cacheGate?.await()
+        return storedLists[serverId to directory]
+    }
     override suspend fun cachedProjects(serverId: String): List<Project>? = storedProjects[serverId]
     override suspend fun active(): Result<Set<String>> = Result.success(setOf("today"))
 
@@ -2774,7 +2862,7 @@ private class FakeServers : ServerRepository {
     override suspend fun pair(baseUrl: String, code: String, name: String?) = Result.success(profile)
     override suspend fun addWithPassword(baseUrl: String, password: String, name: String?) = Result.success(profile)
     override suspend fun activate(serverId: String) {
-        activeServer.value = servers.value.firstOrNull { it.id == serverId }
+        servers.value.firstOrNull { it.id == serverId }?.let { activeServer.value = it }
     }
     override suspend fun rename(serverId: String, name: String) = Unit
     override suspend fun remove(serverId: String) {

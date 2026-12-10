@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="sessions_previous_server">上一个服务器</string>
+    <string name="sessions_next_server">下一个服务器</string>
+    <string name="sessions_switch_server_failed">无法切换服务器。</string>
     <string name="sessions_title_fallback">会话</string>
     <string name="sessions_search">搜索会话</string>
     <string name="sessions_search_close">关闭搜索</string>

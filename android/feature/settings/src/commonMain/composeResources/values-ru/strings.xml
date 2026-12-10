@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="tips_l_swipe_servers_title">Переключайте серверы жестом</string>
+    <string name="tips_l_swipe_servers_body">На экране сеансов проведите пальцем по имени сервера влево, чтобы перейти к следующему серверу, или вправо, чтобы вернуться к предыдущему. Нажмите или удерживайте имя, чтобы открыть список серверов.</string>
+    <string name="tips_l_swipe_servers_demo">При переключении сервера жестом меняются заголовок и список сеансов.</string>
     <string name="settings_title">Настройки</string>
     <string name="settings_servers">Серверы</string>
     <string name="settings_add_server">Добавить сервер</string>

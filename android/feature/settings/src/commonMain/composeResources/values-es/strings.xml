@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="tips_l_swipe_servers_title">Desliza para cambiar de servidor</string>
+    <string name="tips_l_swipe_servers_body">En Sesiones, desliza el dedo hacia la izquierda sobre el nombre del servidor para ir al siguiente, o hacia la derecha para volver al anterior. Toca o mantén pulsado el nombre para abrir el selector de servidores.</string>
+    <string name="tips_l_swipe_servers_demo">La cabecera y la lista de sesiones se actualizan cuando deslizas para cambiar de servidor.</string>
     <string name="settings_title">Ajustes</string>
     <string name="settings_servers">Servidores</string>
     <string name="settings_add_server">Añadir servidor</string>

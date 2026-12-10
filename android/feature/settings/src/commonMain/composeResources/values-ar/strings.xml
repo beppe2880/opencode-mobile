@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="tips_l_swipe_servers_title">اسحب لتبديل الخادم</string>
+    <string name="tips_l_swipe_servers_body">في شاشة الجلسات، اسحب اسم الخادم إلى اليسار للانتقال إلى الخادم التالي أو إلى اليمين للعودة إلى السابق. اضغط على الاسم أو اضغط عليه مطولًا لفتح محدد الخوادم.</string>
+    <string name="tips_l_swipe_servers_demo">يتحدث العنوان وتتغير قائمة الجلسات عند تبديل الخادم بالسحب.</string>
     <string name="settings_title">الإعدادات</string>
     <string name="settings_servers">الخوادم</string>
     <string name="settings_add_server">إضافة خادم</string>

@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="sessions_previous_server">이전 서버</string>
+    <string name="sessions_next_server">다음 서버</string>
+    <string name="sessions_switch_server_failed">서버를 전환할 수 없습니다.</string>
     <string name="sessions_title_fallback">세션</string>
     <string name="sessions_search">세션 검색</string>
     <string name="sessions_search_close">검색 닫기</string>

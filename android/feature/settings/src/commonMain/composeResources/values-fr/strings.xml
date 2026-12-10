@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="tips_l_swipe_servers_title">Balayez pour changer de serveur</string>
+    <string name="tips_l_swipe_servers_body">Dans Sessions, balayez vers la gauche sur le nom du serveur pour passer au suivant, ou vers la droite pour revenir au précédent. Touchez le nom ou maintenez-le enfoncé pour ouvrir le sélecteur de serveurs.</string>
+    <string name="tips_l_swipe_servers_demo">L’en-tête et la liste des sessions se mettent à jour lorsque vous changez de serveur par balayage.</string>
     <string name="settings_title">Paramètres</string>
     <string name="settings_servers">Serveurs</string>
     <string name="settings_add_server">Ajouter un serveur</string>
