@@ -9,7 +9,7 @@ internal const val MAX_HISTORY_CHARS = 4_000_000
 
 /**
  * The part of the history "search in chat" read with its own pager ([ChatSearchPager]) and the
- * transcript does not show: for each message only its id, its matches for the last query and, while they fit in [maxChars], the texts the transcript would show, so the next
+ * transcript does not show: for each message only its id, when it was written, its matches for the last query and, while they fit in [maxChars], the texts the transcript would show, so the next
  * query is searched without reading the pages again. No [Message] is kept, and the whole index is
  * dropped when the search closes.
  *
@@ -19,13 +19,16 @@ internal class ChatSearchHistory(private val maxChars: Int = MAX_HISTORY_CHARS) 
 
     /**
      * One message of the history: its [texts] (null once over the budget) and its [matches] for
-     * [needle], newest first like [ChatSearchEngine.search].
+     * [needle], newest first like [ChatSearchEngine.search]. Without texts, [rows] keeps what the
+     * list of matches shows for each match.
      */
     class Entry(
         val id: String,
+        val createdAt: Long,
         val texts: List<Pair<SearchTarget, String>>?,
         val needle: String,
         val matches: List<ChatSearchMatch>,
+        val rows: Map<ChatSearchMatch, SearchListRow>? = null,
     )
 
     /** Newest first, as the pager reads them. */
@@ -39,6 +42,9 @@ internal class ChatSearchHistory(private val maxChars: Int = MAX_HISTORY_CHARS) 
 
     val size: Int get() = entries.size
 
+    /** What was read, by message id: entries do not change, so the list of matches reads it on the main thread. */
+    fun snapshot(): Map<String, Entry> = entries.associateBy { it.id }
+
     /**
      * Adds a page read by the pager, newest message first, with its matches of [needle]. Messages
      * already read (a page that overlaps) are left out.
@@ -49,7 +55,10 @@ internal class ChatSearchHistory(private val maxChars: Int = MAX_HISTORY_CHARS) 
             val size = entry.texts?.sumOf { it.second.length }?.toLong() ?: 0L
             entries += if (entry.texts != null && (truncated || chars + size > maxChars)) {
                 truncated = true
-                Entry(entry.id, null, entry.needle, entry.matches)
+                // Only the rows of its matches stay, for the list of matches.
+                val texts = entry.texts.toMap()
+                val rows = buildMap { for (match in entry.matches) searchListRow(texts, match, entry.needle, entry.createdAt)?.let { put(match, it) } }
+                Entry(entry.id, entry.createdAt, null, entry.needle, entry.matches, rows)
             } else {
                 chars += size
                 entry
@@ -75,7 +84,7 @@ internal class ChatSearchHistory(private val maxChars: Int = MAX_HISTORY_CHARS) 
                 entry.matches.isEmpty() && needle.contains(entry.needle) -> emptyList()
                 else -> findMatches(entry.id, entry.texts, needle)
             }
-            if (matches !== entry.matches) entries[i] = Entry(entry.id, entry.texts, needle, matches)
+            if (matches !== entry.matches) entries[i] = Entry(entry.id, entry.createdAt, entry.texts, needle, matches)
             out.addAll(matches)
         }
         return out
@@ -85,7 +94,7 @@ internal class ChatSearchHistory(private val maxChars: Int = MAX_HISTORY_CHARS) 
         /** The entry of [message] for the history, with its texts as the transcript shows them. */
         fun entry(message: Message, needle: String, showReasoning: Boolean, directory: String): Entry {
             val texts = searchTexts(message, showReasoning, directory)
-            return Entry(message.id, texts, needle, findMatches(message.id, texts, needle))
+            return Entry(message.id, message.createdAt, texts, needle, findMatches(message.id, texts, needle))
         }
     }
 }

@@ -6,4 +6,10 @@
     <string name="tips_m_chat_search_prompt">Pourquoi l'envoi appelle-t-il retry trois fois ?</string>
     <string name="tips_m_chat_search_answer">Chaque délai dépassé appelle retry() jusqu'à maxAttempts.</string>
     <string name="tips_m_chat_search_reply">Montez la limite de retry à 5 dans config.ts.</string>
+    <string name="tips_m_chat_search_list_title">Liste des résultats</string>
+    <string name="tips_m_chat_search_list_body">Touchez le nombre de résultats dans la barre de recherche pour les voir tous dans une liste : qui l'a écrit, le résultat dans son texte, et quand. Touchez-en un pour y aller, même dans les anciens messages ou dans les réflexions et outils repliés.</string>
+    <string name="tips_m_chat_search_list_demo">Le nombre de résultats est touché : un panneau liste les trois résultats de retry, et toucher le plus ancien l'affiche dans le chat.</string>
+    <string name="tips_m_chat_search_list_sheet">Tous les résultats</string>
+    <string name="tips_m_chat_search_list_you">Vous</string>
+    <string name="tips_m_chat_search_list_assistant">Assistant</string>
 </resources>

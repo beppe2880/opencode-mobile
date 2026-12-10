@@ -240,6 +240,8 @@ data class ChatSearchState(
     val rows: Set<String> = emptySet(),
     /** The field still has to take the keyboard: only right after the search opens. */
     val focus: Boolean = true,
+    /** The list of every match, open in a sheet over the transcript; null when it is closed. */
+    val list: ChatSearchList? = null,
 ) {
     /** The match on screen; null before a query or when nothing matches. */
     val shown: ChatSearchMatch? get() = matches.getOrNull(current)
@@ -539,6 +541,12 @@ sealed interface ChatEvent {
 
     /** Closes the search: no query, no matches; the scroll position and the shown match's folds stay. */
     data object CloseSearch : ChatEvent
+
+    /** Opens or closes the sheet listing every match ([ChatSearchState.list]). */
+    data class SearchList(val open: Boolean) : ChatEvent
+
+    /** A match picked in the list of matches: the list closes and the transcript shows it. */
+    data class SelectSearchMatch(val match: ChatSearchMatch) : ChatEvent
 
     /** The search field took the keyboard; it does not ask again (a theme change recreates the screen). */
     data object SearchFocused : ChatEvent

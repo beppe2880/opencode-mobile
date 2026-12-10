@@ -235,4 +235,71 @@ class ChatSearchTest {
 
         assertEquals(listOf("b", "a", "z"), history.search(searchNeedle("find")) { true }?.map { it.messageId })
     }
+
+    @Test
+    fun `a snippet keeps the match on one line with a little context`() {
+        val (snippet, range) = searchSnippet("first line\n\n   then the needle here", 24, 6)
+        assertEquals("first line then the needle here", snippet)
+        assertEquals("needle", snippet.substring(range))
+
+        val long = "word ".repeat(40) + "needle" + " tail".repeat(60)
+        val (cut, at) = searchSnippet(long, 200, 6)
+        assertTrue(cut.startsWith("…word"))
+        assertTrue(cut.endsWith("…"))
+        assertEquals("needle", cut.substring(at))
+        assertTrue(at.first <= SNIPPET_BEFORE + 1)
+    }
+
+    @Test
+    fun `list rows label each match and mark it in its snippet`() {
+        val messages = listOf(
+            user("u1", "find the bug"),
+            assistant("a1", thought(0, "maybe find it here"), tool("c1", "bash", """{"command":"grep find"}""", output = "no find\nfind")),
+        )
+        val matches = found(messages, "find")
+        val list = ChatSearchList(messages.associateBy { it.id }, emptyMap(), searchNeedle("find"), showReasoning = true, directory = "/work")
+        val rows = matches.map { list.row(it)!! }
+        assertEquals(
+            listOf(SearchRowKind.Tool, SearchRowKind.Tool, SearchRowKind.Tool, SearchRowKind.Thought, SearchRowKind.User),
+            rows.map { it.kind },
+        )
+        assertEquals("Shell", rows.first().tool)
+        rows.forEach { assertEquals("find", it.snippet.substring(it.highlight)) }
+        // The second "find" of the output is marked, not the first.
+        assertEquals("no find find".lastIndexOf("find"), rows.first().highlight.first)
+    }
+
+    @Test
+    fun `a snippet of an answer shows its text without the Markdown around the match`() {
+        fun plain(text: String, match: String): String {
+            val (snippet, range) = searchSnippet(text, text.indexOf(match), match.length, markdown = true)
+            assertEquals(match, snippet.substring(range))
+            return snippet
+        }
+        assertEquals("the zebrafish (Danio rerio) grows", plain("the zebrafish (*Danio rerio*) grows", "Danio"))
+        assertEquals("rename snake_case to camel", plain("rename `snake_case` to camel", "camel"))
+        assertEquals("see the docs for more", plain("see [the docs](https://example.com/a) for more", "docs"))
+        assertEquals("Title then a quote", plain("## Title\n> then a quote", "quote"))
+        // A match inside markup keeps it: the highlight covers what was found.
+        val (kept, range) = searchSnippet("a **bold** word", 2, 8, markdown = true)
+        assertEquals("a **bold** word", kept)
+        assertEquals("**bold**", kept.substring(range))
+    }
+
+    @Test
+    fun `list rows of the history come from its index, with or without its texts`() {
+        val older = listOf(user("h1", "find me in the history"), user("h2", "and find me too"))
+        val history = ChatSearchHistory(maxChars = "find me in the history".length)
+        history.add(entries(older, "find"))
+        val snapshot = history.snapshot()
+        // The newest page is read first: h2 kept its texts, h1 was over the budget and kept rows.
+        assertTrue(snapshot.getValue("h2").texts != null)
+        assertTrue(snapshot.getValue("h1").texts == null && snapshot.getValue("h1").rows != null)
+
+        val list = ChatSearchList(emptyMap(), snapshot, searchNeedle("find"), showReasoning = true, directory = "/work")
+        val rows = found(older, "find").map { list.row(it)!! }
+        assertEquals(listOf("and find me too", "find me in the history"), rows.map { it.snippet })
+        rows.forEach { assertEquals("find", it.snippet.substring(it.highlight)) }
+        assertEquals(null, list.row(ChatSearchMatch("gone", found(older, "find").first().target, 0)))
+    }
 }

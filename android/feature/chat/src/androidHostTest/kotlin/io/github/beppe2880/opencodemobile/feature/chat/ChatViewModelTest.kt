@@ -3804,6 +3804,77 @@ class ChatViewModelTest {
     }
 
     @Test
+    fun `picking a match in the list shows it, in older history and in a folded thought`() = runTest(main.testDispatcher) {
+        val model = ModelRef("p", "m")
+        chat.transcript = listOf(Message.User("u1", 0, "find new"))
+        chat.olderPages += listOf(Message.User("u-1", -1, "nothing"))
+        chat.olderPages += listOf(
+            Message.User("u-3", -3, "go"),
+            Message.Assistant(
+                "a-2",
+                -2,
+                "build",
+                model,
+                listOf(Part.Reasoning(0, "find in an old thought", startedAt = 0, completedAt = 5_000)),
+                completedAt = -1,
+            ),
+        )
+        val vm = vm()
+        advanceUntilIdle()
+        vm.searchFor("find")
+        advanceUntilIdle()
+        val search = vm.state.value.search!!
+        assertEquals(listOf("u1", "a-2"), search.matches.map { it.messageId })
+        assertFalse(vm.state.value.items.any { it.key == "a-2/reasoning-0" })
+
+        vm.onEvent(ChatEvent.SearchList(true))
+        advanceUntilIdle()
+        val list = vm.state.value.search!!.list!!
+        // The rows of matches the transcript does not show yet come from the index of the history.
+        val row = list.row(search.matches[1])!!
+        assertEquals(SearchRowKind.Thought, row.kind)
+        assertEquals("find", row.snippet.substring(row.highlight))
+
+        vm.onEvent(ChatEvent.SelectSearchMatch(search.matches[1]))
+        // Its page of older history loads first.
+        advanceUntilIdle()
+
+        val shown = vm.state.value.search!!
+        assertNull(shown.list)
+        assertEquals(1, shown.current)
+        assertEquals(search.jump + 1, shown.jump)
+        assertEquals("a-2/reasoning-0", shown.shownRow)
+        assertTrue("r:a-2/reasoning-0" in vm.state.value.searchOpened)
+        assertTrue(vm.state.value.items.any { it.key == "a-2/reasoning-0" })
+    }
+
+    @Test
+    fun `the list of matches opens only once something matched`() = runTest(main.testDispatcher) {
+        chat.transcript = listOf(Message.User("u1", 0, "hello"))
+        val vm = vm()
+        advanceUntilIdle()
+        vm.searchFor("zebra")
+        advanceUntilIdle()
+
+        vm.onEvent(ChatEvent.SearchList(true))
+        assertNull(vm.state.value.search!!.list)
+
+        vm.onEvent(ChatEvent.SearchQuery("hello"))
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.SearchList(true))
+        advanceUntilIdle()
+        assertNotNull(vm.state.value.search!!.list)
+        vm.onEvent(ChatEvent.SearchList(false))
+        assertNull(vm.state.value.search!!.list)
+
+        // Closed before the index was read: it stays closed.
+        vm.onEvent(ChatEvent.SearchList(true))
+        vm.onEvent(ChatEvent.SearchList(false))
+        advanceUntilIdle()
+        assertNull(vm.state.value.search!!.list)
+    }
+
+    @Test
     fun `closing the search clears it`() = runTest(main.testDispatcher) {
         val vm = vm()
         advanceUntilIdle()

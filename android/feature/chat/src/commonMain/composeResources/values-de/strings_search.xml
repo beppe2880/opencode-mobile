@@ -8,4 +8,13 @@
     <string name="chat_search_position">Treffer %1$s von %2$s</string>
     <string name="chat_search_loading">Ältere Nachrichten werden durchsucht…</string>
     <string name="chat_search_min_chars">Mindestens 2 Zeichen eingeben</string>
+    <string name="chat_search_list">Alle Treffer</string>
+    <string name="chat_search_list_open">Alle Treffer anzeigen</string>
+    <string name="chat_search_list_capped">Die neuesten %1$s Treffer</string>
+    <string name="chat_search_list_yesterday">Gestern %1$s</string>
+    <string name="chat_search_kind_you">Du</string>
+    <string name="chat_search_kind_assistant">Assistent</string>
+    <string name="chat_search_kind_error">Fehler</string>
+    <string name="chat_search_kind_notice">Hinweis</string>
+    <string name="chat_search_kind_shell">Shell</string>
 </resources>

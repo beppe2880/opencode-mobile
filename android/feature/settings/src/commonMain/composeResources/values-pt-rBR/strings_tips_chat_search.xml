@@ -6,4 +6,10 @@
     <string name="tips_m_chat_search_prompt">Por que o upload chama retry três vezes?</string>
     <string name="tips_m_chat_search_answer">Cada tempo esgotado chama retry() até atingir maxAttempts.</string>
     <string name="tips_m_chat_search_reply">Aumente o limite de retry para 5 em config.ts.</string>
+    <string name="tips_m_chat_search_list_title">Lista de resultados</string>
+    <string name="tips_m_chat_search_list_body">Toque na contagem de resultados na barra de busca para ver todos em uma lista: quem escreveu, o resultado no texto e quando. Toque em um para ir até ele, mesmo em mensagens antigas ou em raciocínios e ferramentas recolhidos.</string>
+    <string name="tips_m_chat_search_list_demo">A contagem é tocada: um painel lista os três resultados de retry e, ao tocar no mais antigo, ele aparece no chat.</string>
+    <string name="tips_m_chat_search_list_sheet">Todos os resultados</string>
+    <string name="tips_m_chat_search_list_you">Você</string>
+    <string name="tips_m_chat_search_list_assistant">Assistente</string>
 </resources>

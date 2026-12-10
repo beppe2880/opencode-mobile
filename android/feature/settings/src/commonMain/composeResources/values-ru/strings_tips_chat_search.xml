@@ -6,4 +6,10 @@
     <string name="tips_m_chat_search_prompt">Почему загрузка вызывает retry три раза?</string>
     <string name="tips_m_chat_search_answer">Каждый тайм-аут вызывает retry(), пока не будет достигнут maxAttempts.</string>
     <string name="tips_m_chat_search_reply">Увеличьте лимит retry до 5 в config.ts.</string>
+    <string name="tips_m_chat_search_list_title">Список совпадений</string>
+    <string name="tips_m_chat_search_list_body">Нажмите на счётчик в строке поиска, чтобы увидеть все совпадения списком: кто написал, совпадение в тексте и когда. Нажмите на любое, чтобы перейти к нему, даже в старых сообщениях или в свёрнутых размышлениях и инструментах.</string>
+    <string name="tips_m_chat_search_list_demo">Нажатие на счётчик открывает панель с тремя совпадениями retry; нажатие на самое старое показывает его в чате.</string>
+    <string name="tips_m_chat_search_list_sheet">Все совпадения</string>
+    <string name="tips_m_chat_search_list_you">Вы</string>
+    <string name="tips_m_chat_search_list_assistant">Ассистент</string>
 </resources>

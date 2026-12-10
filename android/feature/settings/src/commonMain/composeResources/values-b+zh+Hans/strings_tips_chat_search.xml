@@ -6,4 +6,10 @@
     <string name="tips_m_chat_search_prompt">为什么上传会调用 retry 三次？</string>
     <string name="tips_m_chat_search_answer">每次超时都会调用 retry()，直到达到 maxAttempts。</string>
     <string name="tips_m_chat_search_reply">在 config.ts 中把 retry 上限提高到 5。</string>
+    <string name="tips_m_chat_search_list_title">匹配项列表</string>
+    <string name="tips_m_chat_search_list_body">点按搜索栏中的匹配计数，即可在列表中查看所有匹配项：谁写的、匹配在文本中的位置以及时间。点按任一项即可跳转，即使它位于较早的消息或折叠的思考和工具中。</string>
+    <string name="tips_m_chat_search_list_demo">点按匹配计数：面板列出 retry 的三个匹配项，点按最早的一项即可在聊天中显示它。</string>
+    <string name="tips_m_chat_search_list_sheet">所有匹配项</string>
+    <string name="tips_m_chat_search_list_you">你</string>
+    <string name="tips_m_chat_search_list_assistant">助手</string>
 </resources>

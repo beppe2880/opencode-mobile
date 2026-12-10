@@ -52,7 +52,6 @@ import org.jetbrains.compose.resources.stringResource
  */
 @Composable
 internal fun ChatSearchDemo(active: Boolean) {
-    val c = OcTheme.colors
     val query = stringResource(Res.string.tips_m_chat_search_query)
     val texts = listOf(
         stringResource(Res.string.tips_m_chat_search_prompt),
@@ -87,10 +86,24 @@ internal fun ChatSearchDemo(active: Boolean) {
         }
         delay(1800)
     }
-    val shownQuery = query.take(typed)
-    val searching = searchFold(shownQuery).length >= 2
+    ChatSearchScene(query.take(typed), texts, matches, current, stepped)
+}
+
+/** The chat of the search demos: [query] typed in the search bar, and the [texts] it searches. */
+@Composable
+internal fun ChatSearchScene(
+    query: String,
+    texts: List<String>,
+    matches: List<Pair<Int, Int>>,
+    current: Int,
+    countPressed: Boolean,
+    modifier: Modifier = Modifier,
+    countModifier: Modifier = Modifier,
+) {
+    val c = OcTheme.colors
+    val searching = searchFold(query).length >= 2
     val (match, currentMatch) = rememberSearchHighlightStyles()
-    Column(Modifier.fillMaxSize().background(c.bgBase)) {
+    Column(modifier.fillMaxSize().background(c.bgBase)) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = OcSpacing.sm, vertical = OcSpacing.sm),
             verticalAlignment = Alignment.CenterVertically,
@@ -103,15 +116,15 @@ internal fun ChatSearchDemo(active: Boolean) {
                 horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs),
             ) {
                 Icon(Icons.Outlined.Search, null, tint = c.iconMuted, modifier = Modifier.size(14.dp))
-                Text(shownQuery, style = MaterialTheme.typography.bodySmall, color = c.textBase)
+                Text(query, style = MaterialTheme.typography.bodySmall, color = c.textBase)
             }
             if (searching) {
                 Text(
                     "${current + 1} / ${matches.size}",
                     style = MaterialTheme.typography.labelSmall,
                     color = c.textBase,
-                    modifier = Modifier
-                        .border(1.dp, if (stepped) c.borderStrong else Color.Transparent, RoundedCornerShape(OcRadius.sm))
+                    modifier = countModifier
+                        .border(1.dp, if (countPressed) c.borderStrong else Color.Transparent, RoundedCornerShape(OcRadius.sm))
                         .padding(horizontal = 4.dp, vertical = 2.dp),
                 )
             }
@@ -126,7 +139,7 @@ internal fun ChatSearchDemo(active: Boolean) {
                 texts.forEachIndexed { index, text ->
                     val shown = matches.getOrNull(current)
                     val highlight = if (searching) {
-                        TextHighlight(searchFold(shownQuery), if (shown?.first == index) shown.second else -1, match, currentMatch)
+                        TextHighlight(searchFold(query), if (shown?.first == index) shown.second else -1, match, currentMatch)
                     } else {
                         null
                     }

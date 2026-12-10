@@ -6,4 +6,10 @@
     <string name="tips_m_chat_search_prompt">Perché l'upload chiama retry tre volte?</string>
     <string name="tips_m_chat_search_answer">Ogni timeout chiama retry() fino a maxAttempts.</string>
     <string name="tips_m_chat_search_reply">Porta il limite di retry a 5 in config.ts.</string>
+    <string name="tips_m_chat_search_list_title">Elenco dei risultati</string>
+    <string name="tips_m_chat_search_list_body">Tocca il conteggio dei risultati nella barra di ricerca per vederli tutti in un elenco: chi ha scritto, il risultato nel suo testo e quando. Toccane uno per andarci, anche nei messaggi più vecchi o in ragionamenti e strumenti chiusi.</string>
+    <string name="tips_m_chat_search_list_demo">Si tocca il conteggio: un pannello elenca i tre risultati di retry, e toccando il più vecchio lo si vede nella chat.</string>
+    <string name="tips_m_chat_search_list_sheet">Tutti i risultati</string>
+    <string name="tips_m_chat_search_list_you">Tu</string>
+    <string name="tips_m_chat_search_list_assistant">Assistente</string>
 </resources>

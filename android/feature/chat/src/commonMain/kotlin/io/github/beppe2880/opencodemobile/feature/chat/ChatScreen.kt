@@ -287,6 +287,7 @@ internal fun ChatScreen(
     }
     state.changes?.let { ChangesSheet(state, it, onEvent) }
     state.mcps?.let { McpSheet(state.directory, it, onEvent) }
+    state.search?.let { search -> search.list?.let { ChatSearchListSheet(search, it, onEvent) } }
     if (state.btwOpen) state.btw?.let { BtwPanel(it, onEvent, onCopy) }
     if (state.workOpen) RunningListSheet(state, onEvent)
     state.runningPanel?.let { panel ->
