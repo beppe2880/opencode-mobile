@@ -36,6 +36,7 @@
     <string name="oc_area_notifications">الإشعارات</string>
     <string name="oc_area_updates">التحديثات</string>
     <string name="oc_area_servers">الخوادم</string>
+    <string name="oc_manage_servers">إدارة الخوادم</string>
     <string name="oc_area_voice">الإدخال الصوتي</string>
     <string name="oc_area_sharing">المشاركة</string>
     <string name="oc_area_about">حول وإعادة الضبط</string>

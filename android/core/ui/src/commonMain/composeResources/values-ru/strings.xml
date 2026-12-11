@@ -36,6 +36,7 @@
     <string name="oc_area_notifications">Уведомления</string>
     <string name="oc_area_updates">Обновления</string>
     <string name="oc_area_servers">Серверы</string>
+    <string name="oc_manage_servers">Управление серверами</string>
     <string name="oc_area_voice">Голосовой ввод</string>
     <string name="oc_area_sharing">Поделиться</string>
     <string name="oc_area_about">О приложении и сброс</string>

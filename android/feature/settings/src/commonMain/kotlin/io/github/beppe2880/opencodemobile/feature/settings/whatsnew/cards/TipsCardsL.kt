@@ -84,7 +84,7 @@ internal val tipsCardsL: List<FeatureCard> = listOf(
     ),
     FeatureCard(
         id = "servers-from-sessions",
-        version = "0.23.0",
+        version = "0.24.0",
         icon = Icons.Outlined.Dns,
         title = Res.string.tips_l_servers_title,
         body = Res.string.tips_l_servers_body,

@@ -36,6 +36,7 @@
     <string name="oc_area_notifications">通知</string>
     <string name="oc_area_updates">アップデート</string>
     <string name="oc_area_servers">サーバー</string>
+    <string name="oc_manage_servers">サーバーを管理</string>
     <string name="oc_area_voice">音声入力</string>
     <string name="oc_area_sharing">共有</string>
     <string name="oc_area_about">情報とリセット</string>

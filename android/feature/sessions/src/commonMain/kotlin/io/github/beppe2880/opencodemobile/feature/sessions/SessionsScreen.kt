@@ -501,17 +501,45 @@ private fun SessionsTopBar(
     onLeaveSearch: () -> Unit,
     onOpenServers: (() -> Unit)?,
 ) {
+    var pickerOpen by remember(state.serverId) { mutableStateOf(false) }
     OcTopBar(
         titleContent = {
-            SessionsServerHeader(
-                state = state,
-                demo = demo,
-                onOpenServers = onOpenServers?.let { open -> { onLeaveSearch(); open() } },
-                onSwitch = { request ->
-                    onLeaveSearch()
-                    onEvent(request)
-                },
-            )
+            Box {
+                SessionsServerHeader(
+                    state = state,
+                    demo = demo,
+                    onOpenPicker = if (onOpenServers != null) {
+                        {
+                            onLeaveSearch()
+                            pickerOpen = true
+                        }
+                    } else {
+                        null
+                    },
+                    onSwitch = { request ->
+                        onLeaveSearch()
+                        onEvent(request)
+                    },
+                )
+                if (onOpenServers != null) {
+                    ServerPickerMenu(
+                        state = state,
+                        expanded = pickerOpen,
+                        onDismiss = { pickerOpen = false },
+                        onSelect = { targetId ->
+                            pickerOpen = false
+                            val activeId = state.serverId
+                            if (activeId != null && targetId != activeId) {
+                                onEvent(SessionsEvent.SwitchServer(activeId, targetId))
+                            }
+                        },
+                        onManage = {
+                            pickerOpen = false
+                            onOpenServers()
+                        },
+                    )
+                }
+            }
         },
         actions = {
             FilterAction(state) {
