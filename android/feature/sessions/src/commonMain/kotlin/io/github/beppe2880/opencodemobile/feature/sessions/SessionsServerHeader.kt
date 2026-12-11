@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -103,11 +103,11 @@ private fun swipeDirection(distance: Float): ServerSwitchDirection =
 internal fun SessionsServerHeader(
     state: SessionsState,
     demo: Boolean,
-    onOpenServers: (() -> Unit)?,
+    onOpenPicker: (() -> Unit)?,
     onSwitch: (SessionsEvent.SwitchServer) -> Unit,
 ) {
     val title = ServerHeaderTitle(state.serverName, state.connection, state.serverRoute)
-    if (onOpenServers == null) {
+    if (onOpenPicker == null) {
         ServerTitle(title, demo, pickerAvailable = false)
         return
     }
@@ -231,9 +231,9 @@ internal fun SessionsServerHeader(
                 enabled = !settling,
                 role = Role.Button,
                 onClickLabel = pickerLabel,
-                onClick = onOpenServers,
+                onClick = onOpenPicker,
                 onLongClickLabel = pickerLabel,
-                onLongClick = onOpenServers,
+                onLongClick = onOpenPicker,
             )
             .testTag("sessions_servers_button"),
         contentAlignment = Alignment.CenterStart,
@@ -291,14 +291,7 @@ internal fun SessionsServerHeader(
 @Composable
 private fun ServerTitle(title: ServerHeaderTitle, demo: Boolean, pickerAvailable: Boolean, counter: String? = null) {
     val c = OcTheme.colors
-    val (label, color) = when (title.connection) {
-        ConnectionState.Connected -> Res.string.sessions_connection_connected to c.success.fg
-        ConnectionState.Connecting -> Res.string.sessions_connection_connecting to c.warning.fg
-        ConnectionState.Reconnecting -> Res.string.sessions_connection_reconnecting to c.warning.fg
-        ConnectionState.Disconnected -> Res.string.sessions_connection_disconnected to c.danger.fg
-        ConnectionState.Unauthorized -> Res.string.sessions_connection_unauthorized to c.danger.fg
-        null -> null to c.iconMuted
-    }
+    val label = title.connection?.label
     OcTopBarTitle(
         title = when {
             demo -> stringResource(Res.string.sessions_demo_server)
@@ -316,7 +309,9 @@ private fun ServerTitle(title: ServerHeaderTitle, demo: Boolean, pickerAvailable
             )
         },
         titleAccessory = {
-            if (!demo && label != null) OcStatusDot(color, Modifier.testTag("sessions_connection_indicator"))
+            if (!demo && title.connection != null) {
+                OcStatusDot(title.connection.indicatorColor(), Modifier.testTag("sessions_connection_indicator"))
+            }
             if (counter != null) {
                 Text(
                     text = counter,
@@ -327,8 +322,24 @@ private fun ServerTitle(title: ServerHeaderTitle, demo: Boolean, pickerAvailable
                 )
             }
             if (pickerAvailable) {
-                Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, Modifier.size(16.dp), tint = c.iconMuted)
+                Icon(Icons.Outlined.KeyboardArrowDown, null, Modifier.size(16.dp), tint = c.iconMuted)
             }
         },
     )
+}
+
+internal val ConnectionState.label
+    get() = when (this) {
+        ConnectionState.Connected -> Res.string.sessions_connection_connected
+        ConnectionState.Connecting -> Res.string.sessions_connection_connecting
+        ConnectionState.Reconnecting -> Res.string.sessions_connection_reconnecting
+        ConnectionState.Disconnected -> Res.string.sessions_connection_disconnected
+        ConnectionState.Unauthorized -> Res.string.sessions_connection_unauthorized
+    }
+
+@Composable
+internal fun ConnectionState.indicatorColor() = when (this) {
+    ConnectionState.Connected -> OcTheme.colors.success.fg
+    ConnectionState.Connecting, ConnectionState.Reconnecting -> OcTheme.colors.warning.fg
+    ConnectionState.Disconnected, ConnectionState.Unauthorized -> OcTheme.colors.danger.fg
 }
