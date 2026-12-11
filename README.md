@@ -29,7 +29,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/media/android-and-ios.png" width="1000" alt="OpenCode Mobile running on Android and iPhone, with dark-theme chat and syntax-highlighted Kotlin code on both platforms; Android is available as an APK on GitHub and as a Google Play beta, iOS on the App Store and as a TestFlight beta">
+  <img src="docs/media/android-and-ios.webp" width="1000" alt="OpenCode Mobile running side by side: on Android an agent asks a question and edits three files with their diffs; on iPhone the session list is filtered by project, a chat opens with its changes and model picker; Android is available as an APK on GitHub and as a Google Play beta, iOS on the App Store and as a TestFlight beta">
 </p>
 
 <p align="center">
