@@ -59,6 +59,13 @@ class MediaCacheTest {
             """"state":{"status":"completed","input":{},"content":[""" +
             """{"type":"file","uri":"data:image/jpeg;base64,${Base64.encode(image)}","mime":"image/jpeg","name":"a.jpg"}]}}]}"""
 
+    private fun session(id: String = "ses_1") =
+        MockResponse().setHeader("Content-Type", "application/json").setBody(
+            """{"data":{"id":"$id","projectID":"p","cost":0,""" +
+                """"tokens":{"input":0,"output":0,"reasoning":0,"cache":{"read":0,"write":0}},""" +
+                """"time":{"created":1,"updated":1},"location":{"directory":"/repo"}}}""",
+        )
+
     private fun page(vararg newestFirst: String) =
         MockResponse().setHeader("Content-Type", "application/json").setBody("""{"data":[${newestFirst.joinToString(",")}],"cursor":{}}""")
 
@@ -71,6 +78,7 @@ class MediaCacheTest {
         val read = bytes(30_000, seed = 2)
         val cache = InMemoryMessageCache()
         val chat = RemoteChatRepository(graph.clients, cache, media())
+        server.enqueue(session())
         server.enqueue(page(assistantReading("msg_2", read), userWithImage("msg_1", pasted)))
 
         val (user, assistant) = chat.messages("ses_1").getOrThrow()
@@ -99,6 +107,7 @@ class MediaCacheTest {
         val body = Buffer().writeUtf8("""{"data":[""")
         images.forEachIndexed { i, image -> body.writeUtf8((if (i > 0) "," else "") + userWithImage("msg_${9 - i}", image)) }
         body.writeUtf8("""],"cursor":{}}""")
+        server.enqueue(session())
         server.enqueue(MockResponse().setHeader("Content-Type", "application/json").setBody(body))
         val chat = RemoteChatRepository(graph.clients, InMemoryMessageCache(), media())
 
@@ -112,6 +121,7 @@ class MediaCacheTest {
     fun `the same image synced again is stored once`() = runBlocking {
         val image = bytes(20_000)
         val chat = RemoteChatRepository(graph.clients, InMemoryMessageCache(), media())
+        server.enqueue(session())
         server.enqueue(page(userWithImage("msg_2", image), userWithImage("msg_1", image)))
 
         val messages = chat.messages("ses_1").getOrThrow()
@@ -124,15 +134,18 @@ class MediaCacheTest {
     fun `above the cap the media of the chats opened least recently go first`() = runBlocking {
         val cache = media(maxBytes = 50_000)
         val chat = RemoteChatRepository(graph.clients, InMemoryMessageCache(), cache)
+        server.enqueue(session("ses_a"))
         server.enqueue(page(userWithImage("msg_a", bytes(20_000, seed = 1))))
         chat.messages("ses_a").getOrThrow()
         now = 2
+        server.enqueue(session("ses_b"))
         server.enqueue(page(userWithImage("msg_b", bytes(20_000, seed = 2))))
         chat.messages("ses_b").getOrThrow()
         // Opening the first chat again makes the second one the least recently used.
         now = 3
         val a = chat.cachedMessages("ses_a").single().imagePath()
         now = 4
+        server.enqueue(session("ses_c"))
         server.enqueue(page(userWithImage("msg_c", bytes(20_000, seed = 3))))
         chat.messages("ses_c").getOrThrow()
 
@@ -147,6 +160,7 @@ class MediaCacheTest {
     fun `an evicted tool image falls back to the stored form`() = runBlocking {
         val cache = media()
         val chat = RemoteChatRepository(graph.clients, InMemoryMessageCache(), cache)
+        server.enqueue(session())
         server.enqueue(page(assistantReading("msg_1", bytes(30_000))))
         val path = CachedMedia.location(chat.messages("ses_1").getOrThrow().single().toolFile().uri)
 

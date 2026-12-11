@@ -74,4 +74,7 @@ object MessageCodec {
         is SessionMessageInfo.SessionMessageCompactionValue -> message.value !is SessionMessageCompaction.RunningWrapper
         else -> true
     }
+
+    /** True for the idle marker the server writes when an execution ends, the last row of a turn. */
+    fun isIdle(message: SessionMessageInfo): Boolean = message is SessionMessageInfo.SessionMessageIdleValue
 }

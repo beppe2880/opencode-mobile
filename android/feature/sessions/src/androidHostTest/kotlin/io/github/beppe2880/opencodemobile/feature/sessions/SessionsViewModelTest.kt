@@ -2749,7 +2749,7 @@ private class FakeChat : ChatRepository {
         if (directory in failing) return Result.failure(OpenCodeError.Unreachable("offline"))
         return Result.success(commands.filter { it.directory == directory })
     }
-    override suspend fun messages(sessionId: String): Result<List<Message>> {
+    override suspend fun messages(sessionId: String, updatedAt: Long?, running: Boolean?): Result<List<Message>> {
         messageReads++
         return Result.success(emptyList())
     }

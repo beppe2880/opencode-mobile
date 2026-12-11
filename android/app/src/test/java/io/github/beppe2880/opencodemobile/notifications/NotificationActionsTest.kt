@@ -139,7 +139,7 @@ private class ActionFakeChat : ChatRepository {
     val formReplies = mutableListOf<Triple<String, String, Map<String, FormAnswer>>>()
     val permissionReplies = mutableListOf<Triple<String, String, PermissionDecision>>()
 
-    override suspend fun messages(sessionId: String) = Result.success(emptyList<Message>())
+    override suspend fun messages(sessionId: String, updatedAt: Long?, running: Boolean?) = Result.success(emptyList<Message>())
 
     override suspend fun prompt(
         sessionId: String,

@@ -515,7 +515,7 @@ internal class FakeSessions(private val store: FakeStore, private val events: Fa
 internal class FakeChat(private val store: FakeStore, private val events: FakeEvents, private val scope: CoroutineScope) : ChatRepository {
     private val demo = DotfilesDemo(store, events, scope)
 
-    override suspend fun messages(sessionId: String): Result<List<Message>> {
+    override suspend fun messages(sessionId: String, updatedAt: Long?, running: Boolean?): Result<List<Message>> {
         delay(LATENCY)
         return Result.success(store.transcripts[sessionId].orEmpty())
     }

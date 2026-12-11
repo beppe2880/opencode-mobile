@@ -347,7 +347,7 @@ private class FakeChat : ChatRepository {
     val permissions = mutableMapOf<String, List<PermissionRequest>>()
     val forms = mutableMapOf<String, List<Form>>()
     val formReads = mutableListOf<String>()
-    override suspend fun messages(sessionId: String) = Result.success(emptyList<Message>())
+    override suspend fun messages(sessionId: String, updatedAt: Long?, running: Boolean?) = Result.success(emptyList<Message>())
     override suspend fun prompt(
         sessionId: String,
         text: String,

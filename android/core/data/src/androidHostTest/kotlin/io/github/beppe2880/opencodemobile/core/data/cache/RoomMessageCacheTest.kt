@@ -92,6 +92,19 @@ class RoomMessageCacheTest {
     }
 
     @Test
+    fun `the session's updated time is stored and kept while paging older history`() = runBlocking {
+        cache.write("s1", "ses_1", null, entries("c", "d"), "c1", max = 10, updatedAt = 1234.0)
+        assertEquals(1234.0, cache.read("s1", "ses_1").updatedAt)
+
+        // Older pages do not change the session, so its sync stamp survives them.
+        cache.prepend("s1", "ses_1", entries("a", "b"), "c0", max = 10)
+        assertEquals(1234.0, cache.read("s1", "ses_1").updatedAt)
+
+        cache.write("s1", "ses_1", "c", entries("e"), null, max = 10, updatedAt = null)
+        assertNull(cache.read("s1", "ses_1").updatedAt)
+    }
+
+    @Test
     fun `prepend at the cap keeps the newest part of the page and drops the cursor`() = runBlocking {
         cache.write("s1", "ses_1", null, entries("c", "d"), "c1", max = 3)
         cache.prepend("s1", "ses_1", entries("a", "b"), "c0", max = 3)

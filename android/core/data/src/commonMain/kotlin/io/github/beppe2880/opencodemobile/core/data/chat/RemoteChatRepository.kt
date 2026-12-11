@@ -101,13 +101,27 @@ internal class RemoteChatRepository(
      * shows up: the newest one, or an older one when a revert removed those after it. Without
      * a usable cache, or when no settled entry is found within [maxMessages], the cache
      * restarts from the newest page and [olderMessages] fills in the history.
+     *
+     * An unchanged, idle session returns the cached transcript without reading any message:
+     * the stored `time.updated` matches the session's, the newest entry is final and no step
+     * runs. `time.updated` does not move while a step streams, so a running session, or one
+     * whose last entry is still being written, has to be fetched.
      */
-    override suspend fun messages(sessionId: String): Result<List<Message>> = resultOf {
+    override suspend fun messages(
+        sessionId: String,
+        updatedAt: Long?,
+        running: Boolean?,
+    ): Result<List<Message>> = resultOf {
         val serverId = clients.activeProfile().id
         val sync = syncOf(serverId, sessionId)
         val transcript = sync.newer.withLock {
             val (stored, version) = sync.read(serverId, sessionId)
-            val settled = stored.entries.decodeOrNull().orEmpty().takeWhile { MessageCodec.isSettled(it.info) }
+            val cached = stored.entries.decodeOrNull()
+            // Read before fetching: a change that lands during the fetch then leaves a newer
+            // value on the server, and the next open fetches again instead of missing it.
+            val known = updatedAt ?: sessionUpdatedAt(sessionId)?.toLong()
+            if (unchanged(cached, stored.updatedAt, known, running)) return@withLock cached!!
+            val settled = cached.orEmpty().takeWhile { MessageCodec.isSettled(it.info) }
             val fetched = fetchNewer(sessionId, settled.mapTo(HashSet()) { it.id })
             val newer = fetched.newestFirst.asReversed()
             val max = maxOf(maxMessages, newer.size)
@@ -120,7 +134,7 @@ internal class RemoteChatRepository(
                 if (anchor == -1) return@store newer.takeLast(max)
                 val kept = anchor?.let { entries.take(it + 1) }.orEmpty()
                 val olderCursor = if (fetched.anchor != null) current.olderCursor else fetched.olderCursor
-                cache.write(serverId, sessionId, kept.lastOrNull()?.id, newer.toEntries(), olderCursor, max)
+                cache.write(serverId, sessionId, kept.lastOrNull()?.id, newer.toEntries(), olderCursor, max, known?.toDouble())
                 sync.writes++
                 (kept + newer).takeLast(max)
             }
@@ -150,6 +164,25 @@ internal class RemoteChatRepository(
     /** The stored transcript and the [SessionSync.writes] it reflects. */
     private suspend fun SessionSync.read(serverId: String, sessionId: String): Pair<CachedTranscript, Int> =
         store.withLock { cache.read(serverId, sessionId) to writes }
+
+    /**
+     * True when the cache already holds the session's final state: the server has not moved
+     * since the stored sync, no step runs, and the newest stored entry is the idle marker
+     * that closes the turn. The server writes that marker just after the last `time.updated`
+     * move, so a fetch can land before it: a transcript ending anywhere else is fetched again.
+     */
+    private fun unchanged(cached: List<Stored>?, stored: Double?, updatedAt: Long?, running: Boolean?): Boolean =
+        !cached.isNullOrEmpty() && running == false && updatedAt != null &&
+            stored?.toLong() == updatedAt && MessageCodec.isIdle(cached.last().info)
+
+    /** The session's `time.updated`, or null when the session cannot be read; the caller then fetches. */
+    private suspend fun sessionUpdatedAt(sessionId: String): Double? = try {
+        awaitBody { clients.active().sessions.sessionGet(sessionId) }.data.time.updated
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        null
+    }
 
     override suspend fun messageImages(sessionId: String, messageId: String): Result<List<String?>> = resultOf {
         val api = clients.active().sessions

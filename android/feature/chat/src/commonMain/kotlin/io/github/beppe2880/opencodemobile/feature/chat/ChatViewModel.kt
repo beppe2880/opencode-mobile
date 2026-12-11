@@ -785,8 +785,15 @@ class ChatViewModel(
         viewModelScope.launch {
             if (messages.isEmpty()) showCached()
             val session = async { sessions.get(sessionId) }
-            val transcript = async { chat.messages(sessionId) }
             val active = async { sessions.active() }
+            // The session and its running state decide whether the transcript is read at all.
+            val transcript = async {
+                chat.messages(
+                    sessionId,
+                    updatedAt = session.await().getOrNull()?.updatedAt,
+                    running = active.await().getOrNull()?.contains(sessionId),
+                )
+            }
             val perms = async { chat.permissions(sessionId) }
             val pendingForms = async { chat.forms(sessionId) }
 
