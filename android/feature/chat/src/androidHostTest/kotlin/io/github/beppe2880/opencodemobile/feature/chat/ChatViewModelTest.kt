@@ -1235,6 +1235,31 @@ class ChatViewModelTest {
         assertFalse(vm.state.value.exporting)
     }
 
+    @Test
+    fun `opening a chat passes the session timestamp and running state to the sync`() = runTest(main.testDispatcher) {
+        val sessions = FakeSessions(model)
+        sessions.sessionInfo = sessions.sessionInfo.copy(updatedAt = 7)
+        sessions.activeIds = setOf("s1")
+
+        vm(sessions)
+        advanceUntilIdle()
+
+        assertEquals(Triple("s1", 7L, true), chat.messageSyncs.last())
+    }
+
+    @Test
+    fun `the reload after a step ends fetches without the skip`() = runTest(main.testDispatcher) {
+        val sessions = FakeSessions(model)
+        vm(sessions)
+        advanceUntilIdle()
+        chat.messageSyncs.clear()
+
+        events.flow.emit(ServerEvent.ExecutionEnded("s1", SessionOutcome.Succeeded, at = 84))
+        advanceUntilIdle()
+
+        assertEquals(Triple("s1", null, null), chat.messageSyncs.last())
+    }
+
     private fun vm(sessions: FakeSessions = FakeSessions(model)): ChatViewModel =
         ChatViewModel("s1", sessions, chat, catalog, events, settings, drafts, ImageMemory(), scroll, mcps, recents, vcs, shares, pins, mutes = mutes, clock = {
             42
@@ -4269,7 +4294,11 @@ private class FakeChat(var transcript: List<Message>) : ChatRepository {
         prefetched += sessionIds to lastMessages
     }
     var messageReads = 0
+
+    /** The arguments each sync was asked for, newest last. */
+    val messageSyncs = mutableListOf<Triple<String, Long?, Boolean?>>()
     override suspend fun messages(sessionId: String, updatedAt: Long?, running: Boolean?): Result<List<Message>> {
+        messageSyncs += Triple(sessionId, updatedAt, running)
         if (sessionId != "s1") messageReads++
         gate?.await()
         return messagesResult.map { transcript }

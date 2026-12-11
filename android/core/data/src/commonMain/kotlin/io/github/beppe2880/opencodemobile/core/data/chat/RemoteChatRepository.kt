@@ -166,11 +166,13 @@ internal class RemoteChatRepository(
 
     /**
      * True when the cache already holds the session's final state: the server has not moved
-     * since the stored sync, no step runs, and the newest stored entry can no longer change.
+     * since the stored sync, no step runs, and the newest stored entry is the idle marker
+     * that closes the turn. The server writes that marker just after the last `time.updated`
+     * move, so a fetch can land before it: a transcript ending anywhere else is fetched again.
      */
     private fun unchanged(cached: List<Stored>?, stored: Double?, updatedAt: Long?, running: Boolean?): Boolean =
         !cached.isNullOrEmpty() && running == false && updatedAt != null &&
-            stored?.toLong() == updatedAt && MessageCodec.isSettled(cached.last().info)
+            stored?.toLong() == updatedAt && MessageCodec.isIdle(cached.last().info)
 
     /** The session's `time.updated`, or null when the session cannot be read; the caller then fetches. */
     private suspend fun sessionUpdatedAt(sessionId: String): Double? = try {
