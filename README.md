@@ -29,7 +29,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/media/android-and-ios.png" width="1000" alt="OpenCode Mobile running on Android and iPhone, with dark-theme chat and syntax-highlighted Kotlin code on both platforms; Android is available as an APK on GitHub and as a Google Play beta, iOS on the App Store and as a TestFlight beta">
+  <img src="docs/media/android-and-ios.webp" width="1000" alt="OpenCode Mobile running side by side: on Android an agent asks a question and edits three files with their diffs; on iPhone the session list is filtered by project, a chat opens with its changes and model picker; Android is available as an APK on GitHub and as a Google Play beta, iOS on the App Store and as a TestFlight beta">
 </p>
 
 <p align="center">
@@ -58,20 +58,19 @@ sessions, so you can pick up a conversation on your phone while the work stays o
 
 ## See it in action
 
-<table>
-  <tr>
-    <th>Pick a project, follow the run, review the edits</th>
-    <th>Watch subagents work in parallel</th>
-    <th>Track usage and make it yours</th>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/media/agent-run.gif" width="250" alt="Android demo: filter sessions with a project card, pick a project, then follow an agent run and open its file changes as diffs"></td>
-    <td align="center"><img src="docs/media/subagents.gif" width="250" alt="Android demo: subagents run in parallel and their results come back to the main conversation"></td>
-    <td align="center"><img src="docs/media/usage-and-settings.gif" width="250" alt="Android demo: daily usage statistics, model costs and appearance settings"></td>
-  </tr>
-</table>
+<p align="center">
+  <img src="docs/media/agent-run.gif" width="32%" alt="Android demo: filter sessions with a project card, pick a project, then follow an agent run and open its file changes as diffs">
+  <img src="docs/media/subagents.gif" width="32%" alt="Android demo: subagents run in parallel and their results come back to the main conversation">
+  <img src="docs/media/usage-and-settings.gif" width="32%" alt="Android demo: daily usage statistics, model costs and appearance settings">
+</p>
 
-*Recorded on Android with disposable demo sessions. The opening image shows Android and iOS app captures.*
+<p align="center">
+  <strong>1.</strong> Pick a project, follow the run, review the edits ·
+  <strong>2.</strong> Watch subagents work in parallel ·
+  <strong>3.</strong> Track usage and make it yours
+</p>
+
+*Recorded on Android with disposable demo sessions. The opening image shows Android and iOS app recordings.*
 
 <details>
 <summary><strong>More screenshots: sessions, light theme and model selection</strong></summary>
