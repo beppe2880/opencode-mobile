@@ -91,6 +91,7 @@ internal val tipsCardsL: List<FeatureCard> = listOf(
         demoDescription = Res.string.tips_l_servers_demo,
         author = "Andrease11",
         pullRequest = 307,
+        morePullRequests = listOf(376),
         demo = { ServersFromSessionsDemo(it) },
     ),
     FeatureCard(
