@@ -1,5 +1,38 @@
 # Changelog
 
+## [0.24.0](https://github.com/beppe2880/opencode-mobile/compare/v0.23.0...v0.24.0) (2026-12-11)
+
+
+### Features
+
+* **chat:** Browse files in the session worktree ([#353](https://github.com/beppe2880/opencode-mobile/issues/353)) ([5576931](https://github.com/beppe2880/opencode-mobile/commit/5576931b0271bc591e8ff04ded5af9c407370ebf))
+* **chat:** List every search match in a sheet ([#355](https://github.com/beppe2880/opencode-mobile/issues/355)) ([2ad9435](https://github.com/beppe2880/opencode-mobile/commit/2ad9435545dff7965f81648ca986504d59994860))
+* **chat:** Render Mermaid diagrams ([#336](https://github.com/beppe2880/opencode-mobile/issues/336)) ([c8fe19e](https://github.com/beppe2880/opencode-mobile/commit/c8fe19e59f5e6b010697a7ccd40ff5a928ededde))
+* **chat:** Search in chat ([#350](https://github.com/beppe2880/opencode-mobile/issues/350)) ([c42460e](https://github.com/beppe2880/opencode-mobile/commit/c42460eb08003b24629f0a69a2bfcdf7aa8d9501))
+* **sessions:** Switch saved servers with a header swipe ([#354](https://github.com/beppe2880/opencode-mobile/issues/354)) ([c52484c](https://github.com/beppe2880/opencode-mobile/commit/c52484c67f3e8cfa24f693b10d43d190cf488985))
+* **settings:** Download and install updates inside the app ([#348](https://github.com/beppe2880/opencode-mobile/issues/348)) ([80084d5](https://github.com/beppe2880/opencode-mobile/commit/80084d577e90ef084c43dd275285998f7e8f640b))
+
+
+### Bug fixes
+
+* **chat:** Enable Send answer only once a question has an answer ([#372](https://github.com/beppe2880/opencode-mobile/issues/372)) ([7034cca](https://github.com/beppe2880/opencode-mobile/commit/7034cca9ac3df9a0fb930a181a0e54ecb55b7c32))
+* **chat:** Keep question actions visible in short windows ([#345](https://github.com/beppe2880/opencode-mobile/issues/345)) ([f1af6c4](https://github.com/beppe2880/opencode-mobile/commit/f1af6c4c240502f7a653d42b8e594ea7dcc0e07a))
+* **chat:** Mark the edge of a scrolled search match list ([#360](https://github.com/beppe2880/opencode-mobile/issues/360)) ([7a96b0a](https://github.com/beppe2880/opencode-mobile/commit/7a96b0a3caab80e7bfb26772d9e1d79cd807126e))
+* **chat:** Stream large message pages to an on-disk media cache ([#335](https://github.com/beppe2880/opencode-mobile/issues/335)) ([f127873](https://github.com/beppe2880/opencode-mobile/commit/f127873ac29bac0ede5261bcde5e94d890888924))
+* **settings:** Explain when GitHub rate-limits the update check ([#349](https://github.com/beppe2880/opencode-mobile/issues/349)) ([6a3ff36](https://github.com/beppe2880/opencode-mobile/commit/6a3ff36ba7857e097869ca10fbab906d61a24be0))
+* **settings:** Remove the gap under the update sheet's buttons ([#347](https://github.com/beppe2880/opencode-mobile/issues/347)) ([11b75b2](https://github.com/beppe2880/opencode-mobile/commit/11b75b26c74d95715f7adf60a41f4287f53b8a72))
+
+
+### Performance
+
+* **chat:** Skip the message fetch when the session has not changed ([#343](https://github.com/beppe2880/opencode-mobile/issues/343)) ([c8cc1f8](https://github.com/beppe2880/opencode-mobile/commit/c8cc1f88bc7cdf3a11b1252a79f3866150df6d05))
+
+
+### Documentation
+
+* Add the App Store, the Google Play beta and the 0.23 media ([#363](https://github.com/beppe2880/opencode-mobile/issues/363)) ([deba288](https://github.com/beppe2880/opencode-mobile/commit/deba288bc1d991d2ab9ea45d67acb65dc83e47d6))
+* Animate the opening image with Android and iOS recordings ([#378](https://github.com/beppe2880/opencode-mobile/issues/378)) ([f0b1871](https://github.com/beppe2880/opencode-mobile/commit/f0b18712d4be6f0081c2c4b045d49318c5d9a4d0))
+
 ## [0.23.0](https://github.com/beppe2880/opencode-mobile/compare/v0.22.0...v0.23.0) (2026-12-07)
 
 
