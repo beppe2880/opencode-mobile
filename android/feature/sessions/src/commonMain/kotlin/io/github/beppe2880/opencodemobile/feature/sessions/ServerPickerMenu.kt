@@ -17,6 +17,7 @@ import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
@@ -54,6 +55,9 @@ internal fun ServerPickerMenu(
         modifier = Modifier.widthIn(min = 240.dp, max = 320.dp).exposeTestTags().testTag("sessions_server_picker"),
     ) {
         val serverScroll = rememberScrollState()
+        LaunchedEffect(expanded) {
+            if (expanded) serverScroll.scrollTo(0)
+        }
         Column(
             Modifier
                 .heightIn(max = 224.dp)
