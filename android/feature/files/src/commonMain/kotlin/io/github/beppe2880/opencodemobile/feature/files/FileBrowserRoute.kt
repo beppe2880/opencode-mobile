@@ -1,7 +1,9 @@
 package io.github.beppe2880.opencodemobile.feature.files
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -41,13 +43,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.beppe2880.opencodemobile.core.domain.ServerPaths
 import io.github.beppe2880.opencodemobile.core.domain.WorkspaceEntry
 import io.github.beppe2880.opencodemobile.core.mvi.CollectEffect
+import io.github.beppe2880.opencodemobile.core.ui.components.OcButton
+import io.github.beppe2880.opencodemobile.core.ui.components.OcButtonVariant
 import io.github.beppe2880.opencodemobile.core.ui.components.OcDivider
 import io.github.beppe2880.opencodemobile.core.ui.components.OcEmptyState
 import io.github.beppe2880.opencodemobile.core.ui.components.OcErrorState
@@ -57,6 +65,7 @@ import io.github.beppe2880.opencodemobile.core.ui.components.OcTopBar
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_back
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_browse_files
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_close
+import io.github.beppe2880.opencodemobile.core.ui.resources.oc_retry
 import io.github.beppe2880.opencodemobile.core.ui.text.formatInteger
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
@@ -66,6 +75,7 @@ import io.github.beppe2880.opencodemobile.feature.files.resources.browser_empty
 import io.github.beppe2880.opencodemobile.feature.files.resources.browser_error
 import io.github.beppe2880.opencodemobile.feature.files.resources.browser_file_count
 import io.github.beppe2880.opencodemobile.feature.files.resources.browser_folder_count
+import io.github.beppe2880.opencodemobile.feature.files.resources.browser_refresh_failed
 import io.github.beppe2880.opencodemobile.feature.files.resources.file_reload
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -84,6 +94,10 @@ fun FileBrowserRoute(
 ) {
     val viewModel: FileBrowserViewModel = koinViewModel { parametersOf(target) }
     val state by viewModel.state.collectAsStateWithLifecycle()
+    LifecycleResumeEffect(viewModel) {
+        viewModel.onEvent(FileBrowserEvent.VisibilityChanged(true))
+        onPauseOrDispose { viewModel.onEvent(FileBrowserEvent.VisibilityChanged(false)) }
+    }
     CollectEffect(viewModel.effect) { effect ->
         when (effect) {
             FileBrowserEffect.NavigateBack -> onBack()
@@ -146,9 +160,12 @@ private fun FileBrowserScreen(
                     FileBreadcrumbs(rootName, target.folder, onOpenAncestor)
                     OcDivider()
                 }
-                if (entries != null && state.error == null) {
+                if (!entries.isNullOrEmpty() && state.error == null) {
                     FileBrowserCounts(entries)
                     OcDivider()
+                }
+                if (state.refreshFailed) {
+                    FileBrowserRefreshWarning(loading = state.loading, onRetry = { onEvent(FileBrowserEvent.Reload) })
                 }
             }
         },
@@ -187,16 +204,44 @@ private fun FileBrowserScreen(
 private fun FileBrowserCounts(entries: List<WorkspaceEntry>) {
     val folders = entries.count { it.isDirectory }
     val files = entries.size - folders
+    val folderCount = if (folders == 0) null else pluralStringResource(Res.plurals.browser_folder_count, folders, formatInteger(folders.toLong()))
+    val fileCount = if (files == 0) null else pluralStringResource(Res.plurals.browser_file_count, files, formatInteger(files.toLong()))
     Text(
-        text = stringResource(
-            Res.string.browser_counts,
-            pluralStringResource(Res.plurals.browser_folder_count, folders, formatInteger(folders.toLong())),
-            pluralStringResource(Res.plurals.browser_file_count, files, formatInteger(files.toLong())),
-        ),
+        text = when {
+            folderCount == null -> fileCount.orEmpty()
+            fileCount == null -> folderCount
+            else -> stringResource(Res.string.browser_counts, folderCount, fileCount)
+        },
         modifier = Modifier.testTag("file_browser_counts").padding(horizontal = OcSpacing.lg, vertical = OcSpacing.sm),
         style = MaterialTheme.typography.labelMedium,
         color = OcTheme.colors.textMuted,
     )
+}
+
+@Composable
+private fun FileBrowserRefreshWarning(loading: Boolean, onRetry: () -> Unit) {
+    val warning = OcTheme.colors.warning
+    Row(
+        modifier = Modifier.fillMaxWidth()
+            .background(warning.bg)
+            .padding(horizontal = OcSpacing.lg, vertical = OcSpacing.xs),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm),
+    ) {
+        Text(
+            text = stringResource(Res.string.browser_refresh_failed),
+            modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite }.testTag("file_browser_refresh_warning"),
+            color = OcTheme.colors.textBase,
+            style = MaterialTheme.typography.bodySmall,
+        )
+        OcButton(
+            text = stringResource(UiRes.string.oc_retry),
+            onClick = onRetry,
+            enabled = !loading,
+            variant = OcButtonVariant.Ghost,
+            modifier = Modifier.testTag("file_browser_refresh_retry"),
+        )
+    }
 }
 
 @Composable
