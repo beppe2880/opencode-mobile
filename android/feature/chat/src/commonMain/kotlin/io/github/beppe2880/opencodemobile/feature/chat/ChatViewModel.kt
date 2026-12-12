@@ -935,7 +935,8 @@ class ChatViewModel(
      */
     private suspend fun readHistory(pager: ChatSearchPager) {
         try {
-            while (currentState.search != null && searchPager === pager && !pager.complete) {
+            // Keep a page already in flight if the query is cleared, but pause before fetching the next one.
+            while (currentState.search?.typed == true && searchPager === pager && !pager.complete) {
                 val page = chat.historyPage(sessionId, pager.cursor).getOrNull() ?: break
                 val needle = currentState.search?.let { searchNeedle(it.query) } ?: break
                 val shown = messages.mapTo(HashSet()) { it.id }

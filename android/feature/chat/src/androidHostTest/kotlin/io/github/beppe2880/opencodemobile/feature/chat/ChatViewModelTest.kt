@@ -3619,6 +3619,59 @@ class ChatViewModelTest {
     }
 
     @Test
+    fun `clearing the query keeps the page in flight and pauses the history pager`() = runTest(main.testDispatcher) {
+        chat.transcript = listOf(Message.User("u1", 0, "find newest"))
+        chat.olderPages += listOf(Message.User("u-1", -1, "find older"))
+        chat.olderPages += listOf(Message.User("u-2", -2, "find oldest"))
+        val gate = CompletableDeferred<Unit>()
+        chat.historyGate = gate
+        val vm = vm()
+        advanceUntilIdle()
+
+        vm.searchFor("other")
+        runCurrent()
+        assertEquals(listOf(null), chat.historyCursors)
+        vm.onEvent(ChatEvent.SearchQuery(""))
+        gate.complete(Unit)
+        advanceUntilIdle()
+
+        assertFalse(vm.state.value.search!!.searching)
+        assertTrue(vm.state.value.search!!.matches.isEmpty())
+        assertEquals(listOf(null), chat.historyCursors)
+
+        vm.onEvent(ChatEvent.SearchQuery("find"))
+        advanceUntilIdle()
+        assertEquals(listOf(null, "2"), chat.historyCursors)
+        assertEquals(listOf("u1", "u-1", "u-2"), vm.state.value.search!!.matches.map { it.messageId })
+        assertFalse(vm.state.value.search!!.searching)
+    }
+
+    @Test
+    fun `a query retyped before the history page arrives uses the pending read`() = runTest(main.testDispatcher) {
+        chat.transcript = listOf(Message.User("u1", 0, "find newest"))
+        chat.olderPages += listOf(Message.User("u-1", -1, "find older"))
+        val gate = CompletableDeferred<Unit>()
+        chat.historyGate = gate
+        val vm = vm()
+        advanceUntilIdle()
+
+        vm.searchFor("other")
+        runCurrent()
+        assertEquals(listOf(null), chat.historyCursors)
+        vm.onEvent(ChatEvent.SearchQuery(""))
+        vm.onEvent(ChatEvent.SearchQuery("f"))
+        vm.onEvent(ChatEvent.SearchQuery("find"))
+        advanceUntilIdle()
+        assertEquals(listOf("u1"), vm.state.value.search!!.matches.map { it.messageId })
+
+        gate.complete(Unit)
+        advanceUntilIdle()
+        assertEquals(listOf(null), chat.historyCursors)
+        assertEquals(listOf("u1", "u-1"), vm.state.value.search!!.matches.map { it.messageId })
+        assertFalse(vm.state.value.search!!.searching)
+    }
+
+    @Test
     fun `matches older than the transcript are counted without loading them`() = runTest(main.testDispatcher) {
         chat.transcript = listOf(Message.User("u1", 0, "find one"))
         chat.olderPages += listOf(Message.User("u-1", -1, "nothing"))
@@ -4656,12 +4709,15 @@ private class FakeChat(var transcript: List<Message>) : ChatRepository {
     /** The cursor of each [historyPage] read, in order. */
     val historyCursors = mutableListOf<String?>()
 
+    var historyGate: CompletableDeferred<Unit>? = null
+
     /** When set, returned by [historyPage] instead of the page. */
     var historyResult: Result<HistoryPage>? = null
 
     /** The whole history, older pages and transcript, newest first, [historyPageSize] at a time. */
     override suspend fun historyPage(sessionId: String, cursor: String?): Result<HistoryPage> {
         historyCursors += cursor
+        historyGate?.await()
         historyResult?.let { return it }
         val all = (servedOlder + olderPages).reversed().flatten() + transcript
         val end = all.size - (cursor?.toInt() ?: 0)
