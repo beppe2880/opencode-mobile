@@ -60,8 +60,9 @@ class ChatSearchTest {
 
     @Test
     fun `a query shorter than two characters finds nothing`() {
-        assertEquals(1, searchNeedle(" a ").length)
-        assertTrue(searchNeedle("a").length < MIN_QUERY)
+        val texts = listOf(SearchTarget("u1", SearchField.UserText) to "abc")
+        assertTrue(findMatches("u1", texts, searchNeedle(" a ")).isEmpty())
+        assertTrue(findMatches("u1", texts, searchNeedle("   ")).isEmpty())
     }
 
     @Test
@@ -213,6 +214,24 @@ class ChatSearchTest {
         assertEquals(listOf("a"), history.search(searchNeedle("zebr")) { true }?.map { it.messageId })
         // Messages the transcript shows now are left to its own search.
         assertEquals(listOf("b"), history.search(searchNeedle("zeb")) { it != "a" }?.map { it.messageId })
+    }
+
+    @Test
+    fun `a page received with a short query is still searched when the query grows`() = runBlocking {
+        val history = ChatSearchHistory()
+        history.add(entries(listOf(user("a", "zebra one"), user("b", "zebu two")), " z "))
+
+        assertEquals(listOf("b", "a"), history.search("zeb") { true }?.map { it.messageId })
+        assertEquals(listOf("a"), history.search("zebr") { true }?.map { it.messageId })
+    }
+
+    @Test
+    fun `a page received after clearing the query must be reread if its texts did not fit`() = runBlocking {
+        val history = ChatSearchHistory(maxChars = 12)
+        history.add(entries(listOf(user("a", "old zebra"), user("b", "new zebra")), ""))
+
+        assertTrue(history.truncated)
+        assertEquals(null, history.search("zebra") { true })
     }
 
     @Test

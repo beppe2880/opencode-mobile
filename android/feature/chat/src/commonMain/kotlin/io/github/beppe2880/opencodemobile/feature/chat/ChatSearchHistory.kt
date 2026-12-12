@@ -80,8 +80,9 @@ internal class ChatSearchHistory(private val maxChars: Int = MAX_HISTORY_CHARS) 
             val matches = when {
                 entry.needle == needle -> entry.matches
                 entry.texts == null -> return null
-                // Narrowing: a message without the shorter query cannot hold the longer one.
-                entry.matches.isEmpty() && needle.contains(entry.needle) -> emptyList()
+                // A page received after the query was cleared was never searched. Only a
+                // real search with no matches can rule out a longer query.
+                entry.matches.isEmpty() && entry.needle.length >= MIN_QUERY && needle.contains(entry.needle) -> emptyList()
                 else -> findMatches(entry.id, entry.texts, needle)
             }
             if (matches !== entry.matches) entries[i] = Entry(entry.id, entry.createdAt, entry.texts, needle, matches)
@@ -104,6 +105,7 @@ internal class ChatSearchHistory(private val maxChars: Int = MAX_HISTORY_CHARS) 
  * first, and inside one text its last match first.
  */
 internal fun findMatches(messageId: String, texts: List<Pair<SearchTarget, String>>, needle: String, folded: Boolean = false): List<ChatSearchMatch> {
+    if (needle.length < MIN_QUERY) return emptyList()
     val out = ArrayList<ChatSearchMatch>(0)
     for (index in texts.indices.reversed()) {
         val (target, raw) = texts[index]
