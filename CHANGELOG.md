@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.24.1](https://github.com/beppe2880/opencode-mobile/compare/v0.24.0...v0.24.1) (2026-12-12)
+
+
+### Bug fixes
+
+* **chat:** Prevent an infinite loop when clearing chat search ([#380](https://github.com/beppe2880/opencode-mobile/issues/380)) ([92f92f1](https://github.com/beppe2880/opencode-mobile/commit/92f92f13af8f0b7dbd18611b987c81fd675c2de1))
+
 ## [0.24.0](https://github.com/beppe2880/opencode-mobile/compare/v0.23.0...v0.24.0) (2026-12-11)
 
 
