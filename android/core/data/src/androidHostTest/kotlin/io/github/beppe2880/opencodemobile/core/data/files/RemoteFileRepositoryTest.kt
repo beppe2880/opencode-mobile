@@ -11,6 +11,19 @@ import org.junit.Test
 class RemoteFileRepositoryTest {
 
     @Test
+    fun `workspace entries sort folders first and compare numeric runs without integer limits`() {
+        val files = listOf("file_10.txt", "file_2.txt", "file_999999999999999999999.txt", "file_02.txt", "File_1.txt")
+        val folders = listOf("section_10/", "section_2/")
+        val entries = files.map { FileSystemEntry(it, FileSystemEntry.Type.FILE) } +
+            folders.map { FileSystemEntry(it, FileSystemEntry.Type.DIRECTORY) }
+
+        assertEquals(
+            listOf("section_2", "section_10", "File_1.txt", "file_02.txt", "file_2.txt", "file_10.txt", "file_999999999999999999999.txt"),
+            workspaceChildren("", entries, windows = false).map { it.name },
+        )
+    }
+
+    @Test
     fun `paths are read relative to the session folder, or from their own folder outside it`() {
         assertEquals("/home/me/app" to "src/Main.kt", fileLocation("/home/me/app", "/home/me/app/src/Main.kt"))
         assertEquals("/home/me/app" to "src/Main.kt", fileLocation("/home/me/app/", "src/Main.kt"))

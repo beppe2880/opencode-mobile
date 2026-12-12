@@ -12,6 +12,7 @@
     <string name="file_truncated">Affichage des %1$s premiers sur %2$s.</string>
     <string name="browser_empty">Ce dossier est vide</string>
     <string name="browser_error">Impossible d'ouvrir le dossier</string>
+    <string name="browser_refresh_failed">Impossible d'actualiser. Affichage de la dernière liste chargée.</string>
     <string name="browser_counts">%1$s · %2$s</string>
     <plurals name="browser_folder_count">
         <item quantity="one">%1$s dossier</item>

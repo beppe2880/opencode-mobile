@@ -12,6 +12,7 @@
     <string name="file_truncated">عرض أول %1$s من %2$s.</string>
     <string name="browser_empty">هذا المجلد فارغ</string>
     <string name="browser_error">تعذر فتح المجلد</string>
+    <string name="browser_refresh_failed">تعذر التحديث. يتم عرض آخر قائمة محمّلة.</string>
     <string name="browser_counts">%1$s · %2$s</string>
     <plurals name="browser_folder_count">
         <item quantity="zero">المجلدات: %1$s</item>

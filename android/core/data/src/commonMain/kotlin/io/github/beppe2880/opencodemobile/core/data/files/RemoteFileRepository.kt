@@ -67,7 +67,39 @@ internal fun workspaceChildren(folder: String, entries: List<FileSystemEntry>, w
         if (path.substringBeforeLast('/', "") != folder || path == ".git") return@mapNotNull null
         WorkspaceEntry(path, isDirectory)
     }.distinctBy { it.path }
-        .sortedWith(compareBy<WorkspaceEntry> { !it.isDirectory }.thenBy { it.name.lowercase() }.thenBy { it.name })
+        .sortedWith(compareBy<WorkspaceEntry> { !it.isDirectory }.thenComparator { a, b -> compareFileNames(a.name, b.name) })
+
+/** Compare digit runs by magnitude without converting them to a bounded integer. */
+private fun compareFileNames(first: String, second: String): Int {
+    var left = 0
+    var right = 0
+    while (left < first.length && right < second.length) {
+        if (first[left] in '0'..'9' && second[right] in '0'..'9') {
+            val leftEnd = first.endOfDigits(left)
+            val rightEnd = second.endOfDigits(right)
+            while (left < leftEnd && first[left] == '0') left++
+            while (right < rightEnd && second[right] == '0') right++
+            val byLength = (leftEnd - left).compareTo(rightEnd - right)
+            if (byLength != 0) return byLength
+            while (left < leftEnd) {
+                val byDigit = first[left++].compareTo(second[right++])
+                if (byDigit != 0) return byDigit
+            }
+        } else {
+            val byLetter = first[left++].lowercaseChar().compareTo(second[right++].lowercaseChar())
+            if (byLetter != 0) return byLetter
+        }
+    }
+    val byRemainingLength = (first.length - left).compareTo(second.length - right)
+    if (byRemainingLength != 0) return byRemainingLength
+    return first.compareTo(second, ignoreCase = true).takeIf { it != 0 } ?: first.compareTo(second)
+}
+
+private fun String.endOfDigits(start: Int): Int {
+    var end = start
+    while (end < length && this[end] in '0'..'9') end++
+    return end
+}
 
 private fun workspacePath(path: String, windows: Boolean, isDirectory: Boolean = false): String? {
     val normalized = if (windows) path.replace('\\', '/') else path
