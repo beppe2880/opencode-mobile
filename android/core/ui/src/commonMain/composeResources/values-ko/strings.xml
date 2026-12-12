@@ -36,6 +36,7 @@
     <string name="oc_area_notifications">알림</string>
     <string name="oc_area_updates">업데이트</string>
     <string name="oc_area_servers">서버</string>
+    <string name="oc_manage_servers">서버 관리</string>
     <string name="oc_area_voice">음성 입력</string>
     <string name="oc_area_sharing">공유</string>
     <string name="oc_area_about">정보 및 초기화</string>

@@ -11,7 +11,7 @@
     <string name="tips_l_tunnel_routes_reconnecting">Reconnecting…</string>
     <string name="tips_l_servers_title">Servers in Sessions</string>
     <string name="tips_l_servers_body">Tap the server name at the top of Sessions to switch between saved servers, manage them, or add another one.</string>
-    <string name="tips_l_servers_demo">The server name opens the Servers page, where Laptop replaces Desktop as the active server.</string>
+    <string name="tips_l_servers_demo">A menu opens just below the server name. Selecting Laptop closes the menu and shows its sessions.</string>
     <string name="tips_browse_files_body">Open Browse files from the chat menu to explore the current worktree and read its files.</string>
     <string name="tips_browse_files_demo">The browser opens the docs folder of the field-notes worktree and shows a text file.</string>
 </resources>

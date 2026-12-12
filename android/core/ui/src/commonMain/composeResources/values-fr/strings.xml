@@ -36,6 +36,7 @@
     <string name="oc_area_notifications">Notifications</string>
     <string name="oc_area_updates">Mises à jour</string>
     <string name="oc_area_servers">Serveurs</string>
+    <string name="oc_manage_servers">Gérer les serveurs</string>
     <string name="oc_area_voice">Saisie vocale</string>
     <string name="oc_area_sharing">Partage</string>
     <string name="oc_area_about">À propos et réinitialisation</string>

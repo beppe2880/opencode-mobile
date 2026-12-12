@@ -9,7 +9,7 @@
     <string name="tips_l_tunnel_routes_reconnecting">إعادة الاتصال…</string>
     <string name="tips_l_servers_title">الخوادم في الجلسات</string>
     <string name="tips_l_servers_body">اضغط على اسم الخادم أعلى شاشة الجلسات للتبديل بين الخوادم المحفوظة أو إدارتها أو إضافة خادم آخر.</string>
-    <string name="tips_l_servers_demo">يفتح اسم الخادم صفحة الخوادم، حيث يصبح Laptop الخادم النشط بدلاً من Desktop.</string>
+    <string name="tips_l_servers_demo">تُفتح قائمة أسفل اسم الخادم مباشرةً. عند اختيار Laptop تُغلق القائمة وتظهر جلساته.</string>
     <string name="tips_browse_files_body">افتح تصفح الملفات من قائمة المحادثة لاستكشاف شجرة العمل الحالية وقراءة ملفاتها.</string>
     <string name="tips_browse_files_demo">يفتح المتصفح المجلد docs في شجرة العمل field-notes ويعرض ملفًا نصيًا.</string>
 </resources>

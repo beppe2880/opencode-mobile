@@ -9,7 +9,7 @@
     <string name="tips_l_tunnel_routes_reconnecting">Reconnexion…</string>
     <string name="tips_l_servers_title">Serveurs dans Sessions</string>
     <string name="tips_l_servers_body">Touchez le nom du serveur en haut de Sessions pour changer de serveur, gérer les serveurs enregistrés ou en ajouter un.</string>
-    <string name="tips_l_servers_demo">Le nom du serveur ouvre la page Serveurs, où Laptop remplace Desktop comme serveur actif.</string>
+    <string name="tips_l_servers_demo">Un menu s'ouvre juste sous le nom du serveur. Choisir Laptop ferme le menu et affiche ses sessions.</string>
     <string name="tips_browse_files_body">Ouvrez Parcourir les fichiers dans le menu du chat pour explorer le worktree actuel et lire ses fichiers.</string>
     <string name="tips_browse_files_demo">Le navigateur ouvre le dossier docs du worktree field-notes et affiche un fichier texte.</string>
 </resources>
