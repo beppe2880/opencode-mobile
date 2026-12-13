@@ -87,42 +87,64 @@ Screenshots and recordings may show earlier versions of the app.
 
 ## What you can do
 
-### Chat and steer
+### Follow the agent live
 
-- **Live conversations** with streamed text, reasoning, tool calls, shell output and subagent sessions.
-- **More than a message box:** image attachments, `@` file mentions, `/` commands and `!` shell commands.
-- **Stay in control:** steer an active run or queue a prompt; send queued prompts now, edit or remove them.
-- **Answer from your phone:** approve or reject permission requests and respond to the agent's questions.
-- **Choose how the agent works:** switch agent, model and reasoning level per session, with recent models first.
-- **Voice input:** dictate with your phone's speech recognition or a configured cloud transcription provider.
-- **Rich answers:** typeset math and Mermaid diagrams, drawn offline in your theme's colors.
+- **Streamed answers** with reasoning, tool calls and shell output as they happen; consecutive thoughts and tools can be grouped into one row.
+- **Subagents and background commands** appear as chips above the message box: open any of them, or stop one or all from the Running sheet.
+- **Answer from your phone:** approve or reject permission requests and fill in the agent's questions; the cards can collapse to a bar.
+- **Images and files read by tools** show inline, with a full-screen viewer you can swipe through; GitHub links in tool rows open directly.
+- **Rich answers:** syntax-highlighted code, typeset math and Mermaid diagrams, drawn offline in your theme's colors.
 
-### Review and work
+### Steer and prompt
 
-- **Inspect changes** for a whole session or just the last turn, with file diffs one tap away.
-- **Read files** with syntax highlighting, line numbers and image previews.
-- **Open a terminal** in the session's directory on the server, with a configurable key bar for Esc, Ctrl and arrows.
-- **Manage context:** stop, undo, redo, compact or fork a session from a prompt, or ask a quick `/btw` side question.
-- **Search in a chat** and jump to any match from a list.
+- **More than a message box:** `@` file mentions, `/` commands and `!` shell commands.
+- **Attach photos and files,** or paste images from the clipboard and keyboard; they show as thumbnails before sending.
+- **Steer an active run or queue prompts,** then send queued prompts now, edit or remove them.
+- **Switch agent, model and reasoning level** per session, with recent models first; apply changes now or with the next message.
+- **Connect model providers** with API keys or OAuth, without leaving the app.
+- **Ask about a selected part of an answer,** or ask a quick `/btw` side question that stays out of the session.
+- **Manage context:** stop, undo, redo, compact, start fresh with `/new`, or fork the whole session or from any message.
+- **Voice input** with a live waveform: your phone's speech recognition or a cloud transcription provider and model of your choice; recording keeps going in the background.
+
+### Review the work
+
+- **Changes** for the whole session or the last turn, with file diffs one tap away; the chat header shows the folder, branch and changed files.
+- **Browse the session's worktree** and read files with syntax highlighting, line numbers and image previews.
 - **Manage worktrees** from the chat header and **MCP connections** for the current project.
-- **Export a session** as Markdown or JSON; copy, share or paste images.
+- **Terminal** in the session's directory on the server: full screen, long-press text selection and a configurable key bar for Esc, Ctrl and arrows.
+- **Search in a chat** and jump to any match from a list.
+- **Export a session** as Markdown or JSON; copy and share images from the chat.
 
-### Pick up where you left off
+### Sessions and projects
 
-- **Projects at a glance:** filter the session list with project cards, or search every project and open a folder from the Projects picker.
-- **Unread sessions first**, filters, archive, per-session mute and bulk actions on many sessions at once.
-- **Cached transcripts** and incremental sync for large conversations.
+- **Project cards** filter the session list in one tap; the Projects picker searches every project and opens any folder on the server.
+- **Unread sessions first,** with Mark all as read; pin sessions to the top, filter, archive and search them.
+- **Bulk actions** on many sessions at once: pin, mark read or unread, archive, mute or delete, from a toolbar you can customize.
+- **Rename, archive, delete or mute** a session from the chat menu.
 - **Swipe right for the chat list** (or between chats), with saved drafts and remembered reading positions.
-- **Multiple saved servers**, switched with a swipe on the list header, QR pairing and discovery on your Wi-Fi network.
-- **Reach your server from anywhere** with `opencode pair --remote`: the app switches between your network and an encrypted OpenTunnel address, no VPN needed.
-- **Lock the app** with Face ID, a fingerprint or the device passcode.
-- **Usage statistics** by day and model: cost, tokens and activity over 1, 7 or 30 days.
-- **Home screen widgets** for running and recent sessions.
-- **Light and dark themes**, optionally in the colors of an OpenCode terminal theme (markdown
-  included), phone and larger-screen layouts, and the familiar OpenCode typography.
+- **Fast on big sessions:** cached transcripts, incremental sync and an on-disk media cache, so long chats open quickly and use little memory.
 
-Available in **11 languages**: English, Italian, Spanish, French, German, Brazilian Portuguese,
-Russian, Simplified Chinese, Japanese, Korean and Arabic.
+### Servers and connection
+
+- **Pair with a QR code or link** from `opencode pair`, find servers on your Wi-Fi, or enter a URL and password.
+- **Reach your server from anywhere** with `opencode pair --remote`: the app switches by itself between your network and an encrypted OpenTunnel address, no VPN needed.
+- **Multiple saved servers,** switched with a swipe on the session list header.
+- **Safer by default:** a warning before sending credentials over plain HTTP to a public address, credentials in encrypted storage or the Keychain, and an optional app lock with Face ID, a fingerprint or the device passcode.
+- **Offline demo** with sample sessions and scripted replies, to try everything without a server.
+
+### Stay in the loop
+
+- **Notifications** for permission requests, questions and finished sessions, with replies and answers right from the notification; mute single sessions.
+- **Home screen widgets** for running and recent sessions.
+- **Share to OpenCode:** start a session from text, links and images shared by other apps.
+- **Usage statistics** by day and model: cost, tokens and activity over 1, 7 or 30 days.
+- **Tips & new features** page with live demos of every release, and a changelog sheet when the app updates.
+
+### Looks and layout
+
+- **33 OpenCode terminal themes** for the whole app, in light or dark, with the familiar OpenCode typography.
+- **Foldables and tablets:** the list and the chat side by side, resizable, with configurable behavior when folding and unfolding.
+- **11 languages:** English, Italian, Spanish, French, German, Brazilian Portuguese, Russian, Simplified Chinese, Japanese, Korean and Arabic (right-to-left).
 
 ### Platform-specific extras
 
