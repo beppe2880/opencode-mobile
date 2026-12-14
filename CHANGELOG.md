@@ -1,5 +1,31 @@
 # Changelog
 
+## [0.25.0](https://github.com/beppe2880/opencode-mobile/compare/v0.24.0...v0.25.0) (2026-12-14)
+
+
+### Features
+
+* **sessions:** Most used projects first in New session, hide temp folders and worktrees ([#425](https://github.com/beppe2880/opencode-mobile/issues/425)) ([1ded0b0](https://github.com/beppe2880/opencode-mobile/commit/1ded0b08aa74cb1a7218d6637dce35ae25635812))
+* **sessions:** Show unsent drafts in the session list ([#422](https://github.com/beppe2880/opencode-mobile/issues/422)) ([dc1528b](https://github.com/beppe2880/opencode-mobile/commit/dc1528bd2691d65707de40773bd732d488db90ac))
+
+
+### Bug fixes
+
+* **chat:** Align inline code in Markdown table cells ([#420](https://github.com/beppe2880/opencode-mobile/issues/420)) ([34bcbdc](https://github.com/beppe2880/opencode-mobile/commit/34bcbdcdbb7bde14b205a29fbe68f7a31af3fc5f))
+* **chat:** Prevent an infinite loop when clearing chat search ([#380](https://github.com/beppe2880/opencode-mobile/issues/380)) ([92f92f1](https://github.com/beppe2880/opencode-mobile/commit/92f92f13af8f0b7dbd18611b987c81fd675c2de1))
+* **connect:** Offer Sign in again when the server rejects the saved credentials ([#421](https://github.com/beppe2880/opencode-mobile/issues/421)) ([a37d7c7](https://github.com/beppe2880/opencode-mobile/commit/a37d7c75c36519317d43307ac394a0d7ab99be7a))
+* Keep two-pane drafts per chat and polish chat search and new session ([#416](https://github.com/beppe2880/opencode-mobile/issues/416)) ([7ab1046](https://github.com/beppe2880/opencode-mobile/commit/7ab10464e86fb37c9db28d2bfba3de4df4098c78))
+* **sessions:** Always show the draft line, also in the narrow list ([#427](https://github.com/beppe2880/opencode-mobile/issues/427)) ([085ead5](https://github.com/beppe2880/opencode-mobile/commit/085ead531c09d088a5b080fc469da68b26b5fdf8))
+* **sessions:** Block New session when the search hides the selected project ([#418](https://github.com/beppe2880/opencode-mobile/issues/418)) ([26a7739](https://github.com/beppe2880/opencode-mobile/commit/26a7739008787893efd793b95efeb4e33c4564cd))
+* **sessions:** Show running sessions with a ring, unread with a dot ([#419](https://github.com/beppe2880/opencode-mobile/issues/419)) ([cf9db10](https://github.com/beppe2880/opencode-mobile/commit/cf9db104a79c2d6c7c6203a7661af68374c672e6))
+* **settings:** Keep the remote access command whole on its own line ([#417](https://github.com/beppe2880/opencode-mobile/issues/417)) ([28cc633](https://github.com/beppe2880/opencode-mobile/commit/28cc633b69ab530609b1d0ddfc96f83bcd0f7c74))
+* **ui:** Polish the worktree file browser ([#375](https://github.com/beppe2880/opencode-mobile/issues/375)) ([8bc90ff](https://github.com/beppe2880/opencode-mobile/commit/8bc90ff69924e6358a710b858d404a9fab8173cb))
+
+
+### Documentation
+
+* List every feature in the README ([#410](https://github.com/beppe2880/opencode-mobile/issues/410)) ([e6cb6c6](https://github.com/beppe2880/opencode-mobile/commit/e6cb6c6fcd455cf4e8a8b79632ea6945298883c6))
+
 ## [0.24.0](https://github.com/beppe2880/opencode-mobile/compare/v0.23.0...v0.24.0) (2026-12-11)
 
 
