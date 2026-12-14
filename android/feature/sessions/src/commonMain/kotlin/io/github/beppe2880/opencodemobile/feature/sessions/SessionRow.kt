@@ -19,7 +19,6 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.outlined.Circle
 import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.NotificationsOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -108,7 +107,7 @@ internal fun SessionRow(
     showUnread: Boolean = true,
     /** Marked unread by hand on this device, on top of the server's unread state. */
     markedUnread: Boolean = false,
-    /** The unsent message typed in the chat: a "Draft:" line, or a pencil by the title when [compact]. */
+    /** The unsent message typed in the chat, shown as a "Draft:" line under the session. */
     draft: String? = null,
 ) {
     val c = OcTheme.colors
@@ -214,17 +213,6 @@ internal fun SessionRow(
                                 .testTag("session_row_pin_${session.id}"),
                         )
                     }
-                    if (draftLine != null && compact) {
-                        val titleStyle = MaterialTheme.typography.bodyMedium
-                        Icon(
-                            Icons.Outlined.Edit,
-                            contentDescription = null,
-                            tint = c.warning.fg,
-                            modifier = Modifier
-                                .size(with(LocalDensity.current) { titleStyle.fontSize.toDp() })
-                                .testTag("session_row_draft_icon_${session.id}"),
-                        )
-                    }
                     Text(
                         text = session.displayTitle(),
                         style = MaterialTheme.typography.bodyMedium,
@@ -247,7 +235,7 @@ internal fun SessionRow(
                         OcBadge(waitingLabel, c.warning, Modifier.testTag("session_waiting_${session.id}"))
                     }
                 }
-                if (draftLine != null && !compact) DraftLine(draftLine, Modifier.testTag("session_row_draft_${session.id}"))
+                if (draftLine != null) DraftLine(draftLine, Modifier.testTag("session_row_draft_${session.id}"))
                 if (showsWork) {
                     Text(
                         workLabel,

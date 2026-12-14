@@ -1,6 +1,6 @@
 <resources>
     <string name="tips_n_session_drafts_title">Rascunhos na lista de sessões</string>
-    <string name="tips_n_session_drafts_body">Uma mensagem digitada em um chat e não enviada aparece abaixo daquela sessão na lista, para você encontrá-la depois. Quando a lista está estreita, ao lado de um chat, um lápis ao lado do título a marca.</string>
+    <string name="tips_n_session_drafts_body">Uma mensagem digitada em um chat e não enviada aparece abaixo daquela sessão na lista, para você encontrá-la depois.</string>
     <string name="tips_n_session_drafts_demo">Uma mensagem é digitada e deixada sem enviar; a lista de sessões a mostra como rascunho abaixo do chat.</string>
     <string name="tips_n_session_drafts_text">Adicione também um teste para o feed vazio</string>
     <string name="tips_n_session_drafts_preview">Rascunho: %1$s</string>
