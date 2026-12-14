@@ -44,19 +44,21 @@ class FileBrowserViewModelTest {
         }
     }
 
-    private fun browser() = FileBrowserViewModel(FileBrowserTarget("/project/worktree", "docs"), files, events, catalog)
+    private fun browser() = FileBrowserViewModel(FileBrowserTarget("/project/worktree", "docs"), files, events, catalog, main.testDispatcher)
 
     @Test
     fun `typing filters immediately but only searches the worktree for the last term`() = runTest(main.testDispatcher) {
-        find = { Result.success(listOf("src/File.kt", "settings.gradle.kts")) }
+        files.listing = { Result.success(original + WorkspaceEntry("docs/other.txt", false)) }
+        find = { Result.success(listOf("docs/file_1.txt", "src/File.kt", "settings.gradle.kts")) }
         val browser = browser()
         browser.onEvent(FileBrowserEvent.StartSearch)
         browser.onEvent(FileBrowserEvent.QueryChanged("fi"))
         advanceTimeBy(200)
         browser.onEvent(FileBrowserEvent.QueryChanged(" File "))
+        runCurrent()
         val search = requireNotNull(browser.state.value.search)
         assertEquals(" File ", search.query)
-        assertEquals(original, search.filterFolder(original + WorkspaceEntry("docs/other.txt", false)))
+        assertEquals(original, search.local)
         assertTrue(queries.isEmpty())
         advanceTimeBy(301)
         assertEquals(listOf("/project/worktree" to "File"), queries)
@@ -65,12 +67,38 @@ class FileBrowserViewModelTest {
         browser.onEvent(FileBrowserEvent.Open(result))
         browser.onEvent(FileBrowserEvent.VisibilityChanged(false))
         browser.onEvent(FileBrowserEvent.VisibilityChanged(true))
+        assertEquals(listOf(result), browser.state.value.search?.matches)
+        files.listing = { Result.success(updated) }
         browser.onEvent(FileBrowserEvent.Reload)
-        runCurrent()
+        advanceTimeBy(301)
+        assertEquals(updated, browser.state.value.search?.local)
         assertEquals(listOf(result), browser.state.value.search?.matches)
         browser.onEvent(FileBrowserEvent.Back)
         assertNull(browser.state.value.search)
-        assertEquals(original, browser.state.value.entries)
+        assertEquals(updated, browser.state.value.entries)
+    }
+
+    @Test
+    fun `superseded folder scans stop before walking the rest of the listing`() = runTest(main.testDispatcher) {
+        lateinit var browser: FileBrowserViewModel
+        var reads = 0
+        val entries = object : AbstractList<WorkspaceEntry>() {
+            override val size = 10_000
+            override fun get(index: Int): WorkspaceEntry {
+                reads++
+                if (index == 10) browser.onEvent(FileBrowserEvent.QueryChanged(""))
+                return WorkspaceEntry("docs/file_$index.txt", false)
+            }
+        }
+        files.listing = { Result.success(entries) }
+        browser = browser()
+        runCurrent()
+        browser.onEvent(FileBrowserEvent.StartSearch)
+        browser.onEvent(FileBrowserEvent.QueryChanged("file"))
+        advanceTimeBy(301)
+        assertTrue(reads in 11..12)
+        assertEquals(FileSearch(), browser.state.value.search)
+        assertTrue(queries.isEmpty())
     }
 
     @Test

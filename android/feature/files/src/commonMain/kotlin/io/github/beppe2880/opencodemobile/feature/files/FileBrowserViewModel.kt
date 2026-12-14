@@ -11,24 +11,24 @@ import io.github.beppe2880.opencodemobile.core.domain.WorkspaceEntry
 import io.github.beppe2880.opencodemobile.core.mvi.BaseViewModel
 import io.github.beppe2880.opencodemobile.core.ui.text.UiText
 import io.github.beppe2880.opencodemobile.core.ui.text.toUiText
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 data class FileBrowserTarget(val directory: String, val folder: String)
 
 data class FileSearch(
     val query: String = "",
+    val local: List<WorkspaceEntry>? = null,
     val matches: List<WorkspaceEntry> = emptyList(),
     val loading: Boolean = false,
     val error: UiText? = null,
-) {
-    fun filterFolder(entries: List<WorkspaceEntry>): List<WorkspaceEntry> {
-        val term = query.trim()
-        return entries.filter { it.name.contains(term, ignoreCase = true) }
-    }
-}
+)
 
 data class FileBrowserState(
     val entries: List<WorkspaceEntry>? = null,
@@ -58,6 +58,7 @@ class FileBrowserViewModel(
     private val files: FileRepository,
     private val events: EventRepository,
     private val catalog: CatalogRepository,
+    private val searchDispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : BaseViewModel<FileBrowserState, FileBrowserEvent, FileBrowserEffect>(FileBrowserState()) {
 
     private var visible = false
@@ -84,7 +85,7 @@ class FileBrowserViewModel(
             FileBrowserEvent.Reload -> if (!currentState.loading) load()
             FileBrowserEvent.StartSearch -> updateState { it.copy(search = FileSearch()) }
             is FileBrowserEvent.QueryChanged -> search(event.query)
-            FileBrowserEvent.RetrySearch -> currentState.search?.let { search(it.query, retry = true) }
+            FileBrowserEvent.RetrySearch -> currentState.search?.let { runSearch(it.query, retry = true) }
             FileBrowserEvent.Back -> if (currentState.search != null) {
                 searchJob?.cancel()
                 updateState { it.copy(search = null) }
@@ -99,28 +100,50 @@ class FileBrowserViewModel(
         }
     }
 
-    private fun search(query: String, retry: Boolean = false) {
+    private fun search(query: String) {
         val previous = currentState.search ?: return
-        val term = query.trim()
-        if (!retry && previous.query.trim() == term) {
+        if (previous.query.trim() == query.trim()) {
             updateState { it.copy(search = previous.copy(query = query)) }
             return
         }
+        runSearch(query)
+    }
+
+    private fun runSearch(query: String, retry: Boolean = false) {
         searchJob?.cancel()
-        updateState { it.copy(search = FileSearch(query, loading = term.isNotEmpty())) }
-        if (term.isEmpty()) return
+        val term = query.trim()
+        val entries = currentState.entries
+        val cachedLocal = if (retry) currentState.search?.local else null
+        updateState { it.copy(search = FileSearch(query, local = cachedLocal, loading = term.isNotEmpty())) }
+        if (term.isEmpty() || entries == null) return
         searchJob = viewModelScope.launch {
-            if (!retry) delay(300)
-            val result = catalog.findFiles(target.directory, term)
-            ensureActive()
+            val remote = async(searchDispatcher) {
+                if (!retry) delay(300)
+                catalog.findFiles(target.directory, term)
+            }
+            val local = cachedLocal ?: withContext(searchDispatcher) {
+                entries.filter {
+                    ensureActive()
+                    it.name.contains(term, ignoreCase = true)
+                }
+            }
+            updateState { it.copy(search = it.search?.copy(local = local)) }
+            val result = remote.await()
+            val other = withContext(searchDispatcher) {
+                // Index only the small server response, never the entire folder.
+                val paths = result.getOrNull().orEmpty().filterTo(linkedSetOf()) { it.contains(term, ignoreCase = true) }
+                for (entry in local) {
+                    if (paths.isEmpty()) break
+                    ensureActive()
+                    paths.remove(entry.path)
+                }
+                paths.map { WorkspaceEntry(it, isDirectory = false) }
+            }
             updateState { state ->
                 state.copy(
                     search = state.search?.copy(
                         loading = false,
-                        // fs.find also suggests fuzzy matches. Use the same literal filter as the folder.
-                        matches = result.getOrNull().orEmpty()
-                            .filter { it.contains(term, ignoreCase = true) }
-                            .map { WorkspaceEntry(it, isDirectory = false) },
+                        matches = other,
                         error = result.exceptionOrNull()?.toUiText(),
                     ),
                 )
@@ -158,13 +181,18 @@ class FileBrowserViewModel(
         updateState { it.copy(loading = true, error = null) }
         viewModelScope.launch {
             files.list(target.directory, target.folder).fold(
-                onSuccess = { entries -> updateState { it.copy(entries = entries, loading = false, refreshFailed = false) } },
+                onSuccess = { entries ->
+                    val changed = currentState.entries !== entries
+                    updateState { it.copy(entries = entries, loading = false, refreshFailed = false) }
+                    if (changed) currentState.search?.query?.takeIf { it.isNotBlank() }?.let { runSearch(it) }
+                },
                 onFailure = { error ->
                     if (error.isTemporaryRefreshFailure() && currentState.entries != null) {
                         retryAfterConnection = connectionAtStart
                         retryWithStreamConnected = allowDelayedRetry
                         updateState { it.copy(loading = false, refreshFailed = true) }
                     } else {
+                        searchJob?.cancel()
                         updateState { FileBrowserState(loading = false, error = error.toUiText(), search = it.search) }
                     }
                 },

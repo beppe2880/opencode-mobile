@@ -225,7 +225,7 @@ private fun FileBrowserScreen(
                 )
                 entries == null -> OcSpinner(Modifier.align(Alignment.Center).testTag("file_browser_loading"))
                 search != null && search.query.isNotBlank() -> key(search.query.trim()) {
-                    FileSearchResults(entries, search, PaddingValues(bottom = bottom), onEvent)
+                    FileSearchResults(search, PaddingValues(bottom = bottom), onEvent)
                 }
                 entries.isEmpty() -> OcEmptyState(
                     icon = Icons.Outlined.FolderOpen,
@@ -248,18 +248,18 @@ private fun FileBrowserScreen(
 
 @Composable
 private fun FileSearchResults(
-    entries: List<WorkspaceEntry>,
     search: FileSearch,
     padding: PaddingValues,
     onEvent: (FileBrowserEvent) -> Unit,
 ) {
-    val local = remember(entries, search.query) { search.filterFolder(entries) }
-    val other = remember(local, search.matches) {
-        val paths = local.mapTo(mutableSetOf()) { it.path }
-        search.matches.filterNot { it.path in paths }
-    }
+    val local = search.local
+    val other = search.matches
     LazyColumn(Modifier.fillMaxSize().testTag("file_browser_results"), contentPadding = padding) {
         item { SearchLabel(stringResource(Res.string.browser_search_folder), heading = true) }
+        if (local == null) {
+            item { OcSpinner(Modifier.padding(OcSpacing.lg).testTag("file_browser_filter_loading")) }
+            return@LazyColumn
+        }
         if (local.isEmpty()) item { SearchLabel(stringResource(Res.string.browser_search_empty)) }
         items(local, key = { it.path }) { entry ->
             FileBrowserRow(entry, onClick = { onEvent(FileBrowserEvent.Open(entry)) })
