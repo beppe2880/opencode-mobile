@@ -12,6 +12,7 @@
     <string name="file_truncated">Die ersten %1$s von %2$s werden angezeigt.</string>
     <string name="browser_empty">Dieser Ordner ist leer</string>
     <string name="browser_error">Ordner konnte nicht geöffnet werden</string>
+    <string name="browser_refresh_failed">Aktualisierung fehlgeschlagen. Die zuletzt geladene Liste wird angezeigt.</string>
     <string name="browser_counts">%1$s · %2$s</string>
     <plurals name="browser_folder_count">
         <item quantity="one">%1$s Ordner</item>

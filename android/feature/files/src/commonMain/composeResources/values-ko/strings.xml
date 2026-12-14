@@ -12,6 +12,7 @@
     <string name="file_truncated">%2$s 중 처음 %1$s을(를) 표시합니다.</string>
     <string name="browser_empty">이 폴더는 비어 있습니다</string>
     <string name="browser_error">폴더를 열 수 없습니다</string>
+    <string name="browser_refresh_failed">새로고침하지 못했습니다. 마지막으로 불러온 목록을 표시합니다.</string>
     <string name="browser_counts">%1$s · %2$s</string>
     <plurals name="browser_folder_count">
         <item quantity="other">폴더 %1$s개</item>

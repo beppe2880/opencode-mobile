@@ -12,6 +12,7 @@
     <string name="file_truncated">Mostrati i primi %1$s di %2$s.</string>
     <string name="browser_empty">Questa cartella è vuota</string>
     <string name="browser_error">Impossibile aprire la cartella</string>
+    <string name="browser_refresh_failed">Aggiornamento non riuscito. Ultimo elenco caricato.</string>
     <string name="browser_counts">%1$s · %2$s</string>
     <plurals name="browser_folder_count">
         <item quantity="one">%1$s cartella</item>
