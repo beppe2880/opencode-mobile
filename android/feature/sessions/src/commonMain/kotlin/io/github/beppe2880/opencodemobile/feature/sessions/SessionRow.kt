@@ -237,37 +237,36 @@ internal fun SessionRow(
             }
             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (!compact) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs),
-                    ) {
-                        Text(
-                            text = relativeTime(session.updatedAt, now),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = c.textFaint,
-                            maxLines = 1,
-                        )
-                        if (unread && !running) UnreadDot(session.id)
-                    }
-                } else if (unread && !running) {
-                    UnreadDot(session.id)
-                }
-                // A ring, not a dot: running reads apart from unread without motion or color.
-                // While running it is the only marker; the unread dot follows once the work ends.
-                if (running) {
-                    OcPulsingDot(
-                        if (waiting != null) c.warning.fg else c.info.fg,
-                        Modifier.testTag("session_running_${session.id}"),
-                        size = 10.dp,
-                        ring = true,
+                    Text(
+                        text = relativeTime(session.updatedAt, now),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = c.textFaint,
+                        maxLines = 1,
                     )
+                }
+                // One marker under the time, in the same place: a ring while running, a dot when
+                // unread. The shapes read apart without motion or color; the unread dot follows
+                // once the work ends.
+                Box(Modifier.size(MarkerSize), contentAlignment = Alignment.Center) {
+                    if (running) {
+                        OcPulsingDot(
+                            if (waiting != null) c.warning.fg else c.info.fg,
+                            Modifier.testTag("session_running_${session.id}"),
+                            size = MarkerSize,
+                            ring = true,
+                        )
+                    } else if (unread) {
+                        UnreadDot(session.id)
+                    }
                 }
             }
         }
     }
 }
 
-/** The unread marker at the row's trailing edge, next to the time. */
+private val MarkerSize = 10.dp
+
+/** The unread marker at the row's trailing edge, under the time. */
 @Composable
 private fun UnreadDot(sessionId: String) {
     Box(
