@@ -387,6 +387,41 @@ class ChatViewModelTest {
     }
 
     @Test
+    fun `a scan of some directories keeps the commands and failures last read in the others`() = runTest(main.testDispatcher) {
+        val sessions = FakeSessions(model)
+        val root = sessions.get("s1").getOrThrow()
+        val other = root.copy(id = "s2", directory = "/other")
+        val gone = root.copy(id = "s3", directory = "/deleted")
+        val roots = listOf(root, other, gone)
+        chat.runningCommands = listOf(RunningCommand("a", "build", "/repo", 1, "s1"), RunningCommand("b", "test", "/other", 1, "s2"))
+        chat.failedDirectory = "/deleted"
+        val loader = RunningWorkLoader(sessions, chat)
+        val first = loader.load(roots).getOrThrow()
+        assertEquals(3, chat.runningReads)
+        assertEquals(setOf("/deleted"), first.failedDirectories.keys)
+
+        // Only /other is asked again: its command ended, the rest is as last read.
+        chat.runningCommands = listOf(RunningCommand("a", "build", "/repo", 1, "s1"))
+        val second = loader.load(roots, active = emptySet(), directories = setOf("/other")).getOrThrow()
+        assertEquals(4, chat.runningReads)
+        assertEquals(listOf("a"), second.sessions["s1"]!!.commands.map { it.id })
+        assertTrue(second.sessions["s2"]!!.isEmpty)
+        // Not asked, still unread: the caller keeps what it showed for it.
+        assertEquals(setOf("s3"), second.errors.keys)
+        assertTrue(second.failedDirectories.isEmpty())
+
+        // Nothing asked at all still tells who runs, from the sessions the caller just read.
+        val third = loader.load(roots, active = emptySet(), directories = emptySet()).getOrThrow()
+        assertEquals(4, chat.runningReads)
+        assertEquals(listOf("a"), third.sessions["s1"]!!.commands.map { it.id })
+
+        // The directory is back: asked for, it answers and its failure is forgotten.
+        chat.failedDirectory = null
+        val fourth = loader.load(roots, directories = setOf("/deleted")).getOrThrow()
+        assertTrue(fourth.errors.isEmpty())
+    }
+
+    @Test
     fun `running child survives idle parent and disappears on execution ended`() = runTest(main.testDispatcher) {
         val child = FakeSessions(model).get("s1").getOrThrow().copy(id = "child", parentId = "s1", agent = "scout")
         val sessions = FakeSessions(model, others = listOf(child)).apply { activeIds = setOf("child") }

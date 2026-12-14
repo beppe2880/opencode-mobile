@@ -423,7 +423,7 @@ internal class FakeSessions(private val store: FakeStore, private val events: Fa
     override suspend fun rename(sessionId: String, title: String): Result<Unit> {
         delay(LATENCY)
         store.sessions.value = store.sessions.value.map { if (it.id == sessionId) it.copy(title = title) else it }
-        events.emit(ServerEvent.SessionChanged(sessionId))
+        events.emit(ServerEvent.SessionChanged(sessionId, change = ServerEvent.SessionChange.Renamed(title)))
         return Result.success(Unit)
     }
 

@@ -19,13 +19,44 @@ sealed interface ServerEvent {
         val sessionId: String
     }
 
+    /**
+     * [change] is what the event says changed, null when it only says that something did (a move is
+     * told by [relocation]). [at] is the server clock of the event, epoch milliseconds, which the
+     * server also stores as the session's `time.updated`; 0 when unknown.
+     */
     data class SessionChanged(
         override val sessionId: String,
         val deleted: Boolean = false,
         val relocation: SessionLocation? = null,
+        val change: SessionChange? = null,
+        val at: Long = 0,
     ) : SessionScoped
 
     data class SessionLocation(val directory: String, val projectId: String)
+
+    /** What a [SessionChanged] changed, so a list can update its row without reading the session again. */
+    sealed interface SessionChange {
+        /** A new session; [parentId] is set for a subagent, which session lists never show. */
+        data class Created(val parentId: String?) : SessionChange
+
+        /** A copy of another session: a new session of its own. */
+        data object Forked : SessionChange
+
+        data class Renamed(val title: String) : SessionChange
+
+        data object Archived : SessionChange
+
+        data object Unarchived : SessionChange
+
+        /** Metadata that no list shows. */
+        data object Metadata : SessionChange
+    }
+
+    /**
+     * A background command started, ended or was removed in the project at [directory]; null when
+     * the event does not say where. Servers before these events never send it.
+     */
+    data class ShellsChanged(val directory: String?) : ServerEvent
 
     /** A client reported the idle transition [idleAt] as viewed; the server stores it as `time.viewed`. */
     data class Viewed(override val sessionId: String, val idleAt: Long) : SessionScoped

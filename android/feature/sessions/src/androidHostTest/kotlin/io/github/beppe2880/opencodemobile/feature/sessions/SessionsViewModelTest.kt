@@ -531,6 +531,24 @@ class SessionsViewModelTest {
     }
 
     @Test
+    fun `a changed row prefetches only a session new among the most recent`() = runTest(main.testDispatcher) {
+        sessions.listResult = Result.success((1..7).map { session("s$it", now - it * hour) })
+        vm()
+        advanceUntilIdle()
+        chat.prefetched.clear()
+
+        // Moving among the five most recent asks for nothing.
+        events.flow.emit(ServerEvent.SessionChanged("s3", change = ServerEvent.SessionChange.Renamed("Again"), at = now))
+        advanceUntilIdle()
+        assertTrue(chat.prefetched.isEmpty())
+
+        // One coming from below is asked for alone.
+        events.flow.emit(ServerEvent.SessionChanged("s7", change = ServerEvent.SessionChange.Renamed("Up"), at = now + 1))
+        advanceUntilIdle()
+        assertEquals(listOf(listOf("s7") to 2), chat.prefetched)
+    }
+
+    @Test
     fun `groups sessions by day bucket`() = runTest(main.testDispatcher) {
         val vm = vm()
         advanceUntilIdle()
@@ -936,22 +954,29 @@ class SessionsViewModelTest {
         val vm = vm()
         advanceUntilIdle()
         vm.onEvent(SessionsEvent.Visible(true))
-        sessions.listResult = Result.success(listOf(session("old", now), session("today", now - hour)))
+        try {
+            sessions.listResult = Result.success(listOf(session("old", now), session("today", now - hour)))
 
-        events.flow.emit(ServerEvent.SessionChanged("old"))
-        advanceTimeBy(2_000)
-        assertEquals(listOf("old", "today"), vm.state.value.ids())
-        assertEquals(listOf("today", "week", "old", "none"), vm.cards())
+            events.flow.emit(ServerEvent.SessionChanged("old"))
+            advanceTimeBy(2_000)
+            // Only the changed row is read: it moves up, the others stay.
+            assertEquals(listOf("old", "today", "yesterday", "week"), vm.state.value.ids())
+            assertEquals(listOf("today", "week", "old", "none"), vm.cards())
 
-        vm.onEvent(SessionsEvent.Visible(false))
-        vm.onEvent(SessionsEvent.Visible(true))
-        assertEquals(listOf("old", "today", "none", "week"), vm.cards())
+            // Showing the list again reads it whole, and that list orders the cards.
+            vm.onEvent(SessionsEvent.Visible(false))
+            vm.onEvent(SessionsEvent.Visible(true))
+            advanceTimeBy(2_000)
+            assertEquals(listOf("old", "today"), vm.state.value.ids())
+            assertEquals(listOf("old", "today", "none", "week"), vm.cards())
 
-        sessions.listResult = Result.success(listOf(session("week", now + hour)))
-        vm.onEvent(SessionsEvent.Refresh)
-        advanceTimeBy(2_000)
-        assertEquals(listOf("week", "old", "none", "today"), vm.cards())
-        vm.onEvent(SessionsEvent.Visible(false))
+            sessions.listResult = Result.success(listOf(session("week", now + hour)))
+            vm.onEvent(SessionsEvent.Refresh)
+            advanceTimeBy(2_000)
+            assertEquals(listOf("week", "old", "none", "today"), vm.cards())
+        } finally {
+            vm.onEvent(SessionsEvent.Visible(false))
+        }
     }
 
     @Test
@@ -1893,27 +1918,34 @@ class SessionsViewModelTest {
     }
 
     @Test
-    fun `running work is counted every 15 s while visible without reading transcripts`() = runTest(main.testDispatcher) {
+    fun `running work is counted while visible without reading transcripts`() = runTest(main.testDispatcher) {
         chat.commands = listOf(RunningCommand("sh", "watch", "/p/today", 1, sessionId = "today"))
         val vm = vm()
         advanceUntilIdle()
         assertEquals(0, chat.shellReads)
-        vm.onEvent(SessionsEvent.Visible(true))
+        shown(vm) {
+            runCurrent()
+            // Every project once when the list shows.
+            assertEquals(4, chat.shellReads)
+            assertEquals(1, vm.state.value.work["today"]?.commands?.size)
+            advanceTimeBy(14_000)
+            runCurrent()
+            assertEquals(4, chat.shellReads)
+            // Every 15 s only the project with something at work.
+            advanceTimeBy(1_100)
+            runCurrent()
+            assertEquals(5, chat.shellReads)
+            assertEquals("/p/today", chat.shellDirectories.last())
+            // After a minute every project again, for what no event told about.
+            advanceTimeBy(45_000)
+            runCurrent()
+            assertEquals(4 + 3 + 4, chat.shellReads)
+            assertEquals(0, chat.messageReads)
+        }
+        val reads = chat.shellReads
+        advanceTimeBy(120_000)
         runCurrent()
-        val first = chat.shellReads
-        assertEquals(1, vm.state.value.work["today"]?.commands?.size)
-        advanceTimeBy(14_000)
-        runCurrent()
-        assertEquals(first, chat.shellReads)
-        advanceTimeBy(1_100)
-        runCurrent()
-        assertEquals(2 * first, chat.shellReads)
-        assertEquals(0, chat.messageReads)
-
-        vm.onEvent(SessionsEvent.Visible(false))
-        advanceTimeBy(60_000)
-        runCurrent()
-        assertEquals(2 * first, chat.shellReads)
+        assertEquals(reads, chat.shellReads)
     }
 
     @Test
@@ -2701,6 +2733,930 @@ class SessionsViewModelTest {
         assertEquals(setOf("today", "week"), vm.state.value.selection)
     }
 
+    /** Runs [block] with the list visible, and always hides it again: its timer never ends by itself. */
+    private suspend fun shown(vm: SessionsViewModel, block: suspend () -> Unit) {
+        vm.onEvent(SessionsEvent.Visible(true))
+        try {
+            block()
+        } finally {
+            vm.onEvent(SessionsEvent.Visible(false))
+        }
+    }
+
+    private fun titles(vm: SessionsViewModel) = vm.state.value.groups.flatMap { g -> g.sessions.map { it.title } }
+
+    private fun row(vm: SessionsViewModel, id: String) = vm.state.value.groups.flatMap { it.sessions }.first { it.id == id }
+
+    /** Nineteen sessions, each in its own project. */
+    private fun projects19() = (1..19).map { session("s$it", now - it * 60_000L, directory = "/d/$it") }
+
+    private fun renamed(id: String, title: String, at: Long = now) =
+        ServerEvent.SessionChanged(id, change = ServerEvent.SessionChange.Renamed(title), at = at)
+
+    private fun created(id: String, parent: String? = null) =
+        ServerEvent.SessionChanged(id, change = ServerEvent.SessionChange.Created(parent), at = now)
+
+    // ---- The list follows session events (#423)
+
+    @Test
+    fun `a burst of subagents starting and working never reads the list or a session`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        shown(vm) {
+            advanceTimeBy(2_000)
+            val lists = sessions.listCalls
+            val shells = chat.shellReads
+
+            repeat(20) { n ->
+                events.flow.emit(created("sub$n", parent = "today"))
+                events.flow.emit(renamed("sub$n", "Explore $n"))
+                events.flow.emit(ServerEvent.SessionChanged("sub$n", change = ServerEvent.SessionChange.Metadata))
+                events.flow.emit(ServerEvent.ExecutionStarted("sub$n"))
+                events.flow.emit(ServerEvent.ExecutionEnded("sub$n", SessionOutcome.Succeeded))
+                advanceTimeBy(100)
+            }
+            advanceTimeBy(5_000)
+
+            assertEquals(lists, sessions.listCalls)
+            assertTrue(sessions.getCalls.isEmpty())
+            // What runs under the rows was not asked project by project either.
+            assertEquals(shells, chat.shellReads)
+            assertEquals(listOf("today", "yesterday", "week", "old"), vm.state.value.ids())
+        }
+    }
+
+    @Test
+    fun `a rename changes the row without any request and the stored list follows`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        shown(vm) {
+            advanceTimeBy(2_000)
+            val lists = sessions.listCalls
+            val active = sessions.activeCalls
+            val shells = chat.shellReads
+            val requests = chat.permissionReads.size
+
+            events.flow.emit(renamed("old", "Named by the agent"))
+            advanceTimeBy(5_000)
+
+            assertEquals("Named by the agent", row(vm, "old").title)
+            // The server stores the event's time as the last update: the row moves to the top.
+            assertEquals(listOf("old", "today", "yesterday", "week"), vm.state.value.ids())
+            assertEquals(lists, sessions.listCalls)
+            assertTrue(sessions.getCalls.isEmpty())
+            assertEquals(active, sessions.activeCalls)
+            assertEquals(shells, chat.shellReads)
+            assertEquals(requests, chat.permissionReads.size)
+            val (directory, stored) = sessions.keptLists.last()
+            assertNull(directory)
+            assertEquals("Named by the agent", stored.first { it.id == "old" }.title)
+            assertEquals(4, stored.size)
+        }
+    }
+
+    @Test
+    fun `an ended execution reads that one session and never the list`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        val lists = sessions.listCalls
+        sessions.byId["week"] = session("week", now, outcome = SessionOutcome.Failed, idleAt = now)
+
+        events.flow.emit(ServerEvent.ExecutionEnded("week", SessionOutcome.Failed))
+        advanceUntilIdle()
+
+        assertEquals(listOf("week"), sessions.getCalls)
+        assertEquals(lists, sessions.listCalls)
+        assertEquals(SessionOutcome.Failed, row(vm, "week").outcome)
+        // Its turn ended unseen: it is unread now, and first.
+        assertEquals(listOf("week"), vm.state.value.unreadGroup.map { it.id })
+        assertEquals(4, vm.state.value.ids().distinct().size)
+    }
+
+    @Test
+    fun `several events about one session read it once`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+
+        events.flow.emit(ServerEvent.SessionChanged("week"))
+        events.flow.emit(ServerEvent.ExecutionEnded("week", SessionOutcome.Succeeded))
+        events.flow.emit(ServerEvent.SessionChanged("week"))
+        advanceUntilIdle()
+
+        assertEquals(listOf("week"), sessions.getCalls)
+        assertEquals(4, vm.state.value.ids().size)
+    }
+
+    @Test
+    fun `a new root session is read and listed and a fork too`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        val lists = sessions.listCalls
+        sessions.byId["fresh"] = session("fresh", now)
+        sessions.byId["copy"] = session("copy", now - 1)
+
+        events.flow.emit(created("fresh"))
+        events.flow.emit(ServerEvent.SessionChanged("copy", change = ServerEvent.SessionChange.Forked, at = now))
+        advanceUntilIdle()
+
+        assertEquals(setOf("fresh", "copy"), sessions.getCalls.toSet())
+        assertEquals(lists, sessions.listCalls)
+        assertEquals(listOf("fresh", "copy", "today", "yesterday", "week", "old"), vm.state.value.ids())
+        // Told again, it is still one row.
+        events.flow.emit(created("fresh"))
+        advanceUntilIdle()
+        assertEquals(6, vm.state.value.ids().size)
+    }
+
+    @Test
+    fun `a session that turns out to be a subagent is read once and never listed`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        sessions.byId["sub"] = session("sub", now).copy(parentId = "today")
+
+        // Started before this app connected: its creation was never seen.
+        events.flow.emit(renamed("sub", "Explore"))
+        advanceUntilIdle()
+        events.flow.emit(ServerEvent.ExecutionEnded("sub", SessionOutcome.Succeeded))
+        events.flow.emit(renamed("sub", "Explore more"))
+        advanceUntilIdle()
+
+        assertEquals(listOf("sub"), sessions.getCalls)
+        assertFalse("sub" in vm.state.value.ids())
+    }
+
+    @Test
+    fun `archiving and restoring follow the statuses shown`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        val lists = sessions.listCalls
+        vm.onEvent(SessionsEvent.StartSelection("week"))
+
+        events.flow.emit(ServerEvent.SessionChanged("week", change = ServerEvent.SessionChange.Archived, at = now))
+        advanceUntilIdle()
+        assertEquals(listOf("today", "yesterday", "old"), vm.state.value.ids())
+        assertTrue(vm.state.value.selection.isEmpty())
+        // Another session archived elsewhere was never listed here: nothing to read.
+        events.flow.emit(ServerEvent.SessionChanged("elsewhere", change = ServerEvent.SessionChange.Archived, at = now))
+        advanceUntilIdle()
+        assertTrue(sessions.getCalls.isEmpty())
+
+        // Restored, it is not among the rows: it is read and comes back.
+        sessions.byId["week"] = session("week", now)
+        events.flow.emit(ServerEvent.SessionChanged("week", change = ServerEvent.SessionChange.Unarchived, at = now))
+        advanceUntilIdle()
+        assertEquals(listOf("week"), sessions.getCalls)
+        assertEquals(listOf("week", "today", "yesterday", "old"), vm.state.value.ids())
+        assertEquals(lists, sessions.listCalls)
+    }
+
+    @Test
+    fun `with both statuses shown an archived session stays and shows as archived`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(SessionsEvent.ToggleStatus(SessionStatus.Archived))
+        advanceUntilIdle()
+        val lists = sessions.listCalls
+
+        events.flow.emit(ServerEvent.SessionChanged("week", change = ServerEvent.SessionChange.Archived, at = now))
+        advanceUntilIdle()
+
+        assertEquals(now, row(vm, "week").archivedAt)
+        assertEquals(lists, sessions.listCalls)
+        assertTrue(sessions.getCalls.isEmpty())
+    }
+
+    @Test
+    fun `a move follows the project shown`() = runTest(main.testDispatcher) {
+        sessions.directoryResults["/p/today"] = Result.success(listOf(session("today", now - hour)))
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(SessionsEvent.FilterChanged("/p/today"))
+        advanceUntilIdle()
+        assertEquals(listOf("today"), vm.state.value.ids())
+        val lists = sessions.listCalls
+
+        // Another session moves into the project shown: it is read and listed.
+        sessions.byId["week"] = session("week", now, directory = "/p/today")
+        events.flow.emit(ServerEvent.SessionChanged("week", relocation = ServerEvent.SessionLocation("/p/today", "p"), at = now))
+        advanceUntilIdle()
+        assertEquals(listOf("week", "today"), vm.state.value.ids())
+
+        // A listed one moves out of it: its row leaves without a request.
+        val reads = sessions.getCalls.size
+        events.flow.emit(ServerEvent.SessionChanged("today", relocation = ServerEvent.SessionLocation("/p/elsewhere", "q"), at = now))
+        advanceUntilIdle()
+        assertEquals(listOf("week"), vm.state.value.ids())
+        assertEquals(reads, sessions.getCalls.size)
+        assertEquals(lists, sessions.listCalls)
+    }
+
+    @Test
+    fun `without a project filter a move changes the row's directory`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+
+        events.flow.emit(ServerEvent.SessionChanged("week", relocation = ServerEvent.SessionLocation("/trees/feature", "q"), at = now))
+        advanceUntilIdle()
+
+        assertEquals("/trees/feature", row(vm, "week").directory)
+        assertEquals("q", row(vm, "week").projectId)
+        assertEquals("/trees/feature", vm.state.value.sessionDirectories["week"])
+        assertTrue(sessions.getCalls.isEmpty())
+    }
+
+    @Test
+    fun `a reconnect reads the whole list once`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        val lists = sessions.listCalls
+        sessions.listResult = Result.success(listOf(session("only", now)))
+
+        events.flow.emit(ServerEvent.Connected)
+        advanceUntilIdle()
+
+        assertEquals(lists + 1, sessions.listCalls)
+        assertEquals(listOf("only"), vm.state.value.ids())
+    }
+
+    @Test
+    fun `a session that cannot be read falls back to one list and one that is gone leaves`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        val lists = sessions.listCalls
+
+        sessions.getFailures = setOf("week")
+        sessions.listResult = Result.success(listOf(session("week", now), session("today", now - hour)))
+        events.flow.emit(ServerEvent.ExecutionEnded("week", SessionOutcome.Succeeded))
+        events.flow.emit(ServerEvent.ExecutionEnded("today", SessionOutcome.Succeeded))
+        advanceUntilIdle()
+        // One list for the failed read, however many rows changed; never a stale or doubled row.
+        assertEquals(lists + 1, sessions.listCalls)
+        assertEquals(listOf("week", "today"), vm.state.value.ids())
+
+        // The server no longer has it.
+        sessions.getFailures = emptySet()
+        sessions.listResult = Result.success(listOf(session("week", now)))
+        events.flow.emit(ServerEvent.ExecutionEnded("today", SessionOutcome.Succeeded))
+        advanceUntilIdle()
+        assertEquals(listOf("week"), vm.state.value.ids())
+        assertEquals(lists + 1, sessions.listCalls)
+    }
+
+    @Test
+    fun `more changed rows than are worth reading one by one are read as one list`() = runTest(main.testDispatcher) {
+        val repository = FakeSessionRepository(projects19())
+        val vm = vm(repository)
+        advanceUntilIdle()
+        val lists = repository.listCalls
+
+        (1..12).forEach { events.flow.emit(ServerEvent.ExecutionEnded("s$it", SessionOutcome.Succeeded)) }
+        advanceUntilIdle()
+
+        assertEquals(lists + 1, repository.listCalls)
+        assertTrue(repository.getCalls.isEmpty())
+    }
+
+    @Test
+    fun `under a search a changed session reads the list once and a subagent reads nothing`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(SessionsEvent.QueryChanged("title"))
+        advanceUntilIdle()
+        val lists = sessions.listCalls
+
+        events.flow.emit(created("sub", parent = "today"))
+        events.flow.emit(ServerEvent.ExecutionEnded("sub", SessionOutcome.Succeeded))
+        advanceUntilIdle()
+        assertEquals(lists, sessions.listCalls)
+
+        // Which titles match is the server's to say: the search is asked again, once for the burst.
+        events.flow.emit(ServerEvent.ExecutionEnded("today", SessionOutcome.Succeeded))
+        events.flow.emit(renamed("week", "Other"))
+        events.flow.emit(created("fresh"))
+        advanceUntilIdle()
+        assertEquals(lists + 1, sessions.listCalls)
+        assertEquals("title", sessions.lastSearch)
+        assertTrue(sessions.getCalls.isEmpty())
+        // A list read for a search is never stored as the list of every session.
+        assertTrue(sessions.keptLists.isEmpty())
+    }
+
+    @Test
+    fun `a date range keeps applying to rows changed by events`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(SessionsEvent.SetDateFilter(SessionDateFilter.Today))
+        advanceUntilIdle()
+        assertEquals(listOf("today"), vm.state.value.ids())
+
+        // An old session worked again: it is in the range now.
+        sessions.byId["old"] = session("old", now)
+        events.flow.emit(ServerEvent.ExecutionEnded("old", SessionOutcome.Succeeded))
+        advanceUntilIdle()
+        assertEquals(listOf("old", "today"), vm.state.value.ids())
+        // A range is not what the stored list of every session holds.
+        assertTrue(sessions.keptLists.isEmpty())
+    }
+
+    @Test
+    fun `pins, unread marks and the pinned session beyond the page survive a changed row`() = runTest(main.testDispatcher) {
+        sessions.byId["ancient"] = session("ancient", now - 400 * 24 * hour)
+        pins.setPinned("ancient", true)
+        unread.setUnread("yesterday", true)
+        val vm = vm()
+        advanceUntilIdle()
+        assertEquals(listOf("ancient"), vm.state.value.groups.first().sessions.map { it.id })
+
+        events.flow.emit(renamed("ancient", "Pinned and renamed", at = now - 400 * 24 * hour))
+        events.flow.emit(renamed("week", "Week renamed"))
+        advanceUntilIdle()
+
+        assertEquals(DayBucket.Pinned, vm.state.value.groups.first().bucket)
+        assertEquals("Pinned and renamed", vm.state.value.groups.first().sessions.single().title)
+        assertEquals(listOf("yesterday"), vm.state.value.unreadGroup.map { it.id })
+        assertEquals(setOf("yesterday"), vm.state.value.manualUnread)
+        assertEquals(5, vm.state.value.ids().distinct().size)
+        // The stored list is the server's page: the row read only for its pin is not part of it.
+        val stored = sessions.keptLists.last().second
+        assertFalse(stored.any { it.id == "ancient" })
+        assertEquals("Week renamed", stored.first { it.id == "week" }.title)
+    }
+
+    @Test
+    fun `a viewed mark is not undone by an older answer`() = runTest(main.testDispatcher) {
+        val repository = FakeSessionRepository(listOf(session("today", now - hour, idleAt = 10)))
+        val vm = vm(repository)
+        advanceUntilIdle()
+        val gate = CompletableDeferred<Unit>()
+        repository.getGate = gate
+
+        events.flow.emit(ServerEvent.ExecutionEnded("today", SessionOutcome.Succeeded))
+        advanceTimeBy(1_000)
+        // The session is being read; it is viewed before the answer, which still says unread.
+        events.flow.emit(ServerEvent.Viewed("today", idleAt = 10))
+        runCurrent()
+        gate.complete(Unit)
+        advanceUntilIdle()
+
+        assertFalse(row(vm, "today").isUnread)
+    }
+
+    @Test
+    fun `a change during a read of the same session is not lost to the older answer`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        val gate = CompletableDeferred<Unit>()
+        sessions.getGate = gate
+
+        events.flow.emit(ServerEvent.ExecutionEnded("week", SessionOutcome.Succeeded))
+        advanceTimeBy(1_000)
+        assertEquals(listOf("week"), sessions.getCalls)
+        // Renamed while the answer, which has the old title, is on its way.
+        events.flow.emit(renamed("week", "Renamed meanwhile"))
+        runCurrent()
+        gate.complete(Unit)
+        sessions.getGate = null
+        sessions.byId["week"] = session("week", now).copy(title = "Renamed meanwhile")
+        advanceUntilIdle()
+
+        // It is read again, after the change.
+        assertEquals(listOf("week", "week"), sessions.getCalls)
+        assertEquals("Renamed meanwhile", row(vm, "week").title)
+    }
+
+    @Test
+    fun `events during a list load are applied again after its answer`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        val gate = CompletableDeferred<Unit>()
+        sessions.gate = gate
+        vm.onEvent(SessionsEvent.Refresh)
+        runCurrent()
+        val lists = sessions.listCalls
+
+        // The server is answering with what it had before these.
+        events.flow.emit(renamed("week", "Renamed meanwhile"))
+        events.flow.emit(ServerEvent.SessionChanged("old", deleted = true))
+        events.flow.emit(ServerEvent.ExecutionEnded("yesterday", SessionOutcome.Succeeded))
+        runCurrent()
+        assertEquals("Renamed meanwhile", row(vm, "week").title)
+        assertTrue(sessions.getCalls.isEmpty())
+        sessions.byId["yesterday"] = session("yesterday", now + 1, outcome = SessionOutcome.Succeeded)
+        gate.complete(Unit)
+        advanceUntilIdle()
+
+        assertEquals(lists + 1, sessions.listCalls)
+        assertEquals("Renamed meanwhile", row(vm, "week").title)
+        assertFalse("old" in vm.state.value.ids())
+        assertEquals(listOf("yesterday"), sessions.getCalls)
+        assertEquals(SessionOutcome.Succeeded, row(vm, "yesterday").outcome)
+    }
+
+    @Test
+    fun `a list that fails still reads the sessions whose events it was to include`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        val gate = CompletableDeferred<Unit>()
+        sessions.gate = gate
+        sessions.byId["week"] = session("week", now, outcome = SessionOutcome.Succeeded)
+        sessions.listResult = Result.failure(OpenCodeError.Server(500, null, "broken"))
+        vm.onEvent(SessionsEvent.Refresh)
+        runCurrent()
+
+        events.flow.emit(ServerEvent.ExecutionEnded("week", SessionOutcome.Succeeded))
+        runCurrent()
+        assertTrue(sessions.getCalls.isEmpty())
+        gate.complete(Unit)
+        advanceUntilIdle()
+
+        // The rows shown stay, and the one that changed is read by itself.
+        assertEquals(listOf("week"), sessions.getCalls)
+        assertEquals(listOf("week", "today", "yesterday", "old"), vm.state.value.ids())
+        assertEquals(SessionOutcome.Succeeded, row(vm, "week").outcome)
+    }
+
+    // ---- When the whole list is read: start, return, reconnect, server change, refresh
+
+    @Test
+    fun `the start shows the stored list at once and reads the server once when the stream connects`() = runTest(main.testDispatcher) {
+        events.state.value = ConnectionState.Connecting
+        sessions.storedLists["s1" to null] = listOf(session("cached", now))
+        val vm = vm()
+        vm.onEvent(SessionsEvent.Visible(true))
+        try {
+            runCurrent()
+            assertEquals(listOf("cached"), vm.state.value.ids())
+            assertFalse(vm.state.value.loading)
+            assertEquals(0, sessions.listCalls)
+
+            advanceTimeBy(300)
+            events.state.value = ConnectionState.Connected
+            events.flow.emit(ServerEvent.Connected)
+            advanceTimeBy(5_000)
+
+            assertEquals(1, sessions.listCalls)
+            assertEquals(listOf("today", "yesterday", "week", "old"), vm.state.value.ids())
+            // The running sessions read with the list are not read again for the work under the rows.
+            assertEquals(1, sessions.activeCalls)
+            assertEquals(4, chat.shellReads)
+        } finally {
+            vm.onEvent(SessionsEvent.Visible(false))
+        }
+    }
+
+    @Test
+    fun `a stream that does not connect delays the first read only briefly`() = runTest(main.testDispatcher) {
+        events.state.value = ConnectionState.Reconnecting
+        val vm = vm()
+        runCurrent()
+        assertEquals(0, sessions.listCalls)
+
+        advanceTimeBy(1_100)
+        assertEquals(1, sessions.listCalls)
+        assertEquals(4, vm.state.value.ids().size)
+
+        // When it connects at last, what happened before it is unknown: the list is read again.
+        events.state.value = ConnectionState.Connected
+        events.flow.emit(ServerEvent.Connected)
+        advanceUntilIdle()
+        assertEquals(2, sessions.listCalls)
+    }
+
+    @Test
+    fun `nothing is read while the list is away and its return reads the list once`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(SessionsEvent.Visible(true))
+        advanceTimeBy(2_000)
+        vm.onEvent(SessionsEvent.Visible(false))
+        val lists = sessions.listCalls
+        val active = sessions.activeCalls
+        val shells = chat.shellReads
+
+        // The stream stays connected (notifications keep it): events keep arriving.
+        sessions.listResult = Result.success(
+            listOf(session("fresh", now), session("today", now - 1, outcome = SessionOutcome.Succeeded), session("week", now - 3 * 24 * hour)),
+        )
+        events.flow.emit(created("fresh"))
+        events.flow.emit(ServerEvent.ExecutionEnded("today", SessionOutcome.Succeeded))
+        events.flow.emit(renamed("week", "Renamed while away"))
+        events.flow.emit(ServerEvent.SessionChanged("old", deleted = true))
+        events.flow.emit(ServerEvent.Connected)
+        advanceTimeBy(120_000)
+        assertEquals(lists, sessions.listCalls)
+        assertTrue(sessions.getCalls.isEmpty())
+        assertEquals(active, sessions.activeCalls)
+        assertEquals(shells, chat.shellReads)
+        // What an event says by itself is applied even so.
+        assertEquals("Renamed while away", row(vm, "week").title)
+        assertFalse("old" in vm.state.value.ids())
+
+        vm.onEvent(SessionsEvent.Visible(true))
+        try {
+            advanceTimeBy(5_000)
+            assertEquals(lists + 1, sessions.listCalls)
+            assertEquals(listOf("fresh", "today", "week"), vm.state.value.ids())
+            assertEquals(SessionOutcome.Succeeded, row(vm, "today").outcome)
+            assertEquals(active + 1, sessions.activeCalls)
+        } finally {
+            vm.onEvent(SessionsEvent.Visible(false))
+        }
+    }
+
+    @Test
+    fun `a return and the stream reconnecting with it read the list once`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(SessionsEvent.Visible(true))
+        advanceTimeBy(2_000)
+        // In the background the stream stops.
+        vm.onEvent(SessionsEvent.Visible(false))
+        events.state.value = ConnectionState.Disconnected
+        runCurrent()
+        val lists = sessions.listCalls
+
+        vm.onEvent(SessionsEvent.Visible(true))
+        try {
+            events.state.value = ConnectionState.Connecting
+            advanceTimeBy(200)
+            assertEquals(lists, sessions.listCalls)
+            events.state.value = ConnectionState.Connected
+            events.flow.emit(ServerEvent.Connected)
+            advanceTimeBy(5_000)
+            assertEquals(lists + 1, sessions.listCalls)
+
+            // A later reconnect is another matter: it is read again.
+            events.state.value = ConnectionState.Reconnecting
+            runCurrent()
+            events.state.value = ConnectionState.Connected
+            events.flow.emit(ServerEvent.Connected)
+            advanceTimeBy(5_000)
+            assertEquals(lists + 2, sessions.listCalls)
+        } finally {
+            vm.onEvent(SessionsEvent.Visible(false))
+        }
+    }
+
+    @Test
+    fun `an event after the return's list was asked is not lost`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(SessionsEvent.Visible(true))
+        advanceTimeBy(2_000)
+        vm.onEvent(SessionsEvent.Visible(false))
+        val gate = CompletableDeferred<Unit>()
+        sessions.gate = gate
+
+        vm.onEvent(SessionsEvent.Visible(true))
+        try {
+            runCurrent()
+            // The list is on its way without this change, which also arrives after the connection.
+            events.flow.emit(ServerEvent.Connected)
+            events.flow.emit(renamed("old", "Newer than the answer"))
+            runCurrent()
+            gate.complete(Unit)
+            advanceTimeBy(5_000)
+
+            assertEquals("Newer than the answer", row(vm, "old").title)
+        } finally {
+            vm.onEvent(SessionsEvent.Visible(false))
+        }
+    }
+
+    @Test
+    fun `a manual refresh reads the list again and keeps what the user chose`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(SessionsEvent.ToggleOutcome(SessionOutcome.Failed))
+        vm.onEvent(SessionsEvent.FilterChanged("/p/today"))
+        advanceUntilIdle()
+        val lists = sessions.listCalls
+
+        vm.onEvent(SessionsEvent.Refresh)
+        advanceUntilIdle()
+
+        assertEquals(lists + 1, sessions.listCalls)
+        assertEquals("/p/today", sessions.lastDirectory)
+        assertEquals("/p/today", vm.state.value.directoryFilter)
+        assertEquals(setOf(SessionOutcome.Failed), vm.state.value.filters.outcomes)
+    }
+
+    @Test
+    fun `changing server forgets what was being read for the previous one`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        val gate = CompletableDeferred<Unit>()
+        sessions.getGate = gate
+        events.flow.emit(ServerEvent.ExecutionEnded("week", SessionOutcome.Succeeded))
+        advanceTimeBy(1_000)
+
+        sessions.listResult = Result.success(listOf(session("other", now)))
+        servers.activate("s2")
+        advanceTimeBy(1_000)
+        gate.complete(Unit)
+        advanceUntilIdle()
+
+        // The answer about the previous server's session never becomes a row of this one.
+        assertEquals(listOf("other"), vm.state.value.ids())
+        assertEquals("s2", vm.state.value.serverId)
+    }
+
+    // ---- Running work is scanned where something happened (#383)
+
+    @Test
+    fun `an ended execution among nineteen projects reads one session and one project`() = runTest(main.testDispatcher) {
+        val repository = FakeSessionRepository(projects19()).apply { activeIds = emptySet() }
+        val vm = vm(repository)
+        advanceUntilIdle()
+        shown(vm) {
+            advanceTimeBy(2_000)
+            assertEquals(19, chat.shellReads)
+            val lists = repository.listCalls
+            val active = repository.activeCalls
+
+            events.flow.emit(ServerEvent.ExecutionStarted("s3"))
+            advanceTimeBy(3_000)
+            events.flow.emit(ServerEvent.ExecutionEnded("s3", SessionOutcome.Succeeded))
+            advanceTimeBy(5_000)
+
+            // Before: the list, the running sessions three times and every project twice (42 requests).
+            assertEquals(lists, repository.listCalls)
+            assertEquals(listOf("s3"), repository.getCalls)
+            assertEquals(active + 1, repository.activeCalls)
+            assertEquals(19 + 1, chat.shellReads)
+            assertEquals("/d/3", chat.shellDirectories.last())
+        }
+    }
+
+    @Test
+    fun `the list and the work under its rows read the running sessions once`() = runTest(main.testDispatcher) {
+        val repository = FakeSessionRepository(projects19())
+        val vm = vm(repository)
+        vm.onEvent(SessionsEvent.Visible(true))
+        try {
+            advanceTimeBy(5_000)
+            assertEquals(1, repository.listCalls)
+            assertEquals(1, repository.activeCalls)
+            assertEquals(19, chat.shellReads)
+
+            vm.onEvent(SessionsEvent.Refresh)
+            advanceTimeBy(5_000)
+            assertEquals(2, repository.listCalls)
+            assertEquals(2, repository.activeCalls)
+            assertEquals(38, chat.shellReads)
+        } finally {
+            vm.onEvent(SessionsEvent.Visible(false))
+        }
+    }
+
+    @Test
+    fun `a burst of command events scans their project once`() = runTest(main.testDispatcher) {
+        sessions.activeIds = emptySet()
+        val vm = vm()
+        advanceUntilIdle()
+        shown(vm) {
+            advanceTimeBy(2_000)
+            val shells = chat.shellReads
+            val active = sessions.activeCalls
+
+            repeat(6) {
+                events.flow.emit(ServerEvent.ShellsChanged("/p/week"))
+                advanceTimeBy(100)
+            }
+            advanceTimeBy(3_000)
+
+            assertEquals(shells + 1, chat.shellReads)
+            assertEquals("/p/week", chat.shellDirectories.last())
+            assertEquals(active + 1, sessions.activeCalls)
+            // A project no row is in changes nothing shown.
+            events.flow.emit(ServerEvent.ShellsChanged("/p/unlisted"))
+            advanceTimeBy(3_000)
+            assertEquals(shells + 1, chat.shellReads)
+            // A command in a subfolder of a row's project is that row's to show.
+            events.flow.emit(ServerEvent.ShellsChanged("/p/week/packages/app"))
+            advanceTimeBy(3_000)
+            assertEquals(shells + 2, chat.shellReads)
+            assertEquals("/p/week", chat.shellDirectories.last())
+        }
+    }
+
+    @Test
+    fun `an event during a scan causes another scan instead of being taken as read`() = runTest(main.testDispatcher) {
+        sessions.activeIds = emptySet()
+        val vm = vm()
+        advanceUntilIdle()
+        shown(vm) {
+            advanceTimeBy(2_000)
+            val shells = chat.shellReads
+            val gate = CompletableDeferred<Unit>()
+            chat.shellGate = gate
+
+            events.flow.emit(ServerEvent.ShellsChanged("/p/week"))
+            advanceTimeBy(1_500)
+            assertEquals(shells + 1, chat.shellReads)
+            // The slow answer is about a moment before this command started.
+            chat.commands = listOf(RunningCommand("sh", "build", "/p/week", 1, sessionId = "week"))
+            events.flow.emit(ServerEvent.ShellsChanged("/p/week"))
+            runCurrent()
+            chat.shellGate = null
+            gate.complete(Unit)
+            advanceTimeBy(3_000)
+
+            assertEquals(shells + 2, chat.shellReads)
+            assertEquals(1, vm.state.value.work["week"]?.commands?.size)
+        }
+    }
+
+    @Test
+    fun `a command shows when it starts, leaves when it ends and a missed end is found on reconnect`() = runTest(main.testDispatcher) {
+        sessions.activeIds = emptySet()
+        val vm = vm()
+        advanceUntilIdle()
+        shown(vm) {
+            advanceTimeBy(2_000)
+            assertTrue(vm.state.value.work.isEmpty())
+
+            // shell.created, as recorded in shell_running_events.sse: only its project is told.
+            chat.commands = listOf(RunningCommand("sh", "for i in 1..30", "/p/today", 1, sessionId = "today"))
+            events.flow.emit(ServerEvent.ShellsChanged("/p/today"))
+            advanceTimeBy(1_500)
+            assertEquals(1, vm.state.value.work["today"]?.commands?.size)
+
+            // shell.exited.
+            chat.commands = emptyList()
+            events.flow.emit(ServerEvent.ShellsChanged("/p/today"))
+            advanceTimeBy(1_500)
+            assertNull(vm.state.value.work["today"])
+
+            // Started again; the stream drops and its end is never told.
+            chat.commands = listOf(RunningCommand("sh2", "for i in 1..30", "/p/today", 2, sessionId = "today"))
+            events.flow.emit(ServerEvent.ShellsChanged("/p/today"))
+            advanceTimeBy(1_500)
+            assertEquals(1, vm.state.value.work["today"]?.commands?.size)
+            events.state.value = ConnectionState.Reconnecting
+            chat.commands = emptyList()
+            val offline = chat.shellReads
+            advanceTimeBy(40_000)
+            // Offline nothing is asked: it would only fail.
+            assertEquals(offline, chat.shellReads)
+            assertEquals(1, vm.state.value.work["today"]?.commands?.size)
+
+            events.state.value = ConnectionState.Connected
+            events.flow.emit(ServerEvent.Connected)
+            advanceTimeBy(3_000)
+            assertNull(vm.state.value.work["today"])
+        }
+    }
+
+    @Test
+    fun `a command is never counted under a session only because it runs in its directory`() = runTest(main.testDispatcher) {
+        sessions.activeIds = setOf("sub")
+        // An idle subagent of `week` owns a command running in the directory of `today`.
+        sessions.byId["sub"] = session("sub", now, directory = "/p/today").copy(parentId = "week")
+        chat.commands = listOf(
+            RunningCommand("owned", "watch", "/p/today", 1, sessionId = "sub"),
+            RunningCommand("unowned", "serve", "/p/today", 1, sessionId = null),
+        )
+        val vm = vm()
+        advanceUntilIdle()
+        shown(vm) {
+            advanceTimeBy(2_000)
+            assertNull(vm.state.value.work["today"])
+            assertEquals(listOf("owned"), vm.state.value.work["week"]?.commands?.map { it.id })
+        }
+    }
+
+    @Test
+    fun `nothing at work means nothing asked between the scans of every project`() = runTest(main.testDispatcher) {
+        sessions.activeIds = emptySet()
+        val vm = vm()
+        advanceUntilIdle()
+        shown(vm) {
+            advanceTimeBy(2_000)
+            val shells = chat.shellReads
+            val active = sessions.activeCalls
+
+            advanceTimeBy(50_000)
+            assertEquals(shells, chat.shellReads)
+            assertEquals(active, sessions.activeCalls)
+
+            advanceTimeBy(15_000)
+            assertEquals(shells + 4, chat.shellReads)
+            assertEquals(active + 1, sessions.activeCalls)
+        }
+    }
+
+    @Test
+    fun `a missing project directory is asked less and less until something happens in it`() = runTest(main.testDispatcher) {
+        sessions.activeIds = emptySet()
+        chat.missing = setOf("/p/old")
+        val vm = vm()
+        advanceUntilIdle()
+        shown(vm) {
+            advanceTimeBy(2_000)
+            fun asked() = chat.shellDirectories.count { it == "/p/old" }
+            assertEquals(1, asked())
+
+            // Ten more scans of every project: asked again after 1, then 2, then 4 scans sat out.
+            advanceTimeBy(10 * 60_000L)
+            assertEquals(4, asked())
+            // The other projects were asked every time.
+            assertEquals(11, chat.shellDirectories.count { it == "/p/week" })
+
+            // A reconnect asks it once more, and keeps backing off when it is still missing.
+            events.flow.emit(ServerEvent.Connected)
+            advanceTimeBy(3_000)
+            assertEquals(5, asked())
+
+            // So does a turn ending in it.
+            events.flow.emit(ServerEvent.ExecutionEnded("old", SessionOutcome.Succeeded))
+            advanceTimeBy(3_000)
+            assertEquals(6, asked())
+
+            // A command there proves it is back: asked at once, then with every scan again.
+            chat.missing = emptySet()
+            chat.commands = listOf(RunningCommand("sh", "watch", "/p/old", 1, sessionId = "old"))
+            events.flow.emit(ServerEvent.ShellsChanged("/p/old"))
+            advanceTimeBy(1_500)
+            assertEquals(7, asked())
+            assertEquals(1, vm.state.value.work["old"]?.commands?.size)
+            advanceTimeBy(70_000)
+            assertTrue(asked() >= 8)
+        }
+    }
+
+    @Test
+    fun `a project that cannot be read keeps its counts through scans that skip it`() = runTest(main.testDispatcher) {
+        sessions.activeIds = emptySet()
+        chat.commands = listOf(
+            RunningCommand("a", "watch", "/p/today", 1, sessionId = "today"),
+            RunningCommand("b", "serve", "/p/week", 1, sessionId = "week"),
+        )
+        val vm = vm()
+        advanceUntilIdle()
+        shown(vm) {
+            advanceTimeBy(2_000)
+            assertEquals(setOf("today", "week"), vm.state.value.work.keys)
+
+            // Its project fails; another project changes and only that one is scanned.
+            chat.failing = setOf("/p/today")
+            events.flow.emit(ServerEvent.ShellsChanged("/p/today"))
+            advanceTimeBy(1_500)
+            chat.commands = listOf(RunningCommand("a", "watch", "/p/today", 1, sessionId = "today"))
+            events.flow.emit(ServerEvent.ShellsChanged("/p/week"))
+            advanceTimeBy(1_500)
+
+            assertEquals(1, vm.state.value.work["today"]?.commands?.size)
+            assertNull(vm.state.value.work["week"])
+        }
+    }
+
+    @Test
+    fun `a request event reads the requests of its session only`() = runTest(main.testDispatcher) {
+        sessions.activeIds = setOf("today", "week")
+        val vm = vm()
+        advanceUntilIdle()
+        shown(vm) {
+            advanceTimeBy(2_000)
+            chat.permissionReads.clear()
+            chat.pendingPermissions = mapOf("week" to listOf(PermissionRequest("p1", "week", "bash", listOf("rm"), null, false)))
+
+            events.flow.emit(ServerEvent.PermissionChanged("week"))
+            advanceTimeBy(1_000)
+
+            assertEquals(listOf("week"), chat.permissionReads)
+            assertEquals(SessionWaiting.Permission, vm.state.value.waiting["week"])
+            // What the other running session waited for is untouched.
+            chat.pendingForms = mapOf("today" to listOf(Form("f1", "today", "Which one?", emptyList())))
+            events.flow.emit(ServerEvent.FormsChanged("today"))
+            advanceTimeBy(1_000)
+            assertEquals(SessionWaiting.Permission, vm.state.value.waiting["week"])
+            assertEquals(SessionWaiting.Answer, vm.state.value.waiting["today"])
+        }
+    }
+
+    @Test
+    fun `a server change during a scan shows nothing of the previous server`() = runTest(main.testDispatcher) {
+        chat.commands = listOf(RunningCommand("sh", "watch", "/p/today", 1, sessionId = "today"))
+        val vm = vm()
+        advanceUntilIdle()
+        val gate = CompletableDeferred<Unit>()
+        chat.shellGate = gate
+        shown(vm) {
+            advanceTimeBy(500)
+            sessions.listResult = Result.success(listOf(session("other", now)))
+            servers.activate("s2")
+            runCurrent()
+            chat.commands = emptyList()
+            chat.shellGate = null
+            gate.complete(Unit)
+            advanceTimeBy(5_000)
+
+            assertEquals("s2", vm.state.value.serverId)
+            assertTrue(vm.state.value.work.isEmpty())
+        }
+    }
+
     private fun session(
         id: String,
         updated: Long,
@@ -2788,12 +3744,35 @@ private class FakeSessionRepository(initial: List<Session>) : SessionRepository 
         return storedLists[serverId to directory]
     }
     override suspend fun cachedProjects(serverId: String): List<Project>? = storedProjects[serverId]
-    override suspend fun active(): Result<Set<String>> = Result.success(setOf("today"))
 
-    /** Sessions the server still has but no longer lists. */
+    /** Lists kept after a change to single rows, by directory filter. */
+    val keptLists = mutableListOf<Pair<String?, List<Session>>>()
+    override suspend fun cacheList(serverId: String, directory: String?, sessions: List<Session>) {
+        keptLists += directory to sessions
+        storedLists[serverId to directory] = sessions
+    }
+
+    var activeIds = setOf("today")
+    var activeCalls = 0
+    override suspend fun active(): Result<Set<String>> {
+        activeCalls++
+        return Result.success(activeIds)
+    }
+
+    /** Sessions the server has besides the listed ones: no longer listed, subagents, new ones. */
     val byId = mutableMapOf<String, Session>()
-    override suspend fun get(sessionId: String): Result<Session> =
-        byId[sessionId]?.let { Result.success(it) } ?: Result.failure(OpenCodeError.NotFound(sessionId))
+    val getCalls = mutableListOf<String>()
+    var getFailures: Set<String> = emptySet()
+
+    /** When set, reads of one session wait for it. */
+    var getGate: CompletableDeferred<Unit>? = null
+    override suspend fun get(sessionId: String): Result<Session> {
+        getCalls += sessionId
+        getGate?.await()
+        if (sessionId in getFailures) return Result.failure(OpenCodeError.Unreachable("down"))
+        val session = byId[sessionId] ?: listResult.getOrNull()?.firstOrNull { it.id == sessionId }
+        return session?.let { Result.success(it) } ?: Result.failure(OpenCodeError.NotFound(sessionId))
+    }
     override suspend fun create(directory: String, agent: String?, model: ModelRef?): Result<Session> {
         created += directory
         createdModels += model
@@ -2852,11 +3831,21 @@ private class FakeChat : ChatRepository {
     }
     var commands: List<RunningCommand> = emptyList()
     var failing: Set<String> = emptySet()
+
+    /** Directories the server no longer has: their shell list answers "not found". */
+    var missing: Set<String> = emptySet()
     var shellReads = 0
+    val shellDirectories = mutableListOf<String>()
     var messageReads = 0
+
+    /** When set, shell lists wait for it. */
+    var shellGate: CompletableDeferred<Unit>? = null
     override suspend fun runningShells(directory: String): Result<List<RunningCommand>> {
         shellReads++
+        shellDirectories += directory
+        shellGate?.await()
         if (directory in failing) return Result.failure(OpenCodeError.Unreachable("offline"))
+        if (directory in missing) return Result.failure(OpenCodeError.NotFound(directory))
         return Result.success(commands.filter { it.directory == directory })
     }
     override suspend fun messages(sessionId: String, updatedAt: Long?, running: Boolean?): Result<List<Message>> {
@@ -2871,15 +3860,19 @@ private class FakeChat : ChatRepository {
     var pendingPermissions: Map<String, List<PermissionRequest>> = emptyMap()
     var pendingForms: Map<String, List<Form>> = emptyMap()
     var requestsFail = false
-    override suspend fun permissions(sessionId: String): Result<List<PermissionRequest>> =
-        if (requestsFail) Result.failure(OpenCodeError.Unreachable("offline")) else Result.success(pendingPermissions[sessionId].orEmpty())
+    val permissionReads = mutableListOf<String>()
+    override suspend fun permissions(sessionId: String): Result<List<PermissionRequest>> {
+        permissionReads += sessionId
+        return if (requestsFail) Result.failure(OpenCodeError.Unreachable("offline")) else Result.success(pendingPermissions[sessionId].orEmpty())
+    }
     override suspend fun forms(sessionId: String): Result<List<Form>> = Result.success(pendingForms[sessionId].orEmpty())
     override suspend fun replyPermission(sessionId: String, requestId: String, decision: PermissionDecision, message: String?) =
         Result.success(Unit)
 }
 
 private class FakeEventRepository : EventRepository {
-    override val connection: StateFlow<ConnectionState> = MutableStateFlow(ConnectionState.Connected)
+    val state = MutableStateFlow(ConnectionState.Connected)
+    override val connection: StateFlow<ConnectionState> = state
     val flow = MutableSharedFlow<ServerEvent>()
     override val events = flow
 }

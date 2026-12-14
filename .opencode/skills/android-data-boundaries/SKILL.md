@@ -37,6 +37,17 @@ transport-specific decision.
 - Session and project lists are also cached per saved server in Room (`ListCache`, domain
   JSON via `SessionListCodec`): shown first on start and server switch, refreshed after each
   load, cleared with drafts and transcripts when the server is removed.
+- The session list follows events instead of reloading (`SessionsViewModel`): a rename, archive or
+  move changes its row from the event (`ServerEvent.SessionChange`), a new root session or an ended
+  execution reads that one session, subagents are ignored, and each change is written back with
+  `SessionRepository.cacheList`. The whole list is read at start, on every return to the list
+  (also when the stream stayed connected), after a reconnect, on a server change, on refresh, on a
+  filter or search change, and when a single read fails. Events received while a list is being
+  read are applied again after its answer.
+- Running work under the rows is scanned per directory (`RunningWorkLoader.load(directories =)`):
+  where a `shell.*` event (`ServerEvent.ShellsChanged`) or an ended execution says, every 15 s
+  where something works, and every directory once a minute for what no event told. A directory
+  that answers 404 backs off (`MissingDirectories`).
 - Newest first: the cache holds the newest part of a transcript (at most 1000 entries) plus
   `olderCursor` (server cursor to the history before it; null when complete or trimmed).
   `messages` syncs the newest part; `olderMessages` loads one older page (200) and the chat

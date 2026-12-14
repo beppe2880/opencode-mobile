@@ -181,6 +181,25 @@ class SessionListCacheTest {
     }
 
     @Test
+    fun `a list changed by events replaces the stored one for its directory only`() = runBlocking {
+        val repository = RemoteSessionRepository(graph.clients, lists)
+        server.enqueue(MockResponse().setHeader("Content-Type", "application/json").setBody(fixture("session_list.json")))
+        val loaded = repository.list().getOrThrow()
+        server.enqueue(MockResponse().setHeader("Content-Type", "application/json").setBody(fixture("session_list.json")))
+        repository.list(directory = "/tmp/x").getOrThrow()
+        val requests = server.requestCount
+
+        val changed = listOf(loaded.first().copy(title = "Renamed by an event")) + loaded.drop(1)
+        repository.cacheList("s1", null, changed)
+
+        // A chat opened from the row shows the same title at once.
+        assertEquals("Renamed by an event", repository.cached(loaded.first().id)?.title)
+        assertEquals(changed, repository.cachedList("s1"))
+        assertEquals(loaded, repository.cachedList("s1", "/tmp/x"))
+        assertEquals(requests, server.requestCount)
+    }
+
+    @Test
     fun `a failed load keeps the stored list`() = runBlocking {
         val repository = RemoteSessionRepository(graph.clients, lists)
         server.enqueue(MockResponse().setHeader("Content-Type", "application/json").setBody(fixture("session_list.json")))

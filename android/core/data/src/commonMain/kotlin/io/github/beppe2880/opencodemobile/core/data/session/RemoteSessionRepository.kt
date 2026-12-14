@@ -144,6 +144,12 @@ internal class RemoteSessionRepository(
         return withContext(Dispatchers.Default) { SessionListCodec.decodeSessions(raw) }?.also { remember(serverId, it) }
     }
 
+    override suspend fun cacheList(serverId: String, directory: String?, sessions: List<Session>) {
+        remember(serverId, sessions)
+        val json = withContext(Dispatchers.Default) { SessionListCodec.encodeSessions(sessions) }
+        lists.write(serverId, ListCache.sessionsKey(directory), json)
+    }
+
     override suspend fun cachedProjects(serverId: String): List<Project>? {
         val raw = lists.read(serverId, ListCache.PROJECTS_KEY) ?: return null
         return withContext(Dispatchers.Default) { SessionListCodec.decodeProjects(raw) }
