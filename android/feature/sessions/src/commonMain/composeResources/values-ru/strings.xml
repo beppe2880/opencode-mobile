@@ -38,6 +38,8 @@
     <string name="sessions_filter_range_hint">Выберите начальную и конечную даты</string>
     <string name="sessions_filter_outcome">Результат</string>
     <string name="sessions_unread">Непрочитанные</string>
+    <string name="sessions_draft">Черновик</string>
+    <string name="sessions_draft_preview">Черновик: %1$s</string>
     <string name="sessions_unread_count">Непрочитанные · %1$d</string>
     <string name="sessions_mark_all_read">Отметить все как прочитанные</string>
     <string name="sessions_mark_all_read_count">Отметить %1$d как прочитанные</string>

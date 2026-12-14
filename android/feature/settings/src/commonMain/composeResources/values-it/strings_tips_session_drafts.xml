@@ -1,0 +1,7 @@
+<resources>
+    <string name="tips_n_session_drafts_title">Bozze nell'elenco delle sessioni</string>
+    <string name="tips_n_session_drafts_body">Un messaggio scritto in una chat e non inviato compare sotto quella sessione nell'elenco, così puoi ritrovarlo. Quando l'elenco è stretto, accanto a una chat, una matita accanto al titolo lo segnala.</string>
+    <string name="tips_n_session_drafts_demo">Un messaggio viene scritto e lasciato non inviato; l'elenco delle sessioni lo mostra come bozza sotto la chat.</string>
+    <string name="tips_n_session_drafts_text">Aggiungi anche un test per il feed vuoto</string>
+    <string name="tips_n_session_drafts_preview">Bozza: %1$s</string>
+</resources>

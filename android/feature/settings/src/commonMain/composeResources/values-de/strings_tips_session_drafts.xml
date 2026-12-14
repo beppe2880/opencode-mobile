@@ -1,0 +1,7 @@
+<resources>
+    <string name="tips_n_session_drafts_title">Entwürfe in der Sitzungsliste</string>
+    <string name="tips_n_session_drafts_body">Eine Nachricht, die du in einem Chat geschrieben und nicht gesendet hast, wird in der Liste unter dieser Sitzung angezeigt, damit du sie wiederfindest. Ist die Liste schmal, neben einem Chat, markiert ein Stift neben dem Titel sie.</string>
+    <string name="tips_n_session_drafts_demo">Eine Nachricht wird geschrieben und nicht gesendet; die Sitzungsliste zeigt sie unter dem Chat als Entwurf an.</string>
+    <string name="tips_n_session_drafts_text">Füge auch einen Test für den leeren Feed hinzu</string>
+    <string name="tips_n_session_drafts_preview">Entwurf: %1$s</string>
+</resources>

@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.emptyFlow
 
 /**
  * Contracts between presentation and data. Implementations live in `:core:data`;
@@ -194,10 +195,16 @@ interface SessionRepository {
 
 /** Unsent composer text per session, kept on the device so it survives switching chats. */
 interface DraftRepository {
+    /** Emits after each [save] that changed a draft; the session list reads [drafts] again. */
+    val changes: Flow<Unit> get() = emptyFlow()
+
     fun load(sessionId: String): String
 
     /** Blank [text] removes the draft. */
     fun save(sessionId: String, text: String)
+
+    /** The drafts of the active server, by session ID. */
+    fun drafts(): Map<String, String> = emptyMap()
 }
 
 /**

@@ -1,0 +1,7 @@
+<resources>
+    <string name="tips_n_session_drafts_title">会话列表中的草稿</string>
+    <string name="tips_n_session_drafts_body">你在聊天中输入但未发送的消息会显示在列表中该会话的下方，方便你再次找到。列表较窄时，与聊天并排显示，标题旁的铅笔图标会标记草稿。</string>
+    <string name="tips_n_session_drafts_demo">输入一条消息但未发送；会话列表会在聊天下方将其显示为草稿。</string>
+    <string name="tips_n_session_drafts_text">也为空内容流添加一个测试</string>
+    <string name="tips_n_session_drafts_preview">草稿：%1$s</string>
+</resources>

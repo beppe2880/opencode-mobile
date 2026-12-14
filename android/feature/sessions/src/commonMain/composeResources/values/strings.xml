@@ -38,6 +38,10 @@
     <string name="sessions_filter_range_hint">Pick a start and end date</string>
     <string name="sessions_filter_outcome">Outcome</string>
     <string name="sessions_unread">Unread</string>
+    <!-- A session with a message typed in its chat and not sent: read by screen readers on the row. -->
+    <string name="sessions_draft">Draft</string>
+    <!-- Line under the session in the list. %1$s is the start of the unsent message. -->
+    <string name="sessions_draft_preview">Draft: %1$s</string>
     <string name="sessions_unread_count">Unread · %1$d</string>
     <string name="sessions_mark_all_read">Mark all as read</string>
     <string name="sessions_mark_all_read_count">Mark %1$d as read</string>

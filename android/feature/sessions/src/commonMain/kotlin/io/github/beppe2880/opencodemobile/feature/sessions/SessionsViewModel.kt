@@ -4,6 +4,7 @@ import androidx.lifecycle.viewModelScope
 import io.github.beppe2880.opencodemobile.core.domain.CatalogRepository
 import io.github.beppe2880.opencodemobile.core.domain.ChatRepository
 import io.github.beppe2880.opencodemobile.core.domain.ConnectionState
+import io.github.beppe2880.opencodemobile.core.domain.DraftRepository
 import io.github.beppe2880.opencodemobile.core.domain.EventRepository
 import io.github.beppe2880.opencodemobile.core.domain.FolderPreferences
 import io.github.beppe2880.opencodemobile.core.domain.MutedSessionRepository
@@ -74,6 +75,8 @@ class SessionsViewModel(
     private val pins: PinnedSessionRepository,
     private val mutes: MutedSessionRepository,
     private val unreadStore: UnreadSessionRepository,
+    /** Unsent messages: the rows of their sessions show them. */
+    private val drafts: DraftRepository? = null,
     private val clock: () -> Long = { Clock.System.now().toEpochMilliseconds() },
     private val zone: TimeZone = TimeZone.currentSystemDefault(),
 ) : BaseViewModel<SessionsState, SessionsEvent, SessionsEffect>(SessionsState()) {
@@ -146,7 +149,10 @@ class SessionsViewModel(
         viewModelScope.launch { events.events.collect(::onServerEvent) }
         viewModelScope.launch { shares.pending.collect(::onShare) }
         viewModelScope.launch { pins.changes.collect { showPins() } }
-        updateState { it.copy(manualUnread = unreadStore.unread()) }
+        updateState { it.copy(manualUnread = unreadStore.unread(), drafts = drafts?.drafts().orEmpty()) }
+        drafts?.let { store ->
+            viewModelScope.launch { store.changes.collect { updateState { it.copy(drafts = store.drafts()) } } }
+        }
         viewModelScope.launch {
             unreadStore.changes.collect {
                 val marks = unreadStore.unread()
@@ -367,6 +373,7 @@ class SessionsViewModel(
                 sharing = null,
                 selection = emptySet(),
                 manualUnread = unreadStore.unread(),
+                drafts = drafts?.drafts().orEmpty(),
                 bulkDeleteCount = null,
                 deleteFailures = emptyList(),
                 renaming = null,
