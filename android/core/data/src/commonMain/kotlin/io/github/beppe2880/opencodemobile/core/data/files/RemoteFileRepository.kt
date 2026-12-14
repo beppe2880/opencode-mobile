@@ -20,7 +20,7 @@ internal class RemoteFileRepository(private val clients: OpenCodeClients) : File
             clients.active().files.fsList(locationDirectory = directory, path = folder.ifEmpty { "." })
         }
         val location = response.location?.directory
-        if (location == null || ServerPaths.normalize(location) != ServerPaths.normalize(directory)) {
+        if (location == null || !sameWorkspaceDirectory(location, directory)) {
             throw OpenCodeError.NotFound("The session directory is unavailable")
         }
         workspaceChildren(folder, response.data, ServerPaths.isWindows(directory))
@@ -99,6 +99,15 @@ private fun String.endOfDigits(start: Int): Int {
     var end = start
     while (end < length && this[end] in '0'..'9') end++
     return end
+}
+
+internal fun sameWorkspaceDirectory(location: String, directory: String): Boolean {
+    val actual = ServerPaths.normalize(location)
+    val expected = ServerPaths.normalize(directory)
+    // Drive letters are case-insensitive, but individual Windows folders can be case-sensitive.
+    if (actual == expected) return true
+    if (expected.getOrNull(1) != ':' || !ServerPaths.isAbsolute(expected)) return false
+    return actual.regionMatches(0, expected, 0, 1, ignoreCase = true) && actual.drop(1) == expected.drop(1)
 }
 
 internal fun workspacePath(path: String, windows: Boolean, isDirectory: Boolean = false): String? {

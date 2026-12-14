@@ -4,6 +4,7 @@ import io.github.beppe2880.opencodemobile.api.apis.FilesystemApi
 import io.github.beppe2880.opencodemobile.api.models.FileSystemEntry
 import io.github.beppe2880.opencodemobile.core.data.ConcurrentMap
 import io.github.beppe2880.opencodemobile.core.data.OpenCodeClients
+import io.github.beppe2880.opencodemobile.core.data.files.sameWorkspaceDirectory
 import io.github.beppe2880.opencodemobile.core.data.files.workspacePath
 import io.github.beppe2880.opencodemobile.core.data.nowMillis
 import io.github.beppe2880.opencodemobile.core.data.resultOf
@@ -85,7 +86,7 @@ internal class RemoteCatalogRepository(
         val response = awaitBody {
             api.fsFind(query = query, locationDirectory = directory, type = FilesystemApi.TypeFsFind.FILE, limit = limit.toString())
         }
-        if (ServerPaths.normalize(response.location.directory) != ServerPaths.normalize(directory)) {
+        if (!sameWorkspaceDirectory(response.location.directory, directory)) {
             throw OpenCodeError.NotFound("The session directory is unavailable")
         }
         val windows = ServerPaths.isWindows(directory)

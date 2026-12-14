@@ -1963,6 +1963,7 @@ class ChatViewModelTest {
 
         vm.onEvent(ChatEvent.DraftChanged("look at @comp"))
         advanceUntilIdle()
+        assertEquals(Triple("/repo", "comp", 20), catalog.lastFileSearch)
         assertEquals(listOf(Suggestion.File("src/Composer.kt")), vm.state.value.suggestions)
 
         vm.onEvent(ChatEvent.PickSuggestion(Suggestion.File("src/Composer.kt")))
@@ -5083,8 +5084,11 @@ private class FakeCatalog(private val model: ModelRef) : CatalogRepository {
     var configured: Result<ModelRef?> = Result.success(null)
     override suspend fun configuredModel(directory: String?): Result<ModelRef?> = configured
     override suspend fun commands(directory: String?) = Result.success(listOf(Command("review", "Review changes")))
-    override suspend fun findFiles(directory: String, query: String, limit: Int) =
-        Result.success(listOf("src/Composer.kt", "src/Chat.kt").filter { query.lowercase() in it.lowercase() })
+    var lastFileSearch: Triple<String, String, Int>? = null
+    override suspend fun findFiles(directory: String, query: String, limit: Int): Result<List<String>> {
+        lastFileSearch = Triple(directory, query, limit)
+        return Result.success(listOf("src/Composer.kt", "src/Chat.kt").filter { query.lowercase() in it.lowercase() })
+    }
 }
 
 private class FakeEvents : EventRepository {

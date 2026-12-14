@@ -329,6 +329,33 @@ class RemoteRepositoriesTest {
     }
 
     @Test
+    fun `mention search accepts equivalent server directories and returns relative paths`() = runBlocking {
+        val catalog = RemoteCatalogRepository(graph.clients)
+        for ((requested, returned) in listOf("/repo/" to "/repo", "C:\\Repo\\" to "C:/Repo", "c:/Repo" to "C:/Repo")) {
+            server.enqueue(json("""{"location":{"directory":"$returned"},"data":[{"path":"./src/File.kt","type":"file"}]}"""))
+            assertEquals(listOf("src/File.kt"), catalog.findFiles(requested, "File").getOrThrow())
+        }
+    }
+
+    @Test
+    fun `file search rejects results from another worktree even when only a folder differs in case`() = runBlocking {
+        val catalog = RemoteCatalogRepository(graph.clients)
+        for ((requested, returned) in listOf("/repo" to "/Repo", "C:/Repo" to "D:/Repo", "C:/Repo" to "C:/repo")) {
+            server.enqueue(json("""{"location":{"directory":"$returned"},"data":[{"path":"File.kt","type":"file"}]}"""))
+            assertTrue(catalog.findFiles(requested, "File").exceptionOrNull() is OpenCodeError.NotFound)
+        }
+    }
+
+    @Test
+    fun `mention search drops absolute and escaping paths but keeps valid files in server order`() = runBlocking {
+        val catalog = RemoteCatalogRepository(graph.clients)
+        val files = listOf("/File.kt", "D:/File.kt", "../File.kt", "src/../File.kt", "src\\\\File.kt", "./src/File.kt", "File.kt")
+            .joinToString(",") { """{"path":"$it","type":"file"}""" }
+        server.enqueue(json("""{"location":{"directory":"C:/Repo"},"data":[$files]}"""))
+        assertEquals(listOf("src/File.kt", "File.kt"), catalog.findFiles("C:/Repo", "File").getOrThrow())
+    }
+
+    @Test
     fun `file search sends the requested limit and bounds oversized responses after deduplication`() = runBlocking {
         val catalog = RemoteCatalogRepository(graph.clients)
         val files = (1..60).joinToString(",") { """{"path":"src/File$it.kt","type":"file"}""" }
