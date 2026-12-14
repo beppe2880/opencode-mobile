@@ -1,0 +1,7 @@
+<resources>
+    <string name="tips_n_session_drafts_title">Borradores en la lista de sesiones</string>
+    <string name="tips_n_session_drafts_body">Un mensaje que escribiste en un chat y no enviaste aparece debajo de esa sesión en la lista, para que puedas volver a encontrarlo. Cuando la lista es estrecha, junto a un chat, un lápiz al lado del título lo marca.</string>
+    <string name="tips_n_session_drafts_demo">Se escribe un mensaje y se deja sin enviar; la lista de sesiones lo muestra como borrador debajo del chat.</string>
+    <string name="tips_n_session_drafts_text">Añade también una prueba para el feed vacío</string>
+    <string name="tips_n_session_drafts_preview">Borrador: %1$s</string>
+</resources>

@@ -38,6 +38,8 @@
     <string name="sessions_filter_range_hint">Choisissez une date de début et de fin</string>
     <string name="sessions_filter_outcome">Résultat</string>
     <string name="sessions_unread">Non lues</string>
+    <string name="sessions_draft">Brouillon</string>
+    <string name="sessions_draft_preview">Brouillon : %1$s</string>
     <string name="sessions_unread_count">Non lues · %1$d</string>
     <string name="sessions_mark_all_read">Tout marquer comme lu</string>
     <string name="sessions_mark_all_read_count">Marquer %1$d comme lues</string>

@@ -88,6 +88,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -672,10 +673,14 @@ internal class FakeCatalog : CatalogRepository {
 
 internal class FakeDrafts : DraftRepository {
     private val drafts = mutableMapOf<String, String>()
+    private val _changes = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+    override val changes: Flow<Unit> = _changes
     override fun load(sessionId: String): String = drafts[sessionId].orEmpty()
     override fun save(sessionId: String, text: String) {
         if (text.isBlank()) drafts -= sessionId else drafts[sessionId] = text
+        _changes.tryEmit(Unit)
     }
+    override fun drafts(): Map<String, String> = drafts.toMap()
 }
 
 internal class FakeRecentModels : RecentModelRepository {

@@ -145,6 +145,8 @@ data class SessionsState(
     val selection: Set<String> = emptySet(),
     /** Sessions marked unread by hand on this device, on top of the server's unread state. */
     val manualUnread: Set<String> = emptySet(),
+    /** Unsent messages of the active server, by session ID. */
+    val drafts: Map<String, String> = emptyMap(),
     /** How many sessions the bulk delete confirmation covers; null when it is closed. */
     val bulkDeleteCount: Int? = null,
     /** Sessions a bulk delete could not remove; shown in a dialog until dismissed. */

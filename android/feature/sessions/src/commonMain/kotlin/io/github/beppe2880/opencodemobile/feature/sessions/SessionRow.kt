@@ -19,6 +19,7 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.outlined.Circle
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.NotificationsOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -39,7 +40,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import io.github.beppe2880.opencodemobile.core.domain.RunningWork
 import io.github.beppe2880.opencodemobile.core.domain.Session
@@ -53,6 +58,8 @@ import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.Res
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_delete
+import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_draft
+import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_draft_preview
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_failed
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_interrupted
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_muted
@@ -101,6 +108,8 @@ internal fun SessionRow(
     showUnread: Boolean = true,
     /** Marked unread by hand on this device, on top of the server's unread state. */
     markedUnread: Boolean = false,
+    /** The unsent message typed in the chat: a "Draft:" line, or a pencil by the title when [compact]. */
+    draft: String? = null,
 ) {
     val c = OcTheme.colors
     val currentOnDelete by rememberUpdatedState(onSwipeDelete)
@@ -120,6 +129,8 @@ internal fun SessionRow(
         workLabel.ifEmpty { agentRunning.takeIf { waiting == null } },
     ).joinToString(" · ")
     val unreadLabel = stringResource(Res.string.sessions_unread)
+    val draftLabel = stringResource(Res.string.sessions_draft)
+    val draftLine = draft?.let { draftPreview(it) }?.takeIf { it.isNotEmpty() }
     val showsWork = workLabel.isNotEmpty()
     // A running session shows its activity dot instead, like the desktop app.
     val unread = showUnread && (session.isUnread || markedUnread) && !running
@@ -156,6 +167,7 @@ internal fun SessionRow(
                     val states = buildList {
                         if (running || showsWork) add(runningLabel)
                         if (unread) add(unreadLabel)
+                        if (draftLine != null) add(draftLabel)
                     }
                     if (states.isNotEmpty()) stateDescription = states.joinToString(", ")
                     customActions = if (selectionMode) {
@@ -202,6 +214,17 @@ internal fun SessionRow(
                                 .testTag("session_row_pin_${session.id}"),
                         )
                     }
+                    if (draftLine != null && compact) {
+                        val titleStyle = MaterialTheme.typography.bodyMedium
+                        Icon(
+                            Icons.Outlined.Edit,
+                            contentDescription = null,
+                            tint = c.warning.fg,
+                            modifier = Modifier
+                                .size(with(LocalDensity.current) { titleStyle.fontSize.toDp() })
+                                .testTag("session_row_draft_icon_${session.id}"),
+                        )
+                    }
                     Text(
                         text = session.displayTitle(),
                         style = MaterialTheme.typography.bodyMedium,
@@ -224,6 +247,7 @@ internal fun SessionRow(
                         OcBadge(waitingLabel, c.warning, Modifier.testTag("session_waiting_${session.id}"))
                     }
                 }
+                if (draftLine != null && !compact) DraftLine(draftLine, Modifier.testTag("session_row_draft_${session.id}"))
                 if (showsWork) {
                     Text(
                         workLabel,
@@ -263,6 +287,32 @@ internal fun SessionRow(
         }
     }
 }
+
+/** Stands in for the text in sessions_draft_preview, so the "Draft:" part can be styled. */
+private const val DRAFT_SLOT = "\u0000"
+
+/** "Draft: " in bold, then the start of the unsent message, all in the warning color: apart from the blue of running work. */
+@Composable
+private fun DraftLine(text: String, modifier: Modifier = Modifier) {
+    val c = OcTheme.colors
+    val (before, after) = stringResource(Res.string.sessions_draft_preview, DRAFT_SLOT).split(DRAFT_SLOT, limit = 2)
+        .let { it.first() to it.getOrElse(1) { "" } }
+    Text(
+        text = buildAnnotatedString {
+            withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { append(before) }
+            append(text)
+            withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { append(after) }
+        },
+        style = MaterialTheme.typography.bodySmall,
+        color = c.warning.fg,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = modifier,
+    )
+}
+
+/** The draft on one line: line breaks and runs of spaces become single spaces. */
+internal fun draftPreview(draft: String): String = draft.trim().split(Regex("\\s+")).joinToString(" ")
 
 private val MarkerSize = 10.dp
 

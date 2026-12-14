@@ -7,6 +7,7 @@ import io.github.beppe2880.opencodemobile.core.domain.CatalogRepository
 import io.github.beppe2880.opencodemobile.core.domain.ChatRepository
 import io.github.beppe2880.opencodemobile.core.domain.ConnectionState
 import io.github.beppe2880.opencodemobile.core.domain.CredentialKind
+import io.github.beppe2880.opencodemobile.core.domain.DraftRepository
 import io.github.beppe2880.opencodemobile.core.domain.EventRepository
 import io.github.beppe2880.opencodemobile.core.domain.FolderListing
 import io.github.beppe2880.opencodemobile.core.domain.FolderPreferences
@@ -47,6 +48,7 @@ import io.github.beppe2880.opencodemobile.core.ui.text.toUiText
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -102,6 +104,27 @@ class SessionsViewModelTest {
             repository, catalog, events, servers, chat, settings, recents, shares, folders, pins,
             mutes = mutes, unreadStore = unread, clock = { now }, zone = zone,
         )
+
+    @Test
+    fun `drafts follow what the chats save and the active server`() = runTest(main.testDispatcher) {
+        val drafts = ServerDrafts { servers.activeServer.value?.id }
+        drafts.save("a", "Half a thought")
+        val vm = SessionsViewModel(
+            sessions, catalog, events, servers, chat, settings, recents, shares, folders, pins,
+            mutes = mutes, unreadStore = unread, drafts = drafts, clock = { now }, zone = zone,
+        )
+        advanceUntilIdle()
+        assertEquals(mapOf("a" to "Half a thought"), vm.state.value.drafts)
+
+        drafts.save("b", "Another")
+        drafts.save("a", " ")
+        advanceUntilIdle()
+        assertEquals(mapOf("b" to "Another"), vm.state.value.drafts)
+
+        servers.activate("s2")
+        advanceUntilIdle()
+        assertEquals(emptyMap<String, String>(), vm.state.value.drafts)
+    }
 
     @Test
     fun `server switching follows saved order and wraps in both directions`() = runTest(main.testDispatcher) {
@@ -2869,4 +2892,18 @@ private class FakeServers : ServerRepository {
         servers.value = servers.value.filterNot { it.id == serverId }
         if (activeServer.value?.id == serverId) activeServer.value = servers.value.firstOrNull()
     }
+}
+
+/** Drafts kept per server, like the app's store; [active] names the server the calls are about. */
+private class ServerDrafts(private val active: () -> String?) : DraftRepository {
+    private val byServer = mutableMapOf<String, MutableMap<String, String>>()
+    private val _changes = MutableSharedFlow<Unit>(extraBufferCapacity = 8)
+    override val changes: Flow<Unit> = _changes
+    private fun current() = byServer.getOrPut(active() ?: "") { mutableMapOf() }
+    override fun load(sessionId: String): String = current()[sessionId].orEmpty()
+    override fun save(sessionId: String, text: String) {
+        if (text.isBlank()) current() -= sessionId else current()[sessionId] = text
+        _changes.tryEmit(Unit)
+    }
+    override fun drafts(): Map<String, String> = current().toMap()
 }
