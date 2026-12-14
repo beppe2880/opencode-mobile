@@ -219,7 +219,7 @@ internal fun SessionRow(
                         Icon(
                             Icons.Outlined.Edit,
                             contentDescription = null,
-                            tint = c.textAccent,
+                            tint = c.warning.fg,
                             modifier = Modifier
                                 .size(with(LocalDensity.current) { titleStyle.fontSize.toDp() })
                                 .testTag("session_row_draft_icon_${session.id}"),
@@ -287,7 +287,7 @@ internal fun SessionRow(
 /** Stands in for the text in sessions_draft_preview, so the "Draft:" part can be styled. */
 private const val DRAFT_SLOT = "\u0000"
 
-/** "Draft: " in the accent color, then the start of the unsent message. */
+/** "Draft: " in the warning color, apart from the blue of running work, then the start of the unsent message. */
 @Composable
 private fun DraftLine(text: String, modifier: Modifier = Modifier) {
     val c = OcTheme.colors
@@ -295,9 +295,9 @@ private fun DraftLine(text: String, modifier: Modifier = Modifier) {
         .let { it.first() to it.getOrElse(1) { "" } }
     Text(
         text = buildAnnotatedString {
-            withStyle(SpanStyle(color = c.textAccent, fontWeight = FontWeight.Medium)) { append(before) }
+            withStyle(SpanStyle(color = c.warning.fg, fontWeight = FontWeight.SemiBold)) { append(before) }
             append(text)
-            withStyle(SpanStyle(color = c.textAccent, fontWeight = FontWeight.Medium)) { append(after) }
+            withStyle(SpanStyle(color = c.warning.fg, fontWeight = FontWeight.SemiBold)) { append(after) }
         },
         style = MaterialTheme.typography.bodySmall,
         color = c.textMuted,

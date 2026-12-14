@@ -74,9 +74,9 @@ internal fun SessionDraftsDemo(active: Boolean) {
             AnimatedVisibility(inList, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
                 Text(
                     buildAnnotatedString {
-                        withStyle(SpanStyle(color = c.textAccent, fontWeight = FontWeight.Medium)) { append(before) }
+                        withStyle(SpanStyle(color = c.warning.fg, fontWeight = FontWeight.SemiBold)) { append(before) }
                         append(text)
-                        withStyle(SpanStyle(color = c.textAccent, fontWeight = FontWeight.Medium)) { append(after) }
+                        withStyle(SpanStyle(color = c.warning.fg, fontWeight = FontWeight.SemiBold)) { append(after) }
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = c.textMuted,
