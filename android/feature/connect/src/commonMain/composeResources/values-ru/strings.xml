@@ -3,6 +3,8 @@
     <string name="connect_title">Подключиться к OpenCode</string>
     <string name="connect_subtitle">Подключите телефон к серверу OpenCode на компьютере, чтобы следить за сессиями программирования и управлять ими.</string>
     <string name="connect_add_title">Добавить сервер</string>
+    <string name="connect_sign_in_again_title">Войти снова</string>
+    <string name="connect_sign_in_again_subtitle">Срок входа в %1$s истёк. Отсканируйте новый QR-код или введите новый код сопряжения либо пароль. Сервер сохраняет своё имя и сессии.</string>
     <string name="connect_scan">Сканировать QR-код</string>
     <string name="connect_paste">Вставить ссылку</string>
     <string name="connect_manual">Или подключитесь вручную</string>

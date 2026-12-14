@@ -3,6 +3,8 @@
     <string name="connect_title">OpenCode に接続</string>
     <string name="connect_subtitle">このスマートフォンをパソコン上の OpenCode サーバーとペアリングして、コーディングセッションの確認や操作を行えます。</string>
     <string name="connect_add_title">サーバーを追加</string>
+    <string name="connect_sign_in_again_title">再度サインイン</string>
+    <string name="connect_sign_in_again_subtitle">%1$s へのサインインの期限が切れました。新しいペアリングコードをスキャンするか、新しいコードまたはパスワードを入力してください。サーバーの名前とセッションはそのまま残ります。</string>
     <string name="connect_scan">QR コードをスキャン</string>
     <string name="connect_paste">リンクを貼り付け</string>
     <string name="connect_manual">または手動で接続</string>

@@ -3,6 +3,8 @@
     <string name="connect_title">连接 OpenCode</string>
     <string name="connect_subtitle">将此手机与电脑上运行的 OpenCode 服务器配对，即可跟进和管理编程会话。</string>
     <string name="connect_add_title">添加服务器</string>
+    <string name="connect_sign_in_again_title">重新登录</string>
+    <string name="connect_sign_in_again_subtitle">与 %1$s 的登录已过期。请扫描新的配对码，或输入新的配对码或密码。服务器将保留其名称和会话。</string>
     <string name="connect_scan">扫描二维码</string>
     <string name="connect_paste">粘贴链接</string>
     <string name="connect_manual">或手动连接</string>

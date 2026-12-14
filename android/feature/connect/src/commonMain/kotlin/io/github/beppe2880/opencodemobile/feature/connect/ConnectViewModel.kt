@@ -2,6 +2,7 @@ package io.github.beppe2880.opencodemobile.feature.connect
 
 import androidx.lifecycle.viewModelScope
 import io.github.beppe2880.opencodemobile.core.domain.ConnectTarget
+import io.github.beppe2880.opencodemobile.core.domain.CredentialKind
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
 import io.github.beppe2880.opencodemobile.core.domain.ServerDiscovery
 import io.github.beppe2880.opencodemobile.core.domain.ServerRepository
@@ -21,6 +22,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -88,6 +90,34 @@ class ConnectViewModel(
             }
             is ConnectEvent.UseDiscovered -> useDiscovered(event.baseUrl)
             ConnectEvent.Rediscover -> discover()
+            is ConnectEvent.SignInAgain -> signInAgain(event.serverId)
+        }
+    }
+
+    private fun signInAgain(serverId: String) {
+        // Asked again when the screen is recreated: keep what was typed.
+        if (currentState.signingInTo?.id == serverId) return
+        viewModelScope.launch {
+            servers.loaded.first { it }
+            val profile = servers.servers.value.firstOrNull { it.id == serverId } ?: return@launch
+            // Signing in updates this profile (same address): it keeps its name, drafts and sessions.
+            discoveryJob?.cancel()
+            probeJob?.cancel()
+            updateState {
+                it.copy(
+                    url = profile.baseUrl,
+                    method = if (profile.credential == CredentialKind.Password) AuthMethod.Password else AuthMethod.PairingCode,
+                    secret = "",
+                    urlError = null,
+                    secretError = null,
+                    submitError = null,
+                    probe = null,
+                    discovering = false,
+                    discovered = emptyList(),
+                    signingInTo = profile,
+                )
+            }
+            sendEffect(ConnectEffect.FocusSecret)
         }
     }
 

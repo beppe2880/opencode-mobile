@@ -3,6 +3,8 @@
     <string name="connect_title">Mit OpenCode verbinden</string>
     <string name="connect_subtitle">Kopple dieses Telefon mit einem OpenCode-Server auf deinem Computer, um deine Programmiersitzungen zu verfolgen und zu steuern.</string>
     <string name="connect_add_title">Server hinzufügen</string>
+    <string name="connect_sign_in_again_title">Erneut anmelden</string>
+    <string name="connect_sign_in_again_subtitle">Die Anmeldung bei %1$s ist abgelaufen. Scanne einen neuen Kopplungscode oder gib einen neuen Code bzw. das Passwort ein. Der Server behält seinen Namen und seine Sitzungen.</string>
     <string name="connect_scan">QR-Code scannen</string>
     <string name="connect_paste">Link einfügen</string>
     <string name="connect_manual">Oder manuell verbinden</string>

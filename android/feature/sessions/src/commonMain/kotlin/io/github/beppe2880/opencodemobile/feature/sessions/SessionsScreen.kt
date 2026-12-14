@@ -136,6 +136,7 @@ import io.github.beppe2880.opencodemobile.core.ui.components.OcInfoDialog
 import io.github.beppe2880.opencodemobile.core.ui.components.OcProjectChip
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSearchField
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSectionHeader
+import io.github.beppe2880.opencodemobile.core.ui.components.OcSignInExpired
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSkeleton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcTextInputDialog
 import io.github.beppe2880.opencodemobile.core.ui.components.OcTopBar
@@ -270,6 +271,8 @@ fun SessionsScreen(
      */
     inDrawer: Boolean = false,
     onOpenServers: (() -> Unit)? = null,
+    /** Signs in to the active server again after it rejected the saved credentials; null where there is no way to. */
+    onSignInAgain: (() -> Unit)? = null,
 ) {
     val c = OcTheme.colors
     val focusManager = LocalFocusManager.current
@@ -352,6 +355,13 @@ fun SessionsScreen(
                             .onFocusChanged { searchFocused = it.isFocused },
                         enabled = !state.selectionMode,
                         keyboardActions = KeyboardActions(onSearch = { dismissSearchInput() }),
+                    )
+                }
+                // Above the list, so it never scrolls away: the only way out of a rejected sign-in.
+                if (!demo && !state.selectionMode && state.connection == ConnectionState.Unauthorized && onSignInAgain != null) {
+                    OcSignInExpired(
+                        onSignInAgain = onSignInAgain,
+                        modifier = Modifier.padding(horizontal = OcSpacing.gutter, vertical = OcSpacing.xs),
                     )
                 }
             }

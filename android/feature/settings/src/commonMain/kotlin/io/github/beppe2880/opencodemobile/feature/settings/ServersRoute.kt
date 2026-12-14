@@ -10,13 +10,14 @@ import org.koin.compose.viewmodel.koinViewModel
 
 /** The existing server management page, opened directly from Sessions. */
 @Composable
-fun ServersRoute(demo: Boolean, onBack: () -> Unit, onAddServer: () -> Unit) {
+fun ServersRoute(demo: Boolean, onBack: () -> Unit, onAddServer: () -> Unit, onSignInAgain: (serverId: String) -> Unit = {}) {
     val viewModel: SettingsViewModel = koinViewModel()
     val state by viewModel.state.collectAsStateWithLifecycle()
     CollectEffect(viewModel.effect) { effect ->
         when (effect) {
             SettingsEffect.NavigateBack -> onBack()
             SettingsEffect.OpenConnect -> onAddServer()
+            is SettingsEffect.SignInAgain -> onSignInAgain(effect.serverId)
             else -> Unit
         }
     }

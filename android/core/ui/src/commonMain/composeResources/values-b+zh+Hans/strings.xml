@@ -5,6 +5,9 @@
     <string name="oc_clear">清除</string>
     <string name="oc_close">关闭</string>
     <string name="oc_back">返回</string>
+    <string name="oc_sign_in_expired_title">登录已过期</string>
+    <string name="oc_sign_in_expired_message">服务器不再接受已保存的配对码或密码。重新登录之前，实时更新已暂停。</string>
+    <string name="oc_sign_in_again">重新登录</string>
     <string name="oc_copy">复制</string>
     <string name="oc_copied">已复制到剪贴板</string>
     <string name="oc_show_password">显示密码</string>

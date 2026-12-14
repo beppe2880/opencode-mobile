@@ -3,6 +3,10 @@
     <string name="connect_title">Connect to OpenCode</string>
     <string name="connect_subtitle">Pair this phone with an OpenCode server running on your computer to follow and drive your coding sessions.</string>
     <string name="connect_add_title">Add server</string>
+    <!-- Title of the connect screen opened from "Sign in again" after a saved server rejected the stored pairing token or password. -->
+    <string name="connect_sign_in_again_title">Sign in again</string>
+    <!-- %1$s is the saved server name. The address below is already filled in. -->
+    <string name="connect_sign_in_again_subtitle">The sign-in to %1$s has expired. Scan a new pairing code, or enter a new code or the password. The server keeps its name and sessions.</string>
     <string name="connect_scan">Scan QR code</string>
     <string name="connect_paste">Paste link</string>
     <string name="connect_manual">Or connect manually</string>

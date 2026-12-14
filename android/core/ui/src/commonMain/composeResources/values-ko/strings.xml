@@ -5,6 +5,9 @@
     <string name="oc_clear">지우기</string>
     <string name="oc_close">닫기</string>
     <string name="oc_back">뒤로</string>
+    <string name="oc_sign_in_expired_title">로그인 만료</string>
+    <string name="oc_sign_in_expired_message">서버가 저장된 페어링 정보 또는 비밀번호를 더 이상 허용하지 않습니다. 다시 로그인할 때까지 실시간 업데이트가 일시 중지됩니다.</string>
+    <string name="oc_sign_in_again">다시 로그인</string>
     <string name="oc_copy">복사</string>
     <string name="oc_copied">클립보드에 복사됨</string>
     <string name="oc_show_password">비밀번호 표시</string>

@@ -3,6 +3,8 @@
     <string name="connect_title">Conectar ao OpenCode</string>
     <string name="connect_subtitle">Pareie este celular com um servidor OpenCode no seu computador para acompanhar e controlar suas sessões de programação.</string>
     <string name="connect_add_title">Adicionar servidor</string>
+    <string name="connect_sign_in_again_title">Entrar novamente</string>
+    <string name="connect_sign_in_again_subtitle">O acesso a %1$s expirou. Leia um novo código QR ou digite um novo código de pareamento ou a senha. O servidor mantém o nome e as sessões.</string>
     <string name="connect_scan">Ler código QR</string>
     <string name="connect_paste">Colar link</string>
     <string name="connect_manual">Ou conectar manualmente</string>

@@ -5,6 +5,9 @@
     <string name="oc_clear">クリア</string>
     <string name="oc_close">閉じる</string>
     <string name="oc_back">戻る</string>
+    <string name="oc_sign_in_expired_title">サインインの期限切れ</string>
+    <string name="oc_sign_in_expired_message">サーバーは保存されたペアリングまたはパスワードを受け付けなくなりました。再度サインインするまでライブ更新は一時停止されます。</string>
+    <string name="oc_sign_in_again">再度サインイン</string>
     <string name="oc_copy">コピー</string>
     <string name="oc_copied">クリップボードにコピーしました</string>
     <string name="oc_show_password">パスワードを表示</string>
