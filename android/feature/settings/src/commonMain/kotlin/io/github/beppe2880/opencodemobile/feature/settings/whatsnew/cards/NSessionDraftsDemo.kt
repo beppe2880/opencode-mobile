@@ -74,12 +74,12 @@ internal fun SessionDraftsDemo(active: Boolean) {
             AnimatedVisibility(inList, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
                 Text(
                     buildAnnotatedString {
-                        withStyle(SpanStyle(color = c.warning.fg, fontWeight = FontWeight.SemiBold)) { append(before) }
+                        withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { append(before) }
                         append(text)
-                        withStyle(SpanStyle(color = c.warning.fg, fontWeight = FontWeight.SemiBold)) { append(after) }
+                        withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { append(after) }
                     },
                     style = MaterialTheme.typography.bodySmall,
-                    color = c.textMuted,
+                    color = c.warning.fg,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     // Under the title: past the row padding, the project initial and the gap.
