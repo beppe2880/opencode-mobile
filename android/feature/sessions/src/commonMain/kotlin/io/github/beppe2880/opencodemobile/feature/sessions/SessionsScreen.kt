@@ -519,6 +519,7 @@ private fun SessionsTopBar(
                 SessionsServerHeader(
                     state = state,
                     demo = demo,
+                    pickerOpen = pickerOpen,
                     onOpenPicker = if (onOpenServers != null) {
                         {
                             onLeaveSearch()

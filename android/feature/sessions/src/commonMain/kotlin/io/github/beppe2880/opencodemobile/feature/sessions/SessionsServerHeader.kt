@@ -4,12 +4,15 @@ import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
+import androidx.compose.material.icons.outlined.KeyboardArrowUp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -37,6 +40,7 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.dp
@@ -103,6 +107,7 @@ private fun swipeDirection(distance: Float): ServerSwitchDirection =
 internal fun SessionsServerHeader(
     state: SessionsState,
     demo: Boolean,
+    pickerOpen: Boolean,
     onOpenPicker: (() -> Unit)?,
     onSwitch: (SessionsEvent.SwitchServer) -> Unit,
 ) {
@@ -247,6 +252,7 @@ internal fun SessionsServerHeader(
                         rolling?.title ?: title,
                         demo,
                         pickerAvailable = true,
+                        pickerOpen = pickerOpen,
                         counter = serverPosition(rolling?.id ?: state.serverId)?.let { "$it/$total" },
                     )
                 }
@@ -289,7 +295,7 @@ internal fun SessionsServerHeader(
 }
 
 @Composable
-private fun ServerTitle(title: ServerHeaderTitle, demo: Boolean, pickerAvailable: Boolean, counter: String? = null) {
+private fun ServerTitle(title: ServerHeaderTitle, demo: Boolean, pickerAvailable: Boolean, pickerOpen: Boolean = false, counter: String? = null) {
     val c = OcTheme.colors
     val label = title.connection?.label
     OcTopBarTitle(
@@ -298,31 +304,50 @@ private fun ServerTitle(title: ServerHeaderTitle, demo: Boolean, pickerAvailable
             title.name.isEmpty() -> stringResource(Res.string.sessions_title_fallback)
             else -> title.name
         },
-        subtitle = when {
-            demo -> stringResource(Res.string.sessions_demo_status)
-            label == null -> null
-            title.route == null -> stringResource(label)
-            else -> stringResource(
-                Res.string.sessions_status_with_route,
-                stringResource(label),
-                stringResource(if (title.route == ServerRoute.Remote) Res.string.sessions_route_remote else Res.string.sessions_route_local),
-            )
+        subtitleContent = {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm)) {
+                if (!demo && title.connection != null) {
+                    OcStatusDot(title.connection.indicatorColor(), Modifier.testTag("sessions_connection_indicator"))
+                }
+                val status = when {
+                    demo -> stringResource(Res.string.sessions_demo_status)
+                    label == null -> null
+                    title.route == null -> stringResource(label)
+                    else -> stringResource(
+                        Res.string.sessions_status_with_route,
+                        stringResource(label),
+                        stringResource(if (title.route == ServerRoute.Remote) Res.string.sessions_route_remote else Res.string.sessions_route_local),
+                    )
+                }
+                if (status != null) {
+                    Text(
+                        text = status,
+                        modifier = Modifier.weight(1f, fill = false),
+                        color = c.textMuted,
+                        style = MaterialTheme.typography.bodySmall,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                if (counter != null) {
+                    Text(
+                        text = counter,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = c.textMuted,
+                        maxLines = 1,
+                        modifier = Modifier.testTag("sessions_server_position").clearAndSetSemantics {},
+                    )
+                }
+            }
         },
         titleAccessory = {
-            if (!demo && title.connection != null) {
-                OcStatusDot(title.connection.indicatorColor(), Modifier.testTag("sessions_connection_indicator"))
-            }
-            if (counter != null) {
-                Text(
-                    text = counter,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = c.textMuted,
-                    maxLines = 1,
-                    modifier = Modifier.testTag("sessions_server_position").clearAndSetSemantics {},
-                )
-            }
             if (pickerAvailable) {
-                Icon(Icons.Outlined.KeyboardArrowDown, null, Modifier.size(16.dp), tint = c.iconMuted)
+                Icon(
+                    if (pickerOpen) Icons.Outlined.KeyboardArrowUp else Icons.Outlined.KeyboardArrowDown,
+                    null,
+                    Modifier.size(18.dp),
+                    tint = if (pickerOpen) c.textAccent else c.iconBase,
+                )
             }
         },
     )

@@ -8,9 +8,12 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
+import androidx.compose.material.icons.outlined.KeyboardArrowUp
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -19,13 +22,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import io.github.beppe2880.opencodemobile.core.ui.components.OcCard
 import io.github.beppe2880.opencodemobile.core.ui.components.OcDivider
 import io.github.beppe2880.opencodemobile.core.ui.components.OcListRow
-import io.github.beppe2880.opencodemobile.core.ui.components.OcStatusDot
+import io.github.beppe2880.opencodemobile.core.ui.components.OcProjectAvatar
 import io.github.beppe2880.opencodemobile.core.ui.components.OcTopBar
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_manage_servers
+import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.DemoLoop
@@ -57,8 +62,12 @@ internal fun ServersFromSessionsDemo(active: Boolean) {
             OcTopBar(
                 title = server,
                 titleAccessory = {
-                    OcStatusDot(c.success.fg)
-                    Icon(Icons.Outlined.KeyboardArrowDown, null, Modifier.size(16.dp), tint = c.iconMuted)
+                    Icon(
+                        if (pickerOpen) Icons.Outlined.KeyboardArrowUp else Icons.Outlined.KeyboardArrowDown,
+                        null,
+                        Modifier.size(18.dp),
+                        tint = if (pickerOpen) c.textAccent else c.iconBase,
+                    )
                 },
                 applyStatusBarInset = false,
             )
@@ -67,18 +76,24 @@ internal fun ServersFromSessionsDemo(active: Boolean) {
         }
         if (pickerOpen) {
             OcCard(Modifier.align(Alignment.TopStart).padding(start = OcSpacing.gutter, top = 56.dp).widthIn(max = 240.dp)) {
-                listOf("Desktop", "Laptop").forEach { name ->
-                    OcListRow(
-                        title = name,
-                        titleColor = if (name == server) c.textAccent else c.textBase,
-                        trailing = { if (name == server) Icon(Icons.Outlined.Check, null, tint = c.textAccent) },
-                        modifier = Modifier.heightIn(max = 40.dp),
-                    )
+                Column(Modifier.padding(OcSpacing.xs)) {
+                    listOf("Desktop", "Laptop").forEach { name ->
+                        val selected = name == server
+                        OcListRow(
+                            title = name,
+                            titleColor = if (selected) c.textAccent else c.textBase,
+                            leading = { OcProjectAvatar(name) },
+                            trailing = { if (selected) Icon(Icons.Outlined.Check, null, Modifier.size(20.dp), tint = c.textAccent) },
+                            modifier = Modifier.heightIn(max = 40.dp)
+                                .background(if (selected) c.textAccent.copy(alpha = 0.1f) else Color.Transparent, RoundedCornerShape(OcRadius.md)),
+                        )
+                    }
                 }
                 OcDivider()
                 OcListRow(
                     title = stringResource(UiRes.string.oc_manage_servers),
-                    modifier = Modifier.heightIn(max = 40.dp),
+                    leading = { Icon(Icons.Outlined.Settings, null, Modifier.size(20.dp), tint = c.iconBase) },
+                    modifier = Modifier.padding(horizontal = OcSpacing.xs).heightIn(max = 40.dp),
                 )
             }
         }
