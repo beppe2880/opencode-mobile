@@ -117,6 +117,8 @@ class FileBrowserViewModel(
         val term = query.trim()
         val entries = currentState.entries
         val cachedLocal = if (retry) currentState.search?.local else null
+        // Clear previous matches so users cannot open stale results
+        // while the new query is being processed.
         updateState { it.copy(search = FileSearch(query, local = cachedLocal, loading = term.isNotEmpty())) }
         if (term.isEmpty() || entries == null) return
         searchJob = viewModelScope.launch {
@@ -137,6 +139,8 @@ class FileBrowserViewModel(
             }
             val result = remote.await()
             val other = withContext(searchDispatcher) {
+                // Local search matches filenames only. Worktree search also matches
+                // relative paths, but excludes fuzzy hits without a literal match.
                 // Index only the small server response, never the entire folder.
                 val paths = result.getOrNull()?.paths.orEmpty().filterTo(linkedSetOf()) { it.contains(term, ignoreCase = true) }
                 for (entry in local) {
@@ -191,6 +195,8 @@ class FileBrowserViewModel(
         viewModelScope.launch {
             files.list(target.directory, target.folder).fold(
                 onSuccess = { entries ->
+                    // A refresh can change matches elsewhere in the worktree
+                    // even when the current folder's contents are unchanged.
                     val changed = currentState.entries !== entries
                     updateState { it.copy(entries = entries, loading = false, refreshFailed = false) }
                     if (changed) currentState.search?.query?.takeIf { it.isNotBlank() }?.let { runSearch(it) }
