@@ -5,6 +5,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -18,17 +20,20 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
@@ -77,17 +82,16 @@ fun RemoteAccessBannerRoute(modifier: Modifier = Modifier) {
     if (visible) RemoteAccessBanner(onDismiss = { viewModel.onEvent(RemoteAccessNoticeEvent.Dismiss) }, modifier = modifier)
 }
 
-/** Stands in for the command in remote_access_banner_body so it can be styled. */
+/** Stands in for the command in remote_access_banner_body, which gets its own line. */
 private const val COMMAND_SLOT = "\u0000"
 
 @Composable
 fun RemoteAccessBanner(onDismiss: () -> Unit, modifier: Modifier = Modifier) {
     val c = OcTheme.colors
     val shape = RoundedCornerShape(OcRadius.lg)
-    // Non-breaking spaces keep the command on one line.
-    val command = stringResource(Res.string.remote_access_banner_command).replace(' ', '\u00A0')
+    val command = stringResource(Res.string.remote_access_banner_command)
     val (before, after) = stringResource(Res.string.remote_access_banner_body, COMMAND_SLOT).split(COMMAND_SLOT, limit = 2)
-        .let { it.first() to it.getOrElse(1) { "" } }
+        .let { it.first().trim() to it.getOrElse(1) { "" }.trim() }
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -110,23 +114,15 @@ fun RemoteAccessBanner(onDismiss: () -> Unit, modifier: Modifier = Modifier) {
             ) {
                 Icon(Icons.Outlined.Public, contentDescription = null, tint = c.info.fg, modifier = Modifier.size(18.dp))
             }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(OcSpacing.xxs)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(OcSpacing.xs)) {
                 Text(
                     stringResource(Res.string.remote_access_banner_title),
                     style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
                     color = c.textBase,
                 )
-                Text(
-                    text = buildAnnotatedString {
-                        append(before)
-                        withStyle(SpanStyle(color = c.textAccent, fontFamily = OcTheme.mono.code.fontFamily, fontWeight = FontWeight.Medium)) {
-                            append(command)
-                        }
-                        append(after)
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = c.textMuted,
-                )
+                if (before.isNotEmpty()) BodyText(before)
+                CommandLine(command)
+                if (after.isNotEmpty()) BodyText(after)
             }
         }
         OcIconButton(
@@ -137,6 +133,39 @@ fun RemoteAccessBanner(onDismiss: () -> Unit, modifier: Modifier = Modifier) {
             iconSize = 18.dp,
             modifier = Modifier.testTag("remote_access_banner_dismiss"),
         )
+    }
+}
+
+@Composable
+private fun BodyText(text: String) {
+    Text(text, style = MaterialTheme.typography.bodySmall, color = OcTheme.colors.textMuted)
+}
+
+/**
+ * The command in a code area of its own. Each argument stays whole: a narrow pane wraps only
+ * between arguments, which keep their left-to-right order in RTL locales too.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun CommandLine(command: String) {
+    val c = OcTheme.colors
+    val style = MaterialTheme.typography.bodySmall.copy(fontFamily = OcTheme.mono.code.fontFamily, fontWeight = FontWeight.Medium)
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        FlowRow(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(OcRadius.sm))
+                .background(c.layer02)
+                .padding(horizontal = OcSpacing.sm, vertical = OcSpacing.xs)
+                .clearAndSetSemantics { contentDescription = command }
+                .testTag("remote_access_banner_command"),
+            // About the width of a space in the code font.
+            horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm),
+        ) {
+            command.split(' ').filter { it.isNotEmpty() }.forEach { argument ->
+                Text(argument, style = style, color = c.textAccent, softWrap = false, overflow = TextOverflow.Clip)
+            }
+        }
     }
 }
 
