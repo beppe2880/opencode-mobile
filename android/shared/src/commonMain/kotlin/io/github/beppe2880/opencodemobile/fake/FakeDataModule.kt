@@ -46,6 +46,7 @@ import io.github.beppe2880.opencodemobile.core.domain.PermissionDecision
 import io.github.beppe2880.opencodemobile.core.domain.PermissionRequest
 import io.github.beppe2880.opencodemobile.core.domain.PinnedSessionRepository
 import io.github.beppe2880.opencodemobile.core.domain.Project
+import io.github.beppe2880.opencodemobile.core.domain.ProjectListOptions
 import io.github.beppe2880.opencodemobile.core.domain.ProjectWorktrees
 import io.github.beppe2880.opencodemobile.core.domain.PromptAttachment
 import io.github.beppe2880.opencodemobile.core.domain.PromptDelivery
@@ -702,6 +703,11 @@ internal class FakeFolderPreferences : FolderPreferences {
     override fun recentFolders(serverId: String): List<String> = recent[serverId].orEmpty()
     override fun folderPicked(serverId: String, path: String) {
         recent[serverId] = (listOf(path) + recentFolders(serverId)).distinct().take(RECENT_FOLDERS)
+    }
+    private val listOptions = mutableMapOf<String, ProjectListOptions>()
+    override fun projectListOptions(serverId: String): ProjectListOptions = listOptions[serverId] ?: ProjectListOptions()
+    override fun setProjectListOptions(serverId: String, options: ProjectListOptions) {
+        listOptions[serverId] = options
     }
 }
 

@@ -141,6 +141,17 @@
     <string name="sessions_project_hide">프로젝트 숨기기</string>
     <string name="sessions_project_unhide">숨김 해제</string>
     <string name="sessions_projects_hidden">숨김 (%1$d)</string>
+    <string name="sessions_new_project_options">프로젝트 목록 옵션</string>
+    <string name="sessions_new_sort">정렬</string>
+    <string name="sessions_new_sort_most_used">이번 주 많이 사용한 순</string>
+    <string name="sessions_new_sort_recent">최근</string>
+    <string name="sessions_new_sort_name">A–Z</string>
+    <string name="sessions_new_show">표시</string>
+    <string name="sessions_new_show_temporary">임시 폴더</string>
+    <string name="sessions_new_show_worktrees">워크트리</string>
+    <string name="sessions_new_rule_hidden_both">임시 폴더 및 워크트리 (%1$d)</string>
+    <string name="sessions_new_rule_hidden_temporary">임시 폴더 (%1$d)</string>
+    <string name="sessions_new_rule_hidden_worktrees">워크트리 (%1$d)</string>
     <string name="sessions_browse_show_hidden">숨김 폴더 표시</string>
     <string name="sessions_browse_hide_hidden">숨김 폴더 감추기</string>
     <string name="sessions_browse_recent">최근 폴더</string>

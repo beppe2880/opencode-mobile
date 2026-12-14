@@ -2,7 +2,11 @@ package io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Tune
 import io.github.beppe2880.opencodemobile.feature.settings.resources.Res
+import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_n_project_list_body
+import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_n_project_list_demo
+import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_n_project_list_title
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_n_session_drafts_body
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_n_session_drafts_demo
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_n_session_drafts_title
@@ -20,5 +24,16 @@ internal val tipsCardsN: List<FeatureCard> = listOf(
         author = "beppe2880",
         pullRequest = 422,
         demo = { SessionDraftsDemo(it) },
+    ),
+    FeatureCard(
+        id = "new-session-projects",
+        version = "0.25.0",
+        icon = Icons.Outlined.Tune,
+        title = Res.string.tips_n_project_list_title,
+        body = Res.string.tips_n_project_list_body,
+        demoDescription = Res.string.tips_n_project_list_demo,
+        author = "beppe2880",
+        pullRequest = 425,
+        demo = { ProjectListDemo(it) },
     ),
 )

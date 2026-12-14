@@ -156,6 +156,17 @@
     <string name="sessions_project_hide">إخفاء المشروع</string>
     <string name="sessions_project_unhide">إظهار</string>
     <string name="sessions_projects_hidden">المخفية (%1$d)</string>
+    <string name="sessions_new_project_options">خيارات قائمة المشاريع</string>
+    <string name="sessions_new_sort">الترتيب</string>
+    <string name="sessions_new_sort_most_used">الأكثر استخدامًا هذا الأسبوع</string>
+    <string name="sessions_new_sort_recent">الأحدث</string>
+    <string name="sessions_new_sort_name">أ–ي</string>
+    <string name="sessions_new_show">إظهار</string>
+    <string name="sessions_new_show_temporary">المجلدات المؤقتة</string>
+    <string name="sessions_new_show_worktrees">أشجار العمل</string>
+    <string name="sessions_new_rule_hidden_both">المؤقتة وأشجار العمل (%1$d)</string>
+    <string name="sessions_new_rule_hidden_temporary">المجلدات المؤقتة (%1$d)</string>
+    <string name="sessions_new_rule_hidden_worktrees">أشجار العمل (%1$d)</string>
     <string name="sessions_browse_show_hidden">إظهار المجلدات المخفية</string>
     <string name="sessions_browse_hide_hidden">إخفاء المجلدات المخفية</string>
     <string name="sessions_browse_recent">المجلدات الأخيرة</string>

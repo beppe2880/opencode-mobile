@@ -144,6 +144,17 @@
     <string name="sessions_project_hide">Masquer le projet</string>
     <string name="sessions_project_unhide">Réafficher</string>
     <string name="sessions_projects_hidden">Masqués (%1$d)</string>
+    <string name="sessions_new_project_options">Options de la liste des projets</string>
+    <string name="sessions_new_sort">Trier</string>
+    <string name="sessions_new_sort_most_used">Les plus utilisés cette semaine</string>
+    <string name="sessions_new_sort_recent">Récents</string>
+    <string name="sessions_new_sort_name">A–Z</string>
+    <string name="sessions_new_show">Afficher</string>
+    <string name="sessions_new_show_temporary">Dossiers temporaires</string>
+    <string name="sessions_new_show_worktrees">Arbres de travail</string>
+    <string name="sessions_new_rule_hidden_both">Temporaires et arbres de travail (%1$d)</string>
+    <string name="sessions_new_rule_hidden_temporary">Dossiers temporaires (%1$d)</string>
+    <string name="sessions_new_rule_hidden_worktrees">Arbres de travail (%1$d)</string>
     <string name="sessions_browse_show_hidden">Afficher les dossiers cachés</string>
     <string name="sessions_browse_hide_hidden">Masquer les dossiers cachés</string>
     <string name="sessions_browse_recent">Dossiers récents</string>

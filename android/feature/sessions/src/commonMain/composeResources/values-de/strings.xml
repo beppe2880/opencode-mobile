@@ -144,6 +144,17 @@
     <string name="sessions_project_hide">Projekt ausblenden</string>
     <string name="sessions_project_unhide">Einblenden</string>
     <string name="sessions_projects_hidden">Ausgeblendet (%1$d)</string>
+    <string name="sessions_new_project_options">Optionen der Projektliste</string>
+    <string name="sessions_new_sort">Sortieren</string>
+    <string name="sessions_new_sort_most_used">Diese Woche am meisten genutzt</string>
+    <string name="sessions_new_sort_recent">Zuletzt</string>
+    <string name="sessions_new_sort_name">A–Z</string>
+    <string name="sessions_new_show">Anzeigen</string>
+    <string name="sessions_new_show_temporary">Temporäre Ordner</string>
+    <string name="sessions_new_show_worktrees">Worktrees</string>
+    <string name="sessions_new_rule_hidden_both">Temporär und Worktrees (%1$d)</string>
+    <string name="sessions_new_rule_hidden_temporary">Temporäre Ordner (%1$d)</string>
+    <string name="sessions_new_rule_hidden_worktrees">Worktrees (%1$d)</string>
     <string name="sessions_browse_show_hidden">Versteckte Ordner anzeigen</string>
     <string name="sessions_browse_hide_hidden">Versteckte Ordner ausblenden</string>
     <string name="sessions_browse_recent">Zuletzt verwendete Ordner</string>

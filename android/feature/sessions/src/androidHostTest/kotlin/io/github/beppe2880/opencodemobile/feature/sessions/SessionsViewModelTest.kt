@@ -24,6 +24,8 @@ import io.github.beppe2880.opencodemobile.core.domain.PendingShare
 import io.github.beppe2880.opencodemobile.core.domain.PermissionDecision
 import io.github.beppe2880.opencodemobile.core.domain.PermissionRequest
 import io.github.beppe2880.opencodemobile.core.domain.Project
+import io.github.beppe2880.opencodemobile.core.domain.ProjectListOptions
+import io.github.beppe2880.opencodemobile.core.domain.ProjectSort
 import io.github.beppe2880.opencodemobile.core.domain.PromptAttachment
 import io.github.beppe2880.opencodemobile.core.domain.PromptDelivery
 import io.github.beppe2880.opencodemobile.core.domain.RECENT_FOLDERS
@@ -776,6 +778,84 @@ class SessionsViewModelTest {
         assertEquals(emptySet<String>(), folders.hiddenDirectories("s1"))
         assertEquals(emptySet<String>(), vm.state.value.hiddenDirectories)
         assertEquals(projects, vm.state.value.visibleProjects)
+    }
+
+    @Test
+    fun `project list options are saved per server and restored`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        assertEquals(ProjectListOptions(), vm.state.value.projectListOptions)
+
+        val chosen = ProjectListOptions(sort = ProjectSort.Name, showTemporary = true)
+        vm.onEvent(SessionsEvent.SetProjectListOptions(chosen))
+        assertEquals(chosen, vm.state.value.projectListOptions)
+        assertEquals(chosen, folders.projectListOptions("s1"))
+        assertEquals(chosen, vm().also { advanceUntilIdle() }.state.value.projectListOptions)
+
+        servers.activate("s2")
+        advanceUntilIdle()
+        assertEquals(ProjectListOptions(), vm.state.value.projectListOptions)
+        vm.onEvent(SessionsEvent.SetProjectListOptions(ProjectListOptions(showWorktrees = true)))
+        servers.activate("s1")
+        advanceUntilIdle()
+        assertEquals(chosen, vm.state.value.projectListOptions)
+        assertEquals(ProjectListOptions(showWorktrees = true), folders.projectListOptions("s2"))
+    }
+
+    @Test
+    fun `the server temp folder is read when the server changes`() = runTest(main.testDispatcher) {
+        sessions.temporary = "/var/folders/xy/T/opencode"
+        val vm = vm()
+        advanceUntilIdle()
+        assertEquals("/var/folders/xy/T/opencode", vm.state.value.temporaryDirectory)
+
+        sessions.temporary = null
+        servers.activate("s2")
+        advanceUntilIdle()
+        assertNull(vm.state.value.temporaryDirectory)
+    }
+
+    @Test
+    fun `the new session sheet counts a week of use from the loaded list without asking the server`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+
+        val use = newSession(vm).projectUse
+        assertEquals(ProjectUse(1, now - hour), use["/p/today"])
+        assertEquals(ProjectUse(1, now - 3 * 24 * hour), use["/p/week"])
+        // Older than a week: known, but no recent use.
+        assertEquals(ProjectUse(0, now - 30 * 24 * hour), use["/p/old"])
+        assertTrue(sessions.untilCalls.isEmpty())
+    }
+
+    @Test
+    fun `a full page inside the week makes each opening read the week once`() = runTest(main.testDispatcher) {
+        val page = (1..100).map { session("s$it", now - it * 60_000L, directory = "/p/busy") }
+        val repository = FakeSessionRepository(page)
+        repository.untilResult = Result.success(page + (1..30).map { session("w$it", now - 2 * 24 * hour - it, directory = "/p/other") })
+        val vm = vm(repository)
+        advanceUntilIdle()
+
+        val use = newSession(vm).projectUse
+        assertEquals(listOf(now - 7 * 24 * hour), repository.untilCalls)
+        assertEquals(100, use["/p/busy"]?.recentSessions)
+        assertEquals(30, use["/p/other"]?.recentSessions)
+
+        vm.onEvent(SessionsEvent.DismissNewSession)
+        newSession(vm)
+        assertEquals(2, repository.untilCalls.size)
+    }
+
+    @Test
+    fun `a failed week read keeps the use counted on the loaded list`() = runTest(main.testDispatcher) {
+        val page = (1..100).map { session("s$it", now - it * 60_000L, directory = "/p/busy") }
+        val repository = FakeSessionRepository(page)
+        repository.untilResult = Result.failure(OpenCodeError.Unreachable("down"))
+        val vm = vm(repository)
+        advanceUntilIdle()
+
+        assertEquals(100, newSession(vm).projectUse["/p/busy"]?.recentSessions)
+        assertEquals(1, repository.untilCalls.size)
     }
 
     @Test
@@ -2658,6 +2738,11 @@ private class FakeSessionRepository(initial: List<Session>) : SessionRepository 
     var listCalls = 0
     val archivedCalls = mutableListOf<Pair<String, Boolean>>()
     val untilCalls = mutableListOf<Long>()
+    val untilLimits = mutableListOf<Int>()
+
+    /** Answers [listUntil] instead of [listResult]. */
+    var untilResult: Result<List<Session>>? = null
+    var temporary: String? = null
     val created = mutableListOf<String>()
     val createdModels = mutableListOf<ModelRef?>()
     val storedLists = mutableMapOf<Pair<String, String?>, List<Session>>()
@@ -2695,7 +2780,8 @@ private class FakeSessionRepository(initial: List<Session>) : SessionRepository 
         notBefore: Long,
     ): Result<List<Session>> {
         untilCalls += notBefore
-        return listResult
+        untilLimits += limit
+        return untilResult ?: listResult
     }
     override suspend fun cachedList(serverId: String, directory: String?): List<Session>? {
         cacheGate?.await()
@@ -2746,6 +2832,7 @@ private class FakeSessionRepository(initial: List<Session>) : SessionRepository 
         }
     }
     override suspend fun archiveSupported(): Boolean = archiveSupported
+    override suspend fun temporaryDirectory(): String? = temporary
     override suspend fun fork(sessionId: String, beforeMessageId: String?): Result<Session> = Result.failure(UnsupportedOperationException())
     var serverProjects = listOf(Project("p", "/p/today", null, null, 0))
     override suspend fun export(sessionId: String, onProgress: suspend (SessionExportProgress) -> Unit) = error("unused")
@@ -2873,6 +2960,11 @@ private class FakeFolderPreferences : FolderPreferences {
     override fun recentFolders(serverId: String): List<String> = recent[serverId].orEmpty()
     override fun folderPicked(serverId: String, path: String) {
         recent[serverId] = (listOf(path) + recentFolders(serverId)).distinct().take(RECENT_FOLDERS)
+    }
+    private val listOptions = mutableMapOf<String, ProjectListOptions>()
+    override fun projectListOptions(serverId: String): ProjectListOptions = listOptions[serverId] ?: ProjectListOptions()
+    override fun setProjectListOptions(serverId: String, options: ProjectListOptions) {
+        listOptions[serverId] = options
     }
 }
 

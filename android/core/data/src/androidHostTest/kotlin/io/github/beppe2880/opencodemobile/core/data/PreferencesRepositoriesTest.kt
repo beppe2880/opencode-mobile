@@ -16,6 +16,8 @@ import io.github.beppe2880.opencodemobile.core.domain.FoldChat
 import io.github.beppe2880.opencodemobile.core.domain.ModelRef
 import io.github.beppe2880.opencodemobile.core.domain.NewChatModel
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeThemeIds
+import io.github.beppe2880.opencodemobile.core.domain.ProjectListOptions
+import io.github.beppe2880.opencodemobile.core.domain.ProjectSort
 import io.github.beppe2880.opencodemobile.core.domain.SelectionApply
 import io.github.beppe2880.opencodemobile.core.domain.SessionShortcut
 import io.github.beppe2880.opencodemobile.core.domain.SettingsStyle
@@ -456,20 +458,38 @@ class PreferencesRepositoriesTest {
     }
 
     @Test
+    fun `project list options persist per server and unknown sorts read as the default`() {
+        val prefs = SharedPreferencesSettings(InMemoryPreferences())
+        val folders = PreferencesFolderPreferences(prefs)
+        assertEquals(ProjectListOptions(), folders.projectListOptions("s1"))
+
+        val chosen = ProjectListOptions(sort = ProjectSort.Name, showTemporary = true, showWorktrees = false)
+        folders.setProjectListOptions("s1", chosen)
+        assertEquals(chosen, PreferencesFolderPreferences(prefs).projectListOptions("s1"))
+        assertEquals(ProjectListOptions(), folders.projectListOptions("s2"))
+
+        prefs.putString("project_sort/s1", "Removed")
+        assertEquals(chosen.copy(sort = ProjectSort.MostUsed), folders.projectListOptions("s1"))
+    }
+
+    @Test
     fun `removing a server clears only its folder preferences`() {
         val prefs = SharedPreferencesSettings(InMemoryPreferences())
         val folders = PreferencesFolderPreferences(prefs)
         listOf("s1", "s2").forEach {
             folders.setDirectoryHidden(it, "/p", true)
             folders.folderPicked(it, "/work")
+            folders.setProjectListOptions(it, ProjectListOptions(sort = ProjectSort.Recent, showWorktrees = true))
         }
 
         PreferencesFolderPreferences.clearServer(prefs, "s1")
 
         assertEquals(emptySet<String>(), folders.hiddenDirectories("s1"))
         assertEquals(emptyList<String>(), folders.recentFolders("s1"))
+        assertEquals(ProjectListOptions(), folders.projectListOptions("s1"))
         assertEquals(setOf("/p"), folders.hiddenDirectories("s2"))
         assertEquals(listOf("/work"), folders.recentFolders("s2"))
+        assertEquals(ProjectListOptions(sort = ProjectSort.Recent, showWorktrees = true), folders.projectListOptions("s2"))
     }
 
     @Test

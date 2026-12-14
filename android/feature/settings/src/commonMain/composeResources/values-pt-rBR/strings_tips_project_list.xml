@@ -1,0 +1,9 @@
+<resources>
+    <string name="tips_n_project_list_title">Projetos mais usados primeiro</string>
+    <string name="tips_n_project_list_body">A folha Nova sessão mostra primeiro os projetos que você mais usou nesta semana. Pastas temporárias e árvores de trabalho do git que o OpenCode transformou em projetos ficam agrupadas sob um rodapé próprio, e a busca continua a encontrá-las. O botão ao lado da busca muda a ordem (mais usados nesta semana, recentes, A–Z) e volta a mostrar pastas temporárias ou árvores de trabalho; a escolha é salva para cada servidor.</string>
+    <string name="tips_n_project_list_demo">A lista de projetos mostra uma pasta temporária e uma árvore de trabalho entre os projetos recentes; com Mais usados nesta semana, os projetos de sempre vêm primeiro e os outros dois ficam sob um rodapé.</string>
+    <string name="tips_n_project_list_most_used">Mais usados nesta semana</string>
+    <string name="tips_n_project_list_temporary">Pastas temporárias</string>
+    <string name="tips_n_project_list_worktrees">Árvores de trabalho</string>
+    <string name="tips_n_project_list_footer">Temporárias e árvores de trabalho (%1$d)</string>
+</resources>

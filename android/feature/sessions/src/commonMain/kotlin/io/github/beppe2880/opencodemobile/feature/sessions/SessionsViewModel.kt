@@ -13,6 +13,7 @@ import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
 import io.github.beppe2880.opencodemobile.core.domain.PendingShare
 import io.github.beppe2880.opencodemobile.core.domain.PinnedSessionRepository
 import io.github.beppe2880.opencodemobile.core.domain.Project
+import io.github.beppe2880.opencodemobile.core.domain.ProjectListOptions
 import io.github.beppe2880.opencodemobile.core.domain.RECENT_MODELS
 import io.github.beppe2880.opencodemobile.core.domain.RecentModelRepository
 import io.github.beppe2880.opencodemobile.core.domain.RunningWorkLoader
@@ -86,6 +87,7 @@ class SessionsViewModel(
     private var debounceJob: Job? = null
     private var browseJob: Job? = null
     private var archiveJob: Job? = null
+    private var useJob: Job? = null
     private var newSessionDirectoryCleared = false
     private var sessionList: List<Session> = emptyList()
 
@@ -247,6 +249,10 @@ class SessionsViewModel(
             SessionsEvent.ResetFilters -> resetFilters()
             is SessionsEvent.HideProject -> setProjectHidden(event.directory, hidden = true)
             is SessionsEvent.UnhideProject -> setProjectHidden(event.directory, hidden = false)
+            is SessionsEvent.SetProjectListOptions -> {
+                serverId?.let { folderPreferences.setProjectListOptions(it, event.options) }
+                updateState { it.copy(projectListOptions = event.options) }
+            }
             is SessionsEvent.Open -> if (currentState.sharing != null) {
                 shareTo(event.sessionId)
             } else {
@@ -284,6 +290,7 @@ class SessionsViewModel(
             SessionsEvent.StartNewSession -> startNewSession(currentState.sharing)
             SessionsEvent.DismissNewSession -> {
                 browseJob?.cancel()
+                useJob?.cancel()
                 val shared = currentState.newSession?.shared
                 updateState { it.copy(newSession = null) }
                 // Opened by the share itself: closing it drops the share; picking a chat goes on.
@@ -339,6 +346,7 @@ class SessionsViewModel(
         debounceJob?.cancel()
         browseJob?.cancel()
         archiveJob?.cancel()
+        useJob?.cancel()
         workJob?.cancel()
         waitingJob?.cancel()
         sessionList = emptyList()
@@ -358,6 +366,8 @@ class SessionsViewModel(
                 projectActivity = emptyMap(),
                 sessionDirectories = emptyMap(),
                 hiddenDirectories = id?.let(folderPreferences::hiddenDirectories).orEmpty(),
+                projectListOptions = id?.let(folderPreferences::projectListOptions) ?: ProjectListOptions(),
+                temporaryDirectory = null,
                 directoryFilter = id?.let(filters::get),
                 filters = SessionFilters(),
                 filterSheetOpen = false,
@@ -393,13 +403,17 @@ class SessionsViewModel(
     /**
      * Archive arrived in OpenCode 2.1.0. Older servers accept the update and ignore `archived`, so
      * the action and the archived filter are hidden instead of silently doing nothing; a filter
-     * already narrowed to archived sessions falls back to active ones.
+     * already narrowed to archived sessions falls back to active ones. The same server answer
+     * reports the temp folder that marks temporary projects.
      */
     private fun checkArchiveSupport(id: String) {
         archiveJob?.cancel()
         archiveJob = viewModelScope.launch {
             val supported = sessions.archiveSupported()
             if (serverId != id) return@launch
+            val temporary = sessions.temporaryDirectory()
+            if (serverId != id) return@launch
+            updateState { it.copy(temporaryDirectory = temporary) }
             if (supported) {
                 updateState { it.copy(archiveSupported = true) }
                 return@launch
@@ -662,6 +676,7 @@ class SessionsViewModel(
                         )
                     }
                     fillNewSessionDirectory()
+                    fillProjectUse()
                     prefetch(list)
                     refreshRunning()
                     requestWaitingRefresh()
@@ -722,6 +737,7 @@ class SessionsViewModel(
         noteListed(list, unfiltered = isUnfiltered(directory, currentState.filters), final = false)
         updateState { it.copy(groups = group(list, currentState.filters), loading = false, error = null) }
         fillNewSessionDirectory()
+        fillProjectUse()
     }
 
     /** Nothing known about the list asked for: the skeleton, not the sessions of the previous filter. */
@@ -1163,6 +1179,7 @@ class SessionsViewModel(
         updateState { it.copy(newSession = NewSessionState(directory = directory, recentModels = recent, shared = shared)) }
         // Folders used since the last load are new projects: list them.
         loadProjects()
+        readProjectUse()
         viewModelScope.launch {
             val dir = directory.ifBlank { null }
             // A config that cannot be read only skips its step.
@@ -1181,6 +1198,43 @@ class SessionsViewModel(
                 )
             }
         }
+    }
+
+    /**
+     * Orders the sheet's projects by their use in the last week, counted on the loaded list of
+     * every project. When that list may not reach back a week (a full page whose oldest session is
+     * still in the window) or none is loaded (a project filter or search narrows it), the week is
+     * read once, for this opening; a failure keeps the count of the loaded list.
+     */
+    private fun readProjectUse() {
+        useJob?.cancel()
+        val since = clock() - PROJECT_USE_WINDOW_MS
+        val known = unfilteredSessions()
+        updateNew { it.copy(projectUse = projectUse(known.orEmpty(), since)) }
+        val complete = known != null && (known.size < DEFAULT_LIST_LIMIT || known.minOf { it.updatedAt } < since)
+        if (complete || serverId == null) return
+        val server = serverId
+        useJob = viewModelScope.launch {
+            sessions.listUntil(limit = USE_LIST_LIMIT, archived = false, notBefore = since).onSuccess { week ->
+                if (serverId != server) return@onSuccess
+                updateNew { it.copy(projectUse = projectUse(mergeSessions(week, unfilteredSessions().orEmpty()), since)) }
+            }
+        }
+    }
+
+    /** The sheet opened before any list arrived: the first one orders its projects. */
+    private fun fillProjectUse() {
+        val new = currentState.newSession ?: return
+        if (new.projectUse.isNotEmpty() || useJob?.isActive == true) return
+        val known = unfilteredSessions() ?: return
+        updateNew { it.copy(projectUse = projectUse(known, clock() - PROJECT_USE_WINDOW_MS)) }
+    }
+
+    /** The loaded active sessions of every project; null while a project filter or search narrows the list and none was kept. */
+    private fun unfilteredSessions(): List<Session>? {
+        val state = currentState
+        if (state.query.isBlank() && isUnfiltered(state.directoryFilter, state.filters)) return sessionList
+        return allSessions?.takeIf { (statuses, _) -> SessionStatus.Active in statuses }?.second
     }
 
     private fun browseFolders() {
@@ -1359,6 +1413,9 @@ class SessionsViewModel(
         /** The default page; a date filter may need sessions older than it. */
         const val DEFAULT_LIST_LIMIT = 100
         const val FILTERED_LIST_LIMIT = 500
+
+        /** Root sessions read at most to count a week of project use. */
+        const val USE_LIST_LIMIT = 500
         const val RUNNING_POLL_MS = 15_000L
         const val RUNNING_EVENT_DEBOUNCE_MS = 1_000L
         const val BULK_PARALLEL = 4

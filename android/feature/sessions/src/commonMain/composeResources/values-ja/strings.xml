@@ -141,6 +141,17 @@
     <string name="sessions_project_hide">プロジェクトを非表示</string>
     <string name="sessions_project_unhide">再表示</string>
     <string name="sessions_projects_hidden">非表示（%1$d）</string>
+    <string name="sessions_new_project_options">プロジェクト一覧のオプション</string>
+    <string name="sessions_new_sort">並べ替え</string>
+    <string name="sessions_new_sort_most_used">今週よく使う順</string>
+    <string name="sessions_new_sort_recent">最近</string>
+    <string name="sessions_new_sort_name">A–Z</string>
+    <string name="sessions_new_show">表示</string>
+    <string name="sessions_new_show_temporary">一時フォルダー</string>
+    <string name="sessions_new_show_worktrees">ワークツリー</string>
+    <string name="sessions_new_rule_hidden_both">一時フォルダーとワークツリー（%1$d）</string>
+    <string name="sessions_new_rule_hidden_temporary">一時フォルダー（%1$d）</string>
+    <string name="sessions_new_rule_hidden_worktrees">ワークツリー（%1$d）</string>
     <string name="sessions_browse_show_hidden">隠しフォルダーを表示</string>
     <string name="sessions_browse_hide_hidden">隠しフォルダーを非表示</string>
     <string name="sessions_browse_recent">最近使ったフォルダー</string>
