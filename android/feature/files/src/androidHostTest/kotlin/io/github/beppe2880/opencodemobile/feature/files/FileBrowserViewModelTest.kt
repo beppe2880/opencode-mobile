@@ -33,13 +33,13 @@ class FileBrowserViewModelTest {
     private val files = BrowserFiles(original)
     private val events = BrowserEvents()
 
-    private val queries = mutableListOf<Pair<String, String>>()
+    private val queries = mutableListOf<Triple<String, String, Int>>()
     private var find: suspend (String) -> Result<List<String>> = { Result.success(listOf("src/$it.kt")) }
     private val catalog = object : CatalogRepository {
         override suspend fun agents(directory: String?) = error("Unused")
         override suspend fun models(directory: String?) = error("Unused")
-        override suspend fun findFiles(directory: String, query: String): Result<List<String>> {
-            queries += directory to query
+        override suspend fun findFiles(directory: String, query: String, limit: Int): Result<List<String>> {
+            queries += Triple(directory, query, limit)
             return find(query)
         }
     }
@@ -61,7 +61,7 @@ class FileBrowserViewModelTest {
         assertEquals(original, search.local)
         assertTrue(queries.isEmpty())
         advanceTimeBy(301)
-        assertEquals(listOf("/project/worktree" to "File"), queries)
+        assertEquals(listOf(Triple("/project/worktree", "File", 50)), queries)
         val result = WorkspaceEntry("src/File.kt", false)
         assertEquals(listOf(result), browser.state.value.search?.matches)
         browser.onEvent(FileBrowserEvent.Open(result))
@@ -76,6 +76,18 @@ class FileBrowserViewModelTest {
         browser.onEvent(FileBrowserEvent.Back)
         assertNull(browser.state.value.search)
         assertEquals(updated, browser.state.value.entries)
+    }
+
+    @Test
+    fun `only the name matches locally but a relative path can match across the worktree`() = runTest(main.testDispatcher) {
+        val browser = browser()
+        find = { Result.success(listOf("docs/file_1.txt", "docs2/file_2.txt")) }
+        browser.onEvent(FileBrowserEvent.StartSearch)
+        browser.onEvent(FileBrowserEvent.QueryChanged("DOCS/"))
+        advanceTimeBy(301)
+        val search = requireNotNull(browser.state.value.search)
+        assertEquals(emptyList<WorkspaceEntry>(), search.local)
+        assertEquals(original, search.matches)
     }
 
     @Test

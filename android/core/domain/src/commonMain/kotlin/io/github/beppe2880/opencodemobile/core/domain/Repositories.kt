@@ -510,8 +510,8 @@ interface CatalogRepository {
     /** Slash commands available in [directory]. */
     suspend fun commands(directory: String?): Result<List<Command>> = Result.success(emptyList())
 
-    /** Project files matching [query], as paths relative to [directory]. */
-    suspend fun findFiles(directory: String, query: String): Result<List<String>> = Result.success(emptyList())
+    /** Up to [limit] paths relative to [directory]. The default is for composer mentions. */
+    suspend fun findFiles(directory: String, query: String, limit: Int = 20): Result<List<String>> = Result.success(emptyList())
 
     /** Child folders of [path] (absolute) on the server's machine; null lists the server's own folder. */
     suspend fun listFolders(path: String?): Result<FolderListing> = Result.success(FolderListing("/", null, emptyList()))

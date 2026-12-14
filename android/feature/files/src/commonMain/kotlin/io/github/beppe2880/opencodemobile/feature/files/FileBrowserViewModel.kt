@@ -119,12 +119,13 @@ class FileBrowserViewModel(
         searchJob = viewModelScope.launch {
             val remote = async(searchDispatcher) {
                 if (!retry) delay(300)
-                catalog.findFiles(target.directory, term)
+                catalog.findFiles(target.directory, term, limit = 50)
             }
             val local = cachedLocal ?: withContext(searchDispatcher) {
                 entries.filter {
                     ensureActive()
-                    it.name.contains(term, ignoreCase = true)
+                    // Search only the filename without copying it out of each path on every keystroke.
+                    it.path.indexOf(term, startIndex = it.path.lastIndexOf('/') + 1, ignoreCase = true) >= 0
                 }
             }
             updateState { it.copy(search = it.search?.copy(local = local)) }

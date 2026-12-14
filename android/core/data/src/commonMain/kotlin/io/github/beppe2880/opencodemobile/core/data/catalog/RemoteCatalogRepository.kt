@@ -79,16 +79,17 @@ internal class RemoteCatalogRepository(
             .sortedBy { it.name }
     }
 
-    override suspend fun findFiles(directory: String, query: String): Result<List<String>> = resultOf {
+    override suspend fun findFiles(directory: String, query: String, limit: Int): Result<List<String>> = resultOf {
+        require(limit > 0)
         val api = clients.active().files
         val response = awaitBody {
-            api.fsFind(query = query, locationDirectory = directory, type = FilesystemApi.TypeFsFind.FILE, limit = FILE_LIMIT.toString())
+            api.fsFind(query = query, locationDirectory = directory, type = FilesystemApi.TypeFsFind.FILE, limit = limit.toString())
         }
         if (ServerPaths.normalize(response.location.directory) != ServerPaths.normalize(directory)) {
             throw OpenCodeError.NotFound("The session directory is unavailable")
         }
         val windows = ServerPaths.isWindows(directory)
-        response.data.mapNotNull { workspacePath(it.path, windows) }.distinct()
+        response.data.asSequence().mapNotNull { workspacePath(it.path, windows) }.distinct().take(limit).toList()
     }
 
     override suspend fun listFolders(path: String?): Result<FolderListing> = resultOf {
@@ -130,9 +131,6 @@ internal class RemoteCatalogRepository(
     }
 
     private companion object {
-        /** Mention suggestions shown at once. */
-        const val FILE_LIMIT = 20
-
         const val CATALOG_TTL_MS = 5 * 60_000L
     }
 }

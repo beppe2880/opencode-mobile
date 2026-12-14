@@ -329,6 +329,20 @@ class RemoteRepositoriesTest {
     }
 
     @Test
+    fun `file search sends the requested limit and bounds oversized responses after deduplication`() = runBlocking {
+        val catalog = RemoteCatalogRepository(graph.clients)
+        val files = (1..60).joinToString(",") { """{"path":"src/File$it.kt","type":"file"}""" }
+        for (limit in listOf(20, 50)) {
+            server.enqueue(json("""{"location":{"directory":"/repo"},"data":[{"path":"src/File1.kt","type":"file"},$files]}"""))
+            val paths = if (limit == 20) catalog.findFiles("/repo", "File") else catalog.findFiles("/repo", "File", limit)
+            assertEquals((1..limit).map { "src/File$it.kt" }, paths.getOrThrow())
+            val url = server.takeRequest().requestUrl!!
+            assertEquals("/api/fs/find", url.encodedPath)
+            assertEquals(limit.toString(), url.queryParameter("limit"))
+        }
+    }
+
+    @Test
     fun `browsing an ancestor names its child from the resolved server relative path`() = runBlocking {
         server.enqueue(json("""{"location":{"directory":"/home/dev/bots"},"data":[{"path":"../","type":"directory"}]}"""))
 
