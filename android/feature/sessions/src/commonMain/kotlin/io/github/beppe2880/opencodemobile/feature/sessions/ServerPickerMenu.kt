@@ -2,13 +2,14 @@ package io.github.beppe2880.opencodemobile.feature.sessions
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -23,6 +24,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -67,21 +69,22 @@ internal fun ServerPickerMenu(
         modifier = Modifier.width(304.dp).exposeTestTags().testTag("sessions_server_picker"),
     ) {
         val serverScroll = rememberScrollState()
-        LaunchedEffect(expanded) {
-            if (expanded) serverScroll.scrollTo(0)
-        }
+        val activeRow = remember { BringIntoViewRequester() }
         Column(
             Modifier
-                .heightIn(max = 280.dp)
+                .heightIn(max = 224.dp)
                 .serverListScrollbar(serverScroll, c.iconMuted)
                 .verticalScroll(serverScroll)
                 .padding(horizontal = OcSpacing.sm)
                 .selectableGroup(),
         ) {
-            // Keep the active server and its status in view when the list opens.
-            state.savedServers.sortedBy { it.id != state.serverId }.forEach { server ->
+            // Match the header counter and swipe order, even when the active row is off screen.
+            state.savedServers.forEach { server ->
                 key(server.id) {
                     val active = server.id == state.serverId
+                    if (active && expanded) {
+                        LaunchedEffect(Unit) { activeRow.bringIntoView() }
+                    }
                     val status = if (active) stringResource(state.connection.label) else null
                     OcListRow(
                         title = server.name,
@@ -93,11 +96,10 @@ internal fun ServerPickerMenu(
                         subtitleMaxLines = 2,
                         modifier = Modifier
                             .clip(RoundedCornerShape(OcRadius.md))
-                            .background(if (active) c.textAccent.copy(alpha = 0.1f) else Color.Transparent)
+                            .then(if (active) Modifier.bringIntoViewRequester(activeRow) else Modifier)
                             .selectable(selected = active, role = Role.RadioButton, onClick = { onSelect(server.id) })
                             .testTag("sessions_server_${server.id}"),
                         leading = { OcProjectAvatar(server.name, size = 28.dp) },
-                        titleColor = if (active) c.textAccent else c.textBase,
                         trailing = if (active) {
                             { Icon(Icons.Outlined.Check, contentDescription = null, modifier = Modifier.size(20.dp), tint = c.textAccent) }
                         } else {

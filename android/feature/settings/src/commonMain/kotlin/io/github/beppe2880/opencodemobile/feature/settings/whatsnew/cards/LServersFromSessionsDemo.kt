@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
@@ -22,7 +21,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import io.github.beppe2880.opencodemobile.core.ui.components.OcCard
 import io.github.beppe2880.opencodemobile.core.ui.components.OcDivider
@@ -30,7 +28,6 @@ import io.github.beppe2880.opencodemobile.core.ui.components.OcListRow
 import io.github.beppe2880.opencodemobile.core.ui.components.OcProjectAvatar
 import io.github.beppe2880.opencodemobile.core.ui.components.OcTopBar
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_manage_servers
-import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.DemoLoop
@@ -81,11 +78,9 @@ internal fun ServersFromSessionsDemo(active: Boolean) {
                         val selected = name == server
                         OcListRow(
                             title = name,
-                            titleColor = if (selected) c.textAccent else c.textBase,
                             leading = { OcProjectAvatar(name) },
                             trailing = { if (selected) Icon(Icons.Outlined.Check, null, Modifier.size(20.dp), tint = c.textAccent) },
-                            modifier = Modifier.heightIn(max = 40.dp)
-                                .background(if (selected) c.textAccent.copy(alpha = 0.1f) else Color.Transparent, RoundedCornerShape(OcRadius.md)),
+                            modifier = Modifier.heightIn(max = 40.dp),
                         )
                     }
                 }
