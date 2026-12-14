@@ -11,6 +11,7 @@ import io.github.beppe2880.opencodemobile.core.data.resultOf
 import io.github.beppe2880.opencodemobile.core.domain.Agent
 import io.github.beppe2880.opencodemobile.core.domain.CatalogRepository
 import io.github.beppe2880.opencodemobile.core.domain.Command
+import io.github.beppe2880.opencodemobile.core.domain.FileMatches
 import io.github.beppe2880.opencodemobile.core.domain.FolderListing
 import io.github.beppe2880.opencodemobile.core.domain.ModelInfo
 import io.github.beppe2880.opencodemobile.core.domain.ModelRef
@@ -80,7 +81,7 @@ internal class RemoteCatalogRepository(
             .sortedBy { it.name }
     }
 
-    override suspend fun findFiles(directory: String, query: String, limit: Int): Result<List<String>> = resultOf {
+    override suspend fun findFiles(directory: String, query: String, limit: Int): Result<FileMatches> = resultOf {
         require(limit > 0)
         val api = clients.active().files
         val response = awaitBody {
@@ -90,7 +91,8 @@ internal class RemoteCatalogRepository(
             throw OpenCodeError.NotFound("The session directory is unavailable")
         }
         val windows = ServerPaths.isWindows(directory)
-        response.data.asSequence().mapNotNull { workspacePath(it.path, windows) }.distinct().take(limit).toList()
+        val paths = response.data.asSequence().mapNotNull { workspacePath(it.path, windows) }.distinct().take(limit).toList()
+        FileMatches(paths, reachedLimit = limit.takeIf { response.data.size >= it })
     }
 
     override suspend fun listFolders(path: String?): Result<FolderListing> = resultOf {

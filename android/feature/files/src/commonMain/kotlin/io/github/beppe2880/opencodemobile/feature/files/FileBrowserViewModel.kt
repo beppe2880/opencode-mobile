@@ -26,9 +26,12 @@ data class FileSearch(
     val query: String = "",
     val local: List<WorkspaceEntry>? = null,
     val matches: List<WorkspaceEntry> = emptyList(),
+    val reachedLimit: Int? = null,
     val loading: Boolean = false,
     val error: UiText? = null,
-)
+) {
+    val noMatches: Boolean get() = local != null && local.isEmpty() && matches.isEmpty() && !loading && error == null
+}
 
 data class FileBrowserState(
     val entries: List<WorkspaceEntry>? = null,
@@ -135,7 +138,7 @@ class FileBrowserViewModel(
             val result = remote.await()
             val other = withContext(searchDispatcher) {
                 // Index only the small server response, never the entire folder.
-                val paths = result.getOrNull().orEmpty().filterTo(linkedSetOf()) { it.contains(term, ignoreCase = true) }
+                val paths = result.getOrNull()?.paths.orEmpty().filterTo(linkedSetOf()) { it.contains(term, ignoreCase = true) }
                 for (entry in local) {
                     if (paths.isEmpty()) break
                     ensureActive()
@@ -149,6 +152,7 @@ class FileBrowserViewModel(
                         local = local,
                         loading = false,
                         matches = other,
+                        reachedLimit = result.getOrNull()?.reachedLimit,
                         error = result.exceptionOrNull()?.toUiText(),
                     ),
                 )

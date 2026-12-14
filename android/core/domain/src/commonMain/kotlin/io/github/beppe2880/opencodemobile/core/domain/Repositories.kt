@@ -491,6 +491,9 @@ interface ChatRepository {
     suspend fun changes(sessionId: String, scope: ChangesScope): Result<List<FileDiff>> = Result.success(emptyList())
 }
 
+/** [reachedLimit] is the request cap when the raw response filled it, before path filtering. */
+data class FileMatches(val paths: List<String>, val reachedLimit: Int? = null)
+
 interface CatalogRepository {
     /** Drop cached models after provider connection, including other folders on this server. */
     fun invalidateModels(serverId: String) {}
@@ -511,7 +514,7 @@ interface CatalogRepository {
     suspend fun commands(directory: String?): Result<List<Command>> = Result.success(emptyList())
 
     /** Up to [limit] paths relative to [directory]. The default is for composer mentions. */
-    suspend fun findFiles(directory: String, query: String, limit: Int = 20): Result<List<String>> = Result.success(emptyList())
+    suspend fun findFiles(directory: String, query: String, limit: Int = 20): Result<FileMatches> = Result.success(FileMatches(emptyList()))
 
     /** Child folders of [path] (absolute) on the server's machine; null lists the server's own folder. */
     suspend fun listFolders(path: String?): Result<FolderListing> = Result.success(FolderListing("/", null, emptyList()))

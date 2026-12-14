@@ -4,6 +4,7 @@ import io.github.beppe2880.opencodemobile.core.domain.CatalogRepository
 import io.github.beppe2880.opencodemobile.core.domain.ConnectionState
 import io.github.beppe2880.opencodemobile.core.domain.EventRepository
 import io.github.beppe2880.opencodemobile.core.domain.FileContent
+import io.github.beppe2880.opencodemobile.core.domain.FileMatches
 import io.github.beppe2880.opencodemobile.core.domain.FileRepository
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
 import io.github.beppe2880.opencodemobile.core.domain.ServerEvent
@@ -38,13 +39,46 @@ class FileBrowserViewModelTest {
     private val catalog = object : CatalogRepository {
         override suspend fun agents(directory: String?) = error("Unused")
         override suspend fun models(directory: String?) = error("Unused")
-        override suspend fun findFiles(directory: String, query: String, limit: Int): Result<List<String>> {
+        override suspend fun findFiles(directory: String, query: String, limit: Int): Result<FileMatches> {
             queries += Triple(directory, query, limit)
-            return find(query)
+            return find(query).map { paths -> FileMatches(paths, limit.takeIf { paths.size >= it }) }
         }
     }
 
     private fun browser() = FileBrowserViewModel(FileBrowserTarget("/project/worktree", "docs"), files, events, catalog, main.testDispatcher)
+
+    @Test
+    fun `the cap survives local deduplication and fuzzy filtering but clears on a new query`() = runTest(main.testDispatcher) {
+        find = { Result.success(listOf("docs/file_1.txt") + List(49) { "src/other$it.kt" }) }
+        val browser = browser()
+        browser.onEvent(FileBrowserEvent.StartSearch)
+        browser.onEvent(FileBrowserEvent.QueryChanged("file"))
+        advanceTimeBy(301)
+        val result = requireNotNull(browser.state.value.search)
+        assertEquals(50, result.reachedLimit)
+        assertTrue(result.matches.isEmpty())
+        assertFalse(result.noMatches)
+
+        find = { Result.success(emptyList()) }
+        browser.onEvent(FileBrowserEvent.QueryChanged("missing"))
+        runCurrent()
+        assertNull(browser.state.value.search?.reachedLimit)
+        assertFalse(requireNotNull(browser.state.value.search).noMatches)
+        advanceTimeBy(301)
+        assertTrue(requireNotNull(browser.state.value.search).noMatches)
+    }
+
+    @Test
+    fun `a failed worktree search is not an empty result`() = runTest(main.testDispatcher) {
+        find = { Result.failure(OpenCodeError.Unreachable("offline")) }
+        val browser = browser()
+        browser.onEvent(FileBrowserEvent.StartSearch)
+        browser.onEvent(FileBrowserEvent.QueryChanged("missing"))
+        advanceTimeBy(301)
+        val result = requireNotNull(browser.state.value.search)
+        assertNotNull(result.error)
+        assertFalse(result.noMatches)
+    }
 
     @Test
     fun `typing filters immediately but only searches the worktree for the last term`() = runTest(main.testDispatcher) {

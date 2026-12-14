@@ -57,6 +57,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -95,6 +96,9 @@ import io.github.beppe2880.opencodemobile.feature.files.resources.browser_refres
 import io.github.beppe2880.opencodemobile.feature.files.resources.browser_search
 import io.github.beppe2880.opencodemobile.feature.files.resources.browser_search_empty
 import io.github.beppe2880.opencodemobile.feature.files.resources.browser_search_folder
+import io.github.beppe2880.opencodemobile.feature.files.resources.browser_search_limit
+import io.github.beppe2880.opencodemobile.feature.files.resources.browser_search_loading_folder
+import io.github.beppe2880.opencodemobile.feature.files.resources.browser_search_loading_worktree
 import io.github.beppe2880.opencodemobile.feature.files.resources.browser_search_worktree
 import io.github.beppe2880.opencodemobile.feature.files.resources.file_reload
 import kotlinx.coroutines.delay
@@ -268,6 +272,13 @@ private fun FileSearchResults(
     val local = search.local
     val other = search.matches
     LazyColumn(Modifier.fillMaxSize().testTag("file_browser_results"), state = listState, contentPadding = padding) {
+        if (search.noMatches) {
+            item {
+                SearchLabel(stringResource(Res.string.browser_search_empty))
+                SearchLimitHint(search.reachedLimit)
+            }
+            return@LazyColumn
+        }
         item { SearchLabel(stringResource(Res.string.browser_search_folder), heading = true) }
         if (local == null) {
             item {
@@ -277,7 +288,7 @@ private fun FileSearchResults(
                     delay(100)
                     slow = true
                 }
-                if (slow) OcSpinner(Modifier.padding(OcSpacing.lg).testTag("file_browser_filter_loading"))
+                if (slow) SearchSpinner(stringResource(Res.string.browser_search_loading_folder), "file_browser_filter_loading")
             }
             return@LazyColumn
         }
@@ -288,7 +299,7 @@ private fun FileSearchResults(
         }
         item { SearchLabel(stringResource(Res.string.browser_search_worktree), heading = true) }
         when {
-            search.loading -> item { OcSpinner(Modifier.padding(OcSpacing.lg).testTag("file_browser_search_loading")) }
+            search.loading -> item { SearchSpinner(stringResource(Res.string.browser_search_loading_worktree), "file_browser_search_loading") }
             search.error != null -> item {
                 SearchLabel(search.error.resolve())
                 OcButton(
@@ -304,7 +315,18 @@ private fun FileSearchResults(
                 OcDivider()
             }
         }
+        if (search.reachedLimit != null) item { SearchLimitHint(search.reachedLimit) }
     }
+}
+
+@Composable
+private fun SearchLimitHint(limit: Int?) {
+    if (limit != null) SearchLabel(stringResource(Res.string.browser_search_limit, formatInteger(limit.toLong())))
+}
+
+@Composable
+private fun SearchSpinner(description: String, tag: String) {
+    OcSpinner(Modifier.padding(OcSpacing.lg).testTag(tag).semantics { contentDescription = description })
 }
 
 @Composable

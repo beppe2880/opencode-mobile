@@ -2474,8 +2474,8 @@ class ChatViewModel(
         }
         suggestJob = viewModelScope.launch {
             delay(SUGGEST_DEBOUNCE_MS)
-            catalog.findFiles(directory, query).onSuccess { paths ->
-                updateState { it.copy(suggestions = paths.map(Suggestion::File)) }
+            catalog.findFiles(directory, query).onSuccess { matches ->
+                updateState { it.copy(suggestions = matches.paths.map(Suggestion::File)) }
             }
         }
     }

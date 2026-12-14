@@ -14,6 +14,7 @@ import io.github.beppe2880.opencodemobile.core.domain.ConnectionState
 import io.github.beppe2880.opencodemobile.core.domain.DraftRepository
 import io.github.beppe2880.opencodemobile.core.domain.EventRepository
 import io.github.beppe2880.opencodemobile.core.domain.FileDiff
+import io.github.beppe2880.opencodemobile.core.domain.FileMatches
 import io.github.beppe2880.opencodemobile.core.domain.Form
 import io.github.beppe2880.opencodemobile.core.domain.FormAnswer
 import io.github.beppe2880.opencodemobile.core.domain.FormCondition
@@ -5085,9 +5086,9 @@ private class FakeCatalog(private val model: ModelRef) : CatalogRepository {
     override suspend fun configuredModel(directory: String?): Result<ModelRef?> = configured
     override suspend fun commands(directory: String?) = Result.success(listOf(Command("review", "Review changes")))
     var lastFileSearch: Triple<String, String, Int>? = null
-    override suspend fun findFiles(directory: String, query: String, limit: Int): Result<List<String>> {
+    override suspend fun findFiles(directory: String, query: String, limit: Int): Result<FileMatches> {
         lastFileSearch = Triple(directory, query, limit)
-        return Result.success(listOf("src/Composer.kt", "src/Chat.kt").filter { query.lowercase() in it.lowercase() })
+        return Result.success(FileMatches(listOf("src/Composer.kt", "src/Chat.kt").filter { query.lowercase() in it.lowercase() }))
     }
 }
 

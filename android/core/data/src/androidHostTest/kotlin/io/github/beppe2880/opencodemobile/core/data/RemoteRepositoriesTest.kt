@@ -11,6 +11,7 @@ import io.github.beppe2880.opencodemobile.core.data.chat.RemoteChatRepository
 import io.github.beppe2880.opencodemobile.core.data.server.StoredServerRepository
 import io.github.beppe2880.opencodemobile.core.data.server.StoredServers
 import io.github.beppe2880.opencodemobile.core.data.session.RemoteSessionRepository
+import io.github.beppe2880.opencodemobile.core.domain.FileMatches
 import io.github.beppe2880.opencodemobile.core.domain.FolderListing
 import io.github.beppe2880.opencodemobile.core.domain.Message
 import io.github.beppe2880.opencodemobile.core.domain.ModelRef
@@ -333,7 +334,7 @@ class RemoteRepositoriesTest {
         val catalog = RemoteCatalogRepository(graph.clients)
         for ((requested, returned) in listOf("/repo/" to "/repo", "C:\\Repo\\" to "C:/Repo", "c:/Repo" to "C:/Repo")) {
             server.enqueue(json("""{"location":{"directory":"$returned"},"data":[{"path":"./src/File.kt","type":"file"}]}"""))
-            assertEquals(listOf("src/File.kt"), catalog.findFiles(requested, "File").getOrThrow())
+            assertEquals(FileMatches(listOf("src/File.kt")), catalog.findFiles(requested, "File").getOrThrow())
         }
     }
 
@@ -352,7 +353,15 @@ class RemoteRepositoriesTest {
         val files = listOf("/File.kt", "D:/File.kt", "../File.kt", "src/../File.kt", "src\\\\File.kt", "./src/File.kt", "File.kt")
             .joinToString(",") { """{"path":"$it","type":"file"}""" }
         server.enqueue(json("""{"location":{"directory":"C:/Repo"},"data":[$files]}"""))
-        assertEquals(listOf("src/File.kt", "File.kt"), catalog.findFiles("C:/Repo", "File").getOrThrow())
+        assertEquals(FileMatches(listOf("src/File.kt", "File.kt")), catalog.findFiles("C:/Repo", "File").getOrThrow())
+    }
+
+    @Test
+    fun `file search reports the cap before dropping invalid and duplicate paths`() = runBlocking {
+        val catalog = RemoteCatalogRepository(graph.clients)
+        val files = listOf("../File.kt", "File.kt", "./File.kt").joinToString(",") { """{"path":"$it","type":"file"}""" }
+        server.enqueue(json("""{"location":{"directory":"/repo"},"data":[$files]}"""))
+        assertEquals(FileMatches(listOf("File.kt"), reachedLimit = 3), catalog.findFiles("/repo", "File", limit = 3).getOrThrow())
     }
 
     @Test
@@ -362,7 +371,7 @@ class RemoteRepositoriesTest {
         for (limit in listOf(20, 50)) {
             server.enqueue(json("""{"location":{"directory":"/repo"},"data":[{"path":"src/File1.kt","type":"file"},$files]}"""))
             val paths = if (limit == 20) catalog.findFiles("/repo", "File") else catalog.findFiles("/repo", "File", limit)
-            assertEquals((1..limit).map { "src/File$it.kt" }, paths.getOrThrow())
+            assertEquals(FileMatches((1..limit).map { "src/File$it.kt" }, reachedLimit = limit), paths.getOrThrow())
             val url = server.takeRequest().requestUrl!!
             assertEquals("/api/fs/find", url.encodedPath)
             assertEquals(limit.toString(), url.queryParameter("limit"))
