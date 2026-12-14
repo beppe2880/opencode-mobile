@@ -78,6 +78,17 @@ class RemoteRepositoriesTest {
     }
 
     @Test
+    fun `the server temp folder comes with the archive check and is read once`() = runBlocking {
+        val sessions = RemoteSessionRepository(graph.clients)
+        server.enqueue(json("""{"version":"2.1.0","pid":1,"urls":[],"paths":{"tmp":"/var/folders/xy/T/opencode"}}"""))
+
+        assertTrue(sessions.archiveSupported())
+        assertEquals("/var/folders/xy/T/opencode", sessions.temporaryDirectory())
+        assertEquals("/var/folders/xy/T/opencode", sessions.temporaryDirectory())
+        assertEquals(1, server.requestCount)
+    }
+
+    @Test
     fun `a date range keeps reading older pages until the cutoff`() = runBlocking {
         val sessions = RemoteSessionRepository(graph.clients)
         server.enqueue(

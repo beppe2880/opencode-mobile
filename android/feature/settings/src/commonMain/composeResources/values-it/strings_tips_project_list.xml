@@ -1,0 +1,9 @@
+<resources>
+    <string name="tips_n_project_list_title">Prima i progetti più usati</string>
+    <string name="tips_n_project_list_body">Il foglio Nuova sessione elenca prima i progetti che hai usato di più questa settimana. Le cartelle temporanee e i worktree git che OpenCode ha reso progetti sono raccolti sotto un proprio piè di elenco, e la ricerca li trova comunque. Il pulsante accanto alla ricerca cambia l'ordine (più usati questa settimana, recenti, A–Z) e mostra di nuovo cartelle temporanee o worktree; la scelta viene salvata per ogni server.</string>
+    <string name="tips_n_project_list_demo">L'elenco dei progetti mostra una cartella temporanea e un worktree tra i progetti recenti; con Più usati questa settimana i progetti abituali vengono prima e gli altri due finiscono sotto un piè di elenco.</string>
+    <string name="tips_n_project_list_most_used">Più usati questa settimana</string>
+    <string name="tips_n_project_list_temporary">Cartelle temporanee</string>
+    <string name="tips_n_project_list_worktrees">Worktree</string>
+    <string name="tips_n_project_list_footer">Temporanee e worktree (%1$d)</string>
+</resources>

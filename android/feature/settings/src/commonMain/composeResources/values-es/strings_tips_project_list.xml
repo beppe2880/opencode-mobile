@@ -1,0 +1,9 @@
+<resources>
+    <string name="tips_n_project_list_title">Primero los proyectos más usados</string>
+    <string name="tips_n_project_list_body">La hoja Nueva sesión muestra primero los proyectos que más usaste esta semana. Las carpetas temporales y los árboles de trabajo de git que OpenCode convirtió en proyectos se agrupan bajo su propio pie, y la búsqueda los sigue encontrando. El botón junto a la búsqueda cambia el orden (más usados esta semana, recientes, A–Z) y vuelve a mostrar carpetas temporales o árboles de trabajo; la elección se guarda para cada servidor.</string>
+    <string name="tips_n_project_list_demo">La lista de proyectos muestra una carpeta temporal y un árbol de trabajo entre los proyectos recientes; con Más usados esta semana, los proyectos habituales aparecen primero y los otros dos se agrupan bajo un pie.</string>
+    <string name="tips_n_project_list_most_used">Más usados esta semana</string>
+    <string name="tips_n_project_list_temporary">Carpetas temporales</string>
+    <string name="tips_n_project_list_worktrees">Árboles de trabajo</string>
+    <string name="tips_n_project_list_footer">Temporales y árboles de trabajo (%1$d)</string>
+</resources>

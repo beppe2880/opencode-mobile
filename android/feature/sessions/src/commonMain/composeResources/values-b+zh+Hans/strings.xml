@@ -141,6 +141,17 @@
     <string name="sessions_project_hide">隐藏项目</string>
     <string name="sessions_project_unhide">取消隐藏</string>
     <string name="sessions_projects_hidden">已隐藏（%1$d）</string>
+    <string name="sessions_new_project_options">项目列表选项</string>
+    <string name="sessions_new_sort">排序</string>
+    <string name="sessions_new_sort_most_used">本周最常用</string>
+    <string name="sessions_new_sort_recent">最近</string>
+    <string name="sessions_new_sort_name">A–Z</string>
+    <string name="sessions_new_show">显示</string>
+    <string name="sessions_new_show_temporary">临时文件夹</string>
+    <string name="sessions_new_show_worktrees">工作树</string>
+    <string name="sessions_new_rule_hidden_both">临时文件夹和工作树（%1$d）</string>
+    <string name="sessions_new_rule_hidden_temporary">临时文件夹（%1$d）</string>
+    <string name="sessions_new_rule_hidden_worktrees">工作树（%1$d）</string>
     <string name="sessions_browse_show_hidden">显示隐藏文件夹</string>
     <string name="sessions_browse_hide_hidden">隐藏隐藏文件夹</string>
     <string name="sessions_browse_recent">最近使用的文件夹</string>

@@ -144,6 +144,17 @@
     <string name="sessions_project_hide">Nascondi progetto</string>
     <string name="sessions_project_unhide">Mostra</string>
     <string name="sessions_projects_hidden">Nascosti (%1$d)</string>
+    <string name="sessions_new_project_options">Opzioni elenco progetti</string>
+    <string name="sessions_new_sort">Ordina</string>
+    <string name="sessions_new_sort_most_used">Più usati questa settimana</string>
+    <string name="sessions_new_sort_recent">Recenti</string>
+    <string name="sessions_new_sort_name">A–Z</string>
+    <string name="sessions_new_show">Mostra</string>
+    <string name="sessions_new_show_temporary">Cartelle temporanee</string>
+    <string name="sessions_new_show_worktrees">Worktree</string>
+    <string name="sessions_new_rule_hidden_both">Temporanee e worktree (%1$d)</string>
+    <string name="sessions_new_rule_hidden_temporary">Cartelle temporanee (%1$d)</string>
+    <string name="sessions_new_rule_hidden_worktrees">Worktree (%1$d)</string>
     <string name="sessions_browse_show_hidden">Mostra cartelle nascoste</string>
     <string name="sessions_browse_hide_hidden">Nascondi cartelle nascoste</string>
     <string name="sessions_browse_recent">Cartelle recenti</string>

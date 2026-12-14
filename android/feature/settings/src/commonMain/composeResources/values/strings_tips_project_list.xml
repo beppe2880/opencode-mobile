@@ -1,0 +1,13 @@
+<resources>
+    <string name="tips_n_project_list_title">Most used projects first</string>
+    <string name="tips_n_project_list_body">The New session sheet lists first the projects you used most this week. Temporary folders and git worktrees that OpenCode made into projects are folded under their own footer, and the search still finds them. The button next to the search changes the order (most used this week, recent, A–Z) and shows temporary folders or worktrees again; the choice is saved for each server.</string>
+    <string name="tips_n_project_list_demo">The project list shows a scratch folder and a worktree among recent projects; with Most used this week, the usual projects come first and the other two fold under a footer.</string>
+    <!-- Same as sessions_new_sort_most_used in the New session sheet: sort option, projects with the most sessions in the last 7 days first. -->
+    <string name="tips_n_project_list_most_used">Most used this week</string>
+    <!-- Same as sessions_new_show_temporary: checkbox to also list temporary folders. -->
+    <string name="tips_n_project_list_temporary">Temporary folders</string>
+    <!-- Same as sessions_new_show_worktrees: checkbox to also list git worktrees. -->
+    <string name="tips_n_project_list_worktrees">Worktrees</string>
+    <!-- Same as sessions_new_rule_hidden_both: footer under the project list. %1$d is the number of temporary folders and worktrees left out. -->
+    <string name="tips_n_project_list_footer">Temporary and worktrees (%1$d)</string>
+</resources>

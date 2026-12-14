@@ -150,6 +150,28 @@
     <string name="sessions_project_hide">Hide project</string>
     <string name="sessions_project_unhide">Unhide</string>
     <string name="sessions_projects_hidden">Hidden (%1$d)</string>
+    <!-- Accessibility label of the icon button next to the project search in the New session sheet; it opens the sort and show options. -->
+    <string name="sessions_new_project_options">Project list options</string>
+    <!-- Section header in the project list options menu: how projects are ordered. -->
+    <string name="sessions_new_sort">Sort</string>
+    <!-- Sort option: projects with the most sessions in the last 7 days first. Keep short. -->
+    <string name="sessions_new_sort_most_used">Most used this week</string>
+    <!-- Sort option: projects with the latest activity first. -->
+    <string name="sessions_new_sort_recent">Recent</string>
+    <!-- Sort option: projects in alphabetical order. Use the usual short form for alphabetical order in the language. -->
+    <string name="sessions_new_sort_name">A–Z</string>
+    <!-- Section header in the project list options menu: which kinds of folders are listed. -->
+    <string name="sessions_new_show">Show</string>
+    <!-- Checkbox: also list projects in temporary folders such as /tmp. -->
+    <string name="sessions_new_show_temporary">Temporary folders</string>
+    <!-- Checkbox: also list git worktrees that OpenCode created as projects of their own. -->
+    <string name="sessions_new_show_worktrees">Worktrees</string>
+    <!-- Expandable footer under the project list. %1$d is the number of temporary folders and git worktrees left out of the list. -->
+    <string name="sessions_new_rule_hidden_both">Temporary and worktrees (%1$d)</string>
+    <!-- Expandable footer under the project list. %1$d is the number of temporary folders left out of the list. -->
+    <string name="sessions_new_rule_hidden_temporary">Temporary folders (%1$d)</string>
+    <!-- Expandable footer under the project list. %1$d is the number of git worktrees left out of the list. -->
+    <string name="sessions_new_rule_hidden_worktrees">Worktrees (%1$d)</string>
     <string name="sessions_browse_show_hidden">Show hidden folders</string>
     <string name="sessions_browse_hide_hidden">Hide hidden folders</string>
     <string name="sessions_browse_recent">Recent folders</string>

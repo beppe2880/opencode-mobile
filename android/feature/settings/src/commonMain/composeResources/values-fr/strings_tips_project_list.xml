@@ -1,0 +1,9 @@
+<resources>
+    <string name="tips_n_project_list_title">Les projets les plus utilisés d'abord</string>
+    <string name="tips_n_project_list_body">La feuille Nouvelle session affiche d'abord les projets que vous avez le plus utilisés cette semaine. Les dossiers temporaires et les arbres de travail git dont OpenCode a fait des projets sont regroupés sous leur propre pied de liste, et la recherche les trouve toujours. Le bouton à côté de la recherche change l'ordre (les plus utilisés cette semaine, récents, A–Z) et réaffiche les dossiers temporaires ou les arbres de travail ; le choix est enregistré pour chaque serveur.</string>
+    <string name="tips_n_project_list_demo">La liste des projets montre un dossier temporaire et un arbre de travail parmi les projets récents ; avec Les plus utilisés cette semaine, les projets habituels passent en premier et les deux autres sont regroupés sous un pied de liste.</string>
+    <string name="tips_n_project_list_most_used">Les plus utilisés cette semaine</string>
+    <string name="tips_n_project_list_temporary">Dossiers temporaires</string>
+    <string name="tips_n_project_list_worktrees">Arbres de travail</string>
+    <string name="tips_n_project_list_footer">Temporaires et arbres de travail (%1$d)</string>
+</resources>

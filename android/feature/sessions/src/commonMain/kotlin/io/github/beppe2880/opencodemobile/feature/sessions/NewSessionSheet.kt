@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -24,7 +25,10 @@ import androidx.compose.material.icons.outlined.CreateNewFolder
 import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -45,13 +49,19 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.beppe2880.opencodemobile.core.domain.Project
+import io.github.beppe2880.opencodemobile.core.domain.ProjectFolderKind
+import io.github.beppe2880.opencodemobile.core.domain.ProjectListOptions
+import io.github.beppe2880.opencodemobile.core.domain.ProjectSort
 import io.github.beppe2880.opencodemobile.core.domain.SettingsPart
 import io.github.beppe2880.opencodemobile.core.domain.SharedContent
 import io.github.beppe2880.opencodemobile.core.ui.components.LocalEditMode
@@ -60,6 +70,8 @@ import io.github.beppe2880.opencodemobile.core.ui.components.OcBottomSheet
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButtonVariant
 import io.github.beppe2880.opencodemobile.core.ui.components.OcChip
+import io.github.beppe2880.opencodemobile.core.ui.components.OcDivider
+import io.github.beppe2880.opencodemobile.core.ui.components.OcIconButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcModelPicker
 import io.github.beppe2880.opencodemobile.core.ui.components.OcProjectAvatar
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSearchField
@@ -77,10 +89,21 @@ import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_ne
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_new_other_directory
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_new_path_label
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_new_path_placeholder
+import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_new_project_options
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_new_project_search
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_new_project_search_empty
+import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_new_rule_hidden_both
+import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_new_rule_hidden_temporary
+import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_new_rule_hidden_worktrees
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_new_selection_hidden
+import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_new_show
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_new_show_all
+import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_new_show_temporary
+import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_new_show_worktrees
+import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_new_sort
+import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_new_sort_most_used
+import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_new_sort_name
+import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_new_sort_recent
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_new_title
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_project_hide
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_project_unhide
@@ -98,6 +121,10 @@ internal fun NewSessionSheet(
     onEvent: (SessionsEvent) -> Unit,
     /** Directories of the projects hidden on this device. */
     hidden: Set<String> = emptySet(),
+    /** Order and folder kinds of the project list. */
+    options: ProjectListOptions = ProjectListOptions(),
+    /** The server's temp folder, which marks temporary projects. */
+    temporaryDirectory: String? = null,
 ) {
     OcBottomSheet(onDismiss = { onEvent(SessionsEvent.DismissNewSession) }, testTag = "sessions_new_sheet") {
         if (state.pickingModel) {
@@ -116,7 +143,7 @@ internal fun NewSessionSheet(
                 modifier = Modifier.imePadding().windowInsetsPadding(WindowInsets.navigationBars),
             )
         } else {
-            NewSessionForm(state, projects, onEvent, hidden = hidden)
+            NewSessionForm(state, projects, onEvent, hidden = hidden, options = options, temporaryDirectory = temporaryDirectory)
         }
     }
 }
@@ -130,6 +157,9 @@ internal fun NewSessionForm(
     inSheet: Boolean = true,
     /** Directories of the projects hidden on this device: listed under "Hidden (N)", not selectable. */
     hidden: Set<String> = emptySet(),
+    /** Order of the projects and the temporary folders and worktrees listed, see [sheetProjects]. */
+    options: ProjectListOptions = ProjectListOptions(),
+    temporaryDirectory: String? = null,
 ) {
     val c = OcTheme.colors
     val focusManager = LocalFocusManager.current
@@ -166,25 +196,43 @@ internal fun NewSessionForm(
             Label(stringResource(Res.string.sessions_new_directory))
             var showAll by rememberSaveable { mutableStateOf(false) }
             var showHidden by rememberSaveable { mutableStateOf(false) }
+            var showRuleHidden by rememberSaveable { mutableStateOf(false) }
             // Local UI state like showAll: the sheet leaves composition when it closes, which resets it.
             var query by rememberSaveable { mutableStateOf("") }
-            val shown = projects.filter { it.directory !in hidden }
-            val hiddenRows = projects.filter { it.directory in hidden }
-            val searchable = shown.size > COLLAPSED_PROJECTS
+            val selectedDirectory = state.directory.takeUnless { state.customDirectory }
+            val groups = remember(projects, hidden, options, temporaryDirectory, state.projectUse, selectedDirectory) {
+                sheetProjects(projects, hidden, options, temporaryDirectory, state.projectUse, selectedDirectory)
+            }
+            val shown = groups.shown
+            val ruleRows = groups.byRule
+            val hiddenRows = groups.byHand
+            val searchable = shown.size + ruleRows.size > COLLAPSED_PROJECTS
             val searching = searchable && query.isNotBlank()
             val visible = visibleProjects(shown, if (searchable) query else "", showAll, state.directory)
-            // While searching, hidden matches show inline (dimmed) so they can be found and unhidden.
+            // While searching, temporary folders, worktrees and hidden projects that match show inline (dimmed).
+            val ruleMatches = if (searching) visibleProjects(ruleRows, query, showAll = true, selectedDirectory = "") else emptyList()
             val hiddenMatches = if (searching) visibleProjects(hiddenRows, query, showAll = true, selectedDirectory = "") else emptyList()
             selectionHidden = selectionHiddenBySearch(shown, visible, if (searchable) query else "", state.directory, state.customDirectory)
-            if (searchable) {
-                OcSearchField(
-                    value = query,
-                    onValueChange = { query = it },
-                    placeholder = stringResource(Res.string.sessions_new_project_search),
-                    modifier = Modifier.padding(horizontal = OcSpacing.lg).testTag("sessions_new_project_search"),
-                )
+            if (searchable || ruleRows.isNotEmpty() || options != ProjectListOptions()) {
+                Row(
+                    modifier = Modifier.padding(start = OcSpacing.lg, end = OcSpacing.sm),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs),
+                ) {
+                    if (searchable) {
+                        OcSearchField(
+                            value = query,
+                            onValueChange = { query = it },
+                            placeholder = stringResource(Res.string.sessions_new_project_search),
+                            modifier = Modifier.weight(1f).testTag("sessions_new_project_search"),
+                        )
+                    } else {
+                        Spacer(Modifier.weight(1f))
+                    }
+                    ProjectListFilter(options, onChange = { onEvent(SessionsEvent.SetProjectListOptions(it)) })
+                }
             }
-            if (searching && visible.isEmpty() && hiddenMatches.isEmpty()) {
+            if (searching && visible.isEmpty() && ruleMatches.isEmpty() && hiddenMatches.isEmpty()) {
                 Text(
                     stringResource(Res.string.sessions_new_project_search_empty),
                     style = MaterialTheme.typography.bodySmall,
@@ -194,36 +242,51 @@ internal fun NewSessionForm(
                         .testTag("sessions_new_project_search_empty"),
                 )
             }
+            val selectProject: (Project) -> Unit = { project ->
+                // The search is done: close the keyboard so Create session is in view.
+                focusManager.clearFocus()
+                onEvent(SessionsEvent.NewSessionDirectory(project.directory, custom = false))
+            }
             visible.forEach { project ->
                 DirectoryOption(
                     title = project.displayName,
                     path = project.directory,
                     selected = !state.customDirectory && state.directory == project.directory,
-                    onClick = {
-                        // The search is done: close the keyboard so Create session is in view.
-                        focusManager.clearFocus()
-                        onEvent(SessionsEvent.NewSessionDirectory(project.directory, custom = false))
-                    },
+                    onClick = { selectProject(project) },
                     onHide = { onEvent(SessionsEvent.HideProject(project.directory)) },
                     modifier = Modifier.testTag("sessions_new_project_${project.id}"),
                 )
             }
+            ruleMatches.forEach { project -> RuleHiddenOption(project, onClick = { selectProject(project) }, onEvent = onEvent) }
             hiddenMatches.forEach { project -> HiddenProjectRow(project, onEvent) }
-            // One footer at a time: "Show all" while collapsed, then "Hidden (N)" once everything is listed.
+            // "Show all" while collapsed; once everything is listed, the temporary folders and worktrees, then the hidden projects.
             if (!searching && visible.size < shown.size) {
                 FooterLink(
                     text = stringResource(Res.string.sessions_new_show_all, shown.size),
                     onClick = { showAll = true },
                     modifier = Modifier.testTag("sessions_new_show_all"),
                 )
-            } else if (!searching && hiddenRows.isNotEmpty()) {
-                FooterLink(
-                    text = stringResource(Res.string.sessions_projects_hidden, hiddenRows.size),
-                    onClick = { showHidden = !showHidden },
-                    trailingIcon = if (showHidden) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
-                    modifier = Modifier.testTag("sessions_new_hidden_toggle"),
-                )
-                if (showHidden) hiddenRows.forEach { project -> HiddenProjectRow(project, onEvent) }
+            } else if (!searching) {
+                if (ruleRows.isNotEmpty()) {
+                    FooterLink(
+                        text = ruleFooter(groups.ruleKinds, ruleRows.size),
+                        onClick = { showRuleHidden = !showRuleHidden },
+                        trailingIcon = if (showRuleHidden) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
+                        modifier = Modifier.testTag("sessions_new_rule_hidden_toggle"),
+                    )
+                    if (showRuleHidden) {
+                        ruleRows.forEach { project -> RuleHiddenOption(project, onClick = { selectProject(project) }, onEvent = onEvent) }
+                    }
+                }
+                if (hiddenRows.isNotEmpty()) {
+                    FooterLink(
+                        text = stringResource(Res.string.sessions_projects_hidden, hiddenRows.size),
+                        onClick = { showHidden = !showHidden },
+                        trailingIcon = if (showHidden) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
+                        modifier = Modifier.testTag("sessions_new_hidden_toggle"),
+                    )
+                    if (showHidden) hiddenRows.forEach { project -> HiddenProjectRow(project, onEvent) }
+                }
             }
             DirectoryOption(
                 title = stringResource(Res.string.sessions_new_other_directory),
@@ -387,6 +450,8 @@ internal fun DirectoryOption(
     icon: ImageVector = Icons.Outlined.CreateNewFolder,
     /** A check mark on the selected row only, instead of a radio button on every row. */
     checkMark: Boolean = false,
+    /** Listed although the project list options leave it out (a temporary folder or a worktree). */
+    dimmed: Boolean = false,
 ) {
     val c = OcTheme.colors
     var menu by remember { mutableStateOf(false) }
@@ -408,11 +473,11 @@ internal fun DirectoryOption(
             horizontalArrangement = Arrangement.spacedBy(OcSpacing.md),
         ) {
             if (path != null) {
-                OcProjectAvatar(title)
+                Box(Modifier.alpha(if (dimmed) 0.5f else 1f)) { OcProjectAvatar(title) }
             } else {
                 Icon(icon, contentDescription = null, tint = c.iconMuted, modifier = Modifier.size(20.dp))
             }
-            Column(Modifier.weight(1f)) {
+            Column(Modifier.weight(1f).alpha(if (dimmed) 0.6f else 1f)) {
                 Text(title, style = MaterialTheme.typography.bodyMedium, color = c.textBase, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (path != null) {
                     Text(path, style = OcTheme.mono.codeSmall, color = c.textFaint, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -478,4 +543,112 @@ private fun HiddenProjectRow(project: Project, onEvent: (SessionsEvent) -> Unit)
             modifier = Modifier.testTag("sessions_new_unhide_${project.id}"),
         )
     }
+}
+
+/** A temporary folder or worktree the project list options leave out: dimmed, still selectable. */
+@Composable
+private fun RuleHiddenOption(project: Project, onClick: () -> Unit, onEvent: (SessionsEvent) -> Unit) {
+    DirectoryOption(
+        title = project.displayName,
+        path = project.directory,
+        selected = false,
+        onClick = onClick,
+        onHide = { onEvent(SessionsEvent.HideProject(project.directory)) },
+        dimmed = true,
+        modifier = Modifier.testTag("sessions_new_rule_hidden_${project.id}"),
+    )
+}
+
+/** The footer of the projects the options leave out, named after their kinds. */
+@Composable
+private fun ruleFooter(kinds: Set<ProjectFolderKind>, count: Int): String = when (kinds) {
+    setOf(ProjectFolderKind.Temporary) -> stringResource(Res.string.sessions_new_rule_hidden_temporary, count)
+    setOf(ProjectFolderKind.Worktree) -> stringResource(Res.string.sessions_new_rule_hidden_worktrees, count)
+    else -> stringResource(Res.string.sessions_new_rule_hidden_both, count)
+}
+
+/**
+ * Next to the project search: the order of the projects and whether temporary folders and worktrees
+ * are listed. The menu stays open while options change; the icon is accented when they differ from
+ * the defaults.
+ */
+@Composable
+private fun ProjectListFilter(options: ProjectListOptions, onChange: (ProjectListOptions) -> Unit) {
+    val c = OcTheme.colors
+    var open by remember { mutableStateOf(false) }
+    Box {
+        OcIconButton(
+            icon = Icons.Outlined.Tune,
+            contentDescription = stringResource(Res.string.sessions_new_project_options),
+            onClick = { open = true },
+            tint = if (options != ProjectListOptions()) c.textAccent else c.iconBase,
+            modifier = Modifier.testTag("sessions_new_project_options"),
+        )
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = c.bgBase) {
+            MenuHeader(stringResource(Res.string.sessions_new_sort))
+            ProjectSort.entries.forEach { sort ->
+                val picked = options.sort == sort
+                DropdownMenuItem(
+                    text = { Text(sortLabel(sort)) },
+                    leadingIcon = {
+                        RadioButton(
+                            selected = picked,
+                            onClick = null,
+                            colors = RadioButtonDefaults.colors(selectedColor = c.bgAccent, unselectedColor = c.iconMuted),
+                        )
+                    },
+                    onClick = { onChange(options.copy(sort = sort)) },
+                    modifier = Modifier.semantics { selected = picked }.testTag("sessions_new_sort_${sort.name}"),
+                )
+            }
+            OcDivider(Modifier.padding(vertical = OcSpacing.xs))
+            MenuHeader(stringResource(Res.string.sessions_new_show))
+            MenuToggle(
+                text = stringResource(Res.string.sessions_new_show_temporary),
+                checked = options.showTemporary,
+                onClick = { onChange(options.copy(showTemporary = !options.showTemporary)) },
+                testTag = "sessions_new_show_temporary",
+            )
+            MenuToggle(
+                text = stringResource(Res.string.sessions_new_show_worktrees),
+                checked = options.showWorktrees,
+                onClick = { onChange(options.copy(showWorktrees = !options.showWorktrees)) },
+                testTag = "sessions_new_show_worktrees",
+            )
+        }
+    }
+}
+
+@Composable
+private fun sortLabel(sort: ProjectSort): String = when (sort) {
+    ProjectSort.MostUsed -> stringResource(Res.string.sessions_new_sort_most_used)
+    ProjectSort.Recent -> stringResource(Res.string.sessions_new_sort_recent)
+    ProjectSort.Name -> stringResource(Res.string.sessions_new_sort_name)
+}
+
+@Composable
+private fun MenuHeader(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.labelMedium,
+        color = OcTheme.colors.textMuted,
+        modifier = Modifier.padding(horizontal = OcSpacing.md, vertical = OcSpacing.xs).semantics { heading() },
+    )
+}
+
+@Composable
+private fun MenuToggle(text: String, checked: Boolean, onClick: () -> Unit, testTag: String) {
+    val c = OcTheme.colors
+    DropdownMenuItem(
+        text = { Text(text) },
+        leadingIcon = {
+            Checkbox(
+                checked = checked,
+                onCheckedChange = null,
+                colors = CheckboxDefaults.colors(checkedColor = c.bgAccent, uncheckedColor = c.iconMuted),
+            )
+        },
+        onClick = onClick,
+        modifier = Modifier.semantics { toggleableState = ToggleableState(checked) }.testTag(testTag),
+    )
 }

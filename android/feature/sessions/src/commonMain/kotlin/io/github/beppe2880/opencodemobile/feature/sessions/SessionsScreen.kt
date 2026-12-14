@@ -1174,7 +1174,14 @@ private fun SessionsOverlays(state: SessionsState, onEvent: (SessionsEvent) -> U
         )
     }
     state.newSession?.let { new ->
-        NewSessionSheet(state = new, projects = state.projects, onEvent = onEvent, hidden = state.hiddenDirectories)
+        NewSessionSheet(
+            state = new,
+            projects = state.projects,
+            onEvent = onEvent,
+            hidden = state.hiddenDirectories,
+            options = state.projectListOptions,
+            temporaryDirectory = state.temporaryDirectory,
+        )
     }
     if (state.filterSheetOpen) SessionsFilterSheet(state, onEvent)
     state.projectPicker?.let { ProjectPickerSheet(state, it, onEvent) }

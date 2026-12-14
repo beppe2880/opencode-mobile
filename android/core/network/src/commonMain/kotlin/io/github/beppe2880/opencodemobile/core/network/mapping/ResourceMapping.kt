@@ -120,4 +120,4 @@ fun ApiPermissionRequest.toDomain(): PermissionRequest = PermissionRequest(
     canSave = !save.isNullOrEmpty(),
 )
 
-fun ApiServerInfo.toDomain(): ServerInfo = ServerInfo(version = version.orEmpty(), urls = urls)
+fun ApiServerInfo.toDomain(): ServerInfo = ServerInfo(version = version.orEmpty(), urls = urls, tmp = paths.tmp.ifBlank { null })

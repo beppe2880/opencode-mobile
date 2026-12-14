@@ -6,6 +6,7 @@ import io.github.beppe2880.opencodemobile.core.domain.ConnectionState
 import io.github.beppe2880.opencodemobile.core.domain.ModelInfo
 import io.github.beppe2880.opencodemobile.core.domain.ModelRef
 import io.github.beppe2880.opencodemobile.core.domain.Project
+import io.github.beppe2880.opencodemobile.core.domain.ProjectListOptions
 import io.github.beppe2880.opencodemobile.core.domain.RunningWork
 import io.github.beppe2880.opencodemobile.core.domain.ServerRoute
 import io.github.beppe2880.opencodemobile.core.domain.Session
@@ -64,6 +65,8 @@ data class NewSessionState(
     val error: UiText? = null,
     /** Shared from another app: the new chat's composer gets it. */
     val shared: SharedContent? = null,
+    /** How much each project directory ([directoryKey]) was used, read when the sheet opens; orders the projects. */
+    val projectUse: Map<String, ProjectUse> = emptyMap(),
 ) {
     val canCreate: Boolean get() = directory.isNotBlank() && !creating
 
@@ -98,6 +101,10 @@ data class SessionsState(
     val query: String = "",
     val projects: List<Project> = emptyList(),
     val hiddenDirectories: Set<String> = emptySet(),
+    /** Order and folder kinds of the New session sheet's projects, saved per server. */
+    val projectListOptions: ProjectListOptions = ProjectListOptions(),
+    /** The server's temp folder, which marks temporary projects; null until read or when not reported. */
+    val temporaryDirectory: String? = null,
     val directoryFilter: String? = null,
     /**
      * Latest session update per project directory ([directoryKey]) that orders the project cards.
@@ -246,6 +253,9 @@ sealed interface SessionsEvent {
 
     data class HideProject(val directory: String) : SessionsEvent
     data class UnhideProject(val directory: String) : SessionsEvent
+
+    /** Changes and saves for this server how the New session sheet lists projects. */
+    data class SetProjectListOptions(val options: ProjectListOptions) : SessionsEvent
     data class Open(val sessionId: String) : SessionsEvent
     data object OpenSettings : SessionsEvent
 

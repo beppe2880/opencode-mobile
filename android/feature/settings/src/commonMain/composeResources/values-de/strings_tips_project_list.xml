@@ -1,0 +1,9 @@
+<resources>
+    <string name="tips_n_project_list_title">Meistgenutzte Projekte zuerst</string>
+    <string name="tips_n_project_list_body">Das Blatt Neue Sitzung zeigt zuerst die Projekte, die du diese Woche am meisten genutzt hast. Temporäre Ordner und Git-Worktrees, aus denen OpenCode Projekte gemacht hat, werden unter einer eigenen Fußzeile zusammengefasst, und die Suche findet sie weiterhin. Die Schaltfläche neben der Suche ändert die Reihenfolge (diese Woche am meisten genutzt, zuletzt, A–Z) und zeigt temporäre Ordner oder Worktrees wieder an; die Auswahl wird für jeden Server gespeichert.</string>
+    <string name="tips_n_project_list_demo">Die Projektliste zeigt einen temporären Ordner und einen Worktree zwischen den letzten Projekten; mit Diese Woche am meisten genutzt kommen die üblichen Projekte zuerst und die anderen beiden wandern unter eine Fußzeile.</string>
+    <string name="tips_n_project_list_most_used">Diese Woche am meisten genutzt</string>
+    <string name="tips_n_project_list_temporary">Temporäre Ordner</string>
+    <string name="tips_n_project_list_worktrees">Worktrees</string>
+    <string name="tips_n_project_list_footer">Temporär und Worktrees (%1$d)</string>
+</resources>

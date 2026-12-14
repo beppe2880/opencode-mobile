@@ -1,0 +1,9 @@
+<resources>
+    <string name="tips_n_project_list_title">最常用的项目优先</string>
+    <string name="tips_n_project_list_body">“新建会话”面板会先列出你本周用得最多的项目。被 OpenCode 当作项目的临时文件夹和 git 工作树会收在单独的列表底部入口下，搜索仍能找到它们。搜索框旁的按钮可以更改排序（本周最常用、最近、A–Z），并重新显示临时文件夹或工作树；该选择按服务器分别保存。</string>
+    <string name="tips_n_project_list_demo">项目列表中，一个临时文件夹和一个工作树混在最近的项目里；切换到“本周最常用”后，常用项目排在前面，另外两个收到列表底部入口下。</string>
+    <string name="tips_n_project_list_most_used">本周最常用</string>
+    <string name="tips_n_project_list_temporary">临时文件夹</string>
+    <string name="tips_n_project_list_worktrees">工作树</string>
+    <string name="tips_n_project_list_footer">临时文件夹和工作树（%1$d）</string>
+</resources>

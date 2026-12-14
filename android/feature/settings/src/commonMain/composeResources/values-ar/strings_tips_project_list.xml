@@ -1,0 +1,9 @@
+<resources>
+    <string name="tips_n_project_list_title">المشاريع الأكثر استخدامًا أولًا</string>
+    <string name="tips_n_project_list_body">تعرض لوحة جلسة جديدة أولًا المشاريع التي استخدمتها أكثر هذا الأسبوع. تُجمع المجلدات المؤقتة وأشجار عمل git التي جعلها OpenCode مشاريع تحت تذييل خاص بها، ويظل البحث يجدها. يغيّر الزر المجاور للبحث الترتيب (الأكثر استخدامًا هذا الأسبوع، الأحدث، أ–ي) ويعيد إظهار المجلدات المؤقتة أو أشجار العمل؛ ويُحفظ الاختيار لكل خادم.</string>
+    <string name="tips_n_project_list_demo">تعرض قائمة المشاريع مجلدًا مؤقتًا وشجرة عمل بين المشاريع الحديثة؛ ومع الأكثر استخدامًا هذا الأسبوع تأتي المشاريع المعتادة أولًا ويُجمع الاثنان الآخران تحت تذييل.</string>
+    <string name="tips_n_project_list_most_used">الأكثر استخدامًا هذا الأسبوع</string>
+    <string name="tips_n_project_list_temporary">المجلدات المؤقتة</string>
+    <string name="tips_n_project_list_worktrees">أشجار العمل</string>
+    <string name="tips_n_project_list_footer">المؤقتة وأشجار العمل (%1$d)</string>
+</resources>

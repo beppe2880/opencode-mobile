@@ -38,6 +38,8 @@ enum class CredentialKind { Password, PairingToken }
 data class ServerInfo(
     val version: String,
     val urls: List<String>,
+    /** The server's temp folder (`paths.tmp`: `os.tmpdir()` + `/opencode`); null when not reported. */
+    val tmp: String? = null,
 )
 
 /** Result of parsing anything the user can scan or paste to connect. */

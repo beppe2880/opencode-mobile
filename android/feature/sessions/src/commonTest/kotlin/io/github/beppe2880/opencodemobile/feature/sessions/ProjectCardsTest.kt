@@ -48,6 +48,19 @@ class ProjectCardsTest {
 
         assertEquals(listOf("a", "b"), projectCards(projects, activity).map { it.id })
         assertEquals("/", directoryKey("/"))
+        assertEquals("/", directoryKey(""))
+    }
+
+    @Test
+    fun windowsDirectoriesMatchWithOrWithoutATrailingBackslash() {
+        assertEquals(directoryKey("C:\\Users\\dev\\app"), directoryKey("C:\\Users\\dev\\app\\"))
+        assertEquals(directoryKey("C:\\Users\\dev\\app"), directoryKey("C:/Users/dev/app/"))
+        assertEquals("C:\\", directoryKey("C:\\"))
+        assertEquals(directoryKey("\\\\host\\share\\app"), directoryKey("\\\\host\\share\\app\\"))
+
+        val projects = listOf(project("a", "C:\\work\\a\\", 1), project("b", "C:\\work\\b", 2))
+        val activity = projectActivity(listOf(session("s", "C:\\work\\a", 9)))
+        assertEquals(listOf("a", "b"), projectCards(projects, activity).map { it.id })
     }
 
     @Test

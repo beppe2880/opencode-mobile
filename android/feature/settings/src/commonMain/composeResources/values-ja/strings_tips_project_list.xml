@@ -1,0 +1,9 @@
+<resources>
+    <string name="tips_n_project_list_title">よく使うプロジェクトを先頭に</string>
+    <string name="tips_n_project_list_body">「新しいセッション」シートには、今週よく使ったプロジェクトが先に表示されます。OpenCode がプロジェクトにした一時フォルダーと git ワークツリーは一覧下部の専用の項目にまとめられ、検索では引き続き見つかります。検索の横のボタンで並び順（今週よく使う順、最近、A–Z）を変えたり、一時フォルダーやワークツリーを再び表示したりできます。選択はサーバーごとに保存されます。</string>
+    <string name="tips_n_project_list_demo">プロジェクト一覧では、最近のプロジェクトの間に一時フォルダーとワークツリーが混じっています。「今週よく使う順」にすると、いつものプロジェクトが先頭に来て、残りの 2 つは一覧下部の項目にまとめられます。</string>
+    <string name="tips_n_project_list_most_used">今週よく使う順</string>
+    <string name="tips_n_project_list_temporary">一時フォルダー</string>
+    <string name="tips_n_project_list_worktrees">ワークツリー</string>
+    <string name="tips_n_project_list_footer">一時フォルダーとワークツリー（%1$d）</string>
+</resources>

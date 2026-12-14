@@ -18,6 +18,7 @@ import io.github.beppe2880.opencodemobile.core.domain.Message
 import io.github.beppe2880.opencodemobile.core.domain.ModelRef
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
 import io.github.beppe2880.opencodemobile.core.domain.Project
+import io.github.beppe2880.opencodemobile.core.domain.ServerInfo
 import io.github.beppe2880.opencodemobile.core.domain.Session
 import io.github.beppe2880.opencodemobile.core.domain.SessionExportProgress
 import io.github.beppe2880.opencodemobile.core.domain.SessionExportStage
@@ -47,6 +48,9 @@ internal class RemoteSessionRepository(
 
     /** Sessions last seen, by server and session id, so a chat can show its header at once. */
     private val seen = ConcurrentMap<Pair<String, String>, Session>()
+
+    /** The temp folder each server reported, "" when it reported none; it does not change while the server runs. */
+    private val temporaryDirectories = ConcurrentMap<String, String>()
 
     override fun cached(sessionId: String): Session? =
         clients.activeIdOrNull()?.let { seen[it to sessionId] }
@@ -193,11 +197,22 @@ internal class RemoteSessionRepository(
         if (archived) lists.removeSession(profile.id, sessionId)
     }
 
-    override suspend fun archiveSupported(): Boolean = resultOf {
-        val profile = clients.activeProfile()
-        awaitBody { clients.forProfile(profile).server.serverInfo() }.version
-    }.map { version -> AppVersion.parse(version)?.let { it >= archiveSince } ?: true }
+    override suspend fun archiveSupported(): Boolean = serverInfo()
+        .map { info -> AppVersion.parse(info.version)?.let { it >= archiveSince } ?: true }
         .getOrDefault(true)
+
+    override suspend fun temporaryDirectory(): String? {
+        val serverId = clients.activeIdOrNull() ?: return null
+        temporaryDirectories[serverId]?.let { return it.ifEmpty { null } }
+        return serverInfo().getOrNull()?.tmp
+    }
+
+    /** Reads `/api/info` of the active server and remembers its temp folder ("" when not reported). */
+    private suspend fun serverInfo(): Result<ServerInfo> = resultOf {
+        val profile = clients.activeProfile()
+        awaitBody { clients.forProfile(profile).server.serverInfo() }.toDomain()
+            .also { temporaryDirectories[profile.id] = it.tmp.orEmpty() }
+    }
 
     override suspend fun markViewed(sessionId: String, idleAt: Long): Result<Unit> = resultOf {
         val profile = clients.activeProfile()

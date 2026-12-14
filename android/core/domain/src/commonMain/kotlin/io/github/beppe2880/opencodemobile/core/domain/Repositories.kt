@@ -151,6 +151,13 @@ interface SessionRepository {
     suspend fun archiveSupported(): Boolean = true
 
     /**
+     * The active server's temp folder (`paths.tmp` of `/api/info`), which marks temporary project
+     * folders ([ProjectFolders]); null when the server does not report it or cannot be reached.
+     * Read once per server and process: [archiveSupported] reads it too.
+     */
+    suspend fun temporaryDirectory(): String? = null
+
+    /**
      * Reports [idleAt] (the session's `idle` watermark) as seen. The server moves `viewed` forward
      * only, and accepts an idle it already knows; an older value is ignored.
      */
@@ -289,6 +296,10 @@ interface FolderPreferences {
 
     /** [path] moves to the front; duplicates removed; list capped at [RECENT_FOLDERS]. */
     fun folderPicked(serverId: String, path: String)
+
+    /** How the New session sheet lists the projects of [serverId]; the defaults when never set. */
+    fun projectListOptions(serverId: String): ProjectListOptions
+    fun setProjectListOptions(serverId: String, options: ProjectListOptions)
 }
 
 const val RECENT_FOLDERS = 5

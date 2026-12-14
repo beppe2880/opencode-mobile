@@ -1,6 +1,7 @@
 package io.github.beppe2880.opencodemobile.feature.sessions
 
 import io.github.beppe2880.opencodemobile.core.domain.Project
+import io.github.beppe2880.opencodemobile.core.domain.ServerPaths
 import io.github.beppe2880.opencodemobile.core.domain.Session
 
 /** Project cards next to the project filter; the Projects picker lists every project. */
@@ -50,5 +51,8 @@ internal fun projectBusy(
 /** From least to most urgent: a session works, asks a question, needs a permission. */
 enum class ProjectBusy { Working, Answer, Permission }
 
-/** Sessions and projects name the same folder with or without a trailing slash. */
-internal fun directoryKey(directory: String): String = directory.trimEnd('/').ifEmpty { "/" }
+/**
+ * Sessions and projects name the same folder with or without a trailing separator (`/`, or `\` on
+ * Windows servers), see [ServerPaths.normalize].
+ */
+internal fun directoryKey(directory: String): String = ServerPaths.normalize(directory).ifEmpty { "/" }
