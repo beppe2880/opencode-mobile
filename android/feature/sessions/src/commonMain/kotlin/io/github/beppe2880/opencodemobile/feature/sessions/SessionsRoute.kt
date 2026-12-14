@@ -39,6 +39,8 @@ fun SessionsRoute(
     /** Shown in the drawer over a chat (see [SessionsScreen]). */
     inDrawer: Boolean = false,
     onOpenServers: (() -> Unit)? = null,
+    /** Signs in to the active server again (see [SessionsScreen]). */
+    onSignInAgain: (() -> Unit)? = null,
 ) {
     val viewModel: SessionsViewModel = koinViewModel()
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -93,6 +95,7 @@ fun SessionsRoute(
         demo = demo,
         inDrawer = inDrawer,
         onOpenServers = onOpenServers,
+        onSignInAgain = onSignInAgain,
     )
 }
 

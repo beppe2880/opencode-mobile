@@ -3,6 +3,8 @@
     <string name="connect_title">الاتصال بـ OpenCode</string>
     <string name="connect_subtitle">أقرن هذا الهاتف بخادم OpenCode يعمل على حاسوبك لمتابعة جلسات البرمجة والتحكم بها.</string>
     <string name="connect_add_title">إضافة خادم</string>
+    <string name="connect_sign_in_again_title">سجّل الدخول مجددًا</string>
+    <string name="connect_sign_in_again_subtitle">انتهت صلاحية تسجيل الدخول إلى %1$s. امسح رمز اقتران جديدًا، أو أدخل رمزًا جديدًا أو كلمة المرور. يحتفظ الخادم باسمه وجلساته.</string>
     <string name="connect_scan">مسح رمز QR</string>
     <string name="connect_paste">لصق رابط</string>
     <string name="connect_manual">أو الاتصال يدويًا</string>

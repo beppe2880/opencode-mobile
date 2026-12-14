@@ -42,6 +42,8 @@ data class AppInfo(
 data class SettingsState(
     val servers: List<ServerProfile> = emptyList(),
     val activeServerId: String? = null,
+    /** The active server rejected the saved credentials: it is selected but no longer signed in. */
+    val signInExpired: Boolean = false,
     val settings: AppSettings = AppSettings(),
     val serverVersion: String? = null,
     val serverVersionLoading: Boolean = false,
@@ -129,6 +131,9 @@ sealed interface SettingsEvent {
     data class RequestRename(val server: ServerProfile) : SettingsEvent
     data class ConfirmRename(val name: String) : SettingsEvent
     data class RequestRemove(val server: ServerProfile) : SettingsEvent
+
+    /** Opens the sign-in of [serverId] with its address filled in, to renew its credentials. */
+    data class SignInAgain(val serverId: String) : SettingsEvent
     data object ConfirmRemove : SettingsEvent
     data object DismissDialog : SettingsEvent
     data class ThemeChanged(val theme: ThemeMode) : SettingsEvent
@@ -233,6 +238,7 @@ sealed interface SettingsEvent {
 sealed interface SettingsEffect {
     data object NavigateBack : SettingsEffect
     data object OpenConnect : SettingsEffect
+    data class SignInAgain(val serverId: String) : SettingsEffect
     data object OpenUsage : SettingsEffect
     data object OpenWhatsNew : SettingsEffect
     data class OpenUrl(val url: String) : SettingsEffect

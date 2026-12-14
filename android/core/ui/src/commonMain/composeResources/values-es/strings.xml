@@ -5,6 +5,9 @@
     <string name="oc_clear">Borrar</string>
     <string name="oc_close">Cerrar</string>
     <string name="oc_back">Volver</string>
+    <string name="oc_sign_in_expired_title">Acceso caducado</string>
+    <string name="oc_sign_in_expired_message">El servidor ya no acepta la vinculación o la contraseña guardadas. Las actualizaciones en vivo están pausadas hasta que vuelvas a iniciar sesión.</string>
+    <string name="oc_sign_in_again">Volver a iniciar sesión</string>
     <string name="oc_copy">Copiar</string>
     <string name="oc_copied">Copiado al portapapeles</string>
     <string name="oc_show_password">Mostrar contraseña</string>

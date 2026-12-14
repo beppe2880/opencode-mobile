@@ -5,6 +5,9 @@
     <string name="oc_clear">Limpar</string>
     <string name="oc_close">Fechar</string>
     <string name="oc_back">Voltar</string>
+    <string name="oc_sign_in_expired_title">Acesso expirado</string>
+    <string name="oc_sign_in_expired_message">O servidor não aceita mais o pareamento ou a senha salvos. As atualizações ao vivo estão pausadas até você entrar novamente.</string>
+    <string name="oc_sign_in_again">Entrar novamente</string>
     <string name="oc_copy">Copiar</string>
     <string name="oc_copied">Copiado para a área de transferência</string>
     <string name="oc_show_password">Mostrar senha</string>

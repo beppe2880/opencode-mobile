@@ -3,6 +3,8 @@
     <string name="connect_title">OpenCode에 연결</string>
     <string name="connect_subtitle">이 휴대폰을 컴퓨터의 OpenCode 서버와 페어링하여 코딩 세션을 확인하고 제어하세요.</string>
     <string name="connect_add_title">서버 추가</string>
+    <string name="connect_sign_in_again_title">다시 로그인</string>
+    <string name="connect_sign_in_again_subtitle">%1$s 로그인이 만료되었습니다. 새 QR 코드를 스캔하거나 새 페어링 코드 또는 비밀번호를 입력하세요. 서버의 이름과 세션은 유지됩니다.</string>
     <string name="connect_scan">QR 코드 스캔</string>
     <string name="connect_paste">링크 붙여넣기</string>
     <string name="connect_manual">또는 수동으로 연결</string>

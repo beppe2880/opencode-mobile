@@ -5,6 +5,9 @@
     <string name="oc_clear">Effacer</string>
     <string name="oc_close">Fermer</string>
     <string name="oc_back">Retour</string>
+    <string name="oc_sign_in_expired_title">Connexion expirée</string>
+    <string name="oc_sign_in_expired_message">Le serveur n’accepte plus l’association ou le mot de passe enregistrés. Les mises à jour en direct sont suspendues jusqu’à ce que vous vous reconnectiez.</string>
+    <string name="oc_sign_in_again">Se reconnecter</string>
     <string name="oc_copy">Copier</string>
     <string name="oc_copied">Copié dans le presse-papiers</string>
     <string name="oc_show_password">Afficher le mot de passe</string>

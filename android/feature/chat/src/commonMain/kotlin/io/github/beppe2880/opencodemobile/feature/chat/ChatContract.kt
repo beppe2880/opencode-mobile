@@ -660,6 +660,9 @@ sealed interface ChatEvent {
     data object DismissDialog : ChatEvent
 
     data object OpenProviders : ChatEvent
+
+    /** The server rejected the saved credentials: opens the sign-in for this server. */
+    data object SignInAgain : ChatEvent
     data object ProvidersConnected : ChatEvent
     data object CloseMcps : ChatEvent
     data object RefreshMcps : ChatEvent
@@ -681,6 +684,7 @@ sealed interface ChatEvent {
 sealed interface ChatEffect {
     data class ExportTranscript(val file: TranscriptFile, val save: Boolean) : ChatEffect
     data object OpenProviders : ChatEffect
+    data object SignInAgain : ChatEffect
     data class ShowMessage(val message: UiText) : ChatEffect
 
     /** Hands the original bytes of [images] to the clipboard or the share sheet. */

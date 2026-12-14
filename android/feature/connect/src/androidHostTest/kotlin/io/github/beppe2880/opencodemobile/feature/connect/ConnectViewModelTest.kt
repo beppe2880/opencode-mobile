@@ -70,6 +70,56 @@ class ConnectViewModelTest {
     }
 
     @Test
+    fun `signing in again fills the saved address with an empty secret and hides other servers`() = runTest(main.testDispatcher) {
+        discovery.found = listOf("http://192.168.1.42:4096")
+        val vm = ConnectViewModel(repo, discovery)
+        vm.onEvent(ConnectEvent.SignInAgain("s1"))
+        advanceUntilIdle()
+
+        val state = vm.state.value
+        assertEquals("http://localhost:4096", state.url)
+        assertEquals("", state.secret)
+        assertEquals(AuthMethod.PairingCode, state.method)
+        assertEquals("s1", state.signingInTo?.id)
+        assertTrue(state.discovered.isEmpty())
+        assertEquals(ConnectEffect.FocusSecret, vm.effect.first())
+    }
+
+    @Test
+    fun `signing in again pairs through the saved address`() = runTest(main.testDispatcher) {
+        val vm = ConnectViewModel(repo, discovery)
+        vm.onEvent(ConnectEvent.SignInAgain("s1"))
+        advanceUntilIdle()
+        vm.onEvent(ConnectEvent.SecretChanged("NEW123"))
+        vm.onEvent(ConnectEvent.Submit)
+        advanceUntilIdle()
+
+        assertEquals("http://localhost:4096" to "NEW123", repo.paired.single())
+    }
+
+    @Test
+    fun `asking again for the same server keeps what was typed`() = runTest(main.testDispatcher) {
+        val vm = ConnectViewModel(repo, discovery)
+        vm.onEvent(ConnectEvent.SignInAgain("s1"))
+        advanceUntilIdle()
+        vm.onEvent(ConnectEvent.SecretChanged("NEW"))
+        vm.onEvent(ConnectEvent.SignInAgain("s1"))
+        advanceUntilIdle()
+
+        assertEquals("NEW", vm.state.value.secret)
+    }
+
+    @Test
+    fun `signing in again to an unknown server changes nothing`() = runTest(main.testDispatcher) {
+        val vm = ConnectViewModel(repo, discovery)
+        vm.onEvent(ConnectEvent.SignInAgain("gone"))
+        advanceUntilIdle()
+
+        assertNull(vm.state.value.signingInTo)
+        assertEquals("", vm.state.value.url)
+    }
+
+    @Test
     fun `scanned pairing link fills fields and pairs`() = runTest(main.testDispatcher) {
         val vm = ConnectViewModel(repo, discovery)
         vm.onEvent(ConnectEvent.OpenScanner)

@@ -113,7 +113,6 @@
     <string name="chat_permission_collapse">Recolher solicitação de permissão</string>
     <string name="chat_permission_expand">Expandir solicitação de permissão</string>
     <string name="chat_offline">Offline · reconectando</string>
-    <string name="chat_unauthorized">O servidor recusou as credenciais salvas · pareie o servidor novamente</string>
     <string name="chat_shell_exit">saída %1$s</string>
     <string name="chat_shell_hint">Executa no shell</string>
     <string name="chat_shell_hint_in">Executa no shell em %1$s</string>

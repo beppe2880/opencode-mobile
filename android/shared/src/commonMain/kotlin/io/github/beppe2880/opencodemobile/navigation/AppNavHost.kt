@@ -114,8 +114,9 @@ import kotlinx.serialization.Serializable
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
+/** Connect: a first server, another one ([addServer]), or a new sign-in to the saved server [signInServerId]. */
 @Serializable
-data class ConnectDestination(val addServer: Boolean = false)
+data class ConnectDestination(val addServer: Boolean = false, val signInServerId: String? = null)
 
 @Serializable
 data object SessionsDestination
@@ -194,6 +195,12 @@ fun AppNavHost(
 ) {
     val start: Any = if (hasActiveServer) SessionsDestination else ConnectDestination()
     val scope = rememberCoroutineScope()
+    val servers = koinInject<ServerRepository>()
+    val signInAgain: (String) -> Unit = { serverId ->
+        navController.navigate(ConnectDestination(addServer = true, signInServerId = serverId)) { launchSingleTop = true }
+    }
+    // Only the active server has a connection that can be rejected.
+    val signInToActive: () -> Unit = { servers.activeServer.value?.id?.let(signInAgain) }
 
     // Losing the active server (removed in Settings) always returns to Connect with a clean stack.
     LaunchedEffect(hasActiveServer) {
@@ -277,13 +284,17 @@ fun AppNavHost(
                 onTryDemo = onTryDemo.takeUnless { args.addServer },
                 showBack = args.addServer,
                 onBack = { navController.popBackStack() },
+                signInServerId = args.signInServerId,
                 banner = {
                     share?.let { pending ->
                         if (!isDemo) SharedWaitingForServer(pending.content, onDiscard = { scope.launch { shares.discard() } })
                     }
                 },
                 onConnected = {
-                    if (args.addServer) {
+                    if (args.signInServerId != null) {
+                        // Back where the sign-in was asked for, now signed in.
+                        navController.popBackStack()
+                    } else if (args.addServer) {
                         navController.popBackStack(SessionsDestination, inclusive = false)
                     } else {
                         navController.navigate(SessionsDestination) {
@@ -308,6 +319,7 @@ fun AppNavHost(
                 onOpenTerminal = { navController.navigate(TerminalDestination(it)) },
                 onOpenFile = { directory, path -> navController.navigate(FileDestination(directory, path)) },
                 onBrowseFiles = { navController.navigate(FileBrowserDestination(it)) { launchSingleTop = true } },
+                onSignInAgain = signInToActive,
             )
         }
         composable<ChatDestination> { entry ->
@@ -343,6 +355,7 @@ fun AppNavHost(
                     sessionDrawer = drawer,
                     // Reads the window width state here, so the choice follows folding and unfolding.
                     drawerSwipe = appSettings.swipeShowsList(width?.let { it >= ListDetailMinWidth } == true),
+                    onSignInAgain = signInToActive,
                 )
             }
         }
@@ -357,6 +370,7 @@ fun AppNavHost(
                 onOpenWhatsNew = navController::openWhatsNew,
                 preview = settingsPreviews,
                 onOpenLiveDemo = onCustomizeInDemo,
+                onSignInAgain = signInAgain,
             )
         }
         composable<ServersDestination> {
@@ -364,6 +378,7 @@ fun AppNavHost(
                 demo = isDemo,
                 onBack = { navController.popBackStack(SessionsDestination, inclusive = false) },
                 onAddServer = onConnectServer ?: { navController.navigate(ConnectDestination(addServer = true)) },
+                onSignInAgain = signInAgain,
             )
         }
         composable<UsageDestination> {
@@ -461,6 +476,7 @@ private fun SessionsListDetail(
     /** A chat to select beside the list (moved there from full screen when the window widened). */
     selectSession: String?,
     onSessionSelected: () -> Unit,
+    onSignInAgain: () -> Unit,
 ) {
     val settingsRepository = koinInject<SettingsRepository>()
     val appSettings by settingsRepository.settings.collectAsStateWithLifecycle()
@@ -506,6 +522,7 @@ private fun SessionsListDetail(
                 banner = { UpdateBanner() },
                 headerTop = { WhatsNewButtonRoute(onOpen = onOpenWhatsNew) },
                 demo = demo,
+                onSignInAgain = onSignInAgain,
             )
         } else {
             val windowWidth = maxWidth
@@ -591,6 +608,7 @@ private fun SessionsListDetail(
                     banner = { UpdateBanner() },
                     headerTop = { WhatsNewButtonRoute(onOpen = onOpenWhatsNew) },
                     demo = demo,
+                    onSignInAgain = onSignInAgain,
                 )
                 VerticalDivider(color = OcTheme.colors.borderBase)
                 if (current != null) {
@@ -610,6 +628,7 @@ private fun SessionsListDetail(
                             sessionDrawer = swipeList.takeIf { swipeToggles },
                             drawerSwipe = swipeToggles,
                             modifier = Modifier.weight(1f),
+                            onSignInAgain = onSignInAgain,
                         )
                     }
                 } else {

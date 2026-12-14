@@ -5,6 +5,9 @@
     <string name="oc_clear">Cancella</string>
     <string name="oc_close">Chiudi</string>
     <string name="oc_back">Indietro</string>
+    <string name="oc_sign_in_expired_title">Accesso scaduto</string>
+    <string name="oc_sign_in_expired_message">Il server non accetta più l'abbinamento o la password salvati. Gli aggiornamenti in tempo reale sono sospesi finché non accedi di nuovo.</string>
+    <string name="oc_sign_in_again">Accedi di nuovo</string>
     <string name="oc_copy">Copia</string>
     <string name="oc_copied">Copiato negli appunti</string>
     <string name="oc_show_password">Mostra password</string>

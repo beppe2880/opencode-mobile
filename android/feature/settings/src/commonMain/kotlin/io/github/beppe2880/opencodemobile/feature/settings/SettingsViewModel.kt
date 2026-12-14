@@ -3,6 +3,7 @@ package io.github.beppe2880.opencodemobile.feature.settings
 import androidx.lifecycle.viewModelScope
 import io.github.beppe2880.opencodemobile.core.domain.APP_REPOSITORY_URL
 import io.github.beppe2880.opencodemobile.core.domain.AppSettings
+import io.github.beppe2880.opencodemobile.core.domain.ConnectionState
 import io.github.beppe2880.opencodemobile.core.domain.GitHubStarRepository
 import io.github.beppe2880.opencodemobile.core.domain.ServerProfile
 import io.github.beppe2880.opencodemobile.core.domain.ServerRepository
@@ -15,7 +16,9 @@ import io.github.beppe2880.opencodemobile.core.domain.WifiNetworks
 import io.github.beppe2880.opencodemobile.core.domain.reset
 import io.github.beppe2880.opencodemobile.core.mvi.BaseViewModel
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChangedBy
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
 
 class SettingsViewModel(
@@ -27,6 +30,8 @@ class SettingsViewModel(
     /** The category to open first, from a link into Settings; null for the first page. */
     initialArea: SettingsArea? = null,
     private val wifi: WifiNetworks = WifiNetworks { null },
+    /** The connection of the active server, to tell a rejected sign-in apart. */
+    connection: Flow<ConnectionState> = emptyFlow(),
 ) : BaseViewModel<SettingsState, SettingsEvent, SettingsEffect>(
     SettingsState(
         appVersion = appInfo.versionName,
@@ -47,6 +52,9 @@ class SettingsViewModel(
         viewModelScope.launch { settings.settings.collect { s -> updateState { it.copy(settings = s) } } }
         viewModelScope.launch { stt.savedKeys.collect { keys -> updateState { it.copy(sttKeys = keys) } } }
         viewModelScope.launch { star.state.collect { s -> updateState { it.copy(starred = s.thanked) } } }
+        viewModelScope.launch {
+            connection.collect { c -> updateState { it.copy(signInExpired = c == ConnectionState.Unauthorized) } }
+        }
         viewModelScope.launch {
             servers.activeServer.distinctUntilChangedBy { it?.id }.collect { active ->
                 updateState { it.copy(activeServerId = active?.id) }
@@ -82,6 +90,7 @@ class SettingsViewModel(
             }
             is SettingsEvent.RequestRename -> updateState { it.copy(renaming = event.server) }
             is SettingsEvent.RequestRemove -> updateState { it.copy(removing = event.server) }
+            is SettingsEvent.SignInAgain -> sendEffect(SettingsEffect.SignInAgain(event.serverId))
             SettingsEvent.DismissDialog -> updateState { it.copy(renaming = null, removing = null, resetting = false) }
             SettingsEvent.RequestReset -> updateState { it.copy(resetting = true) }
             SettingsEvent.ConfirmReset -> {
