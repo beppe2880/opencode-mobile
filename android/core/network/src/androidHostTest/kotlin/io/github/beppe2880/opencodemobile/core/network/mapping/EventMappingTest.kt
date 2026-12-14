@@ -42,7 +42,58 @@ class EventMappingTest {
     fun `a fork announces the new session`() {
         val payload = """{"id":"evt_2","created":1,"type":"session.forked","durable":{"aggregateID":"ses_new","seq":0,"version":2},""" +
             """"data":{"sessionID":"ses_new","parentID":"ses_old","boundary":{"type":"through","messageID":"msg_1"}}}"""
-        assertEquals(ServerEvent.SessionChanged("ses_new"), decodeEvent(payload)?.toDomain())
+        assertEquals(
+            ServerEvent.SessionChanged("ses_new", change = ServerEvent.SessionChange.Forked, at = 1),
+            decodeEvent(payload)?.toDomain(),
+        )
+    }
+
+    @Test
+    fun `session events say what changed so a list can update its row`() {
+        val durable = """"durable":{"aggregateID":"ses_1","seq":1,"version":1}"""
+        fun event(type: String, data: String) = decodeEvent("""{"id":"evt_9","created":1700,"type":"$type",$durable,"data":$data}""")?.toDomain()
+        val location = """"slug":"s","version":"2","projectID":"p","location":{"directory":"/repo"}"""
+
+        assertEquals(
+            ServerEvent.SessionChanged("ses_1", change = ServerEvent.SessionChange.Created(parentId = "ses_0"), at = 1700),
+            event("session.created", """{"sessionID":"ses_1","parentID":"ses_0",$location}"""),
+        )
+        assertEquals(
+            ServerEvent.SessionChanged("ses_1", change = ServerEvent.SessionChange.Created(parentId = null), at = 1700),
+            event("session.created", """{"sessionID":"ses_1",$location}"""),
+        )
+        assertEquals(
+            ServerEvent.SessionChanged("ses_1", change = ServerEvent.SessionChange.Renamed("New title"), at = 1700),
+            event("session.renamed", """{"sessionID":"ses_1","title":"New title"}"""),
+        )
+        assertEquals(
+            ServerEvent.SessionChanged("ses_1", change = ServerEvent.SessionChange.Archived, at = 1700),
+            event("session.archived", """{"sessionID":"ses_1"}"""),
+        )
+        assertEquals(
+            ServerEvent.SessionChanged("ses_1", change = ServerEvent.SessionChange.Unarchived, at = 1700),
+            event("session.unarchived", """{"sessionID":"ses_1"}"""),
+        )
+        assertEquals(
+            ServerEvent.SessionChanged("ses_1", change = ServerEvent.SessionChange.Metadata, at = 1700),
+            event("session.metadata.updated", """{"sessionID":"ses_1","metadata":{"k":"v"}}"""),
+        )
+        val deleted = """{"id":"evt_9","created":1700,"type":"session.deleted","durable":{"aggregateID":"ses_1","seq":6,"version":2},""" +
+            """"data":{"sessionID":"ses_1"}}"""
+        assertEquals(ServerEvent.SessionChanged("ses_1", deleted = true), decodeEvent(deleted)?.toDomain())
+    }
+
+    @Test
+    fun `shell events carry the project directory and nothing about ownership`() {
+        fun event(type: String, data: String, location: String = ""","location":{"directory":"/repo"}""") =
+            decodeEvent("""{"id":"evt_9","created":1,"type":"$type"$location,"data":$data}""")?.toDomain()
+        val info = """{"id":"sh_1","status":"running","command":"sleep 1","cwd":"/repo/sub","shell":"/bin/sh","file":"/tmp/o",""" +
+            """"metadata":{"sessionID":"ses_1"},"time":{"started":1}}"""
+
+        assertEquals(ServerEvent.ShellsChanged("/repo"), event("shell.created", """{"info":$info}"""))
+        assertEquals(ServerEvent.ShellsChanged("/repo"), event("shell.exited", """{"id":"sh_1","status":"exited","exit":0}"""))
+        assertEquals(ServerEvent.ShellsChanged("/repo"), event("shell.deleted", """{"id":"sh_1"}"""))
+        assertEquals(ServerEvent.ShellsChanged(null), event("shell.deleted", """{"id":"sh_1"}""", location = ""))
     }
 
     @Test
@@ -50,7 +101,7 @@ class EventMappingTest {
         val payload = """{"id":"evt_3","created":1,"type":"session.moved","durable":{"aggregateID":"ses_1","seq":1,"version":1},""" +
             """"data":{"sessionID":"ses_1","location":{"directory":"/trees/feature"},"projectID":"project"}}"""
         assertEquals(
-            ServerEvent.SessionChanged("ses_1", relocation = ServerEvent.SessionLocation("/trees/feature", "project")),
+            ServerEvent.SessionChanged("ses_1", relocation = ServerEvent.SessionLocation("/trees/feature", "project"), at = 1),
             decodeEvent(payload)?.toDomain(),
         )
     }
@@ -67,14 +118,22 @@ class EventMappingTest {
         val events = Fixtures.events().mapNotNull { it.toDomain() }
 
         assertEquals(ServerEvent.Connected, events.first())
-        assertEquals(ServerEvent.SessionChanged(sessionId), events[1])
+        assertEquals(
+            ServerEvent.SessionChanged(sessionId, change = ServerEvent.SessionChange.Created(parentId = null), at = 1791910781843),
+            events[1],
+        )
         // The stored idle message reuses the event id (evt_ -> msg_).
         assertEquals(
             ServerEvent.ExecutionEnded(sessionId, SessionOutcome.Succeeded, "msg_13634c29a001sUSC1CxpcTg4ER", 1791910789786),
             events.last(),
         )
         assertTrue(events.contains(ServerEvent.McpsChanged))
-        assertTrue(events.drop(1).filterNot { it == ServerEvent.McpsChanged }.all { it is ServerEvent.SessionScoped && it.sessionId == sessionId })
+        // The commands the tools ran name their project; everything else is about the session.
+        assertEquals(setOf(ServerEvent.ShellsChanged("/home/user/project")), events.filterIsInstance<ServerEvent.ShellsChanged>().toSet())
+        assertTrue(
+            events.drop(1).filterNot { it == ServerEvent.McpsChanged || it is ServerEvent.ShellsChanged }
+                .all { it is ServerEvent.SessionScoped && it.sessionId == sessionId },
+        )
 
         val enqueued = events.filterIsInstance<ServerEvent.InboxEnqueued>().single()
         assertEquals("msg_13634b644001FZJ7cqjGjVVWUe", enqueued.inboxId)

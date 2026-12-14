@@ -12,18 +12,41 @@ fun OpenCodeEvent.toDomain(): ServerEvent? = when (this) {
     is OpenCodeEvent.VcsbranchupdatedWrapper -> ServerEvent.BranchChanged(value.location?.directory, value.data.branch)
     is OpenCodeEvent.WorktreeupdatedWrapper -> ServerEvent.WorktreesChanged(value.data.projectID)
 
-    is OpenCodeEvent.SessioncreatedWrapper -> ServerEvent.SessionChanged(value.data.sessionID)
+    is OpenCodeEvent.SessioncreatedWrapper -> ServerEvent.SessionChanged(
+        value.data.sessionID,
+        change = ServerEvent.SessionChange.Created(value.data.parentID),
+        at = value.created.toLong(),
+    )
     // A fork is a new session, announced with this event instead of session.created.
-    is OpenCodeEvent.SessionforkedWrapper -> value.data.sessionID?.let { ServerEvent.SessionChanged(it) }
-    is OpenCodeEvent.SessionrenamedWrapper -> ServerEvent.SessionChanged(value.data.sessionID)
+    is OpenCodeEvent.SessionforkedWrapper -> value.data.sessionID?.let {
+        ServerEvent.SessionChanged(it, change = ServerEvent.SessionChange.Forked, at = value.created.toLong())
+    }
+    is OpenCodeEvent.SessionrenamedWrapper -> ServerEvent.SessionChanged(
+        value.data.sessionID,
+        change = ServerEvent.SessionChange.Renamed(value.data.title),
+        at = value.created.toLong(),
+    )
     is OpenCodeEvent.SessionmovedWrapper -> ServerEvent.SessionChanged(
         value.data.sessionID,
         relocation = ServerEvent.SessionLocation(value.data.location.directory, value.data.projectID),
+        at = value.created.toLong(),
     )
-    is OpenCodeEvent.SessionmetadataupdatedWrapper -> ServerEvent.SessionChanged(value.data.sessionID)
+    is OpenCodeEvent.SessionmetadataupdatedWrapper -> ServerEvent.SessionChanged(
+        value.data.sessionID,
+        change = ServerEvent.SessionChange.Metadata,
+        at = value.created.toLong(),
+    )
     is OpenCodeEvent.SessiondeletedWrapper -> ServerEvent.SessionChanged(value.data.sessionID, deleted = true)
-    is OpenCodeEvent.SessionarchivedWrapper -> ServerEvent.SessionChanged(value.data.sessionID)
-    is OpenCodeEvent.SessionunarchivedWrapper -> ServerEvent.SessionChanged(value.data.sessionID)
+    is OpenCodeEvent.SessionarchivedWrapper -> ServerEvent.SessionChanged(
+        value.data.sessionID,
+        change = ServerEvent.SessionChange.Archived,
+        at = value.created.toLong(),
+    )
+    is OpenCodeEvent.SessionunarchivedWrapper -> ServerEvent.SessionChanged(
+        value.data.sessionID,
+        change = ServerEvent.SessionChange.Unarchived,
+        at = value.created.toLong(),
+    )
     is OpenCodeEvent.SessionviewedWrapper -> ServerEvent.Viewed(value.data.sessionID, value.data.idle.toLong())
 
     is OpenCodeEvent.SessionexecutionstartedWrapper -> ServerEvent.ExecutionStarted(value.data.sessionID)
@@ -132,6 +155,11 @@ fun OpenCodeEvent.toDomain(): ServerEvent? = when (this) {
     is OpenCodeEvent.FormcreatedWrapper -> ServerEvent.FormsChanged(value.data.form.sessionID)
     is OpenCodeEvent.FormrepliedWrapper -> ServerEvent.FormsChanged(value.data.sessionID)
     is OpenCodeEvent.FormcancelledWrapper -> ServerEvent.FormsChanged(value.data.sessionID)
+
+    // Only the directory is used: who owns a command is read from the shell list, never guessed here.
+    is OpenCodeEvent.ShellcreatedWrapper -> ServerEvent.ShellsChanged(value.location?.directory)
+    is OpenCodeEvent.ShellexitedWrapper -> ServerEvent.ShellsChanged(value.location?.directory)
+    is OpenCodeEvent.ShelldeletedWrapper -> ServerEvent.ShellsChanged(value.location?.directory)
 
     else -> null
 }

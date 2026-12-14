@@ -46,4 +46,16 @@ class LiveShellFixtureTest {
         assertEquals(ToolStatus.Running, tool.status)
         assertEquals(shellId, tool.metadata["shellID"])
     }
+
+    @Test
+    fun `the command starting and ending tell which project to scan`() {
+        val events = Fixtures.events("shell_running_events.sse").mapNotNull { it.toDomain() }
+        val shells = events.filterIsInstance<ServerEvent.ShellsChanged>()
+        // shell.created and shell.exited; who owns the command is read from the shell list.
+        assertEquals(listOf(ServerEvent.ShellsChanged("/home/user/project"), ServerEvent.ShellsChanged("/home/user/project")), shells)
+        // It starts while the tool runs and ends before the tool reports its result.
+        val started = events.indexOf(shells.first())
+        assertEquals(started + 1, events.indexOfFirst { it is ServerEvent.ToolProgress })
+        assertEquals(events.indexOfFirst { it is ServerEvent.ToolSucceeded } - 1, events.indexOfLast { it is ServerEvent.ShellsChanged })
+    }
 }

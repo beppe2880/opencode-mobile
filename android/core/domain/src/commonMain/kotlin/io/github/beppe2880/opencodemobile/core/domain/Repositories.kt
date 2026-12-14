@@ -188,6 +188,12 @@ interface SessionRepository {
      */
     suspend fun cachedList(serverId: String, directory: String? = null): List<Session>? = null
 
+    /**
+     * Keeps [sessions] as the list [cachedList] returns for [directory] on saved server [serverId]:
+     * the list as [list] loaded it, with the changes live events made to it since.
+     */
+    suspend fun cacheList(serverId: String, directory: String?, sessions: List<Session>) {}
+
     /** The [projects] last loaded from saved server [serverId]; null when never loaded. */
     suspend fun cachedProjects(serverId: String): List<Project>? = null
 

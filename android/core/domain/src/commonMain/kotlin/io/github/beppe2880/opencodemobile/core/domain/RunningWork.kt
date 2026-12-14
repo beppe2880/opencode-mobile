@@ -32,6 +32,8 @@ data class RunningSnapshot(
     val unassigned: List<RunningCommand> = emptyList(),
     /** Roots whose work could not be read completely; a missing project must not hide work in other projects. */
     val errors: Map<String, Throwable> = emptyMap(),
+    /** Directories asked for in this read whose commands could not be listed, with the failure. */
+    val failedDirectories: Map<String, Throwable> = emptyMap(),
 )
 
 /**
@@ -41,9 +43,9 @@ data class RunningSnapshot(
  * A command counts under the root its owner descends from, at any depth; the root's subagent it
  * runs under counts as running too, [RunningAgent.waiting] when it already ended its turn.
  *
- * Costs per refresh: one active-sessions request, one shell list per distinct directory, and one
- * session request for each running session that is not a root and for each session on the parent
- * chain of a command's owner. A session's parent never changes, so without [details] parents are
+ * Costs per refresh: one active-sessions request (none when the caller passes what it just read),
+ * one shell list per distinct directory asked for, and one session request for each running
+ * session that is not a root and for each session on the parent chain of a command's owner. A session's parent never changes, so without [details] parents are
  * remembered and each of those session requests happens once while the session keeps running or
  * owning commands. Only with [details] (the chat sheet) are the subagents' sessions and
  * transcripts read, to show their task, when each started and which agent it runs.
@@ -54,18 +56,31 @@ class RunningWorkLoader(
 ) {
     private val parents = mutableMapOf<String, String?>()
 
+    /** The commands last listed in each directory, for the reads that do not ask for it again. */
+    private val listed = mutableMapOf<String, List<RunningCommand>>()
+
+    /** Directories whose last list failed: their roots stay in [RunningSnapshot.errors] until one succeeds. */
+    private val unread = mutableMapOf<String, Throwable>()
+
     /**
      * [shellOwners] maps shell IDs to the session whose transcript started them (older servers do
      * not put the session on the shell); callers pass what they already have in memory.
      * One session that cannot be read is skipped, with the commands it owns, instead of failing
      * the refresh; it is retried next time.
+     *
+     * [active] is the set of running sessions when the caller has just read it. [directories]
+     * narrows the shell lists to the directories something happened in: every other directory keeps
+     * the commands (or the failure) of its last list, so the snapshot is still about all [roots].
+     * Null lists every directory.
      */
     suspend fun load(
         roots: List<Session>,
         details: Boolean = false,
         shellOwners: Map<String, String> = emptyMap(),
+        active: Set<String>? = null,
+        directories: Set<String>? = null,
     ): Result<RunningSnapshot> {
-        val active = sessions.active().getOrElse { return Result.failure(it) }
+        val active = active ?: sessions.active().getOrElse { return Result.failure(it) }
         val rootIds = roots.mapTo(HashSet()) { it.id }
         val errors = mutableMapOf<String, Throwable>()
         // Sessions read in this refresh, and those whose parent is still needed next time.
@@ -88,10 +103,28 @@ class RunningWorkLoader(
             children += if (details) detailed(session, parent, errors) else RunningAgent(session, null)
         }
         val commands = mutableListOf<RunningCommand>()
-        for (directory in roots.map { it.directory }.filter { it.isNotEmpty() }.distinct()) {
-            commands += chat.runningShells(directory).getOrElse { error ->
+        val failed = mutableMapOf<String, Throwable>()
+        val shown = roots.map { it.directory }.filter { it.isNotEmpty() }.distinct()
+        listed.keys.retainAll(shown)
+        unread.keys.retainAll(shown)
+        for (directory in shown) {
+            if (directories == null || directory in directories) {
+                chat.runningShells(directory).fold(
+                    onSuccess = {
+                        listed[directory] = it
+                        unread -= directory
+                    },
+                    onFailure = {
+                        failed[directory] = it
+                        unread[directory] = it
+                    },
+                )
+            }
+            val error = unread[directory]
+            if (error != null) {
                 roots.filter { it.directory == directory }.forEach { errors[it.id] = error }
-                emptyList()
+            } else {
+                commands += listed[directory].orEmpty()
             }
         }
         val owned = mutableMapOf<String, MutableList<RunningCommand>>()
@@ -126,6 +159,7 @@ class RunningWorkLoader(
                 },
                 unassigned = unassigned,
                 errors = errors,
+                failedDirectories = failed,
             ),
         )
     }

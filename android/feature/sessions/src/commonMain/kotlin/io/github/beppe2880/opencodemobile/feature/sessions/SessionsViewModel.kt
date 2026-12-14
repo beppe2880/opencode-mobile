@@ -52,12 +52,14 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
@@ -96,11 +98,39 @@ class SessionsViewModel(
 
     /** Sessions of [sessionList] the server did not list: read one by one because they are pinned. */
     private var listedForPin: Set<String> = emptySet()
-    private var workVisible = false
-    private var workPoll: Job? = null
-    private var workJob: Job? = null
-    private var workEventJob: Job? = null
-    private var waitingJob: Job? = null
+    private var listVisible = false
+
+    /**
+     * The list was left after it was last read: while it is away only what an event itself says is
+     * applied to it, and showing it again reads everything, whether or not the stream stayed connected.
+     */
+    private var leftSinceLoad = false
+    private val hidden: Boolean get() = !listVisible && leftSinceLoad
+
+    /** The list load in flight, see [LoadRun]. */
+    private var loadRun: LoadRun? = null
+
+    /** What [sessionList] was read from the server for; null while it shows stored rows or nothing. */
+    private var listView: ListView? = null
+
+    /** Times the stream of the server shown was seen not connected. */
+    private var connectionDrops = 0
+
+    /** Sessions known to have a parent: lists never show them, so their events change no row. */
+    private val subagents = LinkedHashSet<String>()
+
+    /** Sessions being read one by one right now. */
+    private var reading: Set<String> = emptySet()
+    private val sessionReads = RefreshQueue<Set<String>>(viewModelScope, { a, b -> a + b }, ::readSessions)
+    private val listStore = RefreshQueue<Unit>(viewModelScope, { _, _ -> }, { storeList() })
+
+    private var workTimer: Job? = null
+
+    /** Timer ticks since every directory was last scanned. */
+    private var ticksSinceSweep = 0
+    private val missing = MissingDirectories()
+    private val work = RefreshQueue(viewModelScope, WorkScan::plus, ::scanWork)
+    private val waitingReads = RefreshQueue(viewModelScope, WaitingScan::plus, ::refreshWaiting)
     private val runningWork = RunningWorkLoader(sessions, chat)
     private val showRunningWork: Boolean get() = settings.settings.value.showRunningWorkInList
 
@@ -139,7 +169,10 @@ class SessionsViewModel(
                     updateState { it.copy(serverName = server?.name.orEmpty(), serverRoute = server?.route) }
                 }
                 if (server != null) {
-                    events.connectionFor(server.id).collect { connection -> updateState { it.copy(connection = connection) } }
+                    events.connectionFor(server.id).collect { connection ->
+                        if (connection != ConnectionState.Connected) connectionDrops++
+                        updateState { it.copy(connection = connection) }
+                    }
                 }
             }
         }
@@ -164,7 +197,8 @@ class SessionsViewModel(
         viewModelScope.launch {
             settings.settings.map { it.showRunningWorkInList }.distinctUntilChanged().collect { enabled ->
                 updateState { it.copy(showRunningWork = enabled, work = if (enabled) it.work else emptyMap()) }
-                restartRunningPoll()
+                restartWorkTimer()
+                requestWork(WorkScan(sweep = true))
             }
         }
         viewModelScope.launch {
@@ -197,14 +231,10 @@ class SessionsViewModel(
 
     override fun onEvent(event: SessionsEvent) {
         when (event) {
-            is SessionsEvent.Visible -> {
-                workVisible = event.visible
-                if (event.visible) reorderProjectCards()
-                restartRunningPoll()
-                requestWaitingRefresh()
-            }
+            is SessionsEvent.Visible -> if (event.visible != listVisible) onVisible(event.visible)
             SessionsEvent.Refresh -> {
                 reorderProjects = true
+                missing.retryAll()
                 load(initial = currentState.groups.isEmpty(), pull = currentState.groups.isNotEmpty())
                 loadProjects()
             }
@@ -347,9 +377,15 @@ class SessionsViewModel(
         browseJob?.cancel()
         archiveJob?.cancel()
         useJob?.cancel()
-        workJob?.cancel()
-        waitingJob?.cancel()
+        work.cancel()
+        waitingReads.cancel()
+        sessionReads.cancel()
+        listStore.cancel()
+        reading = emptySet()
+        subagents.clear()
+        missing.clear()
         sessionList = emptyList()
+        listView = null
         listedForPin = emptySet()
         allSessions = null
         pinnedIds = pins.pinned()
@@ -392,7 +428,7 @@ class SessionsViewModel(
         }
         if (id == null) return
         showCachedFirst = true
-        load(initial = true)
+        load(initial = true, awaitStream = true)
         loadProjects(cachedFirst = true)
         checkArchiveSupport(id)
         // A share still to place opens again on the new server.
@@ -427,6 +463,7 @@ class SessionsViewModel(
             }
             if (dropped) {
                 sessionList = emptyList()
+                listView = null
                 showCachedFirst = true
                 updateState { it.copy(groups = emptyList(), loading = true) }
                 load(initial = true)
@@ -487,40 +524,130 @@ class SessionsViewModel(
         }
     }
 
-    private fun onServerEvent(event: ServerEvent) {
-        // Subagents start and end with executions; commands are found by the poll.
-        if (event == ServerEvent.Connected || event is ServerEvent.ExecutionStarted || event is ServerEvent.ExecutionEnded) {
-            requestRunningRefresh()
+    private fun onVisible(shown: Boolean) {
+        listVisible = shown
+        restartWorkTimer()
+        if (!shown) {
+            leftSinceLoad = true
+            // Showing the list again reads it whole: what waited to be read is part of that.
+            sessionReads.cancel()
+            reading = emptySet()
+            debounceJob?.cancel()
+            waitingReads.cancel()
+            return
         }
+        reorderProjectCards()
+        when {
+            leftSinceLoad -> {
+                missing.retryAll()
+                // The user is not touching the cards yet: the fresh list orders them.
+                reorderProjects = true
+                load(initial = currentState.groups.isEmpty(), awaitStream = true)
+            }
+            // A load in flight scans the work and the requests itself when it ends.
+            loadJob?.isActive != true -> {
+                requestWork(WorkScan(sweep = true))
+                requestWaiting()
+            }
+        }
+    }
+
+    private fun onServerEvent(event: ServerEvent) {
         when (event) {
-            ServerEvent.Connected -> load(initial = currentState.loading)
+            ServerEvent.Connected -> onStreamConnected()
             is ServerEvent.ExecutionStarted -> {
                 updateState { it.copy(running = it.running + event.sessionId) }
-                requestWaitingRefresh()
+                val root = rootOf(event.sessionId)
+                // A listed session that starts has no new work yet; any other may be a new subagent.
+                if (root != event.sessionId) requestWork(WorkScan(), RUNNING_EVENT_DEBOUNCE_MS)
+                if (root != null) requestWaiting(setOf(root))
             }
             is ServerEvent.ExecutionEnded -> {
+                val root = rootOf(event.sessionId)
                 updateState { it.copy(running = it.running - event.sessionId, waiting = it.waiting - event.sessionId) }
-                scheduleReload(EVENT_DEBOUNCE_MS)
-                requestWaitingRefresh()
+                val directory = sessionList.firstOrNull { it.id == root }?.directory?.takeIf { it.isNotEmpty() }
+                directory?.let(missing::retry)
+                requestWork(WorkScan(directories = setOfNotNull(directory)), RUNNING_EVENT_DEBOUNCE_MS)
+                // A subagent that ended no longer asks; its root may still.
+                if (root != null && root != event.sessionId) requestWaiting(setOf(root))
+                onListEvent(event)
             }
-            is ServerEvent.PermissionChanged, is ServerEvent.FormsChanged -> requestWaitingRefresh()
-            is ServerEvent.SessionChanged -> {
-                if (event.deleted) {
-                    sessionList = sessionList.filterNot { it.id == event.sessionId }
-                    updateState {
-                        it.copy(
-                            groups = group(sessionList),
-                            selection = it.selection - event.sessionId,
-                            bulkDeleteCount = if (event.sessionId in it.selection) null else it.bulkDeleteCount,
-                        )
-                    }
-                    forgetPin(event.sessionId)
-                    unreadStore.setUnread(event.sessionId, false)
-                } else {
-                    scheduleReload(EVENT_DEBOUNCE_MS)
-                }
-            }
+            // A session under no known root may be a subagent not found yet: every running row is read.
+            is ServerEvent.PermissionChanged -> requestWaiting(rootOf(event.sessionId)?.let(::setOf))
+            is ServerEvent.FormsChanged -> requestWaiting(rootOf(event.sessionId)?.let(::setOf))
+            is ServerEvent.ShellsChanged -> onShellsChanged(event.directory)
+            is ServerEvent.SessionChanged -> onListEvent(event)
             // Another client (or this one, from the chat) reported the idle transition as viewed.
+            is ServerEvent.Viewed -> onListEvent(event)
+            else -> Unit
+        }
+    }
+
+    /**
+     * The stream (re)connected: events before it may be missing, so the list is read again, unless
+     * a load already covers this connection (it has not asked the server yet, or it asked while
+     * this same connection was up) or the list is away, whose return reads it anyway.
+     */
+    private fun onStreamConnected() {
+        missing.retryAll()
+        if (hidden) return
+        val run = loadRun?.takeIf { loadJob?.isActive == true }
+        if (run != null && (!run.reading || (run.live && run.drops == connectionDrops))) return
+        load(initial = currentState.loading)
+    }
+
+    /** The listed session [sessionId] is or runs under: itself, or the root of a known subagent. */
+    private fun rootOf(sessionId: String): String? =
+        if (sessionList.any { it.id == sessionId }) {
+            sessionId
+        } else {
+            currentState.work.entries.firstOrNull { (_, work) -> work.agents.any { it.session.id == sessionId } }?.key
+        }
+
+    /**
+     * A command started or ended in [directory]: only the rows there are scanned, those in a folder
+     * inside it or around it included, since a session can work in a subfolder of its project.
+     */
+    private fun onShellsChanged(directory: String?) {
+        if (directory == null) {
+            requestWork(WorkScan(directories = busyDirectories()), RUNNING_EVENT_DEBOUNCE_MS)
+            return
+        }
+        val key = directoryKey(directory)
+        val listed = sessionList.mapNotNullTo(HashSet()) { session ->
+            session.directory.takeIf { it.isNotEmpty() && sameTree(directoryKey(it), key) }
+        }
+        if (listed.isEmpty()) return
+        // A command in it proves the directory is there again.
+        listed.forEach(missing::retry)
+        requestWork(WorkScan(directories = listed), RUNNING_EVENT_DEBOUNCE_MS)
+    }
+
+    /**
+     * An event that changes one row. The row changes at once where the event says how. What must be
+     * read from the server depends on the list load in flight: none reads the session; one that has
+     * not asked the server yet will answer with it (it is only kept in case the load fails); one
+     * that has asked may answer without it, so the event is applied again after its answer.
+     */
+    private fun onListEvent(event: ServerEvent.SessionScoped) {
+        val run = loadRun?.takeIf { loadJob?.isActive == true }
+        when {
+            hidden -> applyListEvent(event, read = false)
+            run == null -> applyListEvent(event, read = true)
+            else -> {
+                applyListEvent(event, read = false)
+                val kept = if (run.reading) run.events else run.early
+                if (kept.size < MAX_REPLAYED_EVENTS) kept += event else run.overflow = true
+            }
+        }
+    }
+
+    private fun sameTree(a: String, b: String): Boolean =
+        a == b || a.startsWith(b.trimEnd('/') + "/") || b.startsWith(a.trimEnd('/') + "/")
+
+    /** [read] allows reading the session (or, under a search, the list) when the event alone is not enough. */
+    private fun applyListEvent(event: ServerEvent.SessionScoped, read: Boolean) {
+        when (event) {
             is ServerEvent.Viewed -> {
                 unreadStore.setUnread(event.sessionId, false)
                 sessionList = sessionList.map { session ->
@@ -528,21 +655,191 @@ class SessionsViewModel(
                 }
                 updateState { it.copy(groups = group(sessionList)) }
             }
+            // The turn's outcome, cost and idle watermark are only on the session.
+            is ServerEvent.ExecutionEnded -> if (read) readSession(event.sessionId)
+            is ServerEvent.SessionChanged -> if (event.deleted) {
+                dropRow(event.sessionId)
+                forgetPin(event.sessionId)
+                unreadStore.setUnread(event.sessionId, false)
+            } else {
+                applySessionChange(event, read)
+            }
             else -> Unit
         }
     }
 
-    /** Polls running work only while the list is visible and the setting is on. */
-    private fun restartRunningPoll() {
-        workPoll?.cancel()
-        workJob?.cancel()
-        workEventJob?.cancel()
-        workPoll = if (workVisible && showRunningWork) {
+    private fun applySessionChange(event: ServerEvent.SessionChanged, read: Boolean) {
+        val id = event.sessionId
+        val change = event.change
+        if (change is ServerEvent.SessionChange.Created && change.parentId != null) return noteSubagent(id)
+        if (id in subagents || change == ServerEvent.SessionChange.Metadata) return
+        val row = sessionList.firstOrNull { it.id == id }
+        val relocation = event.relocation
+        val patched = when {
+            row == null -> null
+            change is ServerEvent.SessionChange.Renamed -> row.copy(title = change.title)
+            change == ServerEvent.SessionChange.Archived -> row.copy(archivedAt = event.at.takeIf { it > 0 } ?: clock())
+            change == ServerEvent.SessionChange.Unarchived -> row.copy(archivedAt = null)
+            relocation != null -> row.copy(directory = relocation.directory, projectId = relocation.projectId)
+            else -> null
+        }
+        val statuses = currentState.filters.effectiveStatuses
+        when {
+            patched != null -> {
+                // The server stores the event's time as the session's last update.
+                showRow(patched.copy(updatedAt = maxOf(patched.updatedAt, event.at)))
+                // An answer already on its way may be older than this change.
+                if (read && id in reading) readSession(id)
+                // Which titles a search matches is the server's to say.
+                if (read && change is ServerEvent.SessionChange.Renamed && currentState.query.isNotBlank()) {
+                    scheduleReload(EVENT_DEBOUNCE_MS)
+                }
+            }
+            // Not listed, and the change keeps it out of the statuses shown.
+            row == null && change == ServerEvent.SessionChange.Archived && SessionStatus.Archived !in statuses -> Unit
+            row == null && change == ServerEvent.SessionChange.Unarchived && SessionStatus.Active !in statuses -> Unit
+            read -> readSession(id)
+        }
+    }
+
+    private fun noteSubagent(sessionId: String) {
+        subagents += sessionId
+        if (subagents.size > MAX_SUBAGENTS) subagents.remove(subagents.first())
+    }
+
+    /**
+     * Reads one session to place its row, shortly after the event so a burst is read together.
+     * Under a search only the server knows which rows match: the list is read again instead.
+     */
+    private fun readSession(sessionId: String) {
+        if (sessionId in subagents) return
+        if (currentState.query.isNotBlank()) return scheduleReload(EVENT_DEBOUNCE_MS)
+        sessionReads.request(setOf(sessionId), SESSION_READ_DEBOUNCE_MS)
+    }
+
+    /**
+     * Reads [ids] and shows each as its row. A session that is gone leaves the list; one that
+     * cannot be read may be stale, so the whole list is read once instead, as it is when more
+     * rows changed than are worth reading one by one.
+     */
+    private suspend fun readSessions(ids: Set<String>) {
+        val server = serverId ?: return
+        if (hidden) return
+        if (ids.size > MAX_SESSION_READS) return load(initial = false)
+        reading = ids
+        val results = try {
+            coroutineScope { ids.map { id -> async { id to sessions.get(id) } }.awaitAll() }
+        } finally {
+            reading = emptySet()
+        }
+        if (serverId != server) return
+        var unread = false
+        results.forEach { (id, result) ->
+            result.fold(
+                onSuccess = { session ->
+                    if (session.parentId != null) {
+                        noteSubagent(id)
+                        dropRow(id)
+                    } else {
+                        showRow(session)
+                    }
+                },
+                onFailure = { error -> if (error is OpenCodeError.NotFound) dropRow(id) else unread = true },
+            )
+        }
+        if (unread) load(initial = false)
+    }
+
+    /**
+     * Puts [session] where the list shown has it, most recently updated first, or takes it out
+     * when the statuses or the project shown leave it out. The viewed watermark only moves forward.
+     */
+    private fun showRow(session: Session) {
+        val state = currentState
+        val viewed = listOfNotNull(sessionList.firstOrNull { it.id == session.id }?.viewedAt, session.viewedAt).maxOrNull()
+        val row = session.copy(viewedAt = viewed)
+        val root = row.parentId == null
+        allSessions = allSessions?.let { (statuses, list) ->
+            statuses to list.filterNot { it.id == row.id }.let { rest ->
+                if (root && row.status in statuses) (rest + row).sortedByDescending { it.updatedAt } else rest
+            }
+        }
+        val directory = state.directoryFilter
+        val shown = root && row.status in state.filters.effectiveStatuses &&
+            (directory == null || directoryKey(row.directory) == directoryKey(directory))
+        val rest = sessionList.filterNot { it.id == row.id }
+        if (shown) updateState { it.copy(sessionDirectories = it.sessionDirectories + (row.id to directoryKey(row.directory))) }
+        showRows(if (shown) (rest + row).sortedByDescending { it.updatedAt } else rest)
+    }
+
+    private fun dropRow(sessionId: String) {
+        allSessions = allSessions?.let { (statuses, list) -> statuses to list.filterNot { it.id == sessionId } }
+        if (sessionList.any { it.id == sessionId }) showRows(sessionList.filterNot { it.id == sessionId })
+    }
+
+    /** Shows [list] after a change to single rows: the selection keeps the rows still shown, and the stored list follows. */
+    private fun showRows(list: List<Session>) {
+        val recent = recentIds(sessionList)
+        sessionList = list
+        val groups = group(list)
+        val visible = groups.flatMapTo(HashSet()) { group -> group.sessions.map { it.id } }
+        updateState {
+            val selection = it.selection.intersect(visible)
+            it.copy(
+                groups = groups,
+                selection = selection,
+                bulkDeleteCount = it.bulkDeleteCount.takeIf { count -> count == selection.size },
+            )
+        }
+        // Only a session new among the most recent ones: the others were asked for when they got there.
+        val entered = recentIds(list) - recent.toSet()
+        if (entered.isNotEmpty()) viewModelScope.launch { chat.prefetch(entered, PREFETCH_MESSAGES) }
+        listStore.request(Unit, LIST_STORE_DEBOUNCE_MS)
+    }
+
+    /**
+     * Stores the list as changed by events, so a cold start shows the same rows. Only a list the
+     * server answered for the view still shown, of the kind the repository stores itself: no
+     * search, active sessions, no date range, without the rows read only for their pin.
+     */
+    private suspend fun storeList() {
+        val id = serverId ?: return
+        // The repository stores the answer of a load in flight; rows from before it must not replace that.
+        if (loadJob?.isActive == true) return
+        val view = listView ?: return
+        if (view != currentView() || view.search != null || view.date != SessionDateFilter.AnyTime) return
+        if (SessionStatus.Active !in view.statuses) return
+        sessions.cacheList(id, view.directory, sessionList.filter { it.archivedAt == null && it.id !in listedForPin })
+    }
+
+    private fun currentView(): ListView = currentState.let { state ->
+        ListView(state.query.trim().ifEmpty { null }, state.directoryFilter, state.filters.effectiveStatuses, state.filters.date)
+    }
+
+    private val Session.status: SessionStatus get() = if (archivedAt != null) SessionStatus.Archived else SessionStatus.Active
+
+    /**
+     * While the list is visible and the setting is on: every [RUNNING_POLL_MS] the directories
+     * with something at work are scanned (nothing is asked when nothing works), and every
+     * [SWEEP_TICKS] ticks all of them, for commands no event told about (older servers, a missed
+     * event). A scan of every directory for another reason starts the count again.
+     */
+    private fun restartWorkTimer() {
+        workTimer?.cancel()
+        work.cancel()
+        ticksSinceSweep = 0
+        workTimer = if (listVisible && showRunningWork) {
             viewModelScope.launch {
                 while (true) {
-                    // Offline or unreachable a refresh only fails; reconnecting refreshes anyway.
-                    if (events.connection.value == ConnectionState.Connected) refreshRunning()
                     delay(RUNNING_POLL_MS)
+                    ticksSinceSweep++
+                    // Offline or unreachable a scan only fails; reconnecting reads everything anyway.
+                    if (events.connection.value != ConnectionState.Connected) continue
+                    if (ticksSinceSweep >= SWEEP_TICKS) {
+                        requestWork(WorkScan(sweep = true))
+                    } else {
+                        busyDirectories().takeIf { it.isNotEmpty() }?.let { requestWork(WorkScan(directories = it)) }
+                    }
                 }
             }
         } else {
@@ -550,55 +847,73 @@ class SessionsViewModel(
         }
     }
 
-    /** Bursts of events (several subagents starting) cause one refresh. */
-    private fun requestRunningRefresh() {
-        if (!workVisible || !showRunningWork || workEventJob?.isActive == true) return
-        workEventJob = viewModelScope.launch {
-            delay(RUNNING_EVENT_DEBOUNCE_MS)
-            refreshRunning()
-        }
+    /** Directories of the rows that run or have something running under them, without those sitting out. */
+    private fun busyDirectories(): Set<String> {
+        val state = currentState
+        return sessionList
+            .filter { it.id in state.running || state.work[it.id]?.isEmpty == false }
+            .mapNotNullTo(HashSet()) { session -> session.directory.takeIf { it.isNotEmpty() && !missing.isSkipped(it) } }
+    }
+
+    /** Requests merge while one waits: bursts of events (several subagents starting) cause one scan. */
+    private fun requestWork(scan: WorkScan, delayMs: Long = 0) {
+        if (!listVisible || !showRunningWork || serverId == null) return
+        work.request(scan, delayMs)
     }
 
     /**
      * Counts only: no transcripts are read. A session whose project could not be read keeps
-     * its previous counts; a failure of the whole refresh keeps everything shown.
+     * its previous counts; a failure of the whole scan keeps everything shown.
      */
-    private fun refreshRunning() {
-        if (!workVisible || !showRunningWork || serverId == null || sessionList.isEmpty() || workJob?.isActive == true) return
+    private suspend fun scanWork(scan: WorkScan) {
         val server = serverId
         val roots = sessionList
-        workJob = viewModelScope.launch {
-            runningWork.load(roots).onSuccess { snapshot ->
-                if (serverId != server) return@onSuccess
-                updateState { state ->
-                    val work = snapshot.sessions.mapValues { (id, work) -> if (id in snapshot.errors) state.work[id] ?: work else work }
-                    state.copy(work = work.filterValues { !it.isEmpty })
+        if (!listVisible || !showRunningWork || server == null || roots.isEmpty()) return
+        val shown = roots.mapNotNullTo(LinkedHashSet()) { session -> session.directory.takeIf { it.isNotEmpty() } }
+        val directories = if (scan.sweep) {
+            shown - missing.sitOut()
+        } else {
+            scan.directories.filterTo(HashSet()) { it in shown && !missing.isSkipped(it) }
+        }
+        val agents = currentState.work.mapValues { (_, work) -> work.agents.mapTo(HashSet()) { it.session.id } }
+        runningWork.load(roots, active = scan.active, directories = directories).onSuccess { snapshot ->
+            if (serverId != server) return@onSuccess
+            directories.forEach { directory ->
+                val error = snapshot.failedDirectories[directory]
+                when {
+                    error == null -> missing.answered(directory)
+                    error is OpenCodeError.NotFound -> missing.failed(directory)
                 }
-                // Subagents found since may be the ones asking.
-                requestWaitingRefresh()
             }
+            if (scan.sweep) ticksSinceSweep = 0
+            updateState { state ->
+                val work = snapshot.sessions.mapValues { (id, work) -> if (id in snapshot.errors) state.work[id] ?: work else work }
+                state.copy(work = work.filterValues { !it.isEmpty })
+            }
+            // Subagents found since may be the ones asking; a scan of everything also reads every request again.
+            val changed = snapshot.sessions.filter { (id, work) ->
+                work.agents.mapTo(HashSet()) { it.session.id } != agents[id].orEmpty()
+            }.keys
+            if (scan.sweep) requestWaiting() else if (changed.isNotEmpty()) requestWaiting(changed)
         }
     }
 
-    /** Bursts of events (a request asked and answered) cause one refresh; a newer one replaces it. */
-    private fun requestWaitingRefresh() {
-        if (!workVisible || serverId == null) return
-        waitingJob?.cancel()
-        waitingJob = viewModelScope.launch {
-            delay(WAITING_DEBOUNCE_MS)
-            refreshWaiting()
-        }
+    /** Bursts of events (a request asked and answered) cause one read, of the sessions they are about. */
+    private fun requestWaiting(roots: Set<String>? = null) {
+        if (!listVisible || serverId == null) return
+        waitingReads.request(WaitingScan(roots), WAITING_DEBOUNCE_MS)
     }
 
     /**
-     * Reads the pending permissions and questions of the running listed sessions and of their
-     * known subagents. A session whose requests could not be read keeps what it showed.
+     * Reads the pending permissions and questions of the running listed sessions ([WaitingScan.roots]
+     * of them, or all) and of their known subagents. A session whose requests could not be read keeps
+     * what it showed.
      */
-    private suspend fun refreshWaiting() {
+    private suspend fun refreshWaiting(scan: WaitingScan) {
         val server = serverId
         val state = currentState
         val listed = sessionList.mapTo(HashSet()) { it.id }
-        val roots = state.running.filter { it in listed }
+        val roots = state.running.filter { it in listed && (scan.roots == null || it in scan.roots) }
         val waiting = coroutineScope {
             roots.map { root ->
                 async {
@@ -608,9 +923,13 @@ class SessionsViewModel(
             }.awaitAll()
         }
         if (serverId != server) return
-        // Running sessions a project filter leaves out keep what they waited for: their project cards show it.
-        val unlisted = currentState.waiting.filterKeys { it !in listed && it in currentState.running }
-        val next = unlisted + waiting.mapNotNull { (id, w) -> w?.let { id to it } }.toMap()
+        val read = roots.toSet()
+        // Running sessions that were not read keep what they waited for: those nothing happened to, and
+        // those a project filter leaves out, whose project cards show it.
+        val kept = currentState.waiting.filterKeys { id ->
+            id in currentState.running && id !in read && (scan.roots != null || id !in listed)
+        }
+        val next = kept + waiting.mapNotNull { (id, w) -> w?.let { id to it } }.toMap()
         updateState {
             // A session that starts or stops waiting enters or leaves the unread group.
             it.copy(waiting = next, groups = group(sessionList, it.filters, next.keys, it.manualUnread))
@@ -628,6 +947,7 @@ class SessionsViewModel(
         return Result.success(if (answer) SessionWaiting.Answer else null)
     }
 
+    /** Reads the whole list after [delayMs]: a search being typed, or a change no single row can show. */
     private fun scheduleReload(delayMs: Long) {
         debounceJob?.cancel()
         debounceJob = viewModelScope.launch {
@@ -636,8 +956,17 @@ class SessionsViewModel(
         }
     }
 
-    private fun load(initial: Boolean, pull: Boolean = false) {
+    /**
+     * Reads the whole list for the search and filters shown, replacing any load in flight. With
+     * [awaitStream] (the start, a return to the list) it first gives the event stream a moment to
+     * connect, so the connection does not read the list a second time.
+     */
+    private fun load(initial: Boolean, pull: Boolean = false, awaitStream: Boolean = false) {
         loadJob?.cancel()
+        // This load is the reload that waited.
+        debounceJob?.cancel()
+        val run = LoadRun()
+        loadRun = run
         updateState { it.copy(loading = initial && it.groups.isEmpty(), refreshing = pull, error = null) }
         loadJob = viewModelScope.launch {
             val state = currentState
@@ -649,6 +978,16 @@ class SessionsViewModel(
                 ensureActive()
                 showCachedFirst = false
             }
+            if (awaitStream && currentState.connection != ConnectionState.Connected) {
+                withTimeoutOrNull(STREAM_GRACE_MS) { this@SessionsViewModel.state.first { it.connection == ConnectionState.Connected } }
+            }
+            // From here an event may be newer than the answer, and the answer newer than a session read one by one.
+            run.reading = true
+            run.live = currentState.connection == ConnectionState.Connected
+            run.drops = connectionDrops
+            if (listVisible) leftSinceLoad = false
+            sessionReads.cancel()
+            reading = emptySet()
             val result = listSessions(filters, search, state.directoryFilter)
             val active = sessions.active().getOrNull()
             // A newer filter or search cancels this load; never show its answer under the newer one.
@@ -660,6 +999,7 @@ class SessionsViewModel(
                     val list = listed + beyond
                     if (search == null && state.directoryFilter == null) allSessions = filters.effectiveStatuses to list
                     sessionList = list
+                    listView = ListView(search, state.directoryFilter, filters.effectiveStatuses, filters.date)
                     noteListed(list, unfiltered = search == null && isUnfiltered(state.directoryFilter, filters), final = true)
                     val groups = group(list, filters)
                     val visible = groups.flatMapTo(HashSet()) { group -> group.sessions.map { it.id } }
@@ -678,24 +1018,40 @@ class SessionsViewModel(
                     fillNewSessionDirectory()
                     fillProjectUse()
                     prefetch(list)
-                    refreshRunning()
-                    requestWaitingRefresh()
+                    replay(run, run.events)
+                    // The running sessions were just read: the scan does not ask for them again.
+                    requestWork(WorkScan(sweep = true, active = active))
+                    requestWaiting()
                 },
                 onFailure = { error ->
                     updateState { it.copy(loading = false, refreshing = false, error = if (it.groups.isEmpty()) error.toUiText() else null) }
                     // An unreachable server keeps its shown (possibly stored) list; the connection indicator tells.
                     val background = !pull && error is OpenCodeError.Unreachable
                     if (currentState.groups.isNotEmpty() && !background) sendEffect(SessionsEffect.ShowMessage(error.toUiText()))
+                    // No answer covers the events it was to include: each is read by itself, while the server answers at all.
+                    if (error !is OpenCodeError.Unreachable) replay(run, run.early + run.events)
+                    listStore.request(Unit, LIST_STORE_DEBOUNCE_MS)
                 },
             )
         }
     }
 
+    /** Applies again [events], received while [run] was at work; too many are read as one more list. */
+    private fun replay(run: LoadRun, events: List<ServerEvent.SessionScoped>) {
+        // No load is in flight for them any more: what they need is read now.
+        loadRun = null
+        events.forEach { applyListEvent(it, read = true) }
+        if (run.overflow) scheduleReload(EVENT_DEBOUNCE_MS)
+    }
+
     /** Caches the last messages of the most recent sessions, so opening them shows content at once. */
     private fun prefetch(list: List<Session>) {
-        val recent = list.sortedByDescending { it.updatedAt }.take(PREFETCH_SESSIONS).map { it.id }
+        val recent = recentIds(list)
         if (recent.isNotEmpty()) viewModelScope.launch { chat.prefetch(recent, PREFETCH_MESSAGES) }
     }
+
+    private fun recentIds(list: List<Session>): List<String> =
+        list.sortedByDescending { it.updatedAt }.take(PREFETCH_SESSIONS).map { it.id }
 
     /**
      * Shows the sessions of [directory] (every project when null) known without the network, while the
@@ -734,6 +1090,7 @@ class SessionsViewModel(
 
     private fun showKnown(list: List<Session>, directory: String?) {
         sessionList = list
+        listView = null
         noteListed(list, unfiltered = isUnfiltered(directory, currentState.filters), final = false)
         updateState { it.copy(groups = group(list, currentState.filters), loading = false, error = null) }
         fillNewSessionDirectory()
@@ -743,6 +1100,7 @@ class SessionsViewModel(
     /** Nothing known about the list asked for: the skeleton, not the sessions of the previous filter. */
     private fun showLoading() {
         sessionList = emptyList()
+        listView = null
         updateState { it.copy(groups = emptyList(), loading = true, error = null) }
     }
 
@@ -868,6 +1226,7 @@ class SessionsViewModel(
         val filters = currentState.filters.toggleStatus(status)
         if (filters.statuses == currentState.filters.statuses) return
         sessionList = emptyList()
+        listView = null
         showCachedFirst = SessionStatus.Active in filters.effectiveStatuses
         updateState { it.copy(filters = filters, groups = emptyList(), selection = emptySet(), bulkDeleteCount = null, loading = true, error = null) }
         load(initial = true)
@@ -887,6 +1246,7 @@ class SessionsViewModel(
         val filters = SessionFilters()
         if (wasFiltered) {
             sessionList = emptyList()
+            listView = null
             showCachedFirst = true
             updateState { it.copy(filters = filters, groups = emptyList(), selection = emptySet(), bulkDeleteCount = null, loading = true, error = null) }
             load(initial = true)
@@ -1390,7 +1750,7 @@ class SessionsViewModel(
                     browseJob?.cancel()
                     updateState { it.copy(newSession = null, sharing = null) }
                     sendEffect(SessionsEffect.OpenChat(session.id))
-                    load(initial = false)
+                    showRow(session)
                     loadProjects()
                 },
                 onFailure = { error -> updateNew { it.copy(creating = false, error = error.toUiText()) } },
@@ -1416,10 +1776,69 @@ class SessionsViewModel(
 
         /** Root sessions read at most to count a week of project use. */
         const val USE_LIST_LIMIT = 500
+
+        /** While visible: directories with something at work are scanned at each tick. */
         const val RUNNING_POLL_MS = 15_000L
+
+        /** Every directory is scanned again after this many ticks, for what no event told. */
+        const val SWEEP_TICKS = 4
         const val RUNNING_EVENT_DEBOUNCE_MS = 1_000L
         const val BULK_PARALLEL = 4
         const val WAITING_DEBOUNCE_MS = 300L
         const val GLOBAL_PROJECT_ID = "global"
+
+        /** How long a list read at start or on return waits for the stream, to be read once. */
+        const val STREAM_GRACE_MS = 1_000L
+        const val SESSION_READ_DEBOUNCE_MS = 300L
+
+        /** More changed rows than this are read as one list. */
+        const val MAX_SESSION_READS = 8
+        const val LIST_STORE_DEBOUNCE_MS = 500L
+        const val MAX_REPLAYED_EVENTS = 64
+        const val MAX_SUBAGENTS = 512
     }
+}
+
+/**
+ * A list load. Until it asks the server ([reading]) its answer includes every event received; from
+ * then on an event may be newer than the answer, so it is applied again after it. [live] and [drops] tell whether it asked under the stream connection that is announced later.
+ */
+private class LoadRun {
+    var reading = false
+    var live = false
+    var drops = 0
+
+    /** Received before the server was asked: the answer includes them. */
+    val early = mutableListOf<ServerEvent.SessionScoped>()
+
+    /** Received while the server was answering. */
+    val events = mutableListOf<ServerEvent.SessionScoped>()
+    var overflow = false
+}
+
+/** The search and server-side filters a list was read for. */
+private data class ListView(
+    val search: String?,
+    val directory: String?,
+    val statuses: Set<SessionStatus>,
+    val date: SessionDateFilter,
+)
+
+/**
+ * A scan of running work: every directory ([sweep]) or only [directories]; [active] holds the
+ * running sessions when the list load has just read them.
+ */
+private data class WorkScan(
+    val sweep: Boolean = false,
+    val directories: Set<String> = emptySet(),
+    val active: Set<String>? = null,
+) {
+    // One of the merged requests may be newer than the running sessions read: they are read again.
+    operator fun plus(other: WorkScan) = WorkScan(sweep || other.sweep, directories + other.directories)
+}
+
+/** Whose pending requests to read: [roots], or every running listed session when null. */
+private data class WaitingScan(val roots: Set<String>?) {
+    operator fun plus(other: WaitingScan) =
+        WaitingScan(if (roots == null || other.roots == null) null else roots + other.roots)
 }
