@@ -72,9 +72,10 @@ fun OcMarkdown(
         palette?.let { markdownTypography(typography, mono, colors, it, quoteText = true, growLines = growLines) }
     }
     val ranges = remember(parsed, highlight?.needle) { highlight?.let { searchRanges(parsed.text, it.needle) }.orEmpty() }
-    val annotator = remember(palette, formulas, mdTypography, ranges, highlight) {
+    val annotator = remember(palette, formulas, mdTypography, mdColors, ranges, highlight) {
         val base = mathAnnotator(if (palette != null) coloredAnnotator(palette) else markdownAnnotator(), formulas, mdTypography.inlineCode.toSpanStyle())
-        if (highlight == null) base else highlightAnnotator(base, ranges, highlight)
+        val highlighted = if (highlight == null) base else highlightAnnotator(base, ranges, highlight)
+        tableCodeAnnotator(highlighted, mdTypography.inlineCode.copy(background = mdColors.inlineCodeBackground).toSpanStyle())
     }
     val mathContent = rememberMathInlineContent(formulas, mdTypography.paragraph, colors.isDark)
     val components = remember(highlights, quoteTypography, formulas, mathContent) {
