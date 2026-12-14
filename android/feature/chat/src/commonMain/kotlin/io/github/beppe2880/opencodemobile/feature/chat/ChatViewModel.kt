@@ -114,6 +114,9 @@ class ChatViewModel(
 ) {
 
     private var messages: List<Message> = emptyList()
+
+    /** The rows of [messages]; a streamed delta only builds those of the open turn again. */
+    private val chatItems = ChatItemsMemo()
     private var showReasoning: Boolean = settings.settings.value.showReasoning
     private var groupActivity: Boolean = settings.settings.value.groupActivity
     private var groupThoughts: Boolean = settings.settings.value.groupThoughts
@@ -2021,11 +2024,12 @@ class ChatViewModel(
         val queuedIds = state.queued.mapTo(HashSet()) { it.id }
         val shown = if (queuedIds.isEmpty()) visible else visible.filterNot { it is Message.User && it.id in queuedIds }
         followShells(shown)
-        val items = ChatItemsBuilder.build(
+        val items = chatItems.build(
             withLiveOutput(withToolMedia(withImages(withSentImages(shown)))),
             state.running,
             showReasoning,
             state.models::labelFor,
+            labels = state.models,
             groupActivity,
             groupThoughts,
         ).let(::withoutOpenHead)

@@ -536,9 +536,41 @@ internal class FakeChat(private val store: FakeStore, private val events: FakeEv
             return Result.success(Unit)
         }
         val uploads = attachments.count { it.mention == null }
+        LongChatDemo.parse(text)?.let { script ->
+            store.transcripts[sessionId] = LongChatDemo.history(script.turns, now) + Message.User("u_$now", now, text, uploads)
+            scope.launch { streamLongAnswer(sessionId, script) }
+            return Result.success(Unit)
+        }
         store.transcripts[sessionId] = store.transcripts[sessionId].orEmpty() + Message.User("u_$now", now, text, uploads)
         scope.launch { simulateReply(sessionId, text) }
         return Result.success(Unit)
+    }
+
+    /** The answer of [LongChatDemo]: a fixed number of pieces at a fixed pace, after the history had time to load. */
+    private suspend fun streamLongAnswer(sessionId: String, script: LongChatDemo.Script) {
+        val id = "a_${nowMillis()}"
+        val emitted = mutableListOf<ServerEvent.SessionScoped>()
+        suspend fun send(event: ServerEvent.SessionScoped) {
+            emitted += event
+            events.emit(event)
+        }
+        store.running += sessionId
+        events.emit(ServerEvent.ExecutionStarted(sessionId))
+        delay(LongChatDemo.START_DELAY_MS)
+        send(ServerEvent.StepStarted(sessionId, id, "build", SampleData.haiku, nowMillis()))
+        send(ServerEvent.TextStarted(sessionId, id, 0))
+        val answer = StringBuilder()
+        repeat(script.pieces) { index ->
+            delay(LongChatDemo.PIECE_MS)
+            val piece = LongChatDemo.piece(index)
+            answer.append(piece)
+            send(ServerEvent.TextDelta(sessionId, id, 0, piece))
+        }
+        send(ServerEvent.TextEnded(sessionId, id, 0, answer.toString()))
+        send(ServerEvent.StepEnded(sessionId, id, "stop", 0.0042, TokenUsage(input = 1200, output = script.pieces * 2L), nowMillis()))
+        store.transcripts[sessionId] = emitted.fold(store.transcripts[sessionId].orEmpty()) { acc, e -> TranscriptReducer.reduce(acc, e) }
+        store.running -= sessionId
+        events.emit(ServerEvent.ExecutionEnded(sessionId, SessionOutcome.Succeeded))
     }
 
     private suspend fun simulateReply(sessionId: String, prompt: String) {

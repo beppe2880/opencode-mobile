@@ -62,12 +62,16 @@ import kotlin.io.encoding.Base64
  * Chat operations on the active server. Transcripts are mirrored in [cache]; [maxMessages]
  * bounds how much history one session keeps. Message pages are streamed, their inline images
  * moved to [media] while they are read; cached messages refer to those files.
+ *
+ * The transcript of the chat on screen also stays decoded in [open], so its syncs decode the
+ * messages they fetch and not the stored ones again.
  */
 internal class RemoteChatRepository(
     private val clients: OpenCodeClients,
     private val cache: MessageCache,
     private val media: FileMediaCache,
     private val maxMessages: Int = 1_000,
+    private val open: OpenTranscript = OpenTranscript(),
 ) : ChatRepository {
 
     override suspend fun generate(sessionId: String, prompt: String, serverId: String?): Result<String> = resultOf {
@@ -86,7 +90,10 @@ internal class RemoteChatRepository(
         withContext(Dispatchers.Default) {
             val serverId = clients.activeProfile().id
             beyondCache.remove(serverId to sessionId)
-            cache.read(serverId, sessionId).entries.decodeOrNull().orEmpty().toTranscript()
+            // A chat calls this when it starts showing its transcript: that one is kept decoded.
+            open.activeServer(serverId)
+            open.open(serverId, sessionId)
+            syncOf(serverId, sessionId).transcript(serverId, sessionId).first.entries.orEmpty().toTranscript()
         }
     } catch (e: CancellationException) {
         throw e
@@ -113,30 +120,40 @@ internal class RemoteChatRepository(
         running: Boolean?,
     ): Result<List<Message>> = resultOf {
         val serverId = clients.activeProfile().id
+        open.activeServer(serverId)
         val sync = syncOf(serverId, sessionId)
         val transcript = sync.newer.withLock {
-            val (stored, version) = sync.read(serverId, sessionId)
-            val cached = stored.entries.decodeOrNull()
+            val (stored, version) = sync.transcript(serverId, sessionId)
+            val cached = stored.entries
             // Read before fetching: a change that lands during the fetch then leaves a newer
             // value on the server, and the next open fetches again instead of missing it.
             val known = updatedAt ?: sessionUpdatedAt(sessionId)?.toLong()
             if (unchanged(cached, stored.updatedAt, known, running)) return@withLock cached!!
-            val settled = cached.orEmpty().takeWhile { MessageCodec.isSettled(it.info) }
+            val settled = cached.orEmpty().takeWhile { it.settled }
             val fetched = fetchNewer(sessionId, settled.mapTo(HashSet()) { it.id })
             val newer = fetched.newestFirst.asReversed()
+            val added = newer.map { it.toEntry() }
+            open.counted(mapped = added.size)
             val max = maxOf(maxMessages, newer.size)
             sync.store.withLock store@{
                 // Older pages stored while the newer messages were read stay, with their cursor.
-                val current = if (sync.writes == version) stored else cache.read(serverId, sessionId)
-                val entries = if (current === stored) settled else current.entries.decodeOrNull().orEmpty()
+                val current = if (sync.holds(serverId, sessionId, stored.revision, version)) stored else current(serverId, sessionId)
+                val entries = if (current === stored) settled else current.entries.orEmpty()
                 val anchor = fetched.anchor?.let { anchor -> entries.indexOfFirst { it.id == anchor } }
                 // The stored transcript was dropped meanwhile (a failed write): the next sync starts over.
-                if (anchor == -1) return@store newer.takeLast(max)
+                if (anchor == -1) {
+                    open.forget(serverId, sessionId)
+                    return@store added.takeLast(max)
+                }
                 val kept = anchor?.let { entries.take(it + 1) }.orEmpty()
                 val olderCursor = if (fetched.anchor != null) current.olderCursor else fetched.olderCursor
-                cache.write(serverId, sessionId, kept.lastOrNull()?.id, newer.toEntries(), olderCursor, max, known?.toDouble())
+                val revision = cache.write(serverId, sessionId, kept.lastOrNull()?.id, newer.toEntries(), olderCursor, max, known?.toDouble())
                 sync.writes++
-                (kept + newer).takeLast(max)
+                val all = kept + added
+                // What the store holds now, as it trims: the next sync starts from this without reading it.
+                all.takeLast(max).also { result ->
+                    open.keep(DecodedTranscript(serverId, sessionId, revision, result, olderCursor.takeIf { all.size <= max }, known?.toDouble()))
+                }
             }
         }
         media.settle()
@@ -161,9 +178,61 @@ internal class RemoteChatRepository(
 
     private fun syncOf(serverId: String, sessionId: String) = syncs.getOrPut(serverId to sessionId) { SessionSync() }
 
-    /** The stored transcript and the [SessionSync.writes] it reflects. */
-    private suspend fun SessionSync.read(serverId: String, sessionId: String): Pair<CachedTranscript, Int> =
-        store.withLock { cache.read(serverId, sessionId) to writes }
+    /**
+     * The stored transcript, decoded, and the [SessionSync.writes] it reflects. The one kept in
+     * [open] is used when it is still what is stored; otherwise the session is read, and decoded
+     * outside the lock, which only guards the store.
+     */
+    private suspend fun SessionSync.transcript(serverId: String, sessionId: String): Pair<DecodedTranscript, Int> {
+        val (stored, version) = store.withLock {
+            open.get(serverId, sessionId, cache.revision(serverId, sessionId))?.let { return it to writes }
+            read(serverId, sessionId) to writes
+        }
+        return decode(serverId, sessionId, stored) to version
+    }
+
+    /** As [transcript], for a caller that already holds [SessionSync.store]. */
+    private suspend fun current(serverId: String, sessionId: String): DecodedTranscript =
+        open.get(serverId, sessionId, cache.revision(serverId, sessionId)) ?: decode(serverId, sessionId, read(serverId, sessionId))
+
+    /**
+     * What paging needs of the stored transcript and the [SessionSync.writes] it reflects: the
+     * ids and the cursor, without decoding any entry.
+     */
+    private suspend fun SessionSync.index(serverId: String, sessionId: String): Pair<StoredIndex, Int> =
+        store.withLock { currentIndex(serverId, sessionId) to writes }
+
+    /** As [index], for a caller that already holds [SessionSync.store]. */
+    private suspend fun currentIndex(serverId: String, sessionId: String): StoredIndex {
+        val kept = open.get(serverId, sessionId, cache.revision(serverId, sessionId))
+        val entries = kept?.entries
+        if (kept != null && entries != null) return StoredIndex(entries.map { it.id }, kept.olderCursor, kept.revision, kept)
+        val stored = read(serverId, sessionId)
+        return StoredIndex(stored.entries.map { it.id }, stored.olderCursor, stored.revision, null)
+    }
+
+    private suspend fun read(serverId: String, sessionId: String): CachedTranscript {
+        open.counted(reads = 1)
+        return cache.read(serverId, sessionId)
+    }
+
+    /** Decodes [stored]; the open chat's transcript is kept for its next sync. */
+    private fun decode(serverId: String, sessionId: String, stored: CachedTranscript): DecodedTranscript {
+        val entries = stored.entries.decodeOrNull()
+        open.counted(decoded = stored.entries.size, mapped = entries?.size ?: 0)
+        return DecodedTranscript(serverId, sessionId, stored.revision, entries, stored.olderCursor, stored.updatedAt).also(open::keep)
+    }
+
+    /**
+     * True when the session is still as it was read at [revision] and [version]: this
+     * repository stored nothing since ([SessionSync.writes]) and the store vouches for the same
+     * revision. When the store cannot tell, the caller reads the session again.
+     */
+    private fun SessionSync.holds(serverId: String, sessionId: String, revision: Long?, version: Int): Boolean =
+        writes == version && revision != null && cache.revision(serverId, sessionId) == revision
+
+    /** The ids of the stored entries, oldest first; [decoded] when they came from the kept transcript. */
+    private class StoredIndex(val ids: List<String>, val olderCursor: String?, val revision: Long?, val decoded: DecodedTranscript?)
 
     /**
      * True when the cache already holds the session's final state: the server has not moved
@@ -171,9 +240,9 @@ internal class RemoteChatRepository(
      * that closes the turn. The server writes that marker just after the last `time.updated`
      * move, so a fetch can land before it: a transcript ending anywhere else is fetched again.
      */
-    private fun unchanged(cached: List<Stored>?, stored: Double?, updatedAt: Long?, running: Boolean?): Boolean =
+    private fun unchanged(cached: List<TranscriptEntry>?, stored: Double?, updatedAt: Long?, running: Boolean?): Boolean =
         !cached.isNullOrEmpty() && running == false && updatedAt != null &&
-            stored?.toLong() == updatedAt && MessageCodec.isIdle(cached.last().info)
+            stored?.toLong() == updatedAt && cached.last().idle
 
     /** The session's `time.updated`, or null when the session cannot be read; the caller then fetches. */
     private suspend fun sessionUpdatedAt(sessionId: String): Double? = try {
@@ -229,31 +298,44 @@ internal class RemoteChatRepository(
      */
     override suspend fun olderMessages(sessionId: String): Result<List<Message>?> = resultOf {
         val serverId = clients.activeProfile().id
+        open.activeServer(serverId)
         val sync = syncOf(serverId, sessionId)
         sync.older.withLock older@{
             val key = serverId to sessionId
-            val (stored, version) = sync.read(serverId, sessionId)
+            val (stored, version) = sync.index(serverId, sessionId)
             val cursor = stored.olderCursor
             if (cursor == null) {
                 // A cache below the cap without a cursor holds the complete history.
-                if (stored.entries.size < maxMessages) return@older null
-                return@older olderBeyondCache(sessionId, key, stored.entries)
+                if (stored.ids.size < maxMessages) return@older null
+                return@older olderBeyondCache(sessionId, key, stored.ids)
             }
             val page = page(sessionId, PAGE_SIZE, cursor)
             val fetched = page.data.asReversed().map { it.toStored() }
             val next = page.cursor.next.takeIf { page.data.receivedCount == PAGE_SIZE }
             val older = sync.store.withLock store@{
-                val current = if (sync.writes == version) stored else cache.read(serverId, sessionId)
+                val current = if (sync.holds(serverId, sessionId, stored.revision, version)) stored else currentIndex(serverId, sessionId)
                 // A sync started the cache over or dropped its history meanwhile: the page is only shown.
-                if (current.olderCursor != cursor) return@store fetched
-                val known = current.entries.mapTo(HashSet()) { it.id }
+                if (current.olderCursor != cursor) return@store fetched.map { it.toEntry() }
+                val known = current.ids.toHashSet()
                 val older = fetched.filter { it.id !in known }
-                cache.prepend(serverId, sessionId, older.toEntries(), next, maxMessages)
+                val revision = cache.prepend(serverId, sessionId, older.toEntries(), next, maxMessages)
                 sync.writes++
                 // Did not fit entirely: what follows is read without the cache.
-                if (current.entries.size + older.size > maxMessages) beyondCache[key] = Beyond(next) else beyondCache.remove(key)
-                older
+                if (current.ids.size + older.size > maxMessages) beyondCache[key] = Beyond(next) else beyondCache.remove(key)
+                val added = older.map { it.toEntry() }
+                val decoded = current.decoded
+                val entries = decoded?.entries
+                if (decoded == null || entries == null) {
+                    open.forget(serverId, sessionId)
+                } else {
+                    // As the store did: the page goes before the kept transcript, as far as it fits.
+                    val fitting = added.takeLast((maxMessages - entries.size).coerceAtLeast(0))
+                    val cursorAfter = next.takeIf { fitting.size == added.size }
+                    open.keep(DecodedTranscript(serverId, sessionId, revision, fitting + entries, cursorAfter, decoded.updatedAt))
+                }
+                added
             }
+            open.counted(mapped = older.size)
             media.settle()
             older.toTranscript()
         }
@@ -272,15 +354,15 @@ internal class RemoteChatRepository(
      * entry is found by paging from the newest message (the cache cap was reached by a sync,
      * which only keeps the newest entries).
      */
-    private suspend fun olderBeyondCache(sessionId: String, key: Pair<String, String>, cached: List<CachedEntry>): List<Message>? {
+    private suspend fun olderBeyondCache(sessionId: String, key: Pair<String, String>, cached: List<String>): List<Message>? {
         beyondCache[key]?.let { beyond ->
             val cursor = beyond.cursor ?: return null
             val page = page(sessionId, PAGE_SIZE, cursor)
             beyondCache[key] = Beyond(page.cursor.next.takeIf { page.data.receivedCount == PAGE_SIZE })
             media.settle()
-            return page.data.asReversed().map { it.toStored() }.toTranscript()
+            return page.data.asReversed().map { it.toStored() }.toMessages()
         }
-        val oldestCached = cached.firstOrNull()?.id ?: return null
+        val oldestCached = cached.firstOrNull() ?: return null
         var cursor: String? = null
         repeat(cached.size / PAGE_SIZE + 2) {
             val page = page(sessionId, PAGE_SIZE, cursor)
@@ -290,7 +372,7 @@ internal class RemoteChatRepository(
             if (index >= 0) {
                 beyondCache[key] = Beyond(page.cursor.next.takeIf { more })
                 media.settle()
-                return newestFirst.drop(index + 1).asReversed().toTranscript()
+                return newestFirst.drop(index + 1).asReversed().toMessages()
             }
             if (!more) return null
             cursor = page.cursor.next
@@ -307,13 +389,14 @@ internal class RemoteChatRepository(
      */
     override suspend fun prefetch(sessionIds: List<String>, lastMessages: Int) {
         val serverId = resultOf { clients.activeProfile().id }.getOrNull() ?: return
+        open.activeServer(serverId)
         for (sessionId in sessionIds) {
             resultOf {
                 val sync = syncOf(serverId, sessionId)
                 sync.newer.withLock newer@{
-                    val (stored, version) = sync.read(serverId, sessionId)
-                    val complete = stored.entries.isNotEmpty() && stored.olderCursor == null
-                    if (stored.entries.size >= lastMessages || complete) return@newer
+                    val (stored, version) = sync.index(serverId, sessionId)
+                    val complete = stored.ids.isNotEmpty() && stored.olderCursor == null
+                    if (stored.ids.size >= lastMessages || complete) return@newer
                     val page = page(sessionId, lastMessages)
                     val next = page.cursor.next.takeIf { page.data.receivedCount == lastMessages }
                     sync.store.withLock store@{
@@ -321,6 +404,8 @@ internal class RemoteChatRepository(
                         if (sync.writes != version) return@store
                         cache.write(serverId, sessionId, null, page.data.asReversed().map { it.toStored() }.toEntries(), next, maxMessages)
                         sync.writes++
+                        // The stored transcript was replaced: what is kept of it is of no use.
+                        open.forget(serverId, sessionId)
                     }
                     media.settle()
                 }
@@ -372,12 +457,36 @@ internal class RemoteChatRepository(
 
     private fun List<Stored>.toEntries(): List<CachedEntry> = map { CachedEntry(it.id, it.json) }
 
-    /** Null when any entry no longer decodes; the caller then starts the cache over. */
-    private fun List<CachedEntry>.decodeOrNull(): List<Stored>? = map { entry ->
-        Stored(entry.id, entry.json, MessageCodec.decode(entry.json) ?: return null)
+    private fun Stored.toEntry(): TranscriptEntry = entry(id, json.length, info)
+
+    private fun entry(id: String, weight: Int, info: SessionMessageInfo): TranscriptEntry {
+        val message = info.toDomain()
+        val media = message?.cachedMediaNames().orEmpty().ifEmpty { emptyList() }
+        return TranscriptEntry(id, MessageCodec.isSettled(info), MessageCodec.isIdle(info), message, media, weight)
     }
 
-    private suspend fun List<Stored>.toTranscript(): List<Message> = mapNotNull { it.info.toDomain() }.resolveMedia()
+    /** Null when any entry no longer decodes; the caller then starts the cache over. */
+    private fun List<CachedEntry>.decodeOrNull(): List<TranscriptEntry>? = map { entry ->
+        entry(entry.id, entry.json.length, MessageCodec.decode(entry.json) ?: return null)
+    }
+
+    private suspend fun List<Stored>.toMessages(): List<Message> = mapNotNull { it.info.toDomain() }.resolveMedia()
+
+    /**
+     * The messages of the entries, their media pointed at the cached files and marked as just
+     * used. Entries without media give the same message object every time.
+     */
+    private suspend fun List<TranscriptEntry>.toTranscript(): List<Message> {
+        val names = ArrayList<String>()
+        for (entry in this) names += entry.media
+        val paths = if (names.isEmpty()) emptyMap() else media.resolve(names)
+        val messages = ArrayList<Message>(size)
+        for (entry in this) {
+            val message = entry.message ?: continue
+            messages += if (entry.media.isEmpty()) message else message.withMediaPaths(paths)
+        }
+        return messages
+    }
 
     /** Points the messages at their cached media files, marking those as just used. */
     private suspend fun List<Message>.resolveMedia(): List<Message> {

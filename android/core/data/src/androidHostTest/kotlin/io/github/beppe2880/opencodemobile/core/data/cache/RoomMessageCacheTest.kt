@@ -4,6 +4,8 @@ import androidx.room.Room
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -130,6 +132,86 @@ class RoomMessageCacheTest {
         assertEquals(listOf("c"), ids(session = "ses_3"))
         // Other servers are counted separately.
         assertEquals(listOf("z"), ids(server = "s2", session = "ses_9"))
+    }
+
+    @Test
+    fun `a revision names the stored transcript until it changes`() = runBlocking {
+        assertNull(cache.revision("s1", "ses_1"))
+        val written = cache.write("s1", "ses_1", null, entries("a", "b"), "c1", max = 10)
+        assertNotNull(written)
+        assertEquals(written, cache.revision("s1", "ses_1"))
+        // Reading what was written, any number of times, is the same revision.
+        assertEquals(written, cache.read("s1", "ses_1").revision)
+        assertEquals(written, cache.read("s1", "ses_1").revision)
+
+        val appended = cache.write("s1", "ses_1", "b", entries("c"), "c1", max = 10)
+        assertNotEquals(written, appended)
+        assertEquals(appended, cache.revision("s1", "ses_1"))
+        val prepended = cache.prepend("s1", "ses_1", entries("y", "z"), null, max = 10)
+        assertNotEquals(appended, prepended)
+        assertEquals(prepended, cache.read("s1", "ses_1").revision)
+
+        // A session only read gets its revision from the read.
+        cache.write("s2", "ses_1", null, entries("x"), null, max = 10)
+        val other = RoomMessageCache({ db.messages() }, keepSessions = 2, clock = { ++now })
+        assertNull(other.revision("s2", "ses_1"))
+        assertEquals(other.read("s2", "ses_1").revision, other.revision("s2", "ses_1"))
+        // The same session id on another server is another transcript.
+        assertNotEquals(cache.revision("s1", "ses_1"), cache.revision("s2", "ses_1"))
+    }
+
+    @Test
+    fun `a write that did not find its anchor vouches for nothing`() = runBlocking {
+        cache.write("s1", "ses_1", null, entries("a", "b"), "c1", max = 10)
+
+        // The session then holds only what was written, not what the caller built on.
+        assertNull(cache.write("s1", "ses_1", "gone", entries("x"), "c9", max = 10))
+        assertNull(cache.revision("s1", "ses_1"))
+        assertEquals(listOf("x"), ids())
+        assertNotNull(cache.revision("s1", "ses_1"))
+
+        // Older entries for a session that is not stored anymore.
+        assertNull(cache.prepend("s1", "ses_9", entries("p"), "c5", max = 10))
+        assertNull(cache.revision("s1", "ses_9"))
+    }
+
+    @Test
+    fun `evicted and cleared sessions lose their revision`() = runBlocking {
+        cache.write("s1", "ses_1", null, entries("a"), null, max = 10)
+        cache.write("s1", "ses_2", null, entries("b"), null, max = 10)
+        val kept = cache.revision("s1", "ses_2")
+        cache.write("s2", "ses_1", null, entries("z"), null, max = 10)
+        val other = cache.revision("s2", "ses_1")
+        assertNotNull(cache.revision("s1", "ses_1"))
+
+        // The third session of the server evicts the first one.
+        cache.write("s1", "ses_3", null, entries("c"), null, max = 10)
+        assertNull(cache.revision("s1", "ses_1"))
+        assertEquals(kept, cache.revision("s1", "ses_2"))
+        assertEquals(other, cache.revision("s2", "ses_1"))
+
+        cache.clearServer("s1")
+        assertNull(cache.revision("s1", "ses_2"))
+        assertNull(cache.revision("s1", "ses_3"))
+        assertEquals(other, cache.revision("s2", "ses_1"))
+    }
+
+    @Test
+    fun `a failed write or read drops the session and its revision`() = runBlocking {
+        var failing = false
+        val flaky = RoomMessageCache({ if (failing) error("disk full") else db.messages() }, keepSessions = 2, clock = { ++now })
+        flaky.write("s1", "ses_1", null, entries("a", "b"), "c1", max = 10)
+        flaky.write("s1", "ses_2", null, entries("k"), null, max = 10)
+        assertNotNull(flaky.revision("s1", "ses_1"))
+
+        failing = true
+        assertNull(flaky.write("s1", "ses_1", "b", entries("c"), "c1", max = 10))
+        assertNull(flaky.revision("s1", "ses_1"))
+        assertNull(flaky.read("s1", "ses_2").revision)
+        assertNull(flaky.revision("s1", "ses_2"))
+
+        failing = false
+        assertNotNull(flaky.read("s1", "ses_1").revision)
     }
 
     @Test

@@ -40,6 +40,13 @@ internal data class SessionSyncEntity(
     val updatedAt: Double?,
 )
 
+/**
+ * What a write left: [asExpected] when it built on the entries its caller named (false when
+ * they were gone, so the session now holds only what was written), and the sessions it
+ * [evicted].
+ */
+internal class StoredChange(val asExpected: Boolean, val evicted: List<String>)
+
 @Dao
 internal abstract class MessageCacheDao {
 
@@ -113,13 +120,14 @@ internal abstract class MessageCacheDao {
         updatedAt: Double? = null,
         now: Long,
         keepSessions: Int,
-    ) {
+    ): StoredChange {
         val anchor = keepThrough?.let { seqOf(serverId, sessionId, it) }
         if (anchor == null) deleteSession(serverId, sessionId) else deleteAfter(serverId, sessionId, anchor)
         val first = (anchor ?: -1L) + 1
         insert(newer.mapIndexed { i, e -> MessageEntity(serverId, sessionId, first + i, e.id, e.json) })
         val trimmed = trim(serverId, sessionId, max) > 0
-        finish(serverId, sessionId, olderCursor.takeUnless { trimmed }, updatedAt, now, keepSessions)
+        val evicted = finish(serverId, sessionId, olderCursor.takeUnless { trimmed }, updatedAt, now, keepSessions)
+        return StoredChange(asExpected = keepThrough == null || anchor != null, evicted)
     }
 
     @Transaction
@@ -131,15 +139,18 @@ internal abstract class MessageCacheDao {
         max: Int,
         now: Long,
         keepSessions: Int,
-    ) {
+    ): StoredChange {
         val kept = older.takeLast((max - count(serverId, sessionId)).coerceAtLeast(0))
         val first = (minSeq(serverId, sessionId) ?: 0L) - kept.size
         insert(kept.mapIndexed { i, e -> MessageEntity(serverId, sessionId, first + i, e.id, e.json) })
         // Paging older history does not change the session, so its sync stamp is kept.
-        val updatedAt = sync(serverId, sessionId)?.updatedAt
-        finish(serverId, sessionId, olderCursor.takeIf { kept.size == older.size }, updatedAt, now, keepSessions)
+        val sync = sync(serverId, sessionId)
+        val evicted = finish(serverId, sessionId, olderCursor.takeIf { kept.size == older.size }, sync?.updatedAt, now, keepSessions)
+        // Every stored session has its sync state: without it the session was dropped meanwhile.
+        return StoredChange(asExpected = sync != null, evicted)
     }
 
+    /** The sessions dropped to keep only the [keepSessions] most recently synced ones. */
     private suspend fun finish(
         serverId: String,
         sessionId: String,
@@ -147,13 +158,14 @@ internal abstract class MessageCacheDao {
         updatedAt: Double?,
         now: Long,
         keepSessions: Int,
-    ) {
+    ): List<String> {
         upsertSync(SessionSyncEntity(serverId, sessionId, now, olderCursor, updatedAt))
         val stale = staleSessions(serverId, keepSessions)
         if (stale.isNotEmpty()) {
             deleteMessages(serverId, stale)
             deleteSyncs(serverId, stale)
         }
+        return stale
     }
 
     @Transaction
@@ -208,24 +220,34 @@ internal expect object CacheDatabaseConstructor : RoomDatabaseConstructor<CacheD
     override fun initialize(): CacheDatabase
 }
 
-/** [MessageCache] backed by Room. Keeps the [keepSessions] most recently synced sessions per server. */
+/**
+ * [MessageCache] backed by Room. Keeps the [keepSessions] most recently synced sessions per
+ * server. Every change of the stored transcripts goes through here, so [revisions] knows when
+ * a session's rows are still the ones a caller read.
+ */
 internal class RoomMessageCache(
     private val dao: suspend () -> MessageCacheDao,
     private val keepSessions: Int = 50,
     private val clock: () -> Long = ::nowMillis,
 ) : MessageCache {
 
+    private val revisions = CacheRevisions()
+
+    override fun revision(serverId: String, sessionId: String): Long? = revisions.current(serverId, sessionId)
+
     /**
      * An unreadable session (e.g. a row too big for the cursor window) is dropped and synced
      * again rather than failing the chat forever; the other sessions stay cached.
      */
-    override suspend fun read(serverId: String, sessionId: String): CachedTranscript = cacheOperation(
-        "Reading a cached session",
-        fallback = {
-            forget(serverId, sessionId)
-            CachedTranscript()
-        },
-    ) { dao().read(serverId, sessionId) }
+    override suspend fun read(serverId: String, sessionId: String): CachedTranscript {
+        val began = revisions.beginRead()
+        val stored = cacheOperation<CachedTranscript?>("Reading a cached session", fallback = { null }) { dao().read(serverId, sessionId) }
+        if (stored == null) {
+            change(serverId, sessionId) { forget(serverId, sessionId) }
+            return CachedTranscript()
+        }
+        return stored.copy(revision = revisions.endRead(serverId, sessionId, began))
+    }
 
     /** A failed write leaves no partial session: it is dropped and synced again next time. */
     override suspend fun write(
@@ -236,20 +258,52 @@ internal class RoomMessageCache(
         olderCursor: String?,
         max: Int,
         updatedAt: Double?,
-    ) = cacheOperation("Caching a session", { forget(serverId, sessionId) }) {
-        dao().replaceTail(serverId, sessionId, keepThrough, newer, olderCursor, max, updatedAt, clock(), keepSessions)
+    ): Long? = change(serverId, sessionId) {
+        cacheOperation<StoredChange?>("Caching a session", { forget(serverId, sessionId) }) {
+            dao().replaceTail(serverId, sessionId, keepThrough, newer, olderCursor, max, updatedAt, clock(), keepSessions)
+        }
     }
 
-    override suspend fun prepend(serverId: String, sessionId: String, older: List<CachedEntry>, olderCursor: String?, max: Int) =
-        cacheOperation("Caching older messages", { forget(serverId, sessionId) }) {
-            dao().prepend(serverId, sessionId, older, olderCursor, max, clock(), keepSessions)
+    override suspend fun prepend(serverId: String, sessionId: String, older: List<CachedEntry>, olderCursor: String?, max: Int): Long? =
+        change(serverId, sessionId) {
+            cacheOperation<StoredChange?>("Caching older messages", { forget(serverId, sessionId) }) {
+                dao().prepend(serverId, sessionId, older, olderCursor, max, clock(), keepSessions)
+            }
         }
 
-    override suspend fun clearServer(serverId: String) = cacheOperation("Clearing a server cache", {}) { dao().clear(serverId) }
+    override suspend fun clearServer(serverId: String) {
+        change(serverId, sessionId = null) {
+            cacheOperation("Clearing a server cache", {}) { dao().clear(serverId) }
+            null
+        }
+    }
 
-    private suspend fun forget(serverId: String, sessionId: String) = cacheOperation("Dropping a cached session", {}) {
-        val dao = dao()
-        dao.deleteSession(serverId, sessionId)
-        dao.deleteSyncs(serverId, listOf(sessionId))
+    /**
+     * Runs a change of [sessionId] (of every session of [serverId] when null), keeping
+     * [revisions] right also when it fails or is cancelled. [store] returns what it stored,
+     * null when the session was dropped instead. Returns the session's new revision, if known.
+     */
+    private suspend inline fun change(serverId: String, sessionId: String?, store: () -> StoredChange?): Long? {
+        val began = revisions.beginChange(serverId, sessionId)
+        var completed = false
+        var stored: StoredChange? = null
+        try {
+            stored = store()
+            completed = true
+        } finally {
+            // Cancelled or failed half way: which sessions it touched is not known.
+            if (!completed) revisions.endChange(serverId, sessionId = null, began, asExpected = false, evicted = emptyList())
+        }
+        return revisions.endChange(serverId, sessionId, began, asExpected = stored?.asExpected == true, evicted = stored?.evicted.orEmpty())
+    }
+
+    /** Drops the session; null, as nothing of it is stored then. */
+    private suspend fun forget(serverId: String, sessionId: String): StoredChange? {
+        cacheOperation("Dropping a cached session", {}) {
+            val dao = dao()
+            dao.deleteSession(serverId, sessionId)
+            dao.deleteSyncs(serverId, listOf(sessionId))
+        }
+        return null
     }
 }

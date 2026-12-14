@@ -172,6 +172,32 @@ class MediaCacheTest {
     }
 
     @Test
+    fun `the open chat points its kept messages at the media files again on every sync`() = runBlocking {
+        val store = InMemoryMessageCache()
+        val chat = RemoteChatRepository(graph.clients, store, media())
+        assertTrue(chat.cachedMessages("ses_1").isEmpty())
+        server.enqueue(session())
+        server.enqueue(page(assistantReading("msg_2", bytes(30_000)), """{"id":"msg_1","time":{"created":1},"type":"user","text":"read it"}"""))
+        val first = chat.messages("ses_1").getOrThrow()
+        val path = CachedMedia.location(first[1].toolFile().uri)
+        assertTrue(File(path).exists())
+        val reads = store.reads
+
+        // Nothing is read or decoded again; the message without media is the same object.
+        val again = chat.cachedMessages("ses_1")
+        assertEquals(first, again)
+        assertTrue(first[0] === again[0])
+        assertEquals(reads, store.reads)
+
+        // The file was evicted meanwhile: the kept message falls back like a stored one.
+        File(path).delete()
+        val evicted = chat.cachedMessages("ses_1")
+        assertEquals("data:image/jpeg;base64,", evicted[1].toolFile().uri)
+        assertTrue(first[0] === evicted[0])
+        assertEquals(reads, store.reads)
+    }
+
+    @Test
     fun `files the index does not know and entries without a file are swept`() = runBlocking {
         File(directory, "orphan-1").writeBytes(ByteArray(1))
         File(directory, "tmp").mkdirs()

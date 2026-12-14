@@ -189,13 +189,35 @@ object ChatItemsBuilder {
         return out
     }
 
-    private fun buildRows(
+    /** Sessions without any idle marker (older servers) start a new turn at every prompt. */
+    internal fun legacyTurns(messages: List<Message>): Boolean {
+        for (i in messages.indices) if (messages[i] is Message.Idle) return false
+        return true
+    }
+
+    /** A row a grouping can merge with the rows after it, or that a later thought can extend. */
+    internal fun ChatItem.groupsWithNext(): Boolean = this is ChatItem.Reasoning || this is ChatItem.Tools
+
+    /**
+     * The rows of [messages] from the message at [from] on. With [from] above zero the caller
+     * ([ChatItemsMemo]) already has the rows of the messages before it, which end at a turn
+     * boundary with the row [before]. [legacyTurns] is always that of the whole transcript:
+     * the messages from [from] on alone can look like a session without idle markers.
+     *
+     * [boundaries] collects the turn boundaries passed on the way: places where the rows so
+     * far are final, whatever follows.
+     */
+    internal fun buildRows(
         messages: List<Message>,
         running: Boolean,
         showReasoning: Boolean,
         modelLabel: (ModelRef) -> ModelLabel,
+        from: Int = 0,
+        before: ChatItem? = null,
+        legacyTurns: Boolean = legacyTurns(messages),
+        boundaries: TurnBoundaries? = null,
     ): List<ChatItem> {
-        val out = ArrayList<ChatItem>(messages.size * 2)
+        val out = ArrayList<ChatItem>((messages.size - from) * 2)
         var tools = ArrayList<Part.Tool>()
         var media = ArrayList<ToolMedia>()
         var owners = ArrayList<String>()
@@ -206,7 +228,16 @@ object ChatItemsBuilder {
         // Position right after the turn's last assistant item; the footer goes there even when
         // notices or prompts follow before the turn closes.
         var turnEnd = 0
-        val legacyTurns = messages.none { it is Message.Idle }
+
+        /**
+         * The turn before the message at [index] is closed and no tool group is open. Rows that
+         * could still merge with later ones (a grouping, a split thought) make no boundary.
+         */
+        fun boundary(index: Int) {
+            if (boundaries == null || index == 0) return
+            val last = out.lastOrNull() ?: before
+            if (last == null || !last.groupsWithNext()) boundaries.add(index, out.size)
+        }
 
         fun addTurnItem(item: ChatItem) {
             out += item
@@ -250,17 +281,23 @@ object ChatItemsBuilder {
         }
 
         /** Handles a prompt; [render] adds its row. A prompt opening a new turn also anchors [turnEnd]. */
-        fun startTurn(at: Long, render: () -> Unit = {}) {
-            if (legacyTurns) closeTurn(isLast = false) else flushTools()
+        fun startTurn(index: Int, at: Long, render: () -> Unit = {}) {
+            if (legacyTurns) {
+                closeTurn(isLast = false)
+                boundary(index)
+            } else {
+                flushTools()
+            }
             val opensTurn = legacyTurns || turnStart == null
             if (opensTurn) turnStart = at
             render()
             if (opensTurn) turnEnd = out.size
         }
 
-        messages.forEachIndexed { index, message ->
+        for (index in from..messages.lastIndex) {
+            val message = messages[index]
             when (message) {
-                is Message.User -> startTurn(message.createdAt) {
+                is Message.User -> startTurn(index, message.createdAt) {
                     out += ChatItem.User(
                         message.id,
                         message.text,
@@ -271,11 +308,12 @@ object ChatItemsBuilder {
                         sending = message.pending && message.id.startsWith(LOCAL_PREFIX),
                     )
                 }
-                is Message.Synthetic -> startTurn(message.createdAt)
+                is Message.Synthetic -> startTurn(index, message.createdAt)
                 is Message.Idle -> {
                     closeTurn(isLast = false, idle = message)
                     message.error?.let { out += ChatItem.Notice(message.id, NoticeKind.Error, it) }
                     turnEnd = out.size
+                    boundary(index + 1)
                 }
                 is Message.Assistant -> {
                     turn += message
@@ -327,7 +365,7 @@ object ChatItemsBuilder {
             if (index == messages.lastIndex) closeTurn(isLast = true)
         }
         if (running) {
-            val last = out.lastOrNull()
+            val last = out.lastOrNull() ?: before
             val activelyStreaming = (last is ChatItem.Text && last.streaming) || (last is ChatItem.Reasoning && last.streaming) ||
                 (last is ChatItem.Tools && last.running)
             if (!activelyStreaming) out += ChatItem.Working()

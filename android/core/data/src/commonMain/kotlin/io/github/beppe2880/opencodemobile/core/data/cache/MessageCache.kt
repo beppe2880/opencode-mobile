@@ -13,6 +13,12 @@ internal data class CachedTranscript(
     val olderCursor: String? = null,
     /** The session's `time.updated` when [entries] were last synced; null when unknown. */
     val updatedAt: Double? = null,
+    /**
+     * Names exactly this stored content for as long as the process lives: the store gives the
+     * same revision again only while nothing of the session changed ([MessageCache.revision]).
+     * Null when the store cannot tell, e.g. the session changed while it was read.
+     */
+    val revision: Long? = null,
 )
 
 /** Local copy of session transcripts, scoped by saved server. */
@@ -21,9 +27,21 @@ internal interface MessageCache {
     suspend fun read(serverId: String, sessionId: String): CachedTranscript
 
     /**
+     * The [CachedTranscript.revision] a [read] would return now, without reading anything.
+     * Null when it is unknown: never read or written in this process, dropped, or while
+     * something is being stored for the session's server. A caller holding content of that
+     * revision can use it instead of reading the session again.
+     */
+    fun revision(serverId: String, sessionId: String): Long?
+
+    /**
      * Keeps the entries up to and including [keepThrough] (none when null), appends [newer]
      * after them and stores [olderCursor] and [updatedAt]. Beyond [max] entries the oldest are
      * dropped and the cursor is cleared, so the history ends there.
+     *
+     * Returns the revision of what is stored now when that is exactly the entries kept through
+     * [keepThrough] followed by [newer]; null when [keepThrough] was not stored (the session
+     * then holds only [newer]), the write failed or the session changed meanwhile.
      */
     suspend fun write(
         serverId: String,
@@ -33,10 +51,14 @@ internal interface MessageCache {
         olderCursor: String?,
         max: Int,
         updatedAt: Double? = null,
-    )
+    ): Long?
 
-    /** Adds [older] (oldest first) before the stored entries, within [max] like [write]. */
-    suspend fun prepend(serverId: String, sessionId: String, older: List<CachedEntry>, olderCursor: String?, max: Int)
+    /**
+     * Adds [older] (oldest first) before the stored entries, within [max] like [write]. Returns
+     * the revision of the result, or null when the session was not stored anymore (it then
+     * holds only [older]), the write failed or the session changed meanwhile.
+     */
+    suspend fun prepend(serverId: String, sessionId: String, older: List<CachedEntry>, olderCursor: String?, max: Int): Long?
 
     /** Forgets every transcript of [serverId], e.g. when the server is removed. */
     suspend fun clearServer(serverId: String)

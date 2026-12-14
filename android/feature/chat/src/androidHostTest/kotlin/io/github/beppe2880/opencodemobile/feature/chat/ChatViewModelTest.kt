@@ -30,6 +30,7 @@ import io.github.beppe2880.opencodemobile.core.domain.Message
 import io.github.beppe2880.opencodemobile.core.domain.ModelInfo
 import io.github.beppe2880.opencodemobile.core.domain.ModelRef
 import io.github.beppe2880.opencodemobile.core.domain.NewChatModel
+import io.github.beppe2880.opencodemobile.core.domain.NoticeKind
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
 import io.github.beppe2880.opencodemobile.core.domain.Part
 import io.github.beppe2880.opencodemobile.core.domain.PendingShare
@@ -57,6 +58,7 @@ import io.github.beppe2880.opencodemobile.core.domain.SwipeSensitivity
 import io.github.beppe2880.opencodemobile.core.domain.TokenUsage
 import io.github.beppe2880.opencodemobile.core.domain.ToolFile
 import io.github.beppe2880.opencodemobile.core.domain.ToolStatus
+import io.github.beppe2880.opencodemobile.core.domain.TranscriptReducer
 import io.github.beppe2880.opencodemobile.core.domain.VcsBranch
 import io.github.beppe2880.opencodemobile.core.domain.VcsRepository
 import io.github.beppe2880.opencodemobile.core.domain.shellOwners
@@ -4535,6 +4537,162 @@ class ChatViewModelTest {
         assertNull(vm.state.value.movingToWorktree)
         assertEquals(transcript, vm.state.value.items)
         assertEquals("Keep this draft", vm.state.value.draft)
+    }
+
+    /** What a build of every row from [messages] shows, as the chat does while older history is still to come. */
+    private fun fullRows(vm: ChatViewModel, messages: List<Message>, running: Boolean = false): List<ChatItem> {
+        val s = settings.settings.value
+        val rows = ChatItemsBuilder.build(messages, running, s.showReasoning, vm.state.value.models::labelFor, s.groupActivity, s.groupThoughts)
+        if (!vm.state.value.hasOlder) return rows
+        return rows.dropWhile {
+            it is ChatItem.Tools || it is ChatItem.Activity || it is ChatItem.Reasoning || it is ChatItem.Thoughts || it is ChatItem.Footer
+        }
+    }
+
+    private fun assertRows(vm: ChatViewModel, messages: List<Message>, running: Boolean = false, step: String) {
+        val expected = fullRows(vm, messages, running)
+        val actual = vm.state.value.items
+        assertEquals(step, expected.map { it.key }, actual.map { it.key })
+        expected.indices.forEach { assertEquals("$step, row ${expected[it].key}", expected[it], actual[it]) }
+    }
+
+    @Test
+    fun `rows kept while streaming equal a full build through undo, remote changes, older pages, reconnects and settings`() = runTest(main.testDispatcher) {
+        val turns = TranscriptFixture.closedTurns(6)
+        val loaded = turns.drop(12)
+        chat.transcript = loaded
+        // Older pages, the newest first; the first one ends in the middle of the second turn.
+        chat.olderPages += turns.subList(8, 12)
+        chat.olderPages += turns.subList(0, 8)
+        val vm = vm()
+        advanceUntilIdle()
+        assertRows(vm, loaded, step = "opened")
+        assertEquals("Claude Haiku", vm.state.value.items.filterIsInstance<ChatItem.Footer>().first().model)
+
+        // A prompt from another client, then its answer streams in, one event at a time.
+        val prompt = Message.User(TranscriptFixture.id(7, 0), 700_000, "one more")
+        var live = loaded + prompt
+        chat.transcript = live
+        events.flow.emit(ServerEvent.TranscriptChanged("s1", "prompted"))
+        advanceUntilIdle()
+        events.flow.emit(ServerEvent.ExecutionStarted("s1"))
+        runCurrent()
+        assertRows(vm, live, running = true, step = "execution started")
+        val stream = TranscriptFixture.streamingStep(turn = 7, deltas = 30).map { event ->
+            // The same events addressed to this chat's session.
+            when (event) {
+                is ServerEvent.StepStarted -> event.copy(sessionId = "s1")
+                is ServerEvent.ReasoningStarted -> event.copy(sessionId = "s1")
+                is ServerEvent.ReasoningDelta -> event.copy(sessionId = "s1")
+                is ServerEvent.ReasoningEnded -> event.copy(sessionId = "s1")
+                is ServerEvent.ToolInputStarted -> event.copy(sessionId = "s1")
+                is ServerEvent.ToolInputDelta -> event.copy(sessionId = "s1")
+                is ServerEvent.ToolCalled -> event.copy(sessionId = "s1")
+                is ServerEvent.ToolSucceeded -> event.copy(sessionId = "s1")
+                is ServerEvent.TextStarted -> event.copy(sessionId = "s1")
+                is ServerEvent.TextDelta -> event.copy(sessionId = "s1")
+                is ServerEvent.TextEnded -> event.copy(sessionId = "s1")
+                is ServerEvent.StepStreamed -> event.copy(sessionId = "s1")
+                is ServerEvent.StepEnded -> event.copy(sessionId = "s1")
+                else -> error("unexpected $event")
+            }
+        }
+        for ((index, event) in stream.withIndex()) {
+            live = TranscriptReducer.reduce(live, event)
+            // The step end reloads from the server, which has the finished step by then.
+            if (event is ServerEvent.StepEnded) chat.transcript = live
+            events.flow.emit(event)
+            runCurrent()
+            assertRows(vm, live, running = true, step = "stream event $index ${event::class.simpleName}")
+        }
+        val idle = ServerEvent.ExecutionEnded("s1", SessionOutcome.Succeeded, TranscriptFixture.id(7, 5), 760_000)
+        live = TranscriptReducer.reduce(live, idle)
+        chat.transcript = live
+        events.flow.emit(idle)
+        advanceUntilIdle()
+        assertRows(vm, live, step = "execution ended")
+        assertEquals(5, vm.state.value.items.count { it is ChatItem.Footer })
+
+        // Another client stages an undo of the last prompt, then of an older one, then redoes.
+        events.flow.emit(ServerEvent.RevertChanged("s1", prompt.id))
+        advanceUntilIdle()
+        assertRows(vm, live.takeWhile { it.id != prompt.id }, step = "remote undo")
+        assertEquals(1, vm.state.value.revertedCount)
+        events.flow.emit(ServerEvent.RevertChanged("s1", TranscriptFixture.id(5, 0)))
+        advanceUntilIdle()
+        assertRows(vm, live.takeWhile { it.id != TranscriptFixture.id(5, 0) }, step = "remote undo of an older prompt")
+        assertEquals(3, vm.state.value.revertedCount)
+        events.flow.emit(ServerEvent.RevertChanged("s1", null))
+        advanceUntilIdle()
+        assertRows(vm, live, step = "remote redo")
+        assertEquals(0, vm.state.value.revertedCount)
+
+        // The undo is staged again and committed: the server deleted the hidden turns.
+        events.flow.emit(ServerEvent.RevertChanged("s1", TranscriptFixture.id(6, 0)))
+        advanceUntilIdle()
+        live = live.takeWhile { it.id != TranscriptFixture.id(6, 0) }
+        assertRows(vm, live, step = "remote undo before its commit")
+        chat.transcript = live
+        events.flow.emit(ServerEvent.RevertChanged("s1", null, committed = true))
+        advanceUntilIdle()
+        assertRows(vm, live, step = "remote undo committed")
+
+        // Another client changes old messages: an answer is edited, a part and a whole message are deleted.
+        val edited = live.toMutableList()
+        val answer = edited[1 * 6 + 4] as Message.Assistant
+        edited[1 * 6 + 4] = answer.copy(parts = answer.parts.dropLast(1) + Part.Text(0, "edited on the server"))
+        edited[2] = (edited[2] as Message.Assistant).let { it.copy(parts = it.parts.drop(1)) }
+        edited.removeAt(2 * 6 + 2)
+        live = edited
+        chat.transcript = live
+        events.flow.emit(ServerEvent.TranscriptChanged("s1", "edited"))
+        advanceUntilIdle()
+        assertRows(vm, live, step = "remote edits and deletions")
+        assertTrue(vm.state.value.items.any { it is ChatItem.Footer && it.copyText == "edited on the server" })
+
+        // Older pages go before the rows on screen; the first ends inside a turn.
+        vm.onEvent(ChatEvent.LoadOlder)
+        advanceUntilIdle()
+        live = turns.subList(8, 12) + live
+        assertRows(vm, live, step = "older page inside a turn")
+        vm.onEvent(ChatEvent.LoadOlder)
+        advanceUntilIdle()
+        live = turns.subList(0, 8) + live
+        assertRows(vm, live, step = "oldest page")
+        vm.onEvent(ChatEvent.LoadOlder)
+        advanceUntilIdle()
+        assertFalse(vm.state.value.hasOlder)
+        assertRows(vm, live, step = "history complete")
+
+        // Every display setting, back and forth.
+        for (step in listOf(1, 3, 7, 6, 4, 0, 5, 2, 7)) {
+            settings.settings.value = AppSettings(showReasoning = step and 1 != 0, groupActivity = step and 2 != 0, groupThoughts = step and 4 != 0)
+            runCurrent()
+            assertRows(vm, live, step = "settings $step")
+        }
+
+        // The stream reconnects after the server compacted and another turn ran meanwhile.
+        val server = chat.transcript + Message.Notice("msg_0008_0", 800_000, NoticeKind.Compaction, "summary") + TranscriptFixture.turn(9)
+        chat.transcript = server
+        events.flow.emit(ServerEvent.Connected)
+        advanceUntilIdle()
+        live = turns.subList(0, 12) + server
+        assertRows(vm, live, step = "reconnected")
+    }
+
+    @Test
+    fun `another chat builds its own rows`() = runTest(main.testDispatcher) {
+        chat.transcript = TranscriptFixture.closedTurns(3)
+        val first = vm()
+        advanceUntilIdle()
+        assertRows(first, chat.transcript, step = "first chat")
+
+        // The next chat opened has the same message ids with other content.
+        chat.transcript = TranscriptFixture.closedTurns(3).map { if (it is Message.User) it.copy(text = "another session") else it }
+        val second = vm()
+        advanceUntilIdle()
+        assertRows(second, chat.transcript, step = "second chat")
+        assertTrue(second.state.value.items.filterIsInstance<ChatItem.User>().all { it.text == "another session" })
     }
 }
 
