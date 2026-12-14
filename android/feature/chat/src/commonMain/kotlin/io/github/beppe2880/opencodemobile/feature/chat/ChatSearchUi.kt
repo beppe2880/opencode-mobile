@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -23,8 +24,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.List
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.KeyboardArrowUp
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -264,6 +267,15 @@ private fun SearchCount(search: ChatSearchState, onOpenList: () -> Unit, modifie
                 style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = TABULAR),
                 color = if (count == 0) c.textMuted else c.textBase,
                 maxLines = 1,
+            )
+        }
+        // Says the count opens the list of matches; described by the row's semantics.
+        if (count > 0) {
+            Icon(
+                Icons.AutoMirrored.Outlined.List,
+                contentDescription = null,
+                tint = c.iconMuted,
+                modifier = Modifier.size(16.dp).testTag("chat_search_count_list_icon"),
             )
         }
     }

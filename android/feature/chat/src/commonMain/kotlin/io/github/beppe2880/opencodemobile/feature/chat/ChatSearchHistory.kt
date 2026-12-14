@@ -57,7 +57,9 @@ internal class ChatSearchHistory(private val maxChars: Int = MAX_HISTORY_CHARS) 
                 truncated = true
                 // Only the rows of its matches stay, for the list of matches.
                 val texts = entry.texts.toMap()
-                val rows = buildMap { for (match in entry.matches) searchListRow(texts, match, entry.needle, entry.createdAt)?.let { put(match, it) } }
+                // Shared by its matches: each text is scanned once, not once per match.
+                val ranges = HashMap<SearchTarget, List<IntRange>>()
+                val rows = buildMap { for (match in entry.matches) searchListRow(texts, match, entry.needle, entry.createdAt, ranges)?.let { put(match, it) } }
                 Entry(entry.id, entry.createdAt, null, entry.needle, entry.matches, rows)
             } else {
                 chars += size

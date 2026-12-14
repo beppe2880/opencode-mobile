@@ -41,6 +41,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
@@ -129,6 +130,7 @@ internal fun NewSessionForm(
     hidden: Set<String> = emptySet(),
 ) {
     val c = OcTheme.colors
+    val focusManager = LocalFocusManager.current
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -192,7 +194,11 @@ internal fun NewSessionForm(
                     title = project.displayName,
                     path = project.directory,
                     selected = !state.customDirectory && state.directory == project.directory,
-                    onClick = { onEvent(SessionsEvent.NewSessionDirectory(project.directory, custom = false)) },
+                    onClick = {
+                        // The search is done: close the keyboard so Create session is in view.
+                        focusManager.clearFocus()
+                        onEvent(SessionsEvent.NewSessionDirectory(project.directory, custom = false))
+                    },
                     onHide = { onEvent(SessionsEvent.HideProject(project.directory)) },
                     modifier = Modifier.testTag("sessions_new_project_${project.id}"),
                 )
