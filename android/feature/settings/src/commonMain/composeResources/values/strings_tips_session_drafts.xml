@@ -1,6 +1,6 @@
 <resources>
     <string name="tips_n_session_drafts_title">Drafts in the session list</string>
-    <string name="tips_n_session_drafts_body">A message you typed in a chat and did not send shows under that session in the list, so you can find it again. When the list is narrow, beside a chat, a pencil next to the title marks it.</string>
+    <string name="tips_n_session_drafts_body">A message you typed in a chat and did not send shows under that session in the list, so you can find it again.</string>
     <string name="tips_n_session_drafts_demo">A message is typed and left unsent; the session list shows it as a draft under the chat.</string>
     <!-- Sample unsent message typed in the demo. -->
     <string name="tips_n_session_drafts_text">Also add a test for the empty feed</string>

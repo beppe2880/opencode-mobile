@@ -1,6 +1,6 @@
 <resources>
     <string name="tips_n_session_drafts_title">Черновики в списке сессий</string>
-    <string name="tips_n_session_drafts_body">Сообщение, которое вы набрали в чате и не отправили, отображается под этой сессией в списке, чтобы его можно было найти снова. Когда список узкий, рядом с чатом, карандаш рядом с заголовком отмечает его.</string>
+    <string name="tips_n_session_drafts_body">Сообщение, которое вы набрали в чате и не отправили, отображается под этой сессией в списке, чтобы его можно было найти снова.</string>
     <string name="tips_n_session_drafts_demo">Сообщение набрано и не отправлено; список сессий показывает его как черновик под чатом.</string>
     <string name="tips_n_session_drafts_text">Добавьте также тест для пустой ленты</string>
     <string name="tips_n_session_drafts_preview">Черновик: %1$s</string>

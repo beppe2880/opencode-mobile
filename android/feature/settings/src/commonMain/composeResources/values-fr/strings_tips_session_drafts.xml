@@ -1,6 +1,6 @@
 <resources>
     <string name="tips_n_session_drafts_title">Brouillons dans la liste des sessions</string>
-    <string name="tips_n_session_drafts_body">Un message saisi dans un chat et non envoyé s'affiche sous cette session dans la liste, pour que vous puissiez le retrouver. Lorsque la liste est étroite, à côté d'un chat, un crayon à côté du titre le signale.</string>
+    <string name="tips_n_session_drafts_body">Un message saisi dans un chat et non envoyé s'affiche sous cette session dans la liste, pour que vous puissiez le retrouver.</string>
     <string name="tips_n_session_drafts_demo">Un message est saisi puis laissé non envoyé ; la liste des sessions l'affiche comme brouillon sous le chat.</string>
     <string name="tips_n_session_drafts_text">Ajoute aussi un test pour le flux vide</string>
     <string name="tips_n_session_drafts_preview">Brouillon : %1$s</string>
