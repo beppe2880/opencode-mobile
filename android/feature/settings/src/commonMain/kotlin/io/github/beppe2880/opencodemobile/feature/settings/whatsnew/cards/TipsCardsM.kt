@@ -11,6 +11,9 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_m_chat
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_m_chat_search_list_demo
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_m_chat_search_list_title
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_m_chat_search_title
+import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_m_files_body
+import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_m_files_demo
+import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_m_files_title
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_m_mermaid_body
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_m_mermaid_demo
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_m_mermaid_title
@@ -18,6 +21,17 @@ import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.FeatureCard
 
 /** Feature cards of group M; see the toolkit in ../DemoKit.kt. */
 internal val tipsCardsM: List<FeatureCard> = listOf(
+    FeatureCard(
+        id = "file-search",
+        version = "0.25.0",
+        icon = Icons.Outlined.Search,
+        title = Res.string.tips_m_files_title,
+        body = Res.string.tips_m_files_body,
+        demoDescription = Res.string.tips_m_files_demo,
+        author = "Andrease11",
+        pullRequest = null,
+        demo = { FileSearchDemo(it) },
+    ),
     FeatureCard(
         id = "chat-search",
         version = "0.24.0",

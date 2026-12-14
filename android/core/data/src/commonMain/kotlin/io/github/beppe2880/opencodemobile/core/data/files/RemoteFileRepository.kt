@@ -101,7 +101,7 @@ private fun String.endOfDigits(start: Int): Int {
     return end
 }
 
-private fun workspacePath(path: String, windows: Boolean, isDirectory: Boolean = false): String? {
+internal fun workspacePath(path: String, windows: Boolean, isDirectory: Boolean = false): String? {
     val normalized = if (windows) path.replace('\\', '/') else path
     val relative = (if (isDirectory) normalized.trimEnd('/') else normalized).removePrefix("./")
     if (windows && ServerPaths.isAbsolute(relative)) return null

@@ -4,6 +4,7 @@ import io.github.beppe2880.opencodemobile.api.apis.FilesystemApi
 import io.github.beppe2880.opencodemobile.api.models.FileSystemEntry
 import io.github.beppe2880.opencodemobile.core.data.ConcurrentMap
 import io.github.beppe2880.opencodemobile.core.data.OpenCodeClients
+import io.github.beppe2880.opencodemobile.core.data.files.workspacePath
 import io.github.beppe2880.opencodemobile.core.data.nowMillis
 import io.github.beppe2880.opencodemobile.core.data.resultOf
 import io.github.beppe2880.opencodemobile.core.domain.Agent
@@ -12,6 +13,7 @@ import io.github.beppe2880.opencodemobile.core.domain.Command
 import io.github.beppe2880.opencodemobile.core.domain.FolderListing
 import io.github.beppe2880.opencodemobile.core.domain.ModelInfo
 import io.github.beppe2880.opencodemobile.core.domain.ModelRef
+import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
 import io.github.beppe2880.opencodemobile.core.domain.ServerPaths
 import io.github.beppe2880.opencodemobile.core.network.awaitBody
 import io.github.beppe2880.opencodemobile.core.network.mapping.configuredModel
@@ -79,9 +81,14 @@ internal class RemoteCatalogRepository(
 
     override suspend fun findFiles(directory: String, query: String): Result<List<String>> = resultOf {
         val api = clients.active().files
-        awaitBody {
+        val response = awaitBody {
             api.fsFind(query = query, locationDirectory = directory, type = FilesystemApi.TypeFsFind.FILE, limit = FILE_LIMIT.toString())
-        }.data.mapNotNull { it.path }
+        }
+        if (ServerPaths.normalize(response.location.directory) != ServerPaths.normalize(directory)) {
+            throw OpenCodeError.NotFound("The session directory is unavailable")
+        }
+        val windows = ServerPaths.isWindows(directory)
+        response.data.mapNotNull { workspacePath(it.path, windows) }.distinct()
     }
 
     override suspend fun listFolders(path: String?): Result<FolderListing> = resultOf {

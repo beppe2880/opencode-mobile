@@ -20,4 +20,8 @@
     <plurals name="browser_file_count">
         <item quantity="other">%1$s 個のファイル</item>
     </plurals>
+    <string name="browser_search">ファイルを検索</string>
+    <string name="browser_search_folder">現在のフォルダ</string>
+    <string name="browser_search_worktree">ワークツリー内の他の結果</string>
+    <string name="browser_search_empty">該当なし</string>
 </resources>

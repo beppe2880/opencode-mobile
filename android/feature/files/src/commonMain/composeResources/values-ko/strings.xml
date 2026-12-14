@@ -20,4 +20,8 @@
     <plurals name="browser_file_count">
         <item quantity="other">파일 %1$s개</item>
     </plurals>
+    <string name="browser_search">파일 검색</string>
+    <string name="browser_search_folder">현재 폴더</string>
+    <string name="browser_search_worktree">워크트리의 다른 검색 결과</string>
+    <string name="browser_search_empty">결과 없음</string>
 </resources>

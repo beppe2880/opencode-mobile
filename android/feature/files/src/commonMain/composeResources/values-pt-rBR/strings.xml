@@ -22,4 +22,8 @@
         <item quantity="one">%1$s arquivo</item>
         <item quantity="other">%1$s arquivos</item>
     </plurals>
+    <string name="browser_search">Buscar arquivos</string>
+    <string name="browser_search_folder">Pasta atual</string>
+    <string name="browser_search_worktree">Outros resultados na árvore de trabalho</string>
+    <string name="browser_search_empty">Nenhum resultado</string>
 </resources>

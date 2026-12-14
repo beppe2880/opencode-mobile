@@ -20,4 +20,8 @@
     <plurals name="browser_file_count">
         <item quantity="other">%1$s 个文件</item>
     </plurals>
+    <string name="browser_search">搜索文件</string>
+    <string name="browser_search_folder">当前文件夹</string>
+    <string name="browser_search_worktree">工作树中的其他结果</string>
+    <string name="browser_search_empty">无匹配项</string>
 </resources>

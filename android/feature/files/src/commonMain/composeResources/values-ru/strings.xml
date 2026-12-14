@@ -26,4 +26,8 @@
         <item quantity="many">%1$s файлов</item>
         <item quantity="other">%1$s файла</item>
     </plurals>
+    <string name="browser_search">Поиск файлов</string>
+    <string name="browser_search_folder">Текущая папка</string>
+    <string name="browser_search_worktree">Другие результаты в рабочем дереве</string>
+    <string name="browser_search_empty">Нет совпадений</string>
 </resources>
