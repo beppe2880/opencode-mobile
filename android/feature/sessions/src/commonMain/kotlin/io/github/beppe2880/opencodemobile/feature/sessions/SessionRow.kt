@@ -247,13 +247,20 @@ internal fun SessionRow(
                             color = c.textFaint,
                             maxLines = 1,
                         )
-                        if (unread) UnreadDot(session.id)
+                        if (unread && !running) UnreadDot(session.id)
                     }
-                } else if (unread) {
+                } else if (unread && !running) {
                     UnreadDot(session.id)
                 }
+                // A ring, not a dot: running reads apart from unread without motion or color.
+                // While running it is the only marker; the unread dot follows once the work ends.
                 if (running) {
-                    OcPulsingDot(if (waiting != null) c.warning.fg else c.info.fg, Modifier.testTag("session_running_${session.id}"))
+                    OcPulsingDot(
+                        if (waiting != null) c.warning.fg else c.info.fg,
+                        Modifier.testTag("session_running_${session.id}"),
+                        size = 10.dp,
+                        ring = true,
+                    )
                 }
             }
         }

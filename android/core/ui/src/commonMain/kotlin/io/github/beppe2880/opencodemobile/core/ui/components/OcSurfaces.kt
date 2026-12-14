@@ -34,6 +34,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -118,9 +119,12 @@ fun OcProjectAvatar(name: String, modifier: Modifier = Modifier, size: Dp = 20.d
     }
 }
 
-/** Dot that pulses while something is running. */
+/**
+ * Dot that pulses while something is running. A [ring] draws only the outline, a shape that tells
+ * running work apart from a filled unread dot in a still frame and in grayscale.
+ */
 @Composable
-fun OcPulsingDot(color: Color, modifier: Modifier = Modifier, size: Dp = 8.dp, pulsing: Boolean = true) {
+fun OcPulsingDot(color: Color, modifier: Modifier = Modifier, size: Dp = 8.dp, pulsing: Boolean = true, ring: Boolean = false) {
     val alpha = if (pulsing) {
         val transition = rememberInfiniteTransition(label = "pulse")
         val value by transition.animateFloat(
@@ -136,9 +140,18 @@ fun OcPulsingDot(color: Color, modifier: Modifier = Modifier, size: Dp = 8.dp, p
     Box(
         modifier = modifier
             .size(size)
-            .drawBehind { drawCircle(color = color, alpha = alpha) },
+            .drawBehind {
+                if (ring) {
+                    val stroke = RING_STROKE.toPx()
+                    drawCircle(color = color, alpha = alpha, radius = (this.size.minDimension - stroke) / 2, style = Stroke(stroke))
+                } else {
+                    drawCircle(color = color, alpha = alpha)
+                }
+            },
     )
 }
+
+private val RING_STROKE = 2.dp
 
 @Composable
 fun OcSpinner(modifier: Modifier = Modifier, size: Dp = 14.dp, color: Color = OcTheme.colors.textMuted) {
