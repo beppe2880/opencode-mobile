@@ -18,7 +18,9 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.material.icons.Icons
@@ -43,8 +45,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -94,6 +97,7 @@ import io.github.beppe2880.opencodemobile.feature.files.resources.browser_search
 import io.github.beppe2880.opencodemobile.feature.files.resources.browser_search_folder
 import io.github.beppe2880.opencodemobile.feature.files.resources.browser_search_worktree
 import io.github.beppe2880.opencodemobile.feature.files.resources.file_reload
+import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -135,6 +139,8 @@ private fun FileBrowserScreen(
     val rootName = ServerPaths.name(target.directory) ?: target.directory
     val entries = state.entries
     val search = state.search
+    // Keep the list across edits, but release its last layout and rows on clear or close.
+    val resultsState = if (search != null && search.query.isNotBlank()) rememberLazyListState() else null
     OcBackHandler(enabled = search != null) { onEvent(FileBrowserEvent.Back) }
     Scaffold(
         modifier = Modifier.testTag("file_browser"),
@@ -152,7 +158,14 @@ private fun FileBrowserScreen(
                             LaunchedEffect(Unit) { if (search.query.isEmpty()) focus.requestFocus() }
                             OcSearchField(
                                 value = search.query,
-                                onValueChange = { onEvent(FileBrowserEvent.QueryChanged(it)) },
+                                onValueChange = { query ->
+                                    if (resultsState != null && query.trim() != search.query.trim()) {
+                                        if (resultsState.canScrollBackward || resultsState.isScrollInProgress) {
+                                            resultsState.requestScrollToItem(0)
+                                        }
+                                    }
+                                    onEvent(FileBrowserEvent.QueryChanged(query))
+                                },
                                 placeholder = stringResource(Res.string.browser_search),
                                 modifier = Modifier.focusRequester(focus).testTag("file_browser_query"),
                                 keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
@@ -224,9 +237,8 @@ private fun FileBrowserScreen(
                     retryTestTag = "file_browser_retry",
                 )
                 entries == null -> OcSpinner(Modifier.align(Alignment.Center).testTag("file_browser_loading"))
-                search != null && search.query.isNotBlank() -> key(search.query.trim()) {
-                    FileSearchResults(search, PaddingValues(bottom = bottom), onEvent)
-                }
+                search != null && resultsState != null ->
+                    FileSearchResults(search, resultsState, PaddingValues(bottom = bottom), onEvent)
                 entries.isEmpty() -> OcEmptyState(
                     icon = Icons.Outlined.FolderOpen,
                     title = stringResource(Res.string.browser_empty),
@@ -249,15 +261,24 @@ private fun FileBrowserScreen(
 @Composable
 private fun FileSearchResults(
     search: FileSearch,
+    listState: LazyListState,
     padding: PaddingValues,
     onEvent: (FileBrowserEvent) -> Unit,
 ) {
     val local = search.local
     val other = search.matches
-    LazyColumn(Modifier.fillMaxSize().testTag("file_browser_results"), contentPadding = padding) {
+    LazyColumn(Modifier.fillMaxSize().testTag("file_browser_results"), state = listState, contentPadding = padding) {
         item { SearchLabel(stringResource(Res.string.browser_search_folder), heading = true) }
         if (local == null) {
-            item { OcSpinner(Modifier.padding(OcSpacing.lg).testTag("file_browser_filter_loading")) }
+            item {
+                // Most scans finish before the next frame. Avoid composing an animated spinner for each keystroke.
+                var slow by remember { mutableStateOf(false) }
+                LaunchedEffect(Unit) {
+                    delay(100)
+                    slow = true
+                }
+                if (slow) OcSpinner(Modifier.padding(OcSpacing.lg).testTag("file_browser_filter_loading"))
+            }
             return@LazyColumn
         }
         if (local.isEmpty()) item { SearchLabel(stringResource(Res.string.browser_search_empty)) }

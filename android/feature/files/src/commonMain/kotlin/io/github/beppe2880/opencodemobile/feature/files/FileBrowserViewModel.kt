@@ -128,7 +128,10 @@ class FileBrowserViewModel(
                     it.path.indexOf(term, startIndex = it.path.lastIndexOf('/') + 1, ignoreCase = true) >= 0
                 }
             }
-            updateState { it.copy(search = it.search?.copy(local = local)) }
+            // A retry already has local rows. If the server won the race, publish both sections together.
+            if (cachedLocal == null && !remote.isCompleted) {
+                updateState { it.copy(search = it.search?.copy(local = local)) }
+            }
             val result = remote.await()
             val other = withContext(searchDispatcher) {
                 // Index only the small server response, never the entire folder.
@@ -143,6 +146,7 @@ class FileBrowserViewModel(
             updateState { state ->
                 state.copy(
                     search = state.search?.copy(
+                        local = local,
                         loading = false,
                         matches = other,
                         error = result.exceptionOrNull()?.toUiText(),

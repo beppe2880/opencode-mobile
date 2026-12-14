@@ -79,6 +79,31 @@ class FileBrowserViewModelTest {
     }
 
     @Test
+    fun `a changed query drops stale rows and publishes local matches before the server replies`() = runTest(main.testDispatcher) {
+        val browser = browser()
+        browser.onEvent(FileBrowserEvent.StartSearch)
+        browser.onEvent(FileBrowserEvent.QueryChanged("old"))
+        advanceTimeBy(301)
+        assertEquals("src/old.kt", browser.state.value.search?.matches?.single()?.path)
+
+        val pending = CompletableDeferred<Result<List<String>>>()
+        find = { pending.await() }
+        browser.onEvent(FileBrowserEvent.QueryChanged("file"))
+        assertTrue(requireNotNull(browser.state.value.search).matches.isEmpty())
+        advanceTimeBy(301)
+        val localOnly = requireNotNull(browser.state.value.search)
+        assertEquals(original, localOnly.local)
+        assertTrue(localOnly.loading)
+
+        pending.complete(Result.success(listOf("docs/file_1.txt", "src/file.kt")))
+        runCurrent()
+        val complete = requireNotNull(browser.state.value.search)
+        assertEquals(original, complete.local)
+        assertEquals("src/file.kt", complete.matches.single().path)
+        assertFalse(complete.loading)
+    }
+
+    @Test
     fun `only the name matches locally but a relative path can match across the worktree`() = runTest(main.testDispatcher) {
         val browser = browser()
         find = { Result.success(listOf("docs/file_1.txt", "docs2/file_2.txt")) }
