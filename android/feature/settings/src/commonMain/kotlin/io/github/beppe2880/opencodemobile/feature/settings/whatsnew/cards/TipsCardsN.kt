@@ -18,7 +18,7 @@ internal val tipsCardsN: List<FeatureCard> = listOf(
         body = Res.string.tips_n_session_drafts_body,
         demoDescription = Res.string.tips_n_session_drafts_demo,
         author = "beppe2880",
-        pullRequest = 0,
+        pullRequest = 422,
         demo = { SessionDraftsDemo(it) },
     ),
 )
