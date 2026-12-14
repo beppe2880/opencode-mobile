@@ -29,7 +29,7 @@ internal val tipsCardsM: List<FeatureCard> = listOf(
         body = Res.string.tips_m_files_body,
         demoDescription = Res.string.tips_m_files_demo,
         author = "Andrease11",
-        pullRequest = null,
+        pullRequest = 426,
         demo = { FileSearchDemo(it) },
     ),
     FeatureCard(
