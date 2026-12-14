@@ -247,6 +247,20 @@ class ChatSearchTest {
     }
 
     @Test
+    fun `past its budget the rows kept for many matches are the rows of each match`() = runBlocking {
+        val texts = listOf("ok ".repeat(300).trim(), "an ok answer, then ok again")
+        val message = assistant("a", Part.Text(0, texts[0]), Part.Text(1, texts[1]))
+        val history = ChatSearchHistory(maxChars = 12)
+        history.add(entries(listOf(message), "ok"))
+
+        val entry = history.snapshot().getValue("a")
+        assertTrue(history.truncated)
+        assertEquals(302, entry.matches.size)
+        val all = searchTexts(message, showReasoning = true, directory = "/work").toMap()
+        assertEquals(entry.matches.associateWith { searchListRow(all, it, "ok", message.createdAt) }, entry.rows)
+    }
+
+    @Test
     fun `a page that overlaps the history read so far adds nothing twice`() = runBlocking {
         val history = ChatSearchHistory()
         history.add(entries(listOf(user("a", "find"), user("b", "find")), "find"))

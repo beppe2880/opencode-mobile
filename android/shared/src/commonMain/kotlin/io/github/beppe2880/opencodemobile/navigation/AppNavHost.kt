@@ -28,6 +28,7 @@ import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -593,20 +594,24 @@ private fun SessionsListDetail(
                 )
                 VerticalDivider(color = OcTheme.colors.borderBase)
                 if (current != null) {
-                    ChatRoute(
-                        sessionId = current,
-                        onBack = { select(null) },
-                        showBack = false,
-                        onOpenSession = onOpenChatFullScreen,
-                        onOpenTerminal = onOpenTerminal,
-                        onOpenFile = onOpenFile,
-                        onBrowseFiles = onBrowseFiles,
-                        onSwitchSession = select,
-                        // The list is beside the chat: the swipe hides it or pulls it back.
-                        sessionDrawer = swipeList.takeIf { swipeToggles },
-                        drawerSwipe = swipeToggles,
-                        modifier = Modifier.weight(1f),
-                    )
+                    // A new chat starts a new composition: state remembered for the previous one,
+                    // such as the composer's text field, must not send its edits to that chat.
+                    key(current) {
+                        ChatRoute(
+                            sessionId = current,
+                            onBack = { select(null) },
+                            showBack = false,
+                            onOpenSession = onOpenChatFullScreen,
+                            onOpenTerminal = onOpenTerminal,
+                            onOpenFile = onOpenFile,
+                            onBrowseFiles = onBrowseFiles,
+                            onSwitchSession = select,
+                            // The list is beside the chat: the swipe hides it or pulls it back.
+                            sessionDrawer = swipeList.takeIf { swipeToggles },
+                            drawerSwipe = swipeToggles,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
                 } else {
                     Box(
                         Modifier.weight(1f).fillMaxHeight().background(OcTheme.colors.bgBase),
