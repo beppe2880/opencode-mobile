@@ -14,6 +14,10 @@
     <string name="browser_error">Não foi possível abrir a pasta</string>
     <string name="browser_refresh_failed">Não foi possível atualizar. Mostrando a última lista carregada.</string>
     <string name="browser_counts">%1$s · %2$s</string>
+    <string name="browser_change_added">novo arquivo</string>
+    <string name="browser_change_deleted">excluído</string>
+    <string name="browser_change_stats">%1$d linhas adicionadas, %2$d removidas</string>
+    <string name="browser_folder_changes">Contém alterações</string>
     <plurals name="browser_folder_count">
         <item quantity="one">%1$s pasta</item>
         <item quantity="other">%1$s pastas</item>

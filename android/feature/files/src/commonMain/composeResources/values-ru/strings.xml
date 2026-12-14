@@ -14,6 +14,10 @@
     <string name="browser_error">Не удалось открыть папку</string>
     <string name="browser_refresh_failed">Не удалось обновить. Показан последний загруженный список.</string>
     <string name="browser_counts">%1$s · %2$s</string>
+    <string name="browser_change_added">новый файл</string>
+    <string name="browser_change_deleted">удалён</string>
+    <string name="browser_change_stats">Добавлено строк: %1$d, удалено: %2$d</string>
+    <string name="browser_folder_changes">Есть изменения</string>
     <plurals name="browser_folder_count">
         <item quantity="one">%1$s папка</item>
         <item quantity="few">%1$s папки</item>

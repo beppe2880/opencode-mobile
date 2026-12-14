@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.Article
@@ -45,12 +46,19 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.beppe2880.opencodemobile.core.domain.FileChange
+import io.github.beppe2880.opencodemobile.core.domain.FileChangeKind
 import io.github.beppe2880.opencodemobile.core.domain.ServerPaths
 import io.github.beppe2880.opencodemobile.core.domain.WorkspaceEntry
 import io.github.beppe2880.opencodemobile.core.mvi.CollectEffect
@@ -70,10 +78,14 @@ import io.github.beppe2880.opencodemobile.core.ui.text.formatInteger
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.feature.files.resources.Res
+import io.github.beppe2880.opencodemobile.feature.files.resources.browser_change_added
+import io.github.beppe2880.opencodemobile.feature.files.resources.browser_change_deleted
+import io.github.beppe2880.opencodemobile.feature.files.resources.browser_change_stats
 import io.github.beppe2880.opencodemobile.feature.files.resources.browser_counts
 import io.github.beppe2880.opencodemobile.feature.files.resources.browser_empty
 import io.github.beppe2880.opencodemobile.feature.files.resources.browser_error
 import io.github.beppe2880.opencodemobile.feature.files.resources.browser_file_count
+import io.github.beppe2880.opencodemobile.feature.files.resources.browser_folder_changes
 import io.github.beppe2880.opencodemobile.feature.files.resources.browser_folder_count
 import io.github.beppe2880.opencodemobile.feature.files.resources.browser_refresh_failed
 import io.github.beppe2880.opencodemobile.feature.files.resources.file_reload
@@ -181,7 +193,7 @@ private fun FileBrowserScreen(
                     retryTestTag = "file_browser_retry",
                 )
                 entries == null -> OcSpinner(Modifier.align(Alignment.Center).testTag("file_browser_loading"))
-                entries.isEmpty() -> OcEmptyState(
+                entries.isEmpty() && state.changes.deleted(entries).isEmpty() -> OcEmptyState(
                     icon = Icons.Outlined.FolderOpen,
                     title = stringResource(Res.string.browser_empty),
                     modifier = Modifier.align(Alignment.Center),
@@ -191,7 +203,17 @@ private fun FileBrowserScreen(
                     contentPadding = PaddingValues(bottom = bottom),
                 ) {
                     items(entries, key = { it.path }) { entry ->
-                        FileBrowserRow(entry, onClick = { onEvent(FileBrowserEvent.Open(entry)) })
+                        FileBrowserRow(
+                            entry = entry,
+                            change = state.changes.files[entry.path],
+                            hasChanges = entry.isDirectory && entry.path in state.changes.folders,
+                            onClick = { onEvent(FileBrowserEvent.Open(entry)) },
+                        )
+                        OcDivider()
+                    }
+                    // Deleted files are gone from the listing: shown last, struck through, and not opened.
+                    items(state.changes.deleted(entries), key = { "deleted:${it.path}" }) { change ->
+                        DeletedFileRow(change)
                         OcDivider()
                     }
                 }
@@ -277,7 +299,7 @@ private fun FileBreadcrumbs(rootName: String, folder: String, onOpenAncestor: (S
 }
 
 @Composable
-private fun FileBrowserRow(entry: WorkspaceEntry, onClick: () -> Unit) {
+private fun FileBrowserRow(entry: WorkspaceEntry, change: FileChange?, hasChanges: Boolean, onClick: () -> Unit) {
     val colors = OcTheme.colors
     Row(
         Modifier.fillMaxWidth()
@@ -300,10 +322,82 @@ private fun FileBrowserRow(entry: WorkspaceEntry, onClick: () -> Unit) {
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
+        change?.let { ChangeMark(it) }
         if (entry.isDirectory) {
+            if (hasChanges) FolderChangesDot()
             Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, tint = colors.iconMuted)
         }
     }
+}
+
+@Composable
+private fun DeletedFileRow(change: FileChange) {
+    val colors = OcTheme.colors
+    Row(
+        Modifier.fillMaxWidth()
+            .testTag("file_browser_deleted_${change.path}")
+            .heightIn(min = 48.dp)
+            .padding(horizontal = OcSpacing.lg, vertical = OcSpacing.sm),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            imageVector = fileBrowserIcon(WorkspaceEntry(change.path, isDirectory = false)),
+            contentDescription = null,
+            tint = colors.iconMuted,
+        )
+        Text(
+            text = change.path.substringAfterLast('/'),
+            modifier = Modifier.weight(1f).padding(horizontal = OcSpacing.md),
+            style = MaterialTheme.typography.bodyMedium.copy(textDecoration = TextDecoration.LineThrough),
+            color = colors.textFaint,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+        ChangeMark(change)
+    }
+}
+
+/** A file's uncommitted change, as the Changes sheet shows it: "new file" or "deleted", then +added −removed. */
+@Composable
+private fun ChangeMark(change: FileChange) {
+    val colors = OcTheme.colors
+    val label = when (change.kind) {
+        FileChangeKind.Added -> stringResource(Res.string.browser_change_added)
+        FileChangeKind.Deleted -> stringResource(Res.string.browser_change_deleted)
+        FileChangeKind.Modified -> null
+    }
+    val stats = stringResource(Res.string.browser_change_stats, change.additions, change.deletions)
+    Row(
+        modifier = Modifier.testTag("file_browser_change_${change.path}"),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm),
+    ) {
+        label?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = colors.textFaint, maxLines = 1) }
+        Text(
+            text = buildAnnotatedString {
+                withStyle(SpanStyle(color = colors.success.fg)) { append("+${change.additions}") }
+                append(" ")
+                withStyle(SpanStyle(color = colors.danger.fg)) { append("−${change.deletions}") }
+            },
+            style = OcTheme.mono.codeSmall,
+            maxLines = 1,
+            modifier = Modifier.semantics { contentDescription = stats },
+        )
+    }
+}
+
+/** A folder with uncommitted changes somewhere inside. */
+@Composable
+private fun FolderChangesDot() {
+    val description = stringResource(Res.string.browser_folder_changes)
+    Box(
+        Modifier
+            .testTag("file_browser_folder_changes")
+            .padding(horizontal = OcSpacing.sm)
+            .size(8.dp)
+            .background(OcTheme.colors.warning.fg, CircleShape)
+            .semantics { contentDescription = description },
+    )
 }
 
 private fun fileBrowserIcon(entry: WorkspaceEntry): ImageVector {

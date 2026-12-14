@@ -6,6 +6,7 @@ import io.github.beppe2880.opencodemobile.core.domain.EventRepository
 import io.github.beppe2880.opencodemobile.core.domain.FileRepository
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
 import io.github.beppe2880.opencodemobile.core.domain.ServerEvent
+import io.github.beppe2880.opencodemobile.core.domain.VcsRepository
 import io.github.beppe2880.opencodemobile.core.domain.WorkspaceEntry
 import io.github.beppe2880.opencodemobile.core.mvi.BaseViewModel
 import io.github.beppe2880.opencodemobile.core.ui.text.UiText
@@ -21,6 +22,8 @@ data class FileBrowserState(
     val loading: Boolean = true,
     val error: UiText? = null,
     val refreshFailed: Boolean = false,
+    /** Git's marks for this folder; none outside a repository or while they load. */
+    val changes: FolderChanges = FolderChanges.None,
 )
 
 sealed interface FileBrowserEvent {
@@ -39,6 +42,7 @@ class FileBrowserViewModel(
     private val target: FileBrowserTarget,
     private val files: FileRepository,
     private val events: EventRepository,
+    private val vcs: VcsRepository,
 ) : BaseViewModel<FileBrowserState, FileBrowserEvent, FileBrowserEffect>(FileBrowserState()) {
 
     private var visible = false
@@ -46,6 +50,7 @@ class FileBrowserViewModel(
     private var retryAfterConnection: Long? = null
     private var retryWithStreamConnected = false
     private var delayedRetry: Job? = null
+    private var changesJob: Job? = null
 
     init {
         viewModelScope.launch {
@@ -101,7 +106,7 @@ class FileBrowserViewModel(
         updateState { it.copy(loading = true, error = null) }
         viewModelScope.launch {
             files.list(target.directory, target.folder).fold(
-                onSuccess = { entries -> updateState { FileBrowserState(entries = entries, loading = false) } },
+                onSuccess = { entries -> updateState { FileBrowserState(entries = entries, loading = false, changes = it.changes) } },
                 onFailure = { error ->
                     if (error.isTemporaryRefreshFailure() && currentState.entries != null) {
                         retryAfterConnection = connectionAtStart
@@ -113,6 +118,17 @@ class FileBrowserViewModel(
                 },
             )
             recoverRefresh()
+        }
+        loadChanges()
+    }
+
+    /** Git's marks load beside the listing; without them (no repository, an error) the folder shows none. */
+    private fun loadChanges() {
+        changesJob?.cancel()
+        changesJob = viewModelScope.launch {
+            vcs.fileChanges(target.directory).onSuccess { changes ->
+                updateState { it.copy(changes = FolderChanges.of(target.folder, changes)) }
+            }
         }
     }
 }

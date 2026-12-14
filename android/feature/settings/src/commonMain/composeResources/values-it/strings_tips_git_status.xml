@@ -1,0 +1,7 @@
+<resources>
+    <string name="tips_n_git_status_title">Modifiche Git in Sfoglia file</string>
+    <string name="tips_n_git_status_body">Sfoglia file segnala ciò che non è ancora stato committato, come il pannello Modifiche: un file modificato mostra le righe aggiunte e rimosse, un file nuovo è indicato come tale e una cartella con modifiche al suo interno ha un punto. I file eliminati restano nella loro cartella, barrati, in fondo all’elenco. Fuori da un repository Git il browser resta come prima.</string>
+    <string name="tips_n_git_status_demo">Nella radice del progetto, la cartella src ha un punto e README.md mostra le righe cambiate; dentro src sono segnalati un file modificato, uno nuovo e uno eliminato.</string>
+    <string name="tips_n_git_status_new">nuovo file</string>
+    <string name="tips_n_git_status_deleted">eliminato</string>
+</resources>

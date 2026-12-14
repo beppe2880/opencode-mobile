@@ -1,0 +1,7 @@
+<resources>
+    <string name="tips_n_git_status_title">ファイルを閲覧で Git の変更を表示</string>
+    <string name="tips_n_git_status_body">ファイルを閲覧では、まだコミットされていない内容を「変更」シートと同じように示します。変更されたファイルには追加・削除された行数、新しいファイルにはその旨が表示され、中に変更があるフォルダには点が付きます。削除されたファイルは取り消し線付きでフォルダの末尾に残ります。Git リポジトリの外では、これまでと同じ表示です。</string>
+    <string name="tips_n_git_status_demo">プロジェクトのルートでは src フォルダに点が付き、README.md に変更行数が表示されます。src の中では、変更・新規・削除されたファイルにそれぞれ印が付きます。</string>
+    <string name="tips_n_git_status_new">新規ファイル</string>
+    <string name="tips_n_git_status_deleted">削除済み</string>
+</resources>
