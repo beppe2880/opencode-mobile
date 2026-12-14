@@ -202,7 +202,7 @@ data class SessionsState(
 enum class ServerSwitchDirection { Previous, Next }
 
 @Immutable
-data class SavedServer(val id: String, val name: String)
+data class SavedServer(val id: String, val name: String, val host: String?)
 
 private fun adjacentServerIndex(size: Int, active: Int, direction: ServerSwitchDirection): Int? {
     if (size < 2 || active < 0) return null

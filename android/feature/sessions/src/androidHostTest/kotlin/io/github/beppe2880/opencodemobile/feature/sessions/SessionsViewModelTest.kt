@@ -104,6 +104,20 @@ class SessionsViewModelTest {
         )
 
     @Test
+    fun `server picker distinguishes aliases without repeating names or exposing private URL parts`() = runTest(main.testDispatcher) {
+        val (desk, laptop) = servers.servers.value
+        servers.servers.value = listOf(
+            desk.copy(name = "Studio", baseUrl = "https://user@example.com:4096/private?query#fragment"),
+            laptop.copy(name = "Studio", baseUrl = "http://[::1]:4096"),
+            desk.copy(id = "s3", name = "Home.local:4096", baseUrl = "http://home.local:4096"),
+        )
+        val vm = vm()
+        advanceUntilIdle()
+
+        assertEquals(listOf("example.com:4096", "[::1]:4096", null), vm.state.value.savedServers.map { it.host })
+    }
+
+    @Test
     fun `server switching follows saved order and wraps in both directions`() = runTest(main.testDispatcher) {
         val third = servers.servers.value.first().copy(id = "s3", name = "Studio")
         servers.servers.value += third

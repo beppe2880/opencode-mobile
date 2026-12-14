@@ -139,7 +139,13 @@ class SessionsViewModel(
             }
         }
         viewModelScope.launch {
-            servers.servers.map { profiles -> profiles.map { SavedServer(it.id, it.name) } }.distinctUntilChanged().collect { saved ->
+            servers.servers.map { profiles ->
+                profiles.map { server ->
+                    // Only the host and port distinguish aliases; never carry URL credentials or paths into the picker.
+                    val host = server.baseUrl.substringAfter("://").substringBefore('/').substringBefore('?').substringBefore('#').substringAfterLast('@')
+                    SavedServer(server.id, server.name, host.takeUnless { it.isBlank() || it.equals(server.name, ignoreCase = true) })
+                }
+            }.distinctUntilChanged().collect { saved ->
                 updateState { it.copy(savedServers = saved) }
             }
         }
