@@ -18,6 +18,7 @@ kotlin {
         minSdk = 26
         compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11) }
         withHostTest { isIncludeAndroidResources = true }
+        withDeviceTest { instrumentationRunner = "androidx.test.runner.AndroidJUnitRunner" }
     }
     iosArm64()
     iosSimulatorArm64()
@@ -66,6 +67,10 @@ kotlin {
             implementation(libs.robolectric)
             // The SQLite iOS uses, built for the host, to test opening the cache as on iOS.
             implementation(libs.androidx.sqlite.bundled.jvm)
+        }
+        getByName("androidDeviceTest").dependencies {
+            implementation(libs.junit)
+            implementation(libs.androidx.test.runner)
         }
     }
 }

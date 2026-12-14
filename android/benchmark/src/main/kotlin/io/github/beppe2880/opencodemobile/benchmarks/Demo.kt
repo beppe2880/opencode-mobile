@@ -51,3 +51,9 @@ fun MacrobenchmarkScope.openIdleChat() {
     row.click()
     waitFor(ChatComposer)
 }
+
+/** Sends [text] as a prompt in the open chat. */
+fun MacrobenchmarkScope.sendPrompt(text: String) {
+    waitFor(ChatComposer).text = text
+    waitFor(By.res("chat_send_button")).click()
+}

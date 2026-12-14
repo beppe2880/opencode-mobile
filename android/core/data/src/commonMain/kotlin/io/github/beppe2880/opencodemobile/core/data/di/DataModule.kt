@@ -12,6 +12,7 @@ import io.github.beppe2880.opencodemobile.core.data.cache.RoomMessageCache
 import io.github.beppe2880.opencodemobile.core.data.catalog.PreferencesFolderPreferences
 import io.github.beppe2880.opencodemobile.core.data.catalog.PreferencesRecentModelRepository
 import io.github.beppe2880.opencodemobile.core.data.catalog.RemoteCatalogRepository
+import io.github.beppe2880.opencodemobile.core.data.chat.OpenTranscript
 import io.github.beppe2880.opencodemobile.core.data.chat.RemoteChatRepository
 import io.github.beppe2880.opencodemobile.core.data.draft.PreferencesDraftRepository
 import io.github.beppe2880.opencodemobile.core.data.events.AppVisibility
@@ -122,6 +123,7 @@ val dataModule = module {
 
     single {
         val messages = get<MessageCache>()
+        val openTranscript = get<OpenTranscript>()
         val lists = get<ListCache>()
         val drafts = get<Settings>(DraftsStore)
         val settings = get<Settings>(SettingsStore)
@@ -132,6 +134,7 @@ val dataModule = module {
             localNetworks = getOrNull() ?: LocalNetworks.Unknown,
             onRemoved = { serverId ->
                 messages.clearServer(serverId)
+                openTranscript.forgetServer(serverId)
                 lists.clearServer(serverId)
                 withContext(Dispatchers.IO) {
                     PreferencesDraftRepository.clearServer(drafts, serverId)
@@ -147,7 +150,8 @@ val dataModule = module {
     single<EventRepository> { SseEventRepository(get(), get(), get(), get(), get(AppScope), lists = get(), routes = get()) }
     single<SessionRepository> { RemoteSessionRepository(get(), get()) }
     single<WorktreeRepository> { RemoteWorktreeRepository(get(), get()) }
-    single<ChatRepository> { RemoteChatRepository(get(), get(), get()) }
+    single { OpenTranscript() }
+    single<ChatRepository> { RemoteChatRepository(get(), get(), get(), open = get()) }
     single<CatalogRepository> { RemoteCatalogRepository(get()) }
     single<TerminalRepository> { RemoteTerminalRepository(get(), network = get()) }
     single<FileRepository> { RemoteFileRepository(get()) }

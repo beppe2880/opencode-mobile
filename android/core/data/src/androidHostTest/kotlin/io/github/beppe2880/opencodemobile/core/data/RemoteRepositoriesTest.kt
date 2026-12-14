@@ -3,8 +3,10 @@ package io.github.beppe2880.opencodemobile.core.data
 import io.github.beppe2880.opencodemobile.core.data.cache.CachedEntry
 import io.github.beppe2880.opencodemobile.core.data.cache.CachedTranscript
 import io.github.beppe2880.opencodemobile.core.data.cache.InMemoryMessageCache
+import io.github.beppe2880.opencodemobile.core.data.cache.MessageCache
 import io.github.beppe2880.opencodemobile.core.data.cache.testMediaCache
 import io.github.beppe2880.opencodemobile.core.data.catalog.RemoteCatalogRepository
+import io.github.beppe2880.opencodemobile.core.data.chat.OpenTranscript
 import io.github.beppe2880.opencodemobile.core.data.chat.RemoteChatRepository
 import io.github.beppe2880.opencodemobile.core.data.server.StoredServerRepository
 import io.github.beppe2880.opencodemobile.core.data.server.StoredServers
@@ -802,19 +804,390 @@ class RemoteRepositoriesTest {
         assertEquals("n2", cache.sessions["s1" to "ses_1"]?.olderCursor)
     }
 
+    /** A chat whose transcript is kept decoded, on [cache]; [chat] is its repository. */
+    private inner class OpenChat(
+        val cache: InMemoryMessageCache = InMemoryMessageCache(),
+        private val maxMessages: Int = 1_000,
+        maxWeight: Long = OpenTranscript.DEFAULT_MAX_WEIGHT,
+        store: MessageCache = cache,
+    ) {
+        val open = OpenTranscript(maxWeight)
+        val chat = RemoteChatRepository(graph.clients, store, testMediaCache(), maxMessages, open)
+
+        /** What a repository that kept nothing decodes from the store right now. */
+        suspend fun stored(session: String = "ses_1"): List<Message> =
+            RemoteChatRepository(graph.clients, cache, testMediaCache(), maxMessages).cachedMessages(session)
+
+        /** The transcript the chat shows must be the stored one, whatever it kept in memory. */
+        suspend fun assertShowsTheStore(session: String = "ses_1") = assertEquals(stored(session), chat.cachedMessages(session))
+    }
+
+    /** A stored transcript of [count] prompts ending with the idle marker of its last turn. */
+    private fun settledTranscript(count: Int, updatedAt: Double? = 1.0, olderCursor: String? = null) = CachedTranscript(
+        (1 until count).map { CachedEntry("msg_$it", userMessage(it)) } + CachedEntry("msg_$count", idleMessage(count)),
+        olderCursor = olderCursor,
+        updatedAt = updatedAt,
+    )
+
+    private fun bytes(vararg responses: MockResponse): Long = responses.sumOf { it.getBody()?.size ?: 0L }
+
+    @Test
+    fun `the open chat decodes its stored transcript once and then only what it fetches`() = runBlocking {
+        val opened = OpenChat()
+        opened.cache.sessions["s1" to "ses_1"] = settledTranscript(200)
+        val chat = opened.chat
+        fun work() = opened.open.stats().let { listOf(it.reads, it.decoded, it.mapped) }
+
+        // Cold open: the cached transcript is shown, then an unchanged idle session needs nothing more.
+        assertEquals(200, chat.cachedMessages("ses_1").size)
+        assertEquals(200, chat.messages("ses_1", updatedAt = 1, running = false).getOrThrow().size)
+        assertEquals(listOf(1L, 200L, 200L), work())
+        assertEquals(0, server.requestCount)
+
+        // Warm reopen, still unchanged: no read, no decode, no request.
+        val reopened = chat.cachedMessages("ses_1")
+        assertEquals(reopened, chat.messages("ses_1", updatedAt = 1, running = false).getOrThrow())
+        assertEquals(listOf(1L, 200L, 200L), work())
+        assertEquals(0, server.requestCount)
+
+        // One more turn on the server: the page is read up to the newest stored message.
+        val changed = page(idleMessage(203), assistant("msg_202", 202, completed = 203), userMessage(201), idleMessage(200), userMessage(199))
+        server.enqueue(changed)
+        val synced = chat.messages("ses_1", updatedAt = 2, running = false).getOrThrow()
+        assertEquals((1..203).map { "msg_$it" }, synced.map { it.id })
+        assertEquals(listOf(1L, 200L, 203L), work())
+        assertEquals(1, server.requestCount)
+        // The messages that did not change are the same objects as before.
+        assertTrue(reopened.indices.all { reopened[it] === synced[it] })
+        opened.assertShowsTheStore()
+
+        // Reconnect: the session and its newest page are read again, nothing is new.
+        val session = session(updated = 2)
+        val same = page(idleMessage(203), assistant("msg_202", 202, completed = 203))
+        server.enqueue(session)
+        server.enqueue(same)
+        assertEquals(synced, chat.messages("ses_1").getOrThrow())
+        assertEquals(listOf(1L, 200L, 203L), work())
+        assertEquals(3, server.requestCount)
+        assertEquals(203, opened.open.stats().keptEntries)
+        opened.assertShowsTheStore()
+        println(
+            "open-chat sync work [reads, decoded, mapped] after cold open, warm reopen, changed step, reconnect: ${work()}; " +
+                "network bytes changed=${bytes(changed)} reconnect=${bytes(session, same)}",
+        )
+    }
+
+    @Test
+    fun `without a kept transcript every sync decodes the whole store`() = runBlocking {
+        // The work the open chat saves: the same steps with nothing kept in memory.
+        val opened = OpenChat(maxWeight = 0)
+        opened.cache.sessions["s1" to "ses_1"] = settledTranscript(200)
+        val chat = opened.chat
+
+        chat.cachedMessages("ses_1")
+        chat.messages("ses_1", updatedAt = 1, running = false).getOrThrow()
+        chat.cachedMessages("ses_1")
+        chat.messages("ses_1", updatedAt = 1, running = false).getOrThrow()
+        server.enqueue(page(idleMessage(203), assistant("msg_202", 202, completed = 203), userMessage(201), idleMessage(200)))
+        chat.messages("ses_1", updatedAt = 2, running = false).getOrThrow()
+        server.enqueue(session(updated = 2))
+        server.enqueue(page(idleMessage(203), assistant("msg_202", 202, completed = 203)))
+        chat.messages("ses_1").getOrThrow()
+
+        val stats = opened.open.stats()
+        assertEquals(0, stats.keptEntries)
+        assertEquals(listOf(6L, 200L * 5 + 203), listOf(stats.reads, stats.decoded))
+        opened.assertShowsTheStore()
+    }
+
+    @Test
+    fun `a kept transcript follows a revert, a restart and an unreadable store`() = runBlocking {
+        val opened = OpenChat()
+        opened.cache.sessions["s1" to "ses_1"] = CachedTranscript((1..60).map { CachedEntry("msg_$it", userMessage(it)) }, olderCursor = "c0")
+        val chat = opened.chat
+        chat.cachedMessages("ses_1")
+
+        // msg_59 and msg_60 were reverted and a new prompt sent.
+        server.enqueue(session())
+        server.enqueue(page(*(listOf(61) + (58 downTo 10)).map(::userMessage).toTypedArray(), next = "c1"))
+        assertEquals(((1..58) + 61).map { "msg_$it" }, chat.messages("ses_1").getOrThrow().map { it.id })
+        opened.assertShowsTheStore()
+        assertEquals(59, opened.open.stats().keptEntries)
+        assertEquals(60L, opened.open.stats().decoded)
+
+        // None of the stored messages is on the server anymore: the transcript starts over.
+        server.enqueue(session(updated = 2))
+        server.enqueue(page(userMessage(71), userMessage(70)))
+        assertEquals(listOf("msg_70", "msg_71"), chat.messages("ses_1").getOrThrow().map { it.id })
+        opened.assertShowsTheStore()
+        assertEquals(2, opened.open.stats().keptEntries)
+
+        // The store no longer decodes: nothing kept is shown in its place.
+        opened.cache.sessions["s1" to "ses_1"] = CachedTranscript(listOf(CachedEntry("msg_70", "{not json")))
+        assertTrue(chat.cachedMessages("ses_1").isEmpty())
+        assertEquals(0, opened.open.stats().keptEntries)
+        server.enqueue(session(updated = 3))
+        server.enqueue(page(userMessage(72)))
+        assertEquals(listOf("msg_72"), chat.messages("ses_1").getOrThrow().map { it.id })
+        opened.assertShowsTheStore()
+    }
+
+    @Test
+    fun `a transcript evicted or replaced in the store is not shown from memory`() = runBlocking {
+        val opened = OpenChat()
+        opened.cache.sessions["s1" to "ses_1"] = settledTranscript(40)
+        val chat = opened.chat
+        assertEquals(40, chat.cachedMessages("ses_1").size)
+
+        // Evicted by the writes of other sessions.
+        opened.cache.sessions.remove("s1" to "ses_1")
+        assertTrue(chat.cachedMessages("ses_1").isEmpty())
+        server.enqueue(page(idleMessage(40), userMessage(39)))
+        assertEquals(listOf("msg_39", "msg_40"), chat.messages("ses_1", updatedAt = 1, running = false).getOrThrow().map { it.id })
+        opened.assertShowsTheStore()
+
+        // Replaced with other content under the same `time.updated`: the store decides, not the time.
+        opened.cache.sessions["s1" to "ses_1"] = CachedTranscript(
+            listOf(CachedEntry("msg_38", userMessage(38)), CachedEntry("msg_39", userMessage(39)), CachedEntry("msg_40", idleMessage(40))),
+            updatedAt = 1.0,
+        )
+        assertEquals(listOf("msg_38", "msg_39", "msg_40"), chat.messages("ses_1", updatedAt = 1, running = false).getOrThrow().map { it.id })
+        assertEquals(1, server.requestCount)
+    }
+
+    @Test
+    fun `a store emptied between a sync's read and its write leaves nothing kept`() = runBlocking {
+        val cache = InMemoryMessageCache()
+        // As when other sessions evict this one right before its write: the anchor is gone.
+        val evicting = object : MessageCache by cache {
+            var evict = false
+            override suspend fun write(
+                serverId: String,
+                sessionId: String,
+                keepThrough: String?,
+                newer: List<CachedEntry>,
+                olderCursor: String?,
+                max: Int,
+                updatedAt: Double?,
+            ): Long? {
+                if (evict) cache.sessions.remove(serverId to sessionId)
+                return cache.write(serverId, sessionId, keepThrough, newer, olderCursor, max, updatedAt)
+            }
+        }
+        val opened = OpenChat(cache, store = evicting)
+        cache.sessions["s1" to "ses_1"] = settledTranscript(10)
+        opened.chat.cachedMessages("ses_1")
+        assertEquals(10, opened.open.stats().keptEntries)
+
+        evicting.evict = true
+        server.enqueue(page(userMessage(11), idleMessage(10)))
+        opened.chat.messages("ses_1", updatedAt = 2, running = false).getOrThrow()
+
+        // The store only holds what was written; the next sync reads it instead of trusting memory.
+        assertEquals(0, opened.open.stats().keptEntries)
+        assertEquals(listOf("msg_11"), opened.chat.cachedMessages("ses_1").map { it.id })
+        opened.assertShowsTheStore()
+    }
+
+    @Test
+    fun `a failed write drops the kept transcript and the next sync starts over`() = runBlocking {
+        val cache = InMemoryMessageCache()
+        // Like the Room cache: a write that fails drops the session and vouches for nothing.
+        val failing = object : MessageCache by cache {
+            var fail = false
+            override suspend fun write(
+                serverId: String,
+                sessionId: String,
+                keepThrough: String?,
+                newer: List<CachedEntry>,
+                olderCursor: String?,
+                max: Int,
+                updatedAt: Double?,
+            ): Long? {
+                if (!fail) return cache.write(serverId, sessionId, keepThrough, newer, olderCursor, max, updatedAt)
+                cache.sessions.remove(serverId to sessionId)
+                return null
+            }
+        }
+        val opened = OpenChat(cache, store = failing)
+        cache.sessions["s1" to "ses_1"] = settledTranscript(10)
+        opened.chat.cachedMessages("ses_1")
+
+        failing.fail = true
+        server.enqueue(page(userMessage(11), idleMessage(10)))
+        val shown = opened.chat.messages("ses_1", updatedAt = 2, running = false).getOrThrow()
+        // The sync still shows what it read.
+        assertEquals((1..11).map { "msg_$it" }, shown.map { it.id })
+        assertEquals(0, opened.open.stats().keptEntries)
+
+        failing.fail = false
+        server.enqueue(page(userMessage(11), idleMessage(10), userMessage(9)))
+        assertEquals(listOf("msg_9", "msg_10", "msg_11"), opened.chat.messages("ses_1", updatedAt = 2, running = false).getOrThrow().map { it.id })
+        opened.assertShowsTheStore()
+    }
+
+    @Test
+    fun `the same session id on another server has its own transcript`() = runBlocking {
+        val store = FakeServerStore(StoredServers(listOf(profile("s1", server.baseUrl()), profile("s2", server.baseUrl())), activeId = "s1"))
+        graph = TestGraph(store)
+        val opened = OpenChat()
+        opened.cache.sessions["s1" to "ses_1"] = settledTranscript(5)
+        val other = listOf(CachedEntry("msg_90", userMessage(90)), CachedEntry("msg_91", idleMessage(91)))
+        opened.cache.sessions["s2" to "ses_1"] = CachedTranscript(other, updatedAt = 7.0)
+        val chat = opened.chat
+        assertEquals((1..5).map { "msg_$it" }, chat.cachedMessages("ses_1").map { it.id })
+        assertEquals(5, opened.open.stats().keptEntries)
+
+        graph.servers.activate("s2")
+        assertEquals(listOf("msg_90", "msg_91"), chat.messages("ses_1", updatedAt = 7, running = false).getOrThrow().map { it.id })
+        // The first server's transcript left the memory with the switch.
+        assertEquals(0, opened.open.stats().keptEntries)
+        assertEquals(listOf("msg_90", "msg_91"), chat.cachedMessages("ses_1").map { it.id })
+        assertEquals(2, opened.open.stats().keptEntries)
+
+        graph.servers.activate("s1")
+        assertEquals((1..5).map { "msg_$it" }, chat.cachedMessages("ses_1").map { it.id })
+        assertEquals(0, server.requestCount)
+    }
+
+    @Test
+    fun `only the chat opened last is kept and switching long chats does not add up`() = runBlocking {
+        val opened = OpenChat()
+        opened.cache.sessions["s1" to "ses_a"] = settledTranscript(300)
+        opened.cache.sessions["s1" to "ses_b"] = settledTranscript(120)
+        val chat = opened.chat
+        repeat(5) {
+            chat.cachedMessages("ses_a")
+            assertEquals(300, opened.open.stats().keptEntries)
+            chat.cachedMessages("ses_b")
+            assertEquals(120, opened.open.stats().keptEntries)
+        }
+        // A sync of another session (a subagent's, a session behind this one) does not take its place.
+        assertEquals(300, chat.messages("ses_a", updatedAt = 1, running = false).getOrThrow().size)
+        assertEquals(120, opened.open.stats().keptEntries)
+        assertEquals(120, chat.messages("ses_b", updatedAt = 1, running = false).getOrThrow().size)
+        assertTrue(opened.open.stats().keptWeight in 1..OpenTranscript.DEFAULT_MAX_WEIGHT)
+
+        // Above the bound nothing is kept, and the transcript is still right.
+        val bounded = OpenChat(opened.cache, maxWeight = 1_000)
+        assertEquals(300, bounded.chat.cachedMessages("ses_a").size)
+        assertEquals(0, bounded.open.stats().keptEntries)
+        bounded.assertShowsTheStore("ses_a")
+    }
+
+    @Test
+    fun `older pages and prefetches keep what the open chat holds true to the store`() = runBlocking {
+        val opened = OpenChat(maxMessages = 8)
+        opened.cache.sessions["s1" to "ses_1"] = CachedTranscript((10..13).map { CachedEntry("msg_$it", userMessage(it)) }, olderCursor = "c_old")
+        val chat = opened.chat
+        chat.cachedMessages("ses_1")
+
+        // An older page goes before the kept transcript without decoding it again.
+        server.enqueue(page(*(9 downTo 8).map(::userMessage).toTypedArray(), next = "c_older"))
+        // limit=200 with two entries: the history ends here.
+        assertEquals(listOf("msg_8", "msg_9"), chat.olderMessages("ses_1").getOrThrow()!!.map { it.id })
+        assertEquals(6, opened.open.stats().keptEntries)
+        assertEquals(1L, opened.open.stats().reads)
+        opened.assertShowsTheStore()
+
+        // A page that does not fit below the cap: the store keeps its newest part and so does the memory.
+        opened.cache.sessions["s1" to "ses_1"] = opened.cache.sessions.getValue("s1" to "ses_1").copy(olderCursor = "c_more")
+        chat.cachedMessages("ses_1")
+        server.enqueue(page(*(7 downTo 3).map(::userMessage).toTypedArray()))
+        assertEquals((3..7).map { "msg_$it" }, chat.olderMessages("ses_1").getOrThrow()!!.map { it.id })
+        assertEquals(8, opened.open.stats().keptEntries)
+        opened.assertShowsTheStore()
+        assertEquals((6..13).map { "msg_$it" }, chat.cachedMessages("ses_1").map { it.id })
+
+        // A prefetch that replaces the stored transcript of the open chat.
+        opened.cache.sessions["s1" to "ses_1"] = CachedTranscript(listOf(CachedEntry("msg_13", userMessage(13))), olderCursor = "c0")
+        chat.cachedMessages("ses_1")
+        server.enqueue(page(userMessage(14), userMessage(13), userMessage(12), next = "c1"))
+        chat.prefetch(listOf("ses_1"), lastMessages = 3)
+        assertEquals(listOf("msg_12", "msg_13", "msg_14"), chat.cachedMessages("ses_1").map { it.id })
+        opened.assertShowsTheStore()
+    }
+
+    @Test
+    fun `an older page stored during a sync of the open chat is kept without decoding the store again`() = runBlocking {
+        val opened = OpenChat()
+        opened.cache.sessions["s1" to "ses_1"] = CachedTranscript((300..301).map { CachedEntry("msg_$it", userMessage(it)) }, olderCursor = "c_old")
+        val chat = opened.chat
+        chat.cachedMessages("ses_1")
+        val reached = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        server.dispatcher = pagesByCursor(
+            mapOf(
+                null to page(*(500 downTo 451).map(::userMessage).toTypedArray(), next = "n1"),
+                "n1" to page(*(450 downTo 290).map(::userMessage).toTypedArray(), next = "n2"),
+                "c_old" to page(*(299 downTo 100).map(::userMessage).toTypedArray(), next = "c_older"),
+            ),
+            held = "n1",
+            reached = reached,
+            release = release,
+        )
+
+        val sync = async(Dispatchers.IO) { chat.messages("ses_1", updatedAt = 9, running = true).getOrThrow() }
+        assertTrue(withContext(Dispatchers.IO) { reached.await(5, TimeUnit.SECONDS) })
+        val older = withTimeout(5_000) { chat.olderMessages("ses_1").getOrThrow()!! }
+        assertEquals((100..299).map { "msg_$it" }, older.map { it.id })
+        release.countDown()
+
+        assertEquals((100..500).map { "msg_$it" }, sync.await().map { it.id })
+        assertEquals("c_older", opened.cache.sessions["s1" to "ses_1"]?.olderCursor)
+        // Only the two entries of the first open were ever decoded from the store.
+        assertEquals(listOf(1L, 2L), opened.open.stats().let { listOf(it.reads, it.decoded) })
+        assertEquals(401, opened.open.stats().keptEntries)
+        opened.assertShowsTheStore()
+    }
+
+    @Test
+    fun `a prompt that lands while the chat opens is read by the next sync`() = runBlocking {
+        val opened = OpenChat()
+        opened.cache.sessions["s1" to "ses_1"] = settledTranscript(6)
+        val chat = opened.chat
+        chat.cachedMessages("ses_1")
+        // The open read the session before the prompt was sent: nothing is fetched yet.
+        assertEquals(6, chat.messages("ses_1", updatedAt = 1, running = false).getOrThrow().size)
+
+        // The reload after the step: the kept transcript is the anchor, the new turn is added.
+        server.enqueue(session(updated = 4))
+        server.enqueue(page(assistant("msg_8", 8, completed = null), userMessage(7), idleMessage(6)))
+        assertEquals((1..8).map { "msg_$it" }, chat.messages("ses_1").getOrThrow().map { it.id })
+        opened.assertShowsTheStore()
+
+        // The running step is read again until it completes; settled entries stay as they are.
+        server.enqueue(page(idleMessage(9), assistant("msg_8", 8, completed = 9), userMessage(7)))
+        val done = chat.messages("ses_1", updatedAt = 4, running = false).getOrThrow()
+        assertEquals(9L, (done[7] as Message.Assistant).completedAt)
+        assertTrue(done.last() is Message.Idle)
+        assertEquals(6L, opened.open.stats().decoded)
+        opened.assertShowsTheStore()
+    }
+
     @Test
     fun `removing a server forgets its cached transcripts`() = runBlocking {
         val cache = InMemoryMessageCache()
         cache.sessions["s1" to "ses_1"] = CachedTranscript(listOf(CachedEntry("msg_1", userMessage(1))))
+        val open = OpenTranscript()
+        val chat = RemoteChatRepository(graph.clients, cache, testMediaCache(), open = open)
+        assertEquals(1, chat.cachedMessages("ses_1").size)
+        assertEquals(1, open.stats().keptEntries)
         val servers = StoredServerRepository(
             FakeServerStore(StoredServers(listOf(profile("s1", server.baseUrl())), activeId = "s1")),
             graph.factory,
-            onRemoved = cache::clearServer,
+            // As the data module wires it.
+            onRemoved = { serverId ->
+                cache.clearServer(serverId)
+                open.forgetServer(serverId)
+            },
         )
 
         servers.remove("s1")
 
         assertTrue(cache.sessions.isEmpty())
+        assertEquals(0, open.stats().keptEntries)
+        assertTrue(chat.cachedMessages("ses_1").isEmpty())
     }
 
     @Test
