@@ -125,6 +125,8 @@
     <string name="sessions_new_show_all">Show all %1$d projects</string>
     <string name="sessions_new_project_search">Search projects</string>
     <string name="sessions_new_project_search_empty">No matching projects</string>
+    <!-- Above the disabled Create button when the search no longer lists the selected project. -->
+    <string name="sessions_new_selection_hidden">The selected project is not in the results. Choose one from the list or clear the search.</string>
     <string name="sessions_untitled">Untitled session</string>
     <string name="sessions_preview_swipe_on">Swipe left or right in a chat to open the next or previous session</string>
     <string name="sessions_preview_swipe_off">Off: go back to the list to open another session</string>

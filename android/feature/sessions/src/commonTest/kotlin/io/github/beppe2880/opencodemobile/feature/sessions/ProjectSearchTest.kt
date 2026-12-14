@@ -64,4 +64,47 @@ class ProjectSearchTest {
     fun noMatchGivesAnEmptyList() {
         assertEquals(emptyList<Project>(), visibleProjects(many, query = "missing", showAll = true, selectedDirectory = "/home/me/repo1"))
     }
+
+    private fun hidden(query: String, selected: String, custom: Boolean = false): Boolean {
+        val visible = visibleProjects(many, query, showAll = false, selectedDirectory = selected)
+        return selectionHiddenBySearch(many, visible, query, selected, custom)
+    }
+
+    @Test
+    fun noMatchHidesTheSelectedProject() {
+        assertEquals(true, hidden(query = "missing", selected = "/home/me/repo1"))
+    }
+
+    @Test
+    fun matchingOnlyAnotherProjectHidesTheSelectedOne() {
+        assertEquals(true, hidden(query = "repo7", selected = "/home/me/repo1"))
+    }
+
+    @Test
+    fun selectedProjectAmongTheResultsIsNotHidden() {
+        assertEquals(false, hidden(query = "repo", selected = "/home/me/repo1"))
+    }
+
+    @Test
+    fun clearedSearchShowsTheSelectionAgain() {
+        assertEquals(false, hidden(query = "  ", selected = "/home/me/repo8"))
+    }
+
+    @Test
+    fun customDirectoryIsNeverHiddenBySearch() {
+        assertEquals(false, hidden(query = "missing", selected = "/srv/elsewhere", custom = true))
+        assertEquals(false, hidden(query = "missing", selected = "/home/me/repo1", custom = true))
+    }
+
+    @Test
+    fun directoryOutsideTheProjectsIsNotHidden() {
+        assertEquals(false, hidden(query = "missing", selected = "/srv/elsewhere"))
+    }
+
+    @Test
+    fun projectHiddenOnTheDeviceIsNotReportedAsSearchHidden() {
+        val shown = many.drop(1)
+        val visible = visibleProjects(shown, "repo2", showAll = false, selectedDirectory = "/home/me/repo1")
+        assertEquals(false, selectionHiddenBySearch(shown, visible, "repo2", "/home/me/repo1", customDirectory = false))
+    }
 }

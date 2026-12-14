@@ -28,6 +28,22 @@ internal fun visibleProjects(
 }
 
 /**
+ * True when a search hides the selected project: [visible] are the rows shown for [query] among
+ * the [shown] projects. Creating would then start work in a directory the user no longer sees, so
+ * the sheet waits for a visible project or a cleared search. A custom directory is never hidden.
+ */
+internal fun selectionHiddenBySearch(
+    shown: List<Project>,
+    visible: List<Project>,
+    query: String,
+    selectedDirectory: String,
+    customDirectory: Boolean,
+): Boolean {
+    if (customDirectory || searchWords(query).isEmpty()) return false
+    return shown.any { it.directory == selectedDirectory } && visible.none { it.directory == selectedDirectory }
+}
+
+/**
  * The rows of the Projects picker: the filtered project (or folder without a project) first, then
  * the other [projects] in the order of the project cards, most recent activity first. A non-blank
  * [query] keeps the rows whose name or directory contains every word, ignoring case.
