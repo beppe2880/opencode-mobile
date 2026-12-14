@@ -23,6 +23,7 @@ import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.CreateNewFolder
 import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
+import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -78,6 +79,7 @@ import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_ne
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_new_path_placeholder
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_new_project_search
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_new_project_search_empty
+import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_new_selection_hidden
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_new_show_all
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_new_title
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_project_hide
@@ -157,6 +159,8 @@ internal fun NewSessionForm(
                 modifier = Modifier.padding(horizontal = OcSpacing.lg).testTag("sessions_new_shared"),
             )
         }
+        // Creating waits while the search hides the selected project (see selectionHiddenBySearch).
+        var selectionHidden = false
         // The preview in Settings shows only what its setting changes: the model.
         if (inSheet) {
             Label(stringResource(Res.string.sessions_new_directory))
@@ -171,6 +175,7 @@ internal fun NewSessionForm(
             val visible = visibleProjects(shown, if (searchable) query else "", showAll, state.directory)
             // While searching, hidden matches show inline (dimmed) so they can be found and unhidden.
             val hiddenMatches = if (searching) visibleProjects(hiddenRows, query, showAll = true, selectedDirectory = "") else emptyList()
+            selectionHidden = selectionHiddenBySearch(shown, visible, if (searchable) query else "", state.directory, state.customDirectory)
             if (searchable) {
                 OcSearchField(
                     value = query,
@@ -268,10 +273,11 @@ internal fun NewSessionForm(
                 modifier = Modifier.padding(horizontal = OcSpacing.lg),
             )
         }
+        if (inSheet) Destination(state.directory, selectionHidden)
         OcButton(
             text = stringResource(Res.string.sessions_new_create),
             onClick = { onEvent(SessionsEvent.CreateSession) },
-            enabled = state.canCreate,
+            enabled = state.canCreate && !selectionHidden,
             loading = state.creating,
             modifier = Modifier
                 .fillMaxWidth()
@@ -304,6 +310,33 @@ internal fun ShareChoice(content: SharedContent, onEvent: (SessionsEvent) -> Uni
                 compact = true,
                 modifier = Modifier.testTag("sessions_share_new"),
             )
+        }
+    }
+}
+
+/** Above Create: the directory the session starts in, or why Create waits. */
+@Composable
+private fun Destination(directory: String, selectionHidden: Boolean) {
+    val c = OcTheme.colors
+    if (selectionHidden) {
+        Text(
+            stringResource(Res.string.sessions_new_selection_hidden),
+            style = MaterialTheme.typography.bodySmall,
+            color = c.warning.fg,
+            modifier = Modifier.padding(horizontal = OcSpacing.lg).testTag("sessions_new_selection_hidden"),
+        )
+    } else if (directory.isNotBlank()) {
+        val label = stringResource(Res.string.sessions_new_directory)
+        Row(
+            modifier = Modifier
+                .padding(horizontal = OcSpacing.lg)
+                .semantics(mergeDescendants = true) {}
+                .testTag("sessions_new_destination"),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs),
+        ) {
+            Icon(Icons.Outlined.Folder, contentDescription = label, tint = c.iconMuted, modifier = Modifier.size(16.dp))
+            Text(directory, style = OcTheme.mono.codeSmall, color = c.textMuted, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
     }
 }

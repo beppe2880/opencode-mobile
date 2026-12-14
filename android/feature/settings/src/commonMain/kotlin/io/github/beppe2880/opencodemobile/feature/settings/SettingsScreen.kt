@@ -28,6 +28,7 @@ import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Key
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.QueryStats
@@ -93,6 +94,8 @@ import io.github.beppe2880.opencodemobile.core.ui.platform.OcBackHandler
 import io.github.beppe2880.opencodemobile.core.ui.platform.ScreenCapabilities
 import io.github.beppe2880.opencodemobile.core.ui.platform.rememberScreenCapabilities
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_back
+import io.github.beppe2880.opencodemobile.core.ui.resources.oc_sign_in_again
+import io.github.beppe2880.opencodemobile.core.ui.resources.oc_sign_in_expired_title
 import io.github.beppe2880.opencodemobile.core.ui.sample.SampleData
 import io.github.beppe2880.opencodemobile.core.ui.text.label
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
@@ -546,7 +549,8 @@ internal fun ServersSection(
                 OcDivider()
             } else {
                 state.servers.forEach { server ->
-                    ServerRow(server, active = server.id == state.activeServerId, selectActiveServer, onEvent)
+                    val active = server.id == state.activeServerId
+                    ServerRow(server, active, selectActiveServer, onEvent, signInExpired = active && state.signInExpired)
                     OcDivider()
                 }
             }
@@ -562,7 +566,14 @@ internal fun ServersSection(
 }
 
 @Composable
-private fun ServerRow(server: ServerProfile, active: Boolean, selectActiveServer: Boolean, onEvent: (SettingsEvent) -> Unit) {
+private fun ServerRow(
+    server: ServerProfile,
+    active: Boolean,
+    selectActiveServer: Boolean,
+    onEvent: (SettingsEvent) -> Unit,
+    /** Selected but no longer signed in: shown as such, with the way to sign in again. */
+    signInExpired: Boolean = false,
+) {
     val c = OcTheme.colors
     var menu by rememberSaveable(server.id) { mutableStateOf(false) }
     val kind = stringResource(if (server.credential == CredentialKind.Password) Res.string.settings_password else Res.string.settings_paired)
@@ -575,7 +586,11 @@ private fun ServerRow(server: ServerProfile, active: Boolean, selectActiveServer
         onClick = { if (!active || selectActiveServer) onEvent(SettingsEvent.SelectServer(server.id)) },
         leading = { OcProjectAvatar(server.name, size = 28.dp) },
         trailing = {
-            if (active) OcBadge(stringResource(Res.string.settings_active), c.success)
+            if (signInExpired) {
+                OcBadge(stringResource(UiRes.string.oc_sign_in_expired_title), c.danger, Modifier.testTag("settings_server_expired_${server.id}"))
+            } else if (active) {
+                OcBadge(stringResource(Res.string.settings_active), c.success)
+            }
             Box {
                 OcIconButton(
                     icon = Icons.Outlined.MoreVert,
@@ -585,6 +600,12 @@ private fun ServerRow(server: ServerProfile, active: Boolean, selectActiveServer
                     modifier = Modifier.testTag("settings_server_menu_${server.id}"),
                 )
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = c.bgBase, modifier = Modifier.exposeTestTags()) {
+                    // First: renewing the credentials is the way out of a rejected sign-in.
+                    DropdownMenuItem(
+                        text = { Text(stringResource(UiRes.string.oc_sign_in_again)) },
+                        onClick = { menu = false; onEvent(SettingsEvent.SignInAgain(server.id)) },
+                        modifier = Modifier.testTag("settings_server_sign_in_${server.id}"),
+                    )
                     if (!active) {
                         DropdownMenuItem(
                             text = { Text(stringResource(Res.string.settings_switch)) },
@@ -607,6 +628,18 @@ private fun ServerRow(server: ServerProfile, active: Boolean, selectActiveServer
         },
         modifier = Modifier.testTag("settings_server_${server.id}"),
     )
+    if (signInExpired) {
+        OcButton(
+            text = stringResource(UiRes.string.oc_sign_in_again),
+            onClick = { onEvent(SettingsEvent.SignInAgain(server.id)) },
+            leadingIcon = Icons.Outlined.Key,
+            compact = true,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = OcSpacing.lg, end = OcSpacing.lg, bottom = OcSpacing.md)
+                .testTag("settings_server_sign_in_again_${server.id}"),
+        )
+    }
 }
 
 @Composable

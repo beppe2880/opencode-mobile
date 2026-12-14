@@ -5,6 +5,9 @@
     <string name="oc_clear">Очистить</string>
     <string name="oc_close">Закрыть</string>
     <string name="oc_back">Назад</string>
+    <string name="oc_sign_in_expired_title">Срок входа истёк</string>
+    <string name="oc_sign_in_expired_message">Сервер больше не принимает сохранённое сопряжение или пароль. Обновления в реальном времени приостановлены, пока вы не войдёте снова.</string>
+    <string name="oc_sign_in_again">Войти снова</string>
     <string name="oc_copy">Копировать</string>
     <string name="oc_copied">Скопировано в буфер обмена</string>
     <string name="oc_show_password">Показать пароль</string>

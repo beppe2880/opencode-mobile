@@ -552,6 +552,7 @@ class ChatViewModel(
             ChatEvent.ConfirmDelete -> delete()
             ChatEvent.DismissDialog -> updateState { it.copy(renaming = false, deleting = false) }
             ChatEvent.OpenProviders -> if (currentState.directory.isNotEmpty()) sendEffect(ChatEffect.OpenProviders)
+            ChatEvent.SignInAgain -> sendEffect(ChatEffect.SignInAgain)
             ChatEvent.ProvidersConnected -> {
                 viewModelScope.launch {
                     catalog.models(currentState.directory).onSuccess { models -> updateState { it.copy(models = models) } }

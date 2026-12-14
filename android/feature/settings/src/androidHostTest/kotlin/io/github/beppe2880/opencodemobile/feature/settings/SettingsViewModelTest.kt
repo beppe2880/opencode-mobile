@@ -7,6 +7,7 @@ import io.github.beppe2880.opencodemobile.core.domain.ChangesScope
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderLine
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderStyle
 import io.github.beppe2880.opencodemobile.core.domain.ChatSwipe
+import io.github.beppe2880.opencodemobile.core.domain.ConnectionState
 import io.github.beppe2880.opencodemobile.core.domain.CredentialKind
 import io.github.beppe2880.opencodemobile.core.domain.FoldChat
 import io.github.beppe2880.opencodemobile.core.domain.GitHubStarChoice
@@ -73,6 +74,25 @@ class SettingsViewModelTest {
         assertEquals("2.0.27-server", state.serverVersion)
         assertEquals("1.0", state.appVersion)
         assertEquals("2.0.27", state.apiVersion)
+    }
+
+    @Test
+    fun `a rejected sign-in marks the active server and offers to sign in again`() = runTest(main.testDispatcher) {
+        val connection = MutableStateFlow(ConnectionState.Connected)
+        val vm = SettingsViewModel(servers, settings, AppInfo("1.0", "2.0.27", UpdateTarget.Android), stt, star, connection = connection)
+        advanceUntilIdle()
+        assertEquals(false, vm.state.value.signInExpired)
+
+        connection.value = ConnectionState.Unauthorized
+        advanceUntilIdle()
+        assertEquals(true, vm.state.value.signInExpired)
+
+        vm.onEvent(SettingsEvent.SignInAgain("a"))
+        assertEquals(SettingsEffect.SignInAgain("a"), vm.effect.first())
+
+        connection.value = ConnectionState.Reconnecting
+        advanceUntilIdle()
+        assertEquals(false, vm.state.value.signInExpired)
     }
 
     @Test

@@ -121,6 +121,7 @@
     <string name="sessions_new_show_all">全 %1$d 件のプロジェクトを表示</string>
     <string name="sessions_new_project_search">プロジェクトを検索</string>
     <string name="sessions_new_project_search_empty">一致するプロジェクトがありません</string>
+    <string name="sessions_new_selection_hidden">選択中のプロジェクトが結果に含まれていません。一覧から選び直すか、検索をクリアしてください。</string>
     <string name="sessions_untitled">無題のセッション</string>
     <string name="sessions_preview_swipe_on">チャットで左右にスワイプすると、次または前のセッションを開きます</string>
     <string name="sessions_preview_swipe_off">オフ：リストに戻って別のセッションを開きます</string>

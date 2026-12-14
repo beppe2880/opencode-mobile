@@ -5,6 +5,9 @@
     <string name="oc_clear">مسح</string>
     <string name="oc_close">إغلاق</string>
     <string name="oc_back">رجوع</string>
+    <string name="oc_sign_in_expired_title">انتهت صلاحية تسجيل الدخول</string>
+    <string name="oc_sign_in_expired_message">لم يعد الخادم يقبل الاقتران المحفوظ أو كلمة المرور. التحديثات المباشرة متوقفة حتى تسجل الدخول مرة أخرى.</string>
+    <string name="oc_sign_in_again">سجّل الدخول مجددًا</string>
     <string name="oc_copy">نسخ</string>
     <string name="oc_copied">تم النسخ إلى الحافظة</string>
     <string name="oc_show_password">إظهار كلمة المرور</string>

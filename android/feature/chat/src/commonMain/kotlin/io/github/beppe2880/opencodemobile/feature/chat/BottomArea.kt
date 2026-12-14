@@ -47,6 +47,7 @@ import io.github.beppe2880.opencodemobile.core.ui.components.OcButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButtonVariant
 import io.github.beppe2880.opencodemobile.core.ui.components.OcCard
 import io.github.beppe2880.opencodemobile.core.ui.components.OcIconButton
+import io.github.beppe2880.opencodemobile.core.ui.components.OcSignInExpired
 import io.github.beppe2880.opencodemobile.core.ui.components.editable
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
@@ -61,7 +62,6 @@ import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_queue_stee
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_queue_title
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_restore
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_reverted
-import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_unauthorized
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -89,10 +89,12 @@ internal fun BottomArea(
             .padding(start = OcSpacing.md, end = OcSpacing.md, bottom = OcSpacing.md),
         verticalArrangement = Arrangement.spacedBy(OcSpacing.sm),
     ) {
+        if (state.connection == ConnectionState.Unauthorized) {
+            OcSignInExpired(onSignInAgain = { onEvent(ChatEvent.SignInAgain) })
+        }
         val offline = when (state.connection) {
             ConnectionState.Reconnecting, ConnectionState.Disconnected -> Res.string.chat_offline to c.warning.fg
-            ConnectionState.Unauthorized -> Res.string.chat_unauthorized to c.danger.fg
-            ConnectionState.Connected, ConnectionState.Connecting -> null
+            ConnectionState.Connected, ConnectionState.Connecting, ConnectionState.Unauthorized -> null
         }
         offline?.let { (message, color) ->
             Row(

@@ -124,6 +124,7 @@
     <string name="sessions_new_show_all">Afficher les %1$d projets</string>
     <string name="sessions_new_project_search">Rechercher des projets</string>
     <string name="sessions_new_project_search_empty">Aucun projet correspondant</string>
+    <string name="sessions_new_selection_hidden">Le projet sélectionné n'est pas dans les résultats. Choisissez-en un dans la liste ou effacez la recherche.</string>
     <string name="sessions_untitled">Session sans titre</string>
     <string name="sessions_preview_swipe_on">Glissez vers la gauche ou la droite dans un chat pour ouvrir la session suivante ou précédente</string>
     <string name="sessions_preview_swipe_off">Désactivé : revenez à la liste pour ouvrir une autre session</string>

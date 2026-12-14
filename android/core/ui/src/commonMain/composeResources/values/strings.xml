@@ -5,6 +5,11 @@
     <string name="oc_clear">Clear</string>
     <string name="oc_close">Close</string>
     <string name="oc_back">Back</string>
+    <!-- Notice on Sessions and in a chat when the server rejects the saved pairing token or password. -->
+    <string name="oc_sign_in_expired_title">Sign-in expired</string>
+    <string name="oc_sign_in_expired_message">The server no longer accepts the saved pairing or password. Live updates are paused until you sign in again.</string>
+    <!-- Button that opens the connect screen for the same saved server, with its address filled in. -->
+    <string name="oc_sign_in_again">Sign in again</string>
     <string name="oc_copy">Copy</string>
     <string name="oc_copied">Copied to clipboard</string>
     <string name="oc_show_password">Show password</string>

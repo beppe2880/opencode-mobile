@@ -5,6 +5,9 @@
     <string name="oc_clear">Leeren</string>
     <string name="oc_close">Schließen</string>
     <string name="oc_back">Zurück</string>
+    <string name="oc_sign_in_expired_title">Anmeldung abgelaufen</string>
+    <string name="oc_sign_in_expired_message">Der Server akzeptiert die gespeicherte Kopplung oder das Passwort nicht mehr. Live-Updates sind pausiert, bis du dich erneut anmeldest.</string>
+    <string name="oc_sign_in_again">Erneut anmelden</string>
     <string name="oc_copy">Kopieren</string>
     <string name="oc_copied">In die Zwischenablage kopiert</string>
     <string name="oc_show_password">Passwort anzeigen</string>

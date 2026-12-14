@@ -65,6 +65,8 @@ fun ChatRoute(
     /** Opens a file read-only: the session folder and the path, absolute or relative to it. */
     onOpenFile: (directory: String, path: String) -> Unit = { _, _ -> },
     onBrowseFiles: (directory: String) -> Unit = {},
+    /** Signs in to the active server again after it rejected the saved credentials. */
+    onSignInAgain: () -> Unit = {},
 ) {
     val viewModel: ChatViewModel = koinViewModel(key = "chat-$sessionId") { parametersOf(sessionId) }
     // Live shell output follows only the visible chat; suspended readers keep their cursor.
@@ -259,6 +261,7 @@ fun ChatRoute(
             is ChatEffect.OpenTerminal -> onOpenTerminal(effect.directory)
             is ChatEffect.OpenFile -> onOpenFile(effect.directory, effect.path)
             is ChatEffect.BrowseFiles -> onBrowseFiles(effect.directory)
+            ChatEffect.SignInAgain -> onSignInAgain()
         }
     }
 

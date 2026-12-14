@@ -32,6 +32,8 @@ data class ConnectState(
     /** Base URLs of OpenCode servers found on the local network, in the order they answered. */
     val discovered: List<String> = emptyList(),
     val discovering: Boolean = false,
+    /** The saved server whose sign-in expired, when this screen signs in to it again. */
+    val signingInTo: ServerProfile? = null,
 ) {
     val busy: Boolean get() = probing || submitting
     val canSubmit: Boolean get() = url.isNotBlank() && secret.isNotBlank() && !busy
@@ -53,6 +55,9 @@ sealed interface ConnectEvent {
     data class SelectServer(val serverId: String) : ConnectEvent
     data class UseDiscovered(val baseUrl: String) : ConnectEvent
     data object Rediscover : ConnectEvent
+
+    /** Opens the form for the saved server [serverId]: its address filled in, the secret empty. */
+    data class SignInAgain(val serverId: String) : ConnectEvent
 }
 
 sealed interface ConnectEffect {

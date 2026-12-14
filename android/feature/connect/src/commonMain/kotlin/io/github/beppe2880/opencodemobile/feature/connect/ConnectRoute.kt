@@ -2,6 +2,7 @@ package io.github.beppe2880.opencodemobile.feature.connect
 
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -23,6 +24,8 @@ fun ConnectRoute(
     onTryDemo: (() -> Unit)? = null,
     /** Drawn above the form, such as content shared from another app waiting for a server; may draw nothing. */
     banner: @Composable () -> Unit = {},
+    /** The saved server to sign in to again, after its sign-in expired; null to add or pick a server. */
+    signInServerId: String? = null,
 ) {
     val viewModel: ConnectViewModel = koinViewModel()
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -30,6 +33,10 @@ fun ConnectRoute(
     val focus = remember { FocusRequester() }
     val clipboard = rememberTextClipboard()
     val scope = rememberCoroutineScope()
+
+    LaunchedEffect(signInServerId) {
+        signInServerId?.let { viewModel.onEvent(ConnectEvent.SignInAgain(it)) }
+    }
 
     CollectEffect(viewModel.effect) { effect ->
         when (effect) {

@@ -121,6 +121,7 @@
     <string name="sessions_new_show_all">显示全部 %1$d 个项目</string>
     <string name="sessions_new_project_search">搜索项目</string>
     <string name="sessions_new_project_search_empty">没有匹配的项目</string>
+    <string name="sessions_new_selection_hidden">所选项目不在结果中。请从列表中选择一个，或清除搜索。</string>
     <string name="sessions_untitled">未命名会话</string>
     <string name="sessions_preview_swipe_on">在聊天中左右滑动，打开下一个或上一个会话</string>
     <string name="sessions_preview_swipe_off">关闭：返回列表以打开其他会话</string>

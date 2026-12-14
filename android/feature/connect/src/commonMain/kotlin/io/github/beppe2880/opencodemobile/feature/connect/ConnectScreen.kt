@@ -99,6 +99,8 @@ import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_prob
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_probe_ok
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_saved_servers
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_scan
+import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_sign_in_again_subtitle
+import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_sign_in_again_title
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_submit
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_subtitle
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_test
@@ -158,8 +160,8 @@ fun ConnectScreen(
                     )
                 }
                 banner()
-                Hero(addMode = showBack)
-                if (state.discovering || state.newDiscovered.isNotEmpty()) {
+                Hero(addMode = showBack, signingInTo = state.signingInTo?.name)
+                if (state.signingInTo == null && (state.discovering || state.newDiscovered.isNotEmpty())) {
                     DiscoveredServers(
                         urls = state.newDiscovered,
                         discovering = state.discovering,
@@ -171,7 +173,7 @@ fun ConnectScreen(
                 QuickActions(onScan = { onEvent(ConnectEvent.OpenScanner) }, onPaste = onPaste, busy = state.busy)
                 PairHint()
                 ManualSection(state = state, onEvent = onEvent, secretFocusRequester = secretFocusRequester)
-                if (state.servers.isNotEmpty()) {
+                if (state.signingInTo == null && state.servers.isNotEmpty()) {
                     SavedServers(state.servers, state.activeServerId, onSelect = { onEvent(ConnectEvent.SelectServer(it)) })
                 }
                 if (onTryDemo != null) TryDemo(onClick = onTryDemo, enabled = !state.busy)
@@ -187,7 +189,7 @@ fun ConnectScreen(
 }
 
 @Composable
-private fun Hero(addMode: Boolean) {
+private fun Hero(addMode: Boolean, signingInTo: String? = null) {
     val c = OcTheme.colors
     Column(
         modifier = Modifier.fillMaxWidth().padding(top = if (addMode) 0.dp else OcSpacing.xl),
@@ -195,13 +197,21 @@ private fun Hero(addMode: Boolean) {
     ) {
         OcLogo(size = 48.dp)
         Text(
-            text = stringResource(if (addMode) Res.string.connect_add_title else Res.string.connect_title),
+            text = when {
+                signingInTo != null -> stringResource(Res.string.connect_sign_in_again_title)
+                addMode -> stringResource(Res.string.connect_add_title)
+                else -> stringResource(Res.string.connect_title)
+            },
             style = MaterialTheme.typography.headlineSmall,
             color = c.textBase,
             modifier = Modifier.semantics { heading() },
         )
         Text(
-            text = stringResource(Res.string.connect_subtitle),
+            text = if (signingInTo != null) {
+                stringResource(Res.string.connect_sign_in_again_subtitle, signingInTo)
+            } else {
+                stringResource(Res.string.connect_subtitle)
+            },
             style = MaterialTheme.typography.bodyMedium,
             color = c.textMuted,
         )

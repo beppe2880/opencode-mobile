@@ -28,6 +28,8 @@ fun SettingsRoute(
     demo: Boolean = false,
     /** The category to open first, from a link; null for the first page. */
     initialArea: SettingsArea? = null,
+    /** Signs in to a saved server again, with its address filled in. */
+    onSignInAgain: (serverId: String) -> Unit = {},
 ) {
     val viewModel: SettingsViewModel = koinViewModel { if (initialArea != null) parametersOf(initialArea) else parametersOf() }
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -44,6 +46,7 @@ fun SettingsRoute(
         when (effect) {
             SettingsEffect.NavigateBack -> onBack()
             SettingsEffect.OpenConnect -> onAddServer()
+            is SettingsEffect.SignInAgain -> onSignInAgain(effect.serverId)
             SettingsEffect.OpenUsage -> onOpenUsage()
             SettingsEffect.OpenWhatsNew -> onOpenWhatsNew()
             is SettingsEffect.OpenUrl -> runCatching { uriHandler.openUri(effect.url) }
