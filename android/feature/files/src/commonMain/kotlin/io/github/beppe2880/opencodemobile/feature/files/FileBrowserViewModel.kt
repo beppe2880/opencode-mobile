@@ -138,17 +138,23 @@ class FileBrowserViewModel(
                 updateState { it.copy(search = it.search?.copy(local = local)) }
             }
             val result = remote.await()
-            val other = withContext(searchDispatcher) {
+            val (other, reachedLimit) = withContext(searchDispatcher) {
                 // Local search matches filenames only. Worktree search also matches
                 // relative paths, but excludes fuzzy hits without a literal match.
                 // Index only the small server response, never the entire folder.
-                val paths = result.getOrNull()?.paths.orEmpty().filterTo(linkedSetOf()) { it.contains(term, ignoreCase = true) }
+                val response = result.getOrNull()
+                val paths = linkedSetOf<String>()
+                var limit = response?.reachedLimit
+                // fs.find ranks literal hits first, so any fuzzy hit means none were cut off.
+                for (path in response?.paths.orEmpty()) {
+                    if (path.contains(term, ignoreCase = true)) paths.add(path) else limit = null
+                }
                 for (entry in local) {
                     if (paths.isEmpty()) break
                     ensureActive()
                     paths.remove(entry.path)
                 }
-                paths.map { WorkspaceEntry(it, isDirectory = false) }
+                paths.map { WorkspaceEntry(it, isDirectory = false) } to limit
             }
             updateState { state ->
                 state.copy(
@@ -156,7 +162,7 @@ class FileBrowserViewModel(
                         local = local,
                         loading = false,
                         matches = other,
-                        reachedLimit = result.getOrNull()?.reachedLimit,
+                        reachedLimit = reachedLimit,
                         error = result.exceptionOrNull()?.toUiText(),
                     ),
                 )

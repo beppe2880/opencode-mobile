@@ -48,15 +48,29 @@ class FileBrowserViewModelTest {
     private fun browser() = FileBrowserViewModel(FileBrowserTarget("/project/worktree", "docs"), files, events, catalog, main.testDispatcher)
 
     @Test
-    fun `the cap survives local deduplication and fuzzy filtering but clears on a new query`() = runTest(main.testDispatcher) {
-        find = { Result.success(listOf("docs/file_1.txt") + List(49) { "src/other$it.kt" }) }
+    fun `fuzzy hits filling the main search hide the limit hint`() = runTest(main.testDispatcher) {
+        files.listing = { Result.success(listOf(WorkspaceEntry("docs/mainline.txt", false))) }
+        val other = listOf("src/main/kotlin/Main.kt", "app/src/main/AppMain.kt")
+        find = { Result.success(listOf("docs/mainline.txt") + other + List(47) { "many/widget_$it.txt" }) }
+        val browser = browser()
+        browser.onEvent(FileBrowserEvent.StartSearch)
+        browser.onEvent(FileBrowserEvent.QueryChanged("main"))
+        advanceTimeBy(301)
+        val result = requireNotNull(browser.state.value.search)
+        assertEquals(other, result.matches.map { it.path })
+        assertNull(result.reachedLimit)
+    }
+
+    @Test
+    fun `the cap survives local deduplication but clears on a new query`() = runTest(main.testDispatcher) {
+        find = { Result.success(listOf("docs/file_1.txt") + List(49) { "src/File$it.kt" }) }
         val browser = browser()
         browser.onEvent(FileBrowserEvent.StartSearch)
         browser.onEvent(FileBrowserEvent.QueryChanged("file"))
         advanceTimeBy(301)
         val result = requireNotNull(browser.state.value.search)
         assertEquals(50, result.reachedLimit)
-        assertTrue(result.matches.isEmpty())
+        assertEquals(49, result.matches.size)
         assertFalse(result.noMatches)
 
         find = { Result.success(emptyList()) }

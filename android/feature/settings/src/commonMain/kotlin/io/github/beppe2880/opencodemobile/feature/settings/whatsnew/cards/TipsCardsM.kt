@@ -23,7 +23,7 @@ import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.FeatureCard
 internal val tipsCardsM: List<FeatureCard> = listOf(
     FeatureCard(
         id = "file-search",
-        version = "0.25.0",
+        version = "0.26.0",
         icon = Icons.Outlined.Search,
         title = Res.string.tips_m_files_title,
         body = Res.string.tips_m_files_body,
