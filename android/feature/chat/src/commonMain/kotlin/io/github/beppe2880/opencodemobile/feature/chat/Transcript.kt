@@ -114,7 +114,16 @@ internal fun Transcript(
     if (previousRows[0] !== state.items) {
         val before = previousRows[0]
         previousRows[0] = state.items
-        if (before != null) Snapshot.withoutReadObservation { if (restored && !stickToBottom) listState.keepReading(before, state.items) }
+        Snapshot.withoutReadObservation {
+            // Position the first layout itself. Waiting for the scroll effect can draw the
+            // oldest messages for a frame, especially when history replaces a short preview.
+            val newHead = before == null || (state.items.size > before.size && before.firstOrNull()?.key != state.items.firstOrNull()?.key)
+            if (newHead && state.items.isNotEmpty() && stickToBottom && state.search?.shownRow == null && !listState.isScrollInProgress) {
+                listState.requestScrollToItem(state.items.lastIndex, Int.MAX_VALUE)
+            } else if (before != null && restored && !stickToBottom) {
+                listState.keepReading(before, state.items)
+            }
+        }
     }
     // An open search keeps its match on screen: after a theme change recreates the screen it
     // scrolls there again instead of to the saved place.

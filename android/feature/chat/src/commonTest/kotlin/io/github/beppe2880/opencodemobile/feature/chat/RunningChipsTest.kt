@@ -3,6 +3,7 @@ package io.github.beppe2880.opencodemobile.feature.chat
 import io.github.beppe2880.opencodemobile.core.domain.AppSettings
 import io.github.beppe2880.opencodemobile.core.domain.RunningAgent
 import io.github.beppe2880.opencodemobile.core.domain.RunningCommand
+import io.github.beppe2880.opencodemobile.core.domain.RunningCountsMemory
 import io.github.beppe2880.opencodemobile.core.domain.RunningWork
 import io.github.beppe2880.opencodemobile.core.domain.Session
 import io.github.beppe2880.opencodemobile.core.domain.TokenUsage
@@ -25,6 +26,19 @@ class RunningChipsTest {
         agents = listOf(agent("a1", "Find the tests")),
         commands = listOf(command("late", 5_000, "watch"), command("early", 1_000)),
     )
+
+    @Test
+    fun recentCountsAreScopedExpireAndYieldToTheLiveResult() {
+        val memory = RunningCountsMemory()
+        memory.remember("server", "chat", work, 100)
+        assertNull(memory.get("other", "chat", 101))
+        assertNull(memory.get("server", "other", 101))
+        val opening = ChatState(initialCounts = memory.get("server", "chat", 101))
+        assertEquals(runningChips(work, true), opening.displayCounts.chips(true))
+        assertTrue(opening.copy(runningChips = false).showsRunningLine)
+        assertTrue(opening.copy(workLoading = false).displayCounts.isEmpty)
+        assertNull(memory.get("server", "chat", 31_000))
+    }
 
     @Test
     fun `one chip per running kind with its count and shells first`() {

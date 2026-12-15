@@ -156,7 +156,7 @@ import io.github.beppe2880.opencodemobile.core.ui.resources.Res as UiRes
 /** The chips, left aligned; the popover of the open list is anchored above them. */
 @Composable
 internal fun RunningChipsBar(state: ChatState, onEvent: (ChatEvent) -> Unit, modifier: Modifier = Modifier) {
-    val chips = runningChips(state.work, state.runningChips, state.unassignedCommands.size)
+    val chips = state.displayCounts.chips(state.runningChips)
     if (chips.isEmpty()) return
     val focus = LocalFocusManager.current
     var anchorWidth by remember { mutableIntStateOf(0) }

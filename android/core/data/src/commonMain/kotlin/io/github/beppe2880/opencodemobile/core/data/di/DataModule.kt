@@ -59,6 +59,7 @@ import io.github.beppe2880.opencodemobile.core.domain.PinnedSessionRepository
 import io.github.beppe2880.opencodemobile.core.domain.RecentModelRepository
 import io.github.beppe2880.opencodemobile.core.domain.RemoteAccessNoticeRepository
 import io.github.beppe2880.opencodemobile.core.domain.ServerRepository
+import io.github.beppe2880.opencodemobile.core.domain.SessionEventObserver
 import io.github.beppe2880.opencodemobile.core.domain.SessionRepository
 import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
 import io.github.beppe2880.opencodemobile.core.domain.ShareRepository
@@ -147,8 +148,11 @@ val dataModule = module {
             },
         )
     } binds arrayOf(ServerRepository::class, ServerRoutes::class)
-    single<EventRepository> { SseEventRepository(get(), get(), get(), get(), get(AppScope), lists = get(), routes = get()) }
-    single<SessionRepository> { RemoteSessionRepository(get(), get()) }
+    single<EventRepository> {
+        // The app's modules may bind an observer; the data layer works without one.
+        SseEventRepository(get(), get(), get(), get(), get(AppScope), lists = get(), routes = get(), observer = getOrNull() ?: SessionEventObserver.None)
+    }
+    single<SessionRepository> { RemoteSessionRepository(get(), get(), getOrNull() ?: SessionEventObserver.None) }
     single<WorktreeRepository> { RemoteWorktreeRepository(get(), get()) }
     single { OpenTranscript() }
     single<ChatRepository> { RemoteChatRepository(get(), get(), get(), open = get()) }

@@ -16,6 +16,7 @@ import io.github.beppe2880.opencodemobile.core.domain.Project
 import io.github.beppe2880.opencodemobile.core.domain.ProjectListOptions
 import io.github.beppe2880.opencodemobile.core.domain.RECENT_MODELS
 import io.github.beppe2880.opencodemobile.core.domain.RecentModelRepository
+import io.github.beppe2880.opencodemobile.core.domain.RunningCountsMemory
 import io.github.beppe2880.opencodemobile.core.domain.RunningWorkLoader
 import io.github.beppe2880.opencodemobile.core.domain.ServerEvent
 import io.github.beppe2880.opencodemobile.core.domain.ServerPaths
@@ -82,6 +83,7 @@ class SessionsViewModel(
     private val drafts: DraftRepository? = null,
     private val clock: () -> Long = { Clock.System.now().toEpochMilliseconds() },
     private val zone: TimeZone = TimeZone.currentSystemDefault(),
+    private val runningCounts: RunningCountsMemory = RunningCountsMemory(),
 ) : BaseViewModel<SessionsState, SessionsEvent, SessionsEffect>(SessionsState()) {
 
     private var loadJob: Job? = null
@@ -892,6 +894,13 @@ class SessionsViewModel(
                 }
             }
             if (scan.sweep) ticksSinceSweep = 0
+            val now = clock()
+            val unassigned = snapshot.unassigned.groupingBy { it.directory }.eachCount()
+            for (root in roots) {
+                if (root.id in snapshot.errors) continue
+                val work = snapshot.sessions[root.id] ?: continue
+                runningCounts.remember(server, root.id, work, now, unassigned[root.directory] ?: 0)
+            }
             updateState { state ->
                 val work = snapshot.sessions.mapValues { (id, work) -> if (id in snapshot.errors) state.work[id] ?: work else work }
                 state.copy(work = work.filterValues { !it.isEmpty })

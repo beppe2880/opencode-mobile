@@ -20,6 +20,7 @@ import io.github.beppe2880.opencodemobile.core.ui.theme.isDark
 import io.github.beppe2880.opencodemobile.core.ui.theme.isDarkTheme
 import io.github.beppe2880.opencodemobile.fake.DemoContainer
 import io.github.beppe2880.opencodemobile.fake.DemoHost
+import io.github.beppe2880.opencodemobile.feature.chat.RecentChats
 import io.github.beppe2880.opencodemobile.feature.settings.AppInfo
 import io.github.beppe2880.opencodemobile.feature.settings.update.UpdateTarget
 import io.github.beppe2880.opencodemobile.widget.WidgetSnapshots
@@ -27,6 +28,9 @@ import org.koin.core.Koin
 import org.koin.core.context.startKoin
 import org.koin.dsl.module
 import platform.Foundation.NSBundle
+import platform.Foundation.NSNotificationCenter
+import platform.Foundation.NSOperationQueue
+import platform.UIKit.UIApplicationDidReceiveMemoryWarningNotification
 import platform.UIKit.UIViewController
 
 private var koin: Koin? = null
@@ -47,6 +51,11 @@ fun MainViewController(reloadWidgets: () -> Unit): UIViewController {
         val started = startKoin { modules(dataModule, sharedModule(appInfo), iosUpdateModule) }.koin
         WidgetSnapshots(started.get(), started.get(), started.get(), started.get(), reloadWidgets).start(started.get(AppScope))
         demoData = DemoContainer(listOf(sharedModule(appInfo), iosUpdateModule))
+        // iOS warns before it ends an app for its memory: what is kept only to open recent chats faster goes first.
+        val recentChats = started.get<RecentChats>()
+        NSNotificationCenter.defaultCenter.addObserverForName(UIApplicationDidReceiveMemoryWarningNotification, null, NSOperationQueue.mainQueue) {
+            recentChats.onMemoryPressure(critical = true)
+        }
         started.also { koin = it }
     }
     // The screens move content above the keyboard themselves (imePadding); the default

@@ -1,5 +1,7 @@
 package io.github.beppe2880.opencodemobile.navigation
 
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.VisibilityThreshold
@@ -322,7 +324,12 @@ fun AppNavHost(
                 onSignInAgain = signInToActive,
             )
         }
-        composable<ChatDestination> { entry ->
+        // A session switch replaces the same surface. Cross-fading both copies briefly
+        // dims the entire chat and overlays the previous conversation on the new one.
+        composable<ChatDestination>(
+            enterTransition = { if (initialState.destination.hasRoute<ChatDestination>()) EnterTransition.None else null },
+            exitTransition = { if (targetState.destination.hasRoute<ChatDestination>()) ExitTransition.None else null },
+        ) { entry ->
             val args = entry.toRoute<ChatDestination>()
             val switchSession: (String) -> Unit = {
                 // Replaces this chat, so Back still returns to the session list.

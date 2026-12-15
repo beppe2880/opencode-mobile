@@ -53,6 +53,15 @@ internal abstract class MessageCacheDao {
     @Query("SELECT * FROM message WHERE serverId = :serverId AND sessionId = :sessionId ORDER BY seq")
     abstract suspend fun messages(serverId: String, sessionId: String): List<MessageEntity>
 
+    // Keep an oversized row as a boundary, not a hole that could show an older answer as the latest.
+    @Query(
+        "SELECT messageId AS id, CASE WHEN length(CAST(json AS BLOB)) <= 131072 THEN json ELSE '' END AS json " +
+            "FROM message WHERE serverId = :serverId AND sessionId = :sessionId " +
+            "AND EXISTS (SELECT 1 FROM session_sync WHERE serverId = :serverId AND sessionId = :sessionId AND updatedAt = :updatedAt) " +
+            "ORDER BY seq DESC LIMIT :limit",
+    )
+    abstract suspend fun newest(serverId: String, sessionId: String, updatedAt: Long, limit: Int): List<CachedEntry>
+
     @Query("SELECT * FROM session_sync WHERE serverId = :serverId AND sessionId = :sessionId")
     abstract suspend fun sync(serverId: String, sessionId: String): SessionSyncEntity?
 
@@ -234,6 +243,11 @@ internal class RoomMessageCache(
     private val revisions = CacheRevisions()
 
     override fun revision(serverId: String, sessionId: String): Long? = revisions.current(serverId, sessionId)
+
+    override suspend fun preview(serverId: String, sessionId: String, updatedAt: Long, limit: Int): List<CachedEntry> =
+        cacheOperation("Reading a chat preview", { emptyList() }) {
+            dao().newest(serverId, sessionId, updatedAt, limit).takeWhile { it.json.isNotEmpty() }.reversed()
+        }
 
     /**
      * An unreadable session (e.g. a row too big for the cursor window) is dropped and synced

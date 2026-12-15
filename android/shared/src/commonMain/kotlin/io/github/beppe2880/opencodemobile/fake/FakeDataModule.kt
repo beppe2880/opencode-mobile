@@ -60,6 +60,7 @@ import io.github.beppe2880.opencodemobile.core.domain.ServerInfo
 import io.github.beppe2880.opencodemobile.core.domain.ServerProfile
 import io.github.beppe2880.opencodemobile.core.domain.ServerRepository
 import io.github.beppe2880.opencodemobile.core.domain.Session
+import io.github.beppe2880.opencodemobile.core.domain.SessionEventObserver
 import io.github.beppe2880.opencodemobile.core.domain.SessionExportProgress
 import io.github.beppe2880.opencodemobile.core.domain.SessionOutcome
 import io.github.beppe2880.opencodemobile.core.domain.SessionRepository
@@ -128,7 +129,10 @@ val fakeDataModule = module {
             }
         }
     }
-    single { FakeEvents() }
+    single {
+        val servers = get<ServerRepository>()
+        FakeEvents(getOrNull() ?: SessionEventObserver.None) { servers.activeServer.value?.id.orEmpty() }
+    }
     single<EventRepository> { get<FakeEvents>() }
     single<SessionRepository> { FakeSessions(get(), get()) }
     single<WorktreeRepository> {
@@ -372,11 +376,18 @@ internal class FakeServers : ServerRepository {
     override fun parseConnectTarget(raw: String): ConnectTarget? = ConnectLinkParser.parse(raw)
 }
 
-internal class FakeEvents : EventRepository {
+internal class FakeEvents(
+    private val observer: SessionEventObserver = SessionEventObserver.None,
+    private val serverId: () -> String = { "" },
+) : EventRepository {
     override val connection: StateFlow<ConnectionState> = MutableStateFlow(ConnectionState.Connected)
     private val flow = MutableSharedFlow<ServerEvent>(extraBufferCapacity = 256)
     override val events: Flow<ServerEvent> = flow.onSubscription { emit(ServerEvent.Connected) }
-    suspend fun emit(event: ServerEvent) = flow.emit(event)
+    suspend fun emit(event: ServerEvent) {
+        // As the real stream does, whoever collects it.
+        if (event is ServerEvent.SessionScoped) observer.onSessionEvent(serverId(), event)
+        flow.emit(event)
+    }
 }
 
 internal class FakeSessions(private val store: FakeStore, private val events: FakeEvents) : SessionRepository {

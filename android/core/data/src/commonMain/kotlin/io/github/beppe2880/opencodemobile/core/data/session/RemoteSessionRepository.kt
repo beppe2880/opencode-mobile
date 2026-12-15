@@ -20,6 +20,7 @@ import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
 import io.github.beppe2880.opencodemobile.core.domain.Project
 import io.github.beppe2880.opencodemobile.core.domain.ServerInfo
 import io.github.beppe2880.opencodemobile.core.domain.Session
+import io.github.beppe2880.opencodemobile.core.domain.SessionEventObserver
 import io.github.beppe2880.opencodemobile.core.domain.SessionExportProgress
 import io.github.beppe2880.opencodemobile.core.domain.SessionExportStage
 import io.github.beppe2880.opencodemobile.core.domain.SessionRepository
@@ -41,6 +42,7 @@ import kotlin.time.TimeSource
 internal class RemoteSessionRepository(
     private val clients: OpenCodeClients,
     private val lists: ListCache = ListCache.None,
+    private val observer: SessionEventObserver = SessionEventObserver.None,
 ) : SessionRepository {
 
     /** Archiving, with the archived list, exists since OpenCode 2.1.0. */
@@ -88,6 +90,7 @@ internal class RemoteSessionRepository(
             )
         }.data.map { it.toDomain() }
         remember(profile.id, sessions)
+        observer.onSessionsRead(profile.id, sessions)
         if (query == null && archived != true) {
             lists.write(profile.id, ListCache.sessionsKey(directory), SessionListCodec.encodeSessions(sessions))
         }
@@ -133,6 +136,7 @@ internal class RemoteSessionRepository(
         )
         val result = sessions.take(limit)
         remember(profile.id, result)
+        observer.onSessionsRead(profile.id, result)
         if (query == null && archived != true) {
             lists.write(profile.id, ListCache.sessionsKey(directory), SessionListCodec.encodeSessions(result))
         }

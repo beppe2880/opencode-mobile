@@ -16,6 +16,7 @@ kotlin {
         compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11) }
         androidResources { enable = true }
         withHostTest {}
+        withDeviceTest { instrumentationRunner = "androidx.test.runner.AndroidJUnitRunner" }
     }
     listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->
         target.binaries.framework {
@@ -60,6 +61,13 @@ kotlin {
         androidMain.dependencies {
             // Keeps the AndroidX patch releases newer than the one JetBrains' navigation maps to.
             implementation(libs.androidx.navigation.compose)
+        }
+        getByName("androidDeviceTest").dependencies {
+            implementation(libs.junit)
+            implementation(libs.androidx.test.runner)
+            implementation(libs.androidx.activity.compose)
+            implementation(libs.koin.android)
+            implementation(libs.okhttp.mockwebserver)
         }
     }
 }

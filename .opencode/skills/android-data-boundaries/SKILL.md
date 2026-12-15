@@ -34,6 +34,17 @@ transport-specific decision.
 - Transcripts are mirrored in a Room cache (`core/data/cache`), keyed by saved server and
   session, storing the server wire JSON (`MessageCodec`) so mapping changes apply to cached
   history. The chat shows `ChatRepository.cachedMessages` first, then `messages` syncs.
+- A chat that closes leaves a preview, not its transcript: `RecentChats` (`feature:chat`, one per
+  app) remembers the 10 chats opened last, by server and session, each with the rows of its
+  newest 8 messages (at most 128 KiB each and 1 MiB together, never image or file content). A
+  chat opening again shows them at once when nothing is known to have changed (the session's
+  `time.updated`, no staged revert, the same row settings, the reading place among them), while
+  the stored transcript is read and the server is asked. Never page or sync from a preview. It
+  survives a reconnect but waits for a fresh list to confirm the same version and no undo.
+  On cold open, read a bounded tail directly from Room at the matching `time.updated` before
+  the full read. No separate disk copy. Transcript events, server removal and memory
+  pressure invalidate previews; a chat that is running, has prompts
+  waiting or an undo staged leaves none.
 - Session and project lists are also cached per saved server in Room (`ListCache`, domain
   JSON via `SessionListCodec`): shown first on start and server switch, refreshed after each
   load, cleared with drafts and transcripts when the server is removed.

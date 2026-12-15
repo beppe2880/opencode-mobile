@@ -40,6 +40,22 @@ class RoomMessageCacheTest {
     private suspend fun cursor(server: String = "s1", session: String = "ses_1") = cache.read(server, session).olderCursor
 
     @Test
+    fun `a fresh cache instance reads only the matching tail without touching history`() = runBlocking {
+        val all = entries("a", "b", "c", "d")
+        cache.write("s1", "chat", null, all, "older", max = 10, updatedAt = 42.0)
+        val reopened = RoomMessageCache({ db.messages() }, keepSessions = 2, clock = { ++now })
+        assertEquals(all.takeLast(2), reopened.preview("s1", "chat", 42, 2))
+        assertTrue(reopened.preview("s1", "chat", 43, 2).isEmpty())
+        assertTrue(reopened.preview("s2", "chat", 42, 2).isEmpty())
+        assertEquals(all, reopened.read("s1", "chat").entries)
+        assertEquals("older", cursor(session = "chat"))
+        cache.write("s1", "chat", "d", listOf(CachedEntry("e", "x".repeat(140_000))), null, max = 10, updatedAt = 43.0)
+        assertTrue(reopened.preview("s1", "chat", 43, 8).isEmpty())
+        cache.clearServer("s1")
+        assertTrue(reopened.preview("s1", "chat", 42, 8).isEmpty())
+    }
+
+    @Test
     fun `replaceTail stores, keeps up to the anchor and replaces the rest`() = runBlocking {
         cache.write("s1", "ses_1", null, entries("a", "b", "c"), "c1", max = 10)
         assertEquals(listOf("a", "b", "c"), ids())

@@ -86,6 +86,25 @@ internal class RemoteChatRepository(
      */
     private val beyondCache = ConcurrentMap<Pair<String, String>, Beyond>()
 
+    override suspend fun cachedPreview(serverId: String, sessionId: String, updatedAt: Long, limit: Int): List<Message> = resultOf {
+        if (limit <= 0 || serverId != clients.activeProfile().id) return@resultOf emptyList<Message>()
+        if (open.get(serverId, sessionId, cache.revision(serverId, sessionId)) != null) return@resultOf emptyList()
+        withContext(Dispatchers.Default) {
+            val entries = cache.preview(serverId, sessionId, updatedAt, limit)
+            if (entries.sumOf { it.json.length.toLong() } > 128 * 1024) return@withContext emptyList()
+            val tail = entries.decodeOrNull() ?: return@withContext emptyList()
+            if (tail.any { !it.settled }) return@withContext emptyList()
+            // A partial turn would give a misleading footer. Start at a turn boundary.
+            val start = tail.indexOfFirst { it.idle }
+            val complete = when {
+                tail.firstOrNull()?.message is Message.User -> tail
+                start >= 0 -> tail.drop(start + 1)
+                else -> tail.dropWhile { it.message !is Message.User }
+            }
+            complete.toTranscript()
+        }
+    }.getOrDefault(emptyList())
+
     override suspend fun cachedMessages(sessionId: String): List<Message> = try {
         withContext(Dispatchers.Default) {
             val serverId = clients.activeProfile().id

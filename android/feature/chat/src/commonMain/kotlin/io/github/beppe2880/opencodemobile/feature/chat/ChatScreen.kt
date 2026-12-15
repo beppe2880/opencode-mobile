@@ -72,6 +72,7 @@ import androidx.compose.ui.unit.dp
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderStyle
 import io.github.beppe2880.opencodemobile.core.domain.ChatSwipe
 import io.github.beppe2880.opencodemobile.core.domain.ConnectionState
+import io.github.beppe2880.opencodemobile.core.domain.RunningCounts
 import io.github.beppe2880.opencodemobile.core.domain.RunningWork
 import io.github.beppe2880.opencodemobile.core.domain.SettingsPart
 import io.github.beppe2880.opencodemobile.core.ui.components.LocalEditMode
@@ -195,7 +196,7 @@ internal fun ChatScreen(
                     )
                 }
                 if (state.showsRunningLine) {
-                    RunningLine(state.work, state.headerStyle, state.unassignedCommands.size) {
+                    RunningLine(state.displayCounts, state.headerStyle) {
                         focus.clearFocus()
                         onEvent(ChatEvent.RunningSheet(true))
                     }
@@ -524,12 +525,17 @@ private const val SEPARATOR = " · "
  * The running summary under the header is the entry point when the composer chips are off.
  */
 @Composable
-internal fun RunningLine(work: RunningWork, style: ChatHeaderStyle, unassignedCount: Int = 0, onClick: () -> Unit) {
+internal fun RunningLine(work: RunningWork, style: ChatHeaderStyle, onClick: () -> Unit) =
+    RunningLine(RunningCounts(work.commands.size, work.agents.size), style, onClick)
+
+@Composable
+private fun RunningLine(work: RunningCounts, style: ChatHeaderStyle, onClick: () -> Unit) {
     val c = OcTheme.colors
     val textStyle = MaterialTheme.typography.bodySmall
     val iconSize = with(LocalDensity.current) { textStyle.fontSize.toDp() }
+    val unassignedCount = work.unassigned
     val unassigned = if (unassignedCount > 0) pluralStringResource(Res.plurals.chat_running_unassigned_count, unassignedCount, unassignedCount) else ""
-    val summary = listOf(runningSummary(work), unassigned).filter { it.isNotEmpty() }.joinToString(" · ")
+    val summary = listOf(runningSummary(work.agents, work.commands), unassigned).filter { it.isNotEmpty() }.joinToString(" · ")
     Column(Modifier.editable(SettingsPart.RunningLine, LocalEditMode.current)) {
         Row(
             modifier = Modifier
@@ -546,8 +552,8 @@ internal fun RunningLine(work: RunningWork, style: ChatHeaderStyle, unassignedCo
             if (style == ChatHeaderStyle.Icons) {
                 // Unassigned commands have no session link; counted like the others, read from the description.
                 val counts = listOf(
-                    Icons.Outlined.SmartToy to work.agents.size,
-                    Icons.Outlined.Terminal to work.commands.size,
+                    Icons.Outlined.SmartToy to work.agents,
+                    Icons.Outlined.Terminal to work.commands,
                     Icons.Outlined.LinkOff to unassignedCount,
                 )
                 for ((icon, count) in counts) {

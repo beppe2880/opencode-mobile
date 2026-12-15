@@ -42,6 +42,8 @@ import io.github.beppe2880.opencodemobile.core.domain.PromptDelivery
 import io.github.beppe2880.opencodemobile.core.domain.QueuedPrompt
 import io.github.beppe2880.opencodemobile.core.domain.RecentModelRepository
 import io.github.beppe2880.opencodemobile.core.domain.RunningCommand
+import io.github.beppe2880.opencodemobile.core.domain.RunningCountsMemory
+import io.github.beppe2880.opencodemobile.core.domain.RunningWork
 import io.github.beppe2880.opencodemobile.core.domain.RunningWorkLoader
 import io.github.beppe2880.opencodemobile.core.domain.SelectionApply
 import io.github.beppe2880.opencodemobile.core.domain.ServerEvent
@@ -103,6 +105,8 @@ class ChatViewModelTest {
     private val drafts = FakeDrafts()
     private val shares = FakeShares()
     private val scroll = ScrollMemory()
+    private val recentChats = RecentChats()
+    private val runningCounts = RunningCountsMemory()
     private val mcps = FakeMcps()
     private val recents = FakeRecents()
     private val vcs = FakeVcs()
@@ -1298,10 +1302,398 @@ class ChatViewModelTest {
         assertEquals(Triple("s1", null, null), chat.messageSyncs.last())
     }
 
-    private fun vm(sessions: FakeSessions = FakeSessions(model)): ChatViewModel =
-        ChatViewModel("s1", sessions, chat, catalog, events, settings, drafts, ImageMemory(), scroll, mcps, recents, vcs, shares, pins, mutes = mutes, clock = {
-            42
-        }, btwMemory = btwMemory, unreadStore = unread, exportDispatcher = main.testDispatcher, searchDispatcher = main.testDispatcher)
+    @Test
+    fun `running counts show before the first read without exposing old commands`() = runTest(main.testDispatcher) {
+        val work = RunningWork(commands = listOf(RunningCommand("shell", "watch", "/repo", 1, "s1")))
+        runningCounts.remember("server", "s1", work, 40)
+        val vm = vm(serverId = "server")
+        val initial = vm.state.value
+        assertEquals(listOf(RunningChip(RunningGroup.Commands, 1)), initial.displayCounts.chips(true))
+        assertTrue(initial.work.isEmpty)
+        assertNull(initial.runningEntry(RunningGroup.Commands, "shell"))
+        vm.onEvent(ChatEvent.Visible(true))
+        runCurrent()
+        assertTrue(vm.state.value.displayCounts.isEmpty)
+        assertNull(runningCounts.get("server", "s1", 43))
+        leave(vm)
+    }
+
+    private fun vm(sessions: FakeSessions = FakeSessions(model), sessionId: String = "s1", serverId: String = ""): ChatViewModel =
+        ChatViewModel(
+            sessionId, sessions, chat, catalog, events, settings, drafts, ImageMemory(), scroll, mcps, recents, vcs, shares, pins,
+            mutes = mutes,
+            clock = { 42 },
+            btwMemory = btwMemory,
+            serverId = serverId,
+            recentChats = recentChats,
+            runningCounts = runningCounts,
+            unreadStore = unread,
+            exportDispatcher = main.testDispatcher,
+            searchDispatcher = main.testDispatcher,
+        )
+
+    /** The chat leaves the screen for good, as when navigation disposes it. */
+    private fun leave(vm: ChatViewModel) = ViewModelStore().apply { put("chat", vm) }.clear()
+
+    @Test
+    fun `a cold chat shows the disk tail before the full stored transcript and sync`() = runTest(main.testDispatcher) {
+        val transcript = longChat()
+        chat.diskPreview = transcript.takeLast(6)
+        chat.cachedGate = CompletableDeferred()
+        val first = vm(FakeSessions(model))
+        runCurrent()
+        val preview = first.state.value.items
+        assertTrue(preview.isNotEmpty())
+        assertFalse(first.state.value.synced)
+        assertTrue(chat.messageSyncs.isEmpty())
+        chat.cachedGate!!.complete(Unit)
+        advanceUntilIdle()
+        assertTrue(first.state.value.items.size > preview.size)
+        // The catalog can replace model IDs with display names in the footer.
+        val finalRows = first.state.value.items.takeLast(preview.size)
+        assertEquals(preview.map { it.key }, finalRows.map { it.key })
+        assertEquals(preview.filterNot { it is ChatItem.Footer }, finalRows.filterNot { it is ChatItem.Footer })
+        assertEquals(1, chat.messageSyncs.size)
+        leave(first)
+    }
+
+    /** A stored conversation of four closed turns: more than a preview holds. */
+    private fun longChat(): List<Message> = TranscriptFixture.closedTurns(4).also {
+        chat.transcript = it
+        chat.cached = it
+    }
+
+    /** Opens the chat, waits until it is whole and synced, leaves it; the rows it showed. */
+    private fun TestScope.visit(sessions: FakeSessions = FakeSessions(model), sessionId: String = "s1", serverId: String = ""): List<ChatItem> {
+        val vm = vm(sessions, sessionId, serverId)
+        advanceUntilIdle()
+        return vm.state.value.items.also { leave(vm) }
+    }
+
+    @Test
+    fun `a chat opened again shows the rows it ended with while its stored transcript is read`() = runTest(main.testDispatcher) {
+        val transcript = longChat()
+        val rows = visit()
+        chat.cachedGate = CompletableDeferred()
+        val sessions = FakeSessions(model)
+
+        val again = vm(sessions)
+
+        // Before anything was read or asked.
+        val shown = again.state.value.items
+        assertTrue(shown.isNotEmpty() && shown.size < rows.size)
+        assertEquals(rows.takeLast(shown.size), shown)
+        val from = ArrayList<String>().also { ids -> shown.forEach { it.messageIds(ids) } }.toSet()
+        assertTrue(from.size <= RecentChats.PREVIEW_MESSAGES)
+        assertTrue(transcript.map { it.id }.containsAll(from))
+        assertFalse(again.state.value.loading)
+        assertFalse(again.state.value.synced)
+
+        again.onEvent(ChatEvent.DraftChanged("typed meanwhile"))
+        runCurrent()
+        // The server is asked while the stored transcript is still being read.
+        assertEquals(1, sessions.getCalls)
+        assertEquals(shown, again.state.value.items)
+        // The chat on screen holds no preview: it leaves a new one.
+        assertEquals(0, recentChats.stats().previews)
+
+        chat.cachedGate!!.complete(Unit)
+        advanceUntilIdle()
+        assertEquals(rows, again.state.value.items)
+        assertTrue(again.state.value.synced)
+        assertEquals("typed meanwhile", again.state.value.draft)
+        // One sync a visit: showing the last rows first asks the server nothing more.
+        assertEquals(2, chat.messageSyncs.size)
+    }
+
+    @Test
+    fun `an eleventh chat forgets the one opened longest ago`() = runTest(main.testDispatcher) {
+        longChat()
+        val ids = (1..RecentChats.MAX_CHATS + 1).map { "c$it" }
+        val sessions = FakeSessions(model, titles = ids.associateWith { "Chat $it" })
+        ids.forEach { visit(sessions, it) }
+        assertEquals(RecentChats.MAX_CHATS, recentChats.stats().chats)
+        assertEquals(RecentChats.MAX_CHATS, recentChats.stats().previews)
+        assertTrue(recentChats.stats().messages <= RecentChats.MAX_CHATS * RecentChats.PREVIEW_MESSAGES)
+
+        val second = vm(sessions, "c2")
+        assertTrue(second.state.value.items.isNotEmpty())
+        leave(second)
+        // The first one was dropped when the eleventh opened: it opens from its stored transcript.
+        val first = vm(sessions, "c1")
+        assertTrue(first.state.value.items.isEmpty())
+        assertTrue(first.state.value.loading)
+        advanceUntilIdle()
+        assertTrue(first.state.value.items.isNotEmpty())
+        assertEquals(RecentChats.MAX_CHATS, recentChats.stats().chats)
+    }
+
+    @Test
+    fun `a session known to have changed does not show the rows of its last visit`() = runTest(main.testDispatcher) {
+        longChat()
+        visit()
+        val sessions = FakeSessions(model)
+        sessions.sessionInfo = sessions.sessionInfo.copy(updatedAt = 9)
+
+        val again = vm(sessions)
+
+        assertTrue(again.state.value.items.isEmpty())
+        assertTrue(again.state.value.loading)
+    }
+
+    @Test
+    fun `prompts known to be undone elsewhere do not show from the last visit`() = runTest(main.testDispatcher) {
+        val transcript = longChat()
+        visit()
+        val sessions = FakeSessions(model)
+        sessions.sessionInfo = sessions.sessionInfo.copy(revertMessageId = transcript.last { it is Message.User }.id)
+
+        assertTrue(vm(sessions).state.value.items.isEmpty())
+    }
+
+    @Test
+    fun `prompts undone elsewhere leave as soon as the server says so and do not come back`() = runTest(main.testDispatcher) {
+        val transcript = longChat()
+        val rows = visit()
+        val undone = transcript.last { it is Message.User }.id
+        val kept = rows.takeWhile { it.key != undone }
+        chat.cachedGate = CompletableDeferred()
+        chat.gate = CompletableDeferred()
+        val sessions = FakeSessions(model)
+        val again = vm(sessions)
+        val shown = again.state.value.items
+        assertTrue(shown.any { it.key == undone })
+
+        // The session list did not know: the server's answer does. What came before the prompt stays.
+        sessions.sessionInfo = sessions.sessionInfo.copy(revertMessageId = undone)
+        runCurrent()
+        assertEquals(shown.takeWhile { it.key != undone }, again.state.value.items)
+        assertTrue(again.state.value.items.isNotEmpty())
+        assertFalse(again.state.value.loading)
+
+        // The stored transcript still has the undone turn: it shows without it, before the server's transcript is in.
+        chat.cachedGate!!.complete(Unit)
+        runCurrent()
+        assertFalse(again.state.value.synced)
+        assertEquals(kept, again.state.value.items)
+        assertTrue(again.state.value.canRedo)
+
+        chat.gate!!.complete(Unit)
+        advanceUntilIdle()
+        assertEquals(kept, again.state.value.items)
+        // With an undo staged it leaves nothing for the next visit.
+        leave(again)
+        assertEquals(0, recentChats.stats().previews)
+    }
+
+    @Test
+    fun `a session the server reports changed keeps its last rows on screen but not for another visit`() = runTest(main.testDispatcher) {
+        longChat()
+        visit()
+        chat.cachedGate = CompletableDeferred()
+        val sessions = FakeSessions(model)
+        val again = vm(sessions)
+        val shown = again.state.value.items
+
+        sessions.sessionInfo = sessions.sessionInfo.copy(updatedAt = 9)
+        runCurrent()
+
+        // No blank chat in between: the rows stay until the transcript replaces them.
+        assertEquals(shown, again.state.value.items)
+        assertFalse(again.state.value.loading)
+        // Closed before that, they are not put back.
+        leave(again)
+        assertEquals(RecentChats.Stats(chats = 1, previews = 0, weight = 0, messages = 0, rows = 0), recentChats.stats())
+    }
+
+    @Test
+    fun `a prompt sent while only the last rows show appears below them`() = runTest(main.testDispatcher) {
+        longChat()
+        val rows = visit()
+        chat.cachedGate = CompletableDeferred()
+        chat.promptGate = CompletableDeferred()
+        val again = vm()
+        val shown = again.state.value.items
+
+        again.onEvent(ChatEvent.DraftChanged("one more"))
+        again.onEvent(ChatEvent.Send)
+        runCurrent()
+
+        val withPrompt = again.state.value.items
+        assertEquals(shown, withPrompt.dropLast(1))
+        assertEquals("one more", (withPrompt.last() as ChatItem.User).text)
+        assertTrue((withPrompt.last() as ChatItem.User).pending)
+
+        // The stored transcript takes the place of the last rows; the prompt stays after it.
+        chat.cachedGate!!.complete(Unit)
+        runCurrent()
+        assertEquals(rows, again.state.value.items.dropLast(1))
+        assertEquals(withPrompt.last(), again.state.value.items.last())
+        // Left now, the rows of the visit before are not its end anymore.
+        leave(again)
+        assertEquals(0, recentChats.stats().previews)
+    }
+
+    @Test
+    fun `a chat left with a prompt sent over its last rows does not keep them`() = runTest(main.testDispatcher) {
+        longChat()
+        visit()
+        chat.cachedGate = CompletableDeferred()
+        chat.promptGate = CompletableDeferred()
+        val again = vm()
+        again.onEvent(ChatEvent.DraftChanged("one more"))
+        again.onEvent(ChatEvent.Send)
+        runCurrent()
+
+        leave(again)
+
+        assertEquals(0, recentChats.stats().previews)
+    }
+
+    @Test
+    fun `a chat that is not settled leaves nothing for its next visit`() = runTest(main.testDispatcher) {
+        longChat()
+        // Running.
+        val running = FakeSessions(model).apply { activeIds = setOf("s1") }
+        visit(running)
+        assertEquals(0, recentChats.stats().previews)
+
+        // An undo staged.
+        val undo = vm()
+        advanceUntilIdle()
+        events.flow.emit(ServerEvent.RevertChanged("s1", TranscriptFixture.id(4, 0)))
+        runCurrent()
+        leave(undo)
+        assertEquals(0, recentChats.stats().previews)
+
+        // A turn that ended, left before the server confirmed the transcript.
+        val ended = vm()
+        advanceUntilIdle()
+        events.flow.emit(ServerEvent.ExecutionEnded("s1", SessionOutcome.Succeeded, at = 84))
+        runCurrent()
+        leave(ended)
+        assertEquals(0, recentChats.stats().previews)
+
+        // A prompt still on its way.
+        val sending = vm()
+        advanceUntilIdle()
+        chat.promptGate = CompletableDeferred()
+        sending.onEvent(ChatEvent.DraftChanged("one more"))
+        sending.onEvent(ChatEvent.Send)
+        runCurrent()
+        leave(sending)
+        assertEquals(0, recentChats.stats().previews)
+
+        // Settled again, it leaves its newest rows.
+        chat.promptGate = null
+        visit()
+        assertEquals(1, recentChats.stats().previews)
+    }
+
+    @Test
+    fun `the same session on another server is another chat`() = runTest(main.testDispatcher) {
+        longChat()
+        val first = vm(serverId = "a")
+        advanceUntilIdle()
+        val anchor = ScrollMemory.Anchor(first.state.value.items.last().key, 12)
+        first.onEvent(ChatEvent.ScrollMoved(anchor))
+        leave(first)
+
+        val other = vm(serverId = "b")
+        assertTrue(other.state.value.items.isEmpty())
+        assertNull(other.state.value.savedScroll)
+        leave(other)
+
+        val again = vm(serverId = "a")
+        assertTrue(again.state.value.items.isNotEmpty())
+        assertEquals(anchor, again.state.value.savedScroll)
+    }
+
+    @Test
+    fun `the rows of the last visit show only when the place being read is among them`() = runTest(main.testDispatcher) {
+        longChat()
+        val first = vm()
+        advanceUntilIdle()
+        val rows = first.state.value.items
+        // Reading far back: the stored transcript has that row, the preview does not.
+        first.onEvent(ChatEvent.ScrollMoved(ScrollMemory.Anchor(rows.first().key, 0)))
+        leave(first)
+
+        val far = vm()
+        assertTrue(far.state.value.items.isEmpty())
+        advanceUntilIdle()
+        assertEquals(rows, far.state.value.items)
+        // Reading near the end.
+        far.onEvent(ChatEvent.ScrollMoved(ScrollMemory.Anchor(rows[rows.size - 2].key, 40)))
+        leave(far)
+
+        val near = vm()
+        assertTrue(near.state.value.items.any { it.key == rows[rows.size - 2].key })
+        assertEquals(ScrollMemory.Anchor(rows[rows.size - 2].key, 40), near.state.value.savedScroll)
+    }
+
+    @Test
+    fun `rows built with other settings do not show`() = runTest(main.testDispatcher) {
+        longChat()
+        visit()
+        settings.update { it.copy(showReasoning = !it.showReasoning) }
+
+        assertTrue(vm().state.value.items.isEmpty())
+    }
+
+    @Test
+    fun `without a transcript the rows of the last visit give way to the error`() = runTest(main.testDispatcher) {
+        longChat()
+        visit()
+        // The stored transcript was evicted and the server cannot be reached.
+        chat.cached = emptyList()
+        chat.messagesResult = Result.failure(OpenCodeError.Unreachable("offline"))
+
+        val again = vm()
+        assertTrue(again.state.value.items.isNotEmpty())
+        advanceUntilIdle()
+
+        assertTrue(again.state.value.items.isEmpty())
+        assertNotNull(again.state.value.error)
+        // Left like this, it has nothing to show next time.
+        leave(again)
+        assertEquals(0, recentChats.stats().previews)
+    }
+
+    @Test
+    fun `a chat left before its transcript was read keeps what it showed`() = runTest(main.testDispatcher) {
+        longChat()
+        visit()
+        chat.cachedGate = CompletableDeferred()
+        val again = vm()
+        val shown = again.state.value.items
+        runCurrent()
+
+        leave(again)
+
+        assertEquals(1, recentChats.stats().previews)
+        assertEquals(shown, vm().state.value.items)
+    }
+
+    @Test
+    fun `a step that starts while the stored transcript is read shows after it`() = runTest(main.testDispatcher) {
+        chat.cached = listOf(Message.User("u0", 0, "from cache"))
+        chat.cachedGate = CompletableDeferred()
+        chat.gate = CompletableDeferred()
+        val vm = vm()
+        runCurrent()
+
+        events.flow.emit(ServerEvent.StepStarted("s1", "a1", "build", model, 5))
+        events.flow.emit(ServerEvent.TextStarted("s1", "a1", 0))
+        events.flow.emit(ServerEvent.TextDelta("s1", "a1", 0, "live"))
+        runCurrent()
+        chat.cachedGate!!.complete(Unit)
+        runCurrent()
+
+        // The server has not answered yet: the stored prompt and the live answer are both there.
+        assertFalse(vm.state.value.synced)
+        assertEquals(listOf("u0", "a1/text-0"), vm.state.value.items.map { it.key })
+    }
 
     @Test
     fun `mute toggles are shared with the session list`() = runTest(main.testDispatcher) {
@@ -4746,7 +5138,9 @@ internal class FakeSessions(
     var loaded: CompletableDeferred<Unit>? = null
     var failing: Set<String> = emptySet()
     val gets = mutableListOf<String>()
+    var getCalls = 0
     override suspend fun get(sessionId: String): Result<Session> {
+        getCalls++
         loaded?.await()
         if (sessionId != "s1") gets += sessionId
         if (sessionId in failing) return Result.failure(OpenCodeError.Unreachable("offline"))
@@ -4878,7 +5272,14 @@ private class FakeChat(var transcript: List<Message>) : ChatRepository {
     /** Pages returned by [olderMessages], newest page first. */
     val olderPages = ArrayDeque<List<Message>>()
 
-    override suspend fun cachedMessages(sessionId: String) = cached
+    /** When set, reading the stored transcript waits for it. */
+    var cachedGate: CompletableDeferred<Unit>? = null
+    var diskPreview = emptyList<Message>()
+    override suspend fun cachedPreview(serverId: String, sessionId: String, updatedAt: Long, limit: Int) = diskPreview.takeLast(limit)
+    override suspend fun cachedMessages(sessionId: String): List<Message> {
+        cachedGate?.await()
+        return cached
+    }
 
     /** When set, returned by [olderMessages] instead of the next page. */
     var olderResult: Result<List<Message>?>? = null
