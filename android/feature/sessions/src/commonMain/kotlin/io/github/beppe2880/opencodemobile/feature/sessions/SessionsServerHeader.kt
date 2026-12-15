@@ -4,12 +4,15 @@ import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.KeyboardArrowDown
+import androidx.compose.material.icons.outlined.KeyboardArrowUp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -37,6 +40,7 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.dp
@@ -103,11 +107,12 @@ private fun swipeDirection(distance: Float): ServerSwitchDirection =
 internal fun SessionsServerHeader(
     state: SessionsState,
     demo: Boolean,
-    onOpenServers: (() -> Unit)?,
+    pickerOpen: Boolean,
+    onOpenPicker: (() -> Unit)?,
     onSwitch: (SessionsEvent.SwitchServer) -> Unit,
 ) {
     val title = ServerHeaderTitle(state.serverName, state.connection, state.serverRoute)
-    if (onOpenServers == null) {
+    if (onOpenPicker == null) {
         ServerTitle(title, demo, pickerAvailable = false)
         return
     }
@@ -231,9 +236,9 @@ internal fun SessionsServerHeader(
                 enabled = !settling,
                 role = Role.Button,
                 onClickLabel = pickerLabel,
-                onClick = onOpenServers,
+                onClick = onOpenPicker,
                 onLongClickLabel = pickerLabel,
-                onLongClick = onOpenServers,
+                onLongClick = onOpenPicker,
             )
             .testTag("sessions_servers_button"),
         contentAlignment = Alignment.CenterStart,
@@ -247,6 +252,7 @@ internal fun SessionsServerHeader(
                         rolling?.title ?: title,
                         demo,
                         pickerAvailable = true,
+                        pickerOpen = pickerOpen,
                         counter = serverPosition(rolling?.id ?: state.serverId)?.let { "$it/$total" },
                     )
                 }
@@ -289,46 +295,76 @@ internal fun SessionsServerHeader(
 }
 
 @Composable
-private fun ServerTitle(title: ServerHeaderTitle, demo: Boolean, pickerAvailable: Boolean, counter: String? = null) {
+private fun ServerTitle(title: ServerHeaderTitle, demo: Boolean, pickerAvailable: Boolean, pickerOpen: Boolean = false, counter: String? = null) {
     val c = OcTheme.colors
-    val (label, color) = when (title.connection) {
-        ConnectionState.Connected -> Res.string.sessions_connection_connected to c.success.fg
-        ConnectionState.Connecting -> Res.string.sessions_connection_connecting to c.warning.fg
-        ConnectionState.Reconnecting -> Res.string.sessions_connection_reconnecting to c.warning.fg
-        ConnectionState.Disconnected -> Res.string.sessions_connection_disconnected to c.danger.fg
-        ConnectionState.Unauthorized -> Res.string.sessions_connection_unauthorized to c.danger.fg
-        null -> null to c.iconMuted
-    }
+    val label = title.connection?.label
     OcTopBarTitle(
         title = when {
             demo -> stringResource(Res.string.sessions_demo_server)
             title.name.isEmpty() -> stringResource(Res.string.sessions_title_fallback)
             else -> title.name
         },
-        subtitle = when {
-            demo -> stringResource(Res.string.sessions_demo_status)
-            label == null -> null
-            title.route == null -> stringResource(label)
-            else -> stringResource(
-                Res.string.sessions_status_with_route,
-                stringResource(label),
-                stringResource(if (title.route == ServerRoute.Remote) Res.string.sessions_route_remote else Res.string.sessions_route_local),
-            )
+        subtitleContent = {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm)) {
+                if (!demo && title.connection != null) {
+                    OcStatusDot(title.connection.indicatorColor(), Modifier.testTag("sessions_connection_indicator"))
+                }
+                val status = when {
+                    demo -> stringResource(Res.string.sessions_demo_status)
+                    label == null -> null
+                    title.route == null -> stringResource(label)
+                    else -> stringResource(
+                        Res.string.sessions_status_with_route,
+                        stringResource(label),
+                        stringResource(if (title.route == ServerRoute.Remote) Res.string.sessions_route_remote else Res.string.sessions_route_local),
+                    )
+                }
+                if (status != null) {
+                    Text(
+                        text = status,
+                        modifier = Modifier.weight(1f, fill = false),
+                        color = c.textMuted,
+                        style = MaterialTheme.typography.bodySmall,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                if (counter != null) {
+                    Text(
+                        text = counter,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = c.textMuted,
+                        maxLines = 1,
+                        modifier = Modifier.testTag("sessions_server_position").clearAndSetSemantics {},
+                    )
+                }
+            }
         },
         titleAccessory = {
-            if (!demo && label != null) OcStatusDot(color, Modifier.testTag("sessions_connection_indicator"))
-            if (counter != null) {
-                Text(
-                    text = counter,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = c.textMuted,
-                    maxLines = 1,
-                    modifier = Modifier.testTag("sessions_server_position").clearAndSetSemantics {},
-                )
-            }
             if (pickerAvailable) {
-                Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, Modifier.size(16.dp), tint = c.iconMuted)
+                Icon(
+                    if (pickerOpen) Icons.Outlined.KeyboardArrowUp else Icons.Outlined.KeyboardArrowDown,
+                    null,
+                    Modifier.size(18.dp),
+                    tint = if (pickerOpen) c.textAccent else c.iconBase,
+                )
             }
         },
     )
+}
+
+internal val ConnectionState.label
+    get() = when (this) {
+        ConnectionState.Connected -> Res.string.sessions_connection_connected
+        ConnectionState.Connecting -> Res.string.sessions_connection_connecting
+        ConnectionState.Reconnecting -> Res.string.sessions_connection_reconnecting
+        ConnectionState.Disconnected -> Res.string.sessions_connection_disconnected
+        ConnectionState.Unauthorized -> Res.string.sessions_connection_unauthorized
+    }
+
+@Composable
+internal fun ConnectionState.indicatorColor() = when (this) {
+    ConnectionState.Connected -> OcTheme.colors.success.fg
+    ConnectionState.Connecting, ConnectionState.Reconnecting -> OcTheme.colors.warning.fg
+    ConnectionState.Disconnected, ConnectionState.Unauthorized -> OcTheme.colors.danger.fg
 }
