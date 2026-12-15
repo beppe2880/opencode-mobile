@@ -6,12 +6,15 @@ import io.github.beppe2880.opencodemobile.core.domain.ConnectionState
 import io.github.beppe2880.opencodemobile.core.domain.EventRepository
 import io.github.beppe2880.opencodemobile.core.domain.Form
 import io.github.beppe2880.opencodemobile.core.domain.MutedSessionRepository
+import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
 import io.github.beppe2880.opencodemobile.core.domain.PermissionRequest
 import io.github.beppe2880.opencodemobile.core.domain.ServerEvent
 import io.github.beppe2880.opencodemobile.core.domain.ServerRepository
 import io.github.beppe2880.opencodemobile.core.domain.SessionOutcome
 import io.github.beppe2880.opencodemobile.core.domain.SessionRepository
+import io.github.beppe2880.opencodemobile.core.domain.SessionStateRepository
 import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
+import io.github.beppe2880.opencodemobile.core.domain.Tracked
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -78,6 +81,8 @@ class SessionMonitor(
     private val visible: StateFlow<Boolean>,
     private val startService: () -> Unit,
     private val mutes: MutedSessionRepository,
+    /** The state shared with the screens: a request answered in a chat leaves its notification at once. */
+    private val live: SessionStateRepository = SessionStateRepository.Detached,
 ) {
     private val _running = MutableStateFlow<Map<String, RunningSession>>(emptyMap())
 
@@ -90,6 +95,14 @@ class SessionMonitor(
     private val pending = mutableMapOf<String, Set<String>>()
     private val notified = mutableSetOf<String>()
     private val refreshJobs = mutableMapOf<String, Job>()
+
+    /**
+     * Sessions that stopped running while the stream was away and whose outcome could not be read:
+     * they are neither shown as running nor announced as finished until the server says how they ended.
+     * An answer about one is only used while that same entry is still here: a session that started
+     * again meanwhile has left it, and gets a new one if it is ever asked about again.
+     */
+    private val unsettled = mutableMapOf<String, RunningSession>()
 
     @VisibleForTesting
     internal val refreshJobCount: Int get() = synchronized(refreshJobs) { refreshJobs.size }
@@ -139,6 +152,16 @@ class SessionMonitor(
         scope.launch {
             events.connection.filter { it == ConnectionState.Unauthorized }.collect { reset() }
         }
+        // A request answered or a session deleted from a screen is known before its event, or without
+        // one: the notification follows what every screen already shows, without asking the server.
+        scope.launch {
+            live.observe(serverId).collect { shared ->
+                if (shared.serverId != serverId) return@collect
+                // Which sessions to look at; what they wait for is read again when their turn comes.
+                for (id in pendingSessions()) if (shared.requestsFresh(id)) settleFromShared(serverId, id)
+                (_running.value.keys intersect shared.deleted).forEach { forget(it) }
+            }
+        }
         // There may already be a live stream when the monitor starts (e.g. after enabling it).
         if (events.connection.value == ConnectionState.Connected) scope.launch { reconcile(scope, serverId) }
         events.events.collect { if (servers.activeServer.value?.id == serverId) onEvent(scope, serverId, it) }
@@ -149,8 +172,8 @@ class SessionMonitor(
             ServerEvent.Connected -> scope.launch { reconcile(scope, serverId) }
             is ServerEvent.ExecutionStarted -> started(scope, event.sessionId)
             is ServerEvent.ExecutionEnded -> ended(event.sessionId, event.outcome, event.at.takeIf { it > 0 })
-            is ServerEvent.PermissionChanged -> refresh(scope, event.sessionId)
-            is ServerEvent.FormsChanged -> refresh(scope, event.sessionId)
+            is ServerEvent.PermissionChanged -> attentionChanged(scope, serverId, event.sessionId, event.complete)
+            is ServerEvent.FormsChanged -> attentionChanged(scope, serverId, event.sessionId, event.complete)
             is ServerEvent.ReasoningStarted -> activity(event.sessionId, SessionActivity.Thinking)
             is ServerEvent.TextStarted -> activity(event.sessionId, SessionActivity.Writing)
             is ServerEvent.ToolInputStarted -> activity(event.sessionId, SessionActivity.Tool(event.name))
@@ -165,8 +188,24 @@ class SessionMonitor(
         }
     }
 
+    /**
+     * A request was asked or answered. An event that says all that changed already changed lists
+     * that were read and confirmed in the shared state: the notifications follow them without a
+     * request. Lists never read, in doubt, or an event that does not say what changed, are read.
+     */
+    private fun attentionChanged(scope: CoroutineScope, serverId: String, sessionId: String, complete: Boolean) {
+        val shared = live.observe(serverId).value
+        if (complete && shared.serverId == serverId && shared.requestsFresh(sessionId)) {
+            scope.launch { settleFromShared(serverId, sessionId) }
+        } else {
+            refresh(scope, sessionId)
+        }
+    }
+
     /** Record the start before reading another event; only the title lookup can suspend. */
     private fun started(scope: CoroutineScope, sessionId: String) {
+        // A new execution: whatever is still asked about how an earlier one ended is not about this one.
+        synchronized(unsettled) { unsettled -= sessionId }
         val cached = sessions.cached(sessionId)
         if (cached?.parentId != null) return
         _running.update { it + (sessionId to (it[sessionId] ?: RunningSession(sessionId, cached?.title.orEmpty()))) }
@@ -183,10 +222,15 @@ class SessionMonitor(
         }
     }
 
-    private fun ended(sessionId: String, outcome: SessionOutcome, idleAt: Long? = null) {
+    private fun settled(sessionId: String) {
+        synchronized(unsettled) { unsettled -= sessionId }
+    }
+
+    private fun ended(sessionId: String, outcome: SessionOutcome, idleAt: Long? = null, known: RunningSession? = null) {
         val muted = sessionId in mutes.muted.value
-        val session = _running.value[sessionId]
+        val session = known ?: _running.value[sessionId]
         _running.update { it - sessionId }
+        synchronized(unsettled) { unsettled -= sessionId }
         val preferences = settings.settings.value
         if (session != null && !muted && !visible.value && preferences.notifications && preferences.notifyFinished) {
             notifier.finished(sessionId, session.title, outcome)
@@ -197,6 +241,7 @@ class SessionMonitor(
 
     private suspend fun forget(sessionId: String) {
         _running.update { it - sessionId }
+        synchronized(unsettled) { unsettled -= sessionId }
         synchronized(refreshJobs) { refreshJobs.remove(sessionId)?.cancel() }
         lock.withLock {
             pending.remove(sessionId)?.filter { notified.remove(it) }?.forEach(notifier::cancelAttention)
@@ -214,10 +259,35 @@ class SessionMonitor(
     private suspend fun reconcile(scope: CoroutineScope, serverId: String) {
         val active = sessions.active().getOrNull() ?: return
         if (servers.activeServer.value?.id != serverId) return
-        for (id in _running.value.keys - active) {
-            val outcome = sessions.get(id).getOrNull()?.outcome ?: SessionOutcome.Succeeded
+        val stopped = synchronized(unsettled) {
+            (_running.value - active).forEach { (id, session) -> unsettled[id] = session }
+            unsettled -= active
+            unsettled.toMap()
+        }
+        _running.update { it - stopped.keys }
+        for ((id, session) in stopped) {
+            val read = sessions.get(id)
             if (servers.activeServer.value?.id != serverId) return
-            ended(id, outcome)
+            // Started again while it was asked, or already settled by its own event or another reconnect:
+            // the answer is about an execution that is no longer the one to announce.
+            val stillAsked = synchronized(unsettled) { unsettled[id] === session }
+            if (!stillAsked || id in _running.value) continue
+            val known = read.getOrNull()
+            val outcome = known?.outcome
+            when {
+                // Deleted meanwhile, or a subagent: nothing to announce.
+                read.exceptionOrNull() is OpenCodeError.NotFound || known?.parentId != null -> settled(id)
+                // The server says how it ended.
+                known != null && outcome != null -> ended(id, outcome, known = session)
+                // It answered, without an outcome (a server that keeps none): the execution is over, how is
+                // not known. Announcing a success would be a guess; its temporary mute still ends.
+                known != null -> {
+                    settled(id)
+                    mutes.finishTemporary(id, null)
+                }
+                // How it ended could not be read. Asked again at the next reconnect.
+                else -> Unit
+            }
         }
         // A saved temporary mute may outlive the process or the SSE connection. Check for an
         // intervening idle even if a new turn is already running by the time we reconnect.
@@ -246,7 +316,40 @@ class SessionMonitor(
     private suspend fun syncAttention(sessionId: String) {
         val permissions = chat.permissions(sessionId).getOrNull() ?: return
         val forms = chat.forms(sessionId).getOrNull() ?: return
+        settleAttention(sessionId) { current(sessionId, permissions, forms) }
+    }
+
+    /** Settles [sessionId] with what the shared state holds when its turn comes; nothing if that is no longer confirmed. */
+    private suspend fun settleFromShared(serverId: String, sessionId: String) {
+        settleAttention(sessionId) {
+            val shared = live.observe(serverId).value
+            if (shared.serverId != serverId || !shared.requestsFresh(sessionId)) return@settleAttention null
+            current(sessionId, emptyList(), emptyList())
+        }
+    }
+
+    /**
+     * What [sessionId] waits for now. An answer is as old as its request: the shared state has it and
+     * what happened since (a request answered in a chat meanwhile), so its lists come first, while
+     * they are confirmed. Lists it only knows from before say nothing newer than the answer.
+     */
+    private fun current(sessionId: String, permissions: List<PermissionRequest>, forms: List<Form>): Pair<List<PermissionRequest>, List<Form>> {
+        val shared = servers.activeServer.value?.id?.let { id -> live.observe(id).value.takeIf { it.serverId == id } }
+        return Pair(
+            (shared?.permissions?.get(sessionId) as? Tracked.Known)?.takeUnless { it.stale }?.value ?: permissions,
+            (shared?.forms?.get(sessionId) as? Tracked.Known)?.takeUnless { it.stale }?.value ?: forms,
+        )
+    }
+
+    /**
+     * Notifications follow what [sessionId] waits for: gone requests leave, new ones are notified
+     * once. [read] is asked under the lock, when this call's turn comes: a call that waited behind
+     * a newer one then sees the same, current lists, and neither removes a notification the newer
+     * one posted nor posts one it removed.
+     */
+    private suspend fun settleAttention(sessionId: String, read: () -> Pair<List<PermissionRequest>, List<Form>>?) {
         lock.withLock {
+            val (permissions, forms) = read() ?: return
             val now = permissions.map { it.id }.toSet() + forms.map { it.id }
             for (gone in pending[sessionId].orEmpty() - now) {
                 if (notified.remove(gone)) notifier.cancelAttention(gone)
@@ -275,6 +378,7 @@ class SessionMonitor(
 
     private suspend fun reset() {
         _running.value = emptyMap()
+        synchronized(unsettled) { unsettled.clear() }
         synchronized(refreshJobs) {
             refreshJobs.values.forEach { it.cancel() }
             refreshJobs.clear()

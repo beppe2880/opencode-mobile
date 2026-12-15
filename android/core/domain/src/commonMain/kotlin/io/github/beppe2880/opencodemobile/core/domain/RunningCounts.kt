@@ -5,20 +5,18 @@ data class RunningCounts(val commands: Int, val agents: Int, val unassigned: Int
     val isEmpty: Boolean get() = commands == 0 && agents == 0 && unassigned == 0
 }
 
-/** Shared by the list and chat on the UI thread. No command text, output or child sessions. */
-class RunningCountsMemory {
-    private data class Entry(val counts: RunningCounts, val at: Long)
-
-    private val entries = linkedMapOf<Pair<String, String>, Entry>()
-
-    fun remember(server: String, session: String, work: RunningWork, now: Long, unassigned: Int = 0) {
-        val key = server to session
-        entries.remove(key)
-        if (work.isEmpty && unassigned == 0) return
-        entries[key] = Entry(RunningCounts(work.commands.size, work.agents.size, unassigned), now)
-        if (entries.size > 100) entries.remove(entries.keys.first())
-    }
-
-    fun get(server: String, session: String, now: Long): RunningCounts? =
-        entries[server to session]?.takeIf { now - it.at in 0L..30_000L }?.counts
+/**
+ * What the shared state knows to run under [sessionId], for a chat to show at once while it reads
+ * its own work: only counts. Confirmed values are current, whenever they were read. Values not
+ * confirmed since the stream dropped or the app came back are only shown while recent: they were
+ * current no longer than [RUNNING_COUNTS_MAX_AGE_MS] before [now], counted for this session's own
+ * sources, and older ones would more likely mislead. Null when nothing is known or nothing runs.
+ */
+fun ServerSessionState.runningCounts(sessionId: String, now: Long): RunningCounts? {
+    val session = sessions[sessionId] ?: return null
+    val work = workOf(session) as? Tracked.Known ?: return null
+    if (work.stale && now - workKnownAt(session) !in 0L..RUNNING_COUNTS_MAX_AGE_MS) return null
+    return RunningCounts(work.value.commands.size, work.value.agents.size, unassignedIn(session.directory).size).takeUnless { it.isEmpty }
 }
+
+const val RUNNING_COUNTS_MAX_AGE_MS = 30_000L

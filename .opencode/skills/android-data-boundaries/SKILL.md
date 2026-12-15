@@ -45,13 +45,27 @@ transport-specific decision.
   the full read. No separate disk copy. Transcript events, server removal and memory
   pressure invalidate previews; a chat that is running, has prompts
   waiting or an undo staged leaves none.
-- Session and project lists are also cached per saved server in Room (`ListCache`, domain
-  JSON via `SessionListCodec`): shown first on start and server switch, refreshed after each
-  load, cleared with drafts and transcripts when the server is removed.
+- Session lists are cached per saved server in Room (`SessionStore`, `core/data/cache`): each
+  session is one row of `session` keyed by server and session, and a list (`session_list`,
+  `session_list_entry`) only holds which sessions it has and in which order. Shown first on start
+  and server switch, cleared with drafts and transcripts when the server is removed. Projects
+  stay in `ListCache` (JSON, `SessionListCodec`).
+  - How a list was read travels with it (`ListPage`): the page size asked, whether the server
+    ended the list (fewer rows than asked **and** no `cursor.next`, since older servers have no
+    cursor), `time.updated` of the last row when the page is in that order, and whether rows did
+    not decode (`receivedCount`). A page that is not the whole list and is shorter than the
+    stored one's (the widget asks for 30), or that has undecoded rows, only refreshes its
+    sessions and keeps the rest: never let a short, filtered or lossy read replace the list. A
+    stored session is only inferred gone when it was updated strictly after the page's last row.
+  - A session that moved leaves the lists of the folders it is no longer in, and `readList`
+    filters by folder and archive again: a stored list never shows another folder's session.
+  - Lists of the old format (one JSON document each) are moved by `importLegacy` in one
+    transaction, oldest first and never over rows the tables hold; a failed move changes nothing
+    and is tried again, and after three failures the documents are dropped.
 - The session list follows events instead of reloading (`SessionsViewModel`): a rename, archive or
   move changes its row from the event (`ServerEvent.SessionChange`), a new root session or an ended
   execution reads that one session, subagents are ignored, and each change is written back with
-  `SessionRepository.cacheList`. The whole list is read at start, on every return to the list
+  `SessionRepository.cacheList` (only the rows that changed are written). The whole list is read at start, on every return to the list
   (also when the stream stayed connected), after a reconnect, on a server change, on refresh, on a
   filter or search change, and when a single read fails. Events received while a list is being
   read are applied again after its answer.
@@ -59,6 +73,50 @@ transport-specific decision.
   where a `shell.*` event (`ServerEvent.ShellsChanged`) or an ended execution says, every 15 s
   where something works, and every directory once a minute for what no event told. A directory
   that answers 404 backs off (`MissingDirectories`).
+- What the app knows about the sessions of a server is one shared, in-memory projection
+  (`SessionStateRepository` in `core:domain`, `SessionProjection` in `core/data/state`): sessions,
+  running sessions, pending permissions and forms, background commands per directory, and what runs
+  under each session derived from them. The event stream folds every event into it before any
+  screen sees it, and the repositories commit every answer and write to it. The list, the chats,
+  the notification monitor and the widget observe it, so a zero learned by one shows in the others
+  at once. It opens no connection and reads nothing on a timer.
+  - Values are `Tracked`: `Unknown` (never read), `Known` and `Known(stale)`. Only a known value
+    may change what a screen shows; an empty known value is a confirmed zero. A value is confirmed
+    by an answer asked after everything last became provisional (stream connected or dropped,
+    app back in the foreground, server paired again), also while the stream is down. Screens dim
+    stale values only after they stayed so for 2 s on screen, so a return to the app never flashes.
+  - A repository pins a request to its server and connection (`OpenCodeClients.activeCall()` or
+    `callTo(serverId)`, a `ServerCall` with a `generation` that counts address/secret changes
+    without holding them), takes a `ReadTicket` before sending and commits the answer with it:
+    what an event or a write changed after the ticket survives the answer, an answer older than
+    one already committed is dropped, and an answer for a server that was removed or paired again
+    meanwhile is neither committed nor returned (`connectionChanged()`). Show what the commit
+    returns, not the raw answer, and after several awaits prefer what the shared state holds now.
+  - A change told of a session that was never read (rename, move, archive) is kept for the answer
+    on its way; so is a command that starts while its folder is listed for the first time.
+  - A 404 on a session is that answer, not a deletion: the session leaves memory, but only a
+    confirmed delete (its event, a successful DELETE) is told as deleted and removed from the
+    stored lists.
+  - Equivalent reads made together share one request (`SingleFlight`, keyed by server,
+    generation and what is read), joined only while nothing changed what they read. It keeps
+    nothing after the answer.
+  - `SharedSessionState` reconciles after every return to the foreground (also with a live
+    stream), a (re)connect and an execution that ended with requests pending: one coalesced pass
+    reads only what is still stale, through `SessionReads`, which name their server.
+  - An event that says all that changed (`PermissionChanged.complete`, `FormsChanged.complete`)
+    needs no read while the list it changed is known and confirmed; unknown, stale or an
+    incomplete event still read.
+  - `durable.seq` travels with each payload in stream order (`StreamItem`, also for event types
+    the client skips) and is only a hint: a hole reads that session again, rate limited. The
+    server replays nothing and not every version sends every durable event, so never drop,
+    reorder or skip a refresh because of it.
+  - Persistence goes through `SessionWriter`: changes of a session coalesce, are written after a
+    quiet moment or a deadline, deletions and renames at once and deletions first, and everything
+    waiting is flushed when the app leaves the foreground. What a write stores is resolved from
+    the shared state when its turn comes, so neither a list read earlier nor a change that waited
+    stores an older row. A cancelled or refused write gives back what it did not store; a store
+    that keeps failing is retried a few times, then only with the next write. Cost and tokens
+    never cause a write.
 - Newest first: the cache holds the newest part of a transcript (at most 1000 entries) plus
   `olderCursor` (server cursor to the history before it; null when complete or trimmed).
   `messages` syncs the newest part; `olderMessages` loads one older page (200) and the chat

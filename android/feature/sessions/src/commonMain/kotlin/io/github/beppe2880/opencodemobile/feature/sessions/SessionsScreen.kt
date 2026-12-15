@@ -480,6 +480,7 @@ fun SessionsScreen(
                                 showUnread = state.unreadSessions != UnreadSessions.Off,
                                 markedUnread = session.id in state.manualUnread,
                                 draft = state.drafts[session.id],
+                                provisional = state.provisional,
                             )
                         }
                     }

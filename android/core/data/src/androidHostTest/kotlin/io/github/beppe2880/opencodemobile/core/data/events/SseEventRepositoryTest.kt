@@ -5,11 +5,19 @@ import io.github.beppe2880.opencodemobile.core.data.cache.InMemoryListCache
 import io.github.beppe2880.opencodemobile.core.data.cache.ListCache
 import io.github.beppe2880.opencodemobile.core.data.cache.SessionListCodec
 import io.github.beppe2880.opencodemobile.core.data.server.ServerRoutes
+import io.github.beppe2880.opencodemobile.core.data.state.InMemorySessionStore
+import io.github.beppe2880.opencodemobile.core.data.state.SessionProjection
+import io.github.beppe2880.opencodemobile.core.data.state.SessionWriter
+import io.github.beppe2880.opencodemobile.core.data.state.fullPage
+import io.github.beppe2880.opencodemobile.core.data.state.wholeList
 import io.github.beppe2880.opencodemobile.core.domain.ConnectionState
 import io.github.beppe2880.opencodemobile.core.domain.ServerEvent
 import io.github.beppe2880.opencodemobile.core.domain.Session
 import io.github.beppe2880.opencodemobile.core.domain.SessionEventObserver
 import io.github.beppe2880.opencodemobile.core.domain.TokenUsage
+import io.github.beppe2880.opencodemobile.core.domain.Tracked
+import io.github.beppe2880.opencodemobile.core.domain.isFresh
+import io.github.beppe2880.opencodemobile.core.domain.valueOrNull
 import io.github.beppe2880.opencodemobile.core.network.OpenCodeClient
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -20,6 +28,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
@@ -64,6 +73,7 @@ class SseEventRepositoryTest {
         lists: ListCache = ListCache.None,
         routes: ServerRoutes = ServerRoutes.None,
         observer: SessionEventObserver = SessionEventObserver.None,
+        projection: SessionProjection? = null,
     ) = SseEventRepository(
         servers = graph.servers,
         clients = graph.clients,
@@ -81,6 +91,7 @@ class SseEventRepositoryTest {
         routes = routes,
         networkRecheckMillis = listOf(0),
         observer = observer,
+        projection = projection,
     )
 
     private class CountingRoutes : ServerRoutes {
@@ -209,6 +220,107 @@ class SseEventRepositoryTest {
         assertEquals(kept, SessionListCodec.decodeSessions(lists.lists.getValue("s1" to ListCache.sessionsKey(null)))?.map { it.id })
         assertEquals(kept, SessionListCodec.decodeSessions(lists.lists.getValue("s1" to ListCache.sessionsKey("/tmp/other")))?.map { it.id })
         assertEquals(saved, lists.lists.getValue("s2" to ListCache.sessionsKey(null)))
+    }
+
+    @Test
+    fun `events reach the shared state before any screen and a deleted session leaves the stored lists`() = runBlocking {
+        val store = InMemorySessionStore()
+        val writer = SessionWriter(store, scope)
+        val projection = SessionProjection(writes = writer)
+        val saved = listOf(session("ses_gone"), session("ses_kept"))
+        store.writeList("s1", "sessions:", saved, wholeList(100))
+        store.writeList("s1", "sessions:/tmp/other", saved, wholeList(100))
+        store.writeList("s2", "sessions:", saved, wholeList(100))
+        projection.restored("s1", saved)
+        fun event(id: String, seq: Int, type: String, data: String, aggregate: String = "ses_kept", version: Int = 1) =
+            "data: {\"id\":\"$id\",\"created\":7,\"type\":\"$type\",\"data\":$data," +
+                "\"durable\":{\"aggregateID\":\"$aggregate\",\"seq\":$seq,\"version\":$version}}\n\n"
+        server.enqueue(
+            MockResponse()
+                .setHeader("Content-Type", "text/event-stream")
+                .setBody(
+                    connectedEvent +
+                        event("e1", 4, "session.execution.started", "{\"sessionID\":\"ses_kept\"}") +
+                        event("e2", 5, "session.renamed", "{\"sessionID\":\"ses_kept\",\"title\":\"Renamed elsewhere\"}") +
+                        // A durable event this client does not know: still a step of the sequence, not a hole.
+                        event("e3", 6, "session.future.thing", "{\"sessionID\":\"ses_kept\"}") +
+                        event("e4", 7, "session.deleted", "{\"sessionID\":\"ses_gone\"}", aggregate = "ses_gone", version = 2) +
+                        event("e5", 8, "session.execution.succeeded", "{\"sessionID\":\"ses_kept\"}") +
+                        ": heartbeat\n\n".repeat(10_000),
+                )
+                .throttleBody(4096, 1, TimeUnit.SECONDS),
+        )
+        val seen = mutableListOf<String>()
+
+        val events = withTimeout(5_000) {
+            repository(projection = projection).events
+                // What a screen receives is already in the shared state.
+                .onEach { event ->
+                    if (event !is ServerEvent.SessionChanged) return@onEach
+                    seen += if (event.deleted) "gone ${projection.session("s1", "ses_gone")}" else "title ${projection.session("s1", "ses_kept")?.title}"
+                }
+                .take(5).toList()
+        }
+        writer.flush()
+
+        assertEquals(listOf("title Renamed elsewhere", "gone null"), seen)
+        assertEquals(ServerEvent.SessionChanged("ses_gone", deleted = true), events[3])
+        val state = projection.flow("s1").value
+        assertEquals(emptySet<String>(), state.running.valueOrNull)
+        assertEquals("Renamed elsewhere", state.sessions.getValue("ses_kept").title)
+        assertTrue("ses_gone" in state.deleted)
+        // One hole (7), told by the raw sequence; the unknown event (6) was none.
+        assertEquals(1, projection.gaps("s1"))
+        assertEquals(listOf("ses_kept"), store.lists.getValue("s1" to "sessions:"))
+        assertEquals(listOf("ses_kept"), store.lists.getValue("s1" to "sessions:/tmp/other"))
+        assertEquals("Renamed elsewhere", store.sessions.getValue("s1" to "ses_kept").title)
+        assertEquals(listOf("ses_gone", "ses_kept"), store.lists.getValue("s2" to "sessions:"))
+    }
+
+    @Test
+    fun `positions are compared within one connection, in the order of its events`() = runBlocking {
+        val projection = SessionProjection()
+        fun started(seq: Int) = "data: {\"id\":\"e$seq\",\"created\":1,\"type\":\"session.execution.started\"," +
+            "\"data\":{\"sessionID\":\"ses_1\"},\"durable\":{\"aggregateID\":\"ses_1\",\"seq\":$seq,\"version\":1}}\n\n"
+        // The first connection ends at 5; the second starts at 40, with everything in between missed while away.
+        server.enqueue(MockResponse().setHeader("Content-Type", "text/event-stream").setBody(connectedEvent + started(4) + started(5)))
+        server.enqueue(
+            MockResponse().setHeader("Content-Type", "text/event-stream")
+                .setBody(connectedEvent + started(40) + started(41) + ": heartbeat\n\n".repeat(10_000))
+                .throttleBody(4096, 1, TimeUnit.SECONDS),
+        )
+        val fresh = mutableListOf<Boolean>()
+
+        withTimeout(5_000) {
+            repository(projection = projection).events
+                .onEach { event ->
+                    if (event != ServerEvent.Connected) return@onEach
+                    // A read started because of the connection is asked after it: its answer confirms what it read.
+                    projection.activeRead(projection.begin("s1"), setOf("ses_1"))
+                    fresh += projection.flow("s1").value.running.isFresh
+                }
+                .take(6).toList()
+        }
+
+        // What happened between the two connections is read after the second, not counted as a hole of it.
+        assertEquals(0, projection.gaps("s1"))
+        assertEquals(listOf(true, true), fresh)
+    }
+
+    @Test
+    fun `what the shared state knows becomes provisional when the stream stops`() = runBlocking<Unit> {
+        val projection = SessionProjection()
+        server.enqueue(stream("ses_1", open = true))
+        val collecting = repository(projection = projection).events.launchIn(scope)
+        withTimeout(5_000) { projection.flow("s1").first { it.running.valueOrNull == setOf("ses_1") } }
+        // Known from one event only: the whole set was never read.
+        assertEquals(Tracked.Known(setOf("ses_1"), stale = true), projection.flow("s1").value.running)
+        projection.activeRead(projection.begin("s1"), setOf("ses_1"))
+        assertEquals(Tracked.Known(setOf("ses_1")), projection.flow("s1").value.running)
+
+        collecting.cancel()
+
+        withTimeout(5_000) { projection.flow("s1").first { it.running == Tracked.Known(setOf("ses_1"), stale = true) } }
     }
 
     private fun session(id: String) = Session(

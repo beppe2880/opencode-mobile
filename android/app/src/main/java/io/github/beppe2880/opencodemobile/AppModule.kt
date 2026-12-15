@@ -54,6 +54,7 @@ val appModule = module {
             visible = get(AppVisible),
             startService = { SessionMonitorService.start(androidContext()) },
             mutes = get(),
+            live = get(),
         )
     }
 }

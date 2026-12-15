@@ -129,6 +129,11 @@ data class SessionsState(
     val work: Map<String, RunningWork> = emptyMap(),
     /** Running sessions blocked on the user (their own requests or their subagents'). */
     val waiting: Map<String, SessionWaiting> = emptyMap(),
+    /**
+     * What runs and waits is shown as last known and not confirmed yet: the event stream is down,
+     * or the app just came back. The markers stay, dimmed, until the server answers.
+     */
+    val provisional: Boolean = false,
     /** Rows show running subagents and commands (setting). */
     val showRunningWork: Boolean = true,
     /** Project cards next to the project filter (setting). */

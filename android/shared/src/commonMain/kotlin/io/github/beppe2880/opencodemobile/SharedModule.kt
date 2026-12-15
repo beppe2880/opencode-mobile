@@ -2,7 +2,6 @@ package io.github.beppe2880.opencodemobile
 
 import io.github.beppe2880.opencodemobile.core.domain.EventRepository
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeThemeIds
-import io.github.beppe2880.opencodemobile.core.domain.RunningCountsMemory
 import io.github.beppe2880.opencodemobile.core.domain.ServerRepository
 import io.github.beppe2880.opencodemobile.core.domain.SessionEventObserver
 import io.github.beppe2880.opencodemobile.core.ui.theme.OpenCodeThemes
@@ -57,11 +56,10 @@ fun sharedModule(appInfo: AppInfo): Module = module {
     // Stored ids of themes no longer shipped read as none (PreferencesSettingsRepository).
     single<OpenCodeThemeIds> { OpenCodeThemeIds { OpenCodeThemes.byId(it) != null } }
     viewModel { ConnectViewModel(get(), get()) }
-    single { RunningCountsMemory() }
     viewModel {
         SessionsViewModel(
             get(), get(), get(), get(), get(), get(), get(), get(), get(), get(),
-            mutes = get(), unreadStore = get(), drafts = get(), runningCounts = get(),
+            mutes = get(), unreadStore = get(), drafts = get(), live = get(),
         )
     }
     // Kept across chats for the whole app run.
@@ -78,7 +76,7 @@ fun sharedModule(appInfo: AppInfo): Module = module {
             mutes = get(), unreadStore = get(), btwMemory = get(),
             serverId = get<ServerRepository>().activeServer.value?.id.orEmpty(),
             recentChats = get(),
-            runningCounts = get(),
+            live = get(),
         )
     }
     viewModel { VoiceInputViewModel(get(), get(), get()) }
@@ -103,5 +101,5 @@ fun sharedModule(appInfo: AppInfo): Module = module {
     viewModel { params -> FileViewerViewModel(params.get(), get()) }
     viewModel { params -> FileBrowserViewModel(params.get(), get(), get()) }
     // Home screen widget: Glance on Android, WidgetKit on iOS.
-    single { WidgetLoader(get(), get(), mutes = get()) }
+    single { WidgetLoader(get(), get(), mutes = get(), live = get()) }
 }

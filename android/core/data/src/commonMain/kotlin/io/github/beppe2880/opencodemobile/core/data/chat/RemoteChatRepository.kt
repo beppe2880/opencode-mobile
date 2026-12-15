@@ -17,12 +17,20 @@ import io.github.beppe2880.opencodemobile.api.models.SessionSwitchAgentRequest
 import io.github.beppe2880.opencodemobile.api.models.SessionSwitchModelRequest
 import io.github.beppe2880.opencodemobile.core.data.ConcurrentMap
 import io.github.beppe2880.opencodemobile.core.data.OpenCodeClients
+import io.github.beppe2880.opencodemobile.core.data.ServerCall
 import io.github.beppe2880.opencodemobile.core.data.cache.CachedEntry
 import io.github.beppe2880.opencodemobile.core.data.cache.CachedTranscript
 import io.github.beppe2880.opencodemobile.core.data.cache.FileMediaCache
 import io.github.beppe2880.opencodemobile.core.data.cache.MessageCache
+import io.github.beppe2880.opencodemobile.core.data.connectionChanged
 import io.github.beppe2880.opencodemobile.core.data.files.fileLocation
 import io.github.beppe2880.opencodemobile.core.data.resultOf
+import io.github.beppe2880.opencodemobile.core.data.state.FlightKey
+import io.github.beppe2880.opencodemobile.core.data.state.ReadKey
+import io.github.beppe2880.opencodemobile.core.data.state.ReadTicket
+import io.github.beppe2880.opencodemobile.core.data.state.SessionProjection
+import io.github.beppe2880.opencodemobile.core.data.state.SingleFlight
+import io.github.beppe2880.opencodemobile.core.data.state.SingleFlight.Companion.runOrDirect
 import io.github.beppe2880.opencodemobile.core.domain.ChangesScope
 import io.github.beppe2880.opencodemobile.core.domain.ChatRepository
 import io.github.beppe2880.opencodemobile.core.domain.FileDiff
@@ -39,8 +47,10 @@ import io.github.beppe2880.opencodemobile.core.domain.PromptAttachment
 import io.github.beppe2880.opencodemobile.core.domain.PromptDelivery
 import io.github.beppe2880.opencodemobile.core.domain.QueuedPrompt
 import io.github.beppe2880.opencodemobile.core.domain.RunningCommand
+import io.github.beppe2880.opencodemobile.core.domain.ServerPaths
 import io.github.beppe2880.opencodemobile.core.domain.ShellOutput
 import io.github.beppe2880.opencodemobile.core.network.MessageCodec
+import io.github.beppe2880.opencodemobile.core.network.OpenCodeClient
 import io.github.beppe2880.opencodemobile.core.network.awaitBody
 import io.github.beppe2880.opencodemobile.core.network.awaitSuccess
 import io.github.beppe2880.opencodemobile.core.network.isTimeout
@@ -72,7 +82,32 @@ internal class RemoteChatRepository(
     private val media: FileMediaCache,
     private val maxMessages: Int = 1_000,
     private val open: OpenTranscript = OpenTranscript(),
+    /** The shared session state: pending requests, forms and commands read or changed here reach every screen. */
+    private val projection: SessionProjection = SessionProjection(),
+    private val flights: SingleFlight? = null,
 ) : ChatRepository {
+
+    /**
+     * Runs a read of the shared state once for callers asking together, pinned to the server and
+     * connection [to] names. An answer for a server removed or re-paired meanwhile is neither
+     * kept nor returned.
+     */
+    private suspend fun <T> shared(key: ReadKey, to: () -> ServerCall = clients::activeCall, read: suspend (OpenCodeClient, ReadTicket) -> T): Result<T> {
+        val call = resultOf { to() }.getOrElse { return Result.failure(it) }
+        return flights.runOrDirect(FlightKey(call, key), projection.version(call.serverId, key)) {
+            resultOf {
+                val ticket = projection.begin(call.serverId, call.generation)
+                val result = read(call.client, ticket)
+                if (!clients.isCurrent(call) || !projection.accepts(ticket)) throw connectionChanged()
+                result
+            }
+        }
+    }
+
+    /** [permissions], [forms] and [runningShells] of saved server [serverId], whichever server is active. */
+    suspend fun permissionsOn(serverId: String, sessionId: String) = readPermissions(sessionId) { clients.callTo(serverId) }
+    suspend fun formsOn(serverId: String, sessionId: String) = readForms(sessionId) { clients.callTo(serverId) }
+    suspend fun runningShellsOn(serverId: String, directory: String) = readShells(directory) { clients.callTo(serverId) }
 
     override suspend fun generate(sessionId: String, prompt: String, serverId: String?): Result<String> = resultOf {
         val api = (serverId?.let(clients::forServer) ?: clients.active()).sessions
@@ -553,9 +588,14 @@ internal class RemoteChatRepository(
         ShellOutput(page.output.orEmpty(), page.cursor)
     }
 
-    override suspend fun runningShells(directory: String): Result<List<RunningCommand>> = resultOf {
-        val api = clients.active().shells
-        awaitBody { api.shellList(locationDirectory = directory) }.data.map { shell ->
+    override suspend fun runningShells(directory: String): Result<List<RunningCommand>> = readShells(directory, clients::activeCall)
+
+    private suspend fun readShells(directory: String, to: () -> ServerCall): Result<List<RunningCommand>> =
+        shared(ReadKey.Shells(ServerPaths.normalize(directory)), to) { client, ticket -> listShells(client, ticket, directory) }
+
+    private suspend fun listShells(client: OpenCodeClient, ticket: ReadTicket, directory: String): List<RunningCommand> {
+        val api = client.shells
+        val listed = awaitBody { api.shellList(locationDirectory = directory) }.data.map { shell ->
             RunningCommand(
                 id = shell.id,
                 command = shell.command.orEmpty(),
@@ -564,13 +604,17 @@ internal class RemoteChatRepository(
                 sessionId = (shell.metadata["sessionID"] as? JsonPrimitive)?.contentOrNull,
             )
         }
+        return projection.shellsRead(ticket, directory, listed)
     }
 
     override fun serverClockOffsetMs(): Long = if (clients.activeIdOrNull() == null) 0L else clients.active().clock.offsetMs
 
     override suspend fun stopShell(directory: String, shellId: String): Result<Unit> = resultOf {
-        val api = clients.active().shells
+        val call = clients.activeCall()
+        val api = call.client.shells
         awaitSuccess { api.shellRemove(shellId, locationDirectory = directory) }
+        // Gone for every screen at once; a list of commands still on its way does not bring it back.
+        if (clients.isCurrent(call)) projection.shellStopped(call.serverId, shellId)
     }
 
     override suspend fun shellTail(directory: String, shellId: String): Result<String> = resultOf {
@@ -625,19 +669,25 @@ internal class RemoteChatRepository(
         awaitSuccess { api.experimentalSessionWait(sessionId) }
     }
 
-    override suspend fun forms(sessionId: String): Result<List<Form>> = resultOf {
-        val api = clients.active().sessions
-        awaitBody { api.sessionFormList(sessionId) }.data.map { it.toDomain() }
+    override suspend fun forms(sessionId: String): Result<List<Form>> = readForms(sessionId, clients::activeCall)
+
+    private suspend fun readForms(sessionId: String, to: () -> ServerCall): Result<List<Form>> = shared(ReadKey.Forms(sessionId), to) { client, ticket ->
+        val api = client.sessions
+        projection.formsRead(ticket, sessionId, awaitBody { api.sessionFormList(sessionId) }.data.map { it.toDomain() })
     }
 
     override suspend fun replyForm(sessionId: String, formId: String, answers: Map<String, FormAnswer>): Result<Unit> = resultOf {
-        val api = clients.active().sessions
+        val call = clients.activeCall()
+        val api = call.client.sessions
         awaitSuccess { api.sessionFormReply(sessionId, formId, FormReply(answers.mapValues { it.value.toJson() })) }
+        if (clients.isCurrent(call)) projection.formSettled(call.serverId, sessionId, formId)
     }
 
     override suspend fun cancelForm(sessionId: String, formId: String): Result<Unit> = resultOf {
-        val api = clients.active().sessions
+        val call = clients.activeCall()
+        val api = call.client.sessions
         awaitSuccess { api.sessionFormCancel(sessionId, formId) }
+        if (clients.isCurrent(call)) projection.formSettled(call.serverId, sessionId, formId)
     }
 
     override suspend fun revert(sessionId: String, messageId: String): Result<Unit> = resultOf {
@@ -700,18 +750,27 @@ internal class RemoteChatRepository(
     }
 
     override suspend fun switchAgent(sessionId: String, agent: String): Result<Unit> = resultOf {
-        val api = clients.active().sessions
+        val call = clients.activeCall()
+        val api = call.client.sessions
         awaitSuccess { api.sessionSwitchAgent(sessionId, SessionSwitchAgentRequest(agent)) }
+        if (clients.isCurrent(call)) projection.selected(call.serverId, sessionId, agent = agent)
     }
 
     override suspend fun switchModel(sessionId: String, model: ModelRef): Result<Unit> = resultOf {
-        val api = clients.active().sessions
+        val call = clients.activeCall()
+        val api = call.client.sessions
         awaitSuccess { api.sessionSwitchModel(sessionId, SessionSwitchModelRequest(model.toApi())) }
+        if (clients.isCurrent(call)) projection.selected(call.serverId, sessionId, model = model)
     }
 
-    override suspend fun permissions(sessionId: String): Result<List<PermissionRequest>> = resultOf {
-        val api = clients.active().permissions
-        awaitBody { api.sessionPermissionList(sessionId) }.data.map { it.toDomain() }
+    override suspend fun permissions(sessionId: String): Result<List<PermissionRequest>> = readPermissions(sessionId, clients::activeCall)
+
+    private suspend fun readPermissions(sessionId: String, to: () -> ServerCall): Result<List<PermissionRequest>> = shared(ReadKey.Permissions(sessionId), to) {
+            client,
+            ticket,
+        ->
+        val api = client.permissions
+        projection.permissionsRead(ticket, sessionId, awaitBody { api.sessionPermissionList(sessionId) }.data.map { it.toDomain() })
     }
 
     override suspend fun replyPermission(
@@ -720,7 +779,8 @@ internal class RemoteChatRepository(
         decision: PermissionDecision,
         message: String?,
     ): Result<Unit> = resultOf {
-        val api = clients.active().permissions
+        val call = clients.activeCall()
+        val api = call.client.permissions
         val reply = when (decision) {
             PermissionDecision.Once -> PermissionReply.ONCE
             PermissionDecision.Always -> PermissionReply.ALWAYS
@@ -729,6 +789,7 @@ internal class RemoteChatRepository(
         awaitSuccess {
             api.sessionPermissionReply(sessionId, requestId, SessionPermissionReplyRequest(reply, message?.takeIf { it.isNotBlank() }))
         }
+        if (clients.isCurrent(call)) projection.permissionAnswered(call.serverId, sessionId, requestId)
     }
 
     private companion object {

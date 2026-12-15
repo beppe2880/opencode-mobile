@@ -27,10 +27,11 @@ internal fun profile(id: String, baseUrl: String, addedAt: Long = 1, secret: Str
 internal class TestGraph(
     store: FakeServerStore,
     ioDispatcher: CoroutineDispatcher = Dispatchers.Unconfined,
+    onReplaced: (serverId: String, generation: Int) -> Unit = { _, _ -> },
 ) {
     val factory = OpenCodeClientFactory()
     val servers = StoredServerRepository(store, factory, ioDispatcher, clock = { 100 }, newId = { "new-id" })
-    val clients = OpenCodeClients(factory, servers)
+    val clients = OpenCodeClients(factory, servers, onReplaced)
 
     companion object {
         /** A graph whose active server is [server]. */

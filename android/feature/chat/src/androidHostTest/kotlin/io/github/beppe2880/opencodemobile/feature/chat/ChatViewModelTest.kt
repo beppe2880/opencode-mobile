@@ -41,17 +41,19 @@ import io.github.beppe2880.opencodemobile.core.domain.PromptAttachment
 import io.github.beppe2880.opencodemobile.core.domain.PromptDelivery
 import io.github.beppe2880.opencodemobile.core.domain.QueuedPrompt
 import io.github.beppe2880.opencodemobile.core.domain.RecentModelRepository
+import io.github.beppe2880.opencodemobile.core.domain.RunningAgent
 import io.github.beppe2880.opencodemobile.core.domain.RunningCommand
-import io.github.beppe2880.opencodemobile.core.domain.RunningCountsMemory
 import io.github.beppe2880.opencodemobile.core.domain.RunningWork
 import io.github.beppe2880.opencodemobile.core.domain.RunningWorkLoader
 import io.github.beppe2880.opencodemobile.core.domain.SelectionApply
 import io.github.beppe2880.opencodemobile.core.domain.ServerEvent
+import io.github.beppe2880.opencodemobile.core.domain.ServerSessionState
 import io.github.beppe2880.opencodemobile.core.domain.Session
 import io.github.beppe2880.opencodemobile.core.domain.SessionExportProgress
 import io.github.beppe2880.opencodemobile.core.domain.SessionExportStage
 import io.github.beppe2880.opencodemobile.core.domain.SessionOutcome
 import io.github.beppe2880.opencodemobile.core.domain.SessionRepository
+import io.github.beppe2880.opencodemobile.core.domain.SessionStateRepository
 import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
 import io.github.beppe2880.opencodemobile.core.domain.ShareRepository
 import io.github.beppe2880.opencodemobile.core.domain.SharedContent
@@ -60,6 +62,7 @@ import io.github.beppe2880.opencodemobile.core.domain.SwipeSensitivity
 import io.github.beppe2880.opencodemobile.core.domain.TokenUsage
 import io.github.beppe2880.opencodemobile.core.domain.ToolFile
 import io.github.beppe2880.opencodemobile.core.domain.ToolStatus
+import io.github.beppe2880.opencodemobile.core.domain.Tracked
 import io.github.beppe2880.opencodemobile.core.domain.TranscriptReducer
 import io.github.beppe2880.opencodemobile.core.domain.VcsBranch
 import io.github.beppe2880.opencodemobile.core.domain.VcsRepository
@@ -106,7 +109,7 @@ class ChatViewModelTest {
     private val shares = FakeShares()
     private val scroll = ScrollMemory()
     private val recentChats = RecentChats()
-    private val runningCounts = RunningCountsMemory()
+    private val live = FakeLiveSessions()
     private val mcps = FakeMcps()
     private val recents = FakeRecents()
     private val vcs = FakeVcs()
@@ -428,7 +431,7 @@ class ChatViewModelTest {
     }
 
     @Test
-    fun `running child survives idle parent and disappears on execution ended`() = runTest(main.testDispatcher) {
+    fun `running child survives idle parent and disappears on execution ended`() = onScreenTest {
         val child = FakeSessions(model).get("s1").getOrThrow().copy(id = "child", parentId = "s1", agent = "scout")
         val sessions = FakeSessions(model, others = listOf(child)).apply { activeIds = setOf("child") }
         val vm = vm(sessions)
@@ -445,8 +448,389 @@ class ChatViewModelTest {
         vm.onEvent(ChatEvent.Visible(false))
     }
 
+    /** What the repositories leave in the shared state once this chat read its session and what runs under it. */
+    private fun chatRead(session: Session, commands: List<RunningCommand> = emptyList(), running: Set<String> = emptySet()) {
+        live.state("server").value = ServerSessionState(
+            serverId = "server",
+            sessions = mapOf(session.id to session),
+            running = Tracked.Known(running),
+            permissions = mapOf(session.id to Tracked.Known(emptyList())),
+            forms = mapOf(session.id to Tracked.Known(emptyList())),
+            shells = mapOf(session.directory to Tracked.Known(commands)),
+            work = if (commands.isEmpty()) emptyMap() else mapOf(session.id to RunningWork(commands = commands)),
+            runningAt = 42,
+            shellsAt = mapOf(session.directory to 42L),
+        )
+    }
+
+    private fun form(id: String) = Form(id, "s1", "Which storage?", listOf(FormField.Text("choice")))
+
+    private fun liveState(change: (ServerSessionState) -> ServerSessionState) {
+        live.state("server").value = change(live.state("server").value)
+    }
+
     @Test
-    fun `running polling stops off screen and the list does not fetch output`() = runTest(main.testDispatcher) {
+    fun `a command that ends or is removed in this folder refreshes what runs once and without waiting for the poll`() = onScreenTest {
+        chat.runningCommands = listOf(RunningCommand("shell", "build", "/repo", 1, "s1"))
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.Visible(true))
+        runCurrent()
+        assertEquals(1, chat.runningReads)
+        assertEquals(1, vm.state.value.work.commands.size)
+
+        // Stopped from another client: shell.exited, then shell.deleted, as the server sends them.
+        chat.runningCommands = emptyList()
+        events.flow.emit(ServerEvent.ShellsChanged("/repo", endedId = "shell"))
+        events.flow.emit(ServerEvent.ShellsChanged("/repo", endedId = "shell"))
+        advanceTimeBy(1_100)
+        runCurrent()
+
+        // One read for the burst, long before the 15 s poll.
+        assertEquals(2, chat.runningReads)
+        assertTrue(vm.state.value.work.isEmpty)
+
+        // A command of a project this session is not in says nothing about it.
+        events.flow.emit(ServerEvent.ShellsChanged("/elsewhere", endedId = "other"))
+        advanceTimeBy(1_100)
+        runCurrent()
+        assertEquals(2, chat.runningReads)
+        // One in a folder of its project may be its own.
+        events.flow.emit(ServerEvent.ShellsChanged("/repo/packages/app", endedId = "nested"))
+        advanceTimeBy(1_100)
+        runCurrent()
+        assertEquals(3, chat.runningReads)
+        vm.onEvent(ChatEvent.Visible(false))
+
+        // Off screen nothing is read for it.
+        events.flow.emit(ServerEvent.ShellsChanged("/repo", endedId = "late"))
+        advanceTimeBy(1_100)
+        runCurrent()
+        assertEquals(3, chat.runningReads)
+    }
+
+    @Test
+    fun `a command that ended anywhere leaves the chips at once and an idle subagent with it`() = onScreenTest {
+        val child = FakeSessions(model).sessionInfo.copy(id = "child", parentId = "s1", agent = "scout", title = "Scout the build")
+        val sessions = FakeSessions(model, others = listOf(child))
+        // The subagent ended its turn; its command still runs.
+        val command = RunningCommand("shell", "build", "/repo", 1, "child")
+        chat.runningCommands = listOf(command)
+        val vm = vm(sessions, serverId = "server")
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.Visible(true))
+        runCurrent()
+        assertEquals(listOf("child" to true), vm.state.value.work.agents.map { it.session.id to it.waiting })
+        assertEquals(2, vm.state.value.displayCounts.chips(true).size)
+        val owned = command.copy(subagentId = "child")
+        liveState {
+            ServerSessionState(
+                serverId = "server",
+                sessions = mapOf("s1" to sessions.sessionInfo, "child" to child),
+                running = Tracked.Known(emptySet()),
+                shells = mapOf("/repo" to Tracked.Known(listOf(command))),
+                work = mapOf("s1" to RunningWork(listOf(RunningAgent(child.copy(title = ""), null, waiting = true)), listOf(owned))),
+            )
+        }
+        runCurrent()
+        // The shared state knows less of the subagent than this chat read: its title stays.
+        assertEquals("Scout the build", vm.state.value.work.agents.single().session.title)
+        val reads = chat.runningReads
+
+        // shell.exited reached the shared state: both chips empty before any read or poll.
+        liveState { it.copy(shells = mapOf("/repo" to Tracked.Known(emptyList())), work = emptyMap()) }
+        runCurrent()
+
+        assertTrue(vm.state.value.work.isEmpty)
+        assertTrue(vm.state.value.displayCounts.chips(true).isEmpty())
+        assertEquals(reads, chat.runningReads)
+        vm.onEvent(ChatEvent.Visible(false))
+    }
+
+    @Test
+    fun `what runs as last known is counted but not offered to open or stop until it is read, and dimmed only if that takes long`() = onScreenTest {
+        val command = RunningCommand("shell", "watch", "/repo", 1, "s1")
+        chatRead(FakeSessions(model).sessionInfo, listOf(command))
+        // The app came back: nothing of it is confirmed.
+        liveState { it.copy(running = Tracked.Known(emptySet(), stale = true), shells = mapOf("/repo" to Tracked.Known(listOf(command), stale = true))) }
+        val vm = vm(serverId = "server")
+        runCurrent()
+
+        assertEquals(listOf(RunningChip(RunningGroup.Commands, 1)), vm.state.value.displayCounts.chips(true))
+        assertTrue(vm.state.value.work.isEmpty)
+        assertNull(vm.state.value.runningEntry(RunningGroup.Commands, "shell"))
+        // No flash: the reconciliation of the return is usually over long before this.
+        advanceTimeBy(1_900)
+        assertFalse(vm.state.value.workProvisional)
+        advanceTimeBy(200)
+        assertTrue(vm.state.value.workProvisional)
+
+        // Back on screen: the wait starts over, and a read that confirms it in time never dims it.
+        vm.onEvent(ChatEvent.Visible(true))
+        assertFalse(vm.state.value.workProvisional)
+        advanceTimeBy(1_000)
+        liveState { it.copy(running = Tracked.Known(emptySet()), shells = mapOf("/repo" to Tracked.Known(listOf(command)))) }
+        advanceTimeBy(5_000)
+        assertFalse(vm.state.value.workProvisional)
+        assertNotNull(vm.state.value.runningEntry(RunningGroup.Commands, "shell"))
+        vm.onEvent(ChatEvent.Visible(false))
+        leave(vm)
+    }
+
+    @Test
+    fun `a slow read of what runs does not bring back a command that ended while it was read`() = onScreenTest {
+        val command = RunningCommand("shell", "build", "/repo", 1, "s1")
+        chat.runningCommands = listOf(command)
+        val sessions = FakeSessions(model)
+        val vm = vm(sessions, serverId = "server")
+        advanceUntilIdle()
+        chatRead(sessions.sessionInfo, listOf(command))
+        vm.onEvent(ChatEvent.Visible(true))
+        runCurrent()
+        assertEquals(1, vm.state.value.work.commands.size)
+
+        // The next read lists the command, then takes its time (the subagents' transcripts, a slow server).
+        chat.runningGate = CompletableDeferred()
+        vm.onEvent(ChatEvent.RefreshRunning)
+        runCurrent()
+        // Meanwhile the command ends: the shared state knows from its event.
+        chat.runningCommands = emptyList()
+        liveState { it.copy(shells = mapOf("/repo" to Tracked.Known(emptyList())), work = emptyMap()) }
+        runCurrent()
+        assertTrue(vm.state.value.work.isEmpty)
+
+        chat.runningGate!!.complete(Unit)
+        chat.runningGate = null
+        runCurrent()
+
+        // The answer that still listed it arrives last, and changes nothing.
+        assertTrue(vm.state.value.work.isEmpty)
+        assertTrue(vm.state.value.displayCounts.chips(true).isEmpty())
+        vm.onEvent(ChatEvent.Visible(false))
+    }
+
+    @Test
+    fun `the answers of a slow load do not undo what happened while the transcript was read`() = runTest(main.testDispatcher) {
+        val sessions = FakeSessions(model)
+        chat.forms = listOf(form("f1"))
+        chat.gate = CompletableDeferred()
+        val vm = vm(sessions, serverId = "server")
+        runCurrent()
+        // The session, its requests and what runs were read; the transcript is still on its way.
+        chatRead(sessions.sessionInfo)
+        liveState {
+            it.copy(permissions = mapOf("s1" to Tracked.Known(vm.state.value.permissions + listOf())), forms = mapOf("s1" to Tracked.Known(chat.forms)))
+        }
+        runCurrent()
+
+        // Meanwhile: the permission is allowed from the notification, the form answered on the desktop,
+        // the session renamed in the list and a new turn started.
+        liveState {
+            it.copy(
+                sessions = mapOf("s1" to sessions.sessionInfo.copy(title = "Renamed meanwhile", agent = "build", idleAt = 90)),
+                running = Tracked.Known(setOf("s1")),
+                permissions = mapOf("s1" to Tracked.Known(emptyList())),
+                forms = mapOf("s1" to Tracked.Known(emptyList())),
+            )
+        }
+        runCurrent()
+        chat.gate!!.complete(Unit)
+        advanceUntilIdle()
+
+        // The load ends with what is known now, not with what its requests answered back then.
+        assertTrue(vm.state.value.synced)
+        assertEquals("Renamed meanwhile", vm.state.value.title)
+        assertEquals("build", vm.state.value.agent)
+        assertTrue(vm.state.value.running)
+        assertTrue(vm.state.value.permissions.isEmpty())
+        assertTrue(vm.state.value.forms.isEmpty())
+    }
+
+    @Test
+    fun `forms and permissions told completely by their events are not read again while the lists are confirmed`() = runTest(main.testDispatcher) {
+        val sessions = FakeSessions(model)
+        val vm = vm(sessions, serverId = "server")
+        advanceUntilIdle()
+        // As the repositories leave the shared state after the chat loaded: both lists read and confirmed.
+        chatRead(sessions.sessionInfo)
+        liveState { it.copy(permissions = mapOf("s1" to Tracked.Known(vm.state.value.permissions))) }
+        runCurrent()
+        val formReads = chat.formReads
+        val permissionReads = chat.permissionReads
+
+        /** What the stream does before any screen sees the event: the shared state already has it. */
+        suspend fun told(event: ServerEvent.FormsChanged, forms: List<Form>) {
+            chat.forms = forms
+            liveState { it.copy(forms = mapOf("s1" to Tracked.Known(forms))) }
+            events.flow.emit(event)
+            runCurrent()
+        }
+        // Three forms are created, two dismissed on the desktop, one here.
+        told(ServerEvent.FormsChanged("s1", created = form("f1")), listOf(form("f1")))
+        told(ServerEvent.FormsChanged("s1", created = form("f2")), listOf(form("f1"), form("f2")))
+        told(ServerEvent.FormsChanged("s1", created = form("f3")), listOf(form("f1"), form("f2"), form("f3")))
+        assertEquals(listOf("f1", "f2", "f3"), vm.state.value.forms.map { it.id })
+        told(ServerEvent.FormsChanged("s1", removedId = "f1"), listOf(form("f2"), form("f3")))
+        told(ServerEvent.FormsChanged("s1", removedId = "f2"), listOf(form("f3")))
+        assertEquals(listOf("f3"), vm.state.value.forms.map { it.id })
+        vm.onEvent(ChatEvent.DismissForm)
+        told(ServerEvent.FormsChanged("s1", removedId = "f3"), emptyList())
+        assertTrue(vm.state.value.forms.isEmpty())
+        // The same for a permission asked and answered.
+        val asked = PermissionRequest("p2", "s1", "edit", listOf("a.kt"), null, canSave = false)
+        liveState { it.copy(permissions = mapOf("s1" to Tracked.Known(vm.state.value.permissions + asked))) }
+        events.flow.emit(ServerEvent.PermissionChanged("s1", asked = asked))
+        runCurrent()
+        assertTrue(vm.state.value.permissions.any { it.id == "p2" })
+
+        // Seven events, one cancel sent, and not one list read.
+        assertEquals(formReads, chat.formReads)
+        assertEquals(permissionReads, chat.permissionReads)
+        assertEquals(1, chat.formCancels)
+
+        // An event that does not say what changed is read, as before.
+        events.flow.emit(ServerEvent.FormsChanged("s1"))
+        runCurrent()
+        assertEquals(formReads + 1, chat.formReads)
+        // So is a complete one while the list is in doubt (the app came back, the stream dropped)...
+        liveState { it.copy(forms = mapOf("s1" to Tracked.Known(emptyList(), stale = true))) }
+        events.flow.emit(ServerEvent.FormsChanged("s1", created = form("f4")))
+        runCurrent()
+        assertEquals(formReads + 2, chat.formReads)
+        // ...or not known at all.
+        liveState { it.copy(forms = emptyMap()) }
+        events.flow.emit(ServerEvent.FormsChanged("s1", removedId = "f4"))
+        runCurrent()
+        assertEquals(formReads + 3, chat.formReads)
+        // A reconnect reads everything again.
+        events.flow.emit(ServerEvent.Connected)
+        advanceUntilIdle()
+        assertEquals(formReads + 4, chat.formReads)
+        assertEquals(permissionReads + 1, chat.permissionReads)
+    }
+
+    @Test
+    fun `requests only known from events before the chat read them add to what it shows and remove nothing`() = runTest(main.testDispatcher) {
+        val sessions = FakeSessions(model)
+        chat.gate = CompletableDeferred()
+        // The requests cannot be read yet.
+        chat.permissionsGate = CompletableDeferred()
+        val vm = vm(sessions, serverId = "server")
+        runCurrent()
+        val asked = PermissionRequest("p9", "s1", "edit", listOf("a.kt"), null, canSave = false)
+
+        // Told by its event while nothing was read: one request, not the list.
+        liveState { ServerSessionState("server", permissions = mapOf("s1" to Tracked.Known(listOf(asked), stale = true))) }
+        runCurrent()
+        assertEquals(listOf("p9"), vm.state.value.permissions.map { it.id })
+        // A list pieced together from events that no longer names it takes nothing away.
+        liveState { it.copy(permissions = mapOf("s1" to Tracked.Known(emptyList(), stale = true))) }
+        runCurrent()
+        assertEquals(listOf("p9"), vm.state.value.permissions.map { it.id })
+
+        // Once read, the list is the list.
+        liveState { it.copy(permissions = mapOf("s1" to Tracked.Known(emptyList()))) }
+        runCurrent()
+        assertTrue(vm.state.value.permissions.isEmpty())
+        chat.permissionsGate!!.complete(Unit)
+        chat.gate!!.complete(Unit)
+        advanceUntilIdle()
+    }
+
+    @Test
+    fun `requests answered, a rename, an archive and a deletion made elsewhere reach the open chat`() = runTest(main.testDispatcher) {
+        val sessions = FakeSessions(model)
+        val vm = vm(sessions, serverId = "server")
+        advanceUntilIdle()
+        val effects = mutableListOf<ChatEffect>()
+        val collector = launch { vm.effect.collect { effects += it } }
+        assertEquals(listOf("p1"), vm.state.value.permissions.map { it.id })
+        chatRead(sessions.sessionInfo)
+        liveState { it.copy(permissions = mapOf("s1" to Tracked.Known(vm.state.value.permissions))) }
+        runCurrent()
+        val gets = sessions.getCalls
+
+        // Allowed from the notification.
+        liveState { it.copy(permissions = mapOf("s1" to Tracked.Known(emptyList()))) }
+        // Renamed and archived from the session list; the agent the server confirmed for the turn.
+        liveState { it.copy(sessions = mapOf("s1" to sessions.sessionInfo.copy(title = "Renamed in the list", archivedAt = 7, agent = "build"))) }
+        liveState { it.copy(running = Tracked.Known(setOf("s1"))) }
+        runCurrent()
+
+        assertTrue(vm.state.value.permissions.isEmpty())
+        assertEquals("Renamed in the list", vm.state.value.title)
+        assertTrue(vm.state.value.archived)
+        assertEquals("build", vm.state.value.agent)
+        assertTrue(vm.state.value.running)
+        // Nothing was asked for any of it.
+        assertEquals(gets, sessions.getCalls)
+
+        liveState { it.copy(sessions = emptyMap(), deleted = setOf("s1")) }
+        runCurrent()
+        assertEquals(1, effects.count { it is ChatEffect.NavigateBack })
+        collector.cancel()
+    }
+
+    @Test
+    fun `a rename typed here is not undone by the shared state while it is on its way`() = runTest(main.testDispatcher) {
+        val sessions = FakeSessions(model)
+        val vm = vm(sessions, serverId = "server")
+        advanceUntilIdle()
+        chatRead(sessions.sessionInfo)
+        runCurrent()
+
+        vm.onEvent(ChatEvent.ConfirmRename("Typed here"))
+        // Something else of the session changes meanwhile.
+        liveState { it.copy(sessions = mapOf("s1" to sessions.sessionInfo.copy(archivedAt = 7))) }
+        runCurrent()
+
+        assertEquals("Typed here", vm.state.value.title)
+        assertTrue(vm.state.value.archived)
+    }
+
+    @Test
+    fun `a turn that ended while the chat was hidden is reported as viewed when the chat shows again`() = runTest(main.testDispatcher) {
+        val sessions = FakeSessions(model, idleAt = 42)
+        val vm = vm(sessions)
+        vm.setChatVisible(true)
+        advanceUntilIdle()
+        assertEquals(listOf("s1" to 42L), sessions.viewed)
+
+        // Another chat covers this one; its turn ends there.
+        vm.setChatVisible(false)
+        sessions.sessionInfo = sessions.sessionInfo.copy(idleAt = 90)
+        events.flow.emit(ServerEvent.ExecutionEnded("s1", SessionOutcome.Succeeded, at = 90))
+        advanceUntilIdle()
+        assertEquals(listOf("s1" to 42L), sessions.viewed)
+
+        // Back on screen: the watermark of before it was hidden is not the turn the user now sees.
+        vm.setChatVisible(true)
+        advanceUntilIdle()
+        assertEquals(listOf("s1" to 42L, "s1" to 90L), sessions.viewed)
+    }
+
+    @Test
+    fun `an idle read by any screen is reported as viewed by the visible chat and never an older one`() = runTest(main.testDispatcher) {
+        val sessions = FakeSessions(model, idleAt = 42)
+        val vm = vm(sessions, serverId = "server")
+        vm.setChatVisible(true)
+        advanceUntilIdle()
+        chatRead(sessions.sessionInfo.copy(viewedAt = 42))
+        runCurrent()
+
+        // The list read the session after its turn ended.
+        liveState { it.copy(sessions = mapOf("s1" to sessions.sessionInfo.copy(idleAt = 90, viewedAt = 42))) }
+        runCurrent()
+        assertEquals(listOf("s1" to 42L, "s1" to 90L), sessions.viewed)
+
+        // A stale copy of the session says nothing newer.
+        liveState { it.copy(sessions = mapOf("s1" to sessions.sessionInfo.copy(idleAt = 42, viewedAt = 42, title = "Stale"))) }
+        runCurrent()
+        assertEquals(2, sessions.viewed.size)
+    }
+
+    @Test
+    fun `running polling stops off screen and the list does not fetch output`() = onScreenTest {
         chat.runningCommands = listOf(RunningCommand("shell", "build", "/repo", 1, "s1"))
         val vm = vm()
         advanceUntilIdle()
@@ -473,7 +857,7 @@ class ChatViewModelTest {
     }
 
     @Test
-    fun `unassigned shell opens from the header list and can be stopped independently`() = runTest(main.testDispatcher) {
+    fun `unassigned shell opens from the header list and can be stopped independently`() = onScreenTest {
         settings.settings.value = AppSettings(runningChips = false, confirmStopCommand = true)
         chat.runningCommands = listOf(
             RunningCommand("watch", "npm run watch", "/repo", 1),
@@ -509,7 +893,7 @@ class ChatViewModelTest {
     }
 
     @Test
-    fun `a running chip opens its list then one shell that reads only its own output and stays once stopped`() = runTest(main.testDispatcher) {
+    fun `a running chip opens its list then one shell that reads only its own output and stays once stopped`() = onScreenTest {
         settings.settings.value = AppSettings(confirmStopCommand = false)
         chat.runningCommands = listOf(
             RunningCommand("shell", "npm test", "/repo", 1, "s1"),
@@ -546,7 +930,7 @@ class ChatViewModelTest {
     }
 
     @Test
-    fun `with the running chips setting off nothing opens and an open list closes`() = runTest(main.testDispatcher) {
+    fun `with the running chips setting off nothing opens and an open list closes`() = onScreenTest {
         chat.runningCommands = listOf(RunningCommand("shell", "build", "/repo", 1, "s1"))
         val vm = vm()
         advanceUntilIdle()
@@ -566,7 +950,7 @@ class ChatViewModelTest {
     }
 
     @Test
-    fun `opening a subagent session closes the running sheet`() = runTest(main.testDispatcher) {
+    fun `opening a subagent session closes the running sheet`() = onScreenTest {
         val vm = vm()
         advanceUntilIdle()
         vm.onEvent(ChatEvent.Visible(true))
@@ -581,7 +965,7 @@ class ChatViewModelTest {
     }
 
     @Test
-    fun `stop command is deduplicated and failed stop retains command`() = runTest(main.testDispatcher) {
+    fun `stop command is deduplicated and failed stop retains command`() = onScreenTest {
         settings.settings.value = AppSettings(confirmStopCommand = false)
         chat.runningCommands = listOf(RunningCommand("shell", "build", "/repo", 1, "s1"))
         val vm = vm()
@@ -700,7 +1084,7 @@ class ChatViewModelTest {
     }
 
     @Test
-    fun `stopping a subagent waiting for its shells stops them instead of interrupting it`() = runTest(main.testDispatcher) {
+    fun `stopping a subagent waiting for its shells stops them instead of interrupting it`() = onScreenTest {
         settings.settings.value = AppSettings(confirmStopCommand = false)
         val child = FakeSessions(model).get("s1").getOrThrow().copy(id = "child", parentId = "s1")
         val sessions = FakeSessions(model, others = listOf(child))
@@ -730,7 +1114,7 @@ class ChatViewModelTest {
     }
 
     @Test
-    fun `stop asks for confirmation unless turned off`() = runTest(main.testDispatcher) {
+    fun `stop asks for confirmation unless turned off`() = onScreenTest {
         chat.runningCommands = listOf(RunningCommand("shell", "build", "/repo", 1, "s1"))
         val vm = vm()
         advanceUntilIdle()
@@ -762,7 +1146,7 @@ class ChatViewModelTest {
     }
 
     @Test
-    fun `stop all commands stops every command of this session and leaves unassigned ones`() = runTest(main.testDispatcher) {
+    fun `stop all commands stops every command of this session and leaves unassigned ones`() = onScreenTest {
         chat.runningCommands = listOf(
             RunningCommand("build", "build", "/repo", 1, "s1"),
             RunningCommand("test", "test", "/repo", 1, "s1"),
@@ -798,7 +1182,7 @@ class ChatViewModelTest {
     }
 
     @Test
-    fun `stop all subagents interrupts each child and never this session`() = runTest(main.testDispatcher) {
+    fun `stop all subagents interrupts each child and never this session`() = onScreenTest {
         val root = FakeSessions(model).get("s1").getOrThrow()
         val children = listOf("c1", "c2").map { root.copy(id = it, parentId = "s1", title = "Child $it") }
         val sessions = FakeSessions(model, others = children).apply { activeIds = setOf("s1", "c1", "c2") }
@@ -822,7 +1206,7 @@ class ChatViewModelTest {
     }
 
     @Test
-    fun `stop everything asks first then stops every subagent and command of this session and leaves unassigned ones`() = runTest(main.testDispatcher) {
+    fun `stop everything asks first then stops every subagent and command of this session and leaves unassigned ones`() = onScreenTest {
         val root = FakeSessions(model).get("s1").getOrThrow()
         val children = listOf("c1", "c2").map { root.copy(id = it, parentId = "s1", title = "Child $it") }
         val sessions = FakeSessions(model, others = children).apply { activeIds = setOf("s1", "c1", "c2") }
@@ -867,7 +1251,7 @@ class ChatViewModelTest {
     }
 
     @Test
-    fun `stopping one subagent interrupts only its child session after confirmation`() = runTest(main.testDispatcher) {
+    fun `stopping one subagent interrupts only its child session after confirmation`() = onScreenTest {
         val root = FakeSessions(model).get("s1").getOrThrow()
         val children = listOf("c1", "c2").map { root.copy(id = it, parentId = "s1") }
         val sessions = FakeSessions(model, others = children).apply { activeIds = setOf("c1", "c2") }
@@ -894,7 +1278,7 @@ class ChatViewModelTest {
     }
 
     @Test
-    fun `partial stop failures are counted in one message and keep the failed items`() = runTest(main.testDispatcher) {
+    fun `partial stop failures are counted in one message and keep the failed items`() = onScreenTest {
         val root = FakeSessions(model).get("s1").getOrThrow()
         val children = listOf("c1", "c2", "c3").map { root.copy(id = it, parentId = "s1") }
         val sessions = FakeSessions(model, others = children).apply { activeIds = setOf("c1", "c2", "c3") }
@@ -931,7 +1315,7 @@ class ChatViewModelTest {
     }
 
     @Test
-    fun `chat polls running work every 15 s and every 5 s with live output open`() = runTest(main.testDispatcher) {
+    fun `chat polls running work every 15 s and every 5 s with live output open`() = onScreenTest {
         chat.runningCommands = listOf(RunningCommand("shell", "build", "/repo", 1, "s1"))
         val vm = vm()
         advanceUntilIdle()
@@ -954,7 +1338,7 @@ class ChatViewModelTest {
     }
 
     @Test
-    fun `running work is not polled while the server is unreachable`() = runTest(main.testDispatcher) {
+    fun `running work is not polled while the server is unreachable`() = onScreenTest {
         val vm = vm()
         advanceUntilIdle()
         vm.onEvent(ChatEvent.Visible(true))
@@ -1303,9 +1687,18 @@ class ChatViewModelTest {
     }
 
     @Test
-    fun `running counts show before the first read without exposing old commands`() = runTest(main.testDispatcher) {
+    fun `running counts show before the first read without exposing old commands`() = onScreenTest {
         val work = RunningWork(commands = listOf(RunningCommand("shell", "watch", "/repo", 1, "s1")))
-        runningCounts.remember("server", "s1", work, 40)
+        // What the session list last read, a moment ago.
+        live.state("server").value = ServerSessionState(
+            serverId = "server",
+            sessions = mapOf("s1" to FakeSessions(model).sessionInfo),
+            running = Tracked.Known(emptySet()),
+            shells = mapOf("/repo" to Tracked.Known(work.commands, stale = true)),
+            work = mapOf("s1" to work),
+            runningAt = 40,
+            shellsAt = mapOf("/repo" to 40L),
+        )
         val vm = vm(serverId = "server")
         val initial = vm.state.value
         assertEquals(listOf(RunningChip(RunningGroup.Commands, 1)), initial.displayCounts.chips(true))
@@ -1314,8 +1707,26 @@ class ChatViewModelTest {
         vm.onEvent(ChatEvent.Visible(true))
         runCurrent()
         assertTrue(vm.state.value.displayCounts.isEmpty)
-        assertNull(runningCounts.get("server", "s1", 43))
         leave(vm)
+    }
+
+    /** Every chat a test opened, to take them off screen when it ends. */
+    private val opened = mutableListOf<ChatViewModel>()
+
+    /**
+     * A test that puts a chat on screen, which starts its polling. The chats are taken off screen
+     * and closed however the test ends: an assertion that fails then fails the test, instead of
+     * leaving a loop that the test's clock runs for ever.
+     */
+    private fun onScreenTest(body: suspend TestScope.() -> Unit) = runTest(main.testDispatcher) {
+        try {
+            body()
+        } finally {
+            opened.forEach { chat ->
+                chat.onEvent(ChatEvent.Visible(false))
+                leave(chat)
+            }
+        }
     }
 
     private fun vm(sessions: FakeSessions = FakeSessions(model), sessionId: String = "s1", serverId: String = ""): ChatViewModel =
@@ -1326,11 +1737,11 @@ class ChatViewModelTest {
             btwMemory = btwMemory,
             serverId = serverId,
             recentChats = recentChats,
-            runningCounts = runningCounts,
+            live = live,
             unreadStore = unread,
             exportDispatcher = main.testDispatcher,
             searchDispatcher = main.testDispatcher,
-        )
+        ).also { opened += it }
 
     /** The chat leaves the screen for good, as when navigation disposes it. */
     private fun leave(vm: ChatViewModel) = ViewModelStore().apply { put("chat", vm) }.clear()
@@ -3470,7 +3881,7 @@ class ChatViewModelTest {
     }
 
     @Test
-    fun `a running bash tool loaded without its shell id shows live output from the session shells`() = runTest(main.testDispatcher) {
+    fun `a running bash tool loaded without its shell id shows live output from the session shells`() = onScreenTest {
         // As the server stores it (2.2.1): no shellID; the shell list names the session instead.
         val bash = Part.Tool("c1", "shell", ToolStatus.Running, input = """{"command":"for i in 1 2; do echo line ${'$'}i; done"}""", startedAt = 5)
         chat.transcript = chat.transcript + Message.Assistant("a1", 5, "build", model, listOf(bash))
@@ -5238,8 +5649,16 @@ private class FakeChat(var transcript: List<Message>) : ChatRepository {
 
     /** Shells whose stop fails, whatever [stopResult] says. */
     var stopFailing: Set<String> = emptySet()
+
+    /** When set, a list of commands waits for it after it was read. */
+    var runningGate: CompletableDeferred<Unit>? = null
     override suspend fun runningShells(directory: String): Result<List<RunningCommand>> {
         runningReads++
+        val listed = runningCommands.filter { it.directory == directory }
+        runningGate?.let { gate ->
+            gate.await()
+            return Result.success(listed)
+        }
         if (directory == failedDirectory) return Result.failure(OpenCodeError.NotFound("missing"))
         return runningFailure?.let { Result.failure(it) } ?: Result.success(runningCommands.filter { it.directory == directory })
     }
@@ -5374,7 +5793,17 @@ private class FakeChat(var transcript: List<Message>) : ChatRepository {
         calls += "command:$name"
         return Result.success(Unit)
     }
-    override suspend fun forms(sessionId: String) = Result.success(forms)
+    var formReads = 0
+    var formCancels = 0
+    override suspend fun forms(sessionId: String): Result<List<Form>> {
+        formReads++
+        return Result.success(forms)
+    }
+    override suspend fun cancelForm(sessionId: String, formId: String): Result<Unit> {
+        formCancels++
+        forms = forms.filterNot { it.id == formId }
+        return Result.success(Unit)
+    }
     override suspend fun replyForm(sessionId: String, formId: String, answers: Map<String, FormAnswer>): Result<Unit> {
         formReplies += formId to answers
         forms = forms.filterNot { it.id == formId }
@@ -5458,7 +5887,14 @@ private class FakeChat(var transcript: List<Message>) : ChatRepository {
         calls += "model:${model.key}/${model.variant}"
         return switchResult
     }
-    override suspend fun permissions(sessionId: String) = Result.success(permissions)
+    var permissionReads = 0
+    var permissionsGate: CompletableDeferred<Unit>? = null
+    override suspend fun permissions(sessionId: String): Result<List<PermissionRequest>> {
+        permissionReads++
+        val asked = permissions
+        permissionsGate?.await()
+        return Result.success(asked)
+    }
     override suspend fun replyPermission(sessionId: String, requestId: String, decision: PermissionDecision, message: String?): Result<Unit> {
         replies += requestId to decision
         permissions = permissions.filterNot { it.id == requestId }
@@ -5571,5 +6007,17 @@ private class FakeSettings : SettingsRepository {
     override val settings = MutableStateFlow(AppSettings())
     override suspend fun update(transform: (AppSettings) -> AppSettings) {
         settings.value = transform(settings.value)
+    }
+}
+
+/** The shared session state as a test sets it: one flow per server, nothing read. */
+internal class FakeLiveSessions : SessionStateRepository {
+    private val states = mutableMapOf<String, MutableStateFlow<ServerSessionState>>()
+    val owners = mutableMapOf<String, String>()
+
+    fun state(serverId: String) = states.getOrPut(serverId) { MutableStateFlow(ServerSessionState(serverId)) }
+    override fun observe(serverId: String): StateFlow<ServerSessionState> = state(serverId)
+    override fun noteShellOwners(serverId: String, owners: Map<String, String>) {
+        this.owners += owners
     }
 }

@@ -14,8 +14,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 
 /**
- * When the home screen widget should redraw: sessions start, end or are deleted, the active
- * server changes, or the app leaves the screen. [visible] starts with the current state.
+ * When the home screen widget should redraw: sessions start, end, are created, renamed, archived
+ * or deleted, the active server changes, or the app leaves the screen. [visible] starts with the current state.
  * Events only arrive while the app is open or the session notifications keep the stream alive.
  */
 @OptIn(FlowPreview::class)
@@ -28,8 +28,14 @@ fun widgetRefreshes(events: EventRepository, servers: ServerRepository, visible:
 
 private fun ServerEvent.changesSessionList(): Boolean = when (this) {
     is ServerEvent.ExecutionStarted, is ServerEvent.ExecutionEnded -> true
-    // Every message updates its session; only deletions change the list.
-    is ServerEvent.SessionChanged -> deleted
+    // What the widget shows of a session: that it exists, its title and whether it is archived.
+    is ServerEvent.SessionChanged -> deleted || when (val change = change) {
+        is ServerEvent.SessionChange.Created -> change.parentId == null
+        is ServerEvent.SessionChange.Renamed, ServerEvent.SessionChange.Forked,
+        ServerEvent.SessionChange.Archived, ServerEvent.SessionChange.Unarchived,
+        -> true
+        ServerEvent.SessionChange.Metadata, null -> false
+    }
     else -> false
 }
 

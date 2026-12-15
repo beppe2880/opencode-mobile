@@ -170,6 +170,8 @@ data class ChatState(
     val unassignedCommands: List<RunningCommand> = emptyList(),
     val workOpen: Boolean = false,
     val workLoading: Boolean = true,
+    /** [work] is as last known, not confirmed since the event stream dropped or the app came back: the chips are dimmed. */
+    val workProvisional: Boolean = false,
     val workError: UiText? = null,
     val workOutput: Map<String, String> = emptyMap(),
     val workOutputErrors: Map<String, UiText> = emptyMap(),

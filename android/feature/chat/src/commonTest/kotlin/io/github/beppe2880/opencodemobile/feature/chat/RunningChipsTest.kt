@@ -3,10 +3,12 @@ package io.github.beppe2880.opencodemobile.feature.chat
 import io.github.beppe2880.opencodemobile.core.domain.AppSettings
 import io.github.beppe2880.opencodemobile.core.domain.RunningAgent
 import io.github.beppe2880.opencodemobile.core.domain.RunningCommand
-import io.github.beppe2880.opencodemobile.core.domain.RunningCountsMemory
 import io.github.beppe2880.opencodemobile.core.domain.RunningWork
+import io.github.beppe2880.opencodemobile.core.domain.ServerSessionState
 import io.github.beppe2880.opencodemobile.core.domain.Session
 import io.github.beppe2880.opencodemobile.core.domain.TokenUsage
+import io.github.beppe2880.opencodemobile.core.domain.Tracked
+import io.github.beppe2880.opencodemobile.core.domain.runningCounts
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -29,15 +31,32 @@ class RunningChipsTest {
 
     @Test
     fun recentCountsAreScopedExpireAndYieldToTheLiveResult() {
-        val memory = RunningCountsMemory()
-        memory.remember("server", "chat", work, 100)
-        assertNull(memory.get("other", "chat", 101))
-        assertNull(memory.get("server", "other", 101))
-        val opening = ChatState(initialCounts = memory.get("server", "chat", 101))
+        val chat = Session("chat", null, "p", "Chat", "/repo", null, null, 0.0, TokenUsage(), null, 0, 0, null)
+        val shared = ServerSessionState(
+            serverId = "server",
+            sessions = mapOf("chat" to chat),
+            running = Tracked.Known(setOf("a1"), stale = true),
+            shells = mapOf("/repo" to Tracked.Known(work.commands, stale = true), "/other" to Tracked.Known(emptyList())),
+            work = mapOf("chat" to work),
+            runningAt = 100,
+            shellsAt = mapOf("/repo" to 100L, "/other" to 30_900L),
+        )
+        assertNull(ServerSessionState("other").runningCounts("chat", 101))
+        assertNull(shared.runningCounts("other", 101))
+        val opening = ChatState(initialCounts = shared.runningCounts("chat", 101))
         assertEquals(runningChips(work, true), opening.displayCounts.chips(true))
         assertTrue(opening.copy(runningChips = false).showsRunningLine)
         assertTrue(opening.copy(workLoading = false).displayCounts.isEmpty)
-        assertNull(memory.get("server", "chat", 31_000))
+        // Not confirmed for too long: another project read a moment ago does not make it recent.
+        assertNull(shared.runningCounts("chat", 31_000))
+        // Only one of its two sources read again is still as old as the other.
+        assertNull(shared.copy(running = Tracked.Known(setOf("a1")), runningAt = 30_900).runningCounts("chat", 31_000))
+        // Confirmed, it is current whenever it was read.
+        val confirmed = shared.copy(running = Tracked.Known(setOf("a1")), shells = mapOf("/repo" to Tracked.Known(work.commands)))
+        assertEquals(2, confirmed.runningCounts("chat", 10_000_000)?.commands)
+        // Nothing known is not a zero to show, and a known zero shows nothing either.
+        assertNull(shared.copy(running = Tracked.Unknown, shells = emptyMap()).runningCounts("chat", 101))
+        assertNull(shared.copy(work = emptyMap()).runningCounts("chat", 101))
     }
 
     @Test
