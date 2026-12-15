@@ -1,8 +1,12 @@
 package io.github.beppe2880.opencodemobile.core.data.vcs
 
+import io.github.beppe2880.opencodemobile.api.models.VcsFileStatus
 import io.github.beppe2880.opencodemobile.api.models.VcsMode
+import io.github.beppe2880.opencodemobile.core.data.ConcurrentMap
 import io.github.beppe2880.opencodemobile.core.data.OpenCodeClients
 import io.github.beppe2880.opencodemobile.core.data.resultOf
+import io.github.beppe2880.opencodemobile.core.domain.FileChange
+import io.github.beppe2880.opencodemobile.core.domain.FileChangeKind
 import io.github.beppe2880.opencodemobile.core.domain.FileDiff
 import io.github.beppe2880.opencodemobile.core.domain.VcsBranch
 import io.github.beppe2880.opencodemobile.core.domain.VcsRepository
@@ -20,6 +24,9 @@ internal class RemoteVcsRepository(
     private val warmUpRetries: Int = WARM_UP_RETRIES,
     private val warmUpDelayMs: Long = WARM_UP_DELAY_MS,
 ) : VcsRepository {
+
+    /** Where each directory asked for is inside its repository, so a folder of the browser costs one request. */
+    private val insideRoots = ConcurrentMap<String, String>()
 
     override suspend fun branch(directory: String): Result<VcsBranch?> = resultOf {
         var branch: VcsBranch? = null
@@ -40,9 +47,48 @@ internal class RemoteVcsRepository(
             .data.map { it.toDomain() }
     }
 
+    override suspend fun fileChanges(directory: String): Result<List<FileChange>> = resultOf {
+        val api = clients.active()
+        val key = "${api.baseUrl}\u0000$directory"
+        val inside = insideRoots[key] ?: run {
+            // The server reports no changes until it watches the repository, and the branch waits for that.
+            if (branch(directory).getOrThrow() == null) return@resultOf emptyList()
+            val root = awaitBody { api.location.locationGet(locationDirectory = directory) }.project.directory
+            pathInside(root, directory).also { insideRoots[key] = it }
+        }
+        awaitBody { api.vcs.vcsStatus(locationDirectory = directory) }.data.mapNotNull { status ->
+            val file = status.file.replace('\\', '/')
+            val path = if (inside.isEmpty()) file else file.removePrefix("$inside/").takeIf { it != file } ?: return@mapNotNull null
+            FileChange(path, status.status.toKind(), status.additions.toInt(), status.deletions.toInt())
+        }
+    }
+
     private companion object {
         const val WARM_UP_RETRIES = 2
         const val WARM_UP_DELAY_MS = 1_000L
         const val DIFF_CONTEXT_LINES = 3
     }
+}
+
+/**
+ * Where [directory] is inside the repository at [root], as a relative path ("" at the root): the
+ * server reports changes from the root, the file browser lists from the session's directory.
+ */
+internal fun pathInside(root: String, directory: String): String {
+    val base = comparablePath(root)
+    val dir = comparablePath(directory)
+    return if (base.isNotEmpty() && dir.startsWith("$base/")) dir.removePrefix("$base/") else ""
+}
+
+/** [path] with `/` separators, no trailing one, and a Windows drive letter in one case ("C:" and "c:" are the same drive). */
+private fun comparablePath(path: String): String {
+    val slashes = path.replace('\\', '/').trimEnd('/')
+    val drive = slashes.length >= 2 && slashes[1] == ':' && slashes[0].isLetter()
+    return if (drive) slashes[0].lowercaseChar() + slashes.substring(1) else slashes
+}
+
+private fun VcsFileStatus.Status.toKind(): FileChangeKind = when (this) {
+    VcsFileStatus.Status.ADDED -> FileChangeKind.Added
+    VcsFileStatus.Status.DELETED -> FileChangeKind.Deleted
+    VcsFileStatus.Status.MODIFIED -> FileChangeKind.Modified
 }

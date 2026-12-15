@@ -1,0 +1,7 @@
+<resources>
+    <string name="tips_n_git_status_title">تغييرات Git في تصفح الملفات</string>
+    <string name="tips_n_git_status_body">يعلّم تصفح الملفات ما لم يُثبَّت بعد، كما تفعل ورقة التغييرات: يعرض الملف المعدَّل عدد الأسطر المضافة والمحذوفة، ويُشار إلى الملف الجديد بأنه جديد، ويحمل المجلد الذي فيه تغييرات نقطة. تبقى الملفات المحذوفة في مجلدها مشطوبة في آخر القائمة. خارج مستودع Git يبقى المتصفح كما كان.</string>
+    <string name="tips_n_git_status_demo">في جذر المشروع يحمل المجلد src نقطة ويعرض README.md أسطره المتغيرة؛ وداخل src تُعلَّم ملفات معدَّلة وجديدة ومحذوفة.</string>
+    <string name="tips_n_git_status_new">ملف جديد</string>
+    <string name="tips_n_git_status_deleted">محذوف</string>
+</resources>

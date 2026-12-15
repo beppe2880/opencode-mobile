@@ -14,6 +14,10 @@
     <string name="browser_error">No se pudo abrir la carpeta</string>
     <string name="browser_refresh_failed">No se pudo actualizar. Se muestra la última lista cargada.</string>
     <string name="browser_counts">%1$s · %2$s</string>
+    <string name="browser_change_added">archivo nuevo</string>
+    <string name="browser_change_deleted">eliminado</string>
+    <string name="browser_change_stats">%1$d líneas añadidas, %2$d eliminadas</string>
+    <string name="browser_folder_changes">Contiene cambios</string>
     <plurals name="browser_folder_count">
         <item quantity="one">%1$s carpeta</item>
         <item quantity="other">%1$s carpetas</item>

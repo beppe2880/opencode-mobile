@@ -14,6 +14,10 @@
     <string name="browser_error">Ordner konnte nicht geöffnet werden</string>
     <string name="browser_refresh_failed">Aktualisierung fehlgeschlagen. Die zuletzt geladene Liste wird angezeigt.</string>
     <string name="browser_counts">%1$s · %2$s</string>
+    <string name="browser_change_added">neue Datei</string>
+    <string name="browser_change_deleted">gelöscht</string>
+    <string name="browser_change_stats">%1$d Zeilen hinzugefügt, %2$d entfernt</string>
+    <string name="browser_folder_changes">Enthält Änderungen</string>
     <plurals name="browser_folder_count">
         <item quantity="one">%1$s Ordner</item>
         <item quantity="other">%1$s Ordner</item>

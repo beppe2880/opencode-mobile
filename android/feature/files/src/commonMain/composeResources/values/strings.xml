@@ -14,6 +14,10 @@
     <string name="browser_error">Couldn't open the folder</string>
     <string name="browser_refresh_failed">Couldn't refresh. Showing the last loaded list.</string>
     <string name="browser_counts">%1$s · %2$s</string>
+    <string name="browser_change_added">new file</string>
+    <string name="browser_change_deleted">deleted</string>
+    <string name="browser_change_stats">%1$d lines added, %2$d lines removed</string>
+    <string name="browser_folder_changes">Contains changes</string>
     <plurals name="browser_folder_count">
         <item quantity="one">%1$s folder</item>
         <item quantity="other">%1$s folders</item>
