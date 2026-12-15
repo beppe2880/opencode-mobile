@@ -1,0 +1,7 @@
+<resources>
+    <string name="tips_m_files_title">Cerca file</string>
+    <string name="tips_m_files_body">In Sfoglia file, tocca Cerca. Filtra subito la cartella e trova file in tutto il worktree. Torna indietro da un file per rivedere i risultati.</string>
+    <string name="tips_m_files_demo">Digitando README appaiono i file trovati con i relativi percorsi.</string>
+    <string name="tips_m_files_folder">Cartella corrente</string>
+    <string name="tips_m_files_other">Altri risultati nel worktree</string>
+</resources>
