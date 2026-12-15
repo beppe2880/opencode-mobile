@@ -37,7 +37,7 @@ class FileBrowserViewModelTest {
 
     private val vcs = BrowserVcs()
 
-    private fun browser(folder: String = "docs") = FileBrowserViewModel(FileBrowserTarget("/project/worktree", folder), files, events, vcs)
+    private fun browser(folder: String = "docs") = FileBrowserViewModel(FileBrowserTarget("/project/worktree", folder), files, events, vcs, main.testDispatcher)
 
     @Test
     fun `failed network refresh keeps the listing and reconnect refreshes the same folder`() = runTest(main.testDispatcher) {
@@ -161,7 +161,25 @@ class FileBrowserViewModelTest {
         val changes = browser.state.value.changes
         assertEquals(mapOf("src/Main.kt" to changed, "src/Old.kt" to gone), changes.files)
         assertEquals(setOf("src/ui"), changes.folders)
-        assertEquals(listOf(gone), changes.deleted(browser.state.value.entries!!))
+        assertEquals(listOf(gone), browser.state.value.deleted)
+    }
+
+    @Test
+    fun `marks that fail to refresh are cleared, not kept stale`() = runTest(main.testDispatcher) {
+        val gone = FileChange("docs/file_2.txt", FileChangeKind.Deleted, 0, 3)
+        vcs.changes = Result.success(listOf(FileChange("docs/file_1.txt", FileChangeKind.Modified, 1, 0), gone))
+        val browser = browser()
+        runCurrent()
+        assertEquals(listOf(gone), browser.state.value.deleted)
+
+        // The file is restored, but Git's status fails this time: neither mark may stay.
+        files.listing = { Result.success(updated) }
+        vcs.changes = Result.failure(OpenCodeError.Unreachable("offline"))
+        browser.onEvent(FileBrowserEvent.Reload)
+        runCurrent()
+        assertEquals(updated, browser.state.value.entries)
+        assertEquals(FolderChanges.None, browser.state.value.changes)
+        assertEquals(emptyList<FileChange>(), browser.state.value.deleted)
     }
 
     @Test

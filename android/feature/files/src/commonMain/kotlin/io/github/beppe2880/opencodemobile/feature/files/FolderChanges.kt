@@ -11,6 +11,8 @@ import io.github.beppe2880.opencodemobile.core.domain.WorkspaceEntry
 data class FolderChanges(val files: Map<String, FileChange>, val folders: Set<String>) {
     /** Deleted files of the folder: the listing no longer has them, so they are shown on their own. */
     fun deleted(entries: List<WorkspaceEntry>): List<FileChange> {
+        // Most folders have no deleted file: then the listing is not indexed at all.
+        if (files.values.none { it.kind == FileChangeKind.Deleted }) return emptyList()
         val listed = entries.mapTo(HashSet()) { it.path }
         return files.values.filter { it.kind == FileChangeKind.Deleted && it.path !in listed }.sortedBy { it.path.lowercase() }
     }

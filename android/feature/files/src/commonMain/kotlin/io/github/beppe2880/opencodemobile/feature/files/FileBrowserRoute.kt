@@ -193,7 +193,7 @@ private fun FileBrowserScreen(
                     retryTestTag = "file_browser_retry",
                 )
                 entries == null -> OcSpinner(Modifier.align(Alignment.Center).testTag("file_browser_loading"))
-                entries.isEmpty() && state.changes.deleted(entries).isEmpty() -> OcEmptyState(
+                entries.isEmpty() && state.deleted.isEmpty() -> OcEmptyState(
                     icon = Icons.Outlined.FolderOpen,
                     title = stringResource(Res.string.browser_empty),
                     modifier = Modifier.align(Alignment.Center),
@@ -202,7 +202,8 @@ private fun FileBrowserScreen(
                     modifier = Modifier.fillMaxSize().testTag("file_browser_entries"),
                     contentPadding = PaddingValues(bottom = bottom),
                 ) {
-                    items(entries, key = { it.path }) { entry ->
+                    // Both kinds of row are prefixed: a file may be named "deleted:a.txt".
+                    items(entries, key = { "entry:${it.path}" }) { entry ->
                         FileBrowserRow(
                             entry = entry,
                             change = state.changes.files[entry.path],
@@ -212,7 +213,7 @@ private fun FileBrowserScreen(
                         OcDivider()
                     }
                     // Deleted files are gone from the listing: shown last, struck through, and not opened.
-                    items(state.changes.deleted(entries), key = { "deleted:${it.path}" }) { change ->
+                    items(state.deleted, key = { "deleted:${it.path}" }) { change ->
                         DeletedFileRow(change)
                         OcDivider()
                     }

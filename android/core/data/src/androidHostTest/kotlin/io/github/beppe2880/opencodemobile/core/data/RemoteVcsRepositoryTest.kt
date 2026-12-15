@@ -135,6 +135,7 @@ class RemoteVcsRepositoryTest {
         assertEquals("", pathInside("/repo", "/repo/"))
         assertEquals("app/web", pathInside("/repo/", "/repo/app/web"))
         assertEquals("app", pathInside("C:\\work\\repo", "C:\\work\\repo\\app"))
+        assertEquals("app", pathInside("C:/Repo", "c:/Repo/app"))
         assertEquals("", pathInside("/repo", "/repository"))
     }
 }

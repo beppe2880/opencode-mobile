@@ -75,9 +75,16 @@ internal class RemoteVcsRepository(
  * server reports changes from the root, the file browser lists from the session's directory.
  */
 internal fun pathInside(root: String, directory: String): String {
-    val base = root.replace('\\', '/').trimEnd('/')
-    val dir = directory.replace('\\', '/').trimEnd('/')
+    val base = comparablePath(root)
+    val dir = comparablePath(directory)
     return if (base.isNotEmpty() && dir.startsWith("$base/")) dir.removePrefix("$base/") else ""
+}
+
+/** [path] with `/` separators, no trailing one, and a Windows drive letter in one case ("C:" and "c:" are the same drive). */
+private fun comparablePath(path: String): String {
+    val slashes = path.replace('\\', '/').trimEnd('/')
+    val drive = slashes.length >= 2 && slashes[1] == ':' && slashes[0].isLetter()
+    return if (drive) slashes[0].lowercaseChar() + slashes.substring(1) else slashes
 }
 
 private fun VcsFileStatus.Status.toKind(): FileChangeKind = when (this) {
