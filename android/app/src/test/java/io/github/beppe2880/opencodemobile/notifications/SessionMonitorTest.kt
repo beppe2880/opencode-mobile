@@ -8,6 +8,7 @@ import io.github.beppe2880.opencodemobile.core.domain.EventRepository
 import io.github.beppe2880.opencodemobile.core.domain.Form
 import io.github.beppe2880.opencodemobile.core.domain.Message
 import io.github.beppe2880.opencodemobile.core.domain.ModelRef
+import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
 import io.github.beppe2880.opencodemobile.core.domain.PermissionDecision
 import io.github.beppe2880.opencodemobile.core.domain.PermissionRequest
 import io.github.beppe2880.opencodemobile.core.domain.Project
@@ -15,14 +16,19 @@ import io.github.beppe2880.opencodemobile.core.domain.ServerEvent
 import io.github.beppe2880.opencodemobile.core.domain.ServerInfo
 import io.github.beppe2880.opencodemobile.core.domain.ServerProfile
 import io.github.beppe2880.opencodemobile.core.domain.ServerRepository
+import io.github.beppe2880.opencodemobile.core.domain.ServerSessionState
 import io.github.beppe2880.opencodemobile.core.domain.Session
 import io.github.beppe2880.opencodemobile.core.domain.SessionExportProgress
 import io.github.beppe2880.opencodemobile.core.domain.SessionOutcome
 import io.github.beppe2880.opencodemobile.core.domain.SessionRepository
+import io.github.beppe2880.opencodemobile.core.domain.SessionStateRepository
 import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
 import io.github.beppe2880.opencodemobile.core.domain.TokenUsage
+import io.github.beppe2880.opencodemobile.core.domain.Tracked
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
@@ -43,9 +49,14 @@ class SessionMonitorTest {
     private val mutes = io.github.beppe2880.opencodemobile.core.domain.InMemoryMutedSessions()
     private var serviceStarts = 0
 
+    private val live = MutableStateFlow(ServerSessionState("srv"))
+
     private fun TestScope.monitor() = SessionMonitor(
         events, sessions, chat, settings, servers, notifier, visible, startService = { serviceStarts++ },
         mutes = mutes,
+        live = object : SessionStateRepository {
+            override fun observe(serverId: String): StateFlow<ServerSessionState> = live
+        },
     ).also {
         it.start(backgroundScope)
         runCurrent()
@@ -260,6 +271,191 @@ class SessionMonitorTest {
     }
 
     @Test
+    fun `a session whose end cannot be read is not announced as a success`() = runTest {
+        sessions.add(session("ses_a", "Fix the bug"))
+        val monitor = monitor()
+        emit(ServerEvent.ExecutionStarted("ses_a"))
+        visible.value = false
+        runCurrent()
+
+        // The stream comes back: the session no longer runs, but how it ended cannot be read.
+        sessions.unreadable = setOf("ses_a")
+        emit(ServerEvent.Connected)
+
+        assertTrue(monitor.running.value.isEmpty())
+        assertTrue(notifier.log.none { it.startsWith("finished") })
+
+        // The next connection reads it: it had failed.
+        sessions.unreadable = emptySet()
+        sessions.add(session("ses_a", "Fix the bug", outcome = SessionOutcome.Failed))
+        emit(ServerEvent.Connected)
+
+        assertEquals(listOf("finished ses_a Fix the bug Failed"), notifier.log.filter { it.startsWith("finished") })
+        // Announced once, however often the stream reconnects.
+        emit(ServerEvent.Connected)
+        assertEquals(1, notifier.log.count { it.startsWith("finished") })
+    }
+
+    @Test
+    fun `an answer about how a session ended is not used once the session started again`() = runTest {
+        sessions.add(session("ses_a", "Fix the bug", outcome = SessionOutcome.Succeeded))
+        val monitor = monitor()
+        emit(ServerEvent.ExecutionStarted("ses_a"))
+        visible.value = false
+        runCurrent()
+
+        // The stream comes back without the session running; how it ended is being read, slowly.
+        sessions.getGate = CompletableDeferred()
+        emit(ServerEvent.Connected)
+        assertTrue(monitor.running.value.isEmpty())
+        // Before the answer arrives the session starts a new turn.
+        sessions.activeIds = setOf("ses_a")
+        emit(ServerEvent.ExecutionStarted("ses_a"))
+        assertEquals(listOf("ses_a"), monitor.running.value.keys.toList())
+
+        sessions.getGate!!.complete(Unit)
+        sessions.getGate = null
+        runCurrent()
+
+        // The answer is about the turn before: nothing is announced, and the session still runs.
+        assertTrue(notifier.log.none { it.startsWith("finished") })
+        assertEquals(listOf("ses_a"), monitor.running.value.keys.toList())
+
+        // Its own end is announced once, by its event.
+        emit(ServerEvent.ExecutionEnded("ses_a", SessionOutcome.Failed))
+        emit(ServerEvent.Connected)
+        assertEquals(listOf("finished ses_a Fix the bug Failed"), notifier.log.filter { it.startsWith("finished") })
+    }
+
+    @Test
+    fun `a session that ended without the server saying how is not announced as a success`() = runTest {
+        // A server that keeps no outcome, or a session read between two turns.
+        sessions.add(session("ses_a", "Fix the bug", outcome = null))
+        val monitor = monitor()
+        emit(ServerEvent.ExecutionStarted("ses_a"))
+        visible.value = false
+        runCurrent()
+
+        emit(ServerEvent.Connected)
+        emit(ServerEvent.Connected)
+
+        assertTrue(monitor.running.value.isEmpty())
+        assertTrue(notifier.log.none { it.startsWith("finished") })
+    }
+
+    @Test
+    fun `a notification is not removed and posted again by a snapshot that was overtaken`() = runTest {
+        sessions.add(session("ses_a", "Fix the bug"))
+        // The title has to be read: that is where a notification being posted can take a while.
+        sessions.uncached = true
+        chat.permissions["ses_a"] = listOf(permission("per_1"))
+        monitor()
+        visible.value = false
+        runCurrent()
+        val confirmed = mapOf("ses_a" to Tracked.Known(listOf(permission("per_1"))))
+        val none = mapOf("ses_a" to Tracked.Known(emptyList<Nothing>()))
+
+        // The request is being notified (its title is read) when the shared state changes twice: for a
+        // moment its list is empty, an answer that raced the event, then it has the request again.
+        sessions.getGate = CompletableDeferred()
+        emit(ServerEvent.PermissionChanged("ses_a"))
+        live.value = ServerSessionState("srv", permissions = none, forms = none)
+        runCurrent()
+        live.value = ServerSessionState("srv", permissions = confirmed, forms = none)
+        sessions.getGate!!.complete(Unit)
+        sessions.getGate = null
+        runCurrent()
+
+        // Whoever waited looks at what is true when its turn comes, not at what it saw before waiting:
+        // the notification is neither removed nor posted a second time, with a second sound.
+        assertEquals(listOf("permission Fix the bug per_1"), notifier.attention())
+    }
+
+    @Test
+    fun `requests told completely by their events move the notifications without a read while the lists are confirmed`() = runTest {
+        sessions.add(session("ses_a", "Fix the bug"))
+        monitor()
+        visible.value = false
+        emit(ServerEvent.ExecutionStarted("ses_a"))
+        val none = mapOf("ses_a" to Tracked.Known(emptyList<Nothing>()))
+        live.value = ServerSessionState("srv", permissions = none, forms = none)
+        runCurrent()
+        val reads = chat.formReads.size
+
+        // The stream updated the shared state before the monitor sees the event.
+        live.value = live.value.copy(permissions = mapOf("ses_a" to Tracked.Known(listOf(permission("per_1")))))
+        emit(ServerEvent.PermissionChanged("ses_a", asked = permission("per_1")))
+        assertEquals(listOf("permission Fix the bug per_1"), notifier.attention())
+        live.value = live.value.copy(permissions = none)
+        emit(ServerEvent.PermissionChanged("ses_a", repliedId = "per_1"))
+        assertEquals("cancel per_1", notifier.attention().last())
+        assertEquals(reads, chat.formReads.size)
+        assertEquals(2, notifier.attention().size)
+
+        // In doubt, unknown or not said by the event: read, as before.
+        chat.permissions["ses_a"] = listOf(permission("per_2"))
+        live.value = live.value.copy(permissions = mapOf("ses_a" to Tracked.Known(emptyList(), stale = true)))
+        emit(ServerEvent.PermissionChanged("ses_a", asked = permission("per_2")))
+        assertEquals(reads + 1, chat.formReads.size)
+        assertEquals("permission Fix the bug per_2", notifier.attention().last())
+        emit(ServerEvent.PermissionChanged("ses_a"))
+        assertEquals(reads + 2, chat.formReads.size)
+        // Notified once, however it was learned.
+        assertEquals(1, notifier.attention().count { it == "permission Fix the bug per_2" })
+    }
+
+    @Test
+    fun `a session deleted or started again while its end was unread is not announced`() = runTest {
+        sessions.add(session("ses_a", "Fix the bug"))
+        sessions.add(session("ses_b", "Write tests"))
+        val monitor = monitor()
+        emit(ServerEvent.ExecutionStarted("ses_a"))
+        emit(ServerEvent.ExecutionStarted("ses_b"))
+        visible.value = false
+        runCurrent()
+        sessions.unreadable = setOf("ses_a", "ses_b")
+        emit(ServerEvent.Connected)
+
+        // One was deleted, the other runs again.
+        sessions.unreadable = emptySet()
+        sessions.remove("ses_a")
+        sessions.activeIds = setOf("ses_b")
+        emit(ServerEvent.Connected)
+
+        assertEquals(listOf("ses_b"), monitor.running.value.keys.toList())
+        assertTrue(notifier.log.none { it.startsWith("finished") })
+    }
+
+    @Test
+    fun `a request answered in a chat leaves its notification without asking the server`() = runTest {
+        sessions.add(session("ses_a", "Fix the bug"))
+        chat.permissions["ses_a"] = listOf(permission("per_1"))
+        monitor()
+        visible.value = false
+        emit(ServerEvent.ExecutionStarted("ses_a"))
+        emit(ServerEvent.PermissionChanged("ses_a"))
+        assertEquals(listOf("permission Fix the bug per_1"), notifier.attention())
+        val reads = chat.formReads.size
+
+        // Allowed from the open chat on another device of the split view: the shared state knows first.
+        live.value = live.value.copy(permissions = mapOf("ses_a" to Tracked.Known(emptyList())), forms = mapOf("ses_a" to Tracked.Known(emptyList())))
+        runCurrent()
+
+        assertEquals("cancel per_1", notifier.attention().last())
+        assertEquals(reads, chat.formReads.size)
+
+        // Another server's state, or one that knows nothing, is no word on these requests: they are read.
+        val none = mapOf("ses_a" to Tracked.Known(emptyList<Nothing>()))
+        live.value = ServerSessionState("other", permissions = none, forms = none)
+        chat.permissions["ses_a"] = listOf(permission("per_2"))
+        emit(ServerEvent.PermissionChanged("ses_a"))
+        assertEquals("permission Fix the bug per_2", notifier.attention().last())
+        live.value = ServerSessionState("srv")
+        runCurrent()
+        assertEquals("permission Fix the bug per_2", notifier.attention().last())
+    }
+
+    @Test
     fun `starts the service while the app is visible and something runs`() = runTest {
         sessions.add(session("ses_a", "Fix the bug"))
         monitor()
@@ -328,12 +524,24 @@ private class FakeEvents : EventRepository {
 private class FakeSessions : SessionRepository {
     private val byId = mutableMapOf<String, Session>()
     var activeIds: Set<String> = emptySet()
+    var unreadable: Set<String> = emptySet()
     fun add(session: Session) { byId[session.id] = session }
-    override fun cached(sessionId: String) = byId[sessionId]
+    fun remove(id: String) { byId.remove(id) }
+    var uncached = false
+    override fun cached(sessionId: String) = if (uncached) null else byId[sessionId]
     override suspend fun list(search: String?, directory: String?, limit: Int, archived: Boolean?) = Result.success(byId.values.toList())
     override suspend fun active() = Result.success(activeIds)
-    override suspend fun get(sessionId: String) =
-        byId[sessionId]?.let { Result.success(it) } ?: Result.failure(IllegalStateException(sessionId))
+    var getGate: CompletableDeferred<Unit>? = null
+    override suspend fun get(sessionId: String): Result<Session> {
+        val answer = read(sessionId)
+        getGate?.await()
+        return answer
+    }
+
+    private fun read(sessionId: String): Result<Session> = when {
+        sessionId in unreadable -> Result.failure(OpenCodeError.Unreachable("offline"))
+        else -> byId[sessionId]?.let { Result.success(it) } ?: Result.failure(OpenCodeError.NotFound(sessionId))
+    }
     override suspend fun create(directory: String, agent: String?, model: ModelRef?) = error("unused")
     override suspend fun rename(sessionId: String, title: String) = Result.success(Unit)
     override suspend fun delete(sessionId: String) = Result.success(Unit)

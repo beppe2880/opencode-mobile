@@ -3,6 +3,7 @@ package io.github.beppe2880.opencodemobile.core.data.events
 import io.github.beppe2880.opencodemobile.core.data.OpenCodeClients
 import io.github.beppe2880.opencodemobile.core.data.cache.ListCache
 import io.github.beppe2880.opencodemobile.core.data.server.ServerRoutes
+import io.github.beppe2880.opencodemobile.core.data.state.SessionProjection
 import io.github.beppe2880.opencodemobile.core.domain.ConnectionState
 import io.github.beppe2880.opencodemobile.core.domain.EventRepository
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
@@ -44,8 +45,11 @@ import kotlin.random.Random
  * (re)connect emits [ServerEvent.Connected] so screens reload. A 401 sets
  * [ConnectionState.Unauthorized] and stops retrying until the active server, its address or
  * its secret changes (or the stream restarts, for example when the app returns to the foreground).
- * A session deleted elsewhere also leaves the server's saved session lists, so it does not come
- * back from [lists] at the next start.
+ * Every event is folded into the shared session state ([projection]) before any screen sees it,
+ * whoever collects the stream: a session deleted elsewhere also leaves the stored lists, so it
+ * does not come back at the next start. The projection is also told when the stream of a server
+ * connects or stops, since what it knows is only kept current in between, and the `durable`
+ * position of every payload in the order of the stream, where a jump hints at events that were missed.
  *
  * The server's address follows [routes]: checked when the stream starts, after each failure and
  * a few times after the network changes ([networkRecheckMillis]); a new address restarts the
@@ -68,6 +72,7 @@ internal class SseEventRepository(
     private val networkRecheckMillis: List<Long> = NETWORK_RECHECK_MILLIS,
     /** Told of every connection and session event as it arrives, also when no screen handles it. */
     private val observer: SessionEventObserver = SessionEventObserver.None,
+    private val projection: SessionProjection? = null,
 ) : EventRepository {
 
     private val _connection = MutableStateFlow(ConnectionState.Disconnected)
@@ -83,6 +88,8 @@ internal class SseEventRepository(
     private fun updateConnection(serverId: String, state: ConnectionState) {
         streamConnection.value = serverId to state
         _connection.value = state
+        // Without the stream nothing keeps the shared state current: it stays, as provisional.
+        if (state != ConnectionState.Connected) projection?.onStream(serverId, connected = false)
     }
 
     private val keepAlive = MutableStateFlow(false)
@@ -158,16 +165,25 @@ internal class SseEventRepository(
 
     private fun connectOnce(server: ServerProfile, onOpen: () -> Unit): Flow<ServerEvent> = flow {
         var open = false
-        clients.forProfile(server).events(readTimeoutMillis).collect { event ->
+        clients.forProfile(server).streamItems(readTimeoutMillis).collect { item ->
             if (!open) {
                 open = true
                 onOpen()
+                // Before anyone is told: a read started because of the connection is then asked after it.
+                projection?.onStream(server.id, connected = true)
                 updateConnection(server.id, ConnectionState.Connected)
                 observer.onConnected(server.id)
                 emit(ServerEvent.Connected)
             }
-            val mapped = event.toDomain()?.takeUnless { it == ServerEvent.Connected } ?: return@collect
-            if (mapped is ServerEvent.SessionChanged && mapped.deleted) lists.removeSession(server.id, mapped.sessionId)
+            // In the order of the stream, after the connection started its sequences over: a position is
+            // compared with those of this connection only. Also of events this client does not know.
+            item.position?.let { projection?.onSequence(server.id, it.aggregateId, it.seq) }
+            val mapped = item.event?.toDomain()?.takeUnless { it == ServerEvent.Connected } ?: return@collect
+            if (projection != null) {
+                projection.onEvent(server.id, mapped)
+            } else if (mapped is ServerEvent.SessionChanged && mapped.deleted) {
+                lists.removeSession(server.id, mapped.sessionId)
+            }
             if (mapped is ServerEvent.SessionScoped) observer.onSessionEvent(server.id, mapped)
             emit(mapped)
         }

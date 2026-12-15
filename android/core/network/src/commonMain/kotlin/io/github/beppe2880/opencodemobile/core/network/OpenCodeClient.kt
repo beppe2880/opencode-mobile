@@ -51,10 +51,12 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.buffer
 import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.launch
 import kotlinx.io.IOException
 import kotlinx.io.readByteArray
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.longOrNull
 import kotlin.time.TimeSource
@@ -275,7 +277,16 @@ class OpenCodeClient internal constructor(
      * The server sends a heartbeat comment every 15 s, so a read that stalls for
      * [readTimeoutMillis] means a dead connection and fails with [OpenCodeError.Unreachable].
      */
-    fun events(readTimeoutMillis: Long = STREAM_READ_TIMEOUT_MILLIS): Flow<OpenCodeEvent> = channelFlow {
+    fun events(readTimeoutMillis: Long = STREAM_READ_TIMEOUT_MILLIS): Flow<OpenCodeEvent> =
+        streamItems(readTimeoutMillis).mapNotNull { it.event }
+
+    /**
+     * [events] with the `durable` position of each payload, in the order the server sent them.
+     * Payloads of event types this client does not know are items too, without an event: their
+     * position is still a step of its sequence, so a hole in what the collector sees is a hole in
+     * the stream and not in what the client understands.
+     */
+    fun streamItems(readTimeoutMillis: Long = STREAM_READ_TIMEOUT_MILLIS): Flow<StreamItem> = channelFlow {
         try {
             http.prepareGet(baseUrl.trimEnd('/') + "/api/event") {
                 header(HttpHeaders.Accept, "text/event-stream")
@@ -290,7 +301,7 @@ class OpenCodeClient internal constructor(
                 while (true) {
                     val payload = reader.next() ?: break
                     // `send`, not `emit`: engines such as Darwin run this block in another coroutine.
-                    decodeEvent(payload)?.let { send(it) }
+                    decodeStreamItem(payload)?.let { send(it) }
                 }
             }
         } catch (e: CancellationException) {
@@ -344,6 +355,44 @@ internal fun decodePtyControl(bytes: ByteArray): PtyFrame.Cursor? {
 private fun handshakeError(e: WebSocketException): OpenCodeError {
     val status = e.message?.let { Regex("""but was (\d{3})""").find(it) }?.groupValues?.get(1)?.toIntOrNull()
     return if (status != null) httpError(status, null) else e.toOpenCodeError()
+}
+
+/**
+ * One payload of the event stream: its [event] when this client knows the type, and where the
+ * payload is in the durable sequence of its aggregate (a session) when it has a place there.
+ */
+class StreamItem(val event: OpenCodeEvent?, val position: DurablePosition?)
+
+/** [seq] counts the durable events of [aggregateId], from 0. */
+data class DurablePosition(val aggregateId: String, val seq: Long)
+
+/**
+ * Decodes one SSE payload with its durable position; null when it is neither an event this client
+ * knows nor a step of a sequence. The payload is parsed once: the event serializer reads the same
+ * tree it would build itself, so this costs a streamed delta nothing more.
+ */
+internal fun decodeStreamItem(payload: String): StreamItem? {
+    val element = try {
+        OpenCodeJson.parseToJsonElement(payload) as? JsonObject ?: return null
+    } catch (_: IllegalArgumentException) {
+        return null
+    }
+    val event = try {
+        OpenCodeJson.decodeFromJsonElement(OpenCodeEventSerializer, element)
+    } catch (_: IllegalArgumentException) {
+        // Also covers SerializationException: unknown `type` discriminators or malformed payloads.
+        null
+    }
+    val position = durablePosition(element)
+    return if (event == null && position == null) null else StreamItem(event, position)
+}
+
+/** The `durable` object of an event payload, read as JSON: only a top-level one with both fields counts. */
+internal fun durablePosition(payload: JsonObject): DurablePosition? {
+    val durable = payload["durable"] as? JsonObject ?: return null
+    val aggregate = (durable["aggregateID"] as? JsonPrimitive)?.takeIf { it.isString }?.content ?: return null
+    val seq = (durable["seq"] as? JsonPrimitive)?.takeUnless { it.isString }?.longOrNull?.takeIf { it >= 0 } ?: return null
+    return DurablePosition(aggregate, seq)
 }
 
 /** Decodes one SSE payload; returns null for event types this client version does not know. */

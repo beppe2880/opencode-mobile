@@ -20,35 +20,44 @@ import io.github.beppe2880.opencodemobile.core.domain.NewChatModel
 import io.github.beppe2880.opencodemobile.core.domain.NoticeKind
 import io.github.beppe2880.opencodemobile.core.domain.Part
 import io.github.beppe2880.opencodemobile.core.domain.PermissionDecision
+import io.github.beppe2880.opencodemobile.core.domain.PermissionRequest
 import io.github.beppe2880.opencodemobile.core.domain.PinnedSessionRepository
 import io.github.beppe2880.opencodemobile.core.domain.PromptAttachment
 import io.github.beppe2880.opencodemobile.core.domain.PromptDelivery
 import io.github.beppe2880.opencodemobile.core.domain.QueuedPrompt
 import io.github.beppe2880.opencodemobile.core.domain.RECENT_MODELS
 import io.github.beppe2880.opencodemobile.core.domain.RecentModelRepository
-import io.github.beppe2880.opencodemobile.core.domain.RunningCountsMemory
+import io.github.beppe2880.opencodemobile.core.domain.RunningCommand
 import io.github.beppe2880.opencodemobile.core.domain.RunningWork
 import io.github.beppe2880.opencodemobile.core.domain.RunningWorkLoader
 import io.github.beppe2880.opencodemobile.core.domain.SelectionApply
 import io.github.beppe2880.opencodemobile.core.domain.ServerEvent
+import io.github.beppe2880.opencodemobile.core.domain.ServerPaths
+import io.github.beppe2880.opencodemobile.core.domain.ServerSessionState
 import io.github.beppe2880.opencodemobile.core.domain.Session
 import io.github.beppe2880.opencodemobile.core.domain.SessionExportProgress
 import io.github.beppe2880.opencodemobile.core.domain.SessionExportStage
 import io.github.beppe2880.opencodemobile.core.domain.SessionRepository
+import io.github.beppe2880.opencodemobile.core.domain.SessionStateRepository
 import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
 import io.github.beppe2880.opencodemobile.core.domain.ShareRepository
 import io.github.beppe2880.opencodemobile.core.domain.ToolStatus
+import io.github.beppe2880.opencodemobile.core.domain.Tracked
 import io.github.beppe2880.opencodemobile.core.domain.TranscriptReducer
 import io.github.beppe2880.opencodemobile.core.domain.UnreadSessionRepository
 import io.github.beppe2880.opencodemobile.core.domain.VcsBranch
 import io.github.beppe2880.opencodemobile.core.domain.VcsRepository
+import io.github.beppe2880.opencodemobile.core.domain.following
 import io.github.beppe2880.opencodemobile.core.domain.initialAnswers
 import io.github.beppe2880.opencodemobile.core.domain.isComplete
+import io.github.beppe2880.opencodemobile.core.domain.isFresh
 import io.github.beppe2880.opencodemobile.core.domain.newChatAgent
 import io.github.beppe2880.opencodemobile.core.domain.newChatModel
 import io.github.beppe2880.opencodemobile.core.domain.recentModels
 import io.github.beppe2880.opencodemobile.core.domain.reply
+import io.github.beppe2880.opencodemobile.core.domain.runningCounts
 import io.github.beppe2880.opencodemobile.core.domain.shellOwners
+import io.github.beppe2880.opencodemobile.core.domain.valueOrNull
 import io.github.beppe2880.opencodemobile.core.mvi.BaseViewModel
 import io.github.beppe2880.opencodemobile.core.ui.components.selectablePrimary
 import io.github.beppe2880.opencodemobile.core.ui.text.UiText
@@ -109,7 +118,11 @@ class ChatViewModel(
     private val btwMemory: BtwMemory,
     internal val serverId: String = "",
     private val recentChats: RecentChats = RecentChats(),
-    private val runningCounts: RunningCountsMemory = RunningCountsMemory(),
+    /**
+     * What every screen knows about the sessions of the server: what the list, the notification
+     * monitor or an event learned shows here at once, and what this chat learns shows there.
+     */
+    private val live: SessionStateRepository = SessionStateRepository.Detached,
     private val exportDispatcher: CoroutineDispatcher = Dispatchers.Default,
     /** Where "search in chat" scans the history, off the main thread. */
     private val searchDispatcher: CoroutineDispatcher = Dispatchers.Default,
@@ -118,7 +131,7 @@ class ChatViewModel(
         sessionId = sessionId,
         savedScroll = scroll.get(serverId, sessionId),
         btw = btwMemory.get(serverId, sessionId),
-        initialCounts = runningCounts.get(serverId, sessionId, clock()),
+        initialCounts = live.observe(serverId).value.runningCounts(sessionId, clock()),
     ),
 ) {
 
@@ -297,6 +310,24 @@ class ChatViewModel(
     private var sessionViewedAt: Long? = null
     private var reportedViewedAt: Long? = null
 
+    /** A turn ended while the chat was hidden: its idle watermark is read when the chat shows again. */
+    private var idleUnread = false
+
+    /** What the shared state last said of this session, so only its changes are taken. */
+    private var liveSession: Session? = null
+    private var liveRunning: Boolean? = null
+    private var livePermissions: List<PermissionRequest>? = null
+    private var liveForms: List<Form>? = null
+    private var liveWork: Tracked<RunningWork> = Tracked.Unknown
+    private var liveUnassigned: List<RunningCommand> = emptyList()
+
+    /** This chat read what runs under it at least once: from then on the shared state only changes it. */
+    private var workRead = false
+
+    /** This chat read the session's permission requests or forms at least once. */
+    private var requestsRead = false
+    private var provisionalJob: Job? = null
+
     /** A delete was started here: the server's deleted event must not add a message. */
     private var deleteRequested = false
 
@@ -362,6 +393,7 @@ class ChatViewModel(
             }
         }
         viewModelScope.launch { events.events.collect(::onServerEvent) }
+        viewModelScope.launch { live.observe(serverId).collect(::onLiveState) }
         loadAll()
     }
 
@@ -389,6 +421,13 @@ class ChatViewModel(
             ChatEvent.Undo -> if (currentState.historyReady) undo()
             is ChatEvent.Visible -> {
                 workVisible = event.visible
+                if (event.visible) {
+                    // Coming back reads everything again: the wait before dimming starts over.
+                    provisionalJob?.cancel()
+                    provisionalJob = null
+                    if (currentState.workProvisional) updateState { it.copy(workProvisional = false) }
+                    showProvisional((liveWork as? Tracked.Known)?.stale == true)
+                }
                 restartRunningPoll()
             }
             is ChatEvent.RunningSheet -> {
@@ -649,33 +688,47 @@ class ChatViewModel(
             }
             // Commands started by this transcript's tools are owned through the messages already in memory.
             val owners = shellOwners(sessionId, messages) + toolShells.values.associateWith { sessionId }
+            // Every other screen attributes them the same way.
+            live.noteShellOwners(serverId, owners)
             // Subagent titles and start times are read for the sheet and for the chips' lists.
             val details = currentState.workOpen || currentState.runningPanel != null
             runningWork.load(listOf(root), details = details, shellOwners = owners).fold(
                 onSuccess = { snapshot ->
-                    val work = snapshot.sessions[sessionId] ?: RunningWork()
-                    if (sessionId !in snapshot.errors) runningCounts.remember(serverId, sessionId, work, clock(), snapshot.unassigned.size)
+                    // The read took a while (transcripts of the subagents, for the sheet): a command that
+                    // ended or started meanwhile is in the shared state, which also has every answer of this
+                    // read. Only while it is confirmed: what it merely knew from before is older than this answer.
+                    val shared = liveState()
+                    val known = (shared?.workOf(shared.sessions[sessionId] ?: root) as? Tracked.Known)?.takeUnless { it.stale }
+                    val loaded = snapshot.sessions[sessionId] ?: RunningWork()
+                    val work = if (known != null && sessionId !in snapshot.errors) loaded.following(known.value) else loaded
+                    val unassigned = if (known != null && shared != null) shared.unassignedIn(root.directory) else snapshot.unassigned
+                    if (known != null) {
+                        liveWork = known
+                        liveUnassigned = unassigned
+                        showProvisional(known.stale)
+                    }
+                    workRead = true
                     val offset = chat.serverClockOffsetMs()
                     // The item open in its sheet keeps its last output once it ended.
-                    val ids = (work.commands + snapshot.unassigned).map { it.id }.toSet() + listOfNotNull(currentState.runningPanel?.item?.id)
+                    val ids = (work.commands + unassigned).map { it.id }.toSet() + listOfNotNull(currentState.runningPanel?.item?.id)
                     val newShells = work.commands.map { it.id } != currentState.work.commands.map { it.id }
                     updateState {
                         it.copy(
                             work = work,
                             clockOffsetMs = offset,
-                            unassignedCommands = snapshot.unassigned,
+                            unassignedCommands = unassigned,
                             workLoading = false,
                             workError = snapshot.errors[sessionId]?.toUiText(),
                             workOutput = it.workOutput.filterKeys { id -> id in ids },
                             workOutputErrors = it.workOutputErrors.filterKeys { id -> id in ids },
-                            runningPanel = it.runningPanel?.follow(work, clock() + offset, snapshot.unassigned),
+                            runningPanel = it.runningPanel?.follow(work, clock() + offset, unassigned),
                         )
                     }
                     // Running tools whose shell id the transcript lost can follow these shells.
                     if (newShells) rebuild()
                     // Fetch output only for the open shell, whether session-owned or unassigned.
                     val open = currentState.runningPanel?.takeIf { it.endedAt == null }?.item?.takeIf { it.group == RunningGroup.Commands }
-                    val command = open?.let { item -> (work.commands + snapshot.unassigned).firstOrNull { it.id == item.id } }
+                    val command = open?.let { item -> (work.commands + unassigned).firstOrNull { it.id == item.id } }
                     if (command != null) {
                         chat.shellTail(command.directory, command.id).fold(
                             onSuccess = { output ->
@@ -858,11 +911,24 @@ class ChatViewModel(
                 if (messages.isNotEmpty()) sendEffect(ChatEffect.ShowMessage(failure.toUiText()))
                 return@launch
             }
-            val s = sessionResult.getOrThrow()
+            val formsRead = pendingForms.await().getOrNull()
+            val activeRead = active.await().getOrNull()
+            val permissionsRead = perms.await().getOrNull()
+            // Every answer is in. Each is as old as its request, and the transcript may have taken a while:
+            // what the shared state knows by now (a rename, a request answered, a turn that ended) is not undone.
+            val shared = liveState()
+            val read = sessionResult.getOrThrow()
+            val s = shared?.sessions?.get(sessionId) ?: read
+            if (shared?.sessions?.get(sessionId) != null) liveSession = s
             revertMessageId = s.revertMessageId
-            sessionIdleAt = s.idleAt
-            sessionViewedAt = s.viewedAt
-            pendingForms.await().onSuccess(::showForms)
+            sessionIdleAt = listOfNotNull(sessionIdleAt, s.idleAt).maxOrNull()
+            sessionViewedAt = listOfNotNull(sessionViewedAt, s.viewedAt).maxOrNull()
+            val formList = currentOf(shared?.forms?.get(sessionId), formsRead)
+            if (formList != null) {
+                requestsRead = true
+                liveForms = formList
+                showForms(formList)
+            }
             val server = transcriptResult.getOrThrow()
             keepSentImages(server)
             messages = olderThan(server) + TranscriptReducer.merge(server, localPending(server))
@@ -870,8 +936,13 @@ class ChatViewModel(
             confirmed = messages
             reloadsAnswered = maxOf(reloadsAnswered, asked)
             val lastAssistant = messages.lastOrNull { it is Message.Assistant } as? Message.Assistant
-            val activeIds = active.await().getOrNull()
-            val permissionList = perms.await().getOrNull()
+            val activeIds = currentOf(shared?.running, activeRead)
+            val permissionList = currentOf(shared?.permissions?.get(sessionId), permissionsRead)
+            if (permissionList != null) {
+                requestsRead = true
+                livePermissions = permissionList
+            }
+            if (activeIds != null) liveRunning = sessionId in activeIds
             if (locationRevision == revision) updateSessionLocation(s.directory, s.projectId)
             sessionSelection(s.agent ?: lastAssistant?.agent, s.model ?: lastAssistant?.model)
             updateState {
@@ -901,6 +972,16 @@ class ChatViewModel(
             refreshBranch()
             prefetchNeighbors()
         }
+    }
+
+    /**
+     * What to show of something this chat just [read]: what the shared state holds of it now, which
+     * has the answer and everything that happened since. A value the shared state only pieced
+     * together from events, never read and not confirmed, does not stand in for an answer.
+     */
+    private fun <T> currentOf(known: Tracked<T>?, read: T?): T? {
+        val live = known as? Tracked.Known ?: return read
+        return if (read != null || !live.stale) live.value else null
     }
 
     /**
@@ -1835,9 +1916,146 @@ class ChatViewModel(
         }
     }
 
+    /**
+     * The shared state changed, whoever learned it (an event, the session list, the notification
+     * monitor, this chat). Only what changed there since it was last taken is applied, so what
+     * this chat shows ahead of the server (a rename being sent, a stop) is not undone by it.
+     */
+    private fun onLiveState(shared: ServerSessionState) {
+        if (shared.serverId != serverId) return
+        if (sessionId in shared.deleted) return leaveDeletedChat(inform = !deleteRequested)
+        val session = shared.sessions[sessionId]
+        val previous = liveSession
+        if (session != null && session != previous) {
+            liveSession = session
+            if (previous != null) adoptSession(previous, session)
+        }
+        (shared.running as? Tracked.Known)?.let { known ->
+            val runs = sessionId in known.value
+            if (runs != liveRunning) {
+                // What was known before this chat opened only counts when it is confirmed; later changes are news.
+                val trusted = liveRunning != null || !known.stale
+                liveRunning = runs
+                if (trusted && runs != currentState.running) {
+                    updateState { it.copy(running = runs, stopping = if (runs) it.stopping else false) }
+                    rebuild()
+                }
+            }
+        }
+        (shared.permissions[sessionId] as? Tracked.Known)?.let { known ->
+            val requests = settled(known, currentState.permissions) { it.id }
+            if (requests != livePermissions) {
+                livePermissions = requests
+                if (requests != currentState.permissions) updateState { it.copy(permissions = requests) }
+            }
+        }
+        (shared.forms[sessionId] as? Tracked.Known)?.let { known ->
+            val forms = settled(known, currentState.forms) { it.id }
+            if (forms != liveForms) {
+                liveForms = forms
+                if (forms != currentState.forms) showForms(forms)
+            }
+        }
+        val work = (shared.sessions[sessionId] ?: liveSession)?.let(shared::workOf) ?: Tracked.Unknown
+        val unassigned = liveSession?.let { shared.unassignedIn(it.directory) }.orEmpty()
+        if (work is Tracked.Known && (work != liveWork || unassigned != liveUnassigned)) {
+            liveWork = work
+            liveUnassigned = unassigned
+            // Commands last known before this chat read them are counted (the first layout), not offered to open or stop.
+            if (workRead || !work.stale) adoptWork(work.value, unassigned)
+            showProvisional(work.stale)
+        }
+    }
+
+    /**
+     * The list of requests to show for what the shared state holds. A list it only pieced together
+     * from events, before this chat ever read the session's requests, is not the whole list: what
+     * it names is added, and nothing shown is taken away on its word.
+     */
+    private fun <T> settled(known: Tracked.Known<List<T>>, shown: List<T>, idOf: (T) -> String): List<T> {
+        if (!known.stale || requestsRead) return known.value
+        val ids = shown.mapTo(HashSet()) { idOf(it) }
+        return shown + known.value.filterNot { idOf(it) in ids }
+    }
+
+    /**
+     * Dims what runs once it stayed unconfirmed for [PROVISIONAL_GRACE_MS] while on screen. A return
+     * to the app reads everything again right away, which is over before the dimming would show.
+     */
+    private fun showProvisional(stale: Boolean) {
+        if (!stale) {
+            provisionalJob?.cancel()
+            provisionalJob = null
+            if (currentState.workProvisional) updateState { it.copy(workProvisional = false) }
+            return
+        }
+        if (currentState.workProvisional || provisionalJob?.isActive == true) return
+        provisionalJob = viewModelScope.launch {
+            delay(PROVISIONAL_GRACE_MS)
+            if ((liveWork as? Tracked.Known)?.stale == true) updateState { it.copy(workProvisional = true) }
+        }
+    }
+
+    /** Title, archive, place and watermarks as another screen or an event changed them. */
+    private fun adoptSession(previous: Session, session: Session) {
+        if (session.title != previous.title) updateState { it.copy(title = session.title) }
+        if ((session.archivedAt != null) != (previous.archivedAt != null)) updateState { it.copy(archived = session.archivedAt != null) }
+        if (session.directory.isNotEmpty() && (session.directory != previous.directory || session.projectId != previous.projectId)) {
+            updateSessionLocation(session.directory, session.projectId)
+        }
+        if (session.agent != previous.agent || session.model != previous.model) sessionSelection(session.agent, session.model)
+        // A turn that ended is seen as soon as anyone reads the session, not at this chat's next load.
+        val idle = listOfNotNull(sessionIdleAt, session.idleAt).maxOrNull()
+        val viewed = listOfNotNull(sessionViewedAt, session.viewedAt).maxOrNull()
+        if (idle != sessionIdleAt || viewed != sessionViewedAt) {
+            sessionIdleAt = idle
+            sessionViewedAt = viewed
+            reportViewed()
+        }
+    }
+
+    /**
+     * What runs under this session as the shared state knows it: a command that ended or was
+     * stopped anywhere leaves the chips at once. Details only this chat read (a subagent's title
+     * and start) are kept for the entries that are still there.
+     */
+    private fun adoptWork(known: RunningWork, unassigned: List<RunningCommand>) {
+        val state = currentState
+        val work = state.work.following(known)
+        val sameWork = work.commands.map { it.id } == state.work.commands.map { it.id } &&
+            work.agents.map { it.session.id to it.waiting } == state.work.agents.map { it.session.id to it.waiting }
+        if (sameWork && unassigned.map { it.id } == state.unassignedCommands.map { it.id }) return
+        val newShells = work.commands.map { it.id } != state.work.commands.map { it.id }
+        val offset = state.clockOffsetMs
+        updateState {
+            it.copy(
+                work = work,
+                unassignedCommands = unassigned,
+                runningPanel = it.runningPanel?.follow(work, clock() + offset, unassigned),
+            )
+        }
+        if (newShells) rebuild()
+    }
+
+    /** A command started or ended in this session's folder, or in one around or inside it. */
+    private fun concernsThisFolder(event: ServerEvent.ShellsChanged): Boolean {
+        val directory = event.directory?.let(ServerPaths::normalize)?.trimEnd('/', '\\') ?: return true
+        val own = ServerPaths.normalize(currentState.directory).trimEnd('/', '\\')
+        fun inside(path: String, folder: String) = path.startsWith(folder) && path.getOrNull(folder.length).let { it == '/' || it == '\\' }
+        return own.isEmpty() || own == directory || inside(own, directory) || inside(directory, own)
+    }
+
+    /** Whether the shared state holds the list [of] names as read and confirmed, with this chat having read it too. */
+    private fun requestsConfirmed(of: (ServerSessionState) -> Tracked<*>?): Boolean {
+        val shared = live.observe(serverId).value
+        return requestsRead && shared.serverId == serverId && of(shared)?.isFresh == true
+    }
+
     private fun onServerEvent(event: ServerEvent) {
         if (event == ServerEvent.Connected || event is ServerEvent.ExecutionStarted || event is ServerEvent.ExecutionEnded ||
-            event is ServerEvent.ToolProgress || event is ServerEvent.ToolSucceeded
+            event is ServerEvent.ToolProgress || event is ServerEvent.ToolSucceeded ||
+            // Without it a command stopped elsewhere stayed in the chips until the next poll.
+            (event is ServerEvent.ShellsChanged && concernsThisFolder(event))
         ) {
             requestRunningRefresh()
         }
@@ -1868,16 +2086,7 @@ class ChatViewModel(
                 scheduleReload()
                 refreshChangedFiles()
                 // The new idle watermark is read from the session: the reload only reads messages.
-                viewModelScope.launch {
-                    if (!chatVisible.value) return@launch
-                    val revision = locationRevision
-                    sessions.get(sessionId).onSuccess { s ->
-                        if (locationRevision == revision) updateSessionLocation(s.directory, s.projectId)
-                        sessionIdleAt = s.idleAt
-                        sessionViewedAt = s.viewedAt
-                        reportViewed()
-                    }
-                }
+                if (chatVisible.value) readIdle() else idleUnread = true
             }
             is ServerEvent.SessionChanged -> if (event.deleted) {
                 leaveDeletedChat(inform = !deleteRequested)
@@ -1890,8 +2099,10 @@ class ChatViewModel(
                     }
                 }
             }
-            is ServerEvent.PermissionChanged -> refreshPermissions()
-            is ServerEvent.FormsChanged -> refreshForms()
+            // An event that says all that changed already changed a list that was read and confirmed: the
+            // shared state shows it without a request. Anything less is read.
+            is ServerEvent.PermissionChanged -> if (!event.complete || !requestsConfirmed { it.permissions[sessionId] }) refreshPermissions()
+            is ServerEvent.FormsChanged -> if (!event.complete || !requestsConfirmed { it.forms[sessionId] }) refreshForms()
             is ServerEvent.RevertChanged -> {
                 revertMessageId = event.messageId
                 rebuild()
@@ -2005,13 +2216,29 @@ class ChatViewModel(
 
     private fun refreshPermissions() {
         viewModelScope.launch {
-            chat.permissions(sessionId).onSuccess { list -> updateState { it.copy(permissions = list) } }
+            chat.permissions(sessionId).onSuccess { read ->
+                requestsRead = true
+                // The answer, with what happened to the list since it arrived.
+                val list = currentOf(liveState()?.permissions?.get(sessionId), read) ?: read
+                livePermissions = list
+                updateState { it.copy(permissions = list) }
+            }
         }
     }
 
     private fun refreshForms() {
-        viewModelScope.launch { chat.forms(sessionId).onSuccess(::showForms) }
+        viewModelScope.launch {
+            chat.forms(sessionId).onSuccess { read ->
+                requestsRead = true
+                val list = currentOf(liveState()?.forms?.get(sessionId), read) ?: read
+                liveForms = list
+                showForms(list)
+            }
+        }
     }
+
+    /** The shared state of this chat's server; null when nothing is shared (previews, tests). */
+    private fun liveState(): ServerSessionState? = live.observe(serverId).value.takeIf { it.serverId == serverId }
 
     /** Shows [forms]; answers restart from the defaults when the first form changes. */
     private fun showForms(forms: List<Form>) = updateState { s ->
@@ -2120,7 +2347,25 @@ class ChatViewModel(
         chatVisible.value = visible
         if (visible) {
             unreadStore.setUnread(sessionId, false)
-            reportViewed()
+            // The watermark known from before the chat was hidden is not the turn that ended since.
+            if (idleUnread) readIdle() else reportViewed()
+        }
+    }
+
+    /** Reads the session for the idle watermark of the turn that just ended, and reports it viewed. */
+    private fun readIdle() {
+        idleUnread = false
+        viewModelScope.launch {
+            val revision = locationRevision
+            sessions.get(sessionId).onSuccess { s ->
+                if (locationRevision == revision) updateSessionLocation(s.directory, s.projectId)
+                sessionIdleAt = listOfNotNull(sessionIdleAt, s.idleAt).maxOrNull()
+                sessionViewedAt = listOfNotNull(sessionViewedAt, s.viewedAt).maxOrNull()
+                reportViewed()
+            }.onFailure {
+                // Still to read, the next time the chat shows or its session is read by anyone.
+                idleUnread = true
+            }
         }
     }
 
@@ -3034,6 +3279,9 @@ class ChatViewModel(
         const val RUNNING_POLL_MS = 15_000L
         const val RUNNING_SHEET_POLL_MS = 5_000L
         const val RUNNING_EVENT_DEBOUNCE_MS = 1_000L
+
+        /** How long what runs stays unconfirmed on screen before it is dimmed. */
+        const val PROVISIONAL_GRACE_MS = 2_000L
 
         /** Sessions scanned for recently used models. */
         const val RECENT_SESSIONS = 30

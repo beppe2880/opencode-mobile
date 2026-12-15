@@ -64,6 +64,7 @@ import io.github.beppe2880.opencodemobile.core.domain.SessionEventObserver
 import io.github.beppe2880.opencodemobile.core.domain.SessionExportProgress
 import io.github.beppe2880.opencodemobile.core.domain.SessionOutcome
 import io.github.beppe2880.opencodemobile.core.domain.SessionRepository
+import io.github.beppe2880.opencodemobile.core.domain.SessionStateRepository
 import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
 import io.github.beppe2880.opencodemobile.core.domain.ShareRepository
 import io.github.beppe2880.opencodemobile.core.domain.SpeechToTextRepository
@@ -134,6 +135,8 @@ val fakeDataModule = module {
         FakeEvents(getOrNull() ?: SessionEventObserver.None) { servers.activeServer.value?.id.orEmpty() }
     }
     single<EventRepository> { get<FakeEvents>() }
+    // The demo has one screen's worth of state: nothing is shared between its fakes.
+    single<SessionStateRepository> { SessionStateRepository.Detached }
     single<SessionRepository> { FakeSessions(get(), get()) }
     single<WorktreeRepository> {
         object : WorktreeRepository {

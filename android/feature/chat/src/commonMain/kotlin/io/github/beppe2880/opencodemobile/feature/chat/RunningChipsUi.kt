@@ -53,6 +53,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -153,6 +154,9 @@ import io.github.beppe2880.opencodemobile.core.ui.resources.Res as UiRes
  * With chips disabled, the header opens the same list in a sheet.
  */
 
+/** How much of the chips shows while what runs is only as last known. */
+private const val PROVISIONAL_ALPHA = 0.5f
+
 /** The chips, left aligned; the popover of the open list is anchored above them. */
 @Composable
 internal fun RunningChipsBar(state: ChatState, onEvent: (ChatEvent) -> Unit, modifier: Modifier = Modifier) {
@@ -163,6 +167,7 @@ internal fun RunningChipsBar(state: ChatState, onEvent: (ChatEvent) -> Unit, mod
     Box(
         modifier
             .fillMaxWidth()
+            .alpha(if (state.workProvisional) PROVISIONAL_ALPHA else 1f)
             .editable(SettingsPart.PendingCards, LocalEditMode.current)
             .onSizeChanged { anchorWidth = it.width },
     ) {

@@ -39,8 +39,8 @@ repository boundaries.
 | `:feature:files` | Read-only file viewer (`/api/fs/read`): highlighted text with line numbers, images |
 | `:core:ui` | `OcTheme` tokens, typography (Inter, IBM Plex Mono), `Oc*` components, Markdown (Mermaid fences drawn by mermaid.js from `composeResources/files/mermaid` in one offscreen web view) |
 | `:core:mvi` | `BaseViewModel`, `CollectEffect`, `OptimisticState` |
-| `:core:domain` | UI-facing models, repository interfaces, `TranscriptReducer` |
-| `:core:data` | Repository implementations, server store (EncryptedSharedPreferences / iOS Keychain), Room cache, shared event stream, `dataModule` + `platformDataModule` |
+| `:core:domain` | UI-facing models, repository interfaces, `TranscriptReducer`, the shared session state contract (`SessionStateRepository`) |
+| `:core:data` | Repository implementations, server store (EncryptedSharedPreferences / iOS Keychain), Room cache, shared event stream, shared session state (`state/`), `dataModule` + `platformDataModule` |
 | `:core:network` | Ktor client (OkHttp engine on Android, Darwin on iOS), Basic auth, SSE reader, error mapping, generated-to-domain mappers |
 | `:core:api` | Generated OpenCode client. Never edit; run `bun run generate` in `../tools/api-gen` |
 | `:core:testing` | `MainDispatcherRule` and shared test support |
@@ -95,6 +95,10 @@ Dependency direction: `app -> shared -> feature -> core:{ui,mvi,domain}`; `app -
   `TranscriptReducer` and reloads from the server after reconnects and step ends.
 - Transcripts are cached in Room (`core/data/cache`, KSP) and synced incrementally; see the
   `android-data-boundaries` skill before changing message loading.
+- What runs, what waits for the user and the sessions themselves are one shared state per server
+  (`SessionStateRepository`), fed by the event stream and by every repository read and write;
+  the list, the chats, the notification monitor and the widget observe it instead of each keeping
+  its own copy. See the `android-data-boundaries` skill before reading or caching session state.
 - Never log or display passwords, pairing tokens/codes, Authorization headers, prompts or
   tool output in logs.
 

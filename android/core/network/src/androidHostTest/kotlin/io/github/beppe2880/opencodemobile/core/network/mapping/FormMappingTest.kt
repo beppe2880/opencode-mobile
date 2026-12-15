@@ -81,12 +81,12 @@ class FormMappingTest {
     fun `form and revert events are session scoped`() {
         fun event(json: String) = Fixtures.json.decodeFromString<OpenCodeEvent>(json).toDomain()
 
+        // The created form is the one the form list would return.
+        val created = event("""{"id":"evt_1","created":1,"type":"form.created","data":{"form":$form}}""") as ServerEvent.FormsChanged
+        assertEquals("ses_1", created.sessionId)
+        assertEquals(Fixtures.json.decodeFromString<FormInfo>(form).toDomain(), created.created)
         assertEquals(
-            ServerEvent.FormsChanged("ses_1"),
-            event("""{"id":"evt_1","created":1,"type":"form.created","data":{"form":$form}}"""),
-        )
-        assertEquals(
-            ServerEvent.FormsChanged("ses_1"),
+            ServerEvent.FormsChanged("ses_1", removedId = "frm_1"),
             event("""{"id":"evt_2","created":1,"type":"form.cancelled","data":{"id":"frm_1","sessionID":"ses_1"}}"""),
         )
         assertEquals(

@@ -185,8 +185,16 @@ internal abstract class MessageCacheDao {
 }
 
 @Database(
-    entities = [MessageEntity::class, SessionSyncEntity::class, ListCacheEntity::class, MediaFileEntity::class],
-    version = 5,
+    entities = [
+        MessageEntity::class,
+        SessionSyncEntity::class,
+        ListCacheEntity::class,
+        MediaFileEntity::class,
+        SessionEntity::class,
+        SessionListEntity::class,
+        SessionListEntryEntity::class,
+    ],
+    version = 6,
     exportSchema = true,
 )
 @ConstructedBy(CacheDatabaseConstructor::class)
@@ -194,6 +202,7 @@ internal abstract class CacheDatabase : RoomDatabase() {
     abstract fun messages(): MessageCacheDao
     abstract fun lists(): ListCacheDao
     abstract fun media(): MediaFileDao
+    abstract fun sessions(): SessionStoreDao
 
     companion object {
         const val FILE_NAME = "message-cache.db"
