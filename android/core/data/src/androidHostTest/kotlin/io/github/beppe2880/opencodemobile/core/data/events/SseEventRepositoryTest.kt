@@ -8,6 +8,7 @@ import io.github.beppe2880.opencodemobile.core.data.server.ServerRoutes
 import io.github.beppe2880.opencodemobile.core.domain.ConnectionState
 import io.github.beppe2880.opencodemobile.core.domain.ServerEvent
 import io.github.beppe2880.opencodemobile.core.domain.Session
+import io.github.beppe2880.opencodemobile.core.domain.SessionEventObserver
 import io.github.beppe2880.opencodemobile.core.domain.TokenUsage
 import io.github.beppe2880.opencodemobile.core.network.OpenCodeClient
 import kotlinx.coroutines.CoroutineScope
@@ -62,6 +63,7 @@ class SseEventRepositoryTest {
         readTimeoutMillis: Long = OpenCodeClient.STREAM_READ_TIMEOUT_MILLIS,
         lists: ListCache = ListCache.None,
         routes: ServerRoutes = ServerRoutes.None,
+        observer: SessionEventObserver = SessionEventObserver.None,
     ) = SseEventRepository(
         servers = graph.servers,
         clients = graph.clients,
@@ -78,6 +80,7 @@ class SseEventRepositoryTest {
         lists = lists,
         routes = routes,
         networkRecheckMillis = listOf(0),
+        observer = observer,
     )
 
     private class CountingRoutes : ServerRoutes {
@@ -147,6 +150,37 @@ class SseEventRepositoryTest {
             events,
         )
         assertEquals(3, server.requestCount)
+    }
+
+    @Test
+    fun `the observer is told of the connection and of session events as they arrive`() = runBlocking {
+        val seen = java.util.concurrent.CopyOnWriteArrayList<String>()
+        val observer = object : SessionEventObserver {
+            override fun onConnected(serverId: String) {
+                seen += "connected $serverId"
+            }
+            override fun onSessionEvent(serverId: String, event: ServerEvent.SessionScoped) {
+                seen += "$serverId $event"
+            }
+        }
+        server.enqueue(
+            MockResponse()
+                .setHeader("Content-Type", "text/event-stream")
+                .setBody(
+                    connectedEvent +
+                        "data: {\"id\":\"e_del\",\"created\":1,\"type\":\"session.deleted\"," +
+                        "\"data\":{\"sessionID\":\"ses_gone\"},\"durable\":{\"aggregateID\":\"ses_gone\",\"seq\":2,\"version\":2}}\n\n" +
+                        ": heartbeat\n\n".repeat(10_000),
+                )
+                .throttleBody(1024, 1, TimeUnit.SECONDS),
+        )
+
+        // One collector, as any screen is: the observer adds none and hears the same stream.
+        val events = withTimeout(5_000) { repository(observer = observer).events.take(2).toList() }
+
+        assertEquals(listOf(ServerEvent.Connected, ServerEvent.SessionChanged("ses_gone", deleted = true)), events)
+        assertEquals(listOf("connected s1", "s1 ${ServerEvent.SessionChanged("ses_gone", deleted = true)}"), seen.toList())
+        assertEquals(1, server.requestCount)
     }
 
     @Test

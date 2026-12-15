@@ -1,6 +1,7 @@
 package io.github.beppe2880.opencodemobile.feature.chat
 
 import io.github.beppe2880.opencodemobile.core.domain.RunningCommand
+import io.github.beppe2880.opencodemobile.core.domain.RunningCounts
 import io.github.beppe2880.opencodemobile.core.domain.RunningWork
 
 /**
@@ -56,19 +57,23 @@ internal fun RunningWork.count(group: RunningGroup): Int = when (group) {
 
 /** One chip per kind that runs, shells first; none when the setting is off. */
 internal fun runningChips(work: RunningWork, enabled: Boolean, unassignedCount: Int = 0): List<RunningChip> =
-    if (!enabled) {
-        emptyList()
-    } else {
-        listOf(RunningGroup.Commands, RunningGroup.Agents).mapNotNull { group ->
-            work.count(group).takeIf { it > 0 }?.let { RunningChip(group, it) }
-        }.ifEmpty {
-            if (unassignedCount > 0) listOf(RunningChip(RunningGroup.Commands, unassignedCount, unassigned = true)) else emptyList()
-        }
+    RunningCounts(work.commands.size, work.agents.size, unassignedCount).chips(enabled)
+
+internal val ChatState.displayCounts: RunningCounts
+    get() = initialCounts?.takeIf { workLoading && work.isEmpty && unassignedCommands.isEmpty() }
+        ?: RunningCounts(work.commands.size, work.agents.size, unassignedCommands.size)
+
+internal fun RunningCounts.chips(enabled: Boolean): List<RunningChip> = buildList {
+    if (enabled) {
+        if (commands > 0) add(RunningChip(RunningGroup.Commands, commands))
+        if (agents > 0) add(RunningChip(RunningGroup.Agents, agents))
+        if (isEmpty() && unassigned > 0) add(RunningChip(RunningGroup.Commands, unassigned, unassigned = true))
     }
+}
 
 /** The running line under the header, unless the chips above the composer already show what runs. */
 internal val ChatState.showsRunningLine: Boolean
-    get() = !runningChips && (!work.isEmpty || unassignedCommands.isNotEmpty())
+    get() = !runningChips && !displayCounts.isEmpty
 
 /** The kinds the list shows, [first] (the chip tapped) first; only those that run. */
 internal fun RunningWork.listGroups(first: RunningGroup): List<RunningGroup> =

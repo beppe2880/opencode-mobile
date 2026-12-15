@@ -2,12 +2,15 @@ package io.github.beppe2880.opencodemobile
 
 import io.github.beppe2880.opencodemobile.core.domain.EventRepository
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeThemeIds
+import io.github.beppe2880.opencodemobile.core.domain.RunningCountsMemory
 import io.github.beppe2880.opencodemobile.core.domain.ServerRepository
+import io.github.beppe2880.opencodemobile.core.domain.SessionEventObserver
 import io.github.beppe2880.opencodemobile.core.ui.theme.OpenCodeThemes
 import io.github.beppe2880.opencodemobile.feature.chat.BtwMemory
 import io.github.beppe2880.opencodemobile.feature.chat.ChatViewModel
 import io.github.beppe2880.opencodemobile.feature.chat.ImageMemory
 import io.github.beppe2880.opencodemobile.feature.chat.ProviderConnectionViewModel
+import io.github.beppe2880.opencodemobile.feature.chat.RecentChats
 import io.github.beppe2880.opencodemobile.feature.chat.ScrollMemory
 import io.github.beppe2880.opencodemobile.feature.chat.VoiceInputViewModel
 import io.github.beppe2880.opencodemobile.feature.chat.WorktreePickerViewModel
@@ -27,11 +30,26 @@ import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.WhatsNewView
 import io.github.beppe2880.opencodemobile.feature.terminal.TerminalTimelines
 import io.github.beppe2880.opencodemobile.feature.terminal.TerminalViewModel
 import io.github.beppe2880.opencodemobile.widget.WidgetLoader
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.viewModel
 import org.koin.core.qualifier.named
+import org.koin.core.scope.Scope
+import org.koin.dsl.bind
 import org.koin.dsl.module
 import org.koin.dsl.onClose
+
+/** Calls [retain] with the ids of the saved servers, now and whenever one is added or removed. */
+private fun Scope.onSavedServers(retain: (Set<String>) -> Unit) {
+    val servers = get<ServerRepository>()
+    get<CoroutineScope>(named("AppScope")).launch {
+        // Empty until the saved servers are read: nothing is remembered of any chat before that.
+        servers.loaded.first { it }
+        servers.servers.collect { saved -> retain(saved.mapTo(HashSet()) { it.id }) }
+    }
+}
 
 /** ViewModels and UI state holders shared by the Android and iOS apps. */
 fun sharedModule(appInfo: AppInfo): Module = module {
@@ -39,10 +57,19 @@ fun sharedModule(appInfo: AppInfo): Module = module {
     // Stored ids of themes no longer shipped read as none (PreferencesSettingsRepository).
     single<OpenCodeThemeIds> { OpenCodeThemeIds { OpenCodeThemes.byId(it) != null } }
     viewModel { ConnectViewModel(get(), get()) }
-    viewModel { SessionsViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), mutes = get(), unreadStore = get(), drafts = get()) }
+    single { RunningCountsMemory() }
+    viewModel {
+        SessionsViewModel(
+            get(), get(), get(), get(), get(), get(), get(), get(), get(), get(),
+            mutes = get(), unreadStore = get(), drafts = get(), runningCounts = get(),
+        )
+    }
     // Kept across chats for the whole app run.
     single { ImageMemory() }
-    single { ScrollMemory() }
+    // Both forget the chats of a server once it is removed.
+    single { ScrollMemory().also { memory -> onSavedServers(memory::retainServers) } }
+    // Also told of every event of the stream, so what a chat left is dropped when its session changes.
+    single { RecentChats().also { recent -> onSavedServers(recent::retainServers) } } bind SessionEventObserver::class
     // The process-wide scope supplied by the real and demo data modules.
     single { BtwMemory(get(named("AppScope"))) } onClose { it?.close() }
     viewModel { params ->
@@ -50,6 +77,8 @@ fun sharedModule(appInfo: AppInfo): Module = module {
             params.get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(),
             mutes = get(), unreadStore = get(), btwMemory = get(),
             serverId = get<ServerRepository>().activeServer.value?.id.orEmpty(),
+            recentChats = get(),
+            runningCounts = get(),
         )
     }
     viewModel { VoiceInputViewModel(get(), get(), get()) }

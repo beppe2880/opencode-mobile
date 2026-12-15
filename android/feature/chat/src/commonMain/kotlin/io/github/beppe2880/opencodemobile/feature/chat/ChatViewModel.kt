@@ -26,10 +26,12 @@ import io.github.beppe2880.opencodemobile.core.domain.PromptDelivery
 import io.github.beppe2880.opencodemobile.core.domain.QueuedPrompt
 import io.github.beppe2880.opencodemobile.core.domain.RECENT_MODELS
 import io.github.beppe2880.opencodemobile.core.domain.RecentModelRepository
+import io.github.beppe2880.opencodemobile.core.domain.RunningCountsMemory
 import io.github.beppe2880.opencodemobile.core.domain.RunningWork
 import io.github.beppe2880.opencodemobile.core.domain.RunningWorkLoader
 import io.github.beppe2880.opencodemobile.core.domain.SelectionApply
 import io.github.beppe2880.opencodemobile.core.domain.ServerEvent
+import io.github.beppe2880.opencodemobile.core.domain.Session
 import io.github.beppe2880.opencodemobile.core.domain.SessionExportProgress
 import io.github.beppe2880.opencodemobile.core.domain.SessionExportStage
 import io.github.beppe2880.opencodemobile.core.domain.SessionRepository
@@ -106,14 +108,48 @@ class ChatViewModel(
     private val clock: () -> Long = { Clock.System.now().toEpochMilliseconds() },
     private val btwMemory: BtwMemory,
     internal val serverId: String = "",
+    private val recentChats: RecentChats = RecentChats(),
+    private val runningCounts: RunningCountsMemory = RunningCountsMemory(),
     private val exportDispatcher: CoroutineDispatcher = Dispatchers.Default,
     /** Where "search in chat" scans the history, off the main thread. */
     private val searchDispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : BaseViewModel<ChatState, ChatEvent, ChatEffect>(
-    ChatState(sessionId = sessionId, savedScroll = scroll.get(sessionId), btw = btwMemory.get(serverId, sessionId)),
+    ChatState(
+        sessionId = sessionId,
+        savedScroll = scroll.get(serverId, sessionId),
+        btw = btwMemory.get(serverId, sessionId),
+        initialCounts = runningCounts.get(serverId, sessionId, clock()),
+    ),
 ) {
 
     private var messages: List<Message> = emptyList()
+
+    /** The stored transcript or the server's was shown: until then [messages] only holds what live events brought. */
+    private var transcriptLoaded = false
+
+    /** [messages] as the server last confirmed them, while nothing changed them since. */
+    private var confirmed: List<Message>? = null
+
+    /** Reloads asked for ([scheduleReload]) and the last of them the server answered. */
+    private var reloadsAsked = 0
+    private var reloadsAnswered = 0
+
+    /**
+     * The rows this chat showed at its end when it was last left ([RecentChats]), on screen
+     * until the stored transcript is read; null once that is shown, or when nothing was kept.
+     */
+    private var preview: RecentChat? = null
+
+    private var tryDiskPreview = !recentChats.contains(serverId, sessionId)
+
+    /** The server answered that the session is not as [preview] left it: it is not kept for another visit. */
+    private var previewOutdated = false
+
+    /** The rows of [preview] on screen: all of them, or those before a prompt undone elsewhere. */
+    private var previewRows: List<ChatItem> = emptyList()
+
+    /** Model names of the last visit, for the footers until the catalog is read. */
+    private var keptLabels: Map<String, ModelLabel> = emptyMap()
 
     /** The rows of [messages]; a streamed delta only builds those of the open turn again. */
     private val chatItems = ChatItemsMemo()
@@ -272,11 +308,13 @@ class ChatViewModel(
             mutes.muted.collect { ids -> updateState { it.copy(muted = sessionId in ids) } }
         }
         // Header from the session list, so the title shows before anything loads.
-        sessions.cached(sessionId)?.let { s ->
+        val known = sessions.cached(sessionId)
+        known?.let { s ->
             revertMessageId = s.revertMessageId
             updateState { it.copy(title = s.title, directory = s.directory, projectId = s.projectId, archived = s.archivedAt != null) }
             sessionSelection(s.agent, s.model)
         }
+        showPreview(recentChats.open(serverId, sessionId), known)
         drafts.load(sessionId).takeIf { it.isNotEmpty() }?.let { text -> updateState { it.copy(draft = text) } }
         updateState { it.copy(previousSession = neighbor(-1), nextSession = neighbor(+1), pinned = sessionId in pins.pinned()) }
         viewModelScope.launch {
@@ -458,7 +496,7 @@ class ChatViewModel(
             ChatEvent.SearchFocused -> updateState { it.copy(search = it.search?.copy(focus = false)) }
             ChatEvent.RestoreSearch -> restoreSearch()
             // Not part of the state: only read back when the chat opens again.
-            is ChatEvent.ScrollMoved -> scroll.put(sessionId, event.anchor)
+            is ChatEvent.ScrollMoved -> scroll.put(serverId, sessionId, event.anchor)
             is ChatEvent.Toggle -> updateState {
                 // A fold the search opened closes on its first tap, whatever it was before.
                 if (event.key in it.searchOpened) {
@@ -616,6 +654,7 @@ class ChatViewModel(
             runningWork.load(listOf(root), details = details, shellOwners = owners).fold(
                 onSuccess = { snapshot ->
                     val work = snapshot.sessions[sessionId] ?: RunningWork()
+                    if (sessionId !in snapshot.errors) runningCounts.remember(serverId, sessionId, work, clock(), snapshot.unassigned.size)
                     val offset = chat.serverClockOffsetMs()
                     // The item open in its sheet keeps its last output once it ended.
                     val ids = (work.commands + snapshot.unassigned).map { it.id }.toSet() + listOfNotNull(currentState.runningPanel?.item?.id)
@@ -785,11 +824,21 @@ class ChatViewModel(
 
     private fun loadAll() {
         val revision = locationRevision
-        updateState { it.copy(loading = messages.isEmpty(), error = null) }
+        updateState { it.copy(loading = messages.isEmpty() && preview == null, error = null) }
         viewModelScope.launch {
-            if (messages.isEmpty()) showCached()
-            val session = async { sessions.get(sessionId) }
+            // The server is asked while the stored transcript is read: neither waits for the other.
+            val session = async { sessions.get(sessionId).onSuccess(::revalidate) }
             val active = async { sessions.active() }
+            val perms = async { chat.permissions(sessionId) }
+            val pendingForms = async { chat.forms(sessionId) }
+            if (!transcriptLoaded) {
+                if (tryDiskPreview) {
+                    tryDiskPreview = false
+                    showDiskPreview()
+                }
+                showCached()
+            }
+            val asked = reloadsAsked
             // The session and its running state decide whether the transcript is read at all.
             val transcript = async {
                 chat.messages(
@@ -798,13 +847,13 @@ class ChatViewModel(
                     running = active.await().getOrNull()?.contains(sessionId),
                 )
             }
-            val perms = async { chat.permissions(sessionId) }
-            val pendingForms = async { chat.forms(sessionId) }
 
             val sessionResult = session.await()
             val transcriptResult = transcript.await()
             val failure = sessionResult.exceptionOrNull() ?: transcriptResult.exceptionOrNull()
             if (failure != null) {
+                // Rows of the last visit are not a transcript to stay on: without one, the error shows.
+                if (!transcriptLoaded) dropPreview()
                 updateState { it.copy(loading = false, error = if (messages.isEmpty()) failure.toUiText() else null) }
                 if (messages.isNotEmpty()) sendEffect(ChatEffect.ShowMessage(failure.toUiText()))
                 return@launch
@@ -817,6 +866,9 @@ class ChatViewModel(
             val server = transcriptResult.getOrThrow()
             keepSentImages(server)
             messages = olderThan(server) + TranscriptReducer.merge(server, localPending(server))
+            transcriptLoaded = true
+            confirmed = messages
+            reloadsAnswered = maxOf(reloadsAnswered, asked)
             val lastAssistant = messages.lastOrNull { it is Message.Assistant } as? Message.Assistant
             val activeIds = active.await().getOrNull()
             val permissionList = perms.await().getOrNull()
@@ -875,7 +927,11 @@ class ChatViewModel(
         if (!hasOlder && !currentState.synced) olderEndedBeforeSync = true
         val known = messages.mapTo(HashSet()) { it.id }
         val added = older.orEmpty().filter { it.id !in known }
-        if (added.isNotEmpty()) messages = added + messages
+        if (added.isNotEmpty()) {
+            val wasConfirmed = messages === confirmed
+            messages = added + messages
+            if (wasConfirmed) confirmed = messages
+        }
         val revealsHead = hasOlder != currentState.hasOlder
         updateState { it.copy(loadingOlder = false, olderFailed = page.isFailure, hasOlder = hasOlder) }
         if (added.isNotEmpty() || revealsHead) rebuild()
@@ -1175,7 +1231,7 @@ class ChatViewModel(
 
     /** Takes up the search the other layout of this chat left ([ScrollMemory.search]). */
     private fun restoreSearch() {
-        val saved = scroll.search(sessionId)
+        val saved = scroll.search(serverId, sessionId)
         val search = currentState.search
         when {
             saved == null -> if (search != null) closeSearch()
@@ -1192,7 +1248,7 @@ class ChatViewModel(
     }
 
     private fun rememberSearch() {
-        scroll.putSearch(sessionId, currentState.search?.let { ScrollMemory.Search(it.query, it.shown) })
+        scroll.putSearch(serverId, sessionId, currentState.search?.let { ScrollMemory.Search(it.query, it.shown) })
     }
 
     /** Where each searchable text of [items] is shown, computed once per transcript. */
@@ -1500,11 +1556,126 @@ class ChatViewModel(
         if (ids.isNotEmpty()) viewModelScope.launch { chat.prefetch(ids, NEIGHBOR_MESSAGES) }
     }
 
+    /**
+     * Shows the rows this chat ended with when it was last left, until its stored transcript is
+     * read. Only when nothing is known to have changed since: the session is as it was, the
+     * rows are built the same way, and the place the user was reading is among them or at the
+     * end. Otherwise the chat opens from its stored transcript, as it does without a preview.
+     */
+    private fun showPreview(kept: RecentChat?, session: Session?) {
+        if (kept == null) return
+        keptLabels = kept.labels
+        val saved = currentState.savedScroll
+        val current = session != null && session.revertMessageId == null &&
+            kept.isCurrent(session.updatedAt, showReasoning, groupActivity, groupThoughts)
+        val inPlace = scroll.search(serverId, sessionId) == null && (saved == null || kept.rows.any { it.key == saved.key })
+        if (!current || !inPlace) return
+        preview = kept
+        previewRows = kept.rows
+        updateState { it.copy(items = kept.rows, loading = false, context = kept.context) }
+    }
+
+    /**
+     * The server answered with the session before any transcript is shown. An undo staged from
+     * another client applies from now on, so neither the rows of the last visit nor the stored
+     * transcript show the prompts it took back. Any other change leaves the rows of the last
+     * visit on screen until the sync replaces them, rather than a blank chat in between; they
+     * are only no longer kept for another visit.
+     */
+    private fun revalidate(session: Session) {
+        if (transcriptLoaded) return
+        revertMessageId = session.revertMessageId
+        val shown = preview ?: return
+        val undone = session.revertMessageId
+        if (undone == null) {
+            if (session.updatedAt != shown.updatedAt) previewOutdated = true
+            return
+        }
+        previewOutdated = true
+        val ids = ArrayList<String>()
+        previewRows = previewRows.takeWhile { row ->
+            ids.clear()
+            row.messageIds(ids)
+            ids.none { it >= undone }
+        }
+        if (previewRows.isEmpty()) dropPreview() else rebuild()
+    }
+
+    private fun dropPreview() {
+        if (preview == null) return
+        preview = null
+        previewRows = emptyList()
+        updateState { it.copy(items = emptyList(), loading = messages.isEmpty(), context = null) }
+        if (messages.isNotEmpty()) rebuild()
+    }
+
+    /**
+     * While only the rows of the last visit are shown: what happened since the chat opened (a
+     * prompt sent from here, a step that started) shows after them at once.
+     */
+    private fun showPreviewWithLive() {
+        val state = currentState
+        val live = if (messages.isEmpty()) {
+            emptyList()
+        } else {
+            ChatItemsBuilder.build(withSentImages(messages), state.running, showReasoning, state.models::labelFor, groupActivity, groupThoughts)
+        }
+        val items = if (live.isEmpty()) previewRows else previewRows + live
+        if (items != state.items) updateState { it.copy(items = items) }
+    }
+
+    /**
+     * What this chat leaves for its next visit: its newest rows, when they are the end of a
+     * transcript the server confirmed and nothing is under way. A chat that is running, has
+     * prompts waiting, an undo staged or a reload pending leaves nothing, and opens from its
+     * stored transcript.
+     */
+    private fun leavePreview(): RecentChat? {
+        // Left before its transcript was read: what it showed is still its end, unless the server
+        // said otherwise or something happened here meanwhile.
+        if (!transcriptLoaded) return preview?.takeIf { !previewOutdated && messages.isEmpty() }
+        val state = currentState
+        val settled = messages === confirmed && reloadsAnswered == reloadsAsked && state.synced && !state.running && !state.compacting &&
+            state.error == null && state.queued.isEmpty() && revertMessageId == null && liveOutput.isEmpty() &&
+            messages.none { (it is Message.User && it.pending) || (it is Message.Assistant && it.isStreaming) }
+        if (!settled) return null
+        val models = state.models
+        return RecentChat.of(
+            items = state.items,
+            showReasoning = showReasoning,
+            groupActivity = groupActivity,
+            groupThoughts = groupThoughts,
+            updatedAt = sessions.cached(sessionId)?.updatedAt,
+            messages = messages,
+            modelLabel = { ref -> if (models.isEmpty()) keptLabels[ref.key] else models.labelFor(ref) },
+            context = state.context,
+        )
+    }
+
+    override fun onCleared() {
+        if (sessionDeleted) recentChats.forget(serverId, sessionId) else recentChats.keep(serverId, sessionId, leavePreview())
+        super.onCleared()
+    }
+
+    /** After a process restart read just the last few entries before decoding the full history. */
+    private suspend fun showDiskPreview() {
+        val known = sessions.cached(sessionId) ?: return
+        if (known.revertMessageId != null || currentState.savedScroll != null || scroll.search(serverId, sessionId) != null) return
+        val tail = chat.cachedPreview(serverId, sessionId, known.updatedAt, RecentChats.PREVIEW_MESSAGES)
+        if (tail.isEmpty() || transcriptLoaded || messages.isNotEmpty() || revertMessageId != null || sessionDeleted) return
+        val models = currentState.models
+        val rows = ChatItemsBuilder.build(tail, false, showReasoning, models::labelFor, groupActivity, groupThoughts)
+        val kept = RecentChat.of(rows, showReasoning, groupActivity, groupThoughts, known.updatedAt, tail, models::labelFor)
+        showPreview(kept, sessions.cached(sessionId))
+    }
+
     /** Shows the locally stored transcript right away; the server sync then brings it up to date. */
     private suspend fun showCached() {
         val cached = chat.cachedMessages(sessionId)
-        if (cached.isEmpty() || messages.isNotEmpty()) return
-        messages = cached
+        if (cached.isEmpty() || transcriptLoaded) return
+        // What live events brought while it was read (a step that started, a prompt sent) stays after it.
+        messages = if (messages.isEmpty()) cached else TranscriptReducer.merge(cached, messages)
+        transcriptLoaded = true
         val lastAssistant = cached.lastOrNull { it is Message.Assistant } as? Message.Assistant
         sessionSelection(sessionAgent ?: lastAssistant?.agent, sessionModel ?: lastAssistant?.model)
         updateState { it.copy(loading = false) }
@@ -1530,10 +1701,14 @@ class ChatViewModel(
     }
 
     private fun reloadMessages() {
+        val asked = reloadsAsked
         viewModelScope.launch {
             chat.messages(sessionId).onSuccess { server ->
                 keepSentImages(server)
                 messages = olderThan(server) + TranscriptReducer.merge(server, localPending(server))
+                transcriptLoaded = true
+                confirmed = messages
+                reloadsAnswered = maxOf(reloadsAnswered, asked)
                 updateState { it.copy(recentModels = recentModels()) }
                 rebuild()
             }
@@ -1541,6 +1716,7 @@ class ChatViewModel(
     }
 
     private fun scheduleReload() {
+        reloadsAsked++
         reloadJob?.cancel()
         reloadJob = viewModelScope.launch {
             delay(RELOAD_DEBOUNCE_MS)
@@ -2017,6 +2193,12 @@ class ChatViewModel(
     }
 
     private fun rebuild() {
+        // Until the stored transcript is read, the rows of the last visit stay.
+        if (preview != null) {
+            if (!transcriptLoaded) return showPreviewWithLive()
+            preview = null
+            previewRows = emptyList()
+        }
         val state = currentState
         val visible = visibleMessages()
         val reverted = messages.subList(visible.size, messages.size).count { it is Message.User }
@@ -2024,12 +2206,16 @@ class ChatViewModel(
         val queuedIds = state.queued.mapTo(HashSet()) { it.id }
         val shown = if (queuedIds.isEmpty()) visible else visible.filterNot { it is Message.User && it.id in queuedIds }
         followShells(shown)
+        // Before the catalog is read, the models the last visit named keep their names.
+        val models = state.models
+        val named = models.isNotEmpty() || keptLabels.isEmpty()
+        val modelLabel: (ModelRef) -> ModelLabel = if (named) models::labelFor else { ref -> keptLabels[ref.key] ?: models.labelFor(ref) }
         val items = chatItems.build(
             withLiveOutput(withToolMedia(withImages(withSentImages(shown)))),
             state.running,
             showReasoning,
-            state.models::labelFor,
-            labels = state.models,
+            modelLabel,
+            labels = if (named) models else keptLabels,
             groupActivity,
             groupThoughts,
         ).let(::withoutOpenHead)

@@ -22,6 +22,7 @@ import io.github.beppe2880.opencodemobile.core.domain.PromptAttachment
 import io.github.beppe2880.opencodemobile.core.domain.PromptDelivery
 import io.github.beppe2880.opencodemobile.core.domain.QueuedPrompt
 import io.github.beppe2880.opencodemobile.core.domain.RunningCommand
+import io.github.beppe2880.opencodemobile.core.domain.RunningCounts
 import io.github.beppe2880.opencodemobile.core.domain.RunningWork
 import io.github.beppe2880.opencodemobile.core.domain.SwipeSensitivity
 import io.github.beppe2880.opencodemobile.core.domain.ToolMediaSize
@@ -165,6 +166,7 @@ data class ChatState(
     val changes: ChangesPanel? = null,
     val mcps: McpPanel? = null,
     val work: RunningWork = RunningWork(),
+    val initialCounts: RunningCounts? = null,
     val unassignedCommands: List<RunningCommand> = emptyList(),
     val workOpen: Boolean = false,
     val workLoading: Boolean = true,

@@ -9,6 +9,8 @@ import kotlinx.atomicfu.locks.synchronized
  * plus its pixel offset, so the place survives new messages arriving below it. No entry means
  * "at the bottom". The open "search in chat" of each chat is kept too, so the other layout of
  * the same chat (phone or two-pane) takes it up.
+ *
+ * Chats are told apart by server and session: the same session id on two servers is two chats.
  */
 class ScrollMemory {
     data class Anchor(val key: String, val offset: Int)
@@ -17,20 +19,30 @@ class ScrollMemory {
     data class Search(val query: String, val shown: ChatSearchMatch?)
 
     private val lock = SynchronizedObject()
-    private val anchors = HashMap<String, Anchor>()
-    private val searches = HashMap<String, Search>()
+    private val anchors = HashMap<Pair<String, String>, Anchor>()
+    private val searches = HashMap<Pair<String, String>, Search>()
 
-    fun get(sessionId: String): Anchor? = synchronized(lock) { anchors[sessionId] }
+    fun get(serverId: String, sessionId: String): Anchor? = synchronized(lock) { anchors[serverId to sessionId] }
 
-    /** Stores [anchor] for [sessionId]; null clears it (the user is at the bottom). */
-    fun put(sessionId: String, anchor: Anchor?) {
-        synchronized(lock) { if (anchor == null) anchors.remove(sessionId) else anchors[sessionId] = anchor }
+    /** Stores [anchor] for the chat; null clears it (the user is at the bottom). */
+    fun put(serverId: String, sessionId: String, anchor: Anchor?) {
+        val key = serverId to sessionId
+        synchronized(lock) { if (anchor == null) anchors.remove(key) else anchors[key] = anchor }
     }
 
-    fun search(sessionId: String): Search? = synchronized(lock) { searches[sessionId] }
+    fun search(serverId: String, sessionId: String): Search? = synchronized(lock) { searches[serverId to sessionId] }
 
-    /** Stores the open search of [sessionId]; null when it is closed. */
-    fun putSearch(sessionId: String, search: Search?) {
-        synchronized(lock) { if (search == null) searches.remove(sessionId) else searches[sessionId] = search }
+    /** Stores the open search of the chat; null when it is closed. */
+    fun putSearch(serverId: String, sessionId: String, search: Search?) {
+        val key = serverId to sessionId
+        synchronized(lock) { if (search == null) searches.remove(key) else searches[key] = search }
+    }
+
+    /** Only [serverIds] are saved servers: the places in the chats of any other one are forgotten. */
+    fun retainServers(serverIds: Set<String>) {
+        synchronized(lock) {
+            anchors.keys.retainAll { it.first in serverIds }
+            searches.keys.retainAll { it.first in serverIds }
+        }
     }
 }

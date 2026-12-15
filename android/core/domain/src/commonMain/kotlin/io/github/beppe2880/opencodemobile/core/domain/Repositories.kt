@@ -357,6 +357,9 @@ interface ChatRepository {
     /** The locally stored transcript, shown before [messages] completes; empty when none. */
     suspend fun cachedMessages(sessionId: String): List<Message> = emptyList()
 
+    /** A short, revision-matched tail for first paint only. Never a paging or sync anchor. */
+    suspend fun cachedPreview(serverId: String, sessionId: String, updatedAt: Long, limit: Int): List<Message> = emptyList()
+
     /**
      * The page of history right before the stored transcript, oldest first, or null when the
      * history is complete. Pages beyond the on-device cache cap are returned but not stored.

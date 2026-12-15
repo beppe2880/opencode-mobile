@@ -9,6 +9,7 @@ import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
 import io.github.beppe2880.opencodemobile.core.domain.ServerEvent
 import io.github.beppe2880.opencodemobile.core.domain.ServerProfile
 import io.github.beppe2880.opencodemobile.core.domain.ServerRepository
+import io.github.beppe2880.opencodemobile.core.domain.SessionEventObserver
 import io.github.beppe2880.opencodemobile.core.network.OpenCodeClient
 import io.github.beppe2880.opencodemobile.core.network.mapping.toDomain
 import kotlinx.coroutines.CancellationException
@@ -65,6 +66,8 @@ internal class SseEventRepository(
     private val routes: ServerRoutes = ServerRoutes.None,
     /** When to check the routes after a network change, in milliseconds since the change. */
     private val networkRecheckMillis: List<Long> = NETWORK_RECHECK_MILLIS,
+    /** Told of every connection and session event as it arrives, also when no screen handles it. */
+    private val observer: SessionEventObserver = SessionEventObserver.None,
 ) : EventRepository {
 
     private val _connection = MutableStateFlow(ConnectionState.Disconnected)
@@ -160,10 +163,12 @@ internal class SseEventRepository(
                 open = true
                 onOpen()
                 updateConnection(server.id, ConnectionState.Connected)
+                observer.onConnected(server.id)
                 emit(ServerEvent.Connected)
             }
             val mapped = event.toDomain()?.takeUnless { it == ServerEvent.Connected } ?: return@collect
             if (mapped is ServerEvent.SessionChanged && mapped.deleted) lists.removeSession(server.id, mapped.sessionId)
+            if (mapped is ServerEvent.SessionScoped) observer.onSessionEvent(server.id, mapped)
             emit(mapped)
         }
     }
