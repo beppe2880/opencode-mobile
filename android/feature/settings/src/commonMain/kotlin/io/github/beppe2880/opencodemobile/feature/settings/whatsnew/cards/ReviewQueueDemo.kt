@@ -48,18 +48,18 @@ import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.feature.settings.resources.Res
-import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_o_review_queue_all
-import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_o_review_queue_answer
-import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_o_review_queue_asks
-import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_o_review_queue_attention
-import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_o_review_queue_done
-import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_o_review_queue_later
-import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_o_review_queue_mark_read
-import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_o_review_queue_permission
-import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_o_review_queue_reply
-import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_o_review_queue_review
-import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_o_review_queue_unread
-import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_o_review_queue_waiting
+import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_review_queue_all
+import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_review_queue_answer
+import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_review_queue_asks
+import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_review_queue_attention
+import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_review_queue_done
+import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_review_queue_later
+import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_review_queue_mark_read
+import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_review_queue_permission
+import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_review_queue_reply
+import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_review_queue_review
+import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_review_queue_unread
+import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_review_queue_waiting
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.DemoFinger
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.DemoLoop
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.DemoSessionRow
@@ -140,27 +140,27 @@ private fun DemoAttentionList(targets: DemoTargets) {
         ) {
             OcSegmentedControl(
                 segments = listOf(
-                    OcSegment(0, stringResource(Res.string.tips_o_review_queue_attention, 3), "demo_attention"),
-                    OcSegment(1, stringResource(Res.string.tips_o_review_queue_all), "demo_all"),
+                    OcSegment(0, stringResource(Res.string.tips_review_queue_attention, 3), "demo_attention"),
+                    OcSegment(1, stringResource(Res.string.tips_review_queue_all), "demo_all"),
                 ),
                 selected = 0,
                 onSelect = {},
                 modifier = Modifier.weight(1f),
             )
             OcButton(
-                text = stringResource(Res.string.tips_o_review_queue_review),
+                text = stringResource(Res.string.tips_review_queue_review),
                 onClick = {},
                 compact = true,
                 leadingIcon = Icons.Outlined.ViewCarousel,
                 modifier = Modifier.then(targets.target("review")),
             )
         }
-        OcSectionHeader(stringResource(Res.string.tips_o_review_queue_waiting, 1), Modifier.padding(horizontal = OcSpacing.md))
+        OcSectionHeader(stringResource(Res.string.tips_review_queue_waiting, 1), Modifier.padding(horizontal = OcSpacing.md))
         DemoSessionRow(
             "Deploy staging",
             "infra",
             "5m",
-            trailing = { OcBadge(stringResource(Res.string.tips_o_review_queue_permission), OcTheme.colors.warning) },
+            trailing = { OcBadge(stringResource(Res.string.tips_review_queue_permission), OcTheme.colors.warning) },
         )
         OcSectionHeader("Unread · 2", Modifier.padding(horizontal = OcSpacing.md))
         DemoSessionRow("Fix flaky RSS test", "blog", "2m", trailing = { Dot() })
@@ -181,7 +181,7 @@ private fun DemoReview(step: Int, cardX: Float, targets: DemoTargets) {
                 Box(Modifier.size(48.dp).clip(RoundedCornerShape(OcRadius.lg)).background(c.success.bg), contentAlignment = Alignment.Center) {
                     Icon(Icons.Outlined.TaskAlt, contentDescription = null, tint = c.success.fg)
                 }
-                Text(stringResource(Res.string.tips_o_review_queue_done), style = MaterialTheme.typography.titleSmall, color = c.textBase)
+                Text(stringResource(Res.string.tips_review_queue_done), style = MaterialTheme.typography.titleSmall, color = c.textBase)
             }
             return@Column
         }
@@ -209,7 +209,7 @@ private fun DemoReview(step: Int, cardX: Float, targets: DemoTargets) {
         }
         Row(horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm)) {
             OcButton(
-                text = stringResource(Res.string.tips_o_review_queue_later),
+                text = stringResource(Res.string.tips_review_queue_later),
                 onClick = {},
                 variant = OcButtonVariant.Secondary,
                 compact = true,
@@ -217,7 +217,7 @@ private fun DemoReview(step: Int, cardX: Float, targets: DemoTargets) {
                 modifier = Modifier.weight(1f).then(targets.target("later")),
             )
             OcButton(
-                text = stringResource(if (step == PERMISSION_CARD) Res.string.tips_o_review_queue_answer else Res.string.tips_o_review_queue_mark_read),
+                text = stringResource(if (step == PERMISSION_CARD) Res.string.tips_review_queue_answer else Res.string.tips_review_queue_mark_read),
                 onClick = {},
                 compact = true,
                 modifier = Modifier.weight(1f),
@@ -240,7 +240,7 @@ private fun DemoCard(permission: Boolean, modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.spacedBy(OcSpacing.sm),
     ) {
         OcBadge(
-            stringResource(if (permission) Res.string.tips_o_review_queue_permission else Res.string.tips_o_review_queue_unread),
+            stringResource(if (permission) Res.string.tips_review_queue_permission else Res.string.tips_review_queue_unread),
             if (permission) c.warning else c.info,
         )
         Text(
@@ -262,7 +262,7 @@ private fun DemoCard(permission: Boolean, modifier: Modifier = Modifier) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs)) {
                     Icon(Icons.Outlined.Shield, contentDescription = null, tint = c.warning.fg, modifier = Modifier.size(16.dp))
                     Text(
-                        stringResource(Res.string.tips_o_review_queue_asks, "bash"),
+                        stringResource(Res.string.tips_review_queue_asks, "bash"),
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.SemiBold,
                         color = c.textBase,
@@ -271,7 +271,7 @@ private fun DemoCard(permission: Boolean, modifier: Modifier = Modifier) {
                 Text("kubectl apply -f staging.yaml", style = OcTheme.mono.codeSmall, color = c.textBase)
             }
         } else {
-            Text(stringResource(Res.string.tips_o_review_queue_reply), style = MaterialTheme.typography.bodySmall, color = c.textBase)
+            Text(stringResource(Res.string.tips_review_queue_reply), style = MaterialTheme.typography.bodySmall, color = c.textBase)
         }
     }
 }

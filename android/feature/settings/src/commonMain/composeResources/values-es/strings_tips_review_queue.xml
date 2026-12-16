@@ -1,17 +1,17 @@
 <resources>
-    <string name="tips_o_review_queue_title">Requiere atención y revisión rápida</string>
-    <string name="tips_o_review_queue_body">La lista de sesiones se abre en Requiere atención: primero van las sesiones que esperan un permiso o una respuesta, aunque ya las hayas leído, y después las que tienen respuestas sin leer. Todas vuelve a mostrar todas las sesiones y la app recuerda tu elección; una búsqueda siempre abarca todas las sesiones. Revisar las recorre tarjeta a tarjeta, con el último intercambio y la solicitud a la vista: desliza o toca para marcar una sesión como leída o dejarla para más tarde, deshacer el último paso o abrir el chat. Los permisos y las preguntas solo se responden en el chat, así que deslizar nunca aprueba ni descarta nada.</string>
-    <string name="tips_o_review_queue_demo">La lista de sesiones muestra tres sesiones que requieren atención y un botón Revisar. En la revisión, una respuesta sin leer se desliza como leída, una solicitud de permiso se deja para más tarde y la revisión termina con un resumen.</string>
-    <string name="tips_o_review_queue_attention">Requiere atención · %1$d</string>
-    <string name="tips_o_review_queue_all">Todas</string>
-    <string name="tips_o_review_queue_review">Revisar</string>
-    <string name="tips_o_review_queue_waiting">Esperándote · %1$d</string>
-    <string name="tips_o_review_queue_permission">Necesita permiso</string>
-    <string name="tips_o_review_queue_unread">Respuesta sin leer</string>
-    <string name="tips_o_review_queue_mark_read">Marcar como leída</string>
-    <string name="tips_o_review_queue_later">Más tarde</string>
-    <string name="tips_o_review_queue_answer">Abrir para responder</string>
-    <string name="tips_o_review_queue_done">Revisión terminada</string>
-    <string name="tips_o_review_queue_reply">La prueba de RSS ya no depende del reloj: pasa 200 veces seguidas.</string>
-    <string name="tips_o_review_queue_asks">Pide usar %1$s</string>
+    <string name="tips_review_queue_title">Requiere atención y revisión rápida</string>
+    <string name="tips_review_queue_body">La lista de sesiones se abre en Requiere atención: primero van las sesiones que esperan un permiso o una respuesta, aunque ya las hayas leído, y después las que tienen respuestas sin leer. Todas vuelve a mostrar todas las sesiones y la app recuerda tu elección; una búsqueda siempre abarca todas las sesiones. Revisar las recorre tarjeta a tarjeta, con el último intercambio y la solicitud a la vista: desliza o toca para marcar una sesión como leída o dejarla para más tarde, deshacer el último paso o abrir el chat. Los permisos y las preguntas solo se responden en el chat, así que deslizar nunca aprueba ni descarta nada.</string>
+    <string name="tips_review_queue_demo">La lista de sesiones muestra tres sesiones que requieren atención y un botón Revisar. En la revisión, una respuesta sin leer se desliza como leída, una solicitud de permiso se deja para más tarde y la revisión termina con un resumen.</string>
+    <string name="tips_review_queue_attention">Requiere atención · %1$d</string>
+    <string name="tips_review_queue_all">Todas</string>
+    <string name="tips_review_queue_review">Revisar</string>
+    <string name="tips_review_queue_waiting">Esperándote · %1$d</string>
+    <string name="tips_review_queue_permission">Necesita permiso</string>
+    <string name="tips_review_queue_unread">Respuesta sin leer</string>
+    <string name="tips_review_queue_mark_read">Marcar como leída</string>
+    <string name="tips_review_queue_later">Más tarde</string>
+    <string name="tips_review_queue_answer">Abrir para responder</string>
+    <string name="tips_review_queue_done">Revisión terminada</string>
+    <string name="tips_review_queue_reply">La prueba de RSS ya no depende del reloj: pasa 200 veces seguidas.</string>
+    <string name="tips_review_queue_asks">Pide usar %1$s</string>
 </resources>

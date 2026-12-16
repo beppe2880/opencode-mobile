@@ -193,6 +193,7 @@ val SettingsArea.groups: List<OptionGroup>
                     SettingOption.RunningInList,
                     SettingOption.ProjectCards,
                     SettingOption.UnreadSessions,
+                    SettingOption.SessionListView,
                     SettingOption.SessionShortcuts,
                     SettingOption.ConfirmStop,
                 ),

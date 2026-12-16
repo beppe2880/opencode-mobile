@@ -1,17 +1,17 @@
 <resources>
-    <string name="tips_o_review_queue_title">Zu erledigen und schnelles Durchgehen</string>
-    <string name="tips_o_review_queue_body">Die Sitzungsliste öffnet sich mit Zu erledigen: Zuerst kommen Sitzungen, die auf eine Berechtigung oder eine Antwort warten, auch wenn du sie schon gelesen hast, dann Sitzungen mit ungelesenen Antworten. Alle zeigt wieder jede Sitzung, und die App merkt sich deine Wahl; eine Suche durchsucht immer alle Sitzungen. Durchgehen zeigt sie Karte für Karte, mit dem letzten Austausch und der Anfrage im Blick: Wische oder tippe, um eine Sitzung als gelesen zu markieren oder für später aufzuheben, den letzten Schritt rückgängig zu machen oder den Chat zu öffnen. Berechtigungen und Fragen werden nur im Chat beantwortet, daher genehmigt oder verwirft ein Wischen nie etwas.</string>
-    <string name="tips_o_review_queue_demo">Die Sitzungsliste zeigt drei Sitzungen unter Zu erledigen und eine Schaltfläche Durchgehen. Beim Durchgehen wird eine ungelesene Antwort als gelesen weggewischt, eine Berechtigungsanfrage für später aufgehoben, und am Ende steht eine Zusammenfassung.</string>
-    <string name="tips_o_review_queue_attention">Zu erledigen · %1$d</string>
-    <string name="tips_o_review_queue_all">Alle</string>
-    <string name="tips_o_review_queue_review">Durchgehen</string>
-    <string name="tips_o_review_queue_waiting">Wartet auf dich · %1$d</string>
-    <string name="tips_o_review_queue_permission">Berechtigung nötig</string>
-    <string name="tips_o_review_queue_unread">Ungelesene Antwort</string>
-    <string name="tips_o_review_queue_mark_read">Als gelesen markieren</string>
-    <string name="tips_o_review_queue_later">Später</string>
-    <string name="tips_o_review_queue_answer">Zum Antworten öffnen</string>
-    <string name="tips_o_review_queue_done">Fertig durchgesehen</string>
-    <string name="tips_o_review_queue_reply">Der RSS-Test hängt nicht mehr von der Uhr ab: Er besteht 200-mal hintereinander.</string>
-    <string name="tips_o_review_queue_asks">Möchte %1$s verwenden</string>
+    <string name="tips_review_queue_title">Zu erledigen und schnelles Durchgehen</string>
+    <string name="tips_review_queue_body">Die Sitzungsliste öffnet sich mit Zu erledigen: Zuerst kommen Sitzungen, die auf eine Berechtigung oder eine Antwort warten, auch wenn du sie schon gelesen hast, dann Sitzungen mit ungelesenen Antworten. Alle zeigt wieder jede Sitzung, und die App merkt sich deine Wahl; eine Suche durchsucht immer alle Sitzungen. Durchgehen zeigt sie Karte für Karte, mit dem letzten Austausch und der Anfrage im Blick: Wische oder tippe, um eine Sitzung als gelesen zu markieren oder für später aufzuheben, den letzten Schritt rückgängig zu machen oder den Chat zu öffnen. Berechtigungen und Fragen werden nur im Chat beantwortet, daher genehmigt oder verwirft ein Wischen nie etwas.</string>
+    <string name="tips_review_queue_demo">Die Sitzungsliste zeigt drei Sitzungen unter Zu erledigen und eine Schaltfläche Durchgehen. Beim Durchgehen wird eine ungelesene Antwort als gelesen weggewischt, eine Berechtigungsanfrage für später aufgehoben, und am Ende steht eine Zusammenfassung.</string>
+    <string name="tips_review_queue_attention">Zu erledigen · %1$d</string>
+    <string name="tips_review_queue_all">Alle</string>
+    <string name="tips_review_queue_review">Durchgehen</string>
+    <string name="tips_review_queue_waiting">Wartet auf dich · %1$d</string>
+    <string name="tips_review_queue_permission">Berechtigung nötig</string>
+    <string name="tips_review_queue_unread">Ungelesene Antwort</string>
+    <string name="tips_review_queue_mark_read">Als gelesen markieren</string>
+    <string name="tips_review_queue_later">Später</string>
+    <string name="tips_review_queue_answer">Zum Antworten öffnen</string>
+    <string name="tips_review_queue_done">Fertig durchgesehen</string>
+    <string name="tips_review_queue_reply">Der RSS-Test hängt nicht mehr von der Uhr ab: Er besteht 200-mal hintereinander.</string>
+    <string name="tips_review_queue_asks">Möchte %1$s verwenden</string>
 </resources>
