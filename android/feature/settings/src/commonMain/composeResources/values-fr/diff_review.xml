@@ -1,0 +1,12 @@
+<resources>
+    <string name="tips_diff_review_title">Commentez les lignes modifiées</string>
+    <string name="tips_diff_review_body">Dans Modifications, touchez une ligne, ou deux lignes pour une plage, et écrivez un commentaire ; continuez dans autant de fichiers que vous le souhaitez. Les lignes commentées sont signalées, et Revue liste tous les commentaires à modifier ou retirer. Ajouter au message les place dans la zone de message sous forme d’un seul brouillon, avec le fichier, les lignes exactes et leurs anciens et nouveaux numéros. Rien n’est envoyé tant que vous ne touchez pas Envoyer.</string>
+    <string name="tips_diff_review_demo">Deux lignes modifiées sont touchées et commentées ; le commentaire est signalé sur les lignes, puis ajouté à la zone de message comme brouillon.</string>
+    <string name="tips_diff_review_comment">On garde l’ancien type pour l’instant ?</string>
+    <string name="tips_diff_review_button">Commenter</string>
+    <string name="tips_diff_review_lines">Lignes %1$d–%2$d</string>
+    <plurals name="tips_diff_review_status">
+        <item quantity="one">Revue · %1$d commentaire</item>
+        <item quantity="other">Revue · %1$d commentaires</item>
+    </plurals>
+</resources>

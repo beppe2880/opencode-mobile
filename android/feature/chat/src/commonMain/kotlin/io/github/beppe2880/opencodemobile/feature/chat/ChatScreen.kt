@@ -287,6 +287,9 @@ internal fun ChatScreen(
         }
     }
     state.changes?.let { ChangesSheet(state, it, onEvent) }
+    if (state.reviewOpen) ReviewSheet(state, onEvent)
+    // Over the changes or the review list it was opened from.
+    state.reviewEditor?.let { ReviewEditorPanel(it, state.directory, onEvent) }
     state.mcps?.let { McpSheet(state.directory, it, onEvent) }
     state.search?.let { search -> search.list?.let { ChatSearchListSheet(search, it, onEvent) } }
     if (state.btwOpen) state.btw?.let { BtwPanel(it, onEvent, onCopy) }

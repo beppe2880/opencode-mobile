@@ -1,0 +1,35 @@
+<resources>
+    <string name="diff_review_hint">Toca una línea para comentarla y luego otra línea para seleccionar un rango.</string>
+    <string name="diff_review_comment">Comentar</string>
+    <string name="diff_review_clear_selection">Borrar selección</string>
+    <string name="diff_review_select_line">Seleccionar línea</string>
+    <string name="diff_review_line_selected">Seleccionada</string>
+    <string name="diff_review_line_commented">Tiene un comentario</string>
+    <string name="diff_review_new_line">Línea %1$d</string>
+    <string name="diff_review_new_lines">Líneas %1$d–%2$d</string>
+    <string name="diff_review_old_line">Línea eliminada %1$d</string>
+    <string name="diff_review_old_lines">Líneas eliminadas %1$d–%2$d</string>
+    <string name="diff_review_with_old_line">%1$s (línea anterior %2$d)</string>
+    <string name="diff_review_with_old_lines">%1$s (líneas anteriores %2$d–%3$d)</string>
+    <string name="diff_review_editor_title">Comentar el cambio</string>
+    <string name="diff_review_editor_label">Tu comentario</string>
+    <string name="diff_review_save">Guardar</string>
+    <string name="diff_review_delete">Eliminar comentario</string>
+    <string name="diff_review_title">Revisión</string>
+    <plurals name="diff_review_count">
+        <item quantity="one">%1$d comentario</item>
+        <item quantity="other">%1$d comentarios</item>
+    </plurals>
+    <plurals name="diff_review_status">
+        <item quantity="one">Revisión · %1$d comentario</item>
+        <item quantity="other">Revisión · %1$d comentarios</item>
+    </plurals>
+    <string name="diff_review_explain">Los comentarios pasan al cuadro de mensaje como un único borrador y se conserva lo que ya escribiste. No se envía nada hasta que toques Enviar.</string>
+    <string name="diff_review_empty_title">Aún no hay comentarios</string>
+    <string name="diff_review_empty_message">Abre los cambios y toca una línea para comentarla.</string>
+    <string name="diff_review_add_to_message">Añadir al mensaje</string>
+    <string name="diff_review_edit">Editar comentario</string>
+    <string name="diff_review_remove">Quitar comentario</string>
+    <string name="diff_review_outdated">Desactualizado</string>
+    <string name="diff_review_outdated_description">El diff cambió después de este comentario. Se conservan sus líneas originales.</string>
+</resources>

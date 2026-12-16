@@ -1,0 +1,12 @@
+<resources>
+    <string name="tips_diff_review_title">Comente as linhas alteradas</string>
+    <string name="tips_diff_review_body">Em Alterações, toque em uma linha, ou em duas para um intervalo, e escreva um comentário; continue em quantos arquivos quiser. As linhas comentadas ficam marcadas, e Revisão lista todos os comentários para editar ou remover. Adicionar à mensagem coloca todos na caixa de mensagem como um único rascunho, com o arquivo, as linhas exatas e seus números antigos e novos. Nada é enviado até você tocar em Enviar.</string>
+    <string name="tips_diff_review_demo">Duas linhas alteradas são tocadas e comentadas; o comentário é marcado nas linhas e depois adicionado à caixa de mensagem como rascunho.</string>
+    <string name="tips_diff_review_comment">Manter o tipo antigo por enquanto?</string>
+    <string name="tips_diff_review_button">Comentar</string>
+    <string name="tips_diff_review_lines">Linhas %1$d–%2$d</string>
+    <plurals name="tips_diff_review_status">
+        <item quantity="one">Revisão · %1$d comentário</item>
+        <item quantity="other">Revisão · %1$d comentários</item>
+    </plurals>
+</resources>

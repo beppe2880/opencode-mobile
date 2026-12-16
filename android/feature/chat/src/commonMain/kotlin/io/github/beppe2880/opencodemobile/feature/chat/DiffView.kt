@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.FileOpen
 import androidx.compose.material3.MaterialTheme
@@ -27,16 +28,20 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.beppe2880.opencodemobile.core.domain.FileDiff
 import io.github.beppe2880.opencodemobile.core.ui.components.OcIconButton
@@ -52,6 +57,9 @@ import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_diff_stats
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_diff_written
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_open_file
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_show_less
+import io.github.beppe2880.opencodemobile.feature.chat.resources.diff_review_line_commented
+import io.github.beppe2880.opencodemobile.feature.chat.resources.diff_review_line_selected
+import io.github.beppe2880.opencodemobile.feature.chat.resources.diff_review_select_line
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -87,13 +95,20 @@ internal fun FileDiffView(
     showHeader: Boolean = true,
     /** Shows an open button in the header. */
     onOpenFile: (() -> Unit)? = null,
+    /** Lines can be tapped to comment on them; null for a read-only diff. */
+    marks: DiffLineMarks? = null,
 ) {
     val c = OcTheme.colors
     val lines = remember(diff.patch) { UnifiedDiff.parse(diff.patch) }
     val shown = if (full) lines.take(DIFF_MAX_LINES) else lines.take(DIFF_PREVIEW_LINES)
     val hidden = lines.size - shown.size
-    val numberWidth = remember(lines) {
-        (lines.maxOfOrNull { maxOf(it.oldLine ?: 0, it.newLine ?: 0) } ?: 0).toString().length
+    val numberWidth = remember(lines) { lines.numberWidth() }
+    val labels = marks?.let {
+        DiffLineLabels(
+            select = stringResource(Res.string.diff_review_select_line),
+            selected = stringResource(Res.string.diff_review_line_selected),
+            commented = stringResource(Res.string.diff_review_line_commented),
+        )
     }
     Column(
         modifier = modifier
@@ -122,7 +137,22 @@ internal fun FileDiffView(
                         .widthIn(min = viewport)
                         .width(IntrinsicSize.Max),
                 ) {
-                    shown.forEach { line -> DiffLineRow(line, numberWidth, c) }
+                    shown.forEachIndexed { index, line ->
+                        if (marks != null && labels != null && line.kind != DiffLineKind.Hunk) {
+                            DiffLineRow(
+                                line,
+                                numberWidth,
+                                c,
+                                selected = index in (marks.selected ?: IntRange.EMPTY),
+                                commented = index in marks.commented,
+                                labels = labels,
+                                onClick = { marks.onLine(index) },
+                                modifier = Modifier.testTag("chat_diff_line_${diff.path}_$index"),
+                            )
+                        } else {
+                            DiffLineRow(line, numberWidth, c)
+                        }
+                    }
                 }
             }
         }
@@ -145,7 +175,7 @@ internal fun FileDiffView(
 @Composable
 internal fun FileDiffHeader(diff: FileDiff, directory: String, modifier: Modifier = Modifier, onOpenFile: (() -> Unit)? = null) {
     val c = OcTheme.colors
-    val path = if (directory.isNotEmpty()) diff.path.removePrefix("$directory/") else diff.path
+    val path = relativePath(diff.path, directory)
     val statusLabel = when (diff.status) {
         "added" -> stringResource(Res.string.chat_diff_added)
         "deleted" -> stringResource(Res.string.chat_diff_deleted)
@@ -178,24 +208,85 @@ internal fun FileDiffHeader(diff: FileDiff, directory: String, modifier: Modifie
     }
 }
 
-/** One line rendered as a single Text: line numbers, marker and content over a tinted row. */
+/** What the changes sheet adds to a diff: the [selected] and [commented] line indices, and taps on lines. */
+internal class DiffLineMarks(val selected: IntRange?, val commented: Set<Int>, val onLine: (Int) -> Unit)
+
+private class DiffLineLabels(val select: String, val selected: String, val commented: String)
+
+private fun List<DiffLine>.numberWidth(): Int = (maxOfOrNull { maxOf(it.oldLine ?: 0, it.newLine ?: 0) } ?: 0).toString().length
+
+/**
+ * One line rendered as a single Text: line numbers, marker and content over a tinted row. With
+ * [onClick] the line can be tapped to comment on it: taller, tinted while [selected], and with a
+ * bar along its start edge when [commented].
+ */
 @Composable
-private fun DiffLineRow(line: DiffLine, numberWidth: Int, c: OcColors) {
-    val background = when (line.kind) {
-        DiffLineKind.Added -> c.diff.addedBackground
-        DiffLineKind.Removed -> c.diff.removedBackground
-        DiffLineKind.Hunk -> c.diff.hunkBackground
-        DiffLineKind.Context -> c.diff.contextBackground
+private fun DiffLineRow(
+    line: DiffLine,
+    numberWidth: Int,
+    c: OcColors,
+    selected: Boolean = false,
+    commented: Boolean = false,
+    labels: DiffLineLabels? = null,
+    onClick: (() -> Unit)? = null,
+    modifier: Modifier = Modifier,
+) {
+    val background = when {
+        selected -> c.info.bg
+        else -> when (line.kind) {
+            DiffLineKind.Added -> c.diff.addedBackground
+            DiffLineKind.Removed -> c.diff.removedBackground
+            DiffLineKind.Hunk -> c.diff.hunkBackground
+            DiffLineKind.Context -> c.diff.contextBackground
+        }
+    }
+    // Only comments draw the bar, so a selection over commented lines still shows them.
+    val bar = c.bgAccent.takeIf { commented }
+    val interactive = if (onClick != null && labels != null) {
+        val state = listOfNotNull(labels.selected.takeIf { selected }, labels.commented.takeIf { commented }).joinToString(", ")
+        Modifier
+            .clickable(onClickLabel = labels.select, onClick = onClick)
+            .semantics { if (state.isNotEmpty()) stateDescription = state }
+    } else {
+        Modifier
     }
     Text(
         text = remember(line, numberWidth, c) { diffLineText(line, numberWidth, c) },
         style = OcTheme.mono.codeSmall,
         softWrap = false,
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .background(background)
-            .padding(horizontal = OcSpacing.sm, vertical = 1.dp),
+            .then(if (bar != null) Modifier.drawBehind { drawRect(bar, size = Size(3.dp.toPx(), size.height)) } else Modifier)
+            .then(interactive)
+            .padding(horizontal = OcSpacing.sm, vertical = if (onClick != null) 4.dp else 1.dp),
     )
+}
+
+/** The commented [lines] of a review note, as the diff showed them. */
+@Composable
+internal fun DiffExcerpt(lines: List<DiffLine>, maxHeight: Dp, modifier: Modifier = Modifier) {
+    val c = OcTheme.colors
+    val numberWidth = remember(lines) { lines.numberWidth() }
+    BoxWithConstraints(
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(max = maxHeight)
+            .clip(RoundedCornerShape(OcRadius.sm))
+            .border(1.dp, c.borderBase, RoundedCornerShape(OcRadius.sm))
+            .background(c.layer01),
+    ) {
+        val viewport = maxWidth
+        Column(
+            Modifier
+                .verticalScroll(rememberScrollState())
+                .horizontalScroll(rememberScrollState())
+                .widthIn(min = viewport)
+                .width(IntrinsicSize.Max),
+        ) {
+            lines.forEach { DiffLineRow(it, numberWidth, c) }
+        }
+    }
 }
 
 private fun diffLineText(line: DiffLine, numberWidth: Int, c: OcColors): AnnotatedString = buildAnnotatedString {

@@ -164,6 +164,14 @@ data class ChatState(
     val queued: List<QueuedPrompt> = emptyList(),
     /** The sheet of files the session changed; null while closed. */
     val changes: ChangesPanel? = null,
+    /** Comments on lines of the changes, kept on this device until they go into the message box. */
+    val review: List<ReviewNote> = emptyList(),
+    /** Lines picked in the open changes to comment on; null when none. */
+    val diffSelection: DiffSelection? = null,
+    /** The comment being written or edited; null when the editor is closed. */
+    val reviewEditor: ReviewEditor? = null,
+    /** The list of every review comment is open. */
+    val reviewOpen: Boolean = false,
     val mcps: McpPanel? = null,
     val work: RunningWork = RunningWork(),
     val initialCounts: RunningCounts? = null,
@@ -676,6 +684,24 @@ sealed interface ChatEvent {
 
     /** Shows another range in the open changes sheet, or reloads the current one. */
     data class LoadChanges(val scope: ChangesScope) : ChatEvent
+
+    /** A tap on line [index] of [path]'s diff: selects it, extends the selection to it, or clears it. */
+    data class SelectDiffLine(val path: String, val index: Int) : ChatEvent
+    data object ClearDiffSelection : ChatEvent
+
+    /** Opens the comment editor on the selected lines. */
+    data object CommentOnSelection : ChatEvent
+    data class EditReviewNote(val id: String) : ChatEvent
+    data class ReviewCommentChanged(val text: String) : ChatEvent
+    data object SaveReviewNote : ChatEvent
+    data object CloseReviewEditor : ChatEvent
+    data class RemoveReviewNote(val id: String) : ChatEvent
+
+    /** Opens or closes the list of every review comment. */
+    data class ReviewSheet(val open: Boolean) : ChatEvent
+
+    /** Puts every review comment in the message box as one draft; nothing is sent. */
+    data object AddReviewToDraft : ChatEvent
 
     /** Delivers a queued prompt at the next step instead of after the current work. */
     data class SteerQueued(val id: String) : ChatEvent

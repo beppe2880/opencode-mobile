@@ -1,0 +1,35 @@
+<resources>
+    <string name="diff_review_hint">Tocca una riga per commentarla, poi un’altra riga per selezionare un intervallo.</string>
+    <string name="diff_review_comment">Commenta</string>
+    <string name="diff_review_clear_selection">Cancella selezione</string>
+    <string name="diff_review_select_line">Seleziona riga</string>
+    <string name="diff_review_line_selected">Selezionata</string>
+    <string name="diff_review_line_commented">Ha un commento</string>
+    <string name="diff_review_new_line">Riga %1$d</string>
+    <string name="diff_review_new_lines">Righe %1$d–%2$d</string>
+    <string name="diff_review_old_line">Riga rimossa %1$d</string>
+    <string name="diff_review_old_lines">Righe rimosse %1$d–%2$d</string>
+    <string name="diff_review_with_old_line">%1$s (vecchia riga %2$d)</string>
+    <string name="diff_review_with_old_lines">%1$s (vecchie righe %2$d–%3$d)</string>
+    <string name="diff_review_editor_title">Commenta la modifica</string>
+    <string name="diff_review_editor_label">Il tuo commento</string>
+    <string name="diff_review_save">Salva</string>
+    <string name="diff_review_delete">Elimina commento</string>
+    <string name="diff_review_title">Revisione</string>
+    <plurals name="diff_review_count">
+        <item quantity="one">%1$d commento</item>
+        <item quantity="other">%1$d commenti</item>
+    </plurals>
+    <plurals name="diff_review_status">
+        <item quantity="one">Revisione · %1$d commento</item>
+        <item quantity="other">Revisione · %1$d commenti</item>
+    </plurals>
+    <string name="diff_review_explain">I commenti finiscono nella casella del messaggio come un’unica bozza, mantenendo quello che hai già scritto. Non viene inviato nulla finché non tocchi Invia.</string>
+    <string name="diff_review_empty_title">Ancora nessun commento</string>
+    <string name="diff_review_empty_message">Apri le modifiche e tocca una riga per commentarla.</string>
+    <string name="diff_review_add_to_message">Aggiungi al messaggio</string>
+    <string name="diff_review_edit">Modifica commento</string>
+    <string name="diff_review_remove">Rimuovi commento</string>
+    <string name="diff_review_outdated">Obsoleto</string>
+    <string name="diff_review_outdated_description">Il diff è cambiato dopo questo commento. Le sue righe originali vengono mantenute.</string>
+</resources>
