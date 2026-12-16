@@ -40,6 +40,7 @@ import io.github.beppe2880.opencodemobile.core.domain.ServerRepository
 import io.github.beppe2880.opencodemobile.core.domain.ServerSessionState
 import io.github.beppe2880.opencodemobile.core.domain.Session
 import io.github.beppe2880.opencodemobile.core.domain.SessionExportProgress
+import io.github.beppe2880.opencodemobile.core.domain.SessionListView
 import io.github.beppe2880.opencodemobile.core.domain.SessionOutcome
 import io.github.beppe2880.opencodemobile.core.domain.SessionRepository
 import io.github.beppe2880.opencodemobile.core.domain.SessionStateRepository
@@ -1078,7 +1079,7 @@ class SessionsViewModelTest {
 
     @Test
     fun `choosing a chat for a share puts it in the tapped session or a new one`() = runTest(main.testDispatcher) {
-        settings.settings.value = AppSettings(shareOpens = ShareOpens.ChooseChat)
+        settings.settings.value = AppSettings(sessionListView = SessionListView.All, shareOpens = ShareOpens.ChooseChat)
         val vm = vm()
         advanceUntilIdle()
         shares.offer(shared)
@@ -1110,7 +1111,7 @@ class SessionsViewModelTest {
 
     @Test
     fun `discarding the share closes the choice`() = runTest(main.testDispatcher) {
-        settings.settings.value = AppSettings(shareOpens = ShareOpens.ChooseChat)
+        settings.settings.value = AppSettings(sessionListView = SessionListView.All, shareOpens = ShareOpens.ChooseChat)
         shares.offer(shared)
         val vm = vm()
         advanceUntilIdle()
@@ -2324,7 +2325,7 @@ class SessionsViewModelTest {
     @Test
     fun `with the server default setting a new chat leaves the model to the server`() = runTest(main.testDispatcher) {
         withModels()
-        settings.settings.value = AppSettings(newChatModel = NewChatModel.ServerDefault)
+        settings.settings.value = AppSettings(sessionListView = SessionListView.All, newChatModel = NewChatModel.ServerDefault)
         recents.models += haiku
         val vm = vm()
         advanceUntilIdle()
@@ -2381,7 +2382,7 @@ class SessionsViewModelTest {
         runCurrent()
         assertEquals(1, vm.state.value.work["today"]?.commands?.size)
 
-        settings.settings.value = AppSettings(showRunningWorkInList = false)
+        settings.settings.value = AppSettings(sessionListView = SessionListView.All, showRunningWorkInList = false)
         runCurrent()
         assertFalse(vm.state.value.showRunningWork)
         assertTrue(vm.state.value.work.isEmpty())
@@ -2477,7 +2478,7 @@ class SessionsViewModelTest {
         advanceUntilIdle()
         assertEquals(listOf(DayBucket.Unread, DayBucket.Today), vm.state.value.groups.map { it.bucket })
 
-        settings.settings.value = AppSettings(unreadSessions = UnreadSessions.Dot)
+        settings.settings.value = AppSettings(sessionListView = SessionListView.All, unreadSessions = UnreadSessions.Dot)
         runCurrent()
         assertEquals(listOf(DayBucket.Today), vm.state.value.groups.map { it.bucket })
         assertEquals(listOf("unread"), vm.state.value.unreadShown.map { it.id })
@@ -2485,7 +2486,7 @@ class SessionsViewModelTest {
         vm.onEvent(SessionsEvent.ToggleRead(SessionRead.Unread))
         assertEquals(SessionRead.Unread, vm.state.value.filters.readState)
 
-        settings.settings.value = AppSettings(unreadSessions = UnreadSessions.Off)
+        settings.settings.value = AppSettings(sessionListView = SessionListView.All, unreadSessions = UnreadSessions.Off)
         runCurrent()
         // Nothing left to narrow: the read filter goes, and it cannot be picked again.
         assertNull(vm.state.value.filters.readState)
@@ -2494,7 +2495,7 @@ class SessionsViewModelTest {
         vm.onEvent(SessionsEvent.ToggleRead(SessionRead.Unread))
         assertNull(vm.state.value.filters.readState)
 
-        settings.settings.value = AppSettings()
+        settings.settings.value = AppSettings(sessionListView = SessionListView.All)
         runCurrent()
         assertEquals(listOf(DayBucket.Unread, DayBucket.Today), vm.state.value.groups.map { it.bucket })
     }
@@ -2572,7 +2573,7 @@ class SessionsViewModelTest {
         advanceUntilIdle()
         // The unread filter on and no Unread group: the action reaches every unread session listed.
         vm.onEvent(SessionsEvent.ToggleRead(SessionRead.Unread))
-        settings.settings.value = AppSettings(unreadSessions = UnreadSessions.Dot)
+        settings.settings.value = AppSettings(sessionListView = SessionListView.All, unreadSessions = UnreadSessions.Dot)
         runCurrent()
         val effect = backgroundScope.async { vm.effect.first() }
 
@@ -3097,7 +3098,7 @@ class SessionsViewModelTest {
 
     @Test
     fun `marking unread is unavailable while unread state is off`() = runTest(main.testDispatcher) {
-        settings.settings.value = AppSettings(unreadSessions = UnreadSessions.Off)
+        settings.settings.value = AppSettings(sessionListView = SessionListView.All, unreadSessions = UnreadSessions.Off)
         val vm = vm()
         advanceUntilIdle()
         vm.onEvent(SessionsEvent.StartSelection("today"))
@@ -4076,6 +4077,168 @@ class SessionsViewModelTest {
         }
     }
 
+    @Test
+    fun `needs attention lists waiting sessions first, read or not, then unread ones, and All shows every session`() = runTest(main.testDispatcher) {
+        settings.settings.value = AppSettings()
+        val repository = FakeSessionRepository(
+            listOf(
+                session("unread", now - hour, idleAt = 10, viewedAt = 5),
+                session("read", now - 2 * hour, idleAt = 10, viewedAt = 10),
+                session("asking", now - 3 * hour, idleAt = 10, viewedAt = 10),
+                session("old", now - 30 * 24 * hour),
+            ),
+        )
+        repository.activeIds = setOf("asking")
+        chat.pendingPermissions = mapOf("asking" to listOf(PermissionRequest("per", "asking", "bash", listOf("git push"), null, canSave = false)))
+        val vm = vm(repository)
+        advanceUntilIdle()
+        shown(vm) { advanceTimeBy(2_000) }
+        advanceUntilIdle()
+
+        assertEquals(
+            listOf(DayBucket.Waiting to listOf("asking"), DayBucket.Unread to listOf("unread")),
+            vm.state.value.groups.map { group -> group.bucket to group.sessions.map { it.id } },
+        )
+        assertEquals(2, vm.state.value.attentionCount)
+
+        vm.onEvent(SessionsEvent.SetListView(SessionListView.All))
+        advanceUntilIdle()
+
+        assertEquals(setOf("unread", "read", "asking", "old"), vm.state.value.ids().toSet())
+        assertEquals(SessionListView.All, settings.settings.value.sessionListView)
+        assertEquals(2, vm.state.value.attentionCount)
+    }
+
+    @Test
+    fun `a search looks through every session and an opened session stays listed until the list comes back`() = runTest(main.testDispatcher) {
+        settings.settings.value = AppSettings()
+        val repository = FakeSessionRepository(
+            listOf(session("unread", now - hour, idleAt = 20, viewedAt = 5), session("read", now - 2 * hour, idleAt = 10, viewedAt = 10)),
+        )
+        val vm = vm(repository)
+        advanceUntilIdle()
+        assertEquals(listOf("unread"), vm.state.value.ids())
+
+        vm.onEvent(SessionsEvent.QueryChanged("Title"))
+        advanceUntilIdle()
+        assertEquals(listOf("unread", "read"), vm.state.value.ids())
+        vm.onEvent(SessionsEvent.QueryChanged(""))
+        advanceUntilIdle()
+        assertEquals(listOf("unread"), vm.state.value.ids())
+
+        vm.onEvent(SessionsEvent.Open("unread"))
+        events.flow.emit(ServerEvent.Viewed("unread", idleAt = 20))
+        runCurrent()
+        // Read in the chat beside the list: still listed, so the open chat does not vanish from it.
+        assertEquals(listOf("unread"), vm.state.value.ids())
+
+        shown(vm) {
+            runCurrent()
+            assertEquals(emptyList<String>(), vm.state.value.ids())
+        }
+    }
+
+    @Test
+    fun `the review sends a read only after the undo window, and undo leaves the server untouched`() = runTest(main.testDispatcher) {
+        settings.settings.value = AppSettings()
+        val repository = FakeSessionRepository(
+            listOf(
+                session("a", now - hour, idleAt = 20, viewedAt = 5),
+                session("b", now - 2 * hour, idleAt = 30),
+                session("read", now - 3 * hour, idleAt = 10, viewedAt = 10),
+            ),
+        )
+        val vm = vm(repository)
+        advanceUntilIdle()
+
+        vm.onEvent(SessionsEvent.StartReview)
+        advanceUntilIdle()
+        val review = vm.state.value.review!!
+        assertEquals(listOf("a", "b"), review.queue)
+        assertEquals("a", review.current)
+        assertFalse(review.details.getValue("a").loading)
+
+        vm.onEvent(SessionsEvent.ReviewMarkRead("a"))
+        assertEquals("b", vm.state.value.review?.current)
+        assertEquals(listOf("b"), vm.state.value.ids())
+        advanceTimeBy(1_000)
+        assertTrue(repository.viewedCalls.isEmpty())
+
+        vm.onEvent(SessionsEvent.ReviewUndo)
+        advanceUntilIdle()
+        assertEquals("a", vm.state.value.review?.current)
+        assertTrue(repository.viewedCalls.isEmpty())
+        assertFalse("a" in unread.unread())
+        assertEquals(listOf("a", "b"), vm.state.value.ids())
+
+        vm.onEvent(SessionsEvent.ReviewMarkRead("a"))
+        vm.onEvent(SessionsEvent.ReviewLater("b"))
+        assertTrue(vm.state.value.review!!.done)
+        advanceTimeBy(4_001)
+        assertEquals(listOf("a" to 20L), repository.viewedCalls)
+        assertEquals(1, vm.state.value.review!!.count(ReviewAction.Later))
+
+        vm.onEvent(SessionsEvent.ReviewAgain)
+        assertEquals(listOf("b"), vm.state.value.review?.queue)
+        vm.onEvent(SessionsEvent.CloseReview)
+        assertNull(vm.state.value.review)
+    }
+
+    @Test
+    fun `undoing a read the server already has marks the session unread on this device, and closing sends held reads`() = runTest(main.testDispatcher) {
+        settings.settings.value = AppSettings()
+        val repository = FakeSessionRepository(
+            listOf(session("a", now - hour, idleAt = 20, viewedAt = 5), session("b", now - 2 * hour, idleAt = 30)),
+        )
+        val vm = vm(repository)
+        advanceUntilIdle()
+        vm.onEvent(SessionsEvent.StartReview)
+        vm.onEvent(SessionsEvent.ReviewMarkRead("a"))
+        advanceTimeBy(4_001)
+        assertEquals(listOf("a" to 20L), repository.viewedCalls)
+
+        vm.onEvent(SessionsEvent.ReviewUndo)
+        // The server never moves its watermark back: the mark is kept on this device.
+        assertTrue("a" in unread.unread())
+        assertEquals("a", vm.state.value.review?.current)
+        assertEquals(listOf("a", "b"), vm.state.value.ids())
+
+        vm.onEvent(SessionsEvent.ReviewLater("a"))
+        vm.onEvent(SessionsEvent.ReviewMarkRead("b"))
+        vm.onEvent(SessionsEvent.CloseReview)
+        advanceUntilIdle()
+        assertEquals(listOf("a" to 20L, "b" to 30L), repository.viewedCalls)
+        assertNull(vm.state.value.review)
+    }
+
+    @Test
+    fun `a card waiting for a permission is never marked read from the review and opens its chat`() = runTest(main.testDispatcher) {
+        settings.settings.value = AppSettings()
+        sessions.activeIds = setOf("today")
+        val request = PermissionRequest("per", "today", "bash", listOf("git push"), null, canSave = false)
+        chat.pendingPermissions = mapOf("today" to listOf(request))
+        val vm = vm()
+        advanceUntilIdle()
+        shown(vm) { advanceTimeBy(2_000) }
+        advanceUntilIdle()
+
+        vm.onEvent(SessionsEvent.StartReview)
+        advanceUntilIdle()
+        val review = vm.state.value.review!!
+        assertEquals(listOf("today"), review.queue)
+        assertEquals(AttentionReason.Permission, review.reasons["today"])
+        assertEquals(request, review.details.getValue("today").permission)
+
+        vm.onEvent(SessionsEvent.ReviewMarkRead("today"))
+        assertEquals("today", vm.state.value.review?.current)
+
+        val effect = async { vm.effect.first() }
+        vm.onEvent(SessionsEvent.ReviewOpen("today"))
+        assertEquals(SessionsEffect.OpenChat("today"), effect.await())
+        assertTrue(vm.state.value.review!!.done)
+        assertTrue(chat.replies.isEmpty())
+    }
+
     private fun session(
         id: String,
         updated: Long,
@@ -4297,8 +4460,11 @@ private class FakeChat : ChatRepository {
         return if (requestsFail) Result.failure(OpenCodeError.Unreachable("offline")) else Result.success(pendingPermissions[sessionId].orEmpty())
     }
     override suspend fun forms(sessionId: String): Result<List<Form>> = Result.success(pendingForms[sessionId].orEmpty())
-    override suspend fun replyPermission(sessionId: String, requestId: String, decision: PermissionDecision, message: String?) =
-        Result.success(Unit)
+    val replies = mutableListOf<String>()
+    override suspend fun replyPermission(sessionId: String, requestId: String, decision: PermissionDecision, message: String?): Result<Unit> {
+        replies += requestId
+        return Result.success(Unit)
+    }
 }
 
 private class FakeEventRepository : EventRepository {
@@ -4358,7 +4524,7 @@ private class FakeShares : ShareRepository {
 }
 
 private class FakeSettings : SettingsRepository {
-    override val settings = MutableStateFlow(AppSettings())
+    override val settings = MutableStateFlow(AppSettings(sessionListView = SessionListView.All))
     override suspend fun update(transform: (AppSettings) -> AppSettings) {
         settings.value = transform(settings.value)
     }

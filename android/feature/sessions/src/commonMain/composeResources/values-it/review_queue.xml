@@ -1,0 +1,61 @@
+<resources>
+    <string name="review_queue_view_attention">Da controllare</string>
+    <string name="review_queue_view_attention_count">Da controllare · %1$d</string>
+    <string name="review_queue_view_all">Tutte</string>
+    <string name="review_queue_view_label">Sessioni mostrate</string>
+    <string name="review_queue_group_waiting">In attesa di te · %1$d</string>
+    <string name="review_queue_start">Rivedi</string>
+    <plurals name="review_queue_start_description">
+        <item quantity="one">Rivedi %1$d sessione una scheda alla volta</item>
+        <item quantity="other">Rivedi %1$d sessioni una scheda alla volta</item>
+    </plurals>
+    <string name="review_queue_empty_title">Sei in pari</string>
+    <string name="review_queue_empty_message">Nessuna sessione ti aspetta o ha risposte non lette.</string>
+    <string name="review_queue_empty_project_message">In questo progetto niente ti aspetta o è da leggere.</string>
+    <string name="review_queue_show_all">Mostra tutte le sessioni</string>
+    <string name="review_queue_title">Revisione</string>
+    <plurals name="review_queue_remaining">
+        <item quantity="one">%1$d rimasta</item>
+        <item quantity="other">%1$d rimaste</item>
+    </plurals>
+    <string name="review_queue_progress">%1$d di %2$d riviste</string>
+    <string name="review_queue_close">Chiudi revisione</string>
+    <string name="review_queue_undo">Annulla</string>
+    <string name="review_queue_reason_unread">Risposta non letta</string>
+    <string name="review_queue_prompt_label">Hai chiesto</string>
+    <string name="review_queue_reply_label">Risposta</string>
+    <string name="review_queue_no_preview">Apri la chat per leggere gli ultimi messaggi.</string>
+    <string name="review_queue_permission_label">Chiede di usare %1$s</string>
+    <string name="review_queue_permission_hint">Consenti o rifiuta nella chat.</string>
+    <string name="review_queue_question_hint">Rispondi nella chat.</string>
+    <plurals name="review_queue_more_requests">
+        <item quantity="one">%1$d altra richiesta in attesa</item>
+        <item quantity="other">%1$d altre richieste in attesa</item>
+    </plurals>
+    <string name="review_queue_mark_read">Segna come letta</string>
+    <string name="review_queue_later">Dopo</string>
+    <string name="review_queue_open">Apri chat</string>
+    <string name="review_queue_answer">Apri per rispondere</string>
+    <string name="review_queue_swipe_hint">Scorri per segnare come letta o lasciare per dopo</string>
+    <string name="review_queue_swipe_hint_waiting">Scorri per lasciare per dopo</string>
+    <string name="review_queue_done_title">Revisione completata</string>
+    <string name="review_queue_done_message">Ogni sessione rivista è stata gestita o lasciata per dopo.</string>
+    <plurals name="review_queue_done_read">
+        <item quantity="one">%1$d segnata come letta</item>
+        <item quantity="other">%1$d segnate come lette</item>
+    </plurals>
+    <plurals name="review_queue_done_later">
+        <item quantity="one">%1$d lasciata per dopo</item>
+        <item quantity="other">%1$d lasciate per dopo</item>
+    </plurals>
+    <plurals name="review_queue_done_opened">
+        <item quantity="one">%1$d aperta</item>
+        <item quantity="other">%1$d aperte</item>
+    </plurals>
+    <string name="review_queue_back">Torna alle sessioni</string>
+    <plurals name="review_queue_again">
+        <item quantity="one">Rivedi %1$d sessione lasciata per dopo</item>
+        <item quantity="other">Rivedi %1$d sessioni lasciate per dopo</item>
+    </plurals>
+    <string name="review_queue_mark_read_failed">Impossibile segnare la sessione come letta; resta non letta.</string>
+</resources>

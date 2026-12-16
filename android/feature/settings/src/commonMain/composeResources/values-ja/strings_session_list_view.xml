@@ -1,0 +1,7 @@
+<resources>
+    <string name="settings_session_list_view">表示するセッション</string>
+    <string name="settings_session_list_view_attention">要対応</string>
+    <string name="settings_session_list_view_all">すべて</string>
+    <string name="settings_session_list_view_attention_sub">許可や回答を待っているセッションを先に、次に未読の返信を表示。一覧からも変更できます</string>
+    <string name="settings_session_list_view_all_sub">すべてのセッションを日ごとに表示。一覧からも変更できます</string>
+</resources>

@@ -1,0 +1,17 @@
+<resources>
+    <string name="tips_review_queue_title">À traiter et revue rapide</string>
+    <string name="tips_review_queue_body">La liste des sessions s’ouvre sur À traiter : les sessions qui attendent une autorisation ou une réponse viennent en premier, même si vous les avez déjà lues, puis celles avec des réponses non lues. Toutes affiche à nouveau toutes les sessions, et l’app mémorise votre choix ; une recherche porte toujours sur toutes les sessions. Passer en revue les parcourt une carte à la fois, avec le dernier échange et la demande sous les yeux : balayez ou touchez pour marquer une session comme lue ou la garder pour plus tard, annuler la dernière étape ou ouvrir le chat. Les autorisations et les questions ne se traitent que dans le chat : un balayage n’approuve ni ne rejette donc jamais rien.</string>
+    <string name="tips_review_queue_demo">La liste des sessions affiche trois sessions à traiter et un bouton Passer en revue. Pendant la revue, une réponse non lue est balayée comme lue, une demande d’autorisation est gardée pour plus tard, et la revue se termine par un récapitulatif.</string>
+    <string name="tips_review_queue_attention">À traiter · %1$d</string>
+    <string name="tips_review_queue_all">Toutes</string>
+    <string name="tips_review_queue_review">Passer en revue</string>
+    <string name="tips_review_queue_waiting">En attente de vous · %1$d</string>
+    <string name="tips_review_queue_permission">Autorisation requise</string>
+    <string name="tips_review_queue_unread">Réponse non lue</string>
+    <string name="tips_review_queue_mark_read">Marquer comme lue</string>
+    <string name="tips_review_queue_later">Plus tard</string>
+    <string name="tips_review_queue_answer">Ouvrir pour répondre</string>
+    <string name="tips_review_queue_done">Revue terminée</string>
+    <string name="tips_review_queue_reply">Le test RSS ne dépend plus de l’horloge : il réussit 200 fois de suite.</string>
+    <string name="tips_review_queue_asks">Demande à utiliser %1$s</string>
+</resources>

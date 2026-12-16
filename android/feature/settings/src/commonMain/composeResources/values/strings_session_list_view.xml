@@ -1,0 +1,9 @@
+<resources>
+    <string name="settings_session_list_view">Sessions shown</string>
+    <!-- Same as review_queue_view_attention in the session list. -->
+    <string name="settings_session_list_view_attention">Needs attention</string>
+    <!-- Same as review_queue_view_all in the session list. -->
+    <string name="settings_session_list_view_all">All</string>
+    <string name="settings_session_list_view_attention_sub">Sessions waiting for a permission or an answer first, then unread replies; also changed from the list</string>
+    <string name="settings_session_list_view_all_sub">Every session, grouped by day; also changed from the list</string>
+</resources>

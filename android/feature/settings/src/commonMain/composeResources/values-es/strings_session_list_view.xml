@@ -1,0 +1,7 @@
+<resources>
+    <string name="settings_session_list_view">Sesiones mostradas</string>
+    <string name="settings_session_list_view_attention">Requiere atención</string>
+    <string name="settings_session_list_view_all">Todas</string>
+    <string name="settings_session_list_view_attention_sub">Primero las sesiones que esperan un permiso o una respuesta, luego las respuestas sin leer; también se cambia desde la lista</string>
+    <string name="settings_session_list_view_all_sub">Todas las sesiones, agrupadas por día; también se cambia desde la lista</string>
+</resources>

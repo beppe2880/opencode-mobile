@@ -64,6 +64,7 @@ enum class SettingOption(val fields: List<String>, val requires: SettingOption? 
     RunningInList(listOf("showRunningWorkInList")),
     ProjectCards(listOf("projectCards")),
     UnreadSessions(listOf("unreadSessions")),
+    SessionListView(listOf("sessionListView")),
     SessionShortcuts(listOf("sessionShortcuts")),
     SwipeChats(listOf("chatSwipe")),
 
@@ -163,6 +164,7 @@ val SettingsPart.options: List<SettingOption>
             SettingOption.RunningInList,
             SettingOption.ProjectCards,
             SettingOption.UnreadSessions,
+            SettingOption.SessionListView,
             SettingOption.SessionShortcuts,
             SettingOption.ConfirmStop,
         )
@@ -256,6 +258,7 @@ internal val SettingOption.searchKeywords: List<String>
         SettingOption.ListSwipe -> listOf("swipe", "gesture", "sidebar", "split")
         SettingOption.SwipeSensitivity -> listOf("swipe", "sensitivity", "gesture", "drawer", "threshold")
         SettingOption.UnreadSessions -> listOf("unread", "read", "dot", "group", "viewed")
+        SettingOption.SessionListView -> listOf("attention", "waiting", "permission", "question", "unread", "all", "review", "filter")
         SettingOption.ProjectCards -> listOf("project", "filter", "cards", "chips", "folder")
         SettingOption.SessionShortcuts -> listOf("bulk", "selection", "toolbar", "overflow", "shortcuts", "pin", "rename", "delete")
         // "Check for updates" is under this choice.

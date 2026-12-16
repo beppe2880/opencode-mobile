@@ -549,6 +549,15 @@ enum class SessionShortcut {
     }
 }
 
+/** Which sessions the session list shows. */
+enum class SessionListView {
+    /** Sessions waiting for a permission or an answer, then unread ones. */
+    NeedsAttention,
+
+    /** Every session, grouped by day. */
+    All,
+}
+
 /** How the session list shows sessions whose latest turn the user has not viewed. */
 enum class UnreadSessions {
     /** No unread dots, no Unread group and no read filter. */
@@ -700,6 +709,8 @@ data class AppSettings(
     val confirmStopCommand: Boolean = true,
     /** How the session list marks and groups unread sessions. */
     val unreadSessions: UnreadSessions = UnreadSessions.DotAndGroup,
+    /** Which sessions the session list shows; the last choice made in the list. */
+    val sessionListView: SessionListView = SessionListView.NeedsAttention,
     /** Preferred selection toolbar slots in priority order; empty keeps all actions in the menu. */
     val sessionShortcuts: List<SessionShortcut> = SessionShortcut.defaults,
     /** Chips above the composer count the running shells and subagents, and open them. */
