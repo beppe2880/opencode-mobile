@@ -18,7 +18,7 @@ internal val tipsCardsReviewQueue: List<FeatureCard> = listOf(
         body = Res.string.tips_review_queue_body,
         demoDescription = Res.string.tips_review_queue_demo,
         author = "beppe2880",
-        pullRequest = null,
+        pullRequest = 447,
         demo = { ReviewQueueDemo(it) },
     ),
 )
