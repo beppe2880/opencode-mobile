@@ -4423,6 +4423,40 @@ class ChatViewModelTest {
         assertEquals("high", vm.state.value.model?.variant)
     }
 
+    @Test
+    fun `the picker reads favorites when it opens and the star toggles them`() = runTest(main.testDispatcher) {
+        recents.starred += ModelRef("sonnet", "anthropic")
+        val vm = vm()
+        advanceUntilIdle()
+
+        vm.onEvent(ChatEvent.ModelSheet(true))
+        assertEquals(listOf(ModelRef("sonnet", "anthropic")), vm.state.value.favoriteModels)
+        vm.onEvent(ChatEvent.ToggleFavoriteModel(model.copy(variant = "low")))
+        assertEquals(listOf(ModelRef("sonnet", "anthropic"), model), vm.state.value.favoriteModels)
+        vm.onEvent(ChatEvent.ToggleFavoriteModel(ModelRef("sonnet", "anthropic", "high")))
+        assertEquals(listOf(model), vm.state.value.favoriteModels)
+        assertEquals(listOf(model), recents.starred)
+        // Starring changes nothing about the selection.
+        assertEquals(model, vm.state.value.model)
+        assertTrue(chat.calls.isEmpty())
+    }
+
+    @Test
+    fun `another model gets the reasoning level it was last used with when it still offers it`() = runTest(main.testDispatcher) {
+        recents.models += ModelRef("sonnet", "anthropic", "high")
+        val vm = vm()
+        advanceUntilIdle()
+
+        vm.onEvent(ChatEvent.SelectModel(ModelRef("sonnet", "anthropic")))
+        assertEquals(ModelRef("sonnet", "anthropic", "high"), vm.state.value.model)
+
+        // A level the model no longer offers falls back to its default.
+        recents.models.clear()
+        recents.models += model.copy(variant = "max")
+        vm.onEvent(ChatEvent.SelectModel(model))
+        assertEquals(model, vm.state.value.model)
+    }
+
     private fun ChatViewModel.searchFor(query: String) {
         onEvent(ChatEvent.OpenSearch)
         onEvent(ChatEvent.SearchQuery(query))
@@ -5952,10 +5986,16 @@ private class FakeMcps : McpRepository {
 
 private class FakeRecents : RecentModelRepository {
     val models = mutableListOf<ModelRef>()
+    val starred = mutableListOf<ModelRef>()
     override fun recent(): List<ModelRef> = models.toList()
     override fun used(model: ModelRef) {
         models.removeAll { it.key == model.key }
         models.add(0, model)
+    }
+    override fun favorites(): List<ModelRef> = starred.toList()
+    override fun setFavorite(model: ModelRef, favorite: Boolean) {
+        starred.removeAll { it.key == model.key }
+        if (favorite) starred += model.copy(variant = null)
     }
 }
 

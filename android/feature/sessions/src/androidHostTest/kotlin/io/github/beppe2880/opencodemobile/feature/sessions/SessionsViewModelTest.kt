@@ -2285,6 +2285,22 @@ class SessionsViewModelTest {
     }
 
     @Test
+    fun `the new chat picker lists this server's favorites and the star toggles them without picking`() = runTest(main.testDispatcher) {
+        withModels()
+        recents.starred += sonnet
+        val vm = vm()
+        advanceUntilIdle()
+        newSession(vm)
+        assertEquals(listOf(sonnet), vm.state.value.newSession!!.favoriteModels)
+
+        vm.onEvent(SessionsEvent.ToggleFavoriteModel(haiku))
+        vm.onEvent(SessionsEvent.ToggleFavoriteModel(sonnet))
+        assertEquals(listOf(haiku), vm.state.value.newSession!!.favoriteModels)
+        assertEquals(listOf(haiku), recents.starred)
+        assertEquals(null, vm.state.value.newSession!!.model)
+    }
+
+    @Test
     fun `the agent's configured model comes before the last used one, a picked model before both`() = runTest(main.testDispatcher) {
         withModels()
         recents.models += haiku
@@ -4366,10 +4382,16 @@ private class FakeSettings : SettingsRepository {
 
 private class FakeRecents : RecentModelRepository {
     val models = mutableListOf<ModelRef>()
+    val starred = mutableListOf<ModelRef>()
     override fun recent(): List<ModelRef> = models.toList()
     override fun used(model: ModelRef) {
         models.removeAll { it.key == model.key }
         models.add(0, model)
+    }
+    override fun favorites(): List<ModelRef> = starred.toList()
+    override fun setFavorite(model: ModelRef, favorite: Boolean) {
+        starred.removeAll { it.key == model.key }
+        if (favorite) starred += model.copy(variant = null)
     }
 }
 

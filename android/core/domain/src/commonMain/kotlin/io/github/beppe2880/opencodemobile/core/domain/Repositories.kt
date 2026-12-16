@@ -283,13 +283,22 @@ class InMemoryUnreadSessions(initial: Set<String> = emptySet()) : UnreadSessionR
     }
 }
 
-/** Models this device sent prompts with on the active server, kept on the device. */
+/**
+ * Models this device sent prompts with and the models starred on the active server, kept on
+ * the device: the OpenCode server has no API for either.
+ */
 interface RecentModelRepository {
     /** Most recently used first, at most [RECENT_MODELS]. */
     fun recent(): List<ModelRef>
 
     /** A prompt was sent with [model]: it moves to the front. */
     fun used(model: ModelRef)
+
+    /** Models starred on the active server, in the order they were starred; variants are not kept. */
+    fun favorites(): List<ModelRef> = emptyList()
+
+    /** Stars or unstars [model] on the active server, whatever its variant. */
+    fun setFavorite(model: ModelRef, favorite: Boolean) {}
 }
 
 interface FolderPreferences {
