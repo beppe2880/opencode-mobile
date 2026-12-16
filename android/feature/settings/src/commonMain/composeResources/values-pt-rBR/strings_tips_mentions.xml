@@ -1,0 +1,13 @@
+<resources>
+    <string name="tips_o_mentions_title">Mencione sessões, agentes e skills</string>
+    <string name="tips_o_mentions_body">Digite @ na caixa de mensagem para buscar arquivos, outras sessões deste projeto, agentes e skills em um só menu. Filtre por tipo e escolha de novo as opções recentes. Toque em O que é enviado para ver como cada referência chega ao servidor: sessões vão como título e ID, nunca com suas mensagens.</string>
+    <string name="tips_o_mentions_demo">Digitar @ abre sugestões agrupadas. O filtro Sessões restringe a lista, e a sessão escolhida aparece como referência acima da caixa de mensagem.</string>
+    <string name="tips_o_mentions_prompt">Compare com</string>
+    <string name="tips_o_mentions_session">Corrigir o bug de login</string>
+    <string name="tips_o_mentions_session_other">Adicionar modo escuro</string>
+    <string name="tips_o_mentions_all">Tudo</string>
+    <string name="tips_o_mentions_agents">Agentes</string>
+    <string name="tips_o_mentions_sessions">Sessões</string>
+    <string name="tips_o_mentions_kind_session">Sessão</string>
+    <string name="tips_o_mentions_preview">O que é enviado</string>
+</resources>

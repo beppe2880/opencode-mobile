@@ -77,6 +77,7 @@ fun sharedModule(appInfo: AppInfo): Module = module {
             serverId = get<ServerRepository>().activeServer.value?.id.orEmpty(),
             recentChats = get(),
             live = get(),
+            mentionRecents = get(),
         )
     }
     viewModel { VoiceInputViewModel(get(), get(), get()) }

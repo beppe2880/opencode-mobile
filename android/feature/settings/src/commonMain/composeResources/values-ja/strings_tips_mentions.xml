@@ -1,0 +1,13 @@
+<resources>
+    <string name="tips_o_mentions_title">セッション、エージェント、スキルをメンション</string>
+    <string name="tips_o_mentions_body">メッセージ欄に @ を入力すると、ファイル、このプロジェクトの他のセッション、エージェント、スキルを 1 つのメニューで検索できます。種類で絞り込んだり、最近の選択をもう一度選んだりできます。「送信される内容」をタップすると、各参照がサーバーにどう届くかを確認できます。セッションはタイトルと ID として送信され、メッセージは送信されません。</string>
+    <string name="tips_o_mentions_demo">@ を入力するとグループ化された候補が開きます。「セッション」フィルターで一覧を絞り込むと、選んだセッションが参照としてメッセージ欄の上に表示されます。</string>
+    <string name="tips_o_mentions_prompt">比較対象：</string>
+    <string name="tips_o_mentions_session">ログインのバグを修正</string>
+    <string name="tips_o_mentions_session_other">ダークモードを追加</string>
+    <string name="tips_o_mentions_all">すべて</string>
+    <string name="tips_o_mentions_agents">エージェント</string>
+    <string name="tips_o_mentions_sessions">セッション</string>
+    <string name="tips_o_mentions_kind_session">セッション</string>
+    <string name="tips_o_mentions_preview">送信される内容</string>
+</resources>
