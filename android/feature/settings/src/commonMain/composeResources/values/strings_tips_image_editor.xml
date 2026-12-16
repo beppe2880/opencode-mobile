@@ -1,0 +1,10 @@
+<resources>
+    <string name="tips_o_image_editor_title">Annotate images before sending</string>
+    <string name="tips_o_image_editor_body">Tap the pencil on an attached image to draw, add arrows, boxes, circles and text, hide private details, crop and rotate. Two fingers zoom in for detail, and undo and redo are always at hand. Numbered markers add a matching list of changes to your message, ready to edit. Everything happens on your device: Cancel keeps the original, Save attaches only the edited copy.</string>
+    <string name="tips_o_image_editor_demo">An arrow and two numbered markers are added to a screenshot; after saving, the message box shows the edited image and the numbered list of changes.</string>
+    <string name="tips_o_image_editor_edit">Edit image</string>
+    <string name="tips_o_image_editor_save">Save</string>
+    <string name="tips_o_image_editor_heading">Changes marked on screenshot-edited.png:</string>
+    <string name="tips_o_image_editor_marker_1">Make this button bigger</string>
+    <string name="tips_o_image_editor_marker_2">Fix the title</string>
+</resources>

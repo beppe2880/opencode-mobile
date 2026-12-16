@@ -241,6 +241,9 @@ class ChatViewModel(
      */
     private val sentImages = HashMap<String, List<ImageAttachment>>()
 
+    /** Markers already drawn into edited composer images, by attachment URI. */
+    private val editedMarkers = HashMap<String, Int>()
+
     /** Tool calls whose files were requested in this chat ([ToolMedia.fetchKey]). */
     private val toolMediaRequests = HashSet<String>()
     private var suggestJob: Job? = null
@@ -569,6 +572,9 @@ class ChatViewModel(
             }
             is ChatEvent.RemoveAttachment -> updateState { s -> s.copy(attachments = s.attachments.filterNot { it.uri == event.uri }) }
             is ChatEvent.PreviewAttachment -> previewAttachment(event.uri)
+            is ChatEvent.EditAttachment -> editAttachment(event.uri)
+            ChatEvent.CloseImageEditor -> updateState { it.copy(imageEditor = null) }
+            is ChatEvent.SaveEditedImage -> saveEditedImage(event)
             is ChatEvent.OpenImage -> openImage(event.messageId, event.index)
             is ChatEvent.OpenToolImage -> openToolImage(event.messageId, event.callId, event.index)
             is ChatEvent.LoadToolMedia -> loadToolMedia(event.messageId, event.callId)
@@ -1373,6 +1379,35 @@ class ChatViewModel(
         val oldestId = server.firstOrNull()?.id ?: return emptyList()
         val index = messages.indexOfFirst { it.id == oldestId }
         return if (index > 0) messages.subList(0, index).toList() else emptyList()
+    }
+
+    /** Opens the composer image [uri] in the editor, numbering new markers after those it already has. */
+    private fun editAttachment(uri: String) {
+        val attachment = currentState.attachments.firstOrNull { it.uri == uri && it.mention == null && it.mime?.startsWith("image/") == true } ?: return
+        updateState { it.copy(imageEditor = ImageEditorRequest(attachment, firstMarker = (editedMarkers[uri] ?: 0) + 1)) }
+    }
+
+    /**
+     * Puts the edited copy in place of the original, at the same position, and appends the
+     * marker instructions to the draft, where they can still be changed before sending.
+     */
+    private fun saveEditedImage(event: ChatEvent.SaveEditedImage) {
+        val request = currentState.imageEditor
+        val markers = (editedMarkers.remove(event.originalUri) ?: 0) + event.markers
+        if (markers > 0) editedMarkers[event.edited.uri] = markers
+        updateState { s ->
+            val replaced = if (s.attachments.any { it.uri == event.originalUri }) {
+                s.attachments.map { if (it.uri == event.originalUri) event.edited else it }.distinctBy { it.uri }
+            } else {
+                s.attachments
+            }
+            s.copy(
+                attachments = replaced,
+                draft = listOf(s.draft.trimEnd(), event.notes).filter { it.isNotBlank() }.joinToString("\n\n"),
+                imageEditor = if (request?.attachment?.uri == event.originalUri) null else s.imageEditor,
+            )
+        }
+        if (event.notes.isNotBlank()) updateSuggestions(currentState.draft)
     }
 
     /** Shows the composer's images, opened at the attachment [uri]. */

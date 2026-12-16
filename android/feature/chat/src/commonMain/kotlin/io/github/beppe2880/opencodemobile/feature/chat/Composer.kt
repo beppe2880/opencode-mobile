@@ -52,6 +52,7 @@ import androidx.compose.material.icons.outlined.ArrowUpward
 import androidx.compose.material.icons.outlined.AttachFile
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.ContentPaste
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Mic
@@ -151,6 +152,7 @@ import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_voice_reco
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_voice_retry
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_voice_stop
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_voice_transcribing
+import io.github.beppe2880.opencodemobile.feature.chat.resources.image_editor_edit_attachment
 import kotlinx.coroutines.flow.distinctUntilChanged
 import org.jetbrains.compose.resources.stringResource
 
@@ -218,6 +220,7 @@ internal fun Composer(
                     state.uploads,
                     onRemove = { onEvent(ChatEvent.RemoveAttachment(it)) },
                     onPreview = { onEvent(ChatEvent.PreviewAttachment(it)) },
+                    onEdit = { onEvent(ChatEvent.EditAttachment(it)) },
                 )
             }
             AnimatedVisibility(visible = clipboardImage?.available == true && !state.isBtw && box == BoxMode.Editor) {
@@ -636,7 +639,12 @@ private fun AttachButton(onAttachPhoto: () -> Unit, onAttachFile: () -> Unit, on
 }
 
 @Composable
-private fun AttachmentChips(attachments: List<PromptAttachment>, onRemove: (String) -> Unit, onPreview: (String) -> Unit) {
+private fun AttachmentChips(
+    attachments: List<PromptAttachment>,
+    onRemove: (String) -> Unit,
+    onPreview: (String) -> Unit,
+    onEdit: (String) -> Unit,
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -652,7 +660,9 @@ private fun AttachmentChips(attachments: List<PromptAttachment>, onRemove: (Stri
                 if (decoded is Decoded.Failed) {
                     AttachmentChip(attachment, image, onRemove, onPreview)
                 } else {
-                    AttachmentThumbnail(attachment, (decoded as? Decoded.Ready)?.bitmap, onRemove, onPreview)
+                    val bitmap = (decoded as? Decoded.Ready)?.bitmap
+                    // Mentioned files are not uploads; only an image that decodes can be edited.
+                    AttachmentThumbnail(attachment, bitmap, onRemove, onPreview, onEdit.takeIf { bitmap != null && attachment.mention == null })
                 }
             }
         }
@@ -694,9 +704,18 @@ private fun AttachmentChip(attachment: PromptAttachment, image: Boolean, onRemov
 private val ATTACHMENT_THUMBNAIL_SIDE = 56.dp
 private val REMOVE_TARGET_SIDE = 32.dp
 
-/** An attached image as a small picture: tapping opens it, the X in the corner removes it. [bitmap] is null while decoding. */
+/**
+ * An attached image as a small picture: tapping opens it, the X in the corner removes it and the
+ * pencil in the other one, when [onEdit] is set, opens it in the editor. [bitmap] is null while decoding.
+ */
 @Composable
-private fun AttachmentThumbnail(attachment: PromptAttachment, bitmap: ImageBitmap?, onRemove: (String) -> Unit, onPreview: (String) -> Unit) {
+private fun AttachmentThumbnail(
+    attachment: PromptAttachment,
+    bitmap: ImageBitmap?,
+    onRemove: (String) -> Unit,
+    onPreview: (String) -> Unit,
+    onEdit: ((String) -> Unit)?,
+) {
     val c = OcTheme.colors
     val shape = RoundedCornerShape(OcRadius.md)
     // The X overhangs the top end corner, so it covers less of the picture.
@@ -747,6 +766,34 @@ private fun AttachmentThumbnail(attachment: PromptAttachment, bitmap: ImageBitma
                     tint = c.textInverse,
                     modifier = Modifier.size(14.dp),
                 )
+            }
+        }
+        if (onEdit != null) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .size(REMOVE_TARGET_SIDE)
+                    .clip(CircleShape)
+                    .clickable(role = Role.Button, onClick = { onEdit(attachment.uri) })
+                    .testTag("chat_attachment_edit_${attachment.name}"),
+                // Low in its target, so the pencil sits in the picture's corner as the X does in the other one.
+                contentAlignment = Alignment.BottomCenter,
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(20.dp)
+                        .clip(CircleShape)
+                        .background(c.bgInverse)
+                        .border(BorderStroke(1.dp, c.bgBase), CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        Icons.Outlined.Edit,
+                        contentDescription = stringResource(Res.string.image_editor_edit_attachment, attachment.name),
+                        tint = c.textInverse,
+                        modifier = Modifier.size(12.dp),
+                    )
+                }
             }
         }
     }

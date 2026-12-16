@@ -1,0 +1,10 @@
+<resources>
+    <string name="tips_o_image_editor_title">Annotez les images avant de les envoyer</string>
+    <string name="tips_o_image_editor_body">Touchez le crayon sur une image jointe pour dessiner, ajouter des flèches, des cadres, des cercles et du texte, masquer des informations privées, recadrer et faire pivoter. Deux doigts suffisent pour zoomer sur un détail, et annuler et rétablir sont toujours à portée de main. Les repères numérotés ajoutent à votre message la liste des modifications correspondantes, prête à être complétée. Tout se passe sur votre appareil : Annuler conserve l’original, Enregistrer joint uniquement la copie modifiée.</string>
+    <string name="tips_o_image_editor_demo">Une flèche et deux repères numérotés sont ajoutés à une capture d’écran ; après l’enregistrement, la zone de message affiche l’image modifiée et la liste numérotée des modifications.</string>
+    <string name="tips_o_image_editor_edit">Modifier l’image</string>
+    <string name="tips_o_image_editor_save">Enregistrer</string>
+    <string name="tips_o_image_editor_heading">Modifications indiquées sur screenshot-edited.png :</string>
+    <string name="tips_o_image_editor_marker_1">Agrandir ce bouton</string>
+    <string name="tips_o_image_editor_marker_2">Corriger le titre</string>
+</resources>

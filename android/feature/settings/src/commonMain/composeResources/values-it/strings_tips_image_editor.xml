@@ -1,0 +1,10 @@
+<resources>
+    <string name="tips_o_image_editor_title">Annota le immagini prima di inviarle</string>
+    <string name="tips_o_image_editor_body">Tocca la matita su un’immagine allegata per disegnare, aggiungere frecce, riquadri, cerchi e testo, nascondere dati privati, ritagliare e ruotare. Con due dita ingrandisci i dettagli, e annulla e ripeti sono sempre a portata di mano. Gli indicatori numerati aggiungono al messaggio un elenco corrispondente di modifiche, pronto da completare. Tutto avviene sul dispositivo: Annulla mantiene l’originale, Salva allega solo la copia modificata.</string>
+    <string name="tips_o_image_editor_demo">Su uno screenshot vengono aggiunti una freccia e due indicatori numerati; dopo il salvataggio, la casella del messaggio mostra l’immagine modificata e l’elenco numerato delle modifiche.</string>
+    <string name="tips_o_image_editor_edit">Modifica immagine</string>
+    <string name="tips_o_image_editor_save">Salva</string>
+    <string name="tips_o_image_editor_heading">Modifiche indicate su screenshot-edited.png:</string>
+    <string name="tips_o_image_editor_marker_1">Ingrandisci questo pulsante</string>
+    <string name="tips_o_image_editor_marker_2">Correggi il titolo</string>
+</resources>

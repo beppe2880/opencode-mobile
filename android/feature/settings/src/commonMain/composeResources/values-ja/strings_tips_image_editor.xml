@@ -1,0 +1,10 @@
+<resources>
+    <string name="tips_o_image_editor_title">送信前に画像に注釈を付ける</string>
+    <string name="tips_o_image_editor_body">添付した画像の鉛筆アイコンをタップすると、描画、矢印・四角・円・テキストの追加、個人情報の非表示、切り抜き、回転ができます。2本指で細部を拡大でき、元に戻す・やり直すもいつでも使えます。番号付きマーカーを置くと、対応する変更点のリストがメッセージに追加され、そのまま編集できます。すべて端末上で処理されます。キャンセルすると元の画像のまま、保存すると編集したコピーだけが添付されます。</string>
+    <string name="tips_o_image_editor_demo">スクリーンショットに矢印と2つの番号付きマーカーを追加します。保存すると、メッセージ欄に編集した画像と変更点の番号付きリストが表示されます。</string>
+    <string name="tips_o_image_editor_edit">画像を編集</string>
+    <string name="tips_o_image_editor_save">保存</string>
+    <string name="tips_o_image_editor_heading">screenshot-edited.png にマークした変更点:</string>
+    <string name="tips_o_image_editor_marker_1">このボタンを大きくする</string>
+    <string name="tips_o_image_editor_marker_2">タイトルを修正する</string>
+</resources>

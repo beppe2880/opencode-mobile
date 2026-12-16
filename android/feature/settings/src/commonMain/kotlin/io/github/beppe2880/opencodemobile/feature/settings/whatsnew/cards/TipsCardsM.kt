@@ -2,6 +2,7 @@ package io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.List
+import androidx.compose.material.icons.outlined.Draw
 import androidx.compose.material.icons.outlined.Schema
 import androidx.compose.material.icons.outlined.Search
 import io.github.beppe2880.opencodemobile.feature.settings.resources.Res
@@ -17,10 +18,24 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_m_file
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_m_mermaid_body
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_m_mermaid_demo
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_m_mermaid_title
+import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_o_image_editor_body
+import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_o_image_editor_demo
+import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_o_image_editor_title
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.FeatureCard
 
 /** Feature cards of group M; see the toolkit in ../DemoKit.kt. */
 internal val tipsCardsM: List<FeatureCard> = listOf(
+    FeatureCard(
+        id = "image-editor",
+        version = "0.26.0",
+        icon = Icons.Outlined.Draw,
+        title = Res.string.tips_o_image_editor_title,
+        body = Res.string.tips_o_image_editor_body,
+        demoDescription = Res.string.tips_o_image_editor_demo,
+        author = "beppe2880",
+        pullRequest = null,
+        demo = { ImageEditorDemo(it) },
+    ),
     FeatureCard(
         id = "file-search",
         version = "0.26.0",

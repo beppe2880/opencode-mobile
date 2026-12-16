@@ -149,6 +149,8 @@ data class ChatState(
     val olderFailed: Boolean = false,
     /** Full-screen image open over the chat. */
     val preview: ImagePreview? = null,
+    /** The composer image open in the image editor. */
+    val imageEditor: ImageEditorRequest? = null,
     /** Images picked in the transcript to copy or share; null outside image selection. */
     val imageSelection: Set<ChatImageRef>? = null,
     /** The selected images are being fetched or handed to the system. */
@@ -407,6 +409,12 @@ data class ImagePreview(
 )
 
 /**
+ * A composer image open in the editor. Its numbered markers start at [firstMarker], after
+ * those already drawn into it by an earlier edit.
+ */
+data class ImageEditorRequest(val attachment: PromptAttachment, val firstMarker: Int = 1)
+
+/**
  * One image of the viewer; [dataUri] is null while it is fetched or when that [failed]. Images
  * of the transcript have their [messageId] and can be copied or shared; composer ones have none.
  */
@@ -594,6 +602,18 @@ sealed interface ChatEvent {
 
     /** Opens an attachment of the composer full screen. */
     data class PreviewAttachment(val uri: String) : ChatEvent
+
+    /** Opens an image of the composer in the image editor. */
+    data class EditAttachment(val uri: String) : ChatEvent
+
+    /** Closes the image editor; the attachment stays as it was. */
+    data object CloseImageEditor : ChatEvent
+
+    /**
+     * Replaces the composer image [originalUri] with its [edited] copy and adds the [notes] of
+     * its [markers] numbered markers to the draft.
+     */
+    data class SaveEditedImage(val originalUri: String, val edited: PromptAttachment, val markers: Int, val notes: String) : ChatEvent
 
     /** Opens the [index]th image of a sent prompt full screen. */
     data class OpenImage(val messageId: String, val index: Int) : ChatEvent

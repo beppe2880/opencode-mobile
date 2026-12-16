@@ -3806,6 +3806,47 @@ class ChatViewModelTest {
     }
 
     @Test
+    fun `an edited composer image replaces the original in place and adds its marker notes to the draft`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        val a = PromptAttachment("data:image/png;base64,AAAA", "a.png", "image/png")
+        val b = PromptAttachment("data:image/png;base64,BBBB", "b.png", "image/png")
+        vm.onEvent(ChatEvent.AddAttachments(listOf(a, b)))
+        vm.onEvent(ChatEvent.DraftChanged("Please fix"))
+
+        vm.onEvent(ChatEvent.EditAttachment(a.uri))
+        assertEquals(ImageEditorRequest(a, firstMarker = 1), vm.state.value.imageEditor)
+        val edited = PromptAttachment("data:image/png;base64,CCCC", "a-edited.png", "image/png")
+        vm.onEvent(ChatEvent.SaveEditedImage(a.uri, edited, markers = 2, notes = "Changes marked on a-edited.png:\n1. One\n2. Two"))
+
+        assertEquals(null, vm.state.value.imageEditor)
+        assertEquals(listOf(edited, b), vm.state.value.attachments)
+        assertEquals("Please fix\n\nChanges marked on a-edited.png:\n1. One\n2. Two", vm.state.value.draft)
+
+        // Editing the copy again numbers new markers after those already drawn into it.
+        vm.onEvent(ChatEvent.EditAttachment(edited.uri))
+        assertEquals(3, vm.state.value.imageEditor?.firstMarker)
+    }
+
+    @Test
+    fun `closing the image editor keeps the original attachment and draft`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        val photo = PromptAttachment("data:image/png;base64,AAAA", "a.png", "image/png")
+        val note = PromptAttachment("data:text/plain;base64,QQ==", "note.txt", "text/plain")
+        vm.onEvent(ChatEvent.AddAttachments(listOf(photo, note)))
+
+        vm.onEvent(ChatEvent.EditAttachment(note.uri))
+        assertEquals(null, vm.state.value.imageEditor)
+        vm.onEvent(ChatEvent.EditAttachment(photo.uri))
+        vm.onEvent(ChatEvent.CloseImageEditor)
+
+        assertEquals(null, vm.state.value.imageEditor)
+        assertEquals(listOf(photo, note), vm.state.value.attachments)
+        assertEquals("", vm.state.value.draft)
+    }
+
+    @Test
     fun `the neighbors are prefetched once the chat has loaded`() = runTest(main.testDispatcher) {
         vm(FakeSessions(model, order = listOf("s0", "s1", "s2")))
         advanceUntilIdle()
