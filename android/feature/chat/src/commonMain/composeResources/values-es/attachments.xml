@@ -1,0 +1,37 @@
+<resources>
+    <string name="attach_camera">Cámara</string>
+    <string name="attach_recent">Recientes en este chat</string>
+    <string name="attach_recent_image">Adjuntar %1$s de nuevo</string>
+    <string name="attach_camera_denied">El acceso a la cámara está desactivado. Permítelo en los ajustes del sistema para hacer fotos.</string>
+    <plurals name="attach_prep_title">
+        <item quantity="one">Preparar %1$d imagen</item>
+        <item quantity="other">Preparar %1$d imágenes</item>
+    </plurals>
+    <plurals name="attach_prep_add">
+        <item quantity="one">Adjuntar %1$d imagen</item>
+        <item quantity="other">Adjuntar %1$d imágenes</item>
+    </plurals>
+    <string name="attach_quality">Calidad</string>
+    <string name="attach_quality_original">Original</string>
+    <string name="attach_quality_optimized">Optimizada</string>
+    <string name="attach_quality_compressed">Comprimida</string>
+    <string name="attach_quality_original_hint">Resolución completa, ideal para texto pequeño. La subida más pesada.</string>
+    <string name="attach_quality_optimized_hint">Como máximo %1$d px en el lado largo. El texto sigue legible con una subida más ligera.</string>
+    <string name="attach_quality_compressed_hint">Como máximo %1$d px y mayor compresión. La subida más ligera; el texto pequeño puede verse borroso.</string>
+    <string name="attach_quality_too_large">Demasiado grande</string>
+    <string name="attach_image_details">%1$s · %2$d × %3$d px</string>
+    <string name="attach_caption">Descripción</string>
+    <string name="attach_caption_placeholder">¿Qué debería notar el modelo aquí?</string>
+    <string name="attach_caption_add">Añadir descripción</string>
+    <string name="attach_caption_edit">Editar descripción</string>
+    <string name="attach_caption_save">Guardar</string>
+    <string name="attach_captioned">Descripción: %1$s</string>
+    <string name="attach_move_earlier">Mover antes</string>
+    <string name="attach_move_later">Mover después</string>
+    <string name="attach_remove">Quitar</string>
+    <string name="attach_cancel">Cancelar</string>
+    <string name="attach_options">Opciones de %1$s</string>
+    <string name="attach_position">Imagen %1$d de %2$d</string>
+    <string name="attach_model_no_images">%1$s no acepta imágenes.</string>
+    <string name="attach_model_change">Cambiar modelo</string>
+</resources>

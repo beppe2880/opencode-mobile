@@ -1,0 +1,41 @@
+<resources>
+    <string name="attach_camera">Камера</string>
+    <string name="attach_recent">Недавние в этом чате</string>
+    <string name="attach_recent_image">Снова прикрепить %1$s</string>
+    <string name="attach_camera_denied">Доступ к камере отключён. Разрешите его в настройках системы, чтобы делать фото.</string>
+    <plurals name="attach_prep_title">
+        <item quantity="one">Подготовить %1$d изображение</item>
+        <item quantity="few">Подготовить %1$d изображения</item>
+        <item quantity="many">Подготовить %1$d изображений</item>
+        <item quantity="other">Подготовить %1$d изображения</item>
+    </plurals>
+    <plurals name="attach_prep_add">
+        <item quantity="one">Прикрепить %1$d изображение</item>
+        <item quantity="few">Прикрепить %1$d изображения</item>
+        <item quantity="many">Прикрепить %1$d изображений</item>
+        <item quantity="other">Прикрепить %1$d изображения</item>
+    </plurals>
+    <string name="attach_quality">Качество</string>
+    <string name="attach_quality_original">Оригинал</string>
+    <string name="attach_quality_optimized">Оптимизированное</string>
+    <string name="attach_quality_compressed">Сжатое</string>
+    <string name="attach_quality_original_hint">Полное разрешение, лучше всего для мелкого текста. Самая большая загрузка.</string>
+    <string name="attach_quality_optimized_hint">Не более %1$d px по длинной стороне. Текст остаётся читаемым, а загрузка легче.</string>
+    <string name="attach_quality_compressed_hint">Не более %1$d px и более сильное сжатие. Самая маленькая загрузка; мелкий текст может размыться.</string>
+    <string name="attach_quality_too_large">Слишком большое</string>
+    <string name="attach_image_details">%1$s · %2$d × %3$d px</string>
+    <string name="attach_caption">Подпись</string>
+    <string name="attach_caption_placeholder">На что модели здесь обратить внимание?</string>
+    <string name="attach_caption_add">Добавить подпись</string>
+    <string name="attach_caption_edit">Изменить подпись</string>
+    <string name="attach_caption_save">Сохранить</string>
+    <string name="attach_captioned">Подпись: %1$s</string>
+    <string name="attach_move_earlier">Переместить раньше</string>
+    <string name="attach_move_later">Переместить позже</string>
+    <string name="attach_remove">Удалить</string>
+    <string name="attach_cancel">Отмена</string>
+    <string name="attach_options">Параметры для %1$s</string>
+    <string name="attach_position">Изображение %1$d из %2$d</string>
+    <string name="attach_model_no_images">%1$s не принимает изображения.</string>
+    <string name="attach_model_change">Сменить модель</string>
+</resources>

@@ -65,7 +65,7 @@
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Finds and connects to OpenCode servers on your network.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Scans the pairing QR code shown by your OpenCode server.</string>
+	<string>Scans the pairing QR code shown by your OpenCode server and takes photos to attach to your prompts.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Dictates prompts with your voice.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>

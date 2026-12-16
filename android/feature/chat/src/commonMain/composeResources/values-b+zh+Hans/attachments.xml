@@ -1,0 +1,35 @@
+<resources>
+    <string name="attach_camera">相机</string>
+    <string name="attach_recent">此聊天中的最近项</string>
+    <string name="attach_recent_image">再次附加 %1$s</string>
+    <string name="attach_camera_denied">相机权限已关闭。请在系统设置中允许访问相机以拍摄照片。</string>
+    <plurals name="attach_prep_title">
+        <item quantity="other">准备 %1$d 张图片</item>
+    </plurals>
+    <plurals name="attach_prep_add">
+        <item quantity="other">附加 %1$d 张图片</item>
+    </plurals>
+    <string name="attach_quality">质量</string>
+    <string name="attach_quality_original">原图</string>
+    <string name="attach_quality_optimized">优化</string>
+    <string name="attach_quality_compressed">压缩</string>
+    <string name="attach_quality_original_hint">完整分辨率，最适合小字。上传体积最大。</string>
+    <string name="attach_quality_optimized_hint">长边最多 %1$d px。文字仍清晰可读，上传更轻量。</string>
+    <string name="attach_quality_compressed_hint">最多 %1$d px，压缩更强。上传体积最小；小字可能变模糊。</string>
+    <string name="attach_quality_too_large">过大</string>
+    <string name="attach_image_details">%1$s · %2$d × %3$d px</string>
+    <string name="attach_caption">说明</string>
+    <string name="attach_caption_placeholder">模型应注意这里的什么？</string>
+    <string name="attach_caption_add">添加说明</string>
+    <string name="attach_caption_edit">编辑说明</string>
+    <string name="attach_caption_save">保存</string>
+    <string name="attach_captioned">说明：%1$s</string>
+    <string name="attach_move_earlier">前移</string>
+    <string name="attach_move_later">后移</string>
+    <string name="attach_remove">移除</string>
+    <string name="attach_cancel">取消</string>
+    <string name="attach_options">%1$s 的选项</string>
+    <string name="attach_position">第 %1$d 张，共 %2$d 张</string>
+    <string name="attach_model_no_images">%1$s 不接受图片。</string>
+    <string name="attach_model_change">更换模型</string>
+</resources>

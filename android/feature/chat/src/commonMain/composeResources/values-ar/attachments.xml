@@ -1,0 +1,45 @@
+<resources>
+    <string name="attach_camera">الكاميرا</string>
+    <string name="attach_recent">الحديثة في هذه المحادثة</string>
+    <string name="attach_recent_image">إرفاق %1$s مرة أخرى</string>
+    <string name="attach_camera_denied">الوصول إلى الكاميرا متوقف. اسمح به في إعدادات النظام لالتقاط الصور.</string>
+    <plurals name="attach_prep_title">
+        <item quantity="zero">تجهيز %1$d صورة</item>
+        <item quantity="one">تجهيز صورة واحدة (%1$d)</item>
+        <item quantity="two">تجهيز صورتين (%1$d)</item>
+        <item quantity="few">تجهيز %1$d صور</item>
+        <item quantity="many">تجهيز %1$d صورة</item>
+        <item quantity="other">تجهيز %1$d صورة</item>
+    </plurals>
+    <plurals name="attach_prep_add">
+        <item quantity="zero">إرفاق %1$d صورة</item>
+        <item quantity="one">إرفاق صورة واحدة (%1$d)</item>
+        <item quantity="two">إرفاق صورتين (%1$d)</item>
+        <item quantity="few">إرفاق %1$d صور</item>
+        <item quantity="many">إرفاق %1$d صورة</item>
+        <item quantity="other">إرفاق %1$d صورة</item>
+    </plurals>
+    <string name="attach_quality">الجودة</string>
+    <string name="attach_quality_original">الأصلية</string>
+    <string name="attach_quality_optimized">محسّنة</string>
+    <string name="attach_quality_compressed">مضغوطة</string>
+    <string name="attach_quality_original_hint">دقة كاملة، الأفضل للنصوص الصغيرة. أكبر حجم للرفع.</string>
+    <string name="attach_quality_optimized_hint">%1$d px كحد أقصى للضلع الأطول. يبقى النص مقروءًا مع رفع أخف.</string>
+    <string name="attach_quality_compressed_hint">%1$d px كحد أقصى وضغط أقوى. أصغر حجم للرفع؛ قد يصبح النص الصغير ضبابيًا.</string>
+    <string name="attach_quality_too_large">كبيرة جدًا</string>
+    <string name="attach_image_details">%1$s · %2$d × %3$d px</string>
+    <string name="attach_caption">التعليق</string>
+    <string name="attach_caption_placeholder">ما الذي يجب أن يلاحظه النموذج هنا؟</string>
+    <string name="attach_caption_add">إضافة تعليق</string>
+    <string name="attach_caption_edit">تعديل التعليق</string>
+    <string name="attach_caption_save">حفظ</string>
+    <string name="attach_captioned">التعليق: %1$s</string>
+    <string name="attach_move_earlier">نقل للأمام</string>
+    <string name="attach_move_later">نقل للخلف</string>
+    <string name="attach_remove">إزالة</string>
+    <string name="attach_cancel">إلغاء</string>
+    <string name="attach_options">خيارات %1$s</string>
+    <string name="attach_position">الصورة %1$d من %2$d</string>
+    <string name="attach_model_no_images">لا يقبل %1$s الصور.</string>
+    <string name="attach_model_change">تغيير النموذج</string>
+</resources>

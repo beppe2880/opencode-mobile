@@ -1,0 +1,37 @@
+<resources>
+    <string name="attach_camera">Fotocamera</string>
+    <string name="attach_recent">Recenti in questa chat</string>
+    <string name="attach_recent_image">Allega di nuovo %1$s</string>
+    <string name="attach_camera_denied">L’accesso alla fotocamera è disattivato. Consentilo nelle impostazioni di sistema per scattare foto.</string>
+    <plurals name="attach_prep_title">
+        <item quantity="one">Prepara %1$d immagine</item>
+        <item quantity="other">Prepara %1$d immagini</item>
+    </plurals>
+    <plurals name="attach_prep_add">
+        <item quantity="one">Allega %1$d immagine</item>
+        <item quantity="other">Allega %1$d immagini</item>
+    </plurals>
+    <string name="attach_quality">Qualità</string>
+    <string name="attach_quality_original">Originale</string>
+    <string name="attach_quality_optimized">Ottimizzata</string>
+    <string name="attach_quality_compressed">Compressa</string>
+    <string name="attach_quality_original_hint">Risoluzione piena, ideale per il testo piccolo. Il caricamento più pesante.</string>
+    <string name="attach_quality_optimized_hint">Al massimo %1$d px sul lato lungo. Il testo resta leggibile con un caricamento più leggero.</string>
+    <string name="attach_quality_compressed_hint">Al massimo %1$d px e compressione più forte. Il caricamento più leggero; il testo piccolo può risultare sfocato.</string>
+    <string name="attach_quality_too_large">Troppo grande</string>
+    <string name="attach_image_details">%1$s · %2$d × %3$d px</string>
+    <string name="attach_caption">Didascalia</string>
+    <string name="attach_caption_placeholder">Cosa deve notare il modello qui?</string>
+    <string name="attach_caption_add">Aggiungi didascalia</string>
+    <string name="attach_caption_edit">Modifica didascalia</string>
+    <string name="attach_caption_save">Salva</string>
+    <string name="attach_captioned">Didascalia: %1$s</string>
+    <string name="attach_move_earlier">Sposta prima</string>
+    <string name="attach_move_later">Sposta dopo</string>
+    <string name="attach_remove">Rimuovi</string>
+    <string name="attach_cancel">Annulla</string>
+    <string name="attach_options">Opzioni per %1$s</string>
+    <string name="attach_position">Immagine %1$d di %2$d</string>
+    <string name="attach_model_no_images">%1$s non accetta immagini.</string>
+    <string name="attach_model_change">Cambia modello</string>
+</resources>

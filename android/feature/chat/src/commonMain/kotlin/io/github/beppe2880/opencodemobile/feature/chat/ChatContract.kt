@@ -109,6 +109,10 @@ data class ChatState(
     val dictation: Boolean = true,
     /** Uploaded files and picked `@` mentions for the next prompt. */
     val attachments: List<PromptAttachment> = emptyList(),
+    /** The attachment menu; null while closed. */
+    val attachMenu: AttachMenu? = null,
+    /** Picked images waiting for their quality before joining [attachments]; null when none. */
+    val imagePrep: ImagePrep? = null,
     /** `@` file or `/` command completions for the end of the draft. */
     val suggestions: List<Suggestion> = emptyList(),
     val commands: List<Command> = emptyList(),
@@ -216,6 +220,12 @@ data class ChatState(
         else -> draft.isNotBlank() || uploads.isNotEmpty()
     }
     val modelLabel: ModelLabel? get() = model?.let(models::labelFor)
+
+    /** Images are attached or being prepared, and the selected model is known not to read them. */
+    val imagesUnsupported: Boolean get() {
+        val images = imagePrep != null || uploads.any { it.mime?.startsWith("image/") == true }
+        return images && model?.let { ref -> models.firstOrNull { it.ref.key == ref.key } }?.supportsImages == false
+    }
 
     fun isExpanded(key: String, defaultExpanded: Boolean = false): Boolean = (key in toggled) != defaultExpanded
 
@@ -440,14 +450,24 @@ fun List<ModelInfo>.labelFor(ref: ModelRef): ModelLabel =
 
 /** The outcome of reading files from a picker, the pasteboard or the keyboard. */
 sealed interface AttachmentReadResult {
-    /** The files that could be read; [skipped] ones could not be read and were left out. */
-    data class Success(val attachments: List<PromptAttachment>, val skipped: Int = 0) : AttachmentReadResult
+    /**
+     * The files that could be read; [skipped] ones could not be read and were left out. [images]
+     * wait for their quality before joining the composer.
+     */
+    data class Success(
+        val attachments: List<PromptAttachment>,
+        val skipped: Int = 0,
+        val images: List<PickedImage> = emptyList(),
+    ) : AttachmentReadResult
 
     /** Nothing could be read: the files were unsupported, unreadable or too large. */
     data object Failed : AttachmentReadResult
 
     /** A paste found no image on the clipboard. */
     data object NoImage : AttachmentReadResult
+
+    /** The camera permission was refused, so no photo was taken. */
+    data object CameraDenied : AttachmentReadResult
 }
 
 /** Folds one entry per offered file, null for one that could not be read, into a result. */
@@ -594,6 +614,31 @@ sealed interface ChatEvent {
 
     /** Opens an attachment of the composer full screen. */
     data class PreviewAttachment(val uri: String) : ChatEvent
+
+    /** Moves an upload of the composer [by] places. */
+    data class MoveAttachment(val uri: String, val by: Int) : ChatEvent
+
+    /** Sets the caption of an upload of the composer; blank removes it. */
+    data class CaptionAttachment(val uri: String, val caption: String) : ChatEvent
+
+    /** Opens the attachment menu with this chat's recent images, or closes it. */
+    data class AttachMenuOpen(val open: Boolean) : ChatEvent
+
+    /** Attaches again the [index]th image of the earlier prompt [messageId]. */
+    data class AttachRecent(val messageId: String, val index: Int) : ChatEvent
+
+    /** The preparation sheet of picked images (see [ImagePrep]). */
+    sealed interface Prep : ChatEvent {
+        data class Quality(val quality: ImageQuality) : Prep
+        data class Focus(val index: Int) : Prep
+        data class Caption(val id: Int, val caption: String) : Prep
+        data class Move(val id: Int, val by: Int) : Prep
+        data class Remove(val id: Int) : Prep
+
+        /** Adds the images to the composer at the chosen quality; the other encodings are dropped. */
+        data object Confirm : Prep
+        data object Cancel : Prep
+    }
 
     /** Opens the [index]th image of a sent prompt full screen. */
     data class OpenImage(val messageId: String, val index: Int) : ChatEvent

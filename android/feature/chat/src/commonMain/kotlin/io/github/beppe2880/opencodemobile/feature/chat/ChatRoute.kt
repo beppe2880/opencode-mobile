@@ -292,6 +292,7 @@ fun ChatRoute(
         modifier = modifier,
         onAttachPhoto = attachments::pickPhotos,
         onAttachFile = attachments::pickFiles,
+        onTakePhoto = if (attachments.canTakePhoto) attachments::takePhoto else null,
         voice = when {
             !state.dictation -> null
             cloud -> {

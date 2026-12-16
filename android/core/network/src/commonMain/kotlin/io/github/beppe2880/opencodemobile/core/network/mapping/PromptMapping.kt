@@ -13,5 +13,10 @@ fun List<PromptAttachment>.toApi(text: String): List<PromptInputFileAttachment>?
         val start = text.indexOf(token).takeIf { it >= 0 } ?: return@mapNotNull null
         PromptMention(start = start.toDouble(), end = (start + token.length).toDouble(), text = token)
     }
-    PromptInputFileAttachment(uri = attachment.uri, name = attachment.name, mention = mention)
+    PromptInputFileAttachment(
+        uri = attachment.uri,
+        name = attachment.name,
+        description = attachment.caption?.takeIf { it.isNotBlank() },
+        mention = mention,
+    )
 }.takeIf { it.isNotEmpty() }

@@ -1,0 +1,14 @@
+<resources>
+    <string name="tips_o_attachments_title">Photos et qualité d’image</string>
+    <string name="tips_o_attachments_body">Touchez + pour prendre une photo, choisir des photos ou des fichiers, coller une image ou réutiliser une image déjà envoyée dans ce chat. Avant de joindre, comparez la taille réelle d’Originale, Optimisée et Compressée, ajoutez une légende et définissez l’ordre. Appuyez longuement sur une image dans la zone de message pour modifier sa légende ou sa position. Si le modèle ne peut pas lire les images, la zone de message l’indique et propose d’en changer.</string>
+    <string name="tips_o_attachments_demo">Toucher + puis Appareil photo ouvre un aperçu de la photo, où Originale est choisie au lieu d’Optimisée avant que l’image rejoigne la zone de message.</string>
+    <string name="tips_o_camera">Appareil photo</string>
+    <string name="tips_o_photo">Photo</string>
+    <string name="tips_o_file">Fichier</string>
+    <string name="tips_o_paste">Coller</string>
+    <string name="tips_o_original">Originale</string>
+    <string name="tips_o_optimized">Optimisée</string>
+    <string name="tips_o_compressed">Compressée</string>
+    <string name="tips_o_attach">Joindre l’image</string>
+    <string name="tips_o_caption">L’erreur en bas</string>
+</resources>

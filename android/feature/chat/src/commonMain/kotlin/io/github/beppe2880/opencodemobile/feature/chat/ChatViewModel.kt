@@ -63,6 +63,7 @@ import io.github.beppe2880.opencodemobile.core.ui.components.selectablePrimary
 import io.github.beppe2880.opencodemobile.core.ui.text.UiText
 import io.github.beppe2880.opencodemobile.core.ui.text.toUiText
 import io.github.beppe2880.opencodemobile.feature.chat.resources.Res
+import io.github.beppe2880.opencodemobile.feature.chat.resources.attach_camera_denied
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_attachment_failed
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_attachments_limit
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_btw_text_only
@@ -304,6 +305,12 @@ class ChatViewModel(
     /** First message of a staged revert; it and everything after are hidden. */
     private var revertMessageId: String? = null
     private var localIds = 0
+
+    /** Ids of picked images in the preparation sheet. */
+    private var prepIds = 0
+
+    /** The quality chosen last for picked images, offered first next time. */
+    private var prepQuality = ImageQuality.Optimized
 
     /** The session's idle and viewed watermarks as last loaded; the viewed one is reported once. */
     private var sessionIdleAt: Long? = null
@@ -563,12 +570,22 @@ class ChatViewModel(
                         sendEffect(ChatEffect.ShowMessage(UiText.Resource(Res.string.chat_attachment_failed)))
                     }
                     addAttachments(result.attachments)
+                    prepareImages(result.images)
                 }
+                AttachmentReadResult.CameraDenied -> sendEffect(ChatEffect.ShowMessage(UiText.Resource(Res.string.attach_camera_denied)))
                 AttachmentReadResult.Failed -> sendEffect(ChatEffect.ShowMessage(UiText.Resource(Res.string.chat_attachment_failed)))
                 AttachmentReadResult.NoImage -> sendEffect(ChatEffect.ShowMessage(UiText.Resource(Res.string.chat_paste_no_image)))
             }
             is ChatEvent.RemoveAttachment -> updateState { s -> s.copy(attachments = s.attachments.filterNot { it.uri == event.uri }) }
             is ChatEvent.PreviewAttachment -> previewAttachment(event.uri)
+            is ChatEvent.MoveAttachment -> updateState { s -> s.copy(attachments = s.attachments.moveUpload(event.uri, event.by)) }
+            is ChatEvent.CaptionAttachment -> updateState { s ->
+                val caption = event.caption.trim().takeIf { it.isNotEmpty() }
+                s.copy(attachments = s.attachments.map { if (it.uri == event.uri) it.copy(caption = caption) else it })
+            }
+            is ChatEvent.AttachMenuOpen -> updateState { it.copy(attachMenu = if (event.open) AttachMenu(recentImages()) else null) }
+            is ChatEvent.AttachRecent -> attachRecent(event.messageId, event.index)
+            is ChatEvent.Prep -> onPrep(event)
             is ChatEvent.OpenImage -> openImage(event.messageId, event.index)
             is ChatEvent.OpenToolImage -> openToolImage(event.messageId, event.callId, event.index)
             is ChatEvent.LoadToolMedia -> loadToolMedia(event.messageId, event.callId)
@@ -676,6 +693,86 @@ class ChatViewModel(
         }
         if (overflow) {
             sendEffect(ChatEffect.ShowMessage(UiText.Resource(Res.string.chat_attachments_limit, listOf(AttachmentLimits.MAX_PICKED))))
+        }
+    }
+
+    /** Picked images wait in the preparation sheet, after any already there, at the last quality chosen. */
+    private fun prepareImages(images: List<PickedImage>) {
+        if (images.isEmpty()) return
+        val added = images.map { PrepImage(prepIds++, it) }
+        updateState { s ->
+            val prep = s.imagePrep
+            s.copy(
+                attachMenu = null,
+                imagePrep = prep?.copy(images = prep.images + added) ?: ImagePrep(added, prepQuality),
+            )
+        }
+    }
+
+    private fun onPrep(event: ChatEvent.Prep) {
+        val prep = currentState.imagePrep ?: return
+        when (event) {
+            is ChatEvent.Prep.Quality -> if (prep.available(event.quality)) {
+                prepQuality = event.quality
+                updateState { it.copy(imagePrep = prep.copy(quality = event.quality)) }
+            }
+            is ChatEvent.Prep.Focus -> updateState { it.copy(imagePrep = prep.copy(focused = event.index.coerceIn(prep.images.indices))) }
+            is ChatEvent.Prep.Caption -> updateState { s ->
+                s.copy(imagePrep = prep.copy(images = prep.images.map { if (it.id == event.id) it.copy(caption = event.caption) else it }))
+            }
+            is ChatEvent.Prep.Move -> {
+                val from = prep.images.indexOfFirst { it.id == event.id }
+                val to = from + event.by
+                if (from < 0 || to !in prep.images.indices) return
+                updateState { it.copy(imagePrep = prep.copy(images = prep.images.moved(from, to), focused = to)) }
+            }
+            is ChatEvent.Prep.Remove -> {
+                val left = prep.images.filterNot { it.id == event.id }
+                updateState {
+                    it.copy(imagePrep = if (left.isEmpty()) null else prep.copy(images = left, focused = prep.focused.coerceAtMost(left.lastIndex)))
+                }
+            }
+            ChatEvent.Prep.Confirm -> {
+                // Only the chosen encoding reaches the composer: nothing else of the picked file is kept.
+                val chosen = prep.images.map { it.image.attachment(prep.quality, it.caption) }
+                updateState { it.copy(imagePrep = null) }
+                addAttachments(chosen)
+            }
+            ChatEvent.Prep.Cancel -> updateState { it.copy(imagePrep = null) }
+        }
+    }
+
+    /** Images of this chat's earlier prompts, newest first, that are not attached already. */
+    private fun recentImages(): List<RecentImage> {
+        val attached = currentState.attachments.mapTo(HashSet()) { it.uri }
+        return messages.asReversed().asSequence()
+            .filterIsInstance<Message.User>()
+            .filterNot { it.id.startsWith(LOCAL_PREFIX) }
+            .flatMap { message ->
+                withSentImages(message).images.withIndex().reversed().mapNotNull { (i, image) ->
+                    val uri = image.dataUri ?: return@mapNotNull null
+                    RecentImage(message.id, i, image.name ?: "image-${i + 1}", image.mime, uri)
+                }
+            }
+            .filterNot { it.uri in attached }
+            .distinctBy { it.uri }
+            .take(MAX_RECENT_IMAGES)
+            .toList()
+    }
+
+    /** Attaches an image sent before as it was sent; a payload the cache dropped is fetched again. */
+    private fun attachRecent(messageId: String, index: Int) {
+        val recent = currentState.attachMenu?.recents?.firstOrNull { it.messageId == messageId && it.index == index }
+        updateState { it.copy(attachMenu = null) }
+        val image = recent ?: return
+        viewModelScope.launch {
+            val uri = image.uri.takeUnless(CachedMedia::isCached)
+                ?: (images.get(messageId) ?: chat.messageImages(sessionId, messageId).getOrNull())?.getOrNull(index)
+            if (uri == null) {
+                sendEffect(ChatEffect.ShowMessage(UiText.Resource(Res.string.chat_attachment_failed)))
+            } else {
+                addAttachments(listOf(PromptAttachment(uri = uri, name = image.name, mime = image.mime)))
+            }
         }
     }
 
@@ -2562,12 +2659,14 @@ class ChatViewModel(
         val command = slash?.name?.takeIf { name -> state.commands.any { it.name == name } }
         val arguments = slash?.arguments.orEmpty()
         val attachments = state.attachments
+        // Captions join the text sent; the draft kept for a retry stays without them.
+        val sentText = promptWithCaptions(text, attachments)
         val delivery = state.delivery
         val revert = revertMessageId
         val local = Message.User(
             "$LOCAL_PREFIX${localIds++}",
             clock(),
-            text,
+            if (command != null) text else sentText,
             pending = true,
             attachments = attachments.size,
             // Shown at once, while they upload.
@@ -2584,8 +2683,8 @@ class ChatViewModel(
             val settle: (suspend () -> Result<Unit>)? = revert?.let { { chat.commitRevert(sessionId).onSuccess { committed = true } } }
             val result = prepareSend(apply = delivery == PromptDelivery.Steer, settle).fold(
                 onSuccess = {
-                    if (command != null) chat.command(sessionId, command, arguments, delivery, attachments)
-                    else chat.prompt(sessionId, text, delivery, attachments)
+                    if (command != null) chat.command(sessionId, command, promptWithCaptions(arguments, attachments), delivery, attachments)
+                    else chat.prompt(sessionId, sentText, delivery, attachments)
                 },
                 onFailure = { Result.failure(it) },
             )
@@ -3288,6 +3387,9 @@ class ChatViewModel(
 
         /** Newest messages cached for the neighbors in the list: about a screen of transcript. */
         const val NEIGHBOR_MESSAGES = 50
+
+        /** Earlier images the attachment menu offers again. */
+        const val MAX_RECENT_IMAGES = 12
     }
 }
 

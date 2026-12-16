@@ -21,6 +21,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -45,6 +46,7 @@ import androidx.compose.foundation.text.input.placeCursorAtEnd
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Send
+import androidx.compose.material.icons.automirrored.outlined.ShortText
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.outlined.Add
@@ -117,10 +119,9 @@ import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.feature.chat.resources.Res
+import io.github.beppe2880.opencodemobile.feature.chat.resources.attach_captioned
+import io.github.beppe2880.opencodemobile.feature.chat.resources.attach_options
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_attach
-import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_attach_file
-import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_attach_paste
-import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_attach_photo
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_btw_ask
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_composer_placeholder
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_dictation_listening
@@ -170,6 +171,8 @@ internal fun Composer(
     onVoice: (VoiceInputEvent) -> Unit = {},
     /** The microphone is held down to record (hold to record); release and slide go to [onVoice]. */
     onHoldVoice: () -> Unit = {},
+    /** Takes a photo for an attachment; null where there is no camera. */
+    onTakePhoto: (() -> Unit)? = null,
 ) {
     val c = OcTheme.colors
     val haptics = LocalHapticFeedback.current
@@ -218,7 +221,30 @@ internal fun Composer(
                     state.uploads,
                     onRemove = { onEvent(ChatEvent.RemoveAttachment(it)) },
                     onPreview = { onEvent(ChatEvent.PreviewAttachment(it)) },
+                    onMove = { uri, by -> onEvent(ChatEvent.MoveAttachment(uri, by)) },
+                    onCaption = { uri, caption -> onEvent(ChatEvent.CaptionAttachment(uri, caption)) },
                 )
+            }
+            AnimatedVisibility(visible = state.imagesUnsupported && state.imagePrep == null) {
+                ImagesUnsupportedNotice(
+                    state.modelLabel?.name.orEmpty(),
+                    onChange = { onEvent(ChatEvent.ModelSheet(true)) },
+                    modifier = Modifier.padding(top = OcSpacing.xs, end = OcSpacing.sm),
+                )
+            }
+            state.attachMenu?.let { menu ->
+                AttachMenuSheet(
+                    menu,
+                    onDismiss = { onEvent(ChatEvent.AttachMenuOpen(false)) },
+                    onCamera = onTakePhoto,
+                    onPhotos = onAttachPhoto,
+                    onFiles = onAttachFile,
+                    onPaste = onPaste,
+                    onRecent = { onEvent(ChatEvent.AttachRecent(it.messageId, it.index)) },
+                )
+            }
+            state.imagePrep?.let { prep ->
+                ImagePrepSheet(prep, unsupportedModel = state.modelLabel?.name?.takeIf { state.imagesUnsupported }, onEvent)
             }
             AnimatedVisibility(visible = clipboardImage?.available == true && !state.isBtw && box == BoxMode.Editor) {
                 CopiedImageChip(onPaste = { clipboardImage?.paste() }, onDismiss = { clipboardImage?.dismiss() })
@@ -352,7 +378,7 @@ internal fun Composer(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs),
                     ) {
-                        if (!state.isBtw) AttachButton(onAttachPhoto, onAttachFile, onPaste)
+                        if (!state.isBtw) AttachButton(onClick = { onEvent(ChatEvent.AttachMenuOpen(true)) })
                         AgentSelector(state.agents, state.agent, onSelect = { onEvent(ChatEvent.SelectAgent(it)) })
                         ModelButton(
                             model = state.model,
@@ -593,50 +619,34 @@ private fun ShellHint(directory: String) {
 }
 
 @Composable
-private fun AttachButton(onAttachPhoto: () -> Unit, onAttachFile: () -> Unit, onPaste: (() -> Unit)? = null) {
-    val c = OcTheme.colors
-    var open by rememberSaveable { mutableStateOf(false) }
-    Box {
-        OcIconButton(
-            icon = Icons.Outlined.Add,
-            contentDescription = stringResource(Res.string.chat_attach),
-            onClick = { open = true },
-            modifier = Modifier.testTag("chat_attach_button"),
-        )
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = c.bgBase, modifier = Modifier.exposeTestTags()) {
-            DropdownMenuItem(
-                text = { Text(stringResource(Res.string.chat_attach_photo), color = c.textBase) },
-                leadingIcon = { Icon(Icons.Outlined.Image, null, tint = c.iconBase) },
-                onClick = {
-                    open = false
-                    onAttachPhoto()
-                },
-                modifier = Modifier.testTag("chat_attach_photo"),
-            )
-            DropdownMenuItem(
-                text = { Text(stringResource(Res.string.chat_attach_file), color = c.textBase) },
-                leadingIcon = { Icon(Icons.Outlined.AttachFile, null, tint = c.iconBase) },
-                onClick = {
-                    open = false
-                    onAttachFile()
-                },
-                modifier = Modifier.testTag("chat_attach_file"),
-            )
-            if (onPaste != null) DropdownMenuItem(
-                text = { Text(stringResource(Res.string.chat_attach_paste), color = c.textBase) },
-                leadingIcon = { Icon(Icons.Outlined.ContentPaste, null, tint = c.iconBase) },
-                onClick = {
-                    open = false
-                    onPaste()
-                },
-                modifier = Modifier.testTag("chat_attach_paste"),
-            )
-        }
-    }
+private fun AttachButton(onClick: () -> Unit) {
+    OcIconButton(
+        icon = Icons.Outlined.Add,
+        contentDescription = stringResource(Res.string.chat_attach),
+        onClick = onClick,
+        modifier = Modifier.testTag("chat_attach_button"),
+    )
 }
 
 @Composable
-private fun AttachmentChips(attachments: List<PromptAttachment>, onRemove: (String) -> Unit, onPreview: (String) -> Unit) {
+private fun AttachmentChips(
+    attachments: List<PromptAttachment>,
+    onRemove: (String) -> Unit,
+    onPreview: (String) -> Unit,
+    onMove: (String, Int) -> Unit,
+    onCaption: (String, String) -> Unit,
+) {
+    var captioning by remember { mutableStateOf<PromptAttachment?>(null) }
+    captioning?.let { attachment ->
+        CaptionDialog(
+            initial = attachment.caption.orEmpty(),
+            onSave = {
+                onCaption(attachment.uri, it)
+                captioning = null
+            },
+            onDismiss = { captioning = null },
+        )
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -645,14 +655,27 @@ private fun AttachmentChips(attachments: List<PromptAttachment>, onRemove: (Stri
         horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        attachments.forEach { attachment ->
+        attachments.forEachIndexed { index, attachment ->
             key(attachment.uri) {
                 val image = attachment.mime?.startsWith("image/") == true
                 val decoded = if (image) rememberCachedDataImage(attachment.uri, THUMBNAIL_DECODE_SIDE) else Decoded.Failed
                 if (decoded is Decoded.Failed) {
                     AttachmentChip(attachment, image, onRemove, onPreview)
                 } else {
-                    AttachmentThumbnail(attachment, (decoded as? Decoded.Ready)?.bitmap, onRemove, onPreview)
+                    var options by remember { mutableStateOf(false) }
+                    Box {
+                        AttachmentThumbnail(attachment, (decoded as? Decoded.Ready)?.bitmap, onRemove, onPreview, onOptions = { options = true })
+                        AttachmentOptionsMenu(
+                            expanded = options,
+                            captioned = attachment.caption != null,
+                            canMoveEarlier = index > 0,
+                            canMoveLater = index < attachments.lastIndex,
+                            onCaption = { captioning = attachment },
+                            onMove = { onMove(attachment.uri, it) },
+                            onRemove = { onRemove(attachment.uri) },
+                            onDismiss = { options = false },
+                        )
+                    }
                 }
             }
         }
@@ -696,11 +719,18 @@ private val REMOVE_TARGET_SIDE = 32.dp
 
 /** An attached image as a small picture: tapping opens it, the X in the corner removes it. [bitmap] is null while decoding. */
 @Composable
-private fun AttachmentThumbnail(attachment: PromptAttachment, bitmap: ImageBitmap?, onRemove: (String) -> Unit, onPreview: (String) -> Unit) {
+private fun AttachmentThumbnail(
+    attachment: PromptAttachment,
+    bitmap: ImageBitmap?,
+    onRemove: (String) -> Unit,
+    onPreview: (String) -> Unit,
+    onOptions: () -> Unit,
+) {
     val c = OcTheme.colors
     val shape = RoundedCornerShape(OcRadius.md)
     // The X overhangs the top end corner, so it covers less of the picture.
     val overhang = REMOVE_TARGET_SIDE / 4
+    val captioned = attachment.caption?.let { stringResource(Res.string.attach_captioned, it) }
     Box(Modifier.size(ATTACHMENT_THUMBNAIL_SIDE + overhang)) {
         Box(
             modifier = Modifier
@@ -709,12 +739,15 @@ private fun AttachmentThumbnail(attachment: PromptAttachment, bitmap: ImageBitma
                 .clip(shape)
                 .background(c.layer02)
                 .border(BorderStroke(1.dp, c.borderBase), shape)
-                .clickable(
+                // A long press opens its caption, order and removal.
+                .combinedClickable(
                     role = Role.Image,
                     onClickLabel = stringResource(Res.string.chat_open_image),
+                    onLongClickLabel = stringResource(Res.string.attach_options, attachment.name),
+                    onLongClick = onOptions,
                     onClick = { onPreview(attachment.uri) },
                 )
-                .semantics { contentDescription = attachment.name }
+                .semantics { contentDescription = listOfNotNull(attachment.name, captioned).joinToString(", ") }
                 .testTag("chat_attachment_${attachment.name}"),
             contentAlignment = Alignment.Center,
         ) {
@@ -722,6 +755,21 @@ private fun AttachmentThumbnail(attachment: PromptAttachment, bitmap: ImageBitma
                 Image(bitmap, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
             } else {
                 Icon(Icons.Outlined.Image, contentDescription = null, tint = c.iconMuted, modifier = Modifier.size(20.dp))
+            }
+            if (captioned != null) {
+                Icon(
+                    Icons.AutoMirrored.Outlined.ShortText,
+                    contentDescription = null,
+                    tint = c.textInverse,
+                    modifier = Modifier
+                        .align(Alignment.BottomStart)
+                        .padding(3.dp)
+                        .clip(CircleShape)
+                        .background(c.bgInverse)
+                        .padding(2.dp)
+                        .size(12.dp)
+                        .testTag("chat_attachment_captioned"),
+                )
             }
         }
         Box(

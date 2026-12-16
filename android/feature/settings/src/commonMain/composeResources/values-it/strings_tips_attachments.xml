@@ -1,0 +1,14 @@
+<resources>
+    <string name="tips_o_attachments_title">Foto e qualità delle immagini</string>
+    <string name="tips_o_attachments_body">Tocca + per scattare una foto, scegliere foto o file, incollare un’immagine o riusarne una già inviata in questa chat. Prima di allegare, confronta la dimensione reale di Originale, Ottimizzata e Compressa, aggiungi una didascalia e scegli l’ordine. Tieni premuta un’immagine nella casella del messaggio per cambiarne didascalia o posizione. Se il modello non legge le immagini, la casella del messaggio lo segnala e propone di cambiarlo.</string>
+    <string name="tips_o_attachments_demo">Toccando + e Fotocamera si apre l’anteprima della foto, dove si sceglie Originale invece di Ottimizzata prima che l’immagine entri nella casella del messaggio.</string>
+    <string name="tips_o_camera">Fotocamera</string>
+    <string name="tips_o_photo">Foto</string>
+    <string name="tips_o_file">File</string>
+    <string name="tips_o_paste">Incolla</string>
+    <string name="tips_o_original">Originale</string>
+    <string name="tips_o_optimized">Ottimizzata</string>
+    <string name="tips_o_compressed">Compressa</string>
+    <string name="tips_o_attach">Allega immagine</string>
+    <string name="tips_o_caption">L’errore in fondo</string>
+</resources>

@@ -1,0 +1,37 @@
+<resources>
+    <string name="attach_camera">Appareil photo</string>
+    <string name="attach_recent">Récentes dans ce chat</string>
+    <string name="attach_recent_image">Joindre à nouveau %1$s</string>
+    <string name="attach_camera_denied">L’accès à l’appareil photo est désactivé. Autorisez-le dans les paramètres système pour prendre des photos.</string>
+    <plurals name="attach_prep_title">
+        <item quantity="one">Préparer %1$d image</item>
+        <item quantity="other">Préparer %1$d images</item>
+    </plurals>
+    <plurals name="attach_prep_add">
+        <item quantity="one">Joindre %1$d image</item>
+        <item quantity="other">Joindre %1$d images</item>
+    </plurals>
+    <string name="attach_quality">Qualité</string>
+    <string name="attach_quality_original">Originale</string>
+    <string name="attach_quality_optimized">Optimisée</string>
+    <string name="attach_quality_compressed">Compressée</string>
+    <string name="attach_quality_original_hint">Pleine résolution, idéale pour les petits textes. L’envoi le plus lourd.</string>
+    <string name="attach_quality_optimized_hint">%1$d px au maximum sur le grand côté. Le texte reste lisible avec un envoi plus léger.</string>
+    <string name="attach_quality_compressed_hint">%1$d px au maximum et compression plus forte. L’envoi le plus léger ; les petits textes peuvent être flous.</string>
+    <string name="attach_quality_too_large">Trop grande</string>
+    <string name="attach_image_details">%1$s · %2$d × %3$d px</string>
+    <string name="attach_caption">Légende</string>
+    <string name="attach_caption_placeholder">Que doit remarquer le modèle ici ?</string>
+    <string name="attach_caption_add">Ajouter une légende</string>
+    <string name="attach_caption_edit">Modifier la légende</string>
+    <string name="attach_caption_save">Enregistrer</string>
+    <string name="attach_captioned">Légende : %1$s</string>
+    <string name="attach_move_earlier">Déplacer avant</string>
+    <string name="attach_move_later">Déplacer après</string>
+    <string name="attach_remove">Retirer</string>
+    <string name="attach_cancel">Annuler</string>
+    <string name="attach_options">Options pour %1$s</string>
+    <string name="attach_position">Image %1$d sur %2$d</string>
+    <string name="attach_model_no_images">%1$s n’accepte pas les images.</string>
+    <string name="attach_model_change">Changer de modèle</string>
+</resources>
