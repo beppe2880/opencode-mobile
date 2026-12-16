@@ -18,7 +18,7 @@ internal val tipsCardsPicker: List<FeatureCard> = listOf(
         body = Res.string.tips_picker_body,
         demoDescription = Res.string.tips_picker_demo,
         author = "beppe2880",
-        pullRequest = null,
+        pullRequest = 443,
         demo = { PickerFavoritesDemo(it) },
     ),
 )
