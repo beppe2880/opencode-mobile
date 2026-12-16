@@ -22,21 +22,25 @@ import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.FileOpen
 import androidx.compose.material.icons.outlined.FolderOpen
+import androidx.compose.material.icons.outlined.RateReview
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import io.github.beppe2880.opencodemobile.core.domain.ChangesScope
 import io.github.beppe2880.opencodemobile.core.domain.FileDiff
 import io.github.beppe2880.opencodemobile.core.ui.components.OcBottomSheet
+import io.github.beppe2880.opencodemobile.core.ui.components.OcChip
 import io.github.beppe2880.opencodemobile.core.ui.components.OcEmptyState
 import io.github.beppe2880.opencodemobile.core.ui.components.OcErrorState
 import io.github.beppe2880.opencodemobile.core.ui.components.OcIconButton
@@ -62,6 +66,9 @@ import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_changes_se
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_collapsed
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_expanded
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_open_file
+import io.github.beppe2880.opencodemobile.feature.chat.resources.diff_review_count
+import io.github.beppe2880.opencodemobile.feature.chat.resources.diff_review_hint
+import io.github.beppe2880.opencodemobile.feature.chat.resources.diff_review_status
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -72,16 +79,19 @@ private const val EXPANDED_FILES = 3
 @Composable
 internal fun ChangesSheet(state: ChatState, panel: ChangesPanel, onEvent: (ChatEvent) -> Unit) {
     val c = OcTheme.colors
+    val reviewLabel = pluralStringResource(Res.plurals.diff_review_status, state.review.size, state.review.size)
     val files = panel.files
+    val selection = state.diffSelection?.takeIf { it.scope == panel.scope }
     OcBottomSheet(onDismiss = { onEvent(ChatEvent.CloseChanges) }, testTag = "chat_changes_sheet") {
         LazyColumn(
             contentPadding = PaddingValues(
                 start = OcSpacing.lg,
                 end = OcSpacing.lg,
-                bottom = OcSpacing.lg + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
+                // The selection bar below takes the navigation bar.
+                bottom = OcSpacing.lg + if (selection == null) WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() else 0.dp,
             ),
             verticalArrangement = Arrangement.spacedBy(OcSpacing.sm),
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().weight(1f, fill = false),
         ) {
             item(key = "header") {
                 Column(verticalArrangement = Arrangement.spacedBy(OcSpacing.sm)) {
@@ -95,6 +105,16 @@ internal fun ChangesSheet(state: ChatState, panel: ChangesPanel, onEvent: (ChatE
                         if (panel.loading && files != null) OcSpinner()
                         if (!files.isNullOrEmpty()) {
                             DiffStats(files.sumOf { it.additions }, files.sumOf { it.deletions })
+                        }
+                        if (state.review.isNotEmpty()) {
+                            OcChip(
+                                text = state.review.size.toString(),
+                                onClick = { onEvent(ChatEvent.ReviewSheet(true)) },
+                                leadingIcon = Icons.Outlined.RateReview,
+                                modifier = Modifier
+                                    .semantics { contentDescription = reviewLabel }
+                                    .testTag("chat_changes_review"),
+                            )
                         }
                     }
                     OcSegmentedControl(
@@ -122,6 +142,12 @@ internal fun ChangesSheet(state: ChatState, panel: ChangesPanel, onEvent: (ChatE
                                 modifier = Modifier.testTag("chat_changes_from_transcript"),
                             )
                         }
+                        Text(
+                            stringResource(Res.string.diff_review_hint),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = c.textMuted,
+                            modifier = Modifier.testTag("chat_review_hint"),
+                        )
                     }
                 }
             }
@@ -161,10 +187,14 @@ internal fun ChangesSheet(state: ChatState, panel: ChangesPanel, onEvent: (ChatE
                         onToggle = { onEvent(ChatEvent.Toggle("changes:${file.path}")) },
                         onToggleFull = { onEvent(ChatEvent.Toggle("changes-full:${file.path}")) },
                         onOpenFile = { onEvent(ChatEvent.OpenFile(it)) },
+                        notes = state.review.filter { it.path == file.path },
+                        selected = selection?.takeIf { it.path == file.path && it.patch == file.patch }?.range,
+                        onEvent = onEvent,
                     )
                 }
             }
         }
+        selection?.let { DiffSelectionBar(it, state.directory, onEvent) }
     }
 }
 
@@ -177,6 +207,9 @@ private fun ChangedFile(
     onToggle: () -> Unit,
     onToggleFull: () -> Unit,
     onOpenFile: (String) -> Unit,
+    notes: List<ReviewNote>,
+    selected: IntRange?,
+    onEvent: (ChatEvent) -> Unit,
 ) {
     val c = OcTheme.colors
     val shape = RoundedCornerShape(OcRadius.md)
@@ -197,6 +230,14 @@ private fun ChangedFile(
             horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs),
         ) {
             FileDiffHeader(file, directory, Modifier.weight(1f))
+            if (notes.isNotEmpty()) {
+                Icon(
+                    Icons.Outlined.RateReview,
+                    contentDescription = pluralStringResource(Res.plurals.diff_review_count, notes.size, notes.size),
+                    tint = c.textAccent,
+                    modifier = Modifier.size(16.dp).testTag("chat_changes_file_review_${file.path}"),
+                )
+            }
             if (file.status != "deleted") {
                 OcIconButton(
                     icon = Icons.Outlined.FileOpen,
@@ -213,7 +254,17 @@ private fun ChangedFile(
             )
         }
         if (expanded) {
-            FileDiffView(diff = file, directory = directory, full = full, onToggleFull = onToggleFull, showHeader = false)
+            val lines = remember(file.patch) { UnifiedDiff.parse(file.patch) }
+            val commented = remember(lines, notes) { lines.notedIndices(file.path, notes) }
+            FileDiffView(
+                diff = file,
+                directory = directory,
+                full = full,
+                onToggleFull = onToggleFull,
+                showHeader = false,
+                marks = DiffLineMarks(selected, commented) { onEvent(ChatEvent.SelectDiffLine(file.path, it)) },
+            )
+            notes.ordered().forEach { note -> ReviewNoteRow(note, onEvent) }
         }
     }
 }

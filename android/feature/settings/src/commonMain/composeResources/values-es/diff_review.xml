@@ -1,0 +1,12 @@
+<resources>
+    <string name="tips_diff_review_title">Comenta las líneas cambiadas</string>
+    <string name="tips_diff_review_body">En Cambios, toca una línea, o dos para un rango, y escribe un comentario; sigue con todos los archivos que quieras. Las líneas comentadas quedan marcadas y Revisión muestra todos los comentarios para editarlos o quitarlos. Añadir al mensaje los coloca en el cuadro de mensaje como un único borrador con el archivo, las líneas exactas y sus números anterior y nuevo. No se envía nada hasta que toques Enviar.</string>
+    <string name="tips_diff_review_demo">Se tocan y comentan dos líneas cambiadas; el comentario se marca en las líneas y luego se añade al cuadro de mensaje como borrador.</string>
+    <string name="tips_diff_review_comment">¿Mantenemos el tipo anterior por ahora?</string>
+    <string name="tips_diff_review_button">Comentar</string>
+    <string name="tips_diff_review_lines">Líneas %1$d–%2$d</string>
+    <plurals name="tips_diff_review_status">
+        <item quantity="one">Revisión · %1$d comentario</item>
+        <item quantity="other">Revisión · %1$d comentarios</item>
+    </plurals>
+</resources>

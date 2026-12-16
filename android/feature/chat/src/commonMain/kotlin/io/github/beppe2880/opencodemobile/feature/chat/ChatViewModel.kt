@@ -126,11 +126,14 @@ class ChatViewModel(
     private val exportDispatcher: CoroutineDispatcher = Dispatchers.Default,
     /** Where "search in chat" scans the history, off the main thread. */
     private val searchDispatcher: CoroutineDispatcher = Dispatchers.Default,
+    /** The review comments of each chat, kept for the whole app run. */
+    private val reviews: DiffReviewMemory = DiffReviewMemory(),
 ) : BaseViewModel<ChatState, ChatEvent, ChatEffect>(
     ChatState(
         sessionId = sessionId,
         savedScroll = scroll.get(serverId, sessionId),
         btw = btwMemory.get(serverId, sessionId),
+        review = reviews.get(serverId, sessionId),
         initialCounts = live.observe(serverId).value.runningCounts(sessionId, clock()),
     ),
 ) {
@@ -362,6 +365,10 @@ class ChatViewModel(
         }
         viewModelScope.launch {
             btwMemory.observe(serverId, sessionId).collect { btw -> updateState { it.copy(btw = btw) } }
+        }
+        viewModelScope.launch {
+            // Also written by this chat in the other layout (phone or two-pane).
+            reviews.observe(serverId, sessionId).collect { notes -> updateState { it.copy(review = notes) } }
         }
         viewModelScope.launch {
             settings.settings.collect { s ->
@@ -651,9 +658,27 @@ class ChatViewModel(
             ChatEvent.OpenTerminal -> currentState.directory.takeIf { it.isNotEmpty() }?.let { sendEffect(ChatEffect.OpenTerminal(it)) }
             ChatEvent.CloseChanges -> {
                 changesJob?.cancel()
-                updateState { it.copy(changes = null) }
+                updateState { it.copy(changes = null, diffSelection = null) }
             }
             is ChatEvent.LoadChanges -> loadChanges(event.scope)
+            is ChatEvent.SelectDiffLine -> updateState { it.selectDiffLine(event.path, event.index) }
+            ChatEvent.ClearDiffSelection -> updateState { it.copy(diffSelection = null) }
+            ChatEvent.CommentOnSelection -> updateState { it.commentOnSelection() }
+            is ChatEvent.EditReviewNote -> updateState { s ->
+                val note = s.review.firstOrNull { it.id == event.id } ?: return@updateState s
+                s.copy(reviewEditor = ReviewEditor(note.id, note.path, note.scope, note.lines, note.comment))
+            }
+            is ChatEvent.ReviewCommentChanged -> updateState { s -> s.copy(reviewEditor = s.reviewEditor?.copy(comment = event.text)) }
+            ChatEvent.SaveReviewNote -> saveReviewNote()
+            ChatEvent.CloseReviewEditor -> updateState { it.copy(reviewEditor = null) }
+            is ChatEvent.RemoveReviewNote -> {
+                val notes = reviews.update(serverId, sessionId) { notes -> notes.filterNot { it.id == event.id } }
+                updateState { s ->
+                    s.copy(review = notes, reviewEditor = s.reviewEditor?.takeUnless { it.noteId == event.id })
+                }
+            }
+            is ChatEvent.ReviewSheet -> updateState { it.copy(reviewOpen = event.open) }
+            ChatEvent.AddReviewToDraft -> addReviewToDraft()
             is ChatEvent.SteerQueued -> steerQueued(event.id)
             is ChatEvent.EditQueued -> editQueued(event.id)
             is ChatEvent.RemoveQueued -> removeQueued(event.id)
@@ -3206,12 +3231,56 @@ class ChatViewModel(
     private suspend fun isRepository(directory: String): Boolean =
         inRepository ?: (vcs.branch(directory).getOrNull() != null)
 
+    /** Saves the comment of the editor: a new note on its lines, or the edited one. */
+    private fun saveReviewNote() {
+        val editor = currentState.reviewEditor ?: return
+        val comment = editor.comment.trim()
+        if (comment.isEmpty()) return
+        val notes = reviews.update(serverId, sessionId) { notes ->
+            if (editor.noteId != null && notes.any { it.id == editor.noteId }) {
+                notes.map { if (it.id == editor.noteId) it.copy(comment = comment) else it }
+            } else {
+                notes + ReviewNote(reviews.newId(), editor.path, editor.scope, editor.lines, comment)
+            }
+        }
+        updateState { it.copy(review = notes, reviewEditor = null, diffSelection = null) }
+    }
+
+    /**
+     * Puts every review comment in the message box, keeping its text and attachments, and closes
+     * the sheets so the draft shows. Nothing is sent: the comments wait for Send like any text.
+     */
+    private fun addReviewToDraft() {
+        val state = currentState
+        if (state.review.isEmpty()) return
+        val draft = withReview(state.draft, reviewPrompt(state.review, state.directory))
+        changesJob?.cancel()
+        reviews.update(serverId, sessionId) { emptyList() }
+        updateState {
+            it.copy(
+                draft = draft,
+                // A side question would take the review as its question.
+                btwMode = false,
+                review = emptyList(),
+                reviewOpen = false,
+                reviewEditor = null,
+                diffSelection = null,
+                changes = null,
+                composerFocus = it.composerFocus + 1,
+            )
+        }
+        updateSuggestions(draft)
+    }
+
     /** Loads [scope] into the changes sheet; files of the same scope stay shown while it reloads. */
     private fun loadChanges(scope: ChangesScope) {
         changesJob?.cancel()
         updateState { s ->
             val kept = s.changes?.takeIf { it.scope == scope }?.files
-            s.copy(changes = ChangesPanel(scope, files = kept, loading = true))
+            s.copy(
+                changes = ChangesPanel(scope, files = kept, loading = true),
+                diffSelection = s.diffSelection?.takeIf { it.scope == scope },
+            )
         }
         val directory = currentState.directory
         changesJob = viewModelScope.launch {
@@ -3243,7 +3312,12 @@ class ChatViewModel(
                         onSuccess = { panel.copy(files = it, loading = false, error = null, fromTranscript = fromTranscript) },
                         onFailure = { panel.copy(loading = false, error = it.toUiText()) },
                     ),
+                    diffSelection = files.fold(onSuccess = { s.diffSelection?.keptIn(scope, it) }, onFailure = { s.diffSelection }),
                 )
+            }
+            files.getOrNull()?.let { loaded ->
+                val notes = reviews.update(serverId, sessionId) { it.checkedAgainst(scope, loaded) }
+                updateState { it.copy(review = notes) }
             }
         }
     }

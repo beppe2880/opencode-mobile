@@ -1,0 +1,16 @@
+<resources>
+    <string name="tips_diff_review_title">Comment on changed lines</string>
+    <string name="tips_diff_review_body">In Changes, tap a line, or two lines for a range, and write a comment; keep going across as many files as you like. Commented lines are marked, and Review lists every comment to edit or remove. Add to message puts them in the message box as one draft with the file, the exact lines and their old and new numbers. Nothing is sent until you tap Send.</string>
+    <string name="tips_diff_review_demo">Two changed lines are tapped and commented; the comment is marked on the lines and then added to the message box as a draft.</string>
+    <!-- Sample comment typed in the demo. -->
+    <string name="tips_diff_review_comment">Keep the old type for now?</string>
+    <!-- Same as diff_review_comment in the chat: the button that opens the comment editor. -->
+    <string name="tips_diff_review_button">Comment</string>
+    <!-- Same as diff_review_new_lines in the chat. %1$d and %2$d are the first and last line numbers. -->
+    <string name="tips_diff_review_lines">Lines %1$d–%2$d</string>
+    <!-- Same as diff_review_status in the chat. -->
+    <plurals name="tips_diff_review_status">
+        <item quantity="one">Review · %1$d comment</item>
+        <item quantity="other">Review · %1$d comments</item>
+    </plurals>
+</resources>

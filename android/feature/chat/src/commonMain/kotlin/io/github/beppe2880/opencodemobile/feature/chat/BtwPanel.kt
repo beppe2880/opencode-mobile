@@ -73,7 +73,7 @@ internal fun BtwAutoOpen(state: ChatState, allowed: Boolean, onEvent: (ChatEvent
         val loading = state.btw?.loading == true
         if (wasLoading && !loading && allowed && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) &&
             !state.modelSheetOpen && state.changes == null && state.mcps == null && !state.workOpen &&
-            state.runningPanel == null && state.preview == null
+            state.runningPanel == null && state.preview == null && !state.reviewOpen && state.reviewEditor == null
         ) {
             onEvent(ChatEvent.BtwOpen(true))
         }

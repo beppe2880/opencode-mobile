@@ -97,6 +97,7 @@ import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCa
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsB
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsC
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsD
+import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsDiffReview
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsE
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsF
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsG
@@ -146,7 +147,7 @@ private const val REPOSITORY = "https://github.com/beppe2880/opencode-mobile"
 /** Every card, newest version first within the page (the page groups and sorts them by version). */
 internal val featureCards: List<FeatureCard> by lazy {
     baseCards + tipsCardsA + tipsCardsB + tipsCardsC + tipsCardsD + tipsCardsE + tipsCardsF + tipsCardsG + tipsCardsH + tipsCardsI +
-        tipsCardsJ + tipsCardsK + tipsCardsL + tipsCardsM + tipsCardsN
+        tipsCardsJ + tipsCardsK + tipsCardsL + tipsCardsM + tipsCardsN + tipsCardsDiffReview
 }
 
 private val baseCards = listOf(

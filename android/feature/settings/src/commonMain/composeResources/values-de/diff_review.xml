@@ -1,0 +1,12 @@
+<resources>
+    <string name="tips_diff_review_title">Geänderte Zeilen kommentieren</string>
+    <string name="tips_diff_review_body">Tippe in Änderungen auf eine Zeile, oder auf zwei Zeilen für einen Bereich, und schreibe einen Kommentar; mach in beliebig vielen Dateien weiter. Kommentierte Zeilen werden markiert, und Review listet jeden Kommentar zum Bearbeiten oder Entfernen auf. Zur Nachricht hinzufügen setzt sie als einen Entwurf ins Nachrichtenfeld, mit der Datei, den genauen Zeilen und ihren alten und neuen Nummern. Nichts wird gesendet, bis du auf Senden tippst.</string>
+    <string name="tips_diff_review_demo">Zwei geänderte Zeilen werden angetippt und kommentiert; der Kommentar wird an den Zeilen markiert und dann als Entwurf ins Nachrichtenfeld übernommen.</string>
+    <string name="tips_diff_review_comment">Den alten Typ vorerst behalten?</string>
+    <string name="tips_diff_review_button">Kommentieren</string>
+    <string name="tips_diff_review_lines">Zeilen %1$d–%2$d</string>
+    <plurals name="tips_diff_review_status">
+        <item quantity="one">Review · %1$d Kommentar</item>
+        <item quantity="other">Review · %1$d Kommentare</item>
+    </plurals>
+</resources>

@@ -1,0 +1,14 @@
+<resources>
+    <string name="tips_diff_review_title">Комментируйте изменённые строки</string>
+    <string name="tips_diff_review_body">В разделе «Изменения» нажмите на строку или на две строки, чтобы выбрать диапазон, и напишите комментарий; продолжайте в любом количестве файлов. Прокомментированные строки отмечаются, а в «Ревью» перечислены все комментарии, которые можно изменить или убрать. «Добавить в сообщение» помещает их в поле сообщения одним черновиком с файлом, точными строками и их старыми и новыми номерами. Ничего не отправляется, пока вы не нажмёте «Отправить».</string>
+    <string name="tips_diff_review_demo">Две изменённые строки выбираются и комментируются; комментарий отмечается на строках, а затем добавляется в поле сообщения как черновик.</string>
+    <string name="tips_diff_review_comment">Пока оставим старый тип?</string>
+    <string name="tips_diff_review_button">Комментировать</string>
+    <string name="tips_diff_review_lines">Строки %1$d–%2$d</string>
+    <plurals name="tips_diff_review_status">
+        <item quantity="one">Ревью · %1$d комментарий</item>
+        <item quantity="few">Ревью · %1$d комментария</item>
+        <item quantity="many">Ревью · %1$d комментариев</item>
+        <item quantity="other">Ревью · %1$d комментария</item>
+    </plurals>
+</resources>

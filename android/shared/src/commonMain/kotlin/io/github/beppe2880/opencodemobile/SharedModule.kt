@@ -7,6 +7,7 @@ import io.github.beppe2880.opencodemobile.core.domain.SessionEventObserver
 import io.github.beppe2880.opencodemobile.core.ui.theme.OpenCodeThemes
 import io.github.beppe2880.opencodemobile.feature.chat.BtwMemory
 import io.github.beppe2880.opencodemobile.feature.chat.ChatViewModel
+import io.github.beppe2880.opencodemobile.feature.chat.DiffReviewMemory
 import io.github.beppe2880.opencodemobile.feature.chat.ImageMemory
 import io.github.beppe2880.opencodemobile.feature.chat.ProviderConnectionViewModel
 import io.github.beppe2880.opencodemobile.feature.chat.RecentChats
@@ -64,8 +65,9 @@ fun sharedModule(appInfo: AppInfo): Module = module {
     }
     // Kept across chats for the whole app run.
     single { ImageMemory() }
-    // Both forget the chats of a server once it is removed.
+    // These forget the chats of a server once it is removed.
     single { ScrollMemory().also { memory -> onSavedServers(memory::retainServers) } }
+    single { DiffReviewMemory().also { memory -> onSavedServers(memory::retainServers) } }
     // Also told of every event of the stream, so what a chat left is dropped when its session changes.
     single { RecentChats().also { recent -> onSavedServers(recent::retainServers) } } bind SessionEventObserver::class
     // The process-wide scope supplied by the real and demo data modules.
@@ -77,6 +79,7 @@ fun sharedModule(appInfo: AppInfo): Module = module {
             serverId = get<ServerRepository>().activeServer.value?.id.orEmpty(),
             recentChats = get(),
             live = get(),
+            reviews = get(),
         )
     }
     viewModel { VoiceInputViewModel(get(), get(), get()) }

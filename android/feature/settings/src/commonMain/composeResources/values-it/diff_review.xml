@@ -1,0 +1,12 @@
+<resources>
+    <string name="tips_diff_review_title">Commenta le righe modificate</string>
+    <string name="tips_diff_review_body">In Modifiche, tocca una riga, o due righe per un intervallo, e scrivi un commento; continua su tutti i file che vuoi. Le righe commentate sono contrassegnate e Revisione elenca ogni commento da modificare o rimuovere. Aggiungi al messaggio li inserisce nella casella del messaggio come un’unica bozza con il file, le righe esatte e i loro numeri vecchi e nuovi. Non viene inviato nulla finché non tocchi Invia.</string>
+    <string name="tips_diff_review_demo">Si toccano e si commentano due righe modificate; il commento viene segnato sulle righe e poi aggiunto alla casella del messaggio come bozza.</string>
+    <string name="tips_diff_review_comment">Teniamo il vecchio tipo per ora?</string>
+    <string name="tips_diff_review_button">Commenta</string>
+    <string name="tips_diff_review_lines">Righe %1$d–%2$d</string>
+    <plurals name="tips_diff_review_status">
+        <item quantity="one">Revisione · %1$d commento</item>
+        <item quantity="other">Revisione · %1$d commenti</item>
+    </plurals>
+</resources>

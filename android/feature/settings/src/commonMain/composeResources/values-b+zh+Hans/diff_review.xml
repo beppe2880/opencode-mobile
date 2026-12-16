@@ -1,0 +1,11 @@
+<resources>
+    <string name="tips_diff_review_title">评论已更改的行</string>
+    <string name="tips_diff_review_body">在“变更”中点按一行，或点按两行选择一个范围，然后写下评论；可以在任意多个文件中继续。已评论的行会被标记，“审查”会列出所有评论，供你编辑或移除。“添加到消息”会把它们作为一份草稿放入消息框，并附上文件、确切的行及其新旧行号。在你点按“发送”之前，不会发送任何内容。</string>
+    <string name="tips_diff_review_demo">点按并评论两行已更改的代码；评论会标记在这些行上，然后作为草稿添加到消息框。</string>
+    <string name="tips_diff_review_comment">暂时保留旧类型？</string>
+    <string name="tips_diff_review_button">评论</string>
+    <string name="tips_diff_review_lines">第 %1$d–%2$d 行</string>
+    <plurals name="tips_diff_review_status">
+        <item quantity="other">审查 · %1$d 条评论</item>
+    </plurals>
+</resources>
