@@ -60,7 +60,7 @@ internal val tipsCardsDiffReview: List<FeatureCard> = listOf(
         body = Res.string.tips_diff_review_body,
         demoDescription = Res.string.tips_diff_review_demo,
         author = "beppe2880",
-        pullRequest = null,
+        pullRequest = 451,
         demo = { DiffReviewDemo(it) },
     ),
 )
