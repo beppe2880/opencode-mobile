@@ -63,6 +63,7 @@ import io.github.beppe2880.opencodemobile.core.domain.McpRepository
 import io.github.beppe2880.opencodemobile.core.domain.MutedSessionRepository
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeThemeIds
 import io.github.beppe2880.opencodemobile.core.domain.PinnedSessionRepository
+import io.github.beppe2880.opencodemobile.core.domain.PublicImageLoader
 import io.github.beppe2880.opencodemobile.core.domain.RecentModelRepository
 import io.github.beppe2880.opencodemobile.core.domain.RemoteAccessNoticeRepository
 import io.github.beppe2880.opencodemobile.core.domain.ServerRepository
@@ -80,6 +81,7 @@ import io.github.beppe2880.opencodemobile.core.domain.WhatsNewRepository
 import io.github.beppe2880.opencodemobile.core.domain.WifiNetworks
 import io.github.beppe2880.opencodemobile.core.domain.WorktreeRepository
 import io.github.beppe2880.opencodemobile.core.network.GitHubReleases
+import io.github.beppe2880.opencodemobile.core.network.PublicImageClient
 import io.github.beppe2880.opencodemobile.core.network.SpeechToTextClient
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -231,6 +233,7 @@ val dataModule = module {
         val releases = GitHubReleases()
         GitHubWhatsNewRepository(releases::history, get(SettingsStore))
     }
+    single<PublicImageLoader> { PublicImageClient() }
     single<GitHubStarRepository> { PreferencesGitHubStarRepository(get(SettingsStore)) }
     single<RemoteAccessNoticeRepository> { PreferencesRemoteAccessNoticeRepository(get(SettingsStore), get()) }
     single<WifiNetworks> { get<LockNetworks>() }

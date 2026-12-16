@@ -99,4 +99,10 @@
     <string name="oc_mermaid_failed">Не удалось нарисовать эту диаграмму</string>
     <string name="oc_mermaid_description">Диаграмма Mermaid: %1$s</string>
     <string name="oc_mermaid_open">Открыть на весь экран</string>
+    <string name="oc_markdown_image">Изображение</string>
+    <string name="oc_markdown_image_tap_to_load">Нажмите, чтобы загрузить</string>
+    <string name="oc_markdown_image_loading">Загрузка…</string>
+    <string name="oc_markdown_image_failed">Не удалось загрузить. Нажмите, чтобы повторить</string>
+    <string name="oc_markdown_image_load">Загрузить изображение</string>
+    <string name="oc_markdown_image_open">Открыть ссылку на изображение</string>
 </resources>

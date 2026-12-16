@@ -4,20 +4,25 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.beppe2880.opencodemobile.core.domain.AppLock
 import io.github.beppe2880.opencodemobile.core.domain.AppSettings
+import io.github.beppe2880.opencodemobile.core.domain.PublicImageLoader
 import io.github.beppe2880.opencodemobile.core.domain.ServerRepository
 import io.github.beppe2880.opencodemobile.core.domain.SettingsArea
 import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
+import io.github.beppe2880.opencodemobile.core.ui.markdown.LocalPublicImageLoader
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.core.ui.theme.isDark
 import io.github.beppe2880.opencodemobile.core.ui.theme.isDarkTheme
 import io.github.beppe2880.opencodemobile.navigation.AppNavHost
+import org.koin.compose.getKoin
 import org.koin.compose.koinInject
 
 /**
@@ -53,27 +58,32 @@ fun OpenCodeApp(
     // A single-mode OpenCode theme is dark or light whatever the app setting: the bars follow it.
     val barsDark = isDarkTheme(appSettings.openCodeTheme, dark)
     LaunchedEffect(barsDark) { onDarkThemeChange(barsDark) }
+    // Markdown images download through it; the demo provides none and stays offline.
+    val koin = getKoin()
+    val images = remember(koin) { koin.getOrNull<PublicImageLoader>() }
     OcTheme(darkTheme = dark, openCodeTheme = appSettings.openCodeTheme) {
-        Box(modifier.fillMaxSize().background(OcTheme.colors.bgBase).dismissKeyboardOnTap()) {
-            // Choosing the start screen needs the saved servers, read off the main thread.
-            // Hidden from accessibility services too while the lock screen covers it.
-            if (loaded) Box(if (locked) Modifier.clearAndSetSemantics {} else Modifier) {
-                AppNavHost(
-                    onTryDemo = onTryDemo,
-                    hasActiveServer = activeServer != null,
-                    // Links from notifications and widgets wait for the unlock.
-                    openSessionId = openSessionId.takeUnless { locked },
-                    onSessionOpened = onSessionOpened,
-                    openNewSession = openNewSession && !locked,
-                    onNewSessionOpened = onNewSessionOpened,
-                    onCustomizeInDemo = onCustomizeInDemo,
-                    openSettings = openSettings,
-                    openSettingsArea = openSettingsArea,
-                    onSettingsOpened = onSettingsOpened,
-                )
-                if (activeServer != null && !locked) overlay(appSettings)
+        CompositionLocalProvider(LocalPublicImageLoader provides images) {
+            Box(modifier.fillMaxSize().background(OcTheme.colors.bgBase).dismissKeyboardOnTap()) {
+                // Choosing the start screen needs the saved servers, read off the main thread.
+                // Hidden from accessibility services too while the lock screen covers it.
+                if (loaded) Box(if (locked) Modifier.clearAndSetSemantics {} else Modifier) {
+                    AppNavHost(
+                        onTryDemo = onTryDemo,
+                        hasActiveServer = activeServer != null,
+                        // Links from notifications and widgets wait for the unlock.
+                        openSessionId = openSessionId.takeUnless { locked },
+                        onSessionOpened = onSessionOpened,
+                        openNewSession = openNewSession && !locked,
+                        onNewSessionOpened = onNewSessionOpened,
+                        onCustomizeInDemo = onCustomizeInDemo,
+                        openSettings = openSettings,
+                        openSettingsArea = openSettingsArea,
+                        onSettingsOpened = onSettingsOpened,
+                    )
+                    if (activeServer != null && !locked) overlay(appSettings)
+                }
+                if (locked) AppLockScreen(appLock, darkBars = barsDark)
             }
-            if (locked) AppLockScreen(appLock, darkBars = barsDark)
         }
     }
 }

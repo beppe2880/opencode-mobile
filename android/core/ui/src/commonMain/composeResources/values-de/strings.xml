@@ -95,4 +95,10 @@
     <string name="oc_mermaid_failed">Dieses Diagramm kann nicht angezeigt werden</string>
     <string name="oc_mermaid_description">Mermaid-Diagramm: %1$s</string>
     <string name="oc_mermaid_open">Im Vollbild öffnen</string>
+    <string name="oc_markdown_image">Bild</string>
+    <string name="oc_markdown_image_tap_to_load">Zum Laden tippen</string>
+    <string name="oc_markdown_image_loading">Wird geladen…</string>
+    <string name="oc_markdown_image_failed">Laden fehlgeschlagen. Zum Wiederholen tippen</string>
+    <string name="oc_markdown_image_load">Bild laden</string>
+    <string name="oc_markdown_image_open">Bildlink öffnen</string>
 </resources>
