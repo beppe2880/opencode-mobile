@@ -18,7 +18,7 @@ internal val tipsCardsNavigation: List<FeatureCard> = listOf(
         body = Res.string.tips_o_chat_navigation_body,
         demoDescription = Res.string.tips_o_chat_navigation_demo,
         author = "beppe2880",
-        pullRequest = null,
+        pullRequest = 449,
         demo = { ChatNavigationDemo(it) },
     ),
 )
