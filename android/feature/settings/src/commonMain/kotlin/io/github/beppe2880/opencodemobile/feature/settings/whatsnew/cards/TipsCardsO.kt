@@ -19,7 +19,7 @@ internal val tipsCardsO: List<FeatureCard> = listOf(
         demoDescription = Res.string.tips_o_mentions_demo,
         author = "beppe2880",
         // Set when the pull request is opened.
-        pullRequest = null,
+        pullRequest = 444,
         demo = { MentionsDemo(it) },
     ),
 )
