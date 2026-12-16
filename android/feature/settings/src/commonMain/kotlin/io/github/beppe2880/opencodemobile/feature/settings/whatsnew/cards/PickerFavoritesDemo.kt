@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -94,6 +95,9 @@ private const val PICKER_QUERY = "gpt"
 
 /** Below this height (the tiles of the Tips page) the scene drops the title and shrinks the search. */
 private val PICKER_COMPACT_HEIGHT = 230.dp
+
+/** Bounds every chip in the scrolling rows, so their weighted labels get room to draw. */
+private val PICKER_CHIP_MAX_WIDTH = 160.dp
 
 private enum class PickerFilter { All, Favorites }
 
@@ -249,20 +253,26 @@ private fun PickerScene(
                         modifier = Modifier.padding(horizontal = OcSpacing.md, vertical = OcSpacing.xs).then(targets.target("search")),
                     )
                 }
-                // The chips keep their width and run off the edge, as the picker's scrolling row does.
+                // The chips keep their width and run off the edge, as the picker's scrolling row does. OcChip's label is
+                // weighted and collapses in a horizontal scroll without a bounded width, hence PICKER_CHIP_MAX_WIDTH.
                 Row(
                     Modifier.fillMaxWidth().horizontalScroll(rememberScrollState(), enabled = false).padding(horizontal = OcSpacing.md),
                     horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs),
                 ) {
-                    OcChip(stringResource(Res.string.tips_picker_all), onClick = {}, selected = filter == PickerFilter.All)
+                    OcChip(
+                        stringResource(Res.string.tips_picker_all),
+                        onClick = {},
+                        selected = filter == PickerFilter.All,
+                        modifier = Modifier.widthIn(max = PICKER_CHIP_MAX_WIDTH),
+                    )
                     OcChip(
                         stringResource(Res.string.tips_picker_favorites),
                         onClick = {},
                         selected = filter == PickerFilter.Favorites,
                         leadingIcon = Icons.Filled.Star,
-                        modifier = targets.target("chip_favorites"),
+                        modifier = Modifier.widthIn(max = PICKER_CHIP_MAX_WIDTH).then(targets.target("chip_favorites")),
                     )
-                    pickerProviders.forEach { provider -> OcChip(provider, onClick = {}) }
+                    pickerProviders.forEach { provider -> OcChip(provider, onClick = {}, modifier = Modifier.widthIn(max = PICKER_CHIP_MAX_WIDTH)) }
                 }
                 Column(Modifier.weight(1f).fillMaxWidth().clipToBounds().animateContentSize()) {
                     sections.forEach { (title, models) ->
@@ -355,7 +365,7 @@ private fun FavoriteReasoningRow(selected: String?, compact: Boolean, targets: D
                 onClick = {},
                 selected = isSelected,
                 leadingIcon = if (isSelected) Icons.Outlined.Check else null,
-                modifier = if (level != null) targets.target("variant_$level") else Modifier,
+                modifier = Modifier.widthIn(max = PICKER_CHIP_MAX_WIDTH).then(if (level != null) targets.target("variant_$level") else Modifier),
             )
         }
     }
