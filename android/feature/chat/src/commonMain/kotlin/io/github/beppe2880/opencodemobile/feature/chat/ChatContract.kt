@@ -203,6 +203,8 @@ data class ChatState(
      * not shift, and the shown match's stay open after the search closes; a tap folds them again.
      */
     val searchOpened: Set<String> = emptySet(),
+    /** The row "Show in chat" of the media gallery scrolled to last, marked for a moment; null before. */
+    val jump: TranscriptJump? = null,
 ) {
     val uploads: List<PromptAttachment> get() = attachments.filter { it.mention == null }
 
@@ -535,6 +537,12 @@ sealed interface ChatEvent {
     /** Opens "search in chat", empty, and reads the older history it searches. */
     data object OpenSearch : ChatEvent
 
+    /** Opens the gallery of the session's images, videos, audio, documents and links. */
+    data object OpenMedia : ChatEvent
+
+    /** Scrolls the transcript to message [messageId] (its tool call [callId], when set), reading older pages up to it. */
+    data class ShowSource(val messageId: String, val callId: String? = null) : ChatEvent
+
     /** The typed query; the matches are recomputed and the newest one shown. */
     data class SearchQuery(val query: String) : ChatEvent
 
@@ -710,4 +718,7 @@ sealed interface ChatEffect {
     data class OpenTerminal(val directory: String) : ChatEffect
     data class OpenFile(val directory: String, val path: String) : ChatEffect
     data class BrowseFiles(val directory: String) : ChatEffect
+
+    /** Opens the media gallery of the session. */
+    data object OpenMedia : ChatEffect
 }

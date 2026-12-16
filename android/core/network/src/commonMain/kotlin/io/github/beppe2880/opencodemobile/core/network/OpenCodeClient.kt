@@ -43,16 +43,20 @@ import io.ktor.http.URLProtocol
 import io.ktor.http.appendPathSegments
 import io.ktor.http.contentLength
 import io.ktor.http.isSuccess
+import io.ktor.utils.io.readAvailable
 import io.ktor.utils.io.readBuffer
 import io.ktor.websocket.Frame
 import io.ktor.websocket.readText
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.buffer
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.io.IOException
 import kotlinx.io.readByteArray
 import kotlinx.serialization.json.JsonObject
@@ -223,6 +227,54 @@ class OpenCodeClient internal constructor(
     }
 
     /**
+     * Streams the bytes of blob [blobId] (`/api/experimental/blob/{blobID}/content`) into [spool]
+     * and returns the name it was kept under, with the media type the server sent. A binary
+     * body has no generated model, so the request is built here. Fails with
+     * [OpenCodeError.NotFound] when the blob is gone and with [OpenCodeError.Server] (413) above
+     * [maxBytes].
+     */
+    suspend fun downloadBlob(blobId: String, spool: MediaSpool, maxBytes: Long): Pair<String, String?> {
+        val url = URLBuilder(baseUrl).apply { appendPathSegments("api", "experimental", "blob", blobId, "content") }.build()
+        return try {
+            http.prepareGet(url) {
+                exclude(ContentType.Application.Json)
+                timeout { requestTimeoutMillis = HttpTimeoutConfig.INFINITE_TIMEOUT_MS }
+            }.execute { response ->
+                if (!response.status.isSuccess()) throw httpError(response.status.value, response.readBounded())
+                val length = response.contentLength()
+                if (length != null && length > maxBytes) throw OpenCodeError.Server(PAYLOAD_TOO_LARGE, null, "The file is too large")
+                val channel = response.bodyAsChannel()
+                // The spool writes files: blocking IO.
+                val name = withContext(Dispatchers.IO) {
+                    val sink = spool.begin()
+                    try {
+                        val buffer = ByteArray(64 * 1024)
+                        var total = 0L
+                        while (true) {
+                            val read = channel.readAvailable(buffer, 0, buffer.size)
+                            if (read < 0) break
+                            total += read
+                            if (total > maxBytes) throw OpenCodeError.Server(PAYLOAD_TOO_LARGE, null, "The file is too large")
+                            if (read > 0) sink.write(buffer, 0, read)
+                        }
+                        sink.commit()
+                    } catch (e: Throwable) {
+                        sink.discard()
+                        throw e
+                    }
+                }
+                name to response.headers[HttpHeaders.ContentType]?.substringBefore(';')?.trim()
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: OpenCodeError) {
+            throw e
+        } catch (e: Exception) {
+            throw e.toOpenCodeError()
+        }
+    }
+
+    /**
      * One page of `/api/session/{id}/message`, as [SessionApi.sessionMessageList] returns it but
      * streamed: the generated call holds the whole body in memory, and a page of up to 200
      * messages with images can be tens of megabytes. Base64 payloads go to [media] while the body
@@ -323,6 +375,7 @@ class OpenCodeClient internal constructor(
 
         private const val NORMAL_CLOSURE = 1000
         private const val RANGE_NOT_SATISFIABLE = 416
+        private const val PAYLOAD_TOO_LARGE = 413
 
         /** Close code the server uses when the PTY does not exist or has exited. */
         private const val PTY_GONE = 4404

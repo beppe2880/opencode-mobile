@@ -76,6 +76,7 @@ import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_running_st
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_running_stop_commands_failed
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_session_deleted
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_worktrees_move_queued
+import io.github.beppe2880.opencodemobile.feature.chat.resources.media_source_missing
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -189,6 +190,9 @@ class ChatViewModel(
 
     /** Loads the transcript's older pages up to the match the user stepped to. */
     private var jumpJob: Job? = null
+
+    /** Loads the transcript's older pages up to the message "Show in chat" of the media gallery asked for. */
+    private var sourceJob: Job? = null
 
     /** Opens the list of matches once the index is read; cancelled when the list closes first. */
     private var listJob: Job? = null
@@ -526,6 +530,8 @@ class ChatViewModel(
             is ChatEvent.SwitchSession -> if (currentState.swipe == ChatSwipe.SwitchChats) sendEffect(ChatEffect.SwitchSession(event.sessionId))
             ChatEvent.LoadOlder -> loadOlder()
             ChatEvent.OpenSearch -> openSearch()
+            ChatEvent.OpenMedia -> sendEffect(ChatEffect.OpenMedia)
+            is ChatEvent.ShowSource -> showSource(event.messageId, event.callId)
             is ChatEvent.SearchQuery -> searchQuery(event.query)
             ChatEvent.SearchNext -> moveSearch(1)
             ChatEvent.SearchPrevious -> moveSearch(-1)
@@ -1017,6 +1023,25 @@ class ChatViewModel(
         updateState { it.copy(loadingOlder = false, olderFailed = page.isFailure, hasOlder = hasOlder) }
         if (added.isNotEmpty() || revealsHead) rebuild()
         return hasOlder && page.isSuccess
+    }
+
+    /**
+     * Scrolls to the row showing message [messageId] (its tool call [callId], when set), for the
+     * media gallery: older pages load the usual way until it is in the transcript.
+     */
+    private fun showSource(messageId: String, callId: String?) {
+        sourceJob?.cancel()
+        sourceJob = viewModelScope.launch {
+            while (messages.none { it.id == messageId } && currentState.hasOlder) {
+                if (!loadOlderPage()) break
+            }
+            val row = sourceRow(currentState.items, messageId, callId)
+            if (row == null) {
+                sendEffect(ChatEffect.ShowMessage(UiText.Resource(Res.string.media_source_missing)))
+            } else {
+                updateState { it.copy(jump = TranscriptJump(row, (it.jump?.seq ?: 0) + 1)) }
+            }
+        }
     }
 
     /** Opens "search in chat" empty; its first query starts reading the history. */

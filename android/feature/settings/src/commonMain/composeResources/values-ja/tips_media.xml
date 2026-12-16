@@ -1,0 +1,22 @@
+<resources>
+    <string name="tips_media_title">セッションのメディア</string>
+    <string name="tips_media_body">チャットメニューの「メディア」には、チャットの画像、動画、音声、ドキュメント、リンクがそれぞれ一度ずつまとめられます。チップで種類ごとに絞り込めます。画像をタップすると表示され、長押しするか、ドキュメントやリンクの ⋮ ボタンを使うと、開く、共有、保存ができます。「チャットで表示」はギャラリーを閉じ、元のメッセージまでスクロールします。</string>
+    <string name="tips_media_demo">チャットのメディアに画像、ドキュメント、リンクが表示されます。「ドキュメント」と「リンク」のチップでそれぞれの種類が一覧表示され、次に「画像」の写真を長押しして操作を開き、「チャットで表示」でそれを送ったメッセージまでチャットがスクロールし、一瞬ハイライトされます。</string>
+    <string name="tips_media_screen">メディア</string>
+    <plurals name="tips_media_count">
+        <item quantity="other">%1$d 件</item>
+    </plurals>
+    <string name="tips_media_all">すべて</string>
+    <string name="tips_media_images">画像</string>
+    <string name="tips_media_documents">ドキュメント</string>
+    <string name="tips_media_links">リンク</string>
+    <string name="tips_media_action_view">表示</string>
+    <string name="tips_media_action_share">共有</string>
+    <string name="tips_media_action_save">デバイスに保存</string>
+    <string name="tips_media_action_copy">画像をコピー</string>
+    <string name="tips_media_action_show_in_chat">チャットで表示</string>
+    <string name="tips_media_origin_prompt">メッセージに添付</string>
+    <string name="tips_media_session">ログイン後のリダイレクトを修正</string>
+    <string name="tips_media_prompt">ログインすると、このページに移動してしまいます</string>
+    <string name="tips_media_reply">コールバックで戻り先のアドレスが失われています。state パラメーターに保持するようにします。</string>
+</resources>
