@@ -1,0 +1,13 @@
+<resources>
+    <string name="settings_chat_fast_scroll">Ползунок быстрой прокрутки</string>
+    <string name="settings_chat_fast_scroll_sub">Во время прокрутки чата ползунок у края позволяет пройти по всему разговору и показывает промпт в каждой точке</string>
+    <string name="settings_summary_fast_scroll">Быстрая прокрутка</string>
+    <string name="tips_o_chat_navigation_title">Переходите между своими промптами</string>
+    <string name="tips_o_chat_navigation_body">Прокрутите немного вверх и используйте стрелки над полем сообщения, чтобы перейти к предыдущему или следующему промпту, пропуская ответы между ними. Кнопка списка показывает все промпты чата: нажмите на любой, чтобы перейти к нему, даже в старой истории. Для длинных чатов включите ползунок быстрой прокрутки в разделе «Настройки» → «Чат».</string>
+    <string name="tips_o_chat_navigation_demo">Стрелка вверх поднимает предыдущий промпт в начало чата, затем открывается список всех промптов и выбирается один из них.</string>
+    <string name="tips_o_chat_navigation_prompt_1">Добавь экран входа</string>
+    <string name="tips_o_chat_navigation_prompt_2">Теперь проверь поле email</string>
+    <string name="tips_o_chat_navigation_prompt_3">Напиши тесты для формы</string>
+    <string name="tips_o_chat_navigation_reply">Готово. Я обновил форму и её проверки и запустил тесты.</string>
+    <string name="tips_o_chat_navigation_list">Промпты в этом чате</string>
+</resources>

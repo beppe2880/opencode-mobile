@@ -1,0 +1,13 @@
+<resources>
+    <string name="settings_chat_fast_scroll">Alça de rolagem rápida</string>
+    <string name="settings_chat_fast_scroll_sub">Enquanto uma conversa rola, uma alça na borda percorre toda a conversa e mostra o prompt de cada ponto</string>
+    <string name="settings_summary_fast_scroll">Rolagem rápida</string>
+    <string name="tips_o_chat_navigation_title">Navegue entre seus prompts</string>
+    <string name="tips_o_chat_navigation_body">Role um pouco para cima e use as setas acima da caixa de mensagem para chegar ao prompt anterior ou ao próximo, pulando as respostas entre eles. O botão de lista mostra todos os prompts da conversa: toque em um para ir até ele, mesmo no histórico mais antigo. Em conversas longas, ative a alça de rolagem rápida em Configurações, Conversa.</string>
+    <string name="tips_o_chat_navigation_demo">A seta para cima leva o prompt anterior ao topo da conversa; em seguida, a lista de todos os prompts se abre e um deles é escolhido.</string>
+    <string name="tips_o_chat_navigation_prompt_1">Adicione uma tela de login</string>
+    <string name="tips_o_chat_navigation_prompt_2">Agora valide o campo de e-mail</string>
+    <string name="tips_o_chat_navigation_prompt_3">Escreva testes para o formulário</string>
+    <string name="tips_o_chat_navigation_reply">Pronto. Atualizei o formulário e as validações dele, e executei os testes.</string>
+    <string name="tips_o_chat_navigation_list">Prompts nesta conversa</string>
+</resources>

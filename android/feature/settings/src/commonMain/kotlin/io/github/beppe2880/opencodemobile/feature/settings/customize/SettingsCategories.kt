@@ -75,6 +75,7 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_su
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_summary_confirm_stop
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_summary_cost
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_summary_custom_keys
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_summary_fast_scroll
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_summary_fullscreen
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_summary_grouped
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_summary_keyboard
@@ -147,7 +148,10 @@ val SettingsArea.groups: List<OptionGroup>
             OptionGroup(UiRes.string.oc_part_header, listOf(SettingOption.HeaderLine, SettingOption.HeaderStyle, SettingOption.HeaderOpens)),
             OptionGroup(UiRes.string.oc_part_pending, listOf(SettingOption.QuestionsCollapsed, SettingOption.PermissionsCollapsed)),
             OptionGroup(UiRes.string.oc_part_running_line, listOf(SettingOption.RunningChips)),
-            OptionGroup(Res.string.settings_group_gestures, listOf(SettingOption.SwipeChats, SettingOption.SwipeSensitivity)),
+            OptionGroup(
+                Res.string.settings_group_gestures,
+                listOf(SettingOption.SwipeChats, SettingOption.SwipeSensitivity, SettingOption.ChatFastScroll),
+            ),
         )
         SettingsArea.LiveActivity -> listOf(
             OptionGroup(
@@ -328,6 +332,7 @@ fun summary(area: SettingsArea, state: SettingsState, demo: Boolean = false): Li
             s.showCost to Res.string.settings_summary_cost,
             (s.chatSwipe == ChatSwipe.SwitchChats) to Res.string.settings_summary_swipe,
             (s.chatSwipe == ChatSwipe.SessionDrawer) to Res.string.settings_summary_swipe_drawer,
+            s.chatFastScroll to Res.string.settings_summary_fast_scroll,
         )
         SettingsArea.LiveActivity -> if (!s.followRunningTools) {
             listOf(res(Res.string.settings_summary_off))

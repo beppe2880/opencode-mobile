@@ -1,0 +1,13 @@
+<resources>
+    <string name="settings_chat_fast_scroll">Schnell-Scroll-Griff</string>
+    <string name="settings_chat_fast_scroll_sub">Während ein Chat scrollt, führt ein Griff am Rand durch die gesamte Unterhaltung und zeigt an jeder Stelle den Prompt an</string>
+    <string name="settings_summary_fast_scroll">Schnelles Scrollen</string>
+    <string name="tips_o_chat_navigation_title">Zwischen deinen Prompts wechseln</string>
+    <string name="tips_o_chat_navigation_body">Scrolle ein wenig nach oben und nutze die Pfeile über dem Nachrichtenfeld, um zum vorherigen oder nächsten Prompt zu springen und die Antworten dazwischen zu überspringen. Die Listen-Schaltfläche zeigt alle Prompts des Chats: Tippe auf einen, um dorthin zu gelangen, auch im älteren Verlauf. Für lange Chats aktiviere den Schnell-Scroll-Griff unter Einstellungen, Chat.</string>
+    <string name="tips_o_chat_navigation_demo">Der Pfeil nach oben bringt den vorherigen Prompt an den Anfang des Chats, dann öffnet sich die Liste aller Prompts und einer davon wird ausgewählt.</string>
+    <string name="tips_o_chat_navigation_prompt_1">Füge einen Anmeldebildschirm hinzu</string>
+    <string name="tips_o_chat_navigation_prompt_2">Prüfe jetzt das E-Mail-Feld</string>
+    <string name="tips_o_chat_navigation_prompt_3">Schreib Tests für das Formular</string>
+    <string name="tips_o_chat_navigation_reply">Erledigt. Ich habe das Formular und seine Prüfungen aktualisiert und die Tests ausgeführt.</string>
+    <string name="tips_o_chat_navigation_list">Prompts in diesem Chat</string>
+</resources>

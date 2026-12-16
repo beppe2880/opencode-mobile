@@ -40,6 +40,8 @@ import io.github.beppe2880.opencodemobile.core.domain.PermissionRequest
 import io.github.beppe2880.opencodemobile.core.domain.Project
 import io.github.beppe2880.opencodemobile.core.domain.PromptAttachment
 import io.github.beppe2880.opencodemobile.core.domain.PromptDelivery
+import io.github.beppe2880.opencodemobile.core.domain.PromptPage
+import io.github.beppe2880.opencodemobile.core.domain.PromptSummary
 import io.github.beppe2880.opencodemobile.core.domain.QueuedPrompt
 import io.github.beppe2880.opencodemobile.core.domain.RecentModelRepository
 import io.github.beppe2880.opencodemobile.core.domain.RunningAgent
@@ -4461,6 +4463,110 @@ class ChatViewModelTest {
     }
 
     @Test
+    fun `the previous prompt loads older pages until one is above the row being read`() = runTest(main.testDispatcher) {
+        chat.transcript = listOf(Message.Assistant("a1", 1, "build", model, listOf(Part.Text(0, "answer")), completedAt = 2))
+        chat.olderPages += listOf(Message.Assistant("a0", 0, "build", model, listOf(Part.Text(0, "older answer")), completedAt = 1))
+        chat.olderPages += listOf(Message.User("u-1", -1, "the question"))
+        val vm = vm()
+        advanceUntilIdle()
+        assertTrue(vm.state.value.items.none { it is ChatItem.User })
+
+        vm.onEvent(ChatEvent.PreviousPrompt(vm.state.value.items.first().key))
+        advanceUntilIdle()
+
+        // Both pages were needed: the first one had only an answer.
+        assertTrue(chat.olderPages.isEmpty())
+        assertEquals(PromptJump("u-1", 1), vm.state.value.promptJump)
+        assertEquals("u-1", vm.state.value.items.first().key)
+    }
+
+    @Test
+    fun `the previous prompt goes nowhere at the start of the history`() = runTest(main.testDispatcher) {
+        chat.transcript = listOf(Message.Assistant("a1", 1, "build", model, listOf(Part.Text(0, "answer")), completedAt = 2))
+        val vm = vm()
+        advanceUntilIdle()
+
+        vm.onEvent(ChatEvent.PreviousPrompt(vm.state.value.items.first().key))
+        advanceUntilIdle()
+
+        assertNull(vm.state.value.promptJump)
+        assertFalse(vm.state.value.hasOlder)
+    }
+
+    @Test
+    fun `the previous prompt on screen is shown without loading anything`() = runTest(main.testDispatcher) {
+        chat.transcript = listOf(
+            Message.User("u1", 1, "first"),
+            Message.Assistant("a1", 2, "build", model, listOf(Part.Text(0, "answer")), completedAt = 3),
+            Message.User("u2", 4, "second"),
+        )
+        chat.olderPages += listOf(Message.User("u0", 0, "older"))
+        val vm = vm()
+        advanceUntilIdle()
+
+        vm.onEvent(ChatEvent.PreviousPrompt("u2"))
+        advanceUntilIdle()
+        assertEquals("u1", vm.state.value.promptJump?.rowKey)
+        assertEquals(1, chat.olderPages.size)
+
+        // Each move counts, so the transcript scrolls again to the same prompt.
+        vm.onEvent(ChatEvent.PreviousPrompt("u2"))
+        advanceUntilIdle()
+        assertEquals(PromptJump("u1", 2), vm.state.value.promptJump)
+    }
+
+    @Test
+    fun `the prompt index lists every prompt from the server without loading the transcript`() = runTest(main.testDispatcher) {
+        chat.olderPages += listOf(Message.User("u-1", -1, "older"))
+        chat.olderPages += listOf(Message.User("u-3", -3, "oldest"), Message.User("u-2", -2, "old"))
+        val vm = vm()
+        advanceUntilIdle()
+
+        vm.onEvent(ChatEvent.PromptIndex(true))
+        advanceUntilIdle()
+
+        val index = vm.state.value.promptIndex!!
+        assertFalse(index.loading)
+        assertFalse(index.partial)
+        assertEquals(listOf("u-3", "u-2", "u-1", "u1"), index.entries.map { it.id })
+        assertEquals(listOf(null, "2"), chat.promptCursors)
+        assertEquals(listOf("u1"), vm.state.value.items.map { it.key })
+        assertEquals(2, chat.olderPages.size)
+
+        // Picking one closes the index and loads the transcript's pages up to it.
+        vm.onEvent(ChatEvent.JumpToPrompt("u-2"))
+        advanceUntilIdle()
+        assertNull(vm.state.value.promptIndex)
+        assertTrue(chat.olderPages.isEmpty())
+        assertEquals("u-2", vm.state.value.promptJump?.rowKey)
+        assertTrue(vm.state.value.items.any { it.key == "u-2" })
+    }
+
+    @Test
+    fun `without a prompt list from the server the index shows the loaded prompts`() = runTest(main.testDispatcher) {
+        chat.promptPageResult = Result.failure(OpenCodeError.Unreachable("offline"))
+        chat.olderPages += listOf(Message.User("u-1", -1, "older"))
+        val vm = vm()
+        advanceUntilIdle()
+
+        vm.onEvent(ChatEvent.PromptIndex(true))
+        advanceUntilIdle()
+
+        val index = vm.state.value.promptIndex!!
+        assertTrue(index.partial)
+        assertFalse(index.loading)
+        assertEquals(listOf("u1"), index.entries.map { it.id })
+
+        // Older history loaded meanwhile joins the open index.
+        vm.onEvent(ChatEvent.LoadOlder)
+        advanceUntilIdle()
+        assertEquals(listOf("u-1", "u1"), vm.state.value.promptIndex!!.entries.map { it.id })
+
+        vm.onEvent(ChatEvent.PromptIndex(false))
+        assertNull(vm.state.value.promptIndex)
+    }
+
+    @Test
     fun `clearing the query keeps the page in flight and pauses the history pager`() = runTest(main.testDispatcher) {
         chat.transcript = listOf(Message.User("u1", 0, "find newest"))
         chat.olderPages += listOf(Message.User("u-1", -1, "find older"))
@@ -5738,6 +5844,26 @@ private class FakeChat(var transcript: List<Message>) : ChatRepository {
         val end = all.size - (cursor?.toInt() ?: 0)
         val start = (end - historyPageSize).coerceAtLeast(0)
         return Result.success(HistoryPage(all.subList(start, end), (all.size - start).toString().takeIf { start > 0 }))
+    }
+
+    /** Prompts per [promptPage]. */
+    var promptPageSize = 2
+
+    /** The cursor of each [promptPage] read, in order. */
+    val promptCursors = mutableListOf<String?>()
+
+    /** When set, returned by [promptPage] instead of the page. */
+    var promptPageResult: Result<PromptPage>? = null
+
+    /** The prompts of the whole history, older pages and transcript, newest first, [promptPageSize] at a time. */
+    override suspend fun promptPage(sessionId: String, cursor: String?): Result<PromptPage> {
+        promptCursors += cursor
+        promptPageResult?.let { return it }
+        val all = ((servedOlder + olderPages).reversed().flatten() + transcript).filterIsInstance<Message.User>()
+        val end = all.size - (cursor?.toInt() ?: 0)
+        val start = (end - promptPageSize).coerceAtLeast(0)
+        val prompts = all.subList(start, end).map { PromptSummary(it.id, it.text, it.createdAt, it.attachments) }
+        return Result.success(PromptPage(prompts, (all.size - start).toString().takeIf { start > 0 }))
     }
     var images: Result<List<String?>> = Result.success(emptyList())
     val imageRequests = mutableListOf<String>()

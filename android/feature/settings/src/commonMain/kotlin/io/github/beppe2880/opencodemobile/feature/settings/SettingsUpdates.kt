@@ -39,6 +39,7 @@ internal fun AppSettings.updatedBy(event: SettingsEvent): AppSettings? = when (e
     is SettingsEvent.ChatHeaderStyleChanged -> copy(chatHeaderStyle = event.style)
     is SettingsEvent.ChatSwipeChanged -> copy(chatSwipe = event.swipe)
     is SettingsEvent.SwipeSensitivityChanged -> copy(swipeSensitivity = event.sensitivity)
+    is SettingsEvent.ChatFastScrollChanged -> copy(chatFastScroll = event.enabled)
     is SettingsEvent.RunningInListChanged -> copy(showRunningWorkInList = event.enabled)
     is SettingsEvent.ProjectCardsChanged -> copy(projectCards = event.enabled)
     is SettingsEvent.ConfirmStopChanged -> copy(confirmStopCommand = event.enabled)

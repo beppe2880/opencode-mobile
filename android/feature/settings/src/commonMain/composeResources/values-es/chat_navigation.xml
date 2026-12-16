@@ -1,0 +1,13 @@
+<resources>
+    <string name="settings_chat_fast_scroll">Control de desplazamiento rápido</string>
+    <string name="settings_chat_fast_scroll_sub">Mientras un chat se desplaza, un control en su borde recorre toda la conversación y muestra el prompt de cada punto</string>
+    <string name="settings_summary_fast_scroll">Desplazamiento rápido</string>
+    <string name="tips_o_chat_navigation_title">Muévete entre tus prompts</string>
+    <string name="tips_o_chat_navigation_body">Desplázate un poco hacia arriba y usa las flechas sobre el cuadro de mensaje para llegar al prompt anterior o siguiente, saltando las respuestas intermedias. El botón de lista muestra todos los prompts del chat: toca uno para ir a él, incluso en el historial más antiguo. En chats largos, activa el control de desplazamiento rápido en Ajustes, Chat.</string>
+    <string name="tips_o_chat_navigation_demo">La flecha hacia arriba lleva el prompt anterior a la parte superior del chat; después se abre la lista de todos los prompts y se elige uno.</string>
+    <string name="tips_o_chat_navigation_prompt_1">Añade una pantalla de inicio de sesión</string>
+    <string name="tips_o_chat_navigation_prompt_2">Ahora valida el campo de correo electrónico</string>
+    <string name="tips_o_chat_navigation_prompt_3">Escribe pruebas para el formulario</string>
+    <string name="tips_o_chat_navigation_reply">Hecho. Actualicé el formulario y sus validaciones, y ejecuté las pruebas.</string>
+    <string name="tips_o_chat_navigation_list">Prompts de este chat</string>
+</resources>

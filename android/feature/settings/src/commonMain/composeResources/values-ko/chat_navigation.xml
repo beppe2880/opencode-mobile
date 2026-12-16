@@ -1,0 +1,13 @@
+<resources>
+    <string name="settings_chat_fast_scroll">빠른 스크롤 핸들</string>
+    <string name="settings_chat_fast_scroll_sub">채팅을 스크롤하는 동안 가장자리의 핸들로 대화 전체를 이동할 수 있으며, 각 위치의 프롬프트가 표시됩니다</string>
+    <string name="settings_summary_fast_scroll">빠른 스크롤</string>
+    <string name="tips_o_chat_navigation_title">프롬프트 사이를 이동하세요</string>
+    <string name="tips_o_chat_navigation_body">조금 위로 스크롤한 뒤 메시지 상자 위의 화살표를 사용하면 중간의 답변을 건너뛰고 이전 또는 다음 프롬프트로 이동할 수 있습니다. 목록 버튼은 채팅의 모든 프롬프트를 보여 줍니다. 하나를 탭하면 이전 기록에 있더라도 그 위치로 이동합니다. 긴 채팅에서는 설정 › 채팅에서 빠른 스크롤 핸들을 켜세요.</string>
+    <string name="tips_o_chat_navigation_demo">위쪽 화살표를 누르면 이전 프롬프트가 채팅 맨 위로 오고, 이어서 모든 프롬프트 목록이 열려 그중 하나를 선택합니다.</string>
+    <string name="tips_o_chat_navigation_prompt_1">로그인 화면을 추가해 줘</string>
+    <string name="tips_o_chat_navigation_prompt_2">이제 이메일 필드를 검증해 줘</string>
+    <string name="tips_o_chat_navigation_prompt_3">폼 테스트를 작성해 줘</string>
+    <string name="tips_o_chat_navigation_reply">완료했습니다. 폼과 검증 로직을 업데이트하고 테스트를 실행했습니다.</string>
+    <string name="tips_o_chat_navigation_list">이 채팅의 프롬프트</string>
+</resources>

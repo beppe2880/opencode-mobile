@@ -189,7 +189,7 @@ private fun kindLabel(row: SearchListRow): String = when (row.kind) {
  * with the time ("Yesterday 11:29", "Sep 30 11:29"), so the rows of one long session can be told apart.
  */
 @Composable
-private fun matchTime(time: Long, now: Long): String {
+internal fun matchTime(time: Long, now: Long): String {
     if (now - time < HOUR_MILLIS) return relativeTime(time, now)
     val zone = TimeZone.currentSystemDefault()
     val clock = formatShortTime(time)

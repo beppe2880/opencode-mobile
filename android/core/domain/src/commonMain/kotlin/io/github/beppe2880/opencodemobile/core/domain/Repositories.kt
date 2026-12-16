@@ -318,6 +318,15 @@ enum class PromptDelivery { Steer, Queue }
  */
 data class HistoryPage(val messages: List<Message>, val next: String?)
 
+/** A prompt the user sent, as the prompt index lists it: the start of its [text] and when it was sent. */
+data class PromptSummary(val id: String, val text: String, val createdAt: Long, val attachments: Int = 0)
+
+/**
+ * A page of the prompts of a session read by [ChatRepository.promptPage]: [prompts] oldest first,
+ * and the cursor to the page before them; [next] is null once the session starts with this page.
+ */
+data class PromptPage(val prompts: List<PromptSummary>, val next: String?)
+
 /** A page of a shell command's combined output; [cursor] is the byte offset after [text]. */
 data class ShellOutput(val text: String, val cursor: Long)
 
@@ -373,6 +382,14 @@ interface ChatRepository {
      * continues where it was. [HistoryPage.next] reads the page before it.
      */
     suspend fun historyPage(sessionId: String, cursor: String?): Result<HistoryPage> = Result.success(HistoryPage(emptyList(), null))
+
+    /**
+     * One page of the prompts the user sent in the session, newest page first ([cursor] null), read
+     * from the server without the replies between them: the prompt index lists the whole chat
+     * without loading it. Nothing is stored; [PromptPage.next] reads the page before it.
+     */
+    suspend fun promptPage(sessionId: String, cursor: String?): Result<PromptPage> =
+        Result.failure(OpenCodeError.NotFound("The prompt list is not available"))
 
     /**
      * The images attached to one prompt as `data:` URIs, fetched from the server, one entry per
@@ -708,6 +725,8 @@ data class AppSettings(
     val chatSwipe: ChatSwipe = ChatSwipe.SessionDrawer,
     /** With [ChatSwipe.SessionDrawer]: how easily the swipe opens and closes the chat list. */
     val swipeSensitivity: SwipeSensitivity = SwipeSensitivity.Medium,
+    /** While the transcript scrolls, a handle on its edge can be dragged to move through the whole chat. */
+    val chatFastScroll: Boolean = false,
     /** The composer outline takes the selected agent's color. */
     val agentColorOutline: Boolean = true,
     /** Once a message is sent, the keyboard closes and the message box loses the focus, leaving the transcript the whole screen. */

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.List
 import androidx.compose.material.icons.automirrored.outlined.Redo
 import androidx.compose.material.icons.automirrored.outlined.Undo
 import androidx.compose.material.icons.outlined.AccountTree
@@ -60,6 +61,7 @@ import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_mcps
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_menu_history
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_menu_tools
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_mute
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_nav_index
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_new
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_pin
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_providers
@@ -138,6 +140,10 @@ internal fun ChatActionsMenu(
             stringResource(Res.string.chat_search), Icons.Outlined.Search,
             "chat_menu_search", state.directory.isNotBlank() && !state.loading && state.items.isNotEmpty(),
         ) { act(ChatEvent.OpenSearch) }
+        MenuAction(
+            stringResource(Res.string.chat_nav_index), Icons.AutoMirrored.Outlined.List,
+            "chat_menu_prompts", !state.loading && state.items.any { it is ChatItem.User },
+        ) { act(ChatEvent.PromptIndex(true)) }
         MenuAction(
             stringResource(if (state.compacting) Res.string.chat_compacting else Res.string.chat_compact),
             Icons.Outlined.Compress, "chat_menu_compact", history && state.context != null, state.compacting,

@@ -1,0 +1,13 @@
+<resources>
+    <string name="settings_chat_fast_scroll">Fast scroll handle</string>
+    <string name="settings_chat_fast_scroll_sub">While a chat scrolls, a handle on its edge moves through the whole conversation and names the prompt at each point</string>
+    <string name="settings_summary_fast_scroll">Fast scroll</string>
+    <string name="tips_o_chat_navigation_title">Move between your prompts</string>
+    <string name="tips_o_chat_navigation_body">Scroll up a little and use the arrows above the message box to reach your previous or next prompt, skipping the replies in between. The list button shows every prompt of the chat: tap one to go there, even in older history. For long chats, turn on the fast scroll handle in Settings, Chat.</string>
+    <string name="tips_o_chat_navigation_demo">The up arrow brings the previous prompt to the top of the chat, then the list of all prompts opens and one of them is picked.</string>
+    <string name="tips_o_chat_navigation_prompt_1">Add a login screen</string>
+    <string name="tips_o_chat_navigation_prompt_2">Now validate the email field</string>
+    <string name="tips_o_chat_navigation_prompt_3">Write tests for the form</string>
+    <string name="tips_o_chat_navigation_reply">Done. I updated the form and its checks, and ran the tests.</string>
+    <string name="tips_o_chat_navigation_list">Prompts in this chat</string>
+</resources>

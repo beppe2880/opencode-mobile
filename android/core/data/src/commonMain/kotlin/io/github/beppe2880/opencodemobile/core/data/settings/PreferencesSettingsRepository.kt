@@ -84,6 +84,7 @@ internal class PreferencesSettingsRepository(
         // Kept for older versions of the app, which only had the switch.
         prefs.putBoolean(KEY_SWIPE_CHATS, next.chatSwipe != ChatSwipe.Off)
         prefs.putString(KEY_SWIPE_SENSITIVITY, next.swipeSensitivity.name)
+        prefs.putBoolean(KEY_CHAT_FAST_SCROLL, next.chatFastScroll)
         prefs.putBoolean(KEY_RUNNING_IN_LIST, next.showRunningWorkInList)
         prefs.putBoolean(KEY_PROJECT_CARDS, next.projectCards)
         prefs.putBoolean(KEY_CONFIRM_STOP, next.confirmStopCommand)
@@ -184,6 +185,7 @@ internal class PreferencesSettingsRepository(
                 ?: if (prefs.getBooleanOrNull(KEY_SWIPE_CHATS) == false) ChatSwipe.Off else defaults.chatSwipe,
             swipeSensitivity = SwipeSensitivity.entries.firstOrNull { it.name == prefs.getStringOrNull(KEY_SWIPE_SENSITIVITY) }
                 ?: defaults.swipeSensitivity,
+            chatFastScroll = prefs.getBoolean(KEY_CHAT_FAST_SCROLL, defaults.chatFastScroll),
             showRunningWorkInList = prefs.getBoolean(KEY_RUNNING_IN_LIST, defaults.showRunningWorkInList),
             projectCards = prefs.getBoolean(KEY_PROJECT_CARDS, defaults.projectCards),
             confirmStopCommand = prefs.getBoolean(KEY_CONFIRM_STOP, defaults.confirmStopCommand),
@@ -299,6 +301,7 @@ internal class PreferencesSettingsRepository(
         const val KEY_SWIPE_CHATS = "swipe_between_chats"
         const val KEY_CHAT_SWIPE = "chat_swipe"
         const val KEY_SWIPE_SENSITIVITY = "swipe_sensitivity"
+        const val KEY_CHAT_FAST_SCROLL = "chat_fast_scroll"
         const val KEY_RUNNING_IN_LIST = "show_running_work_in_list"
         const val KEY_PROJECT_CARDS = "project_cards"
         const val KEY_CONFIRM_STOP = "confirm_stop_command"

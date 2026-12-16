@@ -203,6 +203,12 @@ data class ChatState(
      * not shift, and the shown match's stay open after the search closes; a tap folds them again.
      */
     val searchOpened: Set<String> = emptySet(),
+    /** The index of every prompt, open in a sheet; null while it is closed. */
+    val promptIndex: PromptIndexState? = null,
+    /** The last move to a prompt: the transcript brings that prompt to its top. */
+    val promptJump: PromptJump? = null,
+    /** The drag handle on the edge of the transcript while it scrolls (setting). */
+    val fastScroll: Boolean = false,
 ) {
     val uploads: List<PromptAttachment> get() = attachments.filter { it.mention == null }
 
@@ -276,6 +282,7 @@ internal fun ChatState.withSettings(s: AppSettings): ChatState = copy(
     showCost = s.showCost,
     swipe = s.chatSwipe,
     swipeSensitivity = s.swipeSensitivity,
+    fastScroll = s.chatFastScroll,
     agentColorOutline = s.agentColorOutline,
     hideKeyboardAfterSend = s.hideKeyboardAfterSend,
     openKeyboardAfterUndo = s.openKeyboardAfterUndo,
@@ -564,6 +571,18 @@ sealed interface ChatEvent {
 
     /** The user scrolled near the oldest loaded message. */
     data object LoadOlder : ChatEvent
+
+    /** Opens or closes the index of every prompt ([ChatState.promptIndex]). */
+    data class PromptIndex(val open: Boolean) : ChatEvent
+
+    /** Brings the prompt [messageId] to the top of the transcript, loading older pages up to it first. */
+    data class JumpToPrompt(val messageId: String) : ChatEvent
+
+    /**
+     * Brings the last prompt before the row [beforeRow] to the top of the transcript (null: before
+     * the end), loading older pages until one is found or the history starts.
+     */
+    data class PreviousPrompt(val beforeRow: String?) : ChatEvent
 
     /** The transcript scrolled; null once back at the bottom. */
     data class ScrollMoved(val anchor: ScrollMemory.Anchor?) : ChatEvent

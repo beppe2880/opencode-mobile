@@ -132,6 +132,15 @@ class SettingOptionsTest {
     }
 
     @Test
+    fun theFastScrollHandleIsAnOptInChatOptionOfTheMessages() {
+        assertFalse(AppSettings().chatFastScroll)
+        assertEquals(SettingsArea.Chat, SettingOption.ChatFastScroll.area)
+        assertEquals(SettingsPart.Messages, SettingOption.ChatFastScroll.part)
+        assertTrue(SettingOption.ChatFastScroll.appliesTo(AppSettings()))
+        assertTrue(SettingOption.ChatFastScroll.searchKeywords.containsAll(listOf("scroll", "scrollbar")))
+    }
+
+    @Test
     fun sharingHasItsOwnCategoryIsReachedFromItsSheetAndOnlyWhereAppsCanShare() {
         assertEquals(SettingsArea.Sharing, SettingOption.ShareMenu.area)
         assertEquals(SettingsPart.ShareTarget, SettingOption.ShareMenu.part)

@@ -1,0 +1,13 @@
+<resources>
+    <string name="settings_chat_fast_scroll">Poignée de défilement rapide</string>
+    <string name="settings_chat_fast_scroll_sub">Pendant le défilement d’une discussion, une poignée sur le bord parcourt toute la conversation et indique le prompt à chaque endroit</string>
+    <string name="settings_summary_fast_scroll">Défilement rapide</string>
+    <string name="tips_o_chat_navigation_title">Passez d’un prompt à l’autre</string>
+    <string name="tips_o_chat_navigation_body">Faites défiler un peu vers le haut et utilisez les flèches au-dessus de la zone de message pour atteindre votre prompt précédent ou suivant, en sautant les réponses intermédiaires. Le bouton de liste affiche tous les prompts de la discussion : touchez-en un pour y aller, même dans l’historique plus ancien. Pour les longues discussions, activez la poignée de défilement rapide dans Paramètres, Chat.</string>
+    <string name="tips_o_chat_navigation_demo">La flèche vers le haut amène le prompt précédent en haut de la discussion, puis la liste de tous les prompts s’ouvre et l’un d’eux est choisi.</string>
+    <string name="tips_o_chat_navigation_prompt_1">Ajoute un écran de connexion</string>
+    <string name="tips_o_chat_navigation_prompt_2">Valide maintenant le champ e-mail</string>
+    <string name="tips_o_chat_navigation_prompt_3">Écris des tests pour le formulaire</string>
+    <string name="tips_o_chat_navigation_reply">C’est fait. J’ai mis à jour le formulaire et ses vérifications, puis lancé les tests.</string>
+    <string name="tips_o_chat_navigation_list">Prompts de cette discussion</string>
+</resources>

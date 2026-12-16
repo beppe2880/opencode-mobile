@@ -289,6 +289,13 @@ internal fun ChatScreen(
     state.changes?.let { ChangesSheet(state, it, onEvent) }
     state.mcps?.let { McpSheet(state.directory, it, onEvent) }
     state.search?.let { search -> search.list?.let { ChatSearchListSheet(search, it, onEvent) } }
+    state.promptIndex?.let { index ->
+        // The prompt the row at the top of the transcript belongs to.
+        val current = remember(state.items) {
+            promptRowAt(promptRows(state.items), listState.firstVisibleItemIndex)?.let { state.items[it].key }
+        }
+        PromptIndexSheet(index, current, onEvent)
+    }
     if (state.btwOpen) state.btw?.let { BtwPanel(it, onEvent, onCopy) }
     if (state.workOpen) RunningListSheet(state, onEvent)
     state.runningPanel?.let { panel ->

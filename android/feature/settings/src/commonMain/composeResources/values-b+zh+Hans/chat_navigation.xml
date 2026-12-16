@@ -1,0 +1,13 @@
+<resources>
+    <string name="settings_chat_fast_scroll">快速滚动手柄</string>
+    <string name="settings_chat_fast_scroll_sub">聊天滚动时，边缘的手柄可在整个对话中快速移动，并显示每个位置对应的提示</string>
+    <string name="settings_summary_fast_scroll">快速滚动</string>
+    <string name="tips_o_chat_navigation_title">在提示之间跳转</string>
+    <string name="tips_o_chat_navigation_body">稍微向上滚动，然后使用消息框上方的箭头跳到上一条或下一条提示，跳过中间的回复。列表按钮会显示聊天中的所有提示：点按其中一条即可跳转，即使在较早的历史中也可以。对于较长的聊天，可在“设置 › 聊天”中开启快速滚动手柄。</string>
+    <string name="tips_o_chat_navigation_demo">向上箭头将上一条提示带到聊天顶部，然后打开所有提示的列表并选择其中一条。</string>
+    <string name="tips_o_chat_navigation_prompt_1">添加一个登录界面</string>
+    <string name="tips_o_chat_navigation_prompt_2">现在校验邮箱字段</string>
+    <string name="tips_o_chat_navigation_prompt_3">为表单编写测试</string>
+    <string name="tips_o_chat_navigation_reply">完成。我更新了表单及其校验，并运行了测试。</string>
+    <string name="tips_o_chat_navigation_list">此聊天中的提示</string>
+</resources>

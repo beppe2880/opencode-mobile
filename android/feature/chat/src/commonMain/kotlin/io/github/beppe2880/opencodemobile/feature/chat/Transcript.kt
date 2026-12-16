@@ -26,7 +26,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.CallSplit
 import androidx.compose.material.icons.automirrored.outlined.Undo
-import androidx.compose.material.icons.outlined.ArrowDownward
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -36,6 +35,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableStateSetOf
 import androidx.compose.runtime.remember
@@ -62,7 +62,6 @@ import io.github.beppe2880.opencodemobile.core.ui.components.LocalEditMode
 import io.github.beppe2880.opencodemobile.core.ui.components.OcBottomSheet
 import io.github.beppe2880.opencodemobile.core.ui.components.OcChip
 import io.github.beppe2880.opencodemobile.core.ui.components.OcListRow
-import io.github.beppe2880.opencodemobile.core.ui.components.OcRoundIconButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSkeleton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSpinner
 import io.github.beppe2880.opencodemobile.core.ui.components.editable
@@ -76,17 +75,26 @@ import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_action_for
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_action_fork_hint
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_action_revert
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_action_revert_hint
-import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_jump_latest
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_message_actions
-import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_new_messages
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_older_failed
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_older_retry
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.abs
 
 /** Rows from the oldest loaded one at which the next older page is requested. */
 private const val LOAD_OLDER_WITHIN = 8
+
+/** Beyond this many rows a move to a prompt jumps instead of animating. */
+private const val ANIMATED_JUMP_ROWS = 40
+
+/** How long the prompt reached stays named above the buttons. */
+private const val REACHED_LABEL_MS = 2_500L
+
+/** A prompt scrolled up by more than this is still the one being read: "previous" brings its start back. */
+private val PROMPT_TOP_SLACK = 24.dp
 
 /**
  * The scrolling transcript: follows new content while at the bottom, restores the saved
@@ -108,6 +116,8 @@ internal fun Transcript(
     var stickToBottom by remember(state.sessionId) { mutableStateOf(saved == null) }
     // Set when content arrives while the user reads older messages; cleared at the bottom.
     var hasNew by remember(state.sessionId) { mutableStateOf(false) }
+    // The fast scroll handle is held: like a scroll by the user, nothing follows new content meanwhile.
+    var fastDragging by remember(state.sessionId) { mutableStateOf(false) }
     var actionsFor by rememberSaveable { mutableStateOf<String?>(null) }
     // Older rows added above the one being read leave it where it is.
     val previousRows = remember(listState, state.sessionId) { arrayOfNulls<List<ChatItem>>(1) }
@@ -149,7 +159,7 @@ internal fun Transcript(
         }
     }
     LaunchedEffect(listState, state.sessionId) {
-        snapshotFlow { listState.isScrollInProgress to !listState.canScrollForward }
+        snapshotFlow { (listState.isScrollInProgress || fastDragging) to !listState.canScrollForward }
             .collect { (scrolling, atBottom) ->
                 if (!restored) return@collect
                 if (scrolling && !atBottom) stickToBottom = false
@@ -180,9 +190,42 @@ internal fun Transcript(
         val index = currentRows.indexOfFirst { it.key == row }
         if (index >= 0 && listState.layoutInfo.visibleItemsInfo.none { it.index == index }) listState.scrollToItem(index)
     }
+    // Each move to a prompt brings it to the top, so its reply follows below. Moves made before
+    // this screen was composed (a theme change recreates it) are not played again.
+    val reducedMotion = rememberReducedMotion()
+    var handledJump by remember(state.sessionId) { mutableIntStateOf(state.promptJump?.seq ?: 0) }
+    var reached by remember(state.sessionId) { mutableStateOf<String?>(null) }
+    // The prompt a move is scrolling to: taps during the animation step on from there, not from mid-way.
+    var jumpingTo by remember(state.sessionId) { mutableStateOf<String?>(null) }
+    LaunchedEffect(listState, state.sessionId, state.promptJump, restored) {
+        val jump = state.promptJump ?: return@LaunchedEffect
+        if (!restored || jump.seq <= handledJump) return@LaunchedEffect
+        handledJump = jump.seq
+        val index = currentRows.indexOfFirst { it.key == jump.rowKey }
+        if (index < 0) return@LaunchedEffect
+        stickToBottom = false
+        reached = null
+        jumpingTo = jump.rowKey
+        try {
+            // Far away, an animation would scroll through rows that are then measured for nothing.
+            if (reducedMotion || abs(index - listState.firstVisibleItemIndex) > ANIMATED_JUMP_ROWS) {
+                listState.scrollToItem(index)
+            } else {
+                listState.animateScrollToItem(index)
+            }
+            reached = jump.rowKey
+        } finally {
+            jumpingTo = null
+        }
+    }
+    LaunchedEffect(reached) {
+        if (reached == null) return@LaunchedEffect
+        delay(REACHED_LABEL_MS)
+        reached = null
+    }
     LaunchedEffect(listState, state.sessionId) {
         snapshotFlow {
-            if (!restored || !stickToBottom || searching || listState.isScrollInProgress) null
+            if (!restored || !stickToBottom || searching || listState.isScrollInProgress || fastDragging) null
             else {
                 val info = listState.layoutInfo
                 val last = info.visibleItemsInfo.lastOrNull()
@@ -237,6 +280,25 @@ internal fun Transcript(
     val followed = remember(state.sessionId) { mutableStateSetOf<String>() }
     LaunchedEffect(liveGroupKey) { liveGroupKey?.let(followed::add) }
     val keptOpen: (String) -> Boolean = { key -> state.keepLiveStepsOpen && key != liveGroupKey && key in followed }
+    // Where the prompt buttons go from the first row on screen: computed from the rows of the
+    // prompts, so scrolling a long chat costs a binary search per frame.
+    val prompts = remember(state.items) { promptRows(state.items) }
+    val currentPrompts by rememberUpdatedState(prompts)
+    val hasOlder by rememberUpdatedState(state.hasOlder)
+    val slack = with(LocalDensity.current) { PROMPT_TOP_SLACK.roundToPx() }
+    val promptNav by remember(listState, slack) {
+        derivedStateOf {
+            val rows = currentRows
+            val target = jumpingTo?.let { key -> rows.indexOfFirst { it.key == key } }?.takeIf { it >= 0 }
+            val first = target ?: listState.firstVisibleItemIndex
+            val boundary = target ?: promptBoundary(rows, first, listState.firstVisibleItemScrollOffset, slack)
+            PromptNav(
+                canPrevious = previousPromptRow(currentPrompts, boundary) != null || hasOlder,
+                beforeRow = rows.getOrNull(boundary)?.key,
+                next = nextPromptRow(currentPrompts, first)?.let { rows.getOrNull(it)?.key },
+            )
+        }
+    }
     TranscriptLocals(state) {
         QuoteSelection(onQuote = { onEvent(ChatEvent.Quote(it)) }) {
             Box(Modifier.fillMaxSize()) {
@@ -267,45 +329,57 @@ internal fun Transcript(
                     ChatSearchTicks(search, state.items, Modifier.align(Alignment.CenterEnd).padding(vertical = OcSpacing.sm))
                     ChatSearchNotice(search, Modifier.align(Alignment.TopCenter).padding(top = OcSpacing.sm))
                 }
+                if (state.fastScroll && state.search == null) {
+                    TranscriptFastScroller(
+                        listState = listState,
+                        items = state.items,
+                        prompts = prompts,
+                        onDragging = { held ->
+                            if (held) stickToBottom = false
+                            fastDragging = held
+                        },
+                        modifier = Modifier.padding(vertical = OcSpacing.sm),
+                    )
+                }
                 // With a match shown it would cover the match at the end of the chat: only while there is more below.
                 val belowMatch by remember(listState) { derivedStateOf { listState.canScrollForward } }
-                AnimatedVisibility(
-                    visible = !stickToBottom && (!searching || belowMatch),
-                    enter = fadeIn() + scaleIn(),
-                    exit = fadeOut() + scaleOut(),
-                    modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = OcSpacing.sm),
+                Column(
+                    Modifier.align(Alignment.BottomCenter).padding(bottom = OcSpacing.sm),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(OcSpacing.sm),
                 ) {
-                    val jump = {
-                        stickToBottom = false
-                        hasNew = false
-                        scope.launch {
-                            val last = listState.layoutInfo.totalItemsCount - 1
-                            if (last >= 0) listState.animateScrollToItem(last, Int.MAX_VALUE)
-                            stickToBottom = true
-                            hasNew = false
-                        }
-                        Unit
+                    val reachedPrompt = reached?.let { key -> state.items.firstOrNull { it.key == key } as? ChatItem.User }
+                    AnimatedVisibility(visible = reachedPrompt != null && !searching, enter = fadeIn(), exit = fadeOut()) {
+                        // Kept while it fades out.
+                        val shown = remember { arrayOfNulls<ChatItem.User>(1) }
+                        reachedPrompt?.let { shown[0] = it }
+                        shown[0]?.let { ReachedPrompt(it) }
                     }
-                    if (hasNew) {
-                        OcChip(
-                            text = stringResource(Res.string.chat_new_messages),
-                            onClick = jump,
-                            selected = true,
-                            leadingIcon = Icons.Outlined.ArrowDownward,
-                            modifier = Modifier
-                                .shadow(2.dp, RoundedCornerShape(OcRadius.md))
-                                .testTag("chat_new_messages_button"),
-                        )
-                    } else {
-                        OcRoundIconButton(
-                            icon = Icons.Outlined.ArrowDownward,
-                            contentDescription = stringResource(Res.string.chat_jump_latest),
-                            onClick = jump,
-                            container = OcTheme.colors.bgBase,
-                            content = OcTheme.colors.iconBase,
-                            modifier = Modifier
-                                .background(OcTheme.colors.bgBase, RoundedCornerShape(50))
-                                .testTag("chat_jump_latest_button"),
+                    AnimatedVisibility(
+                        visible = !stickToBottom && (!searching || belowMatch),
+                        enter = fadeIn() + scaleIn(),
+                        exit = fadeOut() + scaleOut(),
+                    ) {
+                        val jump = {
+                            stickToBottom = false
+                            hasNew = false
+                            reached = null
+                            scope.launch {
+                                val last = listState.layoutInfo.totalItemsCount - 1
+                                if (last >= 0) listState.animateScrollToItem(last, Int.MAX_VALUE)
+                                stickToBottom = true
+                                hasNew = false
+                            }
+                            Unit
+                        }
+                        PromptNavigator(
+                            nav = promptNav,
+                            hasNew = hasNew,
+                            showPrompts = !searching && state.search == null,
+                            onPrevious = { onEvent(ChatEvent.PreviousPrompt(promptNav.beforeRow)) },
+                            onNext = { onEvent(ChatEvent.JumpToPrompt(it)) },
+                            onLatest = jump,
+                            onIndex = { onEvent(ChatEvent.PromptIndex(true)) },
                         )
                     }
                 }

@@ -69,6 +69,7 @@ enum class SettingOption(val fields: List<String>, val requires: SettingOption? 
 
     /** Only with the chat list swipe ([ChatSwipe.SessionDrawer]). */
     SwipeSensitivity(listOf("swipeSensitivity"), requires = SwipeChats),
+    ChatFastScroll(listOf("chatFastScroll")),
     SplitView(listOf("splitView")),
 
     /** Its panel choice turns off the options of the list beside the chat. */
@@ -117,7 +118,8 @@ val SettingsPart.options: List<SettingOption>
         SettingsPart.TextSize -> listOf(SettingOption.TextSize, SettingOption.OpenCodeTheme)
         SettingsPart.Header -> listOf(SettingOption.HeaderLine, SettingOption.HeaderStyle, SettingOption.HeaderOpens)
         // The images attached to a prompt show above its bubble, on the scale of those the agent reads.
-        SettingsPart.Messages -> listOf(SettingOption.TextSize, SettingOption.OpenCodeTheme, SettingOption.AttachedImageSize)
+        // The handle that moves through the messages shows on the edge of the transcript.
+        SettingsPart.Messages -> listOf(SettingOption.TextSize, SettingOption.OpenCodeTheme, SettingOption.AttachedImageSize, SettingOption.ChatFastScroll)
         SettingsPart.Thoughts -> listOf(SettingOption.ShowReasoning, SettingOption.GroupThoughts, SettingOption.GroupActivity)
         SettingsPart.Tools -> listOf(
             SettingOption.ExpandTools,
@@ -255,6 +257,7 @@ internal val SettingOption.searchKeywords: List<String>
         SettingOption.UnfoldOpenChat, SettingOption.FoldOpenChat -> listOf("fold", "unfold", "foldable", "split")
         SettingOption.ListSwipe -> listOf("swipe", "gesture", "sidebar", "split")
         SettingOption.SwipeSensitivity -> listOf("swipe", "sensitivity", "gesture", "drawer", "threshold")
+        SettingOption.ChatFastScroll -> listOf("scroll", "scrollbar", "fast scroll", "handle", "thumb", "drag", "top", "jump")
         SettingOption.UnreadSessions -> listOf("unread", "read", "dot", "group", "viewed")
         SettingOption.ProjectCards -> listOf("project", "filter", "cards", "chips", "folder")
         SettingOption.SessionShortcuts -> listOf("bulk", "selection", "toolbar", "overflow", "shortcuts", "pin", "rename", "delete")

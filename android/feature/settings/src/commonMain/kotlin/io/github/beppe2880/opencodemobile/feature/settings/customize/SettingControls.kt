@@ -62,6 +62,8 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_at
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_attached_image_size_thumbnails
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_back_shows_list
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_back_shows_list_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_chat_fast_scroll
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_chat_fast_scroll_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_close_model_picker
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_close_model_picker_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_confirm_stop
@@ -316,6 +318,7 @@ internal val SettingOption.titleRes: StringResource
         SettingOption.SessionShortcuts -> Res.string.settings_session_shortcuts
         SettingOption.SwipeChats -> Res.string.settings_swipe_chats
         SettingOption.SwipeSensitivity -> Res.string.settings_swipe_sensitivity
+        SettingOption.ChatFastScroll -> Res.string.settings_chat_fast_scroll
         SettingOption.SplitView -> Res.string.settings_split_view
         SettingOption.ListWidth -> Res.string.settings_list_width
         SettingOption.ListHandle -> Res.string.settings_list_handle
@@ -393,6 +396,7 @@ internal val SettingOption.descriptionRes: StringResource
         SettingOption.SessionShortcuts -> Res.string.settings_session_shortcuts_sub
         SettingOption.SwipeChats -> Res.string.settings_swipe_chats_sub
         SettingOption.SwipeSensitivity -> Res.string.settings_swipe_sensitivity_medium_sub
+        SettingOption.ChatFastScroll -> Res.string.settings_chat_fast_scroll_sub
         SettingOption.SplitView -> Res.string.settings_split_view_sub
         SettingOption.ListWidth -> Res.string.settings_list_width_sub
         SettingOption.ListHandle -> Res.string.settings_list_handle_sub
@@ -687,6 +691,7 @@ internal fun SettingOptionControl(option: SettingOption, state: SettingsState, o
             selected = settings.swipeSensitivity,
             onSelect = { onEvent(SettingsEvent.SwipeSensitivityChanged(it)) },
         )
+        SettingOption.ChatFastScroll -> switch(settings.chatFastScroll, SettingsEvent::ChatFastScrollChanged)()
         SettingOption.SplitView -> switch(settings.splitView, SettingsEvent::SplitViewChanged)()
         SettingOption.ListWidth -> androidx.compose.foundation.layout.Column(modifier) {
             val fraction = settings.listPaneFraction ?: DEFAULT_LIST_PANE_FRACTION
@@ -885,6 +890,7 @@ private val SettingOption.tag: String
         SettingOption.ShareMenu -> "share_menu"
         SettingOption.SwipeChats -> "swipe_chats"
         SettingOption.SwipeSensitivity -> "swipe_sensitivity"
+        SettingOption.ChatFastScroll -> "chat_fast_scroll"
         SettingOption.SplitView -> "split_view"
         SettingOption.ListHandle -> "list_handle"
         SettingOption.BackShowsList -> "back_shows_list"

@@ -1,0 +1,13 @@
+<resources>
+    <string name="chat_nav_previous">Prompt anterior</string>
+    <string name="chat_nav_next">Prompt siguiente</string>
+    <string name="chat_nav_index">Todos los prompts</string>
+    <string name="chat_nav_index_title">Prompts de este chat</string>
+    <string name="chat_nav_index_loading">Listando prompts anteriores…</string>
+    <string name="chat_nav_index_partial">No se pudieron listar algunos prompts anteriores. Aparecerán aquí cuando se cargue su parte del chat.</string>
+    <string name="chat_nav_index_empty">Aún no hay prompts</string>
+    <string name="chat_nav_index_attachments">Solo adjuntos</string>
+    <string name="chat_nav_index_row">Prompt %1$s, %2$s</string>
+    <string name="chat_nav_index_here">Estás aquí</string>
+    <string name="chat_nav_reached">Movido al prompt: %1$s</string>
+</resources>

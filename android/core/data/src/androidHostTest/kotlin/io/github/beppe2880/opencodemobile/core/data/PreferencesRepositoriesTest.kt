@@ -122,6 +122,7 @@ class PreferencesRepositoriesTest {
             outputPreviewLines = 24,
             liveOutputIntervalMs = 3_000,
             keepLiveStepsOpen = true,
+            chatFastScroll = true,
             chatTextScale = 1.15f,
             openCodeTheme = "tokyonight",
             terminalOpenKeyboard = false,
