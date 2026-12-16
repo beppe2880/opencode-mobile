@@ -18,7 +18,7 @@ internal val tipsCardsAttachments: List<FeatureCard> = listOf(
         body = Res.string.tips_o_attachments_body,
         demoDescription = Res.string.tips_o_attachments_demo,
         author = "beppe2880",
-        pullRequest = null,
+        pullRequest = 446,
         demo = { AttachmentQualityDemo(it) },
     ),
 )
