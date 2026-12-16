@@ -14,6 +14,7 @@ import io.github.beppe2880.opencodemobile.core.domain.NewChatModel
 import io.github.beppe2880.opencodemobile.core.domain.OUTPUT_LINE_CHOICES
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeThemeIds
 import io.github.beppe2880.opencodemobile.core.domain.SelectionApply
+import io.github.beppe2880.opencodemobile.core.domain.SessionListView
 import io.github.beppe2880.opencodemobile.core.domain.SessionShortcut
 import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
 import io.github.beppe2880.opencodemobile.core.domain.SettingsStyle
@@ -88,6 +89,7 @@ internal class PreferencesSettingsRepository(
         prefs.putBoolean(KEY_PROJECT_CARDS, next.projectCards)
         prefs.putBoolean(KEY_CONFIRM_STOP, next.confirmStopCommand)
         prefs.putString(KEY_UNREAD_SESSIONS, next.unreadSessions.name)
+        prefs.putString(KEY_SESSION_LIST_VIEW, next.sessionListView.name)
         prefs.putString(KEY_SESSION_SHORTCUTS, next.sessionShortcuts.joinToString(",") { it.name })
         prefs.putBoolean(KEY_RUNNING_CHIPS, next.runningChips)
         prefs.putBoolean(KEY_AGENT_OUTLINE, next.agentColorOutline)
@@ -189,6 +191,8 @@ internal class PreferencesSettingsRepository(
             confirmStopCommand = prefs.getBoolean(KEY_CONFIRM_STOP, defaults.confirmStopCommand),
             unreadSessions = UnreadSessions.entries.firstOrNull { it.name == prefs.getStringOrNull(KEY_UNREAD_SESSIONS) }
                 ?: defaults.unreadSessions,
+            sessionListView = SessionListView.entries.firstOrNull { it.name == prefs.getStringOrNull(KEY_SESSION_LIST_VIEW) }
+                ?: defaults.sessionListView,
             sessionShortcuts = prefs.getStringOrNull(KEY_SESSION_SHORTCUTS)?.split(',')
                 ?.mapNotNull { name -> SessionShortcut.entries.firstOrNull { it.name == name } }
                 ?.distinct() ?: defaults.sessionShortcuts,
@@ -303,6 +307,7 @@ internal class PreferencesSettingsRepository(
         const val KEY_PROJECT_CARDS = "project_cards"
         const val KEY_CONFIRM_STOP = "confirm_stop_command"
         const val KEY_UNREAD_SESSIONS = "unread_sessions"
+        const val KEY_SESSION_LIST_VIEW = "session_list_view"
         const val KEY_SESSION_SHORTCUTS = "session_shortcuts"
         const val KEY_RUNNING_CHIPS = "running_chips"
         const val KEY_AGENT_OUTLINE = "agent_color_outline"

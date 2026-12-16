@@ -1,0 +1,17 @@
+<resources>
+    <string name="tips_o_review_queue_title">Da controllare e revisione rapida</string>
+    <string name="tips_o_review_queue_body">L’elenco delle sessioni si apre su Da controllare: prima le sessioni in attesa di un permesso o di una risposta, anche se le hai già lette, poi quelle con risposte non lette. Tutte mostra di nuovo ogni sessione e l’app ricorda la tua scelta; una ricerca guarda sempre in tutte le sessioni. Rivedi le scorre una scheda alla volta, con l’ultimo scambio e la richiesta in vista: scorri o tocca per segnare una sessione come letta o lasciarla per dopo, annullare l’ultimo passo o aprire la chat. Permessi e domande si gestiscono solo nella chat, quindi uno scorrimento non approva né ignora mai nulla.</string>
+    <string name="tips_o_review_queue_demo">L’elenco delle sessioni mostra tre sessioni da controllare e un pulsante Rivedi. Nella revisione, una risposta non letta viene scorsa via come letta, una richiesta di permesso viene lasciata per dopo e la revisione termina con un riepilogo.</string>
+    <string name="tips_o_review_queue_attention">Da controllare · %1$d</string>
+    <string name="tips_o_review_queue_all">Tutte</string>
+    <string name="tips_o_review_queue_review">Rivedi</string>
+    <string name="tips_o_review_queue_waiting">In attesa di te · %1$d</string>
+    <string name="tips_o_review_queue_permission">Richiede permesso</string>
+    <string name="tips_o_review_queue_unread">Risposta non letta</string>
+    <string name="tips_o_review_queue_mark_read">Segna come letta</string>
+    <string name="tips_o_review_queue_later">Dopo</string>
+    <string name="tips_o_review_queue_answer">Apri per rispondere</string>
+    <string name="tips_o_review_queue_done">Revisione completata</string>
+    <string name="tips_o_review_queue_reply">Il test RSS non dipende più dall’orologio: passa 200 volte di fila.</string>
+    <string name="tips_o_review_queue_asks">Chiede di usare %1$s</string>
+</resources>

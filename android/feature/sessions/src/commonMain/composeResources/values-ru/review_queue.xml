@@ -1,0 +1,75 @@
+<resources>
+    <string name="review_queue_view_attention">Требуют внимания</string>
+    <string name="review_queue_view_attention_count">Требуют внимания · %1$d</string>
+    <string name="review_queue_view_all">Все</string>
+    <string name="review_queue_view_label">Показываемые сессии</string>
+    <string name="review_queue_group_waiting">Ждут вас · %1$d</string>
+    <string name="review_queue_start">Просмотреть</string>
+    <plurals name="review_queue_start_description">
+        <item quantity="one">Просмотреть %1$d сессию по одной карточке</item>
+        <item quantity="few">Просмотреть %1$d сессии по одной карточке</item>
+        <item quantity="many">Просмотреть %1$d сессий по одной карточке</item>
+        <item quantity="other">Просмотреть %1$d сессии по одной карточке</item>
+    </plurals>
+    <string name="review_queue_empty_title">Всё просмотрено</string>
+    <string name="review_queue_empty_message">Ни одна сессия не ждёт вас и не содержит непрочитанных ответов.</string>
+    <string name="review_queue_empty_project_message">В этом проекте ничто не ждёт вас и нет непрочитанного.</string>
+    <string name="review_queue_show_all">Показать все сессии</string>
+    <string name="review_queue_title">Просмотр</string>
+    <plurals name="review_queue_remaining">
+        <item quantity="one">Осталась %1$d</item>
+        <item quantity="few">Осталось %1$d</item>
+        <item quantity="many">Осталось %1$d</item>
+        <item quantity="other">Осталось %1$d</item>
+    </plurals>
+    <string name="review_queue_progress">Просмотрено %1$d из %2$d</string>
+    <string name="review_queue_close">Закрыть просмотр</string>
+    <string name="review_queue_undo">Отменить</string>
+    <string name="review_queue_reason_unread">Непрочитанный ответ</string>
+    <string name="review_queue_prompt_label">Ваш запрос</string>
+    <string name="review_queue_reply_label">Ответ</string>
+    <string name="review_queue_no_preview">Откройте чат, чтобы прочитать последние сообщения.</string>
+    <string name="review_queue_permission_label">Запрашивает %1$s</string>
+    <string name="review_queue_permission_hint">Разрешите или отклоните в чате.</string>
+    <string name="review_queue_question_hint">Ответьте в чате.</string>
+    <plurals name="review_queue_more_requests">
+        <item quantity="one">Ещё %1$d запрос ожидает</item>
+        <item quantity="few">Ещё %1$d запроса ожидают</item>
+        <item quantity="many">Ещё %1$d запросов ожидают</item>
+        <item quantity="other">Ещё %1$d запроса ожидают</item>
+    </plurals>
+    <string name="review_queue_mark_read">Прочитано</string>
+    <string name="review_queue_later">Позже</string>
+    <string name="review_queue_open">Открыть чат</string>
+    <string name="review_queue_answer">Открыть, чтобы ответить</string>
+    <string name="review_queue_swipe_hint">Смахните, чтобы отметить прочитанным или отложить</string>
+    <string name="review_queue_swipe_hint_waiting">Смахните, чтобы отложить</string>
+    <string name="review_queue_done_title">Просмотр завершён</string>
+    <string name="review_queue_done_message">Каждая просмотренная сессия обработана или отложена.</string>
+    <plurals name="review_queue_done_read">
+        <item quantity="one">%1$d отмечена прочитанной</item>
+        <item quantity="few">%1$d отмечены прочитанными</item>
+        <item quantity="many">%1$d отмечено прочитанными</item>
+        <item quantity="other">%1$d отмечено прочитанными</item>
+    </plurals>
+    <plurals name="review_queue_done_later">
+        <item quantity="one">%1$d отложена</item>
+        <item quantity="few">%1$d отложены</item>
+        <item quantity="many">%1$d отложено</item>
+        <item quantity="other">%1$d отложено</item>
+    </plurals>
+    <plurals name="review_queue_done_opened">
+        <item quantity="one">%1$d открыта</item>
+        <item quantity="few">%1$d открыты</item>
+        <item quantity="many">%1$d открыто</item>
+        <item quantity="other">%1$d открыто</item>
+    </plurals>
+    <string name="review_queue_back">Назад к сессиям</string>
+    <plurals name="review_queue_again">
+        <item quantity="one">Просмотреть %1$d отложенную сессию</item>
+        <item quantity="few">Просмотреть %1$d отложенные сессии</item>
+        <item quantity="many">Просмотреть %1$d отложенных сессий</item>
+        <item quantity="other">Просмотреть %1$d отложенной сессии</item>
+    </plurals>
+    <string name="review_queue_mark_read_failed">Не удалось отметить сессию прочитанной; она остаётся непрочитанной.</string>
+</resources>

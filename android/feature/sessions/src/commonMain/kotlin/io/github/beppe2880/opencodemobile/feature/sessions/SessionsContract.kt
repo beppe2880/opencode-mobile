@@ -10,6 +10,7 @@ import io.github.beppe2880.opencodemobile.core.domain.ProjectListOptions
 import io.github.beppe2880.opencodemobile.core.domain.RunningWork
 import io.github.beppe2880.opencodemobile.core.domain.ServerRoute
 import io.github.beppe2880.opencodemobile.core.domain.Session
+import io.github.beppe2880.opencodemobile.core.domain.SessionListView
 import io.github.beppe2880.opencodemobile.core.domain.SessionOutcome
 import io.github.beppe2880.opencodemobile.core.domain.SessionShortcut
 import io.github.beppe2880.opencodemobile.core.domain.SharedContent
@@ -18,9 +19,10 @@ import io.github.beppe2880.opencodemobile.core.ui.text.UiText
 
 /**
  * Groups of the list, in the order shown. [Pinned] holds the pinned sessions of any day, [Unread] the
- * unread sessions that are not pinned, both above the days.
+ * unread sessions that are not pinned, both above the days. [Waiting] holds the sessions waiting for
+ * a permission or an answer, only in the Needs attention view (which has no other groups but [Unread]).
  */
-enum class DayBucket { Pinned, Unread, Today, Yesterday, ThisWeek, Older }
+enum class DayBucket { Waiting, Pinned, Unread, Today, Yesterday, ThisWeek, Older }
 
 @Immutable
 data class SessionGroup(val bucket: DayBucket, val sessions: List<Session>)
@@ -116,6 +118,10 @@ data class SessionsState(
     val sessionDirectories: Map<String, String> = emptyMap(),
     /** The filters chosen in the filter sheet. */
     val filters: SessionFilters = SessionFilters(),
+    /** Needs attention or every session; a search always looks through every session. */
+    val listView: SessionListView = SessionListView.NeedsAttention,
+    /** The quick review of the sessions that need the user; null when it is closed. */
+    val review: ReviewState? = null,
     /** False on servers before OpenCode 2.1.0: archive and the archived filter are hidden. */
     val archiveSupported: Boolean = true,
     val filterSheetOpen: Boolean = false,
@@ -167,6 +173,16 @@ data class SessionsState(
     val deleting: Session? = null,
 ) {
     val isEmpty: Boolean get() = groups.isEmpty()
+
+    /** The list shows only what needs the user: the Needs attention view, outside a search. */
+    val showsAttention: Boolean get() = listView == SessionListView.NeedsAttention && query.isBlank()
+
+    /** Whether [session] waits for a permission or an answer, or has an unread turn. */
+    fun needsAttention(session: Session): Boolean =
+        attentionReason(session, waiting, unreadSessions, manualUnread) != null
+
+    /** The listed sessions (project, filters and search applied) that need the user. */
+    val attentionCount: Int get() = groups.sumOf { group -> group.sessions.count(::needsAttention) }
     val canSwitchServers: Boolean get() = savedServers.size > 1 && serverId != null
 
     fun adjacentServer(direction: ServerSwitchDirection): SavedServer? =
@@ -262,6 +278,28 @@ sealed interface SessionsEvent {
     /** Changes and saves for this server how the New session sheet lists projects. */
     data class SetProjectListOptions(val options: ProjectListOptions) : SessionsEvent
     data class Open(val sessionId: String) : SessionsEvent
+
+    /** Shows the sessions that need the user, or every session; the choice is kept. */
+    data class SetListView(val view: SessionListView) : SessionsEvent
+
+    /** Starts the quick review of the sessions that need the user, one card at a time. */
+    data object StartReview : SessionsEvent
+
+    /** Marks the card's session read (on the server, like opening it) and shows the next card. */
+    data class ReviewMarkRead(val sessionId: String) : SessionsEvent
+
+    /** Leaves the card's session as it is, still needing the user, and shows the next card. */
+    data class ReviewLater(val sessionId: String) : SessionsEvent
+
+    /** Opens the card's chat, where requests are answered; the review goes on after it. */
+    data class ReviewOpen(val sessionId: String) : SessionsEvent
+
+    /** Takes the last review action back; a session marked read is marked unread again on this device. */
+    data object ReviewUndo : SessionsEvent
+
+    /** Reviews again the cards left for later. */
+    data object ReviewAgain : SessionsEvent
+    data object CloseReview : SessionsEvent
     data object OpenSettings : SessionsEvent
 
     /** Pins the session to the top of the list or unpins it. */

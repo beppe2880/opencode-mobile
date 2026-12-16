@@ -19,6 +19,7 @@ import io.github.beppe2880.opencodemobile.core.domain.OpenCodeThemeIds
 import io.github.beppe2880.opencodemobile.core.domain.ProjectListOptions
 import io.github.beppe2880.opencodemobile.core.domain.ProjectSort
 import io.github.beppe2880.opencodemobile.core.domain.SelectionApply
+import io.github.beppe2880.opencodemobile.core.domain.SessionListView
 import io.github.beppe2880.opencodemobile.core.domain.SessionShortcut
 import io.github.beppe2880.opencodemobile.core.domain.SettingsStyle
 import io.github.beppe2880.opencodemobile.core.domain.ShareOpens
@@ -113,6 +114,7 @@ class PreferencesRepositoriesTest {
             projectCards = false,
             confirmStopCommand = false,
             unreadSessions = UnreadSessions.Off,
+            sessionListView = SessionListView.All,
             runningChips = false,
             hideKeyboardAfterSend = true,
             openKeyboardAfterUndo = false,
