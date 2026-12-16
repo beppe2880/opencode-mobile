@@ -33,7 +33,7 @@ internal val tipsCardsM: List<FeatureCard> = listOf(
         body = Res.string.tips_o_image_editor_body,
         demoDescription = Res.string.tips_o_image_editor_demo,
         author = "beppe2880",
-        pullRequest = null,
+        pullRequest = 448,
         demo = { ImageEditorDemo(it) },
     ),
     FeatureCard(
