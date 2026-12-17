@@ -100,6 +100,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -3895,6 +3896,78 @@ class ChatViewModelTest {
         assertEquals(b.uri, vm.state.value.attachmentPreview)
         vm.onEvent(ChatEvent.CloseAttachmentPreview)
         assertNull(vm.state.value.attachmentPreview)
+    }
+
+    @Test
+    fun `an edited picked image replaces the original in its quality and adds its marker notes to the caption`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        val first = picked(optimized = 10)
+        val second = picked(optimized = 20)
+        vm.onEvent(ChatEvent.ReadAttachments(listOf<PickedFile?>(PickedFile.Image(first), PickedFile.Image(second)).toPickResult()))
+        val optimized = first.attachment(ImageQuality.Optimized).uri
+        vm.onEvent(ChatEvent.AttachmentQuality(optimized, ImageQuality.Compressed))
+        val compressed = first.attachment(ImageQuality.Compressed).uri
+        vm.onEvent(ChatEvent.CaptionAttachment(compressed, "Please fix"))
+
+        vm.onEvent(ChatEvent.EditAttachment(compressed))
+        // The editor starts from the original quality, not the compressed one.
+        val request = vm.state.value.imageEditor!!
+        assertEquals(compressed, request.attachment.uri)
+        assertEquals(1, request.firstMarker)
+        assertSame(first.variant(ImageQuality.Original), request.source)
+
+        val edited = picked(original = 31, optimized = 21, compressed = 11)
+        vm.onEvent(ChatEvent.SaveEditedImage(compressed, edited, markers = 2, notes = "1. One\n2. Two"))
+
+        assertNull(vm.state.value.imageEditor)
+        val replaced = edited.attachment(ImageQuality.Compressed, "Please fix\n1. One\n2. Two")
+        assertEquals(listOf(replaced, second.attachment(ImageQuality.Optimized)), vm.state.value.pickedImages)
+        assertEquals(ComposerImage(edited, ImageQuality.Compressed, markers = 2), vm.state.value.composerImages[replaced.uri])
+        assertFalse(compressed in vm.state.value.composerImages)
+
+        // Editing the copy again numbers new markers after those already drawn into it.
+        vm.onEvent(ChatEvent.EditAttachment(replaced.uri))
+        assertEquals(3, vm.state.value.imageEditor?.firstMarker)
+    }
+
+    @Test
+    fun `an image of the composer is edited from its preview and stays open there`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        val photo = PromptAttachment("data:image/png;base64,AAAA", "a.png", "image/png")
+        vm.onEvent(ChatEvent.AddAttachments(listOf(photo)))
+        vm.onEvent(ChatEvent.DraftChanged("Look"))
+        vm.onEvent(ChatEvent.PreviewAttachment(photo.uri))
+
+        vm.onEvent(ChatEvent.EditAttachment(photo.uri))
+        assertEquals(ImageEditorRequest(photo), vm.state.value.imageEditor)
+        val edited = picked()
+        vm.onEvent(ChatEvent.SaveEditedImage(photo.uri, edited, markers = 1, notes = "1. One"))
+
+        // Without other qualities before, the copy is optimized; the draft stays as typed.
+        val replaced = edited.attachment(ImageQuality.Optimized, "1. One")
+        assertEquals(listOf(replaced), vm.state.value.uploads)
+        assertEquals(replaced.uri, vm.state.value.attachmentPreview)
+        assertEquals("Look", vm.state.value.draft)
+    }
+
+    @Test
+    fun `closing the image editor keeps the original attachment and draft`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        val photo = PromptAttachment("data:image/png;base64,AAAA", "a.png", "image/png")
+        val note = PromptAttachment("data:text/plain;base64,QQ==", "note.txt", "text/plain")
+        vm.onEvent(ChatEvent.AddAttachments(listOf(photo, note)))
+
+        vm.onEvent(ChatEvent.EditAttachment(note.uri))
+        assertEquals(null, vm.state.value.imageEditor)
+        vm.onEvent(ChatEvent.EditAttachment(photo.uri))
+        vm.onEvent(ChatEvent.CloseImageEditor)
+
+        assertEquals(null, vm.state.value.imageEditor)
+        assertEquals(listOf(photo, note), vm.state.value.attachments)
+        assertEquals("", vm.state.value.draft)
     }
 
     @Test

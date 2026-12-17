@@ -27,6 +27,7 @@ import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.ArrowForward
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -78,6 +79,7 @@ import io.github.beppe2880.opencodemobile.feature.chat.resources.attach_quality_
 import io.github.beppe2880.opencodemobile.feature.chat.resources.attach_quality_original
 import io.github.beppe2880.opencodemobile.feature.chat.resources.attach_quality_too_large
 import io.github.beppe2880.opencodemobile.feature.chat.resources.attach_remove
+import io.github.beppe2880.opencodemobile.feature.chat.resources.image_editor_title
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -171,6 +173,9 @@ internal fun AttachmentPreviewDialog(
                         val by = attachments.indexOf(images[to]) - attachments.indexOf(image)
                         onEvent(ChatEvent.MoveAttachment(image.uri, by))
                         scope.launch { pager.animateScrollToPage(to) }
+                    }
+                    PreviewAction(Icons.Outlined.Edit, stringResource(Res.string.image_editor_title), "chat_attachment_edit") {
+                        onEvent(ChatEvent.EditAttachment(image.uri))
                     }
                     if (images.size > 1) {
                         val earlier = stringResource(Res.string.attach_move_earlier)

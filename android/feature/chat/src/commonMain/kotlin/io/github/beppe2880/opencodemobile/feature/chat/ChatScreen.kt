@@ -100,6 +100,7 @@ import io.github.beppe2880.opencodemobile.core.ui.text.formatInteger
 import io.github.beppe2880.opencodemobile.core.ui.text.runningSummary
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
+import io.github.beppe2880.opencodemobile.feature.chat.imageeditor.ImageEditorDialog
 import io.github.beppe2880.opencodemobile.feature.chat.resources.Res
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_changes_files
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_changes_open
@@ -313,6 +314,13 @@ internal fun ChatScreen(
                 onDismiss = { onEvent(ChatEvent.ClosePreview) },
             )
         }
+    }
+    state.imageEditor?.let { request ->
+        ImageEditorDialog(
+            request = request,
+            onCancel = { onEvent(ChatEvent.CloseImageEditor) },
+            onSave = { edited, markers, notes -> onEvent(ChatEvent.SaveEditedImage(request.attachment.uri, edited, markers, notes)) },
+        )
     }
     state.changes?.let { ChangesSheet(state, it, onEvent) }
     state.mcps?.let { McpSheet(state.directory, it, onEvent) }

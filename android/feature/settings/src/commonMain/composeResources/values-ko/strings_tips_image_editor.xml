@@ -1,0 +1,9 @@
+<resources>
+    <string name="tips_o_image_editor_title">보내기 전에 이미지에 주석 달기</string>
+    <string name="tips_o_image_editor_body">이미지를 고른 직후나 메시지 상자에서 이미지를 탭해 전체 화면으로 연 다음, 이미지 편집을 탭하면 그리기, 화살표·상자·원·텍스트 추가, 개인 정보 가리기, 자르기, 회전을 할 수 있습니다. 두 손가락으로 세부 사항을 확대하고, 실행 취소와 다시 실행은 언제든 바로 쓸 수 있습니다. 번호 마커를 놓으면 그에 맞는 변경 사항 목록이 이미지 캡션에 추가되어 바로 편집할 수 있습니다. 모든 작업은 기기에서 이루어집니다. 취소하면 이미지가 그대로 유지되고, 저장하면 선택한 화질로 편집한 사본으로 바뀝니다.</string>
+    <string name="tips_o_image_editor_demo">스크린샷이 전체 화면으로 열리고 이미지 편집을 누르면 편집기가 열려 화살표 하나와 번호 마커 두 개를 추가합니다. 저장하면 편집한 이미지가 다시 전체 화면으로 표시되고, 캡션에 번호가 매겨진 변경 사항 목록이 들어갑니다.</string>
+    <string name="tips_o_image_editor_edit">이미지 편집</string>
+    <string name="tips_o_image_editor_save">저장</string>
+    <string name="tips_o_image_editor_marker_1">이 버튼을 더 크게</string>
+    <string name="tips_o_image_editor_marker_2">제목 수정</string>
+</resources>

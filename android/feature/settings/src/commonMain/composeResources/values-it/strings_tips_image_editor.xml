@@ -1,0 +1,9 @@
+<resources>
+    <string name="tips_o_image_editor_title">Annota le immagini prima di inviarle</string>
+    <string name="tips_o_image_editor_body">Apri un’immagine a schermo intero, subito dopo averla scelta o toccandola nella casella del messaggio, e tocca Modifica immagine per disegnare, aggiungere frecce, riquadri, cerchi e testo, nascondere dati privati, ritagliare e ruotare. Con due dita ingrandisci i dettagli, e annulla e ripeti sono sempre a portata di mano. Gli indicatori numerati aggiungono alla didascalia dell’immagine un elenco corrispondente di modifiche, pronto da completare. Tutto avviene sul dispositivo: Annulla lascia l’immagine com’era, Salva la sostituisce con la copia modificata, nella qualità che hai scelto.</string>
+    <string name="tips_o_image_editor_demo">Uno screenshot si apre a schermo intero e Modifica immagine apre l’editor, dove si aggiungono una freccia e due indicatori numerati; dopo il salvataggio, l’immagine modificata torna a schermo intero con l’elenco numerato delle modifiche nella didascalia.</string>
+    <string name="tips_o_image_editor_edit">Modifica immagine</string>
+    <string name="tips_o_image_editor_save">Salva</string>
+    <string name="tips_o_image_editor_marker_1">Ingrandisci questo pulsante</string>
+    <string name="tips_o_image_editor_marker_2">Correggi il titolo</string>
+</resources>

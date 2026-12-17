@@ -61,7 +61,12 @@ fun List<PickedFile?>.toPickResult(): AttachmentReadResult {
  * A picked image, being picked or in the composer, with every encoding kept so its quality can
  * still change; its attachment carries the encoding of [quality].
  */
-data class ComposerImage(val image: PickedImage, val quality: ImageQuality = ImageQuality.Optimized) {
+data class ComposerImage(
+    val image: PickedImage,
+    val quality: ImageQuality = ImageQuality.Optimized,
+    /** Numbered markers already drawn into it by the editor. */
+    val markers: Int = 0,
+) {
     fun available(quality: ImageQuality): Boolean = quality in image.variants
 }
 
