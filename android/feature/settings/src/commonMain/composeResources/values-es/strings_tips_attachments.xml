@@ -1,7 +1,7 @@
 <resources>
     <string name="tips_o_attachments_title">Fotos y calidad de imagen</string>
-    <string name="tips_o_attachments_body">Toca + para hacer una foto, elegir fotos o archivos, pegar una imagen o reutilizar una ya enviada en este chat. Antes de adjuntar, compara el tamaño real de Original, Optimizada y Comprimida, añade una descripción y fija el orden. Mantén pulsada una imagen en el cuadro de mensaje para cambiar su descripción u orden. Si el modelo no puede leer imágenes, el cuadro de mensaje lo indica y ofrece cambiarlo.</string>
-    <string name="tips_o_attachments_demo">Al tocar + y Cámara se abre una vista previa de la foto, donde se elige Original en lugar de Optimizada antes de que la imagen pase al cuadro de mensaje.</string>
+    <string name="tips_o_attachments_body">Toca + para hacer una foto, elegir fotos o archivos, pegar una imagen o reutilizar una ya enviada en este chat. Las imágenes se abren a pantalla completa antes de adjuntarlas: desliza entre ellas, compara el tamaño real de Original, Optimizada y Comprimida, añade una descripción, cambia el orden o quita una. Toca una imagen en el cuadro de mensaje para cambiarla de nuevo. Si el modelo no puede leer imágenes, un aviso lo indica y ofrece cambiarlo.</string>
+    <string name="tips_o_attachments_demo">Al tocar + y Cámara, la foto se abre a pantalla completa, donde se elige Original en lugar de Optimizada y se añade una descripción antes de que la imagen pase al cuadro de mensaje.</string>
     <string name="tips_o_camera">Cámara</string>
     <string name="tips_o_photo">Foto</string>
     <string name="tips_o_file">Archivo</string>

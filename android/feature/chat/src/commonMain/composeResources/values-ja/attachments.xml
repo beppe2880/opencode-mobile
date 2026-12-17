@@ -3,33 +3,23 @@
     <string name="attach_recent">このチャットの最近の項目</string>
     <string name="attach_recent_image">%1$s をもう一度添付</string>
     <string name="attach_camera_denied">カメラへのアクセスがオフになっています。写真を撮るには、システム設定で許可してください。</string>
-    <plurals name="attach_prep_title">
-        <item quantity="other">%1$d 枚の画像を準備</item>
-    </plurals>
-    <plurals name="attach_prep_add">
-        <item quantity="other">%1$d 枚の画像を添付</item>
-    </plurals>
     <string name="attach_quality">画質</string>
     <string name="attach_quality_original">オリジナル</string>
     <string name="attach_quality_optimized">最適化</string>
     <string name="attach_quality_compressed">圧縮</string>
-    <string name="attach_quality_original_hint">フル解像度で、小さな文字に最適です。アップロードは最も大きくなります。</string>
-    <string name="attach_quality_optimized_hint">長辺は最大 %1$d px。文字は読みやすいまま、アップロードは軽くなります。</string>
-    <string name="attach_quality_compressed_hint">最大 %1$d px で、より強く圧縮します。アップロードは最も小さくなりますが、小さな文字がぼやけることがあります。</string>
     <string name="attach_quality_too_large">大きすぎます</string>
     <string name="attach_image_details">%1$s · %2$d × %3$d px</string>
     <string name="attach_caption">キャプション</string>
     <string name="attach_caption_placeholder">モデルにここで注目してほしい点は？</string>
-    <string name="attach_caption_add">キャプションを追加</string>
-    <string name="attach_caption_edit">キャプションを編集</string>
-    <string name="attach_caption_save">保存</string>
     <string name="attach_captioned">キャプション: %1$s</string>
     <string name="attach_move_earlier">前に移動</string>
     <string name="attach_move_later">後ろに移動</string>
     <string name="attach_remove">削除</string>
-    <string name="attach_cancel">キャンセル</string>
-    <string name="attach_options">%1$s のオプション</string>
     <string name="attach_position">画像 %1$d / %2$d</string>
     <string name="attach_model_no_images">%1$s は画像に対応していません。</string>
     <string name="attach_model_change">モデルを変更</string>
+    <plurals name="attach_prep_add">
+        <item quantity="other">%1$d 枚の画像を添付</item>
+    </plurals>
+    <string name="attach_cancel">キャンセル</string>
 </resources>

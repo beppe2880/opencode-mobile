@@ -19,12 +19,11 @@ import androidx.compose.material.icons.automirrored.outlined.ArrowForward
 import androidx.compose.material.icons.automirrored.outlined.ShortText
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.AttachFile
-import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.ContentPaste
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Landscape
 import androidx.compose.material.icons.outlined.PhotoCamera
-import androidx.compose.material.icons.outlined.RadioButtonUnchecked
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -62,7 +61,7 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 private const val MENU = 1
-private const val PREPARE = 2
+private const val PREVIEW = 2
 private const val ORIGINAL = 3
 private const val ATTACHED = 4
 
@@ -74,8 +73,9 @@ private val QUALITIES = listOf(
 )
 
 /**
- * + opens the attachment menu, Camera takes a photo and the preparation sheet shows it with the
- * real size of each quality; Original is chosen, then the photo joins the message box with its caption.
+ * + opens the attachment menu and Camera opens the photo full screen with the real size of each
+ * quality: Original is chosen instead of Optimized, a caption added, and the photo joins the
+ * message box with its caption mark.
  */
 @Composable
 internal fun AttachmentQualityDemo(active: Boolean) {
@@ -97,7 +97,7 @@ internal fun AttachmentQualityDemo(active: Boolean) {
         delay(700)
         finger.moveTo(targets.center("camera"))
         finger.tap()
-        step = PREPARE
+        step = PREVIEW
         delay(1100)
         finger.moveTo(targets.center("original"))
         finger.tap()
@@ -116,12 +116,13 @@ internal fun AttachmentQualityDemo(active: Boolean) {
             .background(c.layer02)
             .padding(OcSpacing.sm),
     ) {
-        Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(OcSpacing.sm, Alignment.Bottom)) {
-            when (step) {
-                MENU -> AttachMenu(targets)
-                PREPARE, ORIGINAL -> PrepareSheet(selected = if (step == ORIGINAL) 0 else 1, targets)
+        if (step == PREVIEW || step == ORIGINAL) {
+            PhotoPreview(selected = if (step == ORIGINAL) 0 else 1, targets)
+        } else {
+            Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(OcSpacing.sm, Alignment.Bottom)) {
+                if (step == MENU) AttachMenu(targets)
+                DemoMessageBox(attached = step == ATTACHED, targets)
             }
-            DemoMessageBox(attached = step == ATTACHED, targets)
         }
         finger.Draw()
     }
@@ -156,63 +157,84 @@ private fun Tile(icon: ImageVector, label: StringResource, modifier: Modifier = 
     }
 }
 
+/** The photo full screen: its size, the three qualities, the caption and attaching it, on dark. */
 @Composable
-private fun PrepareSheet(selected: Int, targets: DemoTargets) {
-    val c = OcTheme.colors
-    val (_, size, pixels) = QUALITIES[selected]
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(OcRadius.lg))
-            .background(c.bgBase)
-            .padding(OcSpacing.sm),
-        verticalArrangement = Arrangement.spacedBy(OcSpacing.xs),
-    ) {
-        Box(Modifier.fillMaxWidth().height(56.dp).clip(RoundedCornerShape(OcRadius.md)).background(c.layer02)) {
-            Icon(Icons.Outlined.Landscape, contentDescription = null, tint = c.iconMuted, modifier = Modifier.align(Alignment.Center).size(28.dp))
-            Text(
-                "${formatFileSize(size)} · $pixels px",
-                style = MaterialTheme.typography.labelSmall,
-                color = c.textInverse,
-                modifier = Modifier
-                    .align(Alignment.BottomStart)
-                    .padding(4.dp)
-                    .clip(RoundedCornerShape(OcRadius.sm))
-                    .background(c.bgInverse.copy(alpha = 0.8f))
-                    .padding(horizontal = 6.dp),
-            )
-        }
-        QUALITIES.forEachIndexed { index, (label, bytes, _) ->
-            val chosen = index == selected
-            Row(
+private fun PhotoPreview(selected: Int, targets: DemoTargets) {
+    OcTheme(darkTheme = true) {
+        val c = OcTheme.colors
+        val (_, size, pixels) = QUALITIES[selected]
+        Column(
+            Modifier
+                .fillMaxSize()
+                .clip(RoundedCornerShape(OcRadius.lg))
+                .background(c.bgDeep),
+        ) {
+            Box(Modifier.fillMaxWidth().weight(1f)) {
+                Icon(Icons.Outlined.Landscape, contentDescription = null, tint = c.iconMuted, modifier = Modifier.align(Alignment.Center).size(36.dp))
+                Icon(
+                    Icons.Outlined.Close,
+                    contentDescription = null,
+                    tint = c.textBase,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(4.dp)
+                        .clip(CircleShape)
+                        .background(c.scrim)
+                        .padding(4.dp)
+                        .size(14.dp),
+                )
+            }
+            Column(
                 Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(OcRadius.sm))
-                    .border(1.dp, if (chosen) c.borderFocus else c.borderBase, RoundedCornerShape(OcRadius.sm))
-                    .then(if (index == 0) targets.target("original") else Modifier)
-                    .padding(horizontal = OcSpacing.sm, vertical = 3.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs),
+                    .clip(RoundedCornerShape(topStart = OcRadius.lg, topEnd = OcRadius.lg))
+                    .background(c.bgBase)
+                    .padding(OcSpacing.sm),
+                verticalArrangement = Arrangement.spacedBy(OcSpacing.xs),
             ) {
-                Icon(
-                    if (chosen) Icons.Outlined.CheckCircle else Icons.Outlined.RadioButtonUnchecked,
-                    contentDescription = null,
-                    tint = if (chosen) c.textAccent else c.iconMuted,
-                    modifier = Modifier.size(14.dp),
+                Text("${formatFileSize(size)} · $pixels px", style = MaterialTheme.typography.labelSmall, color = c.textMuted)
+                Row(horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs)) {
+                    QUALITIES.forEachIndexed { index, (label, bytes, _) ->
+                        val chosen = index == selected
+                        Column(
+                            Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(OcRadius.sm))
+                                .background(if (chosen) c.layer02 else c.bgBase)
+                                .border(if (chosen) 2.dp else 1.dp, if (chosen) c.borderFocus else c.borderBase, RoundedCornerShape(OcRadius.sm))
+                                .then(if (index == 0) targets.target("original") else Modifier)
+                                .padding(vertical = 3.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            val small = MaterialTheme.typography.labelSmall
+                            Text(stringResource(label), style = small, color = c.textBase, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(formatFileSize(bytes), style = MaterialTheme.typography.labelSmall, color = c.textMuted, maxLines = 1)
+                        }
+                    }
+                }
+                Text(
+                    if (selected == 0) stringResource(Res.string.tips_o_caption) else "",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = c.textBase,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .border(1.dp, c.borderBase, RoundedCornerShape(OcRadius.sm))
+                        .padding(horizontal = OcSpacing.sm, vertical = 3.dp),
                 )
-                Text(stringResource(label), style = MaterialTheme.typography.labelSmall, color = c.textBase, modifier = Modifier.weight(1f))
-                Text(formatFileSize(bytes), style = MaterialTheme.typography.labelSmall, color = c.textMuted)
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .then(targets.target("attach"))
+                        .clip(RoundedCornerShape(OcRadius.sm))
+                        .background(c.bgAccent)
+                        .padding(vertical = 3.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(stringResource(Res.string.tips_o_attach), style = MaterialTheme.typography.labelSmall, color = c.onAccent)
+                }
             }
-        }
-        Box(
-            Modifier
-                .align(Alignment.End)
-                .then(targets.target("attach"))
-                .clip(RoundedCornerShape(OcRadius.sm))
-                .background(c.bgAccent)
-                .padding(horizontal = OcSpacing.sm, vertical = 3.dp),
-        ) {
-            Text(stringResource(Res.string.tips_o_attach), style = MaterialTheme.typography.labelSmall, color = c.onAccent)
         }
     }
 }

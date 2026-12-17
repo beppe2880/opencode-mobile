@@ -111,8 +111,15 @@ data class ChatState(
     val attachments: List<PromptAttachment> = emptyList(),
     /** The attachment menu; null while closed. */
     val attachMenu: AttachMenu? = null,
-    /** Picked images waiting for their quality before joining [attachments]; null when none. */
-    val imagePrep: ImagePrep? = null,
+    /**
+     * Images just picked, captured or chosen again, shown full screen to adjust before they join
+     * [attachments]; that screen is open while this is not empty.
+     */
+    val pickedImages: List<PromptAttachment> = emptyList(),
+    /** Every encoding of the picked images in [pickedImages] and [attachments], by the URI of the one attached. */
+    val composerImages: Map<String, ComposerImage> = emptyMap(),
+    /** The attachment opened large with its quality, caption and order; null while closed. */
+    val attachmentPreview: String? = null,
     /** `@` file or `/` command completions for the end of the draft. */
     val suggestions: List<Suggestion> = emptyList(),
     val commands: List<Command> = emptyList(),
@@ -221,9 +228,9 @@ data class ChatState(
     }
     val modelLabel: ModelLabel? get() = model?.let(models::labelFor)
 
-    /** Images are attached or being prepared, and the selected model is known not to read them. */
+    /** Images are attached or being picked, and the selected model is known not to read them. */
     val imagesUnsupported: Boolean get() {
-        val images = imagePrep != null || uploads.any { it.mime?.startsWith("image/") == true }
+        val images = pickedImages.isNotEmpty() || uploads.any { it.mime?.startsWith("image/") == true }
         return images && model?.let { ref -> models.firstOrNull { it.ref.key == ref.key } }?.supportsImages == false
     }
 
@@ -452,7 +459,7 @@ fun List<ModelInfo>.labelFor(ref: ModelRef): ModelLabel =
 sealed interface AttachmentReadResult {
     /**
      * The files that could be read; [skipped] ones could not be read and were left out. [images]
-     * wait for their quality before joining the composer.
+     * open full screen, optimized, before they join the composer.
      */
     data class Success(
         val attachments: List<PromptAttachment>,
@@ -610,15 +617,27 @@ sealed interface ChatEvent {
 
     /** The outcome of a read from a picker, the pasteboard or the keyboard. */
     data class ReadAttachments(val result: AttachmentReadResult) : ChatEvent
+
+    /** Removes an upload of the composer, or an image being picked. */
     data class RemoveAttachment(val uri: String) : ChatEvent
 
-    /** Opens an attachment of the composer full screen. */
+    /** Opens an image of the composer full screen, with its quality, caption and order. */
     data class PreviewAttachment(val uri: String) : ChatEvent
 
-    /** Moves an upload of the composer [by] places. */
+    data object CloseAttachmentPreview : ChatEvent
+
+    /** Adds the images being picked (see [ChatState.pickedImages]) to the composer as they are now. */
+    data object AddPickedImages : ChatEvent
+
+    data object DiscardPickedImages : ChatEvent
+
+    /** Switches a picked image, being picked or in the composer, to another of its prepared [quality]; others keep theirs. */
+    data class AttachmentQuality(val uri: String, val quality: ImageQuality) : ChatEvent
+
+    /** Moves an image being picked, or an upload of the composer, [by] places. */
     data class MoveAttachment(val uri: String, val by: Int) : ChatEvent
 
-    /** Sets the caption of an upload of the composer; blank removes it. */
+    /** Sets the caption of an image being picked or of an upload of the composer; blank removes it. */
     data class CaptionAttachment(val uri: String, val caption: String) : ChatEvent
 
     /** Opens the attachment menu with this chat's recent images, or closes it. */
@@ -626,19 +645,6 @@ sealed interface ChatEvent {
 
     /** Attaches again the [index]th image of the earlier prompt [messageId]. */
     data class AttachRecent(val messageId: String, val index: Int) : ChatEvent
-
-    /** The preparation sheet of picked images (see [ImagePrep]). */
-    sealed interface Prep : ChatEvent {
-        data class Quality(val quality: ImageQuality) : Prep
-        data class Focus(val index: Int) : Prep
-        data class Caption(val id: Int, val caption: String) : Prep
-        data class Move(val id: Int, val by: Int) : Prep
-        data class Remove(val id: Int) : Prep
-
-        /** Adds the images to the composer at the chosen quality; the other encodings are dropped. */
-        data object Confirm : Prep
-        data object Cancel : Prep
-    }
 
     /** Opens the [index]th image of a sent prompt full screen. */
     data class OpenImage(val messageId: String, val index: Int) : ChatEvent

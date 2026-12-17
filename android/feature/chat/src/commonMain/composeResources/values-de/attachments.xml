@@ -3,35 +3,24 @@
     <string name="attach_recent">Zuletzt in diesem Chat</string>
     <string name="attach_recent_image">%1$s erneut anhängen</string>
     <string name="attach_camera_denied">Der Kamerazugriff ist deaktiviert. Erlaube ihn in den Systemeinstellungen, um Fotos aufzunehmen.</string>
-    <plurals name="attach_prep_title">
-        <item quantity="one">%1$d Bild vorbereiten</item>
-        <item quantity="other">%1$d Bilder vorbereiten</item>
-    </plurals>
-    <plurals name="attach_prep_add">
-        <item quantity="one">%1$d Bild anhängen</item>
-        <item quantity="other">%1$d Bilder anhängen</item>
-    </plurals>
     <string name="attach_quality">Qualität</string>
     <string name="attach_quality_original">Original</string>
     <string name="attach_quality_optimized">Optimiert</string>
     <string name="attach_quality_compressed">Komprimiert</string>
-    <string name="attach_quality_original_hint">Volle Auflösung, am besten für kleinen Text. Der größte Upload.</string>
-    <string name="attach_quality_optimized_hint">Höchstens %1$d px an der längeren Seite. Text bleibt lesbar, der Upload ist kleiner.</string>
-    <string name="attach_quality_compressed_hint">Höchstens %1$d px und stärkere Komprimierung. Der kleinste Upload; kleiner Text kann unscharf werden.</string>
     <string name="attach_quality_too_large">Zu groß</string>
     <string name="attach_image_details">%1$s · %2$d × %3$d px</string>
     <string name="attach_caption">Bildunterschrift</string>
     <string name="attach_caption_placeholder">Worauf soll das Modell hier achten?</string>
-    <string name="attach_caption_add">Bildunterschrift hinzufügen</string>
-    <string name="attach_caption_edit">Bildunterschrift bearbeiten</string>
-    <string name="attach_caption_save">Speichern</string>
     <string name="attach_captioned">Bildunterschrift: %1$s</string>
     <string name="attach_move_earlier">Nach vorne</string>
     <string name="attach_move_later">Nach hinten</string>
     <string name="attach_remove">Entfernen</string>
-    <string name="attach_cancel">Abbrechen</string>
-    <string name="attach_options">Optionen für %1$s</string>
     <string name="attach_position">Bild %1$d von %2$d</string>
     <string name="attach_model_no_images">%1$s akzeptiert keine Bilder.</string>
     <string name="attach_model_change">Modell wechseln</string>
+    <plurals name="attach_prep_add">
+        <item quantity="one">%1$d Bild anhängen</item>
+        <item quantity="other">%1$d Bilder anhängen</item>
+    </plurals>
+    <string name="attach_cancel">Abbrechen</string>
 </resources>

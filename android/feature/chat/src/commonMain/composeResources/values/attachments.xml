@@ -3,35 +3,24 @@
     <string name="attach_recent">Recent in this chat</string>
     <string name="attach_recent_image">Attach %1$s again</string>
     <string name="attach_camera_denied">Camera access is off. Allow it in the system settings to take photos.</string>
-    <plurals name="attach_prep_title">
-        <item quantity="one">Prepare image</item>
-        <item quantity="other">Prepare %1$d images</item>
-    </plurals>
-    <plurals name="attach_prep_add">
-        <item quantity="one">Attach image</item>
-        <item quantity="other">Attach %1$d images</item>
-    </plurals>
     <string name="attach_quality">Quality</string>
     <string name="attach_quality_original">Original</string>
     <string name="attach_quality_optimized">Optimized</string>
     <string name="attach_quality_compressed">Compressed</string>
-    <string name="attach_quality_original_hint">Full resolution, best for small text. The largest upload.</string>
-    <string name="attach_quality_optimized_hint">At most %1$d px on the longer side. Text stays readable with a lighter upload.</string>
-    <string name="attach_quality_compressed_hint">At most %1$d px and stronger compression. The smallest upload; small text may blur.</string>
     <string name="attach_quality_too_large">Too large</string>
     <string name="attach_image_details">%1$s · %2$d × %3$d px</string>
     <string name="attach_caption">Caption</string>
     <string name="attach_caption_placeholder">What should the model notice here?</string>
-    <string name="attach_caption_add">Add caption</string>
-    <string name="attach_caption_edit">Edit caption</string>
-    <string name="attach_caption_save">Save</string>
     <string name="attach_captioned">Caption: %1$s</string>
     <string name="attach_move_earlier">Move earlier</string>
     <string name="attach_move_later">Move later</string>
     <string name="attach_remove">Remove</string>
-    <string name="attach_cancel">Cancel</string>
-    <string name="attach_options">Options for %1$s</string>
     <string name="attach_position">Image %1$d of %2$d</string>
     <string name="attach_model_no_images">%1$s does not accept images.</string>
     <string name="attach_model_change">Change model</string>
+    <plurals name="attach_prep_add">
+        <item quantity="one">Attach image</item>
+        <item quantity="other">Attach %1$d images</item>
+    </plurals>
+    <string name="attach_cancel">Cancel</string>
 </resources>

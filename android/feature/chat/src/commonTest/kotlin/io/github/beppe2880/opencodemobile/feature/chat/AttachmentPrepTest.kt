@@ -70,21 +70,18 @@ class AttachmentPrepTest {
             ),
         )
 
-        assertEquals(PromptAttachment("data:image/png;base64,AQID", "a.png", "image/png"), picked.attachment(ImageQuality.Original, " "))
-        assertEquals("Hi", picked.attachment(ImageQuality.Optimized, " Hi ").caption)
-        assertEquals("data:image/jpeg;base64,BA==", picked.attachment(ImageQuality.Compressed, "").uri)
+        assertEquals(PromptAttachment("data:image/png;base64,AQID", "a.png", "image/png"), picked.attachment(ImageQuality.Original))
+        assertEquals("Hi", picked.attachment(ImageQuality.Optimized, "Hi").caption)
+        assertEquals("data:image/jpeg;base64,BA==", picked.attachment(ImageQuality.Compressed).uri)
+        assertTrue(ComposerImage(picked).available(ImageQuality.Original))
+        assertFalse(ComposerImage(pickedImageOf(null, variant(20), variant(10))!!).available(ImageQuality.Original))
     }
 
     @Test
-    fun totalsAndAvailabilityCoverEveryImage() {
-        val full = pickedImageOf(variant(30), variant(20), variant(10))!!
-        val large = pickedImageOf(null, variant(20), variant(10))!!
-        val prep = ImagePrep(listOf(PrepImage(0, full), PrepImage(1, large)))
-
-        assertEquals(40L, prep.totalSize(ImageQuality.Optimized))
-        assertEquals(20L, prep.totalSize(ImageQuality.Compressed))
-        assertFalse(prep.available(ImageQuality.Original))
-        assertTrue(prep.available(ImageQuality.Compressed))
+    fun theSizeOfADataUriIsItsDecodedLength() {
+        assertEquals(3L, dataUriSize("data:image/png;base64,AQID"))
+        assertEquals(1L, dataUriSize("data:image/jpeg;base64,BA=="))
+        assertNull(dataUriSize("file:///p/a.png"))
     }
 
     @Test
@@ -96,7 +93,7 @@ class AttachmentPrepTest {
         assertFalse(state.imagesUnsupported)
         assertFalse(state.copy(attachments = listOf(log)).imagesUnsupported)
         assertTrue(state.copy(attachments = listOf(shot)).imagesUnsupported)
-        assertTrue(state.copy(imagePrep = ImagePrep(listOf(PrepImage(0, pickedImageOf(null, variant(1), null)!!)))).imagesUnsupported)
+        assertTrue(state.copy(pickedImages = listOf(shot)).imagesUnsupported)
         assertFalse(state.copy(attachments = listOf(shot), models = listOf(textOnly.copy(supportsImages = true))).imagesUnsupported)
         // An unknown model is not flagged.
         assertFalse(state.copy(attachments = listOf(shot), models = emptyList()).imagesUnsupported)

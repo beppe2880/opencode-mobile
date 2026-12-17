@@ -4,9 +4,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 
 /**
- * The system photo and file pickers and the camera. Picked images wait for their quality (see
- * [PickedImage]); other files become `data:` URI attachments, which the server accepts inline,
- * capped in size.
+ * The system photo and file pickers and the camera. Picked images are prepared in every quality
+ * (see [PickedImage]); other files become `data:` URI attachments, which the server accepts
+ * inline, capped in size.
  */
 @Stable
 internal interface AttachmentPicker {
@@ -53,7 +53,7 @@ internal object AttachmentLimits {
     /** Image formats sent as they are when small enough; others are converted to JPEG. */
     val PASSTHROUGH_IMAGES = setOf("image/jpeg", "image/png", "image/webp")
 
-    /** An image the preparation sheet offers qualities for; GIFs and vector images go as files. */
+    /** An image prepared in every quality; GIFs and vector images go as files. */
     fun prepared(mime: String): Boolean {
         val type = mime.lowercase()
         return type.startsWith("image/") && type != "image/gif" && !type.startsWith("image/svg")

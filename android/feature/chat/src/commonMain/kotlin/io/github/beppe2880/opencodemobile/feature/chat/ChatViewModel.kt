@@ -306,12 +306,6 @@ class ChatViewModel(
     private var revertMessageId: String? = null
     private var localIds = 0
 
-    /** Ids of picked images in the preparation sheet. */
-    private var prepIds = 0
-
-    /** The quality chosen last for picked images, offered first next time. */
-    private var prepQuality = ImageQuality.Optimized
-
     /** The session's idle and viewed watermarks as last loaded; the viewed one is reported once. */
     private var sessionIdleAt: Long? = null
     private var sessionViewedAt: Long? = null
@@ -570,22 +564,38 @@ class ChatViewModel(
                         sendEffect(ChatEffect.ShowMessage(UiText.Resource(Res.string.chat_attachment_failed)))
                     }
                     addAttachments(result.attachments)
-                    prepareImages(result.images)
+                    // Picked images open full screen, optimized, before they join the composer.
+                    val images = result.images.map { it.attachment(ImageQuality.Optimized) to ComposerImage(it) }
+                    pickImages(images.map { it.first }, images.associate { (attachment, image) -> attachment.uri to image })
                 }
                 AttachmentReadResult.CameraDenied -> sendEffect(ChatEffect.ShowMessage(UiText.Resource(Res.string.attach_camera_denied)))
                 AttachmentReadResult.Failed -> sendEffect(ChatEffect.ShowMessage(UiText.Resource(Res.string.chat_attachment_failed)))
                 AttachmentReadResult.NoImage -> sendEffect(ChatEffect.ShowMessage(UiText.Resource(Res.string.chat_paste_no_image)))
             }
-            is ChatEvent.RemoveAttachment -> updateState { s -> s.copy(attachments = s.attachments.filterNot { it.uri == event.uri }) }
-            is ChatEvent.PreviewAttachment -> previewAttachment(event.uri)
-            is ChatEvent.MoveAttachment -> updateState { s -> s.copy(attachments = s.attachments.moveUpload(event.uri, event.by)) }
+            is ChatEvent.RemoveAttachment -> removeAttachment(event.uri)
+            is ChatEvent.PreviewAttachment -> updateState { s ->
+                if (s.uploads.any { it.uri == event.uri && it.isImage }) s.copy(attachmentPreview = event.uri) else s
+            }
+            ChatEvent.CloseAttachmentPreview -> updateState { it.copy(attachmentPreview = null) }
+            ChatEvent.AddPickedImages -> {
+                val picked = currentState.pickedImages
+                updateState { it.copy(pickedImages = emptyList()) }
+                addAttachments(picked)
+            }
+            ChatEvent.DiscardPickedImages -> updateState { s ->
+                val attached = s.attachments.mapTo(HashSet()) { it.uri }
+                val discarded = s.pickedImages.map { it.uri }.filterNot { it in attached }
+                s.copy(pickedImages = emptyList(), composerImages = s.composerImages - discarded.toSet())
+            }
+            is ChatEvent.AttachmentQuality -> changeQuality(event.uri, event.quality)
+            is ChatEvent.MoveAttachment -> updateState { s -> s.inListOf(event.uri) { it.moveUpload(event.uri, event.by) } }
+            // Kept as typed, so the preview's field keeps its spaces; trimmed when sent.
             is ChatEvent.CaptionAttachment -> updateState { s ->
-                val caption = event.caption.trim().takeIf { it.isNotEmpty() }
-                s.copy(attachments = s.attachments.map { if (it.uri == event.uri) it.copy(caption = caption) else it })
+                val caption = event.caption.takeIf { it.isNotBlank() }
+                s.inListOf(event.uri) { list -> list.map { if (it.uri == event.uri) it.copy(caption = caption) else it } }
             }
             is ChatEvent.AttachMenuOpen -> updateState { it.copy(attachMenu = if (event.open) AttachMenu(recentImages()) else null) }
             is ChatEvent.AttachRecent -> attachRecent(event.messageId, event.index)
-            is ChatEvent.Prep -> onPrep(event)
             is ChatEvent.OpenImage -> openImage(event.messageId, event.index)
             is ChatEvent.OpenToolImage -> openToolImage(event.messageId, event.callId, event.index)
             is ChatEvent.LoadToolMedia -> loadToolMedia(event.messageId, event.callId)
@@ -696,50 +706,42 @@ class ChatViewModel(
         }
     }
 
-    /** Picked images wait in the preparation sheet, after any already there, at the last quality chosen. */
-    private fun prepareImages(images: List<PickedImage>) {
+    /** Picked [images] open full screen, after any already there; [encodings] keeps their other qualities. */
+    private fun pickImages(images: List<PromptAttachment>, encodings: Map<String, ComposerImage> = emptyMap()) {
         if (images.isEmpty()) return
-        val added = images.map { PrepImage(prepIds++, it) }
         updateState { s ->
-            val prep = s.imagePrep
             s.copy(
                 attachMenu = null,
-                imagePrep = prep?.copy(images = prep.images + added) ?: ImagePrep(added, prepQuality),
+                pickedImages = (s.pickedImages + images).distinctBy { it.uri },
+                composerImages = s.composerImages + encodings.filterKeys { it !in s.composerImages },
             )
         }
     }
 
-    private fun onPrep(event: ChatEvent.Prep) {
-        val prep = currentState.imagePrep ?: return
-        when (event) {
-            is ChatEvent.Prep.Quality -> if (prep.available(event.quality)) {
-                prepQuality = event.quality
-                updateState { it.copy(imagePrep = prep.copy(quality = event.quality)) }
-            }
-            is ChatEvent.Prep.Focus -> updateState { it.copy(imagePrep = prep.copy(focused = event.index.coerceIn(prep.images.indices))) }
-            is ChatEvent.Prep.Caption -> updateState { s ->
-                s.copy(imagePrep = prep.copy(images = prep.images.map { if (it.id == event.id) it.copy(caption = event.caption) else it }))
-            }
-            is ChatEvent.Prep.Move -> {
-                val from = prep.images.indexOfFirst { it.id == event.id }
-                val to = from + event.by
-                if (from < 0 || to !in prep.images.indices) return
-                updateState { it.copy(imagePrep = prep.copy(images = prep.images.moved(from, to), focused = to)) }
-            }
-            is ChatEvent.Prep.Remove -> {
-                val left = prep.images.filterNot { it.id == event.id }
-                updateState {
-                    it.copy(imagePrep = if (left.isEmpty()) null else prep.copy(images = left, focused = prep.focused.coerceAtMost(left.lastIndex)))
-                }
-            }
-            ChatEvent.Prep.Confirm -> {
-                // Only the chosen encoding reaches the composer: nothing else of the picked file is kept.
-                val chosen = prep.images.map { it.image.attachment(prep.quality, it.caption) }
-                updateState { it.copy(imagePrep = null) }
-                addAttachments(chosen)
-            }
-            ChatEvent.Prep.Cancel -> updateState { it.copy(imagePrep = null) }
-        }
+    /** [change] applied to the list holding [uri]: the images being picked or the composer's attachments. */
+    private fun ChatState.inListOf(uri: String, change: (List<PromptAttachment>) -> List<PromptAttachment>): ChatState =
+        if (pickedImages.any { it.uri == uri }) copy(pickedImages = change(pickedImages)) else copy(attachments = change(attachments))
+
+    /** Removes an image being picked or an upload with its other encodings; the preview moves to another image or closes. */
+    private fun removeAttachment(uri: String) = updateState { s ->
+        val left = s.inListOf(uri) { list -> list.filterNot { it.uri == uri } }
+        val preview = s.attachmentPreview?.takeIf { it != uri }
+            ?: s.attachmentPreview?.let { left.uploads.firstOrNull { it.isImage }?.uri }
+        val used = left.attachments.any { it.uri == uri } || left.pickedImages.any { it.uri == uri }
+        left.copy(composerImages = if (used) s.composerImages else s.composerImages - uri, attachmentPreview = preview)
+    }
+
+    /** Swaps a picked image for its encoding at [quality], in place and with its caption. */
+    private fun changeQuality(uri: String, quality: ImageQuality) = updateState { s ->
+        val picked = s.composerImages[uri]?.takeIf { it.quality != quality && it.available(quality) } ?: return@updateState s
+        val current = (s.pickedImages + s.attachments).firstOrNull { it.uri == uri } ?: return@updateState s
+        val swapped = picked.image.attachment(quality, current.caption)
+        // Another image already sends these bytes: leave both as they are.
+        if (swapped.uri != uri && (s.pickedImages + s.attachments).any { it.uri == swapped.uri }) return@updateState s
+        s.inListOf(uri) { list -> list.map { if (it.uri == uri) swapped else it } }.copy(
+            composerImages = s.composerImages - uri + (swapped.uri to picked.copy(quality = quality)),
+            attachmentPreview = if (s.attachmentPreview == uri) swapped.uri else s.attachmentPreview,
+        )
     }
 
     /** Images of this chat's earlier prompts, newest first, that are not attached already. */
@@ -771,7 +773,7 @@ class ChatViewModel(
             if (uri == null) {
                 sendEffect(ChatEffect.ShowMessage(UiText.Resource(Res.string.chat_attachment_failed)))
             } else {
-                addAttachments(listOf(PromptAttachment(uri = uri, name = image.name, mime = image.mime)))
+                pickImages(listOf(PromptAttachment(uri = uri, name = image.name, mime = image.mime)))
             }
         }
     }
@@ -1472,13 +1474,6 @@ class ChatViewModel(
         return if (index > 0) messages.subList(0, index).toList() else emptyList()
     }
 
-    /** Shows the composer's images, opened at the attachment [uri]. */
-    private fun previewAttachment(uri: String) {
-        val shown = currentState.attachments.filter { it.uri == uri || it.mime?.startsWith("image/") == true }
-        val index = shown.indexOfFirst { it.uri == uri }.takeIf { it >= 0 } ?: return
-        openPreview(shown.map { PreviewImage(it.name, it.uri) to PreviewSource.Local }, index)
-    }
-
     /**
      * Shows the images of a sent prompt, opened at [index]. The local cache keeps prompts without
      * their image payload (too big to store), so a missing one is fetched with its message.
@@ -1550,7 +1545,6 @@ class ChatViewModel(
         val key = when (source) {
             is PreviewSource.Prompt -> source.messageId
             is PreviewSource.Tool -> toolMediaKey(source.messageId, source.callId)
-            PreviewSource.Local -> return
         }
         if (previewJobs[key]?.isActive == true) return
         previewJobs[key] = viewModelScope.launch {
@@ -2658,7 +2652,7 @@ class ChatViewModel(
         Completions.Builtin.of(slash?.name)?.let { return runBuiltin(it) }
         val command = slash?.name?.takeIf { name -> state.commands.any { it.name == name } }
         val arguments = slash?.arguments.orEmpty()
-        val attachments = state.attachments
+        val attachments = state.attachments.map { it.copy(caption = it.caption?.trim()?.takeIf(String::isNotEmpty)) }
         // Captions join the text sent; the draft kept for a retry stays without them.
         val sentText = promptWithCaptions(text, attachments)
         val delivery = state.delivery
@@ -2691,7 +2685,11 @@ class ChatViewModel(
             result.fold(
                 onSuccess = {
                     sent()
-                    updateState { it.copy(sending = false, running = true) }
+                    updateState { s ->
+                        // The sent images' other encodings are no longer needed; a failed send keeps them for the retry.
+                        val attached = (s.attachments + s.pickedImages).mapTo(HashSet()) { it.uri }
+                        s.copy(sending = false, running = true, composerImages = s.composerImages.filterKeys { it in attached })
+                    }
                     rebuild()
                     scheduleReload()
                     hideKeyboardIfWanted()
@@ -3409,7 +3407,4 @@ private fun Set<String>.toggle(id: String, present: Boolean): Set<String> = if (
 private sealed interface PreviewSource {
     data class Prompt(val messageId: String, val index: Int) : PreviewSource
     data class Tool(val messageId: String, val callId: String, val index: Int) : PreviewSource
-
-    /** An attachment of the composer: always here. */
-    data object Local : PreviewSource
 }

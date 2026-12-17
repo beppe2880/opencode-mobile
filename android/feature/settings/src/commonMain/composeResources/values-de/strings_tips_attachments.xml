@@ -1,7 +1,7 @@
 <resources>
     <string name="tips_o_attachments_title">Fotos und Bildqualität</string>
-    <string name="tips_o_attachments_body">Tippe auf +, um ein Foto aufzunehmen, Fotos oder Dateien auszuwählen, ein Bild einzufügen oder ein bereits in diesem Chat gesendetes Bild erneut zu verwenden. Vergleiche vor dem Anhängen die tatsächliche Größe von Original, Optimiert und Komprimiert, füge eine Bildunterschrift hinzu und lege die Reihenfolge fest. Halte ein Bild im Nachrichtenfeld gedrückt, um Bildunterschrift oder Reihenfolge zu ändern. Kann das Modell keine Bilder lesen, weist das Nachrichtenfeld darauf hin und bietet einen Modellwechsel an.</string>
-    <string name="tips_o_attachments_demo">Ein Tippen auf + und Kamera öffnet eine Vorschau des Fotos, in der Original statt Optimiert gewählt wird, bevor das Bild ins Nachrichtenfeld kommt.</string>
+    <string name="tips_o_attachments_body">Tippe auf +, um ein Foto aufzunehmen, Fotos oder Dateien auszuwählen, ein Bild einzufügen oder ein bereits in diesem Chat gesendetes Bild erneut zu verwenden. Bilder öffnen sich vor dem Anhängen im Vollbild: Wische zwischen ihnen, vergleiche die tatsächliche Größe von Original, Optimiert und Komprimiert, füge eine Bildunterschrift hinzu, ändere die Reihenfolge oder entferne eines. Tippe auf ein Bild im Nachrichtenfeld, um es erneut zu ändern. Kann das Modell keine Bilder lesen, weist ein Hinweis darauf hin und bietet einen Modellwechsel an.</string>
+    <string name="tips_o_attachments_demo">Ein Tippen auf + und Kamera öffnet das Foto im Vollbild, wo Original statt Optimiert gewählt und eine Bildunterschrift hinzugefügt wird, bevor das Bild ins Nachrichtenfeld kommt.</string>
     <string name="tips_o_camera">Kamera</string>
     <string name="tips_o_photo">Foto</string>
     <string name="tips_o_file">Datei</string>

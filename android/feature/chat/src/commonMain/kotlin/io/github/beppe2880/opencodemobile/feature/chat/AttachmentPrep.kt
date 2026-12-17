@@ -3,7 +3,7 @@ package io.github.beppe2880.opencodemobile.feature.chat
 import io.github.beppe2880.opencodemobile.core.domain.PromptAttachment
 import kotlin.io.encoding.Base64
 
-/** How a picked image is prepared for upload. It is chosen before the image joins the composer. */
+/** How a picked image is prepared for upload: optimized at first, changed from its full-screen preview. */
 enum class ImageQuality { Original, Optimized, Compressed }
 
 /** One encoding of a picked image: exactly the bytes that would be uploaded. */
@@ -24,14 +24,14 @@ class PickedImage(val variants: Map<ImageQuality, ImageVariant>) {
     /** The encoding of [quality], or the optimized one when [quality] is not available. */
     fun variant(quality: ImageQuality): ImageVariant = variants[quality] ?: variants.getValue(ImageQuality.Optimized)
 
-    /** The attachment the composer gets for [quality]; the other encodings are dropped with this image. */
-    fun attachment(quality: ImageQuality, caption: String): PromptAttachment {
+    /** The attachment the composer gets for [quality]; its other encodings stay with the image. */
+    fun attachment(quality: ImageQuality, caption: String? = null): PromptAttachment {
         val chosen = variant(quality)
         return PromptAttachment(
             uri = "data:${chosen.mime};base64," + Base64.Default.encode(chosen.bytes),
             name = chosen.name,
             mime = chosen.mime,
-            caption = caption.trim().takeIf { it.isNotEmpty() },
+            caption = caption,
         )
     }
 }
@@ -41,7 +41,7 @@ sealed interface PickedFile {
     /** A file that goes to the composer as it is. */
     data class Ready(val attachment: PromptAttachment) : PickedFile
 
-    /** An image that waits for its quality first. */
+    /** An image prepared in every quality; it opens full screen, optimized, before joining the composer. */
     class Image(val image: PickedImage) : PickedFile
 }
 
@@ -57,21 +57,21 @@ fun List<PickedFile?>.toPickResult(): AttachmentReadResult {
     )
 }
 
-/** A picked image in the preparation sheet, with the caption typed for it. */
-data class PrepImage(val id: Int, val image: PickedImage, val caption: String = "")
+/**
+ * A picked image, being picked or in the composer, with every encoding kept so its quality can
+ * still change; its attachment carries the encoding of [quality].
+ */
+data class ComposerImage(val image: PickedImage, val quality: ImageQuality = ImageQuality.Optimized) {
+    fun available(quality: ImageQuality): Boolean = quality in image.variants
+}
 
-/** Images picked and waiting for their quality, their order and captions before joining the composer. */
-data class ImagePrep(
-    val images: List<PrepImage>,
-    val quality: ImageQuality = ImageQuality.Optimized,
-    /** The image shown large; an index in [images]. */
-    val focused: Int = 0,
-) {
-    /** Bytes uploaded at [quality] for every image, as each would actually be sent. */
-    fun totalSize(quality: ImageQuality): Long = images.sumOf { it.image.variant(quality).size }
+internal val PromptAttachment.isImage: Boolean get() = mime?.startsWith("image/") == true
 
-    /** Every image has [quality]; otherwise that choice is offered disabled. */
-    fun available(quality: ImageQuality): Boolean = images.all { quality in it.image.variants }
+/** Bytes of a base64 `data:` URI once decoded; null for any other URI. */
+internal fun dataUriSize(uri: String): Long? {
+    if (!uri.startsWith("data:")) return null
+    val payload = uri.substringAfter(";base64,", "").takeIf { it.isNotEmpty() } ?: return null
+    return payload.length / 4L * 3 - payload.takeLast(2).count { it == '=' }
 }
 
 /** An image of this chat's earlier prompts, offered again by the attachment menu. */
