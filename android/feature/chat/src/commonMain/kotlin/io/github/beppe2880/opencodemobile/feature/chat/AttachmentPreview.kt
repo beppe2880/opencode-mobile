@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -30,6 +31,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -38,7 +40,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -53,6 +59,7 @@ import io.github.beppe2880.opencodemobile.core.domain.PromptAttachment
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcTextField
 import io.github.beppe2880.opencodemobile.core.ui.components.exposeTestTags
+import io.github.beppe2880.opencodemobile.core.ui.platform.OcBackHandler
 import io.github.beppe2880.opencodemobile.core.ui.text.formatFileSize
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
@@ -107,6 +114,19 @@ internal fun AttachmentPreviewDialog(
             var zoomed by remember { mutableStateOf(emptySet<Int>()) }
             val page = pager.currentPage.coerceIn(images.indices)
             val image = images[page]
+            val focus = LocalFocusManager.current
+            val keyboard = LocalSoftwareKeyboardController.current
+            var captionFocused by remember { mutableStateOf(false) }
+            // Back while writing a caption only puts the keyboard away; the next one closes.
+            OcBackHandler(enabled = captionFocused) {
+                keyboard?.hide()
+                focus.clearFocus(force = true)
+            }
+            // A keyboard closed by its own back (on some devices) ends the writing as well.
+            val imeVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
+            LaunchedEffect(imeVisible) {
+                if (!imeVisible && captionFocused) focus.clearFocus(force = true)
+            }
             Column(
                 Modifier
                     .fillMaxSize()
@@ -145,7 +165,7 @@ internal fun AttachmentPreviewDialog(
                         onZoomed = { zoomedIn -> zoomed = if (zoomedIn) zoomed + index else zoomed - index },
                     )
                 }
-                AttachmentPanel(image, encodings[image.uri], unsupportedModel, images.size, onEvent, onAdd) {
+                AttachmentPanel(image, encodings[image.uri], unsupportedModel, images.size, onEvent, onAdd, onCaptionFocus = { captionFocused = it }) {
                     // Swaps with the neighbouring image, past any file between them, and follows it.
                     fun move(to: Int) {
                         val by = attachments.indexOf(images[to]) - attachments.indexOf(image)
@@ -178,6 +198,7 @@ private fun AttachmentPanel(
     count: Int,
     onEvent: (ChatEvent) -> Unit,
     onAdd: (() -> Unit)?,
+    onCaptionFocus: (Boolean) -> Unit,
     actions: @Composable RowScope.() -> Unit,
 ) {
     val c = OcTheme.colors
@@ -213,7 +234,7 @@ private fun AttachmentPanel(
             singleLine = false,
             maxLines = 3,
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-            modifier = Modifier.fillMaxWidth().testTag("chat_attachment_caption"),
+            modifier = Modifier.fillMaxWidth().onFocusChanged { onCaptionFocus(it.hasFocus) }.testTag("chat_attachment_caption"),
         )
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs), content = actions)
         if (unsupportedModel != null) ImagesUnsupportedNotice(unsupportedModel)
