@@ -1,9 +1,40 @@
 <resources>
     <string name="settings_chat_fast_scroll">Schnell-Scroll-Griff</string>
     <string name="settings_chat_fast_scroll_sub">Während ein Chat scrollt, führt ein Griff am Rand durch die gesamte Unterhaltung und zeigt an jeder Stelle den Prompt an</string>
+    <string name="settings_chat_prompt_toolbar">Prompt-Leiste</string>
+    <string name="settings_chat_prompt_toolbar_sub">Eine Leiste über dem Nachrichtenfeld springt zwischen deinen Prompts, öffnet ihre Liste und kehrt zur neuesten Nachricht zurück</string>
+    <string name="settings_group_navigation">Navigation</string>
+    <string name="settings_prompt_arrows_bottom">Pfeile bei der neuesten Nachricht</string>
+    <string name="settings_prompt_arrows_bottom_sub">Die Leiste mit ihren Pfeilen über dem Nachrichtenfeld auch am Ende des Chats zeigen; aus erscheint sie nur, während du frühere Nachrichten liest</string>
+    <string name="settings_prompt_index">Schaltfläche für Prompt-Liste</string>
+    <string name="settings_prompt_index_sub">Eine Schaltfläche, die die Liste aller Prompts des Chats öffnet</string>
+    <string name="settings_prompt_position">Prompt-Nummer</string>
+    <string name="settings_prompt_position_sub">Zeigt, welchen Prompt du liest, etwa 12 / 38, wenn das bekannt ist und Platz hat</string>
+    <string name="settings_prompt_index_end">Listen-Schaltfläche rechts</string>
+    <string name="settings_prompt_index_end_sub">Die Listen-Schaltfläche neben die Pfeile setzen, damit die Shell- und Agentenzähler links bleiben</string>
+    <string name="settings_prompt_jump_latest">Schaltfläche Zur neuesten</string>
+    <string name="settings_prompt_jump_latest_sub">Eine Schaltfläche, die direkt zur neuesten Nachricht springt und anzeigt, wenn neue Nachrichten eingetroffen sind</string>
+    <string name="settings_prompt_hide_idle">Schaltflächen im Ruhezustand ausblenden</string>
+    <string name="settings_prompt_hide_idle_sub">Die Schaltflächen der Leiste verschwinden kurz nach dem Scrollen und kehren beim erneuten Scrollen zurück; die Zähler und Hinweise auf neue Nachrichten bleiben</string>
+    <string name="settings_prompt_hide_idle_delay">Ausblenden nach</string>
+    <string name="settings_prompt_hide_idle_delay_sub">Wie lange die Schaltflächen sichtbar bleiben, nachdem du aufhörst zu scrollen oder sie zu benutzen</string>
+    <string name="settings_prompt_hide_idle_delay_value">%1$s,%2$s s</string>
+    <string name="settings_nav_preview_reading">Frühere Nachrichten lesen</string>
+    <string name="settings_nav_preview_bottom">Bei der neuesten Nachricht</string>
+    <string name="settings_nav_preview_description">Vorschau der Leiste über dem Nachrichtenfeld mit diesen Einstellungen</string>
+    <plurals name="settings_nav_preview_shells">
+        <item quantity="one">%1$d Shell</item>
+        <item quantity="other">%1$d Shells</item>
+    </plurals>
+    <plurals name="settings_nav_preview_agents">
+        <item quantity="one">%1$d Agent</item>
+        <item quantity="other">%1$d Agenten</item>
+    </plurals>
+    <string name="settings_compact_running_chips">Kompakte Aktivitätszähler</string>
+    <string name="settings_compact_running_chips_sub">Jeder Chip zeigt ein Symbol und eine Zahl, alle gleich groß; ausgeschaltet nennen sie bei genug Platz, was läuft</string>
     <string name="settings_summary_fast_scroll">Schnelles Scrollen</string>
     <string name="tips_o_chat_navigation_title">Zwischen deinen Prompts wechseln</string>
-    <string name="tips_o_chat_navigation_body">Scrolle ein wenig nach oben und nutze die Pfeile über dem Nachrichtenfeld, um zum vorherigen oder nächsten Prompt zu springen und die Antworten dazwischen zu überspringen. Die Listen-Schaltfläche zeigt alle Prompts des Chats: Tippe auf einen, um dorthin zu gelangen, auch im älteren Verlauf. Für lange Chats aktiviere den Schnell-Scroll-Griff unter Einstellungen, Chat.</string>
+    <string name="tips_o_chat_navigation_body">Nutze die Leiste über dem Nachrichtenfeld, um zu deinem vorherigen oder nächsten Prompt zu springen und die Antworten dazwischen zu überspringen, oder um direkt zur neuesten Nachricht zurückzukehren. Die Listen-Schaltfläche zeigt alle Prompts des Chats: Tippe auf einen, um dorthin zu springen, auch im älteren Verlauf. Ziehe in langen Chats den Griff am Rand, um dich schnell zu bewegen. Was die Leiste zeigt, wählst du unter Einstellungen, Chat, Navigation.</string>
     <string name="tips_o_chat_navigation_demo">Der Pfeil nach oben bringt den vorherigen Prompt an den Anfang des Chats, dann öffnet sich die Liste aller Prompts und einer davon wird ausgewählt.</string>
     <string name="tips_o_chat_navigation_prompt_1">Füge einen Anmeldebildschirm hinzu</string>
     <string name="tips_o_chat_navigation_prompt_2">Prüfe jetzt das E-Mail-Feld</string>

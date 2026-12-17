@@ -18,7 +18,6 @@ import io.github.beppe2880.opencodemobile.core.ui.platform.ScreenCapabilities
 import io.github.beppe2880.opencodemobile.core.ui.platform.shareTargetSupported
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_part_header
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_part_pending
-import io.github.beppe2880.opencodemobile.core.ui.resources.oc_part_running_line
 import io.github.beppe2880.opencodemobile.core.ui.text.UiText
 import io.github.beppe2880.opencodemobile.core.ui.theme.OpenCodeThemes
 import io.github.beppe2880.opencodemobile.feature.settings.SettingsState
@@ -47,6 +46,7 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_gr
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_group_folding
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_group_gestures
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_group_layout
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_group_navigation
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_group_output
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_group_transcript
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_live_edits
@@ -145,13 +145,14 @@ val SettingsArea.groups: List<OptionGroup>
                     SettingOption.ShowCost,
                 ),
             ),
+            // Moving through the chat and what runs, together with their live preview (NavigationPreview).
+            OptionGroup(
+                Res.string.settings_group_navigation,
+                NAVIGATION_TOOLBAR_OPTIONS + listOf(SettingOption.RunningChips, SettingOption.CompactRunningChips, SettingOption.ChatFastScroll),
+            ),
             OptionGroup(UiRes.string.oc_part_header, listOf(SettingOption.HeaderLine, SettingOption.HeaderStyle, SettingOption.HeaderOpens)),
             OptionGroup(UiRes.string.oc_part_pending, listOf(SettingOption.QuestionsCollapsed, SettingOption.PermissionsCollapsed)),
-            OptionGroup(UiRes.string.oc_part_running_line, listOf(SettingOption.RunningChips)),
-            OptionGroup(
-                Res.string.settings_group_gestures,
-                listOf(SettingOption.SwipeChats, SettingOption.SwipeSensitivity, SettingOption.ChatFastScroll),
-            ),
+            OptionGroup(Res.string.settings_group_gestures, listOf(SettingOption.SwipeChats, SettingOption.SwipeSensitivity)),
         )
         SettingsArea.LiveActivity -> listOf(
             OptionGroup(

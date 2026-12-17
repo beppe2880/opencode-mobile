@@ -7,26 +7,22 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.List
-import androidx.compose.material.icons.outlined.ArrowDownward
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.KeyboardArrowUp
+import androidx.compose.material.icons.outlined.KeyboardDoubleArrowDown
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -39,7 +35,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
@@ -111,55 +107,52 @@ internal fun ChatNavigationDemo(active: Boolean) {
     }
     val c = OcTheme.colors
     Box(targets.root().fillMaxSize().background(c.bgBase)) {
-        Crossfade(top, label = "chatNavigationTop") { first ->
-            Column(
-                Modifier.fillMaxSize().padding(OcSpacing.sm),
-                verticalArrangement = Arrangement.spacedBy(OcSpacing.sm),
-            ) {
-                for (i in first until prompts.size) {
-                    DemoUserBubble(prompts[i])
-                    Text(reply, style = MaterialTheme.typography.bodySmall, color = c.textBase)
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        repeat(3) { line ->
-                            Box(Modifier.fillMaxWidth(if (line == 2) 0.6f else 1f).height(6.dp).background(c.layer02, RoundedCornerShape(3.dp)))
+        Column(Modifier.fillMaxSize()) {
+            Crossfade(top, Modifier.weight(1f).fillMaxWidth().clipToBounds(), label = "chatNavigationTop") { first ->
+                Column(
+                    Modifier.fillMaxSize().padding(OcSpacing.sm),
+                    verticalArrangement = Arrangement.spacedBy(OcSpacing.sm),
+                ) {
+                    for (i in first until prompts.size) {
+                        DemoUserBubble(prompts[i])
+                        Text(reply, style = MaterialTheme.typography.bodySmall, color = c.textBase)
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            repeat(3) { line ->
+                                Box(Modifier.fillMaxWidth(if (line == 2) 0.6f else 1f).height(6.dp).background(c.layer02, RoundedCornerShape(3.dp)))
+                            }
                         }
                     }
                 }
             }
-        }
-        Column(
-            Modifier.align(Alignment.BottomCenter).padding(bottom = OcSpacing.sm),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(OcSpacing.xs),
-        ) {
-            AnimatedVisibility(reached != null && !listOpen, enter = fadeIn(), exit = fadeOut()) {
-                Text(
-                    prompts[reached ?: 0],
-                    style = MaterialTheme.typography.labelSmall,
-                    color = c.textBase,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier
-                        .shadow(2.dp, RoundedCornerShape(OcRadius.md))
-                        .background(c.bgBase, RoundedCornerShape(OcRadius.md))
-                        .border(1.dp, c.borderMuted, RoundedCornerShape(OcRadius.md))
-                        .padding(horizontal = OcSpacing.sm, vertical = 2.dp),
-                )
-            }
-            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs)) {
-                DemoRound(Icons.AutoMirrored.Outlined.List, targets.target("list"))
-                Column(
-                    Modifier
-                        .shadow(2.dp, RoundedCornerShape(50))
-                        .background(c.bgBase, RoundedCornerShape(50))
-                        .border(1.dp, c.borderMuted, RoundedCornerShape(50)),
-                    horizontalAlignment = Alignment.CenterHorizontally,
+            // The toolbar of the chat: its own strip above the message box, never over the messages.
+            Box(Modifier.fillMaxWidth().height(1.dp).background(c.borderMuted))
+            Row(
+                Modifier.fillMaxWidth().height(DEMO_BUTTON).padding(horizontal = OcSpacing.xs),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Row(
+                    targets.target("list").padding(horizontal = OcSpacing.xs),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs),
                 ) {
-                    DemoIcon(Icons.Outlined.KeyboardArrowUp, targets.target("previous"), enabled = top > 0)
-                    Box(Modifier.width(14.dp).height(1.dp).background(c.borderMuted))
-                    DemoIcon(if (top < prompts.lastIndex) Icons.Outlined.KeyboardArrowDown else Icons.Outlined.ArrowDownward, Modifier)
+                    Icon(Icons.AutoMirrored.Outlined.List, contentDescription = null, tint = c.iconBase, modifier = Modifier.size(16.dp))
+                    Text("${top + 1} / ${prompts.size}", style = MaterialTheme.typography.labelMedium, color = c.textBase)
                 }
-                Spacer(Modifier.size(DEMO_BUTTON))
+                Box(Modifier.weight(1f)) {
+                    androidx.compose.animation.AnimatedVisibility(reached != null && !listOpen, enter = fadeIn(), exit = fadeOut()) {
+                        Text(
+                            prompts[reached ?: 0],
+                            style = MaterialTheme.typography.labelSmall,
+                            color = c.textMuted,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.padding(horizontal = OcSpacing.xs),
+                        )
+                    }
+                }
+                DemoIcon(Icons.Outlined.KeyboardArrowUp, targets.target("previous"), enabled = top > 0)
+                DemoIcon(Icons.Outlined.KeyboardArrowDown, Modifier, enabled = top < prompts.lastIndex)
+                DemoIcon(Icons.Outlined.KeyboardDoubleArrowDown, Modifier)
             }
         }
         AnimatedVisibility(
@@ -201,21 +194,6 @@ internal fun ChatNavigationDemo(active: Boolean) {
             }
         }
         finger.Draw()
-    }
-}
-
-@Composable
-private fun DemoRound(icon: ImageVector, modifier: Modifier) {
-    val c = OcTheme.colors
-    Box(
-        modifier
-            .size(DEMO_BUTTON)
-            .shadow(2.dp, CircleShape)
-            .background(c.bgBase, CircleShape)
-            .border(1.dp, c.borderMuted, CircleShape),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(icon, contentDescription = null, tint = c.iconBase, modifier = Modifier.size(16.dp))
     }
 }
 

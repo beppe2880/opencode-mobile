@@ -122,7 +122,16 @@ class PreferencesRepositoriesTest {
             outputPreviewLines = 24,
             liveOutputIntervalMs = 3_000,
             keepLiveStepsOpen = true,
-            chatFastScroll = true,
+            chatFastScroll = false,
+            chatPromptToolbar = false,
+            chatPromptArrowsAtBottom = false,
+            chatPromptIndex = false,
+            chatPromptPosition = false,
+            chatPromptIndexEnd = false,
+            chatPromptJumpLatest = false,
+            chatPromptHideIdle = false,
+            chatPromptHideIdleMs = 2_500,
+            compactRunningChips = true,
             chatTextScale = 1.15f,
             openCodeTheme = "tokyonight",
             terminalOpenKeyboard = false,
@@ -205,6 +214,25 @@ class PreferencesRepositoriesTest {
         PreferencesSettingsRepository(SharedPreferencesSettings(prefs), knownThemes).update { it.copy(openCodeTheme = null) }
         assertFalse(prefs.contains("colored_markdown"))
         assertNull(PreferencesSettingsRepository(SharedPreferencesSettings(prefs), knownThemes).settings.value.openCodeTheme)
+    }
+
+    @Test
+    fun `hiding the prompt buttons starts on after 800 ms, keeps a saved choice and repairs bad waits`() = runBlocking {
+        val prefs = InMemoryPreferences()
+        fun settings() = PreferencesSettingsRepository(SharedPreferencesSettings(prefs)).settings.value
+        assertTrue(settings().chatPromptHideIdle)
+        assertEquals(800L, settings().chatPromptHideIdleMs)
+
+        // A switch saved off before (the old default) stays off.
+        prefs.edit().putBoolean("chat_prompt_hide_idle", false).commit()
+        assertFalse(settings().chatPromptHideIdle)
+
+        PreferencesSettingsRepository(SharedPreferencesSettings(prefs)).update { it.copy(chatPromptHideIdleMs = 1_500) }
+        assertEquals(1_500L, settings().chatPromptHideIdleMs)
+        prefs.edit().putLong("chat_prompt_hide_idle_ms", 99_000).commit()
+        assertEquals(5_000L, settings().chatPromptHideIdleMs)
+        prefs.edit().putLong("chat_prompt_hide_idle_ms", 1_234).commit()
+        assertEquals(1_200L, settings().chatPromptHideIdleMs)
     }
 
     @Test

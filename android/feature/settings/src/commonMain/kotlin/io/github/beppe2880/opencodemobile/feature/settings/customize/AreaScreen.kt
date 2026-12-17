@@ -396,8 +396,11 @@ internal fun PartOptionsCard(
                 modifier = Modifier.fillMaxWidth().padding(start = OcSpacing.lg, end = OcSpacing.lg, top = OcSpacing.md),
             )
         }
+        // The part with the prompt toolbar previews it above its switches, as Settings → Chat does.
+        val navigation = shown.any { it in NAVIGATION_TOOLBAR_OPTIONS }
+        if (navigation) NavigationPreview(state.settings)
         shown.forEachIndexed { i, option ->
-            if (i > 0) OcDivider()
+            if (i > 0 || navigation) OcDivider()
             Box(Modifier.background(if (state.focus == option) c.info.bg else Color.Transparent)) {
                 SettingOptionControl(option, state, onEvent)
             }

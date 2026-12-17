@@ -4,6 +4,7 @@ import io.github.beppe2880.opencodemobile.core.domain.Message
 import io.github.beppe2880.opencodemobile.core.domain.PromptSummary
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -56,6 +57,40 @@ class PromptNavigationTest {
         assertEquals(3, promptRowAt(rows, 4))
         assertEquals(5, promptRowAt(rows, 6))
         assertNull(promptRowAt(intArrayOf(2), 1))
+    }
+
+    @Test
+    fun theToolbarAndSoTheChipsInItShowOnlyWhileReadingAboveTheBottom() {
+        assertFalse(toolbarShown(following = true, searching = false, belowMatch = true))
+        assertTrue(toolbarShown(following = false, searching = false, belowMatch = false))
+        // With a search match shown, only while there is more below it.
+        assertTrue(toolbarShown(following = false, searching = true, belowMatch = true))
+        assertFalse(toolbarShown(following = false, searching = true, belowMatch = false))
+    }
+
+    @Test
+    fun withArrowsAtTheBottomTheToolbarStaysThereExceptBeyondASearchMatch() {
+        assertTrue(toolbarShown(following = true, searching = false, belowMatch = false, always = true))
+        assertFalse(toolbarShown(following = false, searching = true, belowMatch = false, always = true))
+    }
+
+    @Test
+    fun restingButtonsLeaveTheRowOnlyWhenNothingElseIsInIt() {
+        val resting = ToolbarLook(idle = true)
+        assertFalse(toolbarHasContent(resting, searching = false, chips = false, hasNew = false))
+        assertTrue(toolbarHasContent(resting, searching = false, chips = true, hasNew = false))
+        assertTrue(toolbarHasContent(resting, searching = false, chips = false, hasNew = true))
+        assertTrue(toolbarHasContent(ToolbarLook(), searching = false, chips = false, hasNew = false))
+    }
+
+    @Test
+    fun theToolbarNumbersThePromptBeingRead() {
+        // Rows of the reply of p2 are read as prompt 2 of 3.
+        assertEquals(2, promptsUpTo(rows, 4))
+        assertEquals(1, promptsUpTo(rows, 0))
+        assertEquals(3, promptsUpTo(rows, 6))
+        // Above the first prompt there is no number.
+        assertEquals(0, promptsUpTo(intArrayOf(2), 1))
     }
 
     @Test

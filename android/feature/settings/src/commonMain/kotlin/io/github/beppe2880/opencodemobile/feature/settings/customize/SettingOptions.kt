@@ -34,6 +34,7 @@ enum class SettingOption(val fields: List<String>, val requires: SettingOption? 
     PermissionsCollapsed(listOf("permissionsCollapsed")),
     QuestionsCollapsed(listOf("questionsCollapsed")),
     RunningChips(listOf("runningChips")),
+    CompactRunningChips(listOf("compactRunningChips"), requires = RunningChips),
     ConfirmStop(listOf("confirmStopCommand")),
     FollowRunning(listOf("followRunningTools")),
     KeepLiveOpen(listOf("keepLiveStepsOpen"), requires = FollowRunning),
@@ -70,6 +71,14 @@ enum class SettingOption(val fields: List<String>, val requires: SettingOption? 
     /** Only with the chat list swipe ([ChatSwipe.SessionDrawer]). */
     SwipeSensitivity(listOf("swipeSensitivity"), requires = SwipeChats),
     ChatFastScroll(listOf("chatFastScroll")),
+    ChatPromptToolbar(listOf("chatPromptToolbar")),
+    PromptArrowsAtBottom(listOf("chatPromptArrowsAtBottom"), requires = ChatPromptToolbar),
+    PromptIndex(listOf("chatPromptIndex"), requires = ChatPromptToolbar),
+    PromptPosition(listOf("chatPromptPosition"), requires = PromptIndex),
+    PromptIndexEnd(listOf("chatPromptIndexEnd"), requires = PromptIndex),
+    PromptJumpLatest(listOf("chatPromptJumpLatest"), requires = ChatPromptToolbar),
+    PromptHideIdle(listOf("chatPromptHideIdle"), requires = ChatPromptToolbar),
+    PromptHideIdleDelay(listOf("chatPromptHideIdleMs"), requires = PromptHideIdle),
     SplitView(listOf("splitView")),
 
     /** Its panel choice turns off the options of the list beside the chat. */
@@ -119,7 +128,12 @@ val SettingsPart.options: List<SettingOption>
         SettingsPart.Header -> listOf(SettingOption.HeaderLine, SettingOption.HeaderStyle, SettingOption.HeaderOpens)
         // The images attached to a prompt show above its bubble, on the scale of those the agent reads.
         // The handle that moves through the messages shows on the edge of the transcript.
-        SettingsPart.Messages -> listOf(SettingOption.TextSize, SettingOption.OpenCodeTheme, SettingOption.AttachedImageSize, SettingOption.ChatFastScroll)
+        SettingsPart.Messages -> listOf(
+            SettingOption.TextSize,
+            SettingOption.OpenCodeTheme,
+            SettingOption.AttachedImageSize,
+            SettingOption.ChatFastScroll,
+        )
         SettingsPart.Thoughts -> listOf(SettingOption.ShowReasoning, SettingOption.GroupThoughts, SettingOption.GroupActivity)
         SettingsPart.Tools -> listOf(
             SettingOption.ExpandTools,
@@ -141,7 +155,12 @@ val SettingsPart.options: List<SettingOption>
         )
         SettingsPart.Footer -> listOf(SettingOption.ShowCost)
         // Everything above the composer: the pending cards and the running chips.
-        SettingsPart.PendingCards -> listOf(SettingOption.PermissionsCollapsed, SettingOption.QuestionsCollapsed, SettingOption.RunningChips)
+        SettingsPart.PendingCards -> listOf(
+            SettingOption.PermissionsCollapsed,
+            SettingOption.QuestionsCollapsed,
+            SettingOption.RunningChips,
+            SettingOption.CompactRunningChips,
+        ) + NAVIGATION_TOOLBAR_OPTIONS
         SettingsPart.RunningLine -> listOf(SettingOption.ConfirmStop)
         SettingsPart.LiveStep -> listOf(SettingOption.FollowRunning, SettingOption.KeepLiveOpen)
         SettingsPart.LiveThinking -> listOf(SettingOption.LiveThinking)
@@ -180,6 +199,18 @@ val SettingsPart.options: List<SettingOption>
         SettingsPart.UpdateNotice -> listOf(SettingOption.UpdateNotice, SettingOption.WhatsNewButton)
         SettingsPart.LockScreen -> APP_LOCK_OPTIONS
     }
+
+/** The prompt toolbar and what it shows, in the order Settings lists them; the preview of the navigation shows them all. */
+val NAVIGATION_TOOLBAR_OPTIONS: List<SettingOption> = listOf(
+    SettingOption.ChatPromptToolbar,
+    SettingOption.PromptArrowsAtBottom,
+    SettingOption.PromptIndex,
+    SettingOption.PromptPosition,
+    SettingOption.PromptIndexEnd,
+    SettingOption.PromptJumpLatest,
+    SettingOption.PromptHideIdle,
+    SettingOption.PromptHideIdleDelay,
+)
 
 /** The app lock, when it asks again and where it does not, in the order Settings lists them. */
 val APP_LOCK_OPTIONS: List<SettingOption> = listOf(
@@ -225,6 +256,10 @@ fun SettingOption.appliesTo(settings: AppSettings, notificationsOn: Boolean = se
     SettingOption.LiveReads, SettingOption.LiveOther,
     -> settings.followRunningTools
     SettingOption.LiveInterval -> settings.followRunningTools && settings.liveShell
+    SettingOption.CompactRunningChips -> settings.runningChips
+    SettingOption.PromptArrowsAtBottom, SettingOption.PromptIndex, SettingOption.PromptJumpLatest, SettingOption.PromptHideIdle -> settings.chatPromptToolbar
+    SettingOption.PromptPosition, SettingOption.PromptIndexEnd -> settings.chatPromptToolbar && settings.chatPromptIndex
+    SettingOption.PromptHideIdleDelay -> settings.chatPromptToolbar && settings.chatPromptHideIdle
     SettingOption.UnfoldedLayout, SettingOption.ListSwipe -> settings.splitView
     SettingOption.ListWidth, SettingOption.ListHandle, SettingOption.UnfoldOpenChat, SettingOption.FoldOpenChat -> settings.listBesideChat
     SettingOption.BackShowsList -> settings.listBesideChat && settings.listPaneHandle
@@ -258,6 +293,15 @@ internal val SettingOption.searchKeywords: List<String>
         SettingOption.ListSwipe -> listOf("swipe", "gesture", "sidebar", "split")
         SettingOption.SwipeSensitivity -> listOf("swipe", "sensitivity", "gesture", "drawer", "threshold")
         SettingOption.ChatFastScroll -> listOf("scroll", "scrollbar", "fast scroll", "handle", "thumb", "drag", "top", "jump")
+        SettingOption.CompactRunningChips -> listOf("running", "chips", "shells", "agents", "subagents", "counters", "compact", "icons")
+        SettingOption.ChatPromptToolbar -> listOf("prompt", "previous", "next", "toolbar", "navigation", "latest", "jump")
+        SettingOption.PromptArrowsAtBottom -> listOf("arrows", "previous", "next", "prompt", "bottom", "latest")
+        SettingOption.PromptIndex -> listOf("prompt", "list", "index", "all prompts")
+        SettingOption.PromptPosition -> listOf("prompt", "number", "position", "count")
+        SettingOption.PromptIndexEnd -> listOf("prompt", "list", "right", "end", "left", "side", "position")
+        SettingOption.PromptJumpLatest -> listOf("latest", "bottom", "jump", "new messages", "down")
+        SettingOption.PromptHideIdle -> listOf("hide", "idle", "auto", "arrows", "buttons", "toolbar")
+        SettingOption.PromptHideIdleDelay -> listOf("delay", "seconds", "time", "hide", "idle", "wait")
         SettingOption.UnreadSessions -> listOf("unread", "read", "dot", "group", "viewed")
         SettingOption.ProjectCards -> listOf("project", "filter", "cards", "chips", "folder")
         SettingOption.SessionShortcuts -> listOf("bulk", "selection", "toolbar", "overflow", "shortcuts", "pin", "rename", "delete")

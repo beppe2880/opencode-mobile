@@ -82,6 +82,9 @@ internal fun promptRowAt(rows: IntArray, index: Int): Int? {
     return if (at >= 0) rows[at] else null
 }
 
+/** How many prompts start at or above the row [index]: the number of the prompt it belongs to, 0 above the first. */
+internal fun promptsUpTo(rows: IntArray, index: Int): Int = lastAtOrBefore(rows, index) + 1
+
 /** Position in [rows] (sorted) of the last value not above [value]; -1 when every value is above it. */
 private fun lastAtOrBefore(rows: IntArray, value: Int): Int {
     var low = 0

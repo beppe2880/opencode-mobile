@@ -2,6 +2,7 @@ package io.github.beppe2880.opencodemobile.feature.settings
 
 import io.github.beppe2880.opencodemobile.core.domain.APP_LOCK_MAX_MINUTES
 import io.github.beppe2880.opencodemobile.core.domain.AppSettings
+import io.github.beppe2880.opencodemobile.core.domain.promptHideIdleMs
 
 /** [this] changed by a settings switch or choice; null for events that are not a setting. */
 internal fun AppSettings.updatedBy(event: SettingsEvent): AppSettings? = when (event) {
@@ -40,12 +41,21 @@ internal fun AppSettings.updatedBy(event: SettingsEvent): AppSettings? = when (e
     is SettingsEvent.ChatSwipeChanged -> copy(chatSwipe = event.swipe)
     is SettingsEvent.SwipeSensitivityChanged -> copy(swipeSensitivity = event.sensitivity)
     is SettingsEvent.ChatFastScrollChanged -> copy(chatFastScroll = event.enabled)
+    is SettingsEvent.ChatPromptToolbarChanged -> copy(chatPromptToolbar = event.enabled)
+    is SettingsEvent.PromptArrowsAtBottomChanged -> copy(chatPromptArrowsAtBottom = event.enabled)
+    is SettingsEvent.PromptIndexChanged -> copy(chatPromptIndex = event.enabled)
+    is SettingsEvent.PromptPositionChanged -> copy(chatPromptPosition = event.enabled)
+    is SettingsEvent.PromptIndexEndChanged -> copy(chatPromptIndexEnd = event.enabled)
+    is SettingsEvent.PromptJumpLatestChanged -> copy(chatPromptJumpLatest = event.enabled)
+    is SettingsEvent.PromptHideIdleChanged -> copy(chatPromptHideIdle = event.enabled)
+    is SettingsEvent.PromptHideIdleDelayChanged -> copy(chatPromptHideIdleMs = promptHideIdleMs(event.ms))
     is SettingsEvent.RunningInListChanged -> copy(showRunningWorkInList = event.enabled)
     is SettingsEvent.ProjectCardsChanged -> copy(projectCards = event.enabled)
     is SettingsEvent.ConfirmStopChanged -> copy(confirmStopCommand = event.enabled)
     is SettingsEvent.UnreadSessionsChanged -> copy(unreadSessions = event.unread)
     is SettingsEvent.SessionShortcutsChanged -> copy(sessionShortcuts = event.shortcuts.distinct())
     is SettingsEvent.RunningChipsChanged -> copy(runningChips = event.enabled)
+    is SettingsEvent.CompactRunningChipsChanged -> copy(compactRunningChips = event.enabled)
     is SettingsEvent.AgentColorOutlineChanged -> copy(agentColorOutline = event.enabled)
     is SettingsEvent.HideKeyboardAfterSendChanged -> copy(hideKeyboardAfterSend = event.enabled)
     is SettingsEvent.OpenKeyboardAfterUndoChanged -> copy(openKeyboardAfterUndo = event.enabled)

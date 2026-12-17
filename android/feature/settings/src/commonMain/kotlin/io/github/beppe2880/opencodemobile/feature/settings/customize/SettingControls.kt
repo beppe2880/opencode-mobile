@@ -23,6 +23,8 @@ import io.github.beppe2880.opencodemobile.core.domain.LIST_PANE_FRACTION_RANGE
 import io.github.beppe2880.opencodemobile.core.domain.LIVE_INTERVAL_CHOICES
 import io.github.beppe2880.opencodemobile.core.domain.NewChatModel
 import io.github.beppe2880.opencodemobile.core.domain.OUTPUT_LINE_CHOICES
+import io.github.beppe2880.opencodemobile.core.domain.PROMPT_HIDE_IDLE_RANGE_MS
+import io.github.beppe2880.opencodemobile.core.domain.PROMPT_HIDE_IDLE_STEP_MS
 import io.github.beppe2880.opencodemobile.core.domain.SelectionApply
 import io.github.beppe2880.opencodemobile.core.domain.ShareOpens
 import io.github.beppe2880.opencodemobile.core.domain.SwipeSensitivity
@@ -34,11 +36,13 @@ import io.github.beppe2880.opencodemobile.core.domain.UnfoldedLayout
 import io.github.beppe2880.opencodemobile.core.domain.UnreadSessions
 import io.github.beppe2880.opencodemobile.core.domain.UpdateNoticeStyle
 import io.github.beppe2880.opencodemobile.core.domain.VoiceEngine
+import io.github.beppe2880.opencodemobile.core.domain.promptHideIdleMs
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButtonVariant
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSegment
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSliderRow
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSwitchRow
+import io.github.beppe2880.opencodemobile.core.ui.text.formatInteger
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.feature.settings.ChoiceRow
@@ -64,8 +68,12 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_ba
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_back_shows_list_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_chat_fast_scroll
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_chat_fast_scroll_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_chat_prompt_toolbar
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_chat_prompt_toolbar_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_close_model_picker
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_close_model_picker_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_compact_running_chips
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_compact_running_chips_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_confirm_stop
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_confirm_stop_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_dictation
@@ -147,6 +155,21 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_pe
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_permissions_collapsed_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_project_cards
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_project_cards_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_prompt_arrows_bottom
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_prompt_arrows_bottom_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_prompt_hide_idle
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_prompt_hide_idle_delay
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_prompt_hide_idle_delay_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_prompt_hide_idle_delay_value
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_prompt_hide_idle_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_prompt_index
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_prompt_index_end
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_prompt_index_end_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_prompt_index_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_prompt_jump_latest
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_prompt_jump_latest_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_prompt_position
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_prompt_position_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_questions_collapsed
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_questions_collapsed_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_refresh_fast
@@ -264,6 +287,7 @@ import io.github.beppe2880.opencodemobile.feature.settings.update.LocalUpdateChe
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
+import kotlin.math.roundToLong
 
 /** The name of the option, as its control and search show it. */
 internal val SettingOption.titleRes: StringResource
@@ -287,6 +311,7 @@ internal val SettingOption.titleRes: StringResource
         SettingOption.PermissionsCollapsed -> Res.string.settings_permissions_collapsed
         SettingOption.QuestionsCollapsed -> Res.string.settings_questions_collapsed
         SettingOption.RunningChips -> Res.string.settings_running_chips
+        SettingOption.CompactRunningChips -> Res.string.settings_compact_running_chips
         SettingOption.ConfirmStop -> Res.string.settings_confirm_stop
         SettingOption.FollowRunning -> Res.string.settings_follow_running
         SettingOption.KeepLiveOpen -> Res.string.settings_keep_live_open
@@ -319,6 +344,14 @@ internal val SettingOption.titleRes: StringResource
         SettingOption.SwipeChats -> Res.string.settings_swipe_chats
         SettingOption.SwipeSensitivity -> Res.string.settings_swipe_sensitivity
         SettingOption.ChatFastScroll -> Res.string.settings_chat_fast_scroll
+        SettingOption.ChatPromptToolbar -> Res.string.settings_chat_prompt_toolbar
+        SettingOption.PromptArrowsAtBottom -> Res.string.settings_prompt_arrows_bottom
+        SettingOption.PromptIndex -> Res.string.settings_prompt_index
+        SettingOption.PromptPosition -> Res.string.settings_prompt_position
+        SettingOption.PromptIndexEnd -> Res.string.settings_prompt_index_end
+        SettingOption.PromptJumpLatest -> Res.string.settings_prompt_jump_latest
+        SettingOption.PromptHideIdle -> Res.string.settings_prompt_hide_idle
+        SettingOption.PromptHideIdleDelay -> Res.string.settings_prompt_hide_idle_delay
         SettingOption.SplitView -> Res.string.settings_split_view
         SettingOption.ListWidth -> Res.string.settings_list_width
         SettingOption.ListHandle -> Res.string.settings_list_handle
@@ -365,6 +398,7 @@ internal val SettingOption.descriptionRes: StringResource
         SettingOption.PermissionsCollapsed -> Res.string.settings_permissions_collapsed_sub
         SettingOption.QuestionsCollapsed -> Res.string.settings_questions_collapsed_sub
         SettingOption.RunningChips -> Res.string.settings_running_chips_sub
+        SettingOption.CompactRunningChips -> Res.string.settings_compact_running_chips_sub
         SettingOption.ConfirmStop -> Res.string.settings_confirm_stop_sub
         SettingOption.FollowRunning -> Res.string.settings_follow_running_sub
         SettingOption.KeepLiveOpen -> Res.string.settings_keep_live_open_sub
@@ -397,6 +431,14 @@ internal val SettingOption.descriptionRes: StringResource
         SettingOption.SwipeChats -> Res.string.settings_swipe_chats_sub
         SettingOption.SwipeSensitivity -> Res.string.settings_swipe_sensitivity_medium_sub
         SettingOption.ChatFastScroll -> Res.string.settings_chat_fast_scroll_sub
+        SettingOption.ChatPromptToolbar -> Res.string.settings_chat_prompt_toolbar_sub
+        SettingOption.PromptArrowsAtBottom -> Res.string.settings_prompt_arrows_bottom_sub
+        SettingOption.PromptIndex -> Res.string.settings_prompt_index_sub
+        SettingOption.PromptPosition -> Res.string.settings_prompt_position_sub
+        SettingOption.PromptIndexEnd -> Res.string.settings_prompt_index_end_sub
+        SettingOption.PromptJumpLatest -> Res.string.settings_prompt_jump_latest_sub
+        SettingOption.PromptHideIdle -> Res.string.settings_prompt_hide_idle_sub
+        SettingOption.PromptHideIdleDelay -> Res.string.settings_prompt_hide_idle_delay_sub
         SettingOption.SplitView -> Res.string.settings_split_view_sub
         SettingOption.ListWidth -> Res.string.settings_list_width_sub
         SettingOption.ListHandle -> Res.string.settings_list_handle_sub
@@ -541,6 +583,7 @@ internal fun SettingOptionControl(option: SettingOption, state: SettingsState, o
         SettingOption.PermissionsCollapsed -> switch(settings.permissionsCollapsed, SettingsEvent::PermissionsCollapsedChanged)()
         SettingOption.QuestionsCollapsed -> switch(settings.questionsCollapsed, SettingsEvent::QuestionsCollapsedChanged)()
         SettingOption.RunningChips -> switch(settings.runningChips, SettingsEvent::RunningChipsChanged)()
+        SettingOption.CompactRunningChips -> switch(settings.compactRunningChips, SettingsEvent::CompactRunningChipsChanged)()
         SettingOption.ConfirmStop -> switch(settings.confirmStopCommand, SettingsEvent::ConfirmStopChanged)()
         SettingOption.FollowRunning -> switch(settings.followRunningTools, SettingsEvent::FollowRunningToolsChanged)()
         SettingOption.KeepLiveOpen -> switch(settings.keepLiveStepsOpen, SettingsEvent::KeepLiveStepsOpenChanged)()
@@ -692,6 +735,27 @@ internal fun SettingOptionControl(option: SettingOption, state: SettingsState, o
             onSelect = { onEvent(SettingsEvent.SwipeSensitivityChanged(it)) },
         )
         SettingOption.ChatFastScroll -> switch(settings.chatFastScroll, SettingsEvent::ChatFastScrollChanged)()
+        SettingOption.ChatPromptToolbar -> switch(settings.chatPromptToolbar, SettingsEvent::ChatPromptToolbarChanged)()
+        SettingOption.PromptArrowsAtBottom -> switch(settings.chatPromptArrowsAtBottom, SettingsEvent::PromptArrowsAtBottomChanged)()
+        SettingOption.PromptIndex -> switch(settings.chatPromptIndex, SettingsEvent::PromptIndexChanged)()
+        SettingOption.PromptPosition -> switch(settings.chatPromptPosition, SettingsEvent::PromptPositionChanged)()
+        SettingOption.PromptIndexEnd -> switch(settings.chatPromptIndexEnd, SettingsEvent::PromptIndexEndChanged)()
+        SettingOption.PromptJumpLatest -> switch(settings.chatPromptJumpLatest, SettingsEvent::PromptJumpLatestChanged)()
+        SettingOption.PromptHideIdle -> switch(settings.chatPromptHideIdle, SettingsEvent::PromptHideIdleChanged)()
+        SettingOption.PromptHideIdleDelay -> {
+            val ms = promptHideIdleMs(settings.chatPromptHideIdleMs)
+            OcSliderRow(
+                title = title,
+                subtitle = subtitle,
+                // In seconds, a tenth at a time.
+                value = ms / 1_000f,
+                onValueChange = { onEvent(SettingsEvent.PromptHideIdleDelayChanged((it * 1_000).roundToLong())) },
+                valueRange = PROMPT_HIDE_IDLE_RANGE_MS.first / 1_000f..PROMPT_HIDE_IDLE_RANGE_MS.last / 1_000f,
+                steps = ((PROMPT_HIDE_IDLE_RANGE_MS.last - PROMPT_HIDE_IDLE_RANGE_MS.first) / PROMPT_HIDE_IDLE_STEP_MS).toInt() - 1,
+                valueLabel = secondsLabel(ms),
+                modifier = modifier.testTag("settings_chat_prompt_hide_idle_delay_slider"),
+            )
+        }
         SettingOption.SplitView -> switch(settings.splitView, SettingsEvent::SplitViewChanged)()
         SettingOption.ListWidth -> androidx.compose.foundation.layout.Column(modifier) {
             val fraction = settings.listPaneFraction ?: DEFAULT_LIST_PANE_FRACTION
@@ -864,6 +928,7 @@ private val SettingOption.tag: String
         SettingOption.PermissionsCollapsed -> "permissions_collapsed"
         SettingOption.QuestionsCollapsed -> "questions_collapsed"
         SettingOption.RunningChips -> "running_chips"
+        SettingOption.CompactRunningChips -> "compact_running_chips"
         SettingOption.ConfirmStop -> "confirm_stop"
         SettingOption.FollowRunning -> "follow_running"
         SettingOption.KeepLiveOpen -> "keep_live_open"
@@ -891,6 +956,14 @@ private val SettingOption.tag: String
         SettingOption.SwipeChats -> "swipe_chats"
         SettingOption.SwipeSensitivity -> "swipe_sensitivity"
         SettingOption.ChatFastScroll -> "chat_fast_scroll"
+        SettingOption.ChatPromptToolbar -> "chat_prompt_toolbar"
+        SettingOption.PromptArrowsAtBottom -> "chat_prompt_arrows_bottom"
+        SettingOption.PromptIndex -> "chat_prompt_index"
+        SettingOption.PromptPosition -> "chat_prompt_position_option"
+        SettingOption.PromptIndexEnd -> "chat_prompt_index_end"
+        SettingOption.PromptJumpLatest -> "chat_prompt_jump_latest"
+        SettingOption.PromptHideIdle -> "chat_prompt_hide_idle"
+        SettingOption.PromptHideIdleDelay -> "chat_prompt_hide_idle_delay"
         SettingOption.SplitView -> "split_view"
         SettingOption.ListHandle -> "list_handle"
         SettingOption.BackShowsList -> "back_shows_list"
@@ -911,3 +984,10 @@ private val SettingOption.tag: String
         SettingOption.AppLockTrustLocalServer -> "app_lock_local_server"
         else -> name.lowercase()
     }
+
+/** [ms] in seconds with one decimal, written the way the language writes decimals. */
+@Composable
+internal fun secondsLabel(ms: Long): String {
+    val tenths = (ms + 50) / 100
+    return stringResource(Res.string.settings_prompt_hide_idle_delay_value, formatInteger(tenths / 10), formatInteger(tenths % 10))
+}

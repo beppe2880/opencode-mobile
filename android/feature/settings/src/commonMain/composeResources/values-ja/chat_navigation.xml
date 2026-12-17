@@ -1,9 +1,38 @@
 <resources>
     <string name="settings_chat_fast_scroll">高速スクロールハンドル</string>
     <string name="settings_chat_fast_scroll_sub">チャットのスクロール中、端のハンドルで会話全体を移動でき、各位置のプロンプトが表示されます</string>
+    <string name="settings_chat_prompt_toolbar">プロンプトツールバー</string>
+    <string name="settings_chat_prompt_toolbar_sub">メッセージ欄の上のツールバーで、プロンプト間の移動、一覧の表示、最新のメッセージへの移動ができます</string>
+    <string name="settings_group_navigation">ナビゲーション</string>
+    <string name="settings_prompt_arrows_bottom">最新のメッセージでも矢印を表示</string>
+    <string name="settings_prompt_arrows_bottom_sub">チャットの最下部でも、メッセージ欄の上のツールバーと矢印を表示します。オフにすると、以前のメッセージを読んでいる間だけ表示されます</string>
+    <string name="settings_prompt_index">プロンプト一覧ボタン</string>
+    <string name="settings_prompt_index_sub">チャット内のすべてのプロンプトの一覧を開くボタンです</string>
+    <string name="settings_prompt_position">プロンプト番号</string>
+    <string name="settings_prompt_position_sub">番号がわかっていて表示できる場合、読んでいるプロンプトの位置を 12 / 38 のように表示します</string>
+    <string name="settings_prompt_index_end">一覧ボタンを右側に</string>
+    <string name="settings_prompt_index_end_sub">一覧ボタンを矢印の隣に置き、シェルとエージェントのカウンターを左側に残します</string>
+    <string name="settings_prompt_jump_latest">最新へ移動ボタン</string>
+    <string name="settings_prompt_jump_latest_sub">最新のメッセージへすぐに移動し、新しいメッセージが届いたことを知らせるボタンです</string>
+    <string name="settings_prompt_hide_idle">操作していないときはボタンを隠す</string>
+    <string name="settings_prompt_hide_idle_sub">スクロールを止めて少したつとツールバーのボタンが隠れ、もう一度スクロールすると戻ります。カウンターと新着メッセージの通知は表示されたままです</string>
+    <string name="settings_prompt_hide_idle_delay">隠すまでの時間</string>
+    <string name="settings_prompt_hide_idle_delay_sub">スクロールやボタン操作をやめてから、ボタンを表示しておく時間</string>
+    <string name="settings_prompt_hide_idle_delay_value">%1$s.%2$s 秒</string>
+    <string name="settings_nav_preview_reading">以前のメッセージを読んでいるとき</string>
+    <string name="settings_nav_preview_bottom">最新のメッセージ</string>
+    <string name="settings_nav_preview_description">この設定でのメッセージ欄の上のツールバーのプレビュー</string>
+    <plurals name="settings_nav_preview_shells">
+        <item quantity="other">シェル %1$d</item>
+    </plurals>
+    <plurals name="settings_nav_preview_agents">
+        <item quantity="other">エージェント %1$d</item>
+    </plurals>
+    <string name="settings_compact_running_chips">コンパクトなアクティビティカウンター</string>
+    <string name="settings_compact_running_chips_sub">各チップにアイコンと件数を同じサイズで表示します。オフにすると、スペースがあれば実行中の内容名を表示します</string>
     <string name="settings_summary_fast_scroll">高速スクロール</string>
     <string name="tips_o_chat_navigation_title">プロンプト間を移動</string>
-    <string name="tips_o_chat_navigation_body">少し上にスクロールして、メッセージ欄の上にある矢印を使うと、間の返信を飛ばして前後のプロンプトに移動できます。リストボタンを押すとチャット内のすべてのプロンプトが表示され、タップするとその場所へ移動します。以前の履歴にも移動できます。長いチャットでは、設定 › チャットで高速スクロールハンドルをオンにしてください。</string>
+    <string name="tips_o_chat_navigation_body">メッセージ欄の上にあるツールバーを使うと、間の返信を飛ばして自分の前後のプロンプトに移動したり、最新のメッセージにすぐ戻ったりできます。一覧ボタンを押すとチャット内のすべてのプロンプトが表示され、タップするとその場所へ移動します。以前の履歴にあるプロンプトにも移動できます。長いチャットでは、端のハンドルをドラッグするとすばやく移動できます。ツールバーに表示する内容は、設定 › チャット › ナビゲーションで選べます。</string>
     <string name="tips_o_chat_navigation_demo">上矢印で前のプロンプトがチャットの上端に移動し、続いてすべてのプロンプトのリストが開いて、その中から 1 つが選ばれます。</string>
     <string name="tips_o_chat_navigation_prompt_1">ログイン画面を追加して</string>
     <string name="tips_o_chat_navigation_prompt_2">次にメールアドレス欄を検証して</string>

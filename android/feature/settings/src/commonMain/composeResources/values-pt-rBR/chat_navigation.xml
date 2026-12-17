@@ -1,9 +1,40 @@
 <resources>
     <string name="settings_chat_fast_scroll">Alça de rolagem rápida</string>
     <string name="settings_chat_fast_scroll_sub">Enquanto uma conversa rola, uma alça na borda percorre toda a conversa e mostra o prompt de cada ponto</string>
+    <string name="settings_chat_prompt_toolbar">Barra de prompts</string>
+    <string name="settings_chat_prompt_toolbar_sub">Uma barra acima da caixa de mensagem alterna entre seus prompts, abre a lista deles e volta para a mensagem mais recente</string>
+    <string name="settings_group_navigation">Navegação</string>
+    <string name="settings_prompt_arrows_bottom">Setas na mensagem mais recente</string>
+    <string name="settings_prompt_arrows_bottom_sub">Mantém a barra e as setas acima da caixa de mensagem também no fim da conversa; desativado, ela só aparece enquanto você lê mensagens anteriores</string>
+    <string name="settings_prompt_index">Botão da lista de prompts</string>
+    <string name="settings_prompt_index_sub">Um botão que abre a lista de todos os prompts da conversa</string>
+    <string name="settings_prompt_position">Número do prompt</string>
+    <string name="settings_prompt_position_sub">Mostra qual prompt você está lendo, como 12 / 38, quando ele é conhecido e cabe</string>
+    <string name="settings_prompt_index_end">Botão da lista à direita</string>
+    <string name="settings_prompt_index_end_sub">Coloca o botão da lista ao lado das setas, para que os contadores de shells e agentes fiquem à esquerda</string>
+    <string name="settings_prompt_jump_latest">Botão Ir para a mais recente</string>
+    <string name="settings_prompt_jump_latest_sub">Um botão que vai direto para a mensagem mais recente e avisa quando chegam novas mensagens</string>
+    <string name="settings_prompt_hide_idle">Ocultar botões quando parado</string>
+    <string name="settings_prompt_hide_idle_sub">Os botões da barra somem pouco depois que você para de rolar e voltam quando você rola de novo; os contadores e os avisos de novas mensagens ficam</string>
+    <string name="settings_prompt_hide_idle_delay">Ocultar após</string>
+    <string name="settings_prompt_hide_idle_delay_sub">Por quanto tempo os botões ficam visíveis depois que você para de rolar ou de usá-los</string>
+    <string name="settings_prompt_hide_idle_delay_value">%1$s,%2$s s</string>
+    <string name="settings_nav_preview_reading">Lendo mensagens anteriores</string>
+    <string name="settings_nav_preview_bottom">Na mensagem mais recente</string>
+    <string name="settings_nav_preview_description">Prévia da barra acima da caixa de mensagem com estas configurações</string>
+    <plurals name="settings_nav_preview_shells">
+        <item quantity="one">%1$d shell</item>
+        <item quantity="other">%1$d shells</item>
+    </plurals>
+    <plurals name="settings_nav_preview_agents">
+        <item quantity="one">%1$d agente</item>
+        <item quantity="other">%1$d agentes</item>
+    </plurals>
+    <string name="settings_compact_running_chips">Contadores de atividade compactos</string>
+    <string name="settings_compact_running_chips_sub">Cada chip mostra um ícone e um número, todos do mesmo tamanho; desativado, eles indicam o que está em execução quando há espaço</string>
     <string name="settings_summary_fast_scroll">Rolagem rápida</string>
     <string name="tips_o_chat_navigation_title">Navegue entre seus prompts</string>
-    <string name="tips_o_chat_navigation_body">Role um pouco para cima e use as setas acima da caixa de mensagem para chegar ao prompt anterior ou ao próximo, pulando as respostas entre eles. O botão de lista mostra todos os prompts da conversa: toque em um para ir até ele, mesmo no histórico mais antigo. Em conversas longas, ative a alça de rolagem rápida em Configurações, Conversa.</string>
+    <string name="tips_o_chat_navigation_body">Use a barra acima da caixa de mensagem para pular para o seu prompt anterior ou o próximo, sem passar pelas respostas entre eles, ou para voltar direto à mensagem mais recente. O botão da lista mostra todos os prompts da conversa: toque em um para ir até ele, mesmo no histórico mais antigo. Em conversas longas, arraste a alça na borda para se mover rapidamente. Escolha o que a barra mostra em Configurações, Conversa, Navegação.</string>
     <string name="tips_o_chat_navigation_demo">A seta para cima leva o prompt anterior ao topo da conversa; em seguida, a lista de todos os prompts se abre e um deles é escolhido.</string>
     <string name="tips_o_chat_navigation_prompt_1">Adicione uma tela de login</string>
     <string name="tips_o_chat_navigation_prompt_2">Agora valide o campo de e-mail</string>
