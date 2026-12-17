@@ -1,0 +1,13 @@
+<resources>
+    <string name="tips_picker_title">代理和模型共用一个选择器</string>
+    <string name="tips_picker_body">代理、模型和推理在同一个面板中选择。点按模型旁边的星标，即可将其保留在此服务器的“收藏”中；列表上方的标签可在所有模型、你的收藏和单个提供商之间切换。已加星标和最近使用的模型排在最前面，搜索只需输入名称、ID 或提供商的几个字母即可找到模型。选择一个模型即可当场设置其推理级别。</string>
+    <string name="tips_picker_demo">搜索找到 GPT-5.2，点按星标将其加入收藏。随后“收藏”标签只列出它；选择它会显示其推理级别，并选中 High。</string>
+    <string name="tips_picker_sheet_title">代理和模型</string>
+    <string name="tips_picker_search">搜索模型</string>
+    <string name="tips_picker_all">全部</string>
+    <string name="tips_picker_favorites">收藏</string>
+    <string name="tips_picker_recent">最近使用</string>
+    <string name="tips_picker_reasoning">推理</string>
+    <string name="tips_picker_default">默认</string>
+    <string name="tips_picker_results">结果</string>
+</resources>

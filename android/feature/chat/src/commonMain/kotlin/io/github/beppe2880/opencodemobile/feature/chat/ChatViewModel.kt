@@ -561,9 +561,15 @@ class ChatViewModel(
                 it.copy(groupExpansion = it.groupExpansion + (event.key to event.expanded), searchOpened = it.searchOpened - event.key)
             }
             is ChatEvent.SelectAgent -> selectAgent(event.agent)
-            is ChatEvent.ModelSheet -> updateState { it.copy(modelSheetOpen = event.open) }
+            is ChatEvent.ModelSheet -> updateState {
+                it.copy(modelSheetOpen = event.open, favoriteModels = if (event.open) recents.favorites() else it.favoriteModels)
+            }
             is ChatEvent.SelectModel -> selectModel(event.model)
             is ChatEvent.SelectVariant -> selectVariant(event.variant)
+            is ChatEvent.ToggleFavoriteModel -> {
+                recents.setFavorite(event.model, currentState.favoriteModels.none { it.key == event.model.key })
+                updateState { it.copy(favoriteModels = recents.favorites()) }
+            }
             is ChatEvent.ReplyPermission -> reply(event.requestId, event.decision)
             is ChatEvent.CollapsePermission -> updateState { s ->
                 s.copy(toggledPermissions = s.toggledPermissions.toggle(event.requestId, event.collapsed != s.permissionsCollapsedByDefault))
@@ -3212,8 +3218,14 @@ class ChatViewModel(
     private fun selectModel(model: ModelRef) {
         val previous = currentState.model
         if (currentState.closeModelPickerOnSelect) updateState { it.copy(modelSheetOpen = false) }
-        // Picking the same model again keeps its variant; another model starts from its default.
-        if (model.key != previous?.key) switchModel(model.copy(variant = null))
+        // Picking the same model again keeps its variant; another one gets the reasoning level it
+        // was last used with on this server, when it still offers it, else its default.
+        if (model.key != previous?.key) switchModel(model.copy(variant = rememberedVariant(model)))
+    }
+
+    private fun rememberedVariant(model: ModelRef): String? {
+        val offered = currentState.models.firstOrNull { it.ref.key == model.key }?.variants.orEmpty()
+        return (currentState.recentModels + recents.recent()).firstOrNull { it.key == model.key }?.variant?.takeIf { it in offered }
     }
 
     /** Changes the reasoning level of the current model; the sheet stays open. */

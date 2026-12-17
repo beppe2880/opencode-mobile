@@ -753,6 +753,13 @@ internal class FakeRecentModels : RecentModelRepository {
     override fun used(model: ModelRef) {
         models = (listOf(model) + models).distinctBy { it.key }
     }
+
+    private var starred = emptyList<ModelRef>()
+    override fun favorites(): List<ModelRef> = starred
+    override fun setFavorite(model: ModelRef, favorite: Boolean) {
+        val others = starred.filter { it.key != model.key }
+        starred = if (favorite) others + model.copy(variant = null) else others
+    }
 }
 
 internal class FakeFolderPreferences : FolderPreferences {

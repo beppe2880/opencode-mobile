@@ -411,6 +411,31 @@ class PreferencesRepositoriesTest {
     }
 
     @Test
+    fun `favorite models are kept per server without variants and cleared with the server`() {
+        val prefs = InMemoryPreferences()
+        val store = FakeServerStore(StoredServers(listOf(profile("s1", "http://a"), profile("s2", "http://b")), activeId = "s1"))
+        val favorites = PreferencesRecentModelRepository(SharedPreferencesSettings(prefs), TestGraph(store).clients)
+        val haiku = ModelRef("haiku", "anthropic")
+        val sonnet = ModelRef("sonnet", "anthropic")
+
+        favorites.setFavorite(sonnet.copy(variant = "high"), true)
+        favorites.setFavorite(haiku, true)
+        favorites.setFavorite(sonnet.copy(variant = "low"), true)
+        assertEquals(listOf(sonnet, haiku), favorites.favorites())
+        favorites.setFavorite(haiku.copy(variant = "max"), false)
+        assertEquals(listOf(sonnet), favorites.favorites())
+
+        val other = PreferencesRecentModelRepository(
+            SharedPreferencesSettings(prefs),
+            TestGraph(FakeServerStore(store.stored.copy(activeId = "s2"))).clients,
+        )
+        assertEquals(emptyList<ModelRef>(), other.favorites())
+
+        PreferencesRecentModelRepository.clearServer(SharedPreferencesSettings(prefs), "s1")
+        assertEquals(emptyList<ModelRef>(), favorites.favorites())
+    }
+
+    @Test
     fun `recent mentions are kept per server and folder, newest first, and cleared with the server`() {
         val prefs = SharedPreferencesSettings(InMemoryPreferences())
         val recents = PreferencesRecentMentionRepository(prefs)

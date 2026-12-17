@@ -77,6 +77,8 @@ data class ChatState(
     val agents: List<Agent> = emptyList(),
     val models: List<ModelInfo> = emptyList(),
     val recentModels: List<ModelRef> = emptyList(),
+    /** Models starred on this server, read when the picker opens. */
+    val favoriteModels: List<ModelRef> = emptyList(),
     val modelSheetOpen: Boolean = false,
     val closeModelPickerOnSelect: Boolean = true,
     /** Row keys whose expansion differs from the default (see [ChatEvent.Toggle]). */
@@ -609,6 +611,9 @@ sealed interface ChatEvent {
 
     /** Reasoning level of the current model; null is its default. */
     data class SelectVariant(val variant: String?) : ChatEvent
+
+    /** Stars or unstars [model] in the picker, on this server. */
+    data class ToggleFavoriteModel(val model: ModelRef) : ChatEvent
     data class ReplyPermission(val requestId: String, val decision: PermissionDecision) : ChatEvent
 
     /** Folds a permission card into a bar or opens it again; nothing is sent to the server. */
