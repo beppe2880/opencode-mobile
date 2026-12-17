@@ -1,0 +1,14 @@
+<resources>
+    <string name="tips_o_attachments_title">照片与图片质量</string>
+    <string name="tips_o_attachments_body">点按 + 即可拍照、选择照片或文件、粘贴图片，或重新使用此聊天中已发送的图片。图片在附加前会全屏打开：可在图片间滑动切换，比较原图、优化和压缩的实际大小，添加说明，调整顺序或移除其中一张。在消息框中点按图片可再次修改。如果模型无法读取图片，会有提示说明并建议更换模型。</string>
+    <string name="tips_o_attachments_demo">点按 + 和相机会全屏打开照片，在图片加入消息框之前，选择原图而不是优化，并添加说明。</string>
+    <string name="tips_o_camera">相机</string>
+    <string name="tips_o_photo">照片</string>
+    <string name="tips_o_file">文件</string>
+    <string name="tips_o_paste">粘贴</string>
+    <string name="tips_o_original">原图</string>
+    <string name="tips_o_optimized">优化</string>
+    <string name="tips_o_compressed">压缩</string>
+    <string name="tips_o_attach">附加图片</string>
+    <string name="tips_o_caption">底部的错误</string>
+</resources>

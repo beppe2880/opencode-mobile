@@ -1,5 +1,4 @@
 <resources>
-    <string name="image_editor_edit_attachment">تعديل %1$s</string>
     <string name="image_editor_title">تعديل الصورة</string>
     <string name="image_editor_close">إغلاق المحرر</string>
     <string name="image_editor_save">حفظ</string>
@@ -43,7 +42,6 @@
     <string name="image_editor_marker_instruction">ما الذي يجب تغييره هنا</string>
     <string name="image_editor_marker_edit">تعديل العلامة %1$d</string>
     <string name="image_editor_marker_delete">حذف العلامة %1$d</string>
-    <string name="image_editor_notes_heading">التغييرات المحددة على %1$s:</string>
     <string name="image_editor_discard_title">هل تريد تجاهل تعديلاتك؟</string>
     <string name="image_editor_discard_text">تبقى الصورة الأصلية مرفقة دون تغيير.</string>
     <string name="image_editor_discard">تجاهل</string>

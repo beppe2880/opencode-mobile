@@ -1,5 +1,4 @@
 <resources>
-    <string name="image_editor_edit_attachment">%1$s bearbeiten</string>
     <string name="image_editor_title">Bild bearbeiten</string>
     <string name="image_editor_close">Editor schließen</string>
     <string name="image_editor_save">Speichern</string>
@@ -43,7 +42,6 @@
     <string name="image_editor_marker_instruction">Was hier geändert werden soll</string>
     <string name="image_editor_marker_edit">Markierung %1$d bearbeiten</string>
     <string name="image_editor_marker_delete">Markierung %1$d löschen</string>
-    <string name="image_editor_notes_heading">Markierte Änderungen an %1$s:</string>
     <string name="image_editor_discard_title">Änderungen verwerfen?</string>
     <string name="image_editor_discard_text">Das Originalbild bleibt unverändert angehängt.</string>
     <string name="image_editor_discard">Verwerfen</string>

@@ -1,0 +1,43 @@
+<resources>
+    <string name="media_title">メディア</string>
+    <string name="media_close">メディアを閉じる</string>
+    <string name="media_filter_all">すべて</string>
+    <string name="media_filter_images">画像</string>
+    <string name="media_filter_videos">動画</string>
+    <string name="media_filter_audio">音声</string>
+    <string name="media_filter_documents">ドキュメント</string>
+    <string name="media_filter_links">リンク</string>
+    <plurals name="media_count">
+        <item quantity="other">%1$d 件</item>
+    </plurals>
+    <string name="media_scanning">以前のメッセージを読み込んでいます…</string>
+    <string name="media_empty_title">メディアはまだありません</string>
+    <string name="media_empty_message">このチャットの画像、動画、音声、ドキュメント、リンクがここに表示されます。</string>
+    <string name="media_empty_filter">このチャットにはまだこの種類の項目はありません。</string>
+    <string name="media_error_title">メディアを読み込めませんでした</string>
+    <string name="media_see_all">%1$d 件すべて表示</string>
+    <string name="media_more">その他の操作</string>
+    <string name="media_tile_image">画像 %1$s</string>
+    <string name="media_tile_video">動画 %1$s</string>
+    <string name="media_action_view">表示</string>
+    <string name="media_action_open">開く</string>
+    <string name="media_action_open_link">ブラウザで開く</string>
+    <string name="media_action_share">共有</string>
+    <string name="media_action_save">デバイスに保存</string>
+    <string name="media_action_copy">画像をコピー</string>
+    <string name="media_action_copy_link">リンクをコピー</string>
+    <string name="media_action_show_in_chat">チャットで表示</string>
+    <string name="media_origin_prompt">メッセージに添付</string>
+    <string name="media_origin_tool">ツールが返したもの</string>
+    <string name="media_origin_generated">生成済み</string>
+    <string name="media_origin_reply">返信内で言及</string>
+    <string name="media_origin_written">エージェントが作成</string>
+    <string name="media_origin_text">メッセージ内のリンク</string>
+    <plurals name="media_occurrences">
+        <item quantity="other">%1$d 回出現</item>
+    </plurals>
+    <string name="media_saved">保存しました</string>
+    <string name="media_action_failed">このファイルを開けるアプリがありません</string>
+    <string name="media_unavailable">このファイルはダウンロードできません</string>
+    <string name="media_source_missing">そのメッセージはこのチャットにもうありません</string>
+</resources>

@@ -1,5 +1,4 @@
 <resources>
-    <string name="image_editor_edit_attachment">%1$s を編集</string>
     <string name="image_editor_title">画像を編集</string>
     <string name="image_editor_close">エディタを閉じる</string>
     <string name="image_editor_save">保存</string>
@@ -43,7 +42,6 @@
     <string name="image_editor_marker_instruction">ここで変更する内容</string>
     <string name="image_editor_marker_edit">マーカー %1$d を編集</string>
     <string name="image_editor_marker_delete">マーカー %1$d を削除</string>
-    <string name="image_editor_notes_heading">%1$s にマークした変更点:</string>
     <string name="image_editor_discard_title">編集内容を破棄しますか？</string>
     <string name="image_editor_discard_text">元の画像は変更されずに添付されたままです。</string>
     <string name="image_editor_discard">破棄</string>

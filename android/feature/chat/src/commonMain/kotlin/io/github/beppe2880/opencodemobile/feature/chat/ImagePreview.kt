@@ -304,7 +304,7 @@ internal fun ImagePreviewDialog(
 
 /** A round button of the viewer's chrome, dark in both themes. */
 @Composable
-private fun ViewerButton(icon: ImageVector, contentDescription: String, tag: String, onClick: () -> Unit) {
+internal fun ViewerButton(icon: ImageVector, contentDescription: String, tag: String, onClick: () -> Unit) {
     val viewer = OcDarkColors
     Box(
         modifier = Modifier
@@ -324,7 +324,7 @@ private fun ViewerButton(icon: ImageVector, contentDescription: String, tag: Str
  * it turns the page; two fingers zoom, and once zoomed in one finger pans.
  */
 @Composable
-private fun PreviewPage(image: PreviewImage, onZoomed: (Boolean) -> Unit, modifier: Modifier = Modifier) {
+internal fun PreviewPage(image: PreviewImage, onZoomed: (Boolean) -> Unit, modifier: Modifier = Modifier) {
     val viewer = OcDarkColors
     val bitmap = rememberDataImage(image.dataUri, maxSide = 2048)
     var scale by remember { mutableFloatStateOf(1f) }

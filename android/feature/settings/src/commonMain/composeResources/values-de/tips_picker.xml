@@ -1,0 +1,13 @@
+<resources>
+    <string name="tips_picker_title">Eine Auswahl für Agent und Modell</string>
+    <string name="tips_picker_body">Agent, Modell und Denkmodus wählst du in einem einzigen Blatt. Tippe auf den Stern neben einem Modell, um es auf diesem Server in den Favoriten zu behalten; die Chips über der Liste wechseln zwischen allen Modellen, deinen Favoriten und einem einzelnen Anbieter. Markierte und zuletzt verwendete Modelle stehen oben, und die Suche findet ein Modell schon mit wenigen Buchstaben seines Namens, seiner ID oder seines Anbieters. Wähle ein Modell, um direkt dort seine Denkstufe festzulegen.</string>
+    <string name="tips_picker_demo">Die Suche findet GPT-5.2 und der Stern fügt es zu den Favoriten hinzu. Der Chip Favoriten zeigt es dann allein; beim Auswählen erscheinen seine Denkstufen und High wird gewählt.</string>
+    <string name="tips_picker_sheet_title">Agent und Modell</string>
+    <string name="tips_picker_search">Modelle suchen</string>
+    <string name="tips_picker_all">Alle</string>
+    <string name="tips_picker_favorites">Favoriten</string>
+    <string name="tips_picker_recent">Zuletzt verwendet</string>
+    <string name="tips_picker_reasoning">Denkmodus</string>
+    <string name="tips_picker_default">Standard</string>
+    <string name="tips_picker_results">Ergebnisse</string>
+</resources>

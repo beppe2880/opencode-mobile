@@ -103,4 +103,10 @@
     <string name="oc_mermaid_failed">تعذّر رسم هذا المخطط</string>
     <string name="oc_mermaid_description">مخطط Mermaid: %1$s</string>
     <string name="oc_mermaid_open">فتح بملء الشاشة</string>
+    <string name="oc_markdown_image">صورة</string>
+    <string name="oc_markdown_image_tap_to_load">انقر للتحميل</string>
+    <string name="oc_markdown_image_loading">جارٍ التحميل…</string>
+    <string name="oc_markdown_image_failed">تعذّر التحميل. انقر لإعادة المحاولة</string>
+    <string name="oc_markdown_image_load">تحميل الصورة</string>
+    <string name="oc_markdown_image_open">فتح رابط الصورة</string>
 </resources>

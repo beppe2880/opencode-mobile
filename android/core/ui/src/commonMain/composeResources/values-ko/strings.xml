@@ -93,4 +93,10 @@
     <string name="oc_mermaid_failed">이 다이어그램을 그릴 수 없습니다</string>
     <string name="oc_mermaid_description">Mermaid 다이어그램: %1$s</string>
     <string name="oc_mermaid_open">전체 화면으로 열기</string>
+    <string name="oc_markdown_image">이미지</string>
+    <string name="oc_markdown_image_tap_to_load">탭하여 불러오기</string>
+    <string name="oc_markdown_image_loading">불러오는 중…</string>
+    <string name="oc_markdown_image_failed">불러올 수 없습니다. 탭하여 다시 시도</string>
+    <string name="oc_markdown_image_load">이미지 불러오기</string>
+    <string name="oc_markdown_image_open">이미지 링크 열기</string>
 </resources>

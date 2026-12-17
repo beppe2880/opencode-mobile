@@ -154,21 +154,11 @@ internal fun spanned(a: Offset, b: Offset) = Rect(min(a.x, b.x), min(a.y, b.y), 
 internal fun tooShort(a: Offset, b: Offset, minimum: Float) = abs(a.x - b.x) < minimum && abs(a.y - b.y) < minimum
 
 /**
- * The numbered instructions of the markers for the prompt, under [heading]; numbers start at
- * [first] so they match the image after it was edited before. Empty without markers.
+ * The numbered instructions of the markers, one a line, for the image's caption; numbers start
+ * at [first] so they match the image after it was edited before. Empty without markers.
  */
-internal fun markerNotes(heading: String, markers: List<EditorMark.Marker>, first: Int): String {
-    if (markers.isEmpty()) return ""
-    return buildString {
-        append(heading)
-        markers.forEachIndexed { index, marker ->
-            append('\n')
-            append(first + index)
-            append(". ")
-            append(marker.instruction.trim().replace('\n', ' '))
-        }
-    }
-}
+internal fun markerNotes(markers: List<EditorMark.Marker>, first: Int): String =
+    markers.withIndex().joinToString("\n") { (index, marker) -> "${first + index}. ${marker.instruction.trim().replace('\n', ' ')}" }
 
 /** The name of the edited copy: same base name, the extension of [extension]. */
 internal fun editedImageName(original: String, extension: String): String {

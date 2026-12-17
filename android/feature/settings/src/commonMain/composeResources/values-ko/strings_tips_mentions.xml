@@ -1,0 +1,13 @@
+<resources>
+    <string name="tips_o_mentions_title">세션, 에이전트, 스킬 멘션하기</string>
+    <string name="tips_o_mentions_body">메시지 입력란에 @를 입력하면 파일, 이 프로젝트의 다른 세션, 에이전트, 스킬을 하나의 메뉴에서 검색할 수 있습니다. 유형별로 필터링하고 최근 선택 항목을 다시 고를 수 있습니다. 전송되는 내용을 탭하면 각 참조가 서버에 어떻게 전달되는지 확인할 수 있습니다. 세션은 제목과 ID로만 전송되며 메시지는 절대 전송되지 않습니다.</string>
+    <string name="tips_o_mentions_demo">@를 입력하면 그룹별 제안이 열립니다. 세션 필터로 목록을 좁히면 선택한 세션이 메시지 입력란 위에 참조로 표시됩니다.</string>
+    <string name="tips_o_mentions_prompt">비교 대상:</string>
+    <string name="tips_o_mentions_session">로그인 버그 수정</string>
+    <string name="tips_o_mentions_session_other">다크 모드 추가</string>
+    <string name="tips_o_mentions_all">전체</string>
+    <string name="tips_o_mentions_agents">에이전트</string>
+    <string name="tips_o_mentions_sessions">세션</string>
+    <string name="tips_o_mentions_kind_session">세션</string>
+    <string name="tips_o_mentions_preview">전송되는 내용</string>
+</resources>

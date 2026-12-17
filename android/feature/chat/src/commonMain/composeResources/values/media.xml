@@ -1,0 +1,55 @@
+<resources>
+    <!-- Chat menu entry and title of the gallery of a chat's images, videos, audio, documents and links. -->
+    <string name="media_title">Media</string>
+    <string name="media_close">Close media</string>
+    <!-- Filter chips of the gallery. -->
+    <string name="media_filter_all">All</string>
+    <string name="media_filter_images">Images</string>
+    <string name="media_filter_videos">Videos</string>
+    <string name="media_filter_audio">Audio</string>
+    <string name="media_filter_documents">Documents</string>
+    <string name="media_filter_links">Links</string>
+    <!-- Under the gallery title. -->
+    <plurals name="media_count">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d items</item>
+    </plurals>
+    <!-- Older messages are still being read for media and links. -->
+    <string name="media_scanning">Reading older messages…</string>
+    <string name="media_empty_title">No media yet</string>
+    <string name="media_empty_message">Images, videos, audio, documents and links of this chat show here.</string>
+    <string name="media_empty_filter">Nothing of this kind in this chat yet.</string>
+    <string name="media_error_title">Couldn't load the media</string>
+    <!-- Opens a section of the gallery on its own (its filter). -->
+    <string name="media_see_all">See all %1$d</string>
+    <string name="media_more">More actions</string>
+    <!-- Screen reader names of gallery tiles: the file name. -->
+    <string name="media_tile_image">Image %1$s</string>
+    <string name="media_tile_video">Video %1$s</string>
+    <!-- Actions of an item of the gallery. -->
+    <string name="media_action_view">View</string>
+    <string name="media_action_open">Open</string>
+    <string name="media_action_open_link">Open in browser</string>
+    <string name="media_action_share">Share</string>
+    <string name="media_action_save">Save to device</string>
+    <string name="media_action_copy">Copy image</string>
+    <string name="media_action_copy_link">Copy link</string>
+    <!-- Closes the gallery and scrolls the chat to the message the item came from. -->
+    <string name="media_action_show_in_chat">Show in chat</string>
+    <!-- Where an item came from, under its name. -->
+    <string name="media_origin_prompt">Attached to a message</string>
+    <string name="media_origin_tool">Returned by a tool</string>
+    <string name="media_origin_generated">Generated</string>
+    <string name="media_origin_reply">Named in a reply</string>
+    <string name="media_origin_written">Written by the agent</string>
+    <string name="media_origin_text">Linked in a message</string>
+    <!-- The same file or link appears in several messages; the gallery shows it once. -->
+    <plurals name="media_occurrences">
+        <item quantity="one">Appears %1$d time</item>
+        <item quantity="other">Appears %1$d times</item>
+    </plurals>
+    <string name="media_saved">Saved</string>
+    <string name="media_action_failed">No app could take this file</string>
+    <string name="media_unavailable">This file can't be downloaded</string>
+    <string name="media_source_missing">That message is no longer in this chat</string>
+</resources>

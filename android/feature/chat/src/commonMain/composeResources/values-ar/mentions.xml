@@ -1,0 +1,26 @@
+<resources>
+    <string name="mentions_filters">أنواع الاقتراحات</string>
+    <string name="mentions_filter_all">الكل</string>
+    <string name="mentions_filter_files">الملفات</string>
+    <string name="mentions_filter_agents">الوكلاء</string>
+    <string name="mentions_filter_skills">المهارات</string>
+    <string name="mentions_filter_sessions">الجلسات</string>
+    <string name="mentions_group_recent">الأخيرة</string>
+    <string name="mentions_searching">جارٍ البحث…</string>
+    <string name="mentions_empty">لا توجد نتائج مطابقة في هذا المشروع</string>
+    <string name="mentions_kind_file">ملف</string>
+    <string name="mentions_kind_agent">وكيل</string>
+    <string name="mentions_kind_skill">مهارة</string>
+    <string name="mentions_kind_session">جلسة</string>
+    <string name="mentions_session_hint">تُرسل كنص: العنوان والمعرّف فقط</string>
+    <string name="mentions_remove">إزالة %1$s</string>
+    <string name="mentions_preview_toggle">ما الذي يُرسل</string>
+    <string name="mentions_preview_title">يُرسل مع هذه المطالبة</string>
+    <string name="mentions_preview_agent">مرجع وكيل: يطلب المساعدة من هذا الوكيل</string>
+    <string name="mentions_preview_skill">مرجع مهارة: يضيف الخادم تعليمات المهارة</string>
+    <string name="mentions_preview_session">نص فقط: يُضاف عنوانها ومعرّفها، ولا تُضاف رسائلها أبدًا</string>
+    <string name="mentions_preview_as_text">نص فقط: يُضاف اسمه إلى المطالبة</string>
+    <string name="mentions_preview_added">أُضيف إلى نهاية المطالبة:</string>
+    <string name="mentions_preview_server_text">لا يقبل هذا الخادم مراجع الوكلاء والمهارات، لذا تُرسل كنص.</string>
+    <string name="mentions_sent_as_text">لا يقبل هذا الخادم مراجع الوكلاء والمهارات، لذا أُرسلت كنص</string>
+</resources>

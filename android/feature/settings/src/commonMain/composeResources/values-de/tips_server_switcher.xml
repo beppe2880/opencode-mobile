@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_server_switcher_title">Schneller Serverwechsel</string>
+    <string name="tips_server_switcher_body">Tippe oben in Sitzungen auf den Servernamen oder halte ihn gedrückt: Direkt darunter öffnet sich ein Menü mit deinen gespeicherten Servern. Der aktive Server ist markiert und zeigt seinen Verbindungsstatus. Wähle einen anderen Server, um die Liste zu wechseln, oder öffne unten Server verwalten.</string>
+    <string name="tips_server_switcher_demo">Ein Tippen auf den Servernamen öffnet darunter ein Menü der gespeicherten Server, in dem Desktop als verbunden markiert ist. Die Auswahl von Laptop schließt das Menü und zeigt die Sitzungen von Laptop.</string>
+    <string name="tips_server_switcher_connected">Verbunden</string>
+</resources>

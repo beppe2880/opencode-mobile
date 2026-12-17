@@ -41,6 +41,9 @@ import io.github.beppe2880.opencodemobile.api.models.InstructionEntryValueTooLar
 import io.github.beppe2880.opencodemobile.api.models.InvalidRequestErrorEncoded
 import io.github.beppe2880.opencodemobile.api.models.ServiceUnavailableErrorEncoded
 import io.github.beppe2880.opencodemobile.api.models.SessionActive200Response
+import io.github.beppe2880.opencodemobile.api.models.SessionAssetListResponse
+import io.github.beppe2880.opencodemobile.api.models.SessionAssetOrder
+import io.github.beppe2880.opencodemobile.api.models.SessionAssetSource
 import io.github.beppe2880.opencodemobile.api.models.SessionBusyErrorEncoded
 import io.github.beppe2880.opencodemobile.api.models.SessionCommand404Response
 import io.github.beppe2880.opencodemobile.api.models.SessionCommandRequest
@@ -113,6 +116,85 @@ open class SessionApi : ApiClient {
         baseUrl: String,
         httpClient: HttpClient
     ): super(baseUrl = baseUrl, httpClient = httpClient)
+
+
+    /**
+     * enum for parameter counts
+     */
+    @Serializable
+    enum class CountsExperimentalSessionAsset(val value: kotlin.String) {
+        
+        @SerialName(value = "true")
+        TRUE("true"),
+        
+        @SerialName(value = "false")
+        FALSE("false")
+        
+    }
+
+
+    /**
+     * enum for parameter distinct
+     */
+    @Serializable
+    enum class DistinctExperimentalSessionAsset(val value: kotlin.String) {
+        
+        @SerialName(value = "true")
+        TRUE("true"),
+        
+        @SerialName(value = "false")
+        FALSE("false")
+        
+    }
+
+    /**
+     * List session assets
+     * Experimental: may change without compatibility guarantees. Behind the session_asset flag; 503 while it is off. List the images, videos, audio files and documents a session&#39;s transcript shows, oldest first: user attachments, tool files, documents the read tool read, generated media, files finished replies name that exist, and media files and documents the write tool wrote. Text files, as Markdown, plain text and code, are not listed. Leaves out messages at or after a staged revert. session.asset.added, session.asset.updated and session.asset.removed events keep a listed session current; staging or clearing a revert changes what this returns without them, so list again on session.revert.staged and session.revert.cleared.
+     * @param sessionID 
+     * @param type Only these types. Repeat it for several, as in type&#x3D;image&amp;type&#x3D;video. (optional)
+     * @param order asc, oldest first (the default), or desc, newest first. (optional)
+     * @param counts When true, also return how many images, videos, audio files and documents match the other filters, for tab badges. (optional)
+     * @param source  (optional)
+     * @param messageID Only the assets this message shows. (optional)
+     * @param distinct Only the first appearance of each file, by key, whatever the order. Defaults to false. (optional)
+     * @param limit Maximum number of assets to return. Defaults to 100. (optional)
+     * @param cursor Opaque cursor from a previous page&#39;s cursor.next, with the same filters. (optional)
+     * @return SessionAssetListResponse
+     */
+    @Suppress("UNCHECKED_CAST")
+    open suspend fun experimentalSessionAsset(sessionID: kotlin.String, type: kotlinx.serialization.json.JsonElement? = null, order: SessionAssetOrder? = null, counts: CountsExperimentalSessionAsset? = null, source: SessionAssetSource? = null, messageID: kotlin.String? = null, distinct: DistinctExperimentalSessionAsset? = null, limit: kotlin.String? = null, cursor: kotlin.String? = null): HttpResponse<SessionAssetListResponse> {
+
+        val localVariableAuthNames = listOf<String>()
+
+        val localVariableBody = 
+            io.ktor.client.utils.EmptyContent
+
+        val localVariableQuery = mutableMapOf<String, List<String>>()
+        type?.apply { localVariableQuery["type"] = listOf("$type") }
+        order?.apply { localVariableQuery["order"] = listOf("${ order.value }") }
+        counts?.apply { localVariableQuery["counts"] = listOf("${ counts.value }") }
+        source?.apply { localVariableQuery["source"] = listOf("${ source.value }") }
+        messageID?.apply { localVariableQuery["messageID"] = listOf("$messageID") }
+        distinct?.apply { localVariableQuery["distinct"] = listOf("${ distinct.value }") }
+        limit?.apply { localVariableQuery["limit"] = listOf("$limit") }
+        cursor?.apply { localVariableQuery["cursor"] = listOf("$cursor") }
+        val localVariableHeaders = mutableMapOf<String, String>()
+
+        val localVariableConfig = RequestConfig<kotlin.Any?>(
+            RequestMethod.GET,
+            "/api/experimental/session/{sessionID}/asset".replace("{" + "sessionID" + "}", "$sessionID"),
+            query = localVariableQuery,
+            headers = localVariableHeaders,
+            requiresAuthentication = false,
+        )
+
+        return request(
+            localVariableConfig,
+            localVariableBody,
+            localVariableAuthNames
+        ).wrap()
+    }
+
 
 
     /**

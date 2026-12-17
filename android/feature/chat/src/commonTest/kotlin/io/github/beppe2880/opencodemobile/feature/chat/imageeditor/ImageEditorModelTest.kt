@@ -140,9 +140,9 @@ class ImageEditorModelTest {
 
     @Test
     fun notesNumberTheInstructionsFromTheFirstMarker() {
-        val notes = markerNotes("Changes marked on shot.png:", listOf(marker(" Bigger button "), marker("Fix\ntypo")), first = 3)
-        assertEquals("Changes marked on shot.png:\n3. Bigger button\n4. Fix typo", notes)
-        assertEquals("", markerNotes("Heading", emptyList(), 1))
+        val notes = markerNotes(listOf(marker(" Bigger button "), marker("Fix\ntypo")), first = 3)
+        assertEquals("3. Bigger button\n4. Fix typo", notes)
+        assertEquals("", markerNotes(emptyList(), 1))
     }
 
     @Test

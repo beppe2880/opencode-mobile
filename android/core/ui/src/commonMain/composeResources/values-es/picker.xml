@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="oc_picker_title_agent_model">Agente y modelo</string>
+    <string name="oc_picker_agent">Agente</string>
+    <string name="oc_picker_all">Todos</string>
+    <string name="oc_picker_favorites">Favoritos</string>
+    <string name="oc_picker_providers">Proveedores</string>
+    <string name="oc_picker_favorite_add">Añadir %1$s a favoritos</string>
+    <string name="oc_picker_favorite_remove">Quitar %1$s de favoritos</string>
+    <string name="oc_picker_favorites_empty">Toca la estrella junto a un modelo para mantenerlo aquí, en este servidor.</string>
+    <string name="oc_picker_images">Imágenes</string>
+</resources>

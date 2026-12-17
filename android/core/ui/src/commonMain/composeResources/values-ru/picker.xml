@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="oc_picker_title_agent_model">Агент и модель</string>
+    <string name="oc_picker_agent">Агент</string>
+    <string name="oc_picker_all">Все</string>
+    <string name="oc_picker_favorites">Избранное</string>
+    <string name="oc_picker_providers">Провайдеры</string>
+    <string name="oc_picker_favorite_add">Добавить %1$s в избранное</string>
+    <string name="oc_picker_favorite_remove">Удалить %1$s из избранного</string>
+    <string name="oc_picker_favorites_empty">Нажмите на звёздочку рядом с моделью, чтобы сохранить её здесь, на этом сервере.</string>
+    <string name="oc_picker_images">Изображения</string>
+</resources>

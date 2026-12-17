@@ -1,5 +1,4 @@
 <resources>
-    <string name="image_editor_edit_attachment">Modifier %1$s</string>
     <string name="image_editor_title">Modifier l’image</string>
     <string name="image_editor_close">Fermer l’éditeur</string>
     <string name="image_editor_save">Enregistrer</string>
@@ -43,7 +42,6 @@
     <string name="image_editor_marker_instruction">Ce qu’il faut changer ici</string>
     <string name="image_editor_marker_edit">Modifier le repère %1$d</string>
     <string name="image_editor_marker_delete">Supprimer le repère %1$d</string>
-    <string name="image_editor_notes_heading">Modifications indiquées sur %1$s :</string>
     <string name="image_editor_discard_title">Abandonner vos modifications ?</string>
     <string name="image_editor_discard_text">L’image d’origine reste jointe, inchangée.</string>
     <string name="image_editor_discard">Abandonner</string>

@@ -12,8 +12,10 @@ internal actual fun decodeEditableImage(bytes: ByteArray, maxSide: Int): ImageBi
 internal actual fun encodeEditedImage(bitmap: ImageBitmap, pngBudget: Int, jpegQuality: Int): EncodedImage? {
     val image = runCatching { Image.makeFromBitmap(bitmap.asSkiaBitmap()) }.getOrNull() ?: return null
     try {
-        val png = image.encodeToData(EncodedImageFormat.PNG)?.bytes ?: return null
-        if (png.size <= pngBudget) return EncodedImage(png, "image/png", "png")
+        if (pngBudget > 0) {
+            val png = image.encodeToData(EncodedImageFormat.PNG)?.bytes ?: return null
+            if (png.size <= pngBudget) return EncodedImage(png, "image/png", "png")
+        }
         val jpeg = image.encodeToData(EncodedImageFormat.JPEG, jpegQuality)?.bytes ?: return null
         return EncodedImage(jpeg, "image/jpeg", "jpg")
     } finally {

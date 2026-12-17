@@ -29,7 +29,9 @@ Treat every scanned QR, pasted link, intent and server payload as untrusted.
 ## Permissions
 
 - Camera is requested only when the user opens the QR scanner, with rationale and
-  a manual fallback when denied.
+  a manual fallback when denied, or taps Camera in the chat attachment menu (a refusal
+  says how to allow it; photos go through `chat-camera/` in the cache and are deleted
+  once read).
 - `POST_NOTIFICATIONS` is requested only after explaining why: once, in the dialog shown
   after the first connection, or from the Settings switch. Declining turns notifications
   off. The `dataSync` foreground service runs only while sessions run, notifications are on

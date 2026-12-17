@@ -1,0 +1,13 @@
+<resources>
+    <string name="tips_picker_title">Un unico selettore per agente e modello</string>
+    <string name="tips_picker_body">Agente, modello e ragionamento si scelgono in un unico pannello. Tocca la stella accanto a un modello per tenerlo nei Preferiti, su questo server; i chip sopra l'elenco passano da tutti i modelli ai tuoi preferiti a un singolo provider. I modelli con la stella e quelli usati di recente vengono per primi, e la ricerca trova un modello da poche lettere del nome, dell'id o del provider. Scegli un modello per impostarne subito il livello di ragionamento.</string>
+    <string name="tips_picker_demo">La ricerca trova GPT-5.2 e la stella lo aggiunge ai preferiti. Il chip Preferiti poi mostra solo quello; sceglierlo mostra i suoi livelli di ragionamento e viene scelto High.</string>
+    <string name="tips_picker_sheet_title">Agente e modello</string>
+    <string name="tips_picker_search">Cerca modelli</string>
+    <string name="tips_picker_all">Tutti</string>
+    <string name="tips_picker_favorites">Preferiti</string>
+    <string name="tips_picker_recent">Usati di recente</string>
+    <string name="tips_picker_reasoning">Ragionamento</string>
+    <string name="tips_picker_default">Predefinito</string>
+    <string name="tips_picker_results">Risultati</string>
+</resources>

@@ -72,7 +72,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
-import io.github.beppe2880.opencodemobile.core.domain.PromptAttachment
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcConfirmDialog
 import io.github.beppe2880.opencodemobile.core.ui.components.OcIconButton
@@ -84,6 +83,7 @@ import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.feature.chat.AttachmentLimits
 import io.github.beppe2880.opencodemobile.feature.chat.ImageEditorRequest
+import io.github.beppe2880.opencodemobile.feature.chat.PickedImage
 import io.github.beppe2880.opencodemobile.feature.chat.edgeToEdgeDialogProperties
 import io.github.beppe2880.opencodemobile.feature.chat.resources.Res
 import io.github.beppe2880.opencodemobile.feature.chat.resources.image_editor_add
@@ -110,7 +110,6 @@ import io.github.beppe2880.opencodemobile.feature.chat.resources.image_editor_ma
 import io.github.beppe2880.opencodemobile.feature.chat.resources.image_editor_marker_edit
 import io.github.beppe2880.opencodemobile.feature.chat.resources.image_editor_marker_instruction
 import io.github.beppe2880.opencodemobile.feature.chat.resources.image_editor_marker_title
-import io.github.beppe2880.opencodemobile.feature.chat.resources.image_editor_notes_heading
 import io.github.beppe2880.opencodemobile.feature.chat.resources.image_editor_redo
 import io.github.beppe2880.opencodemobile.feature.chat.resources.image_editor_rotate_left
 import io.github.beppe2880.opencodemobile.feature.chat.resources.image_editor_rotate_right
@@ -136,7 +135,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -187,18 +185,19 @@ private sealed interface Writing {
 internal expect fun EditorWindowBars(dark: Boolean)
 
 /**
- * Edits a composer image on the device. Cancel leaves the attachment as it was; Save gives the
- * flattened copy, the number of markers and their numbered instructions for the draft.
+ * Edits an image being picked or in the composer, on the device. Cancel leaves it as it was; Save
+ * gives the flattened copy in every quality, the number of markers and their numbered
+ * instructions for its caption.
  */
 @Composable
 internal fun ImageEditorDialog(
     request: ImageEditorRequest,
     onCancel: () -> Unit,
-    onSave: (edited: PromptAttachment, markers: Int, notes: String) -> Unit,
+    onSave: (edited: PickedImage, markers: Int, notes: String) -> Unit,
 ) {
     val attachment = request.attachment
     val loaded by produceState<Loaded>(Loaded.Pending, attachment.uri) {
-        value = withContext(Dispatchers.Default) { loadEditableImage(attachment.uri) }?.let { Loaded.Ready(it) } ?: Loaded.Failed
+        value = withContext(Dispatchers.Default) { loadEditableImage(request) }?.let { Loaded.Ready(it) } ?: Loaded.Failed
     }
     // Kept by the chat's ViewModel store, so a rotation, a fold or a theme change keeps the edits.
     val session = viewModel(key = "image-editor-${attachment.uri.length}-${attachment.uri.hashCode()}") { ImageEditorSession() }
@@ -270,16 +269,16 @@ internal fun ImageEditorDialog(
                             val edited = withContext(Dispatchers.Default) {
                                 // A measurer of its own, at one pixel per sp: the screen's is not shared across threads.
                                 val measurer = TextMeasurer(fonts, Density(1f), LayoutDirection.Ltr, cacheSize = 0)
-                                val flat = flattenEdited(bitmap, document, measurer, request.firstMarker, AttachmentLimits.MAX_IMAGE_SIDE)
-                                editedAttachment(attachment, flat)
+                                val full = flattenEdited(bitmap, document, measurer, request.firstMarker, AttachmentLimits.MAX_IMAGE_SIDE)
+                                val small = flattenEdited(bitmap, document, measurer, request.firstMarker, AttachmentLimits.COMPRESSED_IMAGE_SIDE)
+                                editedImage(attachment.name, full, small)
                             }
                             if (edited == null) {
                                 saving = false
                                 saveFailed = true
                             } else {
-                                val heading = getString(Res.string.image_editor_notes_heading, edited.name)
                                 session.reset()
-                                onSave(edited, markers.size, markerNotes(heading, markers, request.firstMarker))
+                                onSave(edited, markers.size, markerNotes(markers, request.firstMarker))
                             }
                         }
                     },

@@ -38,8 +38,10 @@ internal actual fun decodeEditableImage(bytes: ByteArray, maxSide: Int): ImageBi
 
 internal actual fun encodeEditedImage(bitmap: ImageBitmap, pngBudget: Int, jpegQuality: Int): EncodedImage? {
     val pixels = bitmap.asAndroidBitmap()
-    val png = compress(pixels, Bitmap.CompressFormat.PNG, 100) ?: return null
-    if (png.size <= pngBudget) return EncodedImage(png, "image/png", "png")
+    if (pngBudget > 0) {
+        val png = compress(pixels, Bitmap.CompressFormat.PNG, 100) ?: return null
+        if (png.size <= pngBudget) return EncodedImage(png, "image/png", "png")
+    }
     val jpeg = compress(pixels, Bitmap.CompressFormat.JPEG, jpegQuality) ?: return null
     return EncodedImage(jpeg, "image/jpeg", "jpg")
 }

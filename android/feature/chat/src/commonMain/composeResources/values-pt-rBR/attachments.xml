@@ -1,0 +1,26 @@
+<resources>
+    <string name="attach_camera">Câmera</string>
+    <string name="attach_recent">Recentes neste chat</string>
+    <string name="attach_recent_image">Anexar %1$s novamente</string>
+    <string name="attach_camera_denied">O acesso à câmera está desativado. Permita nas configurações do sistema para tirar fotos.</string>
+    <string name="attach_quality">Qualidade</string>
+    <string name="attach_quality_original">Original</string>
+    <string name="attach_quality_optimized">Otimizada</string>
+    <string name="attach_quality_compressed">Comprimida</string>
+    <string name="attach_quality_too_large">Grande demais</string>
+    <string name="attach_image_details">%1$s · %2$d × %3$d px</string>
+    <string name="attach_caption">Legenda</string>
+    <string name="attach_caption_placeholder">O que o modelo deve observar aqui?</string>
+    <string name="attach_captioned">Legenda: %1$s</string>
+    <string name="attach_move_earlier">Mover para antes</string>
+    <string name="attach_move_later">Mover para depois</string>
+    <string name="attach_remove">Remover</string>
+    <string name="attach_position">Imagem %1$d de %2$d</string>
+    <string name="attach_model_no_images">%1$s não aceita imagens.</string>
+    <string name="attach_model_change">Trocar modelo</string>
+    <plurals name="attach_prep_add">
+        <item quantity="one">Anexar %1$d imagem</item>
+        <item quantity="other">Anexar %1$d imagens</item>
+    </plurals>
+    <string name="attach_cancel">Cancelar</string>
+</resources>

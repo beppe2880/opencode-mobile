@@ -1,5 +1,4 @@
 <resources>
-    <string name="image_editor_edit_attachment">Изменить %1$s</string>
     <string name="image_editor_title">Редактирование изображения</string>
     <string name="image_editor_close">Закрыть редактор</string>
     <string name="image_editor_save">Сохранить</string>
@@ -43,7 +42,6 @@
     <string name="image_editor_marker_instruction">Что здесь изменить</string>
     <string name="image_editor_marker_edit">Изменить метку %1$d</string>
     <string name="image_editor_marker_delete">Удалить метку %1$d</string>
-    <string name="image_editor_notes_heading">Изменения, отмеченные на %1$s:</string>
     <string name="image_editor_discard_title">Сбросить изменения?</string>
     <string name="image_editor_discard_text">Исходное изображение останется прикреплённым без изменений.</string>
     <string name="image_editor_discard">Сбросить</string>

@@ -57,6 +57,14 @@ async function generate() {
   const { augmentEvents } = await import("./augment-events")
 
   const spec = await Bun.file(join(ROOT, "api/openapi.json")).json()
+  // Optional session assets are ahead of the pinned server. This verbatim path and its
+  // schemas come from anomalyco/opencode@8ad8a4933669a775cbcabfa5e815ed7bb0fe252b
+  // packages/protocol/openapi.json. Remove the supplement once refresh includes the route.
+  if (!spec.paths["/api/experimental/session/{sessionID}/asset"]) {
+    const assets = await Bun.file(join(ROOT, "api/session-asset.json")).json()
+    Object.assign(spec.paths, assets.paths)
+    spec.components.schemas = { ...assets.components.schemas, ...spec.components.schemas }
+  }
   console.log(`events: added ${augmentEvents(spec)} definitions`)
   console.log(`spec: ${prepareSpec(spec)}`)
   const prepared = join(work, "prepared.json")

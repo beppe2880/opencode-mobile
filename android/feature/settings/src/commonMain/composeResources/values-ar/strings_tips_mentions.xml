@@ -1,0 +1,13 @@
+<resources>
+    <string name="tips_o_mentions_title">أشِر إلى الجلسات والوكلاء والمهارات</string>
+    <string name="tips_o_mentions_body">اكتب @ في مربع الرسالة للبحث عن الملفات والجلسات الأخرى في هذا المشروع والوكلاء والمهارات في قائمة واحدة. صفِّ حسب النوع واختر الخيارات الأخيرة مجددًا. اضغط على «ما الذي يُرسل» لترى كيف يصل كل مرجع إلى الخادم: تُرسل الجلسات بعنوانها ومعرّفها، ولا تُرسل رسائلها أبدًا.</string>
+    <string name="tips_o_mentions_demo">كتابة @ تفتح اقتراحات مجمّعة. يضيّق عامل التصفية «الجلسات» القائمة، وتظهر الجلسة المختارة كمرجع فوق مربع الرسالة.</string>
+    <string name="tips_o_mentions_prompt">قارن مع</string>
+    <string name="tips_o_mentions_session">إصلاح خطأ تسجيل الدخول</string>
+    <string name="tips_o_mentions_session_other">إضافة الوضع الداكن</string>
+    <string name="tips_o_mentions_all">الكل</string>
+    <string name="tips_o_mentions_agents">الوكلاء</string>
+    <string name="tips_o_mentions_sessions">الجلسات</string>
+    <string name="tips_o_mentions_kind_session">جلسة</string>
+    <string name="tips_o_mentions_preview">ما الذي يُرسل</string>
+</resources>

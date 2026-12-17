@@ -2,12 +2,14 @@ package io.github.beppe2880.opencodemobile.feature.chat.imageeditor
 
 import androidx.compose.ui.graphics.ImageBitmap
 import io.github.beppe2880.opencodemobile.core.domain.CachedMedia
-import io.github.beppe2880.opencodemobile.core.domain.PromptAttachment
 import io.github.beppe2880.opencodemobile.feature.chat.AttachmentLimits
+import io.github.beppe2880.opencodemobile.feature.chat.ImageEditorRequest
+import io.github.beppe2880.opencodemobile.feature.chat.ImageVariant
 import io.github.beppe2880.opencodemobile.feature.chat.MAX_INLINE_MEDIA_BYTES
+import io.github.beppe2880.opencodemobile.feature.chat.PickedImage
 import io.github.beppe2880.opencodemobile.feature.chat.decodeImageDataUri
+import io.github.beppe2880.opencodemobile.feature.chat.pickedImageOf
 import io.github.beppe2880.opencodemobile.feature.chat.readFileHead
-import kotlin.io.encoding.Base64
 
 /** An image encoded for upload. */
 internal class EncodedImage(val bytes: ByteArray, val mime: String, val extension: String)
@@ -20,7 +22,8 @@ internal expect fun decodeEditableImage(bytes: ByteArray, maxSide: Int): ImageBi
 
 /**
  * PNG, which keeps text and lines sharp, or JPEG at [jpegQuality] when the PNG would pass
- * [pngBudget] bytes. Only pixels are written: no metadata. Null when encoding fails. Blocking.
+ * [pngBudget] bytes; a budget of 0 goes straight to JPEG. Only pixels are written: no metadata.
+ * Null when encoding fails. Blocking.
  */
 internal expect fun encodeEditedImage(bitmap: ImageBitmap, pngBudget: Int, jpegQuality: Int): EncodedImage?
 
@@ -35,16 +38,20 @@ internal fun editableImageBytes(uri: String): ByteArray? = try {
     null
 }
 
-/** Decodes the composer image at [uri] for the editor. Blocking. */
-internal fun loadEditableImage(uri: String): ImageBitmap? = editableImageBytes(uri)?.let { decodeEditableImage(it, AttachmentLimits.MAX_IMAGE_SIDE) }
+/** Decodes the image of [request] for the editor, from its best encoding. Blocking. */
+internal fun loadEditableImage(request: ImageEditorRequest): ImageBitmap? =
+    (request.source?.bytes ?: editableImageBytes(request.attachment.uri))?.let { decodeEditableImage(it, AttachmentLimits.MAX_IMAGE_SIDE) }
 
-/** The edited image as the attachment that replaces [original]. Blocking. */
-internal fun editedAttachment(original: PromptAttachment, edited: ImageBitmap): PromptAttachment? {
-    val encoded = encodeEditedImage(edited, AttachmentLimits.KEEP_IMAGE_BYTES, AttachmentLimits.JPEG_QUALITY) ?: return null
-    if (encoded.bytes.size > AttachmentLimits.MAX_BYTES) return null
-    return PromptAttachment(
-        uri = "data:${encoded.mime};base64," + Base64.encode(encoded.bytes),
-        name = editedImageName(original.name, encoded.extension),
-        mime = encoded.mime,
-    )
+/**
+ * The edited image in every quality, as a picked one: Original lossless at the editor's
+ * resolution, Optimized as PNG when small enough and JPEG otherwise, and Compressed from the
+ * smaller [compressed] copy. Null when the optimized one cannot be made. Blocking.
+ */
+internal fun editedImage(originalName: String, full: ImageBitmap, compressed: ImageBitmap): PickedImage? {
+    fun encode(bitmap: ImageBitmap, pngBudget: Int, jpegQuality: Int) = encodeEditedImage(bitmap, pngBudget, jpegQuality)?.let {
+        ImageVariant(it.bytes, it.mime, editedImageName(originalName, it.extension), bitmap.width, bitmap.height)
+    }
+    val lossless = encode(full, Int.MAX_VALUE, AttachmentLimits.JPEG_QUALITY)
+    val optimized = lossless?.takeIf { it.size <= AttachmentLimits.KEEP_IMAGE_BYTES } ?: encode(full, 0, AttachmentLimits.JPEG_QUALITY)
+    return pickedImageOf(lossless, optimized, encode(compressed, 0, AttachmentLimits.COMPRESSED_JPEG_QUALITY))
 }

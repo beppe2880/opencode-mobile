@@ -1,0 +1,23 @@
+<resources>
+    <string name="tips_media_title">Médias de la session</string>
+    <string name="tips_media_body">Médias, dans le menu de la discussion, rassemble les images, vidéos, audios, documents et liens d'une discussion, chacun affiché une seule fois. Les puces les filtrent par type. Touchez une image pour l'afficher ; maintenez-la appuyée, ou utilisez le bouton ⋮ d'un document ou d'un lien, pour l'ouvrir, le partager ou l'enregistrer. Afficher dans la discussion ferme la galerie et fait défiler jusqu'au message d'où il vient.</string>
+    <string name="tips_media_demo">Les médias d'une discussion affichent des images, des documents et un lien. Les puces Documents et Liens listent chaque type ; puis une image est maintenue appuyée dans Images, ses actions s'ouvrent et Afficher dans la discussion fait défiler la discussion jusqu'au message qui l'a envoyée, mis en évidence un instant.</string>
+    <string name="tips_media_screen">Médias</string>
+    <plurals name="tips_media_count">
+        <item quantity="one">%1$d élément</item>
+        <item quantity="other">%1$d éléments</item>
+    </plurals>
+    <string name="tips_media_all">Tout</string>
+    <string name="tips_media_images">Images</string>
+    <string name="tips_media_documents">Documents</string>
+    <string name="tips_media_links">Liens</string>
+    <string name="tips_media_action_view">Afficher</string>
+    <string name="tips_media_action_share">Partager</string>
+    <string name="tips_media_action_save">Enregistrer sur l'appareil</string>
+    <string name="tips_media_action_copy">Copier l'image</string>
+    <string name="tips_media_action_show_in_chat">Afficher dans la discussion</string>
+    <string name="tips_media_origin_prompt">Joint à un message</string>
+    <string name="tips_media_session">Corriger la redirection après connexion</string>
+    <string name="tips_media_prompt">Après la connexion, on arrive sur cette page</string>
+    <string name="tips_media_reply">Le callback perd l'adresse de retour. Je vais la conserver dans le paramètre state.</string>
+</resources>

@@ -1,5 +1,4 @@
 <resources>
-    <string name="image_editor_edit_attachment">编辑 %1$s</string>
     <string name="image_editor_title">编辑图片</string>
     <string name="image_editor_close">关闭编辑器</string>
     <string name="image_editor_save">保存</string>
@@ -43,7 +42,6 @@
     <string name="image_editor_marker_instruction">此处要修改的内容</string>
     <string name="image_editor_marker_edit">编辑标记 %1$d</string>
     <string name="image_editor_marker_delete">删除标记 %1$d</string>
-    <string name="image_editor_notes_heading">在 %1$s 上标记的修改：</string>
     <string name="image_editor_discard_title">放弃你的编辑？</string>
     <string name="image_editor_discard_text">原始图片仍保留为附件，不做更改。</string>
     <string name="image_editor_discard">放弃</string>

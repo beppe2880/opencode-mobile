@@ -1,5 +1,4 @@
 <resources>
-    <string name="image_editor_edit_attachment">%1$s 편집</string>
     <string name="image_editor_title">이미지 편집</string>
     <string name="image_editor_close">편집기 닫기</string>
     <string name="image_editor_save">저장</string>
@@ -43,7 +42,6 @@
     <string name="image_editor_marker_instruction">여기서 바꿀 내용</string>
     <string name="image_editor_marker_edit">마커 %1$d 편집</string>
     <string name="image_editor_marker_delete">마커 %1$d 삭제</string>
-    <string name="image_editor_notes_heading">%1$s에 표시한 변경 사항:</string>
     <string name="image_editor_discard_title">편집 내용을 삭제할까요?</string>
     <string name="image_editor_discard_text">원본 이미지는 변경되지 않은 채 첨부된 상태로 유지됩니다.</string>
     <string name="image_editor_discard">삭제</string>
