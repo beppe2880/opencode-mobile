@@ -134,6 +134,8 @@ internal fun NewSessionSheet(
                 recent = state.recentModels,
                 onSelect = { onEvent(SessionsEvent.NewSessionModel(it)) },
                 onBack = { onEvent(SessionsEvent.NewSessionModelPicker(false)) },
+                favorites = state.favoriteModels,
+                onToggleFavorite = { onEvent(SessionsEvent.ToggleFavoriteModel(it)) },
                 modifier = Modifier.windowInsetsPadding(WindowInsets.navigationBars),
             )
         } else if (state.browser != null) {

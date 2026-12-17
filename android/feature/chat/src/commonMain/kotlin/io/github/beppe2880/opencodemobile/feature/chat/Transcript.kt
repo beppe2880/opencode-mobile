@@ -8,6 +8,7 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -102,6 +103,9 @@ private const val REACHED_LABEL_MS = 2_500L
 
 /** A prompt scrolled up by more than this is still the one being read: "previous" brings its start back. */
 private val PROMPT_TOP_SLACK = 24.dp
+
+/** A row "Show in chat" scrolled to stands this part of the viewport below the top. */
+private const val JUMP_TOP_FRACTION = 6f
 
 /**
  * The scrolling transcript: follows new content while at the bottom, restores the saved
@@ -210,6 +214,22 @@ internal fun Transcript(
         stickToBottom = false
         val index = currentRows.indexOfFirst { it.key == row }
         if (index >= 0 && listState.layoutInfo.visibleItemsInfo.none { it.index == index }) listState.scrollToItem(index)
+    }
+    // "Show in chat" of the media gallery: once per jump, the row comes into view and is marked.
+    val jump = state.jump
+    var shownJump by rememberSaveable(state.sessionId) { mutableIntStateOf(jump?.seq ?: 0) }
+    var marked by remember(state.sessionId) { mutableStateOf<TranscriptJump?>(null) }
+    LaunchedEffect(listState, state.sessionId, jump, restored) {
+        if (jump == null || jump.seq == shownJump || !restored) return@LaunchedEffect
+        shownJump = jump.seq
+        val index = currentRows.indexOfFirst { it.key == jump.rowKey }
+        if (index < 0) return@LaunchedEffect
+        stickToBottom = false
+        hasNew = false
+        listState.scrollToItem(index)
+        // A little below the top edge, so the row reads as the one arrived at.
+        listState.scrollBy(-listState.layoutInfo.viewportSize.height / JUMP_TOP_FRACTION)
+        marked = jump
     }
     // Each move to a prompt brings it to the top, so its reply follows below. Moves made before
     // this screen was composed (a theme change recreates it) are not played again.
@@ -373,13 +393,14 @@ internal fun Transcript(
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         items(state.items, key = { it.key }, contentType = { it::class }) { item ->
+                            val mark = marked?.takeIf { it.rowKey == item.key }?.let { jumpMark(it.seq, reducedMotion) } ?: Modifier
                             TranscriptItem(
                                 item = item,
                                 state = state,
                                 onEvent = onEvent,
                                 onCopy = onCopy,
                                 cache = cache,
-                                modifier = Modifier.widthIn(max = OcSpacing.contentMaxWidth).fillMaxWidth().padding(horizontal = OcSpacing.gutter),
+                                modifier = Modifier.widthIn(max = OcSpacing.contentMaxWidth).fillMaxWidth().padding(horizontal = OcSpacing.gutter).then(mark),
                                 liveGroupKey = liveGroupKey,
                                 keptOpen = keptOpen,
                                 onUserActions = { actionsFor = it },

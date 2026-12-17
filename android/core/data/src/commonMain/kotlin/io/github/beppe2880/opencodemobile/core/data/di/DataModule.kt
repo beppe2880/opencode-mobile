@@ -12,6 +12,7 @@ import io.github.beppe2880.opencodemobile.core.data.cache.RoomMessageCache
 import io.github.beppe2880.opencodemobile.core.data.cache.RoomSessionStore
 import io.github.beppe2880.opencodemobile.core.data.cache.SessionStore
 import io.github.beppe2880.opencodemobile.core.data.catalog.PreferencesFolderPreferences
+import io.github.beppe2880.opencodemobile.core.data.catalog.PreferencesRecentMentionRepository
 import io.github.beppe2880.opencodemobile.core.data.catalog.PreferencesRecentModelRepository
 import io.github.beppe2880.opencodemobile.core.data.catalog.RemoteCatalogRepository
 import io.github.beppe2880.opencodemobile.core.data.chat.OpenTranscript
@@ -27,6 +28,7 @@ import io.github.beppe2880.opencodemobile.core.data.lock.LockTrust
 import io.github.beppe2880.opencodemobile.core.data.lock.ScreenState
 import io.github.beppe2880.opencodemobile.core.data.lock.VisibilityAppLock
 import io.github.beppe2880.opencodemobile.core.data.mcp.RemoteMcpRepository
+import io.github.beppe2880.opencodemobile.core.data.media.RemoteSessionMediaRepository
 import io.github.beppe2880.opencodemobile.core.data.notice.PreferencesRemoteAccessNoticeRepository
 import io.github.beppe2880.opencodemobile.core.data.server.LocalNetworks
 import io.github.beppe2880.opencodemobile.core.data.server.ServerRoutes
@@ -63,10 +65,13 @@ import io.github.beppe2880.opencodemobile.core.domain.McpRepository
 import io.github.beppe2880.opencodemobile.core.domain.MutedSessionRepository
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeThemeIds
 import io.github.beppe2880.opencodemobile.core.domain.PinnedSessionRepository
+import io.github.beppe2880.opencodemobile.core.domain.PublicImageLoader
+import io.github.beppe2880.opencodemobile.core.domain.RecentMentionRepository
 import io.github.beppe2880.opencodemobile.core.domain.RecentModelRepository
 import io.github.beppe2880.opencodemobile.core.domain.RemoteAccessNoticeRepository
 import io.github.beppe2880.opencodemobile.core.domain.ServerRepository
 import io.github.beppe2880.opencodemobile.core.domain.SessionEventObserver
+import io.github.beppe2880.opencodemobile.core.domain.SessionMediaRepository
 import io.github.beppe2880.opencodemobile.core.domain.SessionRepository
 import io.github.beppe2880.opencodemobile.core.domain.SessionStateRepository
 import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
@@ -80,6 +85,7 @@ import io.github.beppe2880.opencodemobile.core.domain.WhatsNewRepository
 import io.github.beppe2880.opencodemobile.core.domain.WifiNetworks
 import io.github.beppe2880.opencodemobile.core.domain.WorktreeRepository
 import io.github.beppe2880.opencodemobile.core.network.GitHubReleases
+import io.github.beppe2880.opencodemobile.core.network.PublicImageClient
 import io.github.beppe2880.opencodemobile.core.network.SpeechToTextClient
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -182,6 +188,7 @@ val dataModule = module {
                 withContext(Dispatchers.IO) {
                     PreferencesDraftRepository.clearServer(drafts, serverId)
                     PreferencesRecentModelRepository.clearServer(settings, serverId)
+                    PreferencesRecentMentionRepository.clearServer(settings, serverId)
                     PreferencesFolderPreferences.clearServer(settings, serverId)
                     PreferencesPinnedSessionRepository.clearServer(settings, serverId)
                     PreferencesMutedSessionRepository.clearServer(settings, serverId)
@@ -209,6 +216,7 @@ val dataModule = module {
     single<CatalogRepository> { RemoteCatalogRepository(get()) }
     single<TerminalRepository> { RemoteTerminalRepository(get(), network = get()) }
     single<FileRepository> { RemoteFileRepository(get()) }
+    single<SessionMediaRepository> { RemoteSessionMediaRepository(get(), get(), get()) }
     single<McpRepository> { RemoteMcpRepository(get()) }
     single { BrowserOAuth(get(), get(SettingsStore), get<AppVisibility>().isVisible) }
     single<IntegrationRepository> { RemoteIntegrationRepository(get(), get(), get()) }
@@ -217,6 +225,7 @@ val dataModule = module {
     single<SettingsRepository> { PreferencesSettingsRepository(get(SettingsStore), get<OpenCodeThemeIds>()) }
     single<DraftRepository> { PreferencesDraftRepository(get(DraftsStore), get()) }
     single<RecentModelRepository> { PreferencesRecentModelRepository(get(SettingsStore), get()) }
+    single<RecentMentionRepository> { PreferencesRecentMentionRepository(get(SettingsStore)) }
     single<FolderPreferences> { PreferencesFolderPreferences(get(SettingsStore)) }
     single<PinnedSessionRepository> { PreferencesPinnedSessionRepository(get(SettingsStore), get()) }
     single<MutedSessionRepository> { PreferencesMutedSessionRepository(get(SettingsStore), get(), get(AppScope)) }
@@ -231,6 +240,7 @@ val dataModule = module {
         val releases = GitHubReleases()
         GitHubWhatsNewRepository(releases::history, get(SettingsStore))
     }
+    single<PublicImageLoader> { PublicImageClient() }
     single<GitHubStarRepository> { PreferencesGitHubStarRepository(get(SettingsStore)) }
     single<RemoteAccessNoticeRepository> { PreferencesRemoteAccessNoticeRepository(get(SettingsStore), get()) }
     single<WifiNetworks> { get<LockNetworks>() }

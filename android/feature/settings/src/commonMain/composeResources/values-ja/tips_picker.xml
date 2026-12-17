@@ -1,0 +1,13 @@
+<resources>
+    <string name="tips_picker_title">エージェントとモデルをひとつのピッカーで</string>
+    <string name="tips_picker_body">エージェント、モデル、推論をひとつのシートで選べます。モデルの横の星をタップすると、このサーバーの「お気に入り」に保存されます。リスト上部のチップで、すべてのモデル、お気に入り、単一のプロバイダーを切り替えられます。星付きのモデルと最近使用したモデルが先頭に表示され、検索では名前、ID、プロバイダーの数文字からモデルを見つけられます。モデルを選ぶと、その場で推論レベルを設定できます。</string>
+    <string name="tips_picker_demo">検索で GPT-5.2 が見つかり、星でお気に入りに追加されます。次に「お気に入り」チップにはそのモデルだけが表示され、選ぶと推論レベルが表示されて High が選ばれます。</string>
+    <string name="tips_picker_sheet_title">エージェントとモデル</string>
+    <string name="tips_picker_search">モデルを検索</string>
+    <string name="tips_picker_all">すべて</string>
+    <string name="tips_picker_favorites">お気に入り</string>
+    <string name="tips_picker_recent">最近使用したモデル</string>
+    <string name="tips_picker_reasoning">推論</string>
+    <string name="tips_picker_default">デフォルト</string>
+    <string name="tips_picker_results">結果</string>
+</resources>

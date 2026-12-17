@@ -378,6 +378,11 @@ class SessionsViewModel(
             is SessionsEvent.NewSessionAgent -> updateNew { withDefaultModel(it.copy(agent = event.agent)) }
             is SessionsEvent.NewSessionModelPicker -> updateNew { it.copy(pickingModel = event.open) }
             is SessionsEvent.NewSessionModel -> updateNew { it.copy(model = event.model, pickingModel = false) }
+            is SessionsEvent.ToggleFavoriteModel -> {
+                val starred = currentState.newSession?.favoriteModels.orEmpty().any { it.key == event.model.key }
+                recents.setFavorite(event.model, !starred)
+                updateNew { it.copy(favoriteModels = recents.favorites()) }
+            }
             SessionsEvent.CreateSession -> create()
         }
     }
@@ -1784,7 +1789,8 @@ class SessionsViewModel(
         val directory = defaultDirectory(state)
             ?: ""
         val recent = (recents.recent() + sessionList.recentModels()).distinctBy { it.key }.take(RECENT_MODELS)
-        updateState { it.copy(newSession = NewSessionState(directory = directory, recentModels = recent, shared = shared)) }
+        val favorites = recents.favorites()
+        updateState { it.copy(newSession = NewSessionState(directory = directory, recentModels = recent, favoriteModels = favorites, shared = shared)) }
         // Folders used since the last load are new projects: list them.
         loadProjects()
         readProjectUse()

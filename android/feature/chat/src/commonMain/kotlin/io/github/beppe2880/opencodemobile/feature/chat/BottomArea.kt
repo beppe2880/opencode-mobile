@@ -78,6 +78,7 @@ internal fun BottomArea(
     onDictate: () -> Unit = {},
     onVoice: (VoiceInputEvent) -> Unit = {},
     onHoldVoice: () -> Unit = {},
+    onTakePhoto: (() -> Unit)? = null,
     /** The transcript's toolbar shows the running chips (the user reads earlier messages): not here too. */
     runningInToolbar: Boolean = false,
 ) {
@@ -149,9 +150,23 @@ internal fun BottomArea(
         if (!runningInToolbar) RunningChipsBar(state, onEvent)
         BtwStatus(state, onEvent)
         // Right above the message box, so the list stays next to the text it completes.
-        if (state.suggestions.isNotEmpty()) {
+        val mentionMenu = state.mentionMenu
+        if (mentionMenu != null) {
+            MentionSuggestions(
+                mentionMenu,
+                state.suggestions,
+                onFilter = { onEvent(ChatEvent.MentionFilterChanged(it)) },
+                onPick = { onEvent(ChatEvent.PickSuggestion(it)) },
+            )
+        } else if (state.suggestions.isNotEmpty()) {
             SuggestionList(state.suggestions, onPick = { onEvent(ChatEvent.PickSuggestion(it)) })
         }
+        ReferenceBar(
+            state.references,
+            state.nativeReferences,
+            onRemove = { onEvent(ChatEvent.RemoveReference(it)) },
+            showPreview = mentionMenu == null,
+        )
         val clipboardImage = rememberClipboardImageOffer { read -> onEvent(ChatEvent.ReadAttachments(read)) }
         val paste = rememberPasteImageAction { read -> onEvent(ChatEvent.ReadAttachments(read)) }
         Composer(
@@ -172,6 +187,7 @@ internal fun BottomArea(
             onDictate = onDictate,
             onVoice = onVoice,
             onHoldVoice = onHoldVoice,
+            onTakePhoto = onTakePhoto,
         )
     }
 }
@@ -341,6 +357,8 @@ private fun SuggestionList(suggestions: List<Suggestion>, onPick: (Suggestion) -
                                 )
                             }
                         }
+                        // Shown by the `@` menu.
+                        is Suggestion.Agent, is Suggestion.Skill, is Suggestion.Session -> Unit
                     }
                 }
             }

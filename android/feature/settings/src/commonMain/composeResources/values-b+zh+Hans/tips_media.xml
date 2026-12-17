@@ -1,0 +1,22 @@
+<resources>
+    <string name="tips_media_title">会话媒体</string>
+    <string name="tips_media_body">聊天菜单中的“媒体”汇集了聊天中的图片、视频、音频、文档和链接，每项只显示一次。标签可按类型筛选。点按图片即可查看；长按图片，或使用文档或链接的 ⋮ 按钮，即可打开、分享或保存。“在聊天中显示”会关闭图库并滚动到其来源消息。</string>
+    <string name="tips_media_demo">聊天的媒体显示图片、文档和一个链接。“文档”和“链接”标签分别列出各类内容；随后长按“图片”中的一张图片，打开其操作，“在聊天中显示”将聊天滚动到发送它的消息，并短暂高亮。</string>
+    <string name="tips_media_screen">媒体</string>
+    <plurals name="tips_media_count">
+        <item quantity="other">%1$d 项</item>
+    </plurals>
+    <string name="tips_media_all">全部</string>
+    <string name="tips_media_images">图片</string>
+    <string name="tips_media_documents">文档</string>
+    <string name="tips_media_links">链接</string>
+    <string name="tips_media_action_view">查看</string>
+    <string name="tips_media_action_share">分享</string>
+    <string name="tips_media_action_save">保存到设备</string>
+    <string name="tips_media_action_copy">复制图片</string>
+    <string name="tips_media_action_show_in_chat">在聊天中显示</string>
+    <string name="tips_media_origin_prompt">附加在消息中</string>
+    <string name="tips_media_session">修复登录重定向</string>
+    <string name="tips_media_prompt">登录后会跳到这个页面</string>
+    <string name="tips_media_reply">回调丢失了返回地址。我会把它保存在 state 参数中。</string>
+</resources>

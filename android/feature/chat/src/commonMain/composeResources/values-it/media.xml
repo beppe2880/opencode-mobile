@@ -1,0 +1,45 @@
+<resources>
+    <string name="media_title">Media</string>
+    <string name="media_close">Chiudi media</string>
+    <string name="media_filter_all">Tutti</string>
+    <string name="media_filter_images">Immagini</string>
+    <string name="media_filter_videos">Video</string>
+    <string name="media_filter_audio">Audio</string>
+    <string name="media_filter_documents">Documenti</string>
+    <string name="media_filter_links">Link</string>
+    <plurals name="media_count">
+        <item quantity="one">%1$d elemento</item>
+        <item quantity="other">%1$d elementi</item>
+    </plurals>
+    <string name="media_scanning">Lettura dei messaggi precedenti…</string>
+    <string name="media_empty_title">Ancora nessun media</string>
+    <string name="media_empty_message">Qui compaiono immagini, video, audio, documenti e link di questa chat.</string>
+    <string name="media_empty_filter">Ancora niente di questo tipo in questa chat.</string>
+    <string name="media_error_title">Impossibile caricare i media</string>
+    <string name="media_see_all">Vedi tutti (%1$d)</string>
+    <string name="media_more">Altre azioni</string>
+    <string name="media_tile_image">Immagine %1$s</string>
+    <string name="media_tile_video">Video %1$s</string>
+    <string name="media_action_view">Visualizza</string>
+    <string name="media_action_open">Apri</string>
+    <string name="media_action_open_link">Apri nel browser</string>
+    <string name="media_action_share">Condividi</string>
+    <string name="media_action_save">Salva sul dispositivo</string>
+    <string name="media_action_copy">Copia immagine</string>
+    <string name="media_action_copy_link">Copia link</string>
+    <string name="media_action_show_in_chat">Mostra nella chat</string>
+    <string name="media_origin_prompt">Allegato a un messaggio</string>
+    <string name="media_origin_tool">Restituito da uno strumento</string>
+    <string name="media_origin_generated">Generato</string>
+    <string name="media_origin_reply">Citato in una risposta</string>
+    <string name="media_origin_written">Scritto dall'agente</string>
+    <string name="media_origin_text">Linkato in un messaggio</string>
+    <plurals name="media_occurrences">
+        <item quantity="one">Compare %1$d volta</item>
+        <item quantity="other">Compare %1$d volte</item>
+    </plurals>
+    <string name="media_saved">Salvato</string>
+    <string name="media_action_failed">Nessuna app può aprire questo file</string>
+    <string name="media_unavailable">Impossibile scaricare questo file</string>
+    <string name="media_source_missing">Quel messaggio non è più in questa chat</string>
+</resources>

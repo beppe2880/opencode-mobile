@@ -138,6 +138,8 @@ internal fun ChatScreen(
     modifier: Modifier = Modifier,
     onAttachPhoto: () -> Unit = {},
     onAttachFile: () -> Unit = {},
+    /** Takes a photo for an attachment; null where there is no camera. */
+    onTakePhoto: (() -> Unit)? = null,
     voice: VoiceInput? = null,
     onDictate: () -> Unit = {},
     onVoice: (VoiceInputEvent) -> Unit = {},
@@ -276,6 +278,7 @@ internal fun ChatScreen(
                     onDictate,
                     onVoice,
                     onHoldVoice,
+                    onTakePhoto,
                     runningInToolbar = transcriptShown && state.promptToolbar && toolbarVisible,
                 )
             }
@@ -291,6 +294,11 @@ internal fun ChatScreen(
                 onSelectVariant = { onEvent(ChatEvent.SelectVariant(it)) },
                 providerMark = { id, name -> ProviderMark(id, name, size = 20.dp) },
                 onDone = if (state.closeModelPickerOnSelect) null else ({ onEvent(ChatEvent.ModelSheet(false)) }),
+                favorites = state.favoriteModels,
+                onToggleFavorite = { onEvent(ChatEvent.ToggleFavoriteModel(it)) },
+                agents = state.agents,
+                selectedAgent = state.agent,
+                onSelectAgent = { onEvent(ChatEvent.SelectAgent(it)) },
                 modifier = Modifier.windowInsetsPadding(WindowInsets.navigationBars),
             )
         }

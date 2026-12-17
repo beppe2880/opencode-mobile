@@ -1,0 +1,14 @@
+<resources>
+    <string name="tips_o_attachments_title">Фото и качество изображений</string>
+    <string name="tips_o_attachments_body">Нажмите +, чтобы сделать фото, выбрать фото или файлы, вставить изображение или снова использовать уже отправленное в этом чате. Перед прикреплением изображения открываются на весь экран: листайте между ними, сравнивайте реальный размер вариантов «Оригинал», «Оптимизированное» и «Сжатое», добавляйте подпись, меняйте порядок или удаляйте лишнее. Нажмите на изображение в поле сообщения, чтобы снова его изменить. Если модель не умеет читать изображения, об этом сообщит уведомление с предложением сменить модель.</string>
+    <string name="tips_o_attachments_demo">Нажатие + и «Камера» открывает фото на весь экран, где вместо «Оптимизированное» выбирается «Оригинал» и добавляется подпись, прежде чем изображение попадёт в поле сообщения.</string>
+    <string name="tips_o_camera">Камера</string>
+    <string name="tips_o_photo">Фото</string>
+    <string name="tips_o_file">Файл</string>
+    <string name="tips_o_paste">Вставить</string>
+    <string name="tips_o_original">Оригинал</string>
+    <string name="tips_o_optimized">Оптимизированное</string>
+    <string name="tips_o_compressed">Сжатое</string>
+    <string name="tips_o_attach">Прикрепить изображение</string>
+    <string name="tips_o_caption">Ошибка внизу</string>
+</resources>

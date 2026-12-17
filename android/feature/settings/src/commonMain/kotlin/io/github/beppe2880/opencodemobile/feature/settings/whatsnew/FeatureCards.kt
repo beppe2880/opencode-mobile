@@ -94,6 +94,7 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.feature_mat
 import io.github.beppe2880.opencodemobile.feature.settings.resources.feature_math_title
 import io.github.beppe2880.opencodemobile.feature.settings.resources.feature_new
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsA
+import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsAttachments
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsB
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsC
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsD
@@ -106,8 +107,11 @@ import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCa
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsK
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsL
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsM
+import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsMedia
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsN
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsNavigation
+import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsO
+import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsPicker
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsServerSwitcher
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -148,7 +152,8 @@ private const val REPOSITORY = "https://github.com/beppe2880/opencode-mobile"
 /** Every card, newest version first within the page (the page groups and sorts them by version). */
 internal val featureCards: List<FeatureCard> by lazy {
     baseCards + tipsCardsA + tipsCardsB + tipsCardsC + tipsCardsD + tipsCardsE + tipsCardsF + tipsCardsG + tipsCardsH + tipsCardsI +
-        tipsCardsJ + tipsCardsK + tipsCardsL + tipsCardsM + tipsCardsN + tipsCardsServerSwitcher + tipsCardsNavigation
+        tipsCardsJ + tipsCardsK + tipsCardsL + tipsCardsM + tipsCardsN + tipsCardsServerSwitcher + tipsCardsO +
+        tipsCardsMedia + tipsCardsPicker + tipsCardsAttachments + tipsCardsNavigation
 }
 
 private val baseCards = listOf(

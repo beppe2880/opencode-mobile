@@ -93,4 +93,10 @@
     <string name="oc_mermaid_failed">无法绘制此图表</string>
     <string name="oc_mermaid_description">Mermaid 图表：%1$s</string>
     <string name="oc_mermaid_open">全屏打开</string>
+    <string name="oc_markdown_image">图片</string>
+    <string name="oc_markdown_image_tap_to_load">点按以加载</string>
+    <string name="oc_markdown_image_loading">正在加载…</string>
+    <string name="oc_markdown_image_failed">无法加载。点按重试</string>
+    <string name="oc_markdown_image_load">加载图片</string>
+    <string name="oc_markdown_image_open">打开图片链接</string>
 </resources>

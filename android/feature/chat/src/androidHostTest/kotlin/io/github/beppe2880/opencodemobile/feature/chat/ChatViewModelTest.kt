@@ -41,6 +41,7 @@ import io.github.beppe2880.opencodemobile.core.domain.Project
 import io.github.beppe2880.opencodemobile.core.domain.PromptAttachment
 import io.github.beppe2880.opencodemobile.core.domain.PromptDelivery
 import io.github.beppe2880.opencodemobile.core.domain.PromptPage
+import io.github.beppe2880.opencodemobile.core.domain.PromptReference
 import io.github.beppe2880.opencodemobile.core.domain.PromptSummary
 import io.github.beppe2880.opencodemobile.core.domain.QueuedPrompt
 import io.github.beppe2880.opencodemobile.core.domain.RecentModelRepository
@@ -61,6 +62,7 @@ import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
 import io.github.beppe2880.opencodemobile.core.domain.ShareRepository
 import io.github.beppe2880.opencodemobile.core.domain.SharedContent
 import io.github.beppe2880.opencodemobile.core.domain.ShellOutput
+import io.github.beppe2880.opencodemobile.core.domain.Skill
 import io.github.beppe2880.opencodemobile.core.domain.SwipeSensitivity
 import io.github.beppe2880.opencodemobile.core.domain.TokenUsage
 import io.github.beppe2880.opencodemobile.core.domain.ToolFile
@@ -73,11 +75,13 @@ import io.github.beppe2880.opencodemobile.core.domain.shellOwners
 import io.github.beppe2880.opencodemobile.core.testing.MainDispatcherRule
 import io.github.beppe2880.opencodemobile.core.ui.text.UiText
 import io.github.beppe2880.opencodemobile.feature.chat.resources.Res
+import io.github.beppe2880.opencodemobile.feature.chat.resources.attach_camera_denied
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_attachment_failed
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_attachments_limit
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_paste_no_image
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_running_stop_agents_failed
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_running_stop_commands_failed
+import io.github.beppe2880.opencodemobile.feature.chat.resources.mentions_sent_as_text
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -2787,6 +2791,90 @@ class ChatViewModelTest {
     }
 
     @Test
+    fun `the at menu offers agents skills and sessions of the folder and sends them as references`() = runTest(main.testDispatcher) {
+        val other = Session("s2", null, "p", "Fix login bug", "/repo", null, model, 0.0, TokenUsage(), null, 0, 5, null)
+        val child = Session("s3", "s2", "p", "Subtask", "/repo", null, model, 0.0, TokenUsage(), null, 0, 6, null)
+        val vm = vm(FakeSessions(model, others = listOf(other, child)))
+        advanceUntilIdle()
+
+        vm.onEvent(ChatEvent.DraftChanged("ask @"))
+        advanceUntilIdle()
+        val keys = vm.state.value.suggestions.map { it.key }
+        assertTrue(keys.toString(), keys.containsAll(listOf("agent:explore", "agent:plan", "skill:pdf", "session:s2")))
+        // Primary agents are picked in the agent picker; the open chat and subagent sessions are not offered.
+        assertTrue(keys.toString(), keys.none { it == "agent:build" || it == "session:s1" || it == "session:s3" })
+
+        vm.onEvent(ChatEvent.MentionFilterChanged(MentionKind.Session))
+        advanceUntilIdle()
+        assertEquals(MentionKind.Session, vm.state.value.mentionMenu?.filter)
+        assertEquals(listOf("session:s2"), vm.state.value.suggestions.map { it.key })
+        vm.onEvent(ChatEvent.PickSuggestion(vm.state.value.suggestions.single()))
+        assertEquals("ask @Fix login bug ", vm.state.value.draft)
+        assertNull(vm.state.value.mentionMenu)
+
+        vm.onEvent(ChatEvent.DraftChanged("ask @Fix login bug and @expl"))
+        advanceUntilIdle()
+        assertEquals("agent:explore", vm.state.value.suggestions.first().key)
+        vm.onEvent(ChatEvent.PickSuggestion(vm.state.value.suggestions.first()))
+        assertEquals("ask @Fix login bug and @explore ", vm.state.value.draft)
+        assertEquals(
+            listOf(PromptReference.Session("s2", "Fix login bug", "@Fix login bug"), PromptReference.Agent("explore", "@explore")),
+            vm.state.value.references,
+        )
+
+        vm.onEvent(ChatEvent.Send)
+        advanceUntilIdle()
+        assertEquals(listOf<PromptReference>(PromptReference.Agent("explore", "@explore")), chat.sentReferences)
+        assertEquals(
+            "ask @Fix login bug and @explore\n\n${ReferenceText.HEADER}\n- session \"Fix login bug\" (s2)",
+            chat.prompts.last().first,
+        )
+        assertTrue(vm.state.value.references.isEmpty())
+
+        // Picked choices come first next time, in this folder only.
+        vm.onEvent(ChatEvent.DraftChanged("@"))
+        advanceUntilIdle()
+        assertEquals(listOf("agent:explore", "session:s2"), vm.state.value.suggestions.filter { it.recent }.map { it.key })
+    }
+
+    @Test
+    fun `deleting the at text of a reference drops it before sending`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.DraftChanged("use @pd"))
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.PickSuggestion(Suggestion.Skill("pdf", "pdf", null)))
+        assertEquals(listOf<PromptReference>(PromptReference.Skill("pdf", "pdf", "@pdf")), vm.state.value.references)
+
+        vm.onEvent(ChatEvent.DraftChanged("use it"))
+        assertTrue(vm.state.value.references.isEmpty())
+        vm.onEvent(ChatEvent.Send)
+        advanceUntilIdle()
+        assertEquals("use it", chat.prompts.last().first)
+        assertTrue(chat.sentReferences.isEmpty())
+    }
+
+    @Test
+    fun `a server that refuses agent references gets them as text and the user is told`() = runTest(main.testDispatcher) {
+        chat.refuseReferences = true
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.DraftChanged("ask @expl"))
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.PickSuggestion(Suggestion.Agent("explore", null)))
+        vm.onEvent(ChatEvent.Send)
+        advanceUntilIdle()
+
+        assertEquals("ask @explore\n\n${ReferenceText.HEADER}\n- agent \"explore\"", chat.prompts.single().first)
+        assertTrue(chat.sentReferences.isEmpty())
+        assertFalse(vm.state.value.nativeReferences)
+        assertEquals(ChatEffect.PromptSent, vm.effect.first())
+        assertEquals(ChatEffect.ShowMessage(UiText.Resource(Res.string.mentions_sent_as_text)), vm.effect.first())
+        // The pending copy shows what was sent, so it is matched when the server confirms it.
+        assertEquals(chat.prompts.single().first, vm.state.value.items.filterIsInstance<ChatItem.User>().last().text)
+    }
+
+    @Test
     fun `uploads alone can be sent and count on the pending prompt`() = runTest(main.testDispatcher) {
         val vm = vm()
         advanceUntilIdle()
@@ -3800,11 +3888,13 @@ class ChatViewModelTest {
         val b = PromptAttachment("data:image/png;base64,BBBB", "b.png", "image/png")
         vm.onEvent(ChatEvent.AddAttachments(listOf(a, note, b)))
 
+        vm.onEvent(ChatEvent.PreviewAttachment(note.uri))
+        assertNull(vm.state.value.attachmentPreview)
         vm.onEvent(ChatEvent.PreviewAttachment(b.uri))
 
-        assertEquals(ImagePreview(listOf(PreviewImage("a.png", a.uri), PreviewImage("b.png", b.uri)), index = 1), vm.state.value.preview)
-        vm.onEvent(ChatEvent.ClosePreview)
-        assertEquals(null, vm.state.value.preview)
+        assertEquals(b.uri, vm.state.value.attachmentPreview)
+        vm.onEvent(ChatEvent.CloseAttachmentPreview)
+        assertNull(vm.state.value.attachmentPreview)
     }
 
     @Test
@@ -4189,6 +4279,220 @@ class ChatViewModelTest {
         assertTrue(chat.imageRequests.isEmpty())
     }
 
+    private fun variant(tag: String, size: Int, mime: String = "image/jpeg") =
+        ImageVariant(ByteArray(size) { tag.first().code.toByte() }, mime, "shot-$tag.${mime.substringAfter('/')}", 100, 100)
+
+    private fun picked(original: Int = 300, optimized: Int = 200, compressed: Int = 100) = PickedImage(
+        mapOf(
+            ImageQuality.Original to variant("o", original, "image/png"),
+            ImageQuality.Optimized to variant("p", optimized),
+            ImageQuality.Compressed to variant("c", compressed),
+        ),
+    )
+
+    @Test
+    fun `picked images open full screen optimized and join the composer when added`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        val note = PromptAttachment("data:text/plain;base64,QQ==", "note.txt", "text/plain")
+        val image = picked()
+
+        vm.onEvent(ChatEvent.ReadAttachments(listOf(PickedFile.Ready(note), PickedFile.Image(image)).toPickResult()))
+
+        // Other files go straight to the composer; the image waits full screen, optimized.
+        val optimized = image.attachment(ImageQuality.Optimized)
+        assertEquals(listOf(note), vm.state.value.uploads)
+        assertEquals(listOf(optimized), vm.state.value.pickedImages)
+        assertEquals(mapOf(optimized.uri to ComposerImage(image)), vm.state.value.composerImages)
+
+        vm.onEvent(ChatEvent.AddPickedImages)
+
+        assertTrue(vm.state.value.pickedImages.isEmpty())
+        assertEquals(listOf(note, optimized), vm.state.value.uploads)
+        assertEquals(setOf(optimized.uri), vm.state.value.composerImages.keys)
+    }
+
+    @Test
+    fun `discarding picked images leaves the composer as it was`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        val kept = picked(optimized = 10)
+        vm.onEvent(ChatEvent.ReadAttachments(listOf<PickedFile?>(PickedFile.Image(kept)).toPickResult()))
+        vm.onEvent(ChatEvent.AddPickedImages)
+
+        vm.onEvent(ChatEvent.ReadAttachments(listOf<PickedFile?>(PickedFile.Image(picked(optimized = 20))).toPickResult()))
+        vm.onEvent(ChatEvent.DiscardPickedImages)
+
+        val uri = kept.attachment(ImageQuality.Optimized).uri
+        assertTrue(vm.state.value.pickedImages.isEmpty())
+        assertEquals(listOf(uri), vm.state.value.uploads.map { it.uri })
+        assertEquals(setOf(uri), vm.state.value.composerImages.keys)
+    }
+
+    @Test
+    fun `picked images change quality, caption and order and can be removed before they are added`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        val first = picked(optimized = 10)
+        val second = picked(optimized = 20)
+        val third = picked(optimized = 30)
+        vm.onEvent(ChatEvent.ReadAttachments(listOf<PickedFile?>(PickedFile.Image(first), PickedFile.Image(second)).toPickResult()))
+        // Images read while the screen is open join it.
+        vm.onEvent(ChatEvent.ReadAttachments(listOf<PickedFile?>(PickedFile.Image(third)).toPickResult()))
+        val optimized = first.attachment(ImageQuality.Optimized).uri
+
+        vm.onEvent(ChatEvent.CaptionAttachment(optimized, "the error dialog "))
+        vm.onEvent(ChatEvent.AttachmentQuality(optimized, ImageQuality.Original))
+        vm.onEvent(ChatEvent.MoveAttachment(third.attachment(ImageQuality.Optimized).uri, -1))
+        vm.onEvent(ChatEvent.RemoveAttachment(second.attachment(ImageQuality.Optimized).uri))
+
+        val original = first.attachment(ImageQuality.Original, "the error dialog ")
+        val last = third.attachment(ImageQuality.Optimized)
+        assertEquals(listOf(original, last), vm.state.value.pickedImages)
+        assertEquals(ImageQuality.Original, vm.state.value.composerImages.getValue(original.uri).quality)
+        assertEquals(setOf(original.uri, last.uri), vm.state.value.composerImages.keys)
+        assertTrue(vm.state.value.uploads.isEmpty())
+
+        vm.onEvent(ChatEvent.AddPickedImages)
+        assertEquals(listOf(original, last), vm.state.value.uploads)
+    }
+
+    @Test
+    fun `an image of the composer opens again to change its quality and caption or remove it`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        val first = picked(optimized = 10)
+        val second = picked(optimized = 20)
+        vm.onEvent(ChatEvent.ReadAttachments(listOf<PickedFile?>(PickedFile.Image(first), PickedFile.Image(second)).toPickResult()))
+        vm.onEvent(ChatEvent.AddPickedImages)
+        val optimized = first.attachment(ImageQuality.Optimized).uri
+
+        vm.onEvent(ChatEvent.PreviewAttachment(optimized))
+        assertEquals(optimized, vm.state.value.attachmentPreview)
+        vm.onEvent(ChatEvent.CaptionAttachment(optimized, "the error dialog "))
+        vm.onEvent(ChatEvent.AttachmentQuality(optimized, ImageQuality.Compressed))
+
+        // The same image, in place, now sending its compressed bytes with its caption.
+        val compressed = first.attachment(ImageQuality.Compressed, "the error dialog ")
+        assertEquals(listOf(compressed.uri, second.attachment(ImageQuality.Optimized).uri), vm.state.value.uploads.map { it.uri })
+        assertEquals(compressed, vm.state.value.uploads.first())
+        assertEquals(compressed.uri, vm.state.value.attachmentPreview)
+        assertEquals(ImageQuality.Compressed, vm.state.value.composerImages.getValue(compressed.uri).quality)
+        assertFalse(optimized in vm.state.value.composerImages)
+
+        vm.onEvent(ChatEvent.RemoveAttachment(compressed.uri))
+        // The preview moves to the image left, and closes with the last one.
+        val left = second.attachment(ImageQuality.Optimized).uri
+        assertEquals(listOf(left), vm.state.value.uploads.map { it.uri })
+        assertEquals(setOf(left), vm.state.value.composerImages.keys)
+        assertEquals(left, vm.state.value.attachmentPreview)
+        vm.onEvent(ChatEvent.RemoveAttachment(left))
+        assertNull(vm.state.value.attachmentPreview)
+        assertTrue(vm.state.value.composerImages.isEmpty())
+    }
+
+    @Test
+    fun `an unavailable quality cannot be chosen`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        val large = PickedImage(mapOf(ImageQuality.Optimized to variant("p", 20), ImageQuality.Compressed to variant("c", 10)))
+        vm.onEvent(ChatEvent.ReadAttachments(listOf<PickedFile?>(PickedFile.Image(large)).toPickResult()))
+        val uri = vm.state.value.pickedImages.single().uri
+
+        vm.onEvent(ChatEvent.AttachmentQuality(uri, ImageQuality.Original))
+
+        assertEquals(listOf(uri), vm.state.value.pickedImages.map { it.uri })
+        assertEquals(ImageQuality.Optimized, vm.state.value.composerImages.getValue(uri).quality)
+    }
+
+    @Test
+    fun `a failed send keeps the qualities of its images and a sent one lets them go`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        val image = picked()
+        vm.onEvent(ChatEvent.ReadAttachments(listOf<PickedFile?>(PickedFile.Image(image)).toPickResult()))
+        vm.onEvent(ChatEvent.AddPickedImages)
+        chat.promptResult = Result.failure(OpenCodeError.Unreachable("down"))
+
+        vm.onEvent(ChatEvent.Send)
+        advanceUntilIdle()
+
+        val uri = image.attachment(ImageQuality.Optimized).uri
+        assertEquals(listOf(uri), vm.state.value.uploads.map { it.uri })
+        vm.onEvent(ChatEvent.AttachmentQuality(uri, ImageQuality.Compressed))
+        val compressed = image.attachment(ImageQuality.Compressed).uri
+        assertEquals(listOf(compressed), vm.state.value.uploads.map { it.uri })
+
+        chat.promptResult = Result.success(Unit)
+        vm.onEvent(ChatEvent.Send)
+        advanceUntilIdle()
+        assertEquals(compressed, chat.sentAttachments.last().uri)
+        assertTrue(vm.state.value.composerImages.isEmpty())
+    }
+
+    @Test
+    fun `captions travel with the prompt and a failed send keeps them without repeating them`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        val photo = PromptAttachment("data:image/png;base64,AAAA", "shot.png", "image/png")
+        val chart = PromptAttachment("data:image/png;base64,BBBB", "chart.png", "image/png")
+        vm.onEvent(ChatEvent.AddAttachments(listOf(photo, chart)))
+        vm.onEvent(ChatEvent.CaptionAttachment(chart.uri, " Look at the spike "))
+        vm.onEvent(ChatEvent.MoveAttachment(chart.uri, -1))
+        vm.onEvent(ChatEvent.DraftChanged("Why?"))
+        chat.promptResult = Result.failure(OpenCodeError.Unreachable("down"))
+
+        vm.onEvent(ChatEvent.Send)
+        advanceUntilIdle()
+
+        val sent = "Why?\n\n[Image 1: chart.png] Look at the spike"
+        assertEquals(listOf(sent to PromptDelivery.Steer), chat.prompts)
+        assertEquals(listOf("Look at the spike", null), chat.sentAttachments.map { it.caption })
+        // Back in the composer as typed, with the captions still on the images.
+        assertEquals("Why?", vm.state.value.draft)
+        assertEquals(listOf(chart.uri, photo.uri), vm.state.value.uploads.map { it.uri })
+        assertEquals("Look at the spike", vm.state.value.uploads.first().caption)
+
+        chat.promptResult = Result.success(Unit)
+        vm.onEvent(ChatEvent.Send)
+        advanceUntilIdle()
+        assertEquals(listOf(sent, sent), chat.prompts.map { it.first })
+    }
+
+    @Test
+    fun `the attachment menu offers this chat's earlier images and attaches them again`() = runTest(main.testDispatcher) {
+        val image = ImageAttachment("old.png", "image/png", "data:image/png;base64,OLD")
+        chat.transcript = listOf(Message.User("u1", 0, "hello", attachments = 1, images = listOf(image)))
+        val vm = vm()
+        advanceUntilIdle()
+
+        vm.onEvent(ChatEvent.AttachMenuOpen(true))
+        val recent = vm.state.value.attachMenu!!.recents.single()
+        assertEquals("old.png", recent.name)
+        vm.onEvent(ChatEvent.AttachRecent(recent.messageId, recent.index))
+        advanceUntilIdle()
+
+        assertNull(vm.state.value.attachMenu)
+        // Shown full screen first, like any picked image.
+        val again = PromptAttachment(image.dataUri!!, "old.png", "image/png")
+        assertEquals(listOf(again), vm.state.value.pickedImages)
+        vm.onEvent(ChatEvent.AddPickedImages)
+        assertEquals(listOf(again), vm.state.value.uploads)
+        // Already attached: not offered again.
+        vm.onEvent(ChatEvent.AttachMenuOpen(true))
+        assertTrue(vm.state.value.attachMenu!!.recents.isEmpty())
+    }
+
+    @Test
+    fun `a refused camera says how to allow it`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+
+        vm.onEvent(ChatEvent.ReadAttachments(AttachmentReadResult.CameraDenied))
+
+        assertEquals(ChatEffect.ShowMessage(UiText.Resource(Res.string.attach_camera_denied)), vm.effect.first())
+    }
+
     @Test
     fun `a prompt of images alone shows at once and returns to the composer when it fails`() = runTest(main.testDispatcher) {
         val vm = vm()
@@ -4425,6 +4729,40 @@ class ChatViewModelTest {
         vm.onEvent(ChatEvent.SelectModel(model))
         assertFalse(vm.state.value.modelSheetOpen)
         assertEquals("high", vm.state.value.model?.variant)
+    }
+
+    @Test
+    fun `the picker reads favorites when it opens and the star toggles them`() = runTest(main.testDispatcher) {
+        recents.starred += ModelRef("sonnet", "anthropic")
+        val vm = vm()
+        advanceUntilIdle()
+
+        vm.onEvent(ChatEvent.ModelSheet(true))
+        assertEquals(listOf(ModelRef("sonnet", "anthropic")), vm.state.value.favoriteModels)
+        vm.onEvent(ChatEvent.ToggleFavoriteModel(model.copy(variant = "low")))
+        assertEquals(listOf(ModelRef("sonnet", "anthropic"), model), vm.state.value.favoriteModels)
+        vm.onEvent(ChatEvent.ToggleFavoriteModel(ModelRef("sonnet", "anthropic", "high")))
+        assertEquals(listOf(model), vm.state.value.favoriteModels)
+        assertEquals(listOf(model), recents.starred)
+        // Starring changes nothing about the selection.
+        assertEquals(model, vm.state.value.model)
+        assertTrue(chat.calls.isEmpty())
+    }
+
+    @Test
+    fun `another model gets the reasoning level it was last used with when it still offers it`() = runTest(main.testDispatcher) {
+        recents.models += ModelRef("sonnet", "anthropic", "high")
+        val vm = vm()
+        advanceUntilIdle()
+
+        vm.onEvent(ChatEvent.SelectModel(ModelRef("sonnet", "anthropic")))
+        assertEquals(ModelRef("sonnet", "anthropic", "high"), vm.state.value.model)
+
+        // A level the model no longer offers falls back to its default.
+        recents.models.clear()
+        recents.models += model.copy(variant = "max")
+        vm.onEvent(ChatEvent.SelectModel(model))
+        assertEquals(model, vm.state.value.model)
     }
 
     private fun ChatViewModel.searchFor(query: String) {
@@ -5904,6 +6242,22 @@ private class FakeChat(var transcript: List<Message>) : ChatRepository {
         return promptResult
     }
 
+    val sentReferences = mutableListOf<PromptReference>()
+
+    /** Answers like a server that does not take agent and skill references. */
+    var refuseReferences = false
+    override suspend fun prompt(
+        sessionId: String,
+        text: String,
+        delivery: PromptDelivery,
+        attachments: List<PromptAttachment>,
+        references: List<PromptReference>,
+    ): Result<Unit> {
+        if (refuseReferences && references.isNotEmpty()) return Result.failure(OpenCodeError.Server(400, "InvalidRequestError", "Unexpected key"))
+        sentReferences += references
+        return prompt(sessionId, text, delivery, attachments)
+    }
+
     val commands = mutableListOf<Pair<String, String>>()
     val sentAttachments = mutableListOf<PromptAttachment>()
     val reverts = mutableListOf<String>()
@@ -6048,6 +6402,7 @@ private class FakeCatalog(private val model: ModelRef) : CatalogRepository {
     var configured: Result<ModelRef?> = Result.success(null)
     override suspend fun configuredModel(directory: String?): Result<ModelRef?> = configured
     override suspend fun commands(directory: String?) = Result.success(listOf(Command("review", "Review changes")))
+    override suspend fun skills(directory: String?) = Result.success(listOf(Skill("pdf", "pdf", "Read PDF files")))
     var lastFileSearch: Triple<String, String, Int>? = null
     override suspend fun findFiles(directory: String, query: String, limit: Int): Result<FileMatches> {
         lastFileSearch = Triple(directory, query, limit)
@@ -6083,10 +6438,16 @@ private class FakeMcps : McpRepository {
 
 private class FakeRecents : RecentModelRepository {
     val models = mutableListOf<ModelRef>()
+    val starred = mutableListOf<ModelRef>()
     override fun recent(): List<ModelRef> = models.toList()
     override fun used(model: ModelRef) {
         models.removeAll { it.key == model.key }
         models.add(0, model)
+    }
+    override fun favorites(): List<ModelRef> = starred.toList()
+    override fun setFavorite(model: ModelRef, favorite: Boolean) {
+        starred.removeAll { it.key == model.key }
+        if (favorite) starred += model.copy(variant = null)
     }
 }
 
