@@ -1,0 +1,26 @@
+<resources>
+    <string name="mentions_filters">Vorschlagstypen</string>
+    <string name="mentions_filter_all">Alle</string>
+    <string name="mentions_filter_files">Dateien</string>
+    <string name="mentions_filter_agents">Agenten</string>
+    <string name="mentions_filter_skills">Skills</string>
+    <string name="mentions_filter_sessions">Sitzungen</string>
+    <string name="mentions_group_recent">Zuletzt verwendet</string>
+    <string name="mentions_searching">Suche läuft…</string>
+    <string name="mentions_empty">Keine Treffer in diesem Projekt</string>
+    <string name="mentions_kind_file">Datei</string>
+    <string name="mentions_kind_agent">Agent</string>
+    <string name="mentions_kind_skill">Skill</string>
+    <string name="mentions_kind_session">Sitzung</string>
+    <string name="mentions_session_hint">Als Text gesendet: nur Titel und ID</string>
+    <string name="mentions_remove">%1$s entfernen</string>
+    <string name="mentions_preview_toggle">Was gesendet wird</string>
+    <string name="mentions_preview_title">Mit diesem Prompt gesendet</string>
+    <string name="mentions_preview_agent">Agent-Referenz: bittet diesen Agenten um Hilfe</string>
+    <string name="mentions_preview_skill">Skill-Referenz: Der Server fügt die Anweisungen des Skills hinzu</string>
+    <string name="mentions_preview_session">Nur Text: Titel und ID werden hinzugefügt, nie die Nachrichten</string>
+    <string name="mentions_preview_as_text">Nur Text: Der Name wird dem Prompt hinzugefügt</string>
+    <string name="mentions_preview_added">Am Ende des Prompts hinzugefügt:</string>
+    <string name="mentions_preview_server_text">Dieser Server akzeptiert keine Agent- und Skill-Referenzen, daher werden sie als Text gesendet.</string>
+    <string name="mentions_sent_as_text">Dieser Server akzeptiert keine Agent- und Skill-Referenzen, daher wurden sie als Text gesendet</string>
+</resources>

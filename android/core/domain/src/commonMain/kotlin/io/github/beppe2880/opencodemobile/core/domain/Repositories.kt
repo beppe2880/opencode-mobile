@@ -292,6 +292,28 @@ interface RecentModelRepository {
     fun used(model: ModelRef)
 }
 
+/** `@` choices picked in the composer, kept on the device per server and project folder. */
+interface RecentMentionRepository {
+    /** Keys of the choices picked last in [directory] on [serverId], newest first, at most [RECENT_MENTIONS]. */
+    fun recent(serverId: String, directory: String): List<String>
+
+    /** [key] was picked in [directory] on [serverId]: it moves to the front. */
+    fun used(serverId: String, directory: String, key: String)
+
+    /** Keeps choices for the app run only; for previews, tests and demo data. */
+    class InMemory : RecentMentionRepository {
+        private val picked = mutableMapOf<Pair<String, String>, List<String>>()
+
+        override fun recent(serverId: String, directory: String): List<String> = picked[serverId to directory].orEmpty()
+
+        override fun used(serverId: String, directory: String, key: String) {
+            picked[serverId to directory] = (listOf(key) + recent(serverId, directory)).distinct().take(RECENT_MENTIONS)
+        }
+    }
+}
+
+const val RECENT_MENTIONS = 8
+
 interface FolderPreferences {
     /** Project directories hidden on this device for [serverId]. */
     fun hiddenDirectories(serverId: String): Set<String>
@@ -401,6 +423,15 @@ interface ChatRepository {
         attachments: List<PromptAttachment> = emptyList(),
     ): Result<Unit>
 
+    /** [prompt] with agents and skills named by `@` sent as server references; sessions are not sent. */
+    suspend fun prompt(
+        sessionId: String,
+        text: String,
+        delivery: PromptDelivery,
+        attachments: List<PromptAttachment>,
+        references: List<PromptReference>,
+    ): Result<Unit> = prompt(sessionId, text, delivery, attachments)
+
     /** Runs the server slash command [name] with [arguments] (the text after the name). */
     suspend fun command(
         sessionId: String,
@@ -409,6 +440,16 @@ interface ChatRepository {
         delivery: PromptDelivery = PromptDelivery.Steer,
         attachments: List<PromptAttachment> = emptyList(),
     ): Result<Unit> = Result.success(Unit)
+
+    /** [command] with agents and skills named by `@` in [arguments] sent as server references. */
+    suspend fun command(
+        sessionId: String,
+        name: String,
+        arguments: String,
+        delivery: PromptDelivery,
+        attachments: List<PromptAttachment>,
+        references: List<PromptReference>,
+    ): Result<Unit> = command(sessionId, name, arguments, delivery, attachments)
 
     /**
      * Runs [command] in the session's shell, like `!` in the TUI; the output joins the
@@ -515,6 +556,9 @@ interface CatalogRepository {
 
     /** Slash commands available in [directory]. */
     suspend fun commands(directory: String?): Result<List<Command>> = Result.success(emptyList())
+
+    /** Skills available in [directory]; empty on servers that do not list skills. */
+    suspend fun skills(directory: String?): Result<List<Skill>> = Result.success(emptyList())
 
     /** Up to [limit] paths relative to [directory]. The default is for composer mentions. */
     suspend fun findFiles(directory: String, query: String, limit: Int = 20): Result<FileMatches> = Result.success(FileMatches(emptyList()))

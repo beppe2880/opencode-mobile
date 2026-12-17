@@ -12,6 +12,7 @@ import io.github.beppe2880.opencodemobile.core.data.cache.RoomMessageCache
 import io.github.beppe2880.opencodemobile.core.data.cache.RoomSessionStore
 import io.github.beppe2880.opencodemobile.core.data.cache.SessionStore
 import io.github.beppe2880.opencodemobile.core.data.catalog.PreferencesFolderPreferences
+import io.github.beppe2880.opencodemobile.core.data.catalog.PreferencesRecentMentionRepository
 import io.github.beppe2880.opencodemobile.core.data.catalog.PreferencesRecentModelRepository
 import io.github.beppe2880.opencodemobile.core.data.catalog.RemoteCatalogRepository
 import io.github.beppe2880.opencodemobile.core.data.chat.OpenTranscript
@@ -64,6 +65,7 @@ import io.github.beppe2880.opencodemobile.core.domain.MutedSessionRepository
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeThemeIds
 import io.github.beppe2880.opencodemobile.core.domain.PinnedSessionRepository
 import io.github.beppe2880.opencodemobile.core.domain.PublicImageLoader
+import io.github.beppe2880.opencodemobile.core.domain.RecentMentionRepository
 import io.github.beppe2880.opencodemobile.core.domain.RecentModelRepository
 import io.github.beppe2880.opencodemobile.core.domain.RemoteAccessNoticeRepository
 import io.github.beppe2880.opencodemobile.core.domain.ServerRepository
@@ -184,6 +186,7 @@ val dataModule = module {
                 withContext(Dispatchers.IO) {
                     PreferencesDraftRepository.clearServer(drafts, serverId)
                     PreferencesRecentModelRepository.clearServer(settings, serverId)
+                    PreferencesRecentMentionRepository.clearServer(settings, serverId)
                     PreferencesFolderPreferences.clearServer(settings, serverId)
                     PreferencesPinnedSessionRepository.clearServer(settings, serverId)
                     PreferencesMutedSessionRepository.clearServer(settings, serverId)
@@ -219,6 +222,7 @@ val dataModule = module {
     single<SettingsRepository> { PreferencesSettingsRepository(get(SettingsStore), get<OpenCodeThemeIds>()) }
     single<DraftRepository> { PreferencesDraftRepository(get(DraftsStore), get()) }
     single<RecentModelRepository> { PreferencesRecentModelRepository(get(SettingsStore), get()) }
+    single<RecentMentionRepository> { PreferencesRecentMentionRepository(get(SettingsStore)) }
     single<FolderPreferences> { PreferencesFolderPreferences(get(SettingsStore)) }
     single<PinnedSessionRepository> { PreferencesPinnedSessionRepository(get(SettingsStore), get()) }
     single<MutedSessionRepository> { PreferencesMutedSessionRepository(get(SettingsStore), get(), get(AppScope)) }

@@ -1,0 +1,26 @@
+<resources>
+    <string name="mentions_filters">候補の種類</string>
+    <string name="mentions_filter_all">すべて</string>
+    <string name="mentions_filter_files">ファイル</string>
+    <string name="mentions_filter_agents">エージェント</string>
+    <string name="mentions_filter_skills">スキル</string>
+    <string name="mentions_filter_sessions">セッション</string>
+    <string name="mentions_group_recent">最近</string>
+    <string name="mentions_searching">検索中…</string>
+    <string name="mentions_empty">このプロジェクトに一致するものはありません</string>
+    <string name="mentions_kind_file">ファイル</string>
+    <string name="mentions_kind_agent">エージェント</string>
+    <string name="mentions_kind_skill">スキル</string>
+    <string name="mentions_kind_session">セッション</string>
+    <string name="mentions_session_hint">テキストとして送信：タイトルと ID のみ</string>
+    <string name="mentions_remove">%1$s を削除</string>
+    <string name="mentions_preview_toggle">送信される内容</string>
+    <string name="mentions_preview_title">このプロンプトと一緒に送信</string>
+    <string name="mentions_preview_agent">エージェント参照：このエージェントに協力を依頼します</string>
+    <string name="mentions_preview_skill">スキル参照：サーバーがスキルの指示を追加します</string>
+    <string name="mentions_preview_session">テキストのみ：タイトルと ID を追加し、メッセージは含めません</string>
+    <string name="mentions_preview_as_text">テキストのみ：名前がプロンプトに追加されます</string>
+    <string name="mentions_preview_added">プロンプトの末尾に追加：</string>
+    <string name="mentions_preview_server_text">このサーバーはエージェントとスキルの参照に対応していないため、テキストとして送信されます。</string>
+    <string name="mentions_sent_as_text">このサーバーはエージェントとスキルの参照に対応していないため、テキストとして送信されました</string>
+</resources>
