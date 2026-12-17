@@ -47,6 +47,7 @@ import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
 import io.github.beppe2880.opencodemobile.core.domain.ShareOpens
 import io.github.beppe2880.opencodemobile.core.domain.ShareRepository
 import io.github.beppe2880.opencodemobile.core.domain.SharedContent
+import io.github.beppe2880.opencodemobile.core.domain.ThisDevice
 import io.github.beppe2880.opencodemobile.core.domain.TokenUsage
 import io.github.beppe2880.opencodemobile.core.domain.Tracked
 import io.github.beppe2880.opencodemobile.core.domain.UnreadSessions
@@ -1177,6 +1178,62 @@ class SessionsViewModelTest {
         advanceUntilIdle()
 
         assertEquals("/p/today", vm.state.value.newSession!!.directory)
+    }
+
+    @Test
+    fun `the first session on this phone starts where its server runs`() = runTest(main.testDispatcher) {
+        servers.activeServer.value = thisPhone
+        catalog = FakeCatalog(ownDirectory = "/srv/workspace")
+        val vm = vm(noProjects())
+        advanceUntilIdle()
+
+        vm.onEvent(SessionsEvent.StartNewSession)
+        advanceUntilIdle()
+
+        assertEquals("/srv/workspace", vm.state.value.newSession!!.directory)
+        assertEquals(false, vm.state.value.newSession!!.customDirectory)
+        assertTrue(vm.state.value.newSession!!.canCreate)
+    }
+
+    @Test
+    fun `a project on this phone keeps its place over the server folder`() = runTest(main.testDispatcher) {
+        servers.activeServer.value = thisPhone
+        catalog = FakeCatalog(ownDirectory = "/srv/workspace")
+        val vm = vm()
+        advanceUntilIdle()
+
+        vm.onEvent(SessionsEvent.StartNewSession)
+        advanceUntilIdle()
+
+        assertEquals("/p/today", vm.state.value.newSession!!.directory)
+        assertEquals(0, catalog.serverDirectoryRequests)
+    }
+
+    @Test
+    fun `a folder chosen on this phone before the server answers is kept`() = runTest(main.testDispatcher) {
+        servers.activeServer.value = thisPhone
+        catalog = FakeCatalog(ownDirectory = "/srv/workspace")
+        val vm = vm(noProjects())
+        advanceUntilIdle()
+
+        vm.onEvent(SessionsEvent.StartNewSession)
+        vm.onEvent(SessionsEvent.NewSessionDirectory("", custom = true))
+        advanceUntilIdle()
+
+        assertEquals("", vm.state.value.newSession!!.directory)
+    }
+
+    @Test
+    fun `a remote server without projects still asks for the folder`() = runTest(main.testDispatcher) {
+        catalog = FakeCatalog(ownDirectory = "/home/dev")
+        val vm = vm(noProjects())
+        advanceUntilIdle()
+
+        vm.onEvent(SessionsEvent.StartNewSession)
+        advanceUntilIdle()
+
+        assertEquals("", vm.state.value.newSession!!.directory)
+        assertEquals(0, catalog.serverDirectoryRequests)
     }
 
     @Test
@@ -4332,7 +4389,13 @@ private class FakeCatalog(
     ),
     private val models: List<ModelInfo> = emptyList(),
     private val configured: Result<ModelRef?> = Result.success(null),
+    private val ownDirectory: String? = null,
 ) : CatalogRepository {
+    var serverDirectoryRequests = 0
+    override suspend fun serverDirectory(): Result<String?> {
+        serverDirectoryRequests++
+        return Result.success(ownDirectory)
+    }
     val folderRequests = mutableListOf<String?>()
     val folderCancellations = mutableListOf<String?>()
     var folderLoad: suspend (String?) -> Result<FolderListing> = { Result.success(serverFolder) }
@@ -4413,6 +4476,12 @@ private class FakeFolderPreferences : FolderPreferences {
         listOptions[serverId] = options
     }
 }
+
+/** A server where nothing was done yet: no session, no project. */
+private fun noProjects() = FakeSessionRepository(emptyList()).apply { serverProjects = emptyList() }
+
+private val thisPhone =
+    ServerProfile(ThisDevice.SERVER_ID, "This device", ThisDevice.baseUrl(41873), secret = "x", credential = CredentialKind.Password, addedAt = 2)
 
 private class FakeServers : ServerRepository {
     private val profile = ServerProfile("s1", "Desk", "http://x", secret = "x", credential = CredentialKind.Password, addedAt = 0)

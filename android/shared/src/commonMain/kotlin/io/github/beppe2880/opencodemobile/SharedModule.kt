@@ -103,7 +103,7 @@ fun sharedModule(appInfo: AppInfo): Module = module {
     viewModel { WhatsNewButtonViewModel(get(), get(), get()) }
     // The banner above the sessions passes true: opening it counts a day of use.
     viewModel { params -> GitHubStarViewModel(get(), countUse = params.getOrNull<Boolean>() ?: false) }
-    viewModel { RemoteAccessNoticeViewModel(get()) }
+    viewModel { RemoteAccessNoticeViewModel(get(), get()) }
     single { TerminalTimelines() }
     viewModel { params -> TerminalViewModel(params.get(), get(), get(), get()) }
     viewModel { params -> FileViewerViewModel(params.get(), get()) }

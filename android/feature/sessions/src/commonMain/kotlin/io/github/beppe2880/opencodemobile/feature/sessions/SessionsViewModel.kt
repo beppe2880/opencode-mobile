@@ -32,6 +32,7 @@ import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
 import io.github.beppe2880.opencodemobile.core.domain.ShareOpens
 import io.github.beppe2880.opencodemobile.core.domain.ShareRepository
 import io.github.beppe2880.opencodemobile.core.domain.SharedContent
+import io.github.beppe2880.opencodemobile.core.domain.ThisDevice
 import io.github.beppe2880.opencodemobile.core.domain.Tracked
 import io.github.beppe2880.opencodemobile.core.domain.UnreadSessionRepository
 import io.github.beppe2880.opencodemobile.core.domain.UnreadSessions
@@ -1791,6 +1792,7 @@ class SessionsViewModel(
         val recent = (recents.recent() + sessionList.recentModels()).distinctBy { it.key }.take(RECENT_MODELS)
         val favorites = recents.favorites()
         updateState { it.copy(newSession = NewSessionState(directory = directory, recentModels = recent, favoriteModels = favorites, shared = shared)) }
+        if (directory.isBlank()) fillServerDirectory()
         // Folders used since the last load are new projects: list them.
         loadProjects()
         readProjectUse()
@@ -1951,6 +1953,21 @@ class SessionsViewModel(
         if (settings.settings.value.newChatModel == NewChatModel.ServerDefault) return new.copy(defaultModel = null)
         val agent = new.agents.firstOrNull { it.id == new.agent }
         return new.copy(defaultModel = newChatModel(agent, new.configuredModel, new.models, new.recentModels))
+    }
+
+    /**
+     * The server on this phone runs in a private folder of its app that nobody can know or type:
+     * with no project yet, its new session starts there, where the server itself runs. Only while
+     * nothing was picked, typed or cleared meanwhile; other servers keep an empty field.
+     */
+    private fun fillServerDirectory() {
+        val server = serverId
+        if (server != ThisDevice.SERVER_ID) return
+        viewModelScope.launch {
+            val directory = catalog.serverDirectory().getOrNull() ?: return@launch
+            if (serverId != server || newSessionDirectoryCleared) return@launch
+            updateNew { new -> if (new.directory.isNotBlank() || new.customDirectory) new else new.copy(directory = directory) }
+        }
     }
 
     /**

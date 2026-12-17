@@ -602,6 +602,9 @@ interface CatalogRepository {
 
     /** Child folders of [path] (absolute) on the server's machine; null lists the server's own folder. */
     suspend fun listFolders(path: String?): Result<FolderListing> = Result.success(FolderListing("/", null, emptyList()))
+
+    /** The folder the server itself runs in (its default location), absolute in its own path style; null when unknown. */
+    suspend fun serverDirectory(): Result<String?> = Result.success(null)
 }
 
 enum class ThemeMode { System, Light, Dark }

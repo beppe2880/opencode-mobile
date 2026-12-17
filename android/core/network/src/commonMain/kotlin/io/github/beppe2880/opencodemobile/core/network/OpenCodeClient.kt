@@ -6,6 +6,7 @@ import io.github.beppe2880.opencodemobile.api.apis.ConfigApi
 import io.github.beppe2880.opencodemobile.api.apis.CredentialApi
 import io.github.beppe2880.opencodemobile.api.apis.FilesystemApi
 import io.github.beppe2880.opencodemobile.api.apis.IntegrationApi
+import io.github.beppe2880.opencodemobile.api.apis.LocationApi
 import io.github.beppe2880.opencodemobile.api.apis.McpApi
 import io.github.beppe2880.opencodemobile.api.apis.ModelApi
 import io.github.beppe2880.opencodemobile.api.apis.PermissionApi
@@ -90,6 +91,7 @@ class OpenCodeClient internal constructor(
     val config: ConfigApi = ConfigApi(baseUrl, http)
     val mcps: McpApi = McpApi(baseUrl, http)
     val files: FilesystemApi = FilesystemApi(baseUrl, http)
+    val locations: LocationApi = LocationApi(baseUrl, http)
     val pty: PtyApi = PtyApi(baseUrl, http)
     val shells: ShellApi = ShellApi(baseUrl, http)
     val vcs: VcsApi = VcsApi(baseUrl, http)
