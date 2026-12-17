@@ -97,4 +97,11 @@
     <string name="oc_mermaid_failed">Can't draw this diagram</string>
     <string name="oc_mermaid_description">Mermaid diagram: %1$s</string>
     <string name="oc_mermaid_open">Open full screen</string>
+    <!-- Images in markdown messages: description of an image without alternate text, and the card shown until it loads or when it cannot. -->
+    <string name="oc_markdown_image">Image</string>
+    <string name="oc_markdown_image_tap_to_load">Tap to load</string>
+    <string name="oc_markdown_image_loading">Loading…</string>
+    <string name="oc_markdown_image_failed">Couldn't load. Tap to retry</string>
+    <string name="oc_markdown_image_load">Load image</string>
+    <string name="oc_markdown_image_open">Open image link</string>
 </resources>

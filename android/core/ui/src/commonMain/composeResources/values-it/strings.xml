@@ -95,4 +95,10 @@
     <string name="oc_mermaid_failed">Impossibile disegnare questo diagramma</string>
     <string name="oc_mermaid_description">Diagramma Mermaid: %1$s</string>
     <string name="oc_mermaid_open">Apri a schermo intero</string>
+    <string name="oc_markdown_image">Immagine</string>
+    <string name="oc_markdown_image_tap_to_load">Tocca per caricare</string>
+    <string name="oc_markdown_image_loading">Caricamento…</string>
+    <string name="oc_markdown_image_failed">Impossibile caricare. Tocca per riprovare</string>
+    <string name="oc_markdown_image_load">Carica immagine</string>
+    <string name="oc_markdown_image_open">Apri link dell'immagine</string>
 </resources>
