@@ -22,4 +22,11 @@
         <item quantity="one">%1$s Datei</item>
         <item quantity="other">%1$s Dateien</item>
     </plurals>
+    <string name="browser_search">Dateien suchen</string>
+    <string name="browser_search_folder">Aktueller Ordner</string>
+    <string name="browser_search_worktree">Weitere Treffer im Worktree</string>
+    <string name="browser_search_empty">Keine Treffer</string>
+    <string name="browser_search_limit">Die Suche im Worktree liefert bis zu %1$s Treffer. Grenze die Suche weiter ein.</string>
+    <string name="browser_search_loading_folder">Aktueller Ordner wird durchsucht</string>
+    <string name="browser_search_loading_worktree">Worktree wird durchsucht</string>
 </resources>

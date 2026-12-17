@@ -1,0 +1,7 @@
+<resources>
+    <string name="tips_m_files_title">Rechercher des fichiers</string>
+    <string name="tips_m_files_body">Dans l’explorateur de fichiers, touchez Rechercher pour filtrer le dossier et trouver des fichiers dans tout l’arbre de travail. Revenez en arrière pour retrouver les résultats.</string>
+    <string name="tips_m_files_demo">La saisie de README affiche les fichiers trouvés avec leurs chemins relatifs.</string>
+    <string name="tips_m_files_folder">Dossier actuel</string>
+    <string name="tips_m_files_other">Autres résultats dans l’arbre de travail</string>
+</resources>

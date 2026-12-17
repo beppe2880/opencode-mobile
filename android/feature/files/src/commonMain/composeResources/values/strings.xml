@@ -22,4 +22,11 @@
         <item quantity="one">%1$s file</item>
         <item quantity="other">%1$s files</item>
     </plurals>
+    <string name="browser_search">Search files</string>
+    <string name="browser_search_folder">Current folder</string>
+    <string name="browser_search_worktree">Other matches in the worktree</string>
+    <string name="browser_search_empty">No matches</string>
+    <string name="browser_search_limit">Worktree search returns up to %1$s results. Try a more specific search.</string>
+    <string name="browser_search_loading_folder">Searching the current folder</string>
+    <string name="browser_search_loading_worktree">Searching the worktree</string>
 </resources>

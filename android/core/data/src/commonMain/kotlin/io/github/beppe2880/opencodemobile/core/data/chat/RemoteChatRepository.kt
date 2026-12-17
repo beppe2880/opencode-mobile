@@ -45,6 +45,7 @@ import io.github.beppe2880.opencodemobile.core.domain.PermissionDecision
 import io.github.beppe2880.opencodemobile.core.domain.PermissionRequest
 import io.github.beppe2880.opencodemobile.core.domain.PromptAttachment
 import io.github.beppe2880.opencodemobile.core.domain.PromptDelivery
+import io.github.beppe2880.opencodemobile.core.domain.PromptReference
 import io.github.beppe2880.opencodemobile.core.domain.QueuedPrompt
 import io.github.beppe2880.opencodemobile.core.domain.RunningCommand
 import io.github.beppe2880.opencodemobile.core.domain.ServerPaths
@@ -54,6 +55,8 @@ import io.github.beppe2880.opencodemobile.core.network.OpenCodeClient
 import io.github.beppe2880.opencodemobile.core.network.awaitBody
 import io.github.beppe2880.opencodemobile.core.network.awaitSuccess
 import io.github.beppe2880.opencodemobile.core.network.isTimeout
+import io.github.beppe2880.opencodemobile.core.network.mapping.agentsToApi
+import io.github.beppe2880.opencodemobile.core.network.mapping.skillsToApi
 import io.github.beppe2880.opencodemobile.core.network.mapping.toApi
 import io.github.beppe2880.opencodemobile.core.network.mapping.toDomain
 import io.github.beppe2880.opencodemobile.core.network.mapping.toJson
@@ -555,9 +558,23 @@ internal class RemoteChatRepository(
         text: String,
         delivery: PromptDelivery,
         attachments: List<PromptAttachment>,
+    ): Result<Unit> = prompt(sessionId, text, delivery, attachments, emptyList())
+
+    override suspend fun prompt(
+        sessionId: String,
+        text: String,
+        delivery: PromptDelivery,
+        attachments: List<PromptAttachment>,
+        references: List<PromptReference>,
     ): Result<Unit> = resultOf {
         val api = clients.active().sessions
-        val request = SessionPromptRequest(text = text, files = attachments.toApi(text), delivery = delivery.toApi())
+        val request = SessionPromptRequest(
+            text = text,
+            files = attachments.toApi(text),
+            agents = references.agentsToApi(text),
+            skills = references.skillsToApi(text),
+            delivery = delivery.toApi(),
+        )
         awaitSuccess { api.sessionPrompt(sessionId, request) }
     }
 
@@ -567,12 +584,23 @@ internal class RemoteChatRepository(
         arguments: String,
         delivery: PromptDelivery,
         attachments: List<PromptAttachment>,
+    ): Result<Unit> = command(sessionId, name, arguments, delivery, attachments, emptyList())
+
+    override suspend fun command(
+        sessionId: String,
+        name: String,
+        arguments: String,
+        delivery: PromptDelivery,
+        attachments: List<PromptAttachment>,
+        references: List<PromptReference>,
     ): Result<Unit> = resultOf {
         val api = clients.active().sessions
         val request = SessionCommandRequest(
             name = name,
             text = arguments,
             files = attachments.toApi(arguments),
+            agents = references.agentsToApi(arguments),
+            skills = references.skillsToApi(arguments),
             delivery = delivery.toApi(),
         )
         awaitSuccess { api.sessionCommand(sessionId, request) }

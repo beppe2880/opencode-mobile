@@ -1,0 +1,7 @@
+<resources>
+    <string name="tips_m_files_title">搜索文件</string>
+    <string name="tips_m_files_body">在浏览文件时点按搜索，即可即时筛选当前文件夹并搜索整个工作树。从文件返回即可再次查看搜索结果。</string>
+    <string name="tips_m_files_demo">输入 README 后会显示匹配的文件及其相对路径。</string>
+    <string name="tips_m_files_folder">当前文件夹</string>
+    <string name="tips_m_files_other">工作树中的其他结果</string>
+</resources>

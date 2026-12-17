@@ -78,6 +78,7 @@ fun sharedModule(appInfo: AppInfo): Module = module {
             serverId = get<ServerRepository>().activeServer.value?.id.orEmpty(),
             recentChats = get(),
             live = get(),
+            mentionRecents = get(),
         )
     }
     viewModel { VoiceInputViewModel(get(), get(), get()) }
@@ -101,7 +102,7 @@ fun sharedModule(appInfo: AppInfo): Module = module {
     single { TerminalTimelines() }
     viewModel { params -> TerminalViewModel(params.get(), get(), get(), get()) }
     viewModel { params -> FileViewerViewModel(params.get(), get()) }
-    viewModel { params -> FileBrowserViewModel(params.get(), get(), get()) }
+    viewModel { params -> FileBrowserViewModel(params.get(), get(), get(), get()) }
     // Home screen widget: Glance on Android, WidgetKit on iOS.
     single { WidgetLoader(get(), get(), mutes = get(), live = get()) }
 }

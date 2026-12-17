@@ -12,7 +12,7 @@ import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.FeatureCard
 internal val tipsCardsMedia: List<FeatureCard> = listOf(
     FeatureCard(
         id = "session-media",
-        version = "0.26.0",
+        version = "0.27.0",
         icon = Icons.Outlined.PhotoLibrary,
         title = Res.string.tips_media_title,
         body = Res.string.tips_media_body,

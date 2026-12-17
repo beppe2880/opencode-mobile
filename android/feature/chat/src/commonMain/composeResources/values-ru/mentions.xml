@@ -1,0 +1,26 @@
+<resources>
+    <string name="mentions_filters">Типы подсказок</string>
+    <string name="mentions_filter_all">Все</string>
+    <string name="mentions_filter_files">Файлы</string>
+    <string name="mentions_filter_agents">Агенты</string>
+    <string name="mentions_filter_skills">Навыки</string>
+    <string name="mentions_filter_sessions">Сессии</string>
+    <string name="mentions_group_recent">Недавние</string>
+    <string name="mentions_searching">Поиск…</string>
+    <string name="mentions_empty">В этом проекте ничего не найдено</string>
+    <string name="mentions_kind_file">Файл</string>
+    <string name="mentions_kind_agent">Агент</string>
+    <string name="mentions_kind_skill">Навык</string>
+    <string name="mentions_kind_session">Сессия</string>
+    <string name="mentions_session_hint">Отправляется текстом: только название и ID</string>
+    <string name="mentions_remove">Удалить %1$s</string>
+    <string name="mentions_preview_toggle">Что отправляется</string>
+    <string name="mentions_preview_title">Отправляется с этим промптом</string>
+    <string name="mentions_preview_agent">Ссылка на агента: просит этого агента помочь</string>
+    <string name="mentions_preview_skill">Ссылка на навык: сервер добавляет инструкции навыка</string>
+    <string name="mentions_preview_session">Только текст: добавляются название и ID, но не сообщения</string>
+    <string name="mentions_preview_as_text">Только текст: имя добавляется в промпт</string>
+    <string name="mentions_preview_added">Добавлено в конец промпта:</string>
+    <string name="mentions_preview_server_text">Этот сервер не принимает ссылки на агентов и навыки, поэтому они отправляются текстом.</string>
+    <string name="mentions_sent_as_text">Этот сервер не принимает ссылки на агентов и навыки, поэтому они были отправлены текстом</string>
+</resources>

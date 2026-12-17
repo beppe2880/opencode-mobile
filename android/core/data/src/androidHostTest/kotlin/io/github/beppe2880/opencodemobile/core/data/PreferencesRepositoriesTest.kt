@@ -2,6 +2,7 @@ package io.github.beppe2880.opencodemobile.core.data
 
 import com.russhwolf.settings.SharedPreferencesSettings
 import io.github.beppe2880.opencodemobile.core.data.catalog.PreferencesFolderPreferences
+import io.github.beppe2880.opencodemobile.core.data.catalog.PreferencesRecentMentionRepository
 import io.github.beppe2880.opencodemobile.core.data.catalog.PreferencesRecentModelRepository
 import io.github.beppe2880.opencodemobile.core.data.draft.PreferencesDraftRepository
 import io.github.beppe2880.opencodemobile.core.data.server.StoredServers
@@ -407,6 +408,28 @@ class PreferencesRepositoriesTest {
 
         PreferencesRecentModelRepository.clearServer(SharedPreferencesSettings(prefs), "s1")
         assertEquals(emptyList<ModelRef>(), recents.recent())
+    }
+
+    @Test
+    fun `recent mentions are kept per server and folder, newest first, and cleared with the server`() {
+        val prefs = SharedPreferencesSettings(InMemoryPreferences())
+        val recents = PreferencesRecentMentionRepository(prefs)
+
+        recents.used("s1", "/repo/", "agent:explore")
+        recents.used("s1", "/repo", "session:ses_1")
+        recents.used("s1", "/repo", "agent:explore")
+        recents.used("s1", "/other", "file:README.md")
+        recents.used("s2", "/repo", "skill:pdf")
+        assertEquals(listOf("agent:explore", "session:ses_1"), recents.recent("s1", "/repo"))
+        assertEquals(listOf("file:README.md"), PreferencesRecentMentionRepository(prefs).recent("s1", "/other"))
+        assertEquals(listOf("skill:pdf"), recents.recent("s2", "/repo"))
+
+        (1..12).forEach { recents.used("s1", "/repo", "file:$it") }
+        assertEquals((12 downTo 5).map { "file:$it" }, recents.recent("s1", "/repo"))
+
+        PreferencesRecentMentionRepository.clearServer(prefs, "s1")
+        assertEquals(emptyList<String>(), recents.recent("s1", "/repo"))
+        assertEquals(listOf("skill:pdf"), recents.recent("s2", "/repo"))
     }
 
     @Test

@@ -1,0 +1,13 @@
+<resources>
+    <string name="tips_o_mentions_title">Menziona sessioni, agenti e skill</string>
+    <string name="tips_o_mentions_body">Digita @ nella casella del messaggio per cercare in un unico menu file, altre sessioni di questo progetto, agenti e skill. Filtra per tipo e riprendi le scelte recenti. Tocca Cosa viene inviato per vedere come ogni riferimento arriva al server: le sessioni vengono inviate come titolo e ID, mai con i loro messaggi.</string>
+    <string name="tips_o_mentions_demo">Digitando @ si aprono i suggerimenti raggruppati. Il filtro Sessioni restringe l’elenco e la sessione scelta compare come riferimento sopra la casella del messaggio.</string>
+    <string name="tips_o_mentions_prompt">Confronta con</string>
+    <string name="tips_o_mentions_session">Correggi il bug del login</string>
+    <string name="tips_o_mentions_session_other">Aggiungi la modalità scura</string>
+    <string name="tips_o_mentions_all">Tutti</string>
+    <string name="tips_o_mentions_agents">Agenti</string>
+    <string name="tips_o_mentions_sessions">Sessioni</string>
+    <string name="tips_o_mentions_kind_session">Sessione</string>
+    <string name="tips_o_mentions_preview">Cosa viene inviato</string>
+</resources>

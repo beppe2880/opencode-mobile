@@ -1,0 +1,7 @@
+<resources>
+    <string name="tips_m_files_title">Buscar arquivos</string>
+    <string name="tips_m_files_body">No explorador de arquivos, toque em Buscar para filtrar a pasta na hora e pesquisar em toda a árvore de trabalho. Volte do arquivo para ver os resultados.</string>
+    <string name="tips_m_files_demo">Ao digitar README, aparecem os arquivos encontrados com seus caminhos relativos.</string>
+    <string name="tips_m_files_folder">Pasta atual</string>
+    <string name="tips_m_files_other">Outros resultados na árvore de trabalho</string>
+</resources>

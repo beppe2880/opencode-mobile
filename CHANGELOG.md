@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.26.0](https://github.com/beppe2880/opencode-mobile/compare/v0.25.0...v0.26.0) (2026-12-17)
+
+
+### Features
+
+* **sessions:** Add a quick server switcher ([#376](https://github.com/beppe2880/opencode-mobile/issues/376)) ([fb2d20e](https://github.com/beppe2880/opencode-mobile/commit/fb2d20e27f8af430d12cf224f816fd2bb90e62e1))
+* **ui:** Search files in the current worktree ([#426](https://github.com/beppe2880/opencode-mobile/issues/426)) ([c9e1c63](https://github.com/beppe2880/opencode-mobile/commit/c9e1c6313682bd8cc3cb8603498ea632da4f3e2c))
+
+
+### Performance
+
+* **chat:** Reuse completed turns and decoded transcript entries ([#431](https://github.com/beppe2880/opencode-mobile/issues/431)) ([f3ea556](https://github.com/beppe2880/opencode-mobile/commit/f3ea55659bef515c191c7bfbad73b241510c201e))
+* **chat:** Show recent messages and running counts immediately when switching chats ([#434](https://github.com/beppe2880/opencode-mobile/issues/434)) ([8bf9bbb](https://github.com/beppe2880/opencode-mobile/commit/8bf9bbbaa157c9669b7c1652387be71f4af2e5ed))
+* **sessions:** Share live session state across chat, lists, notifications and widgets ([#436](https://github.com/beppe2880/opencode-mobile/issues/436)) ([080968b](https://github.com/beppe2880/opencode-mobile/commit/080968b23b69c35b8dd87db1dda73fa1a31b55fa))
+* **sessions:** Update changed sessions and coalesce running work refreshes ([#430](https://github.com/beppe2880/opencode-mobile/issues/430)) ([1e4ca62](https://github.com/beppe2880/opencode-mobile/commit/1e4ca62e66d625e49c8dabdcdec495cb3dd63cc3))
+
+
+### Documentation
+
+* **settings:** Show the quick server switcher in 0.26.0 tips ([#454](https://github.com/beppe2880/opencode-mobile/issues/454)) ([f286d19](https://github.com/beppe2880/opencode-mobile/commit/f286d197ee80b9ab36babedafdf4c9f8362d13e2))
+
 ## [0.25.0](https://github.com/beppe2880/opencode-mobile/compare/v0.24.0...v0.25.0) (2026-12-14)
 
 

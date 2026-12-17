@@ -15,6 +15,7 @@ import io.github.beppe2880.opencodemobile.api.apis.PtyApi
 import io.github.beppe2880.opencodemobile.api.apis.ServerApi
 import io.github.beppe2880.opencodemobile.api.apis.SessionApi
 import io.github.beppe2880.opencodemobile.api.apis.ShellApi
+import io.github.beppe2880.opencodemobile.api.apis.SkillApi
 import io.github.beppe2880.opencodemobile.api.apis.VcsApi
 import io.github.beppe2880.opencodemobile.api.apis.WorktreeApi
 import io.github.beppe2880.opencodemobile.api.infrastructure.wrap
@@ -85,6 +86,7 @@ class OpenCodeClient internal constructor(
     val credentials: CredentialApi = CredentialApi(baseUrl, credentialHttp)
     val projects: ProjectApi = ProjectApi(baseUrl, http)
     val commands: CommandApi = CommandApi(baseUrl, http)
+    val skills: SkillApi = SkillApi(baseUrl, http)
     val config: ConfigApi = ConfigApi(baseUrl, http)
     val mcps: McpApi = McpApi(baseUrl, http)
     val files: FilesystemApi = FilesystemApi(baseUrl, http)

@@ -22,4 +22,11 @@
         <item quantity="one">%1$s archivo</item>
         <item quantity="other">%1$s archivos</item>
     </plurals>
+    <string name="browser_search">Buscar archivos</string>
+    <string name="browser_search_folder">Carpeta actual</string>
+    <string name="browser_search_worktree">Otros resultados en el árbol de trabajo</string>
+    <string name="browser_search_empty">Sin resultados</string>
+    <string name="browser_search_limit">La búsqueda en el árbol de trabajo devuelve hasta %1$s resultados. Prueba con una búsqueda más específica.</string>
+    <string name="browser_search_loading_folder">Buscando en la carpeta actual</string>
+    <string name="browser_search_loading_worktree">Buscando en el árbol de trabajo</string>
 </resources>
