@@ -12,7 +12,7 @@ import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.FeatureCard
 internal val tipsCardsNavigation: List<FeatureCard> = listOf(
     FeatureCard(
         id = "chat-navigation",
-        version = "0.26.0",
+        version = "0.27.0",
         icon = Icons.AutoMirrored.Outlined.List,
         title = Res.string.tips_o_chat_navigation_title,
         body = Res.string.tips_o_chat_navigation_body,

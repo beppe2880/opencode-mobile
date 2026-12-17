@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_server_switcher_title">تبديل سريع بين الخوادم</string>
+    <string name="tips_server_switcher_body">انقر على اسم الخادم أعلى شاشة الجلسات أو اضغط عليه مطولًا: تُفتح أسفله مباشرةً قائمة بخوادمك المحفوظة. يكون الخادم النشط مميَّزًا ويعرض حالة اتصاله. اختر خادمًا آخر لتبديل القائمة، أو افتح «إدارة الخوادم» في الأسفل.</string>
+    <string name="tips_server_switcher_demo">يؤدي النقر على اسم الخادم إلى فتح قائمة بالخوادم المحفوظة أسفله، مع تمييز Desktop على أنه متصل. ويؤدي اختيار Laptop إلى إغلاق القائمة وعرض جلسات Laptop.</string>
+    <string name="tips_server_switcher_connected">متصل</string>
+</resources>
