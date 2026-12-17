@@ -1,0 +1,27 @@
+<resources>
+    <string name="tips_media_title">وسائط الجلسة</string>
+    <string name="tips_media_body">تجمع الوسائط، في قائمة الدردشة، صور الدردشة وفيديوهاتها وصوتياتها ومستنداتها وروابطها، ويظهر كل منها مرة واحدة. تصفّيها الشرائح حسب النوع. اضغط على صورة لعرضها؛ واضغط عليها مطولًا، أو استخدم زر ⋮ لمستند أو رابط، لفتحه أو مشاركته أو حفظه. يُغلق «عرض في الدردشة» المعرض وينتقل إلى الرسالة التي جاء منها.</string>
+    <string name="tips_media_demo">تعرض وسائط الدردشة صورًا ومستندات ورابطًا. تسرد شريحتا المستندات والروابط كل نوع؛ ثم يُضغط مطولًا على صورة ضمن الصور فتظهر إجراءاتها، وينقل «عرض في الدردشة» الدردشة إلى الرسالة التي أرسلتها مع تمييزها للحظة.</string>
+    <string name="tips_media_screen">الوسائط</string>
+    <plurals name="tips_media_count">
+        <item quantity="zero">%1$d عنصر</item>
+        <item quantity="one">عنصر واحد (%1$d)</item>
+        <item quantity="two">عنصران (%1$d)</item>
+        <item quantity="few">%1$d عناصر</item>
+        <item quantity="many">%1$d عنصرًا</item>
+        <item quantity="other">%1$d عنصر</item>
+    </plurals>
+    <string name="tips_media_all">الكل</string>
+    <string name="tips_media_images">الصور</string>
+    <string name="tips_media_documents">المستندات</string>
+    <string name="tips_media_links">الروابط</string>
+    <string name="tips_media_action_view">عرض</string>
+    <string name="tips_media_action_share">مشاركة</string>
+    <string name="tips_media_action_save">حفظ على الجهاز</string>
+    <string name="tips_media_action_copy">نسخ الصورة</string>
+    <string name="tips_media_action_show_in_chat">عرض في الدردشة</string>
+    <string name="tips_media_origin_prompt">مرفق برسالة</string>
+    <string name="tips_media_session">إصلاح إعادة التوجيه بعد تسجيل الدخول</string>
+    <string name="tips_media_prompt">بعد تسجيل الدخول، ينتهي بي الأمر في هذه الصفحة</string>
+    <string name="tips_media_reply">يُسقط رد الاستدعاء عنوان العودة. سأحفظه في المعامل state.</string>
+</resources>

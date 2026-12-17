@@ -1,0 +1,22 @@
+<resources>
+    <string name="tips_media_title">세션 미디어</string>
+    <string name="tips_media_body">채팅 메뉴의 미디어에는 채팅의 이미지, 동영상, 오디오, 문서, 링크가 각각 한 번씩 모입니다. 칩으로 유형별로 필터링합니다. 사진을 탭하면 볼 수 있고, 길게 누르거나 문서 또는 링크의 ⋮ 버튼을 사용하면 열기, 공유, 저장을 할 수 있습니다. 채팅에서 보기는 갤러리를 닫고 해당 항목이 나온 메시지로 스크롤합니다.</string>
+    <string name="tips_media_demo">채팅의 미디어에 이미지, 문서, 링크 하나가 표시됩니다. 문서와 링크 칩이 각 유형을 보여 주고, 이미지에서 사진을 길게 누르면 작업이 열리며, 채팅에서 보기를 누르면 채팅이 그 사진을 보낸 메시지로 스크롤되어 잠시 강조 표시됩니다.</string>
+    <string name="tips_media_screen">미디어</string>
+    <plurals name="tips_media_count">
+        <item quantity="other">%1$d개 항목</item>
+    </plurals>
+    <string name="tips_media_all">전체</string>
+    <string name="tips_media_images">이미지</string>
+    <string name="tips_media_documents">문서</string>
+    <string name="tips_media_links">링크</string>
+    <string name="tips_media_action_view">보기</string>
+    <string name="tips_media_action_share">공유</string>
+    <string name="tips_media_action_save">기기에 저장</string>
+    <string name="tips_media_action_copy">이미지 복사</string>
+    <string name="tips_media_action_show_in_chat">채팅에서 보기</string>
+    <string name="tips_media_origin_prompt">메시지에 첨부됨</string>
+    <string name="tips_media_session">로그인 리디렉션 수정</string>
+    <string name="tips_media_prompt">로그인하면 이 페이지로 이동합니다</string>
+    <string name="tips_media_reply">콜백에서 반환 주소가 누락됩니다. state 매개변수에 보관하겠습니다.</string>
+</resources>

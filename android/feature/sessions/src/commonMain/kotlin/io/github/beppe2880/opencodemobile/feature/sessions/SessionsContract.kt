@@ -53,6 +53,8 @@ data class NewSessionState(
     val models: List<ModelInfo> = emptyList(),
     /** Models last used on this device, then those of the most recently updated sessions; listed first in the picker. */
     val recentModels: List<ModelRef> = emptyList(),
+    /** Models starred on this server; listed first in the picker. */
+    val favoriteModels: List<ModelRef> = emptyList(),
     val agent: String? = null,
     /** Set explicitly in the server configuration; null when not set or not readable. */
     val configuredModel: ModelRef? = null,
@@ -322,6 +324,9 @@ sealed interface SessionsEvent {
     data class NewSessionAgent(val agent: String) : SessionsEvent
     data class NewSessionModelPicker(val open: Boolean) : SessionsEvent
     data class NewSessionModel(val model: ModelRef) : SessionsEvent
+
+    /** Stars or unstars [model] in the new chat's model picker, on this server. */
+    data class ToggleFavoriteModel(val model: ModelRef) : SessionsEvent
     data object CreateSession : SessionsEvent
 
     /** Drops the content shared from another app. */

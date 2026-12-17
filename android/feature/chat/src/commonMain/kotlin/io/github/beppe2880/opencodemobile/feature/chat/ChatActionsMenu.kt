@@ -19,6 +19,7 @@ import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.Hub
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.NotificationsOff
+import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Share
@@ -71,6 +72,7 @@ import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_undo
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_unmute
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_unpin
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_worktrees_title
+import io.github.beppe2880.opencodemobile.feature.chat.resources.media_title
 import org.jetbrains.compose.resources.stringResource
 import io.github.beppe2880.opencodemobile.core.ui.resources.Res as UiRes
 
@@ -138,6 +140,10 @@ internal fun ChatActionsMenu(
             stringResource(Res.string.chat_search), Icons.Outlined.Search,
             "chat_menu_search", state.directory.isNotBlank() && !state.loading && state.items.isNotEmpty(),
         ) { act(ChatEvent.OpenSearch) }
+        MenuAction(
+            stringResource(Res.string.media_title), Icons.Outlined.PhotoLibrary,
+            "chat_menu_media", state.directory.isNotBlank() && !state.loading,
+        ) { act(ChatEvent.OpenMedia) }
         MenuAction(
             stringResource(if (state.compacting) Res.string.chat_compacting else Res.string.chat_compact),
             Icons.Outlined.Compress, "chat_menu_compact", history && state.context != null, state.compacting,

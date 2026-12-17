@@ -1,0 +1,49 @@
+<resources>
+    <string name="media_title">Медиа</string>
+    <string name="media_close">Закрыть медиа</string>
+    <string name="media_filter_all">Все</string>
+    <string name="media_filter_images">Изображения</string>
+    <string name="media_filter_videos">Видео</string>
+    <string name="media_filter_audio">Аудио</string>
+    <string name="media_filter_documents">Документы</string>
+    <string name="media_filter_links">Ссылки</string>
+    <plurals name="media_count">
+        <item quantity="one">%1$d элемент</item>
+        <item quantity="few">%1$d элемента</item>
+        <item quantity="many">%1$d элементов</item>
+        <item quantity="other">%1$d элемента</item>
+    </plurals>
+    <string name="media_scanning">Чтение старых сообщений…</string>
+    <string name="media_empty_title">Медиа пока нет</string>
+    <string name="media_empty_message">Здесь отображаются изображения, видео, аудио, документы и ссылки из этого чата.</string>
+    <string name="media_empty_filter">В этом чате пока нет ничего такого типа.</string>
+    <string name="media_error_title">Не удалось загрузить медиа</string>
+    <string name="media_see_all">Показать все (%1$d)</string>
+    <string name="media_more">Другие действия</string>
+    <string name="media_tile_image">Изображение %1$s</string>
+    <string name="media_tile_video">Видео %1$s</string>
+    <string name="media_action_view">Просмотреть</string>
+    <string name="media_action_open">Открыть</string>
+    <string name="media_action_open_link">Открыть в браузере</string>
+    <string name="media_action_share">Поделиться</string>
+    <string name="media_action_save">Сохранить на устройство</string>
+    <string name="media_action_copy">Копировать изображение</string>
+    <string name="media_action_copy_link">Копировать ссылку</string>
+    <string name="media_action_show_in_chat">Показать в чате</string>
+    <string name="media_origin_prompt">Прикреплено к сообщению</string>
+    <string name="media_origin_tool">Возвращено инструментом</string>
+    <string name="media_origin_generated">Сгенерировано</string>
+    <string name="media_origin_reply">Упомянуто в ответе</string>
+    <string name="media_origin_written">Написано агентом</string>
+    <string name="media_origin_text">Ссылка в сообщении</string>
+    <plurals name="media_occurrences">
+        <item quantity="one">Встречается %1$d раз</item>
+        <item quantity="few">Встречается %1$d раза</item>
+        <item quantity="many">Встречается %1$d раз</item>
+        <item quantity="other">Встречается %1$d раза</item>
+    </plurals>
+    <string name="media_saved">Сохранено</string>
+    <string name="media_action_failed">Ни одно приложение не может открыть этот файл</string>
+    <string name="media_unavailable">Этот файл невозможно скачать</string>
+    <string name="media_source_missing">Этого сообщения больше нет в чате</string>
+</resources>

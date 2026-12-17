@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_server_switcher_title">Быстрое переключение серверов</string>
+    <string name="tips_server_switcher_body">Нажмите на имя сервера вверху экрана «Сессии» или удерживайте его: прямо под ним откроется меню с сохранёнными серверами. Активный сервер отмечен и показывает состояние подключения. Выберите другой сервер, чтобы переключить список, или откройте «Управление серверами» внизу.</string>
+    <string name="tips_server_switcher_demo">Нажатие на имя сервера открывает под ним меню сохранённых серверов, где Desktop отмечен как подключённый. Выбор Laptop закрывает меню и показывает сессии Laptop.</string>
+    <string name="tips_server_switcher_connected">Подключено</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="oc_picker_title_agent_model">智能体和模型</string>
+    <string name="oc_picker_agent">智能体</string>
+    <string name="oc_picker_all">全部</string>
+    <string name="oc_picker_favorites">收藏</string>
+    <string name="oc_picker_providers">提供商</string>
+    <string name="oc_picker_favorite_add">将 %1$s 添加到收藏</string>
+    <string name="oc_picker_favorite_remove">从收藏中移除 %1$s</string>
+    <string name="oc_picker_favorites_empty">点按模型旁边的星标，即可将其保留在此处（仅限此服务器）。</string>
+    <string name="oc_picker_images">图片</string>
+</resources>

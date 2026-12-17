@@ -12,7 +12,7 @@ import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.FeatureCard
 internal val tipsCardsAttachments: List<FeatureCard> = listOf(
     FeatureCard(
         id = "attachment-camera-quality",
-        version = "0.26.0",
+        version = "0.27.0",
         icon = Icons.Outlined.PhotoCamera,
         title = Res.string.tips_o_attachments_title,
         body = Res.string.tips_o_attachments_body,

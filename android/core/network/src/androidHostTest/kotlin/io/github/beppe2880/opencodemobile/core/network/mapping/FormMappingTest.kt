@@ -7,6 +7,7 @@ import io.github.beppe2880.opencodemobile.core.domain.FormCondition
 import io.github.beppe2880.opencodemobile.core.domain.FormField
 import io.github.beppe2880.opencodemobile.core.domain.FormOption
 import io.github.beppe2880.opencodemobile.core.domain.PromptAttachment
+import io.github.beppe2880.opencodemobile.core.domain.PromptReference
 import io.github.beppe2880.opencodemobile.core.domain.ServerEvent
 import io.github.beppe2880.opencodemobile.core.network.Fixtures
 import kotlinx.serialization.json.JsonArray
@@ -76,6 +77,27 @@ class FormMappingTest {
         assertEquals(14.0, wire[0].mention!!.end, 0.0)
         assertNull(wire[1].mention)
         assertNull(emptyList<PromptAttachment>().toApi(text))
+    }
+
+    @Test
+    fun `agents and skills become references at their mention and sessions are never sent`() {
+        val text = "ask @explore with @pdf"
+        val references = listOf(
+            PromptReference.Agent("explore", "@explore"),
+            PromptReference.Skill("skill_pdf", "pdf", "@pdf"),
+            PromptReference.Agent("gone", "@gone"),
+            PromptReference.Session("ses_1", "Fix login", "@Fix login"),
+        )
+
+        val agents = references.agentsToApi(text)!!
+        assertEquals(listOf("explore"), agents.map { it.name })
+        assertEquals(4.0, agents.single().mention!!.start, 0.0)
+        assertEquals(12.0, agents.single().mention!!.end, 0.0)
+        val skills = references.skillsToApi(text)!!
+        assertEquals(listOf("skill_pdf"), skills.map { it.id })
+        assertEquals("@pdf", skills.single().mention!!.text)
+        assertNull(listOf(PromptReference.Session("ses_1", "Fix login", "@Fix login")).agentsToApi("@Fix login"))
+        assertNull(emptyList<PromptReference>().skillsToApi(text))
     }
 
     @Test

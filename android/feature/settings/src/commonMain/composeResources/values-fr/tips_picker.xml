@@ -1,0 +1,13 @@
+<resources>
+    <string name="tips_picker_title">Un seul sélecteur pour l'agent et le modèle</string>
+    <string name="tips_picker_body">L'agent, le modèle et le raisonnement se choisissent dans un seul panneau. Touchez l'étoile à côté d'un modèle pour le garder dans les Favoris, sur ce serveur ; les puces au-dessus de la liste basculent entre tous les modèles, vos favoris et un seul fournisseur. Les modèles étoilés et récemment utilisés apparaissent en premier, et la recherche trouve un modèle à partir de quelques lettres de son nom, de son id ou de son fournisseur. Choisissez un modèle pour régler son niveau de raisonnement sur place.</string>
+    <string name="tips_picker_demo">La recherche trouve GPT-5.2 et l'étoile l'ajoute aux favoris. La puce Favoris l'affiche ensuite seul ; le choisir affiche ses niveaux de raisonnement et High est sélectionné.</string>
+    <string name="tips_picker_sheet_title">Agent et modèle</string>
+    <string name="tips_picker_search">Rechercher des modèles</string>
+    <string name="tips_picker_all">Tous</string>
+    <string name="tips_picker_favorites">Favoris</string>
+    <string name="tips_picker_recent">Utilisés récemment</string>
+    <string name="tips_picker_reasoning">Raisonnement</string>
+    <string name="tips_picker_default">Par défaut</string>
+    <string name="tips_picker_results">Résultats</string>
+</resources>

@@ -1,0 +1,13 @@
+<resources>
+    <string name="tips_o_mentions_title">Menciona sesiones, agentes y skills</string>
+    <string name="tips_o_mentions_body">Escribe @ en el cuadro de mensaje para buscar archivos, otras sesiones de este proyecto, agentes y skills en un solo menú. Filtra por tipo y vuelve a elegir opciones recientes. Toca Qué se envía para ver cómo llega cada referencia al servidor: las sesiones se envían como su título e ID, nunca sus mensajes.</string>
+    <string name="tips_o_mentions_demo">Al escribir @ se abren sugerencias agrupadas. El filtro Sesiones acota la lista y la sesión elegida aparece como referencia sobre el cuadro de mensaje.</string>
+    <string name="tips_o_mentions_prompt">Comparar con</string>
+    <string name="tips_o_mentions_session">Corregir el error de inicio de sesión</string>
+    <string name="tips_o_mentions_session_other">Añadir modo oscuro</string>
+    <string name="tips_o_mentions_all">Todo</string>
+    <string name="tips_o_mentions_agents">Agentes</string>
+    <string name="tips_o_mentions_sessions">Sesiones</string>
+    <string name="tips_o_mentions_kind_session">Sesión</string>
+    <string name="tips_o_mentions_preview">Qué se envía</string>
+</resources>

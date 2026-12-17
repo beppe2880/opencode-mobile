@@ -1,0 +1,38 @@
+<resources>
+    <string name="tips_media_title">Session media</string>
+    <string name="tips_media_body">Media, in the chat menu, gathers the images, videos, audio, documents and links of a chat, each shown once. The chips filter them by kind. Tap a picture to view it; hold it, or use the ⋮ button of a document or link, to open, share or save it. Show in chat closes the gallery and scrolls to the message it came from.</string>
+    <string name="tips_media_demo">The media of a chat show images, documents and a link. The Documents and Links chips list each kind; then a picture under Images is held, its actions open, and Show in chat scrolls the chat to the message that sent it, marked for a moment.</string>
+    <!-- Same as media_title: title of the gallery screen. -->
+    <string name="tips_media_screen">Media</string>
+    <!-- Same as media_count: under the gallery title. -->
+    <plurals name="tips_media_count">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d items</item>
+    </plurals>
+    <!-- Same as media_filter_all: filter chip, every kind of media. -->
+    <string name="tips_media_all">All</string>
+    <!-- Same as media_filter_images: filter chip and section, pictures only. -->
+    <string name="tips_media_images">Images</string>
+    <!-- Same as media_filter_documents: filter chip and section, documents only. -->
+    <string name="tips_media_documents">Documents</string>
+    <!-- Same as media_filter_links: filter chip and section, links only. -->
+    <string name="tips_media_links">Links</string>
+    <!-- Same as media_action_view: action of a picture, opens it full screen. -->
+    <string name="tips_media_action_view">View</string>
+    <!-- Same as media_action_share. -->
+    <string name="tips_media_action_share">Share</string>
+    <!-- Same as media_action_save. -->
+    <string name="tips_media_action_save">Save to device</string>
+    <!-- Same as media_action_copy. -->
+    <string name="tips_media_action_copy">Copy image</string>
+    <!-- Same as media_action_show_in_chat: closes the gallery and scrolls the chat to the message the item came from. -->
+    <string name="tips_media_action_show_in_chat">Show in chat</string>
+    <!-- Same as media_origin_prompt: where a picture came from, under its name. -->
+    <string name="tips_media_origin_prompt">Attached to a message</string>
+    <!-- Demo chat title. -->
+    <string name="tips_media_session">Fix the login redirect</string>
+    <!-- Demo prompt that sent the picture the gallery jumps to. -->
+    <string name="tips_media_prompt">After signing in, it lands on this page</string>
+    <!-- Demo reply of the assistant, after the prompt. -->
+    <string name="tips_media_reply">The callback drops the return address. I'll keep it in the state parameter.</string>
+</resources>

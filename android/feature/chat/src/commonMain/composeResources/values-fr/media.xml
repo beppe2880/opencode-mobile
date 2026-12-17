@@ -1,0 +1,45 @@
+<resources>
+    <string name="media_title">Médias</string>
+    <string name="media_close">Fermer les médias</string>
+    <string name="media_filter_all">Tout</string>
+    <string name="media_filter_images">Images</string>
+    <string name="media_filter_videos">Vidéos</string>
+    <string name="media_filter_audio">Audio</string>
+    <string name="media_filter_documents">Documents</string>
+    <string name="media_filter_links">Liens</string>
+    <plurals name="media_count">
+        <item quantity="one">%1$d élément</item>
+        <item quantity="other">%1$d éléments</item>
+    </plurals>
+    <string name="media_scanning">Lecture des messages plus anciens…</string>
+    <string name="media_empty_title">Aucun média pour l'instant</string>
+    <string name="media_empty_message">Les images, vidéos, audios, documents et liens de cette discussion s'affichent ici.</string>
+    <string name="media_empty_filter">Rien de ce type dans cette discussion pour l'instant.</string>
+    <string name="media_error_title">Impossible de charger les médias</string>
+    <string name="media_see_all">Tout voir (%1$d)</string>
+    <string name="media_more">Plus d'actions</string>
+    <string name="media_tile_image">Image %1$s</string>
+    <string name="media_tile_video">Vidéo %1$s</string>
+    <string name="media_action_view">Afficher</string>
+    <string name="media_action_open">Ouvrir</string>
+    <string name="media_action_open_link">Ouvrir dans le navigateur</string>
+    <string name="media_action_share">Partager</string>
+    <string name="media_action_save">Enregistrer sur l'appareil</string>
+    <string name="media_action_copy">Copier l'image</string>
+    <string name="media_action_copy_link">Copier le lien</string>
+    <string name="media_action_show_in_chat">Afficher dans la discussion</string>
+    <string name="media_origin_prompt">Joint à un message</string>
+    <string name="media_origin_tool">Renvoyé par un outil</string>
+    <string name="media_origin_generated">Généré</string>
+    <string name="media_origin_reply">Cité dans une réponse</string>
+    <string name="media_origin_written">Écrit par l'agent</string>
+    <string name="media_origin_text">Lié dans un message</string>
+    <plurals name="media_occurrences">
+        <item quantity="one">Apparaît %1$d fois</item>
+        <item quantity="other">Apparaît %1$d fois</item>
+    </plurals>
+    <string name="media_saved">Enregistré</string>
+    <string name="media_action_failed">Aucune application ne peut ouvrir ce fichier</string>
+    <string name="media_unavailable">Impossible de télécharger ce fichier</string>
+    <string name="media_source_missing">Ce message n'est plus dans cette discussion</string>
+</resources>

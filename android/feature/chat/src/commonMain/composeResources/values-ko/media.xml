@@ -1,0 +1,43 @@
+<resources>
+    <string name="media_title">미디어</string>
+    <string name="media_close">미디어 닫기</string>
+    <string name="media_filter_all">전체</string>
+    <string name="media_filter_images">이미지</string>
+    <string name="media_filter_videos">동영상</string>
+    <string name="media_filter_audio">오디오</string>
+    <string name="media_filter_documents">문서</string>
+    <string name="media_filter_links">링크</string>
+    <plurals name="media_count">
+        <item quantity="other">%1$d개 항목</item>
+    </plurals>
+    <string name="media_scanning">이전 메시지를 읽는 중…</string>
+    <string name="media_empty_title">아직 미디어가 없습니다</string>
+    <string name="media_empty_message">이 채팅의 이미지, 동영상, 오디오, 문서, 링크가 여기에 표시됩니다.</string>
+    <string name="media_empty_filter">이 채팅에는 아직 이 유형의 항목이 없습니다.</string>
+    <string name="media_error_title">미디어를 불러올 수 없습니다</string>
+    <string name="media_see_all">%1$d개 모두 보기</string>
+    <string name="media_more">추가 작업</string>
+    <string name="media_tile_image">이미지 %1$s</string>
+    <string name="media_tile_video">동영상 %1$s</string>
+    <string name="media_action_view">보기</string>
+    <string name="media_action_open">열기</string>
+    <string name="media_action_open_link">브라우저에서 열기</string>
+    <string name="media_action_share">공유</string>
+    <string name="media_action_save">기기에 저장</string>
+    <string name="media_action_copy">이미지 복사</string>
+    <string name="media_action_copy_link">링크 복사</string>
+    <string name="media_action_show_in_chat">채팅에서 보기</string>
+    <string name="media_origin_prompt">메시지에 첨부됨</string>
+    <string name="media_origin_tool">도구에서 반환됨</string>
+    <string name="media_origin_generated">생성됨</string>
+    <string name="media_origin_reply">답변에서 언급됨</string>
+    <string name="media_origin_written">에이전트가 작성함</string>
+    <string name="media_origin_text">메시지에 링크됨</string>
+    <plurals name="media_occurrences">
+        <item quantity="other">%1$d회 나타남</item>
+    </plurals>
+    <string name="media_saved">저장됨</string>
+    <string name="media_action_failed">이 파일을 열 수 있는 앱이 없습니다</string>
+    <string name="media_unavailable">이 파일은 다운로드할 수 없습니다</string>
+    <string name="media_source_missing">해당 메시지가 더 이상 이 채팅에 없습니다</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="oc_picker_title_agent_model">에이전트 및 모델</string>
+    <string name="oc_picker_agent">에이전트</string>
+    <string name="oc_picker_all">전체</string>
+    <string name="oc_picker_favorites">즐겨찾기</string>
+    <string name="oc_picker_providers">제공자</string>
+    <string name="oc_picker_favorite_add">%1$s을(를) 즐겨찾기에 추가</string>
+    <string name="oc_picker_favorite_remove">%1$s을(를) 즐겨찾기에서 제거</string>
+    <string name="oc_picker_favorites_empty">모델 옆의 별표를 탭하면 이 서버의 여기에 보관됩니다.</string>
+    <string name="oc_picker_images">이미지</string>
+</resources>

@@ -1,0 +1,13 @@
+<resources>
+    <string name="tips_o_mentions_title">Mentionner des sessions, agents et skills</string>
+    <string name="tips_o_mentions_body">Tapez @ dans la zone de message pour rechercher dans un seul menu des fichiers, d’autres sessions de ce projet, des agents et des skills. Filtrez par type et reprenez vos choix récents. Touchez Ce qui est envoyé pour voir comment chaque référence parvient au serveur : les sessions sont envoyées sous forme de titre et d’ID, jamais avec leurs messages.</string>
+    <string name="tips_o_mentions_demo">Taper @ ouvre des suggestions groupées. Le filtre Sessions restreint la liste, et la session choisie apparaît comme référence au-dessus de la zone de message.</string>
+    <string name="tips_o_mentions_prompt">Comparer avec</string>
+    <string name="tips_o_mentions_session">Corriger le bug de connexion</string>
+    <string name="tips_o_mentions_session_other">Ajouter le mode sombre</string>
+    <string name="tips_o_mentions_all">Tout</string>
+    <string name="tips_o_mentions_agents">Agents</string>
+    <string name="tips_o_mentions_sessions">Sessions</string>
+    <string name="tips_o_mentions_kind_session">Session</string>
+    <string name="tips_o_mentions_preview">Ce qui est envoyé</string>
+</resources>

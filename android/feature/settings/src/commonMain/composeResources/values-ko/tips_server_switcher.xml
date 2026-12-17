@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_server_switcher_title">빠른 서버 전환</string>
+    <string name="tips_server_switcher_body">세션 상단의 서버 이름을 탭하거나 길게 누르면 바로 아래에 저장된 서버 메뉴가 열립니다. 활성 서버는 표시되어 있으며 연결 상태를 보여 줍니다. 다른 서버를 선택해 목록을 전환하거나, 하단의 서버 관리를 여세요.</string>
+    <string name="tips_server_switcher_demo">서버 이름을 탭하면 아래에 저장된 서버 메뉴가 열리고 Desktop이 연결됨으로 표시됩니다. Laptop을 선택하면 메뉴가 닫히고 Laptop의 세션이 표시됩니다.</string>
+    <string name="tips_server_switcher_connected">연결됨</string>
+</resources>

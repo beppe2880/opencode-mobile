@@ -273,6 +273,11 @@ internal fun ChatScreen(
                 onSelectVariant = { onEvent(ChatEvent.SelectVariant(it)) },
                 providerMark = { id, name -> ProviderMark(id, name, size = 20.dp) },
                 onDone = if (state.closeModelPickerOnSelect) null else ({ onEvent(ChatEvent.ModelSheet(false)) }),
+                favorites = state.favoriteModels,
+                onToggleFavorite = { onEvent(ChatEvent.ToggleFavoriteModel(it)) },
+                agents = state.agents,
+                selectedAgent = state.agent,
+                onSelectAgent = { onEvent(ChatEvent.SelectAgent(it)) },
                 modifier = Modifier.windowInsetsPadding(WindowInsets.navigationBars),
             )
         }

@@ -40,6 +40,7 @@ import io.github.beppe2880.opencodemobile.core.domain.PermissionRequest
 import io.github.beppe2880.opencodemobile.core.domain.Project
 import io.github.beppe2880.opencodemobile.core.domain.PromptAttachment
 import io.github.beppe2880.opencodemobile.core.domain.PromptDelivery
+import io.github.beppe2880.opencodemobile.core.domain.PromptReference
 import io.github.beppe2880.opencodemobile.core.domain.QueuedPrompt
 import io.github.beppe2880.opencodemobile.core.domain.RecentModelRepository
 import io.github.beppe2880.opencodemobile.core.domain.RunningAgent
@@ -59,6 +60,7 @@ import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
 import io.github.beppe2880.opencodemobile.core.domain.ShareRepository
 import io.github.beppe2880.opencodemobile.core.domain.SharedContent
 import io.github.beppe2880.opencodemobile.core.domain.ShellOutput
+import io.github.beppe2880.opencodemobile.core.domain.Skill
 import io.github.beppe2880.opencodemobile.core.domain.SwipeSensitivity
 import io.github.beppe2880.opencodemobile.core.domain.TokenUsage
 import io.github.beppe2880.opencodemobile.core.domain.ToolFile
@@ -77,6 +79,7 @@ import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_attachment
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_paste_no_image
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_running_stop_agents_failed
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_running_stop_commands_failed
+import io.github.beppe2880.opencodemobile.feature.chat.resources.mentions_sent_as_text
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -2786,6 +2789,90 @@ class ChatViewModelTest {
     }
 
     @Test
+    fun `the at menu offers agents skills and sessions of the folder and sends them as references`() = runTest(main.testDispatcher) {
+        val other = Session("s2", null, "p", "Fix login bug", "/repo", null, model, 0.0, TokenUsage(), null, 0, 5, null)
+        val child = Session("s3", "s2", "p", "Subtask", "/repo", null, model, 0.0, TokenUsage(), null, 0, 6, null)
+        val vm = vm(FakeSessions(model, others = listOf(other, child)))
+        advanceUntilIdle()
+
+        vm.onEvent(ChatEvent.DraftChanged("ask @"))
+        advanceUntilIdle()
+        val keys = vm.state.value.suggestions.map { it.key }
+        assertTrue(keys.toString(), keys.containsAll(listOf("agent:explore", "agent:plan", "skill:pdf", "session:s2")))
+        // Primary agents are picked in the agent picker; the open chat and subagent sessions are not offered.
+        assertTrue(keys.toString(), keys.none { it == "agent:build" || it == "session:s1" || it == "session:s3" })
+
+        vm.onEvent(ChatEvent.MentionFilterChanged(MentionKind.Session))
+        advanceUntilIdle()
+        assertEquals(MentionKind.Session, vm.state.value.mentionMenu?.filter)
+        assertEquals(listOf("session:s2"), vm.state.value.suggestions.map { it.key })
+        vm.onEvent(ChatEvent.PickSuggestion(vm.state.value.suggestions.single()))
+        assertEquals("ask @Fix login bug ", vm.state.value.draft)
+        assertNull(vm.state.value.mentionMenu)
+
+        vm.onEvent(ChatEvent.DraftChanged("ask @Fix login bug and @expl"))
+        advanceUntilIdle()
+        assertEquals("agent:explore", vm.state.value.suggestions.first().key)
+        vm.onEvent(ChatEvent.PickSuggestion(vm.state.value.suggestions.first()))
+        assertEquals("ask @Fix login bug and @explore ", vm.state.value.draft)
+        assertEquals(
+            listOf(PromptReference.Session("s2", "Fix login bug", "@Fix login bug"), PromptReference.Agent("explore", "@explore")),
+            vm.state.value.references,
+        )
+
+        vm.onEvent(ChatEvent.Send)
+        advanceUntilIdle()
+        assertEquals(listOf<PromptReference>(PromptReference.Agent("explore", "@explore")), chat.sentReferences)
+        assertEquals(
+            "ask @Fix login bug and @explore\n\n${ReferenceText.HEADER}\n- session \"Fix login bug\" (s2)",
+            chat.prompts.last().first,
+        )
+        assertTrue(vm.state.value.references.isEmpty())
+
+        // Picked choices come first next time, in this folder only.
+        vm.onEvent(ChatEvent.DraftChanged("@"))
+        advanceUntilIdle()
+        assertEquals(listOf("agent:explore", "session:s2"), vm.state.value.suggestions.filter { it.recent }.map { it.key })
+    }
+
+    @Test
+    fun `deleting the at text of a reference drops it before sending`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.DraftChanged("use @pd"))
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.PickSuggestion(Suggestion.Skill("pdf", "pdf", null)))
+        assertEquals(listOf<PromptReference>(PromptReference.Skill("pdf", "pdf", "@pdf")), vm.state.value.references)
+
+        vm.onEvent(ChatEvent.DraftChanged("use it"))
+        assertTrue(vm.state.value.references.isEmpty())
+        vm.onEvent(ChatEvent.Send)
+        advanceUntilIdle()
+        assertEquals("use it", chat.prompts.last().first)
+        assertTrue(chat.sentReferences.isEmpty())
+    }
+
+    @Test
+    fun `a server that refuses agent references gets them as text and the user is told`() = runTest(main.testDispatcher) {
+        chat.refuseReferences = true
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.DraftChanged("ask @expl"))
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.PickSuggestion(Suggestion.Agent("explore", null)))
+        vm.onEvent(ChatEvent.Send)
+        advanceUntilIdle()
+
+        assertEquals("ask @explore\n\n${ReferenceText.HEADER}\n- agent \"explore\"", chat.prompts.single().first)
+        assertTrue(chat.sentReferences.isEmpty())
+        assertFalse(vm.state.value.nativeReferences)
+        assertEquals(ChatEffect.PromptSent, vm.effect.first())
+        assertEquals(ChatEffect.ShowMessage(UiText.Resource(Res.string.mentions_sent_as_text)), vm.effect.first())
+        // The pending copy shows what was sent, so it is matched when the server confirms it.
+        assertEquals(chat.prompts.single().first, vm.state.value.items.filterIsInstance<ChatItem.User>().last().text)
+    }
+
+    @Test
     fun `uploads alone can be sent and count on the pending prompt`() = runTest(main.testDispatcher) {
         val vm = vm()
         advanceUntilIdle()
@@ -4642,6 +4729,40 @@ class ChatViewModelTest {
         assertEquals("high", vm.state.value.model?.variant)
     }
 
+    @Test
+    fun `the picker reads favorites when it opens and the star toggles them`() = runTest(main.testDispatcher) {
+        recents.starred += ModelRef("sonnet", "anthropic")
+        val vm = vm()
+        advanceUntilIdle()
+
+        vm.onEvent(ChatEvent.ModelSheet(true))
+        assertEquals(listOf(ModelRef("sonnet", "anthropic")), vm.state.value.favoriteModels)
+        vm.onEvent(ChatEvent.ToggleFavoriteModel(model.copy(variant = "low")))
+        assertEquals(listOf(ModelRef("sonnet", "anthropic"), model), vm.state.value.favoriteModels)
+        vm.onEvent(ChatEvent.ToggleFavoriteModel(ModelRef("sonnet", "anthropic", "high")))
+        assertEquals(listOf(model), vm.state.value.favoriteModels)
+        assertEquals(listOf(model), recents.starred)
+        // Starring changes nothing about the selection.
+        assertEquals(model, vm.state.value.model)
+        assertTrue(chat.calls.isEmpty())
+    }
+
+    @Test
+    fun `another model gets the reasoning level it was last used with when it still offers it`() = runTest(main.testDispatcher) {
+        recents.models += ModelRef("sonnet", "anthropic", "high")
+        val vm = vm()
+        advanceUntilIdle()
+
+        vm.onEvent(ChatEvent.SelectModel(ModelRef("sonnet", "anthropic")))
+        assertEquals(ModelRef("sonnet", "anthropic", "high"), vm.state.value.model)
+
+        // A level the model no longer offers falls back to its default.
+        recents.models.clear()
+        recents.models += model.copy(variant = "max")
+        vm.onEvent(ChatEvent.SelectModel(model))
+        assertEquals(model, vm.state.value.model)
+    }
+
     private fun ChatViewModel.searchFor(query: String) {
         onEvent(ChatEvent.OpenSearch)
         onEvent(ChatEvent.SearchQuery(query))
@@ -5995,6 +6116,22 @@ private class FakeChat(var transcript: List<Message>) : ChatRepository {
         return promptResult
     }
 
+    val sentReferences = mutableListOf<PromptReference>()
+
+    /** Answers like a server that does not take agent and skill references. */
+    var refuseReferences = false
+    override suspend fun prompt(
+        sessionId: String,
+        text: String,
+        delivery: PromptDelivery,
+        attachments: List<PromptAttachment>,
+        references: List<PromptReference>,
+    ): Result<Unit> {
+        if (refuseReferences && references.isNotEmpty()) return Result.failure(OpenCodeError.Server(400, "InvalidRequestError", "Unexpected key"))
+        sentReferences += references
+        return prompt(sessionId, text, delivery, attachments)
+    }
+
     val commands = mutableListOf<Pair<String, String>>()
     val sentAttachments = mutableListOf<PromptAttachment>()
     val reverts = mutableListOf<String>()
@@ -6139,6 +6276,7 @@ private class FakeCatalog(private val model: ModelRef) : CatalogRepository {
     var configured: Result<ModelRef?> = Result.success(null)
     override suspend fun configuredModel(directory: String?): Result<ModelRef?> = configured
     override suspend fun commands(directory: String?) = Result.success(listOf(Command("review", "Review changes")))
+    override suspend fun skills(directory: String?) = Result.success(listOf(Skill("pdf", "pdf", "Read PDF files")))
     var lastFileSearch: Triple<String, String, Int>? = null
     override suspend fun findFiles(directory: String, query: String, limit: Int): Result<FileMatches> {
         lastFileSearch = Triple(directory, query, limit)
@@ -6174,10 +6312,16 @@ private class FakeMcps : McpRepository {
 
 private class FakeRecents : RecentModelRepository {
     val models = mutableListOf<ModelRef>()
+    val starred = mutableListOf<ModelRef>()
     override fun recent(): List<ModelRef> = models.toList()
     override fun used(model: ModelRef) {
         models.removeAll { it.key == model.key }
         models.add(0, model)
+    }
+    override fun favorites(): List<ModelRef> = starred.toList()
+    override fun setFavorite(model: ModelRef, favorite: Boolean) {
+        starred.removeAll { it.key == model.key }
+        if (favorite) starred += model.copy(variant = null)
     }
 }
 

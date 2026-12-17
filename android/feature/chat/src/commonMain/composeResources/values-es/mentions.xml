@@ -1,0 +1,26 @@
+<resources>
+    <string name="mentions_filters">Tipos de sugerencia</string>
+    <string name="mentions_filter_all">Todo</string>
+    <string name="mentions_filter_files">Archivos</string>
+    <string name="mentions_filter_agents">Agentes</string>
+    <string name="mentions_filter_skills">Skills</string>
+    <string name="mentions_filter_sessions">Sesiones</string>
+    <string name="mentions_group_recent">Recientes</string>
+    <string name="mentions_searching">Buscando…</string>
+    <string name="mentions_empty">No hay coincidencias en este proyecto</string>
+    <string name="mentions_kind_file">Archivo</string>
+    <string name="mentions_kind_agent">Agente</string>
+    <string name="mentions_kind_skill">Skill</string>
+    <string name="mentions_kind_session">Sesión</string>
+    <string name="mentions_session_hint">Se envía como texto: solo título e ID</string>
+    <string name="mentions_remove">Quitar %1$s</string>
+    <string name="mentions_preview_toggle">Qué se envía</string>
+    <string name="mentions_preview_title">Se envía con este prompt</string>
+    <string name="mentions_preview_agent">Referencia a agente: pide ayuda a este agente</string>
+    <string name="mentions_preview_skill">Referencia a skill: el servidor añade las instrucciones de la skill</string>
+    <string name="mentions_preview_session">Solo texto: se añaden su título e ID, nunca sus mensajes</string>
+    <string name="mentions_preview_as_text">Solo texto: su nombre se añade al prompt</string>
+    <string name="mentions_preview_added">Añadido al final del prompt:</string>
+    <string name="mentions_preview_server_text">Este servidor no acepta referencias a agentes y skills, así que se envían como texto.</string>
+    <string name="mentions_sent_as_text">Este servidor no acepta referencias a agentes y skills, así que se enviaron como texto</string>
+</resources>
