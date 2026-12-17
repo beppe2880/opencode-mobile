@@ -1,0 +1,23 @@
+<resources>
+    <string name="tips_media_title">Multimedia de la sesión</string>
+    <string name="tips_media_body">Multimedia, en el menú del chat, reúne las imágenes, vídeos, audios, documentos y enlaces de un chat, cada uno una sola vez. Los chips los filtran por tipo. Toca una imagen para verla; mantenla pulsada, o usa el botón ⋮ de un documento o enlace, para abrirlo, compartirlo o guardarlo. Mostrar en el chat cierra la galería y se desplaza hasta el mensaje del que procede.</string>
+    <string name="tips_media_demo">El multimedia de un chat muestra imágenes, documentos y un enlace. Los chips Documentos y Enlaces muestran cada tipo; luego se mantiene pulsada una imagen en Imágenes, se abren sus acciones y Mostrar en el chat desplaza el chat hasta el mensaje que la envió, resaltado un momento.</string>
+    <string name="tips_media_screen">Multimedia</string>
+    <plurals name="tips_media_count">
+        <item quantity="one">%1$d elemento</item>
+        <item quantity="other">%1$d elementos</item>
+    </plurals>
+    <string name="tips_media_all">Todo</string>
+    <string name="tips_media_images">Imágenes</string>
+    <string name="tips_media_documents">Documentos</string>
+    <string name="tips_media_links">Enlaces</string>
+    <string name="tips_media_action_view">Ver</string>
+    <string name="tips_media_action_share">Compartir</string>
+    <string name="tips_media_action_save">Guardar en el dispositivo</string>
+    <string name="tips_media_action_copy">Copiar imagen</string>
+    <string name="tips_media_action_show_in_chat">Mostrar en el chat</string>
+    <string name="tips_media_origin_prompt">Adjunto a un mensaje</string>
+    <string name="tips_media_session">Corregir la redirección del inicio de sesión</string>
+    <string name="tips_media_prompt">Después de iniciar sesión, acaba en esta página</string>
+    <string name="tips_media_reply">El callback pierde la dirección de retorno. La guardaré en el parámetro state.</string>
+</resources>

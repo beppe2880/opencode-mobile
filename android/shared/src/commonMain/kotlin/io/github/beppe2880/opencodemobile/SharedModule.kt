@@ -11,6 +11,7 @@ import io.github.beppe2880.opencodemobile.feature.chat.ImageMemory
 import io.github.beppe2880.opencodemobile.feature.chat.ProviderConnectionViewModel
 import io.github.beppe2880.opencodemobile.feature.chat.RecentChats
 import io.github.beppe2880.opencodemobile.feature.chat.ScrollMemory
+import io.github.beppe2880.opencodemobile.feature.chat.SessionMediaViewModel
 import io.github.beppe2880.opencodemobile.feature.chat.VoiceInputViewModel
 import io.github.beppe2880.opencodemobile.feature.chat.WorktreePickerViewModel
 import io.github.beppe2880.opencodemobile.feature.connect.ConnectViewModel
@@ -82,6 +83,7 @@ fun sharedModule(appInfo: AppInfo): Module = module {
     }
     viewModel { VoiceInputViewModel(get(), get(), get()) }
     viewModel { params -> WorktreePickerViewModel(get(), get(), get(), params.get()) }
+    viewModel { params -> SessionMediaViewModel(params.get(), get(), get()) }
     viewModel { ProviderConnectionViewModel(get(), get(), get()) }
     viewModel { params ->
         SettingsViewModel(get(), get(), get(), get(), get(), params.getOrNull(), wifi = get(), connection = get<EventRepository>().connection)

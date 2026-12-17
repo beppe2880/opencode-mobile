@@ -1,0 +1,23 @@
+<resources>
+    <string name="tips_media_title">Mídia da sessão</string>
+    <string name="tips_media_body">Mídia, no menu do chat, reúne as imagens, vídeos, áudios, documentos e links de um chat, cada um mostrado uma só vez. Os chips filtram por tipo. Toque em uma imagem para vê-la; mantenha-a pressionada, ou use o botão ⋮ de um documento ou link, para abrir, compartilhar ou salvar. Mostrar no chat fecha a galeria e rola até a mensagem de onde veio.</string>
+    <string name="tips_media_demo">A mídia de um chat mostra imagens, documentos e um link. Os chips Documentos e Links listam cada tipo; depois, uma imagem em Imagens é mantida pressionada, suas ações se abrem e Mostrar no chat rola o chat até a mensagem que a enviou, destacada por um momento.</string>
+    <string name="tips_media_screen">Mídia</string>
+    <plurals name="tips_media_count">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d itens</item>
+    </plurals>
+    <string name="tips_media_all">Tudo</string>
+    <string name="tips_media_images">Imagens</string>
+    <string name="tips_media_documents">Documentos</string>
+    <string name="tips_media_links">Links</string>
+    <string name="tips_media_action_view">Ver</string>
+    <string name="tips_media_action_share">Compartilhar</string>
+    <string name="tips_media_action_save">Salvar no dispositivo</string>
+    <string name="tips_media_action_copy">Copiar imagem</string>
+    <string name="tips_media_action_show_in_chat">Mostrar no chat</string>
+    <string name="tips_media_origin_prompt">Anexado a uma mensagem</string>
+    <string name="tips_media_session">Corrigir o redirecionamento do login</string>
+    <string name="tips_media_prompt">Depois de entrar, cai nesta página</string>
+    <string name="tips_media_reply">O callback perde o endereço de retorno. Vou guardá-lo no parâmetro state.</string>
+</resources>

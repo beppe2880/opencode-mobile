@@ -1,0 +1,23 @@
+<resources>
+    <string name="tips_media_title">Medien der Sitzung</string>
+    <string name="tips_media_body">Medien im Chatmenü sammelt Bilder, Videos, Audio, Dokumente und Links eines Chats, jedes nur einmal. Die Chips filtern sie nach Art. Tippe auf ein Bild, um es anzusehen; halte es gedrückt oder nutze die ⋮-Schaltfläche eines Dokuments oder Links, um es zu öffnen, zu teilen oder zu speichern. Im Chat anzeigen schließt die Galerie und scrollt zur Nachricht, aus der es stammt.</string>
+    <string name="tips_media_demo">Die Medien eines Chats zeigen Bilder, Dokumente und einen Link. Die Chips Dokumente und Links listen jede Art auf; dann wird unter Bilder ein Bild gedrückt gehalten, seine Aktionen öffnen sich, und Im Chat anzeigen scrollt den Chat zur Nachricht, die es gesendet hat, kurz hervorgehoben.</string>
+    <string name="tips_media_screen">Medien</string>
+    <plurals name="tips_media_count">
+        <item quantity="one">%1$d Element</item>
+        <item quantity="other">%1$d Elemente</item>
+    </plurals>
+    <string name="tips_media_all">Alle</string>
+    <string name="tips_media_images">Bilder</string>
+    <string name="tips_media_documents">Dokumente</string>
+    <string name="tips_media_links">Links</string>
+    <string name="tips_media_action_view">Ansehen</string>
+    <string name="tips_media_action_share">Teilen</string>
+    <string name="tips_media_action_save">Auf Gerät speichern</string>
+    <string name="tips_media_action_copy">Bild kopieren</string>
+    <string name="tips_media_action_show_in_chat">Im Chat anzeigen</string>
+    <string name="tips_media_origin_prompt">An eine Nachricht angehängt</string>
+    <string name="tips_media_session">Login-Weiterleitung reparieren</string>
+    <string name="tips_media_prompt">Nach der Anmeldung landet man auf dieser Seite</string>
+    <string name="tips_media_reply">Der Callback verliert die Rücksprungadresse. Ich speichere sie im state-Parameter.</string>
+</resources>

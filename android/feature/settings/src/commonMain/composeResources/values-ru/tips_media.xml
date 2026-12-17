@@ -1,0 +1,25 @@
+<resources>
+    <string name="tips_media_title">Медиа сессии</string>
+    <string name="tips_media_body">«Медиа» в меню чата собирает изображения, видео, аудио, документы и ссылки чата, каждый элемент — один раз. Чипы фильтруют их по типу. Нажмите на картинку, чтобы просмотреть её; удерживайте её или нажмите кнопку ⋮ у документа или ссылки, чтобы открыть, поделиться или сохранить. «Показать в чате» закрывает галерею и прокручивает чат к сообщению, из которого взят элемент.</string>
+    <string name="tips_media_demo">В медиа чата видны изображения, документы и ссылка. Чипы «Документы» и «Ссылки» показывают каждый тип; затем картинка в «Изображениях» удерживается, открываются её действия, и «Показать в чате» прокручивает чат к отправившему её сообщению, ненадолго подсвеченному.</string>
+    <string name="tips_media_screen">Медиа</string>
+    <plurals name="tips_media_count">
+        <item quantity="one">%1$d элемент</item>
+        <item quantity="few">%1$d элемента</item>
+        <item quantity="many">%1$d элементов</item>
+        <item quantity="other">%1$d элемента</item>
+    </plurals>
+    <string name="tips_media_all">Все</string>
+    <string name="tips_media_images">Изображения</string>
+    <string name="tips_media_documents">Документы</string>
+    <string name="tips_media_links">Ссылки</string>
+    <string name="tips_media_action_view">Просмотреть</string>
+    <string name="tips_media_action_share">Поделиться</string>
+    <string name="tips_media_action_save">Сохранить на устройство</string>
+    <string name="tips_media_action_copy">Копировать изображение</string>
+    <string name="tips_media_action_show_in_chat">Показать в чате</string>
+    <string name="tips_media_origin_prompt">Прикреплено к сообщению</string>
+    <string name="tips_media_session">Исправить редирект после входа</string>
+    <string name="tips_media_prompt">После входа попадаю на эту страницу</string>
+    <string name="tips_media_reply">Колбэк теряет адрес возврата. Я сохраню его в параметре state.</string>
+</resources>

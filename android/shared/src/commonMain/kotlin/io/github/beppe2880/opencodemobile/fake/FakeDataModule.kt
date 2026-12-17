@@ -63,6 +63,8 @@ import io.github.beppe2880.opencodemobile.core.domain.ServerRepository
 import io.github.beppe2880.opencodemobile.core.domain.Session
 import io.github.beppe2880.opencodemobile.core.domain.SessionEventObserver
 import io.github.beppe2880.opencodemobile.core.domain.SessionExportProgress
+import io.github.beppe2880.opencodemobile.core.domain.SessionMediaItem
+import io.github.beppe2880.opencodemobile.core.domain.SessionMediaRepository
 import io.github.beppe2880.opencodemobile.core.domain.SessionOutcome
 import io.github.beppe2880.opencodemobile.core.domain.SessionRepository
 import io.github.beppe2880.opencodemobile.core.domain.SessionStateRepository
@@ -264,6 +266,15 @@ val fakeDataModule = module {
                 val text = "// Demo file: $path\n\nfun main() = println(\"Hello from the demo\")\n"
                 return Result.success(FileContent.Text(text, text.encodeToByteArray().size.toLong(), false))
             }
+        }
+    }
+    // No media index in the demo: the gallery reads the demo transcript.
+    single<SessionMediaRepository> {
+        object : SessionMediaRepository {
+            override suspend fun serverMedia(sessionId: String): Result<List<SessionMediaItem>?> = Result.success(null)
+
+            override suspend fun content(sessionId: String, directory: String, item: SessionMediaItem): Result<String?> =
+                Result.success(item.uri.takeIf { item.isLocal })
         }
     }
     single<VcsRepository> {
