@@ -20,7 +20,7 @@
     <string name="image_editor_hint_draw">ドラッグして描画します。2本指でピンチすると拡大・移動できます。</string>
     <string name="image_editor_hint_text">テキストを置く場所をタップしてください。</string>
     <string name="image_editor_hint_redact">個人情報の上をドラッグすると、塗りつぶした四角で隠せます。保存されるのは隠した後の画像だけです。</string>
-    <string name="image_editor_hint_marker">タップして番号付きマーカーを置き、そこで変更したい内容を書きます。番号付きリストがメッセージに追加されます。</string>
+    <string name="image_editor_hint_marker">タップして番号付きマーカーを置き、そこで変更したい内容を書きます。番号付きリストが画像のキャプションに追加されます。</string>
     <string name="image_editor_hint_crop">角や辺をドラッグして切り抜くか、枠の内側をドラッグして移動します。</string>
     <string name="image_editor_rotate_left">左に回転</string>
     <string name="image_editor_rotate_right">右に回転</string>
@@ -43,7 +43,7 @@
     <string name="image_editor_marker_edit">マーカー %1$d を編集</string>
     <string name="image_editor_marker_delete">マーカー %1$d を削除</string>
     <string name="image_editor_discard_title">編集内容を破棄しますか？</string>
-    <string name="image_editor_discard_text">元の画像は変更されずに添付されたままです。</string>
+    <string name="image_editor_discard_text">画像は元のままになります。</string>
     <string name="image_editor_discard">破棄</string>
     <string name="image_editor_keep_editing">編集を続ける</string>
 </resources>

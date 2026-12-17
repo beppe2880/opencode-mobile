@@ -20,7 +20,7 @@
     <string name="image_editor_hint_draw">Faites glisser pour dessiner. Pincez à deux doigts pour zoomer et vous déplacer.</string>
     <string name="image_editor_hint_text">Touchez l’endroit où placer le texte.</string>
     <string name="image_editor_hint_redact">Faites glisser sur les informations privées pour les couvrir d’un cadre plein. Seule l’image masquée est enregistrée.</string>
-    <string name="image_editor_hint_marker">Touchez pour placer un repère numéroté et indiquez ce qu’il faut y changer. La liste numérotée est ajoutée à votre message.</string>
+    <string name="image_editor_hint_marker">Touchez pour placer un repère numéroté et indiquez ce qu’il faut y changer. La liste numérotée est ajoutée à la légende de l’image.</string>
     <string name="image_editor_hint_crop">Faites glisser les coins ou les bords pour recadrer, ou faites glisser l’intérieur du cadre pour le déplacer.</string>
     <string name="image_editor_rotate_left">Pivoter à gauche</string>
     <string name="image_editor_rotate_right">Pivoter à droite</string>
@@ -43,7 +43,7 @@
     <string name="image_editor_marker_edit">Modifier le repère %1$d</string>
     <string name="image_editor_marker_delete">Supprimer le repère %1$d</string>
     <string name="image_editor_discard_title">Abandonner vos modifications ?</string>
-    <string name="image_editor_discard_text">L’image d’origine reste jointe, inchangée.</string>
+    <string name="image_editor_discard_text">L’image reste telle qu’elle était.</string>
     <string name="image_editor_discard">Abandonner</string>
     <string name="image_editor_keep_editing">Continuer à modifier</string>
 </resources>

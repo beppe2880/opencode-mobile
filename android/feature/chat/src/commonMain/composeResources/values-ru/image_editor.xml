@@ -20,7 +20,7 @@
     <string name="image_editor_hint_draw">Проведите пальцем, чтобы рисовать. Сведите или разведите два пальца, чтобы масштабировать и перемещать.</string>
     <string name="image_editor_hint_text">Нажмите там, где должен быть текст.</string>
     <string name="image_editor_hint_redact">Проведите по личным данным, чтобы закрыть их сплошной рамкой. Сохраняется только закрытое изображение.</string>
-    <string name="image_editor_hint_marker">Нажмите, чтобы поставить пронумерованную метку, и напишите, что там изменить. Пронумерованный список добавится в ваше сообщение.</string>
+    <string name="image_editor_hint_marker">Нажмите, чтобы поставить пронумерованную метку, и напишите, что там изменить. Пронумерованный список добавится в подпись к изображению.</string>
     <string name="image_editor_hint_crop">Перетаскивайте углы или края, чтобы обрезать, или перетащите рамку изнутри, чтобы её переместить.</string>
     <string name="image_editor_rotate_left">Повернуть влево</string>
     <string name="image_editor_rotate_right">Повернуть вправо</string>
@@ -43,7 +43,7 @@
     <string name="image_editor_marker_edit">Изменить метку %1$d</string>
     <string name="image_editor_marker_delete">Удалить метку %1$d</string>
     <string name="image_editor_discard_title">Сбросить изменения?</string>
-    <string name="image_editor_discard_text">Исходное изображение останется прикреплённым без изменений.</string>
+    <string name="image_editor_discard_text">Изображение останется таким, каким было.</string>
     <string name="image_editor_discard">Сбросить</string>
     <string name="image_editor_keep_editing">Продолжить редактирование</string>
 </resources>

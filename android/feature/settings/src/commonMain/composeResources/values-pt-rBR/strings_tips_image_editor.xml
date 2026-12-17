@@ -1,7 +1,7 @@
 <resources>
     <string name="tips_o_image_editor_title">Faça anotações nas imagens antes de enviar</string>
-    <string name="tips_o_image_editor_body">Toque no lápis em uma imagem anexada para desenhar, adicionar setas, caixas, círculos e texto, ocultar dados privados, cortar e girar. Dois dedos ampliam os detalhes, e desfazer e refazer estão sempre à mão. Marcadores numerados adicionam à sua mensagem uma lista correspondente de alterações, pronta para editar. Tudo acontece no seu dispositivo: Cancelar mantém o original, Salvar anexa só a cópia editada.</string>
-    <string name="tips_o_image_editor_demo">Uma seta e dois marcadores numerados são adicionados a uma captura de tela; depois de salvar, a caixa de mensagem mostra a imagem editada e a lista numerada de alterações.</string>
+    <string name="tips_o_image_editor_body">Abra uma imagem em tela cheia, logo depois de escolhê-la ou tocando nela na caixa de mensagem, e toque em Editar imagem para desenhar, adicionar setas, caixas, círculos e texto, ocultar dados privados, cortar e girar. Dois dedos ampliam os detalhes, e desfazer e refazer estão sempre à mão. Marcadores numerados adicionam à legenda da imagem uma lista correspondente de alterações, pronta para editar. Tudo acontece no seu dispositivo: Cancelar deixa a imagem como estava, Salvar a substitui pela cópia editada, na qualidade que você escolheu.</string>
+    <string name="tips_o_image_editor_demo">Uma captura de tela abre em tela cheia e Editar imagem abre o editor, onde uma seta e dois marcadores numerados são adicionados; depois de salvar, a imagem editada volta em tela cheia com a lista numerada de alterações na legenda.</string>
     <string name="tips_o_image_editor_edit">Editar imagem</string>
     <string name="tips_o_image_editor_save">Salvar</string>
     <string name="tips_o_image_editor_marker_1">Deixe este botão maior</string>

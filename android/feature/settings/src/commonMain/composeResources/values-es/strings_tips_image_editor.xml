@@ -1,7 +1,7 @@
 <resources>
     <string name="tips_o_image_editor_title">Anota imágenes antes de enviarlas</string>
-    <string name="tips_o_image_editor_body">Toca el lápiz en una imagen adjunta para dibujar, añadir flechas, recuadros, círculos y texto, ocultar datos privados, recortar y girar. Con dos dedos amplías los detalles, y deshacer y rehacer están siempre a mano. Los marcadores numerados añaden a tu mensaje una lista de cambios correspondiente, lista para editar. Todo ocurre en tu dispositivo: Cancelar conserva el original y Guardar adjunta solo la copia editada.</string>
-    <string name="tips_o_image_editor_demo">Se añaden una flecha y dos marcadores numerados a una captura de pantalla; tras guardar, el cuadro de mensaje muestra la imagen editada y la lista numerada de cambios.</string>
+    <string name="tips_o_image_editor_body">Abre una imagen a pantalla completa, justo después de elegirla o tocándola en el cuadro de mensaje, y toca Editar imagen para dibujar, añadir flechas, recuadros, círculos y texto, ocultar datos privados, recortar y girar. Con dos dedos amplías los detalles, y deshacer y rehacer están siempre a mano. Los marcadores numerados añaden a la descripción de la imagen una lista de cambios correspondiente, lista para editar. Todo ocurre en tu dispositivo: Cancelar deja la imagen como estaba y Guardar la sustituye por la copia editada, con la calidad que elegiste.</string>
+    <string name="tips_o_image_editor_demo">Una captura de pantalla se abre a pantalla completa y Editar imagen abre el editor, donde se añaden una flecha y dos marcadores numerados; tras guardar, la imagen editada vuelve a pantalla completa con la lista numerada de cambios en su descripción.</string>
     <string name="tips_o_image_editor_edit">Editar imagen</string>
     <string name="tips_o_image_editor_save">Guardar</string>
     <string name="tips_o_image_editor_marker_1">Haz este botón más grande</string>

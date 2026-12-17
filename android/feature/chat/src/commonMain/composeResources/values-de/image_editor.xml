@@ -20,7 +20,7 @@
     <string name="image_editor_hint_draw">Ziehen zum Zeichnen. Mit zwei Fingern zoomen und verschieben.</string>
     <string name="image_editor_hint_text">Tippe dort, wo der Text stehen soll.</string>
     <string name="image_editor_hint_redact">Ziehe über private Details, um sie mit einem deckenden Rahmen zu verdecken. Nur das verdeckte Bild wird gespeichert.</string>
-    <string name="image_editor_hint_marker">Tippe, um eine nummerierte Markierung zu setzen, und beschreibe, was dort geändert werden soll. Die nummerierte Liste wird deiner Nachricht hinzugefügt.</string>
+    <string name="image_editor_hint_marker">Tippe, um eine nummerierte Markierung zu setzen, und beschreibe, was dort geändert werden soll. Die nummerierte Liste wird der Bildunterschrift hinzugefügt.</string>
     <string name="image_editor_hint_crop">Ziehe an den Ecken oder Kanten, um zuzuschneiden, oder ziehe innerhalb des Rahmens, um ihn zu verschieben.</string>
     <string name="image_editor_rotate_left">Nach links drehen</string>
     <string name="image_editor_rotate_right">Nach rechts drehen</string>
@@ -43,7 +43,7 @@
     <string name="image_editor_marker_edit">Markierung %1$d bearbeiten</string>
     <string name="image_editor_marker_delete">Markierung %1$d löschen</string>
     <string name="image_editor_discard_title">Änderungen verwerfen?</string>
-    <string name="image_editor_discard_text">Das Originalbild bleibt unverändert angehängt.</string>
+    <string name="image_editor_discard_text">Das Bild bleibt, wie es war.</string>
     <string name="image_editor_discard">Verwerfen</string>
     <string name="image_editor_keep_editing">Weiter bearbeiten</string>
 </resources>

@@ -44,14 +44,17 @@ internal fun loadEditableImage(request: ImageEditorRequest): ImageBitmap? =
 
 /**
  * The edited image in every quality, as a picked one: Original lossless at the editor's
- * resolution, Optimized as PNG when small enough and JPEG otherwise, and Compressed from the
- * smaller [compressed] copy. Null when the optimized one cannot be made. Blocking.
+ * resolution, Optimized as the JPEG of a picked image (see [optimizedEdit]), and Compressed from
+ * the smaller [compressed] copy. Null when the optimized one cannot be made. Blocking.
  */
 internal fun editedImage(originalName: String, full: ImageBitmap, compressed: ImageBitmap): PickedImage? {
     fun encode(bitmap: ImageBitmap, pngBudget: Int, jpegQuality: Int) = encodeEditedImage(bitmap, pngBudget, jpegQuality)?.let {
         ImageVariant(it.bytes, it.mime, editedImageName(originalName, it.extension), bitmap.width, bitmap.height)
     }
     val lossless = encode(full, Int.MAX_VALUE, AttachmentLimits.JPEG_QUALITY)
-    val optimized = lossless?.takeIf { it.size <= AttachmentLimits.KEEP_IMAGE_BYTES } ?: encode(full, 0, AttachmentLimits.JPEG_QUALITY)
+    val optimized = optimizedEdit(encode(full, 0, AttachmentLimits.JPEG_QUALITY), lossless)
     return pickedImageOf(lossless, optimized, encode(compressed, 0, AttachmentLimits.COMPRESSED_JPEG_QUALITY))
 }
+
+/** The optimized quality of an edit: its [jpeg], as for a picked image, or its [lossless] PNG only when that is smaller. */
+internal fun optimizedEdit(jpeg: ImageVariant?, lossless: ImageVariant?): ImageVariant? = listOfNotNull(jpeg, lossless).minByOrNull { it.size }

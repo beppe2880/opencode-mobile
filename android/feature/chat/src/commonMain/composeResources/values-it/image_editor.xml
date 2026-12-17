@@ -20,7 +20,7 @@
     <string name="image_editor_hint_draw">Trascina per disegnare. Pizzica con due dita per ingrandire e spostarti.</string>
     <string name="image_editor_hint_text">Tocca dove vuoi inserire il testo.</string>
     <string name="image_editor_hint_redact">Trascina sui dati privati per coprirli con un riquadro pieno. Viene salvata solo l’immagine coperta.</string>
-    <string name="image_editor_hint_marker">Tocca per inserire un indicatore numerato e scrivi cosa cambiare in quel punto. L’elenco numerato viene aggiunto al messaggio.</string>
+    <string name="image_editor_hint_marker">Tocca per inserire un indicatore numerato e scrivi cosa cambiare in quel punto. L’elenco numerato viene aggiunto alla didascalia dell’immagine.</string>
     <string name="image_editor_hint_crop">Trascina gli angoli o i bordi per ritagliare, oppure trascina all’interno della cornice per spostarla.</string>
     <string name="image_editor_rotate_left">Ruota a sinistra</string>
     <string name="image_editor_rotate_right">Ruota a destra</string>
@@ -43,7 +43,7 @@
     <string name="image_editor_marker_edit">Modifica indicatore %1$d</string>
     <string name="image_editor_marker_delete">Elimina indicatore %1$d</string>
     <string name="image_editor_discard_title">Scartare le modifiche?</string>
-    <string name="image_editor_discard_text">L’immagine originale resta allegata, senza modifiche.</string>
+    <string name="image_editor_discard_text">L’immagine resta com’era.</string>
     <string name="image_editor_discard">Scarta</string>
     <string name="image_editor_keep_editing">Continua a modificare</string>
 </resources>

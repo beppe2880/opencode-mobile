@@ -20,7 +20,7 @@
     <string name="image_editor_hint_draw">Arraste para desenhar. Faça pinça com dois dedos para ampliar e mover.</string>
     <string name="image_editor_hint_text">Toque onde o texto deve ficar.</string>
     <string name="image_editor_hint_redact">Arraste sobre dados privados para cobri-los com uma caixa sólida. Só a imagem coberta é salva.</string>
-    <string name="image_editor_hint_marker">Toque para colocar um marcador numerado e escreva o que mudar ali. A lista numerada é adicionada à sua mensagem.</string>
+    <string name="image_editor_hint_marker">Toque para colocar um marcador numerado e escreva o que mudar ali. A lista numerada é adicionada à legenda da imagem.</string>
     <string name="image_editor_hint_crop">Arraste os cantos ou as bordas para cortar, ou arraste dentro da moldura para movê-la.</string>
     <string name="image_editor_rotate_left">Girar para a esquerda</string>
     <string name="image_editor_rotate_right">Girar para a direita</string>
@@ -43,7 +43,7 @@
     <string name="image_editor_marker_edit">Editar marcador %1$d</string>
     <string name="image_editor_marker_delete">Excluir marcador %1$d</string>
     <string name="image_editor_discard_title">Descartar suas edições?</string>
-    <string name="image_editor_discard_text">A imagem original continua anexada, sem alterações.</string>
+    <string name="image_editor_discard_text">A imagem fica como estava.</string>
     <string name="image_editor_discard">Descartar</string>
     <string name="image_editor_keep_editing">Continuar editando</string>
 </resources>

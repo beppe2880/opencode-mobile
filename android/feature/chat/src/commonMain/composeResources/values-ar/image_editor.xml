@@ -20,7 +20,7 @@
     <string name="image_editor_hint_draw">اسحب للرسم. اقرص بإصبعين للتكبير والتحريك.</string>
     <string name="image_editor_hint_text">انقر حيث تريد وضع النص.</string>
     <string name="image_editor_hint_redact">اسحب فوق التفاصيل الخاصة لتغطيتها بمربع مصمت. تُحفظ الصورة المغطاة فقط.</string>
-    <string name="image_editor_hint_marker">انقر لوضع علامة مرقّمة واكتب ما تريد تغييره هناك. تُضاف القائمة المرقّمة إلى رسالتك.</string>
+    <string name="image_editor_hint_marker">انقر لوضع علامة مرقّمة واكتب ما تريد تغييره هناك. تُضاف القائمة المرقّمة إلى تعليق الصورة.</string>
     <string name="image_editor_hint_crop">اسحب الزوايا أو الحواف للقص، أو اسحب داخل الإطار لتحريكه.</string>
     <string name="image_editor_rotate_left">تدوير لليسار</string>
     <string name="image_editor_rotate_right">تدوير لليمين</string>
@@ -43,7 +43,7 @@
     <string name="image_editor_marker_edit">تعديل العلامة %1$d</string>
     <string name="image_editor_marker_delete">حذف العلامة %1$d</string>
     <string name="image_editor_discard_title">هل تريد تجاهل تعديلاتك؟</string>
-    <string name="image_editor_discard_text">تبقى الصورة الأصلية مرفقة دون تغيير.</string>
+    <string name="image_editor_discard_text">تبقى الصورة كما كانت.</string>
     <string name="image_editor_discard">تجاهل</string>
     <string name="image_editor_keep_editing">متابعة التعديل</string>
 </resources>

@@ -4,10 +4,12 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import io.github.beppe2880.opencodemobile.feature.chat.ImageVariant
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 class ImageEditorModelTest {
@@ -143,6 +145,19 @@ class ImageEditorModelTest {
         val notes = markerNotes(listOf(marker(" Bigger button "), marker("Fix\ntypo")), first = 3)
         assertEquals("3. Bigger button\n4. Fix typo", notes)
         assertEquals("", markerNotes(emptyList(), 1))
+    }
+
+    @Test
+    fun anEditIsOptimizedAsJpegUnlessItsPngIsSmaller() {
+        fun variant(size: Int, mime: String) = ImageVariant(ByteArray(size), mime, "shot-edited", 921, 2048)
+        val photo = variant(161, "image/jpeg")
+        val png = variant(417, "image/png")
+
+        assertSame(photo, optimizedEdit(photo, png))
+        assertSame(photo, optimizedEdit(photo, variant(161, "image/png")))
+        val flat = variant(40, "image/png")
+        assertSame(flat, optimizedEdit(photo, flat))
+        assertSame(png, optimizedEdit(null, png))
     }
 
     @Test

@@ -20,7 +20,7 @@
     <string name="image_editor_hint_draw">拖动以绘制。双指捏合可缩放和移动。</string>
     <string name="image_editor_hint_text">点按文字要放置的位置。</string>
     <string name="image_editor_hint_redact">在隐私信息上拖动，用实心方框将其遮盖。只会保存遮盖后的图片。</string>
-    <string name="image_editor_hint_marker">点按以放置编号标记，并写下此处要修改的内容。编号列表会添加到你的消息中。</string>
+    <string name="image_editor_hint_marker">点按以放置编号标记，并写下此处要修改的内容。编号列表会添加到图片的说明中。</string>
     <string name="image_editor_hint_crop">拖动角或边进行裁剪，或在框内拖动以移动裁剪框。</string>
     <string name="image_editor_rotate_left">向左旋转</string>
     <string name="image_editor_rotate_right">向右旋转</string>
@@ -43,7 +43,7 @@
     <string name="image_editor_marker_edit">编辑标记 %1$d</string>
     <string name="image_editor_marker_delete">删除标记 %1$d</string>
     <string name="image_editor_discard_title">放弃你的编辑？</string>
-    <string name="image_editor_discard_text">原始图片仍保留为附件，不做更改。</string>
+    <string name="image_editor_discard_text">图片将保持原样。</string>
     <string name="image_editor_discard">放弃</string>
     <string name="image_editor_keep_editing">继续编辑</string>
 </resources>
