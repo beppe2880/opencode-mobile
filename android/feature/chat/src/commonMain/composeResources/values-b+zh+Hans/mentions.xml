@@ -1,0 +1,26 @@
+<resources>
+    <string name="mentions_filters">建议类型</string>
+    <string name="mentions_filter_all">全部</string>
+    <string name="mentions_filter_files">文件</string>
+    <string name="mentions_filter_agents">智能体</string>
+    <string name="mentions_filter_skills">技能</string>
+    <string name="mentions_filter_sessions">会话</string>
+    <string name="mentions_group_recent">最近</string>
+    <string name="mentions_searching">正在搜索…</string>
+    <string name="mentions_empty">此项目中没有匹配项</string>
+    <string name="mentions_kind_file">文件</string>
+    <string name="mentions_kind_agent">智能体</string>
+    <string name="mentions_kind_skill">技能</string>
+    <string name="mentions_kind_session">会话</string>
+    <string name="mentions_session_hint">以文本发送：仅标题和 ID</string>
+    <string name="mentions_remove">移除 %1$s</string>
+    <string name="mentions_preview_toggle">发送的内容</string>
+    <string name="mentions_preview_title">随此提示词发送</string>
+    <string name="mentions_preview_agent">智能体引用：请求此智能体协助</string>
+    <string name="mentions_preview_skill">技能引用：服务器会添加该技能的说明</string>
+    <string name="mentions_preview_session">仅文本：添加其标题和 ID，绝不包含其消息</string>
+    <string name="mentions_preview_as_text">仅文本：其名称会添加到提示词中</string>
+    <string name="mentions_preview_added">已添加到提示词末尾：</string>
+    <string name="mentions_preview_server_text">此服务器不接受智能体和技能引用，因此它们以文本形式发送。</string>
+    <string name="mentions_sent_as_text">此服务器不接受智能体和技能引用，因此它们已以文本形式发送</string>
+</resources>

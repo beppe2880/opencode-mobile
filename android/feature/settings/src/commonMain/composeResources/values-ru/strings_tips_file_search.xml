@@ -1,0 +1,7 @@
+<resources>
+    <string name="tips_m_files_title">Поиск файлов</string>
+    <string name="tips_m_files_body">Нажмите на лупу в списке файлов, чтобы сразу отфильтровать папку и найти файлы во всём рабочем дереве. Вернитесь из файла к результатам поиска.</string>
+    <string name="tips_m_files_demo">При вводе README появляются найденные файлы с относительными путями.</string>
+    <string name="tips_m_files_folder">Текущая папка</string>
+    <string name="tips_m_files_other">Другие результаты в рабочем дереве</string>
+</resources>

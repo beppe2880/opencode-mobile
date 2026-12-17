@@ -11,6 +11,7 @@ import io.github.beppe2880.opencodemobile.feature.chat.ImageMemory
 import io.github.beppe2880.opencodemobile.feature.chat.ProviderConnectionViewModel
 import io.github.beppe2880.opencodemobile.feature.chat.RecentChats
 import io.github.beppe2880.opencodemobile.feature.chat.ScrollMemory
+import io.github.beppe2880.opencodemobile.feature.chat.SessionMediaViewModel
 import io.github.beppe2880.opencodemobile.feature.chat.VoiceInputViewModel
 import io.github.beppe2880.opencodemobile.feature.chat.WorktreePickerViewModel
 import io.github.beppe2880.opencodemobile.feature.connect.ConnectViewModel
@@ -77,10 +78,12 @@ fun sharedModule(appInfo: AppInfo): Module = module {
             serverId = get<ServerRepository>().activeServer.value?.id.orEmpty(),
             recentChats = get(),
             live = get(),
+            mentionRecents = get(),
         )
     }
     viewModel { VoiceInputViewModel(get(), get(), get()) }
     viewModel { params -> WorktreePickerViewModel(get(), get(), get(), params.get()) }
+    viewModel { params -> SessionMediaViewModel(params.get(), get(), get()) }
     viewModel { ProviderConnectionViewModel(get(), get(), get()) }
     viewModel { params ->
         SettingsViewModel(get(), get(), get(), get(), get(), params.getOrNull(), wifi = get(), connection = get<EventRepository>().connection)
@@ -99,7 +102,7 @@ fun sharedModule(appInfo: AppInfo): Module = module {
     single { TerminalTimelines() }
     viewModel { params -> TerminalViewModel(params.get(), get(), get(), get()) }
     viewModel { params -> FileViewerViewModel(params.get(), get()) }
-    viewModel { params -> FileBrowserViewModel(params.get(), get(), get()) }
+    viewModel { params -> FileBrowserViewModel(params.get(), get(), get(), get()) }
     // Home screen widget: Glance on Android, WidgetKit on iOS.
     single { WidgetLoader(get(), get(), mutes = get(), live = get()) }
 }

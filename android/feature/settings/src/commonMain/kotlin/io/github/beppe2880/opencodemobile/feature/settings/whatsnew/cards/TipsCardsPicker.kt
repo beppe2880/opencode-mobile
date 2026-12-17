@@ -12,7 +12,7 @@ import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.FeatureCard
 internal val tipsCardsPicker: List<FeatureCard> = listOf(
     FeatureCard(
         id = "model-picker-favorites",
-        version = "0.26.0",
+        version = "0.27.0",
         icon = Icons.Outlined.StarOutline,
         title = Res.string.tips_picker_title,
         body = Res.string.tips_picker_body,

@@ -1,0 +1,7 @@
+<resources>
+    <string name="tips_m_files_title">ファイルを検索</string>
+    <string name="tips_m_files_body">ファイル一覧で検索をタップすると、現在のフォルダをすぐに絞り込み、ワークツリー全体を検索できます。ファイルから戻ると検索結果が表示されます。</string>
+    <string name="tips_m_files_demo">README と入力すると、一致するファイルと相対パスが表示されます。</string>
+    <string name="tips_m_files_folder">現在のフォルダ</string>
+    <string name="tips_m_files_other">ワークツリー内の他の結果</string>
+</resources>

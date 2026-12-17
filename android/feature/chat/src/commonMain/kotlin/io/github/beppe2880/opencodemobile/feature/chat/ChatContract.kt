@@ -20,6 +20,7 @@ import io.github.beppe2880.opencodemobile.core.domain.PermissionDecision
 import io.github.beppe2880.opencodemobile.core.domain.PermissionRequest
 import io.github.beppe2880.opencodemobile.core.domain.PromptAttachment
 import io.github.beppe2880.opencodemobile.core.domain.PromptDelivery
+import io.github.beppe2880.opencodemobile.core.domain.PromptReference
 import io.github.beppe2880.opencodemobile.core.domain.QueuedPrompt
 import io.github.beppe2880.opencodemobile.core.domain.RunningCommand
 import io.github.beppe2880.opencodemobile.core.domain.RunningCounts
@@ -113,6 +114,12 @@ data class ChatState(
     val attachments: List<PromptAttachment> = emptyList(),
     /** `@` file or `/` command completions for the end of the draft. */
     val suggestions: List<Suggestion> = emptyList(),
+    /** The `@` menu while a mention is typed; null otherwise. */
+    val mentionMenu: MentionMenu? = null,
+    /** Agents, skills and sessions picked with `@` for the next prompt (files are [attachments]). */
+    val references: List<PromptReference> = emptyList(),
+    /** False once the server refused agent and skill references: they are then written as text. */
+    val nativeReferences: Boolean = true,
     val commands: List<Command> = emptyList(),
     /** Pending questions; the first one is shown with [formAnswers]. */
     val forms: List<Form> = emptyList(),
@@ -205,6 +212,8 @@ data class ChatState(
      * not shift, and the shown match's stay open after the search closes; a tap folds them again.
      */
     val searchOpened: Set<String> = emptySet(),
+    /** The row "Show in chat" of the media gallery scrolled to last, marked for a moment; null before. */
+    val jump: TranscriptJump? = null,
 ) {
     val uploads: List<PromptAttachment> get() = attachments.filter { it.mention == null }
 
@@ -213,7 +222,7 @@ data class ChatState(
     val isBtw: Boolean get() = btwMode || Completions.slash(draft.trim())?.name == "btw"
     val canSend: Boolean get() = when {
         sending || reverting || creatingSession -> false
-        isBtw -> btw?.loading != true && attachments.isEmpty() && draft.isNotBlank()
+        isBtw -> btw?.loading != true && attachments.isEmpty() && references.isEmpty() && draft.isNotBlank()
         isShell -> !Completions.shell(draft).isNullOrEmpty()
         else -> draft.isNotBlank() || uploads.isNotEmpty()
     }
@@ -426,8 +435,23 @@ sealed interface ChatImageRef {
 sealed interface Suggestion {
     val key: String
 
-    data class File(val path: String) : Suggestion {
+    /** Picked last in this folder, listed first while nothing is typed after `@`. */
+    val recent: Boolean get() = false
+
+    data class File(val path: String, override val recent: Boolean = false) : Suggestion {
         override val key: String get() = "file:$path"
+    }
+
+    data class Agent(val name: String, val description: String?, override val recent: Boolean = false) : Suggestion {
+        override val key: String get() = "agent:$name"
+    }
+
+    data class Skill(val id: String, val name: String, val description: String?, override val recent: Boolean = false) : Suggestion {
+        override val key: String get() = "skill:$id"
+    }
+
+    data class Session(val id: String, val title: String, val updatedAt: Long, override val recent: Boolean = false) : Suggestion {
+        override val key: String get() = "session:$id"
     }
 
     data class Slash(val name: String, val description: UiText?) : Suggestion {
@@ -537,6 +561,12 @@ sealed interface ChatEvent {
     /** Opens "search in chat", empty, and reads the older history it searches. */
     data object OpenSearch : ChatEvent
 
+    /** Opens the gallery of the session's images, videos, audio, documents and links. */
+    data object OpenMedia : ChatEvent
+
+    /** Scrolls the transcript to message [messageId] (its tool call [callId], when set), reading older pages up to it. */
+    data class ShowSource(val messageId: String, val callId: String? = null) : ChatEvent
+
     /** The typed query; the matches are recomputed and the newest one shown. */
     data class SearchQuery(val query: String) : ChatEvent
 
@@ -635,6 +665,8 @@ sealed interface ChatEvent {
     /** The system took the images of [ChatEffect.ExportImages] ([ok]) or could not. */
     data class ImagesExported(val ok: Boolean) : ChatEvent
     data class PickSuggestion(val suggestion: Suggestion) : ChatEvent
+    data class MentionFilterChanged(val filter: MentionKind?) : ChatEvent
+    data class RemoveReference(val mention: String) : ChatEvent
 
     data class FormAnswerChanged(val key: String, val answer: FormAnswer?) : ChatEvent
     data object SubmitForm : ChatEvent
@@ -715,4 +747,7 @@ sealed interface ChatEffect {
     data class OpenTerminal(val directory: String) : ChatEffect
     data class OpenFile(val directory: String, val path: String) : ChatEffect
     data class BrowseFiles(val directory: String) : ChatEffect
+
+    /** Opens the media gallery of the session. */
+    data object OpenMedia : ChatEffect
 }

@@ -1,0 +1,7 @@
+<resources>
+    <string name="tips_m_files_title">البحث عن ملفات</string>
+    <string name="tips_m_files_body">اضغط على البحث في متصفح الملفات لتصفية المجلد فورًا والبحث في شجرة العمل بأكملها. ارجع من الملف لعرض النتائج مجددًا.</string>
+    <string name="tips_m_files_demo">تظهر الملفات المطابقة ومساراتها النسبية عند كتابة README.</string>
+    <string name="tips_m_files_folder">المجلد الحالي</string>
+    <string name="tips_m_files_other">نتائج أخرى في شجرة العمل</string>
+</resources>

@@ -147,9 +147,23 @@ internal fun BottomArea(
         RunningChipsBar(state, onEvent)
         BtwStatus(state, onEvent)
         // Right above the message box, so the list stays next to the text it completes.
-        if (state.suggestions.isNotEmpty()) {
+        val mentionMenu = state.mentionMenu
+        if (mentionMenu != null) {
+            MentionSuggestions(
+                mentionMenu,
+                state.suggestions,
+                onFilter = { onEvent(ChatEvent.MentionFilterChanged(it)) },
+                onPick = { onEvent(ChatEvent.PickSuggestion(it)) },
+            )
+        } else if (state.suggestions.isNotEmpty()) {
             SuggestionList(state.suggestions, onPick = { onEvent(ChatEvent.PickSuggestion(it)) })
         }
+        ReferenceBar(
+            state.references,
+            state.nativeReferences,
+            onRemove = { onEvent(ChatEvent.RemoveReference(it)) },
+            showPreview = mentionMenu == null,
+        )
         val clipboardImage = rememberClipboardImageOffer { read -> onEvent(ChatEvent.ReadAttachments(read)) }
         val paste = rememberPasteImageAction { read -> onEvent(ChatEvent.ReadAttachments(read)) }
         Composer(
@@ -339,6 +353,8 @@ private fun SuggestionList(suggestions: List<Suggestion>, onPick: (Suggestion) -
                                 )
                             }
                         }
+                        // Shown by the `@` menu.
+                        is Suggestion.Agent, is Suggestion.Skill, is Suggestion.Session -> Unit
                     }
                 }
             }

@@ -52,6 +52,7 @@ import io.github.beppe2880.opencodemobile.core.domain.PromptAttachment
 import io.github.beppe2880.opencodemobile.core.domain.PromptDelivery
 import io.github.beppe2880.opencodemobile.core.domain.QueuedPrompt
 import io.github.beppe2880.opencodemobile.core.domain.RECENT_FOLDERS
+import io.github.beppe2880.opencodemobile.core.domain.RecentMentionRepository
 import io.github.beppe2880.opencodemobile.core.domain.RecentModelRepository
 import io.github.beppe2880.opencodemobile.core.domain.RemoteAccessNoticeRepository
 import io.github.beppe2880.opencodemobile.core.domain.ServerDiscovery
@@ -62,11 +63,14 @@ import io.github.beppe2880.opencodemobile.core.domain.ServerRepository
 import io.github.beppe2880.opencodemobile.core.domain.Session
 import io.github.beppe2880.opencodemobile.core.domain.SessionEventObserver
 import io.github.beppe2880.opencodemobile.core.domain.SessionExportProgress
+import io.github.beppe2880.opencodemobile.core.domain.SessionMediaItem
+import io.github.beppe2880.opencodemobile.core.domain.SessionMediaRepository
 import io.github.beppe2880.opencodemobile.core.domain.SessionOutcome
 import io.github.beppe2880.opencodemobile.core.domain.SessionRepository
 import io.github.beppe2880.opencodemobile.core.domain.SessionStateRepository
 import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
 import io.github.beppe2880.opencodemobile.core.domain.ShareRepository
+import io.github.beppe2880.opencodemobile.core.domain.Skill
 import io.github.beppe2880.opencodemobile.core.domain.SpeechToTextRepository
 import io.github.beppe2880.opencodemobile.core.domain.TerminalInfo
 import io.github.beppe2880.opencodemobile.core.domain.TerminalLink
@@ -175,6 +179,7 @@ val fakeDataModule = module {
     single<SettingsRepository> { FakeSettings() }
     single<DraftRepository> { FakeDrafts() }
     single<RecentModelRepository> { FakeRecentModels() }
+    single<RecentMentionRepository> { RecentMentionRepository.InMemory() }
     single<FolderPreferences> { FakeFolderPreferences() }
     // Pins the newest and an old session, so the list shows Pinned above the days, with an unread and a read pin.
     single<PinnedSessionRepository> { InMemoryPinnedSessions(setOf("ses_1", "ses_8")) }
@@ -261,6 +266,15 @@ val fakeDataModule = module {
                 val text = "// Demo file: $path\n\nfun main() = println(\"Hello from the demo\")\n"
                 return Result.success(FileContent.Text(text, text.encodeToByteArray().size.toLong(), false))
             }
+        }
+    }
+    // No media index in the demo: the gallery reads the demo transcript.
+    single<SessionMediaRepository> {
+        object : SessionMediaRepository {
+            override suspend fun serverMedia(sessionId: String): Result<List<SessionMediaItem>?> = Result.success(null)
+
+            override suspend fun content(sessionId: String, directory: String, item: SessionMediaItem): Result<String?> =
+                Result.success(item.uri.takeIf { item.isLocal })
         }
     }
     single<VcsRepository> {
@@ -704,6 +718,9 @@ internal class FakeCatalog : CatalogRepository {
     override suspend fun agents(directory: String?): Result<List<Agent>> = Result.success(SampleData.agents)
     override suspend fun models(directory: String?): Result<List<ModelInfo>> = Result.success(SampleData.models)
     override suspend fun configuredModel(directory: String?): Result<ModelRef?> = Result.success(SampleData.sonnet)
+    override suspend fun skills(directory: String?): Result<List<Skill>> = Result.success(
+        listOf(Skill("release-notes", "release-notes", "Write release notes from merged changes"), Skill("pdf", "pdf", "Read and create PDF files")),
+    )
     override suspend fun listFolders(path: String?): Result<FolderListing> {
         val directory = (path ?: "/home/dev").trimEnd('/').ifEmpty { "/" }
         val folders = when (directory) {

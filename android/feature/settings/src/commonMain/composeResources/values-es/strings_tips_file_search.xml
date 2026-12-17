@@ -1,0 +1,7 @@
+<resources>
+    <string name="tips_m_files_title">Buscar archivos</string>
+    <string name="tips_m_files_body">En Explorar archivos, toca Buscar para filtrar la carpeta al instante y buscar en todo el árbol de trabajo. Vuelve atrás desde un archivo para ver los resultados.</string>
+    <string name="tips_m_files_demo">Al escribir README aparecen los archivos encontrados con sus rutas relativas.</string>
+    <string name="tips_m_files_folder">Carpeta actual</string>
+    <string name="tips_m_files_other">Otros resultados en el árbol de trabajo</string>
+</resources>

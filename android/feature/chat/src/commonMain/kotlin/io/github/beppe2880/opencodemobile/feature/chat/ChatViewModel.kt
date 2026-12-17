@@ -18,14 +18,17 @@ import io.github.beppe2880.opencodemobile.core.domain.ModelRef
 import io.github.beppe2880.opencodemobile.core.domain.MutedSessionRepository
 import io.github.beppe2880.opencodemobile.core.domain.NewChatModel
 import io.github.beppe2880.opencodemobile.core.domain.NoticeKind
+import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
 import io.github.beppe2880.opencodemobile.core.domain.Part
 import io.github.beppe2880.opencodemobile.core.domain.PermissionDecision
 import io.github.beppe2880.opencodemobile.core.domain.PermissionRequest
 import io.github.beppe2880.opencodemobile.core.domain.PinnedSessionRepository
 import io.github.beppe2880.opencodemobile.core.domain.PromptAttachment
 import io.github.beppe2880.opencodemobile.core.domain.PromptDelivery
+import io.github.beppe2880.opencodemobile.core.domain.PromptReference
 import io.github.beppe2880.opencodemobile.core.domain.QueuedPrompt
 import io.github.beppe2880.opencodemobile.core.domain.RECENT_MODELS
+import io.github.beppe2880.opencodemobile.core.domain.RecentMentionRepository
 import io.github.beppe2880.opencodemobile.core.domain.RecentModelRepository
 import io.github.beppe2880.opencodemobile.core.domain.RunningCommand
 import io.github.beppe2880.opencodemobile.core.domain.RunningWork
@@ -76,6 +79,8 @@ import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_running_st
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_running_stop_commands_failed
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_session_deleted
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_worktrees_move_queued
+import io.github.beppe2880.opencodemobile.feature.chat.resources.media_source_missing
+import io.github.beppe2880.opencodemobile.feature.chat.resources.mentions_sent_as_text
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -126,6 +131,7 @@ class ChatViewModel(
     private val exportDispatcher: CoroutineDispatcher = Dispatchers.Default,
     /** Where "search in chat" scans the history, off the main thread. */
     private val searchDispatcher: CoroutineDispatcher = Dispatchers.Default,
+    mentionRecents: RecentMentionRepository = RecentMentionRepository.InMemory(),
 ) : BaseViewModel<ChatState, ChatEvent, ChatEffect>(
     ChatState(
         sessionId = sessionId,
@@ -190,6 +196,9 @@ class ChatViewModel(
     /** Loads the transcript's older pages up to the match the user stepped to. */
     private var jumpJob: Job? = null
 
+    /** Loads the transcript's older pages up to the message "Show in chat" of the media gallery asked for. */
+    private var sourceJob: Job? = null
+
     /** Opens the list of matches once the index is read; cancelled when the list closes first. */
     private var listJob: Job? = null
 
@@ -244,6 +253,7 @@ class ChatViewModel(
     /** Tool calls whose files were requested in this chat ([ToolMedia.fetchKey]). */
     private val toolMediaRequests = HashSet<String>()
     private var suggestJob: Job? = null
+    private val mentions = MentionSource(catalog, sessions, mentionRecents, clock)
     private var changesJob: Job? = null
     private var queueJob: Job? = null
     private var mcpJob: Job? = null
@@ -486,7 +496,8 @@ class ChatViewModel(
             }
             ChatEvent.Retry -> loadAll()
             is ChatEvent.DraftChanged -> {
-                updateState { it.copy(draft = event.text) }
+                // A reference whose `@` text was deleted is no longer sent, so its chip goes too.
+                updateState { it.copy(draft = event.text, references = it.references.filter { r -> event.text.contains(r.mention) }) }
                 updateSuggestions(event.text)
             }
             is ChatEvent.Quote -> {
@@ -526,6 +537,8 @@ class ChatViewModel(
             is ChatEvent.SwitchSession -> if (currentState.swipe == ChatSwipe.SwitchChats) sendEffect(ChatEffect.SwitchSession(event.sessionId))
             ChatEvent.LoadOlder -> loadOlder()
             ChatEvent.OpenSearch -> openSearch()
+            ChatEvent.OpenMedia -> sendEffect(ChatEffect.OpenMedia)
+            is ChatEvent.ShowSource -> showSource(event.messageId, event.callId)
             is ChatEvent.SearchQuery -> searchQuery(event.query)
             ChatEvent.SearchNext -> moveSearch(1)
             ChatEvent.SearchPrevious -> moveSearch(-1)
@@ -605,6 +618,11 @@ class ChatViewModel(
                 if (!event.ok) sendEffect(ChatEffect.ShowMessage(UiText.Resource(Res.string.chat_image_export_failed)))
             }
             is ChatEvent.PickSuggestion -> pickSuggestion(event.suggestion)
+            is ChatEvent.MentionFilterChanged -> {
+                updateState { it.copy(mentionMenu = it.mentionMenu?.copy(filter = event.filter)) }
+                updateSuggestions(currentState.draft)
+            }
+            is ChatEvent.RemoveReference -> updateState { s -> s.copy(references = s.references.filterNot { it.mention == event.mention }) }
             is ChatEvent.FormAnswerChanged -> updateState { s ->
                 s.copy(formAnswers = if (event.answer == null) s.formAnswers - event.key else s.formAnswers + (event.key to event.answer))
             }
@@ -1023,6 +1041,25 @@ class ChatViewModel(
         updateState { it.copy(loadingOlder = false, olderFailed = page.isFailure, hasOlder = hasOlder) }
         if (added.isNotEmpty() || revealsHead) rebuild()
         return hasOlder && page.isSuccess
+    }
+
+    /**
+     * Scrolls to the row showing message [messageId] (its tool call [callId], when set), for the
+     * media gallery: older pages load the usual way until it is in the transcript.
+     */
+    private fun showSource(messageId: String, callId: String?) {
+        sourceJob?.cancel()
+        sourceJob = viewModelScope.launch {
+            while (messages.none { it.id == messageId } && currentState.hasOlder) {
+                if (!loadOlderPage()) break
+            }
+            val row = sourceRow(currentState.items, messageId, callId)
+            if (row == null) {
+                sendEffect(ChatEffect.ShowMessage(UiText.Resource(Res.string.media_source_missing)))
+            } else {
+                updateState { it.copy(jump = TranscriptJump(row, (it.jump?.seq ?: 0) + 1)) }
+            }
+        }
     }
 
     /** Opens "search in chat" empty; its first query starts reading the history. */
@@ -2568,12 +2605,13 @@ class ChatViewModel(
         val command = slash?.name?.takeIf { name -> state.commands.any { it.name == name } }
         val arguments = slash?.arguments.orEmpty()
         val attachments = state.attachments
+        val references = state.references.filter { text.contains(it.mention) }
         val delivery = state.delivery
         val revert = revertMessageId
         val local = Message.User(
             "$LOCAL_PREFIX${localIds++}",
             clock(),
-            text,
+            ReferenceText.append(text, references, state.nativeReferences),
             pending = true,
             attachments = attachments.size,
             // Shown at once, while they upload.
@@ -2582,17 +2620,24 @@ class ChatViewModel(
         )
         val reverted = takeReverted()
         messages = messages + local
-        updateState { it.copy(draft = "", attachments = emptyList(), suggestions = emptyList(), sending = true) }
+        updateState {
+            it.copy(draft = "", attachments = emptyList(), references = emptyList(), suggestions = emptyList(), mentionMenu = null, sending = true)
+        }
         rebuild()
         sendEffect(ChatEffect.PromptSent)
         viewModelScope.launch {
             var committed = revert == null
             val settle: (suspend () -> Result<Unit>)? = revert?.let { { chat.commitRevert(sessionId).onSuccess { committed = true } } }
+            val deliver: suspend (Boolean) -> Result<Unit> = { native ->
+                val nativeReferences = ReferenceText.nativeOnly(references, native)
+                if (command != null) {
+                    chat.command(sessionId, command, ReferenceText.append(arguments, references, native), delivery, attachments, nativeReferences)
+                } else {
+                    chat.prompt(sessionId, ReferenceText.append(text, references, native), delivery, attachments, nativeReferences)
+                }
+            }
             val result = prepareSend(apply = delivery == PromptDelivery.Steer, settle).fold(
-                onSuccess = {
-                    if (command != null) chat.command(sessionId, command, arguments, delivery, attachments)
-                    else chat.prompt(sessionId, text, delivery, attachments)
-                },
+                onSuccess = { deliverReferences(local.id, text, references, deliver) },
                 onFailure = { Result.failure(it) },
             )
             result.fold(
@@ -2611,6 +2656,7 @@ class ChatViewModel(
                             sending = false,
                             draft = if (it.draft.isEmpty()) text else it.draft,
                             attachments = if (it.attachments.isEmpty()) attachments else it.attachments,
+                            references = if (it.draft.isEmpty()) references else it.references,
                         )
                     }
                     rebuild()
@@ -2671,7 +2717,7 @@ class ChatViewModel(
     private fun sendBtw(command: Boolean = false) {
         val state = currentState
         if (state.btw?.loading == true) return
-        if (state.attachments.isNotEmpty()) {
+        if (state.attachments.isNotEmpty() || state.references.isNotEmpty()) {
             sendEffect(ChatEffect.ShowMessage(UiText.Resource(Res.string.chat_btw_text_only)))
             return
         }
@@ -2896,24 +2942,53 @@ class ChatViewModel(
     private fun updateSuggestions(draft: String) {
         suggestJob?.cancel()
         if (Completions.shell(draft) != null) {
-            if (currentState.suggestions.isNotEmpty()) updateState { it.copy(suggestions = emptyList()) }
+            if (currentState.suggestions.isNotEmpty() || currentState.mentionMenu != null) {
+                updateState { it.copy(suggestions = emptyList(), mentionMenu = null) }
+            }
             return
         }
         Completions.slashSuggestions(draft, currentState.commands)?.let { commands ->
-            updateState { it.copy(suggestions = commands) }
+            updateState { it.copy(suggestions = commands, mentionMenu = null) }
             return
         }
         val query = Completions.mentionQuery(draft)
         val directory = currentState.directory
         if (query == null || directory.isEmpty()) {
-            if (currentState.suggestions.isNotEmpty()) updateState { it.copy(suggestions = emptyList()) }
+            if (currentState.suggestions.isNotEmpty() || currentState.mentionMenu != null) {
+                updateState { it.copy(suggestions = emptyList(), mentionMenu = null) }
+            }
             return
         }
+        val filter = currentState.mentionMenu?.filter
+        updateState { it.copy(mentionMenu = MentionMenu(filter, searching = true)) }
         suggestJob = viewModelScope.launch {
             delay(SUGGEST_DEBOUNCE_MS)
-            catalog.findFiles(directory, query).onSuccess { paths ->
-                updateState { it.copy(suggestions = paths.map(Suggestion::File)) }
-            }
+            val found = mentions.suggest(serverId, directory, sessionId, query, filter)
+            updateState { it.copy(suggestions = found, mentionMenu = it.mentionMenu?.copy(searching = false)) }
+        }
+    }
+
+    /**
+     * Sends with agents and skills as server references. A refusal (400, for example a skill removed
+     * since it was listed) sends them once more as text and tells the user; after that, the
+     * prompts of this chat write them as text.
+     */
+    private suspend fun deliverReferences(
+        localId: String,
+        text: String,
+        references: List<PromptReference>,
+        deliver: suspend (Boolean) -> Result<Unit>,
+    ): Result<Unit> {
+        val native = currentState.nativeReferences
+        val first = deliver(native)
+        val refused = (first.exceptionOrNull() as? OpenCodeError.Server)?.status == 400
+        if (!native || !refused || ReferenceText.nativeOnly(references, native = true).isEmpty()) return first
+        // Once at most; a prompt that fails for another reason keeps the references for the next one.
+        return deliver(false).onSuccess {
+            updateState { it.copy(nativeReferences = false) }
+            val sent = ReferenceText.append(text, references, native = false)
+            messages = messages.map { if (it.id == localId && it is Message.User) it.copy(text = sent) else it }
+            sendEffect(ChatEffect.ShowMessage(UiText.Resource(Res.string.mentions_sent_as_text)))
         }
     }
 
@@ -2930,11 +3005,30 @@ class ChatViewModel(
                     s.copy(
                         draft = draft,
                         suggestions = emptyList(),
+                        mentionMenu = null,
                         attachments = s.attachments.filterNot { it.uri == attachment.uri } + attachment,
                     )
                 }
+                mentions.used(serverId, state.directory, suggestion)
             }
+            is Suggestion.Agent -> pickReference(suggestion, PromptReference.Agent(suggestion.name, "@${suggestion.name}"))
+            is Suggestion.Skill -> pickReference(suggestion, PromptReference.Skill(suggestion.id, suggestion.name, "@${suggestion.name}"))
+            is Suggestion.Session ->
+                pickReference(suggestion, PromptReference.Session(suggestion.id, suggestion.title, sessionMention(suggestion.title)))
         }
+    }
+
+    private fun pickReference(suggestion: Suggestion, reference: PromptReference) {
+        val draft = Completions.replaceMention(currentState.draft, reference.mention) ?: return
+        updateState { s ->
+            s.copy(
+                draft = draft,
+                suggestions = emptyList(),
+                mentionMenu = null,
+                references = s.references.filterNot { it.mention == reference.mention } + reference,
+            )
+        }
+        mentions.used(serverId, currentState.directory, suggestion)
     }
 
     /** The session [step] places away from this one in the session list, for swiping. */

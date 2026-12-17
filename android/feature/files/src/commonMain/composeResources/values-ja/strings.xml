@@ -20,4 +20,11 @@
     <plurals name="browser_file_count">
         <item quantity="other">%1$s 個のファイル</item>
     </plurals>
+    <string name="browser_search">ファイルを検索</string>
+    <string name="browser_search_folder">現在のフォルダ</string>
+    <string name="browser_search_worktree">ワークツリー内の他の結果</string>
+    <string name="browser_search_empty">該当なし</string>
+    <string name="browser_search_limit">ワークツリーの検索結果は最大 %1$s 件です。検索条件を絞り込んでください。</string>
+    <string name="browser_search_loading_folder">現在のフォルダを検索中</string>
+    <string name="browser_search_loading_worktree">ワークツリーを検索中</string>
 </resources>
