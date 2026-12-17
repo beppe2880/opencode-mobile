@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_server_switcher_title">サーバーのクイック切り替え</string>
+    <string name="tips_server_switcher_body">「セッション」上部のサーバー名をタップまたは長押しすると、そのすぐ下に保存済みサーバーのメニューが開きます。使用中のサーバーにはマークが付き、接続状態が表示されます。別のサーバーを選ぶと一覧が切り替わります。下部の「サーバーを管理」を開くこともできます。</string>
+    <string name="tips_server_switcher_demo">サーバー名をタップすると、その下に保存済みサーバーのメニューが開き、Desktop が接続済みとしてマークされています。Laptop を選ぶとメニューが閉じ、Laptop のセッションが表示されます。</string>
+    <string name="tips_server_switcher_connected">接続済み</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_server_switcher_title">快速切换服务器</string>
+    <string name="tips_server_switcher_body">轻点或长按“会话”顶部的服务器名称，其正下方会打开一个列出已保存服务器的菜单。当前服务器会被标记并显示连接状态。选择其他服务器即可切换列表，也可以打开底部的“管理服务器”。</string>
+    <string name="tips_server_switcher_demo">轻点服务器名称会在其下方打开已保存服务器的菜单，Desktop 被标记为已连接。选择 Laptop 后菜单关闭，并显示 Laptop 的会话。</string>
+    <string name="tips_server_switcher_connected">已连接</string>
+</resources>
