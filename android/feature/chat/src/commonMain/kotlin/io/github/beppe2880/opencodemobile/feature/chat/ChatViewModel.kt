@@ -26,6 +26,7 @@ import io.github.beppe2880.opencodemobile.core.domain.PinnedSessionRepository
 import io.github.beppe2880.opencodemobile.core.domain.PromptAttachment
 import io.github.beppe2880.opencodemobile.core.domain.PromptDelivery
 import io.github.beppe2880.opencodemobile.core.domain.PromptReference
+import io.github.beppe2880.opencodemobile.core.domain.PromptSummary
 import io.github.beppe2880.opencodemobile.core.domain.QueuedPrompt
 import io.github.beppe2880.opencodemobile.core.domain.RECENT_MODELS
 import io.github.beppe2880.opencodemobile.core.domain.RecentMentionRepository
@@ -196,6 +197,15 @@ class ChatViewModel(
 
     /** Loads the transcript's older pages up to the match the user stepped to. */
     private var jumpJob: Job? = null
+
+    /** Loads the transcript's older pages up to the prompt the user moved to. */
+    private var promptJob: Job? = null
+
+    /** Reads the prompts of the open index from the server; cancelled when the index closes. */
+    private var promptIndexJob: Job? = null
+
+    /** The prompts the server listed for the open index, oldest first. */
+    private var serverPrompts: List<PromptSummary> = emptyList()
 
     /** Loads the transcript's older pages up to the message "Show in chat" of the media gallery asked for. */
     private var sourceJob: Job? = null
@@ -537,6 +547,9 @@ class ChatViewModel(
             ChatEvent.BrowseFiles -> currentState.directory.takeIf { it.isNotBlank() }?.let { sendEffect(ChatEffect.BrowseFiles(it)) }
             is ChatEvent.SwitchSession -> if (currentState.swipe == ChatSwipe.SwitchChats) sendEffect(ChatEffect.SwitchSession(event.sessionId))
             ChatEvent.LoadOlder -> loadOlder()
+            is ChatEvent.PromptIndex -> promptIndex(event.open)
+            is ChatEvent.JumpToPrompt -> jumpToPrompt(event.messageId)
+            is ChatEvent.PreviousPrompt -> previousPrompt(event.beforeRow)
             ChatEvent.OpenSearch -> openSearch()
             ChatEvent.OpenMedia -> sendEffect(ChatEffect.OpenMedia)
             is ChatEvent.ShowSource -> showSource(event.messageId, event.callId)
@@ -1177,6 +1190,92 @@ class ChatViewModel(
         updateState { it.copy(loadingOlder = false, olderFailed = page.isFailure, hasOlder = hasOlder) }
         if (added.isNotEmpty() || revealsHead) rebuild()
         return hasOlder && page.isSuccess
+    }
+
+    /**
+     * Opens the index of every prompt: the prompts the transcript holds show at once, then the
+     * server lists them all, a page at a time from the newest, without loading the replies. When
+     * it cannot, the index keeps the loaded prompts and says older ones may be missing.
+     */
+    private fun promptIndex(open: Boolean) {
+        promptIndexJob?.cancel()
+        promptIndexJob = null
+        serverPrompts = emptyList()
+        if (!open) {
+            updateState { it.copy(promptIndex = null) }
+            return
+        }
+        updateState { it.copy(promptIndex = PromptIndexState(entries = promptEntries())) }
+        promptIndexJob = viewModelScope.launch {
+            var cursor: String? = null
+            var partial = false
+            while (true) {
+                val page = chat.promptPage(sessionId, cursor).getOrNull()
+                if (page == null) {
+                    partial = true
+                    break
+                }
+                serverPrompts = page.prompts + serverPrompts
+                cursor = page.next
+                if (cursor == null) break
+                updateState { s -> s.copy(promptIndex = s.promptIndex?.copy(entries = promptEntries())) }
+            }
+            updateState { s -> s.copy(promptIndex = s.promptIndex?.copy(entries = promptEntries(), loading = false, partial = partial)) }
+        }
+    }
+
+    /** The prompts of the index: those the server listed and those of the transcript, without queued or undone ones. */
+    private fun promptEntries(
+        visible: List<Message> = visibleMessages(),
+        queued: Set<String> = currentState.queued.mapTo(HashSet()) { it.id },
+    ): List<PromptEntry> {
+        val local = visible.filterIsInstance<Message.User>().filter { it.id !in queued }
+        return mergePrompts(serverPrompts.filter { it.id !in queued }, local, revertMessageId)
+    }
+
+    /** Shows the prompt [id]: the index closes, the pages up to it join the transcript, and the transcript scrolls to it. */
+    private fun jumpToPrompt(id: String) {
+        promptJob?.cancel()
+        promptJob = null
+        if (currentState.promptIndex != null) promptIndex(open = false)
+        if (messages.any { it.id == id }) {
+            showPrompt(id)
+            return
+        }
+        promptJob = viewModelScope.launch {
+            while (messages.none { it.id == id } && currentState.hasOlder) {
+                if (!loadOlderPage()) break
+            }
+            promptJob = null
+            showPrompt(id)
+        }
+    }
+
+    /**
+     * Shows the last prompt before the row [beforeRow]: when none is loaded above it, older pages
+     * load one at a time until one is, or the history starts.
+     */
+    private fun previousPrompt(beforeRow: String?) {
+        promptJob?.cancel()
+        promptJob = viewModelScope.launch {
+            while (true) {
+                val items = currentState.items
+                val boundary = beforeRow?.let { key -> items.indexOfFirst { it.key == key } }?.takeIf { it >= 0 } ?: items.size
+                val row = previousPromptRow(promptRows(items), boundary)
+                if (row != null) {
+                    promptJob = null
+                    showPrompt(items[row].key)
+                    return@launch
+                }
+                if (!currentState.hasOlder || !loadOlderPage()) break
+            }
+            promptJob = null
+        }
+    }
+
+    private fun showPrompt(id: String) {
+        if (currentState.items.none { it.key == id }) return
+        updateState { it.copy(promptJump = PromptJump(id, (it.promptJump?.seq ?: 0) + 1)) }
     }
 
     /**
@@ -2655,6 +2754,8 @@ class ChatViewModel(
                 compacting = compacting,
                 vcs = vcsLine(visible),
                 search = it.search?.let { search -> withLocations(search, items) },
+                // An open index follows the prompts sent, undone or loaded meanwhile.
+                promptIndex = it.promptIndex?.copy(entries = promptEntries(visible, queuedIds)),
             )
         }
         requestScan(query = false)

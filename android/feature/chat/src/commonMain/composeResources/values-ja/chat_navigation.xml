@@ -1,0 +1,13 @@
+<resources>
+    <string name="chat_nav_previous">前のプロンプト</string>
+    <string name="chat_nav_next">次のプロンプト</string>
+    <string name="chat_nav_index">すべてのプロンプト</string>
+    <string name="chat_nav_index_title">このチャットのプロンプト</string>
+    <string name="chat_nav_index_loading">以前のプロンプトを一覧表示しています…</string>
+    <string name="chat_nav_index_partial">一部の以前のプロンプトを一覧表示できませんでした。チャットの該当部分が読み込まれると、ここに表示されます。</string>
+    <string name="chat_nav_index_empty">プロンプトはまだありません</string>
+    <string name="chat_nav_index_attachments">添付ファイルのみ</string>
+    <string name="chat_nav_index_row">プロンプト %1$s、%2$s</string>
+    <string name="chat_nav_index_here">現在の位置</string>
+    <string name="chat_nav_reached">プロンプトに移動しました: %1$s</string>
+</resources>

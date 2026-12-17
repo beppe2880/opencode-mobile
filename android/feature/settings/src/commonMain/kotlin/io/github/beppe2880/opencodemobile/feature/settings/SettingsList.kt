@@ -73,6 +73,7 @@ import io.github.beppe2880.opencodemobile.core.ui.text.label
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
+import io.github.beppe2880.opencodemobile.feature.settings.customize.NavigationPreview
 import io.github.beppe2880.opencodemobile.feature.settings.customize.SettingOptionControl
 import io.github.beppe2880.opencodemobile.feature.settings.customize.anchor
 import io.github.beppe2880.opencodemobile.feature.settings.customize.area
@@ -81,6 +82,7 @@ import io.github.beppe2880.opencodemobile.feature.settings.customize.description
 import io.github.beppe2880.opencodemobile.feature.settings.customize.summary
 import io.github.beppe2880.opencodemobile.feature.settings.customize.visibleGroups
 import io.github.beppe2880.opencodemobile.feature.settings.resources.Res
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_group_navigation
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_large_screens_narrow
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filterNotNull
@@ -261,10 +263,13 @@ private fun CategoryOptions(
         visibleGroups(area, state.settings, state.notificationsOn, screen).forEach { group ->
             val content: @Composable () -> Unit = {
                 OcCard {
+                    // The navigation's live preview, above the switches it follows.
+                    val navigation = group.title == Res.string.settings_group_navigation
+                    if (navigation) NavigationPreview(state.settings)
                     group.options.forEachIndexed { i, option ->
                         val indent = NestIndent * option.depthIn(group)
                         // A nested option's divider starts at its indent, so it reads as part of its parent.
-                        if (i > 0) OcDivider(Modifier.padding(start = indent))
+                        if (i > 0 || navigation) OcDivider(Modifier.padding(start = indent))
                         val focused = option == target
                         Box(
                             Modifier

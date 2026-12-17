@@ -16,6 +16,7 @@ import io.github.beppe2880.opencodemobile.core.ui.theme.OpenCodeThemes
 import io.github.beppe2880.opencodemobile.feature.settings.SettingsState
 import io.github.beppe2880.opencodemobile.feature.settings.resources.Res
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_demo_server
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_group_navigation
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_summary_list_width
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_summary_no_key
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_summary_off
@@ -33,6 +34,20 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class SettingsCategoriesTest {
+
+    @Test
+    fun navigationGathersTheToolbarTheCountersAndFastScrollInChatOnce() {
+        val navigation = SettingsArea.Chat.groups.first { it.title == Res.string.settings_group_navigation }
+        assertEquals(
+            NAVIGATION_TOOLBAR_OPTIONS + listOf(SettingOption.RunningChips, SettingOption.CompactRunningChips, SettingOption.ChatFastScroll),
+            navigation.options,
+        )
+        // Nested under the switches they need.
+        assertEquals(2, SettingOption.PromptPosition.depthIn(navigation))
+        assertEquals(1, SettingOption.CompactRunningChips.depthIn(navigation))
+        assertEquals(2, SettingOption.PromptHideIdleDelay.depthIn(navigation))
+        assertEquals(listOf(SettingOption.SwipeChats, SettingOption.SwipeSensitivity), SettingOption.SwipeChats.group.options)
+    }
 
     @Test
     fun everyOptionIsInExactlyOneCategory() {

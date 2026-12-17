@@ -79,6 +79,8 @@ internal fun BottomArea(
     onVoice: (VoiceInputEvent) -> Unit = {},
     onHoldVoice: () -> Unit = {},
     onTakePhoto: (() -> Unit)? = null,
+    /** The transcript's toolbar shows the running chips (the user reads earlier messages): not here too. */
+    runningInToolbar: Boolean = false,
 ) {
     val c = OcTheme.colors
     val editMode = LocalEditMode.current
@@ -145,7 +147,7 @@ internal fun BottomArea(
             QueuedPrompts(state.queued, onEvent)
         }
         // Part of this column, so the transcript above ends before them and is never covered.
-        RunningChipsBar(state, onEvent)
+        if (!runningInToolbar) RunningChipsBar(state, onEvent)
         BtwStatus(state, onEvent)
         // Right above the message box, so the list stays next to the text it completes.
         val mentionMenu = state.mentionMenu

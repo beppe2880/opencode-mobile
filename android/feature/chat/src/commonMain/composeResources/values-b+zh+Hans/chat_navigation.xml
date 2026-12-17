@@ -1,0 +1,13 @@
+<resources>
+    <string name="chat_nav_previous">上一条提示</string>
+    <string name="chat_nav_next">下一条提示</string>
+    <string name="chat_nav_index">所有提示</string>
+    <string name="chat_nav_index_title">此聊天中的提示</string>
+    <string name="chat_nav_index_loading">正在列出较早的提示…</string>
+    <string name="chat_nav_index_partial">部分较早的提示无法列出。待聊天中对应部分加载后，它们会显示在这里。</string>
+    <string name="chat_nav_index_empty">暂无提示</string>
+    <string name="chat_nav_index_attachments">仅附件</string>
+    <string name="chat_nav_index_row">提示 %1$s，%2$s</string>
+    <string name="chat_nav_index_here">当前位置</string>
+    <string name="chat_nav_reached">已跳转到提示：%1$s</string>
+</resources>

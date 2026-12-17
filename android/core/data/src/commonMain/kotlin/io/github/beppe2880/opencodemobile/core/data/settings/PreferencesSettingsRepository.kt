@@ -29,6 +29,7 @@ import io.github.beppe2880.opencodemobile.core.domain.UnreadSessions
 import io.github.beppe2880.opencodemobile.core.domain.UpdateNoticeStyle
 import io.github.beppe2880.opencodemobile.core.domain.VoiceEngine
 import io.github.beppe2880.opencodemobile.core.domain.VoiceRecordingStyle
+import io.github.beppe2880.opencodemobile.core.domain.promptHideIdleMs
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -84,12 +85,22 @@ internal class PreferencesSettingsRepository(
         // Kept for older versions of the app, which only had the switch.
         prefs.putBoolean(KEY_SWIPE_CHATS, next.chatSwipe != ChatSwipe.Off)
         prefs.putString(KEY_SWIPE_SENSITIVITY, next.swipeSensitivity.name)
+        prefs.putBoolean(KEY_CHAT_FAST_SCROLL, next.chatFastScroll)
+        prefs.putBoolean(KEY_CHAT_PROMPT_TOOLBAR, next.chatPromptToolbar)
+        prefs.putBoolean(KEY_CHAT_PROMPT_ARROWS_BOTTOM, next.chatPromptArrowsAtBottom)
+        prefs.putBoolean(KEY_CHAT_PROMPT_INDEX, next.chatPromptIndex)
+        prefs.putBoolean(KEY_CHAT_PROMPT_POSITION, next.chatPromptPosition)
+        prefs.putBoolean(KEY_CHAT_PROMPT_INDEX_END, next.chatPromptIndexEnd)
+        prefs.putBoolean(KEY_CHAT_PROMPT_JUMP_LATEST, next.chatPromptJumpLatest)
+        prefs.putBoolean(KEY_CHAT_PROMPT_HIDE_IDLE, next.chatPromptHideIdle)
+        prefs.putLong(KEY_CHAT_PROMPT_HIDE_IDLE_MS, promptHideIdleMs(next.chatPromptHideIdleMs))
         prefs.putBoolean(KEY_RUNNING_IN_LIST, next.showRunningWorkInList)
         prefs.putBoolean(KEY_PROJECT_CARDS, next.projectCards)
         prefs.putBoolean(KEY_CONFIRM_STOP, next.confirmStopCommand)
         prefs.putString(KEY_UNREAD_SESSIONS, next.unreadSessions.name)
         prefs.putString(KEY_SESSION_SHORTCUTS, next.sessionShortcuts.joinToString(",") { it.name })
         prefs.putBoolean(KEY_RUNNING_CHIPS, next.runningChips)
+        prefs.putBoolean(KEY_COMPACT_RUNNING_CHIPS, next.compactRunningChips)
         prefs.putBoolean(KEY_AGENT_OUTLINE, next.agentColorOutline)
         prefs.putBoolean(KEY_HIDE_KEYBOARD_AFTER_SEND, next.hideKeyboardAfterSend)
         prefs.putBoolean(KEY_OPEN_KEYBOARD_AFTER_UNDO, next.openKeyboardAfterUndo)
@@ -184,6 +195,16 @@ internal class PreferencesSettingsRepository(
                 ?: if (prefs.getBooleanOrNull(KEY_SWIPE_CHATS) == false) ChatSwipe.Off else defaults.chatSwipe,
             swipeSensitivity = SwipeSensitivity.entries.firstOrNull { it.name == prefs.getStringOrNull(KEY_SWIPE_SENSITIVITY) }
                 ?: defaults.swipeSensitivity,
+            chatFastScroll = prefs.getBoolean(KEY_CHAT_FAST_SCROLL, defaults.chatFastScroll),
+            chatPromptToolbar = prefs.getBoolean(KEY_CHAT_PROMPT_TOOLBAR, defaults.chatPromptToolbar),
+            chatPromptArrowsAtBottom = prefs.getBoolean(KEY_CHAT_PROMPT_ARROWS_BOTTOM, defaults.chatPromptArrowsAtBottom),
+            chatPromptIndex = prefs.getBoolean(KEY_CHAT_PROMPT_INDEX, defaults.chatPromptIndex),
+            chatPromptPosition = prefs.getBoolean(KEY_CHAT_PROMPT_POSITION, defaults.chatPromptPosition),
+            chatPromptIndexEnd = prefs.getBoolean(KEY_CHAT_PROMPT_INDEX_END, defaults.chatPromptIndexEnd),
+            chatPromptJumpLatest = prefs.getBoolean(KEY_CHAT_PROMPT_JUMP_LATEST, defaults.chatPromptJumpLatest),
+            chatPromptHideIdle = prefs.getBoolean(KEY_CHAT_PROMPT_HIDE_IDLE, defaults.chatPromptHideIdle),
+            // A value out of range or off a step (edited, or from another version) becomes the nearest offered.
+            chatPromptHideIdleMs = promptHideIdleMs(prefs.getLong(KEY_CHAT_PROMPT_HIDE_IDLE_MS, defaults.chatPromptHideIdleMs)),
             showRunningWorkInList = prefs.getBoolean(KEY_RUNNING_IN_LIST, defaults.showRunningWorkInList),
             projectCards = prefs.getBoolean(KEY_PROJECT_CARDS, defaults.projectCards),
             confirmStopCommand = prefs.getBoolean(KEY_CONFIRM_STOP, defaults.confirmStopCommand),
@@ -193,6 +214,7 @@ internal class PreferencesSettingsRepository(
                 ?.mapNotNull { name -> SessionShortcut.entries.firstOrNull { it.name == name } }
                 ?.distinct() ?: defaults.sessionShortcuts,
             runningChips = prefs.getBoolean(KEY_RUNNING_CHIPS, defaults.runningChips),
+            compactRunningChips = prefs.getBoolean(KEY_COMPACT_RUNNING_CHIPS, defaults.compactRunningChips),
             agentColorOutline = prefs.getBoolean(KEY_AGENT_OUTLINE, defaults.agentColorOutline),
             hideKeyboardAfterSend = prefs.getBoolean(KEY_HIDE_KEYBOARD_AFTER_SEND, defaults.hideKeyboardAfterSend),
             openKeyboardAfterUndo = prefs.getBoolean(KEY_OPEN_KEYBOARD_AFTER_UNDO, defaults.openKeyboardAfterUndo),
@@ -299,6 +321,16 @@ internal class PreferencesSettingsRepository(
         const val KEY_SWIPE_CHATS = "swipe_between_chats"
         const val KEY_CHAT_SWIPE = "chat_swipe"
         const val KEY_SWIPE_SENSITIVITY = "swipe_sensitivity"
+        const val KEY_CHAT_FAST_SCROLL = "chat_fast_scroll"
+        const val KEY_CHAT_PROMPT_TOOLBAR = "chat_prompt_toolbar"
+        const val KEY_CHAT_PROMPT_ARROWS_BOTTOM = "chat_prompt_arrows_bottom"
+        const val KEY_CHAT_PROMPT_INDEX = "chat_prompt_index"
+        const val KEY_CHAT_PROMPT_POSITION = "chat_prompt_position"
+        const val KEY_CHAT_PROMPT_INDEX_END = "chat_prompt_index_end"
+        const val KEY_CHAT_PROMPT_JUMP_LATEST = "chat_prompt_jump_latest"
+        const val KEY_CHAT_PROMPT_HIDE_IDLE = "chat_prompt_hide_idle"
+        const val KEY_CHAT_PROMPT_HIDE_IDLE_MS = "chat_prompt_hide_idle_ms"
+        const val KEY_COMPACT_RUNNING_CHIPS = "compact_running_chips"
         const val KEY_RUNNING_IN_LIST = "show_running_work_in_list"
         const val KEY_PROJECT_CARDS = "project_cards"
         const val KEY_CONFIRM_STOP = "confirm_stop_command"

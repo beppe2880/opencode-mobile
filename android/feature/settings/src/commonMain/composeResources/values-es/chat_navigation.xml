@@ -1,0 +1,44 @@
+<resources>
+    <string name="settings_chat_fast_scroll">Control de desplazamiento rápido</string>
+    <string name="settings_chat_fast_scroll_sub">Mientras un chat se desplaza, un control en su borde recorre toda la conversación y muestra el prompt de cada punto</string>
+    <string name="settings_chat_prompt_toolbar">Barra de prompts</string>
+    <string name="settings_chat_prompt_toolbar_sub">Una barra sobre el cuadro de mensaje pasa de un prompt a otro, abre su lista y vuelve al último mensaje</string>
+    <string name="settings_group_navigation">Navegación</string>
+    <string name="settings_prompt_arrows_bottom">Flechas en el último mensaje</string>
+    <string name="settings_prompt_arrows_bottom_sub">Mantén la barra y sus flechas sobre el cuadro de mensaje también al final del chat; si se desactiva, solo aparece mientras lees mensajes anteriores</string>
+    <string name="settings_prompt_index">Botón de lista de prompts</string>
+    <string name="settings_prompt_index_sub">Un botón que abre la lista de todos los prompts del chat</string>
+    <string name="settings_prompt_position">Número de prompt</string>
+    <string name="settings_prompt_position_sub">Muestra qué prompt estás leyendo, como 12 / 38, cuando se conoce y cabe</string>
+    <string name="settings_prompt_index_end">Botón de lista a la derecha</string>
+    <string name="settings_prompt_index_end_sub">Coloca el botón de lista junto a las flechas para que los contadores de shells y agentes se queden a la izquierda</string>
+    <string name="settings_prompt_jump_latest">Botón Ir al último</string>
+    <string name="settings_prompt_jump_latest_sub">Un botón que va directamente al último mensaje y avisa cuando llegan mensajes nuevos</string>
+    <string name="settings_prompt_hide_idle">Ocultar botones en reposo</string>
+    <string name="settings_prompt_hide_idle_sub">Los botones de la barra se ocultan poco después de dejar de desplazarte y vuelven cuando te desplazas de nuevo; los contadores y los avisos de mensajes nuevos se quedan</string>
+    <string name="settings_prompt_hide_idle_delay">Ocultar después de</string>
+    <string name="settings_prompt_hide_idle_delay_sub">Cuánto tiempo siguen visibles los botones después de dejar de desplazarte o de usarlos</string>
+    <string name="settings_prompt_hide_idle_delay_value">%1$s,%2$s s</string>
+    <string name="settings_nav_preview_reading">Leyendo mensajes anteriores</string>
+    <string name="settings_nav_preview_bottom">En el último mensaje</string>
+    <string name="settings_nav_preview_description">Vista previa de la barra sobre el cuadro de mensaje con estos ajustes</string>
+    <plurals name="settings_nav_preview_shells">
+        <item quantity="one">%1$d shell</item>
+        <item quantity="other">%1$d shells</item>
+    </plurals>
+    <plurals name="settings_nav_preview_agents">
+        <item quantity="one">%1$d agente</item>
+        <item quantity="other">%1$d agentes</item>
+    </plurals>
+    <string name="settings_compact_running_chips">Contadores de actividad compactos</string>
+    <string name="settings_compact_running_chips_sub">Cada chip muestra un icono y un número, todos del mismo tamaño; si se desactiva, indican qué se está ejecutando cuando hay espacio</string>
+    <string name="settings_summary_fast_scroll">Desplazamiento rápido</string>
+    <string name="tips_o_chat_navigation_title">Muévete entre tus prompts</string>
+    <string name="tips_o_chat_navigation_body">Usa la barra sobre el cuadro de mensaje para saltar a tu prompt anterior o siguiente, sin pasar por las respuestas intermedias, o para volver directamente al último mensaje. El botón de lista muestra todos los prompts del chat: toca uno para ir a él, incluso en el historial más antiguo. En chats largos, arrastra el control del borde para desplazarte rápido. Elige qué muestra la barra en Ajustes, Chat, Navegación.</string>
+    <string name="tips_o_chat_navigation_demo">La flecha hacia arriba lleva el prompt anterior a la parte superior del chat; después se abre la lista de todos los prompts y se elige uno.</string>
+    <string name="tips_o_chat_navigation_prompt_1">Añade una pantalla de inicio de sesión</string>
+    <string name="tips_o_chat_navigation_prompt_2">Ahora valida el campo de correo electrónico</string>
+    <string name="tips_o_chat_navigation_prompt_3">Escribe pruebas para el formulario</string>
+    <string name="tips_o_chat_navigation_reply">Hecho. Actualicé el formulario y sus validaciones, y ejecuté las pruebas.</string>
+    <string name="tips_o_chat_navigation_list">Prompts de este chat</string>
+</resources>
