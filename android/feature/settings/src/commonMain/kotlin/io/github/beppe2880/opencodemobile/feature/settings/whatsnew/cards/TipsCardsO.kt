@@ -12,7 +12,7 @@ import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.FeatureCard
 internal val tipsCardsO: List<FeatureCard> = listOf(
     FeatureCard(
         id = "mentions",
-        version = "0.26.0",
+        version = "0.27.0",
         icon = Icons.Outlined.AlternateEmail,
         title = Res.string.tips_o_mentions_title,
         body = Res.string.tips_o_mentions_body,

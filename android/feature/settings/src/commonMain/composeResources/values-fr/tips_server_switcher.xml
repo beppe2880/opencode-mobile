@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_server_switcher_title">Changement rapide de serveur</string>
+    <string name="tips_server_switcher_body">Touchez ou appuyez longuement sur le nom du serveur en haut de Sessions : un menu s'ouvre juste en dessous avec vos serveurs enregistrés. Le serveur actif est signalé et affiche son état de connexion. Choisissez un autre serveur pour changer la liste, ou ouvrez Gérer les serveurs en bas.</string>
+    <string name="tips_server_switcher_demo">Toucher le nom du serveur ouvre en dessous un menu des serveurs enregistrés, où Desktop est signalé comme connecté. Choisir Laptop ferme le menu et affiche les sessions de Laptop.</string>
+    <string name="tips_server_switcher_connected">Connecté</string>
+</resources>

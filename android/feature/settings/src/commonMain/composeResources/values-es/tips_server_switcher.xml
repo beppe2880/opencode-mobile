@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_server_switcher_title">Cambio rápido de servidor</string>
+    <string name="tips_server_switcher_body">Toca o mantén pulsado el nombre del servidor en la parte superior de Sesiones: justo debajo se abre un menú con tus servidores guardados. El activo aparece marcado y muestra su estado de conexión. Elige otro servidor para cambiar la lista, o abre Gestionar servidores al final.</string>
+    <string name="tips_server_switcher_demo">Al tocar el nombre del servidor se abre debajo un menú de servidores guardados, con Desktop marcado como conectado. Al elegir Laptop, el menú se cierra y se muestran las sesiones de Laptop.</string>
+    <string name="tips_server_switcher_connected">Conectado</string>
+</resources>
