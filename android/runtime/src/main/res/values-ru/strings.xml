@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="control_permission_label">управлять локальной средой выполнения OpenCode</string>
+    <string name="control_permission_description">Запуск и остановка службы OpenCode, работающей на этом устройстве, и подключение к ней.</string>
+    <string name="runtime_intro">Запускает службу OpenCode на этом устройстве в собственном хранилище этого приложения. Она принимает подключения только на этом устройстве и доступна из OpenCode Mobile.</string>
+    <string name="runtime_start">Запустить</string>
+    <string name="runtime_stop">Остановить</string>
+    <string name="runtime_state_unavailable">Недоступно: эта сборка не содержит службу.</string>
+    <string name="runtime_state_stopped">Остановлена</string>
+    <string name="runtime_state_starting">Запуск…</string>
+    <string name="runtime_state_running">Работает на 127.0.0.1:%1$d</string>
+    <string name="runtime_state_stopping">Остановка…</string>
+    <string name="runtime_state_error">Служба остановилась или не смогла запуститься.</string>
+    <string name="runtime_channel_name">Локальная служба</string>
+    <string name="runtime_notification_title">Служба OpenCode</string>
+</resources>

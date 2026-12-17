@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="control_permission_label">ローカルの OpenCode ランタイムの制御</string>
+    <string name="control_permission_description">このデバイスで実行されている OpenCode サービスの開始、停止、接続を行います。</string>
+    <string name="runtime_intro">このデバイス上で、このアプリ専用のストレージを使って OpenCode サービスを実行します。このデバイス上でのみ待ち受け、OpenCode Mobile からアクセスできます。</string>
+    <string name="runtime_start">開始</string>
+    <string name="runtime_stop">停止</string>
+    <string name="runtime_state_unavailable">利用できません：このビルドにはサービスが含まれていません。</string>
+    <string name="runtime_state_stopped">停止中</string>
+    <string name="runtime_state_starting">開始しています…</string>
+    <string name="runtime_state_running">127.0.0.1:%1$d で実行中</string>
+    <string name="runtime_state_stopping">停止しています…</string>
+    <string name="runtime_state_error">サービスが停止したか、開始に失敗しました。</string>
+    <string name="runtime_channel_name">ローカルサービス</string>
+    <string name="runtime_notification_title">OpenCode サービス</string>
+</resources>
