@@ -4,7 +4,6 @@
     <string name="tips_o_image_editor_demo">スクリーンショットに矢印と2つの番号付きマーカーを追加します。保存すると、メッセージ欄に編集した画像と変更点の番号付きリストが表示されます。</string>
     <string name="tips_o_image_editor_edit">画像を編集</string>
     <string name="tips_o_image_editor_save">保存</string>
-    <string name="tips_o_image_editor_heading">screenshot-edited.png にマークした変更点:</string>
     <string name="tips_o_image_editor_marker_1">このボタンを大きくする</string>
     <string name="tips_o_image_editor_marker_2">タイトルを修正する</string>
 </resources>

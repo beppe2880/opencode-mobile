@@ -12,7 +12,7 @@ import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.FeatureCard
 internal val tipsCardsImageEditor: List<FeatureCard> = listOf(
     FeatureCard(
         id = "image-editor",
-        version = "0.26.0",
+        version = "0.27.0",
         icon = Icons.Outlined.Draw,
         title = Res.string.tips_o_image_editor_title,
         body = Res.string.tips_o_image_editor_body,

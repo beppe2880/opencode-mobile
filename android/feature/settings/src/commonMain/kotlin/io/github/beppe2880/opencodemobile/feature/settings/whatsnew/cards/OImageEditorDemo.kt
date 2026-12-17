@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Crop
+import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Draw
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.NorthEast
@@ -50,11 +51,9 @@ import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.feature.settings.resources.Res
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_o_image_editor_edit
-import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_o_image_editor_heading
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_o_image_editor_marker_1
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_o_image_editor_marker_2
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_o_image_editor_save
-import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.DemoComposer
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.DemoFinger
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.DemoLoop
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.DemoTargets
@@ -68,45 +67,52 @@ import kotlin.math.sin
 private val MarkRed = Color(0xFFE5484D)
 
 /**
- * Edit an attached screenshot: draw an arrow, place two numbered markers with what to change,
- * save, and find the edited image with the numbered list in the message box.
+ * A screenshot just picked opens full screen; Edit opens the editor, where an arrow and two
+ * numbered markers with what to change are added. Saved, the edited image is back full screen
+ * with the numbered list in its caption.
  */
 @Composable
 internal fun ImageEditorDemo(active: Boolean) {
     val finger = remember { DemoFinger() }
     val targets = remember { DemoTargets() }
-    // 0 plain, 1 arrow drawn, 2 and 3 markers placed, 4 saved into the message box.
-    var step by remember { mutableIntStateOf(LAST) }
+    var step by remember { mutableIntStateOf(SAVED) }
     var drawing by remember { mutableStateOf(false) }
-    DemoLoop(active, finalFrame = { step = LAST; drawing = false; finger.hide() }) {
-        step = 0
+    DemoLoop(active, finalFrame = { step = SAVED; drawing = false; finger.hide() }) {
+        step = PREVIEW
         finger.hide()
         delay(700)
+        finger.show(targets.center("edit") + Offset(50f, -60f))
+        finger.moveTo(targets.center("edit"))
+        finger.tap()
+        step = EDITOR
+        delay(600)
         val start = targets.bounds("shot")?.let { Offset(it.left + it.width * 0.2f, it.top + it.height * 0.85f) } ?: Offset.Zero
         val end = targets.bounds("shot")?.let { Offset(it.left + it.width * 0.5f, it.top + it.height * 0.62f) } ?: Offset.Zero
-        finger.show(start)
+        finger.moveTo(start)
         drawing = true
         finger.drag(end, 700)
         drawing = false
-        step = 1
+        step = ARROW
         delay(400)
         finger.moveTo(targets.center("button"))
         finger.tap()
-        step = 2
+        step = ONE_MARKER
         delay(600)
         finger.moveTo(targets.center("title"))
         finger.tap()
-        step = 3
+        step = TWO_MARKERS
         delay(700)
         finger.moveTo(targets.center("save"))
         finger.tap()
-        step = 4
+        step = SAVED
         finger.hide()
         delay(2600)
     }
     val c = OcTheme.colors
     Box(Modifier.fillMaxSize().then(targets.root()).background(c.bgDeep)) {
-        if (step < 4) {
+        if (step == PREVIEW || step == SAVED) {
+            DemoPreview(edited = step == SAVED, targets)
+        } else {
             Column(Modifier.fillMaxSize().padding(OcSpacing.sm), verticalArrangement = Arrangement.spacedBy(OcSpacing.xs)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Outlined.Close, contentDescription = null, tint = c.iconBase, modifier = Modifier.size(18.dp))
@@ -130,13 +136,13 @@ internal fun ImageEditorDemo(active: Boolean) {
                 Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                     DemoScreenshot(
                         Modifier.fillMaxSize().then(targets.target("shot")),
-                        markers = (step - 1).coerceIn(0, 2),
+                        markers = (step - ARROW).coerceIn(0, 2),
                         targets = targets,
                     ) {
                         val start = Offset(size.width * 0.2f, size.height * 0.85f)
                         val end = when {
                             drawing -> targets.bounds("shot")?.let { finger.position - it.topLeft }
-                            step >= 1 -> Offset(size.width * 0.5f, size.height * 0.62f)
+                            step >= ARROW -> Offset(size.width * 0.5f, size.height * 0.62f)
                             else -> null
                         }
                         if (end != null) drawDemoArrow(start, end)
@@ -144,7 +150,7 @@ internal fun ImageEditorDemo(active: Boolean) {
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                     DemoTools.forEachIndexed { index, icon ->
-                        val selected = if (step >= 1) index == 4 else index == 1
+                        val selected = if (step >= ARROW) index == 4 else index == 1
                         Icon(
                             icon,
                             contentDescription = null,
@@ -158,32 +164,52 @@ internal fun ImageEditorDemo(active: Boolean) {
                     }
                 }
             }
-        } else {
-            Column(Modifier.fillMaxSize().padding(OcSpacing.sm), verticalArrangement = Arrangement.Bottom) {
-                val notes = listOf(
-                    stringResource(Res.string.tips_o_image_editor_heading),
-                    "1. " + stringResource(Res.string.tips_o_image_editor_marker_1),
-                    "2. " + stringResource(Res.string.tips_o_image_editor_marker_2),
-                ).joinToString("\n")
-                DemoComposer(
-                    text = notes,
-                    attachments = {
-                        Box(Modifier.size(60.dp)) {
-                            DemoScreenshot(Modifier.size(52.dp).align(Alignment.BottomStart), markers = 2, targets = null, small = true) {
-                                drawDemoArrow(Offset(size.width * 0.2f, size.height * 0.85f), Offset(size.width * 0.5f, size.height * 0.62f), thin = true)
-                            }
-                            Box(
-                                Modifier.align(Alignment.BottomEnd).size(18.dp).clip(CircleShape).background(c.bgInverse),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Icon(Icons.Outlined.Edit, contentDescription = null, tint = c.textInverse, modifier = Modifier.size(11.dp))
-                            }
-                        }
-                    },
-                )
-            }
         }
         finger.Draw()
+    }
+}
+
+/** The full-screen image with its caption and actions; once [edited], with the arrow, the markers and their list. */
+@Composable
+private fun DemoPreview(edited: Boolean, targets: DemoTargets) {
+    val c = OcTheme.colors
+    Column(Modifier.fillMaxSize().padding(OcSpacing.sm), verticalArrangement = Arrangement.spacedBy(OcSpacing.xs)) {
+        Icon(Icons.Outlined.Close, contentDescription = null, tint = c.iconBase, modifier = Modifier.align(Alignment.End).size(18.dp))
+        DemoScreenshot(Modifier.weight(1f).fillMaxWidth(), markers = if (edited) 2 else 0, targets = null) {
+            if (edited) drawDemoArrow(Offset(size.width * 0.2f, size.height * 0.85f), Offset(size.width * 0.5f, size.height * 0.62f))
+        }
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(OcRadius.md))
+                .background(c.bgBase)
+                .padding(OcSpacing.sm),
+            verticalArrangement = Arrangement.spacedBy(OcSpacing.xs),
+        ) {
+            val notes = if (edited) {
+                "1. " + stringResource(Res.string.tips_o_image_editor_marker_1) + "\n2. " + stringResource(Res.string.tips_o_image_editor_marker_2)
+            } else {
+                ""
+            }
+            Text(
+                notes,
+                style = MaterialTheme.typography.labelSmall,
+                color = c.textBase,
+                minLines = 2,
+                maxLines = 2,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .border(1.dp, c.borderBase, RoundedCornerShape(OcRadius.sm))
+                    .padding(horizontal = OcSpacing.sm, vertical = 3.dp),
+            )
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                Column(Modifier.then(targets.target("edit")), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Icon(Icons.Outlined.Edit, contentDescription = null, tint = c.textBase, modifier = Modifier.size(18.dp))
+                    Text(stringResource(Res.string.tips_o_image_editor_edit), style = MaterialTheme.typography.labelSmall, color = c.textBase)
+                }
+                Icon(Icons.Outlined.Delete, contentDescription = null, tint = c.textBase, modifier = Modifier.size(18.dp))
+            }
+        }
     }
 }
 
@@ -193,15 +219,14 @@ private fun DemoScreenshot(
     modifier: Modifier,
     markers: Int,
     targets: DemoTargets?,
-    small: Boolean = false,
     overlay: DrawScope.() -> Unit,
 ) {
     val c = OcTheme.colors
     BoxWithConstraints(
         modifier
-            .clip(RoundedCornerShape(if (small) OcRadius.sm else OcRadius.md))
+            .clip(RoundedCornerShape(OcRadius.md))
             .background(c.layer02)
-            .border(1.dp, c.borderBase, RoundedCornerShape(if (small) OcRadius.sm else OcRadius.md)),
+            .border(1.dp, c.borderBase, RoundedCornerShape(OcRadius.md)),
     ) {
         val unit = maxWidth / 12
         val titleModifier = Modifier.offset(unit, unit).width(unit * 5).height(unit * 0.9f)
@@ -211,7 +236,7 @@ private fun DemoScreenshot(
         val buttonModifier = Modifier.offset(unit * 6.5f, maxHeight * 0.55f).width(unit * 4).height(unit * 1.4f)
         Box(buttonModifier.clip(RoundedCornerShape(unit / 2)).background(c.bgAccent).then(targets?.target("button") ?: Modifier))
         Canvas(Modifier.fillMaxSize()) { overlay() }
-        val dot = if (small) 10.dp else 22.dp
+        val dot = 22.dp
         if (markers >= 1) DemoMarker(1, dot, Modifier.offset(unit * 10.5f - dot / 2, maxHeight * 0.55f - dot / 3))
         if (markers >= 2) DemoMarker(2, dot, Modifier.offset(unit * 6f - dot / 2, unit - dot / 3))
     }
@@ -238,7 +263,12 @@ private fun DrawScope.drawDemoArrow(start: Offset, end: Offset, thin: Boolean = 
     }
 }
 
-private const val LAST = 4
+private const val PREVIEW = 0
+private const val EDITOR = 1
+private const val ARROW = 2
+private const val ONE_MARKER = 3
+private const val TWO_MARKERS = 4
+private const val SAVED = 5
 
 private val DemoTools = listOf(
     Icons.Outlined.Draw,

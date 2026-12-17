@@ -4,7 +4,6 @@
     <string name="tips_o_image_editor_demo">На снимок экрана добавляются стрелка и две пронумерованные метки; после сохранения в поле сообщения видны отредактированное изображение и пронумерованный список изменений.</string>
     <string name="tips_o_image_editor_edit">Редактирование изображения</string>
     <string name="tips_o_image_editor_save">Сохранить</string>
-    <string name="tips_o_image_editor_heading">Изменения, отмеченные на screenshot-edited.png:</string>
     <string name="tips_o_image_editor_marker_1">Сделать эту кнопку больше</string>
     <string name="tips_o_image_editor_marker_2">Исправить заголовок</string>
 </resources>

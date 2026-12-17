@@ -4,7 +4,6 @@
     <string name="tips_o_image_editor_demo">在一张截图上添加一个箭头和两个编号标记；保存后，消息框显示编辑后的图片和编号修改列表。</string>
     <string name="tips_o_image_editor_edit">编辑图片</string>
     <string name="tips_o_image_editor_save">保存</string>
-    <string name="tips_o_image_editor_heading">在 screenshot-edited.png 上标记的修改：</string>
     <string name="tips_o_image_editor_marker_1">把这个按钮调大</string>
     <string name="tips_o_image_editor_marker_2">修正标题</string>
 </resources>
