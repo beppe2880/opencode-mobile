@@ -51,4 +51,25 @@
     <string name="connect_warning_public_http">This address looks public and uses plain HTTP: the password would travel unencrypted over the internet. Prefer your LAN, a VPN or HTTPS.</string>
     <string name="connect_try_demo">Try without a server</string>
     <string name="connect_try_demo_hint">No server yet? Look around with sample sessions. Nothing leaves your phone.</string>
+    <!-- The entry for an OpenCode server running on this phone, through the separate OpenCode Runtime companion app. "OpenCode Runtime" is an app name: keep it as is. -->
+    <string name="connect_this_device_title">This device</string>
+    <string name="connect_this_device_experimental">Experimental</string>
+    <string name="connect_this_device_checking">Checking OpenCode Runtime…</string>
+    <string name="connect_this_device_missing">Run OpenCode on this phone with OpenCode Runtime. It is not installed.</string>
+    <string name="connect_this_device_unsupported">The installed OpenCode Runtime does not work with this version or comes from another source. Install both apps from the same release.</string>
+    <string name="connect_this_device_no_answer">OpenCode Runtime did not answer. Open it once, then check again.</string>
+    <string name="connect_this_device_unavailable">OpenCode Runtime cannot run a server on this phone.</string>
+    <string name="connect_this_device_stopped">The server on this phone is stopped.</string>
+    <string name="connect_this_device_starting">Starting the server on this phone…</string>
+    <!-- %1$d is the local port number. -->
+    <string name="connect_this_device_running">Running on this phone, port %1$d</string>
+    <string name="connect_this_device_stopping">Stopping the server on this phone…</string>
+    <string name="connect_this_device_failed">The server on this phone did not start. Check OpenCode Runtime, then try again.</string>
+    <string name="connect_this_device_start">Start</string>
+    <string name="connect_this_device_stop">Stop</string>
+    <string name="connect_this_device_connect">Connect</string>
+    <string name="connect_this_device_check">Check again</string>
+    <!-- Subtitle of the connect screen opened for the server on this phone, under the title "This device". -->
+    <string name="connect_this_device_focus_subtitle">The server on this phone has no password to type: start it here, or switch to another saved server.</string>
+    <string name="connect_other_ways">Other ways to connect</string>
 </resources>

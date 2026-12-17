@@ -43,6 +43,17 @@ if (System.getenv("CI") != null && releaseSigning == null &&
     error("Release signing is incomplete: set all OCM_KEYSTORE_* / OCM_KEY_* variables.")
 }
 
+/**
+ * The companion app that runs an OpenCode server on the phone, controlled by the `github` build
+ * (src/github). Its debug build pairs with this app's debug build, like the application ids.
+ */
+val runtimeApplicationId = "io.github.beppe2880.opencodemobile.runtime"
+
+fun com.android.build.api.dsl.ApplicationBuildType.runtimeCompanion(applicationId: String) {
+    manifestPlaceholders["runtimeApplicationId"] = applicationId
+    buildConfigField("String", "RUNTIME_APPLICATION_ID", "\"$applicationId\"")
+}
+
 android {
     namespace = "io.github.beppe2880.opencodemobile"
     compileSdk = 37
@@ -76,6 +87,7 @@ android {
         debug {
             signingConfig = signingConfigs.getByName("debug")
             applicationIdSuffix = ".debug"
+            runtimeCompanion("$runtimeApplicationId.debug")
             // `-PfakeData=true` starts directly in the offline demo.
             buildConfigField("boolean", "USE_FAKE_DATA", (project.findProperty("fakeData") == "true").toString())
             resValue("string", "app_name", "OpenCode Mobile Dev")
@@ -85,6 +97,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             buildConfigField("boolean", "USE_FAKE_DATA", "false")
+            runtimeCompanion(runtimeApplicationId)
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",

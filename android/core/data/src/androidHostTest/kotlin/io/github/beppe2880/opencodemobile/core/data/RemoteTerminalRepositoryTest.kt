@@ -34,6 +34,9 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 
+/** The mock server listens on loopback; these tests treat it as a server across the network. */
+private val AsRemote: (String) -> Boolean = { false }
+
 class RemoteTerminalRepositoryTest {
 
     private val server = MockWebServer()
@@ -44,7 +47,7 @@ class RemoteTerminalRepositoryTest {
     fun setUp() {
         server.start()
         network.state.value = true
-        terminals = RemoteTerminalRepository(TestGraph.activeOn(server).clients, retryDelaysMillis = listOf(0), network = network)
+        terminals = RemoteTerminalRepository(TestGraph.activeOn(server).clients, retryDelaysMillis = listOf(0), network = network, onDevice = AsRemote)
     }
 
     @After
@@ -119,7 +122,7 @@ class RemoteTerminalRepositoryTest {
     @Test
     fun `a hidden terminal pauses reconnects and resumes from its cursor when shown`() = runBlocking {
         val visible = MutableStateFlow(true)
-        terminals = RemoteTerminalRepository(TestGraph.activeOn(server).clients, retryDelaysMillis = listOf(200), network = network)
+        terminals = RemoteTerminalRepository(TestGraph.activeOn(server).clients, retryDelaysMillis = listOf(200), network = network, onDevice = AsRemote)
         server.enqueue(
             socket({ ws ->
                 ws.send("hello")
@@ -158,7 +161,7 @@ class RemoteTerminalRepositoryTest {
     @Test
     fun `an offline network pauses terminal reconnects until it recovers`() = runBlocking {
         network.state.value = false
-        terminals = RemoteTerminalRepository(TestGraph.activeOn(server).clients, retryDelaysMillis = listOf(200), network = network)
+        terminals = RemoteTerminalRepository(TestGraph.activeOn(server).clients, retryDelaysMillis = listOf(200), network = network, onDevice = AsRemote)
         server.enqueue(
             socket({ ws ->
                 ws.send(cursorFrame(0))
@@ -180,6 +183,30 @@ class RemoteTerminalRepositoryTest {
         assertEquals("Connected", describeOne(updates.receive()))
         assertEquals("out:xyz", describeOne(updates.receive()))
         assertEquals("Exited", describeOne(updates.receive()))
+        collector.cancel()
+        assertEquals(1, server.requestCount)
+    }
+
+    @Test
+    fun `a terminal on this device connects with no network`() = runBlocking {
+        network.state.value = false
+        terminals = RemoteTerminalRepository(TestGraph.activeOn(server).clients, retryDelaysMillis = listOf(200), network = network)
+        server.enqueue(
+            socket({ ws ->
+                ws.send(cursorFrame(0))
+                ws.send("xyz")
+                ws.close(1000, null)
+            }),
+        )
+        val updates = Channel<TerminalUpdate>(Channel.UNLIMITED)
+        val collector = launch {
+            terminals.attach("/work", "pty_1", emptyFlow()).collect { updates.send(it) }
+            updates.close()
+        }
+
+        assertEquals("Connecting", describeOne(updates.receive()))
+        assertEquals("Connected", describeOne(withTimeout(5_000) { updates.receive() }))
+        assertEquals("out:xyz", describeOne(updates.receive()))
         collector.cancel()
         assertEquals(1, server.requestCount)
     }

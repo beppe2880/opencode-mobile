@@ -84,6 +84,7 @@ import io.github.beppe2880.opencodemobile.core.ui.markdown.rememberMarkdownCache
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
+import io.github.beppe2880.opencodemobile.feature.settings.AppInfo
 import io.github.beppe2880.opencodemobile.feature.settings.resources.Res
 import io.github.beppe2880.opencodemobile.feature.settings.resources.feature_attachments_body
 import io.github.beppe2880.opencodemobile.feature.settings.resources.feature_attachments_demo
@@ -114,6 +115,7 @@ import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCa
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsO
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsPicker
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsServerSwitcher
+import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsThisDevice
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -140,6 +142,8 @@ internal class FeatureCard(
     val morePullRequests: List<Int> = emptyList(),
     /** The demo; it plays only while [active], otherwise it shows its last frame. */
     val demo: @Composable (active: Boolean) -> Unit,
+    /** Only in builds that can run a server on the phone ([AppInfo.thisDevice]). */
+    val needsThisDevice: Boolean = false,
 ) {
     /** Every pull request that shaped the feature, oldest first. */
     val pullRequests: List<Int> get() = listOfNotNull(pullRequest) + morePullRequests
@@ -154,8 +158,12 @@ private const val REPOSITORY = "https://github.com/beppe2880/opencode-mobile"
 internal val featureCards: List<FeatureCard> by lazy {
     baseCards + tipsCardsA + tipsCardsB + tipsCardsC + tipsCardsD + tipsCardsE + tipsCardsF + tipsCardsG + tipsCardsH + tipsCardsI +
         tipsCardsJ + tipsCardsK + tipsCardsL + tipsCardsM + tipsCardsN + tipsCardsServerSwitcher + tipsCardsO +
-        tipsCardsMedia + tipsCardsPicker + tipsCardsAttachments + tipsCardsNavigation + tipsCardsImageEditor
+        tipsCardsMedia + tipsCardsPicker + tipsCardsAttachments + tipsCardsNavigation + tipsCardsImageEditor +
+        tipsCardsThisDevice
 }
+
+/** The cards of what this build has: features only some builds ship are left out elsewhere. */
+internal fun featureCardsFor(app: AppInfo): List<FeatureCard> = featureCards.filter { !it.needsThisDevice || app.thisDevice }
 
 private val baseCards = listOf(
     FeatureCard(

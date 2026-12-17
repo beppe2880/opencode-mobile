@@ -7,6 +7,7 @@ import io.github.beppe2880.opencodemobile.feature.settings.update.UpdateTarget
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import org.koin.core.Koin
 import org.koin.dsl.module
 import java.io.File
 
@@ -19,6 +20,9 @@ import java.io.File
 internal val distributionUpdateTarget: UpdateTarget =
     UpdateTarget(releaseHasDownload = false, storeUrl = PLAY_LISTING, updatedByStore = true)
 
+/** This device needs OpenCode Runtime, published only with the GitHub releases. */
+internal const val DISTRIBUTION_HAS_THIS_DEVICE = false
+
 internal val distributionModule = module {
     single<UpdateInstaller> { NoUpdateInstaller }
 }
@@ -27,7 +31,8 @@ internal val distributionModule = module {
  * Deletes the APKs a `github` build downloaded before this one replaced it (same application id,
  * same signing key), which nothing else here would ever remove.
  */
-internal fun Context.startDistribution(scope: CoroutineScope) {
+@Suppress("UNUSED_PARAMETER")
+internal fun Context.startDistribution(koin: Koin, scope: CoroutineScope) {
     scope.launch(Dispatchers.IO) { File(cacheDir, UPDATES_DIRECTORY).deleteRecursively() }
 }
 

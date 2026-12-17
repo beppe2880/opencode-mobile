@@ -3,9 +3,13 @@ package io.github.beppe2880.opencodemobile.feature.connect
 import androidx.lifecycle.viewModelScope
 import io.github.beppe2880.opencodemobile.core.domain.ConnectTarget
 import io.github.beppe2880.opencodemobile.core.domain.CredentialKind
+import io.github.beppe2880.opencodemobile.core.domain.LocalRuntimeState
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
 import io.github.beppe2880.opencodemobile.core.domain.ServerDiscovery
 import io.github.beppe2880.opencodemobile.core.domain.ServerRepository
+import io.github.beppe2880.opencodemobile.core.domain.ThisDevice
+import io.github.beppe2880.opencodemobile.core.domain.ThisDeviceAnswer
+import io.github.beppe2880.opencodemobile.core.domain.ThisDeviceServer
 import io.github.beppe2880.opencodemobile.core.mvi.BaseViewModel
 import io.github.beppe2880.opencodemobile.core.ui.text.UiText
 import io.github.beppe2880.opencodemobile.core.ui.text.toUiText
@@ -31,6 +35,8 @@ private const val PROBE_TIMEOUT_MS = 4_000L
 class ConnectViewModel(
     private val servers: ServerRepository,
     private val discovery: ServerDiscovery,
+    /** Null, or not [ThisDeviceServer.supported], where this build controls no companion. */
+    private val thisDevice: ThisDeviceServer? = null,
 ) : BaseViewModel<ConnectState, ConnectEvent, ConnectEffect>(ConnectState()) {
 
     private var probeJob: Job? = null
@@ -42,6 +48,10 @@ class ConnectViewModel(
                 .collect { (list, activeId) -> updateState { it.copy(servers = list, activeServerId = activeId) } }
         }
         discover()
+        if (thisDevice?.supported == true) {
+            updateState { it.copy(thisDevice = ThisDeviceState()) }
+            refreshThisDevice()
+        }
     }
 
     private fun discover() {
@@ -84,17 +94,81 @@ class ConnectViewModel(
                 updateState { it.copy(scannerOpen = false) }
                 applyLink(event.text, fromScanner = true)
             }
-            is ConnectEvent.SelectServer -> viewModelScope.launch {
-                servers.activate(event.serverId)
-                sendEffect(ConnectEffect.Connected)
-            }
+            is ConnectEvent.SelectServer -> selectServer(event.serverId)
             is ConnectEvent.UseDiscovered -> useDiscovered(event.baseUrl)
             ConnectEvent.Rediscover -> discover()
             is ConnectEvent.SignInAgain -> signInAgain(event.serverId)
+            ConnectEvent.RefreshThisDevice -> refreshThisDevice()
+            is ConnectEvent.StartThisDevice -> startThisDevice(event.name)
+            is ConnectEvent.ConnectThisDevice -> connectThisDevice(event.name)
+            ConnectEvent.StopThisDevice -> stopThisDevice()
+            ConnectEvent.ShowAllWays -> updateState { it.copy(thisDeviceFocus = false) }
         }
     }
 
+    private fun selectServer(serverId: String) {
+        // Its password lives only while the server runs: ask the companion for the current one.
+        if (serverId == ThisDevice.SERVER_ID && currentState.thisDevice != null) {
+            connectThisDevice(name = null)
+            return
+        }
+        viewModelScope.launch {
+            servers.activate(serverId)
+            sendEffect(ConnectEffect.Connected)
+        }
+    }
+
+    /** Runs one This device action at a time, marked busy until it ends. */
+    private fun thisDeviceAction(block: suspend (ThisDeviceServer) -> Unit) {
+        val server = thisDevice ?: return
+        if (currentState.thisDevice?.busy != false) return
+        updateState { it.copy(thisDevice = it.thisDevice?.copy(busy = true, error = null)) }
+        viewModelScope.launch {
+            try {
+                block(server)
+            } finally {
+                updateState { it.copy(thisDevice = it.thisDevice?.copy(busy = false)) }
+            }
+        }
+    }
+
+    private fun showThisDevice(state: LocalRuntimeState) = updateState {
+        it.copy(thisDevice = it.thisDevice?.copy(status = state.toStatus(), port = (state as? LocalRuntimeState.Running)?.port))
+    }
+
+    private fun refreshThisDevice() = thisDeviceAction { server ->
+        showThisDevice(server.refresh())
+    }
+
+    private fun startThisDevice(name: String) = thisDeviceAction { server ->
+        showThisDevice(LocalRuntimeState.Starting)
+        useThisDevice(server.start(name))
+    }
+
+    private fun connectThisDevice(name: String?) = thisDeviceAction { server ->
+        useThisDevice(server.connect(name))
+    }
+
+    private fun useThisDevice(answer: ThisDeviceAnswer) {
+        showThisDevice(answer.state)
+        answer.connection?.fold(
+            onSuccess = { sendEffect(ConnectEffect.Connected) },
+            onFailure = { error -> updateState { it.copy(thisDevice = it.thisDevice?.copy(error = error.toUiText())) } },
+        )
+    }
+
+    private fun stopThisDevice() = thisDeviceAction { server ->
+        showThisDevice(LocalRuntimeState.Stopping)
+        showThisDevice(server.stop())
+    }
+
     private fun signInAgain(serverId: String) {
+        // The server on this device has no password to type: its entry shows what the companion reports.
+        if (serverId == ThisDevice.SERVER_ID && currentState.thisDevice != null) {
+            updateState { it.copy(thisDeviceFocus = true, signingInTo = null) }
+            refreshThisDevice()
+            return
+        }
         // Asked again when the screen is recreated: keep what was typed.
         if (currentState.signingInTo?.id == serverId) return
         viewModelScope.launch {
@@ -286,4 +360,16 @@ class ConnectViewModel(
             )
         }
     }
+}
+
+private fun LocalRuntimeState.toStatus(): ThisDeviceStatus = when (this) {
+    LocalRuntimeState.Missing -> ThisDeviceStatus.Missing
+    LocalRuntimeState.Unsupported -> ThisDeviceStatus.Unsupported
+    LocalRuntimeState.NoAnswer -> ThisDeviceStatus.NoAnswer
+    LocalRuntimeState.Unavailable -> ThisDeviceStatus.Unavailable
+    LocalRuntimeState.Stopped -> ThisDeviceStatus.Stopped
+    LocalRuntimeState.Starting -> ThisDeviceStatus.Starting
+    LocalRuntimeState.Stopping -> ThisDeviceStatus.Stopping
+    LocalRuntimeState.Failed -> ThisDeviceStatus.Failed
+    is LocalRuntimeState.Running -> ThisDeviceStatus.Running
 }

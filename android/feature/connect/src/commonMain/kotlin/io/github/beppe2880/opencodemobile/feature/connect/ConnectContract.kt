@@ -15,6 +15,20 @@ sealed interface ProbeResult {
     data class Failed(val message: UiText) : ProbeResult
 }
 
+/** What the This device entry shows of the companion; never its password. */
+enum class ThisDeviceStatus { Checking, Missing, Unsupported, NoAnswer, Unavailable, Stopped, Starting, Running, Stopping, Failed }
+
+@Immutable
+data class ThisDeviceState(
+    val status: ThisDeviceStatus = ThisDeviceStatus.Checking,
+    /** The loopback port while [status] is Running. */
+    val port: Int? = null,
+    /** A start, stop or connection is in progress. */
+    val busy: Boolean = false,
+    /** Why connecting to the running server failed. */
+    val error: UiText? = null,
+)
+
 @Immutable
 data class ConnectState(
     val url: String = "",
@@ -34,6 +48,13 @@ data class ConnectState(
     val discovering: Boolean = false,
     /** The saved server whose sign-in expired, when this screen signs in to it again. */
     val signingInTo: ServerProfile? = null,
+    /** The server the companion app runs on this phone; null where this build cannot control one. */
+    val thisDevice: ThisDeviceState? = null,
+    /**
+     * Opened for the server on this phone (it stopped, or was never asked): only its status and
+     * controls and the saved servers to switch to, never a sign-in form.
+     */
+    val thisDeviceFocus: Boolean = false,
 ) {
     val busy: Boolean get() = probing || submitting
     val canSubmit: Boolean get() = url.isNotBlank() && secret.isNotBlank() && !busy
@@ -58,6 +79,18 @@ sealed interface ConnectEvent {
 
     /** Opens the form for the saved server [serverId]: its address filled in, the secret empty. */
     data class SignInAgain(val serverId: String) : ConnectEvent
+
+    data object RefreshThisDevice : ConnectEvent
+
+    /** Starts the server on this phone, then connects to it; [name] names it when first saved. */
+    data class StartThisDevice(val name: String) : ConnectEvent
+
+    /** Connects to the server already running on this phone. */
+    data class ConnectThisDevice(val name: String) : ConnectEvent
+    data object StopThisDevice : ConnectEvent
+
+    /** Leaves [ConnectState.thisDeviceFocus] for every way to connect a server. */
+    data object ShowAllWays : ConnectEvent
 }
 
 sealed interface ConnectEffect {

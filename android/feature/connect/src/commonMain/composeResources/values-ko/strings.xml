@@ -45,4 +45,24 @@
     <string name="connect_warning_public_http">이 주소는 공개 주소로 보이며 암호화되지 않은 HTTP를 사용합니다. 비밀번호가 암호화 없이 인터넷으로 전송됩니다. 로컬 네트워크, VPN 또는 HTTPS를 사용하세요.</string>
     <string name="connect_try_demo">서버 없이 체험하기</string>
     <string name="connect_try_demo_hint">아직 서버가 없나요? 샘플 세션으로 둘러보세요. 모든 내용은 휴대폰 밖으로 나가지 않습니다.</string>
+    <!-- The entry for an OpenCode server running on this phone, through the separate OpenCode runtime companion app. -->
+    <string name="connect_this_device_title">이 기기</string>
+    <string name="connect_this_device_experimental">실험적</string>
+    <string name="connect_this_device_checking">OpenCode Runtime 앱 확인 중…</string>
+    <string name="connect_this_device_missing">OpenCode Runtime 앱으로 이 휴대폰에서 OpenCode를 실행하세요. 앱이 설치되어 있지 않습니다.</string>
+    <string name="connect_this_device_unsupported">설치된 OpenCode Runtime 앱이 이 버전과 호환되지 않거나 다른 출처에서 설치되었습니다. 두 앱을 같은 릴리스에서 설치하세요.</string>
+    <string name="connect_this_device_no_answer">OpenCode Runtime 앱이 응답하지 않았습니다. 앱을 한 번 연 다음 다시 확인하세요.</string>
+    <string name="connect_this_device_unavailable">OpenCode Runtime 앱이 이 휴대폰에서 서버를 실행할 수 없습니다.</string>
+    <string name="connect_this_device_stopped">이 휴대폰의 서버가 중지되었습니다.</string>
+    <string name="connect_this_device_starting">이 휴대폰에서 서버 시작 중…</string>
+    <!-- %1$d is the local port number. -->
+    <string name="connect_this_device_running">이 휴대폰에서 실행 중, 포트 %1$d</string>
+    <string name="connect_this_device_stopping">이 휴대폰의 서버 중지 중…</string>
+    <string name="connect_this_device_failed">이 휴대폰의 서버가 시작되지 않았습니다. OpenCode Runtime 앱을 확인한 다음 다시 시도하세요.</string>
+    <string name="connect_this_device_start">시작</string>
+    <string name="connect_this_device_stop">중지</string>
+    <string name="connect_this_device_connect">연결</string>
+    <string name="connect_this_device_check">다시 확인</string>
+    <string name="connect_this_device_focus_subtitle">이 휴대폰의 서버는 비밀번호를 입력할 필요가 없습니다. 여기서 시작하거나 저장된 다른 서버로 전환하세요.</string>
+    <string name="connect_other_ways">다른 연결 방법</string>
 </resources>

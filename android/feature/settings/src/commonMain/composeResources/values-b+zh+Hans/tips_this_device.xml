@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_this_device_title">此设备（实验性）</string>
+    <string name="tips_this_device_body">在 GitHub 发布版本的 Android 应用中，安装 OpenCode Runtime 应用后，连接界面会显示“此设备”。在那里启动服务器，即可在手机上使用会话、聊天和终端，离线也可以；用完后将其停止。它的密码在每次启动时都会更改，且从不保存。</string>
+    <string name="tips_this_device_demo">“此设备”条目显示服务器已停止。点按“启动”后可看到服务器正在启动，随后在本地端口上运行；点按“连接”会打开此手机的会话。</string>
+    <string name="tips_this_device_name">此设备</string>
+    <string name="tips_this_device_experimental">实验性</string>
+    <string name="tips_this_device_stopped">已停止</string>
+    <string name="tips_this_device_starting">正在启动…</string>
+    <!-- %1$d is the local port number. -->
+    <string name="tips_this_device_running">正在运行，端口 %1$d</string>
+    <string name="tips_this_device_start">启动</string>
+    <string name="tips_this_device_connect">连接</string>
+</resources>

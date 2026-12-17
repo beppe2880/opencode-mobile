@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_this_device_title">هذا الجهاز (تجريبي)</string>
+    <string name="tips_this_device_body">في تطبيق Android من إصدارات GitHub، ومع تثبيت تطبيق OpenCode Runtime، تعرض شاشة الاتصال «هذا الجهاز». شغّل الخادم من هناك واستخدم الجلسات والدردشة والطرفية على الهاتف، حتى دون اتصال؛ وأوقفه عند الانتهاء. تتغير كلمة مروره مع كل تشغيل ولا تُحفظ أبدًا.</string>
+    <string name="tips_this_device_demo">يعرض إدخال «هذا الجهاز» الخادم متوقفًا. يؤدي النقر على «بدء» إلى بدء تشغيله ثم عمله على منفذ محلي؛ ويؤدي النقر على «اتصال» إلى فتح جلسات هذا الهاتف.</string>
+    <string name="tips_this_device_name">هذا الجهاز</string>
+    <string name="tips_this_device_experimental">تجريبي</string>
+    <string name="tips_this_device_stopped">متوقف</string>
+    <string name="tips_this_device_starting">جارٍ البدء…</string>
+    <!-- %1$d is the local port number. -->
+    <string name="tips_this_device_running">يعمل، المنفذ %1$d</string>
+    <string name="tips_this_device_start">بدء</string>
+    <string name="tips_this_device_connect">اتصال</string>
+</resources>

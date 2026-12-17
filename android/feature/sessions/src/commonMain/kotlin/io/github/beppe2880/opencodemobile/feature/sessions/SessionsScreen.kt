@@ -121,6 +121,7 @@ import io.github.beppe2880.opencodemobile.core.domain.ConnectionState
 import io.github.beppe2880.opencodemobile.core.domain.RunningWork
 import io.github.beppe2880.opencodemobile.core.domain.SessionOutcome
 import io.github.beppe2880.opencodemobile.core.domain.SettingsPart
+import io.github.beppe2880.opencodemobile.core.domain.ThisDevice
 import io.github.beppe2880.opencodemobile.core.domain.UnreadSessions
 import io.github.beppe2880.opencodemobile.core.ui.components.LocalEditMode
 import io.github.beppe2880.opencodemobile.core.ui.components.OcBottomSheet
@@ -139,6 +140,7 @@ import io.github.beppe2880.opencodemobile.core.ui.components.OcSectionHeader
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSignInExpired
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSkeleton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcTextInputDialog
+import io.github.beppe2880.opencodemobile.core.ui.components.OcThisDeviceStopped
 import io.github.beppe2880.opencodemobile.core.ui.components.OcTopBar
 import io.github.beppe2880.opencodemobile.core.ui.components.SessionMuteSheet
 import io.github.beppe2880.opencodemobile.core.ui.components.editable
@@ -359,10 +361,13 @@ fun SessionsScreen(
                 }
                 // Above the list, so it never scrolls away: the only way out of a rejected sign-in.
                 if (!demo && !state.selectionMode && state.connection == ConnectionState.Unauthorized && onSignInAgain != null) {
-                    OcSignInExpired(
-                        onSignInAgain = onSignInAgain,
-                        modifier = Modifier.padding(horizontal = OcSpacing.gutter, vertical = OcSpacing.xs),
-                    )
+                    val bannerModifier = Modifier.padding(horizontal = OcSpacing.gutter, vertical = OcSpacing.xs)
+                    // The server on this phone has no password to renew: it is just not running.
+                    if (state.serverId == ThisDevice.SERVER_ID) {
+                        OcThisDeviceStopped(onOpen = onSignInAgain, modifier = bannerModifier)
+                    } else {
+                        OcSignInExpired(onSignInAgain = onSignInAgain, modifier = bannerModifier)
+                    }
                 }
             }
         },

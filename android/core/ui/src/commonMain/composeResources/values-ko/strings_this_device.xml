@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The saved server running on this phone (through the OpenCode Runtime app) is not running, or its state is not known yet. It has no password to type. -->
+    <string name="oc_this_device_stopped_title">이 휴대폰의 서버가 실행 중이 아닙니다</string>
+    <string name="oc_this_device_stopped_message">이 기기에서 서버를 시작하거나 다른 서버로 전환하세요. 그동안 실시간 업데이트는 일시 중지됩니다.</string>
+    <string name="oc_this_device_open">이 기기 열기</string>
+    <!-- Badge on the saved server of this phone while it is not running. -->
+    <string name="oc_this_device_not_running">실행 중 아님</string>
+</resources>

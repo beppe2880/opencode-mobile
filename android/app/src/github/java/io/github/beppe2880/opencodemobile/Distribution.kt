@@ -1,23 +1,58 @@
 package io.github.beppe2880.opencodemobile
 
 import android.content.Context
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ProcessLifecycleOwner
+import io.github.beppe2880.opencodemobile.core.domain.LocalRuntime
+import io.github.beppe2880.opencodemobile.core.domain.ServerRepository
+import io.github.beppe2880.opencodemobile.core.domain.ThisDeviceServer
 import io.github.beppe2880.opencodemobile.core.domain.UpdateInstaller
+import io.github.beppe2880.opencodemobile.core.domain.isThisDevice
 import io.github.beppe2880.opencodemobile.feature.settings.update.UpdateTarget
+import io.github.beppe2880.opencodemobile.runtime.AndroidLocalRuntime
 import io.github.beppe2880.opencodemobile.update.AndroidUpdateInstaller
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.koin.android.ext.koin.androidContext
+import org.koin.core.Koin
 import org.koin.dsl.module
 
 /**
  * The `github` build, the APK attached to GitHub releases: the update notice downloads the
- * release's APK and hands it to the system installer.
+ * release's APK and hands it to the system installer, and This device controls the companion app
+ * running an OpenCode server on the phone.
  */
 internal val distributionUpdateTarget: UpdateTarget = UpdateTarget.Android
 
+internal const val DISTRIBUTION_HAS_THIS_DEVICE = true
+
 internal val distributionModule = module {
     single<UpdateInstaller> { AndroidUpdateInstaller(androidContext()) }
+    single<LocalRuntime> { AndroidLocalRuntime(androidContext(), BuildConfig.RUNTIME_APPLICATION_ID) }
 }
 
-/** Nothing to set up: `AndroidUpdateInstaller` manages its own downloads. */
-@Suppress("UnusedReceiverParameter", "UNUSED_PARAMETER")
-internal fun Context.startDistribution(scope: CoroutineScope) = Unit
+/**
+ * The password of the server on this device is used only right after the companion gave it. It is
+ * dropped whenever the app leaves the screen, since the companion may stop or restart meanwhile and
+ * another program take its port. Back on screen, and when that server becomes active without one,
+ * the companion is asked again (only while that server is saved). Never started from here.
+ */
+@Suppress("UnusedReceiverParameter")
+internal fun Context.startDistribution(koin: Koin, scope: CoroutineScope) {
+    val servers = koin.get<ServerRepository>()
+    val thisDevice = koin.get<ThisDeviceServer>()
+    val visible = ProcessLifecycleOwner.get().lifecycle.currentStateFlow.map { it.isAtLeast(Lifecycle.State.STARTED) }
+    val waiting = servers.activeServer.map { it != null && it.isThisDevice && it.secret.isEmpty() }
+    scope.launch {
+        combine(visible, waiting, ::Pair).distinctUntilChanged().collectLatest { (shown, needsPassword) ->
+            // Back on screen the companion is asked again, whatever is known; leaving always drops it.
+            if (shown) thisDevice.sync() else withContext(NonCancellable) { thisDevice.release() }
+        }
+    }
+}

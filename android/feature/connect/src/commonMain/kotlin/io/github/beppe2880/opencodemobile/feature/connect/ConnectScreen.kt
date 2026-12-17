@@ -58,6 +58,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import io.github.beppe2880.opencodemobile.core.domain.ServerProfile
+import io.github.beppe2880.opencodemobile.core.domain.ThisDevice
 import io.github.beppe2880.opencodemobile.core.ui.components.OcBadge
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButtonVariant
@@ -93,6 +94,7 @@ import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_hint
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_manual
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_method_code
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_method_password
+import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_other_ways
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_password_label
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_paste
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_probe_needs_pairing
@@ -104,6 +106,8 @@ import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_sign
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_submit
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_subtitle
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_test
+import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_this_device_focus_subtitle
+import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_this_device_title
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_title
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_try_demo
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_try_demo_hint
@@ -160,6 +164,11 @@ fun ConnectScreen(
                     )
                 }
                 banner()
+                val focused = state.thisDevice?.takeIf { state.thisDeviceFocus }
+                if (focused != null) {
+                    ThisDeviceFocus(focused, state, onEvent)
+                    return@Column
+                }
                 Hero(addMode = showBack, signingInTo = state.signingInTo?.name)
                 if (state.signingInTo == null && (state.discovering || state.newDiscovered.isNotEmpty())) {
                     DiscoveredServers(
@@ -171,11 +180,16 @@ fun ConnectScreen(
                     )
                 }
                 QuickActions(onScan = { onEvent(ConnectEvent.OpenScanner) }, onPaste = onPaste, busy = state.busy)
+                // Up here once a companion is installed; otherwise a quiet note further down.
+                val thisDevice = state.thisDevice?.takeIf { state.signingInTo == null }
+                val companionInstalled = thisDevice != null && thisDevice.status !in setOf(ThisDeviceStatus.Checking, ThisDeviceStatus.Missing)
+                if (thisDevice != null && companionInstalled) ThisDeviceCard(thisDevice, enabled = !state.busy, onEvent = onEvent)
                 PairHint()
                 ManualSection(state = state, onEvent = onEvent, secretFocusRequester = secretFocusRequester)
                 if (state.signingInTo == null && state.servers.isNotEmpty()) {
                     SavedServers(state.servers, state.activeServerId, onSelect = { onEvent(ConnectEvent.SelectServer(it)) })
                 }
+                if (thisDevice != null && !companionInstalled) ThisDeviceCard(thisDevice, enabled = !state.busy, onEvent = onEvent)
                 if (onTryDemo != null) TryDemo(onClick = onTryDemo, enabled = !state.busy)
             }
         }
@@ -214,6 +228,39 @@ private fun Hero(addMode: Boolean, signingInTo: String? = null) {
             },
             style = MaterialTheme.typography.bodyMedium,
             color = c.textMuted,
+        )
+    }
+}
+
+/**
+ * Opened for the server on this phone: no sign-in form, its status and controls, the other saved
+ * servers to switch to, and a way to every other way to connect.
+ */
+@Composable
+private fun ThisDeviceFocus(thisDevice: ThisDeviceState, state: ConnectState, onEvent: (ConnectEvent) -> Unit) {
+    val c = OcTheme.colors
+    Column(
+        modifier = Modifier.fillMaxWidth().testTag("connect_this_device_focus"),
+        verticalArrangement = Arrangement.spacedBy(OcSpacing.lg),
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(OcSpacing.md)) {
+            OcLogo(size = 48.dp)
+            Text(
+                stringResource(Res.string.connect_this_device_title),
+                style = MaterialTheme.typography.headlineSmall,
+                color = c.textBase,
+                modifier = Modifier.semantics { heading() },
+            )
+            Text(stringResource(Res.string.connect_this_device_focus_subtitle), style = MaterialTheme.typography.bodyMedium, color = c.textMuted)
+        }
+        ThisDeviceCard(thisDevice, enabled = !state.busy, onEvent = onEvent)
+        val others = state.servers.filterNot { it.id == ThisDevice.SERVER_ID }
+        if (others.isNotEmpty()) SavedServers(others, state.activeServerId, onSelect = { onEvent(ConnectEvent.SelectServer(it)) })
+        OcButton(
+            text = stringResource(Res.string.connect_other_ways),
+            onClick = { onEvent(ConnectEvent.ShowAllWays) },
+            variant = OcButtonVariant.Ghost,
+            modifier = Modifier.align(Alignment.CenterHorizontally).testTag("connect_other_ways"),
         )
     }
 }

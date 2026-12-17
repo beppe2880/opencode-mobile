@@ -60,6 +60,8 @@ data class ChatState(
     val error: UiText? = null,
     val running: Boolean = false,
     val connection: ConnectionState = ConnectionState.Connected,
+    /** The chat is on the server this phone runs, which has no sign-in to renew. */
+    val onThisDevice: Boolean = false,
     val draft: String = "",
     /** Grows when the composer should take the focus and open the keyboard (a quote was added). */
     val composerFocus: Int = 0,

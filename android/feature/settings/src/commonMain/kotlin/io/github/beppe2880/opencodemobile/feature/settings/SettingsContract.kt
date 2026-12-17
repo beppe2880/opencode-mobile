@@ -36,6 +36,8 @@ data class AppInfo(
     val apiVersion: String,
     /** Where this platform's app is updated from. */
     val updateTarget: UpdateTarget,
+    /** This build can run a server on the phone through OpenCode Runtime (the Android GitHub build). */
+    val thisDevice: Boolean = false,
 )
 
 @Immutable

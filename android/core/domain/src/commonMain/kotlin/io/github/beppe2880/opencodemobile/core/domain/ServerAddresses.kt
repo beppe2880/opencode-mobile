@@ -27,6 +27,14 @@ object ServerAddresses {
         return !isLocalHost(host)
     }
 
+    /** True for an address on this device (localhost, 127.x.x.x, ::1): it needs no network. */
+    fun isLoopback(url: String): Boolean {
+        val text = url.trim()
+        val rest = if ("://" in text) text.substringAfter("://") else text
+        val host = hostOf(rest)?.lowercase() ?: return false
+        return host == "localhost" || host == "::1" || ipv4(host)?.first == 127
+    }
+
     /** The host of `authority/path...`, without user info, port or IPv6 brackets; null when malformed. */
     private fun hostOf(rest: String): String? {
         val authority = rest.substringBefore('/').substringBefore('?').substringBefore('#').substringAfterLast('@')
