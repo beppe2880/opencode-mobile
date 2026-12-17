@@ -60,7 +60,7 @@ internal val tipsCardsThisDevice: List<FeatureCard> = listOf(
         body = Res.string.tips_this_device_body,
         demoDescription = Res.string.tips_this_device_demo,
         author = "beppe2880",
-        pullRequest = null,
+        pullRequest = 461,
         demo = { ThisDeviceDemo(it) },
         needsThisDevice = true,
     ),
