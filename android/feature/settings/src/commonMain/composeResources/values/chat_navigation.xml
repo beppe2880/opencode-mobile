@@ -1,0 +1,44 @@
+<resources>
+    <string name="settings_chat_fast_scroll">Fast scroll handle</string>
+    <string name="settings_chat_fast_scroll_sub">While a chat scrolls, a handle on its edge moves through the whole conversation and names the prompt at each point</string>
+    <string name="settings_chat_prompt_toolbar">Prompt toolbar</string>
+    <string name="settings_chat_prompt_toolbar_sub">A toolbar above the message box steps between your prompts, opens their list and goes back to the latest message</string>
+    <string name="settings_group_navigation">Navigation</string>
+    <string name="settings_prompt_arrows_bottom">Arrows at the latest message</string>
+    <string name="settings_prompt_arrows_bottom_sub">Keep the toolbar and its arrows above the message box at the bottom of the chat too; off, it shows only while you read earlier messages</string>
+    <string name="settings_prompt_index">Prompt list button</string>
+    <string name="settings_prompt_index_sub">A button that opens the list of every prompt of the chat</string>
+    <string name="settings_prompt_position">Prompt number</string>
+    <string name="settings_prompt_position_sub">Show which prompt you are reading, like 12 / 38, when it is known and fits</string>
+    <string name="settings_prompt_index_end">List button on the right</string>
+    <string name="settings_prompt_index_end_sub">Place the list button next to the arrows, so the shell and agent counters keep their place on the left</string>
+    <string name="settings_prompt_jump_latest">Jump to latest button</string>
+    <string name="settings_prompt_jump_latest_sub">A button that goes straight to the latest message and shows when new messages arrived</string>
+    <string name="settings_prompt_hide_idle">Hide buttons when idle</string>
+    <string name="settings_prompt_hide_idle_sub">The toolbar buttons hide shortly after you stop scrolling and come back when you scroll again; the counters and new message alerts stay</string>
+    <string name="settings_prompt_hide_idle_delay">Hide after</string>
+    <string name="settings_prompt_hide_idle_delay_sub">How long the buttons stay after you stop scrolling or use them</string>
+    <string name="settings_prompt_hide_idle_delay_value">%1$s.%2$s s</string>
+    <string name="settings_nav_preview_reading">Reading earlier messages</string>
+    <string name="settings_nav_preview_bottom">At the latest message</string>
+    <string name="settings_nav_preview_description">Preview of the toolbar above the message box with these settings</string>
+    <plurals name="settings_nav_preview_shells">
+        <item quantity="one">%1$d shell</item>
+        <item quantity="other">%1$d shells</item>
+    </plurals>
+    <plurals name="settings_nav_preview_agents">
+        <item quantity="one">%1$d agent</item>
+        <item quantity="other">%1$d agents</item>
+    </plurals>
+    <string name="settings_compact_running_chips">Compact activity counters</string>
+    <string name="settings_compact_running_chips_sub">Each chip shows an icon and a count, all the same size; off, they name what runs when there is room</string>
+    <string name="settings_summary_fast_scroll">Fast scroll</string>
+    <string name="tips_o_chat_navigation_title">Move between your prompts</string>
+    <string name="tips_o_chat_navigation_body">Use the toolbar above the message box to jump to your previous or next prompt, skipping the replies in between, or straight back to the latest message. The list button shows every prompt of the chat: tap one to go there, even in older history. In long chats, drag the handle on the edge to move quickly. Choose what the toolbar shows in Settings, Chat, Navigation.</string>
+    <string name="tips_o_chat_navigation_demo">The up arrow brings the previous prompt to the top of the chat, then the list of all prompts opens and one of them is picked.</string>
+    <string name="tips_o_chat_navigation_prompt_1">Add a login screen</string>
+    <string name="tips_o_chat_navigation_prompt_2">Now validate the email field</string>
+    <string name="tips_o_chat_navigation_prompt_3">Write tests for the form</string>
+    <string name="tips_o_chat_navigation_reply">Done. I updated the form and its checks, and ran the tests.</string>
+    <string name="tips_o_chat_navigation_list">Prompts in this chat</string>
+</resources>

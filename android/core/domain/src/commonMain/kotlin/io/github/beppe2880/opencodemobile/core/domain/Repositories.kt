@@ -349,6 +349,15 @@ enum class PromptDelivery { Steer, Queue }
  */
 data class HistoryPage(val messages: List<Message>, val next: String?)
 
+/** A prompt the user sent, as the prompt index lists it: the start of its [text] and when it was sent. */
+data class PromptSummary(val id: String, val text: String, val createdAt: Long, val attachments: Int = 0)
+
+/**
+ * A page of the prompts of a session read by [ChatRepository.promptPage]: [prompts] oldest first,
+ * and the cursor to the page before them; [next] is null once the session starts with this page.
+ */
+data class PromptPage(val prompts: List<PromptSummary>, val next: String?)
+
 /** A page of a shell command's combined output; [cursor] is the byte offset after [text]. */
 data class ShellOutput(val text: String, val cursor: Long)
 
@@ -404,6 +413,14 @@ interface ChatRepository {
      * continues where it was. [HistoryPage.next] reads the page before it.
      */
     suspend fun historyPage(sessionId: String, cursor: String?): Result<HistoryPage> = Result.success(HistoryPage(emptyList(), null))
+
+    /**
+     * One page of the prompts the user sent in the session, newest page first ([cursor] null), read
+     * from the server without the replies between them: the prompt index lists the whole chat
+     * without loading it. Nothing is stored; [PromptPage.next] reads the page before it.
+     */
+    suspend fun promptPage(sessionId: String, cursor: String?): Result<PromptPage> =
+        Result.failure(OpenCodeError.NotFound("The prompt list is not available"))
 
     /**
      * The images attached to one prompt as `data:` URIs, fetched from the server, one entry per
@@ -695,6 +712,20 @@ val HEADER_OPENS_CHOICES = listOf(ChangesScope.Folder, ChangesScope.Session)
 
 val OUTPUT_LINE_CHOICES = listOf(6, 12, 24, 50)
 val LIVE_INTERVAL_CHOICES = listOf(300L, 700L, 1_500L, 3_000L)
+
+/** How long the prompt toolbar's buttons wait before hiding by default, in milliseconds. */
+const val PROMPT_HIDE_IDLE_DEFAULT_MS = 800L
+
+/** The wait the setting offers, in milliseconds, in steps of [PROMPT_HIDE_IDLE_STEP_MS]. */
+val PROMPT_HIDE_IDLE_RANGE_MS = 300L..5_000L
+const val PROMPT_HIDE_IDLE_STEP_MS = 100L
+
+/** [ms] as a wait the setting offers: on a step, within [PROMPT_HIDE_IDLE_RANGE_MS]. */
+fun promptHideIdleMs(ms: Long): Long {
+    val bounded = ms.coerceIn(PROMPT_HIDE_IDLE_RANGE_MS)
+    return (bounded + PROMPT_HIDE_IDLE_STEP_MS / 2) / PROMPT_HIDE_IDLE_STEP_MS * PROMPT_HIDE_IDLE_STEP_MS
+}
+
 val TEXT_SCALE_CHOICES = listOf(0.85f, 1f, 1.15f, 1.3f)
 
 /** Defaults for everything a user can change, keeping what is not a preference (seen intros, terminal keys). */
@@ -757,10 +788,33 @@ data class AppSettings(
     val sessionShortcuts: List<SessionShortcut> = SessionShortcut.defaults,
     /** Chips above the composer count the running shells and subagents, and open them. */
     val runningChips: Boolean = true,
+    /** With [runningChips]: each chip shows an icon and its count instead of words, all of the same size. */
+    val compactRunningChips: Boolean = false,
     /** What a horizontal swipe in a chat does. */
     val chatSwipe: ChatSwipe = ChatSwipe.SessionDrawer,
     /** With [ChatSwipe.SessionDrawer]: how easily the swipe opens and closes the chat list. */
     val swipeSensitivity: SwipeSensitivity = SwipeSensitivity.Medium,
+    /** While the transcript scrolls, a handle on its edge can be dragged to move through the whole chat. */
+    val chatFastScroll: Boolean = true,
+    /** While the transcript is scrolled up, a toolbar above the message box steps between prompts and opens their list. */
+    val chatPromptToolbar: Boolean = true,
+    /** With [chatPromptToolbar]: the toolbar stays at the latest message too, with its arrows; off it shows only while reading earlier messages. */
+    val chatPromptArrowsAtBottom: Boolean = true,
+    /** With [chatPromptToolbar]: the button of the list of prompts. */
+    val chatPromptIndex: Boolean = true,
+    /** With [chatPromptIndex]: the number of the prompt being read beside it ("12 / 38"), when known and it fits. */
+    val chatPromptPosition: Boolean = true,
+    /** With [chatPromptIndex]: the list button on the end side, by the arrows, so the activity counters keep their place on the start side. */
+    val chatPromptIndexEnd: Boolean = true,
+    /** With [chatPromptToolbar]: the button straight to the latest message. */
+    val chatPromptJumpLatest: Boolean = true,
+    /**
+     * With [chatPromptToolbar]: its buttons hide [chatPromptHideIdleMs] after scrolling stops and come back with the next scroll;
+     * the activity counters and new message alerts stay.
+     */
+    val chatPromptHideIdle: Boolean = true,
+    /** With [chatPromptHideIdle]: how long the buttons wait before hiding, in milliseconds; see [PROMPT_HIDE_IDLE_RANGE_MS]. */
+    val chatPromptHideIdleMs: Long = PROMPT_HIDE_IDLE_DEFAULT_MS,
     /** The composer outline takes the selected agent's color. */
     val agentColorOutline: Boolean = true,
     /** Once a message is sent, the keyboard closes and the message box loses the focus, leaving the transcript the whole screen. */

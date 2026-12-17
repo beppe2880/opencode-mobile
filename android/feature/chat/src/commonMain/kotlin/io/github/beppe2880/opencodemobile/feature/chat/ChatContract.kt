@@ -16,6 +16,7 @@ import io.github.beppe2880.opencodemobile.core.domain.FormAnswer
 import io.github.beppe2880.opencodemobile.core.domain.McpServer
 import io.github.beppe2880.opencodemobile.core.domain.ModelInfo
 import io.github.beppe2880.opencodemobile.core.domain.ModelRef
+import io.github.beppe2880.opencodemobile.core.domain.PROMPT_HIDE_IDLE_DEFAULT_MS
 import io.github.beppe2880.opencodemobile.core.domain.PermissionDecision
 import io.github.beppe2880.opencodemobile.core.domain.PermissionRequest
 import io.github.beppe2880.opencodemobile.core.domain.PromptAttachment
@@ -208,6 +209,8 @@ data class ChatState(
     val clockOffsetMs: Long = 0L,
     /** Chips above the composer count what runs (setting). */
     val runningChips: Boolean = true,
+    /** The chips show an icon and a count, all the same size; off, words when they fit (setting). */
+    val compactRunningChips: Boolean = false,
     /** The list or item the running chips opened; null when closed. */
     val runningPanel: RunningPanel? = null,
     /** The branch line under the title; null while unknown, empty or turned off (setting). */
@@ -223,6 +226,28 @@ data class ChatState(
      * not shift, and the shown match's stay open after the search closes; a tap folds them again.
      */
     val searchOpened: Set<String> = emptySet(),
+    /** The index of every prompt, open in a sheet; null while it is closed. */
+    val promptIndex: PromptIndexState? = null,
+    /** The last move to a prompt: the transcript brings that prompt to its top. */
+    val promptJump: PromptJump? = null,
+    /** The drag handle on the edge of the transcript while it scrolls (setting). */
+    val fastScroll: Boolean = true,
+    /** The prompt toolbar while the transcript is scrolled up; off, only the small jump to the latest content (setting). */
+    val promptToolbar: Boolean = true,
+    /** With [promptToolbar]: the toolbar stays at the latest message too, with its arrows; off it shows only while reading earlier messages. (setting) */
+    val promptArrowsAtBottom: Boolean = true,
+    /** With [promptToolbar]: the button of the list of prompts. (setting) */
+    val promptIndexButton: Boolean = true,
+    /** With [promptIndexButton]: the number of the prompt being read beside it ("12 / 38"), when known and it fits. (setting) */
+    val promptPosition: Boolean = true,
+    /** With [promptIndexButton]: the list button on the end side, by the arrows, so the activity counters keep their place on the start side. (setting) */
+    val promptIndexEnd: Boolean = true,
+    /** With [promptToolbar]: the button straight to the latest message. (setting) */
+    val promptJumpLatest: Boolean = true,
+    /** With [promptToolbar]: its buttons hide [promptHideIdleMs] after scrolling stops and come back with the next scroll (setting). */
+    val promptHideIdle: Boolean = true,
+    /** How long the toolbar's buttons wait before hiding, in milliseconds (setting). */
+    val promptHideIdleMs: Long = PROMPT_HIDE_IDLE_DEFAULT_MS,
     /** The row "Show in chat" of the media gallery scrolled to last, marked for a moment; null before. */
     val jump: TranscriptJump? = null,
 ) {
@@ -304,6 +329,15 @@ internal fun ChatState.withSettings(s: AppSettings): ChatState = copy(
     showCost = s.showCost,
     swipe = s.chatSwipe,
     swipeSensitivity = s.swipeSensitivity,
+    fastScroll = s.chatFastScroll,
+    promptToolbar = s.chatPromptToolbar,
+    promptArrowsAtBottom = s.chatPromptArrowsAtBottom,
+    promptIndexButton = s.chatPromptIndex,
+    promptPosition = s.chatPromptPosition,
+    promptIndexEnd = s.chatPromptIndexEnd,
+    promptJumpLatest = s.chatPromptJumpLatest,
+    promptHideIdle = s.chatPromptHideIdle,
+    promptHideIdleMs = s.chatPromptHideIdleMs,
     agentColorOutline = s.agentColorOutline,
     hideKeyboardAfterSend = s.hideKeyboardAfterSend,
     openKeyboardAfterUndo = s.openKeyboardAfterUndo,
@@ -313,6 +347,7 @@ internal fun ChatState.withSettings(s: AppSettings): ChatState = copy(
     questionsCollapsedByDefault = s.questionsCollapsed,
     headerStyle = s.chatHeaderStyle,
     runningChips = s.runningChips,
+    compactRunningChips = s.compactRunningChips,
     workOpen = workOpen && !s.runningChips,
     runningPanel = runningPanel?.takeIf { s.runningChips || it.item != null },
 )
@@ -623,6 +658,18 @@ sealed interface ChatEvent {
 
     /** The user scrolled near the oldest loaded message. */
     data object LoadOlder : ChatEvent
+
+    /** Opens or closes the index of every prompt ([ChatState.promptIndex]). */
+    data class PromptIndex(val open: Boolean) : ChatEvent
+
+    /** Brings the prompt [messageId] to the top of the transcript, loading older pages up to it first. */
+    data class JumpToPrompt(val messageId: String) : ChatEvent
+
+    /**
+     * Brings the last prompt before the row [beforeRow] to the top of the transcript (null: before
+     * the end), loading older pages until one is found or the history starts.
+     */
+    data class PreviousPrompt(val beforeRow: String?) : ChatEvent
 
     /** The transcript scrolled; null once back at the bottom. */
     data class ScrollMoved(val anchor: ScrollMemory.Anchor?) : ChatEvent
