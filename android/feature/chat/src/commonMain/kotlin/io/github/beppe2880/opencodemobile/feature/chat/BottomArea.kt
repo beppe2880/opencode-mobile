@@ -78,6 +78,7 @@ internal fun BottomArea(
     onDictate: () -> Unit = {},
     onVoice: (VoiceInputEvent) -> Unit = {},
     onHoldVoice: () -> Unit = {},
+    onTakePhoto: (() -> Unit)? = null,
 ) {
     val c = OcTheme.colors
     val editMode = LocalEditMode.current
@@ -184,6 +185,7 @@ internal fun BottomArea(
             onDictate = onDictate,
             onVoice = onVoice,
             onHoldVoice = onHoldVoice,
+            onTakePhoto = onTakePhoto,
         )
     }
 }

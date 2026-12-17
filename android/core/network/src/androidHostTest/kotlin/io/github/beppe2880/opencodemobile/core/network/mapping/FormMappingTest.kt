@@ -68,10 +68,11 @@ class FormMappingTest {
         val wire = listOf(
             PromptAttachment("file:///p/src/A.kt", "src/A.kt", mention = "@src/A.kt"),
             PromptAttachment("file:///p/src/B.kt", "src/B.kt", mention = "@src/B.kt"),
-            PromptAttachment("data:image/png;base64,AA==", "shot.png", "image/png"),
+            PromptAttachment("data:image/png;base64,AA==", "shot.png", "image/png", caption = "The login error"),
         ).toApi(text)!!
 
         assertEquals(listOf("file:///p/src/A.kt", "data:image/png;base64,AA=="), wire.map { it.uri })
+        assertEquals(listOf(null, "The login error"), wire.map { it.description })
         assertEquals(5.0, wire[0].mention!!.start, 0.0)
         assertEquals(14.0, wire[0].mention!!.end, 0.0)
         assertNull(wire[1].mention)

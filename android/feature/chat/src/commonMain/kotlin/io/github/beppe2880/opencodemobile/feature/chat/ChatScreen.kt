@@ -136,6 +136,8 @@ internal fun ChatScreen(
     modifier: Modifier = Modifier,
     onAttachPhoto: () -> Unit = {},
     onAttachFile: () -> Unit = {},
+    /** Takes a photo for an attachment; null where there is no camera. */
+    onTakePhoto: (() -> Unit)? = null,
     voice: VoiceInput? = null,
     onDictate: () -> Unit = {},
     onVoice: (VoiceInputEvent) -> Unit = {},
@@ -257,7 +259,7 @@ internal fun ChatScreen(
                     .onGloballyPositioned { bottomAreaTop = it.positionInWindow().y },
                 contentAlignment = Alignment.Center,
             ) {
-                BottomArea(state, onEvent, onAttachPhoto, onAttachFile, voice, onDictate, onVoice, onHoldVoice)
+                BottomArea(state, onEvent, onAttachPhoto, onAttachFile, voice, onDictate, onVoice, onHoldVoice, onTakePhoto)
             }
         }
     }

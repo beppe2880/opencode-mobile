@@ -20,8 +20,20 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+/** Pastes the clipboard's images: the attachment menu reads the clipboard only when asked to. */
 @Composable
-internal actual fun rememberPasteImageAction(onRead: (AttachmentReadResult) -> Unit): (() -> Unit)? = null
+internal actual fun rememberPasteImageAction(onRead: (AttachmentReadResult) -> Unit): (() -> Unit)? {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val currentOnRead by rememberUpdatedState(onRead)
+    return remember(context, scope) {
+        {
+            val clipboard = context.getSystemService(ClipboardManager::class.java)
+            val clip = runCatching { clipboard?.primaryClip }.getOrNull()
+            scope.launch { currentOnRead(withContext(Dispatchers.IO) { readClipImages(context.contentResolver, clip) }) }
+        }
+    }
+}
 
 @Composable
 internal actual fun rememberClipboardImageOffer(onRead: (AttachmentReadResult) -> Unit): ClipboardImageOffer {
@@ -82,21 +94,22 @@ private class AndroidClipboardImageOffer(
     override fun paste() {
         val clip = runCatching { clipboard.primaryClip }.getOrNull()
         dismiss()
-        scope.launch { onRead(withContext(Dispatchers.IO) { readImages(clip) }) }
-    }
-
-    private fun readImages(clip: ClipData?): AttachmentReadResult {
-        val uris = clip?.let { (0 until it.itemCount).mapNotNull { index -> it.getItemAt(index).uri } }.orEmpty()
-        val images = uris.mapNotNull { uri ->
-            val type = runCatching { resolver.getType(uri) }.getOrNull()
-            if (type?.lowercase()?.startsWith("image/") == true) uri to type else null
-        }
-        if (images.isEmpty()) return AttachmentReadResult.NoImage
-        return images.map { (uri, type) -> AttachmentReader.snapshot(resolver, uri, type)?.let(AttachmentReader::encode) }.toReadResult()
+        scope.launch { onRead(withContext(Dispatchers.IO) { readClipImages(resolver, clip) }) }
     }
 
     private companion object {
         /** The copy last pasted or dismissed: it stays hidden in every chat. */
         var handledStamp = 0L
     }
+}
+
+/** The images of [clip], each prepared in every quality. Blocking. */
+private fun readClipImages(resolver: ContentResolver, clip: ClipData?): AttachmentReadResult {
+    val uris = clip?.let { (0 until it.itemCount).mapNotNull { index -> it.getItemAt(index).uri } }.orEmpty()
+    val images = uris.mapNotNull { uri ->
+        val type = runCatching { resolver.getType(uri) }.getOrNull()
+        if (type?.lowercase()?.startsWith("image/") == true) uri to type else null
+    }
+    if (images.isEmpty()) return AttachmentReadResult.NoImage
+    return images.map { (uri, type) -> AttachmentReader.pick(resolver, uri, type) }.toPickResult()
 }

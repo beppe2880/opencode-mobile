@@ -73,6 +73,7 @@ import io.github.beppe2880.opencodemobile.core.domain.shellOwners
 import io.github.beppe2880.opencodemobile.core.testing.MainDispatcherRule
 import io.github.beppe2880.opencodemobile.core.ui.text.UiText
 import io.github.beppe2880.opencodemobile.feature.chat.resources.Res
+import io.github.beppe2880.opencodemobile.feature.chat.resources.attach_camera_denied
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_attachment_failed
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_attachments_limit
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_paste_no_image
@@ -3885,11 +3886,13 @@ class ChatViewModelTest {
         val b = PromptAttachment("data:image/png;base64,BBBB", "b.png", "image/png")
         vm.onEvent(ChatEvent.AddAttachments(listOf(a, note, b)))
 
+        vm.onEvent(ChatEvent.PreviewAttachment(note.uri))
+        assertNull(vm.state.value.attachmentPreview)
         vm.onEvent(ChatEvent.PreviewAttachment(b.uri))
 
-        assertEquals(ImagePreview(listOf(PreviewImage("a.png", a.uri), PreviewImage("b.png", b.uri)), index = 1), vm.state.value.preview)
-        vm.onEvent(ChatEvent.ClosePreview)
-        assertEquals(null, vm.state.value.preview)
+        assertEquals(b.uri, vm.state.value.attachmentPreview)
+        vm.onEvent(ChatEvent.CloseAttachmentPreview)
+        assertNull(vm.state.value.attachmentPreview)
     }
 
     @Test
@@ -4272,6 +4275,220 @@ class ChatViewModelTest {
         assertEquals(listOf("u1", "msg_9"), users.map { it.key })
         assertEquals(listOf(photo.uri), users.last().images.map { it.dataUri })
         assertTrue(chat.imageRequests.isEmpty())
+    }
+
+    private fun variant(tag: String, size: Int, mime: String = "image/jpeg") =
+        ImageVariant(ByteArray(size) { tag.first().code.toByte() }, mime, "shot-$tag.${mime.substringAfter('/')}", 100, 100)
+
+    private fun picked(original: Int = 300, optimized: Int = 200, compressed: Int = 100) = PickedImage(
+        mapOf(
+            ImageQuality.Original to variant("o", original, "image/png"),
+            ImageQuality.Optimized to variant("p", optimized),
+            ImageQuality.Compressed to variant("c", compressed),
+        ),
+    )
+
+    @Test
+    fun `picked images open full screen optimized and join the composer when added`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        val note = PromptAttachment("data:text/plain;base64,QQ==", "note.txt", "text/plain")
+        val image = picked()
+
+        vm.onEvent(ChatEvent.ReadAttachments(listOf(PickedFile.Ready(note), PickedFile.Image(image)).toPickResult()))
+
+        // Other files go straight to the composer; the image waits full screen, optimized.
+        val optimized = image.attachment(ImageQuality.Optimized)
+        assertEquals(listOf(note), vm.state.value.uploads)
+        assertEquals(listOf(optimized), vm.state.value.pickedImages)
+        assertEquals(mapOf(optimized.uri to ComposerImage(image)), vm.state.value.composerImages)
+
+        vm.onEvent(ChatEvent.AddPickedImages)
+
+        assertTrue(vm.state.value.pickedImages.isEmpty())
+        assertEquals(listOf(note, optimized), vm.state.value.uploads)
+        assertEquals(setOf(optimized.uri), vm.state.value.composerImages.keys)
+    }
+
+    @Test
+    fun `discarding picked images leaves the composer as it was`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        val kept = picked(optimized = 10)
+        vm.onEvent(ChatEvent.ReadAttachments(listOf<PickedFile?>(PickedFile.Image(kept)).toPickResult()))
+        vm.onEvent(ChatEvent.AddPickedImages)
+
+        vm.onEvent(ChatEvent.ReadAttachments(listOf<PickedFile?>(PickedFile.Image(picked(optimized = 20))).toPickResult()))
+        vm.onEvent(ChatEvent.DiscardPickedImages)
+
+        val uri = kept.attachment(ImageQuality.Optimized).uri
+        assertTrue(vm.state.value.pickedImages.isEmpty())
+        assertEquals(listOf(uri), vm.state.value.uploads.map { it.uri })
+        assertEquals(setOf(uri), vm.state.value.composerImages.keys)
+    }
+
+    @Test
+    fun `picked images change quality, caption and order and can be removed before they are added`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        val first = picked(optimized = 10)
+        val second = picked(optimized = 20)
+        val third = picked(optimized = 30)
+        vm.onEvent(ChatEvent.ReadAttachments(listOf<PickedFile?>(PickedFile.Image(first), PickedFile.Image(second)).toPickResult()))
+        // Images read while the screen is open join it.
+        vm.onEvent(ChatEvent.ReadAttachments(listOf<PickedFile?>(PickedFile.Image(third)).toPickResult()))
+        val optimized = first.attachment(ImageQuality.Optimized).uri
+
+        vm.onEvent(ChatEvent.CaptionAttachment(optimized, "the error dialog "))
+        vm.onEvent(ChatEvent.AttachmentQuality(optimized, ImageQuality.Original))
+        vm.onEvent(ChatEvent.MoveAttachment(third.attachment(ImageQuality.Optimized).uri, -1))
+        vm.onEvent(ChatEvent.RemoveAttachment(second.attachment(ImageQuality.Optimized).uri))
+
+        val original = first.attachment(ImageQuality.Original, "the error dialog ")
+        val last = third.attachment(ImageQuality.Optimized)
+        assertEquals(listOf(original, last), vm.state.value.pickedImages)
+        assertEquals(ImageQuality.Original, vm.state.value.composerImages.getValue(original.uri).quality)
+        assertEquals(setOf(original.uri, last.uri), vm.state.value.composerImages.keys)
+        assertTrue(vm.state.value.uploads.isEmpty())
+
+        vm.onEvent(ChatEvent.AddPickedImages)
+        assertEquals(listOf(original, last), vm.state.value.uploads)
+    }
+
+    @Test
+    fun `an image of the composer opens again to change its quality and caption or remove it`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        val first = picked(optimized = 10)
+        val second = picked(optimized = 20)
+        vm.onEvent(ChatEvent.ReadAttachments(listOf<PickedFile?>(PickedFile.Image(first), PickedFile.Image(second)).toPickResult()))
+        vm.onEvent(ChatEvent.AddPickedImages)
+        val optimized = first.attachment(ImageQuality.Optimized).uri
+
+        vm.onEvent(ChatEvent.PreviewAttachment(optimized))
+        assertEquals(optimized, vm.state.value.attachmentPreview)
+        vm.onEvent(ChatEvent.CaptionAttachment(optimized, "the error dialog "))
+        vm.onEvent(ChatEvent.AttachmentQuality(optimized, ImageQuality.Compressed))
+
+        // The same image, in place, now sending its compressed bytes with its caption.
+        val compressed = first.attachment(ImageQuality.Compressed, "the error dialog ")
+        assertEquals(listOf(compressed.uri, second.attachment(ImageQuality.Optimized).uri), vm.state.value.uploads.map { it.uri })
+        assertEquals(compressed, vm.state.value.uploads.first())
+        assertEquals(compressed.uri, vm.state.value.attachmentPreview)
+        assertEquals(ImageQuality.Compressed, vm.state.value.composerImages.getValue(compressed.uri).quality)
+        assertFalse(optimized in vm.state.value.composerImages)
+
+        vm.onEvent(ChatEvent.RemoveAttachment(compressed.uri))
+        // The preview moves to the image left, and closes with the last one.
+        val left = second.attachment(ImageQuality.Optimized).uri
+        assertEquals(listOf(left), vm.state.value.uploads.map { it.uri })
+        assertEquals(setOf(left), vm.state.value.composerImages.keys)
+        assertEquals(left, vm.state.value.attachmentPreview)
+        vm.onEvent(ChatEvent.RemoveAttachment(left))
+        assertNull(vm.state.value.attachmentPreview)
+        assertTrue(vm.state.value.composerImages.isEmpty())
+    }
+
+    @Test
+    fun `an unavailable quality cannot be chosen`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        val large = PickedImage(mapOf(ImageQuality.Optimized to variant("p", 20), ImageQuality.Compressed to variant("c", 10)))
+        vm.onEvent(ChatEvent.ReadAttachments(listOf<PickedFile?>(PickedFile.Image(large)).toPickResult()))
+        val uri = vm.state.value.pickedImages.single().uri
+
+        vm.onEvent(ChatEvent.AttachmentQuality(uri, ImageQuality.Original))
+
+        assertEquals(listOf(uri), vm.state.value.pickedImages.map { it.uri })
+        assertEquals(ImageQuality.Optimized, vm.state.value.composerImages.getValue(uri).quality)
+    }
+
+    @Test
+    fun `a failed send keeps the qualities of its images and a sent one lets them go`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        val image = picked()
+        vm.onEvent(ChatEvent.ReadAttachments(listOf<PickedFile?>(PickedFile.Image(image)).toPickResult()))
+        vm.onEvent(ChatEvent.AddPickedImages)
+        chat.promptResult = Result.failure(OpenCodeError.Unreachable("down"))
+
+        vm.onEvent(ChatEvent.Send)
+        advanceUntilIdle()
+
+        val uri = image.attachment(ImageQuality.Optimized).uri
+        assertEquals(listOf(uri), vm.state.value.uploads.map { it.uri })
+        vm.onEvent(ChatEvent.AttachmentQuality(uri, ImageQuality.Compressed))
+        val compressed = image.attachment(ImageQuality.Compressed).uri
+        assertEquals(listOf(compressed), vm.state.value.uploads.map { it.uri })
+
+        chat.promptResult = Result.success(Unit)
+        vm.onEvent(ChatEvent.Send)
+        advanceUntilIdle()
+        assertEquals(compressed, chat.sentAttachments.last().uri)
+        assertTrue(vm.state.value.composerImages.isEmpty())
+    }
+
+    @Test
+    fun `captions travel with the prompt and a failed send keeps them without repeating them`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        val photo = PromptAttachment("data:image/png;base64,AAAA", "shot.png", "image/png")
+        val chart = PromptAttachment("data:image/png;base64,BBBB", "chart.png", "image/png")
+        vm.onEvent(ChatEvent.AddAttachments(listOf(photo, chart)))
+        vm.onEvent(ChatEvent.CaptionAttachment(chart.uri, " Look at the spike "))
+        vm.onEvent(ChatEvent.MoveAttachment(chart.uri, -1))
+        vm.onEvent(ChatEvent.DraftChanged("Why?"))
+        chat.promptResult = Result.failure(OpenCodeError.Unreachable("down"))
+
+        vm.onEvent(ChatEvent.Send)
+        advanceUntilIdle()
+
+        val sent = "Why?\n\n[Image 1: chart.png] Look at the spike"
+        assertEquals(listOf(sent to PromptDelivery.Steer), chat.prompts)
+        assertEquals(listOf("Look at the spike", null), chat.sentAttachments.map { it.caption })
+        // Back in the composer as typed, with the captions still on the images.
+        assertEquals("Why?", vm.state.value.draft)
+        assertEquals(listOf(chart.uri, photo.uri), vm.state.value.uploads.map { it.uri })
+        assertEquals("Look at the spike", vm.state.value.uploads.first().caption)
+
+        chat.promptResult = Result.success(Unit)
+        vm.onEvent(ChatEvent.Send)
+        advanceUntilIdle()
+        assertEquals(listOf(sent, sent), chat.prompts.map { it.first })
+    }
+
+    @Test
+    fun `the attachment menu offers this chat's earlier images and attaches them again`() = runTest(main.testDispatcher) {
+        val image = ImageAttachment("old.png", "image/png", "data:image/png;base64,OLD")
+        chat.transcript = listOf(Message.User("u1", 0, "hello", attachments = 1, images = listOf(image)))
+        val vm = vm()
+        advanceUntilIdle()
+
+        vm.onEvent(ChatEvent.AttachMenuOpen(true))
+        val recent = vm.state.value.attachMenu!!.recents.single()
+        assertEquals("old.png", recent.name)
+        vm.onEvent(ChatEvent.AttachRecent(recent.messageId, recent.index))
+        advanceUntilIdle()
+
+        assertNull(vm.state.value.attachMenu)
+        // Shown full screen first, like any picked image.
+        val again = PromptAttachment(image.dataUri!!, "old.png", "image/png")
+        assertEquals(listOf(again), vm.state.value.pickedImages)
+        vm.onEvent(ChatEvent.AddPickedImages)
+        assertEquals(listOf(again), vm.state.value.uploads)
+        // Already attached: not offered again.
+        vm.onEvent(ChatEvent.AttachMenuOpen(true))
+        assertTrue(vm.state.value.attachMenu!!.recents.isEmpty())
+    }
+
+    @Test
+    fun `a refused camera says how to allow it`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+
+        vm.onEvent(ChatEvent.ReadAttachments(AttachmentReadResult.CameraDenied))
+
+        assertEquals(ChatEffect.ShowMessage(UiText.Resource(Res.string.attach_camera_denied)), vm.effect.first())
     }
 
     @Test
