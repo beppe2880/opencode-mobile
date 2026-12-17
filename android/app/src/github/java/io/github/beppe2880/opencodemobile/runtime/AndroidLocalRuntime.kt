@@ -15,7 +15,10 @@ import android.os.RemoteException
 import io.github.beppe2880.opencodemobile.core.domain.LocalRuntime
 import io.github.beppe2880.opencodemobile.core.domain.LocalRuntimeState
 import io.github.beppe2880.opencodemobile.core.domain.settle
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.resume
@@ -38,6 +41,43 @@ class AndroidLocalRuntime(
     private val main = Handler(Looper.getMainLooper())
 
     override suspend fun status(): LocalRuntimeState = request(RuntimeProtocol.STATUS)
+
+    /**
+     * The short control exchanges end before the client starts using HTTP. Keep a second,
+     * credential-free binding while the UI depends on the local server, so Android raises the
+     * companion with this app: some vendors otherwise throttle it while it serves requests.
+     * No START command: binding alone must never launch the engine.
+     */
+    suspend fun holdWhileVisible() = withContext(Dispatchers.Main.immediate) {
+        if (trustedUid() == null) return@withContext
+        val disconnected = CompletableDeferred<Unit>()
+        val connection = object : ServiceConnection {
+            override fun onServiceConnected(name: ComponentName, service: IBinder) = Unit
+
+            // Android reconnects this binding automatically if the process returns.
+            override fun onServiceDisconnected(name: ComponentName) = Unit
+
+            override fun onBindingDied(name: ComponentName) {
+                disconnected.complete(Unit)
+            }
+
+            override fun onNullBinding(name: ComponentName) {
+                disconnected.complete(Unit)
+            }
+        }
+        try {
+            val bound = context.bindService(
+                Intent().setComponent(component),
+                connection,
+                Context.BIND_AUTO_CREATE or Context.BIND_IMPORTANT,
+            )
+            if (bound) disconnected.await()
+        } catch (_: SecurityException) {
+            // The companion may have been replaced between verification and binding.
+        } finally {
+            runCatching { context.unbindService(connection) }
+        }
+    }
 
     override suspend fun start(): LocalRuntimeState =
         request(RuntimeProtocol.START).settle(LocalRuntimeState.Starting, START_POLL_MILLIS, START_POLLS, ::status)

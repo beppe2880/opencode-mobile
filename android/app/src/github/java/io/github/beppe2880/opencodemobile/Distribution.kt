@@ -34,7 +34,8 @@ internal const val DISTRIBUTION_HAS_THIS_DEVICE = true
 
 internal val distributionModule = module {
     single<UpdateInstaller> { AndroidUpdateInstaller(androidContext()) }
-    single<LocalRuntime> { AndroidLocalRuntime(androidContext(), BuildConfig.RUNTIME_APPLICATION_ID) }
+    single { AndroidLocalRuntime(androidContext(), BuildConfig.RUNTIME_APPLICATION_ID) }
+    single<LocalRuntime> { get<AndroidLocalRuntime>() }
 }
 
 /**
@@ -49,6 +50,14 @@ internal fun Context.startDistribution(koin: Koin, scope: CoroutineScope) {
     val thisDevice = koin.get<ThisDeviceServer>()
     val visible = ProcessLifecycleOwner.get().lifecycle.currentStateFlow.map { it.isAtLeast(Lifecycle.State.STARTED) }
     val waiting = servers.activeServer.map { it != null && it.isThisDevice && it.secret.isEmpty() }
+    val runtime = koin.get<AndroidLocalRuntime>()
+    scope.launch {
+        combine(visible, servers.activeServer) { shown, server ->
+            shown && server != null && server.isThisDevice && server.secret.isNotEmpty()
+        }.distinctUntilChanged().collectLatest { usingLocalServer ->
+            if (usingLocalServer) runtime.holdWhileVisible()
+        }
+    }
     scope.launch {
         combine(visible, waiting, ::Pair).distinctUntilChanged().collectLatest { (shown, needsPassword) ->
             // Back on screen the companion is asked again, whatever is known; leaving always drops it.
