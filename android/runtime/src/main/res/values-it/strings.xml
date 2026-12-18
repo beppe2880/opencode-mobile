@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="control_permission_label">controllare il runtime OpenCode locale</string>
+    <string name="control_permission_description">Avvia, arresta e connettiti al servizio OpenCode in esecuzione su questo dispositivo.</string>
+    <string name="runtime_intro">Esegue il servizio OpenCode su questo dispositivo, nello spazio di archiviazione di questa app. È in ascolto solo su questo dispositivo ed è raggiungibile da OpenCode Mobile.</string>
+    <string name="runtime_start">Avvia</string>
+    <string name="runtime_stop">Arresta</string>
+    <string name="runtime_state_unavailable">Non disponibile: questa build non contiene il servizio.</string>
+    <string name="runtime_state_stopped">Arrestato</string>
+    <string name="runtime_state_starting">Avvio in corso…</string>
+    <string name="runtime_state_running">In esecuzione su 127.0.0.1:%1$d</string>
+    <string name="runtime_state_stopping">Arresto in corso…</string>
+    <string name="runtime_state_error">Il servizio si è arrestato o non è riuscito ad avviarsi.</string>
+    <string name="runtime_channel_name">Servizio locale</string>
+    <string name="runtime_notification_title">Servizio OpenCode</string>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="control_permission_label">로컬 OpenCode 런타임 제어</string>
+    <string name="control_permission_description">이 기기에서 실행 중인 OpenCode 서비스를 시작, 중지하고 연결합니다.</string>
+    <string name="runtime_intro">이 앱의 자체 저장소를 사용하여 이 기기에서 OpenCode 서비스를 실행합니다. 이 기기에서만 수신 대기하며 OpenCode Mobile에서 접근할 수 있습니다.</string>
+    <string name="runtime_start">시작</string>
+    <string name="runtime_stop">중지</string>
+    <string name="runtime_state_unavailable">사용할 수 없음: 이 빌드에는 서비스가 포함되어 있지 않습니다.</string>
+    <string name="runtime_state_stopped">중지됨</string>
+    <string name="runtime_state_starting">시작 중…</string>
+    <string name="runtime_state_running">127.0.0.1:%1$d에서 실행 중</string>
+    <string name="runtime_state_stopping">중지 중…</string>
+    <string name="runtime_state_error">서비스가 중지되었거나 시작하지 못했습니다.</string>
+    <string name="runtime_channel_name">로컬 서비스</string>
+    <string name="runtime_notification_title">OpenCode 서비스</string>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="control_permission_label">التحكم في بيئة تشغيل OpenCode المحلية</string>
+    <string name="control_permission_description">بدء خدمة OpenCode التي تعمل على هذا الجهاز وإيقافها والاتصال بها.</string>
+    <string name="runtime_intro">يشغّل خدمة OpenCode على هذا الجهاز، داخل مساحة التخزين الخاصة بهذا التطبيق. تستمع الخدمة على هذا الجهاز فقط ويمكن الوصول إليها من OpenCode Mobile.</string>
+    <string name="runtime_start">بدء</string>
+    <string name="runtime_stop">إيقاف</string>
+    <string name="runtime_state_unavailable">غير متاح: هذا الإصدار لا يحتوي على الخدمة.</string>
+    <string name="runtime_state_stopped">متوقفة</string>
+    <string name="runtime_state_starting">جارٍ البدء…</string>
+    <string name="runtime_state_running">تعمل على 127.0.0.1:%1$d</string>
+    <string name="runtime_state_stopping">جارٍ الإيقاف…</string>
+    <string name="runtime_state_error">توقفت الخدمة أو فشل بدء تشغيلها.</string>
+    <string name="runtime_channel_name">الخدمة المحلية</string>
+    <string name="runtime_notification_title">خدمة OpenCode</string>
+</resources>

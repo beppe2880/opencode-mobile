@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="runtime_state" type="id" />
+    <item name="runtime_start" type="id" />
+    <item name="runtime_stop" type="id" />
+</resources>
