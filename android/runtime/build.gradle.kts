@@ -30,6 +30,14 @@ val debianPayload: File? = (project.findProperty("debianPayload") as String?)?.t
     }
 }
 
+/**
+ * `-PruntimeAbi=<abi>` keeps only that ABI's native libraries from both payloads, for one APK per
+ * ABI as release CI builds them. Without it the APK carries every ABI the payloads hold.
+ */
+val runtimeAbi: String? = (project.findProperty("runtimeAbi") as String?)?.takeIf { it.isNotBlank() }?.also { abi ->
+    require(abi in listOf("arm64-v8a", "x86_64")) { "runtimeAbi must be arm64-v8a or x86_64, not $abi" }
+}
+
 val appVersionName = (project.findProperty("versionName") as String?)
     ?: rootProject.file("../version.txt").takeIf { it.exists() }?.readText()?.trim()
     ?: "dev"
@@ -65,6 +73,7 @@ android {
         targetSdk = 36
         versionCode = appVersionCode
         versionName = appVersionName
+        runtimeAbi?.let { abi -> ndk { abiFilters += abi } }
     }
 
     signingConfigs {

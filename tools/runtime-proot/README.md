@@ -238,6 +238,16 @@ nix shell nixpkgs#jq nixpkgs#patchelf nixpkgs#dpkg -c ./stage.sh x86_64 arm64-v8
 The Termux arm64 binaries already use 16 KB aligned segments; `stage.sh` keeps that when
 patching.
 
+## CI
+
+`.github/workflows/runtime.yml` runs `fetch.sh`, `build-rootfs.sh` and `stage.sh` for each ABI
+with the Nix commands above, pinned to the nixpkgs revision in the workflow (job `debian`).
+`arm64-v8a` builds natively on an `ubuntu-24.04-arm` runner, so no QEMU is involved. The cache
+directory is kept by `actions/cache`, keyed on the ABI and `sources.json`. Each ABI's payload
+goes into its own add-on APK (`-PdebianAbi`) and into the runtime APK of that ABI
+(`-PruntimeAbi`); a release attaches `OpenCode-Runtime-Debian-<tag>-<abi>.apk`, checksums in
+`SHA256SUMS-runtime`. A rotated Termux pin fails the `fetch.sh` step (see above).
+
 ## Licensing
 
 PRoot is GPL-2.0-or-later, talloc LGPL-3.0-or-later, libandroid-shmem BSD-3-Clause, OpenCode

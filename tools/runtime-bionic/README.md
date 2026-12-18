@@ -161,6 +161,17 @@ cd tools/runtime-bionic
 To reuse existing directories, export the variables first, for example
 `RUNTIME_BIONIC_CACHE=/path/to/cache RUNTIME_BIONIC_BUILD=/path/to/build RUNTIME_BIONIC_OUT=/path/to/new-payload ./stage.sh`.
 
+## CI
+
+`.github/workflows/runtime.yml` runs these four scripts on `ubuntu-24.04` (job `bun`), with Nix
+pinned to the nixpkgs revision in the workflow (for `gnupg` and `rustup`), NDK 27.1.12297006 from
+`sdkmanager` and the cache directory kept by `actions/cache`, keyed on `sources.lock`. It deletes
+`node_modules` after `build-bundle.sh` and the Rust toolchain after `build-natives.sh` to stay
+within the runner's disk. The payload then goes into one runtime APK per ABI
+(`-PruntimeAbi=<abi>`). Each release attaches `OpenCode-Runtime-<tag>-<abi>.apk`; a manual run of
+the workflow (`gh workflow run runtime.yml --ref <branch>`) only produces the `runtime-release`
+artifact.
+
 Smoke test under a real app UID on an emulator or a device (installs a throwaway debuggable app,
 `io.github.beppe2880.opencodemobile.runtimesmoke`, signed with a key generated in the build directory):
 
