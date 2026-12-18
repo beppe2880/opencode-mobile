@@ -13,4 +13,23 @@
     <string name="runtime_state_error">O serviço parou ou não conseguiu iniciar.</string>
     <string name="runtime_channel_name">Serviço local</string>
     <string name="runtime_notification_title">Serviço OpenCode</string>
+    <string name="runtime_engine_title">Motor</string>
+    <string name="runtime_engine_native">Nativo (Bun)</string>
+    <string name="runtime_engine_debian">Debian (PRoot)</string>
+    <string name="runtime_engine_switch_note">Trocar de motor com o serviço em execução o reinicia. Os dois motores compartilham o espaço de trabalho e as sessões.</string>
+    <string name="runtime_debian_not_bundled">Esta build não inclui o motor Debian.</string>
+    <string name="runtime_debian_not_installed">O Debian precisa do complemento OpenCode Runtime Debian. Instale-o e volte aqui.</string>
+    <string name="runtime_debian_untrusted">O complemento Debian instalado não está assinado com a chave deste app, por isso não é usado.</string>
+    <string name="runtime_debian_other_abi">O complemento Debian instalado foi compilado para outro processador.</string>
+    <string name="runtime_debian_dns_note">O Debian resolve nomes com os servidores DNS públicos 1.1.1.1 e 8.8.8.8, não com as configurações de rede do Android nem com o DNS privado.</string>
+    <string name="runtime_debian_usage">Arquivos do Debian neste dispositivo: %1$s</string>
+    <string name="runtime_debian_usage_none">Nenhum arquivo do Debian neste dispositivo.</string>
+    <string name="runtime_debian_remove">Remover arquivos do Debian</string>
+    <string name="runtime_debian_remove_confirm">Remover os arquivos extraídos do Debian? O espaço de trabalho e as sessões permanecem. O próximo início do Debian os preparará novamente a partir do complemento.</string>
+    <string name="runtime_debian_copying">Preparando o Debian: copiando arquivos (%1$d%%)…</string>
+    <string name="runtime_debian_copying_unknown">Preparando o Debian: copiando arquivos…</string>
+    <string name="runtime_debian_extracting">Preparando o Debian: descompactando arquivos. O primeiro início pode levar alguns minutos…</string>
+    <string name="runtime_debian_unavailable">O complemento Debian não está disponível. Instale-o ou mude para o motor nativo.</string>
+    <string name="runtime_debian_no_space">Espaço livre insuficiente para preparar o Debian.</string>
+    <string name="runtime_debian_damaged">Os arquivos do complemento Debian estão danificados. Reinstale o complemento.</string>
 </resources>

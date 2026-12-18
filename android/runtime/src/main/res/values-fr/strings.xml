@@ -13,4 +13,23 @@
     <string name="runtime_state_error">Le service s\'est arrêté ou n\'a pas pu démarrer.</string>
     <string name="runtime_channel_name">Service local</string>
     <string name="runtime_notification_title">Service OpenCode</string>
+    <string name="runtime_engine_title">Moteur</string>
+    <string name="runtime_engine_native">Natif (Bun)</string>
+    <string name="runtime_engine_debian">Debian (PRoot)</string>
+    <string name="runtime_engine_switch_note">Changer de moteur pendant que le service est en cours d\'exécution le redémarre. Les deux moteurs partagent l\'espace de travail et les sessions.</string>
+    <string name="runtime_debian_not_bundled">Cette version ne contient pas le moteur Debian.</string>
+    <string name="runtime_debian_not_installed">Debian nécessite le module complémentaire OpenCode Runtime Debian. Installez-le, puis revenez ici.</string>
+    <string name="runtime_debian_untrusted">Le module complémentaire Debian installé n\'est pas signé avec la clé de cette application, il n\'est donc pas utilisé.</string>
+    <string name="runtime_debian_other_abi">Le module complémentaire Debian installé est compilé pour un autre processeur.</string>
+    <string name="runtime_debian_dns_note">Debian résout les noms avec les serveurs DNS publics 1.1.1.1 et 8.8.8.8, et non avec les paramètres réseau d\'Android ni avec le DNS privé.</string>
+    <string name="runtime_debian_usage">Fichiers Debian sur cet appareil : %1$s</string>
+    <string name="runtime_debian_usage_none">Aucun fichier Debian sur cet appareil.</string>
+    <string name="runtime_debian_remove">Supprimer les fichiers Debian</string>
+    <string name="runtime_debian_remove_confirm">Supprimer les fichiers Debian extraits ? L\'espace de travail et les sessions sont conservés. Au prochain démarrage de Debian, ils seront à nouveau préparés à partir du module complémentaire.</string>
+    <string name="runtime_debian_copying">Préparation de Debian : copie des fichiers (%1$d%%)…</string>
+    <string name="runtime_debian_copying_unknown">Préparation de Debian : copie des fichiers…</string>
+    <string name="runtime_debian_extracting">Préparation de Debian : décompression des fichiers. Le premier démarrage peut prendre quelques minutes…</string>
+    <string name="runtime_debian_unavailable">Le module complémentaire Debian n\'est pas disponible. Installez-le ou passez au moteur natif.</string>
+    <string name="runtime_debian_no_space">Espace de stockage insuffisant pour préparer Debian.</string>
+    <string name="runtime_debian_damaged">Les fichiers du module complémentaire Debian sont endommagés. Réinstallez le module complémentaire.</string>
 </resources>

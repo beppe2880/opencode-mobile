@@ -3,4 +3,11 @@
     <item name="runtime_state" type="id" />
     <item name="runtime_start" type="id" />
     <item name="runtime_stop" type="id" />
+    <item name="runtime_detail" type="id" />
+    <item name="runtime_engine" type="id" />
+    <item name="runtime_engine_native" type="id" />
+    <item name="runtime_engine_debian" type="id" />
+    <item name="runtime_debian_note" type="id" />
+    <item name="runtime_debian_usage" type="id" />
+    <item name="runtime_debian_remove" type="id" />
 </resources>

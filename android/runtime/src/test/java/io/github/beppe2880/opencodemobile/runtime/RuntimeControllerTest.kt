@@ -7,6 +7,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.After
@@ -22,6 +23,7 @@ import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 /** Runs real `sh` scripts standing in for start.sh. */
@@ -91,6 +93,68 @@ class RuntimeControllerTest {
         controller.stop()
         controller.await { it == RuntimeStatus.Stopped }
         assertTrue(workspace.resolve("stopped").exists())
+    }
+
+    @Test
+    fun `restart replaces a running service without passing through stopped`() {
+        val workspace = temp.newFolder("restart")
+        val launches = AtomicInteger()
+        val (controller, _) = controller("unused", prepare = { password ->
+            val n = launches.incrementAndGet()
+            val script = temp.root.resolve("start-$n.sh").apply {
+                writeText(
+                    """
+                    echo '{"url":"http://127.0.0.1:${4320 + n}"}'
+                    cat > /dev/null
+                    echo done > stopped-$n
+                    """.trimIndent(),
+                )
+            }
+            spec(script, workspace, password)
+        })
+        val seen = CopyOnWriteArrayList<RuntimeStatus>()
+        val watcher = scope.launch { controller.status.collect { seen += it } }
+
+        assertFalse(controller.restart())
+        assertTrue(controller.start())
+        controller.await { it == RuntimeStatus.Running(4321, "pw") }
+        assertTrue(controller.restart())
+        controller.await { it == RuntimeStatus.Running(4322, "pw") }
+
+        assertTrue(workspace.resolve("stopped-1").exists())
+        watcher.cancel()
+        val afterStart = seen.dropWhile { it == RuntimeStatus.Stopped }
+        assertTrue(afterStart.none { it == RuntimeStatus.Stopped || it == RuntimeStatus.Stopping || it == RuntimeStatus.Error })
+        controller.stop()
+        controller.await { it == RuntimeStatus.Stopped }
+    }
+
+    @Test
+    fun `a launch can extend the listening timeout`() {
+        val workspace = temp.newFolder("slow")
+        val script = temp.newFile("slow.sh").apply {
+            writeText(
+                """
+                sleep 1
+                echo '{"url":"http://127.0.0.1:4321"}'
+                cat > /dev/null
+                """.trimIndent(),
+            )
+        }
+        val controller = RuntimeController(
+            scope = scope,
+            isBundled = { true },
+            prepare = { password -> LaunchSpec(listOf("/bin/sh", script.path), mapOf("OPENCODE_PASSWORD" to password), workspace, listenTimeout = 10.seconds) },
+            probe = { _, _ -> Readiness.Ready },
+            newPassword = { "pw" },
+            listenTimeout = 200.milliseconds,
+        )
+
+        controller.start()
+
+        controller.await { it is RuntimeStatus.Running }
+        controller.stop()
+        controller.await { it == RuntimeStatus.Stopped }
     }
 
     @Test

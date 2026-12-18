@@ -13,4 +13,23 @@
     <string name="runtime_state_error">توقفت الخدمة أو فشل بدء تشغيلها.</string>
     <string name="runtime_channel_name">الخدمة المحلية</string>
     <string name="runtime_notification_title">خدمة OpenCode</string>
+    <string name="runtime_engine_title">المحرك</string>
+    <string name="runtime_engine_native">أصلي (Bun)</string>
+    <string name="runtime_engine_debian">Debian (PRoot)</string>
+    <string name="runtime_engine_switch_note">تبديل المحرك أثناء تشغيل الخدمة يعيد تشغيلها. يشترك المحركان في مساحة العمل والجلسات.</string>
+    <string name="runtime_debian_not_bundled">لا يتضمن هذا الإصدار محرك Debian.</string>
+    <string name="runtime_debian_not_installed">يتطلب Debian الإضافة OpenCode Runtime Debian. ثبّتها ثم عُد إلى هنا.</string>
+    <string name="runtime_debian_untrusted">إضافة Debian المثبتة غير موقّعة بمفتاح هذا التطبيق، لذلك لن تُستخدم.</string>
+    <string name="runtime_debian_other_abi">إضافة Debian المثبتة مبنية لمعالج آخر.</string>
+    <string name="runtime_debian_dns_note">يحل Debian الأسماء باستخدام خوادم DNS العامة 1.1.1.1 و 8.8.8.8، وليس بإعدادات شبكة Android أو DNS الخاص.</string>
+    <string name="runtime_debian_usage">ملفات Debian على هذا الجهاز: %1$s</string>
+    <string name="runtime_debian_usage_none">لا توجد ملفات Debian على هذا الجهاز.</string>
+    <string name="runtime_debian_remove">إزالة ملفات Debian</string>
+    <string name="runtime_debian_remove_confirm">إزالة ملفات Debian المستخرجة؟ ستبقى مساحة العمل والجلسات. ستُعاد تهيئتها من الإضافة عند بدء Debian التالي.</string>
+    <string name="runtime_debian_copying">جارٍ تجهيز Debian: نسخ الملفات (%1$d%%)…</string>
+    <string name="runtime_debian_copying_unknown">جارٍ تجهيز Debian: نسخ الملفات…</string>
+    <string name="runtime_debian_extracting">جارٍ تجهيز Debian: فك ضغط الملفات. قد تستغرق أول مرة بضع دقائق…</string>
+    <string name="runtime_debian_unavailable">إضافة Debian غير متاحة. ثبّتها أو انتقل إلى المحرك الأصلي.</string>
+    <string name="runtime_debian_no_space">مساحة التخزين الحرة غير كافية لتجهيز Debian.</string>
+    <string name="runtime_debian_damaged">ملفات إضافة Debian تالفة. أعد تثبيت الإضافة.</string>
 </resources>

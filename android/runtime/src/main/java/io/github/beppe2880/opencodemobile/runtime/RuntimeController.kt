@@ -59,6 +59,26 @@ class RuntimeController(
         true
     }
 
+    /**
+     * Replaces a starting or running service with a new launch (for another engine), without
+     * passing through stopped: the foreground service stays up. Otherwise false, nothing changes.
+     */
+    fun restart(): Boolean = synchronized(lock) {
+        if (_status.value != RuntimeStatus.Starting && _status.value !is RuntimeStatus.Running) return false
+        _status.value = RuntimeStatus.Starting
+        val launch = ++generation
+        val previous = job
+        val running = process
+        process = null
+        previous?.cancel()
+        job = scope.launch {
+            running?.let(::terminate)
+            previous?.join()
+            launch(launch)
+        }
+        true
+    }
+
     fun stop() {
         val running = synchronized(lock) {
             if (_status.value != RuntimeStatus.Starting && _status.value !is RuntimeStatus.Running) return
@@ -75,8 +95,10 @@ class RuntimeController(
 
     private suspend fun launch(launch: Long) {
         val password = newPassword()
+        var timeout = listenTimeout
         val started = runCatching {
             val spec = prepare(password)
+            spec.listenTimeout?.let { timeout = it }
             ProcessBuilder(spec.command).directory(spec.workingDirectory).apply { environment().putAll(spec.environment) }.start()
         }.getOrElse {
             synchronized(lock) { if (generation == launch) _status.value = RuntimeStatus.Error }
@@ -103,7 +125,7 @@ class RuntimeController(
             fail(started)
         }
 
-        val listening = withTimeoutOrNull(listenTimeout) { port.await() } ?: return fail(started)
+        val listening = withTimeoutOrNull(timeout) { port.await() } ?: return fail(started)
         val readiness = withTimeoutOrNull(readyTimeout) {
             var result = probe.check(listening, password)
             while (result == Readiness.NotYet) {

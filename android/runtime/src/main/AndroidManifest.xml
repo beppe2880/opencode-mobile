@@ -14,9 +14,10 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
 
-    <!-- Caller checks resolve the client's package and signature. -->
+    <!-- Caller checks resolve the client's package and signature; the Debian add-on is read the same way. -->
     <queries>
         <package android:name="${clientPackage}" />
+        <package android:name="${debianPackage}" />
     </queries>
 
     <application

@@ -1,4 +1,5 @@
 import java.util.Properties
+import javax.inject.Inject
 
 plugins {
     alias(libs.plugins.android.application)
@@ -14,6 +15,18 @@ val runtimePayload: File? = (project.findProperty("runtimePayload") as String?)?
     file(path).also { dir ->
         require(dir.resolve("assets/runtime/start.sh").isFile) { "runtimePayload $dir has no assets/runtime/start.sh" }
         require(dir.resolve("jniLibs").isDirectory) { "runtimePayload $dir has no jniLibs/<abi>/ directory" }
+    }
+}
+
+/**
+ * `-PdebianPayload=<dir>` (a `tools/runtime-proot` payload) adds the second engine: its PRoot
+ * libraries go to jniLibs, where they can run under W^X, and its `start.sh`, manifest and licenses
+ * to `assets/runtime-debian/`. The Debian root file system ships in the `:runtime-debian` add-on.
+ */
+val debianPayload: File? = (project.findProperty("debianPayload") as String?)?.takeIf { it.isNotBlank() }?.let { path ->
+    file(path).also { dir ->
+        require(dir.resolve("assets/runtime/start.sh").isFile) { "debianPayload $dir has no assets/runtime/start.sh" }
+        require(dir.resolve("jniLibs").isDirectory) { "debianPayload $dir has no jniLibs/<abi>/ directory" }
     }
 }
 
@@ -77,6 +90,8 @@ android {
             applicationIdSuffix = ".debug"
             buildConfigField("String", "CLIENT_PACKAGE", "\"io.github.beppe2880.opencodemobile.debug\"")
             manifestPlaceholders["clientPackage"] = "io.github.beppe2880.opencodemobile.debug"
+            buildConfigField("String", "DEBIAN_PACKAGE", "\"io.github.beppe2880.opencodemobile.runtime.debian.debug\"")
+            manifestPlaceholders["debianPackage"] = "io.github.beppe2880.opencodemobile.runtime.debian.debug"
             resValue("string", "app_name", "OpenCode Runtime Dev")
         }
         release {
@@ -85,6 +100,8 @@ android {
             isMinifyEnabled = false
             buildConfigField("String", "CLIENT_PACKAGE", "\"io.github.beppe2880.opencodemobile\"")
             manifestPlaceholders["clientPackage"] = "io.github.beppe2880.opencodemobile"
+            buildConfigField("String", "DEBIAN_PACKAGE", "\"io.github.beppe2880.opencodemobile.runtime.debian\"")
+            manifestPlaceholders["debianPackage"] = "io.github.beppe2880.opencodemobile.runtime.debian"
             resValue("string", "app_name", "OpenCode Runtime")
         }
     }
@@ -94,6 +111,7 @@ android {
             jniLibs.directories.add(payload.resolve("jniLibs").path)
             assets.directories.add(payload.resolve("assets").path)
         }
+        debianPayload?.let { payload -> jniLibs.directories.add(payload.resolve("jniLibs").path) }
     }
 
     // The default pattern drops dotfiles and `_*` directories, which service payloads contain.
@@ -116,6 +134,34 @@ android {
     buildFeatures {
         buildConfig = true
         resValues = true
+    }
+}
+
+/** Copies the Debian engine's start script, manifest and licenses to `runtime-debian/`. */
+abstract class StageDebianEngine @Inject constructor(private val files: FileSystemOperations) : DefaultTask() {
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val sources: ConfigurableFileCollection
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun stage() {
+        files.sync {
+            from(sources) { into("runtime-debian") }
+            into(outputDir)
+        }
+    }
+}
+
+debianPayload?.let { payload ->
+    val stage = tasks.register<StageDebianEngine>("stageDebianEngine") {
+        sources.from(fileTree(payload.resolve("assets/runtime")) { include("start.sh", "manifest.json", "licenses/**") })
+        outputDir.set(layout.buildDirectory.dir("generated/debianEngine"))
+    }
+    androidComponents.onVariants { variant ->
+        variant.sources.assets?.addGeneratedSourceDirectory(stage, StageDebianEngine::outputDir)
     }
 }
 

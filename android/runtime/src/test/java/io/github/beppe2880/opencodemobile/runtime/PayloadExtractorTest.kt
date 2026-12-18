@@ -46,6 +46,17 @@ class PayloadExtractorTest {
     }
 
     @Test
+    fun `each engine extracts only its own prefix`() {
+        val file = apk("assets/runtime/start.sh" to "exec bun", "assets/runtime-debian/start.sh" to "exec proot")
+        val native = PayloadExtractor(file, temp.newFolder("native"))
+        val debian = PayloadExtractor(file, temp.newFolder("debian"), PayloadExtractor.DEBIAN_PREFIX)
+
+        assertEquals("exec bun", native.extract().resolve("start.sh").readText())
+        assertEquals("exec proot", debian.extract().resolve("start.sh").readText())
+        assertFalse(PayloadExtractor(apk("assets/runtime/start.sh" to "x"), temp.newFolder("none"), PayloadExtractor.DEBIAN_PREFIX).isBundled())
+    }
+
+    @Test
     fun `a reinstalled apk with another payload is extracted again`() {
         val root = temp.newFolder("runtime")
         apk("assets/runtime/start.sh" to "exec old")
