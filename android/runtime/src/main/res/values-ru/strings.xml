@@ -13,4 +13,23 @@
     <string name="runtime_state_error">Служба остановилась или не смогла запуститься.</string>
     <string name="runtime_channel_name">Локальная служба</string>
     <string name="runtime_notification_title">Служба OpenCode</string>
+    <string name="runtime_engine_title">Движок</string>
+    <string name="runtime_engine_native">Нативный (Bun)</string>
+    <string name="runtime_engine_debian">Debian (PRoot)</string>
+    <string name="runtime_engine_switch_note">Переключение движка во время работы службы перезапускает её. Оба движка используют общие рабочее пространство и сеансы.</string>
+    <string name="runtime_debian_not_bundled">Эта сборка не содержит движок Debian.</string>
+    <string name="runtime_debian_not_installed">Для Debian нужен дополнительный компонент OpenCode Runtime Debian. Установите его и вернитесь сюда.</string>
+    <string name="runtime_debian_untrusted">Установленный дополнительный компонент Debian не подписан ключом этого приложения, поэтому он не используется.</string>
+    <string name="runtime_debian_other_abi">Установленный дополнительный компонент Debian собран для другого процессора.</string>
+    <string name="runtime_debian_dns_note">Debian разрешает имена через общедоступные DNS-серверы 1.1.1.1 и 8.8.8.8, а не через настройки сети Android или Частный DNS.</string>
+    <string name="runtime_debian_usage">Файлы Debian на этом устройстве: %1$s</string>
+    <string name="runtime_debian_usage_none">На этом устройстве нет файлов Debian.</string>
+    <string name="runtime_debian_remove">Удалить файлы Debian</string>
+    <string name="runtime_debian_remove_confirm">Удалить распакованные файлы Debian? Рабочее пространство и сеансы сохранятся. При следующем запуске Debian файлы будут подготовлены заново из дополнительного компонента.</string>
+    <string name="runtime_debian_copying">Подготовка Debian: копирование файлов (%1$d%%)…</string>
+    <string name="runtime_debian_copying_unknown">Подготовка Debian: копирование файлов…</string>
+    <string name="runtime_debian_extracting">Подготовка Debian: распаковка файлов. Первый запуск может занять несколько минут…</string>
+    <string name="runtime_debian_unavailable">Дополнительный компонент Debian недоступен. Установите его или переключитесь на нативный движок.</string>
+    <string name="runtime_debian_no_space">Недостаточно свободного места для подготовки Debian.</string>
+    <string name="runtime_debian_damaged">Файлы дополнительного компонента Debian повреждены. Переустановите компонент.</string>
 </resources>

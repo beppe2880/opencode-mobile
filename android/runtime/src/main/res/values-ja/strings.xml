@@ -13,4 +13,23 @@
     <string name="runtime_state_error">サービスが停止したか、開始に失敗しました。</string>
     <string name="runtime_channel_name">ローカルサービス</string>
     <string name="runtime_notification_title">OpenCode サービス</string>
+    <string name="runtime_engine_title">エンジン</string>
+    <string name="runtime_engine_native">ネイティブ (Bun)</string>
+    <string name="runtime_engine_debian">Debian (PRoot)</string>
+    <string name="runtime_engine_switch_note">サービス実行中にエンジンを切り替えると再起動します。両方のエンジンはワークスペースとセッションを共有します。</string>
+    <string name="runtime_debian_not_bundled">このビルドには Debian エンジンが含まれていません。</string>
+    <string name="runtime_debian_not_installed">Debian には OpenCode Runtime Debian アドオンが必要です。インストールしてからここに戻ってください。</string>
+    <string name="runtime_debian_untrusted">インストールされた Debian アドオンはこのアプリの鍵で署名されていないため、使用されません。</string>
+    <string name="runtime_debian_other_abi">インストールされた Debian アドオンは別のプロセッサ向けにビルドされています。</string>
+    <string name="runtime_debian_dns_note">Debian は、Android のネットワーク設定やプライベート DNS ではなく、公開 DNS サーバー 1.1.1.1 と 8.8.8.8 で名前を解決します。</string>
+    <string name="runtime_debian_usage">このデバイス上の Debian ファイル: %1$s</string>
+    <string name="runtime_debian_usage_none">このデバイスに Debian ファイルはありません。</string>
+    <string name="runtime_debian_remove">Debian ファイルを削除</string>
+    <string name="runtime_debian_remove_confirm">展開済みの Debian ファイルを削除しますか？ワークスペースとセッションは残ります。次回 Debian を起動すると、アドオンから再度準備されます。</string>
+    <string name="runtime_debian_copying">Debian を準備中: ファイルをコピーしています (%1$d%%)…</string>
+    <string name="runtime_debian_copying_unknown">Debian を準備中: ファイルをコピーしています…</string>
+    <string name="runtime_debian_extracting">Debian を準備中: ファイルを展開しています。初回起動には数分かかる場合があります…</string>
+    <string name="runtime_debian_unavailable">Debian アドオンが利用できません。インストールするか、ネイティブエンジンに切り替えてください。</string>
+    <string name="runtime_debian_no_space">Debian を準備するための空き容量が不足しています。</string>
+    <string name="runtime_debian_damaged">Debian アドオンのファイルが破損しています。アドオンを再インストールしてください。</string>
 </resources>
