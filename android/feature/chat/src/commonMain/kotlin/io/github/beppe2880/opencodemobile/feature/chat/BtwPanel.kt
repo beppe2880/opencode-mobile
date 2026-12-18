@@ -154,7 +154,13 @@ private fun BtwContent(state: BtwState, onEvent: (ChatEvent) -> Unit, onCopy: (S
             state.error?.let { Text(it.resolve(), color = c.danger.fg, modifier = Modifier.testTag("chat_btw_error")) }
             state.answer?.let { answer ->
                 SelectionContainer {
-                    OcMarkdown("btw", answer.ifBlank { stringResource(Res.string.chat_btw_empty) }, cache, Modifier.testTag("chat_btw_answer"))
+                    OcMarkdown(
+                        "btw",
+                        answer.ifBlank { stringResource(Res.string.chat_btw_empty) },
+                        cache,
+                        Modifier.testTag("chat_btw_answer"),
+                        onLinkLongPress = onCopy,
+                    )
                 }
             }
         }
