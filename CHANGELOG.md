@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.27.0](https://github.com/beppe2880/opencode-mobile/compare/v0.26.0...v0.27.0) (2026-12-18)
+
+
+### Features
+
+* **chat:** Annotate attached images with numbered instructions ([#448](https://github.com/beppe2880/opencode-mobile/issues/448)) ([cf0e8a8](https://github.com/beppe2880/opencode-mobile/commit/cf0e8a84facd144ce899440faa6833e775e537a4))
+* **chat:** Browse media and links from a session ([#445](https://github.com/beppe2880/opencode-mobile/issues/445)) ([4b9d259](https://github.com/beppe2880/opencode-mobile/commit/4b9d2590b08ac66ec75b56b571bd609e2aa2f849))
+* **chat:** Capture photos and prepare images before sending ([#446](https://github.com/beppe2880/opencode-mobile/issues/446)) ([1e5e551](https://github.com/beppe2880/opencode-mobile/commit/1e5e55163b6d4a2327b725acba6847cbfe0bc9b9))
+* **chat:** Jump between prompts and fast-scroll long conversations ([#449](https://github.com/beppe2880/opencode-mobile/issues/449)) ([0a007a6](https://github.com/beppe2880/opencode-mobile/commit/0a007a63fc5237539b164930bbf2f48705ab2ecf))
+* **chat:** Mention agents, skills and sessions from the composer ([#444](https://github.com/beppe2880/opencode-mobile/issues/444)) ([4b3d126](https://github.com/beppe2880/opencode-mobile/commit/4b3d126bbdba08e5795cdacf58eb89f0347ccbc7))
+* **chat:** Pick agents, favorite models and reasoning levels together ([#443](https://github.com/beppe2880/opencode-mobile/issues/443)) ([9320e91](https://github.com/beppe2880/opencode-mobile/commit/9320e918645343746b186c36a116a81025e1bbae))
+* Choose between native and Debian engines in the local runtime ([#470](https://github.com/beppe2880/opencode-mobile/issues/470)) ([1b5c5da](https://github.com/beppe2880/opencode-mobile/commit/1b5c5dae06e1e5cc8512ca54d72883c7f80fd6a4))
+* **connect:** Control an isolated local server from This device ([#461](https://github.com/beppe2880/opencode-mobile/issues/461)) ([0267fa3](https://github.com/beppe2880/opencode-mobile/commit/0267fa3d4caf68a6a2905df261ca0653ed415415))
+
+
+### Bug fixes
+
+* **chat:** Render Markdown images without empty placeholders ([#453](https://github.com/beppe2880/opencode-mobile/issues/453)) ([76a7ecd](https://github.com/beppe2880/opencode-mobile/commit/76a7ecd791f6402c9927accaa3b912060183e044))
+
 ## [0.26.0](https://github.com/beppe2880/opencode-mobile/compare/v0.25.0...v0.26.0) (2026-12-17)
 
 
