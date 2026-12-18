@@ -7,20 +7,21 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipFile
 
 /**
- * Copies `assets/runtime/` from the APK into [root]`/current` when its content differs from the
+ * Copies [prefix] (`assets/runtime/`, or `assets/runtime-debian/` for the Debian engine's
+ * script) from the APK into [root]`/current` when its content differs from the
  * last copy: the stamp is a digest of the entries' names, sizes and CRCs, so a reinstall with the
  * same version but another payload is extracted again. Entries are validated so none can leave
  * the target directory; the copy is staged and swapped in only when complete.
  */
-class PayloadExtractor(private val apk: File, private val root: File) {
+class PayloadExtractor(private val apk: File, private val root: File, private val prefix: String = PREFIX) {
 
-    fun isBundled(): Boolean = runCatching { ZipFile(apk).use { it.getEntry(PREFIX + START_SCRIPT) != null } }.getOrDefault(false)
+    fun isBundled(): Boolean = runCatching { ZipFile(apk).use { it.getEntry(prefix + START_SCRIPT) != null } }.getOrDefault(false)
 
     @Synchronized
     fun extract(): File = ZipFile(apk).use { zip ->
         val current = root.resolve("current")
         val stampFile = root.resolve("stamp")
-        val entries = zip.entries().asSequence().filter { it.name.startsWith(PREFIX) }.sortedBy { it.name }.toList()
+        val entries = zip.entries().asSequence().filter { it.name.startsWith(prefix) }.sortedBy { it.name }.toList()
         val stamp = fingerprint(entries)
         if (current.resolve(START_SCRIPT).isFile && stampFile.isFile && stampFile.readText() == stamp) return current
 
@@ -30,7 +31,7 @@ class PayloadExtractor(private val apk: File, private val root: File) {
         staging.mkdirs()
         val base = staging.canonicalPath + File.separator
         for (entry in entries) {
-            val relative = entry.name.removePrefix(PREFIX)
+            val relative = entry.name.removePrefix(prefix)
             if (relative.isEmpty()) continue
             val target = staging.resolve(safeRelativePath(relative))
             if (!target.canonicalPath.startsWith(base)) throw SecurityException("Payload entry outside the runtime directory")
@@ -52,6 +53,7 @@ class PayloadExtractor(private val apk: File, private val root: File) {
 
     companion object {
         const val PREFIX = "assets/runtime/"
+        const val DEBIAN_PREFIX = "assets/runtime-debian/"
 
         private fun fingerprint(entries: List<ZipEntry>): String {
             val digest = MessageDigest.getInstance("SHA-256")

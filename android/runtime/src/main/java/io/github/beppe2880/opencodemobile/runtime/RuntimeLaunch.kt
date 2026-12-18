@@ -9,26 +9,42 @@ import java.io.InputStream
 import java.net.URI
 import java.security.SecureRandom
 import java.util.Base64
+import kotlin.time.Duration
 
-/** What starts the service: `sh start.sh` with a fixed environment, in the private workspace. */
-class LaunchSpec(val command: List<String>, val environment: Map<String, String>, val workingDirectory: File)
+/**
+ * What starts the service: `sh start.sh` with a fixed environment, in the private workspace.
+ * [listenTimeout] replaces the controller's default, for a start that first extracts files.
+ */
+class LaunchSpec(
+    val command: List<String>,
+    val environment: Map<String, String>,
+    val workingDirectory: File,
+    val listenTimeout: Duration? = null,
+)
 
 /** The app-private directories the service sees. */
 class RuntimeDirectories(
     /** nativeLibraryDir: the bundled executables and libraries (lib*.so), read-only. */
     val libraries: File,
-    /** The extracted `assets/runtime/`, holding `start.sh`. */
+    /** `RUNTIME_ASSETS`: the extracted `assets/runtime/` with `start.sh`, or the Debian engine's directory. */
     val assets: File,
     val home: File,
     val workspace: File,
     val temp: File,
     val cache: File,
+    /** The engine's start.sh; the Debian engine keeps it apart from its writable [assets]. */
+    val script: File = assets.resolve(START_SCRIPT),
 ) {
     fun create() = listOf(home, workspace, temp, cache).forEach { it.mkdirs() }
 }
 
-/** `/system/bin/sh $RUNTIME_ASSETS/start.sh` without arguments: start.sh runs `serve --stdio --hostname 127.0.0.1 --port 0`. */
-fun launchSpec(directories: RuntimeDirectories, password: String, shell: String = "/system/bin/sh"): LaunchSpec {
+/** `/system/bin/sh <engine>/start.sh` without arguments: start.sh runs `serve --stdio --hostname 127.0.0.1 --port 0`. */
+fun launchSpec(
+    directories: RuntimeDirectories,
+    password: String,
+    shell: String = "/system/bin/sh",
+    listenTimeout: Duration? = null,
+): LaunchSpec {
     val home = directories.home.absolutePath
     val environment = mapOf(
         "RUNTIME_LIB_DIR" to directories.libraries.absolutePath,
@@ -43,7 +59,7 @@ fun launchSpec(directories: RuntimeDirectories, password: String, shell: String 
         "PATH" to listOf(directories.assets.resolve("bin").absolutePath, directories.libraries.absolutePath, "/system/bin").joinToString(":"),
         "OPENCODE_PASSWORD" to password,
     )
-    return LaunchSpec(listOf(shell, directories.assets.resolve(START_SCRIPT).absolutePath), environment, directories.workspace)
+    return LaunchSpec(listOf(shell, directories.script.absolutePath), environment, directories.workspace, listenTimeout)
 }
 
 const val START_SCRIPT = "start.sh"

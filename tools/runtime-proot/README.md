@@ -2,8 +2,9 @@
 
 Builds a pinned Linux userland payload that runs the upstream OpenCode V2 service on Android
 without root: a Debian root file system started under PRoot from the app's
-`nativeLibraryDir`. The payload is meant for a separate experimental companion APK (#458);
-this directory only produces and tests it. No binaries are committed: everything is
+`nativeLibraryDir`. It is the Debian engine of the runtime companion (`android/runtime`), next
+to the native Bun engine (`tools/runtime-bionic`); see [Android packaging](#android-packaging).
+This directory produces and tests the payload. No binaries are committed: everything is
 downloaded by checksum and built outside the repository.
 
 Locations (see `lib.sh`): `RUNTIME_PROOT_ROOT` defaults to
@@ -19,7 +20,7 @@ All pins live in `sources.json`.
 
 | Component | Pin | Origin | Trust |
 |---|---|---|---|
-| OpenCode | 2.3.2 (`api/OPENCODE_VERSION`), glibc build | GitHub release of `anomalyco/opencode` | SHA-256 from the release `SHA256SUMS` |
+| OpenCode | 2.5.1, same as the native engine, glibc build | GitHub release of `anomalyco/opencode` | SHA-256 from the release `SHA256SUMS` |
 | Root file system | Debian 13.8 trixie slim, epoch 1795392000 | official Debian image artifacts (debuerreotype), pinned commit per architecture | layer digest matches the OCI manifest at that commit |
 | Extra packages | `ca-certificates git ripgrep procps less` | `snapshot.debian.org` at 20261123T000000Z | apt verifies the Debian archive signatures |
 | PRoot | Termux fork 5.1.107.105 | `packages.termux.dev` | Termux `InRelease` signature → `Packages` → `.deb` SHA-256 |
@@ -54,6 +55,38 @@ The APK must install the libraries as files (`extractNativeLibs="true"` /
 `packaging.jniLibs.useLegacyPackaging = true`): PRoot executes `libproot-loader.so` by path.
 Assets under `assets/runtime/` are copied to a private, writable directory (`RUNTIME_ASSETS`).
 Assets are not split by ABI, so an APK per ABI should only carry its own `rootfs-<abi>.*`.
+
+## Android packaging
+
+The payload is split between two APKs signed with the same key:
+
+- The runtime companion (`:runtime`, `-PdebianPayload=<payload>`) ships the PRoot libraries in
+  its `jniLibs` for every ABI of the payload (about 0.4 MB each), because Android only executes
+  files from an app's own `nativeLibraryDir`, and `start.sh`, `manifest.json` and `licenses/`
+  under `assets/runtime-debian/`.
+- The add-on (`:runtime-debian`, package `io.github.beppe2880.opencodemobile.runtime.debian`,
+  `-PdebianPayload=<payload> -PdebianAbi=<abi>`) carries `rootfs-<abi>.bin` (stored
+  uncompressed), `rootfs-<abi>.sha256`, `packages-<abi>.txt`, `manifest.json` and `licenses/` for
+  one ABI under `assets/runtime/`. It has no code, no components and no permissions; build one
+  APK per ABI. Without a payload it builds empty and the companion reports Debian as unavailable.
+
+The companion finds the add-on through `<queries>`, reads it only when
+`PackageManager.checkSignatures` reports the same key, and keeps the user's choice of engine
+(native by default) in its preferences. Its screen shows the choice, why Debian is unavailable
+(add-on missing, signed with another key, or built for another CPU), the space used by the
+Debian files, an action to remove them while Debian does not run, and the guest DNS warning.
+Switching engine while the service runs restarts it with the other engine; the client sees a
+new port and password, as after any restart.
+
+The Debian engine's `RUNTIME_ASSETS` is `files/debian/` in the companion's private storage. On a
+start whose `rootfs/.payload-sha256` does not match the add-on's `rootfs-<abi>.sha256` (first
+start, or an add-on update with another archive), the companion streams the archive from the
+add-on into that directory while computing its SHA-256, keeps it only when it matches and
+writes the checksum file; `start.sh` then verifies and extracts it as described below. Once the
+service runs, the copied archive is deleted, so the add-on archive is stored once on the device
+besides the extracted 470 MB. Both engines share `HOME`, the workspace and the XDG config, data
+and state directories, which is safe because they run the same OpenCode version; each keeps its
+own `XDG_CACHE_HOME`, since downloaded packages may contain Bionic or glibc native code.
 
 ## Start contract
 
@@ -158,6 +191,12 @@ next start bound a different port. No cloud account was used.
 Storage: APK payload ~182 MB (rootfs archive) + 0.4 MB libraries; on device the extracted
 root file system is 463 MB plus the copied archive (182 MB) unless the APK deletes or streams
 it, and about 18 MB of service state in `HOME`.
+
+With OpenCode 2.5.1 in the add-on (x86_64 emulator, API 36, 2026-12-18): the add-on APK is
+195 MB (archive 193 MB), the companion grows by 0.4 MB per ABI. Switching a running native
+service to Debian, including copying, verifying and extracting the archive, reached readiness in
+about 7 s, and a first start from the stopped state in about 6 s; the copied archive was deleted
+afterwards (463 MB left on disk), and switching back and stopping left no guest process.
 
 Signal handling (adb shell): `SIGTERM` to `opencode` exits everything in ~20 ms; `SIGTERM`
 to `libproot.so` is ignored; `SIGKILL` to `libproot.so` takes ~11 s until the guest exits. A
