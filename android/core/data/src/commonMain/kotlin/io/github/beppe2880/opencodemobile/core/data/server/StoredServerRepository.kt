@@ -9,6 +9,8 @@ import io.github.beppe2880.opencodemobile.core.domain.ServerAddresses
 import io.github.beppe2880.opencodemobile.core.domain.ServerInfo
 import io.github.beppe2880.opencodemobile.core.domain.ServerProfile
 import io.github.beppe2880.opencodemobile.core.domain.ServerRepository
+import io.github.beppe2880.opencodemobile.core.domain.ThisDevice
+import io.github.beppe2880.opencodemobile.core.domain.isThisDevice
 import io.github.beppe2880.opencodemobile.core.network.BasicCredentials
 import io.github.beppe2880.opencodemobile.core.network.ConnectLinkParser
 import io.github.beppe2880.opencodemobile.core.network.OpenCodeClientFactory
@@ -60,6 +62,8 @@ internal class StoredServerRepository(
     private val routeProbeTimeoutMillis: Long = ROUTE_PROBE_TIMEOUT_MILLIS,
     private val directGraceMillis: Long = DIRECT_GRACE_MILLIS,
     private val isRelay: (String) -> Boolean = ServerAddresses::isTunnel,
+    /** Told when the server on this device lost its password, to close what still uses it. */
+    private val onLeaseDropped: (serverId: String) -> Unit = {},
 ) : ServerRepository, ServerRoutes {
 
     private val mutex = Mutex()
@@ -67,6 +71,11 @@ internal class StoredServerRepository(
 
     @Volatile
     private var stored = StoredServers()
+
+    // Counts every time the password of the server on this device was dropped (changed under [mutex]):
+    // a connection validated before that must not bring it back.
+    @Volatile
+    private var lease = 0
 
     private val _servers = MutableStateFlow(emptyList<ServerProfile>())
     override val servers: StateFlow<List<ServerProfile>> = _servers.asStateFlow()
@@ -112,8 +121,54 @@ internal class StoredServerRepository(
         saveAndActivate(url, password, CredentialKind.Password, name, info.urls)
     }
 
-    override suspend fun activate(serverId: String) = update { current ->
-        if (current.profiles.none { it.id == serverId }) current else current.copy(activeId = serverId)
+    override suspend fun connectThisDevice(port: Int, password: String, name: String?, activate: Boolean): Result<ServerProfile> = resultOf {
+        if (!ThisDevice.isValidPort(port) || password.isEmpty()) throw OpenCodeError.Unreachable("Invalid server on this device")
+        val url = ThisDevice.baseUrl(port)
+        val validFor = lease
+        fetchInfo(url, BasicCredentials(password = password))
+        lateinit var saved: ServerProfile
+        update { current ->
+            if (lease != validFor) throw OpenCodeError.Unreachable(LEASE_CHANGED)
+            val existing = current.profiles.firstOrNull { it.isThisDevice }
+            // Only an explicit connection adds it: a refresh never brings back a removed server.
+            if (existing == null && !activate) throw OpenCodeError.NotFound("The server on this device is not saved")
+            // One entry whatever the port: only its address and password change.
+            saved = existing?.copy(baseUrl = url, secret = password, credential = CredentialKind.Password, addresses = emptyList(), networkRoutes = emptyMap())
+                ?: ServerProfile(
+                    id = ThisDevice.SERVER_ID,
+                    name = name?.trim()?.takeIf { it.isNotEmpty() } ?: url.substringAfter("://"),
+                    baseUrl = url,
+                    secret = password,
+                    credential = CredentialKind.Password,
+                    addedAt = clock(),
+                )
+            StoredServers(current.profiles.filterNot { it.id == saved.id } + saved, if (activate) saved.id else current.activeId)
+        }
+        saved
+    }
+
+    override suspend fun forgetThisDevice() {
+        update { current -> current.withoutLease() }
+        onLeaseDropped(ThisDevice.SERVER_ID)
+    }
+
+    override suspend fun activate(serverId: String) {
+        var dropped = false
+        update { current ->
+            if (current.profiles.none { it.id == serverId }) return@update current
+            // Switching to the server on this device: the password it had may be stale; the companion
+            // is asked again (see ThisDeviceServer) before anything is sent.
+            val switchingToThisDevice = serverId == ThisDevice.SERVER_ID && current.activeId != serverId
+            dropped = switchingToThisDevice
+            (if (switchingToThisDevice) current.withoutLease() else current).copy(activeId = serverId)
+        }
+        if (dropped) onLeaseDropped(ThisDevice.SERVER_ID)
+    }
+
+    /** Drops the password of the server on this device; called under [mutex]. */
+    private fun StoredServers.withoutLease(): StoredServers {
+        lease++
+        return copy(profiles = profiles.map { if (it.isThisDevice && it.secret.isNotEmpty()) it.copy(secret = "") else it })
     }
 
     override suspend fun rename(serverId: String, name: String) = update { current ->
@@ -124,6 +179,7 @@ internal class StoredServerRepository(
 
     override suspend fun remove(serverId: String) {
         update { current ->
+            if (serverId == ThisDevice.SERVER_ID) lease++
             val remaining = current.profiles.filterNot { it.id == serverId }
             val activeId = current.activeId.takeIf { it != serverId } ?: remaining.maxByOrNull { it.addedAt }?.id
             StoredServers(remaining, activeId)
@@ -146,7 +202,7 @@ internal class StoredServerRepository(
 
     private suspend fun rerouteLocked(serverId: String): Boolean {
         _loaded.first { it }
-        val server = stored.profiles.firstOrNull { it.id == serverId } ?: return false
+        val server = stored.profiles.firstOrNull { it.id == serverId }?.takeUnless { it.isThisDevice } ?: return false
         val subnets = localNetworks.subnets()
         val network = networkKey(subnets)
         val candidates = (listOf(server.baseUrl) + server.addresses).distinct()
@@ -172,7 +228,8 @@ internal class StoredServerRepository(
     override suspend fun refresh(serverId: String) {
         try {
             _loaded.first { it }
-            val server = stored.profiles.firstOrNull { it.id == serverId } ?: return
+            // The server on this device is reached only on loopback, never on the addresses it reports.
+            val server = stored.profiles.firstOrNull { it.id == serverId }?.takeUnless { it.isThisDevice } ?: return
             val urls = fetchInfo(server.baseUrl, BasicCredentials(server.username, server.secret)).urls
             if (urls.isEmpty()) return
             update { current ->
@@ -262,8 +319,10 @@ internal class StoredServerRepository(
         val addresses = knownAddresses(baseUrl, reported)
         update { current ->
             // The relay address is unique to a server: pairing again through another route finds it.
-            val existing = current.profiles.firstOrNull { it.baseUrl == baseUrl }
-                ?: current.profiles.firstOrNull { profile -> profile.addresses.any { isRelay(it) && it in addresses } }
+            // A server added by hand stays apart from the one on this device, even on the same port.
+            val candidates = current.profiles.filterNot { it.isThisDevice }
+            val existing = candidates.firstOrNull { it.baseUrl == baseUrl }
+                ?: candidates.firstOrNull { profile -> profile.addresses.any { isRelay(it) && it in addresses } }
             val label = name?.trim()?.takeIf { it.isNotEmpty() }
             saved = existing?.copy(name = label ?: existing.name, baseUrl = baseUrl, secret = secret, credential = credential, addresses = addresses)
                 ?: ServerProfile(
@@ -287,7 +346,7 @@ internal class StoredServerRepository(
             if (next == stored) return@withLock
             // Saved and published together, so a cancelled caller cannot leave them apart.
             withContext(NonCancellable) {
-                withContext(ioDispatcher) { store.save(next) }
+                withContext(ioDispatcher) { store.save(next.withoutTemporarySecrets()) }
                 publish(next)
             }
         }
@@ -302,6 +361,10 @@ internal class StoredServerRepository(
     private fun normalize(baseUrl: String): String =
         ConnectLinkParser.normalizeBaseUrl(baseUrl) ?: throw OpenCodeError.Unreachable("Invalid server address")
 
+    /** The password of the server on this device changes with every start: it is never stored. */
+    private fun StoredServers.withoutTemporarySecrets() =
+        copy(profiles = profiles.map { if (it.isThisDevice) it.copy(secret = "") else it })
+
     private fun StoredServers.sortedProfiles() = profiles.sortedByDescending { it.addedAt }
     private fun StoredServers.activeProfile() = profiles.firstOrNull { it.id == activeId }
 
@@ -309,5 +372,6 @@ internal class StoredServerRepository(
         const val ROUTE_PROBE_TIMEOUT_MILLIS = 3_000L
         const val DIRECT_GRACE_MILLIS = 1_000L
         const val MAX_NETWORKS = 8
+        const val LEASE_CHANGED = "The server on this device changed meanwhile"
     }
 }

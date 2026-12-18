@@ -45,4 +45,24 @@
     <string name="connect_warning_public_http">يبدو أن هذا العنوان عام ويستخدم HTTP دون تشفير: ستنتقل كلمة المرور عبر الإنترنت دون حماية. يُفضَّل استخدام شبكتك المحلية أو VPN أو HTTPS.</string>
     <string name="connect_try_demo">التجربة بدون خادم</string>
     <string name="connect_try_demo_hint">لا يوجد خادم بعد؟ تصفّح الجلسات التجريبية. لا يغادر شيء هاتفك.</string>
+    <!-- The entry for an OpenCode server running on this phone, through the separate OpenCode runtime companion app. -->
+    <string name="connect_this_device_title">هذا الجهاز</string>
+    <string name="connect_this_device_experimental">تجريبي</string>
+    <string name="connect_this_device_checking">جارٍ التحقق من تطبيق OpenCode Runtime…</string>
+    <string name="connect_this_device_missing">شغّل OpenCode على هذا الهاتف باستخدام تطبيق OpenCode Runtime. التطبيق غير مثبّت.</string>
+    <string name="connect_this_device_unsupported">تطبيق OpenCode Runtime المثبّت لا يعمل مع هذا الإصدار أو مصدره مختلف. ثبّت التطبيقين من الإصدار نفسه.</string>
+    <string name="connect_this_device_no_answer">لم يستجب تطبيق OpenCode Runtime. افتحه مرة واحدة، ثم تحقّق مرة أخرى.</string>
+    <string name="connect_this_device_unavailable">لا يستطيع تطبيق OpenCode Runtime تشغيل خادم على هذا الهاتف.</string>
+    <string name="connect_this_device_stopped">الخادم على هذا الهاتف متوقف.</string>
+    <string name="connect_this_device_starting">جارٍ بدء الخادم على هذا الهاتف…</string>
+    <!-- %1$d is the local port number. -->
+    <string name="connect_this_device_running">يعمل على هذا الهاتف، المنفذ %1$d</string>
+    <string name="connect_this_device_stopping">جارٍ إيقاف الخادم على هذا الهاتف…</string>
+    <string name="connect_this_device_failed">لم يبدأ الخادم على هذا الهاتف. تحقّق من تطبيق OpenCode Runtime، ثم أعد المحاولة.</string>
+    <string name="connect_this_device_start">بدء</string>
+    <string name="connect_this_device_stop">إيقاف</string>
+    <string name="connect_this_device_connect">اتصال</string>
+    <string name="connect_this_device_check">تحقّق مرة أخرى</string>
+    <string name="connect_this_device_focus_subtitle">لا يحتاج الخادم على هذا الهاتف إلى كتابة كلمة مرور: شغّله من هنا، أو انتقل إلى خادم محفوظ آخر.</string>
+    <string name="connect_other_ways">طرق أخرى للاتصال</string>
 </resources>

@@ -3,6 +3,7 @@ package io.github.beppe2880.opencodemobile.core.data.notice
 import com.russhwolf.settings.Settings
 import io.github.beppe2880.opencodemobile.core.domain.RemoteAccessNoticeRepository
 import io.github.beppe2880.opencodemobile.core.domain.ServerRepository
+import io.github.beppe2880.opencodemobile.core.domain.isThisDevice
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -30,7 +31,9 @@ internal class PreferencesRemoteAccessNoticeRepository(
         mutex.withLock {
             if (prefs.getBoolean(KEY_DECIDED, false)) return
             servers.loaded.first { it }
-            val saved = servers.servers.value
+            // The server on this phone is never reached remotely: on it the notice waits for another server.
+            if (servers.activeServer.value?.isThisDevice == true) return
+            val saved = servers.servers.value.filterNot { it.isThisDevice }
             // A server paired just now belongs to someone opening the app for the first time.
             val usedBefore = saved.any { now() - it.addedAt >= NEW_USER_MILLIS }
             val usesRelay = saved.any { it.route != null }

@@ -48,6 +48,7 @@ import io.github.beppe2880.opencodemobile.core.ui.components.OcButtonVariant
 import io.github.beppe2880.opencodemobile.core.ui.components.OcCard
 import io.github.beppe2880.opencodemobile.core.ui.components.OcIconButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSignInExpired
+import io.github.beppe2880.opencodemobile.core.ui.components.OcThisDeviceStopped
 import io.github.beppe2880.opencodemobile.core.ui.components.editable
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
@@ -93,7 +94,12 @@ internal fun BottomArea(
         verticalArrangement = Arrangement.spacedBy(OcSpacing.sm),
     ) {
         if (state.connection == ConnectionState.Unauthorized) {
-            OcSignInExpired(onSignInAgain = { onEvent(ChatEvent.SignInAgain) })
+            // The server on this phone has no password to renew: it is just not running.
+            if (state.onThisDevice) {
+                OcThisDeviceStopped(onOpen = { onEvent(ChatEvent.SignInAgain) })
+            } else {
+                OcSignInExpired(onSignInAgain = { onEvent(ChatEvent.SignInAgain) })
+            }
         }
         val offline = when (state.connection) {
             ConnectionState.Reconnecting, ConnectionState.Disconnected -> Res.string.chat_offline to c.warning.fg

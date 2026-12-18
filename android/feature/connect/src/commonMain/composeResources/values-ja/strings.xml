@@ -45,4 +45,24 @@
     <string name="connect_warning_public_http">このアドレスは公開アドレスのようで、暗号化されていない HTTP を使っています。パスワードが暗号化されずにインターネットを通ります。LAN、VPN、または HTTPS を使ってください。</string>
     <string name="connect_try_demo">サーバーなしで試す</string>
     <string name="connect_try_demo_hint">サーバーがまだ？サンプルセッションで試してみてください。データは端末の外に出ません。</string>
+    <!-- The entry for an OpenCode server running on this phone, through the separate OpenCode runtime companion app. -->
+    <string name="connect_this_device_title">このデバイス</string>
+    <string name="connect_this_device_experimental">試験運用</string>
+    <string name="connect_this_device_checking">OpenCode Runtime アプリを確認しています…</string>
+    <string name="connect_this_device_missing">OpenCode Runtime アプリを使うと、このスマートフォンで OpenCode を実行できます。インストールされていません。</string>
+    <string name="connect_this_device_unsupported">インストールされている OpenCode Runtime アプリはこのバージョンで動作しないか、別の提供元のものです。両方のアプリを同じリリースからインストールしてください。</string>
+    <string name="connect_this_device_no_answer">OpenCode Runtime アプリが応答しませんでした。一度開いてから、もう一度確認してください。</string>
+    <string name="connect_this_device_unavailable">OpenCode Runtime アプリはこのスマートフォンでサーバーを実行できません。</string>
+    <string name="connect_this_device_stopped">このスマートフォンのサーバーは停止しています。</string>
+    <string name="connect_this_device_starting">このスマートフォンでサーバーを開始しています…</string>
+    <!-- %1$d is the local port number. -->
+    <string name="connect_this_device_running">このスマートフォンで実行中、ポート %1$d</string>
+    <string name="connect_this_device_stopping">このスマートフォンのサーバーを停止しています…</string>
+    <string name="connect_this_device_failed">このスマートフォンのサーバーが開始しませんでした。OpenCode Runtime アプリを確認してから、もう一度お試しください。</string>
+    <string name="connect_this_device_start">開始</string>
+    <string name="connect_this_device_stop">停止</string>
+    <string name="connect_this_device_connect">接続</string>
+    <string name="connect_this_device_check">再確認</string>
+    <string name="connect_this_device_focus_subtitle">このスマートフォンのサーバーにはパスワードの入力は不要です。ここで開始するか、保存済みの別のサーバーに切り替えてください。</string>
+    <string name="connect_other_ways">その他の接続方法</string>
 </resources>

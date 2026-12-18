@@ -31,6 +31,7 @@ import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Key
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.PhoneAndroid
 import androidx.compose.material.icons.outlined.QueryStats
 import androidx.compose.material.icons.outlined.Science
 import androidx.compose.material.icons.outlined.StarOutline
@@ -70,6 +71,7 @@ import io.github.beppe2880.opencodemobile.core.domain.SettingsArea
 import io.github.beppe2880.opencodemobile.core.domain.SettingsPart
 import io.github.beppe2880.opencodemobile.core.domain.SettingsStyle
 import io.github.beppe2880.opencodemobile.core.domain.ThemeMode
+import io.github.beppe2880.opencodemobile.core.domain.isThisDevice
 import io.github.beppe2880.opencodemobile.core.ui.components.OcBadge
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButtonVariant
@@ -96,6 +98,8 @@ import io.github.beppe2880.opencodemobile.core.ui.platform.rememberScreenCapabil
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_back
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_sign_in_again
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_sign_in_expired_title
+import io.github.beppe2880.opencodemobile.core.ui.resources.oc_this_device_not_running
+import io.github.beppe2880.opencodemobile.core.ui.resources.oc_this_device_open
 import io.github.beppe2880.opencodemobile.core.ui.sample.SampleData
 import io.github.beppe2880.opencodemobile.core.ui.text.label
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
@@ -576,6 +580,9 @@ private fun ServerRow(
 ) {
     val c = OcTheme.colors
     var menu by rememberSaveable(server.id) { mutableStateOf(false) }
+    // The server on this phone has no sign-in: its way out is its status, Start and Stop.
+    val local = server.isThisDevice
+    val renew = stringResource(if (local) UiRes.string.oc_this_device_open else UiRes.string.oc_sign_in_again)
     val kind = stringResource(if (server.credential == CredentialKind.Password) Res.string.settings_password else Res.string.settings_paired)
     val route = server.route?.let { stringResource(if (it == ServerRoute.Remote) Res.string.settings_route_remote else Res.string.settings_route_local) }
     OcListRow(
@@ -587,7 +594,11 @@ private fun ServerRow(
         leading = { OcProjectAvatar(server.name, size = 28.dp) },
         trailing = {
             if (signInExpired) {
-                OcBadge(stringResource(UiRes.string.oc_sign_in_expired_title), c.danger, Modifier.testTag("settings_server_expired_${server.id}"))
+                if (local) {
+                    OcBadge(stringResource(UiRes.string.oc_this_device_not_running), c.warning, Modifier.testTag("settings_server_expired_${server.id}"))
+                } else {
+                    OcBadge(stringResource(UiRes.string.oc_sign_in_expired_title), c.danger, Modifier.testTag("settings_server_expired_${server.id}"))
+                }
             } else if (active) {
                 OcBadge(stringResource(Res.string.settings_active), c.success)
             }
@@ -602,7 +613,7 @@ private fun ServerRow(
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = c.bgBase, modifier = Modifier.exposeTestTags()) {
                     // First: renewing the credentials is the way out of a rejected sign-in.
                     DropdownMenuItem(
-                        text = { Text(stringResource(UiRes.string.oc_sign_in_again)) },
+                        text = { Text(renew) },
                         onClick = { menu = false; onEvent(SettingsEvent.SignInAgain(server.id)) },
                         modifier = Modifier.testTag("settings_server_sign_in_${server.id}"),
                     )
@@ -630,9 +641,9 @@ private fun ServerRow(
     )
     if (signInExpired) {
         OcButton(
-            text = stringResource(UiRes.string.oc_sign_in_again),
+            text = renew,
             onClick = { onEvent(SettingsEvent.SignInAgain(server.id)) },
-            leadingIcon = Icons.Outlined.Key,
+            leadingIcon = if (local) Icons.Outlined.PhoneAndroid else Icons.Outlined.Key,
             compact = true,
             modifier = Modifier
                 .fillMaxWidth()

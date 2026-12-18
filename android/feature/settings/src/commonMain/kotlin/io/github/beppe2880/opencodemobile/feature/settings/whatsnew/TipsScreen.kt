@@ -95,8 +95,9 @@ fun TipsRoute(
     modifier: Modifier = Modifier,
 ) {
     val c = OcTheme.colors
-    val installed = koinInject<AppInfo>().versionName
-    val versions = featureCards.groupBy { it.version }.toList().sortedByDescending { (version, _) -> version.versionKey() }
+    val app = koinInject<AppInfo>()
+    val installed = app.versionName
+    val versions = featureCardsFor(app).groupBy { it.version }.toList().sortedByDescending { (version, _) -> version.versionKey() }
     Scaffold(
         modifier = modifier.testTag("tips_page"),
         containerColor = c.bgDeep,
@@ -221,7 +222,7 @@ private fun FeatureTile(card: FeatureCard, active: Boolean, onClick: () -> Unit)
 @Composable
 fun FeatureRoute(id: String, onBack: () -> Unit, modifier: Modifier = Modifier) {
     val c = OcTheme.colors
-    val card = featureCards.firstOrNull { it.id == id } ?: return
+    val card = featureCardsFor(koinInject()).firstOrNull { it.id == id } ?: return
     val uriHandler = LocalUriHandler.current
     val openUrl: (String) -> Unit = { runCatching { uriHandler.openUri(it) } }
     Scaffold(
@@ -321,8 +322,9 @@ private fun VersionHeader(version: String, count: Int, status: VersionStatus, on
 @Composable
 fun VersionRoute(version: String, onBack: () -> Unit, onOpenFeature: (String) -> Unit, modifier: Modifier = Modifier) {
     val c = OcTheme.colors
-    val installed = koinInject<AppInfo>().versionName
-    val cards = featureCards.filter { it.version == version }
+    val app = koinInject<AppInfo>()
+    val installed = app.versionName
+    val cards = featureCardsFor(app).filter { it.version == version }
     Scaffold(
         modifier = modifier.testTag("tips_version_page_$version"),
         containerColor = c.bgDeep,

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_this_device_title">Questo dispositivo (sperimentale)</string>
+    <string name="tips_this_device_body">Nell'app Android delle release GitHub, con l'app OpenCode Runtime installata, la schermata di connessione mostra Questo dispositivo. Avvia lì il server e usa sessioni, chat e terminale sul telefono, anche offline; fermalo quando hai finito. La sua password cambia a ogni avvio e non viene mai salvata.</string>
+    <string name="tips_this_device_demo">La voce Questo dispositivo mostra il server fermo. Toccando Avvia il server si avvia, poi risulta in esecuzione su una porta locale; toccando Connetti si aprono le sessioni di questo telefono.</string>
+    <string name="tips_this_device_name">Questo dispositivo</string>
+    <string name="tips_this_device_experimental">Sperimentale</string>
+    <string name="tips_this_device_stopped">Fermo</string>
+    <string name="tips_this_device_starting">Avvio in corso…</string>
+    <!-- %1$d is the local port number. -->
+    <string name="tips_this_device_running">In esecuzione, porta %1$d</string>
+    <string name="tips_this_device_start">Avvia</string>
+    <string name="tips_this_device_connect">Connetti</string>
+</resources>

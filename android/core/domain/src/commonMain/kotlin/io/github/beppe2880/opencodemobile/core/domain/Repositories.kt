@@ -61,6 +61,17 @@ interface ServerRepository {
 
     /** Parses a scanned QR code, pasted pairing link or typed host; null when it is not a server address. */
     fun parseConnectTarget(raw: String): ConnectTarget? = null
+
+    /**
+     * Validates the server the companion runs on this device at loopback [port] with [password],
+     * then saves it under [ThisDevice.SERVER_ID] (created as [name] the first time), activating it
+     * when [activate]. The password is kept only in memory: it changes with every start.
+     */
+    suspend fun connectThisDevice(port: Int, password: String, name: String? = null, activate: Boolean = true): Result<ServerProfile> =
+        Result.failure(OpenCodeError.Unreachable("No server on this device"))
+
+    /** Drops the in-memory password of the server on this device, which stopped. It stays saved. */
+    suspend fun forgetThisDevice() {}
 }
 
 private val AlwaysLoaded: StateFlow<Boolean> = MutableStateFlow(true)
@@ -591,6 +602,9 @@ interface CatalogRepository {
 
     /** Child folders of [path] (absolute) on the server's machine; null lists the server's own folder. */
     suspend fun listFolders(path: String?): Result<FolderListing> = Result.success(FolderListing("/", null, emptyList()))
+
+    /** The folder the server itself runs in (its default location), absolute in its own path style; null when unknown. */
+    suspend fun serverDirectory(): Result<String?> = Result.success(null)
 }
 
 enum class ThemeMode { System, Light, Dark }

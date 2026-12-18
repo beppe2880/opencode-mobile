@@ -45,4 +45,24 @@
     <string name="connect_warning_public_http">Esta dirección parece pública y usa HTTP sin cifrar: la contraseña viajaría sin cifrar por internet. Usa mejor tu red local, una VPN o HTTPS.</string>
     <string name="connect_try_demo">Probar sin servidor</string>
     <string name="connect_try_demo_hint">¿Aún no tienes servidor? Explora sesiones de ejemplo. Nada sale de tu teléfono.</string>
+    <!-- The entry for an OpenCode server running on this phone, through the separate OpenCode runtime companion app. -->
+    <string name="connect_this_device_title">Este dispositivo</string>
+    <string name="connect_this_device_experimental">Experimental</string>
+    <string name="connect_this_device_checking">Comprobando la app OpenCode Runtime…</string>
+    <string name="connect_this_device_missing">Ejecuta OpenCode en este teléfono con la app OpenCode Runtime. No está instalada.</string>
+    <string name="connect_this_device_unsupported">La app OpenCode Runtime instalada no funciona con esta versión o procede de otra fuente. Instala ambas apps de la misma versión.</string>
+    <string name="connect_this_device_no_answer">La app OpenCode Runtime no respondió. Ábrela una vez y vuelve a comprobarlo.</string>
+    <string name="connect_this_device_unavailable">La app OpenCode Runtime no puede ejecutar un servidor en este teléfono.</string>
+    <string name="connect_this_device_stopped">El servidor de este teléfono está detenido.</string>
+    <string name="connect_this_device_starting">Iniciando el servidor en este teléfono…</string>
+    <!-- %1$d is the local port number. -->
+    <string name="connect_this_device_running">En ejecución en este teléfono, puerto %1$d</string>
+    <string name="connect_this_device_stopping">Deteniendo el servidor en este teléfono…</string>
+    <string name="connect_this_device_failed">El servidor de este teléfono no se inició. Revisa la app OpenCode Runtime y vuelve a intentarlo.</string>
+    <string name="connect_this_device_start">Iniciar</string>
+    <string name="connect_this_device_stop">Detener</string>
+    <string name="connect_this_device_connect">Conectar</string>
+    <string name="connect_this_device_check">Volver a comprobar</string>
+    <string name="connect_this_device_focus_subtitle">El servidor de este teléfono no tiene contraseña que escribir: inícialo aquí o cambia a otro servidor guardado.</string>
+    <string name="connect_other_ways">Otras formas de conectarse</string>
 </resources>

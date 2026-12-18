@@ -5,6 +5,7 @@ import io.github.beppe2880.opencodemobile.core.domain.CredentialKind
 import io.github.beppe2880.opencodemobile.core.domain.ServerInfo
 import io.github.beppe2880.opencodemobile.core.domain.ServerProfile
 import io.github.beppe2880.opencodemobile.core.domain.ServerRepository
+import io.github.beppe2880.opencodemobile.core.domain.ThisDevice
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.test.runTest
@@ -62,6 +63,31 @@ class PreferencesRemoteAccessNoticeRepositoryTest {
         repo.check()
         repo.dismiss()
         assertFalse(repo.visible.value)
+    }
+
+    private fun thisPhone(addedAt: Long) = ServerProfile(
+        id = ThisDevice.SERVER_ID, name = "This device", baseUrl = ThisDevice.baseUrl(41873), secret = "",
+        credential = CredentialKind.Password, addedAt = addedAt,
+    )
+
+    @Test
+    fun theServerOnThisPhoneNeverCountsAsUsedBefore() = runTest {
+        // Active on a remote server added just now, with the phone's own server saved long ago.
+        val repo = repository(server(addedAt = now - 5 * 60 * 1000), thisPhone(addedAt = now - 30 * 24 * hour))
+        repo.check()
+        assertFalse(repo.visible.value)
+    }
+
+    @Test
+    fun onThisPhoneTheDecisionWaitsForARemoteServer() = runTest {
+        val local = repository(thisPhone(addedAt = now - 30 * 24 * hour), server(addedAt = now - 30 * 24 * hour))
+        local.check()
+        assertFalse(local.visible.value)
+
+        // Not decided yet: once a remote server is active, it shows.
+        val remote = repository(server(addedAt = now - 30 * 24 * hour), thisPhone(addedAt = now - 30 * 24 * hour))
+        remote.check()
+        assertTrue(remote.visible.value)
     }
 
     private class FakeServers(saved: List<ServerProfile>) : ServerRepository {

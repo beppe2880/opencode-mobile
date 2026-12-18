@@ -648,7 +648,8 @@ internal class RemoteChatRepository(
         return projection.shellsRead(ticket, directory, listed)
     }
 
-    override fun serverClockOffsetMs(): Long = if (clients.activeIdOrNull() == null) 0L else clients.active().clock.offsetMs
+    // No active server, or the server on this device without its password: no clock to compare with.
+    override fun serverClockOffsetMs(): Long = if (clients.activeIdOrNull() == null) 0L else runCatching { clients.active().clock.offsetMs }.getOrDefault(0L)
 
     override suspend fun stopShell(directory: String, shellId: String): Result<Unit> = resultOf {
         val call = clients.activeCall()

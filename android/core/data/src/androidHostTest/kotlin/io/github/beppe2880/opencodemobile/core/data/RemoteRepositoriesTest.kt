@@ -355,6 +355,20 @@ class RemoteRepositoriesTest {
     }
 
     @Test
+    fun `the server folder is its default location, asked without one`() = runBlocking {
+        server.enqueue(
+            MockResponse().setHeader("Content-Type", "application/json").setBody(
+                """{"directory":"/srv/workspace","project":{"id":"global","directory":"/srv/workspace","canonical":"/srv/workspace"}}""",
+            ),
+        )
+
+        assertEquals("/srv/workspace", RemoteCatalogRepository(graph.clients).serverDirectory().getOrThrow())
+        val request = server.takeRequest().requestUrl!!
+        assertEquals("/api/location", request.encodedPath)
+        assertEquals(emptySet<String>(), request.queryParameterNames)
+    }
+
+    @Test
     fun `mention search accepts equivalent server directories and returns relative paths`() = runBlocking {
         val catalog = RemoteCatalogRepository(graph.clients)
         for ((requested, returned) in listOf("/repo/" to "/repo", "C:\\Repo\\" to "C:/Repo", "c:/Repo" to "C:/Repo")) {

@@ -1,5 +1,6 @@
 package io.github.beppe2880.opencodemobile.core.data.events
 
+import io.github.beppe2880.opencodemobile.core.domain.ServerAddresses
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -7,6 +8,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -19,6 +21,17 @@ internal interface NetworkMonitor {
      * is reported as `true` again, so a waiting retry can start at once.
      */
     val connected: Flow<Boolean>
+}
+
+/**
+ * The network that matters to the server at [baseUrl]: none for a loopback address, which answers
+ * on this device with no network at all, so a server on the phone keeps working offline.
+ */
+internal fun NetworkMonitor.toward(baseUrl: String?, onDevice: (String) -> Boolean = ServerAddresses::isLoopback): NetworkMonitor =
+    if (baseUrl != null && onDevice(baseUrl)) NoNetworkNeeded else this
+
+private object NoNetworkNeeded : NetworkMonitor {
+    override val connected: Flow<Boolean> = flowOf(true)
 }
 
 /**

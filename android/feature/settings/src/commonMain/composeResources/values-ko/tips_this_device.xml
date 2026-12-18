@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_this_device_title">이 기기(실험적)</string>
+    <string name="tips_this_device_body">GitHub 릴리스의 Android 앱에서 OpenCode Runtime 앱을 설치하면 연결 화면에 이 기기가 표시됩니다. 여기서 서버를 시작하면 휴대폰에서 세션, 채팅, 터미널을 오프라인에서도 사용할 수 있습니다. 사용을 마치면 서버를 중지하세요. 비밀번호는 시작할 때마다 바뀌며 저장되지 않습니다.</string>
+    <string name="tips_this_device_demo">이 기기 항목에 서버가 중지됨으로 표시됩니다. 시작을 탭하면 서버가 시작된 다음 로컬 포트에서 실행되고, 연결을 탭하면 이 휴대폰의 세션이 열립니다.</string>
+    <string name="tips_this_device_name">이 기기</string>
+    <string name="tips_this_device_experimental">실험적</string>
+    <string name="tips_this_device_stopped">중지됨</string>
+    <string name="tips_this_device_starting">시작 중…</string>
+    <!-- %1$d is the local port number. -->
+    <string name="tips_this_device_running">실행 중, 포트 %1$d</string>
+    <string name="tips_this_device_start">시작</string>
+    <string name="tips_this_device_connect">연결</string>
+</resources>

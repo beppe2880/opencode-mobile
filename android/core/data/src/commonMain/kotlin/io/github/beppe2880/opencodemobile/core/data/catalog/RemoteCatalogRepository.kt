@@ -103,6 +103,11 @@ internal class RemoteCatalogRepository(
         FileMatches(paths, reachedLimit = limit.takeIf { response.data.size >= it })
     }
 
+    override suspend fun serverDirectory(): Result<String?> = resultOf {
+        // Without a location the server answers with its default one: the folder it runs in.
+        awaitBody { clients.active().locations.locationGet() }.directory.takeIf { it.isNotBlank() }
+    }
+
     override suspend fun listFolders(path: String?): Result<FolderListing> = resultOf {
         val api = clients.active().files
         // No location: browsing must not open a workspace for each folder.

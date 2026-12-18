@@ -177,6 +177,8 @@ val dataModule = module {
             factory = get(),
             scope = get(AppScope),
             localNetworks = getOrNull() ?: LocalNetworks.Unknown,
+            // Calls still running with the dropped password are cut, not left to finish on a stale port.
+            onLeaseDropped = { serverId -> get<OpenCodeClients>().forget(serverId) },
             onRemoved = { serverId ->
                 messages.clearServer(serverId)
                 openTranscript.forgetServer(serverId)

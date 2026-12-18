@@ -5,6 +5,17 @@
     <!-- The update notice downloads the release's APK and hands it to the system installer. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
+    <!--
+        This device: the companion app running an OpenCode server on the phone. Its control
+        service accepts only apps holding this signature permission, which it declares; the app
+        checks the companion's signature too before binding (runtime/AndroidLocalRuntime).
+    -->
+    <uses-permission android:name="${runtimeApplicationId}.permission.CONTROL" />
+
+    <queries>
+        <package android:name="${runtimeApplicationId}" />
+    </queries>
+
     <application>
         <!-- The downloaded update APK, read only by the system installer. -->
         <provider
