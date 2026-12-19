@@ -1,0 +1,112 @@
+{
+  "opencode": {
+    "version": "2.5.1",
+    "license": "MIT",
+    "source": "https://github.com/anomalyco/opencode/tree/v2.5.1",
+    "checksums": "https://github.com/anomalyco/opencode/releases/download/v2.5.1/SHA256SUMS",
+    "artifacts": {
+      "x86_64": {
+        "url": "https://github.com/anomalyco/opencode/releases/download/v2.5.1/opencode-linux-x64-baseline.tar.gz",
+        "sha256": "44fb9fb3de611c98ea42a1f5b5fc016952044f69afafd392b86f867b64291def"
+      },
+      "arm64-v8a": {
+        "url": "https://github.com/anomalyco/opencode/releases/download/v2.5.1/opencode-linux-arm64.tar.gz",
+        "sha256": "6afc1b953127381518082622e338aec53d4f11f4840d99c3123e3b8845f23372"
+      }
+    },
+    "licenseFile": {
+      "url": "https://raw.githubusercontent.com/anomalyco/opencode/v2.5.1/LICENSE",
+      "sha256": "625f0f619133f89bbbb2abe37369613dfa1885eba1e50d02170deb62bb42cb6b"
+    }
+  },
+  "rootfs": {
+    "distribution": "Debian 13.8 (trixie) slim, official Debian Docker image root file system built by debuerreotype",
+    "license": "Per package, see /usr/share/doc/*/copyright in the root file system",
+    "builder": "https://github.com/debuerreotype/debuerreotype",
+    "epoch": 1795392000,
+    "snapshot": "20261123T000000Z",
+    "mirror": "http://snapshot.debian.org/archive/debian/20261123T000000Z",
+    "securityMirror": "http://snapshot.debian.org/archive/debian-security/20261123T000000Z",
+    "packages": [
+      "ca-certificates",
+      "git",
+      "ripgrep",
+      "procps",
+      "less"
+    ],
+    "artifacts": {
+      "x86_64": {
+        "commit": "865e49bb5782df1fa4b4c4d8d474e3583b67bfda",
+        "url": "https://raw.githubusercontent.com/debuerreotype/docker-debian-artifacts/865e49bb5782df1fa4b4c4d8d474e3583b67bfda/trixie/slim/oci/blobs/rootfs.tar.gz",
+        "file": "debian-trixie-slim-amd64.tar.gz",
+        "sha256": "40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861",
+        "debArch": "amd64"
+      },
+      "arm64-v8a": {
+        "commit": "657d5664bd8e7d6833fa48225b8110774cc17666",
+        "url": "https://raw.githubusercontent.com/debuerreotype/docker-debian-artifacts/657d5664bd8e7d6833fa48225b8110774cc17666/trixie/slim/oci/blobs/rootfs.tar.gz",
+        "file": "debian-trixie-slim-arm64.tar.gz",
+        "sha256": "48fb00926fe468d83ca04ee6775f36350d17e0f328dfcb03aadb5de0c52ae3f6",
+        "debArch": "arm64"
+      }
+    }
+  },
+  "termux": {
+    "repository": "https://packages.termux.dev/apt/termux-main",
+    "keyring": "https://raw.githubusercontent.com/termux/termux-packages/5cb94748e511e40f7047857e3a9fc4602adbdc4f/packages/termux-keyring/termux-autobuilds.gpg",
+    "signingKey": "CC72CF8BA7DBFA0182877D045A897D96E57CF20C",
+    "packages": {
+      "proot": {
+        "version": "5.1.107.105",
+        "license": "GPL-2.0-or-later",
+        "source": "https://github.com/termux/proot/archive/v5.1.107.105.zip",
+        "sourceSha256": "d41ccba799f2998b19f13b89cf1bcc756cdd1f264f8d74f41fbf6bcf77990971",
+        "recipe": "https://github.com/termux/termux-packages/tree/5cb94748e511e40f7047857e3a9fc4602adbdc4f/packages/proot",
+        "artifacts": {
+          "x86_64": {
+            "path": "pool/main/p/proot/proot_5.1.107.105_x86_64.deb",
+            "sha256": "34ffe5451db21351365202c4932b0713d668628c34aad4a04046fe2dacc9e388"
+          },
+          "arm64-v8a": {
+            "path": "pool/main/p/proot/proot_5.1.107.105_aarch64.deb",
+            "sha256": "da329490a50b9708d3be17357013cb3cd1c20b84c1849b51d437cb19ea2b1439"
+          }
+        }
+      },
+      "libtalloc": {
+        "version": "2.5.0",
+        "license": "LGPL-3.0-or-later",
+        "source": "https://www.samba.org/ftp/talloc/talloc-2.5.0.tar.gz",
+        "sourceSha256": "912afa237510ae542a7733998eb18a12bcda35ab6729c8e2ddb43e8d0ebab007",
+        "recipe": "https://github.com/termux/termux-packages/tree/5cb94748e511e40f7047857e3a9fc4602adbdc4f/packages/libtalloc",
+        "artifacts": {
+          "x86_64": {
+            "path": "pool/main/libt/libtalloc/libtalloc_2.5.0_x86_64.deb",
+            "sha256": "b8c6d95f20075dc1f9ec6573575b2444e8d526e48e0d8d6d5cf4e071e6e06530"
+          },
+          "arm64-v8a": {
+            "path": "pool/main/libt/libtalloc/libtalloc_2.5.0_aarch64.deb",
+            "sha256": "556591f43bb773ad8777e1a29522640866a55f95dab71914418b94a8c58ad5a7"
+          }
+        }
+      },
+      "libandroid-shmem": {
+        "version": "0.7",
+        "license": "BSD-3-Clause",
+        "source": "https://github.com/termux/libandroid-shmem/archive/refs/tags/v0.7.tar.gz",
+        "sourceSha256": "1e5ff8459bc0a8c229dd8a94b27d119987e09ef3414331c2b5ebfff20b98e867",
+        "recipe": "https://github.com/termux/termux-packages/tree/5cb94748e511e40f7047857e3a9fc4602adbdc4f/packages/libandroid-shmem",
+        "artifacts": {
+          "x86_64": {
+            "path": "pool/main/liba/libandroid-shmem/libandroid-shmem_0.7_x86_64.deb",
+            "sha256": "ffa9e4c87467b158b148d0ff92dda796aa038276c2075af3269cdcdb06f25797"
+          },
+          "arm64-v8a": {
+            "path": "pool/main/liba/libandroid-shmem/libandroid-shmem_0.7_aarch64.deb",
+            "sha256": "0da3a24d558b93c92bcf8d611e0826a99ff96e396b148e6cdf33b47c47c57ff6"
+          }
+        }
+      }
+    }
+  }
+}

@@ -10,9 +10,20 @@ import io.github.beppe2880.opencodemobile.api.models.SessionUpdateRequest
 import io.github.beppe2880.opencodemobile.api.models.SessionViewRequest
 import io.github.beppe2880.opencodemobile.core.data.ConcurrentMap
 import io.github.beppe2880.opencodemobile.core.data.OpenCodeClients
+import io.github.beppe2880.opencodemobile.core.data.ServerCall
 import io.github.beppe2880.opencodemobile.core.data.cache.ListCache
+import io.github.beppe2880.opencodemobile.core.data.cache.ListPage
 import io.github.beppe2880.opencodemobile.core.data.cache.SessionListCodec
+import io.github.beppe2880.opencodemobile.core.data.cache.SessionStore
+import io.github.beppe2880.opencodemobile.core.data.connectionChanged
 import io.github.beppe2880.opencodemobile.core.data.resultOf
+import io.github.beppe2880.opencodemobile.core.data.state.FlightKey
+import io.github.beppe2880.opencodemobile.core.data.state.ReadKey
+import io.github.beppe2880.opencodemobile.core.data.state.ReadTicket
+import io.github.beppe2880.opencodemobile.core.data.state.SessionProjection
+import io.github.beppe2880.opencodemobile.core.data.state.SessionWriter
+import io.github.beppe2880.opencodemobile.core.data.state.SingleFlight
+import io.github.beppe2880.opencodemobile.core.data.state.SingleFlight.Companion.runOrDirect
 import io.github.beppe2880.opencodemobile.core.domain.AppVersion
 import io.github.beppe2880.opencodemobile.core.domain.Message
 import io.github.beppe2880.opencodemobile.core.domain.ModelRef
@@ -30,32 +41,42 @@ import io.github.beppe2880.opencodemobile.core.network.awaitBody
 import io.github.beppe2880.opencodemobile.core.network.awaitSuccess
 import io.github.beppe2880.opencodemobile.core.network.mapping.toApi
 import io.github.beppe2880.opencodemobile.core.network.mapping.toDomain
+import io.github.beppe2880.opencodemobile.core.network.receivedCount
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlin.concurrent.Volatile
-import kotlin.time.Clock
 import kotlin.time.TimeSource
 
-/** Sessions from the active server; the unsearched lists and projects are also kept per server in [lists]. */
+/**
+ * Sessions from the active server. The unsearched lists are also kept per server on the device
+ * (through [writer]) and the projects in [lists].
+ *
+ * Every session read or changed here goes through the shared [projection]: an answer is committed
+ * with the ticket taken before its request and returned as reconciled, so what an event or a
+ * write changed meanwhile is never undone, and a session deleted meanwhile is not listed again.
+ * Equivalent reads made at the same time ([active], [get]) share one request ([flights]).
+ */
 internal class RemoteSessionRepository(
     private val clients: OpenCodeClients,
     private val lists: ListCache = ListCache.None,
     private val observer: SessionEventObserver = SessionEventObserver.None,
+    private val store: SessionStore = SessionStore.None,
+    private val projection: SessionProjection = SessionProjection(),
+    private val flights: SingleFlight? = null,
+    /** Serializes the store's writes with those of the shared state; null writes to [store] directly. */
+    private val writer: SessionWriter? = null,
 ) : SessionRepository {
 
     /** Archiving, with the archived list, exists since OpenCode 2.1.0. */
     private val archiveSince = requireNotNull(AppVersion.parse("2.1.0"))
 
-    /** Sessions last seen, by server and session id, so a chat can show its header at once. */
-    private val seen = ConcurrentMap<Pair<String, String>, Session>()
-
     /** The temp folder each server reported, "" when it reported none; it does not change while the server runs. */
     private val temporaryDirectories = ConcurrentMap<String, String>()
 
     override fun cached(sessionId: String): Session? =
-        clients.activeIdOrNull()?.let { seen[it to sessionId] }
+        clients.activeIdOrNull()?.let { projection.session(it, sessionId) }
 
     @Volatile
     private var browseOrder: List<String> = emptyList()
@@ -66,33 +87,57 @@ internal class RemoteSessionRepository(
         browseOrder = sessionIds
     }
 
-    private fun remember(sessions: List<Session>) {
-        remember(clients.activeIdOrNull() ?: return, sessions)
+    /** Stores a list read through [call]; nothing when the server was removed or re-paired since. */
+    private suspend fun storeList(call: ServerCall, directory: String?, sessions: List<Session>, page: ListPage) =
+        storeList(call.serverId, directory, sessions, page) { clients.isCurrent(call) }
+
+    private suspend fun storeList(serverId: String, directory: String?, sessions: List<Session>, page: ListPage, current: () -> Boolean) {
+        val key = SessionStore.key(directory)
+        if (writer != null) {
+            writer.writeList(serverId, key, sessions, page, current)
+        } else if (current()) {
+            store.writeList(serverId, key, sessions, page)
+        }
     }
 
-    private fun remember(serverId: String, sessions: List<Session>) {
-        sessions.forEach { seen[serverId to it.id] = it }
+    /**
+     * Commits what [read] returns for a request made through [call]. An answer for a server that
+     * was removed, or whose address or secret changed while it was on its way, is neither kept
+     * nor returned: it fails like the dropped connection it came through.
+     */
+    private inline fun <T> committed(call: ServerCall, ticket: ReadTicket, read: () -> T): T {
+        val result = read()
+        if (!clients.isCurrent(call) || !projection.accepts(ticket)) throw connectionChanged()
+        return result
     }
+
+    private fun begin(call: ServerCall): ReadTicket = projection.begin(call.serverId, call.generation)
+
+    private fun archivedParam(archived: Boolean?) =
+        archived?.let { if (it) SessionApi.ArchivedSessionList.TRUE else SessionApi.ArchivedSessionList.FALSE }
 
     override suspend fun list(search: String?, directory: String?, limit: Int, archived: Boolean?): Result<List<Session>> = resultOf {
         // Resolved once, so a server switch during the request never files the list under the new server.
-        val profile = clients.activeProfile()
-        val api = clients.forProfile(profile).sessions
+        val call = clients.activeCall()
+        val api = call.client.sessions
         val query = search?.trim()?.takeIf { it.isNotEmpty() }
-        val sessions = awaitBody {
+        val ticket = begin(call)
+        val page = awaitBody {
             api.sessionList(
                 limit = limit.toString(),
                 order = SessionApi.OrderSessionList.DESC,
                 search = query,
                 parentID = ROOT_SESSIONS,
-                archived = archived?.let { if (it) SessionApi.ArchivedSessionList.TRUE else SessionApi.ArchivedSessionList.FALSE },
+                archived = archivedParam(archived),
                 directory = directory,
             )
-        }.data.map { it.toDomain() }
-        remember(profile.id, sessions)
-        observer.onSessionsRead(profile.id, sessions)
+        }
+        val read = page.data.map { it.toDomain() }
+        val sessions = committed(call, ticket) { projection.sessionsRead(ticket, read) }
+        observer.onSessionsRead(call.serverId, sessions)
         if (query == null && archived != true) {
-            lists.write(profile.id, ListCache.sessionsKey(directory), SessionListCodec.encodeSessions(sessions))
+            // What the page says of the list is read from its rows as the server sent them.
+            storeList(call, directory, sessions, ListPage.of(read, limit, received = page.data.receivedCount, hasMore = page.cursor.next != null))
         }
         sessions
     }
@@ -104,14 +149,17 @@ internal class RemoteSessionRepository(
         archived: Boolean?,
         notBefore: Long,
     ): Result<List<Session>> = resultOf {
-        val profile = clients.activeProfile()
-        val api = clients.forProfile(profile).sessions
+        val call = clients.activeCall()
+        val api = call.client.sessions
         val query = search?.trim()?.takeIf { it.isNotEmpty() }
         val pageSize = minOf(limit, PAGE_SIZE)
+        val ticket = begin(call)
         val seen = HashSet<String>()
         val sessions = mutableListOf<Session>()
         var cursor: String? = null
         var pages = 0
+        var undecoded = 0
+        var lastReceived: Int
         do {
             val page = awaitBody {
                 api.sessionList(
@@ -119,7 +167,7 @@ internal class RemoteSessionRepository(
                     order = SessionApi.OrderSessionList.DESC,
                     search = query,
                     parentID = ROOT_SESSIONS,
-                    archived = archived?.let { if (it) SessionApi.ArchivedSessionList.TRUE else SessionApi.ArchivedSessionList.FALSE },
+                    archived = archivedParam(archived),
                     directory = directory,
                     cursor = cursor,
                 )
@@ -128,30 +176,42 @@ internal class RemoteSessionRepository(
             // A server without cursor support repeats the first page; the ids show when to stop.
             val added = batch.filter { seen.add(it.id) }
             sessions += added
+            lastReceived = page.data.receivedCount
+            undecoded += lastReceived - batch.size
             cursor = page.cursor.next
             pages++
         } while (
             added.isNotEmpty() && cursor != null && sessions.size < limit && pages < MAX_PAGES &&
             batch.lastOrNull()?.updatedAt?.let { it >= notBefore } == true
         )
-        val result = sessions.take(limit)
-        remember(profile.id, result)
-        observer.onSessionsRead(profile.id, result)
+        val read = sessions.take(limit)
+        val result = committed(call, ticket) { projection.sessionsRead(ticket, read) }
+        observer.onSessionsRead(call.serverId, result)
         if (query == null && archived != true) {
-            lists.write(profile.id, ListCache.sessionsKey(directory), SessionListCodec.encodeSessions(result))
+            // All of the list only when the server ended it: a last page short of its size and no cursor to more.
+            val ended = cursor == null && lastReceived < pageSize && read.size == sessions.size
+            val described = ListPage.of(read, limit = maxOf(pageSize, read.size), received = read.size + undecoded, hasMore = !ended)
+            storeList(call, directory, result, described.copy(complete = ended && !described.lossy))
         }
         result
     }
 
+    /**
+     * Stored rows, each as memory knows it now: memory is never older than the device. A session
+     * that moved to another folder or was archived since is no row of this list any more.
+     */
     override suspend fun cachedList(serverId: String, directory: String?): List<Session>? {
-        val raw = lists.read(serverId, ListCache.sessionsKey(directory)) ?: return null
-        return withContext(Dispatchers.Default) { SessionListCodec.decodeSessions(raw) }?.also { remember(serverId, it) }
+        val key = SessionStore.key(directory)
+        val stored = store.readList(serverId, key) ?: return null
+        return projection.restored(serverId, stored).filter { it.archivedAt == null && SessionStore.holds(key, it.directory) }
     }
 
+    /** The rows are stored as memory knows each session when they are written, without those deleted meanwhile. */
     override suspend fun cacheList(serverId: String, directory: String?, sessions: List<Session>) {
-        remember(serverId, sessions)
-        val json = withContext(Dispatchers.Default) { SessionListCodec.encodeSessions(sessions) }
-        lists.write(serverId, ListCache.sessionsKey(directory), json)
+        if (!clients.isSaved(serverId)) return
+        val key = SessionStore.key(directory)
+        val rows = projection.restored(serverId, sessions).filter { SessionStore.holds(key, it.directory) }
+        storeList(serverId, directory, rows, ListPage.Rows) { clients.isSaved(serverId) }
     }
 
     override suspend fun cachedProjects(serverId: String): List<Project>? {
@@ -159,20 +219,49 @@ internal class RemoteSessionRepository(
         return withContext(Dispatchers.Default) { SessionListCodec.decodeProjects(raw) }
     }
 
-    override suspend fun active(): Result<Set<String>> = resultOf {
-        val api = clients.active().sessions
-        awaitBody { api.sessionActive() }.data.keys
+    override suspend fun active(): Result<Set<String>> = active(clients::activeCall)
+
+    /** The running sessions of saved server [serverId], whichever server is active when the answer arrives. */
+    suspend fun activeOn(serverId: String): Result<Set<String>> = active { clients.callTo(serverId) }
+
+    private suspend fun active(to: () -> ServerCall): Result<Set<String>> {
+        val call = resultOf { to() }.getOrElse { return Result.failure(it) }
+        return flights.runOrDirect(FlightKey(call, ReadKey.Active), projection.version(call.serverId, ReadKey.Active)) {
+            resultOf {
+                val api = call.client.sessions
+                val ticket = begin(call)
+                val ids = awaitBody { api.sessionActive() }.data.keys
+                committed(call, ticket) { projection.activeRead(ticket, ids) }
+            }
+        }
     }
 
-    override suspend fun get(sessionId: String): Result<Session> = resultOf {
-        val api = clients.active().sessions
-        awaitBody { api.sessionGet(sessionId) }.data.toDomain().also { remember(listOf(it)) }
+    override suspend fun get(sessionId: String): Result<Session> {
+        val call = resultOf { clients.activeCall() }.getOrElse { return Result.failure(it) }
+        val key = ReadKey.Session(sessionId)
+        return flights.runOrDirect(FlightKey(call, key), projection.version(call.serverId, key)) {
+            resultOf {
+                val api = call.client.sessions
+                val ticket = begin(call)
+                val read = try {
+                    awaitBody { api.sessionGet(sessionId) }.data.toDomain()
+                } catch (e: OpenCodeError.NotFound) {
+                    committed(call, ticket) { projection.sessionGone(ticket, sessionId) }
+                    throw e
+                }
+                // Deleted while the answer was on its way: it is as gone as the server will say next.
+                committed(call, ticket) { projection.sessionRead(ticket, read) } ?: throw OpenCodeError.NotFound("Session was deleted")
+            }
+        }
     }
 
     override suspend fun create(directory: String, agent: String?, model: ModelRef?): Result<Session> = resultOf {
-        val api = clients.active().sessions
+        val call = clients.activeCall()
+        val api = call.client.sessions
         val request = SessionCreateRequest(location = LocationPublicRef(directory), agent = agent, model = model?.toApi())
-        awaitBody { api.sessionCreate(request) }.data.toDomain().also { remember(listOf(it)) }
+        val ticket = begin(call)
+        val created = awaitBody { api.sessionCreate(request) }.data.toDomain()
+        committed(call, ticket) { projection.sessionRead(ticket, created) } ?: created
     }
 
     override suspend fun move(serverId: String, sessionId: String, directory: String): Result<Unit> = resultOf {
@@ -181,30 +270,26 @@ internal class RemoteSessionRepository(
     }
 
     override suspend fun rename(sessionId: String, title: String): Result<Unit> = resultOf {
-        val profile = clients.activeProfile()
-        val api = clients.forProfile(profile).sessions
+        val call = clients.activeCall()
+        val api = call.client.sessions
         awaitSuccess { api.sessionUpdate(sessionId, SessionUpdateRequest(title = title)) }
-        seen[profile.id to sessionId]?.let { seen[profile.id to sessionId] = it.copy(title = title) }
+        if (clients.isCurrent(call)) projection.renamed(call.serverId, sessionId, title)
     }
 
     override suspend fun delete(sessionId: String): Result<Unit> = resultOf {
-        val profile = clients.activeProfile()
-        val api = clients.forProfile(profile).sessions
+        val call = clients.activeCall()
+        val api = call.client.sessions
         awaitSuccess { api.sessionRemove(sessionId) }
-        lists.removeSession(profile.id, sessionId)
-        seen.remove(profile.id to sessionId)
+        // Also takes it out of every stored list, before anything else waiting to be stored.
+        if (clients.isCurrent(call)) projection.removed(call.serverId, sessionId)
     }
 
     override suspend fun setArchived(sessionId: String, archived: Boolean): Result<Unit> = resultOf {
-        val profile = clients.activeProfile()
-        val api = clients.forProfile(profile).sessions
+        val call = clients.activeCall()
+        val api = call.client.sessions
         awaitSuccess { api.sessionUpdate(sessionId, SessionUpdateRequest(archived = archived)) }
-        seen[profile.id to sessionId]?.let { session ->
-            seen[profile.id to sessionId] = session.copy(
-                archivedAt = if (archived) Clock.System.now().toEpochMilliseconds() else null,
-            )
-        }
-        if (archived) lists.removeSession(profile.id, sessionId)
+        // Stored lists leave archived sessions out when they are read.
+        if (clients.isCurrent(call)) projection.archived(call.serverId, sessionId, archived)
     }
 
     override suspend fun archiveSupported(): Boolean = serverInfo()
@@ -225,17 +310,19 @@ internal class RemoteSessionRepository(
     }
 
     override suspend fun markViewed(sessionId: String, idleAt: Long): Result<Unit> = resultOf {
-        val profile = clients.activeProfile()
-        val api = clients.forProfile(profile).sessions
+        val call = clients.activeCall()
+        val api = call.client.sessions
         // The server ignores an idle it no longer has and never moves `viewed` backwards.
         awaitSuccess { api.sessionView(sessionId, SessionViewRequest(idle = idleAt.toDouble())) }
-        seen[profile.id to sessionId]?.let { seen[profile.id to sessionId] = it.copy(viewedAt = idleAt) }
+        if (clients.isCurrent(call)) projection.viewed(call.serverId, sessionId, idleAt)
     }
 
     override suspend fun fork(sessionId: String, beforeMessageId: String?): Result<Session> = resultOf {
-        val api = clients.active().sessions
-        awaitBody { api.sessionFork(sessionId, SessionForkRequest(before = beforeMessageId)) }.data.toDomain()
-            .also { remember(listOf(it)) }
+        val call = clients.activeCall()
+        val api = call.client.sessions
+        val ticket = begin(call)
+        val fork = awaitBody { api.sessionFork(sessionId, SessionForkRequest(before = beforeMessageId)) }.data.toDomain()
+        committed(call, ticket) { projection.sessionRead(ticket, fork) } ?: fork
     }
 
     override suspend fun projects(): Result<List<Project>> = resultOf {

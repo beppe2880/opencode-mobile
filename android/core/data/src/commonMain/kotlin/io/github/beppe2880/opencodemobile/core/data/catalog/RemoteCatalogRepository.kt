@@ -4,15 +4,20 @@ import io.github.beppe2880.opencodemobile.api.apis.FilesystemApi
 import io.github.beppe2880.opencodemobile.api.models.FileSystemEntry
 import io.github.beppe2880.opencodemobile.core.data.ConcurrentMap
 import io.github.beppe2880.opencodemobile.core.data.OpenCodeClients
+import io.github.beppe2880.opencodemobile.core.data.files.sameWorkspaceDirectory
+import io.github.beppe2880.opencodemobile.core.data.files.workspacePath
 import io.github.beppe2880.opencodemobile.core.data.nowMillis
 import io.github.beppe2880.opencodemobile.core.data.resultOf
 import io.github.beppe2880.opencodemobile.core.domain.Agent
 import io.github.beppe2880.opencodemobile.core.domain.CatalogRepository
 import io.github.beppe2880.opencodemobile.core.domain.Command
+import io.github.beppe2880.opencodemobile.core.domain.FileMatches
 import io.github.beppe2880.opencodemobile.core.domain.FolderListing
 import io.github.beppe2880.opencodemobile.core.domain.ModelInfo
 import io.github.beppe2880.opencodemobile.core.domain.ModelRef
+import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
 import io.github.beppe2880.opencodemobile.core.domain.ServerPaths
+import io.github.beppe2880.opencodemobile.core.domain.Skill
 import io.github.beppe2880.opencodemobile.core.network.awaitBody
 import io.github.beppe2880.opencodemobile.core.network.mapping.configuredModel
 import io.github.beppe2880.opencodemobile.core.network.mapping.toDomain
@@ -77,11 +82,30 @@ internal class RemoteCatalogRepository(
             .sortedBy { it.name }
     }
 
-    override suspend fun findFiles(directory: String, query: String): Result<List<String>> = resultOf {
+    override suspend fun skills(directory: String?): Result<List<Skill>> = remembered("skills", directory) {
+        val api = clients.active().skills
+        awaitBody { api.skillList(locationDirectory = directory) }.data
+            .map { Skill(it.id, it.name, it.description?.takeIf(String::isNotBlank)) }
+            .sortedBy { it.name.lowercase() }
+    }
+
+    override suspend fun findFiles(directory: String, query: String, limit: Int): Result<FileMatches> = resultOf {
+        require(limit > 0)
         val api = clients.active().files
-        awaitBody {
-            api.fsFind(query = query, locationDirectory = directory, type = FilesystemApi.TypeFsFind.FILE, limit = FILE_LIMIT.toString())
-        }.data.mapNotNull { it.path }
+        val response = awaitBody {
+            api.fsFind(query = query, locationDirectory = directory, type = FilesystemApi.TypeFsFind.FILE, limit = limit.toString())
+        }
+        if (!sameWorkspaceDirectory(response.location.directory, directory)) {
+            throw OpenCodeError.NotFound("The session directory is unavailable")
+        }
+        val windows = ServerPaths.isWindows(directory)
+        val paths = response.data.asSequence().mapNotNull { workspacePath(it.path, windows) }.distinct().take(limit).toList()
+        FileMatches(paths, reachedLimit = limit.takeIf { response.data.size >= it })
+    }
+
+    override suspend fun serverDirectory(): Result<String?> = resultOf {
+        // Without a location the server answers with its default one: the folder it runs in.
+        awaitBody { clients.active().locations.locationGet() }.directory.takeIf { it.isNotBlank() }
     }
 
     override suspend fun listFolders(path: String?): Result<FolderListing> = resultOf {
@@ -123,9 +147,6 @@ internal class RemoteCatalogRepository(
     }
 
     private companion object {
-        /** Mention suggestions shown at once. */
-        const val FILE_LIMIT = 20
-
         const val CATALOG_TTL_MS = 5 * 60_000L
     }
 }

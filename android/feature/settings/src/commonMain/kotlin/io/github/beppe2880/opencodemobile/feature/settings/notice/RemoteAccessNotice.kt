@@ -38,6 +38,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import io.github.beppe2880.opencodemobile.core.domain.RemoteAccessNoticeRepository
+import io.github.beppe2880.opencodemobile.core.domain.ServerRepository
+import io.github.beppe2880.opencodemobile.core.domain.isThisDevice
 import io.github.beppe2880.opencodemobile.core.mvi.BaseViewModel
 import io.github.beppe2880.opencodemobile.core.ui.components.OcIconButton
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
@@ -48,6 +50,9 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.remote_acce
 import io.github.beppe2880.opencodemobile.feature.settings.resources.remote_access_banner_command
 import io.github.beppe2880.opencodemobile.feature.settings.resources.remote_access_banner_dismiss
 import io.github.beppe2880.opencodemobile.feature.settings.resources.remote_access_banner_title
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -60,10 +65,15 @@ sealed interface RemoteAccessNoticeEvent {
 /** Shows the remote access notice once ([RemoteAccessNoticeRepository]); opening it checks whether it is due. */
 class RemoteAccessNoticeViewModel(
     private val repository: RemoteAccessNoticeRepository,
-) : BaseViewModel<Boolean, RemoteAccessNoticeEvent, Nothing>(repository.visible.value) {
+    /** Hides the notice while the server on this phone is active: it is never reached remotely. */
+    private val servers: ServerRepository? = null,
+) : BaseViewModel<Boolean, RemoteAccessNoticeEvent, Nothing>(repository.visible.value && servers?.activeServer?.value?.isThisDevice != true) {
 
     init {
-        viewModelScope.launch { repository.visible.collect { visible -> updateState { visible } } }
+        viewModelScope.launch {
+            val onThisDevice = servers?.activeServer?.map { it?.isThisDevice == true } ?: flowOf(false)
+            combine(repository.visible, onThisDevice) { visible, local -> visible && !local }.collect { visible -> updateState { visible } }
+        }
         viewModelScope.launch { repository.check() }
     }
 

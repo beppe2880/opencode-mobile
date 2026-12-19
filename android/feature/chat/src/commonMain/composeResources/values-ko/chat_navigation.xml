@@ -1,0 +1,13 @@
+<resources>
+    <string name="chat_nav_previous">이전 프롬프트</string>
+    <string name="chat_nav_next">다음 프롬프트</string>
+    <string name="chat_nav_index">모든 프롬프트</string>
+    <string name="chat_nav_index_title">이 채팅의 프롬프트</string>
+    <string name="chat_nav_index_loading">이전 프롬프트 목록을 불러오는 중…</string>
+    <string name="chat_nav_index_partial">일부 이전 프롬프트를 목록에 표시할 수 없습니다. 채팅에서 해당 부분이 로드되면 여기에 표시됩니다.</string>
+    <string name="chat_nav_index_empty">아직 프롬프트가 없습니다</string>
+    <string name="chat_nav_index_attachments">첨부 파일만</string>
+    <string name="chat_nav_index_row">프롬프트 %1$s, %2$s</string>
+    <string name="chat_nav_index_here">현재 위치</string>
+    <string name="chat_nav_reached">프롬프트로 이동함: %1$s</string>
+</resources>

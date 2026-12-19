@@ -31,6 +31,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -109,7 +110,10 @@ internal fun SessionRow(
     markedUnread: Boolean = false,
     /** The unsent message typed in the chat, shown as a "Draft:" line under the session. */
     draft: String? = null,
+    /** What runs and waits is as last known, not confirmed: its markers are dimmed. */
+    provisional: Boolean = false,
 ) {
+    val liveAlpha = if (provisional) PROVISIONAL_ALPHA else 1f
     val c = OcTheme.colors
     val currentOnDelete by rememberUpdatedState(onSwipeDelete)
     // Only a settled swipe asks for confirmation (onDismiss reacts to the settled value, so a
@@ -232,7 +236,7 @@ internal fun SessionRow(
                     )
                     OutcomeBadge(session.outcome, running)
                     if (running && waitingLabel != null) {
-                        OcBadge(waitingLabel, c.warning, Modifier.testTag("session_waiting_${session.id}"))
+                        OcBadge(waitingLabel, c.warning, Modifier.alpha(liveAlpha).testTag("session_waiting_${session.id}"))
                     }
                 }
                 if (draftLine != null) DraftLine(draftLine, Modifier.testTag("session_row_draft_${session.id}"))
@@ -243,7 +247,7 @@ internal fun SessionRow(
                         color = c.info.fg,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.testTag("session_work_${session.id}"),
+                        modifier = Modifier.alpha(liveAlpha).testTag("session_work_${session.id}"),
                     )
                 }
             }
@@ -263,7 +267,7 @@ internal fun SessionRow(
                     if (running) {
                         OcPulsingDot(
                             if (waiting != null) c.warning.fg else c.info.fg,
-                            Modifier.testTag("session_running_${session.id}"),
+                            Modifier.alpha(liveAlpha).testTag("session_running_${session.id}"),
                             size = MarkerSize,
                             ring = true,
                         )
@@ -275,6 +279,9 @@ internal fun SessionRow(
         }
     }
 }
+
+/** How much of the running markers shows while they are only as last known. */
+private const val PROVISIONAL_ALPHA = 0.5f
 
 /** Stands in for the text in sessions_draft_preview, so the "Draft:" part can be styled. */
 private const val DRAFT_SLOT = "\u0000"

@@ -18,42 +18,57 @@ import io.github.beppe2880.opencodemobile.core.domain.ModelRef
 import io.github.beppe2880.opencodemobile.core.domain.MutedSessionRepository
 import io.github.beppe2880.opencodemobile.core.domain.NewChatModel
 import io.github.beppe2880.opencodemobile.core.domain.NoticeKind
+import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
 import io.github.beppe2880.opencodemobile.core.domain.Part
 import io.github.beppe2880.opencodemobile.core.domain.PermissionDecision
+import io.github.beppe2880.opencodemobile.core.domain.PermissionRequest
 import io.github.beppe2880.opencodemobile.core.domain.PinnedSessionRepository
 import io.github.beppe2880.opencodemobile.core.domain.PromptAttachment
 import io.github.beppe2880.opencodemobile.core.domain.PromptDelivery
+import io.github.beppe2880.opencodemobile.core.domain.PromptReference
+import io.github.beppe2880.opencodemobile.core.domain.PromptSummary
 import io.github.beppe2880.opencodemobile.core.domain.QueuedPrompt
 import io.github.beppe2880.opencodemobile.core.domain.RECENT_MODELS
+import io.github.beppe2880.opencodemobile.core.domain.RecentMentionRepository
 import io.github.beppe2880.opencodemobile.core.domain.RecentModelRepository
-import io.github.beppe2880.opencodemobile.core.domain.RunningCountsMemory
+import io.github.beppe2880.opencodemobile.core.domain.RunningCommand
 import io.github.beppe2880.opencodemobile.core.domain.RunningWork
 import io.github.beppe2880.opencodemobile.core.domain.RunningWorkLoader
 import io.github.beppe2880.opencodemobile.core.domain.SelectionApply
 import io.github.beppe2880.opencodemobile.core.domain.ServerEvent
+import io.github.beppe2880.opencodemobile.core.domain.ServerPaths
+import io.github.beppe2880.opencodemobile.core.domain.ServerSessionState
 import io.github.beppe2880.opencodemobile.core.domain.Session
 import io.github.beppe2880.opencodemobile.core.domain.SessionExportProgress
 import io.github.beppe2880.opencodemobile.core.domain.SessionExportStage
 import io.github.beppe2880.opencodemobile.core.domain.SessionRepository
+import io.github.beppe2880.opencodemobile.core.domain.SessionStateRepository
 import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
 import io.github.beppe2880.opencodemobile.core.domain.ShareRepository
+import io.github.beppe2880.opencodemobile.core.domain.ThisDevice
 import io.github.beppe2880.opencodemobile.core.domain.ToolStatus
+import io.github.beppe2880.opencodemobile.core.domain.Tracked
 import io.github.beppe2880.opencodemobile.core.domain.TranscriptReducer
 import io.github.beppe2880.opencodemobile.core.domain.UnreadSessionRepository
 import io.github.beppe2880.opencodemobile.core.domain.VcsBranch
 import io.github.beppe2880.opencodemobile.core.domain.VcsRepository
+import io.github.beppe2880.opencodemobile.core.domain.following
 import io.github.beppe2880.opencodemobile.core.domain.initialAnswers
 import io.github.beppe2880.opencodemobile.core.domain.isComplete
+import io.github.beppe2880.opencodemobile.core.domain.isFresh
 import io.github.beppe2880.opencodemobile.core.domain.newChatAgent
 import io.github.beppe2880.opencodemobile.core.domain.newChatModel
 import io.github.beppe2880.opencodemobile.core.domain.recentModels
 import io.github.beppe2880.opencodemobile.core.domain.reply
+import io.github.beppe2880.opencodemobile.core.domain.runningCounts
 import io.github.beppe2880.opencodemobile.core.domain.shellOwners
+import io.github.beppe2880.opencodemobile.core.domain.valueOrNull
 import io.github.beppe2880.opencodemobile.core.mvi.BaseViewModel
 import io.github.beppe2880.opencodemobile.core.ui.components.selectablePrimary
 import io.github.beppe2880.opencodemobile.core.ui.text.UiText
 import io.github.beppe2880.opencodemobile.core.ui.text.toUiText
 import io.github.beppe2880.opencodemobile.feature.chat.resources.Res
+import io.github.beppe2880.opencodemobile.feature.chat.resources.attach_camera_denied
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_attachment_failed
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_attachments_limit
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_btw_text_only
@@ -67,6 +82,8 @@ import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_running_st
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_running_stop_commands_failed
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_session_deleted
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_worktrees_move_queued
+import io.github.beppe2880.opencodemobile.feature.chat.resources.media_source_missing
+import io.github.beppe2880.opencodemobile.feature.chat.resources.mentions_sent_as_text
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -109,16 +126,22 @@ class ChatViewModel(
     private val btwMemory: BtwMemory,
     internal val serverId: String = "",
     private val recentChats: RecentChats = RecentChats(),
-    private val runningCounts: RunningCountsMemory = RunningCountsMemory(),
+    /**
+     * What every screen knows about the sessions of the server: what the list, the notification
+     * monitor or an event learned shows here at once, and what this chat learns shows there.
+     */
+    private val live: SessionStateRepository = SessionStateRepository.Detached,
     private val exportDispatcher: CoroutineDispatcher = Dispatchers.Default,
     /** Where "search in chat" scans the history, off the main thread. */
     private val searchDispatcher: CoroutineDispatcher = Dispatchers.Default,
+    mentionRecents: RecentMentionRepository = RecentMentionRepository.InMemory(),
 ) : BaseViewModel<ChatState, ChatEvent, ChatEffect>(
     ChatState(
         sessionId = sessionId,
+        onThisDevice = serverId == ThisDevice.SERVER_ID,
         savedScroll = scroll.get(serverId, sessionId),
         btw = btwMemory.get(serverId, sessionId),
-        initialCounts = runningCounts.get(serverId, sessionId, clock()),
+        initialCounts = live.observe(serverId).value.runningCounts(sessionId, clock()),
     ),
 ) {
 
@@ -177,6 +200,18 @@ class ChatViewModel(
     /** Loads the transcript's older pages up to the match the user stepped to. */
     private var jumpJob: Job? = null
 
+    /** Loads the transcript's older pages up to the prompt the user moved to. */
+    private var promptJob: Job? = null
+
+    /** Reads the prompts of the open index from the server; cancelled when the index closes. */
+    private var promptIndexJob: Job? = null
+
+    /** The prompts the server listed for the open index, oldest first. */
+    private var serverPrompts: List<PromptSummary> = emptyList()
+
+    /** Loads the transcript's older pages up to the message "Show in chat" of the media gallery asked for. */
+    private var sourceJob: Job? = null
+
     /** Opens the list of matches once the index is read; cancelled when the list closes first. */
     private var listJob: Job? = null
 
@@ -231,6 +266,7 @@ class ChatViewModel(
     /** Tool calls whose files were requested in this chat ([ToolMedia.fetchKey]). */
     private val toolMediaRequests = HashSet<String>()
     private var suggestJob: Job? = null
+    private val mentions = MentionSource(catalog, sessions, mentionRecents, clock)
     private var changesJob: Job? = null
     private var queueJob: Job? = null
     private var mcpJob: Job? = null
@@ -297,6 +333,24 @@ class ChatViewModel(
     private var sessionViewedAt: Long? = null
     private var reportedViewedAt: Long? = null
 
+    /** A turn ended while the chat was hidden: its idle watermark is read when the chat shows again. */
+    private var idleUnread = false
+
+    /** What the shared state last said of this session, so only its changes are taken. */
+    private var liveSession: Session? = null
+    private var liveRunning: Boolean? = null
+    private var livePermissions: List<PermissionRequest>? = null
+    private var liveForms: List<Form>? = null
+    private var liveWork: Tracked<RunningWork> = Tracked.Unknown
+    private var liveUnassigned: List<RunningCommand> = emptyList()
+
+    /** This chat read what runs under it at least once: from then on the shared state only changes it. */
+    private var workRead = false
+
+    /** This chat read the session's permission requests or forms at least once. */
+    private var requestsRead = false
+    private var provisionalJob: Job? = null
+
     /** A delete was started here: the server's deleted event must not add a message. */
     private var deleteRequested = false
 
@@ -362,6 +416,7 @@ class ChatViewModel(
             }
         }
         viewModelScope.launch { events.events.collect(::onServerEvent) }
+        viewModelScope.launch { live.observe(serverId).collect(::onLiveState) }
         loadAll()
     }
 
@@ -389,6 +444,13 @@ class ChatViewModel(
             ChatEvent.Undo -> if (currentState.historyReady) undo()
             is ChatEvent.Visible -> {
                 workVisible = event.visible
+                if (event.visible) {
+                    // Coming back reads everything again: the wait before dimming starts over.
+                    provisionalJob?.cancel()
+                    provisionalJob = null
+                    if (currentState.workProvisional) updateState { it.copy(workProvisional = false) }
+                    showProvisional((liveWork as? Tracked.Known)?.stale == true)
+                }
                 restartRunningPoll()
             }
             is ChatEvent.RunningSheet -> {
@@ -447,7 +509,8 @@ class ChatViewModel(
             }
             ChatEvent.Retry -> loadAll()
             is ChatEvent.DraftChanged -> {
-                updateState { it.copy(draft = event.text) }
+                // A reference whose `@` text was deleted is no longer sent, so its chip goes too.
+                updateState { it.copy(draft = event.text, references = it.references.filter { r -> event.text.contains(r.mention) }) }
                 updateSuggestions(event.text)
             }
             is ChatEvent.Quote -> {
@@ -486,7 +549,12 @@ class ChatViewModel(
             ChatEvent.BrowseFiles -> currentState.directory.takeIf { it.isNotBlank() }?.let { sendEffect(ChatEffect.BrowseFiles(it)) }
             is ChatEvent.SwitchSession -> if (currentState.swipe == ChatSwipe.SwitchChats) sendEffect(ChatEffect.SwitchSession(event.sessionId))
             ChatEvent.LoadOlder -> loadOlder()
+            is ChatEvent.PromptIndex -> promptIndex(event.open)
+            is ChatEvent.JumpToPrompt -> jumpToPrompt(event.messageId)
+            is ChatEvent.PreviousPrompt -> previousPrompt(event.beforeRow)
             ChatEvent.OpenSearch -> openSearch()
+            ChatEvent.OpenMedia -> sendEffect(ChatEffect.OpenMedia)
+            is ChatEvent.ShowSource -> showSource(event.messageId, event.callId)
             is ChatEvent.SearchQuery -> searchQuery(event.query)
             ChatEvent.SearchNext -> moveSearch(1)
             ChatEvent.SearchPrevious -> moveSearch(-1)
@@ -509,9 +577,15 @@ class ChatViewModel(
                 it.copy(groupExpansion = it.groupExpansion + (event.key to event.expanded), searchOpened = it.searchOpened - event.key)
             }
             is ChatEvent.SelectAgent -> selectAgent(event.agent)
-            is ChatEvent.ModelSheet -> updateState { it.copy(modelSheetOpen = event.open) }
+            is ChatEvent.ModelSheet -> updateState {
+                it.copy(modelSheetOpen = event.open, favoriteModels = if (event.open) recents.favorites() else it.favoriteModels)
+            }
             is ChatEvent.SelectModel -> selectModel(event.model)
             is ChatEvent.SelectVariant -> selectVariant(event.variant)
+            is ChatEvent.ToggleFavoriteModel -> {
+                recents.setFavorite(event.model, currentState.favoriteModels.none { it.key == event.model.key })
+                updateState { it.copy(favoriteModels = recents.favorites()) }
+            }
             is ChatEvent.ReplyPermission -> reply(event.requestId, event.decision)
             is ChatEvent.CollapsePermission -> updateState { s ->
                 s.copy(toggledPermissions = s.toggledPermissions.toggle(event.requestId, event.collapsed != s.permissionsCollapsedByDefault))
@@ -524,12 +598,41 @@ class ChatViewModel(
                         sendEffect(ChatEffect.ShowMessage(UiText.Resource(Res.string.chat_attachment_failed)))
                     }
                     addAttachments(result.attachments)
+                    // Picked images open full screen, optimized, before they join the composer.
+                    val images = result.images.map { it.attachment(ImageQuality.Optimized) to ComposerImage(it) }
+                    pickImages(images.map { it.first }, images.associate { (attachment, image) -> attachment.uri to image })
                 }
+                AttachmentReadResult.CameraDenied -> sendEffect(ChatEffect.ShowMessage(UiText.Resource(Res.string.attach_camera_denied)))
                 AttachmentReadResult.Failed -> sendEffect(ChatEffect.ShowMessage(UiText.Resource(Res.string.chat_attachment_failed)))
                 AttachmentReadResult.NoImage -> sendEffect(ChatEffect.ShowMessage(UiText.Resource(Res.string.chat_paste_no_image)))
             }
-            is ChatEvent.RemoveAttachment -> updateState { s -> s.copy(attachments = s.attachments.filterNot { it.uri == event.uri }) }
-            is ChatEvent.PreviewAttachment -> previewAttachment(event.uri)
+            is ChatEvent.RemoveAttachment -> removeAttachment(event.uri)
+            is ChatEvent.PreviewAttachment -> updateState { s ->
+                if (s.uploads.any { it.uri == event.uri && it.isImage }) s.copy(attachmentPreview = event.uri) else s
+            }
+            ChatEvent.CloseAttachmentPreview -> updateState { it.copy(attachmentPreview = null) }
+            ChatEvent.AddPickedImages -> {
+                val picked = currentState.pickedImages
+                updateState { it.copy(pickedImages = emptyList()) }
+                addAttachments(picked)
+            }
+            ChatEvent.DiscardPickedImages -> updateState { s ->
+                val attached = s.attachments.mapTo(HashSet()) { it.uri }
+                val discarded = s.pickedImages.map { it.uri }.filterNot { it in attached }
+                s.copy(pickedImages = emptyList(), composerImages = s.composerImages - discarded.toSet())
+            }
+            is ChatEvent.AttachmentQuality -> changeQuality(event.uri, event.quality)
+            is ChatEvent.MoveAttachment -> updateState { s -> s.inListOf(event.uri) { it.moveUpload(event.uri, event.by) } }
+            // Kept as typed, so the preview's field keeps its spaces; trimmed when sent.
+            is ChatEvent.CaptionAttachment -> updateState { s ->
+                val caption = event.caption.takeIf { it.isNotBlank() }
+                s.inListOf(event.uri) { list -> list.map { if (it.uri == event.uri) it.copy(caption = caption) else it } }
+            }
+            is ChatEvent.AttachMenuOpen -> updateState { it.copy(attachMenu = if (event.open) AttachMenu(recentImages()) else null) }
+            is ChatEvent.AttachRecent -> attachRecent(event.messageId, event.index)
+            is ChatEvent.EditAttachment -> editAttachment(event.uri)
+            ChatEvent.CloseImageEditor -> updateState { it.copy(imageEditor = null) }
+            is ChatEvent.SaveEditedImage -> saveEditedImage(event)
             is ChatEvent.OpenImage -> openImage(event.messageId, event.index)
             is ChatEvent.OpenToolImage -> openToolImage(event.messageId, event.callId, event.index)
             is ChatEvent.LoadToolMedia -> loadToolMedia(event.messageId, event.callId)
@@ -560,6 +663,11 @@ class ChatViewModel(
                 if (!event.ok) sendEffect(ChatEffect.ShowMessage(UiText.Resource(Res.string.chat_image_export_failed)))
             }
             is ChatEvent.PickSuggestion -> pickSuggestion(event.suggestion)
+            is ChatEvent.MentionFilterChanged -> {
+                updateState { it.copy(mentionMenu = it.mentionMenu?.copy(filter = event.filter)) }
+                updateSuggestions(currentState.draft)
+            }
+            is ChatEvent.RemoveReference -> updateState { s -> s.copy(references = s.references.filterNot { it.mention == event.mention }) }
             is ChatEvent.FormAnswerChanged -> updateState { s ->
                 s.copy(formAnswers = if (event.answer == null) s.formAnswers - event.key else s.formAnswers + (event.key to event.answer))
             }
@@ -640,6 +748,112 @@ class ChatViewModel(
         }
     }
 
+    /** Picked [images] open full screen, after any already there; [encodings] keeps their other qualities. */
+    private fun pickImages(images: List<PromptAttachment>, encodings: Map<String, ComposerImage> = emptyMap()) {
+        if (images.isEmpty()) return
+        updateState { s ->
+            s.copy(
+                attachMenu = null,
+                pickedImages = (s.pickedImages + images).distinctBy { it.uri },
+                composerImages = s.composerImages + encodings.filterKeys { it !in s.composerImages },
+            )
+        }
+    }
+
+    /** [change] applied to the list holding [uri]: the images being picked or the composer's attachments. */
+    private fun ChatState.inListOf(uri: String, change: (List<PromptAttachment>) -> List<PromptAttachment>): ChatState =
+        if (pickedImages.any { it.uri == uri }) copy(pickedImages = change(pickedImages)) else copy(attachments = change(attachments))
+
+    /** Removes an image being picked or an upload with its other encodings; the preview moves to another image or closes. */
+    private fun removeAttachment(uri: String) = updateState { s ->
+        val left = s.inListOf(uri) { list -> list.filterNot { it.uri == uri } }
+        val preview = s.attachmentPreview?.takeIf { it != uri }
+            ?: s.attachmentPreview?.let { left.uploads.firstOrNull { it.isImage }?.uri }
+        val used = left.attachments.any { it.uri == uri } || left.pickedImages.any { it.uri == uri }
+        left.copy(composerImages = if (used) s.composerImages else s.composerImages - uri, attachmentPreview = preview)
+    }
+
+    /** Swaps a picked image for its encoding at [quality], in place and with its caption. */
+    private fun changeQuality(uri: String, quality: ImageQuality) = updateState { s ->
+        val picked = s.composerImages[uri]?.takeIf { it.quality != quality && it.available(quality) } ?: return@updateState s
+        val current = (s.pickedImages + s.attachments).firstOrNull { it.uri == uri } ?: return@updateState s
+        val swapped = picked.image.attachment(quality, current.caption)
+        // Another image already sends these bytes: leave both as they are.
+        if (swapped.uri != uri && (s.pickedImages + s.attachments).any { it.uri == swapped.uri }) return@updateState s
+        s.inListOf(uri) { list -> list.map { if (it.uri == uri) swapped else it } }.copy(
+            composerImages = s.composerImages - uri + (swapped.uri to picked.copy(quality = quality)),
+            attachmentPreview = if (s.attachmentPreview == uri) swapped.uri else s.attachmentPreview,
+        )
+    }
+
+    /**
+     * Opens an image being picked, or in the composer, in the editor, from its best encoding. New
+     * markers are numbered after those already drawn into it.
+     */
+    private fun editAttachment(uri: String) {
+        val state = currentState
+        val attachment = (state.pickedImages + state.attachments).firstOrNull { it.uri == uri && it.mention == null && it.isImage } ?: return
+        val picked = state.composerImages[uri]
+        val request = ImageEditorRequest(attachment, firstMarker = (picked?.markers ?: 0) + 1, source = picked?.image?.variant(ImageQuality.Original))
+        updateState { it.copy(imageEditor = request) }
+    }
+
+    /**
+     * Puts the edited copy in place of the original, in the quality the original had when the copy
+     * has it, and adds the marker instructions to its caption, where they can still be changed.
+     */
+    private fun saveEditedImage(event: ChatEvent.SaveEditedImage) = updateState { s ->
+        val uri = event.originalUri
+        val original = (s.pickedImages + s.attachments).firstOrNull { it.uri == uri } ?: return@updateState s.copy(imageEditor = null)
+        val before = s.composerImages[uri]
+        val edited = ComposerImage(
+            event.edited,
+            quality = before?.quality?.takeIf { it in event.edited.variants } ?: ImageQuality.Optimized,
+            markers = (before?.markers ?: 0) + event.markers,
+        )
+        val caption = listOfNotNull(original.caption?.trimEnd(), event.notes).filter { it.isNotBlank() }.joinToString("\n").takeIf { it.isNotEmpty() }
+        val replacement = event.edited.attachment(edited.quality, caption)
+        s.inListOf(uri) { list -> list.map { if (it.uri == uri) replacement else it }.distinctBy { it.uri } }.copy(
+            composerImages = s.composerImages - uri + (replacement.uri to edited),
+            attachmentPreview = if (s.attachmentPreview == uri) replacement.uri else s.attachmentPreview,
+            imageEditor = null,
+        )
+    }
+
+    /** Images of this chat's earlier prompts, newest first, that are not attached already. */
+    private fun recentImages(): List<RecentImage> {
+        val attached = currentState.attachments.mapTo(HashSet()) { it.uri }
+        return messages.asReversed().asSequence()
+            .filterIsInstance<Message.User>()
+            .filterNot { it.id.startsWith(LOCAL_PREFIX) }
+            .flatMap { message ->
+                withSentImages(message).images.withIndex().reversed().mapNotNull { (i, image) ->
+                    val uri = image.dataUri ?: return@mapNotNull null
+                    RecentImage(message.id, i, image.name ?: "image-${i + 1}", image.mime, uri)
+                }
+            }
+            .filterNot { it.uri in attached }
+            .distinctBy { it.uri }
+            .take(MAX_RECENT_IMAGES)
+            .toList()
+    }
+
+    /** Attaches an image sent before as it was sent; a payload the cache dropped is fetched again. */
+    private fun attachRecent(messageId: String, index: Int) {
+        val recent = currentState.attachMenu?.recents?.firstOrNull { it.messageId == messageId && it.index == index }
+        updateState { it.copy(attachMenu = null) }
+        val image = recent ?: return
+        viewModelScope.launch {
+            val uri = image.uri.takeUnless(CachedMedia::isCached)
+                ?: (images.get(messageId) ?: chat.messageImages(sessionId, messageId).getOrNull())?.getOrNull(index)
+            if (uri == null) {
+                sendEffect(ChatEffect.ShowMessage(UiText.Resource(Res.string.chat_attachment_failed)))
+            } else {
+                pickImages(listOf(PromptAttachment(uri = uri, name = image.name, mime = image.mime)))
+            }
+        }
+    }
+
     private fun refreshRunning() {
         if (!workVisible || workJob?.isActive == true) return
         workJob = viewModelScope.launch {
@@ -649,33 +863,47 @@ class ChatViewModel(
             }
             // Commands started by this transcript's tools are owned through the messages already in memory.
             val owners = shellOwners(sessionId, messages) + toolShells.values.associateWith { sessionId }
+            // Every other screen attributes them the same way.
+            live.noteShellOwners(serverId, owners)
             // Subagent titles and start times are read for the sheet and for the chips' lists.
             val details = currentState.workOpen || currentState.runningPanel != null
             runningWork.load(listOf(root), details = details, shellOwners = owners).fold(
                 onSuccess = { snapshot ->
-                    val work = snapshot.sessions[sessionId] ?: RunningWork()
-                    if (sessionId !in snapshot.errors) runningCounts.remember(serverId, sessionId, work, clock(), snapshot.unassigned.size)
+                    // The read took a while (transcripts of the subagents, for the sheet): a command that
+                    // ended or started meanwhile is in the shared state, which also has every answer of this
+                    // read. Only while it is confirmed: what it merely knew from before is older than this answer.
+                    val shared = liveState()
+                    val known = (shared?.workOf(shared.sessions[sessionId] ?: root) as? Tracked.Known)?.takeUnless { it.stale }
+                    val loaded = snapshot.sessions[sessionId] ?: RunningWork()
+                    val work = if (known != null && sessionId !in snapshot.errors) loaded.following(known.value) else loaded
+                    val unassigned = if (known != null && shared != null) shared.unassignedIn(root.directory) else snapshot.unassigned
+                    if (known != null) {
+                        liveWork = known
+                        liveUnassigned = unassigned
+                        showProvisional(known.stale)
+                    }
+                    workRead = true
                     val offset = chat.serverClockOffsetMs()
                     // The item open in its sheet keeps its last output once it ended.
-                    val ids = (work.commands + snapshot.unassigned).map { it.id }.toSet() + listOfNotNull(currentState.runningPanel?.item?.id)
+                    val ids = (work.commands + unassigned).map { it.id }.toSet() + listOfNotNull(currentState.runningPanel?.item?.id)
                     val newShells = work.commands.map { it.id } != currentState.work.commands.map { it.id }
                     updateState {
                         it.copy(
                             work = work,
                             clockOffsetMs = offset,
-                            unassignedCommands = snapshot.unassigned,
+                            unassignedCommands = unassigned,
                             workLoading = false,
                             workError = snapshot.errors[sessionId]?.toUiText(),
                             workOutput = it.workOutput.filterKeys { id -> id in ids },
                             workOutputErrors = it.workOutputErrors.filterKeys { id -> id in ids },
-                            runningPanel = it.runningPanel?.follow(work, clock() + offset, snapshot.unassigned),
+                            runningPanel = it.runningPanel?.follow(work, clock() + offset, unassigned),
                         )
                     }
                     // Running tools whose shell id the transcript lost can follow these shells.
                     if (newShells) rebuild()
                     // Fetch output only for the open shell, whether session-owned or unassigned.
                     val open = currentState.runningPanel?.takeIf { it.endedAt == null }?.item?.takeIf { it.group == RunningGroup.Commands }
-                    val command = open?.let { item -> (work.commands + snapshot.unassigned).firstOrNull { it.id == item.id } }
+                    val command = open?.let { item -> (work.commands + unassigned).firstOrNull { it.id == item.id } }
                     if (command != null) {
                         chat.shellTail(command.directory, command.id).fold(
                             onSuccess = { output ->
@@ -858,11 +1086,24 @@ class ChatViewModel(
                 if (messages.isNotEmpty()) sendEffect(ChatEffect.ShowMessage(failure.toUiText()))
                 return@launch
             }
-            val s = sessionResult.getOrThrow()
+            val formsRead = pendingForms.await().getOrNull()
+            val activeRead = active.await().getOrNull()
+            val permissionsRead = perms.await().getOrNull()
+            // Every answer is in. Each is as old as its request, and the transcript may have taken a while:
+            // what the shared state knows by now (a rename, a request answered, a turn that ended) is not undone.
+            val shared = liveState()
+            val read = sessionResult.getOrThrow()
+            val s = shared?.sessions?.get(sessionId) ?: read
+            if (shared?.sessions?.get(sessionId) != null) liveSession = s
             revertMessageId = s.revertMessageId
-            sessionIdleAt = s.idleAt
-            sessionViewedAt = s.viewedAt
-            pendingForms.await().onSuccess(::showForms)
+            sessionIdleAt = listOfNotNull(sessionIdleAt, s.idleAt).maxOrNull()
+            sessionViewedAt = listOfNotNull(sessionViewedAt, s.viewedAt).maxOrNull()
+            val formList = currentOf(shared?.forms?.get(sessionId), formsRead)
+            if (formList != null) {
+                requestsRead = true
+                liveForms = formList
+                showForms(formList)
+            }
             val server = transcriptResult.getOrThrow()
             keepSentImages(server)
             messages = olderThan(server) + TranscriptReducer.merge(server, localPending(server))
@@ -870,8 +1111,13 @@ class ChatViewModel(
             confirmed = messages
             reloadsAnswered = maxOf(reloadsAnswered, asked)
             val lastAssistant = messages.lastOrNull { it is Message.Assistant } as? Message.Assistant
-            val activeIds = active.await().getOrNull()
-            val permissionList = perms.await().getOrNull()
+            val activeIds = currentOf(shared?.running, activeRead)
+            val permissionList = currentOf(shared?.permissions?.get(sessionId), permissionsRead)
+            if (permissionList != null) {
+                requestsRead = true
+                livePermissions = permissionList
+            }
+            if (activeIds != null) liveRunning = sessionId in activeIds
             if (locationRevision == revision) updateSessionLocation(s.directory, s.projectId)
             sessionSelection(s.agent ?: lastAssistant?.agent, s.model ?: lastAssistant?.model)
             updateState {
@@ -901,6 +1147,16 @@ class ChatViewModel(
             refreshBranch()
             prefetchNeighbors()
         }
+    }
+
+    /**
+     * What to show of something this chat just [read]: what the shared state holds of it now, which
+     * has the answer and everything that happened since. A value the shared state only pieced
+     * together from events, never read and not confirmed, does not stand in for an answer.
+     */
+    private fun <T> currentOf(known: Tracked<T>?, read: T?): T? {
+        val live = known as? Tracked.Known ?: return read
+        return if (read != null || !live.stale) live.value else null
     }
 
     /**
@@ -936,6 +1192,111 @@ class ChatViewModel(
         updateState { it.copy(loadingOlder = false, olderFailed = page.isFailure, hasOlder = hasOlder) }
         if (added.isNotEmpty() || revealsHead) rebuild()
         return hasOlder && page.isSuccess
+    }
+
+    /**
+     * Opens the index of every prompt: the prompts the transcript holds show at once, then the
+     * server lists them all, a page at a time from the newest, without loading the replies. When
+     * it cannot, the index keeps the loaded prompts and says older ones may be missing.
+     */
+    private fun promptIndex(open: Boolean) {
+        promptIndexJob?.cancel()
+        promptIndexJob = null
+        serverPrompts = emptyList()
+        if (!open) {
+            updateState { it.copy(promptIndex = null) }
+            return
+        }
+        updateState { it.copy(promptIndex = PromptIndexState(entries = promptEntries())) }
+        promptIndexJob = viewModelScope.launch {
+            var cursor: String? = null
+            var partial = false
+            while (true) {
+                val page = chat.promptPage(sessionId, cursor).getOrNull()
+                if (page == null) {
+                    partial = true
+                    break
+                }
+                serverPrompts = page.prompts + serverPrompts
+                cursor = page.next
+                if (cursor == null) break
+                updateState { s -> s.copy(promptIndex = s.promptIndex?.copy(entries = promptEntries())) }
+            }
+            updateState { s -> s.copy(promptIndex = s.promptIndex?.copy(entries = promptEntries(), loading = false, partial = partial)) }
+        }
+    }
+
+    /** The prompts of the index: those the server listed and those of the transcript, without queued or undone ones. */
+    private fun promptEntries(
+        visible: List<Message> = visibleMessages(),
+        queued: Set<String> = currentState.queued.mapTo(HashSet()) { it.id },
+    ): List<PromptEntry> {
+        val local = visible.filterIsInstance<Message.User>().filter { it.id !in queued }
+        return mergePrompts(serverPrompts.filter { it.id !in queued }, local, revertMessageId)
+    }
+
+    /** Shows the prompt [id]: the index closes, the pages up to it join the transcript, and the transcript scrolls to it. */
+    private fun jumpToPrompt(id: String) {
+        promptJob?.cancel()
+        promptJob = null
+        if (currentState.promptIndex != null) promptIndex(open = false)
+        if (messages.any { it.id == id }) {
+            showPrompt(id)
+            return
+        }
+        promptJob = viewModelScope.launch {
+            while (messages.none { it.id == id } && currentState.hasOlder) {
+                if (!loadOlderPage()) break
+            }
+            promptJob = null
+            showPrompt(id)
+        }
+    }
+
+    /**
+     * Shows the last prompt before the row [beforeRow]: when none is loaded above it, older pages
+     * load one at a time until one is, or the history starts.
+     */
+    private fun previousPrompt(beforeRow: String?) {
+        promptJob?.cancel()
+        promptJob = viewModelScope.launch {
+            while (true) {
+                val items = currentState.items
+                val boundary = beforeRow?.let { key -> items.indexOfFirst { it.key == key } }?.takeIf { it >= 0 } ?: items.size
+                val row = previousPromptRow(promptRows(items), boundary)
+                if (row != null) {
+                    promptJob = null
+                    showPrompt(items[row].key)
+                    return@launch
+                }
+                if (!currentState.hasOlder || !loadOlderPage()) break
+            }
+            promptJob = null
+        }
+    }
+
+    private fun showPrompt(id: String) {
+        if (currentState.items.none { it.key == id }) return
+        updateState { it.copy(promptJump = PromptJump(id, (it.promptJump?.seq ?: 0) + 1)) }
+    }
+
+    /**
+     * Scrolls to the row showing message [messageId] (its tool call [callId], when set), for the
+     * media gallery: older pages load the usual way until it is in the transcript.
+     */
+    private fun showSource(messageId: String, callId: String?) {
+        sourceJob?.cancel()
+        sourceJob = viewModelScope.launch {
+            while (messages.none { it.id == messageId } && currentState.hasOlder) {
+                if (!loadOlderPage()) break
+            }
+            val row = sourceRow(currentState.items, messageId, callId)
+            if (row == null) {
+                sendEffect(ChatEffect.ShowMessage(UiText.Resource(Res.string.media_source_missing)))
+            } else {
+                updateState { it.copy(jump = TranscriptJump(row, (it.jump?.seq ?: 0) + 1)) }
+            }
+        }
     }
 
     /** Opens "search in chat" empty; its first query starts reading the history. */
@@ -1294,13 +1655,6 @@ class ChatViewModel(
         return if (index > 0) messages.subList(0, index).toList() else emptyList()
     }
 
-    /** Shows the composer's images, opened at the attachment [uri]. */
-    private fun previewAttachment(uri: String) {
-        val shown = currentState.attachments.filter { it.uri == uri || it.mime?.startsWith("image/") == true }
-        val index = shown.indexOfFirst { it.uri == uri }.takeIf { it >= 0 } ?: return
-        openPreview(shown.map { PreviewImage(it.name, it.uri) to PreviewSource.Local }, index)
-    }
-
     /**
      * Shows the images of a sent prompt, opened at [index]. The local cache keeps prompts without
      * their image payload (too big to store), so a missing one is fetched with its message.
@@ -1372,7 +1726,6 @@ class ChatViewModel(
         val key = when (source) {
             is PreviewSource.Prompt -> source.messageId
             is PreviewSource.Tool -> toolMediaKey(source.messageId, source.callId)
-            PreviewSource.Local -> return
         }
         if (previewJobs[key]?.isActive == true) return
         previewJobs[key] = viewModelScope.launch {
@@ -1835,9 +2188,146 @@ class ChatViewModel(
         }
     }
 
+    /**
+     * The shared state changed, whoever learned it (an event, the session list, the notification
+     * monitor, this chat). Only what changed there since it was last taken is applied, so what
+     * this chat shows ahead of the server (a rename being sent, a stop) is not undone by it.
+     */
+    private fun onLiveState(shared: ServerSessionState) {
+        if (shared.serverId != serverId) return
+        if (sessionId in shared.deleted) return leaveDeletedChat(inform = !deleteRequested)
+        val session = shared.sessions[sessionId]
+        val previous = liveSession
+        if (session != null && session != previous) {
+            liveSession = session
+            if (previous != null) adoptSession(previous, session)
+        }
+        (shared.running as? Tracked.Known)?.let { known ->
+            val runs = sessionId in known.value
+            if (runs != liveRunning) {
+                // What was known before this chat opened only counts when it is confirmed; later changes are news.
+                val trusted = liveRunning != null || !known.stale
+                liveRunning = runs
+                if (trusted && runs != currentState.running) {
+                    updateState { it.copy(running = runs, stopping = if (runs) it.stopping else false) }
+                    rebuild()
+                }
+            }
+        }
+        (shared.permissions[sessionId] as? Tracked.Known)?.let { known ->
+            val requests = settled(known, currentState.permissions) { it.id }
+            if (requests != livePermissions) {
+                livePermissions = requests
+                if (requests != currentState.permissions) updateState { it.copy(permissions = requests) }
+            }
+        }
+        (shared.forms[sessionId] as? Tracked.Known)?.let { known ->
+            val forms = settled(known, currentState.forms) { it.id }
+            if (forms != liveForms) {
+                liveForms = forms
+                if (forms != currentState.forms) showForms(forms)
+            }
+        }
+        val work = (shared.sessions[sessionId] ?: liveSession)?.let(shared::workOf) ?: Tracked.Unknown
+        val unassigned = liveSession?.let { shared.unassignedIn(it.directory) }.orEmpty()
+        if (work is Tracked.Known && (work != liveWork || unassigned != liveUnassigned)) {
+            liveWork = work
+            liveUnassigned = unassigned
+            // Commands last known before this chat read them are counted (the first layout), not offered to open or stop.
+            if (workRead || !work.stale) adoptWork(work.value, unassigned)
+            showProvisional(work.stale)
+        }
+    }
+
+    /**
+     * The list of requests to show for what the shared state holds. A list it only pieced together
+     * from events, before this chat ever read the session's requests, is not the whole list: what
+     * it names is added, and nothing shown is taken away on its word.
+     */
+    private fun <T> settled(known: Tracked.Known<List<T>>, shown: List<T>, idOf: (T) -> String): List<T> {
+        if (!known.stale || requestsRead) return known.value
+        val ids = shown.mapTo(HashSet()) { idOf(it) }
+        return shown + known.value.filterNot { idOf(it) in ids }
+    }
+
+    /**
+     * Dims what runs once it stayed unconfirmed for [PROVISIONAL_GRACE_MS] while on screen. A return
+     * to the app reads everything again right away, which is over before the dimming would show.
+     */
+    private fun showProvisional(stale: Boolean) {
+        if (!stale) {
+            provisionalJob?.cancel()
+            provisionalJob = null
+            if (currentState.workProvisional) updateState { it.copy(workProvisional = false) }
+            return
+        }
+        if (currentState.workProvisional || provisionalJob?.isActive == true) return
+        provisionalJob = viewModelScope.launch {
+            delay(PROVISIONAL_GRACE_MS)
+            if ((liveWork as? Tracked.Known)?.stale == true) updateState { it.copy(workProvisional = true) }
+        }
+    }
+
+    /** Title, archive, place and watermarks as another screen or an event changed them. */
+    private fun adoptSession(previous: Session, session: Session) {
+        if (session.title != previous.title) updateState { it.copy(title = session.title) }
+        if ((session.archivedAt != null) != (previous.archivedAt != null)) updateState { it.copy(archived = session.archivedAt != null) }
+        if (session.directory.isNotEmpty() && (session.directory != previous.directory || session.projectId != previous.projectId)) {
+            updateSessionLocation(session.directory, session.projectId)
+        }
+        if (session.agent != previous.agent || session.model != previous.model) sessionSelection(session.agent, session.model)
+        // A turn that ended is seen as soon as anyone reads the session, not at this chat's next load.
+        val idle = listOfNotNull(sessionIdleAt, session.idleAt).maxOrNull()
+        val viewed = listOfNotNull(sessionViewedAt, session.viewedAt).maxOrNull()
+        if (idle != sessionIdleAt || viewed != sessionViewedAt) {
+            sessionIdleAt = idle
+            sessionViewedAt = viewed
+            reportViewed()
+        }
+    }
+
+    /**
+     * What runs under this session as the shared state knows it: a command that ended or was
+     * stopped anywhere leaves the chips at once. Details only this chat read (a subagent's title
+     * and start) are kept for the entries that are still there.
+     */
+    private fun adoptWork(known: RunningWork, unassigned: List<RunningCommand>) {
+        val state = currentState
+        val work = state.work.following(known)
+        val sameWork = work.commands.map { it.id } == state.work.commands.map { it.id } &&
+            work.agents.map { it.session.id to it.waiting } == state.work.agents.map { it.session.id to it.waiting }
+        if (sameWork && unassigned.map { it.id } == state.unassignedCommands.map { it.id }) return
+        val newShells = work.commands.map { it.id } != state.work.commands.map { it.id }
+        val offset = state.clockOffsetMs
+        updateState {
+            it.copy(
+                work = work,
+                unassignedCommands = unassigned,
+                runningPanel = it.runningPanel?.follow(work, clock() + offset, unassigned),
+            )
+        }
+        if (newShells) rebuild()
+    }
+
+    /** A command started or ended in this session's folder, or in one around or inside it. */
+    private fun concernsThisFolder(event: ServerEvent.ShellsChanged): Boolean {
+        val directory = event.directory?.let(ServerPaths::normalize)?.trimEnd('/', '\\') ?: return true
+        val own = ServerPaths.normalize(currentState.directory).trimEnd('/', '\\')
+        fun inside(path: String, folder: String) = path.startsWith(folder) && path.getOrNull(folder.length).let { it == '/' || it == '\\' }
+        return own.isEmpty() || own == directory || inside(own, directory) || inside(directory, own)
+    }
+
+    /** Whether the shared state holds the list [of] names as read and confirmed, with this chat having read it too. */
+    private fun requestsConfirmed(of: (ServerSessionState) -> Tracked<*>?): Boolean {
+        val shared = live.observe(serverId).value
+        return requestsRead && shared.serverId == serverId && of(shared)?.isFresh == true
+    }
+
     private fun onServerEvent(event: ServerEvent) {
         if (event == ServerEvent.Connected || event is ServerEvent.ExecutionStarted || event is ServerEvent.ExecutionEnded ||
-            event is ServerEvent.ToolProgress || event is ServerEvent.ToolSucceeded
+            event is ServerEvent.ToolProgress || event is ServerEvent.ToolSucceeded ||
+            // Without it a command stopped elsewhere stayed in the chips until the next poll.
+            (event is ServerEvent.ShellsChanged && concernsThisFolder(event))
         ) {
             requestRunningRefresh()
         }
@@ -1868,16 +2358,7 @@ class ChatViewModel(
                 scheduleReload()
                 refreshChangedFiles()
                 // The new idle watermark is read from the session: the reload only reads messages.
-                viewModelScope.launch {
-                    if (!chatVisible.value) return@launch
-                    val revision = locationRevision
-                    sessions.get(sessionId).onSuccess { s ->
-                        if (locationRevision == revision) updateSessionLocation(s.directory, s.projectId)
-                        sessionIdleAt = s.idleAt
-                        sessionViewedAt = s.viewedAt
-                        reportViewed()
-                    }
-                }
+                if (chatVisible.value) readIdle() else idleUnread = true
             }
             is ServerEvent.SessionChanged -> if (event.deleted) {
                 leaveDeletedChat(inform = !deleteRequested)
@@ -1890,8 +2371,10 @@ class ChatViewModel(
                     }
                 }
             }
-            is ServerEvent.PermissionChanged -> refreshPermissions()
-            is ServerEvent.FormsChanged -> refreshForms()
+            // An event that says all that changed already changed a list that was read and confirmed: the
+            // shared state shows it without a request. Anything less is read.
+            is ServerEvent.PermissionChanged -> if (!event.complete || !requestsConfirmed { it.permissions[sessionId] }) refreshPermissions()
+            is ServerEvent.FormsChanged -> if (!event.complete || !requestsConfirmed { it.forms[sessionId] }) refreshForms()
             is ServerEvent.RevertChanged -> {
                 revertMessageId = event.messageId
                 rebuild()
@@ -2005,13 +2488,29 @@ class ChatViewModel(
 
     private fun refreshPermissions() {
         viewModelScope.launch {
-            chat.permissions(sessionId).onSuccess { list -> updateState { it.copy(permissions = list) } }
+            chat.permissions(sessionId).onSuccess { read ->
+                requestsRead = true
+                // The answer, with what happened to the list since it arrived.
+                val list = currentOf(liveState()?.permissions?.get(sessionId), read) ?: read
+                livePermissions = list
+                updateState { it.copy(permissions = list) }
+            }
         }
     }
 
     private fun refreshForms() {
-        viewModelScope.launch { chat.forms(sessionId).onSuccess(::showForms) }
+        viewModelScope.launch {
+            chat.forms(sessionId).onSuccess { read ->
+                requestsRead = true
+                val list = currentOf(liveState()?.forms?.get(sessionId), read) ?: read
+                liveForms = list
+                showForms(list)
+            }
+        }
     }
+
+    /** The shared state of this chat's server; null when nothing is shared (previews, tests). */
+    private fun liveState(): ServerSessionState? = live.observe(serverId).value.takeIf { it.serverId == serverId }
 
     /** Shows [forms]; answers restart from the defaults when the first form changes. */
     private fun showForms(forms: List<Form>) = updateState { s ->
@@ -2120,7 +2619,25 @@ class ChatViewModel(
         chatVisible.value = visible
         if (visible) {
             unreadStore.setUnread(sessionId, false)
-            reportViewed()
+            // The watermark known from before the chat was hidden is not the turn that ended since.
+            if (idleUnread) readIdle() else reportViewed()
+        }
+    }
+
+    /** Reads the session for the idle watermark of the turn that just ended, and reports it viewed. */
+    private fun readIdle() {
+        idleUnread = false
+        viewModelScope.launch {
+            val revision = locationRevision
+            sessions.get(sessionId).onSuccess { s ->
+                if (locationRevision == revision) updateSessionLocation(s.directory, s.projectId)
+                sessionIdleAt = listOfNotNull(sessionIdleAt, s.idleAt).maxOrNull()
+                sessionViewedAt = listOfNotNull(sessionViewedAt, s.viewedAt).maxOrNull()
+                reportViewed()
+            }.onFailure {
+                // Still to read, the next time the chat shows or its session is read by anyone.
+                idleUnread = true
+            }
         }
     }
 
@@ -2239,6 +2756,8 @@ class ChatViewModel(
                 compacting = compacting,
                 vcs = vcsLine(visible),
                 search = it.search?.let { search -> withLocations(search, items) },
+                // An open index follows the prompts sent, undone or loaded meanwhile.
+                promptIndex = it.promptIndex?.copy(entries = promptEntries(visible, queuedIds)),
             )
         }
         requestScan(query = false)
@@ -2316,13 +2835,16 @@ class ChatViewModel(
         Completions.Builtin.of(slash?.name)?.let { return runBuiltin(it) }
         val command = slash?.name?.takeIf { name -> state.commands.any { it.name == name } }
         val arguments = slash?.arguments.orEmpty()
-        val attachments = state.attachments
+        val attachments = state.attachments.map { it.copy(caption = it.caption?.trim()?.takeIf(String::isNotEmpty)) }
+        val references = state.references.filter { text.contains(it.mention) }
+        // Captions join the text sent after the references; the draft kept for a retry stays without them.
+        val sentText = { native: Boolean -> promptWithCaptions(ReferenceText.append(text, references, native), attachments) }
         val delivery = state.delivery
         val revert = revertMessageId
         val local = Message.User(
             "$LOCAL_PREFIX${localIds++}",
             clock(),
-            text,
+            if (command != null) ReferenceText.append(text, references, state.nativeReferences) else sentText(state.nativeReferences),
             pending = true,
             attachments = attachments.size,
             // Shown at once, while they upload.
@@ -2331,23 +2853,35 @@ class ChatViewModel(
         )
         val reverted = takeReverted()
         messages = messages + local
-        updateState { it.copy(draft = "", attachments = emptyList(), suggestions = emptyList(), sending = true) }
+        updateState {
+            it.copy(draft = "", attachments = emptyList(), references = emptyList(), suggestions = emptyList(), mentionMenu = null, sending = true)
+        }
         rebuild()
         sendEffect(ChatEffect.PromptSent)
         viewModelScope.launch {
             var committed = revert == null
             val settle: (suspend () -> Result<Unit>)? = revert?.let { { chat.commitRevert(sessionId).onSuccess { committed = true } } }
+            val deliver: suspend (Boolean) -> Result<Unit> = { native ->
+                val nativeReferences = ReferenceText.nativeOnly(references, native)
+                if (command != null) {
+                    val sentArguments = promptWithCaptions(ReferenceText.append(arguments, references, native), attachments)
+                    chat.command(sessionId, command, sentArguments, delivery, attachments, nativeReferences)
+                } else {
+                    chat.prompt(sessionId, sentText(native), delivery, attachments, nativeReferences)
+                }
+            }
             val result = prepareSend(apply = delivery == PromptDelivery.Steer, settle).fold(
-                onSuccess = {
-                    if (command != null) chat.command(sessionId, command, arguments, delivery, attachments)
-                    else chat.prompt(sessionId, text, delivery, attachments)
-                },
+                onSuccess = { deliverReferences(local.id, text, references, deliver, if (command != null) null else sentText) },
                 onFailure = { Result.failure(it) },
             )
             result.fold(
                 onSuccess = {
                     sent()
-                    updateState { it.copy(sending = false, running = true) }
+                    updateState { s ->
+                        // The sent images' other encodings are no longer needed; a failed send keeps them for the retry.
+                        val attached = (s.attachments + s.pickedImages).mapTo(HashSet()) { it.uri }
+                        s.copy(sending = false, running = true, composerImages = s.composerImages.filterKeys { it in attached })
+                    }
                     rebuild()
                     scheduleReload()
                     hideKeyboardIfWanted()
@@ -2360,6 +2894,7 @@ class ChatViewModel(
                             sending = false,
                             draft = if (it.draft.isEmpty()) text else it.draft,
                             attachments = if (it.attachments.isEmpty()) attachments else it.attachments,
+                            references = if (it.draft.isEmpty()) references else it.references,
                         )
                     }
                     rebuild()
@@ -2420,7 +2955,7 @@ class ChatViewModel(
     private fun sendBtw(command: Boolean = false) {
         val state = currentState
         if (state.btw?.loading == true) return
-        if (state.attachments.isNotEmpty()) {
+        if (state.attachments.isNotEmpty() || state.references.isNotEmpty()) {
             sendEffect(ChatEffect.ShowMessage(UiText.Resource(Res.string.chat_btw_text_only)))
             return
         }
@@ -2645,24 +3180,55 @@ class ChatViewModel(
     private fun updateSuggestions(draft: String) {
         suggestJob?.cancel()
         if (Completions.shell(draft) != null) {
-            if (currentState.suggestions.isNotEmpty()) updateState { it.copy(suggestions = emptyList()) }
+            if (currentState.suggestions.isNotEmpty() || currentState.mentionMenu != null) {
+                updateState { it.copy(suggestions = emptyList(), mentionMenu = null) }
+            }
             return
         }
         Completions.slashSuggestions(draft, currentState.commands)?.let { commands ->
-            updateState { it.copy(suggestions = commands) }
+            updateState { it.copy(suggestions = commands, mentionMenu = null) }
             return
         }
         val query = Completions.mentionQuery(draft)
         val directory = currentState.directory
         if (query == null || directory.isEmpty()) {
-            if (currentState.suggestions.isNotEmpty()) updateState { it.copy(suggestions = emptyList()) }
+            if (currentState.suggestions.isNotEmpty() || currentState.mentionMenu != null) {
+                updateState { it.copy(suggestions = emptyList(), mentionMenu = null) }
+            }
             return
         }
+        val filter = currentState.mentionMenu?.filter
+        updateState { it.copy(mentionMenu = MentionMenu(filter, searching = true)) }
         suggestJob = viewModelScope.launch {
             delay(SUGGEST_DEBOUNCE_MS)
-            catalog.findFiles(directory, query).onSuccess { paths ->
-                updateState { it.copy(suggestions = paths.map(Suggestion::File)) }
-            }
+            val found = mentions.suggest(serverId, directory, sessionId, query, filter)
+            updateState { it.copy(suggestions = found, mentionMenu = it.mentionMenu?.copy(searching = false)) }
+        }
+    }
+
+    /**
+     * Sends with agents and skills as server references. A refusal (400, for example a skill removed
+     * since it was listed) sends them once more as text and tells the user; after that, the
+     * prompts of this chat write them as text.
+     */
+    private suspend fun deliverReferences(
+        localId: String,
+        text: String,
+        references: List<PromptReference>,
+        deliver: suspend (Boolean) -> Result<Unit>,
+        /** The text the prompt is sent with, by whether references go natively; [text] with them by default. */
+        sentText: ((Boolean) -> String)? = null,
+    ): Result<Unit> {
+        val native = currentState.nativeReferences
+        val first = deliver(native)
+        val refused = (first.exceptionOrNull() as? OpenCodeError.Server)?.status == 400
+        if (!native || !refused || ReferenceText.nativeOnly(references, native = true).isEmpty()) return first
+        // Once at most; a prompt that fails for another reason keeps the references for the next one.
+        return deliver(false).onSuccess {
+            updateState { it.copy(nativeReferences = false) }
+            val sent = sentText?.invoke(false) ?: ReferenceText.append(text, references, native = false)
+            messages = messages.map { if (it.id == localId && it is Message.User) it.copy(text = sent) else it }
+            sendEffect(ChatEffect.ShowMessage(UiText.Resource(Res.string.mentions_sent_as_text)))
         }
     }
 
@@ -2679,11 +3245,30 @@ class ChatViewModel(
                     s.copy(
                         draft = draft,
                         suggestions = emptyList(),
+                        mentionMenu = null,
                         attachments = s.attachments.filterNot { it.uri == attachment.uri } + attachment,
                     )
                 }
+                mentions.used(serverId, state.directory, suggestion)
             }
+            is Suggestion.Agent -> pickReference(suggestion, PromptReference.Agent(suggestion.name, "@${suggestion.name}"))
+            is Suggestion.Skill -> pickReference(suggestion, PromptReference.Skill(suggestion.id, suggestion.name, "@${suggestion.name}"))
+            is Suggestion.Session ->
+                pickReference(suggestion, PromptReference.Session(suggestion.id, suggestion.title, sessionMention(suggestion.title)))
         }
+    }
+
+    private fun pickReference(suggestion: Suggestion, reference: PromptReference) {
+        val draft = Completions.replaceMention(currentState.draft, reference.mention) ?: return
+        updateState { s ->
+            s.copy(
+                draft = draft,
+                suggestions = emptyList(),
+                mentionMenu = null,
+                references = s.references.filterNot { it.mention == reference.mention } + reference,
+            )
+        }
+        mentions.used(serverId, currentState.directory, suggestion)
     }
 
     /** The session [step] places away from this one in the session list, for swiping. */
@@ -2873,8 +3458,14 @@ class ChatViewModel(
     private fun selectModel(model: ModelRef) {
         val previous = currentState.model
         if (currentState.closeModelPickerOnSelect) updateState { it.copy(modelSheetOpen = false) }
-        // Picking the same model again keeps its variant; another model starts from its default.
-        if (model.key != previous?.key) switchModel(model.copy(variant = null))
+        // Picking the same model again keeps its variant; another one gets the reasoning level it
+        // was last used with on this server, when it still offers it, else its default.
+        if (model.key != previous?.key) switchModel(model.copy(variant = rememberedVariant(model)))
+    }
+
+    private fun rememberedVariant(model: ModelRef): String? {
+        val offered = currentState.models.firstOrNull { it.ref.key == model.key }?.variants.orEmpty()
+        return (currentState.recentModels + recents.recent()).firstOrNull { it.key == model.key }?.variant?.takeIf { it in offered }
     }
 
     /** Changes the reasoning level of the current model; the sheet stays open. */
@@ -3035,11 +3626,17 @@ class ChatViewModel(
         const val RUNNING_SHEET_POLL_MS = 5_000L
         const val RUNNING_EVENT_DEBOUNCE_MS = 1_000L
 
+        /** How long what runs stays unconfirmed on screen before it is dimmed. */
+        const val PROVISIONAL_GRACE_MS = 2_000L
+
         /** Sessions scanned for recently used models. */
         const val RECENT_SESSIONS = 30
 
         /** Newest messages cached for the neighbors in the list: about a screen of transcript. */
         const val NEIGHBOR_MESSAGES = 50
+
+        /** Earlier images the attachment menu offers again. */
+        const val MAX_RECENT_IMAGES = 12
     }
 }
 
@@ -3059,7 +3656,4 @@ private fun Set<String>.toggle(id: String, present: Boolean): Set<String> = if (
 private sealed interface PreviewSource {
     data class Prompt(val messageId: String, val index: Int) : PreviewSource
     data class Tool(val messageId: String, val callId: String, val index: Int) : PreviewSource
-
-    /** An attachment of the composer: always here. */
-    data object Local : PreviewSource
 }

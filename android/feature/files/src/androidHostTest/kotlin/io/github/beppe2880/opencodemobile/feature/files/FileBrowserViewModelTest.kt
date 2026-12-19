@@ -1,11 +1,13 @@
 package io.github.beppe2880.opencodemobile.feature.files
 
+import io.github.beppe2880.opencodemobile.core.domain.CatalogRepository
 import io.github.beppe2880.opencodemobile.core.domain.ConnectionState
 import io.github.beppe2880.opencodemobile.core.domain.EventRepository
 import io.github.beppe2880.opencodemobile.core.domain.FileChange
 import io.github.beppe2880.opencodemobile.core.domain.FileChangeKind
 import io.github.beppe2880.opencodemobile.core.domain.FileContent
 import io.github.beppe2880.opencodemobile.core.domain.FileDiff
+import io.github.beppe2880.opencodemobile.core.domain.FileMatches
 import io.github.beppe2880.opencodemobile.core.domain.FileRepository
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
 import io.github.beppe2880.opencodemobile.core.domain.ServerEvent
@@ -14,6 +16,7 @@ import io.github.beppe2880.opencodemobile.core.domain.VcsRepository
 import io.github.beppe2880.opencodemobile.core.domain.WorkspaceEntry
 import io.github.beppe2880.opencodemobile.core.testing.MainDispatcherRule
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.advanceTimeBy
@@ -27,6 +30,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class FileBrowserViewModelTest {
     @get:Rule val main = MainDispatcherRule()
 
@@ -36,8 +40,182 @@ class FileBrowserViewModelTest {
     private val events = BrowserEvents()
 
     private val vcs = BrowserVcs()
+    private val queries = mutableListOf<Triple<String, String, Int>>()
+    private var find: suspend (String) -> Result<List<String>> = { Result.success(listOf("src/$it.kt")) }
+    private val catalog = object : CatalogRepository {
+        override suspend fun agents(directory: String?) = error("Unused")
+        override suspend fun models(directory: String?) = error("Unused")
+        override suspend fun findFiles(directory: String, query: String, limit: Int): Result<FileMatches> {
+            queries += Triple(directory, query, limit)
+            return find(query).map { paths -> FileMatches(paths, limit.takeIf { paths.size >= it }) }
+        }
+    }
 
-    private fun browser(folder: String = "docs") = FileBrowserViewModel(FileBrowserTarget("/project/worktree", folder), files, events, vcs, main.testDispatcher)
+    private fun browser(folder: String = "docs") =
+        FileBrowserViewModel(FileBrowserTarget("/project/worktree", folder), files, events, catalog, vcs, main.testDispatcher)
+
+    @Test
+    fun `fuzzy hits filling the main search hide the limit hint`() = runTest(main.testDispatcher) {
+        files.listing = { Result.success(listOf(WorkspaceEntry("docs/mainline.txt", false))) }
+        val other = listOf("src/main/kotlin/Main.kt", "app/src/main/AppMain.kt")
+        find = { Result.success(listOf("docs/mainline.txt") + other + List(47) { "many/widget_$it.txt" }) }
+        val browser = browser()
+        browser.onEvent(FileBrowserEvent.StartSearch)
+        browser.onEvent(FileBrowserEvent.QueryChanged("main"))
+        advanceTimeBy(301)
+        val result = requireNotNull(browser.state.value.search)
+        assertEquals(other, result.matches.map { it.path })
+        assertNull(result.reachedLimit)
+    }
+
+    @Test
+    fun `the cap survives local deduplication but clears on a new query`() = runTest(main.testDispatcher) {
+        find = { Result.success(listOf("docs/file_1.txt") + List(49) { "src/File$it.kt" }) }
+        val browser = browser()
+        browser.onEvent(FileBrowserEvent.StartSearch)
+        browser.onEvent(FileBrowserEvent.QueryChanged("file"))
+        advanceTimeBy(301)
+        val result = requireNotNull(browser.state.value.search)
+        assertEquals(50, result.reachedLimit)
+        assertEquals(49, result.matches.size)
+        assertFalse(result.noMatches)
+
+        find = { Result.success(emptyList()) }
+        browser.onEvent(FileBrowserEvent.QueryChanged("missing"))
+        runCurrent()
+        assertNull(browser.state.value.search?.reachedLimit)
+        assertFalse(requireNotNull(browser.state.value.search).noMatches)
+        advanceTimeBy(301)
+        assertTrue(requireNotNull(browser.state.value.search).noMatches)
+    }
+
+    @Test
+    fun `a failed worktree search is not an empty result`() = runTest(main.testDispatcher) {
+        find = { Result.failure(OpenCodeError.Unreachable("offline")) }
+        val browser = browser()
+        browser.onEvent(FileBrowserEvent.StartSearch)
+        browser.onEvent(FileBrowserEvent.QueryChanged("missing"))
+        advanceTimeBy(301)
+        val result = requireNotNull(browser.state.value.search)
+        assertNotNull(result.error)
+        assertFalse(result.noMatches)
+    }
+
+    @Test
+    fun `typing filters immediately but only searches the worktree for the last term`() = runTest(main.testDispatcher) {
+        files.listing = { Result.success(original + WorkspaceEntry("docs/other.txt", false)) }
+        find = { Result.success(listOf("docs/file_1.txt", "src/File.kt", "settings.gradle.kts")) }
+        val browser = browser()
+        browser.onEvent(FileBrowserEvent.StartSearch)
+        browser.onEvent(FileBrowserEvent.QueryChanged("fi"))
+        advanceTimeBy(200)
+        browser.onEvent(FileBrowserEvent.QueryChanged(" File "))
+        runCurrent()
+        val search = requireNotNull(browser.state.value.search)
+        assertEquals(" File ", search.query)
+        assertEquals(original, search.local)
+        assertTrue(queries.isEmpty())
+        advanceTimeBy(301)
+        assertEquals(listOf(Triple("/project/worktree", "File", 50)), queries)
+        val result = WorkspaceEntry("src/File.kt", false)
+        assertEquals(listOf(result), browser.state.value.search?.matches)
+        browser.onEvent(FileBrowserEvent.Open(result))
+        browser.onEvent(FileBrowserEvent.VisibilityChanged(false))
+        browser.onEvent(FileBrowserEvent.VisibilityChanged(true))
+        assertEquals(listOf(result), browser.state.value.search?.matches)
+        files.listing = { Result.success(updated) }
+        browser.onEvent(FileBrowserEvent.Reload)
+        advanceTimeBy(301)
+        assertEquals(updated, browser.state.value.search?.local)
+        assertEquals(listOf(result), browser.state.value.search?.matches)
+        browser.onEvent(FileBrowserEvent.Back)
+        assertNull(browser.state.value.search)
+        assertEquals(updated, browser.state.value.entries)
+    }
+
+    @Test
+    fun `a changed query drops stale rows and publishes local matches before the server replies`() = runTest(main.testDispatcher) {
+        val browser = browser()
+        browser.onEvent(FileBrowserEvent.StartSearch)
+        browser.onEvent(FileBrowserEvent.QueryChanged("old"))
+        advanceTimeBy(301)
+        assertEquals("src/old.kt", browser.state.value.search?.matches?.single()?.path)
+
+        val pending = CompletableDeferred<Result<List<String>>>()
+        find = { pending.await() }
+        browser.onEvent(FileBrowserEvent.QueryChanged("file"))
+        assertTrue(requireNotNull(browser.state.value.search).matches.isEmpty())
+        advanceTimeBy(301)
+        val localOnly = requireNotNull(browser.state.value.search)
+        assertEquals(original, localOnly.local)
+        assertTrue(localOnly.loading)
+
+        pending.complete(Result.success(listOf("docs/file_1.txt", "src/file.kt")))
+        runCurrent()
+        val complete = requireNotNull(browser.state.value.search)
+        assertEquals(original, complete.local)
+        assertEquals("src/file.kt", complete.matches.single().path)
+        assertFalse(complete.loading)
+    }
+
+    @Test
+    fun `only the name matches locally but a relative path can match across the worktree`() = runTest(main.testDispatcher) {
+        val browser = browser()
+        find = { Result.success(listOf("docs/file_1.txt", "docs2/file_2.txt")) }
+        browser.onEvent(FileBrowserEvent.StartSearch)
+        browser.onEvent(FileBrowserEvent.QueryChanged("DOCS/"))
+        advanceTimeBy(301)
+        val search = requireNotNull(browser.state.value.search)
+        assertEquals(emptyList<WorkspaceEntry>(), search.local)
+        assertEquals(original, search.matches)
+    }
+
+    @Test
+    fun `superseded folder scans stop before walking the rest of the listing`() = runTest(main.testDispatcher) {
+        lateinit var browser: FileBrowserViewModel
+        var reads = 0
+        val entries = object : AbstractList<WorkspaceEntry>() {
+            override val size = 10_000
+            override fun get(index: Int): WorkspaceEntry {
+                reads++
+                if (index == 10) browser.onEvent(FileBrowserEvent.QueryChanged(""))
+                return WorkspaceEntry("docs/file_$index.txt", false)
+            }
+        }
+        files.listing = { Result.success(entries) }
+        browser = browser()
+        runCurrent()
+        browser.onEvent(FileBrowserEvent.StartSearch)
+        browser.onEvent(FileBrowserEvent.QueryChanged("file"))
+        advanceTimeBy(301)
+        assertTrue(reads in 11..12)
+        assertEquals(FileSearch(), browser.state.value.search)
+        assertTrue(queries.isEmpty())
+    }
+
+    @Test
+    fun `clearing cancels a pending search and retry recovers without dropping the folder`() = runTest(main.testDispatcher) {
+        val browser = browser()
+        val pending = CompletableDeferred<Result<List<String>>>()
+        find = { pending.await() }
+        browser.onEvent(FileBrowserEvent.StartSearch)
+        browser.onEvent(FileBrowserEvent.QueryChanged("old"))
+        advanceTimeBy(301)
+        browser.onEvent(FileBrowserEvent.QueryChanged(" "))
+        pending.complete(Result.success(listOf("old.kt")))
+        runCurrent()
+        assertEquals(FileSearch(" "), browser.state.value.search)
+        find = { Result.failure(OpenCodeError.Unreachable("offline")) }
+        browser.onEvent(FileBrowserEvent.QueryChanged("file"))
+        advanceTimeBy(301)
+        assertNotNull(browser.state.value.search?.error)
+        assertEquals(original, browser.state.value.entries)
+        find = { Result.success(listOf("src/file.kt")) }
+        browser.onEvent(FileBrowserEvent.RetrySearch)
+        runCurrent()
+        assertNull(browser.state.value.search?.error)
+        assertEquals("src/file.kt", browser.state.value.search?.matches?.single()?.path)
+    }
 
     @Test
     fun `failed network refresh keeps the listing and reconnect refreshes the same folder`() = runTest(main.testDispatcher) {

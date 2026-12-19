@@ -42,7 +42,7 @@ internal val tipsCardsN: List<FeatureCard> = listOf(
     ),
     FeatureCard(
         id = "browse-files-git-status",
-        version = "0.25.0",
+        version = "0.27.0",
         icon = Icons.Outlined.Difference,
         title = Res.string.tips_n_git_status_title,
         body = Res.string.tips_n_git_status_body,

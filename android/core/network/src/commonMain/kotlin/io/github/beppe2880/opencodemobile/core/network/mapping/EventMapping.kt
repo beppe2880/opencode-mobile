@@ -2,8 +2,12 @@ package io.github.beppe2880.opencodemobile.core.network.mapping
 
 import io.github.beppe2880.opencodemobile.api.models.OpenCodeEvent
 import io.github.beppe2880.opencodemobile.api.models.SessionInboxItem
+import io.github.beppe2880.opencodemobile.core.domain.PermissionRequest
+import io.github.beppe2880.opencodemobile.core.domain.RunningCommand
 import io.github.beppe2880.opencodemobile.core.domain.ServerEvent
 import io.github.beppe2880.opencodemobile.core.domain.SessionOutcome
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
 
 /** Maps a stream event to the subset the app reacts to; returns null for everything else. */
 fun OpenCodeEvent.toDomain(): ServerEvent? = when (this) {
@@ -136,11 +140,19 @@ fun OpenCodeEvent.toDomain(): ServerEvent? = when (this) {
         ServerEvent.UsageUpdated(sessionID, cost, tokens.toDomain())
     }
 
-    is OpenCodeEvent.PermissionaskedWrapper -> ServerEvent.PermissionChanged(value.data.sessionID)
-    is OpenCodeEvent.PermissionrepliedWrapper -> ServerEvent.PermissionChanged(value.data.sessionID)
+    // The event is the request itself, with the fields of the request list.
+    is OpenCodeEvent.PermissionaskedWrapper -> with(value.data) {
+        ServerEvent.PermissionChanged(
+            sessionID,
+            asked = PermissionRequest(id, sessionID, action, resources, message, canSave = !save.isNullOrEmpty()),
+        )
+    }
+    is OpenCodeEvent.PermissionrepliedWrapper -> ServerEvent.PermissionChanged(value.data.sessionID, repliedId = value.data.requestID)
 
-    is OpenCodeEvent.SessionagentselectedWrapper -> transcriptChanged(value.data.sessionID, "session.agent.selected")
-    is OpenCodeEvent.SessionmodelselectedWrapper -> transcriptChanged(value.data.sessionID, "session.model.selected")
+    is OpenCodeEvent.SessionagentselectedWrapper ->
+        ServerEvent.TranscriptChanged(value.data.sessionID, "session.agent.selected", agent = value.data.agent)
+    is OpenCodeEvent.SessionmodelselectedWrapper ->
+        ServerEvent.TranscriptChanged(value.data.sessionID, "session.model.selected", model = value.data.model.toDomain())
     is OpenCodeEvent.SessionshellstartedWrapper -> transcriptChanged(value.data.sessionID, "session.shell.started")
     is OpenCodeEvent.SessionshellendedWrapper -> transcriptChanged(value.data.sessionID, "session.shell.ended")
     is OpenCodeEvent.SessioncompactionstartedWrapper -> transcriptChanged(value.data.sessionID, "session.compaction.started")
@@ -152,14 +164,21 @@ fun OpenCodeEvent.toDomain(): ServerEvent? = when (this) {
     is OpenCodeEvent.SessionrevertclearedWrapper -> ServerEvent.RevertChanged(value.data.sessionID, null)
     is OpenCodeEvent.SessionrevertcommittedWrapper -> ServerEvent.RevertChanged(value.data.sessionID, null, committed = true)
 
-    is OpenCodeEvent.FormcreatedWrapper -> ServerEvent.FormsChanged(value.data.form.sessionID)
-    is OpenCodeEvent.FormrepliedWrapper -> ServerEvent.FormsChanged(value.data.sessionID)
-    is OpenCodeEvent.FormcancelledWrapper -> ServerEvent.FormsChanged(value.data.sessionID)
+    is OpenCodeEvent.FormcreatedWrapper -> ServerEvent.FormsChanged(value.data.form.sessionID, created = value.data.form.toDomain())
+    is OpenCodeEvent.FormrepliedWrapper -> ServerEvent.FormsChanged(value.data.sessionID, removedId = value.data.id)
+    is OpenCodeEvent.FormcancelledWrapper -> ServerEvent.FormsChanged(value.data.sessionID, removedId = value.data.id)
 
-    // Only the directory is used: who owns a command is read from the shell list, never guessed here.
-    is OpenCodeEvent.ShellcreatedWrapper -> ServerEvent.ShellsChanged(value.location?.directory)
-    is OpenCodeEvent.ShellexitedWrapper -> ServerEvent.ShellsChanged(value.location?.directory)
-    is OpenCodeEvent.ShelldeletedWrapper -> ServerEvent.ShellsChanged(value.location?.directory)
+    // The owner is only what the shell itself names (as in the shell list), never guessed from the directory.
+    is OpenCodeEvent.ShellcreatedWrapper -> value.location?.directory.let { directory ->
+        val started = directory?.let {
+            with(value.data.info) {
+                RunningCommand(id, command, it, time.started.toLong(), (metadata["sessionID"] as? JsonPrimitive)?.contentOrNull)
+            }
+        }
+        ServerEvent.ShellsChanged(directory, started = started)
+    }
+    is OpenCodeEvent.ShellexitedWrapper -> ServerEvent.ShellsChanged(value.location?.directory, endedId = value.data.id)
+    is OpenCodeEvent.ShelldeletedWrapper -> ServerEvent.ShellsChanged(value.location?.directory, endedId = value.data.id)
 
     else -> null
 }

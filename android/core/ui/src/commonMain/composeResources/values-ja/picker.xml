@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="oc_picker_title_agent_model">エージェントとモデル</string>
+    <string name="oc_picker_agent">エージェント</string>
+    <string name="oc_picker_all">すべて</string>
+    <string name="oc_picker_favorites">お気に入り</string>
+    <string name="oc_picker_providers">プロバイダー</string>
+    <string name="oc_picker_favorite_add">%1$s をお気に入りに追加</string>
+    <string name="oc_picker_favorite_remove">%1$s をお気に入りから削除</string>
+    <string name="oc_picker_favorites_empty">モデルの横にある星をタップすると、このサーバーのここに保持されます。</string>
+    <string name="oc_picker_images">画像</string>
+</resources>

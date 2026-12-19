@@ -16,10 +16,12 @@ import io.github.beppe2880.opencodemobile.core.domain.FormAnswer
 import io.github.beppe2880.opencodemobile.core.domain.McpServer
 import io.github.beppe2880.opencodemobile.core.domain.ModelInfo
 import io.github.beppe2880.opencodemobile.core.domain.ModelRef
+import io.github.beppe2880.opencodemobile.core.domain.PROMPT_HIDE_IDLE_DEFAULT_MS
 import io.github.beppe2880.opencodemobile.core.domain.PermissionDecision
 import io.github.beppe2880.opencodemobile.core.domain.PermissionRequest
 import io.github.beppe2880.opencodemobile.core.domain.PromptAttachment
 import io.github.beppe2880.opencodemobile.core.domain.PromptDelivery
+import io.github.beppe2880.opencodemobile.core.domain.PromptReference
 import io.github.beppe2880.opencodemobile.core.domain.QueuedPrompt
 import io.github.beppe2880.opencodemobile.core.domain.RunningCommand
 import io.github.beppe2880.opencodemobile.core.domain.RunningCounts
@@ -58,6 +60,8 @@ data class ChatState(
     val error: UiText? = null,
     val running: Boolean = false,
     val connection: ConnectionState = ConnectionState.Connected,
+    /** The chat is on the server this phone runs, which has no sign-in to renew. */
+    val onThisDevice: Boolean = false,
     val draft: String = "",
     /** Grows when the composer should take the focus and open the keyboard (a quote was added). */
     val composerFocus: Int = 0,
@@ -76,6 +80,8 @@ data class ChatState(
     val agents: List<Agent> = emptyList(),
     val models: List<ModelInfo> = emptyList(),
     val recentModels: List<ModelRef> = emptyList(),
+    /** Models starred on this server, read when the picker opens. */
+    val favoriteModels: List<ModelRef> = emptyList(),
     val modelSheetOpen: Boolean = false,
     val closeModelPickerOnSelect: Boolean = true,
     /** Row keys whose expansion differs from the default (see [ChatEvent.Toggle]). */
@@ -109,8 +115,25 @@ data class ChatState(
     val dictation: Boolean = true,
     /** Uploaded files and picked `@` mentions for the next prompt. */
     val attachments: List<PromptAttachment> = emptyList(),
+    /** The attachment menu; null while closed. */
+    val attachMenu: AttachMenu? = null,
+    /**
+     * Images just picked, captured or chosen again, shown full screen to adjust before they join
+     * [attachments]; that screen is open while this is not empty.
+     */
+    val pickedImages: List<PromptAttachment> = emptyList(),
+    /** Every encoding of the picked images in [pickedImages] and [attachments], by the URI of the one attached. */
+    val composerImages: Map<String, ComposerImage> = emptyMap(),
+    /** The attachment opened large with its quality, caption and order; null while closed. */
+    val attachmentPreview: String? = null,
     /** `@` file or `/` command completions for the end of the draft. */
     val suggestions: List<Suggestion> = emptyList(),
+    /** The `@` menu while a mention is typed; null otherwise. */
+    val mentionMenu: MentionMenu? = null,
+    /** Agents, skills and sessions picked with `@` for the next prompt (files are [attachments]). */
+    val references: List<PromptReference> = emptyList(),
+    /** False once the server refused agent and skill references: they are then written as text. */
+    val nativeReferences: Boolean = true,
     val commands: List<Command> = emptyList(),
     /** Pending questions; the first one is shown with [formAnswers]. */
     val forms: List<Form> = emptyList(),
@@ -149,6 +172,8 @@ data class ChatState(
     val olderFailed: Boolean = false,
     /** Full-screen image open over the chat. */
     val preview: ImagePreview? = null,
+    /** The composer image open in the image editor. */
+    val imageEditor: ImageEditorRequest? = null,
     /** Images picked in the transcript to copy or share; null outside image selection. */
     val imageSelection: Set<ChatImageRef>? = null,
     /** The selected images are being fetched or handed to the system. */
@@ -170,6 +195,8 @@ data class ChatState(
     val unassignedCommands: List<RunningCommand> = emptyList(),
     val workOpen: Boolean = false,
     val workLoading: Boolean = true,
+    /** [work] is as last known, not confirmed since the event stream dropped or the app came back: the chips are dimmed. */
+    val workProvisional: Boolean = false,
     val workError: UiText? = null,
     val workOutput: Map<String, String> = emptyMap(),
     val workOutputErrors: Map<String, UiText> = emptyMap(),
@@ -186,6 +213,8 @@ data class ChatState(
     val clockOffsetMs: Long = 0L,
     /** Chips above the composer count what runs (setting). */
     val runningChips: Boolean = true,
+    /** The chips show an icon and a count, all the same size; off, words when they fit (setting). */
+    val compactRunningChips: Boolean = false,
     /** The list or item the running chips opened; null when closed. */
     val runningPanel: RunningPanel? = null,
     /** The branch line under the title; null while unknown, empty or turned off (setting). */
@@ -201,6 +230,30 @@ data class ChatState(
      * not shift, and the shown match's stay open after the search closes; a tap folds them again.
      */
     val searchOpened: Set<String> = emptySet(),
+    /** The index of every prompt, open in a sheet; null while it is closed. */
+    val promptIndex: PromptIndexState? = null,
+    /** The last move to a prompt: the transcript brings that prompt to its top. */
+    val promptJump: PromptJump? = null,
+    /** The drag handle on the edge of the transcript while it scrolls (setting). */
+    val fastScroll: Boolean = true,
+    /** The prompt toolbar while the transcript is scrolled up; off, only the small jump to the latest content (setting). */
+    val promptToolbar: Boolean = true,
+    /** With [promptToolbar]: the toolbar stays at the latest message too, with its arrows; off it shows only while reading earlier messages. (setting) */
+    val promptArrowsAtBottom: Boolean = true,
+    /** With [promptToolbar]: the button of the list of prompts. (setting) */
+    val promptIndexButton: Boolean = true,
+    /** With [promptIndexButton]: the number of the prompt being read beside it ("12 / 38"), when known and it fits. (setting) */
+    val promptPosition: Boolean = true,
+    /** With [promptIndexButton]: the list button on the end side, by the arrows, so the activity counters keep their place on the start side. (setting) */
+    val promptIndexEnd: Boolean = true,
+    /** With [promptToolbar]: the button straight to the latest message. (setting) */
+    val promptJumpLatest: Boolean = true,
+    /** With [promptToolbar]: its buttons hide [promptHideIdleMs] after scrolling stops and come back with the next scroll (setting). */
+    val promptHideIdle: Boolean = true,
+    /** How long the toolbar's buttons wait before hiding, in milliseconds (setting). */
+    val promptHideIdleMs: Long = PROMPT_HIDE_IDLE_DEFAULT_MS,
+    /** The row "Show in chat" of the media gallery scrolled to last, marked for a moment; null before. */
+    val jump: TranscriptJump? = null,
 ) {
     val uploads: List<PromptAttachment> get() = attachments.filter { it.mention == null }
 
@@ -209,11 +262,17 @@ data class ChatState(
     val isBtw: Boolean get() = btwMode || Completions.slash(draft.trim())?.name == "btw"
     val canSend: Boolean get() = when {
         sending || reverting || creatingSession -> false
-        isBtw -> btw?.loading != true && attachments.isEmpty() && draft.isNotBlank()
+        isBtw -> btw?.loading != true && attachments.isEmpty() && references.isEmpty() && draft.isNotBlank()
         isShell -> !Completions.shell(draft).isNullOrEmpty()
         else -> draft.isNotBlank() || uploads.isNotEmpty()
     }
     val modelLabel: ModelLabel? get() = model?.let(models::labelFor)
+
+    /** Images are attached or being picked, and the selected model is known not to read them. */
+    val imagesUnsupported: Boolean get() {
+        val images = pickedImages.isNotEmpty() || uploads.any { it.mime?.startsWith("image/") == true }
+        return images && model?.let { ref -> models.firstOrNull { it.ref.key == ref.key } }?.supportsImages == false
+    }
 
     fun isExpanded(key: String, defaultExpanded: Boolean = false): Boolean = (key in toggled) != defaultExpanded
 
@@ -274,6 +333,15 @@ internal fun ChatState.withSettings(s: AppSettings): ChatState = copy(
     showCost = s.showCost,
     swipe = s.chatSwipe,
     swipeSensitivity = s.swipeSensitivity,
+    fastScroll = s.chatFastScroll,
+    promptToolbar = s.chatPromptToolbar,
+    promptArrowsAtBottom = s.chatPromptArrowsAtBottom,
+    promptIndexButton = s.chatPromptIndex,
+    promptPosition = s.chatPromptPosition,
+    promptIndexEnd = s.chatPromptIndexEnd,
+    promptJumpLatest = s.chatPromptJumpLatest,
+    promptHideIdle = s.chatPromptHideIdle,
+    promptHideIdleMs = s.chatPromptHideIdleMs,
     agentColorOutline = s.agentColorOutline,
     hideKeyboardAfterSend = s.hideKeyboardAfterSend,
     openKeyboardAfterUndo = s.openKeyboardAfterUndo,
@@ -283,6 +351,7 @@ internal fun ChatState.withSettings(s: AppSettings): ChatState = copy(
     questionsCollapsedByDefault = s.questionsCollapsed,
     headerStyle = s.chatHeaderStyle,
     runningChips = s.runningChips,
+    compactRunningChips = s.compactRunningChips,
     workOpen = workOpen && !s.runningChips,
     runningPanel = runningPanel?.takeIf { s.runningChips || it.item != null },
 )
@@ -405,6 +474,13 @@ data class ImagePreview(
 )
 
 /**
+ * An image being picked, or in the composer, open in the editor. Its numbered markers start at
+ * [firstMarker], after those already drawn into it by an earlier edit. [source] is its best
+ * encoding to edit (the original quality of a picked image); null edits [attachment] as it is.
+ */
+data class ImageEditorRequest(val attachment: PromptAttachment, val firstMarker: Int = 1, val source: ImageVariant? = null)
+
+/**
  * One image of the viewer; [dataUri] is null while it is fetched or when that [failed]. Images
  * of the transcript have their [messageId] and can be copied or shared; composer ones have none.
  */
@@ -422,8 +498,23 @@ sealed interface ChatImageRef {
 sealed interface Suggestion {
     val key: String
 
-    data class File(val path: String) : Suggestion {
+    /** Picked last in this folder, listed first while nothing is typed after `@`. */
+    val recent: Boolean get() = false
+
+    data class File(val path: String, override val recent: Boolean = false) : Suggestion {
         override val key: String get() = "file:$path"
+    }
+
+    data class Agent(val name: String, val description: String?, override val recent: Boolean = false) : Suggestion {
+        override val key: String get() = "agent:$name"
+    }
+
+    data class Skill(val id: String, val name: String, val description: String?, override val recent: Boolean = false) : Suggestion {
+        override val key: String get() = "skill:$id"
+    }
+
+    data class Session(val id: String, val title: String, val updatedAt: Long, override val recent: Boolean = false) : Suggestion {
+        override val key: String get() = "session:$id"
     }
 
     data class Slash(val name: String, val description: UiText?) : Suggestion {
@@ -438,14 +529,24 @@ fun List<ModelInfo>.labelFor(ref: ModelRef): ModelLabel =
 
 /** The outcome of reading files from a picker, the pasteboard or the keyboard. */
 sealed interface AttachmentReadResult {
-    /** The files that could be read; [skipped] ones could not be read and were left out. */
-    data class Success(val attachments: List<PromptAttachment>, val skipped: Int = 0) : AttachmentReadResult
+    /**
+     * The files that could be read; [skipped] ones could not be read and were left out. [images]
+     * open full screen, optimized, before they join the composer.
+     */
+    data class Success(
+        val attachments: List<PromptAttachment>,
+        val skipped: Int = 0,
+        val images: List<PickedImage> = emptyList(),
+    ) : AttachmentReadResult
 
     /** Nothing could be read: the files were unsupported, unreadable or too large. */
     data object Failed : AttachmentReadResult
 
     /** A paste found no image on the clipboard. */
     data object NoImage : AttachmentReadResult
+
+    /** The camera permission was refused, so no photo was taken. */
+    data object CameraDenied : AttachmentReadResult
 }
 
 /** Folds one entry per offered file, null for one that could not be read, into a result. */
@@ -533,6 +634,12 @@ sealed interface ChatEvent {
     /** Opens "search in chat", empty, and reads the older history it searches. */
     data object OpenSearch : ChatEvent
 
+    /** Opens the gallery of the session's images, videos, audio, documents and links. */
+    data object OpenMedia : ChatEvent
+
+    /** Scrolls the transcript to message [messageId] (its tool call [callId], when set), reading older pages up to it. */
+    data class ShowSource(val messageId: String, val callId: String? = null) : ChatEvent
+
     /** The typed query; the matches are recomputed and the newest one shown. */
     data class SearchQuery(val query: String) : ChatEvent
 
@@ -563,6 +670,18 @@ sealed interface ChatEvent {
     /** The user scrolled near the oldest loaded message. */
     data object LoadOlder : ChatEvent
 
+    /** Opens or closes the index of every prompt ([ChatState.promptIndex]). */
+    data class PromptIndex(val open: Boolean) : ChatEvent
+
+    /** Brings the prompt [messageId] to the top of the transcript, loading older pages up to it first. */
+    data class JumpToPrompt(val messageId: String) : ChatEvent
+
+    /**
+     * Brings the last prompt before the row [beforeRow] to the top of the transcript (null: before
+     * the end), loading older pages until one is found or the history starts.
+     */
+    data class PreviousPrompt(val beforeRow: String?) : ChatEvent
+
     /** The transcript scrolled; null once back at the bottom. */
     data class ScrollMoved(val anchor: ScrollMemory.Anchor?) : ChatEvent
 
@@ -577,6 +696,9 @@ sealed interface ChatEvent {
 
     /** Reasoning level of the current model; null is its default. */
     data class SelectVariant(val variant: String?) : ChatEvent
+
+    /** Stars or unstars [model] in the picker, on this server. */
+    data class ToggleFavoriteModel(val model: ModelRef) : ChatEvent
     data class ReplyPermission(val requestId: String, val decision: PermissionDecision) : ChatEvent
 
     /** Folds a permission card into a bar or opens it again; nothing is sent to the server. */
@@ -588,10 +710,46 @@ sealed interface ChatEvent {
 
     /** The outcome of a read from a picker, the pasteboard or the keyboard. */
     data class ReadAttachments(val result: AttachmentReadResult) : ChatEvent
+
+    /** Removes an upload of the composer, or an image being picked. */
     data class RemoveAttachment(val uri: String) : ChatEvent
 
-    /** Opens an attachment of the composer full screen. */
+    /** Opens an image of the composer full screen, with its quality, caption and order. */
     data class PreviewAttachment(val uri: String) : ChatEvent
+
+    data object CloseAttachmentPreview : ChatEvent
+
+    /** Adds the images being picked (see [ChatState.pickedImages]) to the composer as they are now. */
+    data object AddPickedImages : ChatEvent
+
+    data object DiscardPickedImages : ChatEvent
+
+    /** Switches a picked image, being picked or in the composer, to another of its prepared [quality]; others keep theirs. */
+    data class AttachmentQuality(val uri: String, val quality: ImageQuality) : ChatEvent
+
+    /** Moves an image being picked, or an upload of the composer, [by] places. */
+    data class MoveAttachment(val uri: String, val by: Int) : ChatEvent
+
+    /** Sets the caption of an image being picked or of an upload of the composer; blank removes it. */
+    data class CaptionAttachment(val uri: String, val caption: String) : ChatEvent
+
+    /** Opens the attachment menu with this chat's recent images, or closes it. */
+    data class AttachMenuOpen(val open: Boolean) : ChatEvent
+
+    /** Attaches again the [index]th image of the earlier prompt [messageId]. */
+    data class AttachRecent(val messageId: String, val index: Int) : ChatEvent
+
+    /** Opens an image being picked, or an image of the composer, in the image editor. */
+    data class EditAttachment(val uri: String) : ChatEvent
+
+    /** Closes the image editor; the image stays as it was. */
+    data object CloseImageEditor : ChatEvent
+
+    /**
+     * Replaces the image [originalUri] with its [edited] copy, in the quality it had when the copy
+     * has it, and adds the [notes] of its [markers] numbered markers to its caption.
+     */
+    data class SaveEditedImage(val originalUri: String, val edited: PickedImage, val markers: Int, val notes: String) : ChatEvent
 
     /** Opens the [index]th image of a sent prompt full screen. */
     data class OpenImage(val messageId: String, val index: Int) : ChatEvent
@@ -628,6 +786,8 @@ sealed interface ChatEvent {
     /** The system took the images of [ChatEffect.ExportImages] ([ok]) or could not. */
     data class ImagesExported(val ok: Boolean) : ChatEvent
     data class PickSuggestion(val suggestion: Suggestion) : ChatEvent
+    data class MentionFilterChanged(val filter: MentionKind?) : ChatEvent
+    data class RemoveReference(val mention: String) : ChatEvent
 
     data class FormAnswerChanged(val key: String, val answer: FormAnswer?) : ChatEvent
     data object SubmitForm : ChatEvent
@@ -708,4 +868,7 @@ sealed interface ChatEffect {
     data class OpenTerminal(val directory: String) : ChatEffect
     data class OpenFile(val directory: String, val path: String) : ChatEffect
     data class BrowseFiles(val directory: String) : ChatEffect
+
+    /** Opens the media gallery of the session. */
+    data object OpenMedia : ChatEffect
 }

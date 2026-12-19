@@ -9,12 +9,16 @@ import io.github.beppe2880.opencodemobile.core.domain.Project
 import io.github.beppe2880.opencodemobile.core.domain.ServerInfo
 import io.github.beppe2880.opencodemobile.core.domain.ServerProfile
 import io.github.beppe2880.opencodemobile.core.domain.ServerRepository
+import io.github.beppe2880.opencodemobile.core.domain.ServerSessionState
 import io.github.beppe2880.opencodemobile.core.domain.Session
 import io.github.beppe2880.opencodemobile.core.domain.SessionExportProgress
 import io.github.beppe2880.opencodemobile.core.domain.SessionRepository
+import io.github.beppe2880.opencodemobile.core.domain.SessionStateRepository
 import io.github.beppe2880.opencodemobile.core.domain.TokenUsage
+import io.github.beppe2880.opencodemobile.core.domain.Tracked
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -96,6 +100,35 @@ class WidgetLoaderTest {
     }
 
     @Test
+    fun `sessions listed without what runs are not passed off as current`() = runTest {
+        sessions.remote = listOf(session("ses_a", updatedAt = 1), session("ses_b", updatedAt = 2))
+        sessions.running = setOf("ses_a")
+        sessions.activeFailing = true
+        val live = MutableStateFlow(ServerSessionState("srv", running = Tracked.Known(setOf("ses_b"), stale = true)))
+        val loader = WidgetLoader(
+            servers, sessions, timeoutMillis = 1_000, mutes = mutes,
+            live = object : SessionStateRepository {
+                override fun observe(serverId: String): StateFlow<ServerSessionState> = live
+            },
+        )
+
+        val model = loader.load() as WidgetModel.Sessions
+
+        // The list is new, what runs is what the app last knew: the widget says it may be out of date.
+        assertEquals(true, model.stale)
+        assertEquals(listOf("ses_b"), model.sessions.filter { it.running }.map { it.id })
+
+        // Nothing known at all (a fresh process): nothing is shown as running, and still not as current.
+        live.value = ServerSessionState("srv")
+        val unknown = loader.load() as WidgetModel.Sessions
+        assertEquals(true, unknown.stale)
+        assertEquals(0, unknown.runningCount)
+
+        sessions.activeFailing = false
+        assertEquals(false, (loader.load() as WidgetModel.Sessions).stale)
+    }
+
+    @Test
     fun `an unreachable server falls back to the saved sessions, none of them running`() = runTest {
         sessions.failing = true
         sessions.cached = listOf(session("ses_saved", updatedAt = 1))
@@ -128,6 +161,7 @@ private class FakeSessions : SessionRepository {
     var cached: List<Session>? = null
     var running: Set<String> = emptySet()
     var failing = false
+    var activeFailing = false
     var hanging = false
 
     override suspend fun list(search: String?, directory: String?, limit: Int, archived: Boolean?): Result<List<Session>> {
@@ -136,7 +170,7 @@ private class FakeSessions : SessionRepository {
     }
 
     override suspend fun active(): Result<Set<String>> =
-        if (failing) Result.failure(OpenCodeError.Unreachable("down")) else Result.success(running)
+        if (failing || activeFailing) Result.failure(OpenCodeError.Unreachable("down")) else Result.success(running)
 
     override suspend fun cachedList(serverId: String, directory: String?) = cached
     override suspend fun get(sessionId: String) = error("unused")

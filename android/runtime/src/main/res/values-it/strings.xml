@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="control_permission_label">controllare il runtime OpenCode locale</string>
+    <string name="control_permission_description">Avvia, arresta e connettiti al servizio OpenCode in esecuzione su questo dispositivo.</string>
+    <string name="runtime_intro">Esegue il servizio OpenCode su questo dispositivo, nello spazio di archiviazione di questa app. È in ascolto solo su questo dispositivo ed è raggiungibile da OpenCode Mobile.</string>
+    <string name="runtime_start">Avvia</string>
+    <string name="runtime_stop">Arresta</string>
+    <string name="runtime_state_unavailable">Non disponibile: questa build non contiene il servizio.</string>
+    <string name="runtime_state_stopped">Arrestato</string>
+    <string name="runtime_state_starting">Avvio in corso…</string>
+    <string name="runtime_state_running">In esecuzione su 127.0.0.1:%1$d</string>
+    <string name="runtime_state_stopping">Arresto in corso…</string>
+    <string name="runtime_state_error">Il servizio si è arrestato o non è riuscito ad avviarsi.</string>
+    <string name="runtime_channel_name">Servizio locale</string>
+    <string name="runtime_notification_title">Servizio OpenCode</string>
+    <string name="runtime_engine_title">Motore</string>
+    <string name="runtime_engine_native">Nativo (Bun)</string>
+    <string name="runtime_engine_debian">Debian (PRoot)</string>
+    <string name="runtime_engine_switch_note">Cambiare motore mentre il servizio è in esecuzione lo riavvia. I due motori condividono area di lavoro e sessioni.</string>
+    <string name="runtime_debian_not_bundled">Questa build non include il motore Debian.</string>
+    <string name="runtime_debian_not_installed">Debian richiede il componente aggiuntivo OpenCode Runtime Debian. Installalo, poi torna qui.</string>
+    <string name="runtime_debian_untrusted">Il componente aggiuntivo Debian installato non è firmato con la chiave di questa app, quindi non viene usato.</string>
+    <string name="runtime_debian_other_abi">Il componente aggiuntivo Debian installato è compilato per un altro processore.</string>
+    <string name="runtime_debian_dns_note">Debian risolve i nomi con i server DNS pubblici 1.1.1.1 e 8.8.8.8, non con le impostazioni di rete di Android né con il DNS privato.</string>
+    <string name="runtime_debian_usage">File Debian su questo dispositivo: %1$s</string>
+    <string name="runtime_debian_usage_none">Nessun file Debian su questo dispositivo.</string>
+    <string name="runtime_debian_remove">Rimuovi i file Debian</string>
+    <string name="runtime_debian_remove_confirm">Rimuovere i file Debian estratti? Area di lavoro e sessioni restano. Al prossimo avvio di Debian vengono preparati di nuovo dal componente aggiuntivo.</string>
+    <string name="runtime_debian_copying">Preparazione di Debian: copia dei file (%1$d%%)…</string>
+    <string name="runtime_debian_copying_unknown">Preparazione di Debian: copia dei file…</string>
+    <string name="runtime_debian_extracting">Preparazione di Debian: estrazione dei file. Il primo avvio può richiedere qualche minuto…</string>
+    <string name="runtime_debian_unavailable">Il componente aggiuntivo Debian non è disponibile. Installalo o passa al motore nativo.</string>
+    <string name="runtime_debian_no_space">Spazio di archiviazione insufficiente per preparare Debian.</string>
+    <string name="runtime_debian_damaged">I file del componente aggiuntivo Debian sono danneggiati. Reinstalla il componente aggiuntivo.</string>
+</resources>

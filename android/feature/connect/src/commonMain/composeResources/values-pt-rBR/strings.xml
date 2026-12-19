@@ -45,4 +45,24 @@
     <string name="connect_warning_public_http">Este endereço parece público e usa HTTP sem criptografia: a senha trafegaria sem proteção pela internet. Prefira sua rede local, uma VPN ou HTTPS.</string>
     <string name="connect_try_demo">Experimentar sem servidor</string>
     <string name="connect_try_demo_hint">Ainda não tem um servidor? Explore com sessões de exemplo. Nada sai do seu celular.</string>
+    <!-- The entry for an OpenCode server running on this phone, through the separate OpenCode runtime companion app. -->
+    <string name="connect_this_device_title">Este dispositivo</string>
+    <string name="connect_this_device_experimental">Experimental</string>
+    <string name="connect_this_device_checking">Verificando o app OpenCode Runtime…</string>
+    <string name="connect_this_device_missing">Execute o OpenCode neste celular com o app OpenCode Runtime. Ele não está instalado.</string>
+    <string name="connect_this_device_unsupported">O app OpenCode Runtime instalado não funciona com esta versão ou vem de outra fonte. Instale os dois apps da mesma versão.</string>
+    <string name="connect_this_device_no_answer">O app OpenCode Runtime não respondeu. Abra-o uma vez e verifique novamente.</string>
+    <string name="connect_this_device_unavailable">O app OpenCode Runtime não consegue executar um servidor neste celular.</string>
+    <string name="connect_this_device_stopped">O servidor neste celular está parado.</string>
+    <string name="connect_this_device_starting">Iniciando o servidor neste celular…</string>
+    <!-- %1$d is the local port number. -->
+    <string name="connect_this_device_running">Em execução neste celular, porta %1$d</string>
+    <string name="connect_this_device_stopping">Parando o servidor neste celular…</string>
+    <string name="connect_this_device_failed">O servidor neste celular não iniciou. Verifique o app OpenCode Runtime e tente novamente.</string>
+    <string name="connect_this_device_start">Iniciar</string>
+    <string name="connect_this_device_stop">Parar</string>
+    <string name="connect_this_device_connect">Conectar</string>
+    <string name="connect_this_device_check">Verificar novamente</string>
+    <string name="connect_this_device_focus_subtitle">O servidor neste celular não tem senha para digitar: inicie-o aqui ou mude para outro servidor salvo.</string>
+    <string name="connect_other_ways">Outras formas de conectar</string>
 </resources>

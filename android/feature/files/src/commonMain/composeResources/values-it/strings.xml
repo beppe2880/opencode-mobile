@@ -26,4 +26,11 @@
         <item quantity="one">%1$s file</item>
         <item quantity="other">%1$s file</item>
     </plurals>
+    <string name="browser_search">Cerca file</string>
+    <string name="browser_search_folder">Cartella corrente</string>
+    <string name="browser_search_worktree">Altri risultati nel worktree</string>
+    <string name="browser_search_empty">Nessun risultato</string>
+    <string name="browser_search_limit">La ricerca nel worktree restituisce fino a %1$s risultati. Prova una ricerca più specifica.</string>
+    <string name="browser_search_loading_folder">Ricerca nella cartella corrente</string>
+    <string name="browser_search_loading_worktree">Ricerca nel worktree</string>
 </resources>

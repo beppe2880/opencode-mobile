@@ -1,0 +1,7 @@
+<resources>
+    <string name="tips_m_files_title">파일 검색</string>
+    <string name="tips_m_files_body">파일 탐색기에서 검색을 누르면 현재 폴더를 즉시 필터링하고 전체 워크트리에서 파일을 찾습니다. 파일에서 뒤로 가면 검색 결과가 다시 표시됩니다.</string>
+    <string name="tips_m_files_demo">README를 입력하면 일치하는 파일과 상대 경로가 표시됩니다.</string>
+    <string name="tips_m_files_folder">현재 폴더</string>
+    <string name="tips_m_files_other">워크트리의 다른 검색 결과</string>
+</resources>

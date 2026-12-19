@@ -7,8 +7,10 @@ import io.github.beppe2880.opencodemobile.api.models.PtyUpdateRequestSize
 import io.github.beppe2880.opencodemobile.core.data.OpenCodeClients
 import io.github.beppe2880.opencodemobile.core.data.events.NetworkGate
 import io.github.beppe2880.opencodemobile.core.data.events.NetworkMonitor
+import io.github.beppe2880.opencodemobile.core.data.events.toward
 import io.github.beppe2880.opencodemobile.core.data.resultOf
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
+import io.github.beppe2880.opencodemobile.core.domain.ServerAddresses
 import io.github.beppe2880.opencodemobile.core.domain.TerminalInfo
 import io.github.beppe2880.opencodemobile.core.domain.TerminalLink
 import io.github.beppe2880.opencodemobile.core.domain.TerminalRepository
@@ -30,6 +32,8 @@ internal class RemoteTerminalRepository(
     private val clients: OpenCodeClients,
     private val retryDelaysMillis: List<Long> = RETRY_DELAYS_MILLIS,
     private val network: NetworkMonitor,
+    /** Whether an address is on this device, so it needs no network; tests stand a local mock server for a remote one. */
+    private val onDevice: (String) -> Boolean = ServerAddresses::isLoopback,
 ) : TerminalRepository {
 
     override suspend fun open(directory: String): Result<TerminalInfo> = resultOf {
@@ -64,7 +68,7 @@ internal class RemoteTerminalRepository(
             if (state != link) send(TerminalUpdate.Link(state))
             link = state
         }
-        val gate = NetworkGate(network)
+        val gate = NetworkGate(network.toward(clients.activeProfileOrNull()?.baseUrl, onDevice))
         gate.start(this)
         try {
             link(TerminalLink.Connecting)

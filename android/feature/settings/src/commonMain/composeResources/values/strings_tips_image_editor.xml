@@ -1,0 +1,9 @@
+<resources>
+    <string name="tips_o_image_editor_title">Annotate images before sending</string>
+    <string name="tips_o_image_editor_body">Open an image full screen, right after picking it or by tapping it in the message box, and tap Edit image to draw, add arrows, boxes, circles and text, hide private details, crop and rotate. Two fingers zoom in for detail, and undo and redo are always at hand. Numbered markers add a matching list of changes to the image's caption, ready to edit. Everything happens on your device: Cancel keeps the image as it was, Save replaces it with the edited copy, in the quality you chose.</string>
+    <string name="tips_o_image_editor_demo">A screenshot opens full screen and Edit image opens the editor, where an arrow and two numbered markers are added; after saving, the edited image is back full screen with the numbered list of changes in its caption.</string>
+    <string name="tips_o_image_editor_edit">Edit image</string>
+    <string name="tips_o_image_editor_save">Save</string>
+    <string name="tips_o_image_editor_marker_1">Make this button bigger</string>
+    <string name="tips_o_image_editor_marker_2">Fix the title</string>
+</resources>

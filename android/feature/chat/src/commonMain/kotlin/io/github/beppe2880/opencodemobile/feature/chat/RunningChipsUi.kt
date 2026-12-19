@@ -10,8 +10,10 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -24,6 +26,7 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -36,10 +39,13 @@ import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.SmartToy
 import androidx.compose.material.icons.outlined.StopCircle
+import androidx.compose.material.icons.outlined.Terminal
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
@@ -53,6 +59,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -66,6 +73,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
@@ -90,6 +98,7 @@ import io.github.beppe2880.opencodemobile.core.ui.components.editable
 import io.github.beppe2880.opencodemobile.core.ui.components.exposeTestTags
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_close
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_running
+import io.github.beppe2880.opencodemobile.core.ui.text.formatInteger
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
@@ -153,75 +162,158 @@ import io.github.beppe2880.opencodemobile.core.ui.resources.Res as UiRes
  * With chips disabled, the header opens the same list in a sheet.
  */
 
+/** How much of the chips shows while what runs is only as last known. */
+private const val PROVISIONAL_ALPHA = 0.5f
+
 /** The chips, left aligned; the popover of the open list is anchored above them. */
 @Composable
 internal fun RunningChipsBar(state: ChatState, onEvent: (ChatEvent) -> Unit, modifier: Modifier = Modifier) {
-    val chips = state.displayCounts.chips(state.runningChips)
+    val chips = state.runningChipList
     if (chips.isEmpty()) return
-    val focus = LocalFocusManager.current
     var anchorWidth by remember { mutableIntStateOf(0) }
     Box(
         modifier
             .fillMaxWidth()
+            .alpha(if (state.workProvisional) PROVISIONAL_ALPHA else 1f)
             .editable(SettingsPart.PendingCards, LocalEditMode.current)
             .onSizeChanged { anchorWidth = it.width },
     ) {
-        RunningChipRow(chips) { group ->
-            // The keyboard would cover the list (and on iOS fight the sheet): it closes first.
-            focus.clearFocus()
-            onEvent(ChatEvent.ShowRunningList(group))
+        FittingChipRow(chips, compact = state.compactRunningChips, onClick = runningListOpener(onEvent))
+        RunningListPopup(state, onEvent, anchorWidth)
+    }
+}
+
+/**
+ * The chips in the transcript toolbar, in the room the toolbar leaves them: compact or worded as the
+ * setting asks, worded ones all turning compact together when they do not fit, each with a full
+ * touch target. Their list opens in the same popover, which the toolbar anchors above its whole
+ * width with [RunningListPopup].
+ */
+@Composable
+internal fun RunningChipsInToolbar(state: ChatState, onEvent: (ChatEvent) -> Unit, modifier: Modifier = Modifier) {
+    val chips = state.runningChipList
+    if (chips.isEmpty()) return
+    Box(modifier.alpha(if (state.workProvisional) PROVISIONAL_ALPHA else 1f)) {
+        FittingChipRow(chips, compact = state.compactRunningChips, touchTarget = true, onClick = runningListOpener(onEvent))
+    }
+}
+
+/**
+ * The chips on one row: [compact] (setting), or with words while they fit and all compact when they
+ * do not, so a narrow window or large text never wraps them onto a second row. Compact ones that
+ * still do not fit (very large text) scroll rather than being cut.
+ */
+@Composable
+private fun FittingChipRow(chips: List<RunningChip>, compact: Boolean, touchTarget: Boolean = false, onClick: (RunningGroup) -> Unit) {
+    val compactRow: @Composable () -> Unit = {
+        Box(Modifier.horizontalScroll(rememberScrollState())) {
+            RunningChipRow(chips, compact = true, touchTarget = touchTarget, onClick = onClick)
         }
-        val panel = state.runningPanel
-        if (panel != null && panel.item == null) {
-            val gap = with(LocalDensity.current) { OcSpacing.xs.roundToPx() }
-            // A Stop's confirmation shows over the list: touching it must not close the list.
-            val confirming = state.confirmingStop != null || state.confirmingStopAgent != null || state.confirmingStopAll != null
-            Popup(
-                popupPositionProvider = remember(gap) { AboveAnchor(gap) },
-                onDismissRequest = { onEvent(ChatEvent.ShowRunningList(null)) },
-                properties = PopupProperties(focusable = !confirming, dismissOnBackPress = !confirming, dismissOnClickOutside = !confirming),
-            ) {
-                RunningListPopover(
-                    state = state,
-                    group = panel.group,
-                    width = with(LocalDensity.current) { anchorWidth.toDp() },
-                    onEvent = onEvent,
-                )
-            }
+    }
+    if (compact) {
+        compactRow()
+        return
+    }
+    // Measure the labels, not a second row of buttons that remains in the accessibility tree.
+    val measurer = rememberTextMeasurer()
+    val style = MaterialTheme.typography.labelMedium
+    val labels = chips.map { runningChipLabel(it) }
+    BoxWithConstraints {
+        val needed = with(LocalDensity.current) {
+            val gap = OcSpacing.sm.roundToPx()
+            val chrome = OcSpacing.md.roundToPx() * 2 + gap + 8.dp.roundToPx() // padding, gap and RunningDots
+            labels.sumOf { measurer.measure(it, style, maxLines = 1).size.width + chrome } + gap * (labels.size - 1)
+        }
+        if (needed <= constraints.maxWidth) {
+            RunningChipRow(chips, touchTarget = touchTarget, onClick = onClick)
+        } else {
+            compactRow()
         }
     }
 }
 
-/** The chips alone, also drawn by the Settings preview. */
 @Composable
-internal fun RunningChipRow(chips: List<RunningChip>, onClick: (RunningGroup) -> Unit) {
-    Row(horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm), verticalAlignment = Alignment.CenterVertically) {
-        chips.forEach { chip -> RunningChipView(chip, onClick = { onClick(chip.group) }) }
+private fun runningChipLabel(chip: RunningChip): String {
+    val resource = when {
+        chip.unassigned -> Res.plurals.chat_running_unassigned_count
+        chip.group == RunningGroup.Commands -> Res.plurals.chat_running_chip_shells
+        else -> Res.plurals.chat_running_chip_agents
+    }
+    return pluralStringResource(resource, chip.count, chip.count)
+}
+
+/** The chips that show with the settings: none when the setting is off or nothing runs. */
+internal val ChatState.runningChipList: List<RunningChip> get() = displayCounts.chips(runningChips)
+
+@Composable
+private fun runningListOpener(onEvent: (ChatEvent) -> Unit): (RunningGroup) -> Unit {
+    val focus = LocalFocusManager.current
+    return { group ->
+        // The keyboard would cover the list (and on iOS fight the sheet): it closes first.
+        focus.clearFocus()
+        onEvent(ChatEvent.ShowRunningList(group))
     }
 }
 
+/**
+ * The list of a chip, open in a popover above the layout this is placed in, as wide as it
+ * ([anchorWidth] pixels): the chips' row, or the whole transcript toolbar.
+ */
 @Composable
-private fun RunningChipView(chip: RunningChip, onClick: () -> Unit) {
+internal fun RunningListPopup(state: ChatState, onEvent: (ChatEvent) -> Unit, anchorWidth: Int) {
+    val panel = state.runningPanel
+    if (panel == null || panel.item != null) return
+    val gap = with(LocalDensity.current) { OcSpacing.xs.roundToPx() }
+    // A Stop's confirmation shows over the list: touching it must not close the list.
+    val confirming = state.confirmingStop != null || state.confirmingStopAgent != null || state.confirmingStopAll != null
+    Popup(
+        popupPositionProvider = remember(gap) { AboveAnchor(gap) },
+        onDismissRequest = { onEvent(ChatEvent.ShowRunningList(null)) },
+        properties = PopupProperties(focusable = !confirming, dismissOnBackPress = !confirming, dismissOnClickOutside = !confirming),
+    ) {
+        RunningListPopover(
+            state = state,
+            group = panel.group,
+            width = with(LocalDensity.current) { anchorWidth.toDp() },
+            onEvent = onEvent,
+        )
+    }
+}
+
+/**
+ * The chips alone, also drawn by the Settings preview. [compact] ones show an icon and the count,
+ * all as wide as each other at the height of the worded ones; [touchTarget] gives each a full touch
+ * target where the row is that tall anyway (the transcript toolbar).
+ */
+@Composable
+internal fun RunningChipRow(chips: List<RunningChip>, compact: Boolean = false, touchTarget: Boolean = false, onClick: (RunningGroup) -> Unit) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(if (compact) OcSpacing.xs else OcSpacing.sm),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        chips.forEach { chip -> RunningChipView(chip, compact, touchTarget, onClick = { onClick(chip.group) }) }
+    }
+}
+
+/** The width of every compact chip, so a shell and an agent chip look alike whatever their counts. */
+internal val COMPACT_CHIP_WIDTH = 48.dp
+
+@Composable
+private fun RunningChipView(chip: RunningChip, compact: Boolean, touchTarget: Boolean, onClick: () -> Unit) {
     val c = OcTheme.colors
     val shape = RoundedCornerShape(percent = 50)
-    val (label, description, tag) = when {
-        chip.unassigned -> {
-            val unassigned = pluralStringResource(Res.plurals.chat_running_unassigned_count, chip.count, chip.count)
-            Triple(unassigned, unassigned, "running_chip_unassigned")
-        }
-        chip.group == RunningGroup.Commands -> Triple(
-            pluralStringResource(Res.plurals.chat_running_chip_shells, chip.count, chip.count),
-            pluralStringResource(Res.plurals.chat_running_chip_shells_description, chip.count, chip.count),
-            "running_chip_shells",
-        )
-        else -> Triple(
-            pluralStringResource(Res.plurals.chat_running_chip_agents, chip.count, chip.count),
-            pluralStringResource(Res.plurals.chat_running_chip_agents_description, chip.count, chip.count),
-            "running_chip_agents",
-        )
+    val label = runningChipLabel(chip)
+    val (description, tag) = when {
+        chip.unassigned -> label to "running_chip_unassigned"
+        chip.group == RunningGroup.Commands ->
+            pluralStringResource(Res.plurals.chat_running_chip_shells_description, chip.count, chip.count) to "running_chip_shells"
+        else -> pluralStringResource(Res.plurals.chat_running_chip_agents_description, chip.count, chip.count) to "running_chip_agents"
     }
     Row(
         modifier = Modifier
+            // A full touch target within the toolbar's height.
+            .then(if (touchTarget) Modifier.minimumInteractiveComponentSize() else Modifier)
+            .then(if (compact) Modifier.widthIn(min = COMPACT_CHIP_WIDTH) else Modifier)
             .heightIn(min = 32.dp)
             .clip(shape)
             .background(c.layer01, shape)
@@ -233,13 +325,30 @@ private fun RunningChipView(chip: RunningChip, onClick: () -> Unit) {
                 role = Role.Button,
                 onClick = onClick,
             )
-            .padding(horizontal = OcSpacing.md, vertical = OcSpacing.xs),
+            .padding(horizontal = if (compact) OcSpacing.xs else OcSpacing.md, vertical = OcSpacing.xs),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm),
+        horizontalArrangement = if (compact) Arrangement.spacedBy(OcSpacing.xs, Alignment.CenterHorizontally) else Arrangement.spacedBy(OcSpacing.sm),
     ) {
-        RunningDots(c.textMuted)
-        // Read as the description above, not twice.
-        Text(label, style = MaterialTheme.typography.labelMedium, color = c.textBase, maxLines = 1, modifier = Modifier.clearAndSetSemantics { })
+        if (compact) {
+            // The icons of the header's counts: a robot for subagents, a terminal for shells.
+            Icon(
+                if (chip.group == RunningGroup.Agents) Icons.Outlined.SmartToy else Icons.Outlined.Terminal,
+                contentDescription = null,
+                tint = c.iconBase,
+                modifier = Modifier.size(16.dp),
+            )
+            Text(
+                formatInteger(chip.count.toLong()),
+                style = MaterialTheme.typography.labelMedium,
+                color = c.textBase,
+                maxLines = 1,
+                modifier = Modifier.clearAndSetSemantics { },
+            )
+        } else {
+            RunningDots(c.textMuted)
+            // Read as the description above, not twice.
+            Text(label, style = MaterialTheme.typography.labelMedium, color = c.textBase, maxLines = 1, modifier = Modifier.clearAndSetSemantics { })
+        }
     }
 }
 

@@ -1,0 +1,45 @@
+<resources>
+    <string name="media_title">Multimedia</string>
+    <string name="media_close">Cerrar multimedia</string>
+    <string name="media_filter_all">Todo</string>
+    <string name="media_filter_images">Imágenes</string>
+    <string name="media_filter_videos">Vídeos</string>
+    <string name="media_filter_audio">Audio</string>
+    <string name="media_filter_documents">Documentos</string>
+    <string name="media_filter_links">Enlaces</string>
+    <plurals name="media_count">
+        <item quantity="one">%1$d elemento</item>
+        <item quantity="other">%1$d elementos</item>
+    </plurals>
+    <string name="media_scanning">Leyendo mensajes anteriores…</string>
+    <string name="media_empty_title">Aún no hay multimedia</string>
+    <string name="media_empty_message">Aquí aparecen las imágenes, vídeos, audios, documentos y enlaces de este chat.</string>
+    <string name="media_empty_filter">Aún no hay nada de este tipo en este chat.</string>
+    <string name="media_error_title">No se pudo cargar el contenido multimedia</string>
+    <string name="media_see_all">Ver todo (%1$d)</string>
+    <string name="media_more">Más acciones</string>
+    <string name="media_tile_image">Imagen %1$s</string>
+    <string name="media_tile_video">Vídeo %1$s</string>
+    <string name="media_action_view">Ver</string>
+    <string name="media_action_open">Abrir</string>
+    <string name="media_action_open_link">Abrir en el navegador</string>
+    <string name="media_action_share">Compartir</string>
+    <string name="media_action_save">Guardar en el dispositivo</string>
+    <string name="media_action_copy">Copiar imagen</string>
+    <string name="media_action_copy_link">Copiar enlace</string>
+    <string name="media_action_show_in_chat">Mostrar en el chat</string>
+    <string name="media_origin_prompt">Adjunto a un mensaje</string>
+    <string name="media_origin_tool">Devuelto por una herramienta</string>
+    <string name="media_origin_generated">Generado</string>
+    <string name="media_origin_reply">Mencionado en una respuesta</string>
+    <string name="media_origin_written">Escrito por el agente</string>
+    <string name="media_origin_text">Enlazado en un mensaje</string>
+    <plurals name="media_occurrences">
+        <item quantity="one">Aparece %1$d vez</item>
+        <item quantity="other">Aparece %1$d veces</item>
+    </plurals>
+    <string name="media_saved">Guardado</string>
+    <string name="media_action_failed">Ninguna app puede abrir este archivo</string>
+    <string name="media_unavailable">No se puede descargar este archivo</string>
+    <string name="media_source_missing">Ese mensaje ya no está en este chat</string>
+</resources>

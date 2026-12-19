@@ -1,0 +1,7 @@
+<resources>
+    <string name="tips_m_files_title">Dateien suchen</string>
+    <string name="tips_m_files_body">Tippe im Dateibrowser auf die Lupe. Das filtert den Ordner sofort und sucht im gesamten Worktree. Mit Zurück gelangst du von einer Datei wieder zu den Treffern.</string>
+    <string name="tips_m_files_demo">Die Eingabe von README zeigt passende Dateien mit relativen Pfaden.</string>
+    <string name="tips_m_files_folder">Aktueller Ordner</string>
+    <string name="tips_m_files_other">Weitere Treffer im Worktree</string>
+</resources>

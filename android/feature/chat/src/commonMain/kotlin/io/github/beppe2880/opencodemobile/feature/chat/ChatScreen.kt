@@ -41,11 +41,13 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -98,6 +100,7 @@ import io.github.beppe2880.opencodemobile.core.ui.text.formatInteger
 import io.github.beppe2880.opencodemobile.core.ui.text.runningSummary
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
+import io.github.beppe2880.opencodemobile.feature.chat.imageeditor.ImageEditorDialog
 import io.github.beppe2880.opencodemobile.feature.chat.resources.Res
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_changes_files
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_changes_open
@@ -136,6 +139,8 @@ internal fun ChatScreen(
     modifier: Modifier = Modifier,
     onAttachPhoto: () -> Unit = {},
     onAttachFile: () -> Unit = {},
+    /** Takes a photo for an attachment; null where there is no camera. */
+    onTakePhoto: (() -> Unit)? = null,
     voice: VoiceInput? = null,
     onDictate: () -> Unit = {},
     onVoice: (VoiceInputEvent) -> Unit = {},
@@ -220,6 +225,14 @@ internal fun ChatScreen(
                 .imePadding(),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
+            // While the user reads earlier messages the running chips move into the transcript's toolbar.
+            val follow = rememberTranscriptFollow(state)
+            val transcriptShown = !state.loading && state.error == null && state.items.isNotEmpty()
+            val searchShown by rememberUpdatedState(state.search?.shownRow != null)
+            val arrowsAtBottom by rememberUpdatedState(state.promptArrowsAtBottom)
+            val toolbarVisible by remember(follow, listState) {
+                derivedStateOf { toolbarShown(follow.following, searchShown, listState.canScrollForward, always = arrowsAtBottom) }
+            }
             // Keyed so a chat replaced in place (list + detail) starts without a leftover drag.
             key(state.sessionId) {
                 SessionSwipe(
@@ -247,7 +260,7 @@ internal fun ChatScreen(
                             message = stringResource(Res.string.chat_empty_message, state.directory.ifEmpty { "~" }),
                             modifier = Modifier.align(Alignment.Center),
                         )
-                        else -> Transcript(state, onEvent, onCopy, listState, markdownCache)
+                        else -> Transcript(state, onEvent, onCopy, listState, markdownCache, follow)
                     }
                 }
             }
@@ -257,7 +270,18 @@ internal fun ChatScreen(
                     .onGloballyPositioned { bottomAreaTop = it.positionInWindow().y },
                 contentAlignment = Alignment.Center,
             ) {
-                BottomArea(state, onEvent, onAttachPhoto, onAttachFile, voice, onDictate, onVoice, onHoldVoice)
+                BottomArea(
+                    state,
+                    onEvent,
+                    onAttachPhoto,
+                    onAttachFile,
+                    voice,
+                    onDictate,
+                    onVoice,
+                    onHoldVoice,
+                    onTakePhoto,
+                    runningInToolbar = transcriptShown && state.promptToolbar && toolbarVisible,
+                )
             }
         }
     }
@@ -271,6 +295,11 @@ internal fun ChatScreen(
                 onSelectVariant = { onEvent(ChatEvent.SelectVariant(it)) },
                 providerMark = { id, name -> ProviderMark(id, name, size = 20.dp) },
                 onDone = if (state.closeModelPickerOnSelect) null else ({ onEvent(ChatEvent.ModelSheet(false)) }),
+                favorites = state.favoriteModels,
+                onToggleFavorite = { onEvent(ChatEvent.ToggleFavoriteModel(it)) },
+                agents = state.agents,
+                selectedAgent = state.agent,
+                onSelectAgent = { onEvent(ChatEvent.SelectAgent(it)) },
                 modifier = Modifier.windowInsetsPadding(WindowInsets.navigationBars),
             )
         }
@@ -286,9 +315,23 @@ internal fun ChatScreen(
             )
         }
     }
+    state.imageEditor?.let { request ->
+        ImageEditorDialog(
+            request = request,
+            onCancel = { onEvent(ChatEvent.CloseImageEditor) },
+            onSave = { edited, markers, notes -> onEvent(ChatEvent.SaveEditedImage(request.attachment.uri, edited, markers, notes)) },
+        )
+    }
     state.changes?.let { ChangesSheet(state, it, onEvent) }
     state.mcps?.let { McpSheet(state.directory, it, onEvent) }
     state.search?.let { search -> search.list?.let { ChatSearchListSheet(search, it, onEvent) } }
+    state.promptIndex?.let { index ->
+        // The prompt the row at the top of the transcript belongs to.
+        val current = remember(state.items) {
+            promptRowAt(promptRows(state.items), listState.firstVisibleItemIndex)?.let { state.items[it].key }
+        }
+        PromptIndexSheet(index, current, onEvent)
+    }
     if (state.btwOpen) state.btw?.let { BtwPanel(it, onEvent, onCopy) }
     if (state.workOpen) RunningListSheet(state, onEvent)
     state.runningPanel?.let { panel ->

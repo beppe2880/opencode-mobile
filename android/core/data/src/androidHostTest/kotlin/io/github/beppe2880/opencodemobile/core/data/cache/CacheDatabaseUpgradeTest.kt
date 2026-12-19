@@ -7,6 +7,7 @@ import androidx.sqlite.driver.AndroidSQLiteDriver
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import io.github.beppe2880.opencodemobile.core.data.TestGraph
 import io.github.beppe2880.opencodemobile.core.data.chat.RemoteChatRepository
+import io.github.beppe2880.opencodemobile.core.data.state.testSession
 import kotlinx.coroutines.runBlocking
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
@@ -126,6 +127,37 @@ class CacheDatabaseUpgradeTest(private val sqlite: String) {
     }
 
     @Test
+    fun `version 5 is migrated keeping transcripts and moving its session lists to the session tables`() = runBlocking {
+        val sessions = listOf(testSession("ses_1", title = "Kept across the update"), testSession("ses_2"))
+        val json = SessionListCodec.encodeSessions(sessions).replace("'", "''")
+        writeDatabase(
+            5,
+            *V5_SCHEMA,
+            "INSERT INTO message VALUES ('s1', 'ses_1', 0, 'msg_1', '${userMessage(1)}')",
+            "INSERT INTO session_sync VALUES ('s1', 'ses_1', 10, 'older-cursor', 77.0)",
+            "INSERT INTO list_cache VALUES ('s1', 'projects', '[]', 12)",
+            "INSERT INTO list_cache VALUES ('s1', 'sessions:', '$json', 13)",
+            "INSERT INTO list_cache VALUES ('s1', 'sessions:/repo', '$json', 14)",
+        )
+
+        val db = open()
+
+        val transcript = db.messages().read("s1", "ses_1")
+        assertEquals(listOf("msg_1"), transcript.entries.map { it.id })
+        assertEquals(77.0, transcript.updatedAt)
+        assertEquals("[]", db.lists().read("s1", "projects"))
+
+        val store = RoomSessionStore({ db.sessions() })
+        assertEquals(sessions, store.readList("s1", SessionStore.key(null)))
+        assertEquals(sessions, store.readList("s1", SessionStore.key("/repo")))
+        // Each session once, whatever lists hold it; the documents are gone.
+        assertEquals(2, db.sessions().sessions("s1", SessionStore.key(null)).size)
+        assertTrue(db.lists().sessionLists("s1").isEmpty())
+        assertTrue(store.apply("s1", emptyList(), listOf("ses_1")))
+        assertEquals(listOf("ses_2"), store.readList("s1", SessionStore.key("/repo"))?.map { it.id })
+    }
+
+    @Test
     fun `version 3 is migrated keeping transcripts, sync state and lists`() = runBlocking {
         writeVersion3()
 
@@ -179,7 +211,7 @@ class CacheDatabaseUpgradeTest(private val sqlite: String) {
     @Test
     fun `a newer version left by a downgrade starts an empty cache`() = runBlocking {
         writeVersion3("CREATE TABLE something_new (id INTEGER PRIMARY KEY)")
-        SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READWRITE).use { it.version = 5 }
+        SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READWRITE).use { it.version = 7 }
 
         open().assertEmptyAndUsable()
     }
@@ -321,6 +353,20 @@ class CacheDatabaseUpgradeTest(private val sqlite: String) {
             "CREATE TABLE IF NOT EXISTS `media_file` (`name` TEXT NOT NULL, `bytes` INTEGER NOT NULL, `usedAt` INTEGER NOT NULL, PRIMARY KEY(`name`))",
             "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
             "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '4ff2f398a04598259ea63cf41b86c182')",
+        )
+
+        // Version 5: the version 4 tables with the sync stamp column.
+        private val V5_SCHEMA = arrayOf(
+            "CREATE TABLE IF NOT EXISTS `message` (`serverId` TEXT NOT NULL, `sessionId` TEXT NOT NULL, `seq` INTEGER NOT NULL, " +
+                "`messageId` TEXT NOT NULL, `json` TEXT NOT NULL, PRIMARY KEY(`serverId`, `sessionId`, `seq`))",
+            "CREATE INDEX IF NOT EXISTS `index_message_serverId_sessionId_messageId` ON `message` (`serverId`, `sessionId`, `messageId`)",
+            "CREATE TABLE IF NOT EXISTS `session_sync` (`serverId` TEXT NOT NULL, `sessionId` TEXT NOT NULL, `syncedAt` INTEGER NOT NULL, " +
+                "`olderCursor` TEXT, `updatedAt` REAL, PRIMARY KEY(`serverId`, `sessionId`))",
+            "CREATE TABLE IF NOT EXISTS `list_cache` (`serverId` TEXT NOT NULL, `key` TEXT NOT NULL, `json` TEXT NOT NULL, " +
+                "`savedAt` INTEGER NOT NULL, PRIMARY KEY(`serverId`, `key`))",
+            "CREATE TABLE IF NOT EXISTS `media_file` (`name` TEXT NOT NULL, `bytes` INTEGER NOT NULL, `usedAt` INTEGER NOT NULL, PRIMARY KEY(`name`))",
+            "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+            "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '8f06d6d7dd06b0ef8e6d35f048b43866')",
         )
 
         private val V3_SCHEMA = arrayOf(

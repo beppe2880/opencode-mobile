@@ -48,6 +48,7 @@ import io.github.beppe2880.opencodemobile.core.ui.components.OcButtonVariant
 import io.github.beppe2880.opencodemobile.core.ui.components.OcCard
 import io.github.beppe2880.opencodemobile.core.ui.components.OcIconButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSignInExpired
+import io.github.beppe2880.opencodemobile.core.ui.components.OcThisDeviceStopped
 import io.github.beppe2880.opencodemobile.core.ui.components.editable
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
@@ -78,6 +79,9 @@ internal fun BottomArea(
     onDictate: () -> Unit = {},
     onVoice: (VoiceInputEvent) -> Unit = {},
     onHoldVoice: () -> Unit = {},
+    onTakePhoto: (() -> Unit)? = null,
+    /** The transcript's toolbar shows the running chips (the user reads earlier messages): not here too. */
+    runningInToolbar: Boolean = false,
 ) {
     val c = OcTheme.colors
     val editMode = LocalEditMode.current
@@ -90,7 +94,12 @@ internal fun BottomArea(
         verticalArrangement = Arrangement.spacedBy(OcSpacing.sm),
     ) {
         if (state.connection == ConnectionState.Unauthorized) {
-            OcSignInExpired(onSignInAgain = { onEvent(ChatEvent.SignInAgain) })
+            // The server on this phone has no password to renew: it is just not running.
+            if (state.onThisDevice) {
+                OcThisDeviceStopped(onOpen = { onEvent(ChatEvent.SignInAgain) })
+            } else {
+                OcSignInExpired(onSignInAgain = { onEvent(ChatEvent.SignInAgain) })
+            }
         }
         val offline = when (state.connection) {
             ConnectionState.Reconnecting, ConnectionState.Disconnected -> Res.string.chat_offline to c.warning.fg
@@ -144,12 +153,26 @@ internal fun BottomArea(
             QueuedPrompts(state.queued, onEvent)
         }
         // Part of this column, so the transcript above ends before them and is never covered.
-        RunningChipsBar(state, onEvent)
+        if (!runningInToolbar) RunningChipsBar(state, onEvent)
         BtwStatus(state, onEvent)
         // Right above the message box, so the list stays next to the text it completes.
-        if (state.suggestions.isNotEmpty()) {
+        val mentionMenu = state.mentionMenu
+        if (mentionMenu != null) {
+            MentionSuggestions(
+                mentionMenu,
+                state.suggestions,
+                onFilter = { onEvent(ChatEvent.MentionFilterChanged(it)) },
+                onPick = { onEvent(ChatEvent.PickSuggestion(it)) },
+            )
+        } else if (state.suggestions.isNotEmpty()) {
             SuggestionList(state.suggestions, onPick = { onEvent(ChatEvent.PickSuggestion(it)) })
         }
+        ReferenceBar(
+            state.references,
+            state.nativeReferences,
+            onRemove = { onEvent(ChatEvent.RemoveReference(it)) },
+            showPreview = mentionMenu == null,
+        )
         val clipboardImage = rememberClipboardImageOffer { read -> onEvent(ChatEvent.ReadAttachments(read)) }
         val paste = rememberPasteImageAction { read -> onEvent(ChatEvent.ReadAttachments(read)) }
         Composer(
@@ -170,6 +193,7 @@ internal fun BottomArea(
             onDictate = onDictate,
             onVoice = onVoice,
             onHoldVoice = onHoldVoice,
+            onTakePhoto = onTakePhoto,
         )
     }
 }
@@ -339,6 +363,8 @@ private fun SuggestionList(suggestions: List<Suggestion>, onPick: (Suggestion) -
                                 )
                             }
                         }
+                        // Shown by the `@` menu.
+                        is Suggestion.Agent, is Suggestion.Skill, is Suggestion.Session -> Unit
                     }
                 }
             }

@@ -3,6 +3,8 @@ package io.github.beppe2880.opencodemobile.widget
 import io.github.beppe2880.opencodemobile.core.domain.MutedSessionRepository
 import io.github.beppe2880.opencodemobile.core.domain.ServerRepository
 import io.github.beppe2880.opencodemobile.core.domain.SessionRepository
+import io.github.beppe2880.opencodemobile.core.domain.SessionStateRepository
+import io.github.beppe2880.opencodemobile.core.domain.valueOrNull
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
@@ -14,6 +16,8 @@ class WidgetLoader(
     private val sessions: SessionRepository,
     private val timeoutMillis: Long = LOAD_TIMEOUT_MILLIS,
     private val mutes: MutedSessionRepository,
+    /** What the app last knew to be running, for when the server lists the sessions but not what runs. */
+    private val live: SessionStateRepository = SessionStateRepository.Detached,
 ) {
     suspend fun load(): WidgetModel {
         // The widget can update in a fresh process, before the saved servers are read.
@@ -23,12 +27,14 @@ class WidgetLoader(
             coroutineScope {
                 val running = async { sessions.active() }
                 val recent = sessions.list(limit = LIST_LIMIT)
-                recent.getOrNull()?.let { list -> list to running.await().getOrDefault(emptySet()) }
+                recent.getOrNull()?.let { list -> list to running.await().getOrNull() }
             }
         }
         if (fresh != null) {
-            val (recent, running) = fresh
-            return WidgetModel.Sessions(server.name, withMutes(server.id, widgetSessions(recent, running)), stale = false)
+            val (recent, read) = fresh
+            // Not read: the sessions last known to run, and the widget does not pass for current.
+            val running = read ?: live.observe(server.id).value.running.valueOrNull.orEmpty()
+            return WidgetModel.Sessions(server.name, withMutes(server.id, widgetSessions(recent, running)), stale = read == null)
         }
         val cached = sessions.cachedList(server.id).orEmpty()
         // Without the server nothing is known to be running.

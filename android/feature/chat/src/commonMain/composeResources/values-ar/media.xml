@@ -1,0 +1,53 @@
+<resources>
+    <string name="media_title">الوسائط</string>
+    <string name="media_close">إغلاق الوسائط</string>
+    <string name="media_filter_all">الكل</string>
+    <string name="media_filter_images">الصور</string>
+    <string name="media_filter_videos">الفيديوهات</string>
+    <string name="media_filter_audio">الصوت</string>
+    <string name="media_filter_documents">المستندات</string>
+    <string name="media_filter_links">الروابط</string>
+    <plurals name="media_count">
+        <item quantity="zero">%1$d عنصر</item>
+        <item quantity="one">عنصر واحد (%1$d)</item>
+        <item quantity="two">عنصران (%1$d)</item>
+        <item quantity="few">%1$d عناصر</item>
+        <item quantity="many">%1$d عنصرًا</item>
+        <item quantity="other">%1$d عنصر</item>
+    </plurals>
+    <string name="media_scanning">جارٍ قراءة الرسائل الأقدم…</string>
+    <string name="media_empty_title">لا توجد وسائط بعد</string>
+    <string name="media_empty_message">تظهر هنا الصور والفيديوهات والصوتيات والمستندات والروابط في هذه الدردشة.</string>
+    <string name="media_empty_filter">لا يوجد شيء من هذا النوع في هذه الدردشة بعد.</string>
+    <string name="media_error_title">تعذّر تحميل الوسائط</string>
+    <string name="media_see_all">عرض الكل (%1$d)</string>
+    <string name="media_more">إجراءات أخرى</string>
+    <string name="media_tile_image">صورة %1$s</string>
+    <string name="media_tile_video">فيديو %1$s</string>
+    <string name="media_action_view">عرض</string>
+    <string name="media_action_open">فتح</string>
+    <string name="media_action_open_link">فتح في المتصفح</string>
+    <string name="media_action_share">مشاركة</string>
+    <string name="media_action_save">حفظ على الجهاز</string>
+    <string name="media_action_copy">نسخ الصورة</string>
+    <string name="media_action_copy_link">نسخ الرابط</string>
+    <string name="media_action_show_in_chat">عرض في الدردشة</string>
+    <string name="media_origin_prompt">مرفق برسالة</string>
+    <string name="media_origin_tool">أعادته أداة</string>
+    <string name="media_origin_generated">مُنشأ</string>
+    <string name="media_origin_reply">مذكور في رد</string>
+    <string name="media_origin_written">كتبه الوكيل</string>
+    <string name="media_origin_text">مرتبط في رسالة</string>
+    <plurals name="media_occurrences">
+        <item quantity="zero">يظهر %1$d مرة</item>
+        <item quantity="one">يظهر مرة واحدة (%1$d)</item>
+        <item quantity="two">يظهر مرتين (%1$d)</item>
+        <item quantity="few">يظهر %1$d مرات</item>
+        <item quantity="many">يظهر %1$d مرة</item>
+        <item quantity="other">يظهر %1$d مرة</item>
+    </plurals>
+    <string name="media_saved">تم الحفظ</string>
+    <string name="media_action_failed">لا يوجد تطبيق يمكنه فتح هذا الملف</string>
+    <string name="media_unavailable">لا يمكن تنزيل هذا الملف</string>
+    <string name="media_source_missing">لم تعد تلك الرسالة موجودة في هذه الدردشة</string>
+</resources>

@@ -26,4 +26,11 @@
         <item quantity="one">%1$s fichier</item>
         <item quantity="other">%1$s fichiers</item>
     </plurals>
+    <string name="browser_search">Rechercher des fichiers</string>
+    <string name="browser_search_folder">Dossier actuel</string>
+    <string name="browser_search_worktree">Autres résultats dans l’arbre de travail</string>
+    <string name="browser_search_empty">Aucun résultat</string>
+    <string name="browser_search_limit">La recherche dans l’arbre de travail renvoie jusqu’à %1$s résultats. Affinez votre recherche.</string>
+    <string name="browser_search_loading_folder">Recherche dans le dossier actuel</string>
+    <string name="browser_search_loading_worktree">Recherche dans l’arbre de travail</string>
 </resources>

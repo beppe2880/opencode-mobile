@@ -1,0 +1,13 @@
+<resources>
+    <string name="chat_nav_previous">المطالبة السابقة</string>
+    <string name="chat_nav_next">المطالبة التالية</string>
+    <string name="chat_nav_index">كل المطالبات</string>
+    <string name="chat_nav_index_title">المطالبات في هذه المحادثة</string>
+    <string name="chat_nav_index_loading">جارٍ سرد المطالبات الأقدم…</string>
+    <string name="chat_nav_index_partial">تعذّر سرد بعض المطالبات الأقدم. ستظهر هنا بعد تحميل الجزء الخاص بها من المحادثة.</string>
+    <string name="chat_nav_index_empty">لا توجد مطالبات بعد</string>
+    <string name="chat_nav_index_attachments">مرفقات فقط</string>
+    <string name="chat_nav_index_row">المطالبة %1$s، %2$s</string>
+    <string name="chat_nav_index_here">أنت هنا</string>
+    <string name="chat_nav_reached">تم الانتقال إلى المطالبة: %1$s</string>
+</resources>

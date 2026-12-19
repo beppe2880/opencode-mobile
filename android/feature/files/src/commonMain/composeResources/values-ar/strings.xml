@@ -34,4 +34,11 @@
         <item quantity="many">الملفات: %1$s</item>
         <item quantity="other">الملفات: %1$s</item>
     </plurals>
+    <string name="browser_search">البحث عن ملفات</string>
+    <string name="browser_search_folder">المجلد الحالي</string>
+    <string name="browser_search_worktree">نتائج أخرى في شجرة العمل</string>
+    <string name="browser_search_empty">لا توجد نتائج</string>
+    <string name="browser_search_limit">يعرض البحث في شجرة العمل ما يصل إلى %1$s نتيجة. جرّب بحثًا أكثر تحديدًا.</string>
+    <string name="browser_search_loading_folder">جارٍ البحث في المجلد الحالي</string>
+    <string name="browser_search_loading_worktree">جارٍ البحث في شجرة العمل</string>
 </resources>

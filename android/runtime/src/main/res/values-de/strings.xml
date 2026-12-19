@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="control_permission_label">die lokale OpenCode-Laufzeit steuern</string>
+    <string name="control_permission_description">Den auf diesem Gerät laufenden OpenCode-Dienst starten, stoppen und sich damit verbinden.</string>
+    <string name="runtime_intro">Führt den OpenCode-Dienst auf diesem Gerät im eigenen Speicher dieser App aus. Er lauscht nur auf diesem Gerät und ist über OpenCode Mobile erreichbar.</string>
+    <string name="runtime_start">Starten</string>
+    <string name="runtime_stop">Stoppen</string>
+    <string name="runtime_state_unavailable">Nicht verfügbar: Dieser Build enthält keinen Dienst.</string>
+    <string name="runtime_state_stopped">Gestoppt</string>
+    <string name="runtime_state_starting">Wird gestartet…</string>
+    <string name="runtime_state_running">Läuft auf 127.0.0.1:%1$d</string>
+    <string name="runtime_state_stopping">Wird gestoppt…</string>
+    <string name="runtime_state_error">Der Dienst wurde beendet oder konnte nicht gestartet werden.</string>
+    <string name="runtime_channel_name">Lokaler Dienst</string>
+    <string name="runtime_notification_title">OpenCode-Dienst</string>
+    <string name="runtime_engine_title">Engine</string>
+    <string name="runtime_engine_native">Nativ (Bun)</string>
+    <string name="runtime_engine_debian">Debian (PRoot)</string>
+    <string name="runtime_engine_switch_note">Ein Wechsel der Engine, während der Dienst läuft, startet ihn neu. Beide Engines teilen sich Arbeitsbereich und Sitzungen.</string>
+    <string name="runtime_debian_not_bundled">Dieser Build enthält die Debian-Engine nicht.</string>
+    <string name="runtime_debian_not_installed">Debian benötigt das Add-on OpenCode Runtime Debian. Installiere es und komm dann hierher zurück.</string>
+    <string name="runtime_debian_untrusted">Das installierte Debian-Add-on ist nicht mit dem Schlüssel dieser App signiert und wird daher nicht verwendet.</string>
+    <string name="runtime_debian_other_abi">Das installierte Debian-Add-on wurde für einen anderen Prozessor erstellt.</string>
+    <string name="runtime_debian_dns_note">Debian löst Namen über die öffentlichen DNS-Server 1.1.1.1 und 8.8.8.8 auf, nicht über die Netzwerkeinstellungen von Android oder Privates DNS.</string>
+    <string name="runtime_debian_usage">Debian-Dateien auf diesem Gerät: %1$s</string>
+    <string name="runtime_debian_usage_none">Keine Debian-Dateien auf diesem Gerät.</string>
+    <string name="runtime_debian_remove">Debian-Dateien entfernen</string>
+    <string name="runtime_debian_remove_confirm">Entpackte Debian-Dateien entfernen? Arbeitsbereich und Sitzungen bleiben erhalten. Beim nächsten Debian-Start werden sie aus dem Add-on neu vorbereitet.</string>
+    <string name="runtime_debian_copying">Debian wird vorbereitet: Dateien werden kopiert (%1$d%%)…</string>
+    <string name="runtime_debian_copying_unknown">Debian wird vorbereitet: Dateien werden kopiert…</string>
+    <string name="runtime_debian_extracting">Debian wird vorbereitet: Dateien werden entpackt. Der erste Start kann einige Minuten dauern…</string>
+    <string name="runtime_debian_unavailable">Das Debian-Add-on ist nicht verfügbar. Installiere es oder wechsle zur nativen Engine.</string>
+    <string name="runtime_debian_no_space">Nicht genug freier Speicher, um Debian vorzubereiten.</string>
+    <string name="runtime_debian_damaged">Die Dateien des Debian-Add-ons sind beschädigt. Installiere das Add-on neu.</string>
+</resources>

@@ -1,0 +1,21 @@
+<resources>
+    <string name="tips_picker_title">One picker for agent and model</string>
+    <string name="tips_picker_body">Agent, model and reasoning are chosen in one sheet. Tap the star next to a model to keep it in Favorites, on this server; the chips above the list switch between all models, your favorites and a single provider. Starred and recently used models come first, and the search finds a model from a few letters of its name, id or provider. Pick a model to set its reasoning level right there.</string>
+    <string name="tips_picker_demo">The search finds GPT-5.2 and the star adds it to the favorites. The Favorites chip then lists it alone; picking it shows its reasoning levels and High is chosen.</string>
+    <!-- Same as oc_picker_title_agent_model: title of the picker sheet. -->
+    <string name="tips_picker_sheet_title">Agent and model</string>
+    <!-- Same as oc_models_search: placeholder of the search field. -->
+    <string name="tips_picker_search">Search models</string>
+    <!-- Same as oc_picker_all: chip listing every model. -->
+    <string name="tips_picker_all">All</string>
+    <!-- Same as oc_picker_favorites: chip and section of the starred models. -->
+    <string name="tips_picker_favorites">Favorites</string>
+    <!-- Same as oc_models_recent: section of the recently used models. -->
+    <string name="tips_picker_recent">Recently used</string>
+    <!-- Same as oc_models_variant: label above the reasoning levels. -->
+    <string name="tips_picker_reasoning">Reasoning</string>
+    <!-- Same as oc_models_variant_default: the default reasoning level of the model. -->
+    <string name="tips_picker_default">Default</string>
+    <!-- Section of the search results. -->
+    <string name="tips_picker_results">Results</string>
+</resources>

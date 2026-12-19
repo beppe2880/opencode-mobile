@@ -9,7 +9,10 @@ import io.github.beppe2880.opencodemobile.core.data.cache.MessageCache
 import io.github.beppe2880.opencodemobile.core.data.cache.RoomListCache
 import io.github.beppe2880.opencodemobile.core.data.cache.RoomMediaIndex
 import io.github.beppe2880.opencodemobile.core.data.cache.RoomMessageCache
+import io.github.beppe2880.opencodemobile.core.data.cache.RoomSessionStore
+import io.github.beppe2880.opencodemobile.core.data.cache.SessionStore
 import io.github.beppe2880.opencodemobile.core.data.catalog.PreferencesFolderPreferences
+import io.github.beppe2880.opencodemobile.core.data.catalog.PreferencesRecentMentionRepository
 import io.github.beppe2880.opencodemobile.core.data.catalog.PreferencesRecentModelRepository
 import io.github.beppe2880.opencodemobile.core.data.catalog.RemoteCatalogRepository
 import io.github.beppe2880.opencodemobile.core.data.chat.OpenTranscript
@@ -25,6 +28,7 @@ import io.github.beppe2880.opencodemobile.core.data.lock.LockTrust
 import io.github.beppe2880.opencodemobile.core.data.lock.ScreenState
 import io.github.beppe2880.opencodemobile.core.data.lock.VisibilityAppLock
 import io.github.beppe2880.opencodemobile.core.data.mcp.RemoteMcpRepository
+import io.github.beppe2880.opencodemobile.core.data.media.RemoteSessionMediaRepository
 import io.github.beppe2880.opencodemobile.core.data.notice.PreferencesRemoteAccessNoticeRepository
 import io.github.beppe2880.opencodemobile.core.data.server.LocalNetworks
 import io.github.beppe2880.opencodemobile.core.data.server.ServerRoutes
@@ -37,6 +41,11 @@ import io.github.beppe2880.opencodemobile.core.data.session.RemoteWorktreeReposi
 import io.github.beppe2880.opencodemobile.core.data.settings.PreferencesSettingsRepository
 import io.github.beppe2880.opencodemobile.core.data.share.StoredShareRepository
 import io.github.beppe2880.opencodemobile.core.data.star.PreferencesGitHubStarRepository
+import io.github.beppe2880.opencodemobile.core.data.state.RemoteSessionReads
+import io.github.beppe2880.opencodemobile.core.data.state.SessionProjection
+import io.github.beppe2880.opencodemobile.core.data.state.SessionWriter
+import io.github.beppe2880.opencodemobile.core.data.state.SharedSessionState
+import io.github.beppe2880.opencodemobile.core.data.state.SingleFlight
 import io.github.beppe2880.opencodemobile.core.data.stt.CloudSpeechToTextRepository
 import io.github.beppe2880.opencodemobile.core.data.stt.appLanguage
 import io.github.beppe2880.opencodemobile.core.data.terminal.RemoteTerminalRepository
@@ -56,11 +65,15 @@ import io.github.beppe2880.opencodemobile.core.domain.McpRepository
 import io.github.beppe2880.opencodemobile.core.domain.MutedSessionRepository
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeThemeIds
 import io.github.beppe2880.opencodemobile.core.domain.PinnedSessionRepository
+import io.github.beppe2880.opencodemobile.core.domain.PublicImageLoader
+import io.github.beppe2880.opencodemobile.core.domain.RecentMentionRepository
 import io.github.beppe2880.opencodemobile.core.domain.RecentModelRepository
 import io.github.beppe2880.opencodemobile.core.domain.RemoteAccessNoticeRepository
 import io.github.beppe2880.opencodemobile.core.domain.ServerRepository
 import io.github.beppe2880.opencodemobile.core.domain.SessionEventObserver
+import io.github.beppe2880.opencodemobile.core.domain.SessionMediaRepository
 import io.github.beppe2880.opencodemobile.core.domain.SessionRepository
+import io.github.beppe2880.opencodemobile.core.domain.SessionStateRepository
 import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
 import io.github.beppe2880.opencodemobile.core.domain.ShareRepository
 import io.github.beppe2880.opencodemobile.core.domain.SpeechToTextRepository
@@ -72,6 +85,7 @@ import io.github.beppe2880.opencodemobile.core.domain.WhatsNewRepository
 import io.github.beppe2880.opencodemobile.core.domain.WifiNetworks
 import io.github.beppe2880.opencodemobile.core.domain.WorktreeRepository
 import io.github.beppe2880.opencodemobile.core.network.GitHubReleases
+import io.github.beppe2880.opencodemobile.core.network.PublicImageClient
 import io.github.beppe2880.opencodemobile.core.network.SpeechToTextClient
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -81,6 +95,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.io.files.Path
 import org.koin.core.module.Module
 import org.koin.core.qualifier.named
+import org.koin.dsl.bind
 import org.koin.dsl.binds
 import org.koin.dsl.module
 
@@ -107,7 +122,10 @@ internal expect val platformDataModule: Module
 val dataModule = module {
     includes(platformDataModule)
     single(AppScope) { CoroutineScope(SupervisorJob() + Dispatchers.Default) }
-    single { OpenCodeClients(get(), get()) }
+    single {
+        val projection = get<SessionProjection>()
+        OpenCodeClients(get(), get(), onReplaced = projection::connectionChanged)
+    }
 
     single<MessageCache> {
         val database = get<CacheDatabaseHolder>()
@@ -121,11 +139,37 @@ val dataModule = module {
         val database = get<CacheDatabaseHolder>()
         FileMediaCache(Path(get<String>(MediaCacheDir)), RoomMediaIndex { database.get().media() })
     }
+    single<SessionStore> {
+        val database = get<CacheDatabaseHolder>()
+        RoomSessionStore({ database.get().sessions() })
+    }
+    // The shared session state: one projection in memory, written to the store a little after it changes.
+    single { SessionWriter(get(), get(AppScope)) }
+    single {
+        val writer = get<SessionWriter>()
+        // The saved servers are asked when a server is touched, not now: their repository is told of this state.
+        val servers by lazy { get<ServerRepository>() }
+        val saved = { id: String -> !servers.loaded.value || servers.servers.value.any { it.id == id } }
+        SessionProjection(writes = writer, isSaved = saved).also { writer.snapshots = it }
+    }
+    single { SingleFlight(get(AppScope)) }
+    single {
+        SharedSessionState(
+            projection = get(),
+            reads = RemoteSessionReads(get(), get()),
+            servers = get(),
+            visible = get<AppVisibility>().isVisible,
+            scope = get(AppScope),
+            writer = get(),
+        ).also { it.start() }
+    } bind SessionStateRepository::class
 
     single {
         val messages = get<MessageCache>()
         val openTranscript = get<OpenTranscript>()
         val lists = get<ListCache>()
+        val projection = get<SessionProjection>()
+        val writer = get<SessionWriter>()
         val drafts = get<Settings>(DraftsStore)
         val settings = get<Settings>(SettingsStore)
         StoredServerRepository(
@@ -133,13 +177,20 @@ val dataModule = module {
             factory = get(),
             scope = get(AppScope),
             localNetworks = getOrNull() ?: LocalNetworks.Unknown,
+            // Calls still running with the dropped password are cut, not left to finish on a stale port.
+            onLeaseDropped = { serverId -> get<OpenCodeClients>().forget(serverId) },
             onRemoved = { serverId ->
                 messages.clearServer(serverId)
                 openTranscript.forgetServer(serverId)
                 lists.clearServer(serverId)
+                // Memory first: an answer still on its way for this server then commits and stores nothing.
+                projection.forgetServer(serverId)
+                writer.clearServer(serverId)
+                get<OpenCodeClients>().forget(serverId)
                 withContext(Dispatchers.IO) {
                     PreferencesDraftRepository.clearServer(drafts, serverId)
                     PreferencesRecentModelRepository.clearServer(settings, serverId)
+                    PreferencesRecentMentionRepository.clearServer(settings, serverId)
                     PreferencesFolderPreferences.clearServer(settings, serverId)
                     PreferencesPinnedSessionRepository.clearServer(settings, serverId)
                     PreferencesMutedSessionRepository.clearServer(settings, serverId)
@@ -150,15 +201,24 @@ val dataModule = module {
     } binds arrayOf(ServerRepository::class, ServerRoutes::class)
     single<EventRepository> {
         // The app's modules may bind an observer; the data layer works without one.
-        SseEventRepository(get(), get(), get(), get(), get(AppScope), lists = get(), routes = get(), observer = getOrNull() ?: SessionEventObserver.None)
+        SseEventRepository(
+            get(), get(), get(), get(), get(AppScope),
+            lists = get(), routes = get(), observer = getOrNull() ?: SessionEventObserver.None, projection = get(),
+        )
     }
-    single<SessionRepository> { RemoteSessionRepository(get(), get(), getOrNull() ?: SessionEventObserver.None) }
+    single {
+        RemoteSessionRepository(
+            get(), get(), getOrNull() ?: SessionEventObserver.None,
+            store = get(), projection = get(), flights = get(), writer = get(),
+        )
+    } bind SessionRepository::class
     single<WorktreeRepository> { RemoteWorktreeRepository(get(), get()) }
     single { OpenTranscript() }
-    single<ChatRepository> { RemoteChatRepository(get(), get(), get(), open = get()) }
+    single { RemoteChatRepository(get(), get(), get(), open = get(), projection = get(), flights = get()) } bind ChatRepository::class
     single<CatalogRepository> { RemoteCatalogRepository(get()) }
     single<TerminalRepository> { RemoteTerminalRepository(get(), network = get()) }
     single<FileRepository> { RemoteFileRepository(get()) }
+    single<SessionMediaRepository> { RemoteSessionMediaRepository(get(), get(), get()) }
     single<McpRepository> { RemoteMcpRepository(get()) }
     single { BrowserOAuth(get(), get(SettingsStore), get<AppVisibility>().isVisible) }
     single<IntegrationRepository> { RemoteIntegrationRepository(get(), get(), get()) }
@@ -167,6 +227,7 @@ val dataModule = module {
     single<SettingsRepository> { PreferencesSettingsRepository(get(SettingsStore), get<OpenCodeThemeIds>()) }
     single<DraftRepository> { PreferencesDraftRepository(get(DraftsStore), get()) }
     single<RecentModelRepository> { PreferencesRecentModelRepository(get(SettingsStore), get()) }
+    single<RecentMentionRepository> { PreferencesRecentMentionRepository(get(SettingsStore)) }
     single<FolderPreferences> { PreferencesFolderPreferences(get(SettingsStore)) }
     single<PinnedSessionRepository> { PreferencesPinnedSessionRepository(get(SettingsStore), get()) }
     single<MutedSessionRepository> { PreferencesMutedSessionRepository(get(SettingsStore), get(), get(AppScope)) }
@@ -181,6 +242,7 @@ val dataModule = module {
         val releases = GitHubReleases()
         GitHubWhatsNewRepository(releases::history, get(SettingsStore))
     }
+    single<PublicImageLoader> { PublicImageClient() }
     single<GitHubStarRepository> { PreferencesGitHubStarRepository(get(SettingsStore)) }
     single<RemoteAccessNoticeRepository> { PreferencesRemoteAccessNoticeRepository(get(SettingsStore), get()) }
     single<WifiNetworks> { get<LockNetworks>() }

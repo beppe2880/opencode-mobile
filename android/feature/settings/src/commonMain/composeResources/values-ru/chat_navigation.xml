@@ -1,0 +1,48 @@
+<resources>
+    <string name="settings_chat_fast_scroll">Ползунок быстрой прокрутки</string>
+    <string name="settings_chat_fast_scroll_sub">Во время прокрутки чата ползунок у края позволяет пройти по всему разговору и показывает промпт в каждой точке</string>
+    <string name="settings_chat_prompt_toolbar">Панель промптов</string>
+    <string name="settings_chat_prompt_toolbar_sub">Панель над полем сообщения переходит между вашими промптами, открывает их список и возвращает к последнему сообщению</string>
+    <string name="settings_group_navigation">Навигация</string>
+    <string name="settings_prompt_arrows_bottom">Стрелки у последнего сообщения</string>
+    <string name="settings_prompt_arrows_bottom_sub">Показывать панель со стрелками над полем сообщения и в конце чата; если выключено, она видна только при чтении предыдущих сообщений</string>
+    <string name="settings_prompt_index">Кнопка списка промптов</string>
+    <string name="settings_prompt_index_sub">Кнопка, открывающая список всех промптов чата</string>
+    <string name="settings_prompt_position">Номер промпта</string>
+    <string name="settings_prompt_position_sub">Показывать, какой промпт вы читаете, например 12 / 38, если он известен и помещается</string>
+    <string name="settings_prompt_index_end">Кнопка списка справа</string>
+    <string name="settings_prompt_index_end_sub">Разместить кнопку списка рядом со стрелками, чтобы счётчики оболочек и агентов оставались слева</string>
+    <string name="settings_prompt_jump_latest">Кнопка перехода к последнему</string>
+    <string name="settings_prompt_jump_latest_sub">Кнопка, которая сразу переходит к последнему сообщению и показывает, что пришли новые сообщения</string>
+    <string name="settings_prompt_hide_idle">Скрывать кнопки в покое</string>
+    <string name="settings_prompt_hide_idle_sub">Кнопки панели скрываются вскоре после остановки прокрутки и появляются снова при прокрутке; счётчики и уведомления о новых сообщениях остаются</string>
+    <string name="settings_prompt_hide_idle_delay">Скрывать через</string>
+    <string name="settings_prompt_hide_idle_delay_sub">Сколько кнопки остаются на экране после того, как вы перестали прокручивать или пользоваться ими</string>
+    <string name="settings_prompt_hide_idle_delay_value">%1$s,%2$s с</string>
+    <string name="settings_nav_preview_reading">Чтение предыдущих сообщений</string>
+    <string name="settings_nav_preview_bottom">У последнего сообщения</string>
+    <string name="settings_nav_preview_description">Предпросмотр панели над полем сообщения с этими настройками</string>
+    <plurals name="settings_nav_preview_shells">
+        <item quantity="one">%1$d оболочка</item>
+        <item quantity="few">%1$d оболочки</item>
+        <item quantity="many">%1$d оболочек</item>
+        <item quantity="other">%1$d оболочки</item>
+    </plurals>
+    <plurals name="settings_nav_preview_agents">
+        <item quantity="one">%1$d агент</item>
+        <item quantity="few">%1$d агента</item>
+        <item quantity="many">%1$d агентов</item>
+        <item quantity="other">%1$d агента</item>
+    </plurals>
+    <string name="settings_compact_running_chips">Компактные счётчики активности</string>
+    <string name="settings_compact_running_chips_sub">Каждый чип показывает значок и число, все одного размера; если выключено, при наличии места они называют то, что выполняется</string>
+    <string name="settings_summary_fast_scroll">Быстрая прокрутка</string>
+    <string name="tips_o_chat_navigation_title">Переходите между своими промптами</string>
+    <string name="tips_o_chat_navigation_body">С помощью панели над полем сообщения можно перейти к своему предыдущему или следующему промпту, пропуская ответы между ними, или сразу вернуться к последнему сообщению. Кнопка списка показывает все промпты чата: нажмите на любой, чтобы перейти к нему, даже в давней истории. В длинных чатах перетаскивайте ползунок у края, чтобы быстро перемещаться. Что показывает панель, можно выбрать в разделе «Настройки» → «Чат» → «Навигация».</string>
+    <string name="tips_o_chat_navigation_demo">Стрелка вверх поднимает предыдущий промпт в начало чата, затем открывается список всех промптов и выбирается один из них.</string>
+    <string name="tips_o_chat_navigation_prompt_1">Добавь экран входа</string>
+    <string name="tips_o_chat_navigation_prompt_2">Теперь проверь поле email</string>
+    <string name="tips_o_chat_navigation_prompt_3">Напиши тесты для формы</string>
+    <string name="tips_o_chat_navigation_reply">Готово. Я обновил форму и её проверки и запустил тесты.</string>
+    <string name="tips_o_chat_navigation_list">Промпты в этом чате</string>
+</resources>

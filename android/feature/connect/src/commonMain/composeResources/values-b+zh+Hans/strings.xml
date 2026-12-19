@@ -45,4 +45,24 @@
     <string name="connect_warning_public_http">此地址看起来是公网地址，且使用未加密的 HTTP：密码会以明文经过互联网传输。建议使用局域网、VPN 或 HTTPS。</string>
     <string name="connect_try_demo">无需服务器即可试用</string>
     <string name="connect_try_demo_hint">还没有服务器？先看看示例会话吧。所有内容都不会离开你的手机。</string>
+    <!-- The entry for an OpenCode server running on this phone, through the separate OpenCode runtime companion app. -->
+    <string name="connect_this_device_title">此设备</string>
+    <string name="connect_this_device_experimental">实验性</string>
+    <string name="connect_this_device_checking">正在检查 OpenCode Runtime 应用…</string>
+    <string name="connect_this_device_missing">使用 OpenCode Runtime 应用在此手机上运行 OpenCode。该应用尚未安装。</string>
+    <string name="connect_this_device_unsupported">已安装的 OpenCode Runtime 应用与此版本不兼容，或来自其他来源。请从同一发布版本安装这两个应用。</string>
+    <string name="connect_this_device_no_answer">OpenCode Runtime 应用没有响应。请打开它一次，然后再次检查。</string>
+    <string name="connect_this_device_unavailable">OpenCode Runtime 应用无法在此手机上运行服务器。</string>
+    <string name="connect_this_device_stopped">此手机上的服务器已停止。</string>
+    <string name="connect_this_device_starting">正在此手机上启动服务器…</string>
+    <!-- %1$d is the local port number. -->
+    <string name="connect_this_device_running">正在此手机上运行，端口 %1$d</string>
+    <string name="connect_this_device_stopping">正在停止此手机上的服务器…</string>
+    <string name="connect_this_device_failed">此手机上的服务器未能启动。请检查 OpenCode Runtime 应用，然后重试。</string>
+    <string name="connect_this_device_start">启动</string>
+    <string name="connect_this_device_stop">停止</string>
+    <string name="connect_this_device_connect">连接</string>
+    <string name="connect_this_device_check">再次检查</string>
+    <string name="connect_this_device_focus_subtitle">此手机上的服务器无需输入密码：在此处启动它，或切换到另一个已保存的服务器。</string>
+    <string name="connect_other_ways">其他连接方式</string>
 </resources>

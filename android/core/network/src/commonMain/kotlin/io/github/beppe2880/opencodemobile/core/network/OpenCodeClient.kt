@@ -16,6 +16,7 @@ import io.github.beppe2880.opencodemobile.api.apis.PtyApi
 import io.github.beppe2880.opencodemobile.api.apis.ServerApi
 import io.github.beppe2880.opencodemobile.api.apis.SessionApi
 import io.github.beppe2880.opencodemobile.api.apis.ShellApi
+import io.github.beppe2880.opencodemobile.api.apis.SkillApi
 import io.github.beppe2880.opencodemobile.api.apis.VcsApi
 import io.github.beppe2880.opencodemobile.api.apis.WorktreeApi
 import io.github.beppe2880.opencodemobile.api.infrastructure.wrap
@@ -44,18 +45,24 @@ import io.ktor.http.URLProtocol
 import io.ktor.http.appendPathSegments
 import io.ktor.http.contentLength
 import io.ktor.http.isSuccess
+import io.ktor.utils.io.readAvailable
 import io.ktor.utils.io.readBuffer
 import io.ktor.websocket.Frame
 import io.ktor.websocket.readText
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.buffer
 import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.io.IOException
 import kotlinx.io.readByteArray
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.longOrNull
 import kotlin.time.TimeSource
@@ -80,10 +87,11 @@ class OpenCodeClient internal constructor(
     val credentials: CredentialApi = CredentialApi(baseUrl, credentialHttp)
     val projects: ProjectApi = ProjectApi(baseUrl, http)
     val commands: CommandApi = CommandApi(baseUrl, http)
+    val skills: SkillApi = SkillApi(baseUrl, http)
     val config: ConfigApi = ConfigApi(baseUrl, http)
     val mcps: McpApi = McpApi(baseUrl, http)
     val files: FilesystemApi = FilesystemApi(baseUrl, http)
-    val location: LocationApi = LocationApi(baseUrl, http)
+    val locations: LocationApi = LocationApi(baseUrl, http)
     val pty: PtyApi = PtyApi(baseUrl, http)
     val shells: ShellApi = ShellApi(baseUrl, http)
     val vcs: VcsApi = VcsApi(baseUrl, http)
@@ -223,6 +231,54 @@ class OpenCodeClient internal constructor(
     }
 
     /**
+     * Streams the bytes of blob [blobId] (`/api/experimental/blob/{blobID}/content`) into [spool]
+     * and returns the name it was kept under, with the media type the server sent. A binary
+     * body has no generated model, so the request is built here. Fails with
+     * [OpenCodeError.NotFound] when the blob is gone and with [OpenCodeError.Server] (413) above
+     * [maxBytes].
+     */
+    suspend fun downloadBlob(blobId: String, spool: MediaSpool, maxBytes: Long): Pair<String, String?> {
+        val url = URLBuilder(baseUrl).apply { appendPathSegments("api", "experimental", "blob", blobId, "content") }.build()
+        return try {
+            http.prepareGet(url) {
+                exclude(ContentType.Application.Json)
+                timeout { requestTimeoutMillis = HttpTimeoutConfig.INFINITE_TIMEOUT_MS }
+            }.execute { response ->
+                if (!response.status.isSuccess()) throw httpError(response.status.value, response.readBounded())
+                val length = response.contentLength()
+                if (length != null && length > maxBytes) throw OpenCodeError.Server(PAYLOAD_TOO_LARGE, null, "The file is too large")
+                val channel = response.bodyAsChannel()
+                // The spool writes files: blocking IO.
+                val name = withContext(Dispatchers.IO) {
+                    val sink = spool.begin()
+                    try {
+                        val buffer = ByteArray(64 * 1024)
+                        var total = 0L
+                        while (true) {
+                            val read = channel.readAvailable(buffer, 0, buffer.size)
+                            if (read < 0) break
+                            total += read
+                            if (total > maxBytes) throw OpenCodeError.Server(PAYLOAD_TOO_LARGE, null, "The file is too large")
+                            if (read > 0) sink.write(buffer, 0, read)
+                        }
+                        sink.commit()
+                    } catch (e: Throwable) {
+                        sink.discard()
+                        throw e
+                    }
+                }
+                name to response.headers[HttpHeaders.ContentType]?.substringBefore(';')?.trim()
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: OpenCodeError) {
+            throw e
+        } catch (e: Exception) {
+            throw e.toOpenCodeError()
+        }
+    }
+
+    /**
      * One page of `/api/session/{id}/message`, as [SessionApi.sessionMessageList] returns it but
      * streamed: the generated call holds the whole body in memory, and a page of up to 200
      * messages with images can be tens of megabytes. Base64 payloads go to [media] while the body
@@ -277,7 +333,16 @@ class OpenCodeClient internal constructor(
      * The server sends a heartbeat comment every 15 s, so a read that stalls for
      * [readTimeoutMillis] means a dead connection and fails with [OpenCodeError.Unreachable].
      */
-    fun events(readTimeoutMillis: Long = STREAM_READ_TIMEOUT_MILLIS): Flow<OpenCodeEvent> = channelFlow {
+    fun events(readTimeoutMillis: Long = STREAM_READ_TIMEOUT_MILLIS): Flow<OpenCodeEvent> =
+        streamItems(readTimeoutMillis).mapNotNull { it.event }
+
+    /**
+     * [events] with the `durable` position of each payload, in the order the server sent them.
+     * Payloads of event types this client does not know are items too, without an event: their
+     * position is still a step of its sequence, so a hole in what the collector sees is a hole in
+     * the stream and not in what the client understands.
+     */
+    fun streamItems(readTimeoutMillis: Long = STREAM_READ_TIMEOUT_MILLIS): Flow<StreamItem> = channelFlow {
         try {
             http.prepareGet(baseUrl.trimEnd('/') + "/api/event") {
                 header(HttpHeaders.Accept, "text/event-stream")
@@ -292,7 +357,7 @@ class OpenCodeClient internal constructor(
                 while (true) {
                     val payload = reader.next() ?: break
                     // `send`, not `emit`: engines such as Darwin run this block in another coroutine.
-                    decodeEvent(payload)?.let { send(it) }
+                    decodeStreamItem(payload)?.let { send(it) }
                 }
             }
         } catch (e: CancellationException) {
@@ -314,6 +379,7 @@ class OpenCodeClient internal constructor(
 
         private const val NORMAL_CLOSURE = 1000
         private const val RANGE_NOT_SATISFIABLE = 416
+        private const val PAYLOAD_TOO_LARGE = 413
 
         /** Close code the server uses when the PTY does not exist or has exited. */
         private const val PTY_GONE = 4404
@@ -346,6 +412,44 @@ internal fun decodePtyControl(bytes: ByteArray): PtyFrame.Cursor? {
 private fun handshakeError(e: WebSocketException): OpenCodeError {
     val status = e.message?.let { Regex("""but was (\d{3})""").find(it) }?.groupValues?.get(1)?.toIntOrNull()
     return if (status != null) httpError(status, null) else e.toOpenCodeError()
+}
+
+/**
+ * One payload of the event stream: its [event] when this client knows the type, and where the
+ * payload is in the durable sequence of its aggregate (a session) when it has a place there.
+ */
+class StreamItem(val event: OpenCodeEvent?, val position: DurablePosition?)
+
+/** [seq] counts the durable events of [aggregateId], from 0. */
+data class DurablePosition(val aggregateId: String, val seq: Long)
+
+/**
+ * Decodes one SSE payload with its durable position; null when it is neither an event this client
+ * knows nor a step of a sequence. The payload is parsed once: the event serializer reads the same
+ * tree it would build itself, so this costs a streamed delta nothing more.
+ */
+internal fun decodeStreamItem(payload: String): StreamItem? {
+    val element = try {
+        OpenCodeJson.parseToJsonElement(payload) as? JsonObject ?: return null
+    } catch (_: IllegalArgumentException) {
+        return null
+    }
+    val event = try {
+        OpenCodeJson.decodeFromJsonElement(OpenCodeEventSerializer, element)
+    } catch (_: IllegalArgumentException) {
+        // Also covers SerializationException: unknown `type` discriminators or malformed payloads.
+        null
+    }
+    val position = durablePosition(element)
+    return if (event == null && position == null) null else StreamItem(event, position)
+}
+
+/** The `durable` object of an event payload, read as JSON: only a top-level one with both fields counts. */
+internal fun durablePosition(payload: JsonObject): DurablePosition? {
+    val durable = payload["durable"] as? JsonObject ?: return null
+    val aggregate = (durable["aggregateID"] as? JsonPrimitive)?.takeIf { it.isString }?.content ?: return null
+    val seq = (durable["seq"] as? JsonPrimitive)?.takeUnless { it.isString }?.longOrNull?.takeIf { it >= 0 } ?: return null
+    return DurablePosition(aggregate, seq)
 }
 
 /** Decodes one SSE payload; returns null for event types this client version does not know. */

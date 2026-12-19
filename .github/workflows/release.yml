@@ -3,7 +3,8 @@ name: Release
 # After every push to main, release-please keeps a "chore(release): Release x.y.z" pull request
 # up to date with the next version (from the Conventional Commit titles), CHANGELOG.md and
 # version.txt. Merging that pull request tags the release, publishes the GitHub Release and
-# builds the signed APK attached to it.
+# builds the signed APK attached to it. The runtime companion and Debian add-on APKs (one per
+# ABI, runtime.yml) follow in a separate job with SHA256SUMS-runtime.
 #
 # Repository secrets for signing:
 #   OCM_KEYSTORE_BASE64    base64 of the release keystore (.jks)
@@ -115,4 +116,44 @@ jobs:
       - name: Attach to the release
         env:
           GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$TAG" dist/* --clobber
+
+  # The runtime companion and its Debian add-on (runtime.yml) build in parallel with the client and
+  # never block it: a payload failure only leaves them out of the release.
+  runtime:
+    name: Runtime
+    needs: release-please
+    if: ${{ needs.release-please.outputs.created == 'true' }}
+    uses: ./.github/workflows/runtime.yml
+    permissions:
+      contents: read
+    with:
+      ref: ${{ needs.release-please.outputs.tag }}
+      tag: ${{ needs.release-please.outputs.tag }}
+      require-signing: true
+    secrets:
+      OCM_KEYSTORE_BASE64: ${{ secrets.OCM_KEYSTORE_BASE64 }}
+      OCM_KEYSTORE_PASSWORD: ${{ secrets.OCM_KEYSTORE_PASSWORD }}
+      OCM_KEY_ALIAS: ${{ secrets.OCM_KEY_ALIAS }}
+      OCM_KEY_PASSWORD: ${{ secrets.OCM_KEY_PASSWORD }}
+
+  runtime-assets:
+    name: Runtime APKs
+    # After the client's upload: the client's updater takes the release's first .apk asset.
+    needs: [release-please, apk, runtime]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ needs.release-please.outputs.tag }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: runtime-release
+          path: dist
+      - name: Attach to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: gh release upload "$TAG" dist/* --clobber

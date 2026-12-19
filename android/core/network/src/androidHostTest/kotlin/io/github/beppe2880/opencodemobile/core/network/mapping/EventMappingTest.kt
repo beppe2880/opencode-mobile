@@ -2,13 +2,18 @@ package io.github.beppe2880.opencodemobile.core.network.mapping
 
 import io.github.beppe2880.opencodemobile.api.models.SessionMessagesResponse
 import io.github.beppe2880.opencodemobile.core.domain.Message
+import io.github.beppe2880.opencodemobile.core.domain.ModelRef
 import io.github.beppe2880.opencodemobile.core.domain.Part
+import io.github.beppe2880.opencodemobile.core.domain.PermissionRequest
+import io.github.beppe2880.opencodemobile.core.domain.RunningCommand
 import io.github.beppe2880.opencodemobile.core.domain.ServerEvent
 import io.github.beppe2880.opencodemobile.core.domain.SessionOutcome
 import io.github.beppe2880.opencodemobile.core.domain.ToolStatus
 import io.github.beppe2880.opencodemobile.core.domain.TranscriptReducer
+import io.github.beppe2880.opencodemobile.core.network.DurablePosition
 import io.github.beppe2880.opencodemobile.core.network.Fixtures
 import io.github.beppe2880.opencodemobile.core.network.decodeEvent
+import io.github.beppe2880.opencodemobile.core.network.decodeStreamItem
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -84,16 +89,96 @@ class EventMappingTest {
     }
 
     @Test
-    fun `shell events carry the project directory and nothing about ownership`() {
+    fun `shell events carry the project directory, the command and only the owner the shell names`() {
         fun event(type: String, data: String, location: String = ""","location":{"directory":"/repo"}""") =
             decodeEvent("""{"id":"evt_9","created":1,"type":"$type"$location,"data":$data}""")?.toDomain()
         val info = """{"id":"sh_1","status":"running","command":"sleep 1","cwd":"/repo/sub","shell":"/bin/sh","file":"/tmp/o",""" +
             """"metadata":{"sessionID":"ses_1"},"time":{"started":1}}"""
 
-        assertEquals(ServerEvent.ShellsChanged("/repo"), event("shell.created", """{"info":$info}"""))
-        assertEquals(ServerEvent.ShellsChanged("/repo"), event("shell.exited", """{"id":"sh_1","status":"exited","exit":0}"""))
-        assertEquals(ServerEvent.ShellsChanged("/repo"), event("shell.deleted", """{"id":"sh_1"}"""))
-        assertEquals(ServerEvent.ShellsChanged(null), event("shell.deleted", """{"id":"sh_1"}""", location = ""))
+        // As the shell list has it: listed under the project, owned by the session its metadata names.
+        val started = RunningCommand("sh_1", "sleep 1", "/repo", 1, "ses_1")
+        assertEquals(ServerEvent.ShellsChanged("/repo", started = started), event("shell.created", """{"info":$info}"""))
+        val unowned = info.replace(""""metadata":{"sessionID":"ses_1"}""", """"metadata":{}""")
+        assertEquals(ServerEvent.ShellsChanged("/repo", started = started.copy(sessionId = null)), event("shell.created", """{"info":$unowned}"""))
+        // Without a project nobody can say which list it belongs to.
+        assertEquals(ServerEvent.ShellsChanged(null), event("shell.created", """{"info":$info}""", location = ""))
+        assertEquals(ServerEvent.ShellsChanged("/repo", endedId = "sh_1"), event("shell.exited", """{"id":"sh_1","status":"exited","exit":0}"""))
+        assertEquals(ServerEvent.ShellsChanged("/repo", endedId = "sh_1"), event("shell.deleted", """{"id":"sh_1"}"""))
+        assertEquals(ServerEvent.ShellsChanged(null, endedId = "sh_1"), event("shell.deleted", """{"id":"sh_1"}""", location = ""))
+    }
+
+    @Test
+    fun `permission and selection events carry what the server confirmed`() {
+        fun event(type: String, data: String, durable: String = "") =
+            decodeEvent("""{"id":"evt_9","created":1,"type":"$type",$durable"data":$data}""")?.toDomain()
+        val durable = """"durable":{"aggregateID":"ses_1","seq":3,"version":1},"""
+
+        assertEquals(
+            ServerEvent.PermissionChanged(
+                "ses_1",
+                asked = PermissionRequest("per_1", "ses_1", "edit", listOf("a.kt"), "Edit a.kt?", canSave = true),
+            ),
+            event("permission.asked", """{"id":"per_1","sessionID":"ses_1","action":"edit","resources":["a.kt"],"save":["a.kt"],"message":"Edit a.kt?"}"""),
+        )
+        assertEquals(
+            ServerEvent.PermissionChanged("ses_1", repliedId = "per_1"),
+            event("permission.replied", """{"sessionID":"ses_1","requestID":"per_1","reply":"once"}"""),
+        )
+        assertEquals(
+            ServerEvent.TranscriptChanged("ses_1", "session.agent.selected", agent = "plan"),
+            event("session.agent.selected", """{"sessionID":"ses_1","agent":"plan"}""", durable),
+        )
+        assertEquals(
+            ServerEvent.TranscriptChanged("ses_1", "session.model.selected", model = ModelRef("m", "provider", "high")),
+            event("session.model.selected", """{"sessionID":"ses_1","model":{"id":"m","providerID":"provider","variant":"high"}}""", durable),
+        )
+    }
+
+    @Test
+    fun `stream items carry the durable position in order, also of events this client skips`() {
+        // Content that looks like a position is content: only the event's own object counts.
+        val known = """{"id":"evt_1","created":1,"type":"session.renamed","durable":{"aggregateID":"ses_1","seq":12,"version":1},""" +
+            """"data":{"sessionID":"ses_1","title":"\"durable\":{\"aggregateID\":\"fake\",\"seq\":99}"}}"""
+        val renamed = decodeStreamItem(known)!!
+        assertEquals(DurablePosition("ses_1", 12), renamed.position)
+        assertTrue(renamed.event?.toDomain() is ServerEvent.SessionChanged)
+
+        // Not an event the client understands, but still a step of the session's sequence.
+        val skipped = """{"id":"evt_2","created":1,"type":"session.future.thing","data":{},"durable":{"seq":13,"version":2,"aggregateID":"ses_1"}}"""
+        assertNull(decodeEvent(skipped))
+        assertNull(decodeStreamItem(skipped)!!.event)
+        assertEquals(DurablePosition("ses_1", 13), decodeStreamItem(skipped)!!.position)
+
+        // Any JSON layout: whitespace, other fields and objects inside `durable`, a position after `data`.
+        val spaced = """{ "type" : "session.future.thing", "data" : { "durable" : { "aggregateID" : "nested", "seq" : 1 } },
+            "durable" : { "meta" : { "seq" : 5, "aggregateID" : "inner" }, "aggregateID" : "ses } 1", "seq" : 14 } }"""
+        assertEquals(DurablePosition("ses } 1", 14), decodeStreamItem(spaced)!!.position)
+
+        // Live-only events have none, whatever their content says; unknown ones without one are nothing.
+        val delta = """{"id":"evt_3","created":1,"type":"session.text.delta","data":{"sessionID":"s","assistantMessageID":"m","ordinal":0,""" +
+            """"delta":"\"durable\":{\"aggregateID\":\"x\",\"seq\":1}"}}"""
+        assertNull(decodeStreamItem(delta)!!.position)
+        assertTrue(decodeStreamItem(delta)!!.event?.toDomain() is ServerEvent.TextDelta)
+        assertNull(decodeStreamItem("""{"type":"future.thing","data":{}}"""))
+        // Half a position, a sequence that is no number, or no JSON at all.
+        assertNull(decodeStreamItem("""{"type":"x","durable":{"aggregateID":"ses_1"}}"""))
+        assertNull(decodeStreamItem("""{"type":"x","durable":{"aggregateID":"ses_1","seq":"7"}}"""))
+        assertNull(decodeStreamItem("""{"type":"x","durable":{"aggregateID":7,"seq":-1}}"""))
+        assertNull(decodeStreamItem("not json"))
+        assertNull(decodeStreamItem("[]"))
+    }
+
+    @Test
+    fun `the recorded streams decode to the same events with and without their positions`() {
+        for (name in listOf("events.sse", "shell_running_events.sse")) {
+            val payloads = Fixtures.ssePayloads(name)
+            val items = payloads.mapNotNull(::decodeStreamItem)
+            assertEquals(payloads.mapNotNull(::decodeEvent), items.mapNotNull { it.event })
+            // Positions of one session never go back in a stream.
+            val positions = items.mapNotNull { it.position }
+            assertTrue(positions.isNotEmpty())
+            assertEquals(positions.sortedBy { it.seq }, positions)
+        }
     }
 
     @Test
@@ -129,7 +214,7 @@ class EventMappingTest {
         )
         assertTrue(events.contains(ServerEvent.McpsChanged))
         // The commands the tools ran name their project; everything else is about the session.
-        assertEquals(setOf(ServerEvent.ShellsChanged("/home/user/project")), events.filterIsInstance<ServerEvent.ShellsChanged>().toSet())
+        assertEquals(setOf("/home/user/project"), events.filterIsInstance<ServerEvent.ShellsChanged>().mapTo(HashSet()) { it.directory })
         assertTrue(
             events.drop(1).filterNot { it == ServerEvent.McpsChanged || it is ServerEvent.ShellsChanged }
                 .all { it is ServerEvent.SessionScoped && it.sessionId == sessionId },

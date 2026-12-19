@@ -116,7 +116,7 @@ fun ChatPreview(preview: PartPreview, modifier: Modifier = Modifier) {
                     )
                     // Right above the composer, like in the chat.
                     val chips = runningChips(SampleData.runningWork, preview.settings.runningChips)
-                    if (chips.isNotEmpty()) RunningChipRow(chips, onClick = {})
+                    if (chips.isNotEmpty()) RunningChipRow(chips, compact = preview.settings.compactRunningChips, onClick = {})
                 }
             }
             OcCustomizable(SettingsPart.ComposerBox, preview) { PreviewComposer(state) }

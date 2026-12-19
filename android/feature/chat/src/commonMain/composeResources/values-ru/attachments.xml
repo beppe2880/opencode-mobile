@@ -1,0 +1,28 @@
+<resources>
+    <string name="attach_camera">Камера</string>
+    <string name="attach_recent">Недавние в этом чате</string>
+    <string name="attach_recent_image">Снова прикрепить %1$s</string>
+    <string name="attach_camera_denied">Доступ к камере отключён. Разрешите его в настройках системы, чтобы делать фото.</string>
+    <string name="attach_quality">Качество</string>
+    <string name="attach_quality_original">Оригинал</string>
+    <string name="attach_quality_optimized">Оптимизированное</string>
+    <string name="attach_quality_compressed">Сжатое</string>
+    <string name="attach_quality_too_large">Слишком большое</string>
+    <string name="attach_image_details">%1$s · %2$d × %3$d px</string>
+    <string name="attach_caption">Подпись</string>
+    <string name="attach_caption_placeholder">На что модели здесь обратить внимание?</string>
+    <string name="attach_captioned">Подпись: %1$s</string>
+    <string name="attach_move_earlier">Переместить раньше</string>
+    <string name="attach_move_later">Переместить позже</string>
+    <string name="attach_remove">Удалить</string>
+    <string name="attach_position">Изображение %1$d из %2$d</string>
+    <string name="attach_model_no_images">%1$s не принимает изображения.</string>
+    <string name="attach_model_change">Сменить модель</string>
+    <plurals name="attach_prep_add">
+        <item quantity="one">Прикрепить %1$d изображение</item>
+        <item quantity="few">Прикрепить %1$d изображения</item>
+        <item quantity="many">Прикрепить %1$d изображений</item>
+        <item quantity="other">Прикрепить %1$d изображения</item>
+    </plurals>
+    <string name="attach_cancel">Отмена</string>
+</resources>

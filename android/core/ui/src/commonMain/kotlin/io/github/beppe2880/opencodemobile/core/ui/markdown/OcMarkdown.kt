@@ -7,6 +7,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.TextStyle
@@ -32,6 +33,8 @@ import com.mikepenz.markdown.model.MarkdownTypography
 import com.mikepenz.markdown.model.markdownAnnotator
 import com.mikepenz.markdown.model.markdownInlineContent
 import dev.snipme.highlights.Highlights
+import io.github.beppe2880.opencodemobile.core.ui.resources.Res
+import io.github.beppe2880.opencodemobile.core.ui.resources.oc_markdown_image
 import io.github.beppe2880.opencodemobile.core.ui.text.TextHighlight
 import io.github.beppe2880.opencodemobile.core.ui.text.searchRanges
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcColors
@@ -39,6 +42,7 @@ import io.github.beppe2880.opencodemobile.core.ui.theme.OcMarkdownPalette
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcMonoTypography
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import org.intellij.markdown.MarkdownElementTypes
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * Renders assistant markdown with highlighted code fences (with copy header).
@@ -72,22 +76,27 @@ fun OcMarkdown(
         palette?.let { markdownTypography(typography, mono, colors, it, quoteText = true, growLines = growLines) }
     }
     val ranges = remember(parsed, highlight?.needle) { highlight?.let { searchRanges(parsed.text, it.needle) }.orEmpty() }
-    val annotator = remember(palette, formulas, mdTypography, mdColors, ranges, highlight) {
+    val imageText = stringResource(Res.string.oc_markdown_image)
+    val annotator = remember(palette, formulas, mdTypography, mdColors, ranges, highlight, imageText) {
         val base = mathAnnotator(if (palette != null) coloredAnnotator(palette) else markdownAnnotator(), formulas, mdTypography.inlineCode.toSpanStyle())
         val highlighted = if (highlight == null) base else highlightAnnotator(base, ranges, highlight)
-        tableCodeAnnotator(highlighted, mdTypography.inlineCode.copy(background = mdColors.inlineCodeBackground).toSpanStyle())
+        val images = imageAnnotator(highlighted, mdTypography.textLink, imageText)
+        tableCodeAnnotator(images, mdTypography.inlineCode.copy(background = mdColors.inlineCodeBackground).toSpanStyle())
     }
     val mathContent = rememberMathInlineContent(formulas, mdTypography.paragraph, colors.isDark)
+    val imageIconColor = mdTypography.textLink.style?.color?.takeIf { it.isSpecified } ?: colors.textAccent
+    val inlineContent = markdownInlineContent(remember(mathContent, imageIconColor) { mathContent + imageIconContent(imageIconColor) })
     val components = remember(highlights, quoteTypography, formulas, mathContent) {
         val defaultBlockQuote = CurrentComponentsBridge.blockQuote
         val defaultParagraph = CurrentComponentsBridge.paragraph
         markdownComponents(
             paragraph = { model ->
                 val formula = soleDisplayFormula(model.content.substring(model.node.startOffset, model.node.endOffset), formulas)
-                if (formula == null) {
-                    defaultParagraph(model)
-                } else {
-                    MathBlock(formula, typesetOf(formula, formulas, mathContent), model.typography.paragraph, model.typography.inlineCode)
+                val imageParts = remember(model.node) { if (formula == null) imageParagraphParts(model.node) else null }
+                when {
+                    formula != null -> MathBlock(formula, typesetOf(formula, formulas, mathContent), model.typography.paragraph, model.typography.inlineCode)
+                    imageParts != null -> ImageParagraph(model.content, model.node, imageParts, model.typography.paragraph)
+                    else -> defaultParagraph(model)
                 }
             },
             blockQuote = if (quoteTypography == null) {
@@ -147,7 +156,7 @@ fun OcMarkdown(
         typography = mdTypography,
         components = components,
         annotator = annotator,
-        inlineContent = markdownInlineContent(mathContent),
+        inlineContent = inlineContent,
         modifier = modifier,
     )
 }

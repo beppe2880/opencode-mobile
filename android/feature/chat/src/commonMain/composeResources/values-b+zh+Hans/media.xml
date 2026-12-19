@@ -1,0 +1,43 @@
+<resources>
+    <string name="media_title">媒体</string>
+    <string name="media_close">关闭媒体</string>
+    <string name="media_filter_all">全部</string>
+    <string name="media_filter_images">图片</string>
+    <string name="media_filter_videos">视频</string>
+    <string name="media_filter_audio">音频</string>
+    <string name="media_filter_documents">文档</string>
+    <string name="media_filter_links">链接</string>
+    <plurals name="media_count">
+        <item quantity="other">%1$d 项</item>
+    </plurals>
+    <string name="media_scanning">正在读取较早的消息…</string>
+    <string name="media_empty_title">暂无媒体</string>
+    <string name="media_empty_message">此聊天中的图片、视频、音频、文档和链接会显示在这里。</string>
+    <string name="media_empty_filter">此聊天中还没有这类内容。</string>
+    <string name="media_error_title">无法加载媒体</string>
+    <string name="media_see_all">查看全部 %1$d 项</string>
+    <string name="media_more">更多操作</string>
+    <string name="media_tile_image">图片 %1$s</string>
+    <string name="media_tile_video">视频 %1$s</string>
+    <string name="media_action_view">查看</string>
+    <string name="media_action_open">打开</string>
+    <string name="media_action_open_link">在浏览器中打开</string>
+    <string name="media_action_share">分享</string>
+    <string name="media_action_save">保存到设备</string>
+    <string name="media_action_copy">复制图片</string>
+    <string name="media_action_copy_link">复制链接</string>
+    <string name="media_action_show_in_chat">在聊天中显示</string>
+    <string name="media_origin_prompt">附加在消息中</string>
+    <string name="media_origin_tool">由工具返回</string>
+    <string name="media_origin_generated">已生成</string>
+    <string name="media_origin_reply">在回复中提及</string>
+    <string name="media_origin_written">由智能体编写</string>
+    <string name="media_origin_text">在消息中链接</string>
+    <plurals name="media_occurrences">
+        <item quantity="other">出现 %1$d 次</item>
+    </plurals>
+    <string name="media_saved">已保存</string>
+    <string name="media_action_failed">没有应用可以打开此文件</string>
+    <string name="media_unavailable">无法下载此文件</string>
+    <string name="media_source_missing">该消息已不在此聊天中</string>
+</resources>

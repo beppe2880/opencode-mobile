@@ -1,0 +1,7 @@
+<resources>
+    <string name="tips_m_files_title">Search files</string>
+    <string name="tips_m_files_body">In Browse files, tap Search. Filter this folder instantly and find files anywhere in the worktree. Go back from a file to return to the results.</string>
+    <string name="tips_m_files_demo">Typing README shows matching files with their relative paths.</string>
+    <string name="tips_m_files_folder">Current folder</string>
+    <string name="tips_m_files_other">Other matches in the worktree</string>
+</resources>

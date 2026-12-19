@@ -13,13 +13,17 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.Article
@@ -33,20 +37,29 @@ import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.PictureAsPdf
 import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Terminal
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
@@ -68,8 +81,11 @@ import io.github.beppe2880.opencodemobile.core.ui.components.OcDivider
 import io.github.beppe2880.opencodemobile.core.ui.components.OcEmptyState
 import io.github.beppe2880.opencodemobile.core.ui.components.OcErrorState
 import io.github.beppe2880.opencodemobile.core.ui.components.OcIconButton
+import io.github.beppe2880.opencodemobile.core.ui.components.OcSearchField
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSpinner
 import io.github.beppe2880.opencodemobile.core.ui.components.OcTopBar
+import io.github.beppe2880.opencodemobile.core.ui.components.OcTopBarTitle
+import io.github.beppe2880.opencodemobile.core.ui.platform.OcBackHandler
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_back
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_browse_files
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_close
@@ -88,7 +104,15 @@ import io.github.beppe2880.opencodemobile.feature.files.resources.browser_file_c
 import io.github.beppe2880.opencodemobile.feature.files.resources.browser_folder_changes
 import io.github.beppe2880.opencodemobile.feature.files.resources.browser_folder_count
 import io.github.beppe2880.opencodemobile.feature.files.resources.browser_refresh_failed
+import io.github.beppe2880.opencodemobile.feature.files.resources.browser_search
+import io.github.beppe2880.opencodemobile.feature.files.resources.browser_search_empty
+import io.github.beppe2880.opencodemobile.feature.files.resources.browser_search_folder
+import io.github.beppe2880.opencodemobile.feature.files.resources.browser_search_limit
+import io.github.beppe2880.opencodemobile.feature.files.resources.browser_search_loading_folder
+import io.github.beppe2880.opencodemobile.feature.files.resources.browser_search_loading_worktree
+import io.github.beppe2880.opencodemobile.feature.files.resources.browser_search_worktree
 import io.github.beppe2880.opencodemobile.feature.files.resources.file_reload
+import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -129,6 +153,10 @@ private fun FileBrowserScreen(
 ) {
     val rootName = ServerPaths.name(target.directory) ?: target.directory
     val entries = state.entries
+    val search = state.search
+    // Keep the list across edits, but release its last layout and rows on clear or close.
+    val resultsState = if (search != null && search.query.isNotBlank()) rememberLazyListState() else null
+    OcBackHandler(enabled = search != null) { onEvent(FileBrowserEvent.Back) }
     Scaffold(
         modifier = Modifier.testTag("file_browser"),
         containerColor = OcTheme.colors.bgBase,
@@ -136,8 +164,30 @@ private fun FileBrowserScreen(
         topBar = {
             Column {
                 OcTopBar(
-                    title = stringResource(UiRes.string.oc_browse_files),
-                    subtitle = rootName,
+                    titleContent = {
+                        if (search == null) {
+                            OcTopBarTitle(stringResource(UiRes.string.oc_browse_files), rootName)
+                        } else {
+                            val focus = remember { FocusRequester() }
+                            val focusManager = LocalFocusManager.current
+                            LaunchedEffect(Unit) { if (search.query.isEmpty()) focus.requestFocus() }
+                            OcSearchField(
+                                value = search.query,
+                                onValueChange = { query ->
+                                    if (resultsState != null && query.trim() != search.query.trim()) {
+                                        if (resultsState.canScrollBackward || resultsState.isScrollInProgress) {
+                                            resultsState.requestScrollToItem(0)
+                                        }
+                                    }
+                                    onEvent(FileBrowserEvent.QueryChanged(query))
+                                },
+                                placeholder = stringResource(Res.string.browser_search),
+                                modifier = Modifier.focusRequester(focus).testTag("file_browser_query"),
+                                keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
+                                clearTestTag = "file_browser_clear",
+                            )
+                        }
+                    },
                     leading = {
                         OcIconButton(
                             icon = Icons.AutoMirrored.Outlined.ArrowBack,
@@ -147,6 +197,15 @@ private fun FileBrowserScreen(
                         )
                     },
                     actions = {
+                        if (search != null) return@OcTopBar
+                        if (entries != null) {
+                            OcIconButton(
+                                icon = Icons.Outlined.Search,
+                                contentDescription = stringResource(Res.string.browser_search),
+                                onClick = { onEvent(FileBrowserEvent.StartSearch) },
+                                modifier = Modifier.testTag("file_browser_search"),
+                            )
+                        }
                         if (state.loading && entries != null) {
                             Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
                                 OcSpinner(Modifier.testTag("file_browser_refreshing"), size = 20.dp)
@@ -172,7 +231,7 @@ private fun FileBrowserScreen(
                     FileBreadcrumbs(rootName, target.folder, onOpenAncestor)
                     OcDivider()
                 }
-                if (!entries.isNullOrEmpty() && state.error == null) {
+                if (!entries.isNullOrEmpty() && state.error == null && search == null) {
                     FileBrowserCounts(entries)
                     OcDivider()
                 }
@@ -183,7 +242,7 @@ private fun FileBrowserScreen(
         },
     ) { padding ->
         val bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-        Box(Modifier.fillMaxSize().padding(padding)) {
+        Box(Modifier.fillMaxSize().padding(padding).imePadding()) {
             when {
                 state.error != null -> OcErrorState(
                     title = stringResource(Res.string.browser_error),
@@ -193,6 +252,8 @@ private fun FileBrowserScreen(
                     retryTestTag = "file_browser_retry",
                 )
                 entries == null -> OcSpinner(Modifier.align(Alignment.Center).testTag("file_browser_loading"))
+                search != null && resultsState != null ->
+                    FileSearchResults(search, resultsState, state.changes, PaddingValues(bottom = bottom), onEvent)
                 entries.isEmpty() && state.deleted.isEmpty() -> OcEmptyState(
                     icon = Icons.Outlined.FolderOpen,
                     title = stringResource(Res.string.browser_empty),
@@ -221,6 +282,90 @@ private fun FileBrowserScreen(
             }
         }
     }
+}
+
+@Composable
+private fun FileSearchResults(
+    search: FileSearch,
+    listState: LazyListState,
+    changes: FolderChanges,
+    padding: PaddingValues,
+    onEvent: (FileBrowserEvent) -> Unit,
+) {
+    val local = search.local
+    val other = search.matches
+    LazyColumn(Modifier.fillMaxSize().testTag("file_browser_results"), state = listState, contentPadding = padding) {
+        if (search.noMatches) {
+            item {
+                SearchLabel(stringResource(Res.string.browser_search_empty))
+                SearchLimitHint(search.reachedLimit)
+            }
+            return@LazyColumn
+        }
+        item { SearchLabel(stringResource(Res.string.browser_search_folder), heading = true) }
+        if (local == null) {
+            item {
+                // Most scans finish before the next frame. Avoid composing an animated spinner for each keystroke.
+                var slow by remember { mutableStateOf(false) }
+                LaunchedEffect(Unit) {
+                    delay(100)
+                    slow = true
+                }
+                if (slow) SearchSpinner(stringResource(Res.string.browser_search_loading_folder), "file_browser_filter_loading")
+            }
+            return@LazyColumn
+        }
+        if (local.isEmpty()) item { SearchLabel(stringResource(Res.string.browser_search_empty)) }
+        items(local, key = { it.path }) { entry ->
+            FileBrowserRow(
+                entry = entry,
+                change = changes.files[entry.path],
+                hasChanges = entry.isDirectory && entry.path in changes.folders,
+                onClick = { onEvent(FileBrowserEvent.Open(entry)) },
+            )
+            OcDivider()
+        }
+        item { SearchLabel(stringResource(Res.string.browser_search_worktree), heading = true) }
+        when {
+            search.loading -> item { SearchSpinner(stringResource(Res.string.browser_search_loading_worktree), "file_browser_search_loading") }
+            search.error != null -> item {
+                SearchLabel(search.error.resolve())
+                OcButton(
+                    text = stringResource(UiRes.string.oc_retry),
+                    onClick = { onEvent(FileBrowserEvent.RetrySearch) },
+                    variant = OcButtonVariant.Ghost,
+                    modifier = Modifier.testTag("file_browser_search_retry"),
+                )
+            }
+            other.isEmpty() -> item { SearchLabel(stringResource(Res.string.browser_search_empty)) }
+            else -> items(other, key = { it.path }) { entry ->
+                FileBrowserRow(entry, showPath = true, onClick = { onEvent(FileBrowserEvent.Open(entry)) })
+                OcDivider()
+            }
+        }
+        if (search.reachedLimit != null) item { SearchLimitHint(search.reachedLimit) }
+    }
+}
+
+@Composable
+private fun SearchLimitHint(limit: Int?) {
+    if (limit != null) SearchLabel(stringResource(Res.string.browser_search_limit, formatInteger(limit.toLong())))
+}
+
+@Composable
+private fun SearchSpinner(description: String, tag: String) {
+    OcSpinner(Modifier.padding(OcSpacing.lg).testTag(tag).semantics { contentDescription = description })
+}
+
+@Composable
+private fun SearchLabel(text: String, heading: Boolean = false) {
+    Text(
+        text,
+        modifier = Modifier.padding(horizontal = OcSpacing.lg, vertical = OcSpacing.sm)
+            .semantics { if (heading) heading() else liveRegion = LiveRegionMode.Polite },
+        style = if (heading) MaterialTheme.typography.labelLarge else MaterialTheme.typography.bodySmall,
+        color = if (heading) OcTheme.colors.textAccent else OcTheme.colors.textMuted,
+    )
 }
 
 @Composable
@@ -300,7 +445,13 @@ private fun FileBreadcrumbs(rootName: String, folder: String, onOpenAncestor: (S
 }
 
 @Composable
-private fun FileBrowserRow(entry: WorkspaceEntry, change: FileChange?, hasChanges: Boolean, onClick: () -> Unit) {
+private fun FileBrowserRow(
+    entry: WorkspaceEntry,
+    change: FileChange? = null,
+    hasChanges: Boolean = false,
+    showPath: Boolean = false,
+    onClick: () -> Unit,
+) {
     val colors = OcTheme.colors
     Row(
         Modifier.fillMaxWidth()
@@ -315,14 +466,22 @@ private fun FileBrowserRow(entry: WorkspaceEntry, change: FileChange?, hasChange
             contentDescription = null,
             tint = if (entry.isDirectory) colors.iconBase else colors.iconMuted,
         )
-        Text(
-            text = entry.name,
-            modifier = Modifier.weight(1f).padding(horizontal = OcSpacing.md),
-            style = MaterialTheme.typography.bodyMedium,
-            color = colors.textBase,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
+        Column(Modifier.weight(1f).padding(horizontal = OcSpacing.md)) {
+            Text(
+                text = entry.name,
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.textBase,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (showPath) {
+                Text(
+                    text = if ('/' in entry.path) entry.path else "./${entry.path}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.textMuted,
+                )
+            }
+        }
         change?.let { ChangeMark(it) }
         if (entry.isDirectory) {
             if (hasChanges) FolderChangesDot()

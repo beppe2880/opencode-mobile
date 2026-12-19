@@ -2,6 +2,7 @@ package io.github.beppe2880.opencodemobile.core.data
 
 import com.russhwolf.settings.SharedPreferencesSettings
 import io.github.beppe2880.opencodemobile.core.data.catalog.PreferencesFolderPreferences
+import io.github.beppe2880.opencodemobile.core.data.catalog.PreferencesRecentMentionRepository
 import io.github.beppe2880.opencodemobile.core.data.catalog.PreferencesRecentModelRepository
 import io.github.beppe2880.opencodemobile.core.data.draft.PreferencesDraftRepository
 import io.github.beppe2880.opencodemobile.core.data.server.StoredServers
@@ -122,6 +123,16 @@ class PreferencesRepositoriesTest {
             outputPreviewLines = 24,
             liveOutputIntervalMs = 3_000,
             keepLiveStepsOpen = true,
+            chatFastScroll = false,
+            chatPromptToolbar = false,
+            chatPromptArrowsAtBottom = false,
+            chatPromptIndex = false,
+            chatPromptPosition = false,
+            chatPromptIndexEnd = false,
+            chatPromptJumpLatest = false,
+            chatPromptHideIdle = false,
+            chatPromptHideIdleMs = 2_500,
+            compactRunningChips = true,
             chatTextScale = 1.15f,
             openCodeTheme = "tokyonight",
             terminalOpenKeyboard = false,
@@ -204,6 +215,25 @@ class PreferencesRepositoriesTest {
         PreferencesSettingsRepository(SharedPreferencesSettings(prefs), knownThemes).update { it.copy(openCodeTheme = null) }
         assertFalse(prefs.contains("colored_markdown"))
         assertNull(PreferencesSettingsRepository(SharedPreferencesSettings(prefs), knownThemes).settings.value.openCodeTheme)
+    }
+
+    @Test
+    fun `hiding the prompt buttons starts on after 800 ms, keeps a saved choice and repairs bad waits`() = runBlocking {
+        val prefs = InMemoryPreferences()
+        fun settings() = PreferencesSettingsRepository(SharedPreferencesSettings(prefs)).settings.value
+        assertTrue(settings().chatPromptHideIdle)
+        assertEquals(800L, settings().chatPromptHideIdleMs)
+
+        // A switch saved off before (the old default) stays off.
+        prefs.edit().putBoolean("chat_prompt_hide_idle", false).commit()
+        assertFalse(settings().chatPromptHideIdle)
+
+        PreferencesSettingsRepository(SharedPreferencesSettings(prefs)).update { it.copy(chatPromptHideIdleMs = 1_500) }
+        assertEquals(1_500L, settings().chatPromptHideIdleMs)
+        prefs.edit().putLong("chat_prompt_hide_idle_ms", 99_000).commit()
+        assertEquals(5_000L, settings().chatPromptHideIdleMs)
+        prefs.edit().putLong("chat_prompt_hide_idle_ms", 1_234).commit()
+        assertEquals(1_200L, settings().chatPromptHideIdleMs)
     }
 
     @Test
@@ -407,6 +437,53 @@ class PreferencesRepositoriesTest {
 
         PreferencesRecentModelRepository.clearServer(SharedPreferencesSettings(prefs), "s1")
         assertEquals(emptyList<ModelRef>(), recents.recent())
+    }
+
+    @Test
+    fun `favorite models are kept per server without variants and cleared with the server`() {
+        val prefs = InMemoryPreferences()
+        val store = FakeServerStore(StoredServers(listOf(profile("s1", "http://a"), profile("s2", "http://b")), activeId = "s1"))
+        val favorites = PreferencesRecentModelRepository(SharedPreferencesSettings(prefs), TestGraph(store).clients)
+        val haiku = ModelRef("haiku", "anthropic")
+        val sonnet = ModelRef("sonnet", "anthropic")
+
+        favorites.setFavorite(sonnet.copy(variant = "high"), true)
+        favorites.setFavorite(haiku, true)
+        favorites.setFavorite(sonnet.copy(variant = "low"), true)
+        assertEquals(listOf(sonnet, haiku), favorites.favorites())
+        favorites.setFavorite(haiku.copy(variant = "max"), false)
+        assertEquals(listOf(sonnet), favorites.favorites())
+
+        val other = PreferencesRecentModelRepository(
+            SharedPreferencesSettings(prefs),
+            TestGraph(FakeServerStore(store.stored.copy(activeId = "s2"))).clients,
+        )
+        assertEquals(emptyList<ModelRef>(), other.favorites())
+
+        PreferencesRecentModelRepository.clearServer(SharedPreferencesSettings(prefs), "s1")
+        assertEquals(emptyList<ModelRef>(), favorites.favorites())
+    }
+
+    @Test
+    fun `recent mentions are kept per server and folder, newest first, and cleared with the server`() {
+        val prefs = SharedPreferencesSettings(InMemoryPreferences())
+        val recents = PreferencesRecentMentionRepository(prefs)
+
+        recents.used("s1", "/repo/", "agent:explore")
+        recents.used("s1", "/repo", "session:ses_1")
+        recents.used("s1", "/repo", "agent:explore")
+        recents.used("s1", "/other", "file:README.md")
+        recents.used("s2", "/repo", "skill:pdf")
+        assertEquals(listOf("agent:explore", "session:ses_1"), recents.recent("s1", "/repo"))
+        assertEquals(listOf("file:README.md"), PreferencesRecentMentionRepository(prefs).recent("s1", "/other"))
+        assertEquals(listOf("skill:pdf"), recents.recent("s2", "/repo"))
+
+        (1..12).forEach { recents.used("s1", "/repo", "file:$it") }
+        assertEquals((12 downTo 5).map { "file:$it" }, recents.recent("s1", "/repo"))
+
+        PreferencesRecentMentionRepository.clearServer(prefs, "s1")
+        assertEquals(emptyList<String>(), recents.recent("s1", "/repo"))
+        assertEquals(listOf("skill:pdf"), recents.recent("s2", "/repo"))
     }
 
     @Test

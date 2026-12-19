@@ -53,7 +53,7 @@ internal class RemoteVcsRepository(
         val inside = insideRoots[key] ?: run {
             // The server reports no changes until it watches the repository, and the branch waits for that.
             if (branch(directory).getOrThrow() == null) return@resultOf emptyList()
-            val root = awaitBody { api.location.locationGet(locationDirectory = directory) }.project.directory
+            val root = awaitBody { api.locations.locationGet(locationDirectory = directory) }.project.directory
             pathInside(root, directory).also { insideRoots[key] = it }
         }
         awaitBody { api.vcs.vcsStatus(locationDirectory = directory) }.data.mapNotNull { status ->

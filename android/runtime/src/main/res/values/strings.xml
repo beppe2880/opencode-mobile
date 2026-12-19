@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="control_permission_label">control the local OpenCode runtime</string>
+    <string name="control_permission_description">Start, stop and connect to the OpenCode service running on this device.</string>
+    <string name="runtime_intro">Runs the OpenCode service on this device, in this app\'s own storage. It listens only on this device and is reachable from OpenCode Mobile.</string>
+    <string name="runtime_start">Start</string>
+    <string name="runtime_stop">Stop</string>
+    <string name="runtime_state_unavailable">Not available: this build contains no service.</string>
+    <string name="runtime_state_stopped">Stopped</string>
+    <string name="runtime_state_starting">Starting…</string>
+    <string name="runtime_state_running">Running on 127.0.0.1:%1$d</string>
+    <string name="runtime_state_stopping">Stopping…</string>
+    <string name="runtime_state_error">The service stopped or failed to start.</string>
+    <string name="runtime_channel_name">Local service</string>
+    <string name="runtime_notification_title">OpenCode service</string>
+    <string name="runtime_engine_title">Engine</string>
+    <string name="runtime_engine_native">Native (Bun)</string>
+    <string name="runtime_engine_debian">Debian (PRoot)</string>
+    <string name="runtime_engine_switch_note">Switching engine while the service runs restarts it. Both engines share the workspace and sessions.</string>
+    <string name="runtime_debian_not_bundled">This build does not include the Debian engine.</string>
+    <string name="runtime_debian_not_installed">Debian needs the OpenCode Runtime Debian add-on. Install it, then come back here.</string>
+    <string name="runtime_debian_untrusted">The installed Debian add-on is not signed with this app\'s key, so it is not used.</string>
+    <string name="runtime_debian_other_abi">The installed Debian add-on is built for another processor.</string>
+    <string name="runtime_debian_dns_note">Debian resolves names with the public DNS servers 1.1.1.1 and 8.8.8.8, not with Android\'s network settings or Private DNS.</string>
+    <string name="runtime_debian_usage">Debian files on this device: %1$s</string>
+    <string name="runtime_debian_usage_none">No Debian files on this device.</string>
+    <string name="runtime_debian_remove">Remove Debian files</string>
+    <string name="runtime_debian_remove_confirm">Remove the extracted Debian files? The workspace and sessions stay. The next Debian start prepares them again from the add-on.</string>
+    <string name="runtime_debian_copying">Preparing Debian: copying files (%1$d%%)…</string>
+    <string name="runtime_debian_copying_unknown">Preparing Debian: copying files…</string>
+    <string name="runtime_debian_extracting">Preparing Debian: unpacking files. The first start can take a few minutes…</string>
+    <string name="runtime_debian_unavailable">The Debian add-on is not available. Install it or switch to the native engine.</string>
+    <string name="runtime_debian_no_space">Not enough free storage to prepare Debian.</string>
+    <string name="runtime_debian_damaged">The Debian add-on\'s files are damaged. Reinstall the add-on.</string>
+</resources>

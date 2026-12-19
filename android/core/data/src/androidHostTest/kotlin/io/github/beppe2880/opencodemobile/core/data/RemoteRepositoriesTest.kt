@@ -11,6 +11,7 @@ import io.github.beppe2880.opencodemobile.core.data.chat.RemoteChatRepository
 import io.github.beppe2880.opencodemobile.core.data.server.StoredServerRepository
 import io.github.beppe2880.opencodemobile.core.data.server.StoredServers
 import io.github.beppe2880.opencodemobile.core.data.session.RemoteSessionRepository
+import io.github.beppe2880.opencodemobile.core.domain.FileMatches
 import io.github.beppe2880.opencodemobile.core.domain.FolderListing
 import io.github.beppe2880.opencodemobile.core.domain.Message
 import io.github.beppe2880.opencodemobile.core.domain.ModelRef
@@ -216,6 +217,31 @@ class RemoteRepositoriesTest {
     }
 
     @Test
+    fun `the prompt index reads only prompts, newest page first, without storing them`() = runBlocking {
+        val chat = RemoteChatRepository(graph.clients, InMemoryMessageCache(), testMediaCache())
+        server.enqueue(page(*(250 downTo 51).map(::userMessage).toTypedArray(), next = "c1"))
+        server.enqueue(page(userMessage(50), userMessage(10), next = "c2"))
+
+        val newest = chat.promptPage("ses_1", null).getOrThrow()
+        assertEquals(listOf("msg_51", "msg_250"), listOf(newest.prompts.first().id, newest.prompts.last().id))
+        assertEquals("prompt 250", newest.prompts.last().text)
+        assertEquals("c1", newest.next)
+        val first = server.takeRequest().requestUrl!!
+        assertEquals("user", first.queryParameter("type"))
+        assertEquals("200", first.queryParameter("limit"))
+        assertEquals(null, first.queryParameter("cursor"))
+
+        val oldest = chat.promptPage("ses_1", "c1").getOrThrow()
+        assertEquals(listOf("msg_10", "msg_50"), oldest.prompts.map { it.id })
+        // A short page starts the session.
+        assertEquals(null, oldest.next)
+        val second = server.takeRequest().requestUrl!!
+        assertEquals("c1", second.queryParameter("cursor"))
+        assertEquals("user", second.queryParameter("type"))
+        assertTrue(chat.cachedMessages("ses_1").isEmpty())
+    }
+
+    @Test
     fun `history beyond the cache cap is still loaded but not stored`() = runBlocking {
         val chat = RemoteChatRepository(graph.clients, InMemoryMessageCache(), testMediaCache(), maxMessages = 150)
         server.enqueue(session())
@@ -326,6 +352,69 @@ class RemoteRepositoriesTest {
         assertEquals("/api/fs/list", request.encodedPath)
         assertEquals(setOf("path"), request.queryParameterNames)
         assertEquals("/home/u///", request.queryParameter("path"))
+    }
+
+    @Test
+    fun `the server folder is its default location, asked without one`() = runBlocking {
+        server.enqueue(
+            MockResponse().setHeader("Content-Type", "application/json").setBody(
+                """{"directory":"/srv/workspace","project":{"id":"global","directory":"/srv/workspace","canonical":"/srv/workspace"}}""",
+            ),
+        )
+
+        assertEquals("/srv/workspace", RemoteCatalogRepository(graph.clients).serverDirectory().getOrThrow())
+        val request = server.takeRequest().requestUrl!!
+        assertEquals("/api/location", request.encodedPath)
+        assertEquals(emptySet<String>(), request.queryParameterNames)
+    }
+
+    @Test
+    fun `mention search accepts equivalent server directories and returns relative paths`() = runBlocking {
+        val catalog = RemoteCatalogRepository(graph.clients)
+        for ((requested, returned) in listOf("/repo/" to "/repo", "C:\\Repo\\" to "C:/Repo", "c:/Repo" to "C:/Repo")) {
+            server.enqueue(json("""{"location":{"directory":"$returned"},"data":[{"path":"./src/File.kt","type":"file"}]}"""))
+            assertEquals(FileMatches(listOf("src/File.kt")), catalog.findFiles(requested, "File").getOrThrow())
+        }
+    }
+
+    @Test
+    fun `file search rejects results from another worktree even when only a folder differs in case`() = runBlocking {
+        val catalog = RemoteCatalogRepository(graph.clients)
+        for ((requested, returned) in listOf("/repo" to "/Repo", "C:/Repo" to "D:/Repo", "C:/Repo" to "C:/repo")) {
+            server.enqueue(json("""{"location":{"directory":"$returned"},"data":[{"path":"File.kt","type":"file"}]}"""))
+            assertTrue(catalog.findFiles(requested, "File").exceptionOrNull() is OpenCodeError.NotFound)
+        }
+    }
+
+    @Test
+    fun `mention search drops absolute and escaping paths but keeps valid files in server order`() = runBlocking {
+        val catalog = RemoteCatalogRepository(graph.clients)
+        val files = listOf("/File.kt", "D:/File.kt", "../File.kt", "src/../File.kt", "src\\\\File.kt", "./src/File.kt", "File.kt")
+            .joinToString(",") { """{"path":"$it","type":"file"}""" }
+        server.enqueue(json("""{"location":{"directory":"C:/Repo"},"data":[$files]}"""))
+        assertEquals(FileMatches(listOf("src/File.kt", "File.kt")), catalog.findFiles("C:/Repo", "File").getOrThrow())
+    }
+
+    @Test
+    fun `file search reports the cap before dropping invalid and duplicate paths`() = runBlocking {
+        val catalog = RemoteCatalogRepository(graph.clients)
+        val files = listOf("../File.kt", "File.kt", "./File.kt").joinToString(",") { """{"path":"$it","type":"file"}""" }
+        server.enqueue(json("""{"location":{"directory":"/repo"},"data":[$files]}"""))
+        assertEquals(FileMatches(listOf("File.kt"), reachedLimit = 3), catalog.findFiles("/repo", "File", limit = 3).getOrThrow())
+    }
+
+    @Test
+    fun `file search sends the requested limit and bounds oversized responses after deduplication`() = runBlocking {
+        val catalog = RemoteCatalogRepository(graph.clients)
+        val files = (1..60).joinToString(",") { """{"path":"src/File$it.kt","type":"file"}""" }
+        for (limit in listOf(20, 50)) {
+            server.enqueue(json("""{"location":{"directory":"/repo"},"data":[{"path":"src/File1.kt","type":"file"},$files]}"""))
+            val paths = if (limit == 20) catalog.findFiles("/repo", "File") else catalog.findFiles("/repo", "File", limit)
+            assertEquals(FileMatches((1..limit).map { "src/File$it.kt" }, reachedLimit = limit), paths.getOrThrow())
+            val url = server.takeRequest().requestUrl!!
+            assertEquals("/api/fs/find", url.encodedPath)
+            assertEquals(limit.toString(), url.queryParameter("limit"))
+        }
     }
 
     @Test

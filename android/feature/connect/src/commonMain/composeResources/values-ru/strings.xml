@@ -45,4 +45,24 @@
     <string name="connect_warning_public_http">Этот адрес похож на публичный и использует HTTP без шифрования: пароль будет передаваться через интернет в открытом виде. Лучше используйте локальную сеть, VPN или HTTPS.</string>
     <string name="connect_try_demo">Попробовать без сервера</string>
     <string name="connect_try_demo_hint">Сервера пока нет? Посмотрите примеры сессий. Ничего не покидает ваш телефон.</string>
+    <!-- The entry for an OpenCode server running on this phone, through the separate OpenCode runtime companion app. -->
+    <string name="connect_this_device_title">Это устройство</string>
+    <string name="connect_this_device_experimental">Экспериментально</string>
+    <string name="connect_this_device_checking">Проверка приложения OpenCode Runtime…</string>
+    <string name="connect_this_device_missing">Запускайте OpenCode на этом телефоне с помощью приложения OpenCode Runtime. Оно не установлено.</string>
+    <string name="connect_this_device_unsupported">Установленное приложение OpenCode Runtime не работает с этой версией или получено из другого источника. Установите оба приложения из одного релиза.</string>
+    <string name="connect_this_device_no_answer">Приложение OpenCode Runtime не ответило. Откройте его один раз, затем проверьте снова.</string>
+    <string name="connect_this_device_unavailable">Приложение OpenCode Runtime не может запустить сервер на этом телефоне.</string>
+    <string name="connect_this_device_stopped">Сервер на этом телефоне остановлен.</string>
+    <string name="connect_this_device_starting">Запуск сервера на этом телефоне…</string>
+    <!-- %1$d is the local port number. -->
+    <string name="connect_this_device_running">Работает на этом телефоне, порт %1$d</string>
+    <string name="connect_this_device_stopping">Остановка сервера на этом телефоне…</string>
+    <string name="connect_this_device_failed">Сервер на этом телефоне не запустился. Проверьте приложение OpenCode Runtime и повторите попытку.</string>
+    <string name="connect_this_device_start">Запустить</string>
+    <string name="connect_this_device_stop">Остановить</string>
+    <string name="connect_this_device_connect">Подключиться</string>
+    <string name="connect_this_device_check">Проверить снова</string>
+    <string name="connect_this_device_focus_subtitle">Для сервера на этом телефоне не нужно вводить пароль: запустите его здесь или переключитесь на другой сохранённый сервер.</string>
+    <string name="connect_other_ways">Другие способы подключения</string>
 </resources>

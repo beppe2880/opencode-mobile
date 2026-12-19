@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="oc_picker_title_agent_model">الوكيل والنموذج</string>
+    <string name="oc_picker_agent">الوكيل</string>
+    <string name="oc_picker_all">الكل</string>
+    <string name="oc_picker_favorites">المفضلة</string>
+    <string name="oc_picker_providers">المزوّدون</string>
+    <string name="oc_picker_favorite_add">إضافة %1$s إلى المفضلة</string>
+    <string name="oc_picker_favorite_remove">إزالة %1$s من المفضلة</string>
+    <string name="oc_picker_favorites_empty">اضغط على النجمة بجانب أي نموذج للاحتفاظ به هنا، على هذا الخادم.</string>
+    <string name="oc_picker_images">الصور</string>
+</resources>

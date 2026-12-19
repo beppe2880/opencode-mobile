@@ -54,9 +54,15 @@ sealed interface ServerEvent {
 
     /**
      * A background command started, ended or was removed in the project at [directory]; null when
-     * the event does not say where. Servers before these events never send it.
+     * the event does not say where. Servers before these events never send it. [started] is the
+     * command a creation announces and [endedId] the one that exited or was removed, so a known
+     * list follows without being read again.
      */
-    data class ShellsChanged(val directory: String?) : ServerEvent
+    data class ShellsChanged(
+        val directory: String?,
+        val started: RunningCommand? = null,
+        val endedId: String? = null,
+    ) : ServerEvent
 
     /** A client reported the idle transition [idleAt] as viewed; the server stores it as `time.viewed`. */
     data class Viewed(override val sessionId: String, val idleAt: Long) : SessionScoped
@@ -128,10 +134,25 @@ sealed interface ServerEvent {
 
     data class UsageUpdated(override val sessionId: String, val cost: Double, val tokens: TokenUsage) : SessionScoped
 
-    data class PermissionChanged(override val sessionId: String) : SessionScoped
+    /** A permission was [asked], or the request [repliedId] was answered by any client. */
+    data class PermissionChanged(
+        override val sessionId: String,
+        val asked: PermissionRequest? = null,
+        val repliedId: String? = null,
+    ) : SessionScoped {
+        /** The event says all that changed: a list that is known and confirmed follows it without being read. */
+        val complete: Boolean get() = asked != null || repliedId != null
+    }
 
-    /** A form was created, answered or cancelled. */
-    data class FormsChanged(override val sessionId: String) : SessionScoped
+    /** A form was [created], or the form [removedId] was answered or cancelled. */
+    data class FormsChanged(
+        override val sessionId: String,
+        val created: Form? = null,
+        val removedId: String? = null,
+    ) : SessionScoped {
+        /** The event says all that changed: a list that is known and confirmed follows it without being read. */
+        val complete: Boolean get() = created != null || removedId != null
+    }
 
     /**
      * A revert was staged ([messageId] set), cleared, or committed ([committed]: the hidden
@@ -143,6 +164,14 @@ sealed interface ServerEvent {
         val committed: Boolean = false,
     ) : SessionScoped
 
-    /** Events that change session transcript structure without a dedicated live reducer. */
-    data class TranscriptChanged(override val sessionId: String, val type: String) : SessionScoped
+    /**
+     * Events that change session transcript structure without a dedicated live reducer. A selection
+     * event also carries the [agent] or [model] the server confirmed for the session.
+     */
+    data class TranscriptChanged(
+        override val sessionId: String,
+        val type: String,
+        val agent: String? = null,
+        val model: ModelRef? = null,
+    ) : SessionScoped
 }

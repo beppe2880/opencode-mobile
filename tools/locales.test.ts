@@ -3,7 +3,7 @@ import { resolve } from "node:path"
 
 const root = resolve(import.meta.dir, "..")
 const locales = ["it", "es", "fr", "de", "pt-rBR", "ru", "b+zh+Hans", "ja", "ko", "ar"]
-const modules = ["app", "shared", "core/ui", "feature/connect", "feature/chat", "feature/sessions", "feature/settings", "feature/terminal", "feature/files"]
+const modules = ["app", "runtime", "shared", "core/ui", "feature/connect", "feature/chat", "feature/sessions", "feature/settings", "feature/terminal", "feature/files"]
 
 type Resource = { type: string; body: string; translatable: boolean }
 
@@ -52,7 +52,7 @@ afterAll(() => {
 })
 
 for (const module of modules) {
-  const compose = module !== "app"
+  const compose = module !== "app" && module !== "runtime"
   const res = compose ? `${root}/android/${module}/src/commonMain/composeResources` : `${root}/android/${module}/src/main/res`
   const source = await directoryResources(`${res}/values`)
   for (const locale of locales) {

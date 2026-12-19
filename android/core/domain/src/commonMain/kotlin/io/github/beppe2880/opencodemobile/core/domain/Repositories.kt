@@ -61,6 +61,17 @@ interface ServerRepository {
 
     /** Parses a scanned QR code, pasted pairing link or typed host; null when it is not a server address. */
     fun parseConnectTarget(raw: String): ConnectTarget? = null
+
+    /**
+     * Validates the server the companion runs on this device at loopback [port] with [password],
+     * then saves it under [ThisDevice.SERVER_ID] (created as [name] the first time), activating it
+     * when [activate]. The password is kept only in memory: it changes with every start.
+     */
+    suspend fun connectThisDevice(port: Int, password: String, name: String? = null, activate: Boolean = true): Result<ServerProfile> =
+        Result.failure(OpenCodeError.Unreachable("No server on this device"))
+
+    /** Drops the in-memory password of the server on this device, which stopped. It stays saved. */
+    suspend fun forgetThisDevice() {}
 }
 
 private val AlwaysLoaded: StateFlow<Boolean> = MutableStateFlow(true)
@@ -283,14 +294,45 @@ class InMemoryUnreadSessions(initial: Set<String> = emptySet()) : UnreadSessionR
     }
 }
 
-/** Models this device sent prompts with on the active server, kept on the device. */
+/**
+ * Models this device sent prompts with and the models starred on the active server, kept on
+ * the device: the OpenCode server has no API for either.
+ */
 interface RecentModelRepository {
     /** Most recently used first, at most [RECENT_MODELS]. */
     fun recent(): List<ModelRef>
 
     /** A prompt was sent with [model]: it moves to the front. */
     fun used(model: ModelRef)
+
+    /** Models starred on the active server, in the order they were starred; variants are not kept. */
+    fun favorites(): List<ModelRef> = emptyList()
+
+    /** Stars or unstars [model] on the active server, whatever its variant. */
+    fun setFavorite(model: ModelRef, favorite: Boolean) {}
 }
+
+/** `@` choices picked in the composer, kept on the device per server and project folder. */
+interface RecentMentionRepository {
+    /** Keys of the choices picked last in [directory] on [serverId], newest first, at most [RECENT_MENTIONS]. */
+    fun recent(serverId: String, directory: String): List<String>
+
+    /** [key] was picked in [directory] on [serverId]: it moves to the front. */
+    fun used(serverId: String, directory: String, key: String)
+
+    /** Keeps choices for the app run only; for previews, tests and demo data. */
+    class InMemory : RecentMentionRepository {
+        private val picked = mutableMapOf<Pair<String, String>, List<String>>()
+
+        override fun recent(serverId: String, directory: String): List<String> = picked[serverId to directory].orEmpty()
+
+        override fun used(serverId: String, directory: String, key: String) {
+            picked[serverId to directory] = (listOf(key) + recent(serverId, directory)).distinct().take(RECENT_MENTIONS)
+        }
+    }
+}
+
+const val RECENT_MENTIONS = 8
 
 interface FolderPreferences {
     /** Project directories hidden on this device for [serverId]. */
@@ -317,6 +359,15 @@ enum class PromptDelivery { Steer, Queue }
  * the page before them; [next] is null once the history starts with this page.
  */
 data class HistoryPage(val messages: List<Message>, val next: String?)
+
+/** A prompt the user sent, as the prompt index lists it: the start of its [text] and when it was sent. */
+data class PromptSummary(val id: String, val text: String, val createdAt: Long, val attachments: Int = 0)
+
+/**
+ * A page of the prompts of a session read by [ChatRepository.promptPage]: [prompts] oldest first,
+ * and the cursor to the page before them; [next] is null once the session starts with this page.
+ */
+data class PromptPage(val prompts: List<PromptSummary>, val next: String?)
 
 /** A page of a shell command's combined output; [cursor] is the byte offset after [text]. */
 data class ShellOutput(val text: String, val cursor: Long)
@@ -375,6 +426,14 @@ interface ChatRepository {
     suspend fun historyPage(sessionId: String, cursor: String?): Result<HistoryPage> = Result.success(HistoryPage(emptyList(), null))
 
     /**
+     * One page of the prompts the user sent in the session, newest page first ([cursor] null), read
+     * from the server without the replies between them: the prompt index lists the whole chat
+     * without loading it. Nothing is stored; [PromptPage.next] reads the page before it.
+     */
+    suspend fun promptPage(sessionId: String, cursor: String?): Result<PromptPage> =
+        Result.failure(OpenCodeError.NotFound("The prompt list is not available"))
+
+    /**
      * The images attached to one prompt as `data:` URIs, fetched from the server, one entry per
      * attachment in prompt order. An attachment without an inline payload (for example a file
      * referenced by path) keeps its place as a null.
@@ -401,6 +460,15 @@ interface ChatRepository {
         attachments: List<PromptAttachment> = emptyList(),
     ): Result<Unit>
 
+    /** [prompt] with agents and skills named by `@` sent as server references; sessions are not sent. */
+    suspend fun prompt(
+        sessionId: String,
+        text: String,
+        delivery: PromptDelivery,
+        attachments: List<PromptAttachment>,
+        references: List<PromptReference>,
+    ): Result<Unit> = prompt(sessionId, text, delivery, attachments)
+
     /** Runs the server slash command [name] with [arguments] (the text after the name). */
     suspend fun command(
         sessionId: String,
@@ -409,6 +477,16 @@ interface ChatRepository {
         delivery: PromptDelivery = PromptDelivery.Steer,
         attachments: List<PromptAttachment> = emptyList(),
     ): Result<Unit> = Result.success(Unit)
+
+    /** [command] with agents and skills named by `@` in [arguments] sent as server references. */
+    suspend fun command(
+        sessionId: String,
+        name: String,
+        arguments: String,
+        delivery: PromptDelivery,
+        attachments: List<PromptAttachment>,
+        references: List<PromptReference>,
+    ): Result<Unit> = command(sessionId, name, arguments, delivery, attachments)
 
     /**
      * Runs [command] in the session's shell, like `!` in the TUI; the output joins the
@@ -494,6 +572,9 @@ interface ChatRepository {
     suspend fun changes(sessionId: String, scope: ChangesScope): Result<List<FileDiff>> = Result.success(emptyList())
 }
 
+/** [reachedLimit] is the request cap when the raw response filled it, before path filtering. */
+data class FileMatches(val paths: List<String>, val reachedLimit: Int? = null)
+
 interface CatalogRepository {
     /** Drop cached models after provider connection, including other folders on this server. */
     fun invalidateModels(serverId: String) {}
@@ -513,11 +594,17 @@ interface CatalogRepository {
     /** Slash commands available in [directory]. */
     suspend fun commands(directory: String?): Result<List<Command>> = Result.success(emptyList())
 
-    /** Project files matching [query], as paths relative to [directory]. */
-    suspend fun findFiles(directory: String, query: String): Result<List<String>> = Result.success(emptyList())
+    /** Skills available in [directory]; empty on servers that do not list skills. */
+    suspend fun skills(directory: String?): Result<List<Skill>> = Result.success(emptyList())
+
+    /** Up to [limit] paths relative to [directory]. The default is for composer mentions. */
+    suspend fun findFiles(directory: String, query: String, limit: Int = 20): Result<FileMatches> = Result.success(FileMatches(emptyList()))
 
     /** Child folders of [path] (absolute) on the server's machine; null lists the server's own folder. */
     suspend fun listFolders(path: String?): Result<FolderListing> = Result.success(FolderListing("/", null, emptyList()))
+
+    /** The folder the server itself runs in (its default location), absolute in its own path style; null when unknown. */
+    suspend fun serverDirectory(): Result<String?> = Result.success(null)
 }
 
 enum class ThemeMode { System, Light, Dark }
@@ -639,6 +726,20 @@ val HEADER_OPENS_CHOICES = listOf(ChangesScope.Folder, ChangesScope.Session)
 
 val OUTPUT_LINE_CHOICES = listOf(6, 12, 24, 50)
 val LIVE_INTERVAL_CHOICES = listOf(300L, 700L, 1_500L, 3_000L)
+
+/** How long the prompt toolbar's buttons wait before hiding by default, in milliseconds. */
+const val PROMPT_HIDE_IDLE_DEFAULT_MS = 800L
+
+/** The wait the setting offers, in milliseconds, in steps of [PROMPT_HIDE_IDLE_STEP_MS]. */
+val PROMPT_HIDE_IDLE_RANGE_MS = 300L..5_000L
+const val PROMPT_HIDE_IDLE_STEP_MS = 100L
+
+/** [ms] as a wait the setting offers: on a step, within [PROMPT_HIDE_IDLE_RANGE_MS]. */
+fun promptHideIdleMs(ms: Long): Long {
+    val bounded = ms.coerceIn(PROMPT_HIDE_IDLE_RANGE_MS)
+    return (bounded + PROMPT_HIDE_IDLE_STEP_MS / 2) / PROMPT_HIDE_IDLE_STEP_MS * PROMPT_HIDE_IDLE_STEP_MS
+}
+
 val TEXT_SCALE_CHOICES = listOf(0.85f, 1f, 1.15f, 1.3f)
 
 /** Defaults for everything a user can change, keeping what is not a preference (seen intros, terminal keys). */
@@ -701,10 +802,33 @@ data class AppSettings(
     val sessionShortcuts: List<SessionShortcut> = SessionShortcut.defaults,
     /** Chips above the composer count the running shells and subagents, and open them. */
     val runningChips: Boolean = true,
+    /** With [runningChips]: each chip shows an icon and its count instead of words, all of the same size. */
+    val compactRunningChips: Boolean = false,
     /** What a horizontal swipe in a chat does. */
     val chatSwipe: ChatSwipe = ChatSwipe.SessionDrawer,
     /** With [ChatSwipe.SessionDrawer]: how easily the swipe opens and closes the chat list. */
     val swipeSensitivity: SwipeSensitivity = SwipeSensitivity.Medium,
+    /** While the transcript scrolls, a handle on its edge can be dragged to move through the whole chat. */
+    val chatFastScroll: Boolean = true,
+    /** While the transcript is scrolled up, a toolbar above the message box steps between prompts and opens their list. */
+    val chatPromptToolbar: Boolean = true,
+    /** With [chatPromptToolbar]: the toolbar stays at the latest message too, with its arrows; off it shows only while reading earlier messages. */
+    val chatPromptArrowsAtBottom: Boolean = true,
+    /** With [chatPromptToolbar]: the button of the list of prompts. */
+    val chatPromptIndex: Boolean = true,
+    /** With [chatPromptIndex]: the number of the prompt being read beside it ("12 / 38"), when known and it fits. */
+    val chatPromptPosition: Boolean = true,
+    /** With [chatPromptIndex]: the list button on the end side, by the arrows, so the activity counters keep their place on the start side. */
+    val chatPromptIndexEnd: Boolean = true,
+    /** With [chatPromptToolbar]: the button straight to the latest message. */
+    val chatPromptJumpLatest: Boolean = true,
+    /**
+     * With [chatPromptToolbar]: its buttons hide [chatPromptHideIdleMs] after scrolling stops and come back with the next scroll;
+     * the activity counters and new message alerts stay.
+     */
+    val chatPromptHideIdle: Boolean = true,
+    /** With [chatPromptHideIdle]: how long the buttons wait before hiding, in milliseconds; see [PROMPT_HIDE_IDLE_RANGE_MS]. */
+    val chatPromptHideIdleMs: Long = PROMPT_HIDE_IDLE_DEFAULT_MS,
     /** The composer outline takes the selected agent's color. */
     val agentColorOutline: Boolean = true,
     /** Once a message is sent, the keyboard closes and the message box loses the focus, leaving the transcript the whole screen. */

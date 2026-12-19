@@ -41,8 +41,9 @@ internal actual fun rememberComposerContentReceiver(onRead: (AttachmentReadResul
             }
             if (received.isNotEmpty() || failed) {
                 scope.launch {
-                    val attachments = withContext(Dispatchers.IO) { received.map { AttachmentReader.encode(it) } }
-                    currentOnRead(if (failed) (attachments + null).toReadResult() else attachments.toReadResult())
+                    // Each copy is let go once prepared, so a batch never holds every file twice.
+                    val picked = withContext(Dispatchers.IO) { buildList { while (received.isNotEmpty()) add(AttachmentReader.pick(received.removeAt(0))) } }
+                    currentOnRead(if (failed) (picked + null).toPickResult() else picked.toPickResult())
                 }
             }
             remaining

@@ -1,0 +1,291 @@
+name: Runtime
+
+# Builds the payloads of the on-device runtime from their pinned, checksum-verified sources and
+# packages them in the runtime companion and Debian add-on APKs, one per ABI:
+#   bun          tools/runtime-bionic: native Bun engine for arm64-v8a and x86_64
+#   debian       tools/runtime-proot: Debian root file system, natively on an arm64 runner for
+#                arm64-v8a (apt runs inside the guest under PRoot, no QEMU)
+#   apks         :runtime and :runtime-debian release builds with -PruntimeAbi and -PdebianAbi
+#   collect      SHA256SUMS-runtime and the `runtime-release` artifact
+# The release workflow calls it and attaches the result to the GitHub Release; a manual run only
+# produces the workflow artifacts. The APKs are signed when the OCM_* release secrets are
+# available (see release.yml) and left unsigned otherwise, unless require-signing is set.
+# Tools come from Nix, pinned to the nixpkgs revision the scripts were tested with.
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: Git ref to build (default the calling commit)
+        type: string
+        default: ''
+      tag:
+        description: Release tag used in the asset names (default v<version.txt>-<short SHA>)
+        type: string
+        default: ''
+      require-signing:
+        description: Fail instead of building unsigned APKs when the signing secrets are missing
+        type: boolean
+        default: false
+    secrets:
+      OCM_KEYSTORE_BASE64:
+        required: false
+      OCM_KEYSTORE_PASSWORD:
+        required: false
+      OCM_KEY_ALIAS:
+        required: false
+      OCM_KEY_PASSWORD:
+        required: false
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  NIXPKGS_REV: a799d3e3886da994fa307f817a6bc705ae538eeb
+
+jobs:
+  bun:
+    name: Bun payload
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+      - name: Free disk space
+        # The bundle's node_modules alone take about 5 GB; drop toolchains this job never uses.
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/.ghcup /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          df -h /
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+      - name: Pin nixpkgs
+        run: |
+          nix registry add nixpkgs "github:NixOS/nixpkgs/$NIXPKGS_REV"
+          echo "RUNTIME_BIONIC_ROOT=$RUNNER_TEMP/runtime-bionic" >> "$GITHUB_ENV"
+      - name: Cache verified downloads
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/runtime-bionic/cache
+          key: runtime-bionic-${{ hashFiles('tools/runtime-bionic/sources.lock') }}
+      - name: Download and verify the inputs
+        working-directory: tools/runtime-bionic
+        run: ./fetch.sh
+      - name: Build the OpenCode bundle
+        working-directory: tools/runtime-bionic
+        run: |
+          ./build-bundle.sh
+          rm -rf "$RUNTIME_BIONIC_ROOT/build/opencode-2.5.1/node_modules"
+          df -h /
+      - name: Install the NDK
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;27.1.12297006" >/dev/null
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/27.1.12297006" >> "$GITHUB_ENV"
+      - name: Build the native tools
+        working-directory: tools/runtime-bionic
+        run: |
+          ./build-natives.sh
+          rm -rf "$RUNTIME_BIONIC_ROOT/build/rust"
+      - name: Stage the payload
+        working-directory: tools/runtime-bionic
+        env:
+          RUNTIME_BIONIC_OUT: ${{ runner.temp }}/payload-bun
+        run: |
+          ./stage.sh
+          # tar keeps the modes and the dotfiles the bundle contains.
+          tar -C "$RUNTIME_BIONIC_OUT" -cf "$RUNNER_TEMP/bun-payload.tar" .
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: bun-payload
+          path: ${{ runner.temp }}/bun-payload.tar
+          retention-days: 1
+
+  debian:
+    name: Debian payload (${{ matrix.abi }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - abi: x86_64
+            runner: ubuntu-24.04
+          - abi: arm64-v8a
+            runner: ubuntu-24.04-arm
+    env:
+      ABI: ${{ matrix.abi }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+      - name: Pin nixpkgs
+        run: |
+          nix registry add nixpkgs "github:NixOS/nixpkgs/$NIXPKGS_REV"
+          echo "RUNTIME_PROOT_ROOT=$RUNNER_TEMP/runtime-proot" >> "$GITHUB_ENV"
+      - name: Cache verified downloads
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/runtime-proot/cache
+          key: runtime-proot-${{ matrix.abi }}-${{ hashFiles('tools/runtime-proot/sources.json') }}
+      - name: Download and verify the inputs
+        working-directory: tools/runtime-proot
+        run: nix shell nixpkgs#jq -c ./fetch.sh "$ABI"
+      - name: Build the root file system
+        working-directory: tools/runtime-proot
+        run: nix shell nixpkgs#jq nixpkgs#proot nixpkgs#gnutar -c ./build-rootfs.sh "$ABI"
+      - name: Stage the payload
+        working-directory: tools/runtime-proot
+        env:
+          RUNTIME_PROOT_OUT: ${{ runner.temp }}/payload-debian
+        run: |
+          nix shell nixpkgs#jq nixpkgs#patchelf nixpkgs#dpkg -c ./stage.sh "$ABI"
+          tar -C "$RUNTIME_PROOT_OUT" -cf "$RUNNER_TEMP/debian-payload.tar" .
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: debian-payload-${{ matrix.abi }}
+          path: ${{ runner.temp }}/debian-payload.tar
+          # The root file system is already gzip.
+          compression-level: 0
+          retention-days: 1
+
+  apks:
+    name: APKs (${{ matrix.abi }})
+    needs: [bun, debian]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        abi: [arm64-v8a, x86_64]
+    env:
+      ABI: ${{ matrix.abi }}
+      TAG: ${{ inputs.tag }}
+      REQUIRE_SIGNING: ${{ inputs.require-signing && '1' || '0' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-read-only: true
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: bun-payload
+          path: ${{ runner.temp }}/download
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: debian-payload-${{ matrix.abi }}
+          path: ${{ runner.temp }}/download
+      - name: Unpack the payloads
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/payload-bun" "$RUNNER_TEMP/payload-debian"
+          tar -C "$RUNNER_TEMP/payload-bun" -xf "$RUNNER_TEMP/download/bun-payload.tar"
+          tar -C "$RUNNER_TEMP/payload-debian" -xf "$RUNNER_TEMP/download/debian-payload.tar"
+          rm -rf "$RUNNER_TEMP/download"
+
+      - name: Restore the signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.OCM_KEYSTORE_BASE64 }}
+        run: |
+          set -euo pipefail
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            if [ "$REQUIRE_SIGNING" = 1 ]; then
+              echo "::error::OCM_KEYSTORE_BASE64 is not set; refusing to publish unsigned APKs."
+              exit 1
+            fi
+            echo "::warning::OCM_KEYSTORE_BASE64 is not set; the APKs are unsigned."
+            exit 0
+          fi
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
+          echo "OCM_KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+
+      - name: Build the runtime and Debian add-on APKs
+        working-directory: android
+        env:
+          OCM_KEYSTORE_PASSWORD: ${{ secrets.OCM_KEYSTORE_PASSWORD }}
+          OCM_KEY_ALIAS: ${{ secrets.OCM_KEY_ALIAS }}
+          OCM_KEY_PASSWORD: ${{ secrets.OCM_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          # Version name and code come from version.txt, like the client's.
+          ./gradlew :runtime:assembleRelease :runtime-debian:assembleRelease \
+            "-PruntimePayload=$RUNNER_TEMP/payload-bun" "-PdebianPayload=$RUNNER_TEMP/payload-debian" \
+            "-PruntimeAbi=$ABI" "-PdebianAbi=$ABI" --console=plain
+          label="${TAG:-v$(cat ../version.txt)-$(git rev-parse --short HEAD)}"
+          suffix=""
+          [ -n "${OCM_KEYSTORE_FILE:-}" ] || suffix="-unsigned"
+          mkdir -p ../dist
+          cp "runtime/build/outputs/apk/release/runtime-release$suffix.apk" "../dist/OpenCode-Runtime-$label-$ABI$suffix.apk"
+          cp "runtime-debian/build/outputs/apk/release/runtime-debian-release$suffix.apk" \
+            "../dist/OpenCode-Runtime-Debian-$label-$ABI$suffix.apk"
+          ls -l ../dist
+
+      - name: Check the APK contents
+        run: |
+          set -euo pipefail
+          runtime="$(ls dist/OpenCode-Runtime-v*.apk)"
+          addon="$(ls dist/OpenCode-Runtime-Debian-*.apk)"
+          libs="$(unzip -Z1 "$runtime" 'lib/*')"
+          for lib in libbun.so libgit.so librg.so librust_pty.so libproot.so libproot-loader.so; do
+            grep -qx "lib/$ABI/$lib" <<<"$libs" || { echo "::error::$runtime has no lib/$ABI/$lib"; exit 1; }
+          done
+          if grep -v "^lib/$ABI/" <<<"$libs"; then
+            echo "::error::$runtime carries native libraries of another ABI"
+            exit 1
+          fi
+          unzip -Z1 "$runtime" | grep -qx assets/runtime/start.sh || { echo "::error::$runtime has no Bun engine"; exit 1; }
+          unzip -Z1 "$runtime" | grep -qx assets/runtime-debian/start.sh || { echo "::error::$runtime has no Debian engine"; exit 1; }
+          unzip -Z1 "$addon" | grep -qx "assets/runtime/rootfs-$ABI.bin" || { echo "::error::$addon has no rootfs-$ABI.bin"; exit 1; }
+
+      - name: Check the signing certificate
+        if: ${{ env.OCM_KEYSTORE_FILE != '' }}
+        env:
+          # SHA-256 of the release certificate, the same as the client's (see release.yml).
+          EXPECTED_CERT: df43c2d50156cb0946bc95161fe11d4091660b5bdad2c46a499a88c4538b680a
+        run: |
+          set -euo pipefail
+          apksigner="$(find "$ANDROID_HOME/build-tools" -maxdepth 2 -name apksigner | sort -V | tail -1)"
+          for apk in dist/*.apk; do
+            actual="$("$apksigner" verify --print-certs "$apk" | sed -n 's/.*certificate SHA-256 digest: //p' | head -1)"
+            if [ "$actual" != "$EXPECTED_CERT" ]; then
+              echo "::error::$apk is signed with an unexpected certificate ($actual)."
+              exit 1
+            fi
+          done
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: runtime-apks-${{ matrix.abi }}
+          path: dist/
+          compression-level: 0
+          retention-days: 1
+
+  collect:
+    name: Checksums
+    needs: apks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: runtime-apks-*
+          path: dist
+          merge-multiple: true
+      - name: Write SHA256SUMS-runtime
+        # A name of its own: the client's SHA256SUMS on the same release is what its updater reads.
+        working-directory: dist
+        run: |
+          sha256sum -- *.apk > SHA256SUMS-runtime
+          cat SHA256SUMS-runtime
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: runtime-release
+          path: dist/
+          compression-level: 0
+          retention-days: 14

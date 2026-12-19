@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_runtime_engines_title">Native or Debian engine (experimental)</string>
+    <!-- "OpenCode Runtime" and "OpenCode Runtime Debian" are app names: keep them as is. -->
+    <string name="tips_runtime_engines_body">OpenCode Runtime runs This device with a light native engine. For a full Linux shell with apt, Git and language toolchains, install the OpenCode Runtime Debian add-on and choose Debian in the runtime app. Switching restarts the server; sessions and the workspace stay. The runtime app shows how much space Debian uses and can remove its files.</string>
+    <string name="tips_runtime_engines_demo">The runtime app runs the server on the native engine. Tapping Debian prepares the Debian files, then the server runs again on a local port and the space Debian uses appears.</string>
+    <string name="tips_runtime_engines_engine">Engine</string>
+    <string name="tips_runtime_engines_native">Native (Bun)</string>
+    <string name="tips_runtime_engines_debian">Debian (PRoot)</string>
+    <string name="tips_runtime_engines_preparing">Preparing Debian…</string>
+    <!-- %1$s is a storage size, such as 1.2 GB. -->
+    <string name="tips_runtime_engines_usage">Debian files: %1$s</string>
+</resources>

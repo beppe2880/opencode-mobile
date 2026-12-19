@@ -7,6 +7,7 @@ import io.github.beppe2880.opencodemobile.core.domain.FormCondition
 import io.github.beppe2880.opencodemobile.core.domain.FormField
 import io.github.beppe2880.opencodemobile.core.domain.FormOption
 import io.github.beppe2880.opencodemobile.core.domain.PromptAttachment
+import io.github.beppe2880.opencodemobile.core.domain.PromptReference
 import io.github.beppe2880.opencodemobile.core.domain.ServerEvent
 import io.github.beppe2880.opencodemobile.core.network.Fixtures
 import kotlinx.serialization.json.JsonArray
@@ -67,10 +68,11 @@ class FormMappingTest {
         val wire = listOf(
             PromptAttachment("file:///p/src/A.kt", "src/A.kt", mention = "@src/A.kt"),
             PromptAttachment("file:///p/src/B.kt", "src/B.kt", mention = "@src/B.kt"),
-            PromptAttachment("data:image/png;base64,AA==", "shot.png", "image/png"),
+            PromptAttachment("data:image/png;base64,AA==", "shot.png", "image/png", caption = "The login error"),
         ).toApi(text)!!
 
         assertEquals(listOf("file:///p/src/A.kt", "data:image/png;base64,AA=="), wire.map { it.uri })
+        assertEquals(listOf(null, "The login error"), wire.map { it.description })
         assertEquals(5.0, wire[0].mention!!.start, 0.0)
         assertEquals(14.0, wire[0].mention!!.end, 0.0)
         assertNull(wire[1].mention)
@@ -78,15 +80,36 @@ class FormMappingTest {
     }
 
     @Test
+    fun `agents and skills become references at their mention and sessions are never sent`() {
+        val text = "ask @explore with @pdf"
+        val references = listOf(
+            PromptReference.Agent("explore", "@explore"),
+            PromptReference.Skill("skill_pdf", "pdf", "@pdf"),
+            PromptReference.Agent("gone", "@gone"),
+            PromptReference.Session("ses_1", "Fix login", "@Fix login"),
+        )
+
+        val agents = references.agentsToApi(text)!!
+        assertEquals(listOf("explore"), agents.map { it.name })
+        assertEquals(4.0, agents.single().mention!!.start, 0.0)
+        assertEquals(12.0, agents.single().mention!!.end, 0.0)
+        val skills = references.skillsToApi(text)!!
+        assertEquals(listOf("skill_pdf"), skills.map { it.id })
+        assertEquals("@pdf", skills.single().mention!!.text)
+        assertNull(listOf(PromptReference.Session("ses_1", "Fix login", "@Fix login")).agentsToApi("@Fix login"))
+        assertNull(emptyList<PromptReference>().skillsToApi(text))
+    }
+
+    @Test
     fun `form and revert events are session scoped`() {
         fun event(json: String) = Fixtures.json.decodeFromString<OpenCodeEvent>(json).toDomain()
 
+        // The created form is the one the form list would return.
+        val created = event("""{"id":"evt_1","created":1,"type":"form.created","data":{"form":$form}}""") as ServerEvent.FormsChanged
+        assertEquals("ses_1", created.sessionId)
+        assertEquals(Fixtures.json.decodeFromString<FormInfo>(form).toDomain(), created.created)
         assertEquals(
-            ServerEvent.FormsChanged("ses_1"),
-            event("""{"id":"evt_1","created":1,"type":"form.created","data":{"form":$form}}"""),
-        )
-        assertEquals(
-            ServerEvent.FormsChanged("ses_1"),
+            ServerEvent.FormsChanged("ses_1", removedId = "frm_1"),
             event("""{"id":"evt_2","created":1,"type":"form.cancelled","data":{"id":"frm_1","sessionID":"ses_1"}}"""),
         )
         assertEquals(
