@@ -13,6 +13,7 @@ import io.github.beppe2880.opencodemobile.core.domain.Command
 import io.github.beppe2880.opencodemobile.core.domain.ConnectionState
 import io.github.beppe2880.opencodemobile.core.domain.DraftRepository
 import io.github.beppe2880.opencodemobile.core.domain.EventRepository
+import io.github.beppe2880.opencodemobile.core.domain.FileChange
 import io.github.beppe2880.opencodemobile.core.domain.FileDiff
 import io.github.beppe2880.opencodemobile.core.domain.FileMatches
 import io.github.beppe2880.opencodemobile.core.domain.Form
@@ -6543,6 +6544,7 @@ private class FakeVcs : VcsRepository {
         diffRequests += directory
         return Result.success(diffs)
     }
+    override suspend fun fileChanges(directory: String): Result<List<FileChange>> = Result.success(emptyList())
 }
 
 private class FakeShares : ShareRepository {

@@ -4,9 +4,11 @@ import androidx.lifecycle.viewModelScope
 import io.github.beppe2880.opencodemobile.core.domain.CatalogRepository
 import io.github.beppe2880.opencodemobile.core.domain.ConnectionState
 import io.github.beppe2880.opencodemobile.core.domain.EventRepository
+import io.github.beppe2880.opencodemobile.core.domain.FileChange
 import io.github.beppe2880.opencodemobile.core.domain.FileRepository
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
 import io.github.beppe2880.opencodemobile.core.domain.ServerEvent
+import io.github.beppe2880.opencodemobile.core.domain.VcsRepository
 import io.github.beppe2880.opencodemobile.core.domain.WorkspaceEntry
 import io.github.beppe2880.opencodemobile.core.mvi.BaseViewModel
 import io.github.beppe2880.opencodemobile.core.ui.text.UiText
@@ -38,6 +40,10 @@ data class FileBrowserState(
     val loading: Boolean = true,
     val error: UiText? = null,
     val refreshFailed: Boolean = false,
+    /** Git's marks for this folder; none outside a repository, before they load or when they fail. */
+    val changes: FolderChanges = FolderChanges.None,
+    /** Deleted files of this folder, which the listing no longer has: shown after it. */
+    val deleted: List<FileChange> = emptyList(),
     val search: FileSearch? = null,
 )
 
@@ -61,7 +67,9 @@ class FileBrowserViewModel(
     private val files: FileRepository,
     private val events: EventRepository,
     private val catalog: CatalogRepository,
-    private val searchDispatcher: CoroutineDispatcher = Dispatchers.Default,
+    private val vcs: VcsRepository,
+    /** Where searches run and Git's changes are sorted into this folder's marks, off the main thread. */
+    private val compute: CoroutineDispatcher = Dispatchers.Default,
 ) : BaseViewModel<FileBrowserState, FileBrowserEvent, FileBrowserEffect>(FileBrowserState()) {
 
     private var visible = false
@@ -69,6 +77,7 @@ class FileBrowserViewModel(
     private var retryAfterConnection: Long? = null
     private var retryWithStreamConnected = false
     private var delayedRetry: Job? = null
+    private var changesJob: Job? = null
     private var searchJob: Job? = null
 
     init {
@@ -122,11 +131,11 @@ class FileBrowserViewModel(
         updateState { it.copy(search = FileSearch(query, local = cachedLocal, loading = term.isNotEmpty())) }
         if (term.isEmpty() || entries == null) return
         searchJob = viewModelScope.launch {
-            val remote = async(searchDispatcher) {
+            val remote = async(compute) {
                 if (!retry) delay(300)
                 catalog.findFiles(target.directory, term, limit = 50)
             }
-            val local = cachedLocal ?: withContext(searchDispatcher) {
+            val local = cachedLocal ?: withContext(compute) {
                 entries.filter {
                     ensureActive()
                     // Search only the filename without copying it out of each path on every keystroke.
@@ -138,7 +147,7 @@ class FileBrowserViewModel(
                 updateState { it.copy(search = it.search?.copy(local = local)) }
             }
             val result = remote.await()
-            val (other, reachedLimit) = withContext(searchDispatcher) {
+            val (other, reachedLimit) = withContext(compute) {
                 // Local search matches filenames only. Worktree search also matches
                 // relative paths, but excludes fuzzy hits without a literal match.
                 // Index only the small server response, never the entire folder.
@@ -204,7 +213,7 @@ class FileBrowserViewModel(
                     // A refresh can change matches elsewhere in the worktree
                     // even when the current folder's contents are unchanged.
                     val changed = currentState.entries !== entries
-                    updateState { it.copy(entries = entries, loading = false, refreshFailed = false) }
+                    updateState { it.copy(entries = entries, loading = false, refreshFailed = false).withMarks(it.changes) }
                     if (changed) currentState.search?.query?.takeIf { it.isNotBlank() }?.let { runSearch(it) }
                 },
                 onFailure = { error ->
@@ -220,8 +229,28 @@ class FileBrowserViewModel(
             )
             recoverRefresh()
         }
+        loadChanges()
+    }
+
+    /**
+     * Git's marks load beside the listing. The old ones stay while they load; when they fail (or
+     * outside a repository) the folder shows none rather than marks that may no longer be true.
+     */
+    private fun loadChanges() {
+        changesJob?.cancel()
+        changesJob = viewModelScope.launch {
+            val marks = vcs.fileChanges(target.directory).fold(
+                onSuccess = { changes -> withContext(compute) { FolderChanges.of(target.folder, changes) } },
+                onFailure = { FolderChanges.None },
+            )
+            updateState { it.withMarks(marks) }
+        }
     }
 }
+
+/** This state with [changes] as its marks, and the deleted files they add after the listing. */
+private fun FileBrowserState.withMarks(changes: FolderChanges): FileBrowserState =
+    copy(changes = changes, deleted = entries?.let(changes::deleted).orEmpty())
 
 private fun Throwable.isTemporaryRefreshFailure(): Boolean =
     this is OpenCodeError.Unreachable || (this is OpenCodeError.Server && status in 502..504)

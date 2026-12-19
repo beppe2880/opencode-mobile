@@ -18,6 +18,8 @@ import io.github.beppe2880.opencodemobile.core.domain.CredentialKind
 import io.github.beppe2880.opencodemobile.core.domain.DailyActivity
 import io.github.beppe2880.opencodemobile.core.domain.DraftRepository
 import io.github.beppe2880.opencodemobile.core.domain.EventRepository
+import io.github.beppe2880.opencodemobile.core.domain.FileChange
+import io.github.beppe2880.opencodemobile.core.domain.FileChangeKind
 import io.github.beppe2880.opencodemobile.core.domain.FileContent
 import io.github.beppe2880.opencodemobile.core.domain.FileDiff
 import io.github.beppe2880.opencodemobile.core.domain.FileRepository
@@ -283,6 +285,16 @@ val fakeDataModule = module {
                 Result.success(VcsBranch(if ("-worktrees/" in directory) directory.substringAfterLast('/') else "main", "main"))
             override suspend fun changedFiles(directory: String) = Result.success(FakeSamples.diffs(directory).map { it.path })
             override suspend fun workingChanges(directory: String) = Result.success(FakeSamples.diffs(directory))
+            override suspend fun fileChanges(directory: String) = Result.success(
+                FakeSamples.diffs(directory).map { diff ->
+                    val kind = when (diff.status) {
+                        "added" -> FileChangeKind.Added
+                        "deleted" -> FileChangeKind.Deleted
+                        else -> FileChangeKind.Modified
+                    }
+                    FileChange(diff.path, kind, diff.additions, diff.deletions)
+                },
+            )
         }
     }
     // Voice input never reaches a provider in the demo.

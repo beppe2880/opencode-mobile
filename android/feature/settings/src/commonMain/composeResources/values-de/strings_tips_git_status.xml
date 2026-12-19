@@ -1,0 +1,7 @@
+<resources>
+    <string name="tips_n_git_status_title">Git-Änderungen in Dateien durchsuchen</string>
+    <string name="tips_n_git_status_body">Dateien durchsuchen markiert, was noch nicht committet ist, so wie die Übersicht Änderungen: Eine geänderte Datei zeigt ihre hinzugefügten und entfernten Zeilen, eine neue Datei ist als solche gekennzeichnet, und ein Ordner mit Änderungen darin bekommt einen Punkt. Gelöschte Dateien bleiben durchgestrichen am Ende ihres Ordners. Außerhalb eines Git-Repositorys sieht der Browser aus wie bisher.</string>
+    <string name="tips_n_git_status_demo">Im Projektstamm hat der Ordner src einen Punkt und README.md zeigt die geänderten Zeilen; in src sind eine geänderte, eine neue und eine gelöschte Datei markiert.</string>
+    <string name="tips_n_git_status_new">neue Datei</string>
+    <string name="tips_n_git_status_deleted">gelöscht</string>
+</resources>

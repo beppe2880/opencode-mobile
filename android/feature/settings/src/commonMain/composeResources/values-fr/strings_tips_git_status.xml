@@ -1,0 +1,7 @@
+<resources>
+    <string name="tips_n_git_status_title">Modifications Git dans Parcourir les fichiers</string>
+    <string name="tips_n_git_status_body">Parcourir les fichiers signale ce qui n’est pas encore commité, comme la feuille Modifications : un fichier modifié affiche ses lignes ajoutées et supprimées, un nouveau fichier est indiqué comme tel, et un dossier qui contient des modifications porte un point. Les fichiers supprimés restent dans leur dossier, barrés, en fin de liste. Hors d’un dépôt Git, le navigateur reste le même qu’avant.</string>
+    <string name="tips_n_git_status_demo">À la racine du projet, le dossier src porte un point et README.md affiche ses lignes modifiées ; dans src, un fichier modifié, un nouveau fichier et un fichier supprimé sont signalés.</string>
+    <string name="tips_n_git_status_new">nouveau fichier</string>
+    <string name="tips_n_git_status_deleted">supprimé</string>
+</resources>

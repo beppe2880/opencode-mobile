@@ -1,0 +1,7 @@
+<resources>
+    <string name="tips_n_git_status_title">Alterações do Git em Navegar pelos arquivos</string>
+    <string name="tips_n_git_status_body">Navegar pelos arquivos marca o que ainda não foi commitado, como a folha Alterações: um arquivo alterado mostra as linhas adicionadas e removidas, um arquivo novo é indicado como tal e uma pasta com alterações dentro ganha um ponto. Arquivos excluídos continuam na pasta, riscados, no fim da lista. Fora de um repositório Git o navegador fica como antes.</string>
+    <string name="tips_n_git_status_demo">Na raiz do projeto, a pasta src tem um ponto e README.md mostra as linhas alteradas; dentro de src, um arquivo alterado, um novo e um excluído aparecem marcados.</string>
+    <string name="tips_n_git_status_new">novo arquivo</string>
+    <string name="tips_n_git_status_deleted">excluído</string>
+</resources>

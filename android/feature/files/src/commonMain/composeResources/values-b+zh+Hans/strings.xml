@@ -14,6 +14,10 @@
     <string name="browser_error">无法打开文件夹</string>
     <string name="browser_refresh_failed">无法刷新。正在显示上次加载的列表。</string>
     <string name="browser_counts">%1$s · %2$s</string>
+    <string name="browser_change_added">新文件</string>
+    <string name="browser_change_deleted">已删除</string>
+    <string name="browser_change_stats">添加 %1$d 行，删除 %2$d 行</string>
+    <string name="browser_folder_changes">包含更改</string>
     <plurals name="browser_folder_count">
         <item quantity="other">%1$s 个文件夹</item>
     </plurals>

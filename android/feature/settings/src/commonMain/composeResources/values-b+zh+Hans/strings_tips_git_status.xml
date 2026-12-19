@@ -1,0 +1,7 @@
+<resources>
+    <string name="tips_n_git_status_title">在浏览文件中显示 Git 更改</string>
+    <string name="tips_n_git_status_body">浏览文件会像“变更”面板一样标出尚未提交的内容：修改过的文件显示新增和删除的行数，新文件会标明，内部有更改的文件夹带一个圆点。已删除的文件以删除线留在所在文件夹的列表末尾。在 Git 仓库之外，浏览器与以前相同。</string>
+    <string name="tips_n_git_status_demo">在项目根目录，src 文件夹带有圆点，README.md 显示更改的行数；进入 src 后，修改、新增和删除的文件都有标记。</string>
+    <string name="tips_n_git_status_new">新文件</string>
+    <string name="tips_n_git_status_deleted">已删除</string>
+</resources>
