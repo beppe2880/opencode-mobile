@@ -18,7 +18,7 @@ internal val tipsCardsCloudflareAccess: List<FeatureCard> = listOf(
         body = Res.string.tips_cloudflare_access_body,
         demoDescription = Res.string.tips_cloudflare_access_demo,
         author = "beppe2880",
-        pullRequest = 0,
+        pullRequest = 483,
         demo = { CloudflareAccessDemo(it) },
     ),
 )
