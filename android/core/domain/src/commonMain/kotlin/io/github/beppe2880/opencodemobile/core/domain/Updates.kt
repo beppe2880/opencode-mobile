@@ -41,13 +41,13 @@ data class AppUpdate(
 interface UpdateRepository {
     /**
      * The releases newer than [installedVersion] when the newest was not dismissed, else null.
-     * Asks GitHub at most once a day; in between, and when it cannot be reached, the releases
+     * Asks GitHub at most every 3 hours; in between, and when it cannot be reached, the releases
      * found by the last check are used.
      */
     suspend fun availableUpdate(installedVersion: String): AppUpdate?
 
     /**
-     * Asks GitHub now, for "Check for updates": ignores the once-a-day limit and a dismissed
+     * Asks GitHub now, for "Check for updates": ignores that limit and a dismissed
      * version, and keeps the releases found for the next [availableUpdate]. Null when the
      * installed version is the newest (or is not a release version); a failure when GitHub
      * cannot be reached.

@@ -268,8 +268,8 @@
     <string name="settings_update_notice_window">نافذة</string>
     <string name="settings_update_notice_banner">شريط</string>
     <string name="settings_update_notice_off">مُعطّل</string>
-    <string name="settings_update_notice_window_sub">عند فتح التطبيق، وبحد أقصى مرة واحدة في اليوم، يبحث عن إصدار جديد ويعرض ما تغيّر في نافذة</string>
-    <string name="settings_update_notice_banner_sub">عند فتح التطبيق، وبحد أقصى مرة واحدة في اليوم، يبحث عن إصدار جديد ويعرض إشعارًا فوق قائمة الجلسات</string>
+    <string name="settings_update_notice_window_sub">عند فتح التطبيق، وبحد أقصى مرة كل 3 ساعات، يبحث عن إصدار جديد ويعرض ما تغيّر في نافذة</string>
+    <string name="settings_update_notice_banner_sub">عند فتح التطبيق، وبحد أقصى مرة كل 3 ساعات، يبحث عن إصدار جديد ويعرض إشعارًا فوق قائمة الجلسات</string>
     <string name="settings_update_notice_off_sub">لا يبحث عن إصدارات جديدة أبدًا</string>
     <string name="update_available">الإصدار %1$s متاح</string>
     <string name="update_view">عرض</string>

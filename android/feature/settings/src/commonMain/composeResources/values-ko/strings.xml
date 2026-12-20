@@ -253,8 +253,8 @@
     <string name="settings_update_notice_window">창</string>
     <string name="settings_update_notice_banner">배너</string>
     <string name="settings_update_notice_off">끔</string>
-    <string name="settings_update_notice_window_sub">앱을 열 때 하루에 한 번 이상 새 버전을 확인하고 변경 사항을 창에 표시합니다</string>
-    <string name="settings_update_notice_banner_sub">앱을 열 때 하루에 한 번 이상 새 버전을 확인하고 세션 목록 위에 알림을 표시합니다</string>
+    <string name="settings_update_notice_window_sub">앱을 열 때 최대 3시간에 한 번 새 버전을 확인하고 변경 사항을 창에 표시합니다</string>
+    <string name="settings_update_notice_banner_sub">앱을 열 때 최대 3시간에 한 번 새 버전을 확인하고 세션 목록 위에 알림을 표시합니다</string>
     <string name="settings_update_notice_off_sub">새 버전을 확인하지 않습니다</string>
     <string name="update_available">버전 %1$s 사용 가능</string>
     <string name="update_view">보기</string>

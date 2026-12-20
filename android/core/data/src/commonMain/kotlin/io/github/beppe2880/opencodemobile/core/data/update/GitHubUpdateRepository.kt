@@ -21,7 +21,7 @@ import kotlin.time.Clock
  * Checks [fetchReleases] (the GitHub API, one request for the recent releases) at most once
  * every [CHECK_INTERVAL_MS] and keeps the releases found in [prefs], with the version dismissed
  * by the user. A check that fails is not counted, so an offline launch is retried at the next one.
- * [checkNow] asks at once and counts as the day's check when it succeeds. While GitHub's rate
+ * [checkNow] asks at once and counts as a check when it succeeds. While GitHub's rate
  * limit lasts, neither asks it again. Releases saved by an older version of the app lack what
  * this one needs (the APK of each release), so they are asked again without waiting for the day.
  *
@@ -40,8 +40,7 @@ internal class GitHubUpdateRepository(
     override suspend fun availableUpdate(installedVersion: String): AppUpdate? = mutex.withLock {
         // Builds without a release version (local or CI builds) never look for updates.
         if (AppVersion.parse(installedVersion) == null) return null
-        val channel = UpdateChannel.of(installedVersion)
-        val known = if (checkDue(channel) && !rateLimited()) check(channel) else stored()
+        val known = if (checkDue() && !rateLimited()) check(UpdateChannel.of(installedVersion)) else stored()
         val newer = newer(known, installedVersion)
         val latest = newer.firstOrNull()?.takeUnless(::isDismissed) ?: return null
         AppUpdate(latest, newer)
@@ -73,22 +72,13 @@ internal class GitHubUpdateRepository(
         .filter { AppVersion.isUpdate(it.version, installedVersion) }
         .sortedByDescending { AppVersion.parse(it.version) }
 
-    private fun checkDue(channel: UpdateChannel): Boolean {
+    private fun checkDue(): Boolean {
         val last = prefs.getLongOrNull(KEY_CHECKED_AT) ?: return true
         // Saved by an older version of the app: without the APKs, the notice would only offer the page.
         if (prefs.getInt(KEY_FORMAT, 0) < FORMAT) return true
         val elapsed = now() - last
         // A clock moved back counts as due rather than postponing checks indefinitely.
-        return elapsed !in 0 until intervalOf(channel)
-    }
-
-    /**
-     * A new nightly is published every night: checked every [NIGHTLY_CHECK_INTERVAL_MS] so it is
-     * offered the morning after, whenever the app was opened the day before.
-     */
-    private fun intervalOf(channel: UpdateChannel): Long = when (channel) {
-        UpdateChannel.Stable -> CHECK_INTERVAL_MS
-        UpdateChannel.Nightly -> NIGHTLY_CHECK_INTERVAL_MS
+        return elapsed !in 0 until CHECK_INTERVAL_MS
     }
 
     /** GitHub refused the last request and asked not to be asked again before [KEY_RETRY_AT]. */
@@ -184,8 +174,12 @@ internal class GitHubUpdateRepository(
     private class StoredApk(val url: String, val size: Long, val checksumsUrl: String? = null)
 
     internal companion object {
-        const val CHECK_INTERVAL_MS = 24L * 60 * 60 * 1000
-        const val NIGHTLY_CHECK_INTERVAL_MS = 3L * 60 * 60 * 1000
+        /**
+         * Every 3 hours: a release or a nightly is offered the same day. GitHub allows 60
+         * unauthenticated requests an hour per address, so even many phones behind one network
+         * stay far below it.
+         */
+        const val CHECK_INTERVAL_MS = 3L * 60 * 60 * 1000
         const val KEY_CHECKED_AT = "update_checked_at"
         const val KEY_RELEASES = "update_releases"
         const val KEY_VERSION = "update_latest_version"

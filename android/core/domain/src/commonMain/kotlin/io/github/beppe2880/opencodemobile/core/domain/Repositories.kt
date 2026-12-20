@@ -915,7 +915,7 @@ data class AppSettings(
     val listPaneHandle: Boolean = true,
     /**
      * How a newer release of the app is announced; the app looks for one on GitHub at launch, at
-     * most once a day, unless [UpdateNoticeStyle.Off].
+     * most every 3 hours, unless [UpdateNoticeStyle.Off].
      */
     val updateNotice: UpdateNoticeStyle = UpdateNoticeStyle.Window,
     /** The "Tips & new features" button above the session list; off hides it for good. */

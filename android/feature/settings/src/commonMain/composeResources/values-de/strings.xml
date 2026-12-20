@@ -256,8 +256,8 @@
     <string name="settings_update_notice_window">Fenster</string>
     <string name="settings_update_notice_banner">Banner</string>
     <string name="settings_update_notice_off">Aus</string>
-    <string name="settings_update_notice_window_sub">Beim Öffnen der App, höchstens einmal am Tag, nach einer neuen Version suchen und die Änderungen in einem Fenster anzeigen</string>
-    <string name="settings_update_notice_banner_sub">Beim Öffnen der App, höchstens einmal am Tag, nach einer neuen Version suchen und einen Hinweis über der Sitzungsliste anzeigen</string>
+    <string name="settings_update_notice_window_sub">Beim Öffnen der App, höchstens alle 3 Stunden, nach einer neuen Version suchen und die Änderungen in einem Fenster anzeigen</string>
+    <string name="settings_update_notice_banner_sub">Beim Öffnen der App, höchstens alle 3 Stunden, nach einer neuen Version suchen und einen Hinweis über der Sitzungsliste anzeigen</string>
     <string name="settings_update_notice_off_sub">Nie nach neuen Versionen suchen</string>
     <string name="update_available">Version %1$s ist verfügbar</string>
     <string name="update_view">Ansehen</string>

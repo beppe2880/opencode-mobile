@@ -6,7 +6,6 @@ import io.github.beppe2880.opencodemobile.core.data.update.GitHubUpdateRepositor
 import io.github.beppe2880.opencodemobile.core.data.update.GitHubUpdateRepository.Companion.KEY_RETRY_AT
 import io.github.beppe2880.opencodemobile.core.data.update.GitHubUpdateRepository.Companion.KEY_URL
 import io.github.beppe2880.opencodemobile.core.data.update.GitHubUpdateRepository.Companion.KEY_VERSION
-import io.github.beppe2880.opencodemobile.core.data.update.GitHubUpdateRepository.Companion.NIGHTLY_CHECK_INTERVAL_MS
 import io.github.beppe2880.opencodemobile.core.data.update.GitHubUpdateRepository.Companion.RATE_LIMIT_FALLBACK_MS
 import io.github.beppe2880.opencodemobile.core.domain.AppRelease
 import io.github.beppe2880.opencodemobile.core.domain.AppUpdate
@@ -144,12 +143,12 @@ class GitHubUpdateRepositoryTest {
     }
 
     @Test
-    fun nightlyBuildsLookForTheNextNightlyEveryFewHours() = runTest {
+    fun nightlyBuildsLookForTheNextNightlyEveryThreeHours() = runTest {
         val repository = repository()
         nightly = listOf(release("0.9.0-nightly.120"))
         assertNull(repository.availableUpdate("0.9.0-nightly.120+abc1234"))
         nightly = listOf(release("0.9.0-nightly.121"))
-        now += NIGHTLY_CHECK_INTERVAL_MS - 1
+        now += CHECK_INTERVAL_MS - 1
         assertNull(repository.availableUpdate("0.9.0-nightly.120+abc1234"))
         assertEquals(1, fetches)
         now += 1
@@ -280,7 +279,7 @@ class GitHubUpdateRepositoryTest {
         // Checked an hour ago by the older app: asked again at once, so the notice can install.
         assertEquals(apk, repository().availableUpdate("0.9.0")?.latest?.apk)
         assertEquals(1, fetches)
-        // Then once a day again.
+        // Then every 3 hours again.
         assertEquals(apk, repository().availableUpdate("0.9.0")?.latest?.apk)
         assertEquals(1, fetches)
     }

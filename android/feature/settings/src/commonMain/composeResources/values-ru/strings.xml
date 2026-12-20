@@ -262,8 +262,8 @@
     <string name="settings_update_notice_window">Окно</string>
     <string name="settings_update_notice_banner">Баннер</string>
     <string name="settings_update_notice_off">Выкл.</string>
-    <string name="settings_update_notice_window_sub">При открытии приложения, не чаще раза в день, проверять наличие новой версии и показывать изменения в окне</string>
-    <string name="settings_update_notice_banner_sub">При открытии приложения, не чаще раза в день, проверять наличие новой версии и показывать уведомление над списком сессий</string>
+    <string name="settings_update_notice_window_sub">При открытии приложения, не чаще раза в 3 часа, проверять наличие новой версии и показывать изменения в окне</string>
+    <string name="settings_update_notice_banner_sub">При открытии приложения, не чаще раза в 3 часа, проверять наличие новой версии и показывать уведомление над списком сессий</string>
     <string name="settings_update_notice_off_sub">Никогда не проверять наличие новых версий</string>
     <string name="update_available">Доступна версия %1$s</string>
     <string name="update_view">Открыть</string>
