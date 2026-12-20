@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_connected_servers_title">Several servers connected at once</string>
+    <string name="tips_connected_servers_body">The active server and the ones you used last stay connected while the app is open, 3 by default (Settings, Servers). Switching back to one is instant, the server menu shows each one's version and what runs or waits there, and a dot beside the header tells you another server is at work. Each server keeps its own connection: one going offline leaves the others alone.</string>
+    <string name="tips_connected_servers_demo">The header of Desktop shows a dot: Laptop is at work. The server menu lists the servers as connected with their versions and Laptop running; tapping Laptop shows its sessions at once.</string>
+    <string name="tips_connected_servers_running">1 running</string>
+</resources>

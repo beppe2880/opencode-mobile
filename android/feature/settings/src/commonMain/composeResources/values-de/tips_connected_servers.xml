@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_connected_servers_title">Mehrere Server gleichzeitig verbunden</string>
+    <string name="tips_connected_servers_body">Der aktive Server und die zuletzt genutzten bleiben verbunden, solange die App geöffnet ist, standardmäßig 3 (Einstellungen, Server). Zurück zu einem einzelnen Server geht sofort, das Servermenü zeigt die Version jedes Servers und was dort läuft oder wartet, und ein Punkt neben der Kopfzeile zeigt, dass ein anderer Server arbeitet. Jeder Server hält seine eigene Verbindung: fällt einer offline, bleiben die anderen unberührt.</string>
+    <string name="tips_connected_servers_demo">Die Kopfzeile von Desktop zeigt einen Punkt: Laptop arbeitet. Das Servermenü listet die Server als verbunden mit ihren Versionen und Laptop als laufend auf; ein Tipp auf Laptop zeigt sofort dessen Sitzungen.</string>
+    <string name="tips_connected_servers_running">1 laufend</string>
+</resources>

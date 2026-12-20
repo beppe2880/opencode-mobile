@@ -7,9 +7,11 @@ import io.github.beppe2880.opencodemobile.core.domain.ChangesScope
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderLine
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderStyle
 import io.github.beppe2880.opencodemobile.core.domain.ChatSwipe
+import io.github.beppe2880.opencodemobile.core.domain.DEFAULT_CONNECTED_SERVERS
 import io.github.beppe2880.opencodemobile.core.domain.FoldChat
 import io.github.beppe2880.opencodemobile.core.domain.NewChatModel
 import io.github.beppe2880.opencodemobile.core.domain.SelectionApply
+import io.github.beppe2880.opencodemobile.core.domain.ServerLink
 import io.github.beppe2880.opencodemobile.core.domain.ServerProfile
 import io.github.beppe2880.opencodemobile.core.domain.SessionListView
 import io.github.beppe2880.opencodemobile.core.domain.SessionShortcut
@@ -47,6 +49,10 @@ data class SettingsState(
     val activeServerId: String? = null,
     /** The active server rejected the saved credentials: it is selected but no longer signed in. */
     val signInExpired: Boolean = false,
+    /** How many saved servers stay connected at once, the active one included. */
+    val connectedServers: Int = DEFAULT_CONNECTED_SERVERS,
+    /** The saved servers connected now, with the version each reported. */
+    val serverLinks: Map<String, ServerLink> = emptyMap(),
     val settings: AppSettings = AppSettings(),
     val serverVersion: String? = null,
     val serverVersionLoading: Boolean = false,
@@ -131,6 +137,9 @@ sealed interface SettingsEvent {
     /** The terminal key bar goes back to its default keys. */
     data object ResetTerminalKeys : SettingsEvent
     data class SelectServer(val serverId: String, val returnToSessions: Boolean = false) : SettingsEvent
+
+    /** How many saved servers stay connected at once, the active one included. */
+    data class ConnectedServersChanged(val count: Int) : SettingsEvent
     data class RequestRename(val server: ServerProfile) : SettingsEvent
     data class ConfirmRename(val name: String) : SettingsEvent
     data class RequestRemove(val server: ServerProfile) : SettingsEvent

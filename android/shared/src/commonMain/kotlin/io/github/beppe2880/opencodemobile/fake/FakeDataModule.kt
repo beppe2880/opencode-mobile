@@ -13,6 +13,7 @@ import io.github.beppe2880.opencodemobile.core.domain.CatalogRepository
 import io.github.beppe2880.opencodemobile.core.domain.ChangesScope
 import io.github.beppe2880.opencodemobile.core.domain.ChatRepository
 import io.github.beppe2880.opencodemobile.core.domain.ConnectTarget
+import io.github.beppe2880.opencodemobile.core.domain.ConnectedServersRepository
 import io.github.beppe2880.opencodemobile.core.domain.ConnectionState
 import io.github.beppe2880.opencodemobile.core.domain.CredentialKind
 import io.github.beppe2880.opencodemobile.core.domain.DailyActivity
@@ -179,6 +180,7 @@ val fakeDataModule = module {
     single<ChatRepository> { FakeChat(get(), get(), get(AppScope)) }
     single<CatalogRepository> { FakeCatalog() }
     single<SettingsRepository> { FakeSettings() }
+    single<ConnectedServersRepository> { ConnectedServersRepository.InMemory() }
     single<DraftRepository> { FakeDrafts() }
     single<RecentModelRepository> { FakeRecentModels() }
     single<RecentMentionRepository> { RecentMentionRepository.InMemory() }

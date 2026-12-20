@@ -7,8 +7,10 @@ import io.github.beppe2880.opencodemobile.core.domain.ChangesScope
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderLine
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderStyle
 import io.github.beppe2880.opencodemobile.core.domain.ChatSwipe
+import io.github.beppe2880.opencodemobile.core.domain.ConnectedServersRepository
 import io.github.beppe2880.opencodemobile.core.domain.ConnectionState
 import io.github.beppe2880.opencodemobile.core.domain.CredentialKind
+import io.github.beppe2880.opencodemobile.core.domain.DEFAULT_CONNECTED_SERVERS
 import io.github.beppe2880.opencodemobile.core.domain.FoldChat
 import io.github.beppe2880.opencodemobile.core.domain.GitHubStarChoice
 import io.github.beppe2880.opencodemobile.core.domain.GitHubStarRepository
@@ -16,6 +18,7 @@ import io.github.beppe2880.opencodemobile.core.domain.GitHubStarState
 import io.github.beppe2880.opencodemobile.core.domain.NewChatModel
 import io.github.beppe2880.opencodemobile.core.domain.SelectionApply
 import io.github.beppe2880.opencodemobile.core.domain.ServerInfo
+import io.github.beppe2880.opencodemobile.core.domain.ServerLink
 import io.github.beppe2880.opencodemobile.core.domain.ServerProfile
 import io.github.beppe2880.opencodemobile.core.domain.ServerRepository
 import io.github.beppe2880.opencodemobile.core.domain.SettingsArea
@@ -93,6 +96,22 @@ class SettingsViewModelTest {
         connection.value = ConnectionState.Reconnecting
         advanceUntilIdle()
         assertEquals(false, vm.state.value.signInExpired)
+    }
+
+    @Test
+    fun `how many servers stay connected is chosen here and connected servers show their version`() = runTest(main.testDispatcher) {
+        val connected = ConnectedServersRepository.InMemory()
+        val links = MutableStateFlow(mapOf("b" to ServerLink(ConnectionState.Connected, "1.14.0")))
+        val vm = SettingsViewModel(servers, settings, AppInfo("1.0", "2.0.27", UpdateTarget.Android), stt, star, connected = connected, links = links)
+        advanceUntilIdle()
+        assertEquals(DEFAULT_CONNECTED_SERVERS, vm.state.value.connectedServers)
+        assertEquals("1.14.0", vm.state.value.serverLinks.getValue("b").version)
+
+        vm.onEvent(SettingsEvent.ConnectedServersChanged(1))
+        advanceUntilIdle()
+
+        assertEquals(1, connected.limit.value)
+        assertEquals(1, vm.state.value.connectedServers)
     }
 
     @Test

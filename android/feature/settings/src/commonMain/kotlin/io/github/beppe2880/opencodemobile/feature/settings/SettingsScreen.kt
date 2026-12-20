@@ -59,12 +59,15 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import io.github.beppe2880.opencodemobile.core.domain.AppSettings
+import io.github.beppe2880.opencodemobile.core.domain.CONNECTED_SERVER_CHOICES
+import io.github.beppe2880.opencodemobile.core.domain.ConnectionState
 import io.github.beppe2880.opencodemobile.core.domain.CredentialKind
 import io.github.beppe2880.opencodemobile.core.domain.DEFAULT_LIST_PANE_FRACTION
 import io.github.beppe2880.opencodemobile.core.domain.LIST_PANE_FRACTION_RANGE
 import io.github.beppe2880.opencodemobile.core.domain.LIVE_INTERVAL_CHOICES
 import io.github.beppe2880.opencodemobile.core.domain.NewChatModel
 import io.github.beppe2880.opencodemobile.core.domain.SelectionApply
+import io.github.beppe2880.opencodemobile.core.domain.ServerLink
 import io.github.beppe2880.opencodemobile.core.domain.ServerProfile
 import io.github.beppe2880.opencodemobile.core.domain.ServerRoute
 import io.github.beppe2880.opencodemobile.core.domain.SettingsArea
@@ -101,6 +104,7 @@ import io.github.beppe2880.opencodemobile.core.ui.resources.oc_sign_in_expired_t
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_this_device_not_running
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_this_device_open
 import io.github.beppe2880.opencodemobile.core.ui.sample.SampleData
+import io.github.beppe2880.opencodemobile.core.ui.text.formatInteger
 import io.github.beppe2880.opencodemobile.core.ui.text.label
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
@@ -128,6 +132,9 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_ad
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_api_version
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_app_version
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_areas
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_connected
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_connected_servers
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_connected_servers_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_demo_server
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_demo_server_hint
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_github_star_sub
@@ -162,6 +169,7 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_ti
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_unknown
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_usage
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_usage_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_version_short
 import io.github.beppe2880.opencodemobile.feature.settings.resources.usage_title
 import io.github.beppe2880.opencodemobile.feature.settings.resources.whats_new_settings_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.whats_new_title
@@ -554,7 +562,14 @@ internal fun ServersSection(
             } else {
                 state.servers.forEach { server ->
                     val active = server.id == state.activeServerId
-                    ServerRow(server, active, selectActiveServer, onEvent, signInExpired = active && state.signInExpired)
+                    ServerRow(
+                        server,
+                        active,
+                        selectActiveServer,
+                        onEvent,
+                        signInExpired = active && state.signInExpired,
+                        link = state.serverLinks[server.id],
+                    )
                     OcDivider()
                 }
             }
@@ -565,6 +580,18 @@ internal fun ServersSection(
                 leading = { Icon(Icons.Outlined.Add, null, tint = c.textAccent, modifier = Modifier.size(20.dp)) },
                 modifier = Modifier.testTag("settings_add_server_button"),
             )
+        }
+        // With one server there is nothing else to keep connected.
+        if (!demo && state.servers.size > 1) {
+            OcCard(Modifier.padding(top = OcSpacing.md).testTag("settings_connected_servers")) {
+                ChoiceRow(
+                    title = stringResource(Res.string.settings_connected_servers),
+                    subtitle = stringResource(Res.string.settings_connected_servers_sub),
+                    choices = CONNECTED_SERVER_CHOICES.map { OcSegment(it, formatInteger(it.toLong()), "settings_connected_servers_$it") },
+                    selected = state.connectedServers,
+                    onSelect = { onEvent(SettingsEvent.ConnectedServersChanged(it)) },
+                )
+            }
         }
     }
 }
@@ -577,6 +604,8 @@ private fun ServerRow(
     onEvent: (SettingsEvent) -> Unit,
     /** Selected but no longer signed in: shown as such, with the way to sign in again. */
     signInExpired: Boolean = false,
+    /** Its live connection, when it has one: connected servers are marked, with their version. */
+    link: ServerLink? = null,
 ) {
     val c = OcTheme.colors
     var menu by rememberSaveable(server.id) { mutableStateOf(false) }
@@ -585,10 +614,13 @@ private fun ServerRow(
     val renew = stringResource(if (local) UiRes.string.oc_this_device_open else UiRes.string.oc_sign_in_again)
     val kind = stringResource(if (server.credential == CredentialKind.Password) Res.string.settings_password else Res.string.settings_paired)
     val route = server.route?.let { stringResource(if (it == ServerRoute.Remote) Res.string.settings_route_remote else Res.string.settings_route_local) }
+    // Servers may run different versions: each says its own.
+    val version = link?.version?.let { stringResource(Res.string.settings_version_short, it) }
     OcListRow(
         title = server.name,
         // The route goes first: the address after it may be cut off.
-        subtitle = if (route == null) "${server.baseUrl} · $kind" else "$route · $kind · ${server.baseUrl}",
+        subtitle = (if (route == null) listOfNotNull(server.baseUrl, kind, version) else listOfNotNull(route, kind, version, server.baseUrl))
+            .joinToString(" · "),
         monoSubtitle = true,
         onClick = { if (!active || selectActiveServer) onEvent(SettingsEvent.SelectServer(server.id)) },
         leading = { OcProjectAvatar(server.name, size = 28.dp) },
@@ -601,6 +633,8 @@ private fun ServerRow(
                 }
             } else if (active) {
                 OcBadge(stringResource(Res.string.settings_active), c.success)
+            } else if (link?.connection == ConnectionState.Connected) {
+                OcBadge(stringResource(Res.string.settings_connected), c.info, Modifier.testTag("settings_server_connected_${server.id}"))
             }
             Box {
                 OcIconButton(

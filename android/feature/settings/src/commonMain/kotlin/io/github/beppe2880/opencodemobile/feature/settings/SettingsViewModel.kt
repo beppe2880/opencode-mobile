@@ -3,8 +3,10 @@ package io.github.beppe2880.opencodemobile.feature.settings
 import androidx.lifecycle.viewModelScope
 import io.github.beppe2880.opencodemobile.core.domain.APP_REPOSITORY_URL
 import io.github.beppe2880.opencodemobile.core.domain.AppSettings
+import io.github.beppe2880.opencodemobile.core.domain.ConnectedServersRepository
 import io.github.beppe2880.opencodemobile.core.domain.ConnectionState
 import io.github.beppe2880.opencodemobile.core.domain.GitHubStarRepository
+import io.github.beppe2880.opencodemobile.core.domain.ServerLink
 import io.github.beppe2880.opencodemobile.core.domain.ServerProfile
 import io.github.beppe2880.opencodemobile.core.domain.ServerRepository
 import io.github.beppe2880.opencodemobile.core.domain.SettingsArea
@@ -32,6 +34,9 @@ class SettingsViewModel(
     private val wifi: WifiNetworks = WifiNetworks { null },
     /** The connection of the active server, to tell a rejected sign-in apart. */
     connection: Flow<ConnectionState> = emptyFlow(),
+    private val connected: ConnectedServersRepository = ConnectedServersRepository.InMemory(),
+    /** The saved servers connected now, to mark them in the list. */
+    links: Flow<Map<String, ServerLink>> = emptyFlow(),
 ) : BaseViewModel<SettingsState, SettingsEvent, SettingsEffect>(
     SettingsState(
         appVersion = appInfo.versionName,
@@ -52,6 +57,8 @@ class SettingsViewModel(
         viewModelScope.launch { settings.settings.collect { s -> updateState { it.copy(settings = s) } } }
         viewModelScope.launch { stt.savedKeys.collect { keys -> updateState { it.copy(sttKeys = keys) } } }
         viewModelScope.launch { star.state.collect { s -> updateState { it.copy(starred = s.thanked) } } }
+        viewModelScope.launch { connected.limit.collect { n -> updateState { it.copy(connectedServers = n) } } }
+        viewModelScope.launch { links.collect { l -> updateState { it.copy(serverLinks = l) } } }
         viewModelScope.launch {
             connection.collect { c -> updateState { it.copy(signInExpired = c == ConnectionState.Unauthorized) } }
         }
@@ -88,6 +95,7 @@ class SettingsViewModel(
                 // Finish persisting the selection before leaving this ViewModel's scope.
                 if (event.returnToSessions) sendEffect(SettingsEffect.NavigateBack)
             }
+            is SettingsEvent.ConnectedServersChanged -> connected.setLimit(event.count)
             is SettingsEvent.RequestRename -> updateState { it.copy(renaming = event.server) }
             is SettingsEvent.RequestRemove -> updateState { it.copy(removing = event.server) }
             is SettingsEvent.SignInAgain -> sendEffect(SettingsEffect.SignInAgain(event.serverId))

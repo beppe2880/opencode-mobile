@@ -12,6 +12,7 @@ import io.github.beppe2880.opencodemobile.core.data.state.fullPage
 import io.github.beppe2880.opencodemobile.core.data.state.wholeList
 import io.github.beppe2880.opencodemobile.core.domain.ConnectionState
 import io.github.beppe2880.opencodemobile.core.domain.ServerEvent
+import io.github.beppe2880.opencodemobile.core.domain.ServerInfo
 import io.github.beppe2880.opencodemobile.core.domain.Session
 import io.github.beppe2880.opencodemobile.core.domain.SessionEventObserver
 import io.github.beppe2880.opencodemobile.core.domain.TokenUsage
@@ -104,8 +105,9 @@ class SseEventRepositoryTest {
             reroutes.value++
             return false
         }
-        override suspend fun refresh(serverId: String) {
+        override suspend fun refresh(serverId: String): ServerInfo? {
             refreshes.value++
+            return null
         }
     }
 

@@ -94,7 +94,10 @@ fun sharedModule(appInfo: AppInfo): Module = module {
     viewModel { params -> SessionMediaViewModel(params.get(), get(), get()) }
     viewModel { ProviderConnectionViewModel(get(), get(), get()) }
     viewModel { params ->
-        SettingsViewModel(get(), get(), get(), get(), get(), params.getOrNull(), wifi = get(), connection = get<EventRepository>().connection)
+        SettingsViewModel(
+            get(), get(), get(), get(), get(), params.getOrNull(), wifi = get(),
+            connection = get<EventRepository>().connection, connected = get(), links = get<EventRepository>().links,
+        )
     }
     viewModel { UsageViewModel(get(), get()) }
     // The update sheet is offered once per app run; an update found by "Check for updates" is

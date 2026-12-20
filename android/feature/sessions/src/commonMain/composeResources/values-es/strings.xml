@@ -159,4 +159,14 @@
     <string name="sessions_browse_hide_hidden">Ocultar carpetas ocultas</string>
     <string name="sessions_browse_recent">Carpetas recientes</string>
     <string name="sessions_browse_pick">Usar</string>
+    <string name="sessions_server_version">v%1$s</string>
+    <plurals name="sessions_server_running">
+        <item quantity="one">%1$d en ejecución</item>
+        <item quantity="other">%1$d en ejecución</item>
+    </plurals>
+    <plurals name="sessions_server_waiting">
+        <item quantity="one">%1$d esperando tu respuesta</item>
+        <item quantity="other">%1$d esperando tu respuesta</item>
+    </plurals>
+    <string name="sessions_other_servers_busy">Actividad en %1$s</string>
 </resources>

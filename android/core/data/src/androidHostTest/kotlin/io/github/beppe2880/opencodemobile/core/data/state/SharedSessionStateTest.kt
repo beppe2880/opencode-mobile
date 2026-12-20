@@ -424,6 +424,26 @@ class SharedSessionStateTest {
     }
 
     @Test
+    fun `another server kept connected is reconciled on its own stream, and one without a stream is not read`() = runBlocking {
+        otherApi.answers["/api/session/active"] = active("other_root")
+        val watcher = shared.observe("s2").launchIn(scope)
+        withTimeout(5_000) { while (projection.watchers("s2") == 0) delay(10) }
+
+        // Watched but neither active nor connected: nothing keeps an answer current, so nothing is asked.
+        projection.markStale("s2")
+        shared.requestReconcile("s2")
+        delay(300)
+        assertEquals(0, otherApi.count("/api/session/active"))
+
+        // Its stream connects while s1 stays active: what runs there is read from it, not from s1.
+        projection.onStream("s2", connected = true)
+        withTimeout(5_000) { shared.observe("s2").first { it.running.valueOrNull == setOf("other_root") } }
+        assertEquals(1, otherApi.count("/api/session/active"))
+        assertEquals(0, api.count("/api/session/active"))
+        watcher.cancel()
+    }
+
+    @Test
     fun `a removed server keeps nothing and an answer still on its way is neither stored nor returned`() = runBlocking {
         val watcher = shared.observe("s1").launchIn(scope)
         sessions.list().getOrThrow()

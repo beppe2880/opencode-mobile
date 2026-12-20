@@ -159,4 +159,14 @@
     <string name="sessions_browse_hide_hidden">Versteckte Ordner ausblenden</string>
     <string name="sessions_browse_recent">Zuletzt verwendete Ordner</string>
     <string name="sessions_browse_pick">Verwenden</string>
+    <string name="sessions_server_version">v%1$s</string>
+    <plurals name="sessions_server_running">
+        <item quantity="one">%1$d laufend</item>
+        <item quantity="other">%1$d laufend</item>
+    </plurals>
+    <plurals name="sessions_server_waiting">
+        <item quantity="one">%1$d wartet auf dich</item>
+        <item quantity="other">%1$d wartet auf dich</item>
+    </plurals>
+    <string name="sessions_other_servers_busy">Aktivität auf %1$s</string>
 </resources>

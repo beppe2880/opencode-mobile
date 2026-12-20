@@ -225,21 +225,30 @@ internal class StoredServerRepository(
         return changed
     }
 
-    override suspend fun refresh(serverId: String) {
-        try {
+    override suspend fun refresh(serverId: String): ServerInfo? {
+        val info = try {
             _loaded.first { it }
             // The server on this device is reached only on loopback, never on the addresses it reports.
-            val server = stored.profiles.firstOrNull { it.id == serverId }?.takeUnless { it.isThisDevice } ?: return
-            val urls = fetchInfo(server.baseUrl, BasicCredentials(server.username, server.secret)).urls
-            if (urls.isEmpty()) return
-            update { current ->
-                current.copy(profiles = current.profiles.map { if (it.id == serverId) it.copy(addresses = knownAddresses(it.baseUrl, urls)) else it })
-            }
+            val server = stored.profiles.firstOrNull { it.id == serverId }?.takeUnless { it.isThisDevice } ?: return null
+            fetchInfo(server.baseUrl, BasicCredentials(server.username, server.secret))
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
             // Best effort: the addresses known so far stay.
+            return null
         }
+        if (info.urls.isNotEmpty()) {
+            try {
+                update { current ->
+                    current.copy(profiles = current.profiles.map { if (it.id == serverId) it.copy(addresses = knownAddresses(it.baseUrl, info.urls)) else it })
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // A failed save keeps the addresses known so far; what the server reported is still true.
+            }
+        }
+        return info
     }
 
     /**

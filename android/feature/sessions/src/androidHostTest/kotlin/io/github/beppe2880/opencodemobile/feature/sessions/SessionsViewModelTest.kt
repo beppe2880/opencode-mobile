@@ -35,6 +35,7 @@ import io.github.beppe2880.opencodemobile.core.domain.RunningCommand
 import io.github.beppe2880.opencodemobile.core.domain.RunningWork
 import io.github.beppe2880.opencodemobile.core.domain.ServerEvent
 import io.github.beppe2880.opencodemobile.core.domain.ServerInfo
+import io.github.beppe2880.opencodemobile.core.domain.ServerLink
 import io.github.beppe2880.opencodemobile.core.domain.ServerProfile
 import io.github.beppe2880.opencodemobile.core.domain.ServerRepository
 import io.github.beppe2880.opencodemobile.core.domain.ServerSessionState
@@ -547,6 +548,32 @@ class SessionsViewModelTest {
         advanceUntilIdle()
 
         assertEquals(listOf("example.com:4096", "[::1]:4096", null), vm.state.value.savedServers.map { it.host })
+    }
+
+    @Test
+    fun `other connected servers show their version and what runs and waits there`() = runTest(main.testDispatcher) {
+        val vm = sharedVm()
+        advanceUntilIdle()
+        assertTrue(vm.state.value.busyServers.isEmpty())
+
+        events.links.value = mapOf(
+            "s1" to ServerLink(ConnectionState.Connected, "2.3.0"),
+            "s2" to ServerLink(ConnectionState.Connected, "1.14.0"),
+        )
+        val request = PermissionRequest("per_far", "ses_far", "edit", emptyList(), null, canSave = false)
+        liveState("s2") { it.copy(running = Tracked.Known(setOf("ses_far")), permissions = mapOf("ses_far" to Tracked.Known(listOf(request)))) }
+        advanceUntilIdle()
+
+        assertEquals(ServerActivity(ConnectionState.Connected, "1.14.0", running = 1, waiting = 1), vm.state.value.serverActivity["s2"])
+        assertEquals("2.3.0", vm.state.value.serverActivity["s1"]?.version)
+        assertEquals(listOf("s2"), vm.state.value.busyServers.map { it.id })
+        assertTrue(vm.state.value.otherServerWaiting)
+
+        // The other server stops being kept: it leaves the header and the picker.
+        events.links.value = mapOf("s1" to ServerLink(ConnectionState.Connected, "2.3.0"))
+        advanceUntilIdle()
+        assertEquals(setOf("s1"), vm.state.value.serverActivity.keys)
+        assertTrue(vm.state.value.busyServers.isEmpty())
     }
 
     @Test
@@ -4574,6 +4601,7 @@ private class FakeChat : ChatRepository {
 private class FakeEventRepository : EventRepository {
     val state = MutableStateFlow(ConnectionState.Connected)
     override val connection: StateFlow<ConnectionState> = state
+    override val links = MutableStateFlow<Map<String, ServerLink>>(emptyMap())
     val flow = MutableSharedFlow<ServerEvent>()
     override val events = flow
 }

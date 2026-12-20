@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_connected_servers_title">Più server connessi insieme</string>
+    <string name="tips_connected_servers_body">Il server attivo e quelli usati per ultimi restano connessi mentre l'app è aperta, 3 per impostazione predefinita (Impostazioni, Server). Tornare a uno di quelli è immediato, il menu dei server mostra la versione di ciascuno e cosa è in esecuzione o in attesa, e un puntino accanto all'intestazione indica che un altro server è al lavoro. Ogni server mantiene la propria connessione: se uno va offline, gli altri non ne risentono.</string>
+    <string name="tips_connected_servers_demo">L'intestazione di Desktop mostra un puntino: Laptop è al lavoro. Il menu dei server elenca i server come connessi con le rispettive versioni e Laptop in esecuzione; toccando Laptop se ne mostrano subito le sessioni.</string>
+    <string name="tips_connected_servers_running">1 in esecuzione</string>
+</resources>
