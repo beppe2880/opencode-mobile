@@ -53,8 +53,8 @@ internal interface MermaidPageListener {
     fun onFail(id: String, message: String)
 }
 
-/** A diagram drawn by the page: a base64 PNG with [scale] pixels per dp. */
-internal class MermaidRaster(val png: String, val scale: Float)
+/** A diagram drawn by the page: a base64 PNG with [scale] pixels per dp, or the document of an SVG export. */
+internal class MermaidRaster(val data: String, val scale: Float)
 
 /** Opens the page at a URI with its listener. */
 internal typealias MermaidPageFactory = (uri: String, listener: MermaidPageListener) -> MermaidPage
@@ -62,6 +62,29 @@ internal typealias MermaidPageFactory = (uri: String, listener: MermaidPageListe
 /** At most about 16 MB a diagram. */
 private const val MAX_PIXELS = 4_000_000
 private const val MAX_SIDE = 4096
+
+/** Exported PNGs are sharper than the screen: [EXPORT_SCALE] pixels per dp, within about 48 MB. */
+internal const val EXPORT_SCALE = 4f
+private const val EXPORT_MAX_PIXELS = 12_000_000
+private const val EXPORT_MAX_SIDE = 8192
+
+/** The file formats of a diagram export. */
+internal enum class MermaidExportFormat(val mime: String, val extension: String, val uniformType: String) {
+    Png("image/png", "png", "public.png"),
+    Svg("image/svg+xml", "svg", "public.svg-image"),
+}
+
+/**
+ * A diagram to export: its [source] drawn with the Mermaid [theme] as [format], on the CSS color
+ * [background] or a transparent one when null; a PNG has [scale] pixels per dp.
+ */
+internal data class MermaidExportRequest(
+    val source: String,
+    val theme: String,
+    val format: MermaidExportFormat,
+    val background: String?,
+    val scale: Float = EXPORT_SCALE,
+)
 
 /**
  * One renderer page and its requests, by id. Everything happens on the main thread; [render]
@@ -77,7 +100,16 @@ internal class MermaidPageSession(open: (MermaidPageListener) -> MermaidPage, pr
     var healthy = true
         private set
 
-    suspend fun render(source: String, theme: String, scale: Float): MermaidRaster? {
+    suspend fun render(source: String, theme: String, scale: Float): MermaidRaster? =
+        request { id -> "window.ocRender(${jsonString(id)}, ${jsonString(source)}, $theme, $scale, $MAX_PIXELS, $MAX_SIDE)" }
+
+    suspend fun export(request: MermaidExportRequest): MermaidRaster? = request { id ->
+        val background = request.background?.let(::jsonString) ?: "null"
+        "window.ocExport(${jsonString(id)}, ${jsonString(request.source)}, ${request.theme}, ${jsonString(request.format.extension)}, " +
+            "${request.scale}, $background, $EXPORT_MAX_PIXELS, $EXPORT_MAX_SIDE)"
+    }
+
+    private suspend fun request(script: (id: String) -> String): MermaidRaster? {
         if (withTimeoutOrNull(timeout) { ready.await() } == null) {
             healthy = false
             return null
@@ -86,7 +118,7 @@ internal class MermaidPageSession(open: (MermaidPageListener) -> MermaidPage, pr
         val result = CompletableDeferred<MermaidRaster?>()
         pending[id] = result
         try {
-            page.evaluate("window.ocRender(${jsonString(id)}, ${jsonString(source)}, $theme, $scale, $MAX_PIXELS, $MAX_SIDE)")
+            page.evaluate(script(id))
             return withTimeoutOrNull(timeout) { result.await() }.also { if (!result.isCompleted) healthy = false }
         } finally {
             pending.remove(id)
@@ -174,11 +206,23 @@ internal class MermaidRenderer(
 
     private suspend fun renderNow(key: MermaidKey): MermaidResult = mutex.withLock {
         cache[key]?.let { return it }
-        idle?.cancel()
-        val current = session ?: MermaidPageSession(openPage).also { session = it }
-        val raster = current.render(key.source, key.theme, key.scale)
+        val raster = withSession { it.render(key.source, key.theme, key.scale) }
         val result = raster?.let { decode(it) } ?: MermaidResult.Failed
         cache.put(key, result)
+        result
+    }
+
+    /** The file of a diagram, never cached; null when the page fails or rejects the source. */
+    suspend fun export(request: MermaidExportRequest): ByteArray? {
+        val raster = mutex.withLock { withSession { it.export(request) } } ?: return null
+        return withContext(Dispatchers.Default) { exportBytes(request.format, raster.data) }
+    }
+
+    /** Runs [block] on the page, opened if needed, and closes the page when broken or later when idle; under [mutex]. */
+    private suspend fun <T> withSession(block: suspend (MermaidPageSession) -> T): T {
+        idle?.cancel()
+        val current = session ?: MermaidPageSession(openPage).also { session = it }
+        val result = block(current)
         if (!current.healthy) {
             current.close()
             session = null
@@ -190,13 +234,29 @@ internal class MermaidRenderer(
                 session = null
             }
         }
-        result
+        return result
     }
+}
+
+/** The bytes of an exported file from what the page answered: base64 for a PNG, the document of an SVG. */
+internal fun exportBytes(format: MermaidExportFormat, data: String): ByteArray? = when (format) {
+    MermaidExportFormat.Png -> try {
+        Base64.decode(data).takeIf { it.isNotEmpty() }
+    } catch (e: IllegalArgumentException) {
+        null
+    }
+    MermaidExportFormat.Svg -> data.takeIf { it.contains("<svg") }?.encodeToByteArray()
+}
+
+/** The name of an exported diagram: `mermaid-<type>.<extension>`, the type reduced to safe characters. */
+internal fun mermaidExportName(type: String, format: MermaidExportFormat): String {
+    val stem = type.filter { it.isLetterOrDigit() || it == '-' || it == '_' }.take(32)
+    return (if (stem.isEmpty()) "mermaid" else "mermaid-$stem") + "." + format.extension
 }
 
 private suspend fun decodeRaster(raster: MermaidRaster): MermaidResult = withContext(Dispatchers.Default) {
     try {
-        MermaidResult.Ready(Base64.decode(raster.png).decodeToImageBitmap(), raster.scale)
+        MermaidResult.Ready(Base64.decode(raster.data).decodeToImageBitmap(), raster.scale)
     } catch (e: IllegalArgumentException) {
         MermaidResult.Failed
     }
@@ -219,11 +279,7 @@ internal expect fun rememberMermaidRenderer(): MermaidRenderer
  */
 internal fun mermaidConfig(colors: OcColors, fontSize: Int = 14): String {
     val background = mermaidBackground(colors)
-    fun css(color: Color): String {
-        val opaque = color.compositeOver(background)
-        fun channel(value: Float) = (value * 255).roundToInt().toString(16).padStart(2, '0')
-        return jsonString("#" + channel(opaque.red) + channel(opaque.green) + channel(opaque.blue))
-    }
+    fun css(color: Color): String = jsonString(cssColor(color.compositeOver(background)))
     val variables = listOf(
         "darkMode" to colors.isDark.toString(),
         "background" to css(background),
@@ -271,6 +327,12 @@ internal fun mermaidConfig(colors: OcColors, fontSize: Int = 14): String {
 
 /** The background diagrams are drawn on: the one of code blocks. */
 internal fun mermaidBackground(colors: OcColors): Color = if (colors.isDark) colors.layer01 else colors.layer02
+
+/** `#rrggbb` of [color], its alpha ignored. */
+internal fun cssColor(color: Color): String {
+    fun channel(value: Float) = (value * 255).roundToInt().toString(16).padStart(2, '0')
+    return "#" + channel(color.red) + channel(color.green) + channel(color.blue)
+}
 
 /** A JSON (and JavaScript) string literal of [text]. */
 internal fun jsonString(text: String): String = buildString(text.length + 2) {

@@ -13,6 +13,10 @@
     <string name="browser_empty">Dieser Ordner ist leer</string>
     <string name="browser_error">Ordner konnte nicht geöffnet werden</string>
     <string name="browser_refresh_failed">Aktualisierung fehlgeschlagen. Die zuletzt geladene Liste wird angezeigt.</string>
+    <string name="browser_offline">Offline. Die zuletzt geladene Liste wird angezeigt.</string>
+    <string name="browser_offline_saved">Offline. Die Liste wird angezeigt, wie sie %1$s gespeichert wurde.</string>
+    <string name="browser_offline_title">Server offline</string>
+    <string name="browser_offline_message">Dieser Ordner wurde auf diesem Gerät noch nicht gespeichert. Er öffnet sich, sobald der Server wieder erreichbar ist.</string>
     <string name="browser_counts">%1$s · %2$s</string>
     <string name="browser_change_added">neue Datei</string>
     <string name="browser_change_deleted">gelöscht</string>

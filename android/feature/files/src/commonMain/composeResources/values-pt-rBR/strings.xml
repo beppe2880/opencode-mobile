@@ -13,6 +13,10 @@
     <string name="browser_empty">Esta pasta está vazia</string>
     <string name="browser_error">Não foi possível abrir a pasta</string>
     <string name="browser_refresh_failed">Não foi possível atualizar. Mostrando a última lista carregada.</string>
+    <string name="browser_offline">Offline. Mostrando a última lista carregada.</string>
+    <string name="browser_offline_saved">Offline. Mostrando a lista salva %1$s.</string>
+    <string name="browser_offline_title">Servidor offline</string>
+    <string name="browser_offline_message">Esta pasta ainda não foi salva neste dispositivo. Ela será aberta quando o servidor voltar a ficar acessível.</string>
     <string name="browser_counts">%1$s · %2$s</string>
     <string name="browser_change_added">novo arquivo</string>
     <string name="browser_change_deleted">excluído</string>

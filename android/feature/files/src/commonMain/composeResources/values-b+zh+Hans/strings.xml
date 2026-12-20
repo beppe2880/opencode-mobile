@@ -13,6 +13,10 @@
     <string name="browser_empty">此文件夹为空</string>
     <string name="browser_error">无法打开文件夹</string>
     <string name="browser_refresh_failed">无法刷新。正在显示上次加载的列表。</string>
+    <string name="browser_offline">离线。正在显示上次加载的列表。</string>
+    <string name="browser_offline_saved">离线。正在显示%1$s保存的列表。</string>
+    <string name="browser_offline_title">服务器离线</string>
+    <string name="browser_offline_message">此文件夹尚未保存到此设备。服务器重新可用后将打开。</string>
     <string name="browser_counts">%1$s · %2$s</string>
     <string name="browser_change_added">新文件</string>
     <string name="browser_change_deleted">已删除</string>

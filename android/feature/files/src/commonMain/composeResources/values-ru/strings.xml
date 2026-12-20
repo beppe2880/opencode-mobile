@@ -13,6 +13,10 @@
     <string name="browser_empty">Эта папка пуста</string>
     <string name="browser_error">Не удалось открыть папку</string>
     <string name="browser_refresh_failed">Не удалось обновить. Показан последний загруженный список.</string>
+    <string name="browser_offline">Нет подключения. Показан последний загруженный список.</string>
+    <string name="browser_offline_saved">Нет подключения. Показан список, сохранённый %1$s.</string>
+    <string name="browser_offline_title">Сервер недоступен</string>
+    <string name="browser_offline_message">Эта папка ещё не сохранена на этом устройстве. Она откроется, когда сервер снова станет доступен.</string>
     <string name="browser_counts">%1$s · %2$s</string>
     <string name="browser_change_added">новый файл</string>
     <string name="browser_change_deleted">удалён</string>

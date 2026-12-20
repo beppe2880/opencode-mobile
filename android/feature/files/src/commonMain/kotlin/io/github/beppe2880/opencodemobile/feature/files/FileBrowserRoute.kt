@@ -91,6 +91,7 @@ import io.github.beppe2880.opencodemobile.core.ui.resources.oc_browse_files
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_close
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_retry
 import io.github.beppe2880.opencodemobile.core.ui.text.formatInteger
+import io.github.beppe2880.opencodemobile.core.ui.text.relativeTime
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.feature.files.resources.Res
@@ -103,6 +104,10 @@ import io.github.beppe2880.opencodemobile.feature.files.resources.browser_error
 import io.github.beppe2880.opencodemobile.feature.files.resources.browser_file_count
 import io.github.beppe2880.opencodemobile.feature.files.resources.browser_folder_changes
 import io.github.beppe2880.opencodemobile.feature.files.resources.browser_folder_count
+import io.github.beppe2880.opencodemobile.feature.files.resources.browser_offline
+import io.github.beppe2880.opencodemobile.feature.files.resources.browser_offline_message
+import io.github.beppe2880.opencodemobile.feature.files.resources.browser_offline_saved
+import io.github.beppe2880.opencodemobile.feature.files.resources.browser_offline_title
 import io.github.beppe2880.opencodemobile.feature.files.resources.browser_refresh_failed
 import io.github.beppe2880.opencodemobile.feature.files.resources.browser_search
 import io.github.beppe2880.opencodemobile.feature.files.resources.browser_search_empty
@@ -117,6 +122,7 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
+import kotlin.time.Clock
 import io.github.beppe2880.opencodemobile.core.ui.resources.Res as UiRes
 
 @Composable
@@ -235,8 +241,26 @@ private fun FileBrowserScreen(
                     FileBrowserCounts(entries)
                     OcDivider()
                 }
-                if (state.refreshFailed) {
-                    FileBrowserRefreshWarning(loading = state.loading, onRetry = { onEvent(FileBrowserEvent.Reload) })
+                if (state.offline && entries != null) {
+                    val savedAt = state.savedAt
+                    val now = remember(savedAt) { Clock.System.now().toEpochMilliseconds() }
+                    FileBrowserWarning(
+                        text = if (savedAt == null) {
+                            stringResource(Res.string.browser_offline)
+                        } else {
+                            stringResource(Res.string.browser_offline_saved, relativeTime(savedAt, now))
+                        },
+                        tag = "file_browser_offline_banner",
+                        loading = state.loading,
+                        onRetry = { onEvent(FileBrowserEvent.Reload) },
+                    )
+                } else if (state.refreshFailed) {
+                    FileBrowserWarning(
+                        text = stringResource(Res.string.browser_refresh_failed),
+                        tag = "file_browser_refresh_warning",
+                        loading = state.loading,
+                        onRetry = { onEvent(FileBrowserEvent.Reload) },
+                    )
                 }
             }
         },
@@ -249,6 +273,13 @@ private fun FileBrowserScreen(
                     message = state.error.resolve(),
                     onRetry = { onEvent(FileBrowserEvent.Reload) },
                     modifier = Modifier.align(Alignment.Center),
+                    retryTestTag = "file_browser_retry",
+                )
+                entries == null && state.offline -> OcErrorState(
+                    title = stringResource(Res.string.browser_offline_title),
+                    message = stringResource(Res.string.browser_offline_message),
+                    onRetry = { onEvent(FileBrowserEvent.Reload) },
+                    modifier = Modifier.align(Alignment.Center).testTag("file_browser_offline"),
                     retryTestTag = "file_browser_retry",
                 )
                 entries == null -> OcSpinner(Modifier.align(Alignment.Center).testTag("file_browser_loading"))
@@ -387,7 +418,7 @@ private fun FileBrowserCounts(entries: List<WorkspaceEntry>) {
 }
 
 @Composable
-private fun FileBrowserRefreshWarning(loading: Boolean, onRetry: () -> Unit) {
+private fun FileBrowserWarning(text: String, tag: String, loading: Boolean, onRetry: () -> Unit) {
     val warning = OcTheme.colors.warning
     Row(
         modifier = Modifier.fillMaxWidth()
@@ -397,8 +428,8 @@ private fun FileBrowserRefreshWarning(loading: Boolean, onRetry: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm),
     ) {
         Text(
-            text = stringResource(Res.string.browser_refresh_failed),
-            modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite }.testTag("file_browser_refresh_warning"),
+            text = text,
+            modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite }.testTag(tag),
             color = OcTheme.colors.textBase,
             style = MaterialTheme.typography.bodySmall,
         )

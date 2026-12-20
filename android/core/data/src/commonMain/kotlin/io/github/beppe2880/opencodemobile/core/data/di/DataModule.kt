@@ -4,8 +4,10 @@ import com.russhwolf.settings.Settings
 import io.github.beppe2880.opencodemobile.core.data.OpenCodeClients
 import io.github.beppe2880.opencodemobile.core.data.cache.CacheDatabaseHolder
 import io.github.beppe2880.opencodemobile.core.data.cache.FileMediaCache
+import io.github.beppe2880.opencodemobile.core.data.cache.FolderListingCache
 import io.github.beppe2880.opencodemobile.core.data.cache.ListCache
 import io.github.beppe2880.opencodemobile.core.data.cache.MessageCache
+import io.github.beppe2880.opencodemobile.core.data.cache.RoomFolderListingCache
 import io.github.beppe2880.opencodemobile.core.data.cache.RoomListCache
 import io.github.beppe2880.opencodemobile.core.data.cache.RoomMediaIndex
 import io.github.beppe2880.opencodemobile.core.data.cache.RoomMessageCache
@@ -169,6 +171,7 @@ val dataModule = module {
         val messages = get<MessageCache>()
         val openTranscript = get<OpenTranscript>()
         val lists = get<ListCache>()
+        val folders = get<FolderListingCache>()
         val projection = get<SessionProjection>()
         val writer = get<SessionWriter>()
         val drafts = get<Settings>(DraftsStore)
@@ -184,6 +187,7 @@ val dataModule = module {
                 messages.clearServer(serverId)
                 openTranscript.forgetServer(serverId)
                 lists.clearServer(serverId)
+                folders.clearServer(serverId)
                 // Memory first: an answer still on its way for this server then commits and stores nothing.
                 projection.forgetServer(serverId)
                 writer.clearServer(serverId)
@@ -218,7 +222,11 @@ val dataModule = module {
     single { RemoteChatRepository(get(), get(), get(), open = get(), projection = get(), flights = get()) } bind ChatRepository::class
     single<CatalogRepository> { RemoteCatalogRepository(get()) }
     single<TerminalRepository> { RemoteTerminalRepository(get(), network = get()) }
-    single<FileRepository> { RemoteFileRepository(get()) }
+    single<FolderListingCache> {
+        val database = get<CacheDatabaseHolder>()
+        RoomFolderListingCache({ database.get().folders() })
+    }
+    single<FileRepository> { RemoteFileRepository(get(), get()) }
     single<SessionMediaRepository> { RemoteSessionMediaRepository(get(), get(), get()) }
     single<McpRepository> { RemoteMcpRepository(get()) }
     single { BrowserOAuth(get(), get(SettingsStore), get<AppVisibility>().isVisible) }

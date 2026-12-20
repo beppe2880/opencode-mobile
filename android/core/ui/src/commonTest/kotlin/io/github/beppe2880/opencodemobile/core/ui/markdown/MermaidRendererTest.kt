@@ -48,7 +48,7 @@ class MermaidRendererTest {
         session.onDone("7", "ignored", "2")
         session.onDone("1", "cG5n", "2.5")
         val raster = first.await()!!
-        assertEquals("cG5n", raster.png)
+        assertEquals("cG5n", raster.data)
         assertEquals(2.5f, raster.scale)
         assertTrue(session.healthy)
 

@@ -22,9 +22,21 @@ sealed interface FileContent {
     data class Binary(val mime: String, override val size: Long) : FileContent
 }
 
+/** A folder listing saved on this device by an earlier [FileRepository.list], [savedAt] in epoch milliseconds. */
+data class SavedListing(val entries: List<WorkspaceEntry>, val savedAt: Long)
+
 interface FileRepository {
-    /** Lists a workspace folder identified by its root-relative [folder], or an empty string for the root. */
+    /**
+     * Lists a workspace folder identified by its root-relative [folder], or an empty string for the root.
+     * A listing read from the server is saved for [savedList].
+     */
     suspend fun list(directory: String, folder: String): Result<List<WorkspaceEntry>>
+
+    /**
+     * The listing of [folder] last read from the active server, kept on this device so the folder opens
+     * at once and while the server is unreachable; null when none was saved.
+     */
+    suspend fun savedList(directory: String, folder: String): SavedListing? = null
 
     /**
      * Reads [path] (absolute, or relative to [directory]) from the server, up to a few hundred

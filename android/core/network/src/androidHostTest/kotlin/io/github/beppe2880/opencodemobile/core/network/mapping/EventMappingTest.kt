@@ -44,6 +44,19 @@ class EventMappingTest {
     }
 
     @Test
+    fun `a watched file change carries its location, path and kind`() {
+        // As recorded from opencode 2.4.3 after watching new2.txt with experimental.fs.watch.
+        fun payload(event: String) = """{"id":"evt_4","created":1,"type":"filesystem.changed",""" +
+            """"location":{"directory":"/repo"},"data":{"file":"/repo/src/a.txt","event":"$event"}}"""
+        assertEquals(
+            ServerEvent.FileChanged("/repo", "/repo/src/a.txt", ServerEvent.FileChanged.Kind.Added),
+            decodeEvent(payload("add"))?.toDomain(),
+        )
+        assertEquals(ServerEvent.FileChanged.Kind.Changed, (decodeEvent(payload("change"))?.toDomain() as ServerEvent.FileChanged).kind)
+        assertEquals(ServerEvent.FileChanged.Kind.Removed, (decodeEvent(payload("unlink"))?.toDomain() as ServerEvent.FileChanged).kind)
+    }
+
+    @Test
     fun `a fork announces the new session`() {
         val payload = """{"id":"evt_2","created":1,"type":"session.forked","durable":{"aggregateID":"ses_new","seq":0,"version":2},""" +
             """"data":{"sessionID":"ses_new","parentID":"ses_old","boundary":{"type":"through","messageID":"msg_1"}}}"""

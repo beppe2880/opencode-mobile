@@ -21,6 +21,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlin.time.Clock
 
 data class FileBrowserTarget(val directory: String, val folder: String)
 
@@ -39,7 +40,15 @@ data class FileBrowserState(
     val entries: List<WorkspaceEntry>? = null,
     val loading: Boolean = true,
     val error: UiText? = null,
+    /** The server answered the last refresh with a gateway error; [entries] are kept. */
     val refreshFailed: Boolean = false,
+    /**
+     * The server could not be reached: [entries] are the last listing known ([savedAt]), or null when this
+     * device never saved one for the folder.
+     */
+    val offline: Boolean = false,
+    /** When [entries] were read from the server, epoch milliseconds; null while they are fresh. */
+    val savedAt: Long? = null,
     /** Git's marks for this folder; none outside a repository, before they load or when they fail. */
     val changes: FolderChanges = FolderChanges.None,
     /** Deleted files of this folder, which the listing no longer has: shown after it. */
@@ -70,6 +79,7 @@ class FileBrowserViewModel(
     private val vcs: VcsRepository,
     /** Where searches run and Git's changes are sorted into this folder's marks, off the main thread. */
     private val compute: CoroutineDispatcher = Dispatchers.Default,
+    private val clock: () -> Long = { Clock.System.now().toEpochMilliseconds() },
 ) : BaseViewModel<FileBrowserState, FileBrowserEvent, FileBrowserEffect>(FileBrowserState()) {
 
     private var visible = false
@@ -80,12 +90,24 @@ class FileBrowserViewModel(
     private var changesJob: Job? = null
     private var searchJob: Job? = null
 
+    /** When the fresh listing shown was read, for the offline label after a refresh fails. */
+    private var loadedAt: Long? = null
+
+    /** A watched file of this folder came or went while the browser was hidden. */
+    private var changedWhileHidden = false
+
     init {
         viewModelScope.launch {
             events.events.collect { event ->
-                if (event == ServerEvent.Connected) {
-                    connections++
-                    recoverRefresh()
+                when {
+                    event == ServerEvent.Connected -> {
+                        connections++
+                        recoverRefresh()
+                    }
+                    event is ServerEvent.FileChanged && changesListing(event, target) -> when {
+                        visible && !currentState.loading -> load()
+                        else -> changedWhileHidden = true
+                    }
                 }
             }
         }
@@ -107,7 +129,11 @@ class FileBrowserViewModel(
             is FileBrowserEvent.Open -> sendEffect(FileBrowserEffect.Open(event.entry))
             is FileBrowserEvent.VisibilityChanged -> {
                 visible = event.visible
-                if (visible) recoverRefresh() else cancelDelayedRetry()
+                when {
+                    !visible -> cancelDelayedRetry()
+                    changedWhileHidden && !currentState.loading -> load()
+                    else -> recoverRefresh()
+                }
             }
         }
     }
@@ -206,23 +232,41 @@ class FileBrowserViewModel(
         val connectionAtStart = connections
         retryAfterConnection = null
         retryWithStreamConnected = false
+        changedWhileHidden = false
         updateState { it.copy(loading = true, error = null) }
         viewModelScope.launch {
-            files.list(target.directory, target.folder).fold(
+            // The listing saved on this device shows while the server is asked, unless the server answers first.
+            val saved = if (currentState.entries == null) launch { showSaved() } else null
+            val result = files.list(target.directory, target.folder)
+            // Without the server's listing, the saved one is what the folder shows.
+            if (result.isSuccess) saved?.cancel() else saved?.join()
+            result.fold(
                 onSuccess = { entries ->
+                    loadedAt = clock()
                     // A refresh can change matches elsewhere in the worktree
                     // even when the current folder's contents are unchanged.
                     val changed = currentState.entries !== entries
-                    updateState { it.copy(entries = entries, loading = false, refreshFailed = false).withMarks(it.changes) }
+                    updateState {
+                        it.copy(entries = entries, loading = false, refreshFailed = false, offline = false, savedAt = null).withMarks(it.changes)
+                    }
                     if (changed) currentState.search?.query?.takeIf { it.isNotBlank() }?.let { runSearch(it) }
                 },
                 onFailure = { error ->
-                    if (error.isTemporaryRefreshFailure() && currentState.entries != null) {
+                    val offline = error is OpenCodeError.Unreachable
+                    if (offline || (error.isTemporaryRefreshFailure() && currentState.entries != null)) {
                         retryAfterConnection = connectionAtStart
                         retryWithStreamConnected = allowDelayedRetry
-                        updateState { it.copy(loading = false, refreshFailed = true) }
+                        updateState { state ->
+                            state.copy(
+                                loading = false,
+                                refreshFailed = !offline,
+                                offline = offline,
+                                savedAt = state.entries?.let { state.savedAt ?: loadedAt },
+                            )
+                        }
                     } else {
                         searchJob?.cancel()
+                        loadedAt = null
                         updateState { FileBrowserState(loading = false, error = error.toUiText(), search = it.search) }
                     }
                 },
@@ -230,6 +274,20 @@ class FileBrowserViewModel(
             recoverRefresh()
         }
         loadChanges()
+    }
+
+    private suspend fun showSaved() {
+        val saved = files.savedList(target.directory, target.folder) ?: return
+        val connection = events.connection.value
+        updateState { state ->
+            if (state.entries != null) return@updateState state
+            state.copy(
+                entries = saved.entries,
+                savedAt = saved.savedAt,
+                // Labelled at once while the stream is known to be down; otherwise when the request fails.
+                offline = connection == ConnectionState.Disconnected || connection == ConnectionState.Reconnecting,
+            ).withMarks(state.changes)
+        }
     }
 
     /**

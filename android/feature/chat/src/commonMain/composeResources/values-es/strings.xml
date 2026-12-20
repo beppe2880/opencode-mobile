@@ -126,6 +126,7 @@
     <string name="chat_permission_collapse">Contraer solicitud de permiso</string>
     <string name="chat_permission_expand">Expandir solicitud de permiso</string>
     <string name="chat_offline">Sin conexión · reconectando</string>
+    <string name="chat_browse_files_offline">Servidor sin conexión · solo carpetas guardadas</string>
     <string name="chat_shell_exit">salida %1$s</string>
     <string name="chat_shell_hint">Se ejecuta en el shell</string>
     <string name="chat_shell_hint_in">Se ejecuta en el shell en %1$s</string>

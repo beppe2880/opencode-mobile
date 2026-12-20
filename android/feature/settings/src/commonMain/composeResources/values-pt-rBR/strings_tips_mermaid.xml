@@ -2,4 +2,7 @@
     <string name="tips_m_mermaid_title">Diagramas Mermaid</string>
     <string name="tips_m_mermaid_body">Os blocos Mermaid nas respostas são desenhados como diagramas assim que ficam completos, nas cores do seu tema. Mude para Código para ler o código-fonte ou abra um diagrama em tela cheia pelo botão dele para dar zoom.</string>
     <string name="tips_m_mermaid_demo">Uma resposta chega e seu bloco Mermaid passa de código para diagrama.</string>
+    <string name="tips_m_mermaid_export_title">Exportar diagramas Mermaid</string>
+    <string name="tips_m_mermaid_export_body">Toque no botão de compartilhar de um diagrama, no chat ou em tela cheia, para tirá-lo do app: compartilhe ou salve como imagem PNG nítida, ou como SVG editável, claro ou escuro e com fundo transparente, se quiser. Copie a imagem ou o código Mermaid para um README ou uma issue.</string>
+    <string name="tips_m_mermaid_export_demo">A folha de exportação de um diagrama: escolhem-se as cores escuras e depois o PNG é salvo na galeria.</string>
 </resources>

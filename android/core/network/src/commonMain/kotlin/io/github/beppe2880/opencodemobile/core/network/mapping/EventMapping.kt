@@ -1,5 +1,6 @@
 package io.github.beppe2880.opencodemobile.core.network.mapping
 
+import io.github.beppe2880.opencodemobile.api.models.FilesystemChangedEventData
 import io.github.beppe2880.opencodemobile.api.models.OpenCodeEvent
 import io.github.beppe2880.opencodemobile.api.models.SessionInboxItem
 import io.github.beppe2880.opencodemobile.core.domain.PermissionRequest
@@ -15,6 +16,15 @@ fun OpenCodeEvent.toDomain(): ServerEvent? = when (this) {
     is OpenCodeEvent.McpstatuschangedWrapper -> ServerEvent.McpsChanged
     is OpenCodeEvent.VcsbranchupdatedWrapper -> ServerEvent.BranchChanged(value.location?.directory, value.data.branch)
     is OpenCodeEvent.WorktreeupdatedWrapper -> ServerEvent.WorktreesChanged(value.data.projectID)
+    is OpenCodeEvent.FilesystemchangedWrapper -> ServerEvent.FileChanged(
+        value.location?.directory,
+        value.data.file,
+        when (value.data.event) {
+            FilesystemChangedEventData.Event.ADD -> ServerEvent.FileChanged.Kind.Added
+            FilesystemChangedEventData.Event.CHANGE -> ServerEvent.FileChanged.Kind.Changed
+            FilesystemChangedEventData.Event.UNLINK -> ServerEvent.FileChanged.Kind.Removed
+        },
+    )
 
     is OpenCodeEvent.SessioncreatedWrapper -> ServerEvent.SessionChanged(
         value.data.sessionID,

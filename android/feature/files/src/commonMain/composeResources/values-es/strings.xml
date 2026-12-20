@@ -13,6 +13,10 @@
     <string name="browser_empty">Esta carpeta está vacía</string>
     <string name="browser_error">No se pudo abrir la carpeta</string>
     <string name="browser_refresh_failed">No se pudo actualizar. Se muestra la última lista cargada.</string>
+    <string name="browser_offline">Sin conexión. Se muestra la última lista cargada.</string>
+    <string name="browser_offline_saved">Sin conexión. Se muestra la lista guardada %1$s.</string>
+    <string name="browser_offline_title">Servidor sin conexión</string>
+    <string name="browser_offline_message">Esta carpeta aún no se ha guardado en este dispositivo. Se abrirá cuando el servidor vuelva a estar disponible.</string>
     <string name="browser_counts">%1$s · %2$s</string>
     <string name="browser_change_added">archivo nuevo</string>
     <string name="browser_change_deleted">eliminado</string>

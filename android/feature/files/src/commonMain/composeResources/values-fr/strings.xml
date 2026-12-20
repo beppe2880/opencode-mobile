@@ -13,6 +13,10 @@
     <string name="browser_empty">Ce dossier est vide</string>
     <string name="browser_error">Impossible d'ouvrir le dossier</string>
     <string name="browser_refresh_failed">Impossible d'actualiser. Affichage de la dernière liste chargée.</string>
+    <string name="browser_offline">Hors ligne. Affichage de la dernière liste chargée.</string>
+    <string name="browser_offline_saved">Hors ligne. Affichage de la liste enregistrée %1$s.</string>
+    <string name="browser_offline_title">Serveur hors ligne</string>
+    <string name="browser_offline_message">Ce dossier n'a pas encore été enregistré sur cet appareil. Il s'ouvrira dès que le serveur sera à nouveau accessible.</string>
     <string name="browser_counts">%1$s · %2$s</string>
     <string name="browser_change_added">nouveau fichier</string>
     <string name="browser_change_deleted">supprimé</string>

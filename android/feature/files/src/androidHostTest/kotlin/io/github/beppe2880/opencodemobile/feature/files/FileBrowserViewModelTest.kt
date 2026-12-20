@@ -10,6 +10,7 @@ import io.github.beppe2880.opencodemobile.core.domain.FileDiff
 import io.github.beppe2880.opencodemobile.core.domain.FileMatches
 import io.github.beppe2880.opencodemobile.core.domain.FileRepository
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
+import io.github.beppe2880.opencodemobile.core.domain.SavedListing
 import io.github.beppe2880.opencodemobile.core.domain.ServerEvent
 import io.github.beppe2880.opencodemobile.core.domain.VcsBranch
 import io.github.beppe2880.opencodemobile.core.domain.VcsRepository
@@ -52,7 +53,130 @@ class FileBrowserViewModelTest {
     }
 
     private fun browser(folder: String = "docs") =
-        FileBrowserViewModel(FileBrowserTarget("/project/worktree", folder), files, events, catalog, vcs, main.testDispatcher)
+        FileBrowserViewModel(FileBrowserTarget("/project/worktree", folder), files, events, catalog, vcs, main.testDispatcher, clock = { 1_000L })
+
+    @Test
+    fun `the saved listing shows while the server is asked, then the server's replaces it`() = runTest(main.testDispatcher) {
+        files.saved = SavedListing(original, savedAt = 500)
+        val pending = CompletableDeferred<Result<List<WorkspaceEntry>>>()
+        files.listing = { pending.await() }
+        val browser = browser()
+        runCurrent()
+        assertEquals(original, browser.state.value.entries)
+        assertEquals(500L, browser.state.value.savedAt)
+        assertTrue(browser.state.value.loading)
+        assertFalse(browser.state.value.offline)
+
+        pending.complete(Result.success(updated))
+        runCurrent()
+        assertEquals(updated, browser.state.value.entries)
+        assertNull(browser.state.value.savedAt)
+        assertFalse(browser.state.value.loading)
+    }
+
+    @Test
+    fun `an unreachable server shows the saved listing as offline and refreshes on reconnect`() = runTest(main.testDispatcher) {
+        files.saved = SavedListing(original, savedAt = 500)
+        files.listing = { Result.failure(OpenCodeError.Unreachable("offline")) }
+        val browser = browser()
+        browser.onEvent(FileBrowserEvent.VisibilityChanged(true))
+        runCurrent()
+        assertEquals(original, browser.state.value.entries)
+        assertTrue(browser.state.value.offline)
+        assertEquals(500L, browser.state.value.savedAt)
+        assertNull(browser.state.value.error)
+
+        files.listing = { Result.success(updated) }
+        events.events.emit(ServerEvent.Connected)
+        runCurrent()
+        assertEquals(updated, browser.state.value.entries)
+        assertFalse(browser.state.value.offline)
+    }
+
+    @Test
+    fun `while the stream is down the saved listing is labelled offline at once`() = runTest(main.testDispatcher) {
+        files.saved = SavedListing(original, savedAt = 500)
+        events.connection.value = ConnectionState.Reconnecting
+        files.listing = { CompletableDeferred<Result<List<WorkspaceEntry>>>().await() }
+        val browser = browser()
+        runCurrent()
+        assertEquals(original, browser.state.value.entries)
+        assertTrue(browser.state.value.offline)
+    }
+
+    @Test
+    fun `an unreachable server without a saved listing shows the offline state, not an error`() = runTest(main.testDispatcher) {
+        files.listing = { Result.failure(OpenCodeError.Unreachable("offline")) }
+        val browser = browser()
+        browser.onEvent(FileBrowserEvent.VisibilityChanged(true))
+        runCurrent()
+        assertNull(browser.state.value.entries)
+        assertNull(browser.state.value.error)
+        assertTrue(browser.state.value.offline)
+        assertFalse(browser.state.value.loading)
+
+        files.listing = { Result.success(updated) }
+        events.events.emit(ServerEvent.Connected)
+        runCurrent()
+        assertEquals(updated, browser.state.value.entries)
+        assertFalse(browser.state.value.offline)
+    }
+
+    @Test
+    fun `a folder the server no longer has drops its saved listing for the error`() = runTest(main.testDispatcher) {
+        files.saved = SavedListing(original, savedAt = 500)
+        files.listing = { Result.failure(OpenCodeError.NotFound("Deleted")) }
+        val browser = browser()
+        runCurrent()
+        assertNull(browser.state.value.entries)
+        assertNotNull(browser.state.value.error)
+        assertFalse(browser.state.value.offline)
+    }
+
+    @Test
+    fun `a watched file added to or removed from the folder reloads it`() = runTest(main.testDispatcher) {
+        val browser = browser()
+        browser.onEvent(FileBrowserEvent.VisibilityChanged(true))
+        runCurrent()
+        fun change(file: String, kind: ServerEvent.FileChanged.Kind) = ServerEvent.FileChanged("/project/worktree", file, kind)
+
+        events.events.emit(change("/project/worktree/docs/notes.md", ServerEvent.FileChanged.Kind.Changed))
+        events.events.emit(change("/project/worktree/src/new.kt", ServerEvent.FileChanged.Kind.Added))
+        runCurrent()
+        assertEquals(1, files.requests.size)
+
+        files.listing = { Result.success(updated) }
+        events.events.emit(change("/project/worktree/docs/file_2.txt", ServerEvent.FileChanged.Kind.Added))
+        runCurrent()
+        assertEquals(2, files.requests.size)
+        assertEquals(updated, browser.state.value.entries)
+
+        // Hidden, the change waits for the browser to show again.
+        browser.onEvent(FileBrowserEvent.VisibilityChanged(false))
+        events.events.emit(change("/project/worktree/docs/file_2.txt", ServerEvent.FileChanged.Kind.Removed))
+        runCurrent()
+        assertEquals(2, files.requests.size)
+        browser.onEvent(FileBrowserEvent.VisibilityChanged(true))
+        runCurrent()
+        assertEquals(3, files.requests.size)
+    }
+
+    @Test
+    fun `only additions and removals right in the folder change its listing`() {
+        val target = FileBrowserTarget("/repo/", "src")
+        fun changes(file: String, kind: ServerEvent.FileChanged.Kind = ServerEvent.FileChanged.Kind.Added, location: String? = "/repo") =
+            changesListing(ServerEvent.FileChanged(location, file, kind), target)
+        assertTrue(changes("/repo/src/a.kt"))
+        assertTrue(changes("/repo/src/a.kt", ServerEvent.FileChanged.Kind.Removed))
+        assertTrue(changes("src/a.kt"))
+        assertTrue(changes("/repo/src/a.kt", location = "/elsewhere"))
+        assertFalse(changes("/repo/src/a.kt", ServerEvent.FileChanged.Kind.Changed))
+        assertFalse(changes("/repo/src/deep/a.kt"))
+        assertFalse(changes("/repo/a.kt"))
+        assertFalse(changes("/repo2/src/a.kt"))
+        assertFalse(changes("src/a.kt", location = "/elsewhere"))
+        assertTrue(changesListing(ServerEvent.FileChanged("/repo", "/repo/a.kt", ServerEvent.FileChanged.Kind.Added), FileBrowserTarget("/repo", "")))
+    }
 
     @Test
     fun `fuzzy hits filling the main search hide the limit hint`() = runTest(main.testDispatcher) {
@@ -228,7 +352,9 @@ class FileBrowserViewModelTest {
         browser.onEvent(FileBrowserEvent.Reload)
         runCurrent()
         assertEquals(original, browser.state.value.entries)
-        assertTrue(browser.state.value.refreshFailed)
+        assertTrue(browser.state.value.offline)
+        assertFalse(browser.state.value.refreshFailed)
+        assertEquals(1_000L, browser.state.value.savedAt)
         assertNull(browser.state.value.error)
 
         files.listing = { Result.success(updated) }
@@ -236,7 +362,8 @@ class FileBrowserViewModelTest {
         events.events.emit(ServerEvent.Connected)
         runCurrent()
         assertEquals(updated, browser.state.value.entries)
-        assertFalse(browser.state.value.refreshFailed)
+        assertFalse(browser.state.value.offline)
+        assertNull(browser.state.value.savedAt)
         assertEquals(List(3) { "/project/worktree" to "docs" }, files.requests)
     }
 
@@ -323,7 +450,7 @@ class FileBrowserViewModelTest {
 
         assertEquals(3, files.requests.size)
         assertEquals(original, browser.state.value.entries)
-        assertTrue(browser.state.value.refreshFailed)
+        assertTrue(browser.state.value.offline)
     }
 
     @Test
@@ -389,7 +516,10 @@ class FileBrowserViewModelTest {
 
 private class BrowserFiles(entries: List<WorkspaceEntry>) : FileRepository {
     var listing: suspend () -> Result<List<WorkspaceEntry>> = { Result.success(entries) }
+    var saved: SavedListing? = null
     val requests = mutableListOf<Pair<String, String>>()
+
+    override suspend fun savedList(directory: String, folder: String): SavedListing? = saved
 
     override suspend fun list(directory: String, folder: String): Result<List<WorkspaceEntry>> {
         requests += directory to folder

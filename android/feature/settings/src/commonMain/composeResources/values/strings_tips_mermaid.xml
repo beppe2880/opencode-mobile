@@ -2,4 +2,7 @@
     <string name="tips_m_mermaid_title">Mermaid diagrams</string>
     <string name="tips_m_mermaid_body">Mermaid blocks in replies are drawn as diagrams once they are complete, in the colors of your theme. Switch to Code to read the source, or open a diagram full screen with its button to zoom in.</string>
     <string name="tips_m_mermaid_demo">A reply streams in and its Mermaid block turns from code into a diagram.</string>
+    <string name="tips_m_mermaid_export_title">Export Mermaid diagrams</string>
+    <string name="tips_m_mermaid_export_body">Tap the share button of a diagram, in the chat or full screen, to take it out of the app: share or save it as a sharp PNG image, or as an SVG you can still edit, light or dark and with a transparent background if you like. Copy the image, or copy the Mermaid code for a README or an issue.</string>
+    <string name="tips_m_mermaid_export_demo">The export sheet of a diagram: dark colors are picked, then the PNG is saved to the gallery.</string>
 </resources>
