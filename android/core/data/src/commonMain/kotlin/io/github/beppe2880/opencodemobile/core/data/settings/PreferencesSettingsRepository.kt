@@ -51,7 +51,12 @@ internal class PreferencesSettingsRepository(
 
     private val mutex = Mutex()
 
-    private val _settings = MutableStateFlow(read())
+    private val _settings = MutableStateFlow(
+        run {
+            migrateBottomRowDefaults()
+            read()
+        },
+    )
     override val settings: StateFlow<AppSettings> = _settings.asStateFlow()
 
     override suspend fun update(transform: (AppSettings) -> AppSettings) = mutex.withLock {
@@ -161,6 +166,18 @@ internal class PreferencesSettingsRepository(
         prefs.putInt(KEY_APP_LOCK_SCREEN_OFF_MINUTES, next.appLockScreenOffMinutes)
         prefs.putString(KEY_APP_LOCK_TRUSTED_WIFI, Json.encodeToString(ListSerializer(String.serializer()), next.appLockTrustedWifi))
         prefs.putBoolean(KEY_APP_LOCK_TRUST_LOCAL_SERVER, next.appLockTrustLocalServer)
+    }
+
+    /**
+     * The running chips became icons and the prompt buttons stopped resting by default. Every write
+     * stores every key, so a stored old default cannot tell a choice from a default: it is taken as
+     * never touched and goes back to the new default once; any other stored value is kept.
+     */
+    private fun migrateBottomRowDefaults() {
+        if (prefs.getInt(KEY_BOTTOM_ROW_DEFAULTS, 0) >= BOTTOM_ROW_DEFAULTS_VERSION) return
+        if (prefs.getBooleanOrNull(KEY_COMPACT_RUNNING_CHIPS) == false) prefs.remove(KEY_COMPACT_RUNNING_CHIPS)
+        if (prefs.getBooleanOrNull(KEY_CHAT_PROMPT_HIDE_IDLE) == true) prefs.remove(KEY_CHAT_PROMPT_HIDE_IDLE)
+        prefs.putInt(KEY_BOTTOM_ROW_DEFAULTS, BOTTOM_ROW_DEFAULTS_VERSION)
     }
 
     private fun read(): AppSettings {
@@ -339,6 +356,8 @@ internal class PreferencesSettingsRepository(
         const val KEY_CHAT_PROMPT_HIDE_IDLE = "chat_prompt_hide_idle"
         const val KEY_CHAT_PROMPT_HIDE_IDLE_MS = "chat_prompt_hide_idle_ms"
         const val KEY_COMPACT_RUNNING_CHIPS = "compact_running_chips"
+        const val KEY_BOTTOM_ROW_DEFAULTS = "bottom_row_defaults"
+        const val BOTTOM_ROW_DEFAULTS_VERSION = 1
         const val KEY_RUNNING_IN_LIST = "show_running_work_in_list"
         const val KEY_PROJECT_CARDS = "project_cards"
         const val KEY_CONFIRM_STOP = "confirm_stop_command"

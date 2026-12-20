@@ -364,7 +364,8 @@ internal fun Transcript(
     val readingAbove = toolbarShown(stickToBottom, searching, belowMatch)
     // Where the toolbar holds the row above the message box, with the chips: at the latest content too
     // when its arrows stay there (setting). The same as the screen's, so the chips are in one place.
-    val toolbarVisible = toolbarShown(stickToBottom, searching, belowMatch, always = state.promptArrowsAtBottom)
+    // Running chips keep it there too, so they stay in one place while scrolling.
+    val toolbarVisible = toolbarShown(stickToBottom, searching, belowMatch, always = state.promptArrowsAtBottom || state.runningChipList.isNotEmpty())
     // The wait before the buttons rest; unlimited while an accessibility service asks controls to stay.
     val restTimeout = LocalAccessibilityManager.current
         ?.calculateRecommendedTimeoutMillis(state.promptHideIdleMs, containsIcons = true, containsControls = true)

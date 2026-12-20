@@ -887,7 +887,7 @@ data class AppSettings(
     /** Chips above the composer count the running shells and subagents, and open them. */
     val runningChips: Boolean = true,
     /** With [runningChips]: each chip shows an icon and its count instead of words, all of the same size. */
-    val compactRunningChips: Boolean = false,
+    val compactRunningChips: Boolean = true,
     /** What a horizontal swipe in a chat does. */
     val chatSwipe: ChatSwipe = ChatSwipe.SessionDrawer,
     /** With [ChatSwipe.SessionDrawer]: how easily the swipe opens and closes the chat list. */
@@ -910,7 +910,7 @@ data class AppSettings(
      * With [chatPromptToolbar]: its buttons hide [chatPromptHideIdleMs] after scrolling stops and come back with the next scroll;
      * the activity counters and new message alerts stay.
      */
-    val chatPromptHideIdle: Boolean = true,
+    val chatPromptHideIdle: Boolean = false,
     /** With [chatPromptHideIdle]: how long the buttons wait before hiding, in milliseconds; see [PROMPT_HIDE_IDLE_RANGE_MS]. */
     val chatPromptHideIdleMs: Long = PROMPT_HIDE_IDLE_DEFAULT_MS,
     /** The composer outline takes the selected agent's color. */

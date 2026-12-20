@@ -122,6 +122,8 @@ internal data class ToolbarLook(
     val jump: Boolean = true,
     val idle: Boolean = false,
     val atLatest: Boolean = false,
+    /** The arrows, the index and the jump: off at the latest content when they should stay away from there (setting). */
+    val arrows: Boolean = true,
 )
 
 /** The look the [state]'s settings ask for; [idle] and [atLatest] come from the transcript. */
@@ -132,6 +134,7 @@ internal fun ChatState.toolbarLook(idle: Boolean, atLatest: Boolean): ToolbarLoo
     jump = promptJumpLatest,
     idle = idle,
     atLatest = atLatest,
+    arrows = promptArrowsAtBottom || !atLatest,
 )
 
 /**
@@ -165,12 +168,15 @@ internal fun TranscriptToolbar(
     val chips = if (showRunning) state.runningChipList else emptyList()
     val index = stringResource(Res.string.chat_nav_index)
     val count = if (nav.position != null && nav.total != null) "${formatInteger(nav.position.toLong())} / ${formatInteger(nav.total.toLong())}" else null
-    val controls = !searching && !look.idle
+    val controls = !searching && !look.idle && look.arrows
     val showIndex = controls && look.index
     // New messages are always pointed out, whatever the settings and while the buttons rest; a
     // search keeps its way back down as before.
-    val showJump = hasNew || searching || (look.jump && !look.idle)
+    val showJump = hasNew || searching || (look.jump && !look.idle && look.arrows)
     val buttons = (if (controls) 2 else 0) + (if (showJump) 1 else 0)
+    // What may show in another state (both arrows, the jump that new messages bring, the index) takes
+    // its room from the chips already, so they never change look while scrolling.
+    val reserve = TOOLBAR_HEIGHT * (3 - buttons) + if (look.index && !showIndex) TOOLBAR_HEIGHT else 0.dp
     val rowAnnouncement = reached?.takeIf { !showIndex && !searching }?.let {
         stringResource(Res.string.chat_nav_reached, promptLabel(it.text, it.attachments))
     }
@@ -197,12 +203,13 @@ internal fun TranscriptToolbar(
             // Only a known count is written: the icon alone names the list (and its description says it).
             val showLabel = showIndex && look.position && count != null && labelFits(count, chips, maxWidth, buttons)
             val indexButton: @Composable () -> Unit = { PromptPosition(index, count, showLabel, reached, onIndex) }
+            val rowWidth = maxWidth
             Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
                 if (showIndex && !look.indexEnd) indexButton()
                 Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.CenterStart) {
                     if (chips.isNotEmpty()) {
                         // Worded when the setting asks and they fit in the room left, otherwise all compact.
-                        RunningChipsInToolbar(state, onEvent)
+                        RunningChipsInToolbar(state, onEvent, reserve = reserve, rowWidth = rowWidth)
                     } else if (!searching) {
                         // Kept while it fades out.
                         val shown = remember { arrayOfNulls<ChatItem.User>(1) }

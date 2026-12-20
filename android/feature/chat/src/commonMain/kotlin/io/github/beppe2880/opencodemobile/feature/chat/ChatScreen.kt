@@ -234,7 +234,8 @@ internal fun ChatScreen(
             val follow = rememberTranscriptFollow(state)
             val transcriptShown = !state.loading && state.error == null && state.items.isNotEmpty()
             val searchShown by rememberUpdatedState(state.search?.shownRow != null)
-            val arrowsAtBottom by rememberUpdatedState(state.promptArrowsAtBottom)
+            // The chips keep the toolbar's row at the latest content too: one place for them while scrolling.
+            val arrowsAtBottom by rememberUpdatedState(state.promptArrowsAtBottom || state.runningChipList.isNotEmpty())
             val toolbarVisible by remember(follow, listState) {
                 derivedStateOf { toolbarShown(follow.following, searchShown, listState.canScrollForward, always = arrowsAtBottom) }
             }

@@ -190,29 +190,47 @@ internal fun RunningChipsBar(state: ChatState, onEvent: (ChatEvent) -> Unit, mod
  * width with [RunningListPopup].
  */
 @Composable
-internal fun RunningChipsInToolbar(state: ChatState, onEvent: (ChatEvent) -> Unit, modifier: Modifier = Modifier) {
+internal fun RunningChipsInToolbar(
+    state: ChatState,
+    onEvent: (ChatEvent) -> Unit,
+    modifier: Modifier = Modifier,
+    reserve: Dp = 0.dp,
+    rowWidth: Dp? = null,
+) {
     val chips = state.runningChipList
     if (chips.isEmpty()) return
     Box(modifier.alpha(if (state.workProvisional) PROVISIONAL_ALPHA else 1f)) {
-        FittingChipRow(chips, compact = state.compactRunningChips, touchTarget = true, onClick = runningListOpener(onEvent))
+        FittingChipRow(
+            chips,
+            compact = state.compactRunningChips,
+            touchTarget = true,
+            reserve = reserve,
+            rowWidth = rowWidth,
+            onClick = runningListOpener(onEvent),
+        )
     }
 }
 
 /**
- * The chips on one row: [compact] (setting), or with words while they fit and all compact when they
- * do not, so a narrow window or large text never wraps them onto a second row. Compact ones that
- * still do not fit (very large text) scroll rather than being cut.
+ * The chips on one row, compact or with words as [chipsWorded] decides from the setting ([compact])
+ * and the room left once [reserve] (what may show beside them in another state) is taken: a narrow
+ * window or large text never wraps them onto a second row, and they keep one look while scrolling.
+ * Compact ones that still do not fit (very large text) scroll rather than being cut.
  */
 @Composable
-private fun FittingChipRow(chips: List<RunningChip>, compact: Boolean, touchTarget: Boolean = false, onClick: (RunningGroup) -> Unit) {
+private fun FittingChipRow(
+    chips: List<RunningChip>,
+    compact: Boolean,
+    touchTarget: Boolean = false,
+    reserve: Dp = 0.dp,
+    /** The whole row the chips sit in; null when they have it all. */
+    rowWidth: Dp? = null,
+    onClick: (RunningGroup) -> Unit,
+) {
     val compactRow: @Composable () -> Unit = {
         Box(Modifier.horizontalScroll(rememberScrollState())) {
             RunningChipRow(chips, compact = true, touchTarget = touchTarget, onClick = onClick)
         }
-    }
-    if (compact) {
-        compactRow()
-        return
     }
     // Measure the labels, not a second row of buttons that remains in the accessibility tree.
     val measurer = rememberTextMeasurer()
@@ -224,7 +242,7 @@ private fun FittingChipRow(chips: List<RunningChip>, compact: Boolean, touchTarg
             val chrome = OcSpacing.md.roundToPx() * 2 + gap + 8.dp.roundToPx() // padding, gap and RunningDots
             labels.sumOf { measurer.measure(it, style, maxLines = 1).size.width + chrome } + gap * (labels.size - 1)
         }
-        if (needed <= constraints.maxWidth) {
+        if (chipsWorded(compact, rowWidth ?: maxWidth, maxWidth, with(LocalDensity.current) { needed.toDp() }, reserve)) {
             RunningChipRow(chips, touchTarget = touchTarget, onClick = onClick)
         } else {
             compactRow()

@@ -1,5 +1,7 @@
 package io.github.beppe2880.opencodemobile.feature.chat
 
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import io.github.beppe2880.opencodemobile.core.domain.RunningCommand
 import io.github.beppe2880.opencodemobile.core.domain.RunningCounts
 import io.github.beppe2880.opencodemobile.core.domain.RunningWork
@@ -34,6 +36,18 @@ data class RunningPanel(
     val item: RunningEntry? = null,
     val endedAt: Long? = null,
 )
+
+/** Below this width (phones, folded foldables) the chips of the compact setting stay icons whatever room they have. */
+internal val WORDED_CHIPS_MIN_WIDTH: Dp = 600.dp
+
+/**
+ * Whether the chips show with words in [room], when their words need [needed] and [reserve] goes to
+ * what may show beside them in another state (the toolbar's buttons): only where they fit in every
+ * state, so they never change look while scrolling. With the [compact] setting (the default) only
+ * in a row ([rowWidth]: the whole toolbar or bar) of a wide window; turned off, wherever they fit.
+ */
+internal fun chipsWorded(compact: Boolean, rowWidth: Dp, room: Dp, needed: Dp, reserve: Dp = 0.dp): Boolean =
+    (!compact || rowWidth >= WORDED_CHIPS_MIN_WIDTH) && needed <= room - reserve
 
 /** The items of [group], oldest first; subagents keep the server's order. */
 internal fun RunningWork.entries(group: RunningGroup): List<RunningEntry> = when (group) {

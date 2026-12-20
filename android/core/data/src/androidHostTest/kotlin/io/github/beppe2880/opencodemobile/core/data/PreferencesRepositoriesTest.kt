@@ -134,9 +134,9 @@ class PreferencesRepositoriesTest {
             chatPromptPosition = false,
             chatPromptIndexEnd = false,
             chatPromptJumpLatest = false,
-            chatPromptHideIdle = false,
+            chatPromptHideIdle = true,
             chatPromptHideIdleMs = 2_500,
-            compactRunningChips = true,
+            compactRunningChips = false,
             chatTextScale = 1.15f,
             openCodeTheme = "tokyonight",
             terminalOpenKeyboard = false,
@@ -224,15 +224,14 @@ class PreferencesRepositoriesTest {
     }
 
     @Test
-    fun `hiding the prompt buttons starts on after 800 ms, keeps a saved choice and repairs bad waits`() = runBlocking {
+    fun `hiding the prompt buttons starts off with 800 ms, keeps a saved choice and repairs bad waits`() = runBlocking {
         val prefs = InMemoryPreferences()
         fun settings() = PreferencesSettingsRepository(SharedPreferencesSettings(prefs)).settings.value
-        assertTrue(settings().chatPromptHideIdle)
+        assertFalse(settings().chatPromptHideIdle)
         assertEquals(800L, settings().chatPromptHideIdleMs)
 
-        // A switch saved off before (the old default) stays off.
-        prefs.edit().putBoolean("chat_prompt_hide_idle", false).commit()
-        assertFalse(settings().chatPromptHideIdle)
+        PreferencesSettingsRepository(SharedPreferencesSettings(prefs)).update { it.copy(chatPromptHideIdle = true) }
+        assertTrue(settings().chatPromptHideIdle)
 
         PreferencesSettingsRepository(SharedPreferencesSettings(prefs)).update { it.copy(chatPromptHideIdleMs = 1_500) }
         assertEquals(1_500L, settings().chatPromptHideIdleMs)
@@ -240,6 +239,36 @@ class PreferencesRepositoriesTest {
         assertEquals(5_000L, settings().chatPromptHideIdleMs)
         prefs.edit().putLong("chat_prompt_hide_idle_ms", 1_234).commit()
         assertEquals(1_200L, settings().chatPromptHideIdleMs)
+    }
+
+    @Test
+    fun `the bottom row defaults change once for stored old defaults and keep other choices`() = runBlocking {
+        fun open(prefs: InMemoryPreferences) = PreferencesSettingsRepository(SharedPreferencesSettings(prefs)).settings.value
+
+        // Stored by an earlier version with the old defaults: worded chips, resting buttons.
+        val untouched = InMemoryPreferences()
+        untouched.edit().putBoolean("compact_running_chips", false).putBoolean("chat_prompt_hide_idle", true).commit()
+        open(untouched).let {
+            assertTrue(it.compactRunningChips)
+            assertFalse(it.chatPromptHideIdle)
+        }
+
+        // Values that differ from the old defaults were chosen: kept.
+        val chosen = InMemoryPreferences()
+        chosen.edit().putBoolean("compact_running_chips", true).putBoolean("chat_prompt_hide_idle", false)
+            .putBoolean("chat_prompt_arrows_bottom", false).commit()
+        open(chosen).let {
+            assertTrue(it.compactRunningChips)
+            assertFalse(it.chatPromptHideIdle)
+            assertFalse(it.chatPromptArrowsAtBottom)
+        }
+
+        // Migrated once: a choice made afterwards, even the old default, stays.
+        PreferencesSettingsRepository(SharedPreferencesSettings(untouched)).update { it.copy(compactRunningChips = false, chatPromptHideIdle = true) }
+        open(untouched).let {
+            assertFalse(it.compactRunningChips)
+            assertTrue(it.chatPromptHideIdle)
+        }
     }
 
     @Test

@@ -228,7 +228,7 @@ data class ChatState(
     /** Chips above the composer count what runs (setting). */
     val runningChips: Boolean = true,
     /** The chips show an icon and a count, all the same size; off, words when they fit (setting). */
-    val compactRunningChips: Boolean = false,
+    val compactRunningChips: Boolean = true,
     /** The list or item the running chips opened; null when closed. */
     val runningPanel: RunningPanel? = null,
     /** The branch line under the title; null while unknown, empty or turned off (setting). */
@@ -263,7 +263,7 @@ data class ChatState(
     /** With [promptToolbar]: the button straight to the latest message. (setting) */
     val promptJumpLatest: Boolean = true,
     /** With [promptToolbar]: its buttons hide [promptHideIdleMs] after scrolling stops and come back with the next scroll (setting). */
-    val promptHideIdle: Boolean = true,
+    val promptHideIdle: Boolean = false,
     /** How long the toolbar's buttons wait before hiding, in milliseconds (setting). */
     val promptHideIdleMs: Long = PROMPT_HIDE_IDLE_DEFAULT_MS,
     /** The row "Show in chat" of the media gallery scrolled to last, marked for a moment; null before. */

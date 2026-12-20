@@ -107,9 +107,10 @@ class SettingOptionsTest {
     fun optionsApplyOnlyWhenTheirSwitchIsOn() {
         val defaults = AppSettings()
         // Out of the box every option of this platform has an effect, but the cloud voice ones (phone dictation
-        // is the default), when the app lock asks again (the lock is off) and the view Needs attention opens on (off).
+        // is the default), when the app lock asks again (the lock is off), the view Needs attention opens on (off)
+        // and the wait of the prompt buttons (they do not hide).
         val cloudVoice = VOICE_OPTIONS - SettingOption.Dictation - SettingOption.VoiceMode
-        val offByDefault = cloudVoice + APP_LOCK_OPTIONS - SettingOption.AppLock + SettingOption.SessionListView
+        val offByDefault = cloudVoice + APP_LOCK_OPTIONS - SettingOption.AppLock + SettingOption.SessionListView + SettingOption.PromptHideIdleDelay
         assertTrue(SettingOption.entries.filter { it.supported && it !in offByDefault }.all { it.appliesTo(defaults) })
         assertTrue(offByDefault.none { it in APP_LOCK_OPTIONS && it.appliesTo(defaults) })
         assertTrue(APP_LOCK_OPTIONS.all { it.appliesTo(AppSettings(appLock = true)) })
@@ -170,8 +171,8 @@ class SettingOptionsTest {
         val defaults = AppSettings()
         assertTrue(defaults.chatPromptArrowsAtBottom && defaults.chatPromptIndex && defaults.chatPromptPosition)
         assertTrue(defaults.chatPromptIndexEnd && defaults.chatPromptJumpLatest)
-        // Hiding when idle is on for new preferences, after 0.8 seconds.
-        assertTrue(defaults.chatPromptHideIdle)
+        // The buttons stay by default; turned on, hiding waits 0.8 seconds.
+        assertFalse(defaults.chatPromptHideIdle)
         assertEquals(800L, defaults.chatPromptHideIdleMs)
         listOf(SettingOption.PromptArrowsAtBottom, SettingOption.PromptIndex, SettingOption.PromptJumpLatest, SettingOption.PromptHideIdle).forEach {
             assertEquals(SettingOption.ChatPromptToolbar, it.requires, "$it")
@@ -190,9 +191,9 @@ class SettingOptionsTest {
     }
 
     @Test
-    fun runningChipsDefaultToLabelsAndCanBeMadeCompact() {
+    fun runningChipsDefaultToIconsAndCanBeWorded() {
         assertTrue(AppSettings().runningChips)
-        assertFalse(AppSettings().compactRunningChips)
+        assertTrue(AppSettings().compactRunningChips)
         assertEquals(SettingOption.RunningChips, SettingOption.CompactRunningChips.requires)
         assertEquals(SettingsArea.Chat, SettingOption.CompactRunningChips.area)
         assertEquals(SettingsPart.PendingCards, SettingOption.CompactRunningChips.part)
@@ -204,9 +205,9 @@ class SettingOptionsTest {
     fun theHideDelayShowsUnderItsSwitchAndKeepsToTheOfferedSteps() {
         assertEquals(SettingOption.PromptHideIdle, SettingOption.PromptHideIdleDelay.requires)
         assertTrue(SettingOption.PromptHideIdleDelay in NAVIGATION_TOOLBAR_OPTIONS)
-        assertTrue(SettingOption.PromptHideIdleDelay.appliesTo(AppSettings()))
-        assertFalse(SettingOption.PromptHideIdleDelay.appliesTo(AppSettings(chatPromptHideIdle = false)))
-        assertFalse(SettingOption.PromptHideIdleDelay.appliesTo(AppSettings(chatPromptToolbar = false)))
+        assertTrue(SettingOption.PromptHideIdleDelay.appliesTo(AppSettings(chatPromptHideIdle = true)))
+        assertFalse(SettingOption.PromptHideIdleDelay.appliesTo(AppSettings()))
+        assertFalse(SettingOption.PromptHideIdleDelay.appliesTo(AppSettings(chatPromptHideIdle = true, chatPromptToolbar = false)))
         assertEquals(800L, promptHideIdleMs(800))
         assertEquals(1_200L, promptHideIdleMs(1_249))
         assertEquals(1_300L, promptHideIdleMs(1_250))
