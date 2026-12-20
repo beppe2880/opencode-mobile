@@ -16,6 +16,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
+import kotlin.time.Duration
 
 private class FakeExportPage(val listener: MermaidPageListener) : MermaidPage {
     val scripts = mutableListOf<String>()
@@ -74,7 +75,8 @@ class MermaidExportTest {
     @Test
     fun theRendererTurnsTheAnswerIntoFileBytesWithoutCachingIt() = runTest {
         val pages = mutableListOf<FakeExportPage>()
-        val renderer = MermaidRenderer({ FakeExportPage(it).also { page -> pages += page } }, backgroundScope)
+        // The bytes are decoded on a real thread, while virtual time runs on: the page must not close meanwhile.
+        val renderer = MermaidRenderer({ FakeExportPage(it).also { page -> pages += page } }, backgroundScope, idleTimeout = Duration.INFINITE)
         val request = MermaidExportRequest("graph TD", "{}", MermaidExportFormat.Png, background = null)
         val first = async { renderer.export(request) }
         runCurrent()
