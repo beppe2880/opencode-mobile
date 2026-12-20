@@ -27,6 +27,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import io.github.beppe2880.opencodemobile.core.ui.resources.Res
+import io.github.beppe2880.opencodemobile.core.ui.resources.oc_access_blocked_message
+import io.github.beppe2880.opencodemobile.core.ui.resources.oc_access_blocked_title
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_sign_in_again
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_sign_in_expired_message
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_sign_in_expired_title
@@ -37,10 +39,11 @@ import org.jetbrains.compose.resources.stringResource
 
 /**
  * The server rejected the saved pairing token or password: says so and offers to sign in again,
- * the way out of this state. Only for a rejected sign-in, never for an offline server.
+ * the way out of this state. Only for a rejected sign-in, never for an offline server. With
+ * [accessBlocked] it is Cloudflare Access that refused the service token of the server.
  */
 @Composable
-fun OcSignInExpired(onSignInAgain: () -> Unit, modifier: Modifier = Modifier) {
+fun OcSignInExpired(onSignInAgain: () -> Unit, modifier: Modifier = Modifier, accessBlocked: Boolean = false) {
     val c = OcTheme.colors
     val shape = RoundedCornerShape(OcRadius.lg)
     Column(
@@ -61,12 +64,12 @@ fun OcSignInExpired(onSignInAgain: () -> Unit, modifier: Modifier = Modifier) {
             Icon(Icons.Outlined.LockOpen, contentDescription = null, tint = c.danger.fg, modifier = Modifier.size(20.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(OcSpacing.xxs)) {
                 Text(
-                    stringResource(Res.string.oc_sign_in_expired_title),
+                    stringResource(if (accessBlocked) Res.string.oc_access_blocked_title else Res.string.oc_sign_in_expired_title),
                     style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
                     color = c.textBase,
                 )
                 Text(
-                    stringResource(Res.string.oc_sign_in_expired_message),
+                    stringResource(if (accessBlocked) Res.string.oc_access_blocked_message else Res.string.oc_sign_in_expired_message),
                     style = MaterialTheme.typography.bodySmall,
                     color = c.textMuted,
                 )

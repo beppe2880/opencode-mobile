@@ -20,6 +20,7 @@ precedence over this file.
 | `api/` | Pinned server contract: `openapi.json`, `OPENCODE_VERSION` | This file |
 | `tools/api-gen/` | Spec preprocessing for the generator (Bun) | This file |
 | `tools/themes/` | OpenCode TUI themes (pinned `@opencode/theme` + assets) → generated `core/ui/.../theme/generated/OpenCodeThemes.kt`; `bun run refresh` / `generate` / `check` | `docs/design-system.md` |
+| `tools/cf-access-proxy/` | Local Cloudflare Access stand-in (Bun) to test service-token headers | `tools/cf-access-proxy/README.md` |
 | `.maestro/` | Android end-to-end test flows (testing only) | `.maestro/AGENTS.md` |
 | `docs/` | Design system, font licenses, README screenshots (planned work: GitHub issues) | - |
 | `.github/` | CI, release, PR title and template checks, issue templates | `CONTRIBUTING.md` |
@@ -58,6 +59,9 @@ from the Ktor-based `multiplatform` library) -> `android/core/api/src/commonMain
   the phone should use (`opencode pair --url http://localhost:4096` for the emulator).
 - On the emulator, `adb reverse tcp:4096 tcp:4096` maps the host server to `http://localhost:4096`.
   The iOS simulator shares the Mac's network: use the address of the OpenCode host.
+- A saved server can carry custom headers sent with every request, SSE and the terminal WebSocket
+  included: a Cloudflare Access service token (`CF-Access-Client-Id`, `CF-Access-Client-Secret`).
+  They are secrets like the password; a Cloudflare refusal maps to `OpenCodeError.AccessBlocked`.
 - Phones reach the server over the LAN or a VPN. Never publish port 4096 to the internet:
   traffic is plain HTTP with Basic auth.
 - Never print, log, commit or screenshot passwords, tokens or pairing codes. Scripts read

@@ -73,6 +73,10 @@ Read `references/generator.md` before changing preprocessing or generator flags.
   `ConnectionState.Unauthorized` and stops retrying until the server or credentials change.
 - Debug logging must redact `Authorization` and never log request bodies (they
   contain prompts) or pairing responses.
+- `CloudflareAccessGuard` turns a Cloudflare Access refusal (redirect to the Access login, a
+  Cloudflare 401 without the `Basic` challenge, a non-JSON Cloudflare 403) into
+  `OpenCodeError.AccessBlocked` before redirects are followed; the event stream then sets
+  `ConnectionState.AccessBlocked`. Test it with `tools/cf-access-proxy`.
 - Map failures to `OpenCodeError` at the network boundary: 401 -> Unauthorized,
   IO -> Unreachable, pairing 4xx -> PairingFailed, otherwise Server with `_tag`.
 

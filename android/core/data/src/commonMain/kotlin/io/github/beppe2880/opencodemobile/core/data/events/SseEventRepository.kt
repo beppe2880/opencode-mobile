@@ -57,7 +57,8 @@ import kotlin.time.TimeSource
  *
  * Each connection is on its own: failed, stalled or closed streams reconnect with jittered
  * exponential backoff, cut short when a network becomes available, and a 401 sets
- * [ConnectionState.Unauthorized] and stops retrying until the server's address or secret changes
+ * [ConnectionState.Unauthorized] (Cloudflare Access refusing the service token
+ * [ConnectionState.AccessBlocked]) and stops retrying until the server's address or credentials change
  * (or the stream restarts, for example when the app returns to the foreground). A server going
  * offline or changing route never touches the others. Every successful (re)connect of the active
  * server emits [ServerEvent.Connected] on [events] so screens reload, and so does a switch to a
@@ -278,8 +279,8 @@ internal class SseEventRepository(
                     e
                 }
                 link.open = false
-                if (failure is OpenCodeError.Unauthorized) {
-                    updateConnection(link, ConnectionState.Unauthorized)
+                if (failure is OpenCodeError.Unauthorized || failure is OpenCodeError.AccessBlocked) {
+                    updateConnection(link, if (failure is OpenCodeError.AccessBlocked) ConnectionState.AccessBlocked else ConnectionState.Unauthorized)
                     awaitCancellation()
                 }
                 // Any other failure, or the server closing the stream, schedules the next attempt.
@@ -323,7 +324,7 @@ internal class SseEventRepository(
     }
 
     private fun sameConnection(a: ServerProfile, b: ServerProfile): Boolean =
-        a.id == b.id && a.baseUrl == b.baseUrl && a.secret == b.secret
+        a.id == b.id && a.connectsLike(b)
 
     private companion object {
         val NETWORK_RECHECK_MILLIS = listOf(500L, 2_000L, 5_000L, 10_000L, 30_000L)

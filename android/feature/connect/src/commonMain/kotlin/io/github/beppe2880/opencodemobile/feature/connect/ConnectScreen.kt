@@ -24,9 +24,12 @@ import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.ContentPaste
 import androidx.compose.material.icons.outlined.ErrorOutline
+import androidx.compose.material.icons.outlined.ExpandLess
+import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.QrCodeScanner
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Science
+import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.Terminal
 import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material.icons.outlined.Wifi
@@ -79,6 +82,12 @@ import io.github.beppe2880.opencodemobile.core.ui.sample.SampleData
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.feature.connect.resources.Res
+import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_access_client_id
+import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_access_client_secret
+import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_access_hint
+import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_access_saved
+import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_access_subtitle
+import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_access_title
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_active
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_add_title
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_code_label
@@ -477,6 +486,7 @@ private fun ManualSection(state: ConnectState, onEvent: (ConnectEvent) -> Unit, 
                 modifier = Modifier.focusRequester(secretFocusRequester).testTag("connect_password_field"),
             )
         }
+        AccessSection(state, onEvent)
         ProbeLine(state)
         Row(horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm)) {
             OcButton(
@@ -494,6 +504,68 @@ private fun ManualSection(state: ConnectState, onEvent: (ConnectEvent) -> Unit, 
                 enabled = state.canSubmit,
                 modifier = Modifier.weight(1f).testTag("connect_submit_button"),
             )
+        }
+    }
+}
+
+/** The optional Cloudflare Access service token, sent as two headers with every request to the server. */
+@Composable
+private fun AccessSection(state: ConnectState, onEvent: (ConnectEvent) -> Unit) {
+    val c = OcTheme.colors
+    OcCard(color = c.layer01) {
+        OcListRow(
+            title = stringResource(Res.string.connect_access_title),
+            subtitle = stringResource(Res.string.connect_access_subtitle),
+            subtitleMaxLines = 2,
+            onClick = { onEvent(ConnectEvent.ToggleAccess) },
+            leading = { Icon(Icons.Outlined.Shield, contentDescription = null, tint = c.iconMuted, modifier = Modifier.size(20.dp)) },
+            trailing = {
+                Icon(
+                    if (state.accessOpen) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
+                    contentDescription = null,
+                    tint = c.iconMuted,
+                    modifier = Modifier.size(20.dp),
+                )
+            },
+            modifier = Modifier.testTag("connect_access_toggle"),
+        )
+        AnimatedVisibility(visible = state.accessOpen) {
+            Column(
+                modifier = Modifier.padding(start = OcSpacing.lg, end = OcSpacing.lg, bottom = OcSpacing.lg),
+                verticalArrangement = Arrangement.spacedBy(OcSpacing.md),
+            ) {
+                Text(stringResource(Res.string.connect_access_hint), style = MaterialTheme.typography.bodySmall, color = c.textMuted)
+                if (state.accessSaved) {
+                    Text(
+                        stringResource(Res.string.connect_access_saved),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = c.textBase,
+                        modifier = Modifier.testTag("connect_access_saved"),
+                    )
+                }
+                OcTextField(
+                    value = state.accessClientId,
+                    onValueChange = { onEvent(ConnectEvent.AccessClientIdChanged(it)) },
+                    label = stringResource(Res.string.connect_access_client_id),
+                    mono = true,
+                    enabled = !state.submitting,
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Ascii,
+                        capitalization = KeyboardCapitalization.None,
+                        autoCorrectEnabled = false,
+                        imeAction = ImeAction.Next,
+                    ),
+                    modifier = Modifier.testTag("connect_access_client_id"),
+                )
+                OcPasswordField(
+                    value = state.accessClientSecret,
+                    onValueChange = { onEvent(ConnectEvent.AccessClientSecretChanged(it)) },
+                    label = stringResource(Res.string.connect_access_client_secret),
+                    error = state.accessError?.resolve(),
+                    keyboardActions = KeyboardActions(onDone = { onEvent(ConnectEvent.Submit) }),
+                    modifier = Modifier.testTag("connect_access_client_secret"),
+                )
+            }
         }
     }
 }

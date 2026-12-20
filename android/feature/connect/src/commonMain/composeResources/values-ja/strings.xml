@@ -65,4 +65,11 @@
     <string name="connect_this_device_check">再確認</string>
     <string name="connect_this_device_focus_subtitle">このスマートフォンのサーバーにはパスワードの入力は不要です。ここで開始するか、保存済みの別のサーバーに切り替えてください。</string>
     <string name="connect_other_ways">その他の接続方法</string>
+    <string name="connect_access_title">Cloudflare Access</string>
+    <string name="connect_access_subtitle">任意 · Cloudflare Zero Trust の背後にあるサーバー用</string>
+    <string name="connect_access_hint">Cloudflare Zero Trust（Access → Service credentials）で service token を作成し、アプリケーションに Service Auth ポリシーで許可してください。トークンはこの端末に暗号化して保存され、このサーバーにのみ送信されます。</string>
+    <string name="connect_access_client_id">Client ID</string>
+    <string name="connect_access_client_secret">Client Secret</string>
+    <string name="connect_access_saved">このサーバーの service token は保存済みです。そのままにする場合は空欄のままにしてください。</string>
+    <string name="connect_access_incomplete">Client ID と Client Secret の両方を入力してください</string>
 </resources>

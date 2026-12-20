@@ -164,4 +164,5 @@
         <item quantity="other">%1$d 件が対応待ち</item>
     </plurals>
     <string name="sessions_other_servers_busy">%1$s での動作</string>
+    <string name="sessions_connection_access_blocked">Cloudflare Access によりブロックされました</string>
 </resources>

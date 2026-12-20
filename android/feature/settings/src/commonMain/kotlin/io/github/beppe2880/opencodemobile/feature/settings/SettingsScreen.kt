@@ -127,6 +127,8 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.Res
 import io.github.beppe2880.opencodemobile.feature.settings.resources.github_star_button
 import io.github.beppe2880.opencodemobile.feature.settings.resources.github_star_thanks
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_about
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_access_badge
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_access_title
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_active
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_add_server
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_api_version
@@ -248,6 +250,16 @@ internal fun ServerDialogs(state: SettingsState, onEvent: (SettingsEvent) -> Uni
             onConfirm = { onEvent(SettingsEvent.ConfirmRename(it)) },
             onDismiss = { onEvent(SettingsEvent.DismissDialog) },
             testTagPrefix = "settings_rename",
+        )
+    }
+    state.editingAccess?.let { server ->
+        ServerAccessDialog(
+            server = server,
+            saving = state.accessSaving,
+            error = state.accessError,
+            onSave = { id, secret -> onEvent(SettingsEvent.SaveAccess(id, secret)) },
+            onRemove = { onEvent(SettingsEvent.RemoveAccess) },
+            onDismiss = { onEvent(SettingsEvent.DismissDialog) },
         )
     }
     state.removing?.let { server ->
@@ -612,7 +624,8 @@ private fun ServerRow(
     // The server on this phone has no sign-in: its way out is its status, Start and Stop.
     val local = server.isThisDevice
     val renew = stringResource(if (local) UiRes.string.oc_this_device_open else UiRes.string.oc_sign_in_again)
-    val kind = stringResource(if (server.credential == CredentialKind.Password) Res.string.settings_password else Res.string.settings_paired)
+    val kind = stringResource(if (server.credential == CredentialKind.Password) Res.string.settings_password else Res.string.settings_paired) +
+        if (server.usesCloudflareAccess) " · " + stringResource(Res.string.settings_access_badge) else ""
     val route = server.route?.let { stringResource(if (it == ServerRoute.Remote) Res.string.settings_route_remote else Res.string.settings_route_local) }
     // Servers may run different versions: each says its own.
     val version = link?.version?.let { stringResource(Res.string.settings_version_short, it) }
@@ -662,6 +675,11 @@ private fun ServerRow(
                         text = { Text(stringResource(Res.string.settings_rename)) },
                         onClick = { menu = false; onEvent(SettingsEvent.RequestRename(server)) },
                         modifier = Modifier.testTag("settings_server_rename_${server.id}"),
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(Res.string.settings_access_title)) },
+                        onClick = { menu = false; onEvent(SettingsEvent.RequestAccess(server)) },
+                        modifier = Modifier.testTag("settings_server_access_${server.id}"),
                     )
                     DropdownMenuItem(
                         text = { Text(stringResource(Res.string.settings_remove), color = c.danger.fg) },

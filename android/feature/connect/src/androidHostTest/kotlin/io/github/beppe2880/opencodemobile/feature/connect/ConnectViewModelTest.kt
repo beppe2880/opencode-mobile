@@ -1,5 +1,6 @@
 package io.github.beppe2880.opencodemobile.feature.connect
 
+import io.github.beppe2880.opencodemobile.core.domain.CloudflareAccess
 import io.github.beppe2880.opencodemobile.core.domain.ConnectTarget
 import io.github.beppe2880.opencodemobile.core.domain.CredentialKind
 import io.github.beppe2880.opencodemobile.core.domain.LocalRuntime
@@ -14,6 +15,7 @@ import io.github.beppe2880.opencodemobile.core.domain.ThisDeviceServer
 import io.github.beppe2880.opencodemobile.core.testing.MainDispatcherRule
 import io.github.beppe2880.opencodemobile.core.ui.text.UiText
 import io.github.beppe2880.opencodemobile.feature.connect.resources.Res
+import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_access_incomplete
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_error_code_required
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_error_no_reachable_url
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_error_url_required
@@ -440,6 +442,52 @@ class ConnectViewModelTest {
 
         assertEquals(false, vm.state.value.thisDeviceFocus)
     }
+
+    @Test
+    fun `the service token is sent with the password and cleared after connecting`() = runTest(main.testDispatcher) {
+        val vm = ConnectViewModel(repo, discovery)
+        vm.onEvent(ConnectEvent.UrlChanged("https://oc.example.com"))
+        vm.onEvent(ConnectEvent.MethodChanged(AuthMethod.Password))
+        vm.onEvent(ConnectEvent.SecretChanged("pw"))
+        vm.onEvent(ConnectEvent.ToggleAccess)
+        vm.onEvent(ConnectEvent.AccessClientIdChanged(" id.access "))
+        vm.onEvent(ConnectEvent.AccessClientSecretChanged("client-secret\n"))
+        vm.onEvent(ConnectEvent.Submit)
+        advanceUntilIdle()
+
+        assertEquals(listOf(CloudflareAccess.headers("id.access", "client-secret")), repo.sentHeaders)
+        assertEquals("", vm.state.value.accessClientSecret)
+    }
+
+    @Test
+    fun `half a service token is refused before any request`() = runTest(main.testDispatcher) {
+        val vm = ConnectViewModel(repo, discovery)
+        vm.onEvent(ConnectEvent.UrlChanged("https://oc.example.com"))
+        vm.onEvent(ConnectEvent.MethodChanged(AuthMethod.Password))
+        vm.onEvent(ConnectEvent.SecretChanged("pw"))
+        vm.onEvent(ConnectEvent.AccessClientIdChanged("id.access"))
+        vm.onEvent(ConnectEvent.Submit)
+        advanceUntilIdle()
+
+        assertTrue(repo.sentHeaders.isEmpty())
+        assertEquals(UiText.Resource(Res.string.connect_access_incomplete), vm.state.value.accessError)
+        assertTrue(vm.state.value.accessOpen)
+    }
+
+    @Test
+    fun `an Access refusal opens the service token fields`() = runTest(main.testDispatcher) {
+        repo.addResult = Result.failure(OpenCodeError.AccessBlocked())
+        val vm = ConnectViewModel(repo, discovery)
+        vm.onEvent(ConnectEvent.UrlChanged("https://oc.example.com"))
+        vm.onEvent(ConnectEvent.MethodChanged(AuthMethod.Password))
+        vm.onEvent(ConnectEvent.SecretChanged("pw"))
+        vm.onEvent(ConnectEvent.Submit)
+        advanceUntilIdle()
+
+        assertTrue(vm.state.value.accessOpen)
+        assertNotNull(vm.state.value.submitError)
+        assertNull(vm.state.value.secretError)
+    }
 }
 
 private class FakeRuntime(
@@ -513,6 +561,18 @@ private class FakeServerRepository : ServerRepository {
     override suspend fun addWithPassword(baseUrl: String, password: String, name: String?): Result<ServerProfile> {
         addedPasswords += password
         return addResult
+    }
+    val sentHeaders = mutableListOf<Map<String, String>>()
+
+    override suspend fun addWithPassword(baseUrl: String, password: String, name: String?, headers: Map<String, String>): Result<ServerProfile> {
+        sentHeaders += headers
+        return addWithPassword(baseUrl, password, name)
+    }
+    val sentHeaders = mutableListOf<Map<String, String>>()
+
+    override suspend fun addWithPassword(baseUrl: String, password: String, name: String?, headers: Map<String, String>): Result<ServerProfile> {
+        sentHeaders += headers
+        return addWithPassword(baseUrl, password, name)
     }
     override suspend fun activate(serverId: String) {
         activated += serverId

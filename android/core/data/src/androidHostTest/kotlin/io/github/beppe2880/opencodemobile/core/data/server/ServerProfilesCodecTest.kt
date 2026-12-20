@@ -1,5 +1,6 @@
 package io.github.beppe2880.opencodemobile.core.data.server
 
+import io.github.beppe2880.opencodemobile.core.domain.CloudflareAccess
 import io.github.beppe2880.opencodemobile.core.domain.CredentialKind
 import io.github.beppe2880.opencodemobile.core.domain.ServerProfile
 import org.junit.Assert.assertEquals
@@ -12,6 +13,10 @@ class ServerProfilesCodecTest {
         val profiles = listOf(
             ServerProfile("1", "Desk", "http://desk:4096", secret = "pw", credential = CredentialKind.Password, addedAt = 1),
             ServerProfile("2", "Lap", "https://lap", secret = "tok", credential = CredentialKind.PairingToken, addedAt = 2),
+            ServerProfile(
+                "3", "Cloud", "https://oc.example.com", secret = "tok", credential = CredentialKind.PairingToken, addedAt = 3,
+                headers = CloudflareAccess.headers("id.access", "client-secret"),
+            ),
         )
         assertEquals(profiles, ServerProfilesCodec.decode(ServerProfilesCodec.encode(profiles)))
     }
@@ -35,5 +40,6 @@ class ServerProfilesCodecTest {
         val profile = ServerProfilesCodec.decode(raw).single()
         assertEquals(emptyList<String>(), profile.addresses)
         assertEquals(emptyMap<String, String>(), profile.networkRoutes)
+        assertEquals(emptyMap<String, String>(), profile.headers)
     }
 }

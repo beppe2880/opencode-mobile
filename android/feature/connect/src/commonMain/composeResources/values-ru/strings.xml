@@ -65,4 +65,11 @@
     <string name="connect_this_device_check">Проверить снова</string>
     <string name="connect_this_device_focus_subtitle">Для сервера на этом телефоне не нужно вводить пароль: запустите его здесь или переключитесь на другой сохранённый сервер.</string>
     <string name="connect_other_ways">Другие способы подключения</string>
+    <string name="connect_access_title">Cloudflare Access</string>
+    <string name="connect_access_subtitle">Необязательно · для сервера за Cloudflare Zero Trust</string>
+    <string name="connect_access_hint">Создайте сервисный токен в Cloudflare Zero Trust (Access → Service credentials) и разрешите его политикой Service Auth для приложения. Токен хранится на этом телефоне в зашифрованном виде и отправляется только на этот сервер.</string>
+    <string name="connect_access_client_id">Client ID</string>
+    <string name="connect_access_client_secret">Client Secret</string>
+    <string name="connect_access_saved">Для этого сервера сохранён сервисный токен. Оставьте поля пустыми, чтобы сохранить его.</string>
+    <string name="connect_access_incomplete">Введите Client ID и Client Secret</string>
 </resources>

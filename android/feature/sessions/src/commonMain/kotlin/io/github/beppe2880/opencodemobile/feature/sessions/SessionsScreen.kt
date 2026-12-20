@@ -372,13 +372,18 @@ fun SessionsScreen(
                     )
                 }
                 // Above the list, so it never scrolls away: the only way out of a rejected sign-in.
-                if (!demo && !state.selectionMode && state.connection == ConnectionState.Unauthorized && onSignInAgain != null) {
+                val signInRejected = state.connection == ConnectionState.Unauthorized || state.connection == ConnectionState.AccessBlocked
+                if (!demo && !state.selectionMode && signInRejected && onSignInAgain != null) {
                     val bannerModifier = Modifier.padding(horizontal = OcSpacing.gutter, vertical = OcSpacing.xs)
                     // The server on this phone has no password to renew: it is just not running.
                     if (state.serverId == ThisDevice.SERVER_ID) {
                         OcThisDeviceStopped(onOpen = onSignInAgain, modifier = bannerModifier)
                     } else {
-                        OcSignInExpired(onSignInAgain = onSignInAgain, modifier = bannerModifier)
+                        OcSignInExpired(
+                            onSignInAgain = onSignInAgain,
+                            accessBlocked = state.connection == ConnectionState.AccessBlocked,
+                            modifier = bannerModifier,
+                        )
                     }
                 }
             }

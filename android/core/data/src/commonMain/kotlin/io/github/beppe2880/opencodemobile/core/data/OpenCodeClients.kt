@@ -14,7 +14,7 @@ import kotlinx.coroutines.withContext
 
 /**
  * A request pinned to the server and credentials it was made for. [generation] counts the
- * connections (address and secret) a saved server had in this process: it tells two of them apart
+ * connections (address, secret and headers) a saved server had in this process: it tells two of them apart
  * without holding either, so it can key what is shared between callers.
  */
 internal class ServerCall(val profile: ServerProfile, val client: OpenCodeClient, val generation: Int) {
@@ -22,7 +22,7 @@ internal class ServerCall(val profile: ServerProfile, val client: OpenCodeClient
 }
 
 /**
- * Caches one authenticated client per saved server, rebuilt when its address or secret changes.
+ * Caches one authenticated client per saved server, rebuilt when its address, secret or headers change.
  * [onReplaced] is told the server and the new generation whenever that happens.
  *
  * The server on this device without a password (stopped, or its companion not asked since) has no
@@ -49,9 +49,10 @@ internal class OpenCodeClients(
             throw OpenCodeError.Unauthorized(THIS_DEVICE_STOPPED)
         }
         val previous = cache[profile.id]
-        if (previous != null && previous.profile.baseUrl == profile.baseUrl && previous.profile.secret == profile.secret) return previous
+        if (previous != null && previous.profile.connectsLike(profile)) return previous
         val generation = maxOf(previous?.generation ?: 0, generations[profile.id] ?: 0) + 1
-        val next = Entry(profile, factory.create(profile.baseUrl, BasicCredentials(profile.username, profile.secret)), generation)
+        val client = factory.create(profile.baseUrl, BasicCredentials(profile.username, profile.secret), profile.headers)
+        val next = Entry(profile, client, generation)
         cache[profile.id] = next
         generations[profile.id] = generation
         // The old address or secret is no longer valid; its calls fail like a dropped connection.
@@ -87,12 +88,12 @@ internal class OpenCodeClients(
 
     /**
      * Whether an answer to [call] is still about the server as saved now: the server was not
-     * removed and neither its address nor its secret changed since the call was made.
+     * removed and neither its address nor its credentials changed since the call was made.
      */
     fun isCurrent(call: ServerCall): Boolean {
         // While the saved servers are still being read, the one a call was made to is the one known.
         val saved = servers.servers.value.firstOrNull { it.id == call.serverId } ?: return !servers.loaded.value
-        return saved.baseUrl == call.profile.baseUrl && saved.secret == call.profile.secret
+        return saved.connectsLike(call.profile)
     }
 
     /** Whether [serverId] is a saved server (or the saved servers are not read yet). */

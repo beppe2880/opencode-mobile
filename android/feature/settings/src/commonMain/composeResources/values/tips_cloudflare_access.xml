@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tips & new features card. Cloudflare Access and Zero Trust are product names; "service token", "Client ID" and "Client Secret" are Cloudflare terms. -->
+    <string name="tips_cloudflare_access_title">Servers behind Cloudflare Access</string>
+    <string name="tips_cloudflare_access_body">A server published through a Cloudflare Tunnel protected by Cloudflare Access (Zero Trust) now works: open Cloudflare Access when connecting, or in the server menu in Settings, and enter the Client ID and Client Secret of a service token. They are stored encrypted and sent with every request to that server, the live updates and the terminal included. When Access refuses the app, it says so instead of a generic connection error.</string>
+    <string name="tips_cloudflare_access_demo">A server behind Cloudflare Access is blocked at first. The Client ID and Client Secret of a service token are entered, and the server connects.</string>
+    <!-- Status line in the demo once the server answers through Access. -->
+    <string name="tips_cloudflare_access_connected">Reachable through Cloudflare Access</string>
+</resources>

@@ -8,6 +8,9 @@
     <!-- Notice on Sessions and in a chat when the server rejects the saved pairing token or password. -->
     <string name="oc_sign_in_expired_title">Sign-in expired</string>
     <string name="oc_sign_in_expired_message">The server no longer accepts the saved pairing or password. Live updates are paused until you sign in again.</string>
+    <!-- Notice on Sessions and in a chat when Cloudflare Access (product name) rejects the request before it reaches the server. -->
+    <string name="oc_access_blocked_title">Blocked by Cloudflare Access</string>
+    <string name="oc_access_blocked_message">Cloudflare Access did not accept the service token of this server. Live updates are paused until you sign in again with a valid token.</string>
     <!-- Button that opens the connect screen for the same saved server, with its address filled in. -->
     <string name="oc_sign_in_again">Sign in again</string>
     <string name="oc_copy">Copy</string>
@@ -21,6 +24,8 @@
     <string name="oc_error_not_found">Not found on the server.</string>
     <string name="oc_error_server">Server error (%1$d): %2$s</string>
     <string name="oc_error_generic">Something went wrong: %1$s</string>
+    <!-- Cloudflare Access is a product name; "service token" is its term for the Client ID and Client Secret pair. -->
+    <string name="oc_error_access_blocked">Cloudflare Access blocked the request before it reached the server. Add the service token of this server, or check that it is still valid.</string>
     <string name="oc_models_title">Choose model</string>
     <string name="oc_models_search">Search models</string>
     <string name="oc_models_recent">Recently used</string>

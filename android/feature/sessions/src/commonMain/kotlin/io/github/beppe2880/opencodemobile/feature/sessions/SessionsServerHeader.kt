@@ -55,6 +55,7 @@ import io.github.beppe2880.opencodemobile.core.ui.text.formatInteger
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.Res
+import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_connection_access_blocked
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_connection_connected
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_connection_connecting
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_connection_disconnected
@@ -382,11 +383,12 @@ internal val ConnectionState.label
         ConnectionState.Reconnecting -> Res.string.sessions_connection_reconnecting
         ConnectionState.Disconnected -> Res.string.sessions_connection_disconnected
         ConnectionState.Unauthorized -> Res.string.sessions_connection_unauthorized
+        ConnectionState.AccessBlocked -> Res.string.sessions_connection_access_blocked
     }
 
 @Composable
 internal fun ConnectionState.indicatorColor() = when (this) {
     ConnectionState.Connected -> OcTheme.colors.success.fg
     ConnectionState.Connecting, ConnectionState.Reconnecting -> OcTheme.colors.warning.fg
-    ConnectionState.Disconnected, ConnectionState.Unauthorized -> OcTheme.colors.danger.fg
+    ConnectionState.Disconnected, ConnectionState.Unauthorized, ConnectionState.AccessBlocked -> OcTheme.colors.danger.fg
 }

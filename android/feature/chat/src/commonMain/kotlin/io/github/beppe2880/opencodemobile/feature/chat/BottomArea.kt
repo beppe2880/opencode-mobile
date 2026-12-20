@@ -95,17 +95,17 @@ internal fun BottomArea(
             .padding(start = OcSpacing.md, end = OcSpacing.md, bottom = OcSpacing.md),
         verticalArrangement = Arrangement.spacedBy(OcSpacing.sm),
     ) {
-        if (state.connection == ConnectionState.Unauthorized) {
+        if (state.connection == ConnectionState.Unauthorized || state.connection == ConnectionState.AccessBlocked) {
             // The server on this phone has no password to renew: it is just not running.
             if (state.onThisDevice) {
                 OcThisDeviceStopped(onOpen = { onEvent(ChatEvent.SignInAgain) })
             } else {
-                OcSignInExpired(onSignInAgain = { onEvent(ChatEvent.SignInAgain) })
+                OcSignInExpired(onSignInAgain = { onEvent(ChatEvent.SignInAgain) }, accessBlocked = state.connection == ConnectionState.AccessBlocked)
             }
         }
         val offline = when (state.connection) {
             ConnectionState.Reconnecting, ConnectionState.Disconnected -> Res.string.chat_offline to c.warning.fg
-            ConnectionState.Connected, ConnectionState.Connecting, ConnectionState.Unauthorized -> null
+            ConnectionState.Connected, ConnectionState.Connecting, ConnectionState.Unauthorized, ConnectionState.AccessBlocked -> null
         }
         offline?.let { (message, color) ->
             Row(

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_cloudflare_access_title">位于 Cloudflare Access 之后的服务器</string>
+    <string name="tips_cloudflare_access_body">通过受 Cloudflare Access（Zero Trust）保护的 Cloudflare Tunnel 发布的服务器现在可以使用：连接时打开 Cloudflare Access，或在“设置”的服务器菜单中，输入 service token 的 Client ID 和 Client Secret。它们会加密保存，并随发往该服务器的每个请求发送，包括实时更新和终端。当 Access 拒绝应用时，会明确提示，而不是显示通用的连接错误。</string>
+    <string name="tips_cloudflare_access_demo">位于 Cloudflare Access 之后的服务器最初会被阻止。输入 service token 的 Client ID 和 Client Secret 后，服务器即可连接。</string>
+    <string name="tips_cloudflare_access_connected">可通过 Cloudflare Access 访问</string>
+</resources>

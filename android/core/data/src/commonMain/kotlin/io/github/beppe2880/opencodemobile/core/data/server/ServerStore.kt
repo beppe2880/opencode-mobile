@@ -28,6 +28,7 @@ internal object ServerProfilesCodec {
         val addedAt: Long,
         val addresses: List<String> = emptyList(),
         val networkRoutes: Map<String, String> = emptyMap(),
+        val headers: Map<String, String> = emptyMap(),
     )
 
     private val json = Json { ignoreUnknownKeys = true }
@@ -35,7 +36,9 @@ internal object ServerProfilesCodec {
 
     fun encode(profiles: List<ServerProfile>): String = json.encodeToString(
         serializer,
-        profiles.map { StoredProfile(it.id, it.name, it.baseUrl, it.username, it.secret, it.credential.name, it.addedAt, it.addresses, it.networkRoutes) },
+        profiles.map {
+            StoredProfile(it.id, it.name, it.baseUrl, it.username, it.secret, it.credential.name, it.addedAt, it.addresses, it.networkRoutes, it.headers)
+        },
     )
 
     fun decode(raw: String?): List<ServerProfile> {
@@ -49,7 +52,7 @@ internal object ServerProfilesCodec {
             val credential = CredentialKind.entries.firstOrNull { it.name == profile.credential } ?: return@mapNotNull null
             ServerProfile(
                 profile.id, profile.name, profile.baseUrl, profile.username, profile.secret, credential, profile.addedAt,
-                profile.addresses, profile.networkRoutes,
+                profile.addresses, profile.networkRoutes, profile.headers,
             )
         }
     }

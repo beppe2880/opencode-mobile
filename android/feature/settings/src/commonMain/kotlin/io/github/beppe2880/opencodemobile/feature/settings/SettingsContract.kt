@@ -30,6 +30,7 @@ import io.github.beppe2880.opencodemobile.core.domain.UnreadSessions
 import io.github.beppe2880.opencodemobile.core.domain.UpdateNoticeStyle
 import io.github.beppe2880.opencodemobile.core.domain.VoiceEngine
 import io.github.beppe2880.opencodemobile.core.domain.VoiceRecordingStyle
+import io.github.beppe2880.opencodemobile.core.ui.text.UiText
 import io.github.beppe2880.opencodemobile.feature.settings.customize.SettingOption
 import io.github.beppe2880.opencodemobile.feature.settings.update.UpdateTarget
 
@@ -62,6 +63,11 @@ data class SettingsState(
     val updateTarget: UpdateTarget = UpdateTarget.Android,
     val renaming: ServerProfile? = null,
     val removing: ServerProfile? = null,
+    /** The server whose Cloudflare Access service token is being edited. */
+    val editingAccess: ServerProfile? = null,
+    /** The server is checking the new token. */
+    val accessSaving: Boolean = false,
+    val accessError: UiText? = null,
     /** Adding the current Wi-Fi network failed: not on Wi-Fi, or the system hid its name. */
     val wifiNameMissing: Boolean = false,
     /** The confirmation to reset every setting is open. */
@@ -143,6 +149,11 @@ sealed interface SettingsEvent {
     data class RequestRename(val server: ServerProfile) : SettingsEvent
     data class ConfirmRename(val name: String) : SettingsEvent
     data class RequestRemove(val server: ServerProfile) : SettingsEvent
+
+    /** Opens the Cloudflare Access service token of [server], to set, replace or remove it. */
+    data class RequestAccess(val server: ServerProfile) : SettingsEvent
+    data class SaveAccess(val clientId: String, val clientSecret: String) : SettingsEvent
+    data object RemoveAccess : SettingsEvent
 
     /** Opens the sign-in of [serverId] with its address filled in, to renew its credentials. */
     data class SignInAgain(val serverId: String) : SettingsEvent

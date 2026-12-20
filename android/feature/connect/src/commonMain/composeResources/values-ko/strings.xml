@@ -65,4 +65,11 @@
     <string name="connect_this_device_check">다시 확인</string>
     <string name="connect_this_device_focus_subtitle">이 휴대폰의 서버는 비밀번호를 입력할 필요가 없습니다. 여기서 시작하거나 저장된 다른 서버로 전환하세요.</string>
     <string name="connect_other_ways">다른 연결 방법</string>
+    <string name="connect_access_title">Cloudflare Access</string>
+    <string name="connect_access_subtitle">선택 사항 · Cloudflare Zero Trust 뒤에 있는 서버용</string>
+    <string name="connect_access_hint">Cloudflare Zero Trust(Access → Service credentials)에서 service token을 만들고, 애플리케이션에 Service Auth 정책으로 허용하세요. 토큰은 이 휴대폰에 암호화되어 저장되며 이 서버로만 전송됩니다.</string>
+    <string name="connect_access_client_id">Client ID</string>
+    <string name="connect_access_client_secret">Client Secret</string>
+    <string name="connect_access_saved">이 서버의 service token이 저장되어 있습니다. 그대로 두려면 입력란을 비워 두세요.</string>
+    <string name="connect_access_incomplete">Client ID와 Client Secret을 모두 입력하세요</string>
 </resources>

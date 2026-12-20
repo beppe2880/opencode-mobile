@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_cloudflare_access_title">خوادم خلف Cloudflare Access</string>
+    <string name="tips_cloudflare_access_body">أصبح بإمكانك الآن استخدام خادم منشور عبر Cloudflare Tunnel ومحمي بواسطة Cloudflare Access (Zero Trust): افتح Cloudflare Access عند الاتصال، أو من قائمة الخادم في الإعدادات، وأدخل Client ID وClient Secret الخاصين بـ service token. يُخزَّنان مشفّرين ويُرسلان مع كل طلب إلى ذلك الخادم، بما في ذلك التحديثات المباشرة والطرفية. عندما يرفض Access التطبيق، يُعرض ذلك بدلًا من خطأ اتصال عام.</string>
+    <string name="tips_cloudflare_access_demo">يكون الخادم خلف Cloudflare Access محجوبًا في البداية. يُدخَل Client ID وClient Secret الخاصان بـ service token، فيتصل الخادم.</string>
+    <string name="tips_cloudflare_access_connected">يمكن الوصول إليه عبر Cloudflare Access</string>
+</resources>

@@ -476,4 +476,11 @@
     <string name="settings_version_short">v%1$s</string>
     <string name="settings_connected_servers">接続を維持するサーバー</string>
     <string name="settings_connected_servers_sub">アプリを開いている間、現在のサーバーと最近使ったサーバーは接続されたままになります。切り替えたときはすぐに戻り、サーバーメニューで各サーバーの実行状況が分かります。1 にすると現在のサーバーだけを維持します。</string>
+    <string name="settings_access_title">Cloudflare Access</string>
+    <string name="settings_access_badge">Access</string>
+    <string name="settings_access_message">service token により、アプリは Cloudflare Access を通過して %1$s に接続できます。サーバーで検証された後、この端末に暗号化して保存されます。</string>
+    <string name="settings_access_saved">service token は保存済みです。新しいものを入力すると置き換えられます。</string>
+    <string name="settings_access_client_id">Client ID</string>
+    <string name="settings_access_client_secret">Client Secret</string>
+    <string name="settings_access_remove">トークンを削除</string>
 </resources>

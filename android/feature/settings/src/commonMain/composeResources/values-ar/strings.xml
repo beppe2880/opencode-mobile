@@ -501,4 +501,11 @@
     <string name="settings_version_short">v%1$s</string>
     <string name="settings_connected_servers">الخوادم المحتفظ بها متصلة</string>
     <string name="settings_connected_servers_sub">أثناء فتح التطبيق، يبقى الخادم النشط والخوادم المستخدمة مؤخرًا متصلة: العودة إليها فورية، وتعرض قائمة الخوادم ما يعمل على كل منها. 1 يُبقي الخادم النشط فقط.</string>
+    <string name="settings_access_title">Cloudflare Access</string>
+    <string name="settings_access_badge">Access</string>
+    <string name="settings_access_message">يتيح service token للتطبيق المرور عبر Cloudflare Access إلى %1$s. يُتحقق منه مع الخادم، ثم يُخزَّن مشفرًا على هذا الهاتف.</string>
+    <string name="settings_access_saved">تم حفظ رمز service token. أدخل رمزًا جديدًا لاستبداله.</string>
+    <string name="settings_access_client_id">Client ID</string>
+    <string name="settings_access_client_secret">Client Secret</string>
+    <string name="settings_access_remove">إزالة الرمز</string>
 </resources>

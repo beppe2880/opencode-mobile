@@ -122,4 +122,7 @@
     <string name="oc_markdown_image_failed">No se pudo cargar. Toca para reintentar</string>
     <string name="oc_markdown_image_load">Cargar imagen</string>
     <string name="oc_markdown_image_open">Abrir enlace de la imagen</string>
+    <string name="oc_access_blocked_title">Bloqueado por Cloudflare Access</string>
+    <string name="oc_access_blocked_message">Cloudflare Access no aceptó el service token de este servidor. Las actualizaciones en vivo están en pausa hasta que vuelvas a iniciar sesión con un token válido.</string>
+    <string name="oc_error_access_blocked">Cloudflare Access bloqueó la solicitud antes de que llegara al servidor. Añade el service token de este servidor o comprueba que siga siendo válido.</string>
 </resources>

@@ -1,6 +1,7 @@
 package io.github.beppe2880.opencodemobile.feature.connect
 
 import androidx.lifecycle.viewModelScope
+import io.github.beppe2880.opencodemobile.core.domain.CloudflareAccess
 import io.github.beppe2880.opencodemobile.core.domain.ConnectTarget
 import io.github.beppe2880.opencodemobile.core.domain.CredentialKind
 import io.github.beppe2880.opencodemobile.core.domain.LocalRuntimeState
@@ -14,6 +15,7 @@ import io.github.beppe2880.opencodemobile.core.mvi.BaseViewModel
 import io.github.beppe2880.opencodemobile.core.ui.text.UiText
 import io.github.beppe2880.opencodemobile.core.ui.text.toUiText
 import io.github.beppe2880.opencodemobile.feature.connect.resources.Res
+import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_access_incomplete
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_error_code_required
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_error_no_reachable_url
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_error_password_required
@@ -103,6 +105,14 @@ class ConnectViewModel(
             is ConnectEvent.ConnectThisDevice -> connectThisDevice(event.name)
             ConnectEvent.StopThisDevice -> stopThisDevice()
             ConnectEvent.ShowAllWays -> updateState { it.copy(thisDeviceFocus = false) }
+            ConnectEvent.ToggleAccess -> updateState { it.copy(accessOpen = !it.accessOpen) }
+            // Tokens are pasted: stray whitespace and line breaks are never part of them.
+            is ConnectEvent.AccessClientIdChanged -> updateState {
+                it.copy(accessClientId = event.value.trim(), accessError = null, submitError = null, probe = null)
+            }
+            is ConnectEvent.AccessClientSecretChanged -> updateState {
+                it.copy(accessClientSecret = event.value.trim(), accessError = null, submitError = null, probe = null)
+            }
         }
     }
 
@@ -189,6 +199,10 @@ class ConnectViewModel(
                     discovering = false,
                     discovered = emptyList(),
                     signingInTo = profile,
+                    accessOpen = profile.usesCloudflareAccess,
+                    accessClientId = "",
+                    accessClientSecret = "",
+                    accessError = null,
                 )
             }
             sendEffect(ConnectEffect.FocusSecret)
@@ -273,11 +287,14 @@ class ConnectViewModel(
     }
 
     private suspend fun firstReachable(urls: List<String>): String? = coroutineScope {
+        val headers = accessHeaders() ?: emptyMap()
         val checks = urls.map { url ->
             async {
-                // Unauthorized still proves the server answers on this address.
-                val result = withTimeoutOrNull(PROBE_TIMEOUT_MS) { servers.probe(url, null) }
-                result != null && (result.isSuccess || result.exceptionOrNull() is OpenCodeError.Unauthorized)
+                // Unauthorized still proves the server answers on this address, and so does
+                // Cloudflare Access in front of it: pairing then tells why it is refused.
+                val result = withTimeoutOrNull(PROBE_TIMEOUT_MS) { servers.probe(url, null, headers) }
+                val error = result?.exceptionOrNull()
+                result != null && (result.isSuccess || error is OpenCodeError.Unauthorized || error is OpenCodeError.AccessBlocked)
             }
         }
         val index = checks.indexOfFirst { it.await() }
@@ -301,16 +318,38 @@ class ConnectViewModel(
         return base
     }
 
+    /**
+     * The typed Cloudflare Access service token: empty when both fields are empty, null (with a
+     * field error) when only one of them is filled in.
+     */
+    private fun accessHeaders(): Map<String, String>? {
+        val state = currentState
+        if (state.accessClientId.isEmpty() && state.accessClientSecret.isEmpty()) return emptyMap()
+        val headers = CloudflareAccess.headers(state.accessClientId, state.accessClientSecret)
+        if (headers.isEmpty()) {
+            updateState { it.copy(accessOpen = true, accessError = UiText.Resource(Res.string.connect_access_incomplete)) }
+            return null
+        }
+        return headers
+    }
+
+    /** Cloudflare Access refused the request: the token fields are where to act. */
+    private fun revealAccessOn(error: Throwable) {
+        if (error is OpenCodeError.AccessBlocked) updateState { it.copy(accessOpen = true) }
+    }
+
     private fun testConnection() {
         val base = validatedUrl() ?: return
+        val headers = accessHeaders() ?: return
         val state = currentState
         val password = state.secret.takeIf { state.method == AuthMethod.Password && it.isNotEmpty() }
         probeJob?.cancel()
         updateState { it.copy(url = base, probing = true, probe = null, submitError = null) }
         probeJob = viewModelScope.launch {
-            val result = servers.probe(base, password).fold(
+            val result = servers.probe(base, password, headers).fold(
                 onSuccess = { ProbeResult.Reachable(it.version) },
                 onFailure = { error ->
+                    revealAccessOn(error)
                     if (error is OpenCodeError.Unauthorized && password == null) ProbeResult.NeedsPairing
                     else ProbeResult.Failed(error.toUiText())
                 },
@@ -333,20 +372,22 @@ class ConnectViewModel(
                 )
             }
         }
-        if (base == null || secretMissing) return
+        val headers = accessHeaders()
+        if (base == null || secretMissing || headers == null) return
         probeJob?.cancel()
         updateState { it.copy(url = base, submitting = true, probing = false, submitError = null) }
         viewModelScope.launch {
             val result = when (state.method) {
-                AuthMethod.PairingCode -> servers.pair(base, state.secret)
-                AuthMethod.Password -> servers.addWithPassword(base, state.secret)
+                AuthMethod.PairingCode -> servers.pair(base, state.secret, null, headers)
+                AuthMethod.Password -> servers.addWithPassword(base, state.secret, null, headers)
             }
             result.fold(
                 onSuccess = {
-                    updateState { it.copy(submitting = false, secret = "") }
+                    updateState { it.copy(submitting = false, secret = "", accessClientId = "", accessClientSecret = "") }
                     sendEffect(ConnectEffect.Connected)
                 },
                 onFailure = { error ->
+                    revealAccessOn(error)
                     val message = error.toUiText()
                     val secretRelated = error is OpenCodeError.Unauthorized || error is OpenCodeError.PairingFailed
                     updateState {

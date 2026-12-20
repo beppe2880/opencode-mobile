@@ -65,4 +65,11 @@
     <string name="connect_this_device_check">تحقّق مرة أخرى</string>
     <string name="connect_this_device_focus_subtitle">لا يحتاج الخادم على هذا الهاتف إلى كتابة كلمة مرور: شغّله من هنا، أو انتقل إلى خادم محفوظ آخر.</string>
     <string name="connect_other_ways">طرق أخرى للاتصال</string>
+    <string name="connect_access_title">Cloudflare Access</string>
+    <string name="connect_access_subtitle">اختياري · لخادم خلف Cloudflare Zero Trust</string>
+    <string name="connect_access_hint">أنشئ رمز service token في Cloudflare Zero Trust (Access → Service credentials) واسمح به بسياسة Service Auth على التطبيق. يُخزَّن الرمز مشفّرًا على هذا الهاتف ويُرسل إلى هذا الخادم فقط.</string>
+    <string name="connect_access_client_id">Client ID</string>
+    <string name="connect_access_client_secret">Client Secret</string>
+    <string name="connect_access_saved">رمز service token محفوظ لهذا الخادم. اترك الحقول فارغة للاحتفاظ به.</string>
+    <string name="connect_access_incomplete">أدخل كلًا من Client ID وClient Secret</string>
 </resources>

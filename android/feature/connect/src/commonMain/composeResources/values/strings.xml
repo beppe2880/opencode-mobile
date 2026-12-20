@@ -49,6 +49,16 @@
     <string name="connect_open_settings">Open settings</string>
     <string name="connect_camera_unavailable">The camera is not available on this device.</string>
     <string name="connect_warning_public_http">This address looks public and uses plain HTTP: the password would travel unencrypted over the internet. Prefer your LAN, a VPN or HTTPS.</string>
+    <!-- Optional section of the connect form. Cloudflare Access and Zero Trust are product names. -->
+    <string name="connect_access_title">Cloudflare Access</string>
+    <string name="connect_access_subtitle">Optional · for a server behind Cloudflare Zero Trust</string>
+    <!-- "Service token", "Service credentials" and "Service Auth" are Cloudflare Zero Trust terms; keep them as Cloudflare's localized dashboard names them, or in English. -->
+    <string name="connect_access_hint">Create a service token in Cloudflare Zero Trust (Access → Service credentials) and allow it with a Service Auth policy on the application. The token is stored encrypted on this phone and sent only to this server.</string>
+    <!-- Field labels; Cloudflare shows these exact names next to the token. -->
+    <string name="connect_access_client_id">Client ID</string>
+    <string name="connect_access_client_secret">Client Secret</string>
+    <string name="connect_access_saved">A service token is saved for this server. Leave the fields empty to keep it.</string>
+    <string name="connect_access_incomplete">Enter both the Client ID and the Client Secret</string>
     <string name="connect_try_demo">Try without a server</string>
     <string name="connect_try_demo_hint">No server yet? Look around with sample sessions. Nothing leaves your phone.</string>
     <!-- The entry for an OpenCode server running on this phone, through the separate OpenCode Runtime companion app. "OpenCode Runtime" is an app name: keep it as is. -->

@@ -3,6 +3,7 @@ package io.github.beppe2880.opencodemobile.feature.settings
 import androidx.lifecycle.viewModelScope
 import io.github.beppe2880.opencodemobile.core.domain.APP_REPOSITORY_URL
 import io.github.beppe2880.opencodemobile.core.domain.AppSettings
+import io.github.beppe2880.opencodemobile.core.domain.CloudflareAccess
 import io.github.beppe2880.opencodemobile.core.domain.ConnectedServersRepository
 import io.github.beppe2880.opencodemobile.core.domain.ConnectionState
 import io.github.beppe2880.opencodemobile.core.domain.GitHubStarRepository
@@ -17,6 +18,7 @@ import io.github.beppe2880.opencodemobile.core.domain.TranscriptionError
 import io.github.beppe2880.opencodemobile.core.domain.WifiNetworks
 import io.github.beppe2880.opencodemobile.core.domain.reset
 import io.github.beppe2880.opencodemobile.core.mvi.BaseViewModel
+import io.github.beppe2880.opencodemobile.core.ui.text.toUiText
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChangedBy
@@ -48,6 +50,7 @@ class SettingsViewModel(
 ) {
     private var probeJob: Job? = null
     private var sttJob: Job? = null
+    private var accessJob: Job? = null
 
     /** The switch asked for the notification permission and turns on once it is granted. */
     private var awaitingPermission = false
@@ -60,7 +63,9 @@ class SettingsViewModel(
         viewModelScope.launch { connected.limit.collect { n -> updateState { it.copy(connectedServers = n) } } }
         viewModelScope.launch { links.collect { l -> updateState { it.copy(serverLinks = l) } } }
         viewModelScope.launch {
-            connection.collect { c -> updateState { it.copy(signInExpired = c == ConnectionState.Unauthorized) } }
+            connection.collect { c ->
+                updateState { it.copy(signInExpired = c == ConnectionState.Unauthorized || c == ConnectionState.AccessBlocked) }
+            }
         }
         viewModelScope.launch {
             servers.activeServer.distinctUntilChangedBy { it?.id }.collect { active ->
@@ -99,7 +104,13 @@ class SettingsViewModel(
             is SettingsEvent.RequestRename -> updateState { it.copy(renaming = event.server) }
             is SettingsEvent.RequestRemove -> updateState { it.copy(removing = event.server) }
             is SettingsEvent.SignInAgain -> sendEffect(SettingsEffect.SignInAgain(event.serverId))
-            SettingsEvent.DismissDialog -> updateState { it.copy(renaming = null, removing = null, resetting = false) }
+            is SettingsEvent.RequestAccess -> updateState { it.copy(editingAccess = event.server, accessSaving = false, accessError = null) }
+            is SettingsEvent.SaveAccess -> saveAccess(CloudflareAccess.headers(event.clientId, event.clientSecret))
+            SettingsEvent.RemoveAccess -> saveAccess(emptyMap())
+            SettingsEvent.DismissDialog -> {
+                accessJob?.cancel()
+                updateState { it.copy(renaming = null, removing = null, resetting = false, editingAccess = null, accessSaving = false, accessError = null) }
+            }
             SettingsEvent.RequestReset -> updateState { it.copy(resetting = true) }
             SettingsEvent.ConfirmReset -> {
                 updateState { it.copy(resetting = false) }
@@ -189,6 +200,19 @@ class SettingsViewModel(
                 }
                 update { it.updatedBy(event) ?: it }
             }
+        }
+    }
+
+    /** Keeps [headers] for the server being edited once the server accepts them; empty removes the token. */
+    private fun saveAccess(headers: Map<String, String>) {
+        val server = currentState.editingAccess ?: return
+        if (currentState.accessSaving || (headers.isEmpty() && !server.usesCloudflareAccess)) return
+        updateState { it.copy(accessSaving = true, accessError = null) }
+        accessJob = viewModelScope.launch {
+            servers.setHeaders(server.id, headers).fold(
+                onSuccess = { updateState { it.copy(editingAccess = null, accessSaving = false) } },
+                onFailure = { error -> updateState { it.copy(accessSaving = false, accessError = error.toUiText()) } },
+            )
         }
     }
 
