@@ -65,7 +65,8 @@ enum class SettingOption(val fields: List<String>, val requires: SettingOption? 
     RunningInList(listOf("showRunningWorkInList")),
     ProjectCards(listOf("projectCards")),
     UnreadSessions(listOf("unreadSessions")),
-    SessionListView(listOf("sessionListView")),
+    SessionAttention(listOf("sessionAttention")),
+    SessionListView(listOf("sessionListView"), requires = SessionAttention),
     SessionShortcuts(listOf("sessionShortcuts")),
     SwipeChats(listOf("chatSwipe")),
 
@@ -185,6 +186,7 @@ val SettingsPart.options: List<SettingOption>
             SettingOption.RunningInList,
             SettingOption.ProjectCards,
             SettingOption.UnreadSessions,
+            SettingOption.SessionAttention,
             SettingOption.SessionListView,
             SettingOption.SessionShortcuts,
             SettingOption.ConfirmStop,
@@ -259,6 +261,7 @@ fun SettingOption.appliesTo(settings: AppSettings, notificationsOn: Boolean = se
     -> settings.followRunningTools
     SettingOption.LiveInterval -> settings.followRunningTools && settings.liveShell
     SettingOption.CompactRunningChips -> settings.runningChips
+    SettingOption.SessionListView -> settings.sessionAttention
     SettingOption.PromptArrowsAtBottom, SettingOption.PromptIndex, SettingOption.PromptJumpLatest, SettingOption.PromptHideIdle -> settings.chatPromptToolbar
     SettingOption.PromptPosition, SettingOption.PromptIndexEnd -> settings.chatPromptToolbar && settings.chatPromptIndex
     SettingOption.PromptHideIdleDelay -> settings.chatPromptToolbar && settings.chatPromptHideIdle
@@ -305,6 +308,7 @@ internal val SettingOption.searchKeywords: List<String>
         SettingOption.PromptHideIdle -> listOf("hide", "idle", "auto", "arrows", "buttons", "toolbar")
         SettingOption.PromptHideIdleDelay -> listOf("delay", "seconds", "time", "hide", "idle", "wait")
         SettingOption.UnreadSessions -> listOf("unread", "read", "dot", "group", "viewed")
+        SettingOption.SessionAttention -> listOf("attention", "needs attention", "all", "review", "plain", "waiting", "filter")
         SettingOption.SessionListView -> listOf("attention", "waiting", "permission", "question", "unread", "all", "review", "filter")
         SettingOption.ProjectCards -> listOf("project", "filter", "cards", "chips", "folder")
         SettingOption.SessionShortcuts -> listOf("bulk", "selection", "toolbar", "overflow", "shortcuts", "pin", "rename", "delete")

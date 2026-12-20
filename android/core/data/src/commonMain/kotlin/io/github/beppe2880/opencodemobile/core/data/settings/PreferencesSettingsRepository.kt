@@ -100,6 +100,7 @@ internal class PreferencesSettingsRepository(
         prefs.putBoolean(KEY_CONFIRM_STOP, next.confirmStopCommand)
         prefs.putString(KEY_UNREAD_SESSIONS, next.unreadSessions.name)
         prefs.putString(KEY_SESSION_LIST_VIEW, next.sessionListView.name)
+        prefs.putBoolean(KEY_SESSION_ATTENTION, next.sessionAttention)
         prefs.putString(KEY_SESSION_SHORTCUTS, next.sessionShortcuts.joinToString(",") { it.name })
         prefs.putBoolean(KEY_RUNNING_CHIPS, next.runningChips)
         prefs.putBoolean(KEY_COMPACT_RUNNING_CHIPS, next.compactRunningChips)
@@ -214,6 +215,7 @@ internal class PreferencesSettingsRepository(
                 ?: defaults.unreadSessions,
             sessionListView = SessionListView.entries.firstOrNull { it.name == prefs.getStringOrNull(KEY_SESSION_LIST_VIEW) }
                 ?: defaults.sessionListView,
+            sessionAttention = prefs.getBoolean(KEY_SESSION_ATTENTION, defaults.sessionAttention),
             sessionShortcuts = prefs.getStringOrNull(KEY_SESSION_SHORTCUTS)?.split(',')
                 ?.mapNotNull { name -> SessionShortcut.entries.firstOrNull { it.name == name } }
                 ?.distinct() ?: defaults.sessionShortcuts,
@@ -340,6 +342,7 @@ internal class PreferencesSettingsRepository(
         const val KEY_CONFIRM_STOP = "confirm_stop_command"
         const val KEY_UNREAD_SESSIONS = "unread_sessions"
         const val KEY_SESSION_LIST_VIEW = "session_list_view"
+        const val KEY_SESSION_ATTENTION = "session_attention"
         const val KEY_SESSION_SHORTCUTS = "session_shortcuts"
         const val KEY_RUNNING_CHIPS = "running_chips"
         const val KEY_AGENT_OUTLINE = "agent_color_outline"

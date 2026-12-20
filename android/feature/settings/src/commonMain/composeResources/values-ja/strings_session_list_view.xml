@@ -1,4 +1,6 @@
 <resources>
+    <string name="settings_session_attention">要対応とすべて</string>
+    <string name="settings_session_attention_sub">一覧には要対応、すべて、確認が表示されます。オフのときは、すべてのセッションをそのまま表示します</string>
     <string name="settings_session_list_view">表示するセッション</string>
     <string name="settings_session_list_view_attention">要対応</string>
     <string name="settings_session_list_view_all">すべて</string>

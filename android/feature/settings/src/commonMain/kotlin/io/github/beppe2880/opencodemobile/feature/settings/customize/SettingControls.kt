@@ -185,6 +185,8 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_se
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_selection_apply_next
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_selection_apply_now
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_selection_apply_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_session_attention
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_session_attention_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_session_list_view
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_session_list_view_all
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_session_list_view_all_sub
@@ -346,6 +348,7 @@ internal val SettingOption.titleRes: StringResource
         SettingOption.RunningInList -> Res.string.settings_running_in_list
         SettingOption.ProjectCards -> Res.string.settings_project_cards
         SettingOption.UnreadSessions -> Res.string.settings_unread_sessions
+        SettingOption.SessionAttention -> Res.string.settings_session_attention
         SettingOption.SessionListView -> Res.string.settings_session_list_view
         SettingOption.SessionShortcuts -> Res.string.settings_session_shortcuts
         SettingOption.SwipeChats -> Res.string.settings_swipe_chats
@@ -434,6 +437,7 @@ internal val SettingOption.descriptionRes: StringResource
         SettingOption.RunningInList -> Res.string.settings_running_in_list_sub
         SettingOption.ProjectCards -> Res.string.settings_project_cards_sub
         SettingOption.UnreadSessions -> Res.string.settings_unread_sessions_group_sub
+        SettingOption.SessionAttention -> Res.string.settings_session_attention_sub
         SettingOption.SessionListView -> Res.string.settings_session_list_view_attention_sub
         SettingOption.SessionShortcuts -> Res.string.settings_session_shortcuts_sub
         SettingOption.SwipeChats -> Res.string.settings_swipe_chats_sub
@@ -592,6 +596,7 @@ internal fun SettingOptionControl(option: SettingOption, state: SettingsState, o
         SettingOption.QuestionsCollapsed -> switch(settings.questionsCollapsed, SettingsEvent::QuestionsCollapsedChanged)()
         SettingOption.RunningChips -> switch(settings.runningChips, SettingsEvent::RunningChipsChanged)()
         SettingOption.CompactRunningChips -> switch(settings.compactRunningChips, SettingsEvent::CompactRunningChipsChanged)()
+        SettingOption.SessionAttention -> switch(settings.sessionAttention, SettingsEvent::SessionAttentionChanged)()
         SettingOption.ConfirmStop -> switch(settings.confirmStopCommand, SettingsEvent::ConfirmStopChanged)()
         SettingOption.FollowRunning -> switch(settings.followRunningTools, SettingsEvent::FollowRunningToolsChanged)()
         SettingOption.KeepLiveOpen -> switch(settings.keepLiveStepsOpen, SettingsEvent::KeepLiveStepsOpenChanged)()
@@ -978,6 +983,7 @@ private val SettingOption.tag: String
         SettingOption.RunningInList -> "running_in_list"
         SettingOption.ProjectCards -> "project_cards"
         SettingOption.UnreadSessions -> "unread_sessions"
+        SettingOption.SessionAttention -> "session_attention"
         SettingOption.SessionListView -> "session_list_view"
         SettingOption.SessionShortcuts -> "session_shortcuts"
         SettingOption.ShareMenu -> "share_menu"

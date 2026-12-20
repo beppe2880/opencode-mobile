@@ -4183,6 +4183,37 @@ class SessionsViewModelTest {
     }
 
     @Test
+    fun `switched off in Settings the list shows every session plainly and offers no review`() = runTest(main.testDispatcher) {
+        settings.settings.value = AppSettings()
+        val repository = FakeSessionRepository(
+            listOf(session("unread", now - hour, idleAt = 10, viewedAt = 5), session("read", now - 2 * hour, idleAt = 10, viewedAt = 10)),
+        )
+        val vm = vm(repository)
+        advanceUntilIdle()
+        shown(vm) { advanceTimeBy(2_000) }
+        advanceUntilIdle()
+        assertEquals(listOf("unread"), vm.state.value.ids())
+
+        settings.settings.value = AppSettings(sessionAttention = false)
+        advanceUntilIdle()
+
+        assertFalse(vm.state.value.attentionEnabled)
+        assertFalse(vm.state.value.showsAttention)
+        assertEquals(setOf("unread", "read"), vm.state.value.ids().toSet())
+        vm.onEvent(SessionsEvent.StartReview)
+        vm.onEvent(SessionsEvent.SetListView(SessionListView.NeedsAttention))
+        advanceUntilIdle()
+        assertNull(vm.state.value.review)
+        assertFalse(vm.state.value.showsAttention)
+        // The view chosen before stays saved for when the switch comes back on.
+        assertEquals(SessionListView.NeedsAttention, settings.settings.value.sessionListView)
+
+        settings.settings.value = AppSettings(sessionAttention = true)
+        advanceUntilIdle()
+        assertEquals(listOf("unread"), vm.state.value.ids())
+    }
+
+    @Test
     fun `a search looks through every session and an opened session stays listed until the list comes back`() = runTest(main.testDispatcher) {
         settings.settings.value = AppSettings()
         val repository = FakeSessionRepository(

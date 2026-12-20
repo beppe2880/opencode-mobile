@@ -1,4 +1,6 @@
 <resources>
+    <string name="settings_session_attention">Требуют внимания и Все</string>
+    <string name="settings_session_attention_sub">Список предлагает Требуют внимания, Все и Просмотреть; при выключении показываются все сессии как есть</string>
     <string name="settings_session_list_view">Показываемые сессии</string>
     <string name="settings_session_list_view_attention">Требуют внимания</string>
     <string name="settings_session_list_view_all">Все</string>

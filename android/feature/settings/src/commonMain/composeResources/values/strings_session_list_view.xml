@@ -1,4 +1,6 @@
 <resources>
+    <string name="settings_session_attention">Needs attention and All</string>
+    <string name="settings_session_attention_sub">The list offers Needs attention, All and Review; off, it shows every session plainly</string>
     <string name="settings_session_list_view">Sessions shown</string>
     <!-- Same as review_queue_view_attention in the session list. -->
     <string name="settings_session_list_view_attention">Needs attention</string>

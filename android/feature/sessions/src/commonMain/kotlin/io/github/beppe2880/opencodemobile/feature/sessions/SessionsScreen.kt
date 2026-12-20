@@ -821,7 +821,7 @@ private fun ListHeader(
         top()
         ProjectBar(state, onEvent, enabled)
         // A search looks through every session: the view does not apply to it.
-        if (state.query.isBlank()) AttentionBar(state, onEvent, enabled, reviewable)
+        if (state.query.isBlank() && state.attentionEnabled) AttentionBar(state, onEvent, enabled, reviewable)
         if (state.filters.isActive) ActiveFilterSummary(state, onEvent, enabled)
     }
 }

@@ -260,7 +260,11 @@ class SessionsViewModel(
             }
         }
         viewModelScope.launch {
-            settings.settings.map { it.sessionListView }.distinctUntilChanged().collect(::showView)
+            settings.settings.map { it.sessionAttention to it.sessionListView }.distinctUntilChanged().collect { (enabled, view) ->
+                // Switched off in Settings: every session plainly, without the choice or the review.
+                updateState { it.copy(attentionEnabled = enabled, review = it.review.takeIf { enabled }) }
+                showView(if (enabled) view else SessionListView.All)
+            }
         }
         viewModelScope.launch {
             // What needs the user changed: the review follows it.
@@ -1534,6 +1538,7 @@ class SessionsViewModel(
 
     /** The user's choice: shown at once and kept for the next start. */
     private fun setListView(view: SessionListView) {
+        if (!currentState.attentionEnabled) return
         showView(view)
         viewModelScope.launch { settings.update { it.copy(sessionListView = view) } }
     }
@@ -1544,7 +1549,7 @@ class SessionsViewModel(
     }
 
     private fun startReview() {
-        if (currentState.review != null) return
+        if (currentState.review != null || !currentState.attentionEnabled) return
         val attention = attentionNow()
         if (attention.isEmpty()) return
         updateState { it.copy(review = ReviewState.start(attention), selection = emptySet(), bulkDeleteCount = null) }

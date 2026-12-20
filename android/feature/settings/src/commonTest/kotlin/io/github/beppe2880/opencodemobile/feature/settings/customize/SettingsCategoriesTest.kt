@@ -106,6 +106,7 @@ class SettingsCategoriesTest {
                 SettingOption.RunningInList,
                 SettingOption.ProjectCards,
                 SettingOption.UnreadSessions,
+                SettingOption.SessionAttention,
                 SettingOption.SessionListView,
                 SettingOption.SessionShortcuts,
                 SettingOption.ConfirmStop,

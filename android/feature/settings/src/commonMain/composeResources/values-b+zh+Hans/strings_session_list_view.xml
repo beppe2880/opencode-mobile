@@ -1,4 +1,6 @@
 <resources>
+    <string name="settings_session_attention">需要关注和全部</string>
+    <string name="settings_session_attention_sub">列表提供需要关注、全部和逐个查看；关闭时直接显示所有会话</string>
     <string name="settings_session_list_view">显示的会话</string>
     <string name="settings_session_list_view_attention">需要关注</string>
     <string name="settings_session_list_view_all">全部</string>

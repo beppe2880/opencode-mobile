@@ -196,6 +196,7 @@ sealed interface SettingsEvent {
     data class ConfirmStopChanged(val enabled: Boolean) : SettingsEvent
     data class UnreadSessionsChanged(val unread: UnreadSessions) : SettingsEvent
     data class SessionListViewChanged(val view: SessionListView) : SettingsEvent
+    data class SessionAttentionChanged(val enabled: Boolean) : SettingsEvent
     data class SessionShortcutsChanged(val shortcuts: List<SessionShortcut>) : SettingsEvent
     data class RunningChipsChanged(val enabled: Boolean) : SettingsEvent
     data class AgentColorOutlineChanged(val enabled: Boolean) : SettingsEvent

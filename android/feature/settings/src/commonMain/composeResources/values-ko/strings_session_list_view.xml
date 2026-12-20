@@ -1,4 +1,6 @@
 <resources>
+    <string name="settings_session_attention">확인 필요 및 전체</string>
+    <string name="settings_session_attention_sub">목록에는 확인 필요, 전체, 검토가 표시됩니다. 끄면 모든 세션을 그대로 표시합니다</string>
     <string name="settings_session_list_view">표시할 세션</string>
     <string name="settings_session_list_view_attention">확인 필요</string>
     <string name="settings_session_list_view_all">전체</string>

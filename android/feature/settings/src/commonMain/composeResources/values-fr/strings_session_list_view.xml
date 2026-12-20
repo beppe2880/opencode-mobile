@@ -1,4 +1,6 @@
 <resources>
+    <string name="settings_session_attention">À traiter et Toutes</string>
+    <string name="settings_session_attention_sub">La liste propose À traiter, Toutes et Passer en revue ; désactivée, elle affiche simplement chaque session</string>
     <string name="settings_session_list_view">Sessions affichées</string>
     <string name="settings_session_list_view_attention">À traiter</string>
     <string name="settings_session_list_view_all">Toutes</string>

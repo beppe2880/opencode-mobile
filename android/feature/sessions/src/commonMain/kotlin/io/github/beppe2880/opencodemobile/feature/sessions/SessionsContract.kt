@@ -122,6 +122,8 @@ data class SessionsState(
     val filters: SessionFilters = SessionFilters(),
     /** Needs attention or every session; a search always looks through every session. */
     val listView: SessionListView = SessionListView.NeedsAttention,
+    /** Off in Settings: the list shows every session plainly, without Needs attention, All or the review. */
+    val attentionEnabled: Boolean = true,
     /** The quick review of the sessions that need the user; null when it is closed. */
     val review: ReviewState? = null,
     /** False on servers before OpenCode 2.1.0: archive and the archived filter are hidden. */

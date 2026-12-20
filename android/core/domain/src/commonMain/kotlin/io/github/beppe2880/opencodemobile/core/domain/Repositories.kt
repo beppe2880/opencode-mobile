@@ -809,6 +809,8 @@ data class AppSettings(
     val unreadSessions: UnreadSessions = UnreadSessions.DotAndGroup,
     /** Which sessions the session list shows; the last choice made in the list. */
     val sessionListView: SessionListView = SessionListView.NeedsAttention,
+    /** The session list offers Needs attention, All and the quick review; off, it lists every session plainly. */
+    val sessionAttention: Boolean = true,
     /** Preferred selection toolbar slots in priority order; empty keeps all actions in the menu. */
     val sessionShortcuts: List<SessionShortcut> = SessionShortcut.defaults,
     /** Chips above the composer count the running shells and subagents, and open them. */
