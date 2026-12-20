@@ -641,7 +641,7 @@ internal fun TranscriptItem(
             directory = state.directory,
             onOpenFile = { onEvent(ChatEvent.OpenFile(it)) },
         )
-        is ChatItem.Text -> AssistantText(item, cache, modifier)
+        is ChatItem.Text -> AssistantText(item, cache, modifier, onCopy = onCopy)
         is ChatItem.Reasoning -> ReasoningBlock(
             item = item,
             expanded = isExpanded("r:${item.key}"),
@@ -707,6 +707,7 @@ internal fun TranscriptItem(
             expanded = isExpanded("n:${item.key}"),
             onToggle = { onToggle("n:${item.key}") },
             modifier = modifier,
+            onCopy = onCopy,
         )
         is ChatItem.Shell -> ShellBlock(item, modifier)
         is ChatItem.Footer -> TurnFooter(item, onCopy, modifier.padding(bottom = OcSpacing.md), showCost = state.showCost)
