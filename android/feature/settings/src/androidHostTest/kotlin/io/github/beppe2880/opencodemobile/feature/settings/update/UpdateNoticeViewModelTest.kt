@@ -52,8 +52,8 @@ class UpdateNoticeViewModelTest {
         AppRelease(version, "https://github.com/beppe2880/opencode-mobile/releases/tag/v$version", notes)
 
     /** The session list's ViewModel, or with [automatic] false the one of Settings. */
-    private fun vm(target: UpdateTarget = UpdateTarget.Android, automatic: Boolean = true) =
-        UpdateNoticeViewModel(updates, settings, AppInfo("0.9.0", "2.0.27", target), installer, session, automatic, now = { clock })
+    private fun vm(target: UpdateTarget = UpdateTarget.Android, automatic: Boolean = true, installed: String = "0.9.0") =
+        UpdateNoticeViewModel(updates, settings, AppInfo(installed, "2.0.27", target), installer, session, automatic, now = { clock })
 
     private fun style(style: UpdateNoticeStyle) {
         settings.settings.value = AppSettings(updateNotice = style)
@@ -225,6 +225,18 @@ class UpdateNoticeViewModelTest {
         advanceUntilIdle()
         assertFalse(again.state.value.sheetVisible)
         assertTrue(again.state.value.bannerVisible)
+    }
+
+    @Test
+    fun `a nightly build asks about the next nightly even without user-facing changes`() = runTest(main.testDispatcher) {
+        val next = AppRelease("0.9.0-nightly.121", "https://github.com/beppe2880/opencode-mobile/releases/tag/nightly", "No user-facing changes.", apk = apk)
+        updates.update = AppUpdate(next, listOf(next))
+        val vm = vm(installed = "0.9.0-nightly.120+abc1234")
+        advanceUntilIdle()
+
+        assertTrue(vm.state.value.sheetVisible)
+        assertEquals(UpdateActionKind.DownloadAndInstall, vm.state.value.action?.kind)
+        assertTrue(session.shown)
     }
 
     @Test

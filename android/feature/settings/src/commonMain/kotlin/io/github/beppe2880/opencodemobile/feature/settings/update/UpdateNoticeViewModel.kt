@@ -8,6 +8,7 @@ import io.github.beppe2880.opencodemobile.core.domain.DownloadedUpdate
 import io.github.beppe2880.opencodemobile.core.domain.GitHubRateLimitException
 import io.github.beppe2880.opencodemobile.core.domain.ReleaseNotes
 import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
+import io.github.beppe2880.opencodemobile.core.domain.UpdateChannel
 import io.github.beppe2880.opencodemobile.core.domain.UpdateDownloadProgress
 import io.github.beppe2880.opencodemobile.core.domain.UpdateInstaller
 import io.github.beppe2880.opencodemobile.core.domain.UpdateNoticeStyle
@@ -106,7 +107,9 @@ class UpdateNoticeViewModel(
 
     private fun announce(update: AppUpdate?, style: UpdateNoticeStyle) {
         val changes = changesOf(update)
-        val window = automatic && update != null && style == UpdateNoticeStyle.Window && changes.isNotEmpty() && !session.shown
+        // A nightly build asks about every new nightly, also one without user-facing changes.
+        val nightly = UpdateChannel.of(appInfo.versionName) == UpdateChannel.Nightly
+        val window = automatic && update != null && style == UpdateNoticeStyle.Window && (changes.isNotEmpty() || nightly) && !session.shown
         if (window) session.shown = true
         val version = update?.latest?.version
         // A different release: what was downloaded belongs to the one announced before.

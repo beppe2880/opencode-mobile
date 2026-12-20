@@ -6,6 +6,7 @@ import io.github.beppe2880.opencodemobile.core.data.update.GitHubUpdateRepositor
 import io.github.beppe2880.opencodemobile.core.data.update.GitHubUpdateRepository.Companion.KEY_RETRY_AT
 import io.github.beppe2880.opencodemobile.core.data.update.GitHubUpdateRepository.Companion.KEY_URL
 import io.github.beppe2880.opencodemobile.core.data.update.GitHubUpdateRepository.Companion.KEY_VERSION
+import io.github.beppe2880.opencodemobile.core.data.update.GitHubUpdateRepository.Companion.NIGHTLY_CHECK_INTERVAL_MS
 import io.github.beppe2880.opencodemobile.core.data.update.GitHubUpdateRepository.Companion.RATE_LIMIT_FALLBACK_MS
 import io.github.beppe2880.opencodemobile.core.domain.AppRelease
 import io.github.beppe2880.opencodemobile.core.domain.AppUpdate
@@ -140,6 +141,20 @@ class GitHubUpdateRepositoryTest {
         assertNull(repository().checkNow("0.9.0-nightly.120+abc1234").getOrThrow())
         assertNull(repository().checkNow("0.9.0-nightly.121+def5678").getOrThrow())
         assertEquals(update("0.9.0-nightly.120"), repository().checkNow("0.9.0-nightly.119+0123456").getOrThrow())
+    }
+
+    @Test
+    fun nightlyBuildsLookForTheNextNightlyEveryFewHours() = runTest {
+        val repository = repository()
+        nightly = listOf(release("0.9.0-nightly.120"))
+        assertNull(repository.availableUpdate("0.9.0-nightly.120+abc1234"))
+        nightly = listOf(release("0.9.0-nightly.121"))
+        now += NIGHTLY_CHECK_INTERVAL_MS - 1
+        assertNull(repository.availableUpdate("0.9.0-nightly.120+abc1234"))
+        assertEquals(1, fetches)
+        now += 1
+        assertEquals(update("0.9.0-nightly.121"), repository.availableUpdate("0.9.0-nightly.120+abc1234"))
+        assertEquals(2, fetches)
     }
 
     @Test
