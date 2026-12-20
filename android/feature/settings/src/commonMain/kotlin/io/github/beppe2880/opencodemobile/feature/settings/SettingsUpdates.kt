@@ -60,6 +60,7 @@ internal fun AppSettings.updatedBy(event: SettingsEvent): AppSettings? = when (e
     is SettingsEvent.CompactRunningChipsChanged -> copy(compactRunningChips = event.enabled)
     is SettingsEvent.AgentColorOutlineChanged -> copy(agentColorOutline = event.enabled)
     is SettingsEvent.HideKeyboardAfterSendChanged -> copy(hideKeyboardAfterSend = event.enabled)
+    is SettingsEvent.CompactComposerOnScrollChanged -> copy(compactComposerOnScroll = event.enabled)
     is SettingsEvent.OpenKeyboardAfterUndoChanged -> copy(openKeyboardAfterUndo = event.enabled)
     is SettingsEvent.DictationChanged -> copy(dictation = event.enabled)
     is SettingsEvent.VoiceEngineChanged -> copy(voiceEngine = event.engine)

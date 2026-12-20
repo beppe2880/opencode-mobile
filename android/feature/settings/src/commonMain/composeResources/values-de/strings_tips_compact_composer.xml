@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_p_compact_composer_title">Ein kleineres Nachrichtenfeld beim Lesen</string>
+    <string name="tips_p_compact_composer_body">Aktiviere unter Einstellungen → Nachrichtenfeld die Option Nachrichtenfeld beim Scrollen verkleinern: Beim Scrollen im Chat wird ein leeres Nachrichtenfeld zu einer kleinen Pille und schafft mehr Platz zum Lesen. Es bleibt klein, bis du es antippst. Es wird nie verkleinert, solange Text, Anhänge oder eine Aufnahme darin sind, und es kehrt zurück, sobald sich die Tastatur öffnet.</string>
+    <string name="tips_p_compact_composer_demo">Eine lange Antwort wird gescrollt; das Nachrichtenfeld schrumpft zu einer Pille und bleibt so, wenn zurückgescrollt wird, bis ein Tippen das volle Feld zurückholt.</string>
+    <string name="tips_p_compact_composer_prompt">Erkläre den Release-Ablauf</string>
+    <string name="tips_p_compact_composer_answer">Jeder Merge nach **main** aktualisiert den Release-PR. Ihn zu mergen setzt den Versions-Tag, baut das APK und das iOS-Archiv und veröffentlicht die Notizen aus den Commits.</string>
+</resources>

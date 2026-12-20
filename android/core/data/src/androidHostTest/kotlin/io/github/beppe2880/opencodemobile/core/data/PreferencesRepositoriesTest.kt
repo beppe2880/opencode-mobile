@@ -119,6 +119,7 @@ class PreferencesRepositoriesTest {
             sessionAttention = true,
             runningChips = false,
             hideKeyboardAfterSend = true,
+            compactComposerOnScroll = true,
             openKeyboardAfterUndo = false,
             questionsCollapsed = true,
             permissionsCollapsed = true,
@@ -180,6 +181,8 @@ class PreferencesRepositoriesTest {
         assertTrue(AppSettings().closeModelPickerOnSelect)
         assertEquals(true, prefs.values["hide_keyboard_after_send"])
         assertFalse(AppSettings().hideKeyboardAfterSend)
+        assertEquals(true, prefs.values["compact_composer_on_scroll"])
+        assertFalse(AppSettings().compactComposerOnScroll)
         assertEquals(false, prefs.values["open_keyboard_after_undo"])
         assertTrue(AppSettings().openKeyboardAfterUndo)
         assertEquals(AppSettings(), PreferencesSettingsRepository(SharedPreferencesSettings(InMemoryPreferences())).settings.value)

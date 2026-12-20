@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
@@ -52,8 +53,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
@@ -233,6 +238,22 @@ internal fun ChatScreen(
             val toolbarVisible by remember(follow, listState) {
                 derivedStateOf { toolbarShown(follow.following, searchShown, listState.canScrollForward, always = arrowsAtBottom) }
             }
+            // Scrolling by the user shrinks an empty message box into a pill (setting) until it is tapped.
+            val density = LocalDensity.current
+            val collapse = remember(state.sessionId, density) { ScrollCollapse(with(density) { COLLAPSE_AFTER_SCROLL.toPx() }) }
+            val ime = WindowInsets.ime
+            val keyboardOpen by remember(ime, density) { derivedStateOf { ime.getBottom(density) > 0 } }
+            val mayCompact = state.composerMayCompact(keyboardOpen, voice.busy)
+            val canCompact by rememberUpdatedState(mayCompact)
+            LaunchedEffect(mayCompact) { if (!mayCompact) collapse.expand() }
+            val collapseOnScroll = remember(collapse) {
+                object : NestedScrollConnection {
+                    override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+                        if (consumed.y != 0f) collapse.onUserScroll(consumed.y, canCompact)
+                        return Offset.Zero
+                    }
+                }
+            }
             // Keyed so a chat replaced in place (list + detail) starts without a leftover drag.
             key(state.sessionId) {
                 SessionSwipe(
@@ -242,7 +263,7 @@ internal fun ChatScreen(
                     mode = if (drawerSwipe && sessionDrawer != null) ChatSwipe.SessionDrawer else state.swipe,
                     drawer = sessionDrawer,
                     onSwitch = { onEvent(ChatEvent.SwitchSession(it)) },
-                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                    modifier = Modifier.weight(1f).fillMaxWidth().nestedScroll(collapseOnScroll),
                     sensitivity = state.swipeSensitivity,
                 ) {
                     when {
@@ -281,6 +302,8 @@ internal fun ChatScreen(
                     onHoldVoice,
                     onTakePhoto,
                     runningInToolbar = transcriptShown && state.promptToolbar && toolbarVisible,
+                    composerCompact = mayCompact && collapse.collapsed,
+                    onExpandComposer = collapse::expand,
                 )
             }
         }
@@ -723,3 +746,6 @@ private fun ChatScreenRunningPreview() {
         ChatScreen(state = previewState(running = true), onEvent = {}, onCopy = {})
     }
 }
+
+/** How far the user scrolls the transcript before the message box shrinks: a touch that barely moves it does not. */
+private val COLLAPSE_AFTER_SCROLL = 24.dp

@@ -84,6 +84,9 @@ internal fun BottomArea(
     onTakePhoto: (() -> Unit)? = null,
     /** The transcript's toolbar shows the running chips (the user reads earlier messages): not here too. */
     runningInToolbar: Boolean = false,
+    /** The message box shows as its compact pill (setting, while the transcript was scrolled); [onExpandComposer] brings it back. */
+    composerCompact: Boolean = false,
+    onExpandComposer: () -> Unit = {},
 ) {
     val c = OcTheme.colors
     val editMode = LocalEditMode.current
@@ -197,6 +200,8 @@ internal fun BottomArea(
             onVoice = onVoice,
             onHoldVoice = onHoldVoice,
             onTakePhoto = onTakePhoto,
+            compact = composerCompact,
+            onExpand = onExpandComposer,
         )
     }
 }

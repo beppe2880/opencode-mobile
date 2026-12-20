@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="chat_composer_placeholder">무엇이든 물어보세요…</string>
+    <string name="chat_composer_expand">메시지 상자 펼치기</string>
     <string name="chat_send">보내기</string>
     <string name="chat_stop">중지</string>
     <string name="chat_steer">지금 방향 수정</string>

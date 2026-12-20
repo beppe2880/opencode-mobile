@@ -60,7 +60,6 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -172,6 +171,10 @@ internal fun Composer(
     onHoldVoice: () -> Unit = {},
     /** Takes a photo for an attachment; null where there is no camera. */
     onTakePhoto: (() -> Unit)? = null,
+    /** Shows the compact pill instead of the full box (setting, while the transcript was scrolled). */
+    compact: Boolean = false,
+    /** The pill was tapped: the full box comes back, ready to type. */
+    onExpand: () -> Unit = {},
 ) {
     val c = OcTheme.colors
     val haptics = LocalHapticFeedback.current
@@ -199,16 +202,25 @@ internal fun Composer(
         else -> BoxMode.Transcribing
     }
     // The outline takes the selected agent's color, like the agent dot in the selector.
-    val agentColor by animateColorAsState(
+    val agentColor = animateColorAsState(
         if (state.agentColorOutline) c.agents.forAgent(state.agent ?: state.agents.firstOrNull()?.id ?: "build") else c.borderStrong,
         label = "composer_outline",
     )
-    Surface(
+    // A quote from the transcript or an undone prompt: the cursor waits after it with the keyboard open.
+    val focus = remember { FocusRequester() }
+    val keyboard = LocalSoftwareKeyboardController.current
+    MorphingComposerFrame(
+        compact = compact,
+        reducedMotion = reducedMotion,
+        outline = agentColor,
+        pill = {
+            CompactComposer(state, voice, onEvent, onDictate) {
+                onExpand()
+                runCatching { focus.requestFocus() }
+                keyboard?.show()
+            }
+        },
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(OcRadius.xl),
-        color = c.bgBase,
-        border = BorderStroke(1.dp, agentColor),
-        shadowElevation = 2.dp,
     ) {
         Column(Modifier.padding(start = OcSpacing.md, end = OcSpacing.xs, top = OcSpacing.sm, bottom = OcSpacing.xs)) {
             AnimatedVisibility(
@@ -272,9 +284,6 @@ internal fun Composer(
                 CopiedImageChip(onPaste = { clipboardImage?.paste() }, onDismiss = { clipboardImage?.dismiss() })
             }
             val placeholder = stringResource(Res.string.chat_composer_placeholder)
-            // A quote from the transcript or an undone prompt: the cursor waits after it with the keyboard open.
-            val focus = remember { FocusRequester() }
-            val keyboard = LocalSoftwareKeyboardController.current
             LaunchedEffect(state.composerFocus) {
                 if (state.composerFocus > 0) {
                     runCatching { focus.requestFocus() }

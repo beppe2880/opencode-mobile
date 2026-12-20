@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="chat_composer_placeholder">Chiedi qualsiasi cosa…</string>
+    <string name="chat_composer_expand">Espandi il riquadro di scrittura</string>
     <string name="chat_send">Invia</string>
     <string name="chat_stop">Ferma</string>
     <string name="chat_steer">Guida ora</string>

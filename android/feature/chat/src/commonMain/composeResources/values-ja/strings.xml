@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="chat_composer_placeholder">何でも聞いてください…</string>
+    <string name="chat_composer_expand">入力欄を展開</string>
     <string name="chat_send">送信</string>
     <string name="chat_stop">停止</string>
     <string name="chat_steer">今すぐ方向修正</string>

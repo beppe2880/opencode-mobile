@@ -221,6 +221,7 @@ sealed interface SettingsEvent {
     data class RunningChipsChanged(val enabled: Boolean) : SettingsEvent
     data class AgentColorOutlineChanged(val enabled: Boolean) : SettingsEvent
     data class HideKeyboardAfterSendChanged(val enabled: Boolean) : SettingsEvent
+    data class CompactComposerOnScrollChanged(val enabled: Boolean) : SettingsEvent
     data class OpenKeyboardAfterUndoChanged(val enabled: Boolean) : SettingsEvent
     data class DictationChanged(val enabled: Boolean) : SettingsEvent
     data class VoiceEngineChanged(val engine: VoiceEngine) : SettingsEvent

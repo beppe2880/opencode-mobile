@@ -109,6 +109,8 @@ data class ChatState(
     val agentColorOutline: Boolean = true,
     /** A sent message closes the keyboard (setting). */
     val hideKeyboardAfterSend: Boolean = false,
+    /** Scrolling the transcript shrinks an empty message box into a pill until it is tapped (setting). */
+    val compactComposerOnScroll: Boolean = false,
     /** Undo focuses the message box with its prompt; off it lets go of the keyboard (setting). */
     val openKeyboardAfterUndo: Boolean = true,
     /** The microphone button of the composer (setting). */
@@ -368,6 +370,7 @@ internal fun ChatState.withSettings(s: AppSettings): ChatState = copy(
     promptHideIdleMs = s.chatPromptHideIdleMs,
     agentColorOutline = s.agentColorOutline,
     hideKeyboardAfterSend = s.hideKeyboardAfterSend,
+    compactComposerOnScroll = s.compactComposerOnScroll,
     openKeyboardAfterUndo = s.openKeyboardAfterUndo,
     closeModelPickerOnSelect = s.closeModelPickerOnSelect,
     dictation = s.dictation,

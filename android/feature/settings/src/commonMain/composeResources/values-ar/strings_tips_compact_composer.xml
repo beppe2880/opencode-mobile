@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_p_compact_composer_title">مربع رسالة أصغر أثناء القراءة</string>
+    <string name="tips_p_compact_composer_body">فعّل «تصغير مربع الرسالة أثناء التمرير» من الإعدادات ← مربع الرسالة: عند تمرير المحادثة يتحول مربع الرسالة الفارغ إلى كبسولة صغيرة ويترك مساحة أكبر للقراءة. يبقى صغيرًا حتى تضغط عليه. لا يتقلّص أبدًا وفيه نص أو مرفقات أو تسجيل، ويعود عند فتح لوحة المفاتيح.</string>
+    <string name="tips_p_compact_composer_demo">عند تمرير إجابة طويلة يتقلّص مربع الرسالة إلى كبسولة ويبقى كذلك عند العودة في التمرير، حتى تعيد نقرة المربع الكامل.</string>
+    <string name="tips_p_compact_composer_prompt">اشرح سير عمل الإصدار</string>
+    <string name="tips_p_compact_composer_answer">كل دمج في **main** يحدّث طلب سحب الإصدار. دمجه يضع وسمًا على الإصدار، ويبني ملف APK وأرشيف iOS، وينشر الملاحظات من الالتزامات.</string>
+</resources>
