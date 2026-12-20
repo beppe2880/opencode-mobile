@@ -36,7 +36,9 @@
         <item quantity="one">Review · %1$d comment</item>
         <item quantity="other">Review · %1$d comments</item>
     </plurals>
-    <string name="diff_review_explain">The comments go into the message box as one draft, keeping what you already typed. Nothing is sent until you tap Send.</string>
+    <string name="diff_review_explain">The comments are added to the message box as a card, next to what you already typed. Nothing is sent until you tap Send.</string>
+    <!-- Button on the review card in the message box; the comments go back to the review list. -->
+    <string name="diff_review_remove_from_message">Remove the review from the message</string>
     <string name="diff_review_empty_title">No comments yet</string>
     <string name="diff_review_empty_message">Open the changes and tap a line to comment on it.</string>
     <string name="diff_review_add_to_message">Add to message</string>

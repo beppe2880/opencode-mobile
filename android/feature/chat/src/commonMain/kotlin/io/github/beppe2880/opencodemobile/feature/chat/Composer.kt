@@ -209,10 +209,13 @@ internal fun Composer(
         shadowElevation = 2.dp,
     ) {
         Column(Modifier.padding(start = OcSpacing.md, end = OcSpacing.xs, top = OcSpacing.sm, bottom = OcSpacing.xs)) {
-            AnimatedVisibility(visible = (state.running || state.btwMode) && state.draft.isNotBlank() && (!state.isShell || state.isBtw)) {
+            AnimatedVisibility(
+                visible = (state.running || state.btwMode) && (state.draft.isNotBlank() || state.reviewDraft.isNotEmpty()) && (!state.isShell || state.isBtw),
+            ) {
                 DeliveryToggle(state, onEvent)
             }
             AnimatedVisibility(visible = state.isShell) { ShellHint(state.directory) }
+            if (state.reviewDraft.isNotEmpty()) ReviewDraftCard(state.reviewDraft, state.directory, onEvent)
             if (state.uploads.isNotEmpty()) {
                 AttachmentChips(
                     state.uploads,

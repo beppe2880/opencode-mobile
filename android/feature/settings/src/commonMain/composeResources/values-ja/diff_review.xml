@@ -1,8 +1,10 @@
 <resources>
     <string name="tips_diff_review_title">変更された行にコメント</string>
-    <string name="tips_diff_review_body">変更で行をタップするか、範囲なら 2 行をタップして、コメントを書きます。いくつのファイルでも続けられます。コメントした行には印が付き、レビューにはすべてのコメントが一覧表示され、編集や削除ができます。メッセージに追加を押すと、ファイル、正確な行、新旧の行番号とともに、1 つの下書きとしてメッセージ欄に入ります。送信をタップするまで何も送信されません。</string>
-    <string name="tips_diff_review_demo">変更された 2 行をタップしてコメントします。コメントは行に印として表示され、その後、下書きとしてメッセージ欄に追加されます。</string>
+    <string name="tips_diff_review_body">スマホからエージェントの作業をレビューできます。変更で行をタップするか、範囲なら 2 行をタップして、コメントを書きます。いくつのファイルでも続けられます。各コメントは対象の行のすぐ下に表示され、レビューにはすべてのコメントが一覧表示され、編集や削除ができます。メッセージに追加を押すと、ファイル、正確な行、コメントがカードとしてメッセージ欄に入り、送信されたメッセージにも同じカードが表示されます。送信をタップするまで何も送信されません。</string>
+    <string name="tips_diff_review_demo">変更された 2 行をタップしてコメントします。コメントは行の下に表示され、カードとしてメッセージ欄に入り、メッセージと一緒に送信されます。</string>
     <string name="tips_diff_review_comment">今は古い型のままにする？</string>
+    <!-- Sample text typed in the message box of the demo, next to the review card. -->
+    <string name="tips_diff_review_message">では、テストを実行して</string>
     <string name="tips_diff_review_button">コメント</string>
     <string name="tips_diff_review_lines">%1$d–%2$d 行目</string>
     <plurals name="tips_diff_review_status">

@@ -28,7 +28,9 @@
         <item quantity="many">Ревью · %1$d комментариев</item>
         <item quantity="other">Ревью · %1$d комментария</item>
     </plurals>
-    <string name="diff_review_explain">Комментарии попадают в поле сообщения одним черновиком, а уже набранный текст сохраняется. Ничего не отправляется, пока вы не нажмёте «Отправить».</string>
+    <string name="diff_review_explain">Комментарии добавляются в поле сообщения карточкой, рядом с уже набранным текстом. Ничего не отправляется, пока вы не нажмёте «Отправить».</string>
+    <!-- Button on the review card in the message box; the comments go back to the review list. -->
+    <string name="diff_review_remove_from_message">Убрать ревью из сообщения</string>
     <string name="diff_review_empty_title">Комментариев пока нет</string>
     <string name="diff_review_empty_message">Откройте изменения и нажмите на строку, чтобы прокомментировать её.</string>
     <string name="diff_review_add_to_message">Добавить в сообщение</string>

@@ -24,7 +24,9 @@
         <item quantity="one">Review · %1$d Kommentar</item>
         <item quantity="other">Review · %1$d Kommentare</item>
     </plurals>
-    <string name="diff_review_explain">Die Kommentare kommen als ein Entwurf ins Nachrichtenfeld, bereits Getipptes bleibt erhalten. Nichts wird gesendet, bis du auf Senden tippst.</string>
+    <string name="diff_review_explain">Die Kommentare werden als Karte ins Nachrichtenfeld eingefügt, neben dem, was du bereits getippt hast. Nichts wird gesendet, bis du auf Senden tippst.</string>
+    <!-- Button on the review card in the message box; the comments go back to the review list. -->
+    <string name="diff_review_remove_from_message">Review aus der Nachricht entfernen</string>
     <string name="diff_review_empty_title">Noch keine Kommentare</string>
     <string name="diff_review_empty_message">Öffne die Änderungen und tippe auf eine Zeile, um sie zu kommentieren.</string>
     <string name="diff_review_add_to_message">Zur Nachricht hinzufügen</string>

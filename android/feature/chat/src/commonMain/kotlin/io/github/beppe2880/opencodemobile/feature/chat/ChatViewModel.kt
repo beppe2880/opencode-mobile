@@ -134,6 +134,7 @@ class ChatViewModel(
         savedScroll = scroll.get(serverId, sessionId),
         btw = btwMemory.get(serverId, sessionId),
         review = reviews.get(serverId, sessionId),
+        reviewDraft = reviews.attached(serverId, sessionId),
         initialCounts = live.observe(serverId).value.runningCounts(sessionId, clock()),
     ),
 ) {
@@ -369,6 +370,9 @@ class ChatViewModel(
         viewModelScope.launch {
             // Also written by this chat in the other layout (phone or two-pane).
             reviews.observe(serverId, sessionId).collect { notes -> updateState { it.copy(review = notes) } }
+        }
+        viewModelScope.launch {
+            reviews.observeAttached(serverId, sessionId).collect { notes -> updateState { it.copy(reviewDraft = notes) } }
         }
         viewModelScope.launch {
             settings.settings.collect { s ->
@@ -679,6 +683,12 @@ class ChatViewModel(
             }
             is ChatEvent.ReviewSheet -> updateState { it.copy(reviewOpen = event.open) }
             ChatEvent.AddReviewToDraft -> addReviewToDraft()
+            ChatEvent.RemoveReviewFromDraft -> {
+                val back = reviews.attached(serverId, sessionId)
+                reviews.updateAttached(serverId, sessionId) { emptyList() }
+                val notes = reviews.update(serverId, sessionId) { back + it }
+                updateState { it.copy(reviewDraft = emptyList(), review = notes) }
+            }
             is ChatEvent.SteerQueued -> steerQueued(event.id)
             is ChatEvent.EditQueued -> editQueued(event.id)
             is ChatEvent.RemoveQueued -> removeQueued(event.id)
@@ -2579,10 +2589,13 @@ class ChatViewModel(
     private fun send() {
         val state = currentState
         if (!state.canSend) return
-        val text = state.draft.trim()
+        val typed = state.draft.trim()
+        val review = state.reviewDraft
         if (state.isBtw) return sendBtw()
-        Completions.shell(text)?.let { return runShell(it, text) }
-        val slash = Completions.slash(text)
+        // With a review the message is a prompt, whatever its text starts with.
+        val text = if (review.isEmpty()) typed else withReview(typed, reviewPrompt(review, state.directory))
+        if (review.isEmpty()) Completions.shell(text)?.let { return runShell(it, text) }
+        val slash = if (review.isEmpty()) Completions.slash(text) else null
         Completions.Builtin.of(slash?.name)?.let { return runBuiltin(it) }
         val command = slash?.name?.takeIf { name -> state.commands.any { it.name == name } }
         val arguments = slash?.arguments.orEmpty()
@@ -2601,7 +2614,8 @@ class ChatViewModel(
         )
         val reverted = takeReverted()
         messages = messages + local
-        updateState { it.copy(draft = "", attachments = emptyList(), suggestions = emptyList(), sending = true) }
+        if (review.isNotEmpty()) reviews.updateAttached(serverId, sessionId) { emptyList() }
+        updateState { it.copy(draft = "", attachments = emptyList(), reviewDraft = emptyList(), suggestions = emptyList(), sending = true) }
         rebuild()
         sendEffect(ChatEffect.PromptSent)
         viewModelScope.launch {
@@ -2625,11 +2639,13 @@ class ChatViewModel(
                 onFailure = { error ->
                     messages = messages.filterNot { it.id == local.id }
                     if (revert != null && !committed) restoreReverted(revert, reverted)
+                    val restored = if (review.isEmpty()) emptyList() else reviews.updateAttached(serverId, sessionId) { it.ifEmpty { review } }
                     updateState {
                         it.copy(
                             sending = false,
-                            draft = if (it.draft.isEmpty()) text else it.draft,
+                            draft = if (it.draft.isEmpty()) typed else it.draft,
                             attachments = if (it.attachments.isEmpty()) attachments else it.attachments,
+                            reviewDraft = restored.ifEmpty { it.reviewDraft },
                         )
                     }
                     rebuild()
@@ -3247,18 +3263,18 @@ class ChatViewModel(
     }
 
     /**
-     * Puts every review comment in the message box, keeping its text and attachments, and closes
-     * the sheets so the draft shows. Nothing is sent: the comments wait for Send like any text.
+     * Adds every review comment to the message box as a card, next to its text and attachments, and
+     * closes the sheets so the draft shows. Nothing is sent: the comments wait for Send.
      */
     private fun addReviewToDraft() {
         val state = currentState
         if (state.review.isEmpty()) return
-        val draft = withReview(state.draft, reviewPrompt(state.review, state.directory))
         changesJob?.cancel()
         reviews.update(serverId, sessionId) { emptyList() }
+        val attached = reviews.updateAttached(serverId, sessionId) { it + state.review }
         updateState {
             it.copy(
-                draft = draft,
+                reviewDraft = attached,
                 // A side question would take the review as its question.
                 btwMode = false,
                 review = emptyList(),
@@ -3269,7 +3285,6 @@ class ChatViewModel(
                 composerFocus = it.composerFocus + 1,
             )
         }
-        updateSuggestions(draft)
     }
 
     /** Loads [scope] into the changes sheet; files of the same scope stay shown while it reloads. */

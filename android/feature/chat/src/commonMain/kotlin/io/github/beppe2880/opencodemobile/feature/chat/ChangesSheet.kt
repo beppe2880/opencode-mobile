@@ -256,15 +256,24 @@ private fun ChangedFile(
         if (expanded) {
             val lines = remember(file.patch) { UnifiedDiff.parse(file.patch) }
             val commented = remember(lines, notes) { lines.notedIndices(file.path, notes) }
+            val shownLines = diffShownLines(full)
+            val inline = remember(lines, notes, shownLines) { lines.notesByEnd(file.path, notes).filterKeys { it < shownLines } }
             FileDiffView(
                 diff = file,
                 directory = directory,
                 full = full,
                 onToggleFull = onToggleFull,
                 showHeader = false,
-                marks = DiffLineMarks(selected, commented) { onEvent(ChatEvent.SelectDiffLine(file.path, it)) },
+                marks = DiffLineMarks(
+                    selected = selected,
+                    commented = commented,
+                    notesAfter = inline,
+                    noteContent = { note -> ReviewNoteRow(note, onEvent, Modifier.padding(OcSpacing.xs)) },
+                ) { onEvent(ChatEvent.SelectDiffLine(file.path, it)) },
             )
-            notes.ordered().forEach { note -> ReviewNoteRow(note, onEvent) }
+            // Outdated comments, and those on lines not shown, stay under the diff.
+            val placed = remember(inline) { inline.values.flatten().mapTo(HashSet()) { it.id } }
+            notes.filterNot { it.id in placed }.ordered().forEach { note -> ReviewNoteRow(note, onEvent) }
         }
     }
 }

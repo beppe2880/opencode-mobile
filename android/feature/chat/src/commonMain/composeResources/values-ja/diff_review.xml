@@ -22,7 +22,9 @@
     <plurals name="diff_review_status">
         <item quantity="other">レビュー · %1$d 件のコメント</item>
     </plurals>
-    <string name="diff_review_explain">コメントは 1 つの下書きとしてメッセージ欄に入り、入力済みの内容はそのまま残ります。送信をタップするまで何も送信されません。</string>
+    <string name="diff_review_explain">コメントはカードとしてメッセージ欄に追加され、入力済みの内容はそのまま残ります。送信をタップするまで何も送信されません。</string>
+    <!-- Button on the review card in the message box; the comments go back to the review list. -->
+    <string name="diff_review_remove_from_message">メッセージからレビューを削除</string>
     <string name="diff_review_empty_title">コメントはまだありません</string>
     <string name="diff_review_empty_message">変更を開き、行をタップしてコメントしてください。</string>
     <string name="diff_review_add_to_message">メッセージに追加</string>

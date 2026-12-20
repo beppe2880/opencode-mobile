@@ -1,8 +1,10 @@
 <resources>
     <string name="tips_diff_review_title">评论已更改的行</string>
-    <string name="tips_diff_review_body">在“变更”中点按一行，或点按两行选择一个范围，然后写下评论；可以在任意多个文件中继续。已评论的行会被标记，“审查”会列出所有评论，供你编辑或移除。“添加到消息”会把它们作为一份草稿放入消息框，并附上文件、确切的行及其新旧行号。在你点按“发送”之前，不会发送任何内容。</string>
-    <string name="tips_diff_review_demo">点按并评论两行已更改的代码；评论会标记在这些行上，然后作为草稿添加到消息框。</string>
+    <string name="tips_diff_review_body">在手机上审查代理的工作。在“变更”中点按一行，或点按两行选择一个范围，然后写下评论；可以在任意多个文件中继续。每条评论都显示在对应行的正下方，“审查”会列出所有评论，供你编辑或移除。“添加到消息”会把它们作为卡片放入消息框，包含文件、确切的行和你的评论；已发送的消息会显示同一张卡片。在你点按“发送”之前，不会发送任何内容。</string>
+    <string name="tips_diff_review_demo">点按并评论两行已更改的代码；评论显示在这些行下方，作为卡片放入消息框，并随消息一起发送。</string>
     <string name="tips_diff_review_comment">暂时保留旧类型？</string>
+    <!-- Sample text typed in the message box of the demo, next to the review card. -->
+    <string name="tips_diff_review_message">然后运行测试</string>
     <string name="tips_diff_review_button">评论</string>
     <string name="tips_diff_review_lines">第 %1$d–%2$d 行</string>
     <plurals name="tips_diff_review_status">

@@ -179,14 +179,75 @@ internal fun ReviewNote.location(): String {
 }
 
 /**
- * [draft] with [review] added: after the text, or before it when the draft is a `/command` or a
- * `!shell` line, so the message can only be sent as a prompt.
+ * The prompt of a draft [text] with the [review] attached to it: the review always comes last, so
+ * the transcript can show it again as a card under the text. A draft with a review is always sent
+ * as a prompt, even when its text looks like a `/command` or a `!shell` line.
  */
-internal fun withReview(draft: String, review: String): String {
-    if (draft.isBlank()) return review
-    val command = draft.trimStart().firstOrNull()?.let { it == '/' || it == '!' } == true
-    return if (command) "$review\n\n${draft.trimEnd()}" else "${draft.trimEnd()}\n\n$review"
+internal fun withReview(text: String, review: String): String =
+    if (text.isBlank()) review else "${text.trimEnd()}\n\n$review"
+
+/** A review comment read back from a sent prompt, to show it as a card in the transcript. */
+@Immutable
+data class SentReviewNote(val path: String, val lines: List<DiffLine>, val comment: String, val outdated: Boolean)
+
+/** A prompt that ends with a review: the [text] typed before it and its [notes]. */
+@Immutable
+data class ReviewMessage(val text: String, val notes: List<SentReviewNote>)
+
+private const val REVIEW_HEADER = "Review comments on the changes:"
+private const val OUTDATED_SUFFIX = " (the diff has changed since)"
+private val NOTE_HEADER = Regex("""^\d+\. (`+) ?(.+?) ?\1 (.+)$""")
+private val NOTE_FENCE = Regex("""^(`{3,})diff$""")
+private val OLD_START = Regex("""old lines? (\d+)""")
+private val NEW_START = Regex("""new lines? (\d+)""")
+
+/**
+ * Reads back a prompt written by [withReview] and [reviewPrompt]; null when [text] holds no review
+ * or it does not have that shape, so the message shows as plain text.
+ */
+internal fun parseReviewMessage(text: String): ReviewMessage? {
+    val lines = text.lines()
+    val start = lines.indexOf(REVIEW_HEADER)
+    if (start < 0) return null
+    fun noteAt(i: Int) = NOTE_HEADER.find(lines[i])?.takeIf { i + 1 < lines.size && NOTE_FENCE.matches(lines[i + 1]) }
+    val notes = ArrayList<SentReviewNote>()
+    var i = start + 1
+    while (i < lines.size) {
+        if (lines[i].isBlank()) {
+            i++
+            continue
+        }
+        val header = noteAt(i) ?: return null
+        val fence = NOTE_FENCE.find(lines[i + 1])!!.groupValues[1]
+        val close = (i + 2 until lines.size).firstOrNull { lines[it] == fence } ?: return null
+        var end = close + 1
+        while (end < lines.size && noteAt(end) == null) end++
+        val location = header.groupValues[3]
+        notes += SentReviewNote(
+            path = header.groupValues[2],
+            lines = excerptLines(location, lines.subList(i + 2, close)),
+            comment = lines.subList(close + 1, end).joinToString("\n").trim(),
+            outdated = location.endsWith(OUTDATED_SUFFIX),
+        )
+        i = end
+    }
+    if (notes.isEmpty()) return null
+    // A prefix of [text], so search matches in it stay where they are.
+    return ReviewMessage(lines.subList(0, start).joinToString("\n").trimEnd(), notes)
 }
+
+/** The excerpt [diff] lines numbered again from the first old and new line of [location]. */
+private fun excerptLines(location: String, diff: List<String>): List<DiffLine> {
+    val old = OLD_START.find(location)?.groupValues?.get(1) ?: "1"
+    val new = NEW_START.find(location)?.groupValues?.get(1) ?: "1"
+    return UnifiedDiff.parse("@@ -$old +$new @@\n" + diff.joinToString("\n")).drop(1)
+}
+
+/** The current notes of [path] by the index of their last line in these lines; the others are left out. */
+internal fun List<DiffLine>.notesByEnd(path: String, notes: List<ReviewNote>): Map<Int, List<ReviewNote>> =
+    notes.filter { it.path == path && !it.outdated }
+        .mapNotNull { note -> indexOfSnippet(note.lines).takeIf { it >= 0 }?.let { it + note.lines.size - 1 to note } }
+        .groupBy({ it.first }, { it.second })
 
 private fun DiffLine.diffText(): String = when (kind) {
     DiffLineKind.Hunk -> text
@@ -213,29 +274,53 @@ private fun codeSpan(text: String): String {
  * session: the same session id on two servers is two chats.
  */
 class DiffReviewMemory {
-    private val notes = MutableStateFlow<Map<Pair<String, String>, List<ReviewNote>>>(emptyMap())
+    private val notes = ChatNotes()
+    private val attached = ChatNotes()
     private val ids = MutableStateFlow(0)
 
-    fun get(serverId: String, sessionId: String): List<ReviewNote> = notes.value[serverId to sessionId].orEmpty()
+    fun get(serverId: String, sessionId: String): List<ReviewNote> = notes.get(serverId to sessionId)
 
-    fun observe(serverId: String, sessionId: String): Flow<List<ReviewNote>> =
-        notes.map { it[serverId to sessionId].orEmpty() }.distinctUntilChanged()
+    fun observe(serverId: String, sessionId: String): Flow<List<ReviewNote>> = notes.observe(serverId to sessionId)
 
     /** Applies [transform] to the chat's notes and returns them. */
-    fun update(serverId: String, sessionId: String, transform: (List<ReviewNote>) -> List<ReviewNote>): List<ReviewNote> {
-        val key = serverId to sessionId
-        var result = emptyList<ReviewNote>()
-        notes.update { all ->
-            result = transform(all[key].orEmpty())
-            if (result.isEmpty()) all - key else all + (key to result)
-        }
-        return result
-    }
+    fun update(serverId: String, sessionId: String, transform: (List<ReviewNote>) -> List<ReviewNote>): List<ReviewNote> =
+        notes.update(serverId to sessionId, transform)
+
+    /** The notes added to the chat's message box, sent with its next prompt. */
+    fun attached(serverId: String, sessionId: String): List<ReviewNote> = attached.get(serverId to sessionId)
+
+    fun observeAttached(serverId: String, sessionId: String): Flow<List<ReviewNote>> = attached.observe(serverId to sessionId)
+
+    fun updateAttached(serverId: String, sessionId: String, transform: (List<ReviewNote>) -> List<ReviewNote>): List<ReviewNote> =
+        attached.update(serverId to sessionId, transform)
 
     fun newId(): String = "note-${ids.updateAndGet { it + 1 }}"
 
     /** Only [serverIds] are saved servers: the notes in the chats of any other one are forgotten. */
     fun retainServers(serverIds: Set<String>) {
-        notes.update { all -> all.filterKeys { it.first in serverIds } }
+        notes.retainServers(serverIds)
+        attached.retainServers(serverIds)
+    }
+}
+
+/** Notes by chat (server and session). */
+private class ChatNotes {
+    private val all = MutableStateFlow<Map<Pair<String, String>, List<ReviewNote>>>(emptyMap())
+
+    fun get(key: Pair<String, String>): List<ReviewNote> = all.value[key].orEmpty()
+
+    fun observe(key: Pair<String, String>): Flow<List<ReviewNote>> = all.map { it[key].orEmpty() }.distinctUntilChanged()
+
+    fun update(key: Pair<String, String>, transform: (List<ReviewNote>) -> List<ReviewNote>): List<ReviewNote> {
+        var result = emptyList<ReviewNote>()
+        all.update { chats ->
+            result = transform(chats[key].orEmpty())
+            if (result.isEmpty()) chats - key else chats + (key to result)
+        }
+        return result
+    }
+
+    fun retainServers(serverIds: Set<String>) {
+        all.update { chats -> chats.filterKeys { it.first in serverIds } }
     }
 }

@@ -18,13 +18,17 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AddComment
+import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.RateReview
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -78,6 +82,7 @@ import io.github.beppe2880.opencodemobile.feature.chat.resources.diff_review_old
 import io.github.beppe2880.opencodemobile.feature.chat.resources.diff_review_outdated
 import io.github.beppe2880.opencodemobile.feature.chat.resources.diff_review_outdated_description
 import io.github.beppe2880.opencodemobile.feature.chat.resources.diff_review_remove
+import io.github.beppe2880.opencodemobile.feature.chat.resources.diff_review_remove_from_message
 import io.github.beppe2880.opencodemobile.feature.chat.resources.diff_review_save
 import io.github.beppe2880.opencodemobile.feature.chat.resources.diff_review_status
 import io.github.beppe2880.opencodemobile.feature.chat.resources.diff_review_title
@@ -183,9 +188,9 @@ internal fun ReviewNoteRow(note: ReviewNote, onEvent: (ChatEvent) -> Unit, modif
         Column(Modifier.weight(1f).padding(vertical = OcSpacing.sm), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs)) {
                 Text(reviewLocation(note.lines), style = MaterialTheme.typography.labelSmall, color = c.textMuted)
-                if (note.outdated) OutdatedBadge(note.id)
+                if (note.outdated) OutdatedBadge(Modifier.testTag("chat_review_outdated_${note.id}"))
             }
-            Text(note.comment, style = MaterialTheme.typography.bodySmall, color = c.textBase, maxLines = 3, overflow = TextOverflow.Ellipsis)
+            ReviewComment(note.comment, maxLines = 3)
         }
         OcIconButton(
             icon = Icons.Outlined.Close,
@@ -197,13 +202,123 @@ internal fun ReviewNoteRow(note: ReviewNote, onEvent: (ChatEvent) -> Unit, modif
 }
 
 @Composable
-private fun OutdatedBadge(id: String) {
+private fun OutdatedBadge(modifier: Modifier = Modifier) {
     val description = stringResource(Res.string.diff_review_outdated_description)
     OcBadge(
         stringResource(Res.string.diff_review_outdated),
         OcTheme.colors.warning,
-        Modifier.semantics { contentDescription = description }.testTag("chat_review_outdated_$id"),
+        modifier.semantics { contentDescription = description },
     )
+}
+
+/** A review comment, set apart from the code by its speech-bubble icon. */
+@Composable
+private fun ReviewComment(comment: String, maxLines: Int = Int.MAX_VALUE) {
+    val c = OcTheme.colors
+    Row(horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs)) {
+        Icon(
+            Icons.Outlined.ChatBubbleOutline,
+            contentDescription = null,
+            tint = c.textAccent,
+            modifier = Modifier.padding(top = 2.dp).size(16.dp),
+        )
+        Text(comment, style = MaterialTheme.typography.bodyMedium, color = c.textBase, maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+/** One comment of a review card: its file and lines, the excerpt, then the comment itself. */
+@Composable
+private fun ReviewCommentPreview(path: String, lines: List<DiffLine>, comment: String, outdated: Boolean, modifier: Modifier = Modifier) {
+    val c = OcTheme.colors
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(OcSpacing.xs)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs)) {
+            Text(
+                path,
+                style = OcTheme.mono.codeSmall,
+                color = c.textBase,
+                maxLines = 1,
+                overflow = TextOverflow.StartEllipsis,
+                modifier = Modifier.weight(1f, fill = false),
+            )
+            Text(reviewLocation(lines), style = MaterialTheme.typography.labelSmall, color = c.textMuted, maxLines = 1)
+            if (outdated) OutdatedBadge()
+        }
+        DiffExcerpt(lines, maxHeight = 96.dp)
+        ReviewComment(comment)
+    }
+}
+
+/** The frame of a review card: icon and count, an optional action, then the comments. */
+@Composable
+private fun ReviewCard(
+    count: Int,
+    modifier: Modifier = Modifier,
+    action: @Composable () -> Unit = {},
+    content: @Composable () -> Unit,
+) {
+    val c = OcTheme.colors
+    val shape = RoundedCornerShape(OcRadius.md)
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .border(1.dp, c.borderBase, shape)
+            .background(c.layer01)
+            .padding(start = OcSpacing.sm, end = OcSpacing.sm, bottom = OcSpacing.sm),
+        verticalArrangement = Arrangement.spacedBy(OcSpacing.sm),
+    ) {
+        Row(Modifier.heightIn(min = 40.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs)) {
+            Icon(Icons.Outlined.RateReview, contentDescription = null, tint = c.textAccent, modifier = Modifier.size(18.dp))
+            Text(
+                pluralStringResource(Res.plurals.diff_review_status, count, count),
+                style = MaterialTheme.typography.labelLarge,
+                color = c.textBase,
+                modifier = Modifier.weight(1f),
+            )
+            action()
+        }
+        content()
+    }
+}
+
+/** In the message box once the review is added: every comment as it will be sent, removable. */
+@Composable
+internal fun ReviewDraftCard(notes: List<ReviewNote>, directory: String, onEvent: (ChatEvent) -> Unit) {
+    val ordered = remember(notes) { notes.ordered() }
+    ReviewCard(
+        count = notes.size,
+        modifier = Modifier.padding(end = OcSpacing.sm, bottom = OcSpacing.xs).testTag("chat_review_draft"),
+        action = {
+            OcIconButton(
+                icon = Icons.Outlined.Close,
+                contentDescription = stringResource(Res.string.diff_review_remove_from_message),
+                onClick = { onEvent(ChatEvent.RemoveReviewFromDraft) },
+                modifier = Modifier.testTag("chat_review_draft_remove"),
+            )
+        },
+    ) {
+        // Kept short so the text field stays in sight; the comments scroll.
+        Column(
+            Modifier.heightIn(max = 220.dp).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(OcSpacing.md),
+        ) {
+            ordered.forEach { note ->
+                ReviewCommentPreview(relativePath(note.path, directory), note.lines, note.comment, note.outdated)
+            }
+        }
+    }
+}
+
+/** A sent review in the transcript, under the text typed with it. */
+@Composable
+internal fun ReviewMessageCard(review: ReviewMessage, modifier: Modifier = Modifier) {
+    ReviewCard(count = review.notes.size, modifier = modifier) {
+        Column(verticalArrangement = Arrangement.spacedBy(OcSpacing.md)) {
+            review.notes.forEach { note ->
+                ReviewCommentPreview(note.path, note.lines, note.comment, note.outdated)
+            }
+        }
+    }
 }
 
 /** Every review comment of the chat, by file, with their lines; "Add to message" puts them in the draft. */

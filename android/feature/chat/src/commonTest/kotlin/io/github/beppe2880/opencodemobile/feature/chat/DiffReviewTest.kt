@@ -170,18 +170,47 @@ class DiffReviewTest {
     }
 
     @Test
-    fun theReviewGoesAfterTheDraftOrBeforeACommandSoNothingRunsByAccident() {
+    fun theReviewAlwaysGoesAfterTheText() {
         val review = "Review comments on the changes:\n\n1. x"
         assertEquals(review, withReview("", review))
         assertEquals(review, withReview("  \n", review))
         assertEquals("Please fix\n\n$review", withReview("Please fix  \n", review))
-        assertEquals("$review\n\n/undo", withReview("/undo", review))
-        assertEquals("$review\n\n  !rm -rf build", withReview("  !rm -rf build\n", review))
-        for (draft in listOf("", "text", "/undo", "!ls")) {
-            val merged = withReview(draft, review)
-            assertNull(Completions.shell(merged))
-            assertNull(Completions.slash(merged.trim()))
-        }
+        assertEquals("/undo\n\n$review", withReview("/undo", review))
+    }
+
+    @Test
+    fun aSentReviewIsReadBackWithItsTextLinesAndComments() {
+        val notes = listOf(
+            note("1", file.path, 2..4, "Keep the old type?\n\nIt is public."),
+            note("2", "/w/lib/Session.kt", 9..9, "Name the flag"),
+            note("3", file.path, 5..8).copy(outdated = true),
+            ReviewNote("4", "/elsewhere/a`b.md", ChangesScope.Folder, listOf(DiffLine(DiffLineKind.Added, null, 1, "```kotlin")), "Fence"),
+        )
+        val sent = withReview("Please look\n> quoted", reviewPrompt(notes, "/w"))
+        val read = parseReviewMessage(sent)!!
+        assertEquals("Please look\n> quoted", read.text)
+        assertEquals(notes.ordered().map { relativePath(it.path, "/w") }, read.notes.map { it.path })
+        assertEquals(notes.ordered().map { it.comment }, read.notes.map { it.comment })
+        assertEquals(notes.ordered().map { it.lines }, read.notes.map { it.lines })
+        assertEquals(notes.ordered().map { it.outdated }, read.notes.map { it.outdated })
+        assertEquals("", parseReviewMessage(reviewPrompt(notes.take(1), "/w"))!!.text)
+    }
+
+    @Test
+    fun textWithoutAWellFormedReviewStaysPlain() {
+        assertNull(parseReviewMessage("Just a prompt"))
+        assertNull(parseReviewMessage("Review comments on the changes:"))
+        assertNull(parseReviewMessage("Review comments on the changes:\n\nnot a note"))
+        assertNull(parseReviewMessage("Review comments on the changes:\n\n1. `a` new line 1\n```diff\n+x"))
+    }
+
+    @Test
+    fun currentNotesSitUnderTheirLastLine() {
+        val a = note("a", file.path, 2..4)
+        val b = note("b", file.path, 4..4)
+        val outdated = note("c", file.path, 1..1).copy(outdated = true)
+        val other = note("d", "/w/lib/Session.kt", 1..1)
+        assertEquals(mapOf(4 to listOf(a, b)), lines.notesByEnd(file.path, listOf(a, b, outdated, other)))
     }
 
     @Test

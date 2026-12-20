@@ -24,6 +24,7 @@ import androidx.compose.material.icons.outlined.FileOpen
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -128,33 +129,47 @@ internal fun FileDiffView(
                 onOpenFile = onOpenFile,
             )
         }
-        BoxWithConstraints(Modifier.fillMaxWidth()) {
-            val viewport = maxWidth
-            SelectionContainer {
-                Column(
-                    modifier = Modifier
-                        .horizontalScroll(rememberScrollState())
-                        .widthIn(min = viewport)
-                        .width(IntrinsicSize.Max),
-                ) {
-                    shown.forEachIndexed { index, line ->
-                        if (marks != null && labels != null && line.kind != DiffLineKind.Hunk) {
-                            DiffLineRow(
-                                line,
-                                numberWidth,
-                                c,
-                                selected = index in (marks.selected ?: IntRange.EMPTY),
-                                commented = index in marks.commented,
-                                labels = labels,
-                                onClick = { marks.onLine(index) },
-                                modifier = Modifier.testTag("chat_diff_line_${diff.path}_$index"),
-                            )
-                        } else {
-                            DiffLineRow(line, numberWidth, c)
+        // Comments show right under their last line: the lines between them scroll sideways as one block.
+        val breaks = marks?.notesAfter?.keys?.filter { it < shown.size }?.sorted().orEmpty()
+        val blocks = (breaks + shown.lastIndex).distinct().filter { it >= 0 }
+        var from = 0
+        blocks.forEach { end ->
+            val range = from..end
+            from = end + 1
+            if (!range.isEmpty()) {
+                key(range.first) {
+                    BoxWithConstraints(Modifier.fillMaxWidth()) {
+                        val viewport = maxWidth
+                        SelectionContainer {
+                            Column(
+                                modifier = Modifier
+                                    .horizontalScroll(rememberScrollState())
+                                    .widthIn(min = viewport)
+                                    .width(IntrinsicSize.Max),
+                            ) {
+                                for (index in range) {
+                                    val line = shown[index]
+                                    if (marks != null && labels != null && line.kind != DiffLineKind.Hunk) {
+                                        DiffLineRow(
+                                            line,
+                                            numberWidth,
+                                            c,
+                                            selected = index in (marks.selected ?: IntRange.EMPTY),
+                                            commented = index in marks.commented,
+                                            labels = labels,
+                                            onClick = { marks.onLine(index) },
+                                            modifier = Modifier.testTag("chat_diff_line_${diff.path}_$index"),
+                                        )
+                                    } else {
+                                        DiffLineRow(line, numberWidth, c)
+                                    }
+                                }
+                            }
                         }
                     }
                 }
             }
+            if (end in breaks) marks?.notesAfter?.get(end)?.forEach { note -> key(note.id) { marks.noteContent(note) } }
         }
         if (hidden > 0 || (full && lines.size > DIFF_PREVIEW_LINES)) {
             Text(
@@ -208,8 +223,20 @@ internal fun FileDiffHeader(diff: FileDiff, directory: String, modifier: Modifie
     }
 }
 
-/** What the changes sheet adds to a diff: the [selected] and [commented] line indices, and taps on lines. */
-internal class DiffLineMarks(val selected: IntRange?, val commented: Set<Int>, val onLine: (Int) -> Unit)
+/**
+ * What the changes sheet adds to a diff: the [selected] and [commented] line indices, taps on
+ * lines, and the comments shown right under their last line ([notesAfter], by that line's index).
+ */
+internal class DiffLineMarks(
+    val selected: IntRange?,
+    val commented: Set<Int>,
+    val notesAfter: Map<Int, List<ReviewNote>> = emptyMap(),
+    val noteContent: @Composable (ReviewNote) -> Unit = {},
+    val onLine: (Int) -> Unit,
+)
+
+/** How many lines of a diff [FileDiffView] shows. */
+internal fun diffShownLines(full: Boolean): Int = if (full) DIFF_MAX_LINES else DIFF_PREVIEW_LINES
 
 private class DiffLineLabels(val select: String, val selected: String, val commented: String)
 

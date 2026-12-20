@@ -1,9 +1,11 @@
 <resources>
     <string name="tips_diff_review_title">Comment on changed lines</string>
-    <string name="tips_diff_review_body">In Changes, tap a line, or two lines for a range, and write a comment; keep going across as many files as you like. Commented lines are marked, and Review lists every comment to edit or remove. Add to message puts them in the message box as one draft with the file, the exact lines and their old and new numbers. Nothing is sent until you tap Send.</string>
-    <string name="tips_diff_review_demo">Two changed lines are tapped and commented; the comment is marked on the lines and then added to the message box as a draft.</string>
+    <string name="tips_diff_review_body">Review the agent's work from your phone. In Changes, tap a line, or two lines for a range, and write a comment; keep going across as many files as you like. Each comment shows right under its lines, and Review lists every comment to edit or remove. Add to message puts them in the message box as a card with the file, the exact lines and your comments; the sent message shows the same card. Nothing is sent until you tap Send.</string>
+    <string name="tips_diff_review_demo">Two changed lines are tapped and commented; the comment shows under the lines, goes into the message box as a card and is sent with the message.</string>
     <!-- Sample comment typed in the demo. -->
     <string name="tips_diff_review_comment">Keep the old type for now?</string>
+    <!-- Sample text typed in the message box of the demo, next to the review card. -->
+    <string name="tips_diff_review_message">Then run the tests</string>
     <!-- Same as diff_review_comment in the chat: the button that opens the comment editor. -->
     <string name="tips_diff_review_button">Comment</string>
     <!-- Same as diff_review_new_lines in the chat. %1$d and %2$d are the first and last line numbers. -->

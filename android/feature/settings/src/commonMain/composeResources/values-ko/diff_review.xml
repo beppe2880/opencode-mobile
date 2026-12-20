@@ -1,8 +1,10 @@
 <resources>
     <string name="tips_diff_review_title">변경된 줄에 댓글 달기</string>
-    <string name="tips_diff_review_body">변경 사항에서 줄 하나를 탭하거나, 범위를 지정하려면 두 줄을 탭한 뒤 댓글을 작성하세요. 원하는 만큼 여러 파일에서 계속할 수 있습니다. 댓글을 단 줄은 표시되고, 리뷰에는 편집하거나 제거할 수 있는 모든 댓글이 나열됩니다. 메시지에 추가를 누르면 파일, 정확한 줄, 이전 및 새 줄 번호와 함께 하나의 초안으로 메시지 상자에 들어갑니다. 보내기를 탭하기 전까지는 아무것도 전송되지 않습니다.</string>
-    <string name="tips_diff_review_demo">변경된 두 줄을 탭하고 댓글을 답니다. 댓글이 해당 줄에 표시된 다음 초안으로 메시지 상자에 추가됩니다.</string>
+    <string name="tips_diff_review_body">휴대폰에서 에이전트의 작업을 검토하세요. 변경 사항에서 줄 하나를 탭하거나, 범위를 지정하려면 두 줄을 탭한 뒤 댓글을 작성하세요. 원하는 만큼 여러 파일에서 계속할 수 있습니다. 각 댓글은 해당 줄 바로 아래에 표시되고, 리뷰에는 편집하거나 제거할 수 있는 모든 댓글이 나열됩니다. 메시지에 추가를 누르면 파일, 정확한 줄, 댓글이 카드로 메시지 상자에 들어가며, 보낸 메시지에도 같은 카드가 표시됩니다. 보내기를 탭하기 전까지는 아무것도 전송되지 않습니다.</string>
+    <string name="tips_diff_review_demo">변경된 두 줄을 탭하고 댓글을 답니다. 댓글은 줄 아래에 표시되고, 카드로 메시지 상자에 들어간 뒤 메시지와 함께 전송됩니다.</string>
     <string name="tips_diff_review_comment">일단 이전 타입을 유지할까요?</string>
+    <!-- Sample text typed in the message box of the demo, next to the review card. -->
+    <string name="tips_diff_review_message">그다음 테스트를 실행하세요</string>
     <string name="tips_diff_review_button">댓글</string>
     <string name="tips_diff_review_lines">%1$d–%2$d번째 줄</string>
     <plurals name="tips_diff_review_status">

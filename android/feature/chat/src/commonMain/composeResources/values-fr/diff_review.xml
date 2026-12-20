@@ -24,7 +24,9 @@
         <item quantity="one">Revue · %1$d commentaire</item>
         <item quantity="other">Revue · %1$d commentaires</item>
     </plurals>
-    <string name="diff_review_explain">Les commentaires sont ajoutés à la zone de message sous forme d’un seul brouillon, sans effacer ce que vous avez déjà saisi. Rien n’est envoyé tant que vous ne touchez pas Envoyer.</string>
+    <string name="diff_review_explain">Les commentaires sont ajoutés à la zone de message sous forme de carte, à côté de ce que vous avez déjà saisi. Rien n’est envoyé tant que vous ne touchez pas Envoyer.</string>
+    <!-- Button on the review card in the message box; the comments go back to the review list. -->
+    <string name="diff_review_remove_from_message">Retirer la revue du message</string>
     <string name="diff_review_empty_title">Aucun commentaire pour l’instant</string>
     <string name="diff_review_empty_message">Ouvrez les modifications et touchez une ligne pour la commenter.</string>
     <string name="diff_review_add_to_message">Ajouter au message</string>

@@ -1565,26 +1565,51 @@ class ChatViewModelTest {
         assertEquals(listOf("Rename it", "Still used?"), vm.state.value.review.map { it.comment })
 
         vm.onEvent(ChatEvent.AddReviewToDraft)
-        val draft = vm.state.value.draft
-        assertEquals(
-            "Also check the tests\n\nReview comments on the changes:\n\n" +
-                "1. `app/Main.kt` old line 2, new line 2\n```diff\n-    old()\n+    new()\n```\nRename it\n\n" +
-                "2. `lib/Main.kt` old line 1 (removed)\n```diff\n-gone\n```\nStill used?",
-            draft,
-        )
+        // The text stays as typed; the review waits on a card above it.
+        assertEquals("Also check the tests", vm.state.value.draft)
+        assertEquals(listOf("Rename it", "Still used?"), vm.state.value.reviewDraft.map { it.comment })
         assertEquals(listOf(attachment), vm.state.value.attachments)
         assertTrue(vm.state.value.review.isEmpty())
         assertNull(vm.state.value.changes)
         assertEquals(1, vm.state.value.composerFocus)
         assertTrue(chat.prompts.isEmpty())
+        // Another opening of the chat finds the card.
+        assertEquals(2, vm().state.value.reviewDraft.size)
 
         vm.onEvent(ChatEvent.Send)
         advanceUntilIdle()
-        assertEquals(listOf(draft), chat.prompts.map { it.first })
+        assertEquals(
+            listOf(
+                "Also check the tests\n\nReview comments on the changes:\n\n" +
+                    "1. `app/Main.kt` old line 2, new line 2\n```diff\n-    old()\n+    new()\n```\nRename it\n\n" +
+                    "2. `lib/Main.kt` old line 1 (removed)\n```diff\n-gone\n```\nStill used?",
+            ),
+            chat.prompts.map { it.first },
+        )
+        assertTrue(vm.state.value.reviewDraft.isEmpty())
+        assertEquals("", vm.state.value.draft)
     }
 
     @Test
-    fun `a review added to a command draft goes first so Send prompts instead of running it`() = runTest(main.testDispatcher) {
+    fun `removing the review card from the message puts its comments back in the review`() = runTest(main.testDispatcher) {
+        chat.changesByScope[ChangesScope.Session] = Result.success(listOf(reviewedApp))
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.LoadChanges(ChangesScope.Session))
+        advanceUntilIdle()
+        vm.comment(reviewedApp.path, 2, text = "Keep it")
+        vm.onEvent(ChatEvent.AddReviewToDraft)
+        assertEquals(1, vm.state.value.reviewDraft.size)
+        assertTrue(vm.state.value.canSend)
+
+        vm.onEvent(ChatEvent.RemoveReviewFromDraft)
+        assertTrue(vm.state.value.reviewDraft.isEmpty())
+        assertEquals(listOf("Keep it"), vm.state.value.review.map { it.comment })
+        assertFalse(vm.state.value.canSend)
+    }
+
+    @Test
+    fun `a command draft with a review is sent as a prompt instead of running`() = runTest(main.testDispatcher) {
         chat.changesByScope[ChangesScope.Session] = Result.success(listOf(reviewedApp))
         val vm = vm()
         advanceUntilIdle()
@@ -1595,14 +1620,14 @@ class ChatViewModelTest {
         vm.comment(reviewedApp.path, 3, text = "Why?")
 
         vm.onEvent(ChatEvent.AddReviewToDraft)
-        val draft = vm.state.value.draft
-        assertTrue(draft.startsWith("Review comments on the changes:"))
-        assertTrue(draft.endsWith("Why?\n\n/undo"))
+        assertEquals("/undo", vm.state.value.draft)
         assertFalse(vm.state.value.isShell || vm.state.value.isBtw)
 
         vm.onEvent(ChatEvent.Send)
         advanceUntilIdle()
-        assertEquals(listOf(draft), chat.prompts.map { it.first })
+        val sent = chat.prompts.single().first
+        assertTrue(sent, sent.startsWith("/undo\n\nReview comments on the changes:"))
+        assertTrue(sent, sent.endsWith("Why?"))
         assertEquals(0, vm.state.value.revertedCount)
     }
 
