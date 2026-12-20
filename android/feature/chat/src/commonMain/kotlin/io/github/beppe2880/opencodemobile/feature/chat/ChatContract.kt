@@ -189,6 +189,16 @@ data class ChatState(
     val queued: List<QueuedPrompt> = emptyList(),
     /** The sheet of files the session changed; null while closed. */
     val changes: ChangesPanel? = null,
+    /** Comments on lines of the changes, kept on this device until they go into the message box. */
+    val review: List<ReviewNote> = emptyList(),
+    /** Lines picked in the open changes to comment on; null when none. */
+    val diffSelection: DiffSelection? = null,
+    /** The comment being written or edited; null when the editor is closed. */
+    val reviewEditor: ReviewEditor? = null,
+    /** The list of every review comment is open. */
+    val reviewOpen: Boolean = false,
+    /** Review comments added to the message box: a card above the text, sent with the next prompt. */
+    val reviewDraft: List<ReviewNote> = emptyList(),
     val mcps: McpPanel? = null,
     val work: RunningWork = RunningWork(),
     val initialCounts: RunningCounts? = null,
@@ -257,14 +267,14 @@ data class ChatState(
 ) {
     val uploads: List<PromptAttachment> get() = attachments.filter { it.mention == null }
 
-    /** The draft is a `!command` for the session's shell. */
-    val isShell: Boolean get() = Completions.shell(draft) != null
-    val isBtw: Boolean get() = btwMode || Completions.slash(draft.trim())?.name == "btw"
+    /** The draft is a `!command` for the session's shell; never with a review, which makes it a prompt. */
+    val isShell: Boolean get() = reviewDraft.isEmpty() && Completions.shell(draft) != null
+    val isBtw: Boolean get() = reviewDraft.isEmpty() && (btwMode || Completions.slash(draft.trim())?.name == "btw")
     val canSend: Boolean get() = when {
         sending || reverting || creatingSession -> false
         isBtw -> btw?.loading != true && attachments.isEmpty() && references.isEmpty() && draft.isNotBlank()
         isShell -> !Completions.shell(draft).isNullOrEmpty()
-        else -> draft.isNotBlank() || uploads.isNotEmpty()
+        else -> draft.isNotBlank() || uploads.isNotEmpty() || reviewDraft.isNotEmpty()
     }
     val modelLabel: ModelLabel? get() = model?.let(models::labelFor)
 
@@ -834,6 +844,27 @@ sealed interface ChatEvent {
 
     /** Shows another range in the open changes sheet, or reloads the current one. */
     data class LoadChanges(val scope: ChangesScope) : ChatEvent
+
+    /** A tap on line [index] of [path]'s diff: selects it, extends the selection to it, or clears it. */
+    data class SelectDiffLine(val path: String, val index: Int) : ChatEvent
+    data object ClearDiffSelection : ChatEvent
+
+    /** Opens the comment editor on the selected lines. */
+    data object CommentOnSelection : ChatEvent
+    data class EditReviewNote(val id: String) : ChatEvent
+    data class ReviewCommentChanged(val text: String) : ChatEvent
+    data object SaveReviewNote : ChatEvent
+    data object CloseReviewEditor : ChatEvent
+    data class RemoveReviewNote(val id: String) : ChatEvent
+
+    /** Opens or closes the list of every review comment. */
+    data class ReviewSheet(val open: Boolean) : ChatEvent
+
+    /** Adds every review comment to the message box as a card; nothing is sent. */
+    data object AddReviewToDraft : ChatEvent
+
+    /** Takes the review card out of the message box; its comments go back to the review list. */
+    data object RemoveReviewFromDraft : ChatEvent
 
     /** Delivers a queued prompt at the next step instead of after the current work. */
     data class SteerQueued(val id: String) : ChatEvent

@@ -1,0 +1,14 @@
+<resources>
+    <string name="tips_diff_review_title">Commenta le righe modificate</string>
+    <string name="tips_diff_review_body">Rivedi il lavoro dell'agente dal telefono. In Modifiche tocca una riga, o due righe per un intervallo, e scrivi un commento; continua su quanti file vuoi. Ogni commento appare subito sotto le sue righe, e Revisione elenca ogni commento da modificare o rimuovere. Aggiungi al messaggio li inserisce nella casella del messaggio come una scheda con il file, le righe esatte e i tuoi commenti; il messaggio inviato mostra la stessa scheda. Non viene inviato nulla finché non tocchi Invia.</string>
+    <string name="tips_diff_review_demo">Due righe modificate vengono toccate e commentate; il commento appare sotto le righe, finisce nella casella del messaggio come scheda e viene inviato con il messaggio.</string>
+    <string name="tips_diff_review_comment">Teniamo il vecchio tipo per ora?</string>
+    <!-- Sample text typed in the message box of the demo, next to the review card. -->
+    <string name="tips_diff_review_message">Poi esegui i test</string>
+    <string name="tips_diff_review_button">Commenta</string>
+    <string name="tips_diff_review_lines">Righe %1$d–%2$d</string>
+    <plurals name="tips_diff_review_status">
+        <item quantity="one">Revisione · %1$d commento</item>
+        <item quantity="other">Revisione · %1$d commenti</item>
+    </plurals>
+</resources>

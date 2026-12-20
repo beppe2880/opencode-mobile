@@ -155,6 +155,7 @@ internal fun BottomArea(
         // Part of this column, so the transcript above ends before them and is never covered.
         if (!runningInToolbar) RunningChipsBar(state, onEvent)
         BtwStatus(state, onEvent)
+        ReviewStatus(state, onEvent)
         // Right above the message box, so the list stays next to the text it completes.
         val mentionMenu = state.mentionMenu
         if (mentionMenu != null) {

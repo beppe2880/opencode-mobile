@@ -1,0 +1,14 @@
+<resources>
+    <string name="tips_diff_review_title">Geänderte Zeilen kommentieren</string>
+    <string name="tips_diff_review_body">Prüfe die Arbeit des Agenten von deinem Telefon aus. Tippe unter Änderungen auf eine Zeile oder auf zwei Zeilen für einen Bereich und schreibe einen Kommentar; mach in beliebig vielen Dateien weiter. Jeder Kommentar wird direkt unter seinen Zeilen angezeigt, und Review listet alle Kommentare zum Bearbeiten oder Entfernen auf. Zur Nachricht hinzufügen legt sie als Karte mit Datei, genauen Zeilen und deinen Kommentaren ins Nachrichtenfeld; die gesendete Nachricht zeigt dieselbe Karte. Nichts wird gesendet, bis du auf Senden tippst.</string>
+    <string name="tips_diff_review_demo">Zwei geänderte Zeilen werden angetippt und kommentiert; der Kommentar erscheint unter den Zeilen, landet als Karte im Nachrichtenfeld und wird mit der Nachricht gesendet.</string>
+    <string name="tips_diff_review_comment">Den alten Typ vorerst behalten?</string>
+    <!-- Sample text typed in the message box of the demo, next to the review card. -->
+    <string name="tips_diff_review_message">Führe dann die Tests aus</string>
+    <string name="tips_diff_review_button">Kommentieren</string>
+    <string name="tips_diff_review_lines">Zeilen %1$d–%2$d</string>
+    <plurals name="tips_diff_review_status">
+        <item quantity="one">Review · %1$d Kommentar</item>
+        <item quantity="other">Review · %1$d Kommentare</item>
+    </plurals>
+</resources>

@@ -1,0 +1,14 @@
+<resources>
+    <string name="tips_diff_review_title">Commentez les lignes modifiées</string>
+    <string name="tips_diff_review_body">Relisez le travail de l'agent depuis votre téléphone. Dans Modifications, touchez une ligne, ou deux lignes pour une plage, et écrivez un commentaire ; continuez dans autant de fichiers que vous le souhaitez. Chaque commentaire s’affiche juste sous ses lignes, et Revue liste tous les commentaires à modifier ou retirer. Ajouter au message les place dans la zone de message sous forme de carte avec le fichier, les lignes exactes et vos commentaires ; le message envoyé affiche la même carte. Rien n’est envoyé tant que vous ne touchez pas Envoyer.</string>
+    <string name="tips_diff_review_demo">Deux lignes modifiées sont touchées et commentées ; le commentaire s’affiche sous les lignes, passe dans la zone de message sous forme de carte et est envoyé avec le message.</string>
+    <string name="tips_diff_review_comment">On garde l’ancien type pour l’instant ?</string>
+    <!-- Sample text typed in the message box of the demo, next to the review card. -->
+    <string name="tips_diff_review_message">Lancez ensuite les tests</string>
+    <string name="tips_diff_review_button">Commenter</string>
+    <string name="tips_diff_review_lines">Lignes %1$d–%2$d</string>
+    <plurals name="tips_diff_review_status">
+        <item quantity="one">Revue · %1$d commentaire</item>
+        <item quantity="other">Revue · %1$d commentaires</item>
+    </plurals>
+</resources>

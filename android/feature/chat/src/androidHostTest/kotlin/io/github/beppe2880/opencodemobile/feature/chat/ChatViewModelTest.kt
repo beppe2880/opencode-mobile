@@ -123,6 +123,7 @@ class ChatViewModelTest {
     private val recents = FakeRecents()
     private val vcs = FakeVcs()
     private val btwMemory = BtwMemory(CoroutineScope(main.testDispatcher))
+    private val reviews = DiffReviewMemory()
 
     @After
     fun closeBtwRequests() {
@@ -1533,6 +1534,195 @@ class ChatViewModelTest {
         assertEquals(1, vm.state.value.composerFocus)
     }
 
+    private val reviewedApp = FileDiff("/repo/app/Main.kt", "modified", 1, 1, "@@ -1,2 +1,2 @@\n fun main() {\n-    old()\n+    new()")
+    private val reviewedLib = FileDiff("/repo/lib/Main.kt", "deleted", 0, 1, "@@ -1 +0,0 @@\n-gone")
+
+    private fun ChatViewModel.comment(path: String, vararg lines: Int, text: String) {
+        lines.forEach { onEvent(ChatEvent.SelectDiffLine(path, it)) }
+        onEvent(ChatEvent.CommentOnSelection)
+        onEvent(ChatEvent.ReviewCommentChanged(text))
+        onEvent(ChatEvent.SaveReviewNote)
+    }
+
+    @Test
+    fun `review comments on several files join the draft with its text and attachments and wait for Send`() = runTest(main.testDispatcher) {
+        chat.changesByScope[ChangesScope.Session] = Result.success(listOf(reviewedApp, reviewedLib))
+        val vm = vm()
+        advanceUntilIdle()
+        val attachment = PromptAttachment("data:text/plain;base64,QQ==", "note.txt", "text/plain")
+        vm.onEvent(ChatEvent.DraftChanged("Also check the tests"))
+        vm.onEvent(ChatEvent.AddAttachments(listOf(attachment)))
+        vm.onEvent(ChatEvent.LoadChanges(ChangesScope.Session))
+        advanceUntilIdle()
+
+        vm.comment(reviewedApp.path, 2, 3, text = "Rename")
+        vm.comment(reviewedLib.path, 1, text = "Still used?")
+        assertEquals(2, vm.state.value.review.size)
+        assertNull(vm.state.value.diffSelection)
+        assertNull(vm.state.value.reviewEditor)
+
+        // Edited from the list; a blank comment is not saved.
+        val first = vm.state.value.review.first { it.path == reviewedApp.path }
+        vm.onEvent(ChatEvent.EditReviewNote(first.id))
+        assertEquals("Rename", vm.state.value.reviewEditor?.comment)
+        vm.onEvent(ChatEvent.ReviewCommentChanged("Rename it"))
+        vm.onEvent(ChatEvent.SaveReviewNote)
+        vm.comment(reviewedApp.path, 1, text = "  ")
+        assertEquals(2, vm.state.value.review.size)
+        vm.onEvent(ChatEvent.CloseReviewEditor)
+        assertEquals(listOf("Rename it", "Still used?"), vm.state.value.review.map { it.comment })
+
+        vm.onEvent(ChatEvent.AddReviewToDraft)
+        // The text stays as typed; the review waits on a card above it.
+        assertEquals("Also check the tests", vm.state.value.draft)
+        assertEquals(listOf("Rename it", "Still used?"), vm.state.value.reviewDraft.map { it.comment })
+        assertEquals(listOf(attachment), vm.state.value.attachments)
+        assertTrue(vm.state.value.review.isEmpty())
+        assertNull(vm.state.value.changes)
+        assertEquals(1, vm.state.value.composerFocus)
+        assertTrue(chat.prompts.isEmpty())
+        // Another opening of the chat finds the card.
+        assertEquals(2, vm().state.value.reviewDraft.size)
+
+        vm.onEvent(ChatEvent.Send)
+        advanceUntilIdle()
+        assertEquals(
+            listOf(
+                "Also check the tests\n\nReview comments on the changes:\n\n" +
+                    "1. `app/Main.kt` old line 2, new line 2\n```diff\n-    old()\n+    new()\n```\nRename it\n\n" +
+                    "2. `lib/Main.kt` old line 1 (removed)\n```diff\n-gone\n```\nStill used?",
+            ),
+            chat.prompts.map { it.first },
+        )
+        assertTrue(vm.state.value.reviewDraft.isEmpty())
+        assertEquals("", vm.state.value.draft)
+    }
+
+    @Test
+    fun `the review comes after attachment captions so the transcript shows it as a card`() = runTest(main.testDispatcher) {
+        chat.changesByScope[ChangesScope.Session] = Result.success(listOf(reviewedApp))
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.DraftChanged("See the file"))
+        vm.onEvent(ChatEvent.AddAttachments(listOf(PromptAttachment("data:text/plain;base64,QQ==", "note.txt", "text/plain", caption = "The log"))))
+        vm.onEvent(ChatEvent.LoadChanges(ChangesScope.Session))
+        advanceUntilIdle()
+        vm.comment(reviewedApp.path, 2, text = "Keep it")
+        vm.onEvent(ChatEvent.AddReviewToDraft)
+
+        vm.onEvent(ChatEvent.Send)
+        advanceUntilIdle()
+        val sent = chat.prompts.single().first
+        val read = parseReviewMessage(sent)
+        assertNotNull(sent, read)
+        assertEquals("See the file\n\n[File 1: note.txt] The log", read!!.text)
+        assertEquals(listOf("Keep it"), read.notes.map { it.comment })
+    }
+
+    @Test
+    fun `removing the review card from the message puts its comments back in the review`() = runTest(main.testDispatcher) {
+        chat.changesByScope[ChangesScope.Session] = Result.success(listOf(reviewedApp))
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.LoadChanges(ChangesScope.Session))
+        advanceUntilIdle()
+        vm.comment(reviewedApp.path, 2, text = "Keep it")
+        vm.onEvent(ChatEvent.AddReviewToDraft)
+        assertEquals(1, vm.state.value.reviewDraft.size)
+        assertTrue(vm.state.value.canSend)
+
+        vm.onEvent(ChatEvent.RemoveReviewFromDraft)
+        assertTrue(vm.state.value.reviewDraft.isEmpty())
+        assertEquals(listOf("Keep it"), vm.state.value.review.map { it.comment })
+        assertFalse(vm.state.value.canSend)
+    }
+
+    @Test
+    fun `a command draft with a review is sent as a prompt instead of running`() = runTest(main.testDispatcher) {
+        chat.changesByScope[ChangesScope.Session] = Result.success(listOf(reviewedApp))
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.DraftChanged("/undo"))
+        vm.onEvent(ChatEvent.BtwMode(true))
+        vm.onEvent(ChatEvent.LoadChanges(ChangesScope.Session))
+        advanceUntilIdle()
+        vm.comment(reviewedApp.path, 3, text = "Why?")
+
+        vm.onEvent(ChatEvent.AddReviewToDraft)
+        assertEquals("/undo", vm.state.value.draft)
+        assertFalse(vm.state.value.isShell || vm.state.value.isBtw)
+
+        vm.onEvent(ChatEvent.Send)
+        advanceUntilIdle()
+        val sent = chat.prompts.single().first
+        assertTrue(sent, sent.startsWith("/undo\n\nReview comments on the changes:"))
+        assertTrue(sent, sent.endsWith("Why?"))
+        assertEquals(0, vm.state.value.revertedCount)
+    }
+
+    @Test
+    fun `review comments stay with their chat and outdate when the diff changes`() = runTest(main.testDispatcher) {
+        chat.changesByScope[ChangesScope.Session] = Result.success(listOf(reviewedApp))
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.LoadChanges(ChangesScope.Session))
+        advanceUntilIdle()
+        vm.comment(reviewedApp.path, 2, text = "Keep it")
+        val note = vm.state.value.review.single()
+        assertEquals(listOf(DiffLine(DiffLineKind.Removed, 2, null, "    old()")), note.lines)
+
+        assertTrue(vm(sessionId = "s2").state.value.review.isEmpty())
+        assertTrue(vm(serverId = "other").state.value.review.isEmpty())
+        val reopened = vm()
+        assertEquals(listOf(note), reopened.state.value.review)
+
+        // The agent rewrote the line: the note keeps its excerpt and is marked outdated, and a
+        // selection on the old diff is dropped.
+        vm.onEvent(ChatEvent.SelectDiffLine(reviewedApp.path, 3))
+        assertNotNull(vm.state.value.diffSelection)
+        chat.changesByScope[ChangesScope.Session] = Result.success(listOf(reviewedApp.copy(patch = "@@ -1,2 +1,2 @@\n fun main() {\n-    older()\n+    new()")))
+        vm.onEvent(ChatEvent.LoadChanges(ChangesScope.Session))
+        advanceUntilIdle()
+        assertNull(vm.state.value.diffSelection)
+        assertTrue(vm.state.value.review.single().outdated)
+        assertTrue(reopened.state.value.review.single().outdated)
+        assertEquals(note.lines, reopened.state.value.review.single().lines)
+
+        reopened.onEvent(ChatEvent.RemoveReviewNote(note.id))
+        assertTrue(reopened.state.value.review.isEmpty())
+        advanceUntilIdle()
+        assertTrue(vm.state.value.review.isEmpty())
+    }
+
+    @Test
+    fun `an outdated note of the folder is neither marked nor reopened in the session changes`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        vcs.diffs = listOf(reviewedApp)
+        vm.onEvent(ChatEvent.LoadChanges(ChangesScope.Folder))
+        advanceUntilIdle()
+        vm.comment(reviewedApp.path, 2, text = "Folder note")
+        // The folder moved on; the session still shows the lines the note was written on.
+        vcs.diffs = listOf(reviewedApp.copy(patch = "@@ -1,2 +1,2 @@\n fun main() {\n-    older()\n+    new()"))
+        vm.onEvent(ChatEvent.LoadChanges(ChangesScope.Folder))
+        advanceUntilIdle()
+        assertTrue(vm.state.value.review.single().outdated)
+        chat.changesByScope[ChangesScope.Session] = Result.success(listOf(reviewedApp))
+        vm.onEvent(ChatEvent.LoadChanges(ChangesScope.Session))
+        advanceUntilIdle()
+
+        val lines = UnifiedDiff.parse(reviewedApp.patch)
+        assertEquals(emptySet<Int>(), lines.notedIndices(reviewedApp.path, vm.state.value.review))
+        vm.onEvent(ChatEvent.SelectDiffLine(reviewedApp.path, 2))
+        vm.onEvent(ChatEvent.CommentOnSelection)
+        assertNull(vm.state.value.reviewEditor?.noteId)
+        assertEquals("", vm.state.value.reviewEditor?.comment)
+        vm.onEvent(ChatEvent.ReviewCommentChanged("Session note"))
+        vm.onEvent(ChatEvent.SaveReviewNote)
+        assertEquals(listOf("Folder note", "Session note"), vm.state.value.review.map { it.comment })
+        assertEquals(listOf(true, false), vm.state.value.review.map { it.outdated })
+    }
+
     @Test
     fun `the reading position is kept for the next opening of the chat`() = runTest(main.testDispatcher) {
         vm().onEvent(ChatEvent.ScrollMoved(ScrollMemory.Anchor("u1", 12)))
@@ -1750,6 +1940,7 @@ class ChatViewModelTest {
             unreadStore = unread,
             exportDispatcher = main.testDispatcher,
             searchDispatcher = main.testDispatcher,
+            reviews = reviews,
         ).also { opened += it }
 
     /** The chat leaves the screen for good, as when navigation disposes it. */

@@ -135,12 +135,16 @@ class ChatViewModel(
     /** Where "search in chat" scans the history, off the main thread. */
     private val searchDispatcher: CoroutineDispatcher = Dispatchers.Default,
     mentionRecents: RecentMentionRepository = RecentMentionRepository.InMemory(),
+    /** The review comments of each chat, kept for the whole app run. */
+    private val reviews: DiffReviewMemory = DiffReviewMemory(),
 ) : BaseViewModel<ChatState, ChatEvent, ChatEffect>(
     ChatState(
         sessionId = sessionId,
         onThisDevice = serverId == ThisDevice.SERVER_ID,
         savedScroll = scroll.get(serverId, sessionId),
         btw = btwMemory.get(serverId, sessionId),
+        review = reviews.get(serverId, sessionId),
+        reviewDraft = reviews.attached(serverId, sessionId),
         initialCounts = live.observe(serverId).value.runningCounts(sessionId, clock()),
     ),
 ) {
@@ -385,6 +389,13 @@ class ChatViewModel(
         }
         viewModelScope.launch {
             btwMemory.observe(serverId, sessionId).collect { btw -> updateState { it.copy(btw = btw) } }
+        }
+        viewModelScope.launch {
+            // Also written by this chat in the other layout (phone or two-pane).
+            reviews.observe(serverId, sessionId).collect { notes -> updateState { it.copy(review = notes) } }
+        }
+        viewModelScope.launch {
+            reviews.observeAttached(serverId, sessionId).collect { notes -> updateState { it.copy(reviewDraft = notes) } }
         }
         viewModelScope.launch {
             settings.settings.collect { s ->
@@ -720,9 +731,33 @@ class ChatViewModel(
             ChatEvent.OpenTerminal -> currentState.directory.takeIf { it.isNotEmpty() }?.let { sendEffect(ChatEffect.OpenTerminal(it)) }
             ChatEvent.CloseChanges -> {
                 changesJob?.cancel()
-                updateState { it.copy(changes = null) }
+                updateState { it.copy(changes = null, diffSelection = null) }
             }
             is ChatEvent.LoadChanges -> loadChanges(event.scope)
+            is ChatEvent.SelectDiffLine -> updateState { it.selectDiffLine(event.path, event.index) }
+            ChatEvent.ClearDiffSelection -> updateState { it.copy(diffSelection = null) }
+            ChatEvent.CommentOnSelection -> updateState { it.commentOnSelection() }
+            is ChatEvent.EditReviewNote -> updateState { s ->
+                val note = s.review.firstOrNull { it.id == event.id } ?: return@updateState s
+                s.copy(reviewEditor = ReviewEditor(note.id, note.path, note.scope, note.lines, note.comment))
+            }
+            is ChatEvent.ReviewCommentChanged -> updateState { s -> s.copy(reviewEditor = s.reviewEditor?.copy(comment = event.text)) }
+            ChatEvent.SaveReviewNote -> saveReviewNote()
+            ChatEvent.CloseReviewEditor -> updateState { it.copy(reviewEditor = null) }
+            is ChatEvent.RemoveReviewNote -> {
+                val notes = reviews.update(serverId, sessionId) { notes -> notes.filterNot { it.id == event.id } }
+                updateState { s ->
+                    s.copy(review = notes, reviewEditor = s.reviewEditor?.takeUnless { it.noteId == event.id })
+                }
+            }
+            is ChatEvent.ReviewSheet -> updateState { it.copy(reviewOpen = event.open) }
+            ChatEvent.AddReviewToDraft -> addReviewToDraft()
+            ChatEvent.RemoveReviewFromDraft -> {
+                val back = reviews.attached(serverId, sessionId)
+                reviews.updateAttached(serverId, sessionId) { emptyList() }
+                val notes = reviews.update(serverId, sessionId) { back + it }
+                updateState { it.copy(reviewDraft = emptyList(), review = notes) }
+            }
             is ChatEvent.SteerQueued -> steerQueued(event.id)
             is ChatEvent.EditQueued -> editQueued(event.id)
             is ChatEvent.RemoveQueued -> removeQueued(event.id)
@@ -2829,16 +2864,23 @@ class ChatViewModel(
         val state = currentState
         if (!state.canSend) return
         val text = state.draft.trim()
+        val review = state.reviewDraft
         if (state.isBtw) return sendBtw()
-        Completions.shell(text)?.let { return runShell(it, text) }
-        val slash = Completions.slash(text)
+        // With a review the message is a prompt, whatever its text starts with.
+        if (review.isEmpty()) Completions.shell(text)?.let { return runShell(it, text) }
+        val slash = if (review.isEmpty()) Completions.slash(text) else null
         Completions.Builtin.of(slash?.name)?.let { return runBuiltin(it) }
         val command = slash?.name?.takeIf { name -> state.commands.any { it.name == name } }
         val arguments = slash?.arguments.orEmpty()
         val attachments = state.attachments.map { it.copy(caption = it.caption?.trim()?.takeIf(String::isNotEmpty)) }
         val references = state.references.filter { text.contains(it.mention) }
-        // Captions join the text sent after the references; the draft kept for a retry stays without them.
-        val sentText = { native: Boolean -> promptWithCaptions(ReferenceText.append(text, references, native), attachments) }
+        val reviewText = review.takeIf { it.isNotEmpty() }?.let { reviewPrompt(it, state.directory) }
+        // Captions join the text sent after the references, and the review comes last so the
+        // transcript can show it as a card; the draft kept for a retry stays without them.
+        val sentText = { native: Boolean ->
+            val prompt = promptWithCaptions(ReferenceText.append(text, references, native), attachments)
+            reviewText?.let { withReview(prompt, it) } ?: prompt
+        }
         val delivery = state.delivery
         val revert = revertMessageId
         val local = Message.User(
@@ -2853,8 +2895,17 @@ class ChatViewModel(
         )
         val reverted = takeReverted()
         messages = messages + local
+        if (review.isNotEmpty()) reviews.updateAttached(serverId, sessionId) { emptyList() }
         updateState {
-            it.copy(draft = "", attachments = emptyList(), references = emptyList(), suggestions = emptyList(), mentionMenu = null, sending = true)
+            it.copy(
+                draft = "",
+                attachments = emptyList(),
+                references = emptyList(),
+                reviewDraft = emptyList(),
+                suggestions = emptyList(),
+                mentionMenu = null,
+                sending = true,
+            )
         }
         rebuild()
         sendEffect(ChatEffect.PromptSent)
@@ -2889,12 +2940,14 @@ class ChatViewModel(
                 onFailure = { error ->
                     messages = messages.filterNot { it.id == local.id }
                     if (revert != null && !committed) restoreReverted(revert, reverted)
+                    val restored = if (review.isEmpty()) emptyList() else reviews.updateAttached(serverId, sessionId) { it.ifEmpty { review } }
                     updateState {
                         it.copy(
                             sending = false,
                             draft = if (it.draft.isEmpty()) text else it.draft,
                             attachments = if (it.attachments.isEmpty()) attachments else it.attachments,
                             references = if (it.draft.isEmpty()) references else it.references,
+                            reviewDraft = restored.ifEmpty { it.reviewDraft },
                         )
                     }
                     rebuild()
@@ -3552,12 +3605,55 @@ class ChatViewModel(
     private suspend fun isRepository(directory: String): Boolean =
         inRepository ?: (vcs.branch(directory).getOrNull() != null)
 
+    /** Saves the comment of the editor: a new note on its lines, or the edited one. */
+    private fun saveReviewNote() {
+        val editor = currentState.reviewEditor ?: return
+        val comment = editor.comment.trim()
+        if (comment.isEmpty()) return
+        val notes = reviews.update(serverId, sessionId) { notes ->
+            if (editor.noteId != null && notes.any { it.id == editor.noteId }) {
+                notes.map { if (it.id == editor.noteId) it.copy(comment = comment) else it }
+            } else {
+                notes + ReviewNote(reviews.newId(), editor.path, editor.scope, editor.lines, comment)
+            }
+        }
+        updateState { it.copy(review = notes, reviewEditor = null, diffSelection = null) }
+    }
+
+    /**
+     * Adds every review comment to the message box as a card, next to its text and attachments, and
+     * closes the sheets so the draft shows. Nothing is sent: the comments wait for Send.
+     */
+    private fun addReviewToDraft() {
+        val state = currentState
+        if (state.review.isEmpty()) return
+        changesJob?.cancel()
+        reviews.update(serverId, sessionId) { emptyList() }
+        val attached = reviews.updateAttached(serverId, sessionId) { it + state.review }
+        updateState {
+            it.copy(
+                reviewDraft = attached,
+                // A side question would take the review as its question.
+                btwMode = false,
+                review = emptyList(),
+                reviewOpen = false,
+                reviewEditor = null,
+                diffSelection = null,
+                changes = null,
+                composerFocus = it.composerFocus + 1,
+            )
+        }
+    }
+
     /** Loads [scope] into the changes sheet; files of the same scope stay shown while it reloads. */
     private fun loadChanges(scope: ChangesScope) {
         changesJob?.cancel()
         updateState { s ->
             val kept = s.changes?.takeIf { it.scope == scope }?.files
-            s.copy(changes = ChangesPanel(scope, files = kept, loading = true))
+            s.copy(
+                changes = ChangesPanel(scope, files = kept, loading = true),
+                diffSelection = s.diffSelection?.takeIf { it.scope == scope },
+            )
         }
         val directory = currentState.directory
         changesJob = viewModelScope.launch {
@@ -3589,7 +3685,12 @@ class ChatViewModel(
                         onSuccess = { panel.copy(files = it, loading = false, error = null, fromTranscript = fromTranscript) },
                         onFailure = { panel.copy(loading = false, error = it.toUiText()) },
                     ),
+                    diffSelection = files.fold(onSuccess = { s.diffSelection?.keptIn(scope, it) }, onFailure = { s.diffSelection }),
                 )
+            }
+            files.getOrNull()?.let { loaded ->
+                val notes = reviews.update(serverId, sessionId) { it.checkedAgainst(scope, loaded) }
+                updateState { it.copy(review = notes) }
             }
         }
     }

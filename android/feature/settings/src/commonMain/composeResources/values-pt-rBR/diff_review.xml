@@ -1,0 +1,14 @@
+<resources>
+    <string name="tips_diff_review_title">Comente as linhas alteradas</string>
+    <string name="tips_diff_review_body">Revise o trabalho do agente pelo seu celular. Em Alterações, toque em uma linha, ou em duas para um intervalo, e escreva um comentário; continue em quantos arquivos quiser. Cada comentário aparece logo abaixo das suas linhas, e Revisão lista todos os comentários para editar ou remover. Adicionar à mensagem os coloca na caixa de mensagem como um cartão com o arquivo, as linhas exatas e seus comentários; a mensagem enviada mostra o mesmo cartão. Nada é enviado até você tocar em Enviar.</string>
+    <string name="tips_diff_review_demo">Duas linhas alteradas são tocadas e comentadas; o comentário aparece abaixo das linhas, vai para a caixa de mensagem como cartão e é enviado com a mensagem.</string>
+    <string name="tips_diff_review_comment">Manter o tipo antigo por enquanto?</string>
+    <!-- Sample text typed in the message box of the demo, next to the review card. -->
+    <string name="tips_diff_review_message">Depois execute os testes</string>
+    <string name="tips_diff_review_button">Comentar</string>
+    <string name="tips_diff_review_lines">Linhas %1$d–%2$d</string>
+    <plurals name="tips_diff_review_status">
+        <item quantity="one">Revisão · %1$d comentário</item>
+        <item quantity="other">Revisão · %1$d comentários</item>
+    </plurals>
+</resources>

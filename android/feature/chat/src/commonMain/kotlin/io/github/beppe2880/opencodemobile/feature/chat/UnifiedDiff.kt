@@ -1,9 +1,9 @@
 package io.github.beppe2880.opencodemobile.feature.chat
 
-internal enum class DiffLineKind { Hunk, Context, Added, Removed }
+enum class DiffLineKind { Hunk, Context, Added, Removed }
 
 /** One rendered diff line; [oldLine]/[newLine] are 1-based numbers on each side, null when absent. */
-internal data class DiffLine(val kind: DiffLineKind, val oldLine: Int?, val newLine: Int?, val text: String)
+data class DiffLine(val kind: DiffLineKind, val oldLine: Int?, val newLine: Int?, val text: String)
 
 /** Parses unified diff hunks; file headers (`Index:`, `---`, `+++`) before the first hunk are skipped. */
 internal object UnifiedDiff {

@@ -1,0 +1,41 @@
+<resources>
+    <string name="diff_review_hint">Нажмите на строку, чтобы прокомментировать её, затем на другую строку, чтобы выбрать диапазон.</string>
+    <string name="diff_review_comment">Комментировать</string>
+    <string name="diff_review_clear_selection">Снять выделение</string>
+    <string name="diff_review_select_line">Выбрать строку</string>
+    <string name="diff_review_line_selected">Выбрана</string>
+    <string name="diff_review_line_commented">Есть комментарий</string>
+    <string name="diff_review_new_line">Строка %1$d</string>
+    <string name="diff_review_new_lines">Строки %1$d–%2$d</string>
+    <string name="diff_review_old_line">Удалённая строка %1$d</string>
+    <string name="diff_review_old_lines">Удалённые строки %1$d–%2$d</string>
+    <string name="diff_review_with_old_line">%1$s (старая строка %2$d)</string>
+    <string name="diff_review_with_old_lines">%1$s (старые строки %2$d–%3$d)</string>
+    <string name="diff_review_editor_title">Комментарий к изменению</string>
+    <string name="diff_review_editor_label">Ваш комментарий</string>
+    <string name="diff_review_save">Сохранить</string>
+    <string name="diff_review_delete">Удалить комментарий</string>
+    <string name="diff_review_title">Ревью</string>
+    <plurals name="diff_review_count">
+        <item quantity="one">%1$d комментарий</item>
+        <item quantity="few">%1$d комментария</item>
+        <item quantity="many">%1$d комментариев</item>
+        <item quantity="other">%1$d комментария</item>
+    </plurals>
+    <plurals name="diff_review_status">
+        <item quantity="one">Ревью · %1$d комментарий</item>
+        <item quantity="few">Ревью · %1$d комментария</item>
+        <item quantity="many">Ревью · %1$d комментариев</item>
+        <item quantity="other">Ревью · %1$d комментария</item>
+    </plurals>
+    <string name="diff_review_explain">Комментарии добавляются в поле сообщения карточкой, рядом с уже набранным текстом. Ничего не отправляется, пока вы не нажмёте «Отправить».</string>
+    <!-- Button on the review card in the message box; the comments go back to the review list. -->
+    <string name="diff_review_remove_from_message">Убрать ревью из сообщения</string>
+    <string name="diff_review_empty_title">Комментариев пока нет</string>
+    <string name="diff_review_empty_message">Откройте изменения и нажмите на строку, чтобы прокомментировать её.</string>
+    <string name="diff_review_add_to_message">Добавить в сообщение</string>
+    <string name="diff_review_edit">Изменить комментарий</string>
+    <string name="diff_review_remove">Убрать комментарий</string>
+    <string name="diff_review_outdated">Устарел</string>
+    <string name="diff_review_outdated_description">Diff изменился после этого комментария. Исходные строки комментария сохранены.</string>
+</resources>

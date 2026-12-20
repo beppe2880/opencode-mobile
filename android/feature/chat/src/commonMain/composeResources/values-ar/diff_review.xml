@@ -1,0 +1,45 @@
+<resources>
+    <string name="diff_review_hint">انقر على سطر للتعليق عليه، ثم على سطر آخر لتحديد نطاق.</string>
+    <string name="diff_review_comment">تعليق</string>
+    <string name="diff_review_clear_selection">مسح التحديد</string>
+    <string name="diff_review_select_line">تحديد السطر</string>
+    <string name="diff_review_line_selected">محدد</string>
+    <string name="diff_review_line_commented">عليه تعليق</string>
+    <string name="diff_review_new_line">السطر %1$d</string>
+    <string name="diff_review_new_lines">الأسطر %1$d–%2$d</string>
+    <string name="diff_review_old_line">السطر المحذوف %1$d</string>
+    <string name="diff_review_old_lines">الأسطر المحذوفة %1$d–%2$d</string>
+    <string name="diff_review_with_old_line">%1$s (السطر القديم %2$d)</string>
+    <string name="diff_review_with_old_lines">%1$s (الأسطر القديمة %2$d–%3$d)</string>
+    <string name="diff_review_editor_title">التعليق على التغيير</string>
+    <string name="diff_review_editor_label">تعليقك</string>
+    <string name="diff_review_save">حفظ</string>
+    <string name="diff_review_delete">حذف التعليق</string>
+    <string name="diff_review_title">المراجعة</string>
+    <plurals name="diff_review_count">
+        <item quantity="zero">لا تعليقات (%1$d)</item>
+        <item quantity="one">تعليق واحد (%1$d)</item>
+        <item quantity="two">تعليقان (%1$d)</item>
+        <item quantity="few">%1$d تعليقات</item>
+        <item quantity="many">%1$d تعليقًا</item>
+        <item quantity="other">%1$d تعليق</item>
+    </plurals>
+    <plurals name="diff_review_status">
+        <item quantity="zero">المراجعة · لا تعليقات (%1$d)</item>
+        <item quantity="one">المراجعة · تعليق واحد (%1$d)</item>
+        <item quantity="two">المراجعة · تعليقان (%1$d)</item>
+        <item quantity="few">المراجعة · %1$d تعليقات</item>
+        <item quantity="many">المراجعة · %1$d تعليقًا</item>
+        <item quantity="other">المراجعة · %1$d تعليق</item>
+    </plurals>
+    <string name="diff_review_explain">تُضاف التعليقات إلى مربع الرسالة كبطاقة، بجانب ما كتبته بالفعل. لا يُرسل أي شيء حتى تنقر على إرسال.</string>
+    <!-- Button on the review card in the message box; the comments go back to the review list. -->
+    <string name="diff_review_remove_from_message">إزالة المراجعة من الرسالة</string>
+    <string name="diff_review_empty_title">لا توجد تعليقات بعد</string>
+    <string name="diff_review_empty_message">افتح التغييرات وانقر على سطر للتعليق عليه.</string>
+    <string name="diff_review_add_to_message">إضافة إلى الرسالة</string>
+    <string name="diff_review_edit">تعديل التعليق</string>
+    <string name="diff_review_remove">إزالة التعليق</string>
+    <string name="diff_review_outdated">قديم</string>
+    <string name="diff_review_outdated_description">تغيّر الفرق منذ هذا التعليق. يُحتفظ بأسطره الأصلية.</string>
+</resources>

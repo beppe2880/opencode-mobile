@@ -1,0 +1,35 @@
+<resources>
+    <string name="diff_review_hint">点按一行即可评论，再点按另一行可选择一个范围。</string>
+    <string name="diff_review_comment">评论</string>
+    <string name="diff_review_clear_selection">清除选择</string>
+    <string name="diff_review_select_line">选择此行</string>
+    <string name="diff_review_line_selected">已选择</string>
+    <string name="diff_review_line_commented">有评论</string>
+    <string name="diff_review_new_line">第 %1$d 行</string>
+    <string name="diff_review_new_lines">第 %1$d–%2$d 行</string>
+    <string name="diff_review_old_line">已删除的第 %1$d 行</string>
+    <string name="diff_review_old_lines">已删除的第 %1$d–%2$d 行</string>
+    <string name="diff_review_with_old_line">%1$s（旧版第 %2$d 行）</string>
+    <string name="diff_review_with_old_lines">%1$s（旧版第 %2$d–%3$d 行）</string>
+    <string name="diff_review_editor_title">评论此变更</string>
+    <string name="diff_review_editor_label">你的评论</string>
+    <string name="diff_review_save">保存</string>
+    <string name="diff_review_delete">删除评论</string>
+    <string name="diff_review_title">审查</string>
+    <plurals name="diff_review_count">
+        <item quantity="other">%1$d 条评论</item>
+    </plurals>
+    <plurals name="diff_review_status">
+        <item quantity="other">审查 · %1$d 条评论</item>
+    </plurals>
+    <string name="diff_review_explain">评论会以卡片形式添加到消息框中，与你已输入的内容并列。在你点按“发送”之前，不会发送任何内容。</string>
+    <!-- Button on the review card in the message box; the comments go back to the review list. -->
+    <string name="diff_review_remove_from_message">从消息中移除评审</string>
+    <string name="diff_review_empty_title">暂无评论</string>
+    <string name="diff_review_empty_message">打开变更并点按一行即可评论。</string>
+    <string name="diff_review_add_to_message">添加到消息</string>
+    <string name="diff_review_edit">编辑评论</string>
+    <string name="diff_review_remove">移除评论</string>
+    <string name="diff_review_outdated">已过时</string>
+    <string name="diff_review_outdated_description">自此评论后 diff 已发生变化。评论保留其原始行。</string>
+</resources>

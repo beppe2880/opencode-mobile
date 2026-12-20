@@ -147,13 +147,18 @@ internal fun UserBubble(
         }
         // Quoted parts of the transcript are dimmed, so the question stands out.
         val highlight = searchHighlight(SearchTarget(item.key, SearchField.UserText))
-        val quoted = remember(item.text, c.textMuted, highlight) { highlighted(styledQuotes(item.text, SpanStyle(color = c.textMuted)), highlight) }
+        // A review sent with the prompt shows as a card under the text typed with it.
+        val review = remember(item.text) { parseReviewMessage(item.text) }
+        val text = review?.text ?: item.text
+        val quoted = remember(text, c.textMuted, highlight) { highlighted(styledQuotes(text, SpanStyle(color = c.textMuted)), highlight) }
         val bubble = inset
             .revealMatch(highlight, item.text)
             .alpha(if (item.pending) PENDING_ALPHA else 1f)
             .clip(RoundedCornerShape(OcRadius.lg))
             .background(c.userBubbleBg)
-        if (item.text.isBlank() && item.images.isNotEmpty()) {
+        if (review != null && text.isBlank()) {
+            Unit // The card below takes the long press.
+        } else if (text.isBlank() && item.images.isNotEmpty()) {
             // An image-only prompt still needs a way to reach the message actions.
             if (onLongPress != null) {
                 OcIconButton(
@@ -188,6 +193,27 @@ internal fun UserBubble(
                     modifier = bubble.padding(horizontal = OcSpacing.md, vertical = 10.dp),
                 )
             }
+        }
+        if (review != null) {
+            ReviewMessageCard(
+                review,
+                modifier = inset
+                    .padding(top = if (text.isBlank()) 0.dp else OcSpacing.xs)
+                    .alpha(if (item.pending) PENDING_ALPHA else 1f)
+                    .then(
+                        if (onLongPress != null) {
+                            Modifier.combinedClickable(
+                                onClickLabel = null,
+                                onLongClickLabel = stringResource(Res.string.chat_message_actions),
+                                onLongClick = onLongPress,
+                                onClick = {},
+                            )
+                        } else {
+                            Modifier
+                        },
+                    )
+                    .testTag("chat_user_review_${item.key}"),
+            )
         }
         if (item.files.isNotEmpty()) {
             FlowRow(

@@ -1,0 +1,35 @@
+<resources>
+    <string name="diff_review_hint">줄을 탭해 댓글을 달고, 다른 줄을 탭하면 범위를 선택합니다.</string>
+    <string name="diff_review_comment">댓글</string>
+    <string name="diff_review_clear_selection">선택 해제</string>
+    <string name="diff_review_select_line">줄 선택</string>
+    <string name="diff_review_line_selected">선택됨</string>
+    <string name="diff_review_line_commented">댓글 있음</string>
+    <string name="diff_review_new_line">%1$d번째 줄</string>
+    <string name="diff_review_new_lines">%1$d–%2$d번째 줄</string>
+    <string name="diff_review_old_line">삭제된 %1$d번째 줄</string>
+    <string name="diff_review_old_lines">삭제된 %1$d–%2$d번째 줄</string>
+    <string name="diff_review_with_old_line">%1$s(이전 %2$d번째 줄)</string>
+    <string name="diff_review_with_old_lines">%1$s(이전 %2$d–%3$d번째 줄)</string>
+    <string name="diff_review_editor_title">변경 사항에 댓글 달기</string>
+    <string name="diff_review_editor_label">내 댓글</string>
+    <string name="diff_review_save">저장</string>
+    <string name="diff_review_delete">댓글 삭제</string>
+    <string name="diff_review_title">리뷰</string>
+    <plurals name="diff_review_count">
+        <item quantity="other">댓글 %1$d개</item>
+    </plurals>
+    <plurals name="diff_review_status">
+        <item quantity="other">리뷰 · 댓글 %1$d개</item>
+    </plurals>
+    <string name="diff_review_explain">댓글은 카드로 메시지 상자에 추가되며, 이미 입력한 내용은 그대로 유지됩니다. 보내기를 탭하기 전까지는 아무것도 전송되지 않습니다.</string>
+    <!-- Button on the review card in the message box; the comments go back to the review list. -->
+    <string name="diff_review_remove_from_message">메시지에서 리뷰 제거</string>
+    <string name="diff_review_empty_title">아직 댓글이 없습니다</string>
+    <string name="diff_review_empty_message">변경 사항을 열고 줄을 탭해 댓글을 다세요.</string>
+    <string name="diff_review_add_to_message">메시지에 추가</string>
+    <string name="diff_review_edit">댓글 편집</string>
+    <string name="diff_review_remove">댓글 제거</string>
+    <string name="diff_review_outdated">오래됨</string>
+    <string name="diff_review_outdated_description">이 댓글 이후 diff가 바뀌었습니다. 원래 줄은 유지됩니다.</string>
+</resources>

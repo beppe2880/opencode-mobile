@@ -1,0 +1,35 @@
+<resources>
+    <string name="diff_review_hint">行をタップしてコメントし、別の行をタップすると範囲を選択できます。</string>
+    <string name="diff_review_comment">コメント</string>
+    <string name="diff_review_clear_selection">選択を解除</string>
+    <string name="diff_review_select_line">行を選択</string>
+    <string name="diff_review_line_selected">選択済み</string>
+    <string name="diff_review_line_commented">コメントあり</string>
+    <string name="diff_review_new_line">%1$d 行目</string>
+    <string name="diff_review_new_lines">%1$d–%2$d 行目</string>
+    <string name="diff_review_old_line">削除された %1$d 行目</string>
+    <string name="diff_review_old_lines">削除された %1$d–%2$d 行目</string>
+    <string name="diff_review_with_old_line">%1$s（旧 %2$d 行目）</string>
+    <string name="diff_review_with_old_lines">%1$s（旧 %2$d–%3$d 行目）</string>
+    <string name="diff_review_editor_title">変更にコメント</string>
+    <string name="diff_review_editor_label">あなたのコメント</string>
+    <string name="diff_review_save">保存</string>
+    <string name="diff_review_delete">コメントを削除</string>
+    <string name="diff_review_title">レビュー</string>
+    <plurals name="diff_review_count">
+        <item quantity="other">%1$d 件のコメント</item>
+    </plurals>
+    <plurals name="diff_review_status">
+        <item quantity="other">レビュー · %1$d 件のコメント</item>
+    </plurals>
+    <string name="diff_review_explain">コメントはカードとしてメッセージ欄に追加され、入力済みの内容はそのまま残ります。送信をタップするまで何も送信されません。</string>
+    <!-- Button on the review card in the message box; the comments go back to the review list. -->
+    <string name="diff_review_remove_from_message">メッセージからレビューを削除</string>
+    <string name="diff_review_empty_title">コメントはまだありません</string>
+    <string name="diff_review_empty_message">変更を開き、行をタップしてコメントしてください。</string>
+    <string name="diff_review_add_to_message">メッセージに追加</string>
+    <string name="diff_review_edit">コメントを編集</string>
+    <string name="diff_review_remove">コメントを外す</string>
+    <string name="diff_review_outdated">古い</string>
+    <string name="diff_review_outdated_description">このコメントの後に差分が変更されました。元の行は保持されます。</string>
+</resources>

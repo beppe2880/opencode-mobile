@@ -1,0 +1,37 @@
+<resources>
+    <string name="diff_review_hint">Tippe auf eine Zeile, um sie zu kommentieren, dann auf eine weitere Zeile, um einen Bereich auszuwählen.</string>
+    <string name="diff_review_comment">Kommentieren</string>
+    <string name="diff_review_clear_selection">Auswahl aufheben</string>
+    <string name="diff_review_select_line">Zeile auswählen</string>
+    <string name="diff_review_line_selected">Ausgewählt</string>
+    <string name="diff_review_line_commented">Hat einen Kommentar</string>
+    <string name="diff_review_new_line">Zeile %1$d</string>
+    <string name="diff_review_new_lines">Zeilen %1$d–%2$d</string>
+    <string name="diff_review_old_line">Entfernte Zeile %1$d</string>
+    <string name="diff_review_old_lines">Entfernte Zeilen %1$d–%2$d</string>
+    <string name="diff_review_with_old_line">%1$s (alte Zeile %2$d)</string>
+    <string name="diff_review_with_old_lines">%1$s (alte Zeilen %2$d–%3$d)</string>
+    <string name="diff_review_editor_title">Änderung kommentieren</string>
+    <string name="diff_review_editor_label">Dein Kommentar</string>
+    <string name="diff_review_save">Speichern</string>
+    <string name="diff_review_delete">Kommentar löschen</string>
+    <string name="diff_review_title">Review</string>
+    <plurals name="diff_review_count">
+        <item quantity="one">%1$d Kommentar</item>
+        <item quantity="other">%1$d Kommentare</item>
+    </plurals>
+    <plurals name="diff_review_status">
+        <item quantity="one">Review · %1$d Kommentar</item>
+        <item quantity="other">Review · %1$d Kommentare</item>
+    </plurals>
+    <string name="diff_review_explain">Die Kommentare werden als Karte ins Nachrichtenfeld eingefügt, neben dem, was du bereits getippt hast. Nichts wird gesendet, bis du auf Senden tippst.</string>
+    <!-- Button on the review card in the message box; the comments go back to the review list. -->
+    <string name="diff_review_remove_from_message">Review aus der Nachricht entfernen</string>
+    <string name="diff_review_empty_title">Noch keine Kommentare</string>
+    <string name="diff_review_empty_message">Öffne die Änderungen und tippe auf eine Zeile, um sie zu kommentieren.</string>
+    <string name="diff_review_add_to_message">Zur Nachricht hinzufügen</string>
+    <string name="diff_review_edit">Kommentar bearbeiten</string>
+    <string name="diff_review_remove">Kommentar entfernen</string>
+    <string name="diff_review_outdated">Veraltet</string>
+    <string name="diff_review_outdated_description">Der Diff hat sich seit diesem Kommentar geändert. Seine ursprünglichen Zeilen bleiben erhalten.</string>
+</resources>
