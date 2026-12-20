@@ -8,8 +8,6 @@ import androidx.room.Upsert
 import io.github.beppe2880.opencodemobile.core.data.nowMillis
 import io.github.beppe2880.opencodemobile.core.domain.SavedListing
 import io.github.beppe2880.opencodemobile.core.domain.WorkspaceEntry
-import kotlinx.atomicfu.locks.SynchronizedObject
-import kotlinx.atomicfu.locks.synchronized
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
@@ -94,28 +92,18 @@ internal object FolderListingCodec {
 }
 
 /**
- * [FolderListingCache] in the Room cache database, with the [keepInMemory] listings used last held in
- * memory as well. Keeps the [keepListings] most recently saved listings per server; listings longer
- * than [maxEntries] are not kept at all, so neither copy grows with a huge folder.
+ * [FolderListingCache] in the Room cache database. Keeps the [keepListings] most recently saved
+ * listings per server; listings longer than [maxEntries] are not kept at all, so the table never
+ * grows with a huge folder.
  */
 internal class RoomFolderListingCache(
     private val dao: suspend () -> FolderListingDao,
     private val keepListings: Int = 200,
-    private val keepInMemory: Int = 32,
     private val maxEntries: Int = 5_000,
     private val clock: () -> Long = ::nowMillis,
 ) : FolderListingCache {
 
-    private data class Key(val serverId: String, val directory: String, val folder: String)
-
-    private val lock = SynchronizedObject()
-
-    /** Least recently used first. */
-    private val memory = LinkedHashMap<Key, SavedListing>()
-
     override suspend fun read(serverId: String, directory: String, folder: String): SavedListing? {
-        val key = Key(serverId, directory, folder)
-        remembered(key)?.let { return it }
         val entity = cacheOperation("Reading a saved folder", { null }) { dao().read(serverId, directory, folder) } ?: return null
         val entries = FolderListingCodec.decode(entity.json)
         if (entries == null) {
@@ -123,38 +111,19 @@ internal class RoomFolderListingCache(
             cacheOperation("Dropping a saved folder", {}) { dao().delete(serverId, directory, folder) }
             return null
         }
-        val listing = SavedListing(entries, entity.savedAt)
-        // A newer listing may have been written while this one was read from disk.
-        return synchronized(lock) { memory[key] ?: listing.also { remember(key, it) } }
+        return SavedListing(entries, entity.savedAt)
     }
 
     override suspend fun write(serverId: String, directory: String, folder: String, entries: List<WorkspaceEntry>) {
-        val key = Key(serverId, directory, folder)
         if (entries.size > maxEntries) {
-            synchronized(lock) { memory.remove(key) }
             cacheOperation("Dropping a saved folder", {}) { dao().delete(serverId, directory, folder) }
             return
         }
-        val listing = SavedListing(entries, clock())
-        synchronized(lock) { remember(key, listing) }
         // A failed write only leaves the previous copy, never fails the listing that produced it.
         cacheOperation("Saving a folder", {}) {
-            dao().write(FolderListingEntity(serverId, directory, folder, FolderListingCodec.encode(entries), listing.savedAt), keepListings)
+            dao().write(FolderListingEntity(serverId, directory, folder, FolderListingCodec.encode(entries), clock()), keepListings)
         }
     }
 
-    override suspend fun clearServer(serverId: String) {
-        synchronized(lock) { memory.keys.removeAll { it.serverId == serverId } }
-        cacheOperation("Clearing saved folders", {}) { dao().clear(serverId) }
-    }
-
-    private fun remembered(key: Key): SavedListing? = synchronized(lock) {
-        memory.remove(key)?.also { memory[key] = it }
-    }
-
-    private fun remember(key: Key, listing: SavedListing) {
-        memory.remove(key)
-        memory[key] = listing
-        while (memory.size > keepInMemory) memory.remove(memory.keys.first())
-    }
+    override suspend fun clearServer(serverId: String) = cacheOperation("Clearing saved folders", {}) { dao().clear(serverId) }
 }
