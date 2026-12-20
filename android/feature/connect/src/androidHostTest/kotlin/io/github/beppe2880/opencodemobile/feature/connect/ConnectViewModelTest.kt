@@ -568,12 +568,6 @@ private class FakeServerRepository : ServerRepository {
         sentHeaders += headers
         return addWithPassword(baseUrl, password, name)
     }
-    val sentHeaders = mutableListOf<Map<String, String>>()
-
-    override suspend fun addWithPassword(baseUrl: String, password: String, name: String?, headers: Map<String, String>): Result<ServerProfile> {
-        sentHeaders += headers
-        return addWithPassword(baseUrl, password, name)
-    }
     override suspend fun activate(serverId: String) {
         activated += serverId
     }
