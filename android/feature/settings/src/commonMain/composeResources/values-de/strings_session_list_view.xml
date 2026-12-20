@@ -1,0 +1,9 @@
+<resources>
+    <string name="settings_session_attention">Zu erledigen und Alle</string>
+    <string name="settings_session_attention_sub">Die Liste bietet Zu erledigen, Alle und Durchgehen; ausgeschaltet zeigt sie jede Sitzung einfach an</string>
+    <string name="settings_session_list_view">Angezeigte Sitzungen</string>
+    <string name="settings_session_list_view_attention">Zu erledigen</string>
+    <string name="settings_session_list_view_all">Alle</string>
+    <string name="settings_session_list_view_attention_sub">Zuerst Sitzungen, die auf eine Berechtigung oder eine Antwort warten, dann ungelesene Antworten; auch in der Liste änderbar</string>
+    <string name="settings_session_list_view_all_sub">Alle Sitzungen, nach Tag gruppiert; auch in der Liste änderbar</string>
+</resources>

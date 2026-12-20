@@ -1,0 +1,89 @@
+<resources>
+    <string name="review_queue_view_attention">تحتاج إلى انتباه</string>
+    <string name="review_queue_view_attention_count">تحتاج إلى انتباه · %1$d</string>
+    <string name="review_queue_view_all">الكل</string>
+    <string name="review_queue_view_label">الجلسات المعروضة</string>
+    <string name="review_queue_group_waiting">بانتظارك · %1$d</string>
+    <string name="review_queue_start">مراجعة</string>
+    <plurals name="review_queue_start_description">
+        <item quantity="zero">مراجعة %1$d جلسة بطاقةً تلو الأخرى</item>
+        <item quantity="one">مراجعة جلسة %1$d بطاقةً تلو الأخرى</item>
+        <item quantity="two">مراجعة جلستين (%1$d) بطاقةً تلو الأخرى</item>
+        <item quantity="few">مراجعة %1$d جلسات بطاقةً تلو الأخرى</item>
+        <item quantity="many">مراجعة %1$d جلسة بطاقةً تلو الأخرى</item>
+        <item quantity="other">مراجعة %1$d جلسة بطاقةً تلو الأخرى</item>
+    </plurals>
+    <string name="review_queue_empty_title">لا يوجد ما يحتاج إلى متابعة</string>
+    <string name="review_queue_empty_message">لا توجد جلسة بانتظارك أو بها ردود غير مقروءة.</string>
+    <string name="review_queue_empty_project_message">لا شيء في هذا المشروع بانتظارك أو غير مقروء.</string>
+    <string name="review_queue_show_all">عرض كل الجلسات</string>
+    <string name="review_queue_title">مراجعة</string>
+    <plurals name="review_queue_remaining">
+        <item quantity="zero">تبقّى %1$d</item>
+        <item quantity="one">تبقّت %1$d</item>
+        <item quantity="two">تبقّت %1$d</item>
+        <item quantity="few">تبقّت %1$d</item>
+        <item quantity="many">تبقّت %1$d</item>
+        <item quantity="other">تبقّت %1$d</item>
+    </plurals>
+    <string name="review_queue_progress">تمت مراجعة %1$d من %2$d</string>
+    <string name="review_queue_close">إغلاق المراجعة</string>
+    <string name="review_queue_undo">تراجع</string>
+    <string name="review_queue_reason_unread">رد غير مقروء</string>
+    <string name="review_queue_prompt_label">سؤالك</string>
+    <string name="review_queue_reply_label">الرد</string>
+    <string name="review_queue_no_preview">افتح المحادثة لقراءة أحدث الرسائل.</string>
+    <string name="review_queue_permission_label">يطلب استخدام %1$s</string>
+    <string name="review_queue_permission_hint">اسمح به أو ارفضه في المحادثة.</string>
+    <string name="review_queue_question_hint">أجب عنه في المحادثة.</string>
+    <plurals name="review_queue_more_requests">
+        <item quantity="zero">%1$d طلب آخر بالانتظار</item>
+        <item quantity="one">طلب آخر (%1$d) بالانتظار</item>
+        <item quantity="two">طلبان آخران (%1$d) بالانتظار</item>
+        <item quantity="few">%1$d طلبات أخرى بالانتظار</item>
+        <item quantity="many">%1$d طلبًا آخر بالانتظار</item>
+        <item quantity="other">%1$d طلب آخر بالانتظار</item>
+    </plurals>
+    <string name="review_queue_mark_read">تعليم كمقروءة</string>
+    <string name="review_queue_later">لاحقًا</string>
+    <string name="review_queue_open">فتح المحادثة</string>
+    <string name="review_queue_answer">فتح للإجابة</string>
+    <string name="review_queue_swipe_hint">اسحب لتعليمها كمقروءة أو تركها لوقت لاحق</string>
+    <string name="review_queue_swipe_hint_waiting">اسحب لتركها لوقت لاحق</string>
+    <string name="review_queue_done_title">اكتملت المراجعة</string>
+    <string name="review_queue_done_message">كل جلسة راجعتها عولجت أو تُركت لوقت لاحق.</string>
+    <plurals name="review_queue_done_read">
+        <item quantity="zero">%1$d عُلّمت كمقروءة</item>
+        <item quantity="one">%1$d عُلّمت كمقروءة</item>
+        <item quantity="two">%1$d عُلّمتا كمقروءتين</item>
+        <item quantity="few">%1$d عُلّمت كمقروءة</item>
+        <item quantity="many">%1$d عُلّمت كمقروءة</item>
+        <item quantity="other">%1$d عُلّمت كمقروءة</item>
+    </plurals>
+    <plurals name="review_queue_done_later">
+        <item quantity="zero">%1$d تُركت لوقت لاحق</item>
+        <item quantity="one">%1$d تُركت لوقت لاحق</item>
+        <item quantity="two">%1$d تُركتا لوقت لاحق</item>
+        <item quantity="few">%1$d تُركت لوقت لاحق</item>
+        <item quantity="many">%1$d تُركت لوقت لاحق</item>
+        <item quantity="other">%1$d تُركت لوقت لاحق</item>
+    </plurals>
+    <plurals name="review_queue_done_opened">
+        <item quantity="zero">%1$d فُتحت</item>
+        <item quantity="one">%1$d فُتحت</item>
+        <item quantity="two">%1$d فُتحتا</item>
+        <item quantity="few">%1$d فُتحت</item>
+        <item quantity="many">%1$d فُتحت</item>
+        <item quantity="other">%1$d فُتحت</item>
+    </plurals>
+    <string name="review_queue_back">العودة إلى الجلسات</string>
+    <plurals name="review_queue_again">
+        <item quantity="zero">مراجعة %1$d جلسة متروكة لوقت لاحق</item>
+        <item quantity="one">مراجعة جلسة %1$d متروكة لوقت لاحق</item>
+        <item quantity="two">مراجعة جلستين (%1$d) متروكتين لوقت لاحق</item>
+        <item quantity="few">مراجعة %1$d جلسات متروكة لوقت لاحق</item>
+        <item quantity="many">مراجعة %1$d جلسة متروكة لوقت لاحق</item>
+        <item quantity="other">مراجعة %1$d جلسة متروكة لوقت لاحق</item>
+    </plurals>
+    <string name="review_queue_mark_read_failed">تعذّر تعليم الجلسة كمقروءة؛ ستبقى غير مقروءة.</string>
+</resources>

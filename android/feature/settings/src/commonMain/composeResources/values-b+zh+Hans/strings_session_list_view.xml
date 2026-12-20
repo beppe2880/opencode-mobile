@@ -1,0 +1,9 @@
+<resources>
+    <string name="settings_session_attention">需要关注和全部</string>
+    <string name="settings_session_attention_sub">列表提供需要关注、全部和逐个查看；关闭时直接显示所有会话</string>
+    <string name="settings_session_list_view">显示的会话</string>
+    <string name="settings_session_list_view_attention">需要关注</string>
+    <string name="settings_session_list_view_all">全部</string>
+    <string name="settings_session_list_view_attention_sub">先显示等待权限或回答的会话，再显示未读回复；也可在列表中更改</string>
+    <string name="settings_session_list_view_all_sub">所有会话，按天分组；也可在列表中更改</string>
+</resources>

@@ -1,0 +1,9 @@
+<resources>
+    <string name="settings_session_attention">Da controllare e Tutte</string>
+    <string name="settings_session_attention_sub">L'elenco offre Da controllare, Tutte e Rivedi; disattivato, mostra ogni sessione in modo semplice</string>
+    <string name="settings_session_list_view">Sessioni mostrate</string>
+    <string name="settings_session_list_view_attention">Da controllare</string>
+    <string name="settings_session_list_view_all">Tutte</string>
+    <string name="settings_session_list_view_attention_sub">Prima le sessioni in attesa di un permesso o di una risposta, poi le risposte non lette; si cambia anche dall’elenco</string>
+    <string name="settings_session_list_view_all_sub">Ogni sessione, raggruppata per giorno; si cambia anche dall’elenco</string>
+</resources>

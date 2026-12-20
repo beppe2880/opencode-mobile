@@ -1,0 +1,9 @@
+<resources>
+    <string name="settings_session_attention">Requer atenção e Todas</string>
+    <string name="settings_session_attention_sub">A lista oferece Requer atenção, Todas e Revisar; desligada, mostra simplesmente cada sessão</string>
+    <string name="settings_session_list_view">Sessões exibidas</string>
+    <string name="settings_session_list_view_attention">Requer atenção</string>
+    <string name="settings_session_list_view_all">Todas</string>
+    <string name="settings_session_list_view_attention_sub">Primeiro as sessões aguardando uma permissão ou uma resposta, depois as respostas não lidas; também pode ser alterado na lista</string>
+    <string name="settings_session_list_view_all_sub">Todas as sessões, agrupadas por dia; também pode ser alterado na lista</string>
+</resources>

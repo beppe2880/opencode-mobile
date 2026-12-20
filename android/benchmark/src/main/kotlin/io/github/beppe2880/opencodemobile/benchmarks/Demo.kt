@@ -27,6 +27,11 @@ fun MacrobenchmarkScope.waitFor(selector: BySelector): UiObject2 =
 fun MacrobenchmarkScope.startDemo() {
     startActivityAndWait()
     waitFor(SessionList)
+    // Every session of the demo, not only those that need attention; the app keeps the choice.
+    device.findObject(By.res("sessions_view_all"))?.takeIf { !it.isSelected }?.let { all ->
+        all.click()
+        device.waitForIdle()
+    }
 }
 
 /** A fresh process on the demo's session list, whatever screen the last run left open. */
