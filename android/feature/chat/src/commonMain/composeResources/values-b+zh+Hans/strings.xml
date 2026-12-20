@@ -117,6 +117,7 @@
     <string name="chat_permission_collapse">收起权限请求</string>
     <string name="chat_permission_expand">展开权限请求</string>
     <string name="chat_offline">离线 · 正在重新连接</string>
+    <string name="chat_browse_files_offline">服务器离线 · 仅限已保存的文件夹</string>
     <string name="chat_shell_exit">退出码 %1$s</string>
     <string name="chat_shell_hint">在 Shell 中运行</string>
     <string name="chat_shell_hint_in">在 %1$s 的 Shell 中运行</string>

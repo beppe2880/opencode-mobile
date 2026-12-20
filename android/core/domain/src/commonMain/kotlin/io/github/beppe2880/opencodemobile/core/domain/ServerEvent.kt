@@ -15,6 +15,15 @@ sealed interface ServerEvent {
     /** A worktree of [projectId] was created, removed or found by a refresh. */
     data class WorktreesChanged(val projectId: String) : ServerEvent
 
+    /**
+     * A file the server watches (`filesystem.changed`) was added, changed or removed. Servers only
+     * watch files a client asked for, so most changes of a folder are never told. [file] is the
+     * path the server reports, usually absolute; [directory] is the location of the event.
+     */
+    data class FileChanged(val directory: String?, val file: String, val kind: Kind) : ServerEvent {
+        enum class Kind { Added, Changed, Removed }
+    }
+
     sealed interface SessionScoped : ServerEvent {
         val sessionId: String
     }

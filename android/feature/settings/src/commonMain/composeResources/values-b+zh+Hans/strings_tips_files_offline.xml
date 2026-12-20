@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_files_offline_title">离线浏览文件</string>
+    <string name="tips_files_offline_body">浏览文件会将你打开过的文件夹保存在此设备上，按服务器和会话文件夹分别保存。之前打开过的文件夹会立即显示，然后从服务器刷新。无法连接服务器时，已保存的文件夹会带着“离线”标签打开，并显示保存时间；从未打开过的文件夹会显示服务器离线，而不是错误，聊天菜单也会在你打开前提示。连接恢复后会全部重新加载，删除服务器也会删除其保存的文件夹。</string>
+    <string name="tips_files_offline_demo">项目根目录列出后连接断开：同一列表保留“离线”标签，打开 src 文件夹时显示其保存的列表。</string>
+    <string name="tips_files_offline_banner">离线。正在显示5分钟前保存的列表。</string>
+</resources>

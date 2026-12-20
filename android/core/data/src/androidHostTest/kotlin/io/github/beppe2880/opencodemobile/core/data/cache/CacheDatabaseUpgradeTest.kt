@@ -8,6 +8,8 @@ import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import io.github.beppe2880.opencodemobile.core.data.TestGraph
 import io.github.beppe2880.opencodemobile.core.data.chat.RemoteChatRepository
 import io.github.beppe2880.opencodemobile.core.data.state.testSession
+import io.github.beppe2880.opencodemobile.core.domain.SavedListing
+import io.github.beppe2880.opencodemobile.core.domain.WorkspaceEntry
 import kotlinx.coroutines.runBlocking
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
@@ -155,6 +157,26 @@ class CacheDatabaseUpgradeTest(private val sqlite: String) {
         assertTrue(db.lists().sessionLists("s1").isEmpty())
         assertTrue(store.apply("s1", emptyList(), listOf("ses_1")))
         assertEquals(listOf("ses_2"), store.readList("s1", SessionStore.key("/repo"))?.map { it.id })
+    }
+
+    @Test
+    fun `version 6 is migrated keeping transcripts and sessions and adding saved folders`() = runBlocking {
+        writeDatabase(
+            6,
+            *V6_SCHEMA,
+            "INSERT INTO message VALUES ('s1', 'ses_1', 0, 'msg_1', '${userMessage(1)}')",
+            "INSERT INTO session_sync VALUES ('s1', 'ses_1', 10, NULL, 77.0)",
+            "INSERT INTO list_cache VALUES ('s1', 'projects', '[]', 12)",
+        )
+
+        val db = open()
+
+        assertEquals(listOf("msg_1"), db.messages().read("s1", "ses_1").entries.map { it.id })
+        assertEquals("[]", db.lists().read("s1", "projects"))
+        val folders = RoomFolderListingCache({ db.folders() }, clock = { 5 })
+        val entries = listOf(WorkspaceEntry("src", true), WorkspaceEntry("README.md", false))
+        folders.write("s1", "/repo", "", entries)
+        assertEquals(SavedListing(entries, 5), RoomFolderListingCache({ db.folders() }).read("s1", "/repo", ""))
     }
 
     @Test
@@ -367,6 +389,14 @@ class CacheDatabaseUpgradeTest(private val sqlite: String) {
             "CREATE TABLE IF NOT EXISTS `media_file` (`name` TEXT NOT NULL, `bytes` INTEGER NOT NULL, `usedAt` INTEGER NOT NULL, PRIMARY KEY(`name`))",
             "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
             "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '8f06d6d7dd06b0ef8e6d35f048b43866')",
+        )
+
+        // Version 6: version 5 with the session tables.
+        private val V6_SCHEMA = arrayOf(
+            *V5_SCHEMA.dropLast(2).toTypedArray(),
+            *CREATE_SESSION_TABLES.toTypedArray(),
+            "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+            "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'aa5ba7d21c15a339649f10b570e53411')",
         )
 
         private val V3_SCHEMA = arrayOf(

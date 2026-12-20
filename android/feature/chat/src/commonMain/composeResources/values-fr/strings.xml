@@ -126,6 +126,7 @@
     <string name="chat_permission_collapse">Réduire la demande d'autorisation</string>
     <string name="chat_permission_expand">Développer la demande d'autorisation</string>
     <string name="chat_offline">Hors ligne · reconnexion</string>
+    <string name="chat_browse_files_offline">Serveur hors ligne · dossiers enregistrés uniquement</string>
     <string name="chat_shell_exit">sortie %1$s</string>
     <string name="chat_shell_hint">S'exécute dans le shell</string>
     <string name="chat_shell_hint_in">S'exécute dans le shell dans %1$s</string>

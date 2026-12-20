@@ -32,4 +32,7 @@ internal actual fun cacheMigrations(): Array<Migration> = arrayOf(
     object : Migration(5, 6) {
         override fun migrate(connection: SQLiteConnection) = CREATE_SESSION_TABLES.forEach { connection.execSQL(it) }
     },
+    object : Migration(6, 7) {
+        override fun migrate(connection: SQLiteConnection) = connection.execSQL(CREATE_FOLDER_LISTING_TABLE)
+    },
 )

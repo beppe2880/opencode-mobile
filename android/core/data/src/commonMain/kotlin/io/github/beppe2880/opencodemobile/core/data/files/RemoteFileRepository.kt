@@ -2,28 +2,42 @@ package io.github.beppe2880.opencodemobile.core.data.files
 
 import io.github.beppe2880.opencodemobile.api.models.FileSystemEntry
 import io.github.beppe2880.opencodemobile.core.data.OpenCodeClients
+import io.github.beppe2880.opencodemobile.core.data.cache.FolderListingCache
 import io.github.beppe2880.opencodemobile.core.data.resultOf
 import io.github.beppe2880.opencodemobile.core.domain.FileContent
 import io.github.beppe2880.opencodemobile.core.domain.FileRepository
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
+import io.github.beppe2880.opencodemobile.core.domain.SavedListing
 import io.github.beppe2880.opencodemobile.core.domain.ServerPaths
 import io.github.beppe2880.opencodemobile.core.domain.WorkspaceEntry
 import io.github.beppe2880.opencodemobile.core.network.FileBytes
 import io.github.beppe2880.opencodemobile.core.network.awaitBody
 
-internal class RemoteFileRepository(private val clients: OpenCodeClients) : FileRepository {
+internal class RemoteFileRepository(
+    private val clients: OpenCodeClients,
+    private val saved: FolderListingCache = FolderListingCache.None,
+) : FileRepository {
 
     override suspend fun list(directory: String, folder: String): Result<List<WorkspaceEntry>> = resultOf {
         require(directory.isNotBlank())
         require(folder.isEmpty() || workspacePath(folder, windows = false) == folder)
+        val call = clients.activeCall()
         val response = awaitBody {
-            clients.active().files.fsList(locationDirectory = directory, path = folder.ifEmpty { "." })
+            call.client.files.fsList(locationDirectory = directory, path = folder.ifEmpty { "." })
         }
         val location = response.location?.directory
         if (location == null || !sameWorkspaceDirectory(location, directory)) {
             throw OpenCodeError.NotFound("The session directory is unavailable")
         }
-        workspaceChildren(folder, response.data, ServerPaths.isWindows(directory))
+        workspaceChildren(folder, response.data, ServerPaths.isWindows(directory)).also { entries ->
+            // A server removed or paired again meanwhile keeps nothing of this answer.
+            if (clients.isCurrent(call)) saved.write(call.serverId, directory, folder, entries)
+        }
+    }
+
+    override suspend fun savedList(directory: String, folder: String): SavedListing? {
+        val serverId = clients.activeIdOrNull() ?: return null
+        return saved.read(serverId, directory, folder)
     }
 
     override suspend fun read(directory: String, path: String): Result<FileContent> = resultOf {

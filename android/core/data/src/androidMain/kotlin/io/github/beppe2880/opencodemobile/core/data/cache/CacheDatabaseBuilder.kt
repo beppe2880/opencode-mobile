@@ -27,4 +27,8 @@ internal actual fun cacheMigrations(): Array<Migration> = arrayOf(
         override fun migrate(db: SupportSQLiteDatabase) = CREATE_SESSION_TABLES.forEach(db::execSQL)
         override fun migrate(connection: SQLiteConnection) = CREATE_SESSION_TABLES.forEach { connection.execSQL(it) }
     },
+    object : Migration(6, 7) {
+        override fun migrate(db: SupportSQLiteDatabase) = db.execSQL(CREATE_FOLDER_LISTING_TABLE)
+        override fun migrate(connection: SQLiteConnection) = connection.execSQL(CREATE_FOLDER_LISTING_TABLE)
+    },
 )

@@ -2,12 +2,14 @@ package io.github.beppe2880.opencodemobile.core.data
 
 import io.github.beppe2880.opencodemobile.core.data.cache.CachedEntry
 import io.github.beppe2880.opencodemobile.core.data.cache.CachedTranscript
+import io.github.beppe2880.opencodemobile.core.data.cache.FolderListingCache
 import io.github.beppe2880.opencodemobile.core.data.cache.InMemoryMessageCache
 import io.github.beppe2880.opencodemobile.core.data.cache.MessageCache
 import io.github.beppe2880.opencodemobile.core.data.cache.testMediaCache
 import io.github.beppe2880.opencodemobile.core.data.catalog.RemoteCatalogRepository
 import io.github.beppe2880.opencodemobile.core.data.chat.OpenTranscript
 import io.github.beppe2880.opencodemobile.core.data.chat.RemoteChatRepository
+import io.github.beppe2880.opencodemobile.core.data.files.RemoteFileRepository
 import io.github.beppe2880.opencodemobile.core.data.server.StoredServerRepository
 import io.github.beppe2880.opencodemobile.core.data.server.StoredServers
 import io.github.beppe2880.opencodemobile.core.data.session.RemoteSessionRepository
@@ -18,7 +20,9 @@ import io.github.beppe2880.opencodemobile.core.domain.ModelRef
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
 import io.github.beppe2880.opencodemobile.core.domain.PermissionDecision
 import io.github.beppe2880.opencodemobile.core.domain.PromptDelivery
+import io.github.beppe2880.opencodemobile.core.domain.SavedListing
 import io.github.beppe2880.opencodemobile.core.domain.ShellOutput
+import io.github.beppe2880.opencodemobile.core.domain.WorkspaceEntry
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
@@ -352,6 +356,27 @@ class RemoteRepositoriesTest {
         assertEquals("/api/fs/list", request.encodedPath)
         assertEquals(setOf("path"), request.queryParameterNames)
         assertEquals("/home/u///", request.queryParameter("path"))
+    }
+
+    @Test
+    fun `a workspace folder read from the server is saved for its server`() = runBlocking {
+        val saved = object : FolderListingCache {
+            val listings = mutableMapOf<Triple<String, String, String>, SavedListing>()
+            override suspend fun read(serverId: String, directory: String, folder: String) = listings[Triple(serverId, directory, folder)]
+            override suspend fun write(serverId: String, directory: String, folder: String, entries: List<WorkspaceEntry>) {
+                listings[Triple(serverId, directory, folder)] = SavedListing(entries, 1)
+            }
+            override suspend fun clearServer(serverId: String) = Unit
+        }
+        val files = RemoteFileRepository(graph.clients, saved)
+        server.enqueue(json("""{"location":{"directory":"/repo"},"data":[{"path":"src/a.kt","type":"file"},{"path":"src/b/","type":"directory"}]}"""))
+
+        val entries = files.list("/repo", "src").getOrThrow()
+
+        assertEquals(listOf(WorkspaceEntry("src/b", true), WorkspaceEntry("src/a.kt", false)), entries)
+        assertEquals(SavedListing(entries, 1), files.savedList("/repo", "src"))
+        assertEquals(setOf(Triple("s1", "/repo", "src")), saved.listings.keys)
+        assertNull(files.savedList("/repo", ""))
     }
 
     @Test

@@ -1,6 +1,7 @@
 package io.github.beppe2880.opencodemobile.feature.chat
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -53,6 +54,7 @@ import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.feature.chat.resources.Res
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_archive
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_browse_files_offline
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_compact
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_compacting
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_delete
@@ -167,8 +169,11 @@ internal fun ChatActionsMenu(
             act(ChatEvent.ExportSheet(true))
         }
         MenuGroup(stringResource(Res.string.chat_menu_tools))
+        // Still opens offline, with the folders saved on this device.
+        val offline = state.connection == ConnectionState.Disconnected || state.connection == ConnectionState.Reconnecting
         MenuAction(
             stringResource(UiRes.string.oc_browse_files), Icons.Outlined.FolderOpen, "chat_menu_browse_files", state.directory.isNotBlank(),
+            supporting = if (offline) stringResource(Res.string.chat_browse_files_offline) else null,
         ) { act(ChatEvent.BrowseFiles) }
         MenuAction(stringResource(Res.string.chat_providers), Icons.Outlined.VpnKey, "chat_providers_menu_item", ready) { act(ChatEvent.OpenProviders) }
         MenuAction(stringResource(Res.string.chat_mcps), Icons.Outlined.Hub, "chat_mcps_menu_item", ready) { act(ChatEvent.OpenMcps) }
@@ -212,11 +217,26 @@ private fun MenuAction(
     enabled: Boolean,
     loading: Boolean = false,
     tint: Color? = null,
+    supporting: String? = null,
     onClick: () -> Unit,
 ) {
     val color = if (enabled) tint ?: OcTheme.colors.textBase else OcTheme.colors.textFaint
     DropdownMenuItem(
-        text = { Text(label, color = color) },
+        text = {
+            if (supporting == null) {
+                Text(label, color = color)
+            } else {
+                Column {
+                    Text(label, color = color)
+                    Text(
+                        supporting,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = OcTheme.colors.warning.fg,
+                        modifier = Modifier.testTag("${tag}_offline"),
+                    )
+                }
+            }
+        },
         leadingIcon = { if (loading) OcSpinner(size = 20.dp) else Icon(icon, contentDescription = null, tint = color) },
         enabled = enabled,
         onClick = onClick,

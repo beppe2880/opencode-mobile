@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_files_offline_title">Parcourir les fichiers hors ligne</string>
+    <string name="tips_files_offline_body">Parcourir les fichiers conserve sur cet appareil les dossiers que vous ouvrez, pour chaque serveur et dossier de session. Un dossier déjà ouvert s'affiche tout de suite puis se met à jour depuis le serveur. Lorsque le serveur est injoignable, les dossiers enregistrés s'ouvrent avec l'étiquette Hors ligne indiquant leur date d'enregistrement ; un dossier jamais ouvert auparavant indique que le serveur est hors ligne au lieu d'afficher une erreur, et le menu du chat vous le signale avant l'ouverture. Tout se recharge au retour de la connexion, et supprimer un serveur supprime ses dossiers enregistrés.</string>
+    <string name="tips_files_offline_demo">La racine du projet s'affiche, puis la connexion tombe : la même liste reste avec l'étiquette Hors ligne, et l'ouverture du dossier src affiche sa liste enregistrée.</string>
+    <string name="tips_files_offline_banner">Hors ligne. Affichage de la liste enregistrée il y a 5 min.</string>
+</resources>

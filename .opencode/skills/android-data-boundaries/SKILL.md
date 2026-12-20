@@ -189,6 +189,15 @@ transport-specific decision.
 
 ## Files And Cache
 
+- The file browser's folder listings are saved per server, session directory and folder
+  (`FolderListingCache`, Room table `folder_listing`, the 32 used last also in memory; 200 per
+  server on disk, listings over 5000 entries not kept). `FileRepository.list` writes what the
+  server answered (only while `isCurrent`); `savedList` reads it. The browser shows the saved
+  listing while it asks, keeps it with an offline label when the server is unreachable
+  (`OpenCodeError.Unreachable`), and drops it for any other error. `filesystem.changed`
+  (`ServerEvent.FileChanged`) only reports files a client watches, so it reloads a folder when
+  a watched file is added or removed there but is never the only refresh. Cleared on server removal.
+
 - Name the owner of every cache/temp file and when it is deleted.
 - Prefer bounded streaming over reading an untrusted content URI fully into
   memory.
