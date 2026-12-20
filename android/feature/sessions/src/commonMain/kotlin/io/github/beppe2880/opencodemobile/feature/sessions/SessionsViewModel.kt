@@ -7,10 +7,12 @@ import io.github.beppe2880.opencodemobile.core.domain.ConnectionState
 import io.github.beppe2880.opencodemobile.core.domain.DraftRepository
 import io.github.beppe2880.opencodemobile.core.domain.EventRepository
 import io.github.beppe2880.opencodemobile.core.domain.FolderPreferences
+import io.github.beppe2880.opencodemobile.core.domain.Form
 import io.github.beppe2880.opencodemobile.core.domain.MutedSessionRepository
 import io.github.beppe2880.opencodemobile.core.domain.NewChatModel
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
 import io.github.beppe2880.opencodemobile.core.domain.PendingShare
+import io.github.beppe2880.opencodemobile.core.domain.PermissionRequest
 import io.github.beppe2880.opencodemobile.core.domain.PinnedSessionRepository
 import io.github.beppe2880.opencodemobile.core.domain.Project
 import io.github.beppe2880.opencodemobile.core.domain.ProjectListOptions
@@ -26,6 +28,7 @@ import io.github.beppe2880.opencodemobile.core.domain.ServerRepository
 import io.github.beppe2880.opencodemobile.core.domain.ServerSessionState
 import io.github.beppe2880.opencodemobile.core.domain.Session
 import io.github.beppe2880.opencodemobile.core.domain.SessionAttention
+import io.github.beppe2880.opencodemobile.core.domain.SessionListView
 import io.github.beppe2880.opencodemobile.core.domain.SessionRepository
 import io.github.beppe2880.opencodemobile.core.domain.SessionStateRepository
 import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
@@ -46,6 +49,7 @@ import io.github.beppe2880.opencodemobile.core.ui.components.selectablePrimary
 import io.github.beppe2880.opencodemobile.core.ui.text.UiText
 import io.github.beppe2880.opencodemobile.core.ui.text.toUiText
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.Res
+import io.github.beppe2880.opencodemobile.feature.sessions.resources.review_queue_mark_read_failed
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_bulk_failed
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_mark_all_read_failed
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_mark_unread_local
@@ -187,6 +191,15 @@ class SessionsViewModel(
     /** The share this screen handed to a chat, which takes it when it opens. */
     private var assignedShare: Long? = null
 
+    /**
+     * The session last opened from the Needs attention view: it stays listed after the chat marks
+     * it read, while the list stays on screen (beside the chat), and leaves when the list comes back.
+     */
+    private var kept: Set<String> = emptySet()
+
+    /** Sessions marked read in the review and not sent yet: Undo takes them back without the server. */
+    private val pendingReads = mutableMapOf<String, PendingRead>()
+
     init {
         viewModelScope.launch { mutes.muted.collect { ids -> updateState { it.copy(muted = ids) } } }
         viewModelScope.launch {
@@ -231,7 +244,7 @@ class SessionsViewModel(
         viewModelScope.launch {
             unreadStore.changes.collect {
                 val marks = unreadStore.unread()
-                updateState { s -> s.copy(manualUnread = marks, groups = group(sessionList, s.filters, s.waiting.keys, marks)) }
+                updateState { s -> s.copy(manualUnread = marks, groups = group(sessionList, s.filters, s.waiting, marks)) }
             }
         }
         viewModelScope.launch {
@@ -247,6 +260,15 @@ class SessionsViewModel(
             }
         }
         viewModelScope.launch {
+            settings.settings.map { it.sessionListView }.distinctUntilChanged().collect(::showView)
+        }
+        viewModelScope.launch {
+            // What needs the user changed: the review follows it.
+            state.map { s -> Triple(s.review != null, s.groups, s.waiting to s.manualUnread) }
+                .distinctUntilChanged()
+                .collect { (reviewing) -> if (reviewing) syncReview() }
+        }
+        viewModelScope.launch {
             settings.settings.map { it.sessionShortcuts }.distinctUntilChanged().collect { shortcuts ->
                 updateState { it.copy(sessionShortcuts = shortcuts) }
             }
@@ -257,7 +279,7 @@ class SessionsViewModel(
                     // Without unread state the read filter has nothing to narrow.
                     val filters = if (unread == UnreadSessions.Off) s.filters.copy(readState = null) else s.filters
                     val next = s.copy(unreadSessions = unread, filters = filters)
-                    next.copy(groups = groupSessions(sessionList, pinnedIds, clock(), zone, filters, s.waiting.keys, unread, s.manualUnread))
+                    next.copy(groups = group(sessionList, filters, s.waiting, s.manualUnread, next))
                 }
             }
         }
@@ -328,7 +350,23 @@ class SessionsViewModel(
             } else {
                 // Opening the chat shows it, so a hand-set unread mark is done.
                 unreadStore.setUnread(event.sessionId, false)
+                if (currentState.showsAttention) kept = setOf(event.sessionId)
                 sendEffect(SessionsEffect.OpenChat(event.sessionId))
+            }
+            is SessionsEvent.SetListView -> setListView(event.view)
+            SessionsEvent.StartReview -> startReview()
+            is SessionsEvent.ReviewMarkRead -> reviewMarkRead(event.sessionId)
+            is SessionsEvent.ReviewLater -> decide(event.sessionId, ReviewAction.Later)
+            is SessionsEvent.ReviewOpen -> if (decide(event.sessionId, ReviewAction.Opened)) onEvent(SessionsEvent.Open(event.sessionId))
+            SessionsEvent.ReviewUndo -> reviewUndo()
+            SessionsEvent.ReviewAgain -> currentState.review?.let { review ->
+                flushReads()
+                updateState { it.copy(review = review.again(attentionNow())) }
+                loadReviewDetails()
+            }
+            SessionsEvent.CloseReview -> {
+                flushReads()
+                updateState { it.copy(review = null) }
             }
             SessionsEvent.OpenSettings -> sendEffect(SessionsEffect.OpenSettings)
             is SessionsEvent.SetPinned -> setPinned(event.sessionId, event.pinned)
@@ -430,6 +468,10 @@ class SessionsViewModel(
         reading = emptySet()
         subagents.clear()
         missing.clear()
+        kept = emptySet()
+        // Never sent to the next server: those sessions stay unread on theirs.
+        pendingReads.values.forEach { it.job.cancel() }
+        pendingReads.clear()
         sessionList = emptyList()
         listView = null
         listedForPin = emptySet()
@@ -454,6 +496,7 @@ class SessionsViewModel(
                 filters = SessionFilters(),
                 filterSheetOpen = false,
                 projectPicker = null,
+                review = null,
                 groups = emptyList(),
                 running = emptySet(),
                 work = emptyMap(),
@@ -589,6 +632,10 @@ class SessionsViewModel(
             return
         }
         reorderProjectCards()
+        if (kept.isNotEmpty()) {
+            kept = emptySet()
+            updateState { it.copy(groups = group(sessionList)) }
+        }
         when {
             leftSinceLoad -> {
                 missing.retryAll()
@@ -1031,7 +1078,8 @@ class SessionsViewModel(
                 running = running,
                 work = work,
                 waiting = waiting,
-                groups = if (waiting.keys != it.waiting.keys) group(sessionList, it.filters, waiting.keys, it.manualUnread) else it.groups,
+                // Also a permission turning into a question: the Needs attention view orders by it.
+                groups = if (waiting != it.waiting) group(sessionList, it.filters, waiting, it.manualUnread) else it.groups,
             )
         }
     }
@@ -1169,7 +1217,7 @@ class SessionsViewModel(
         val next = liveState()?.let { shared -> withLiveWaiting(answered, currentState.running, currentState.work, shared) } ?: answered
         updateState {
             // A session that starts or stops waiting enters or leaves the unread group.
-            it.copy(waiting = next, groups = group(sessionList, it.filters, next.keys, it.manualUnread))
+            it.copy(waiting = next, groups = group(sessionList, it.filters, next, it.manualUnread))
         }
     }
 
@@ -1416,15 +1464,21 @@ class SessionsViewModel(
     internal fun group(list: List<Session>): List<SessionGroup> = group(list, currentState.filters)
 
     private fun group(list: List<Session>, filters: SessionFilters): List<SessionGroup> =
-        group(list, filters, currentState.waiting.keys, currentState.manualUnread)
+        group(list, filters, currentState.waiting, currentState.manualUnread)
 
+    /** The groups of [list] in the view of [state]: what needs the user, or every session by day. */
     private fun group(
         list: List<Session>,
         filters: SessionFilters,
-        waiting: Set<String>,
+        waiting: Map<String, SessionWaiting>,
         manualUnread: Set<String>,
+        state: SessionsState = currentState,
     ): List<SessionGroup> =
-        groupSessions(list, pinnedIds, clock(), zone, filters, waiting, currentState.unreadSessions, manualUnread)
+        if (state.showsAttention) {
+            attentionGroups(list.withPendingReads(), clock(), zone, filters, waiting, state.unreadSessions, manualUnread, kept)
+        } else {
+            groupSessions(list.withPendingReads(), pinnedIds, clock(), zone, filters, waiting.keys, state.unreadSessions, manualUnread)
+        }
 
     /**
      * Marks [unread] as viewed at their idle watermark, a few requests at a time. The rows clear at
@@ -1437,7 +1491,7 @@ class SessionsViewModel(
         val remaining = currentState.manualUnread - ids
         val marks = unread.mapNotNull { session -> session.idleAt?.let { session.id to it } }.toMap()
         if (marks.isEmpty()) {
-            updateState { it.copy(manualUnread = remaining, groups = group(sessionList, it.filters, it.waiting.keys, remaining)) }
+            updateState { it.copy(manualUnread = remaining, groups = group(sessionList, it.filters, it.waiting, remaining)) }
             retainVisibleSelection()
             return
         }
@@ -1448,7 +1502,7 @@ class SessionsViewModel(
                 markingAllRead = true,
                 filterSheetOpen = false,
                 manualUnread = remaining,
-                groups = group(sessionList, it.filters, it.waiting.keys, remaining),
+                groups = group(sessionList, it.filters, it.waiting, remaining),
             )
         }
         retainVisibleSelection()
@@ -1467,6 +1521,172 @@ class SessionsViewModel(
             updateState { it.copy(markingAllRead = false, groups = group(sessionList)) }
             retainVisibleSelection()
         }
+    }
+
+    /** Shows [view]; the list keeps its rows and only groups them again. */
+    private fun showView(view: SessionListView) {
+        if (view == currentState.listView) return
+        kept = emptySet()
+        updateState { it.copy(listView = view) }
+        updateState { it.copy(groups = group(sessionList)) }
+        retainVisibleSelection()
+    }
+
+    /** The user's choice: shown at once and kept for the next start. */
+    private fun setListView(view: SessionListView) {
+        showView(view)
+        viewModelScope.launch { settings.update { it.copy(sessionListView = view) } }
+    }
+
+    /** The listed sessions that need the user now, in the order of the Needs attention view. */
+    private fun attentionNow(): List<Pair<Session, AttentionReason>> = currentState.let { s ->
+        attentionSessions(sessionList.withPendingReads(), clock(), zone, s.filters, s.waiting, s.unreadSessions, s.manualUnread)
+    }
+
+    private fun startReview() {
+        if (currentState.review != null) return
+        val attention = attentionNow()
+        if (attention.isEmpty()) return
+        updateState { it.copy(review = ReviewState.start(attention), selection = emptySet(), bulkDeleteCount = null) }
+        loadReviewDetails()
+    }
+
+    /** Records [action] for the review card of [sessionId]; false when it is not a card to decide. */
+    private fun decide(sessionId: String, action: ReviewAction): Boolean {
+        val review = currentState.review ?: return false
+        if (sessionId !in review.pending) return false
+        updateState { it.copy(review = review.decide(sessionId, action)) }
+        loadReviewDetails()
+        return true
+    }
+
+    private fun syncReview() {
+        val review = currentState.review ?: return
+        val next = review.synced(attentionNow(), sessionList.associateBy { it.id })
+        if (next != review) updateState { it.copy(review = next) }
+        loadReviewDetails()
+    }
+
+    /**
+     * Marks the card read: at once on this device, on the server only after [REVIEW_UNDO_MS] (or when
+     * the review closes), so Undo meanwhile leaves no trace there. Cards waiting for a permission or
+     * an answer are never marked from the review: they need the chat.
+     */
+    private fun reviewMarkRead(sessionId: String) {
+        val review = currentState.review ?: return
+        if (review.reasons[sessionId] != AttentionReason.Unread) return
+        val session = sessionList.firstOrNull { it.id == sessionId } ?: review.sessions[sessionId] ?: return
+        if (!decide(sessionId, ReviewAction.Read)) return
+        val wasMarked = sessionId in currentState.manualUnread
+        unreadStore.setUnread(sessionId, false)
+        val idle = session.idleAt?.takeIf { session.isUnread }
+        if (idle != null) {
+            val server = serverId
+            val job = viewModelScope.launch {
+                delay(REVIEW_UNDO_MS)
+                pendingReads.remove(sessionId)?.let { sendRead(server, sessionId, it) }
+            }
+            pendingReads[sessionId] = PendingRead(idle, wasMarked, job)
+        }
+        val marks = unreadStore.unread()
+        updateState { it.copy(manualUnread = marks, groups = group(sessionList, it.filters, it.waiting, marks)) }
+    }
+
+    /** Sends every read still held back now: the review closed or starts over. */
+    private fun flushReads() {
+        val held = pendingReads.toMap()
+        pendingReads.clear()
+        val server = serverId
+        held.forEach { (id, read) ->
+            read.job.cancel()
+            viewModelScope.launch { sendRead(server, id, read) }
+        }
+    }
+
+    private suspend fun sendRead(server: String?, sessionId: String, read: PendingRead) {
+        if (server == null || serverId != server) return
+        sessions.markViewed(sessionId, read.idle).onSuccess {
+            sessionList = sessionList.map { if (it.id == sessionId) it.copy(viewedAt = maxOf(it.viewedAt ?: 0, read.idle)) else it }
+        }.onFailure {
+            if (serverId != server) return
+            updateState { it.copy(groups = group(sessionList)) }
+            sendEffect(SessionsEffect.ShowMessage(UiText.Resource(Res.string.review_queue_mark_read_failed)))
+        }
+    }
+
+    /** [this] with the reads the review holds back shown as done. */
+    private fun List<Session>.withPendingReads(): List<Session> =
+        if (pendingReads.isEmpty()) {
+            this
+        } else {
+            map { session ->
+                pendingReads[session.id]?.let { read -> session.copy(viewedAt = maxOf(session.viewedAt ?: 0, read.idle)) } ?: session
+            }
+        }
+
+    /**
+     * Takes the last review action back. A read not sent yet is simply dropped; one the server has,
+     * whose watermark never moves back, becomes an unread mark on this device.
+     */
+    private fun reviewUndo() {
+        val review = currentState.review ?: return
+        val (back, step) = review.undo() ?: return
+        if (step.action == ReviewAction.Read) {
+            val held = pendingReads.remove(step.sessionId)
+            held?.job?.cancel()
+            if (held == null || held.wasMarked) unreadStore.setUnread(step.sessionId, true)
+            val marks = unreadStore.unread()
+            updateState { it.copy(manualUnread = marks, groups = group(sessionList, it.filters, it.waiting, marks)) }
+        }
+        updateState { it.copy(review = back) }
+        syncReview()
+    }
+
+    /** Reads what the card of [sessionId] shows beyond the row, for the current card and the one under it. */
+    private fun loadReviewDetails() {
+        val review = currentState.review ?: return
+        val missing = listOfNotNull(review.current, review.next).filter { it !in review.details }
+        if (missing.isEmpty()) return
+        updateState { s -> s.copy(review = s.review?.let { r -> r.copy(details = r.details + missing.associateWith { ReviewDetail() }) }) }
+        val server = serverId
+        missing.forEach { id ->
+            val session = review.sessions[id] ?: return@forEach
+            viewModelScope.launch {
+                val detail = reviewDetail(session, review.reasons[id])
+                if (serverId != server) return@launch
+                updateState { s ->
+                    s.copy(review = s.review?.let { r -> if (id in r.sessions) r.copy(details = r.details + (id to detail)) else r })
+                }
+            }
+        }
+    }
+
+    /**
+     * The last exchange of [session], from the stored chat when it is current, else read like the chat
+     * does; and, when it waits for the user, its first request, from the shared state or the server.
+     * Only read: nothing is answered or dismissed here.
+     */
+    private suspend fun reviewDetail(session: Session, reason: AttentionReason?): ReviewDetail {
+        var permission: PermissionRequest? = null
+        var question: Form? = null
+        var requests = 0
+        if (reason == AttentionReason.Permission || reason == AttentionReason.Answer) {
+            val shared = liveState()
+            val ids = listOf(session.id) + currentState.work[session.id]?.agents.orEmpty().map { it.session.id }
+            for (id in ids) {
+                val asked = shared?.permissions?.get(id)?.valueOrNull ?: chat.permissions(id).getOrNull().orEmpty()
+                val forms = shared?.forms?.get(id)?.valueOrNull ?: chat.forms(id).getOrNull().orEmpty()
+                if (permission == null) permission = asked.firstOrNull()
+                if (question == null) question = forms.firstOrNull()
+                requests += asked.size + forms.size
+            }
+        }
+        val stored = serverId?.let { chat.cachedPreview(it, session.id, session.updatedAt, REVIEW_PREVIEW_MESSAGES) }.orEmpty()
+        val messages = stored.ifEmpty {
+            chat.messages(session.id, session.updatedAt, session.id in currentState.running).getOrNull().orEmpty()
+        }
+        val (prompt, reply) = lastExchange(messages)
+        return ReviewDetail(loading = false, prompt = prompt, reply = reply, permission = permission, question = question, requests = requests)
     }
 
     private fun setPinned(sessionId: String, pinned: Boolean) {
@@ -1614,7 +1834,7 @@ class SessionsViewModel(
         updateState {
             it.copy(
                 manualUnread = marks,
-                groups = group(sessionList, it.filters, it.waiting.keys, marks),
+                groups = group(sessionList, it.filters, it.waiting, marks),
             )
         }
         retainVisibleSelection()
@@ -2070,6 +2290,12 @@ class SessionsViewModel(
 
         /** How long what runs stays unconfirmed on screen before it is dimmed. */
         const val PROVISIONAL_GRACE_MS = 2_000L
+
+        /** How long a read marked in the review waits on this device, where Undo can still drop it. */
+        const val REVIEW_UNDO_MS = 4_000L
+
+        /** Stored messages read for a review card: enough for the last prompt and its answer. */
+        const val REVIEW_PREVIEW_MESSAGES = 8
     }
 }
 
@@ -2089,6 +2315,9 @@ private class LoadRun {
     val events = mutableListOf<ServerEvent.SessionScoped>()
     var overflow = false
 }
+
+/** A read marked in the review, sent after [job]'s wait; [wasMarked] is the unread mark Undo restores. */
+private class PendingRead(val idle: Long, val wasMarked: Boolean, val job: Job)
 
 /** The search and server-side filters a list was read for. */
 private data class ListView(

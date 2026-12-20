@@ -53,6 +53,7 @@ internal fun AppSettings.updatedBy(event: SettingsEvent): AppSettings? = when (e
     is SettingsEvent.ProjectCardsChanged -> copy(projectCards = event.enabled)
     is SettingsEvent.ConfirmStopChanged -> copy(confirmStopCommand = event.enabled)
     is SettingsEvent.UnreadSessionsChanged -> copy(unreadSessions = event.unread)
+    is SettingsEvent.SessionListViewChanged -> copy(sessionListView = event.view)
     is SettingsEvent.SessionShortcutsChanged -> copy(sessionShortcuts = event.shortcuts.distinct())
     is SettingsEvent.RunningChipsChanged -> copy(runningChips = event.enabled)
     is SettingsEvent.CompactRunningChipsChanged -> copy(compactRunningChips = event.enabled)

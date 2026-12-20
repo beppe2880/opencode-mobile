@@ -1,0 +1,61 @@
+<resources>
+    <string name="review_queue_view_attention">Zu erledigen</string>
+    <string name="review_queue_view_attention_count">Zu erledigen · %1$d</string>
+    <string name="review_queue_view_all">Alle</string>
+    <string name="review_queue_view_label">Angezeigte Sitzungen</string>
+    <string name="review_queue_group_waiting">Wartet auf dich · %1$d</string>
+    <string name="review_queue_start">Durchgehen</string>
+    <plurals name="review_queue_start_description">
+        <item quantity="one">%1$d Sitzung Karte für Karte durchgehen</item>
+        <item quantity="other">%1$d Sitzungen Karte für Karte durchgehen</item>
+    </plurals>
+    <string name="review_queue_empty_title">Alles erledigt</string>
+    <string name="review_queue_empty_message">Keine Sitzung wartet auf dich oder hat ungelesene Antworten.</string>
+    <string name="review_queue_empty_project_message">In diesem Projekt wartet nichts auf dich und nichts ist ungelesen.</string>
+    <string name="review_queue_show_all">Alle Sitzungen anzeigen</string>
+    <string name="review_queue_title">Durchgehen</string>
+    <plurals name="review_queue_remaining">
+        <item quantity="one">%1$d übrig</item>
+        <item quantity="other">%1$d übrig</item>
+    </plurals>
+    <string name="review_queue_progress">%1$d von %2$d durchgesehen</string>
+    <string name="review_queue_close">Durchgehen beenden</string>
+    <string name="review_queue_undo">Rückgängig</string>
+    <string name="review_queue_reason_unread">Ungelesene Antwort</string>
+    <string name="review_queue_prompt_label">Deine Frage</string>
+    <string name="review_queue_reply_label">Antwort</string>
+    <string name="review_queue_no_preview">Öffne den Chat, um die neuesten Nachrichten zu lesen.</string>
+    <string name="review_queue_permission_label">Möchte %1$s verwenden</string>
+    <string name="review_queue_permission_hint">Erlaube oder lehne es im Chat ab.</string>
+    <string name="review_queue_question_hint">Beantworte sie im Chat.</string>
+    <plurals name="review_queue_more_requests">
+        <item quantity="one">%1$d weitere Anfrage wartet</item>
+        <item quantity="other">%1$d weitere Anfragen warten</item>
+    </plurals>
+    <string name="review_queue_mark_read">Als gelesen markieren</string>
+    <string name="review_queue_later">Später</string>
+    <string name="review_queue_open">Chat öffnen</string>
+    <string name="review_queue_answer">Zum Antworten öffnen</string>
+    <string name="review_queue_swipe_hint">Wischen, um als gelesen zu markieren oder für später aufzuheben</string>
+    <string name="review_queue_swipe_hint_waiting">Wischen, um für später aufzuheben</string>
+    <string name="review_queue_done_title">Fertig durchgesehen</string>
+    <string name="review_queue_done_message">Jede durchgesehene Sitzung ist erledigt oder für später aufgehoben.</string>
+    <plurals name="review_queue_done_read">
+        <item quantity="one">%1$d als gelesen markiert</item>
+        <item quantity="other">%1$d als gelesen markiert</item>
+    </plurals>
+    <plurals name="review_queue_done_later">
+        <item quantity="one">%1$d für später aufgehoben</item>
+        <item quantity="other">%1$d für später aufgehoben</item>
+    </plurals>
+    <plurals name="review_queue_done_opened">
+        <item quantity="one">%1$d geöffnet</item>
+        <item quantity="other">%1$d geöffnet</item>
+    </plurals>
+    <string name="review_queue_back">Zurück zu den Sitzungen</string>
+    <plurals name="review_queue_again">
+        <item quantity="one">%1$d für später aufgehobene Sitzung durchgehen</item>
+        <item quantity="other">%1$d für später aufgehobene Sitzungen durchgehen</item>
+    </plurals>
+    <string name="review_queue_mark_read_failed">Die Sitzung konnte nicht als gelesen markiert werden; sie bleibt ungelesen.</string>
+</resources>

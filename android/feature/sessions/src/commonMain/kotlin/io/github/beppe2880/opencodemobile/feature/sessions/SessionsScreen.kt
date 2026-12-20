@@ -155,6 +155,8 @@ import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.Res
+import io.github.beppe2880.opencodemobile.feature.sessions.resources.review_queue_group_waiting
+import io.github.beppe2880.opencodemobile.feature.sessions.resources.review_queue_view_attention
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_all_projects
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_archive
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_archived
@@ -323,6 +325,16 @@ fun SessionsScreen(
             value = nowProvider()
         }
     }
+    // Kept out of the list, so the list scrolls back to where it was after a review.
+    val listState = rememberLazyListState()
+    // Over the whole list; not in the drawer over a chat, where the list only switches chats.
+    val review = state.review.takeIf { !inDrawer }
+    if (review != null) {
+        ReviewQueueScreen(review, state, onEvent, now, snackbarHostState, modifier.onSizeChanged { screenWidthPx = it.width })
+        // The new session sheet of a shortcut, or a share, can open meanwhile.
+        SessionsOverlays(state, onEvent)
+        return
+    }
     Scaffold(
         modifier = modifier.onSizeChanged { screenWidthPx = it.width },
         containerColor = c.bgBase,
@@ -373,7 +385,7 @@ fun SessionsScreen(
         },
         snackbarHost = { SnackbarHost(snackbarHostState, Modifier.windowInsetsPadding(WindowInsets.navigationBars)) },
         floatingActionButton = {
-            if (!state.selectionMode && (!state.isEmpty || state.query.isNotEmpty() || state.directoryFilter != null)) {
+            if (!state.selectionMode && (!state.isEmpty || state.query.isNotEmpty() || state.directoryFilter != null || state.showsAttention)) {
                 val newLabel = stringResource(Res.string.sessions_new)
                 ExtendedFloatingActionButton(
                     onClick = { onEvent(SessionsEvent.StartNewSession) },
@@ -397,7 +409,6 @@ fun SessionsScreen(
             modifier = Modifier.fillMaxSize().padding(padding),
         ) {
             var listWidthPx by remember { mutableIntStateOf(Int.MAX_VALUE) }
-            val listState = rememberLazyListState()
             if (inDrawer && selectedSessionId != null) {
                 var revealed by remember(selectedSessionId) { mutableStateOf(false) }
                 LaunchedEffect(selectedSessionId, state.groups, state.loading) {
@@ -422,7 +433,7 @@ fun SessionsScreen(
                     // the finger; only its controls are disabled.
                     Column {
                         state.sharing?.let { ShareChoice(it, onEvent) }
-                        ListHeader(state, onEvent, headerTop, enabled = !state.selectionMode)
+                        ListHeader(state, onEvent, headerTop, enabled = !state.selectionMode, reviewable = !inDrawer)
                         banner()
                     }
                 }
@@ -441,6 +452,11 @@ fun SessionsScreen(
                         item(key = "group-${group.bucket}", contentType = "group") {
                             if (group.bucket == DayBucket.Unread) {
                                 UnreadGroupHeader(group.sessions.size, state.markingAllRead, state.selectionMode, onEvent)
+                            } else if (group.bucket == DayBucket.Waiting) {
+                                OcSectionHeader(
+                                    stringResource(Res.string.review_queue_group_waiting, group.sessions.size),
+                                    Modifier.padding(top = OcSpacing.sm).testTag("sessions_group_waiting"),
+                                )
                             } else {
                                 OcSectionHeader(
                                     stringResource(group.bucket.label()),
@@ -795,6 +811,8 @@ private fun ListHeader(
     onEvent: (SessionsEvent) -> Unit,
     top: @Composable () -> Unit,
     enabled: Boolean = true,
+    /** Offers the quick review; not in the drawer over a chat. */
+    reviewable: Boolean = true,
 ) {
     Column(
         modifier = Modifier.padding(horizontal = OcSpacing.gutter, vertical = OcSpacing.md),
@@ -802,6 +820,8 @@ private fun ListHeader(
     ) {
         top()
         ProjectBar(state, onEvent, enabled)
+        // A search looks through every session: the view does not apply to it.
+        if (state.query.isBlank()) AttentionBar(state, onEvent, enabled, reviewable)
         if (state.filters.isActive) ActiveFilterSummary(state, onEvent, enabled)
     }
 }
@@ -1041,6 +1061,7 @@ private fun ProjectFilter(
 
 @Composable
 private fun EmptyContent(state: SessionsState, onEvent: (SessionsEvent) -> Unit) {
+    if (state.showsAttention) return AttentionEmpty(state, onEvent)
     val filtered = state.query.isNotBlank() || state.directoryFilter != null
     val unreadOnly = state.filters.readState == SessionRead.Unread && state.filters.activeCount == 1 && !filtered
     val archivedOnly = state.filters.effectiveStatuses == setOf(SessionStatus.Archived) &&
@@ -1154,6 +1175,7 @@ private fun UnreadGroupHeader(
 }
 
 private fun DayBucket.label(): StringResource = when (this) {
+    DayBucket.Waiting -> Res.string.review_queue_view_attention
     DayBucket.Pinned -> Res.string.sessions_pinned
     DayBucket.Unread -> Res.string.sessions_unread
     DayBucket.Today -> Res.string.sessions_today

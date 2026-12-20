@@ -1,0 +1,54 @@
+<resources>
+    <string name="review_queue_view_attention">需要关注</string>
+    <string name="review_queue_view_attention_count">需要关注 · %1$d</string>
+    <string name="review_queue_view_all">全部</string>
+    <string name="review_queue_view_label">显示的会话</string>
+    <string name="review_queue_group_waiting">等待你处理 · %1$d</string>
+    <string name="review_queue_start">逐个查看</string>
+    <plurals name="review_queue_start_description">
+        <item quantity="other">逐张卡片查看 %1$d 个会话</item>
+    </plurals>
+    <string name="review_queue_empty_title">全部处理完了</string>
+    <string name="review_queue_empty_message">没有等待你处理或有未读回复的会话。</string>
+    <string name="review_queue_empty_project_message">此项目中没有等待你处理或未读的内容。</string>
+    <string name="review_queue_show_all">显示所有会话</string>
+    <string name="review_queue_title">逐个查看</string>
+    <plurals name="review_queue_remaining">
+        <item quantity="other">剩余 %1$d 个</item>
+    </plurals>
+    <string name="review_queue_progress">已查看 %1$d / %2$d</string>
+    <string name="review_queue_close">关闭查看</string>
+    <string name="review_queue_undo">撤销</string>
+    <string name="review_queue_reason_unread">未读回复</string>
+    <string name="review_queue_prompt_label">你的提问</string>
+    <string name="review_queue_reply_label">回复</string>
+    <string name="review_queue_no_preview">打开聊天以阅读最新消息。</string>
+    <string name="review_queue_permission_label">请求使用 %1$s</string>
+    <string name="review_queue_permission_hint">请在聊天中允许或拒绝。</string>
+    <string name="review_queue_question_hint">请在聊天中回答。</string>
+    <plurals name="review_queue_more_requests">
+        <item quantity="other">还有 %1$d 个请求在等待</item>
+    </plurals>
+    <string name="review_queue_mark_read">标为已读</string>
+    <string name="review_queue_later">稍后</string>
+    <string name="review_queue_open">打开聊天</string>
+    <string name="review_queue_answer">打开以回答</string>
+    <string name="review_queue_swipe_hint">滑动以标为已读或留待稍后</string>
+    <string name="review_queue_swipe_hint_waiting">滑动以留待稍后</string>
+    <string name="review_queue_done_title">查看完成</string>
+    <string name="review_queue_done_message">你查看的每个会话都已处理或留待稍后。</string>
+    <plurals name="review_queue_done_read">
+        <item quantity="other">%1$d 个已标为已读</item>
+    </plurals>
+    <plurals name="review_queue_done_later">
+        <item quantity="other">%1$d 个留待稍后</item>
+    </plurals>
+    <plurals name="review_queue_done_opened">
+        <item quantity="other">%1$d 个已打开</item>
+    </plurals>
+    <string name="review_queue_back">返回会话</string>
+    <plurals name="review_queue_again">
+        <item quantity="other">查看留待稍后的 %1$d 个会话</item>
+    </plurals>
+    <string name="review_queue_mark_read_failed">无法将会话标为已读，它仍为未读。</string>
+</resources>

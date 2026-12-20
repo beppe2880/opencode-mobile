@@ -1,0 +1,61 @@
+<resources>
+    <string name="review_queue_view_attention">Needs attention</string>
+    <string name="review_queue_view_attention_count">Needs attention · %1$d</string>
+    <string name="review_queue_view_all">All</string>
+    <string name="review_queue_view_label">Sessions shown</string>
+    <string name="review_queue_group_waiting">Waiting for you · %1$d</string>
+    <string name="review_queue_start">Review</string>
+    <plurals name="review_queue_start_description">
+        <item quantity="one">Review %1$d session one card at a time</item>
+        <item quantity="other">Review %1$d sessions one card at a time</item>
+    </plurals>
+    <string name="review_queue_empty_title">You're all caught up</string>
+    <string name="review_queue_empty_message">No session is waiting for you or has unread replies.</string>
+    <string name="review_queue_empty_project_message">Nothing in this project is waiting for you or unread.</string>
+    <string name="review_queue_show_all">Show all sessions</string>
+    <string name="review_queue_title">Review</string>
+    <plurals name="review_queue_remaining">
+        <item quantity="one">%1$d left</item>
+        <item quantity="other">%1$d left</item>
+    </plurals>
+    <string name="review_queue_progress">%1$d of %2$d reviewed</string>
+    <string name="review_queue_close">Close review</string>
+    <string name="review_queue_undo">Undo</string>
+    <string name="review_queue_reason_unread">Unread reply</string>
+    <string name="review_queue_prompt_label">You asked</string>
+    <string name="review_queue_reply_label">Reply</string>
+    <string name="review_queue_no_preview">Open the chat to read the latest messages.</string>
+    <string name="review_queue_permission_label">Asks to use %1$s</string>
+    <string name="review_queue_permission_hint">Allow or reject it in the chat.</string>
+    <string name="review_queue_question_hint">Answer it in the chat.</string>
+    <plurals name="review_queue_more_requests">
+        <item quantity="one">%1$d more request waiting</item>
+        <item quantity="other">%1$d more requests waiting</item>
+    </plurals>
+    <string name="review_queue_mark_read">Mark read</string>
+    <string name="review_queue_later">Later</string>
+    <string name="review_queue_open">Open chat</string>
+    <string name="review_queue_answer">Open to answer</string>
+    <string name="review_queue_swipe_hint">Swipe to mark read or leave for later</string>
+    <string name="review_queue_swipe_hint_waiting">Swipe to leave for later</string>
+    <string name="review_queue_done_title">Review done</string>
+    <string name="review_queue_done_message">Every session you reviewed is handled or saved for later.</string>
+    <plurals name="review_queue_done_read">
+        <item quantity="one">%1$d marked read</item>
+        <item quantity="other">%1$d marked read</item>
+    </plurals>
+    <plurals name="review_queue_done_later">
+        <item quantity="one">%1$d left for later</item>
+        <item quantity="other">%1$d left for later</item>
+    </plurals>
+    <plurals name="review_queue_done_opened">
+        <item quantity="one">%1$d opened</item>
+        <item quantity="other">%1$d opened</item>
+    </plurals>
+    <string name="review_queue_back">Back to sessions</string>
+    <plurals name="review_queue_again">
+        <item quantity="one">Review %1$d session left for later</item>
+        <item quantity="other">Review %1$d sessions left for later</item>
+    </plurals>
+    <string name="review_queue_mark_read_failed">Could not mark the session read; it stays unread.</string>
+</resources>

@@ -26,6 +26,7 @@ import io.github.beppe2880.opencodemobile.core.domain.OUTPUT_LINE_CHOICES
 import io.github.beppe2880.opencodemobile.core.domain.PROMPT_HIDE_IDLE_RANGE_MS
 import io.github.beppe2880.opencodemobile.core.domain.PROMPT_HIDE_IDLE_STEP_MS
 import io.github.beppe2880.opencodemobile.core.domain.SelectionApply
+import io.github.beppe2880.opencodemobile.core.domain.SessionListView
 import io.github.beppe2880.opencodemobile.core.domain.ShareOpens
 import io.github.beppe2880.opencodemobile.core.domain.SwipeSensitivity
 import io.github.beppe2880.opencodemobile.core.domain.TEXT_SCALE_CHOICES
@@ -184,6 +185,11 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_se
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_selection_apply_next
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_selection_apply_now
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_selection_apply_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_session_list_view
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_session_list_view_all
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_session_list_view_all_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_session_list_view_attention
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_session_list_view_attention_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_session_notifications
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_session_notifications_blocked
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_session_notifications_sub
@@ -340,6 +346,7 @@ internal val SettingOption.titleRes: StringResource
         SettingOption.RunningInList -> Res.string.settings_running_in_list
         SettingOption.ProjectCards -> Res.string.settings_project_cards
         SettingOption.UnreadSessions -> Res.string.settings_unread_sessions
+        SettingOption.SessionListView -> Res.string.settings_session_list_view
         SettingOption.SessionShortcuts -> Res.string.settings_session_shortcuts
         SettingOption.SwipeChats -> Res.string.settings_swipe_chats
         SettingOption.SwipeSensitivity -> Res.string.settings_swipe_sensitivity
@@ -427,6 +434,7 @@ internal val SettingOption.descriptionRes: StringResource
         SettingOption.RunningInList -> Res.string.settings_running_in_list_sub
         SettingOption.ProjectCards -> Res.string.settings_project_cards_sub
         SettingOption.UnreadSessions -> Res.string.settings_unread_sessions_group_sub
+        SettingOption.SessionListView -> Res.string.settings_session_list_view_attention_sub
         SettingOption.SessionShortcuts -> Res.string.settings_session_shortcuts_sub
         SettingOption.SwipeChats -> Res.string.settings_swipe_chats_sub
         SettingOption.SwipeSensitivity -> Res.string.settings_swipe_sensitivity_medium_sub
@@ -700,6 +708,25 @@ internal fun SettingOptionControl(option: SettingOption, state: SettingsState, o
             selected = settings.unreadSessions,
             onSelect = { onEvent(SettingsEvent.UnreadSessionsChanged(it)) },
         )
+        SettingOption.SessionListView -> ChoiceRow(
+            title = title,
+            subtitle = stringResource(
+                when (settings.sessionListView) {
+                    SessionListView.NeedsAttention -> Res.string.settings_session_list_view_attention_sub
+                    SessionListView.All -> Res.string.settings_session_list_view_all_sub
+                },
+            ),
+            choices = listOf(
+                OcSegment(
+                    SessionListView.NeedsAttention,
+                    stringResource(Res.string.settings_session_list_view_attention),
+                    "settings_session_list_view_attention",
+                ),
+                OcSegment(SessionListView.All, stringResource(Res.string.settings_session_list_view_all), "settings_session_list_view_all"),
+            ),
+            selected = settings.sessionListView,
+            onSelect = { onEvent(SettingsEvent.SessionListViewChanged(it)) },
+        )
         SettingOption.SwipeChats -> ChoiceRow(
             title = title,
             subtitle = stringResource(
@@ -951,6 +978,7 @@ private val SettingOption.tag: String
         SettingOption.RunningInList -> "running_in_list"
         SettingOption.ProjectCards -> "project_cards"
         SettingOption.UnreadSessions -> "unread_sessions"
+        SettingOption.SessionListView -> "session_list_view"
         SettingOption.SessionShortcuts -> "session_shortcuts"
         SettingOption.ShareMenu -> "share_menu"
         SettingOption.SwipeChats -> "swipe_chats"
