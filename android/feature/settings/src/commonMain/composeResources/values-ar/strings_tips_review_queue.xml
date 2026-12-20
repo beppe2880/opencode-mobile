@@ -1,0 +1,17 @@
+<resources>
+    <string name="tips_review_queue_title">تحتاج إلى انتباه والمراجعة السريعة</string>
+    <string name="tips_review_queue_body">فعّل «تحتاج إلى انتباه والكل» في الإعدادات → الجلسات، وتُفتح قائمة الجلسات على «تحتاج إلى انتباه»: تأتي أولًا الجلسات التي تنتظر إذنًا أو إجابة، حتى لو كنت قد قرأتها، ثم الجلسات التي بها ردود غير مقروءة. يعرض «الكل» كل الجلسات مجددًا، ويتذكر التطبيق اختيارك؛ والبحث يشمل دائمًا كل الجلسات. تعرضها «مراجعة» بطاقةً تلو الأخرى، مع آخر تبادل والطلب أمامك: اسحب أو انقر لتعليم الجلسة كمقروءة أو تركها لوقت لاحق، أو للتراجع عن الخطوة الأخيرة، أو لفتح المحادثة. لا يُجاب عن الأذونات والأسئلة إلا في المحادثة، لذا لا يوافق السحب على أي شيء ولا يرفضه أبدًا.</string>
+    <string name="tips_review_queue_demo">تعرض قائمة الجلسات ثلاث جلسات تحتاج إلى انتباه وزر «مراجعة». في المراجعة، يُسحب رد غير مقروء ليُعلَّم كمقروء، ويُترك طلب إذن لوقت لاحق، وتنتهي المراجعة بملخص.</string>
+    <string name="tips_review_queue_attention">تحتاج إلى انتباه · %1$d</string>
+    <string name="tips_review_queue_all">الكل</string>
+    <string name="tips_review_queue_review">مراجعة</string>
+    <string name="tips_review_queue_waiting">بانتظارك · %1$d</string>
+    <string name="tips_review_queue_permission">يحتاج إذنًا</string>
+    <string name="tips_review_queue_unread">رد غير مقروء</string>
+    <string name="tips_review_queue_mark_read">تعليم كمقروءة</string>
+    <string name="tips_review_queue_later">لاحقًا</string>
+    <string name="tips_review_queue_answer">فتح للإجابة</string>
+    <string name="tips_review_queue_done">اكتملت المراجعة</string>
+    <string name="tips_review_queue_reply">لم يعد اختبار RSS يعتمد على الساعة: ينجح 200 مرة متتالية.</string>
+    <string name="tips_review_queue_asks">يطلب استخدام %1$s</string>
+</resources>

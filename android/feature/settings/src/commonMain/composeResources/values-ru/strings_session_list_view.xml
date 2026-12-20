@@ -1,0 +1,9 @@
+<resources>
+    <string name="settings_session_attention">Требуют внимания и Все</string>
+    <string name="settings_session_attention_sub">Список предлагает Требуют внимания, Все и Просмотреть; при выключении показываются все сессии как есть</string>
+    <string name="settings_session_list_view">Показываемые сессии</string>
+    <string name="settings_session_list_view_attention">Требуют внимания</string>
+    <string name="settings_session_list_view_all">Все</string>
+    <string name="settings_session_list_view_attention_sub">Сначала сессии, ожидающие разрешения или ответа, затем непрочитанные ответы; можно изменить и в списке</string>
+    <string name="settings_session_list_view_all_sub">Все сессии, сгруппированные по дням; можно изменить и в списке</string>
+</resources>

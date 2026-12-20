@@ -1,0 +1,9 @@
+<resources>
+    <string name="settings_session_attention">تحتاج إلى انتباه والكل</string>
+    <string name="settings_session_attention_sub">تعرض القائمة: تحتاج إلى انتباه، والكل، والمراجعة؛ عند إيقافه تُعرض كل الجلسات كما هي</string>
+    <string name="settings_session_list_view">الجلسات المعروضة</string>
+    <string name="settings_session_list_view_attention">تحتاج إلى انتباه</string>
+    <string name="settings_session_list_view_all">الكل</string>
+    <string name="settings_session_list_view_attention_sub">الجلسات التي تنتظر إذنًا أو إجابة أولًا، ثم الردود غير المقروءة؛ ويمكن تغييرها من القائمة أيضًا</string>
+    <string name="settings_session_list_view_all_sub">كل الجلسات، مجمّعة حسب اليوم؛ ويمكن تغييرها من القائمة أيضًا</string>
+</resources>
