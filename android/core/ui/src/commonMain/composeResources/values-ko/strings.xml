@@ -93,6 +93,27 @@
     <string name="oc_mermaid_failed">이 다이어그램을 그릴 수 없습니다</string>
     <string name="oc_mermaid_description">Mermaid 다이어그램: %1$s</string>
     <string name="oc_mermaid_open">전체 화면으로 열기</string>
+
+    <!-- Export sheet of a Mermaid diagram in a chat, opened from the share button on the diagram. -->
+    <string name="oc_mermaid_export">다이어그램 내보내기</string>
+    <string name="oc_mermaid_export_appearance">색상</string>
+    <string name="oc_mermaid_export_light">밝게</string>
+    <string name="oc_mermaid_export_dark">어둡게</string>
+    <string name="oc_mermaid_export_transparent">투명 배경</string>
+    <string name="oc_mermaid_export_png">PNG 이미지</string>
+    <string name="oc_mermaid_export_svg">SVG 벡터</string>
+    <string name="oc_mermaid_export_code">Mermaid 코드</string>
+    <string name="oc_mermaid_export_share">공유</string>
+    <string name="oc_mermaid_export_save_gallery">갤러리에 저장</string>
+    <string name="oc_mermaid_export_save_file">파일 저장</string>
+    <string name="oc_mermaid_export_copy_image">이미지 복사</string>
+    <string name="oc_mermaid_export_copy_code">코드 복사</string>
+    <string name="oc_mermaid_export_preparing">파일 준비 중…</string>
+    <string name="oc_mermaid_export_image_copied">이미지를 복사했습니다</string>
+    <string name="oc_mermaid_export_code_copied">코드를 복사했습니다</string>
+    <string name="oc_mermaid_export_saved_gallery">Pictures/OpenCode에 저장됨</string>
+    <string name="oc_mermaid_export_saved">파일이 저장됨</string>
+    <string name="oc_mermaid_export_failed">다이어그램을 내보낼 수 없습니다</string>
     <string name="oc_markdown_image">이미지</string>
     <string name="oc_markdown_image_tap_to_load">탭하여 불러오기</string>
     <string name="oc_markdown_image_loading">불러오는 중…</string>

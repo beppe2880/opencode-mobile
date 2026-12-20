@@ -1,7 +1,12 @@
 package io.github.beppe2880.opencodemobile.feature.chat
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import io.github.beppe2880.opencodemobile.core.domain.CachedMedia
+import io.github.beppe2880.opencodemobile.core.ui.platform.ExportFile
+import io.github.beppe2880.opencodemobile.core.ui.platform.rememberFileExport
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlin.io.encoding.Base64
 
 enum class ImageExportMode { Copy, Share }
@@ -73,5 +78,20 @@ internal fun imageExportName(name: String?, index: Int, type: ImageFileType): St
     return "${index + 1}-$stem.${type.extension}"
 }
 
+/** Hands the original bytes of images to the clipboard (one image) or the share sheet. */
 @Composable
-internal expect fun rememberImageExport(): suspend (List<PreviewImage>, ImageExportMode) -> Unit
+internal fun rememberImageExport(): suspend (List<PreviewImage>, ImageExportMode) -> Unit {
+    val export = rememberFileExport()
+    return remember(export) {
+        { images, mode ->
+            require(images.isNotEmpty() && (mode != ImageExportMode.Copy || images.size == 1))
+            val files = withContext(Dispatchers.Default) {
+                images.mapIndexed { index, image ->
+                    val (type, bytes) = image.originalImage()
+                    ExportFile(imageExportName(image.name, index, type), type.mime, type.uniformType, bytes)
+                }
+            }
+            if (mode == ImageExportMode.Copy) export.copyImage(files.single()) else export.share(files)
+        }
+    }
+}

@@ -95,6 +95,27 @@
     <string name="oc_mermaid_failed">Impossibile disegnare questo diagramma</string>
     <string name="oc_mermaid_description">Diagramma Mermaid: %1$s</string>
     <string name="oc_mermaid_open">Apri a schermo intero</string>
+
+    <!-- Export sheet of a Mermaid diagram in a chat, opened from the share button on the diagram. -->
+    <string name="oc_mermaid_export">Esporta diagramma</string>
+    <string name="oc_mermaid_export_appearance">Colori</string>
+    <string name="oc_mermaid_export_light">Chiaro</string>
+    <string name="oc_mermaid_export_dark">Scuro</string>
+    <string name="oc_mermaid_export_transparent">Sfondo trasparente</string>
+    <string name="oc_mermaid_export_png">Immagine PNG</string>
+    <string name="oc_mermaid_export_svg">Vettoriale SVG</string>
+    <string name="oc_mermaid_export_code">Codice Mermaid</string>
+    <string name="oc_mermaid_export_share">Condividi</string>
+    <string name="oc_mermaid_export_save_gallery">Salva nella galleria</string>
+    <string name="oc_mermaid_export_save_file">Salva file</string>
+    <string name="oc_mermaid_export_copy_image">Copia immagine</string>
+    <string name="oc_mermaid_export_copy_code">Copia codice</string>
+    <string name="oc_mermaid_export_preparing">Preparazione del file…</string>
+    <string name="oc_mermaid_export_image_copied">Immagine copiata</string>
+    <string name="oc_mermaid_export_code_copied">Codice copiato</string>
+    <string name="oc_mermaid_export_saved_gallery">Salvato in Pictures/OpenCode</string>
+    <string name="oc_mermaid_export_saved">File salvato</string>
+    <string name="oc_mermaid_export_failed">Impossibile esportare il diagramma</string>
     <string name="oc_markdown_image">Immagine</string>
     <string name="oc_markdown_image_tap_to_load">Tocca per caricare</string>
     <string name="oc_markdown_image_loading">Caricamento…</string>

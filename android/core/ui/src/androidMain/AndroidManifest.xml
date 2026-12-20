@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <!-- Files handed to other apps by FileExport: shared, copied or saved images and documents. -->
+        <provider
+            android:name="io.github.beppe2880.opencodemobile.core.ui.platform.OcExportFileProvider"
+            android:authorities="${applicationId}.oc-exports"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/oc_export_paths" />
+        </provider>
+    </application>
+</manifest>

@@ -2,4 +2,7 @@
     <string name="tips_m_mermaid_title">Mermaid 図</string>
     <string name="tips_m_mermaid_body">返信内の Mermaid ブロックは、完成するとテーマの色で図として描画されます。「コード」に切り替えるとソースを読めます。図の全画面ボタンで全画面表示して拡大できます。</string>
     <string name="tips_m_mermaid_demo">返信が届き、Mermaid ブロックがコードから図に変わります。</string>
+    <string name="tips_m_mermaid_export_title">Mermaid 図のエクスポート</string>
+    <string name="tips_m_mermaid_export_body">チャットまたは全画面表示の図で共有ボタンをタップすると、アプリの外に書き出せます。鮮明な PNG 画像として共有・保存したり、編集可能な SVG として保存できます。ライトまたはダークを選び、必要に応じて背景を透明にできます。画像をコピーすることも、README や Issue 用に Mermaid コードをコピーすることもできます。</string>
+    <string name="tips_m_mermaid_export_demo">図のエクスポートシート：ダークの配色を選び、PNG をギャラリーに保存します。</string>
 </resources>

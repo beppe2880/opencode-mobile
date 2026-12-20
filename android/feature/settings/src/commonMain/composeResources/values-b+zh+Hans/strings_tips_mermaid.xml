@@ -2,4 +2,7 @@
     <string name="tips_m_mermaid_title">Mermaid 图表</string>
     <string name="tips_m_mermaid_body">回复中的 Mermaid 代码块完整后会绘制为图表，并使用你的主题颜色。切换到“代码”可查看源码，或使用图表上的按钮全屏打开以放大。</string>
     <string name="tips_m_mermaid_demo">回复逐步到达，其中的 Mermaid 代码块从代码变成图表。</string>
+    <string name="tips_m_mermaid_export_title">导出 Mermaid 图表</string>
+    <string name="tips_m_mermaid_export_body">点击聊天中或全屏图表上的分享按钮，即可将图表导出应用：分享或保存为清晰的 PNG 图片，或保存为可继续编辑的 SVG，可选浅色或深色，也可使用透明背景。还可以复制图片，或复制 Mermaid 代码用于 README 或问题反馈。</string>
+    <string name="tips_m_mermaid_export_demo">图表的导出面板：选择深色，然后 PNG 保存到相册。</string>
 </resources>
