@@ -25,6 +25,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -33,6 +34,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -61,8 +63,30 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
-/** Short and snappy, settling in about 200 ms with no visible bounce. */
+/** Short and snappy, settling in about 200 ms with no visible bounce: the box and the header share it. */
 private val MORPH_SPRING = spring<Float>(dampingRatio = 0.9f, stiffness = 500f)
+
+/** 0 while [collapsed] is false, 1 once true, moving with the morph spring; instant with [reducedMotion]. */
+@Composable
+internal fun rememberCollapseProgress(collapsed: Boolean, reducedMotion: Boolean): State<Float> {
+    val progress = remember { Animatable(if (collapsed) 1f else 0f) }
+    LaunchedEffect(collapsed, reducedMotion) {
+        val target = if (collapsed) 1f else 0f
+        if (reducedMotion) progress.snapTo(target) else progress.animateTo(target, MORPH_SPRING)
+    }
+    return progress.asState()
+}
+
+/**
+ * Slides the content up out of its own bounds by [fraction] (0 shown, 1 gone), giving the room it
+ * leaves to what is below; read while laying out, so the slide recomposes nothing.
+ */
+internal fun Modifier.slideAwayUp(fraction: () -> Float): Modifier = clipToBounds().layout { measurable, constraints ->
+    val placeable = measurable.measure(constraints)
+    val f = fraction().coerceIn(0f, 1f)
+    val height = (placeable.height * (1f - f)).roundToInt()
+    layout(placeable.width, height) { placeable.placeRelative(0, height - placeable.height) }
+}
 
 /** The full box is gone by this point of the morph; the pill starts to appear at [PILL_FADE_START]. */
 private const val FULL_FADE_END = 0.55f
@@ -98,11 +122,7 @@ internal fun MorphingComposerFrame(
     content: @Composable () -> Unit,
 ) {
     val c = OcTheme.colors
-    val progress = remember { Animatable(if (compact) 1f else 0f) }
-    LaunchedEffect(compact, reducedMotion) {
-        val target = if (compact) 1f else 0f
-        if (reducedMotion) progress.snapTo(target) else progress.animateTo(target, MORPH_SPRING)
-    }
+    val progress = rememberCollapseProgress(compact, reducedMotion)
     val pillShown by remember { derivedStateOf { progress.value > 0f } }
     val background = c.bgBase
     CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.contentColorFor(background)) {

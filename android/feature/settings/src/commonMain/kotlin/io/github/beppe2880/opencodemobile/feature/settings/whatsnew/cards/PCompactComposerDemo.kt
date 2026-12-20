@@ -34,6 +34,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntOffset
@@ -48,6 +49,7 @@ import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.DemoAssistan
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.DemoFinger
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.DemoLoop
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.DemoTargets
+import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.DemoTopBar
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.DemoUserBubble
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -57,8 +59,8 @@ import kotlin.math.roundToInt
 private val DEMO_SPRING = spring<Float>(dampingRatio = 0.9f, stiffness = 500f)
 
 /**
- * A long answer is scrolled: the message box shrinks into a pill and stays one, even when the
- * scroll goes back; a tap on the pill brings the full box back.
+ * A long answer is scrolled: the header slides away and the message box shrinks into a pill.
+ * Scrolling the other way brings the header back while the pill stays; a tap brings the full box back.
  */
 @Composable
 internal fun CompactComposerDemo(active: Boolean) {
@@ -70,7 +72,11 @@ internal fun CompactComposerDemo(active: Boolean) {
     val scope = rememberCoroutineScope()
     val scroll = remember { Animatable(0f) }
     val progress = remember { Animatable(0f) }
+    val headerAway = remember { Animatable(0f) }
     var compact by remember { mutableStateOf(false) }
+    fun header(hidden: Boolean) {
+        scope.launch { headerAway.animateTo(if (hidden) 1f else 0f, DEMO_SPRING) }
+    }
     fun shrink(to: Boolean) {
         compact = to
         scope.launch { progress.animateTo(if (to) 1f else 0f, DEMO_SPRING) }
@@ -80,10 +86,12 @@ internal fun CompactComposerDemo(active: Boolean) {
         scroll.snapTo(-120f)
         compact = true
         progress.snapTo(1f)
+        headerAway.snapTo(1f)
     }) {
         finger.hide()
         scroll.snapTo(0f)
         shrink(false)
+        header(false)
         delay(700)
         val start = targets.center("chat")
         finger.show(start + Offset(0f, -60f))
@@ -91,12 +99,14 @@ internal fun CompactComposerDemo(active: Boolean) {
         scope.launch { scroll.animateTo(-160f, spring(stiffness = 120f)) }
         delay(120)
         shrink(true)
+        header(true)
         finger.drag(start + Offset(0f, 90f), durationMillis = 650)
         finger.hide()
         delay(700)
-        // Back towards the bottom: it stays a pill.
+        // The other way: the header comes back at once, the box stays a pill.
         finger.show(start + Offset(0f, 60f))
         scope.launch { scroll.animateTo(-60f, spring(stiffness = 120f)) }
+        header(false)
         finger.drag(start + Offset(0f, -40f), durationMillis = 500)
         finger.hide()
         delay(1100)
@@ -110,6 +120,13 @@ internal fun CompactComposerDemo(active: Boolean) {
     val c = OcTheme.colors
     Box(targets.root().fillMaxSize().background(c.bgBase)) {
         Column(Modifier.fillMaxSize()) {
+            Box(
+                Modifier.clipToBounds().layout { measurable, constraints ->
+                    val placeable = measurable.measure(constraints)
+                    val height = (placeable.height * (1f - headerAway.value)).roundToInt()
+                    layout(placeable.width, height) { placeable.placeRelative(0, height - placeable.height) }
+                },
+            ) { DemoTopBar(prompt) }
             Box(Modifier.weight(1f).fillMaxWidth().clipToBounds().then(targets.target("chat"))) {
                 Column(
                     Modifier

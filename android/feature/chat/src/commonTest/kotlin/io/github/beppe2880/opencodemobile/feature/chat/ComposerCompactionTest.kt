@@ -95,4 +95,52 @@ class ComposerCompactionTest {
         collapse.onUserScroll(8f, allowed = true)
         assertFalse(collapse.collapsed)
     }
+
+    @Test
+    fun theHeaderHidesInTheReadingDirectionAndComesBackWhenTheScrollTurns() {
+        val collapse = ScrollCollapse(thresholdPx = 10f)
+        collapse.onUserScroll(-6f, allowed = true, headerAllowed = true)
+        assertFalse(collapse.headerHidden)
+        collapse.onUserScroll(-6f, allowed = true, headerAllowed = true)
+        assertTrue(collapse.headerHidden)
+
+        // Turning back shows it at once, however little, and the box stays compact.
+        collapse.onUserScroll(1f, allowed = true, headerAllowed = true)
+        assertFalse(collapse.headerHidden)
+        assertTrue(collapse.collapsed)
+        // Going on the other way keeps it.
+        collapse.onUserScroll(200f, allowed = true, headerAllowed = true)
+        assertFalse(collapse.headerHidden)
+
+        // Back in the reading direction it hides again after the threshold.
+        collapse.onUserScroll(-5f, allowed = true, headerAllowed = true)
+        assertFalse(collapse.headerHidden)
+        collapse.onUserScroll(-5f, allowed = true, headerAllowed = true)
+        assertTrue(collapse.headerHidden)
+    }
+
+    @Test
+    fun aTapOnTheBoxLeavesTheHeaderToTheScroll() {
+        val collapse = ScrollCollapse(thresholdPx = 10f)
+        collapse.onUserScroll(20f, allowed = true, headerAllowed = true)
+        collapse.expand()
+        assertFalse(collapse.collapsed)
+        assertTrue(collapse.headerHidden)
+    }
+
+    @Test
+    fun theHeaderStaysWhenItMustAndPicksTheDirectionAgainAfterwards() {
+        val collapse = ScrollCollapse(thresholdPx = 10f)
+        collapse.onUserScroll(20f, allowed = true, headerAllowed = true)
+        collapse.onUserScroll(20f, allowed = true, headerAllowed = false)
+        assertFalse(collapse.headerHidden)
+        // The next scroll, either way, can hide it again.
+        collapse.onUserScroll(-20f, allowed = true, headerAllowed = true)
+        assertTrue(collapse.headerHidden)
+        // Without the header allowed (default) nothing hides it.
+        val boxOnly = ScrollCollapse(thresholdPx = 10f)
+        boxOnly.onUserScroll(50f, allowed = true)
+        assertFalse(boxOnly.headerHidden)
+        assertTrue(boxOnly.collapsed)
+    }
 }

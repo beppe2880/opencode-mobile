@@ -293,7 +293,8 @@ internal val SettingOption.searchKeywords: List<String>
         SettingOption.AttachedImageSize -> listOf("attachment", "image", "picture", "photo", "screenshot", "thumbnail", "size")
         SettingOption.CloseModelPickerOnSelect -> listOf("model", "picker", "reasoning", "default", "close")
         SettingOption.HideKeyboardAfterSend -> listOf("keyboard", "send", "hide", "close", "focus")
-        SettingOption.CompactComposerOnScroll -> listOf("compact", "shrink", "scroll", "message box", "composer", "pill", "space")
+        SettingOption.CompactComposerOnScroll ->
+            listOf("full screen", "fullscreen", "immersive", "header", "compact", "shrink", "scroll", "message box", "composer", "pill")
         SettingOption.OpenKeyboardAfterUndo -> listOf("keyboard", "undo", "revert", "open", "focus", "composer")
         SettingOption.SwipeChats -> listOf("swipe", "gesture", "drawer", "sidebar")
         SettingOption.SplitView, SettingOption.UnfoldedLayout -> listOf("split", "tablet", "foldable", "wide", "sidebar")

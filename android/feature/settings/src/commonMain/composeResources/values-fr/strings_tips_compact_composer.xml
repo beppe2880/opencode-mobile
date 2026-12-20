@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="tips_p_compact_composer_title">Un champ de message plus petit pendant la lecture</string>
-    <string name="tips_p_compact_composer_body">Activez Réduire le champ de message pendant le défilement dans Paramètres → Champ de message : en faisant défiler le chat, un champ de message vide devient une petite pastille et libère plus de place pour lire. Il reste réduit jusqu'à ce que vous le touchiez. Il ne se réduit jamais s'il contient du texte, des pièces jointes ou un enregistrement, et il revient lorsque le clavier s'ouvre.</string>
-    <string name="tips_p_compact_composer_demo">Une longue réponse défile ; le champ de message se réduit en pastille et le reste lorsque le défilement remonte, jusqu'à ce qu'un toucher rétablisse le champ complet.</string>
+    <string name="tips_p_compact_composer_title">Plein écran pendant la lecture</string>
+    <string name="tips_p_compact_composer_body">Activez Plein écran pendant le défilement dans Paramètres → Champ de message : en faisant défiler le chat, l'en-tête disparaît et un champ de message vide devient une petite pastille, pour que la conversation occupe presque tout l'écran. Faites défiler dans l'autre sens et l'en-tête revient aussitôt. La pastille reste petite jusqu'à ce que vous la touchiez ou que le clavier s'ouvre, et le champ ne se réduit jamais s'il contient du texte, des pièces jointes ou un enregistrement.</string>
+    <string name="tips_p_compact_composer_demo">Une longue réponse défile ; l'en-tête disparaît et le champ de message se réduit en pastille. En remontant, l'en-tête réapparaît tandis que la pastille reste, jusqu'à ce qu'un toucher rétablisse le champ complet.</string>
     <string name="tips_p_compact_composer_prompt">Explique le processus de publication</string>
     <string name="tips_p_compact_composer_answer">Chaque fusion dans **main** met à jour la PR de publication. La fusionner marque la version, compile l'APK et l'archive iOS, et publie les notes à partir des commits.</string>
 </resources>

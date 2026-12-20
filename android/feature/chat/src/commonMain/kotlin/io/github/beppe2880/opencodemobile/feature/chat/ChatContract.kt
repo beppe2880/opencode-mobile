@@ -109,7 +109,7 @@ data class ChatState(
     val agentColorOutline: Boolean = true,
     /** A sent message closes the keyboard (setting). */
     val hideKeyboardAfterSend: Boolean = false,
-    /** Scrolling the transcript shrinks an empty message box into a pill until it is tapped (setting). */
+    /** Scrolling the transcript hides the header until the scroll turns back and shrinks an empty message box into a pill until it is tapped (setting). */
     val compactComposerOnScroll: Boolean = false,
     /** Undo focuses the message box with its prompt; off it lets go of the keyboard (setting). */
     val openKeyboardAfterUndo: Boolean = true,

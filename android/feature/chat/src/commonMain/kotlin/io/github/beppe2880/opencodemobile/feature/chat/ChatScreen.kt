@@ -1,5 +1,6 @@
 package io.github.beppe2880.opencodemobile.feature.chat
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyListState
@@ -178,17 +180,39 @@ internal fun ChatScreen(
     OcBackHandler(enabled = selectingImages) { onEvent(ChatEvent.ExitImageSelection) }
     // Back closes the search before it leaves the chat.
     OcBackHandler(enabled = state.search != null && !selectingImages) { onEvent(ChatEvent.CloseSearch) }
+    // Scrolling by the user makes room for reading (setting): an empty message box shrinks into a pill
+    // until it is tapped, and the header slides away until the scroll turns back.
+    val density = LocalDensity.current
+    val collapse = remember(state.sessionId, density) { ScrollCollapse(with(density) { COLLAPSE_AFTER_SCROLL.toPx() }) }
+    val ime = WindowInsets.ime
+    val keyboardOpen by remember(ime, density) { derivedStateOf { ime.getBottom(density) > 0 } }
+    val mayCompact = state.composerMayCompact(keyboardOpen, voice.busy)
+    val canCompact by rememberUpdatedState(mayCompact)
+    LaunchedEffect(mayCompact) { if (!mayCompact) collapse.expand() }
+    val mayHideHeader = state.compactComposerOnScroll && !keyboardOpen && state.search == null && !selectingImages
+    val canHideHeader by rememberUpdatedState(mayHideHeader)
+    LaunchedEffect(mayHideHeader) { if (!mayHideHeader) collapse.showHeader() }
+    val collapseOnScroll = remember(collapse) {
+        object : NestedScrollConnection {
+            override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+                collapse.onUserScroll(consumed.y, canCompact, canHideHeader)
+                return Offset.Zero
+            }
+        }
+    }
+    val headerAway = rememberCollapseProgress(mayHideHeader && collapse.headerHidden, rememberReducedMotion())
     Scaffold(
         modifier = modifier,
         containerColor = c.bgBase,
         contentWindowInsets = WindowInsets(0),
         topBar = {
-            Column {
+            // The status bar keeps its place; only the header under it slides away.
+            Column(Modifier.background(c.bgBase).windowInsetsPadding(WindowInsets.statusBars).slideAwayUp { headerAway.value }) {
                 val search = state.search
                 if (selectingImages) {
-                    ImageSelectionTopBar(state, onEvent)
+                    ImageSelectionTopBar(state, onEvent, applyStatusBarInset = false)
                 } else if (search != null) {
-                    ChatSearchBar(search, onEvent)
+                    ChatSearchBar(search, onEvent, applyStatusBarInset = false)
                 } else {
                     ChatTopBar(
                         state,
@@ -203,6 +227,7 @@ internal fun ChatScreen(
                         onPin = { onEvent(ChatEvent.SetPinned(it)) },
                         onMenuEvent = onEvent,
                         bottomAreaTop = { bottomAreaTop },
+                        applyStatusBarInset = false,
                     )
                 }
                 if (state.showsRunningLine) {
@@ -238,22 +263,6 @@ internal fun ChatScreen(
             val arrowsAtBottom by rememberUpdatedState(state.promptArrowsAtBottom || state.runningChipList.isNotEmpty())
             val toolbarVisible by remember(follow, listState) {
                 derivedStateOf { toolbarShown(follow.following, searchShown, listState.canScrollForward, always = arrowsAtBottom) }
-            }
-            // Scrolling by the user shrinks an empty message box into a pill (setting) until it is tapped.
-            val density = LocalDensity.current
-            val collapse = remember(state.sessionId, density) { ScrollCollapse(with(density) { COLLAPSE_AFTER_SCROLL.toPx() }) }
-            val ime = WindowInsets.ime
-            val keyboardOpen by remember(ime, density) { derivedStateOf { ime.getBottom(density) > 0 } }
-            val mayCompact = state.composerMayCompact(keyboardOpen, voice.busy)
-            val canCompact by rememberUpdatedState(mayCompact)
-            LaunchedEffect(mayCompact) { if (!mayCompact) collapse.expand() }
-            val collapseOnScroll = remember(collapse) {
-                object : NestedScrollConnection {
-                    override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
-                        if (consumed.y != 0f) collapse.onUserScroll(consumed.y, canCompact)
-                        return Offset.Zero
-                    }
-                }
             }
             // Keyed so a chat replaced in place (list + detail) starts without a leftover drag.
             key(state.sessionId) {

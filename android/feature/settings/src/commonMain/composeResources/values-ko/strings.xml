@@ -139,8 +139,8 @@
     <string name="settings_agent_outline_sub">선택한 에이전트의 색상으로 메시지 상자 테두리 표시</string>
     <string name="settings_hide_keyboard_after_send">전송 후 키보드 숨기기</string>
     <string name="settings_hide_keyboard_after_send_sub">메시지를 보내면 키보드를 닫아 답변이 화면 전체에 보이게 합니다. 메시지 상자를 탭하면 다시 입력할 수 있습니다</string>
-    <string name="settings_compact_composer_on_scroll">스크롤하는 동안 메시지 상자 축소</string>
-    <string name="settings_compact_composer_on_scroll_sub">채팅을 스크롤하면 빈 메시지 상자가 작은 알약 모양으로 줄어 읽을 공간이 늘어납니다. 탭하면 전체 메시지 상자가 다시 나타납니다</string>
+    <string name="settings_compact_composer_on_scroll">스크롤하는 동안 전체 화면</string>
+    <string name="settings_compact_composer_on_scroll_sub">채팅을 스크롤하면 상단 헤더가 밀려 사라지고 빈 메시지 상자가 작은 알약 모양으로 바뀝니다. 반대로 스크롤하면 헤더가 돌아오고, 알약을 탭하면 전체 메시지 상자가 나타납니다</string>
     <string name="settings_open_keyboard_after_undo">되돌리기 후 키보드 열기</string>
     <string name="settings_open_keyboard_after_undo_sub">되돌리면 메시지가 메시지 상자에 다시 들어가 바로 수정할 수 있습니다. 끄면 키보드가 닫힌 상태로 유지되어 먼저 채팅을 읽을 수 있습니다</string>
     <string name="settings_dictation">음성 입력</string>

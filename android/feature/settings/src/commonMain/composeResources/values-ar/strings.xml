@@ -139,8 +139,8 @@
     <string name="settings_agent_outline_sub">تحديد مربع الرسالة بلون الوكيل المختار</string>
     <string name="settings_hide_keyboard_after_send">إخفاء لوحة المفاتيح بعد الإرسال</string>
     <string name="settings_hide_keyboard_after_send_sub">إغلاق لوحة المفاتيح بعد إرسال رسالة، لتأخذ الإجابة الشاشة كاملة؛ اضغط على مربع الرسالة للكتابة من جديد</string>
-    <string name="settings_compact_composer_on_scroll">تصغير مربع الرسالة أثناء التمرير</string>
-    <string name="settings_compact_composer_on_scroll_sub">عند تمرير المحادثة يتحول مربع الرسالة الفارغ إلى كبسولة صغيرة، فيتسع المجال للقراءة؛ اضغط عليها لاستعادة مربع الرسالة كاملًا</string>
+    <string name="settings_compact_composer_on_scroll">ملء الشاشة أثناء التمرير</string>
+    <string name="settings_compact_composer_on_scroll_sub">عند تمرير المحادثة ينزلق الرأس بعيدًا ويتحول مربع الرسالة الفارغ إلى كبسولة صغيرة؛ مرّر في الاتجاه المعاكس لإعادة الرأس، واضغط على الكبسولة لمربع الرسالة كاملًا</string>
     <string name="settings_open_keyboard_after_undo">فتح لوحة المفاتيح بعد التراجع</string>
     <string name="settings_open_keyboard_after_undo_sub">بعد التراجع تعود الرسالة إلى مربع الرسالة جاهزةً للتعديل؛ أوقفه لإبقاء لوحة المفاتيح مغلقة وقراءة المحادثة أولاً</string>
     <string name="settings_dictation">الإدخال الصوتي</string>
