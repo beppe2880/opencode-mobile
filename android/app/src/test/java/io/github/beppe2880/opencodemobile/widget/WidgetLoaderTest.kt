@@ -16,9 +16,13 @@ import io.github.beppe2880.opencodemobile.core.domain.SessionRepository
 import io.github.beppe2880.opencodemobile.core.domain.SessionStateRepository
 import io.github.beppe2880.opencodemobile.core.domain.TokenUsage
 import io.github.beppe2880.opencodemobile.core.domain.Tracked
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -152,6 +156,85 @@ class WidgetLoaderTest {
         assertEquals(listOf("ses_saved"), model.sessions.map { it.id })
     }
 
+    @Test
+    fun `widgets refreshed together share one read of the server`() = runTest {
+        sessions.remote = listOf(session("ses_a", updatedAt = 1))
+        sessions.running = setOf("ses_a")
+        sessions.gate = CompletableDeferred()
+
+        val loads = List(3) { async { loader.load() } }
+        runCurrent()
+        sessions.gate!!.complete(Unit)
+        val models = loads.awaitAll()
+
+        assertEquals(1, sessions.listReads)
+        assertEquals(1, sessions.activeReads)
+        models.forEach { assertEquals(listOf("ses_a"), (it as WidgetModel.Sessions).sessions.map { s -> s.id }) }
+        assertEquals(1, models.distinct().size)
+    }
+
+    @Test
+    fun `a later refresh reads the server again`() = runTest {
+        sessions.remote = listOf(session("ses_a", updatedAt = 1))
+        loader.load()
+        sessions.remote = listOf(session("ses_b", updatedAt = 2))
+
+        val model = loader.load() as WidgetModel.Sessions
+
+        assertEquals(2, sessions.listReads)
+        assertEquals(2, sessions.activeReads)
+        assertEquals(listOf("ses_b"), model.sessions.map { it.id })
+    }
+
+    @Test
+    fun `a load for another server is not shared`() = runTest {
+        sessions.remote = listOf(session("ses_a", updatedAt = 1))
+        sessions.gate = CompletableDeferred()
+        val first = async { loader.load() }
+        runCurrent()
+
+        servers.activeServer.value = servers.profile.copy(id = "srv2", name = "Laptop")
+        val second = async { loader.load() }
+        runCurrent()
+        sessions.gate!!.complete(Unit)
+
+        assertEquals("Desktop", (first.await() as WidgetModel.Sessions).serverName)
+        assertEquals("Laptop", (second.await() as WidgetModel.Sessions).serverName)
+        assertEquals(2, sessions.listReads)
+    }
+
+    @Test
+    fun `widgets waiting on a load whose caller left load on their own`() = runTest {
+        sessions.remote = listOf(session("ses_a", updatedAt = 1))
+        sessions.gate = CompletableDeferred()
+        val leaving = async { loader.load() }
+        runCurrent()
+        val staying = async { loader.load() }
+        runCurrent()
+
+        leaving.cancel()
+        runCurrent()
+        sessions.gate!!.complete(Unit)
+
+        assertEquals(listOf("ses_a"), (staying.await() as WidgetModel.Sessions).sessions.map { it.id })
+        assertEquals(2, sessions.listReads)
+    }
+
+    @Test
+    fun `widgets refreshed together while the server hangs all fall back to the saved sessions once`() = runTest {
+        sessions.hanging = true
+        sessions.cached = listOf(session("ses_saved", updatedAt = 1))
+
+        val models = List(3) { async { loader.load() } }.awaitAll()
+
+        assertEquals(1, sessions.listReads)
+        models.forEach {
+            it as WidgetModel.Sessions
+            assertEquals(true, it.stale)
+            assertEquals(listOf("ses_saved"), it.sessions.map { s -> s.id })
+        }
+    }
+
     private fun session(id: String, updatedAt: Long, parentId: String? = null, archivedAt: Long? = null) =
         Session(id, parentId, "prj", "Title $id", "/home/user/project", null, null, 0.0, TokenUsage(), null, 0, updatedAt, archivedAt)
 }
@@ -164,13 +247,22 @@ private class FakeSessions : SessionRepository {
     var activeFailing = false
     var hanging = false
 
+    /** When set, list reads wait for it: loads stay on their way until the test opens it. */
+    var gate: CompletableDeferred<Unit>? = null
+    var listReads = 0
+    var activeReads = 0
+
     override suspend fun list(search: String?, directory: String?, limit: Int, archived: Boolean?): Result<List<Session>> {
+        listReads++
         if (hanging) awaitCancellation()
+        gate?.await()
         return if (failing) Result.failure(OpenCodeError.Unreachable("down")) else Result.success(remote)
     }
 
-    override suspend fun active(): Result<Set<String>> =
-        if (failing || activeFailing) Result.failure(OpenCodeError.Unreachable("down")) else Result.success(running)
+    override suspend fun active(): Result<Set<String>> {
+        activeReads++
+        return if (failing || activeFailing) Result.failure(OpenCodeError.Unreachable("down")) else Result.success(running)
+    }
 
     override suspend fun cachedList(serverId: String, directory: String?) = cached
     override suspend fun get(sessionId: String) = error("unused")
@@ -184,7 +276,7 @@ private class FakeSessions : SessionRepository {
 }
 
 private class FakeServers : ServerRepository {
-    private val profile = ServerProfile("srv", "Desktop", "http://localhost:4096", secret = "x", credential = CredentialKind.Password, addedAt = 0)
+    val profile = ServerProfile("srv", "Desktop", "http://localhost:4096", secret = "x", credential = CredentialKind.Password, addedAt = 0)
     override val servers = MutableStateFlow(listOf(profile))
     override val activeServer = MutableStateFlow<ServerProfile?>(profile)
     override suspend fun probe(baseUrl: String, password: String?) = Result.success(ServerInfo("2", emptyList()))
