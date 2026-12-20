@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_connected_servers_title">Vários servidores conectados ao mesmo tempo</string>
+    <string name="tips_connected_servers_body">O servidor ativo e os usados por último continuam conectados enquanto o app está aberto, 3 por padrão (Configurações, Servidores). Voltar para um só é instantâneo, o menu de servidores mostra a versão de cada um e o que está rodando ou aguardando nele, e um ponto ao lado do cabeçalho indica que outro servidor está em atividade. Cada servidor mantém a própria conexão: se um ficar offline, os outros não são afetados.</string>
+    <string name="tips_connected_servers_demo">O cabeçalho de Desktop mostra um ponto: Laptop está em atividade. O menu de servidores lista os servidores como conectados, com suas versões, e Laptop rodando; ao tocar em Laptop, as sessões dele aparecem de imediato.</string>
+    <string name="tips_connected_servers_running">1 em execução</string>
+</resources>

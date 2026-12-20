@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_connected_servers_title">عدة خوادم متصلة في الوقت نفسه</string>
+    <string name="tips_connected_servers_body">يبقى الخادم النشط والخوادم المستخدمة مؤخرًا متصلة أثناء فتح التطبيق، والافتراضي 3 (الإعدادات، الخوادم). العودة إلى خادم واحد فورية، وتعرض قائمة الخوادم إصدار كل خادم وما يعمل عليه أو ينتظر فيه، ونقطة بجانب الرأس تخبرك بأن خادمًا آخر يعمل. يحتفظ كل خادم باتصاله الخاص: إذا انقطع أحدها، تبقى الخوادم الأخرى دون تأثر.</string>
+    <string name="tips_connected_servers_demo">رأس Desktop يعرض نقطة: Laptop يعمل. تسرد قائمة الخوادم الخوادم المتصلة مع إصداراتها، ويظهر Laptop قيد التشغيل؛ النقر على Laptop يعرض جلساته فورًا.</string>
+    <string name="tips_connected_servers_running">1 قيد التشغيل</string>
+</resources>

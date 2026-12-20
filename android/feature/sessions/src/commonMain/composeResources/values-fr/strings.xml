@@ -159,4 +159,14 @@
     <string name="sessions_browse_hide_hidden">Masquer les dossiers cachés</string>
     <string name="sessions_browse_recent">Dossiers récents</string>
     <string name="sessions_browse_pick">Utiliser</string>
+    <string name="sessions_server_version">v%1$s</string>
+    <plurals name="sessions_server_running">
+        <item quantity="one">%1$d en cours</item>
+        <item quantity="other">%1$d en cours</item>
+    </plurals>
+    <plurals name="sessions_server_waiting">
+        <item quantity="one">%1$d en attente de vous</item>
+        <item quantity="other">%1$d en attente de vous</item>
+    </plurals>
+    <string name="sessions_other_servers_busy">Activité sur %1$s</string>
 </resources>

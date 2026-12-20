@@ -189,10 +189,11 @@ internal class SharedSessionState(
         withTimeoutOrNull(streamGraceMillis) { projection.liveness(serverId).first { it } }
     }
 
-    private fun current(serverId: String): Boolean = servers.activeServer.value?.id == serverId
+    /** The active server, or another one kept connected: a stream keeps what is read of it current. */
+    private fun current(serverId: String): Boolean = servers.activeServer.value?.id == serverId || projection.isLive(serverId)
 
     private suspend fun reconcile(serverId: String) {
-        // Only the active server has a stream that keeps it current; one nobody shows waits for its screens.
+        // Only a server with a stream stays current once read; one nobody shows waits for its screens.
         if (!current(serverId) || projection.watchers(serverId) == 0) return
         reconciliations++
         val state = projection.flow(serverId).value

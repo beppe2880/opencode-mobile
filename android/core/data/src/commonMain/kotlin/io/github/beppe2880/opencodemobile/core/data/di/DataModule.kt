@@ -33,6 +33,7 @@ import io.github.beppe2880.opencodemobile.core.data.mcp.RemoteMcpRepository
 import io.github.beppe2880.opencodemobile.core.data.media.RemoteSessionMediaRepository
 import io.github.beppe2880.opencodemobile.core.data.notice.PreferencesRemoteAccessNoticeRepository
 import io.github.beppe2880.opencodemobile.core.data.server.LocalNetworks
+import io.github.beppe2880.opencodemobile.core.data.server.PreferencesConnectedServers
 import io.github.beppe2880.opencodemobile.core.data.server.ServerRoutes
 import io.github.beppe2880.opencodemobile.core.data.server.StoredServerRepository
 import io.github.beppe2880.opencodemobile.core.data.session.PreferencesMutedSessionRepository
@@ -57,6 +58,7 @@ import io.github.beppe2880.opencodemobile.core.data.vcs.RemoteVcsRepository
 import io.github.beppe2880.opencodemobile.core.domain.AppLock
 import io.github.beppe2880.opencodemobile.core.domain.CatalogRepository
 import io.github.beppe2880.opencodemobile.core.domain.ChatRepository
+import io.github.beppe2880.opencodemobile.core.domain.ConnectedServersRepository
 import io.github.beppe2880.opencodemobile.core.domain.DraftRepository
 import io.github.beppe2880.opencodemobile.core.domain.EventRepository
 import io.github.beppe2880.opencodemobile.core.domain.FileRepository
@@ -204,11 +206,14 @@ val dataModule = module {
             },
         )
     } binds arrayOf(ServerRepository::class, ServerRoutes::class)
+    single<ConnectedServersRepository> { PreferencesConnectedServers(get(SettingsStore), get(), get(AppScope)) }
     single<EventRepository> {
+        val connected = get<ConnectedServersRepository>()
         // The app's modules may bind an observer; the data layer works without one.
         SseEventRepository(
             get(), get(), get(), get(), get(AppScope),
             lists = get(), routes = get(), observer = getOrNull() ?: SessionEventObserver.None, projection = get(),
+            limit = connected.limit, recent = connected.recent,
         )
     }
     single {

@@ -477,4 +477,8 @@
         <item quantity="one">%1$d funzionalità</item>
         <item quantity="other">%1$d funzionalità</item>
     </plurals>
+    <string name="settings_connected">Connesso</string>
+    <string name="settings_version_short">v%1$s</string>
+    <string name="settings_connected_servers">Server mantenuti connessi</string>
+    <string name="settings_connected_servers_sub">Mentre l'app è aperta, il server attivo e quelli usati per ultimi restano connessi: tornare indietro è immediato e il menu dei server mostra cosa è in esecuzione su ciascuno. 1 mantiene solo il server attivo.</string>
 </resources>

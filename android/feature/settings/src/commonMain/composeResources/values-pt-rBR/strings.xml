@@ -477,4 +477,8 @@
         <item quantity="one">%1$d recurso</item>
         <item quantity="other">%1$d recursos</item>
     </plurals>
+    <string name="settings_connected">Conectado</string>
+    <string name="settings_version_short">v%1$s</string>
+    <string name="settings_connected_servers">Servidores mantidos conectados</string>
+    <string name="settings_connected_servers_sub">Enquanto o app está aberto, o servidor ativo e os usados por último continuam conectados: voltar é instantâneo e o menu de servidores mostra o que está rodando em cada um. 1 mantém apenas o servidor ativo.</string>
 </resources>

@@ -472,4 +472,8 @@
     <plurals name="tips_feature_count">
         <item quantity="other">%1$d 项功能</item>
     </plurals>
+    <string name="settings_connected">已连接</string>
+    <string name="settings_version_short">v%1$s</string>
+    <string name="settings_connected_servers">保持连接的服务器</string>
+    <string name="settings_connected_servers_sub">应用打开期间，当前服务器和最近使用的服务器保持连接：切换回来即时完成，服务器菜单会显示每台服务器上正在运行的内容。设为 1 则只保持当前服务器连接。</string>
 </resources>

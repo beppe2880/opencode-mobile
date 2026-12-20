@@ -482,4 +482,8 @@
         <item quantity="one">%1$d feature</item>
         <item quantity="other">%1$d features</item>
     </plurals>
+    <string name="settings_connected">Connected</string>
+    <string name="settings_version_short">v%1$s</string>
+    <string name="settings_connected_servers">Servers kept connected</string>
+    <string name="settings_connected_servers_sub">While the app is open, the active server and the ones you used last stay connected: switching back is instant and the server menu shows what runs on each. 1 keeps only the active server.</string>
 </resources>

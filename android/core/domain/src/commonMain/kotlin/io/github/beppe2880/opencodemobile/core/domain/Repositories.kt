@@ -75,15 +75,60 @@ interface ServerRepository {
 }
 
 private val AlwaysLoaded: StateFlow<Boolean> = MutableStateFlow(true)
+private val NoLinks: StateFlow<Map<String, ServerLink>> = MutableStateFlow(emptyMap())
 
-/** Live `/api/event` stream for the active server, shared by all screens. */
+/**
+ * A saved server with a live connection: how its stream is doing and the OpenCode version it
+ * reported when it last connected (null until known). Servers may run different versions.
+ */
+data class ServerLink(val connection: ConnectionState, val version: String? = null)
+
+/** How many saved servers may stay connected at once, the active one included. */
+val CONNECTED_SERVER_CHOICES = listOf(1, 2, 3, 4, 5)
+const val DEFAULT_CONNECTED_SERVERS = 3
+
+/**
+ * Which saved servers stay connected while the app is in the foreground: the active one and the
+ * most recently used others, [limit] in all.
+ */
+interface ConnectedServersRepository {
+    /** One of [CONNECTED_SERVER_CHOICES]; 1 keeps only the active server connected. */
+    val limit: StateFlow<Int>
+    fun setLimit(limit: Int)
+
+    /** Saved server ids, the most recently active first. */
+    val recent: StateFlow<List<String>>
+
+    /** Kept in memory only: previews, the demo and tests. */
+    class InMemory(limit: Int = DEFAULT_CONNECTED_SERVERS) : ConnectedServersRepository {
+        private val _limit = MutableStateFlow(limit)
+        override val limit: StateFlow<Int> = _limit
+        override val recent: StateFlow<List<String>> = MutableStateFlow(emptyList())
+
+        override fun setLimit(limit: Int) {
+            if (limit in CONNECTED_SERVER_CHOICES) _limit.value = limit
+        }
+    }
+}
+
+/**
+ * Live `/api/event` streams, one per connected saved server ([links]); [events] and [connection]
+ * are those of the active server, shared by all screens.
+ */
 interface EventRepository {
     val connection: StateFlow<ConnectionState>
 
     /** Observe the connection for the server a screen is displaying during an active-server switch. */
     fun connectionFor(serverId: String): Flow<ConnectionState> = connection
 
-    /** Typed events; reconnects automatically while collected. Emits [ServerEvent.Connected] after each (re)connect. */
+    /** The saved servers connected now, the active one included, by id. */
+    val links: StateFlow<Map<String, ServerLink>> get() = NoLinks
+
+    /**
+     * Typed events of the active server; reconnects automatically while collected. Emits
+     * [ServerEvent.Connected] after each (re)connect, and when the active server changes to one
+     * whose stream was already connected.
+     */
     val events: Flow<ServerEvent>
 
     /**

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_connected_servers_title">同时连接多台服务器</string>
+    <string name="tips_connected_servers_body">应用打开时，当前服务器和最近使用的服务器会保持连接，默认 3 台（设置、服务器）。切回单台服务器是即时的；服务器菜单会显示每台服务器的版本以及其上正在运行或等待的内容；标题旁的圆点表示另一台服务器正在工作。每台服务器各自保持连接：一台离线不影响其他服务器。</string>
+    <string name="tips_connected_servers_demo">Desktop 的标题旁有一个圆点：Laptop 正在工作。服务器菜单会列出已连接的服务器及其版本，并显示 Laptop 正在运行；点按 Laptop 即可立即查看其会话。</string>
+    <string name="tips_connected_servers_running">1 个运行中</string>
+</resources>

@@ -98,6 +98,8 @@ data class SessionsState(
     val serverId: String? = null,
     val serverName: String = "",
     val savedServers: List<SavedServer> = emptyList(),
+    /** The saved servers connected now (the one shown included), by id. */
+    val serverActivity: Map<String, ServerActivity> = emptyMap(),
     val failedServerSwitches: Int = 0,
     /** Local or OpenTunnel; null when the server has a single kind of address. */
     val serverRoute: ServerRoute? = null,
@@ -188,6 +190,12 @@ data class SessionsState(
     /** The listed sessions (project, filters and search applied) that need the user. */
     val attentionCount: Int get() = groups.sumOf { group -> group.sessions.count(::needsAttention) }
     val canSwitchServers: Boolean get() = savedServers.size > 1 && serverId != null
+
+    /** Other connected servers where something runs or waits for the user. */
+    val busyServers: List<SavedServer> get() = savedServers.filter { it.id != serverId && serverActivity[it.id]?.busy == true }
+
+    /** Whether one of [busyServers] waits for the user, not only works. */
+    val otherServerWaiting: Boolean get() = serverActivity.any { (id, activity) -> id != serverId && activity.waiting > 0 }
 
     fun adjacentServer(direction: ServerSwitchDirection): SavedServer? =
         adjacentServerIndex(savedServers.size, savedServers.indexOfFirst { it.id == serverId }, direction)?.let(savedServers::get)

@@ -497,4 +497,8 @@
         <item quantity="many">%1$d ميزة</item>
         <item quantity="other">%1$d ميزة</item>
     </plurals>
+    <string name="settings_connected">متصل</string>
+    <string name="settings_version_short">v%1$s</string>
+    <string name="settings_connected_servers">الخوادم المحتفظ بها متصلة</string>
+    <string name="settings_connected_servers_sub">أثناء فتح التطبيق، يبقى الخادم النشط والخوادم المستخدمة مؤخرًا متصلة: العودة إليها فورية، وتعرض قائمة الخوادم ما يعمل على كل منها. 1 يُبقي الخادم النشط فقط.</string>
 </resources>
