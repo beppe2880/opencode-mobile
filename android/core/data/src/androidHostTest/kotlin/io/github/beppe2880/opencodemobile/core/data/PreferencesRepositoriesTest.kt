@@ -116,7 +116,7 @@ class PreferencesRepositoriesTest {
             confirmStopCommand = false,
             unreadSessions = UnreadSessions.Off,
             sessionListView = SessionListView.All,
-            sessionAttention = false,
+            sessionAttention = true,
             runningChips = false,
             hideKeyboardAfterSend = true,
             openKeyboardAfterUndo = false,

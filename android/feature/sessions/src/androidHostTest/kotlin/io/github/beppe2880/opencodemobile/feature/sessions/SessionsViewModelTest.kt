@@ -4152,7 +4152,7 @@ class SessionsViewModelTest {
 
     @Test
     fun `needs attention lists waiting sessions first, read or not, then unread ones, and All shows every session`() = runTest(main.testDispatcher) {
-        settings.settings.value = AppSettings()
+        settings.settings.value = AppSettings(sessionAttention = true)
         val repository = FakeSessionRepository(
             listOf(
                 session("unread", now - hour, idleAt = 10, viewedAt = 5),
@@ -4184,7 +4184,7 @@ class SessionsViewModelTest {
 
     @Test
     fun `switched off in Settings the list shows every session plainly and offers no review`() = runTest(main.testDispatcher) {
-        settings.settings.value = AppSettings()
+        settings.settings.value = AppSettings(sessionAttention = true)
         val repository = FakeSessionRepository(
             listOf(session("unread", now - hour, idleAt = 10, viewedAt = 5), session("read", now - 2 * hour, idleAt = 10, viewedAt = 10)),
         )
@@ -4215,7 +4215,7 @@ class SessionsViewModelTest {
 
     @Test
     fun `a search looks through every session and an opened session stays listed until the list comes back`() = runTest(main.testDispatcher) {
-        settings.settings.value = AppSettings()
+        settings.settings.value = AppSettings(sessionAttention = true)
         val repository = FakeSessionRepository(
             listOf(session("unread", now - hour, idleAt = 20, viewedAt = 5), session("read", now - 2 * hour, idleAt = 10, viewedAt = 10)),
         )
@@ -4244,7 +4244,7 @@ class SessionsViewModelTest {
 
     @Test
     fun `the review sends a read only after the undo window, and undo leaves the server untouched`() = runTest(main.testDispatcher) {
-        settings.settings.value = AppSettings()
+        settings.settings.value = AppSettings(sessionAttention = true)
         val repository = FakeSessionRepository(
             listOf(
                 session("a", now - hour, idleAt = 20, viewedAt = 5),
@@ -4290,7 +4290,7 @@ class SessionsViewModelTest {
 
     @Test
     fun `undoing a read the server already has marks the session unread on this device, and closing sends held reads`() = runTest(main.testDispatcher) {
-        settings.settings.value = AppSettings()
+        settings.settings.value = AppSettings(sessionAttention = true)
         val repository = FakeSessionRepository(
             listOf(session("a", now - hour, idleAt = 20, viewedAt = 5), session("b", now - 2 * hour, idleAt = 30)),
         )
@@ -4317,7 +4317,7 @@ class SessionsViewModelTest {
 
     @Test
     fun `a card waiting for a permission is never marked read from the review and opens its chat`() = runTest(main.testDispatcher) {
-        settings.settings.value = AppSettings()
+        settings.settings.value = AppSettings(sessionAttention = true)
         sessions.activeIds = setOf("today")
         val request = PermissionRequest("per", "today", "bash", listOf("git push"), null, canSave = false)
         chat.pendingPermissions = mapOf("today" to listOf(request))
