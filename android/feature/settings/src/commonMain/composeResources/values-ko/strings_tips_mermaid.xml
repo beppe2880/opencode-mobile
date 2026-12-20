@@ -2,4 +2,7 @@
     <string name="tips_m_mermaid_title">Mermaid 다이어그램</string>
     <string name="tips_m_mermaid_body">답변의 Mermaid 블록은 완성되는 즉시 테마 색상으로 다이어그램으로 그려집니다. 코드로 전환하면 소스를 볼 수 있고, 다이어그램의 전체 화면 버튼을 누르면 전체 화면으로 열어 확대할 수 있습니다.</string>
     <string name="tips_m_mermaid_demo">답변이 도착하고 Mermaid 블록이 코드에서 다이어그램으로 바뀝니다.</string>
+    <string name="tips_m_mermaid_export_title">Mermaid 다이어그램 내보내기</string>
+    <string name="tips_m_mermaid_export_body">채팅이나 전체 화면에서 다이어그램의 공유 버튼을 누르면 앱 밖으로 내보낼 수 있습니다. 선명한 PNG 이미지로 공유하거나 저장하거나, 편집 가능한 SVG로 저장할 수 있습니다. 밝게 또는 어둡게 선택하고, 원하면 배경을 투명하게 설정할 수 있습니다. 이미지를 복사하거나, README나 이슈에 쓸 Mermaid 코드를 복사할 수 있습니다.</string>
+    <string name="tips_m_mermaid_export_demo">다이어그램의 내보내기 시트: 어두운 색상을 고른 뒤 PNG를 갤러리에 저장합니다.</string>
 </resources>

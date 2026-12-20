@@ -27,6 +27,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccountTree
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.OpenInFull
+import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -62,11 +63,13 @@ import androidx.compose.ui.window.DialogProperties
 import io.github.beppe2880.opencodemobile.core.ui.components.OcChip
 import io.github.beppe2880.opencodemobile.core.ui.components.OcIconButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSpinner
+import io.github.beppe2880.opencodemobile.core.ui.components.exposeTestTags
 import io.github.beppe2880.opencodemobile.core.ui.resources.Res
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_close
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_mermaid_code
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_mermaid_description
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_mermaid_diagram
+import io.github.beppe2880.opencodemobile.core.ui.resources.oc_mermaid_export
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_mermaid_failed
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_mermaid_open
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_mermaid_rendering
@@ -93,22 +96,24 @@ internal fun MermaidBlock(fence: MermaidFence, code: @Composable () -> Unit) {
     val result by produceState(renderer.cached(key), key) { value = renderer.cached(key) ?: renderer.render(key) }
     var showCode by rememberSaveable(fence.source) { mutableStateOf(false) }
     var fullScreen by remember { mutableStateOf(false) }
+    var exporting by rememberSaveable(fence.source) { mutableStateOf(false) }
     val view = mermaidView(closed = true, showCode = showCode, rendered = result?.let { it is MermaidResult.Ready })
     val description = stringResource(Res.string.oc_mermaid_description, fence.type)
     Column(Modifier.fillMaxWidth().padding(vertical = OcSpacing.xs).testTag("markdown_mermaid")) {
-        MermaidHeader(view, onShowCode = { showCode = it }, onOpen = { fullScreen = true })
+        MermaidHeader(view, onShowCode = { showCode = it }, onOpen = { fullScreen = true }, onExport = { exporting = true })
         val ready = result as? MermaidResult.Ready
         if (view == MermaidView.Diagram && ready != null) {
             MermaidImage(ready, description)
-            if (fullScreen) MermaidViewer(ready, description, onDismiss = { fullScreen = false })
+            if (fullScreen) MermaidViewer(ready, description, onExport = { exporting = true }, onDismiss = { fullScreen = false })
         } else {
             code()
         }
     }
+    if (exporting && result is MermaidResult.Ready) MermaidExportSheet(fence.source, fence.type, onDismiss = { exporting = false })
 }
 
 @Composable
-private fun MermaidHeader(view: MermaidView, onShowCode: (Boolean) -> Unit, onOpen: () -> Unit) {
+private fun MermaidHeader(view: MermaidView, onShowCode: (Boolean) -> Unit, onOpen: () -> Unit, onExport: () -> Unit) {
     val c = OcTheme.colors
     Row(
         Modifier.fillMaxWidth().padding(bottom = OcSpacing.xs),
@@ -135,6 +140,13 @@ private fun MermaidHeader(view: MermaidView, onShowCode: (Boolean) -> Unit, onOp
                     }
                     MermaidToggle(stringResource(Res.string.oc_mermaid_code), view == MermaidView.Code, "markdown_mermaid_show_code") { onShowCode(true) }
                 }
+                OcIconButton(
+                    icon = Icons.Outlined.Share,
+                    contentDescription = stringResource(Res.string.oc_mermaid_export),
+                    onClick = onExport,
+                    tint = c.iconMuted,
+                    modifier = Modifier.testTag("markdown_mermaid_export"),
+                )
                 if (view == MermaidView.Diagram) {
                     OcIconButton(
                         icon = Icons.Outlined.OpenInFull,
@@ -190,12 +202,12 @@ private fun MermaidImage(ready: MermaidResult.Ready, description: String) {
 
 /** The diagram full screen: pinch to zoom, drag when zoomed, double tap to toggle zoom. */
 @Composable
-private fun MermaidViewer(ready: MermaidResult.Ready, description: String, onDismiss: () -> Unit) {
+private fun MermaidViewer(ready: MermaidResult.Ready, description: String, onExport: () -> Unit, onDismiss: () -> Unit) {
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         val colors = OcTheme.colors
         var scale by remember { mutableFloatStateOf(1f) }
         var offset by remember { mutableStateOf(Offset.Zero) }
-        Box(Modifier.fillMaxSize().background(mermaidBackground(colors)).testTag("markdown_mermaid_viewer")) {
+        Box(Modifier.fillMaxSize().exposeTestTags().background(mermaidBackground(colors)).testTag("markdown_mermaid_viewer")) {
             Image(
                 bitmap = ready.image,
                 contentDescription = description,
@@ -231,18 +243,32 @@ private fun MermaidViewer(ready: MermaidResult.Ready, description: String, onDis
                         translationY = offset.y
                     },
             )
-            OcIconButton(
-                icon = Icons.Outlined.Close,
-                contentDescription = stringResource(Res.string.oc_close),
-                onClick = onDismiss,
-                modifier = Modifier
+            Row(
+                Modifier
                     .align(Alignment.TopEnd)
                     .windowInsetsPadding(WindowInsets.safeDrawing)
-                    .padding(OcSpacing.sm)
-                    .clip(RoundedCornerShape(50))
-                    .background(colors.layer03)
-                    .testTag("markdown_mermaid_viewer_close"),
-            )
+                    .padding(OcSpacing.sm),
+                horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm),
+            ) {
+                OcIconButton(
+                    icon = Icons.Outlined.Share,
+                    contentDescription = stringResource(Res.string.oc_mermaid_export),
+                    onClick = onExport,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(50))
+                        .background(colors.layer03)
+                        .testTag("markdown_mermaid_viewer_export"),
+                )
+                OcIconButton(
+                    icon = Icons.Outlined.Close,
+                    contentDescription = stringResource(Res.string.oc_close),
+                    onClick = onDismiss,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(50))
+                        .background(colors.layer03)
+                        .testTag("markdown_mermaid_viewer_close"),
+                )
+            }
         }
     }
 }

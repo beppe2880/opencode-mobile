@@ -25,7 +25,10 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.UUID
 
-/** Shares the folder and provider of the image exports; each file gets its own folder. */
+/** Serves media files, attachment photos and copies of transcript files to other apps. */
+internal class ChatImageFileProvider : FileProvider()
+
+/** Each file gets its own folder. */
 private const val MEDIA_EXPORT_CACHE = "chat-image-exports"
 private const val MEDIA_EXPORT_LIFETIME_MS = 24 * 60 * 60 * 1000L
 
