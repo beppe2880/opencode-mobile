@@ -617,6 +617,8 @@ internal fun TranscriptItem(
             item = item,
             modifier = modifier,
             onLongPress = if (item.pending || onUserActions == null) null else { { onUserActions(item.key) } },
+            // Once the server has it and until the session takes it; not while it is still being sent.
+            onQueuedActions = if (item.pending && !item.sending) { { onEvent(ChatEvent.QueuedActionsFor(item.key)) } } else null,
             onOpenImage = { index ->
                 val ref = ChatImageRef.Prompt(item.key, index)
                 onEvent(if (state.imageSelection != null && !item.pending) ChatEvent.ToggleImage(ref) else ChatEvent.OpenImage(item.key, index))

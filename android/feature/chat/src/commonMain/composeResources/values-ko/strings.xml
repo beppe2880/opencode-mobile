@@ -15,6 +15,19 @@
     <string name="chat_queue_edit">대기 중인 프롬프트 편집</string>
     <string name="chat_queue_remove">대기 중인 프롬프트 제거</string>
     <string name="chat_sending">전송 중…</string>
+    <string name="chat_queued_actions">대기 중인 메시지 작업</string>
+    <string name="chat_queued_title">대기 중인 메시지</string>
+    <string name="chat_queued_waiting">현재 작업이 끝날 때까지 기다립니다.</string>
+    <string name="chat_queued_steered">에이전트의 다음 단계에 전달됩니다.</string>
+    <string name="chat_queued_action_steer">지금 보내기</string>
+    <string name="chat_queued_action_steer_hint">현재 작업이 끝난 뒤가 아니라 다음 단계에 전달합니다</string>
+    <string name="chat_queued_action_aside">별도로 질문 (/btw)</string>
+    <string name="chat_queued_action_aside_hint">별도 질문으로 보냅니다. 현재 작업은 계속됩니다</string>
+    <string name="chat_queued_action_edit">편집</string>
+    <string name="chat_queued_action_edit_hint">메시지 입력창으로 되돌립니다</string>
+    <string name="chat_queued_action_remove">제거</string>
+    <string name="chat_queued_action_remove_hint">대기열에서 삭제합니다</string>
+    <string name="chat_queued_aside_busy">다른 별도 질문에 아직 답변하는 중입니다. 완료된 뒤 다시 시도하세요.</string>
     <plurals name="chat_attachments">
         <item quantity="other">첨부파일 %1$d개</item>
     </plurals>

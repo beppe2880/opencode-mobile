@@ -1,0 +1,8 @@
+<resources>
+    <string name="tips_queued_actions_title">Eingereihte Nachricht bearbeiten</string>
+    <string name="tips_queued_actions_body">Eine Nachricht, die während der Agent arbeitet, wartet mit dem Label Eingereiht. Tippe darauf oder halte sie gedrückt, um zu wählen, was damit passiert: Jetzt senden stellt sie beim nächsten Schritt zu statt nach der laufenden Arbeit, Nebenfrage stellen sendet sie als /btw-Nebenfrage, die nicht auf die Arbeit wartet, Bearbeiten holt sie zurück ins Nachrichtenfeld und Entfernen löscht sie. Dieselben Aktionen öffnen sich aus einer Nachricht in der Warteschlange über dem Nachrichtenfeld. Nimmt der Agent die Nachricht inzwischen an, schließen sich die Aktionen und nichts wird zweimal gesendet.</string>
+    <string name="tips_queued_actions_demo">Während der Agent arbeitet, wird in der Chat-Ansicht eine eingereihte Nachricht angetippt. Ein Blatt zeigt Jetzt senden, Nebenfrage stellen, Bearbeiten und Entfernen; Nebenfrage stellen wird gewählt, die Nachricht verlässt den Chat, und ein Chip über dem Nachrichtenfeld zeigt die Nebenfrage, die beantwortet wird.</string>
+    <string name="tips_queued_actions_working">Testsuite läuft…</string>
+    <string name="tips_queued_actions_message">Braucht die Retry-Hilfsfunktion einen Test?</string>
+    <string name="tips_queued_actions_labels">Eingereiht\nEingereihte Nachricht\nJetzt senden\nNebenfrage stellen (/btw)\nBearbeiten\nEntfernen\nAntwort wird vorbereitet…</string>
+</resources>

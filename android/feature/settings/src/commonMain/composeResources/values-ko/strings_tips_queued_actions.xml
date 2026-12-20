@@ -1,0 +1,8 @@
+<resources>
+    <string name="tips_queued_actions_title">대기 중인 메시지 처리</string>
+    <string name="tips_queued_actions_body">에이전트가 작업하는 동안 보낸 메시지는 '대기 중' 라벨과 함께 기다립니다. 탭하거나 길게 누르면 메시지를 어떻게 할지 고를 수 있습니다. 지금 보내기는 현재 작업이 끝난 뒤가 아니라 다음 단계에 전달합니다. 별도로 질문은 작업을 기다리지 않고 /btw 별도 질문으로 보냅니다. 편집은 메시지 입력창으로 되돌리고, 제거는 삭제합니다. 같은 작업은 입력창 위 대기열의 메시지에서도 열 수 있습니다. 그 사이 에이전트가 메시지를 받으면 작업 창이 닫히고 두 번 보내지지 않습니다.</string>
+    <string name="tips_queued_actions_demo">에이전트가 작업하는 동안 채팅에서 대기 중인 메시지를 탭합니다. 시트에 지금 보내기, 별도로 질문, 편집, 제거가 나타나고, 별도로 질문을 고르면 메시지가 채팅에서 사라지고 입력창 위 칩에 답변 중인 별도 질문이 표시됩니다.</string>
+    <string name="tips_queued_actions_working">테스트 스위트 실행 중…</string>
+    <string name="tips_queued_actions_message">재시도 도우미에 테스트가 필요한가요?</string>
+    <string name="tips_queued_actions_labels">대기 중\n대기 중인 메시지\n지금 보내기\n별도로 질문 (/btw)\n편집\n제거\n답변 준비 중…</string>
+</resources>
