@@ -487,4 +487,8 @@
         <item quantity="many">%1$d функций</item>
         <item quantity="other">%1$d функции</item>
     </plurals>
+    <string name="settings_connected">Подключено</string>
+    <string name="settings_version_short">v%1$s</string>
+    <string name="settings_connected_servers">Серверы, которые остаются на связи</string>
+    <string name="settings_connected_servers_sub">Пока приложение открыто, активный сервер и недавно использованные остаются подключёнными: переключение обратно происходит мгновенно, а в меню серверов видно, что работает на каждом. 1 — только активный сервер.</string>
 </resources>

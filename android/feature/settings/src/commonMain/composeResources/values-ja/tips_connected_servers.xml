@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_connected_servers_title">複数のサーバーに同時接続</string>
+    <string name="tips_connected_servers_body">アプリを開いている間、現在のサーバーと最近使ったサーバーは接続されたままになり、既定では 3 台です（設定、サーバー）。1 台だけに戻す操作はすぐ完了し、サーバーメニューには各サーバーのバージョンと、そこで実行中または待機中の内容が表示されます。ヘッダー横のドットは、別のサーバーで作業が動いていることを示します。各サーバーは個別に接続を保ち、1 台がオフラインになっても他には影響しません。</string>
+    <string name="tips_connected_servers_demo">Desktop のヘッダーに点が表示されています。Laptop が作業中です。サーバーメニューには接続済みのサーバーがバージョンとともに並び、Laptop は実行中と表示されます。Laptop をタップすると、そのセッションがすぐに表示されます。</string>
+    <string name="tips_connected_servers_running">1 件実行中</string>
+</resources>

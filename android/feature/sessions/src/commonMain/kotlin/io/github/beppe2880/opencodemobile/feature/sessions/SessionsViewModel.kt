@@ -56,6 +56,7 @@ import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_ma
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_share_discarded
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_switch_server_failed
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -64,8 +65,11 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -78,6 +82,7 @@ import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 import kotlin.time.Instant
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class SessionsViewModel(
     private val sessions: SessionRepository,
     private val catalog: CatalogRepository,
@@ -229,6 +234,22 @@ class SessionsViewModel(
             }
         }
         viewModelScope.launch { events.events.collect(::onServerEvent) }
+        // The other connected servers, with what their shared state knows: the picker and the header show it.
+        viewModelScope.launch {
+            events.links.map { it.keys }.distinctUntilChanged().flatMapLatest { ids ->
+                if (ids.isEmpty()) {
+                    flowOf(emptyMap())
+                } else {
+                    combine(
+                        ids.map { id ->
+                            combine(events.links, live.observe(id)) { links, shared -> links[id]?.let { id to serverActivity(it, shared) } }
+                        },
+                    ) { all ->
+                        all.filterNotNull().toMap()
+                    }
+                }
+            }.distinctUntilChanged().collect { activity -> updateState { it.copy(serverActivity = activity) } }
+        }
         viewModelScope.launch {
             state.map { it.serverId }.distinctUntilChanged().collectLatest { id ->
                 adopted = emptyMap()

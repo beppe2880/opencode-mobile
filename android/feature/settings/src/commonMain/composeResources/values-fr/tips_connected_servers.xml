@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_connected_servers_title">Plusieurs serveurs connectés en même temps</string>
+    <string name="tips_connected_servers_body">Le serveur actif et ceux utilisés récemment restent connectés pendant que l'app est ouverte, 3 par défaut (Paramètres, Serveurs). Revenir à un seul est instantané, le menu des serveurs affiche la version de chacun et ce qui tourne ou attend dessus, et un point à côté de l'en-tête signale qu'un autre serveur travaille. Chaque serveur garde sa propre connexion : si l'un passe hors ligne, les autres ne sont pas affectés.</string>
+    <string name="tips_connected_servers_demo">L'en-tête de Desktop affiche un point : Laptop travaille. Le menu des serveurs liste les serveurs connectés avec leurs versions et Laptop en cours ; un appui sur Laptop affiche aussitôt ses sessions.</string>
+    <string name="tips_connected_servers_running">1 en cours</string>
+</resources>

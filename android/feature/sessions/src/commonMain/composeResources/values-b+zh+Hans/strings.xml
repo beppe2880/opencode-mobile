@@ -156,4 +156,12 @@
     <string name="sessions_browse_hide_hidden">隐藏隐藏文件夹</string>
     <string name="sessions_browse_recent">最近使用的文件夹</string>
     <string name="sessions_browse_pick">使用</string>
+    <string name="sessions_server_version">v%1$s</string>
+    <plurals name="sessions_server_running">
+        <item quantity="other">%1$d 个运行中</item>
+    </plurals>
+    <plurals name="sessions_server_waiting">
+        <item quantity="other">%1$d 个等待你处理</item>
+    </plurals>
+    <string name="sessions_other_servers_busy">%1$s 上有活动</string>
 </resources>

@@ -472,4 +472,8 @@
     <plurals name="tips_feature_count">
         <item quantity="other">%1$d 件の機能</item>
     </plurals>
+    <string name="settings_connected">接続済み</string>
+    <string name="settings_version_short">v%1$s</string>
+    <string name="settings_connected_servers">接続を維持するサーバー</string>
+    <string name="settings_connected_servers_sub">アプリを開いている間、現在のサーバーと最近使ったサーバーは接続されたままになります。切り替えたときはすぐに戻り、サーバーメニューで各サーバーの実行状況が分かります。1 にすると現在のサーバーだけを維持します。</string>
 </resources>

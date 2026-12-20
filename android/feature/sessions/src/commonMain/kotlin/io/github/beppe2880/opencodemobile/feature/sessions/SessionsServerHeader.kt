@@ -29,6 +29,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.onSizeChanged
@@ -62,6 +63,7 @@ import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_co
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_demo_server
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_demo_status
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_next_server
+import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_other_servers_busy
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_previous_server
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_route_local
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_route_remote
@@ -193,7 +195,10 @@ internal fun SessionsServerHeader(
 
     val position = serverPosition(state.serverId)
     val total = formatInteger(state.savedServers.size.toLong())
-    val positionLabel = position?.let { stringResource(Res.string.sessions_server_position, it, total) }
+    val busyLabel = state.busyServers.takeIf { it.isNotEmpty() && !demo }
+        ?.let { busy -> stringResource(Res.string.sessions_other_servers_busy, busy.joinToString(", ") { it.name }) }
+    val positionLabel = listOfNotNull(position?.let { stringResource(Res.string.sessions_server_position, it, total) }, busyLabel)
+        .takeIf { it.isNotEmpty() }?.joinToString(". ")
     val swipe = if (!canSwipe) Modifier else Modifier
         .pointerInput(Unit) {
             val threshold = 64.dp.toPx()
@@ -254,6 +259,11 @@ internal fun SessionsServerHeader(
                         pickerAvailable = true,
                         pickerOpen = pickerOpen,
                         counter = serverPosition(rolling?.id ?: state.serverId)?.let { "$it/$total" },
+                        othersBusy = when {
+                            demo || state.busyServers.isEmpty() -> null
+                            state.otherServerWaiting -> OcTheme.colors.warning.fg
+                            else -> OcTheme.colors.success.fg
+                        },
                     )
                 }
                 if (adjacent != null) {
@@ -295,7 +305,15 @@ internal fun SessionsServerHeader(
 }
 
 @Composable
-private fun ServerTitle(title: ServerHeaderTitle, demo: Boolean, pickerAvailable: Boolean, pickerOpen: Boolean = false, counter: String? = null) {
+private fun ServerTitle(
+    title: ServerHeaderTitle,
+    demo: Boolean,
+    pickerAvailable: Boolean,
+    pickerOpen: Boolean = false,
+    counter: String? = null,
+    /** Color of the mark beside the counter when another connected server works or waits; null for none. */
+    othersBusy: Color? = null,
+) {
     val c = OcTheme.colors
     val label = title.connection?.label
     OcTopBarTitle(
@@ -337,6 +355,10 @@ private fun ServerTitle(title: ServerHeaderTitle, demo: Boolean, pickerAvailable
                         maxLines = 1,
                         modifier = Modifier.testTag("sessions_server_position").clearAndSetSemantics {},
                     )
+                }
+                if (othersBusy != null) {
+                    // Spoken with the position by the header itself.
+                    OcStatusDot(othersBusy, Modifier.testTag("sessions_other_servers_busy").clearAndSetSemantics {})
                 }
             }
         },

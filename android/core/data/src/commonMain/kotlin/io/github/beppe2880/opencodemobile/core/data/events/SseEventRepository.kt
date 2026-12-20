@@ -9,18 +9,23 @@ import io.github.beppe2880.opencodemobile.core.domain.EventRepository
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
 import io.github.beppe2880.opencodemobile.core.domain.ServerAddresses
 import io.github.beppe2880.opencodemobile.core.domain.ServerEvent
+import io.github.beppe2880.opencodemobile.core.domain.ServerLink
 import io.github.beppe2880.opencodemobile.core.domain.ServerProfile
 import io.github.beppe2880.opencodemobile.core.domain.ServerRepository
 import io.github.beppe2880.opencodemobile.core.domain.SessionEventObserver
 import io.github.beppe2880.opencodemobile.core.domain.isThisDevice
 import io.github.beppe2880.opencodemobile.core.network.OpenCodeClient
 import io.github.beppe2880.opencodemobile.core.network.mapping.toDomain
+import kotlinx.atomicfu.locks.SynchronizedObject
+import kotlinx.atomicfu.locks.synchronized
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -30,41 +35,53 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
-import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onCompletion
+import kotlinx.coroutines.flow.onSubscription
 import kotlinx.coroutines.flow.shareIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.concurrent.Volatile
 import kotlin.random.Random
+import kotlin.time.TimeMark
+import kotlin.time.TimeSource
 
 /**
- * One shared `/api/event` connection for the active server while the app is visible (or
- * [keepAliveInBackground] is on) and at least one collector exists. Failed, stalled or closed streams reconnect with jittered
- * exponential backoff, cut short when a network becomes available; every successful
- * (re)connect emits [ServerEvent.Connected] so screens reload. A 401 sets
- * [ConnectionState.Unauthorized] and stops retrying until the active server, its address or
- * its secret changes (or the stream restarts, for example when the app returns to the foreground).
- * Every event is folded into the shared session state ([projection]) before any screen sees it,
- * whoever collects the stream: a session deleted elsewhere also leaves the stored lists, so it
- * does not come back at the next start. The projection is also told when the stream of a server
- * connects or stops, since what it knows is only kept current in between, and the `durable`
- * position of every payload in the order of the stream, where a jump hints at events that were missed.
+ * One `/api/event` connection per connected saved server. The active server is connected while
+ * the app is visible (or [keepAliveInBackground] is on) and at least one collector of [events]
+ * exists; while the app is visible and in use, up to [limit] servers in all stay connected: the
+ * active one and the most [recent] others. Swiping back to one of them reuses its live stream.
  *
- * The server's address follows [routes]: checked when the stream starts, after each failure and
+ * Each connection is on its own: failed, stalled or closed streams reconnect with jittered
+ * exponential backoff, cut short when a network becomes available, and a 401 sets
+ * [ConnectionState.Unauthorized] and stops retrying until the server's address or secret changes
+ * (or the stream restarts, for example when the app returns to the foreground). A server going
+ * offline or changing route never touches the others. Every successful (re)connect of the active
+ * server emits [ServerEvent.Connected] on [events] so screens reload, and so does a switch to a
+ * server whose stream was already connected.
+ *
+ * Every event of every server is folded into the shared session state ([projection]) before any
+ * screen sees it, whoever collects the stream: a session deleted elsewhere also leaves the stored
+ * lists, so it does not come back at the next start. The projection is also told when the stream
+ * of a server connects or stops, since what it knows is only kept current in between, and the
+ * `durable` position of every payload in the order of the stream, where a jump hints at events that
+ * were missed. Only the active server's events reach [events].
+ *
+ * The server's address follows [routes]: checked when its stream starts, after each failure and
  * a few times after the network changes ([networkRecheckMillis]); a new address restarts the
- * stream on it. Each connection refreshes
- * the server's known addresses from `/api/info`.
+ * stream on it. A connection refreshes the server's known addresses and its version from
+ * `/api/info` (at most once per [infoIntervalMillis]): servers may run different versions.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class SseEventRepository(
-    servers: ServerRepository,
+    private val servers: ServerRepository,
     private val clients: OpenCodeClients,
     visibility: AppVisibility,
     private val network: NetworkMonitor,
-    scope: CoroutineScope,
+    private val scope: CoroutineScope,
     private val backoff: Backoff = Backoff(),
     stopTimeoutMillis: Long = 5_000,
     private val readTimeoutMillis: Long = OpenCodeClient.STREAM_READ_TIMEOUT_MILLIS,
@@ -75,26 +92,40 @@ internal class SseEventRepository(
     /** Told of every connection and session event as it arrives, also when no screen handles it. */
     private val observer: SessionEventObserver = SessionEventObserver.None,
     private val projection: SessionProjection? = null,
+    /** How many saved servers stay connected in the foreground, the active one included. */
+    limit: Flow<Int> = flowOf(1),
+    /** Saved server ids, the most recently active first: which others stay connected. */
+    recent: Flow<List<String>> = flowOf(emptyList()),
+    private val infoIntervalMillis: Long = INFO_INTERVAL_MILLIS,
     /** Whether an address is on this device, so it needs no network; tests stand a local mock server for a remote one. */
     private val onDevice: (String) -> Boolean = ServerAddresses::isLoopback,
 ) : EventRepository {
 
+    /** The connection to one server; replaced as a whole when its address or secret changes. */
+    private class Link(val server: ServerProfile) {
+        val events = MutableSharedFlow<ServerEvent>(extraBufferCapacity = EVENT_BUFFER)
+
+        @Volatile
+        var open = false
+
+        var job: Job? = null
+        var infoReadAt: TimeMark? = null
+    }
+
+    private val lock = SynchronizedObject()
+    private val pool = MutableStateFlow<Map<String, Link>>(emptyMap())
+
     private val _connection = MutableStateFlow(ConnectionState.Disconnected)
     override val connection: StateFlow<ConnectionState> = _connection.asStateFlow()
 
-    private val streamConnection = MutableStateFlow<Pair<String, ConnectionState>?>(null)
+    /** The last state of every server that had a connection, connected now or not. */
+    private val states = MutableStateFlow<Map<String, ConnectionState>>(emptyMap())
+
+    private val _links = MutableStateFlow<Map<String, ServerLink>>(emptyMap())
+    override val links: StateFlow<Map<String, ServerLink>> = _links.asStateFlow()
 
     override fun connectionFor(serverId: String): Flow<ConnectionState> =
-        streamConnection.map { current ->
-            current?.takeIf { it.first == serverId }?.second ?: ConnectionState.Connecting
-        }.distinctUntilChanged()
-
-    private fun updateConnection(serverId: String, state: ConnectionState) {
-        streamConnection.value = serverId to state
-        _connection.value = state
-        // Without the stream nothing keeps the shared state current: it stays, as provisional.
-        if (state != ConnectionState.Connected) projection?.onStream(serverId, connected = false)
-    }
+        states.map { it[serverId] ?: ConnectionState.Connecting }.distinctUntilChanged()
 
     private val keepAlive = MutableStateFlow(false)
 
@@ -102,19 +133,106 @@ internal class SseEventRepository(
         keepAlive.value = enabled
     }
 
-    override val events: Flow<ServerEvent> =
-        combine(servers.activeServer, visibility.isVisible, keepAlive) { server, visible, alive ->
-            server?.takeIf { visible || alive }
-        }
-            .distinctUntilChanged(::sameConnection)
-            .flatMapLatest { server -> if (server == null) emptyFlow() else reconnecting(server) }
-            .shareIn(scope, SharingStarted.WhileSubscribed(stopTimeoutMillis))
+    /** Whether [events] is collected: the connections are only kept while the app uses them. */
+    private val demanded = MutableStateFlow(false)
 
-    private fun reconnecting(server: ServerProfile): Flow<ServerEvent> = channelFlow {
+    override val events: Flow<ServerEvent> = channelFlow {
+        demanded.value = true
+        try {
+            servers.activeServer.map { it?.id }.distinctUntilChanged().collectLatest { id ->
+                if (id == null) return@collectLatest
+                pool.map { it[id] }.distinctUntilChanged().collectLatest { link ->
+                    // A stream that is already open said Connected before this screen listened: it is said again.
+                    link?.events?.onSubscription { if (link.open) emit(ServerEvent.Connected) }?.collect { send(it) }
+                }
+            }
+        } finally {
+            demanded.value = false
+        }
+    }.shareIn(scope, SharingStarted.WhileSubscribed(stopTimeoutMillis))
+
+    init {
+        scope.launch {
+            servers.activeServer.map { it?.id }.distinctUntilChanged().collect { id ->
+                _connection.value = id?.let { states.value[it] } ?: ConnectionState.Disconnected
+            }
+        }
+        scope.launch {
+            combine(
+                combine(servers.servers, servers.activeServer, ::Pair),
+                combine(visibility.isVisible, keepAlive, demanded, ::Triple),
+                combine(limit, recent, ::Pair),
+            ) { (saved, active), (visible, alive, used), (max, order) ->
+                wanted(saved, active, visible, alive, used, max, order)
+            }.collect(::connect)
+        }
+    }
+
+    private fun wanted(
+        saved: List<ServerProfile>,
+        active: ServerProfile?,
+        visible: Boolean,
+        alive: Boolean,
+        used: Boolean,
+        max: Int,
+        recent: List<String>,
+    ): List<ServerProfile> {
+        if (active == null || !used || !(visible || alive)) return emptyList()
+        // In the background only the active server is kept, for the notifications.
+        if (!visible || max <= 1) return listOf(active)
+        val byId = saved.associateBy { it.id }
+        val others = (recent.mapNotNull(byId::get) + saved).distinctBy { it.id }.filter { it.id != active.id }
+        return listOf(active) + others.take(max - 1)
+    }
+
+    /** Starts the connections to [targets] that are missing or out of date, and stops the others. */
+    private fun connect(targets: List<ServerProfile>) = synchronized(lock) {
+        val current = pool.value
+        val next = HashMap<String, Link>()
+        val started = mutableListOf<Link>()
+        for (server in targets) {
+            val existing = current[server.id]
+            next[server.id] = if (existing != null && sameConnection(existing.server, server)) {
+                existing
+            } else {
+                Link(server).also(started::add)
+            }
+        }
+        // Published before the old ones stop, so a stopping link can tell it was replaced.
+        pool.value = next
+        current.values.filter { next[it.server.id] !== it }.forEach { it.job?.cancel() }
+        started.forEach { link ->
+            link.job = scope.launch { reconnecting(link).collect { link.events.emit(it) } }
+        }
+    }
+
+    private fun isCurrent(link: Link): Boolean = pool.value[link.server.id] === link
+
+    private fun updateConnection(link: Link, state: ConnectionState, stopped: Boolean = false) {
+        val serverId = link.server.id
+        // A link that was replaced by a newer one leaves its server to it.
+        val replaced = pool.value[serverId]?.let { it !== link } == true
+        if (replaced) return
+        states.update { it + (serverId to state) }
+        _links.update { links ->
+            if (stopped) links - serverId else links + (serverId to (links[serverId]?.copy(connection = state) ?: ServerLink(state)))
+        }
+        if (servers.activeServer.value?.id == serverId) _connection.value = state
+        // Without the stream nothing keeps the shared state current: it stays, as provisional.
+        if (state != ConnectionState.Connected) projection?.onStream(serverId, connected = false)
+    }
+
+    private fun updateVersion(link: Link, version: String) {
+        if (!isCurrent(link)) return
+        _links.update { links -> links[link.server.id]?.let { links + (link.server.id to it.copy(version = version)) } ?: links }
+    }
+
+    private fun reconnecting(link: Link): Flow<ServerEvent> = channelFlow {
+        val server = link.server
         if (server.isThisDevice && server.secret.isEmpty()) {
             // The server on this device stopped: nothing answers for it until the companion reports it
             // running again, and its old port may belong to another program by now.
-            updateConnection(server.id, ConnectionState.Unauthorized)
+            updateConnection(link, ConnectionState.Unauthorized)
             awaitCancellation()
         }
         // The gate collapses several network changes during one wait into the latest state.
@@ -136,21 +254,21 @@ internal class SseEventRepository(
             }
         }
         var attempt = 0
-        var refreshed = false
         try {
-            if (!gate.online) updateConnection(server.id, ConnectionState.Disconnected)
+            if (!gate.online) updateConnection(link, ConnectionState.Disconnected)
             while (true) {
                 gate.waitToAttempt()
-                updateConnection(server.id, if (attempt == 0) ConnectionState.Connecting else ConnectionState.Reconnecting)
+                updateConnection(link, if (attempt == 0) ConnectionState.Connecting else ConnectionState.Reconnecting)
                 var opened = false
                 val failure = try {
-                    connectOnce(server, onOpen = {
+                    connectOnce(link, onOpen = {
                         opened = true
                         attempt = 0
-                        // Once per stream: a server that keeps dropping it must not get a request each time.
-                        if (!refreshed) {
-                            refreshed = true
-                            launch { routes.refresh(server.id) }
+                        // Not at every reconnect: a server that keeps dropping the stream must not get a request each time.
+                        val last = link.infoReadAt
+                        if (last == null || last.elapsedNow().inWholeMilliseconds >= infoIntervalMillis) {
+                            link.infoReadAt = TimeSource.Monotonic.markNow()
+                            launch { routes.refresh(server.id)?.let { updateVersion(link, it.version) } }
                         }
                     }).collect { send(it) }
                     null
@@ -159,22 +277,25 @@ internal class SseEventRepository(
                 } catch (e: Exception) {
                     e
                 }
+                link.open = false
                 if (failure is OpenCodeError.Unauthorized) {
-                    updateConnection(server.id, ConnectionState.Unauthorized)
+                    updateConnection(link, ConnectionState.Unauthorized)
                     awaitCancellation()
                 }
                 // Any other failure, or the server closing the stream, schedules the next attempt.
-                updateConnection(server.id, ConnectionState.Reconnecting)
+                updateConnection(link, ConnectionState.Reconnecting)
                 // A stream that opened proves the route works; only a failed connection looks for another.
                 if (!opened && gate.online && routes.reroute(server.id)) awaitCancellation()
                 gate.waitAfterFailure(backoff.delayMillis(attempt++))
             }
         } finally {
+            link.open = false
             gate.stop()
         }
-    }.onCompletion { updateConnection(server.id, ConnectionState.Disconnected) }
+    }.onCompletion { updateConnection(link, ConnectionState.Disconnected, stopped = true) }
 
-    private fun connectOnce(server: ServerProfile, onOpen: () -> Unit): Flow<ServerEvent> = flow {
+    private fun connectOnce(link: Link, onOpen: () -> Unit): Flow<ServerEvent> = flow {
+        val server = link.server
         var open = false
         clients.forProfile(server).streamItems(readTimeoutMillis).collect { item ->
             if (!open) {
@@ -182,8 +303,9 @@ internal class SseEventRepository(
                 onOpen()
                 // Before anyone is told: a read started because of the connection is then asked after it.
                 projection?.onStream(server.id, connected = true)
-                updateConnection(server.id, ConnectionState.Connected)
+                updateConnection(link, ConnectionState.Connected)
                 observer.onConnected(server.id)
+                link.open = true
                 emit(ServerEvent.Connected)
             }
             // In the order of the stream, after the connection started its sequences over: a position is
@@ -200,11 +322,17 @@ internal class SseEventRepository(
         }
     }
 
-    private fun sameConnection(a: ServerProfile?, b: ServerProfile?): Boolean =
-        a?.id == b?.id && a?.baseUrl == b?.baseUrl && a?.secret == b?.secret
+    private fun sameConnection(a: ServerProfile, b: ServerProfile): Boolean =
+        a.id == b.id && a.baseUrl == b.baseUrl && a.secret == b.secret
 
     private companion object {
         val NETWORK_RECHECK_MILLIS = listOf(500L, 2_000L, 5_000L, 10_000L, 30_000L)
+
+        /** How often a connection reads `/api/info` again when its stream reconnects. */
+        const val INFO_INTERVAL_MILLIS = 60_000L
+
+        /** Events of the active server waiting for a slow screen; the others have no listener and keep none. */
+        const val EVENT_BUFFER = 64
     }
 }
 

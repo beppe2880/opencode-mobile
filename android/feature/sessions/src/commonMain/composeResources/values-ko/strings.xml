@@ -156,4 +156,12 @@
     <string name="sessions_browse_hide_hidden">숨김 폴더 감추기</string>
     <string name="sessions_browse_recent">최근 폴더</string>
     <string name="sessions_browse_pick">사용</string>
+    <string name="sessions_server_version">v%1$s</string>
+    <plurals name="sessions_server_running">
+        <item quantity="other">%1$d개 실행 중</item>
+    </plurals>
+    <plurals name="sessions_server_waiting">
+        <item quantity="other">%1$d개 응답 대기 중</item>
+    </plurals>
+    <string name="sessions_other_servers_busy">%1$s 활동</string>
 </resources>

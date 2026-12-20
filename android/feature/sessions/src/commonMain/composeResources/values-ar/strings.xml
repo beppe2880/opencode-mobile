@@ -171,4 +171,22 @@
     <string name="sessions_browse_hide_hidden">إخفاء المجلدات المخفية</string>
     <string name="sessions_browse_recent">المجلدات الأخيرة</string>
     <string name="sessions_browse_pick">استخدام</string>
+    <string name="sessions_server_version">v%1$s</string>
+    <plurals name="sessions_server_running">
+        <item quantity="zero">%1$d قيد التشغيل</item>
+        <item quantity="one">%1$d قيد التشغيل</item>
+        <item quantity="two">%1$d قيد التشغيل</item>
+        <item quantity="few">%1$d قيد التشغيل</item>
+        <item quantity="many">%1$d قيد التشغيل</item>
+        <item quantity="other">%1$d قيد التشغيل</item>
+    </plurals>
+    <plurals name="sessions_server_waiting">
+        <item quantity="zero">%1$d بانتظارك</item>
+        <item quantity="one">%1$d بانتظارك</item>
+        <item quantity="two">%1$d بانتظارك</item>
+        <item quantity="few">%1$d بانتظارك</item>
+        <item quantity="many">%1$d بانتظارك</item>
+        <item quantity="other">%1$d بانتظارك</item>
+    </plurals>
+    <string name="sessions_other_servers_busy">النشاط على %1$s</string>
 </resources>

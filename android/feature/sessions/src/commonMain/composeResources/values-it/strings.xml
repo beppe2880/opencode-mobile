@@ -159,4 +159,14 @@
     <string name="sessions_browse_hide_hidden">Nascondi cartelle nascoste</string>
     <string name="sessions_browse_recent">Cartelle recenti</string>
     <string name="sessions_browse_pick">Usa</string>
+    <string name="sessions_server_version">v%1$s</string>
+    <plurals name="sessions_server_running">
+        <item quantity="one">%1$d in esecuzione</item>
+        <item quantity="other">%1$d in esecuzione</item>
+    </plurals>
+    <plurals name="sessions_server_waiting">
+        <item quantity="one">%1$d in attesa di te</item>
+        <item quantity="other">%1$d in attesa di te</item>
+    </plurals>
+    <string name="sessions_other_servers_busy">Attività su %1$s</string>
 </resources>
