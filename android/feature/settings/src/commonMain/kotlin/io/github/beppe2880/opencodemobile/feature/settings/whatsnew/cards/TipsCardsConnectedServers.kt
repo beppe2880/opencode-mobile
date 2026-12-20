@@ -68,7 +68,7 @@ internal val tipsCardsConnectedServers: List<FeatureCard> = listOf(
         body = Res.string.tips_connected_servers_body,
         demoDescription = Res.string.tips_connected_servers_demo,
         author = "beppe2880",
-        pullRequest = 478,
+        pullRequest = 482,
         demo = { ConnectedServersDemo(it) },
     ),
 )
