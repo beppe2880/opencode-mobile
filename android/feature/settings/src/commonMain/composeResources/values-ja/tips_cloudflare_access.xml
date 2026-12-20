@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_cloudflare_access_title">Cloudflare Access の背後にあるサーバー</string>
+    <string name="tips_cloudflare_access_body">Cloudflare Access（Zero Trust）で保護された Cloudflare Tunnel 経由で公開されたサーバーに接続できるようになりました。接続時、または設定のサーバーメニューから Cloudflare Access を開き、service token の Client ID と Client Secret を入力してください。これらは暗号化して保存され、ライブ更新やターミナルを含め、そのサーバーへのすべてのリクエストに送信されます。Access がアプリを拒否した場合は、一般的な接続エラーではなく、その旨が表示されます。</string>
+    <string name="tips_cloudflare_access_demo">Cloudflare Access の背後にあるサーバーは、最初はブロックされます。service token の Client ID と Client Secret を入力すると、サーバーに接続されます。</string>
+    <string name="tips_cloudflare_access_connected">Cloudflare Access 経由で到達可能</string>
+</resources>

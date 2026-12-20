@@ -122,4 +122,7 @@
     <string name="oc_markdown_image_failed">Laden fehlgeschlagen. Zum Wiederholen tippen</string>
     <string name="oc_markdown_image_load">Bild laden</string>
     <string name="oc_markdown_image_open">Bildlink öffnen</string>
+    <string name="oc_access_blocked_title">Von Cloudflare Access blockiert</string>
+    <string name="oc_access_blocked_message">Cloudflare Access hat das Service-Token dieses Servers nicht akzeptiert. Live-Updates sind pausiert, bis du dich mit einem gültigen Token erneut anmeldest.</string>
+    <string name="oc_error_access_blocked">Cloudflare Access hat die Anfrage blockiert, bevor sie den Server erreicht hat. Füge das Service-Token dieses Servers hinzu oder prüfe, ob es noch gültig ist.</string>
 </resources>

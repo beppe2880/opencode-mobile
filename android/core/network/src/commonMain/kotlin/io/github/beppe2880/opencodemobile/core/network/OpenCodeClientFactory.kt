@@ -43,33 +43,54 @@ class OpenCodeClientFactory(private val debugLogging: Boolean = false) {
         install(ContentNegotiation) { json(OpenCodeJson) }
         install(NoContentTypeWithoutBody)
         install(SessionGenerationTimeouts)
+        install(CloudflareAccessGuard)
         // Pings detect a dead terminal connection; OkHttp sends its own (see platformHttpClient).
         install(WebSockets) { pingIntervalMillis = PING_INTERVAL_MILLIS }
     }
 
-    fun create(baseUrl: String, credentials: BasicCredentials?): OpenCodeClient {
+    /**
+     * A client for [baseUrl] that sends [credentials] and the custom [headers] of the server (a
+     * Cloudflare Access service token) with every request, WebSocket handshakes included.
+     */
+    fun create(baseUrl: String, credentials: BasicCredentials?, headers: Map<String, String> = emptyMap()): OpenCodeClient {
         val clock = ServerClock()
         val http = baseHttp.config {
             install(serverClockPlugin(clock))
-            if (credentials != null) defaultRequest { header(HttpHeaders.Authorization, credentials.header) }
+            if (credentials != null || headers.isNotEmpty()) {
+                defaultRequest {
+                    headers.forEach { (name, value) -> header(name, value) }
+                    if (credentials != null) header(HttpHeaders.Authorization, credentials.header)
+                }
+            }
             if (debugLogging) {
                 install(Logging) {
                     level = LogLevel.HEADERS
                     logger = object : Logger {
                         override fun log(message: String) = logDebug("OpenCodeHttp", message)
                     }
-                    sanitizeHeader { it == HttpHeaders.Authorization || it == HttpHeaders.SetCookie }
+                    sanitizeHeader { name ->
+                        name.equals(HttpHeaders.Authorization, ignoreCase = true) || name.equals(HttpHeaders.SetCookie, ignoreCase = true) ||
+                            headers.keys.any { it.equals(name, ignoreCase = true) }
+                    }
                 }
             }
         }
         return OpenCodeClient(baseUrl, http, clock)
     }
 
-    /** Exchanges a single-use pairing [code] for a session token. Never logged: the URL holds the code. */
-    suspend fun redeemPairing(baseUrl: String, code: String): String = try {
-        awaitBody { ServerApi(baseUrl, baseHttp).serverConnect(code) }.token
-    } catch (e: OpenCodeError) {
-        throw pairingError(e)
+    /**
+     * Exchanges a single-use pairing [code] for a session token, sending the custom [headers] of
+     * the server. Never logged: the URL holds the code.
+     */
+    suspend fun redeemPairing(baseUrl: String, code: String, headers: Map<String, String> = emptyMap()): String {
+        val http = if (headers.isEmpty()) baseHttp else baseHttp.config { defaultRequest { headers.forEach { (name, value) -> header(name, value) } } }
+        return try {
+            awaitBody { ServerApi(baseUrl, http).serverConnect(code) }.token
+        } catch (e: OpenCodeError) {
+            throw pairingError(e)
+        } finally {
+            if (http !== baseHttp) http.close()
+        }
     }
 
     private companion object {

@@ -104,28 +104,58 @@ internal class StoredServerRepository(
         }
     }
 
-    override suspend fun probe(baseUrl: String, password: String?): Result<ServerInfo> = resultOf {
-        fetchInfo(normalize(baseUrl), password?.let { BasicCredentials(password = it) })
+    override suspend fun probe(baseUrl: String, password: String?): Result<ServerInfo> = probe(baseUrl, password, emptyMap())
+
+    override suspend fun probe(baseUrl: String, password: String?, headers: Map<String, String>): Result<ServerInfo> = resultOf {
+        val url = normalize(baseUrl)
+        fetchInfo(url, password?.let { BasicCredentials(password = it) }, headersFor(url, headers))
     }
 
-    override suspend fun pair(baseUrl: String, code: String, name: String?): Result<ServerProfile> = resultOf {
+    override suspend fun pair(baseUrl: String, code: String, name: String?): Result<ServerProfile> = pair(baseUrl, code, name, emptyMap())
+
+    override suspend fun pair(baseUrl: String, code: String, name: String?, headers: Map<String, String>): Result<ServerProfile> = resultOf {
         val url = normalize(baseUrl)
-        val token = factory.redeemPairing(url, code.trim())
-        val info = fetchInfo(url, BasicCredentials(password = token))
-        saveAndActivate(url, token, CredentialKind.PairingToken, name, info.urls)
+        val sent = headersFor(url, headers)
+        val token = factory.redeemPairing(url, code.trim(), sent)
+        val info = fetchInfo(url, BasicCredentials(password = token), sent)
+        saveAndActivate(url, token, CredentialKind.PairingToken, name, info.urls, sent)
     }
 
-    override suspend fun addWithPassword(baseUrl: String, password: String, name: String?): Result<ServerProfile> = resultOf {
+    override suspend fun addWithPassword(baseUrl: String, password: String, name: String?): Result<ServerProfile> =
+        addWithPassword(baseUrl, password, name, emptyMap())
+
+    override suspend fun addWithPassword(baseUrl: String, password: String, name: String?, headers: Map<String, String>): Result<ServerProfile> = resultOf {
         val url = normalize(baseUrl)
-        val info = fetchInfo(url, BasicCredentials(password = password))
-        saveAndActivate(url, password, CredentialKind.Password, name, info.urls)
+        val sent = headersFor(url, headers)
+        val info = fetchInfo(url, BasicCredentials(password = password), sent)
+        saveAndActivate(url, password, CredentialKind.Password, name, info.urls, sent)
+    }
+
+    override suspend fun setHeaders(serverId: String, headers: Map<String, String>): Result<Unit> = resultOf {
+        _loaded.first { it }
+        val server = stored.profiles.firstOrNull { it.id == serverId } ?: throw OpenCodeError.NotFound("Server is no longer saved")
+        // Removing needs no check: the server may have left Access, and a refusal then says so.
+        if (headers.isNotEmpty()) fetchInfo(server.baseUrl, BasicCredentials(server.username, server.secret), headers)
+        update { current ->
+            current.copy(profiles = current.profiles.map { if (it.id == serverId) it.copy(headers = headers) else it })
+        }
+    }
+
+    /**
+     * The [typed] headers, or when none were typed those of the server saved at [baseUrl]: signing
+     * in again or testing a saved server keeps its service token without asking for it again.
+     */
+    private suspend fun headersFor(baseUrl: String, typed: Map<String, String>): Map<String, String> {
+        if (typed.isNotEmpty()) return typed
+        _loaded.first { it }
+        return stored.profiles.firstOrNull { it.baseUrl == baseUrl }?.headers.orEmpty()
     }
 
     override suspend fun connectThisDevice(port: Int, password: String, name: String?, activate: Boolean): Result<ServerProfile> = resultOf {
         if (!ThisDevice.isValidPort(port) || password.isEmpty()) throw OpenCodeError.Unreachable("Invalid server on this device")
         val url = ThisDevice.baseUrl(port)
         val validFor = lease
-        fetchInfo(url, BasicCredentials(password = password))
+        fetchInfo(url, BasicCredentials(password = password), emptyMap())
         lateinit var saved: ServerProfile
         update { current ->
             if (lease != validFor) throw OpenCodeError.Unreachable(LEASE_CHANGED)
@@ -209,14 +239,14 @@ internal class StoredServerRepository(
             .filter { isRelay(it) || worthProbing(it, subnets, inUse = it == server.baseUrl) }
         if (candidates.isEmpty() || candidates == listOf(server.baseUrl)) return false
         val remembered = network?.let { server.networkRoutes[it] }?.takeIf { it in candidates }
-        val credentials = BasicCredentials(server.username, server.secret)
+        val credentials = ServerCredentials(BasicCredentials(server.username, server.secret), server.headers)
         val best = bestRoute(server.baseUrl, remembered ?: server.baseUrl, candidates, credentials) ?: return false
         var changed = false
         update { current ->
             current.copy(
                 profiles = current.profiles.map { profile ->
                     // Skip if the server was edited or re-paired meanwhile.
-                    if (profile.id != serverId || profile.baseUrl != server.baseUrl || profile.secret != server.secret) return@map profile
+                    if (profile.id != serverId || !profile.connectsLike(server)) return@map profile
                     changed = best != profile.baseUrl
                     profile.copy(baseUrl = best, networkRoutes = network?.let { remember(profile.networkRoutes, it, best) } ?: profile.networkRoutes)
                 },
@@ -230,7 +260,7 @@ internal class StoredServerRepository(
             _loaded.first { it }
             // The server on this device is reached only on loopback, never on the addresses it reports.
             val server = stored.profiles.firstOrNull { it.id == serverId }?.takeUnless { it.isThisDevice } ?: return null
-            fetchInfo(server.baseUrl, BasicCredentials(server.username, server.secret))
+            fetchInfo(server.baseUrl, BasicCredentials(server.username, server.secret), server.headers)
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
@@ -263,7 +293,7 @@ internal class StoredServerRepository(
         current: String,
         preferred: String,
         candidates: List<String>,
-        credentials: BasicCredentials,
+        credentials: ServerCredentials,
     ): String? = coroutineScope {
         val direct = candidates.filterNot(isRelay)
         val stay = async { preferred == current && current in direct && answers(current, credentials) }
@@ -280,7 +310,7 @@ internal class StoredServerRepository(
         chosen
     }
 
-    private suspend fun firstAnswering(urls: List<String>, credentials: BasicCredentials): String? = channelFlow {
+    private suspend fun firstAnswering(urls: List<String>, credentials: ServerCredentials): String? = channelFlow {
         urls.forEach { url -> launch { if (answers(url, credentials)) send(url) } }
     }.firstOrNull()
 
@@ -289,9 +319,9 @@ internal class StoredServerRepository(
         (routes - network + (network to url)).entries.toList().takeLast(MAX_NETWORKS).associate { it.key to it.value }
 
     /** Whether the same server answers on [url] with these credentials in time. */
-    private suspend fun answers(url: String, credentials: BasicCredentials): Boolean = withTimeoutOrNull(routeProbeTimeoutMillis) {
+    private suspend fun answers(url: String, credentials: ServerCredentials): Boolean = withTimeoutOrNull(routeProbeTimeoutMillis) {
         try {
-            fetchInfo(url, credentials)
+            fetchInfo(url, credentials.basic, credentials.headers)
             true
         } catch (e: CancellationException) {
             throw e
@@ -300,8 +330,8 @@ internal class StoredServerRepository(
         }
     } == true
 
-    private suspend fun fetchInfo(baseUrl: String, credentials: BasicCredentials?): ServerInfo {
-        val client = factory.create(baseUrl, credentials)
+    private suspend fun fetchInfo(baseUrl: String, credentials: BasicCredentials?, headers: Map<String, String>): ServerInfo {
+        val client = factory.create(baseUrl, credentials, headers)
         return try {
             awaitBody { client.server.serverInfo() }.toDomain()
         } finally {
@@ -323,6 +353,7 @@ internal class StoredServerRepository(
         credential: CredentialKind,
         name: String?,
         reported: List<String>,
+        headers: Map<String, String>,
     ): ServerProfile {
         lateinit var saved: ServerProfile
         val addresses = knownAddresses(baseUrl, reported)
@@ -333,7 +364,14 @@ internal class StoredServerRepository(
             val existing = candidates.firstOrNull { it.baseUrl == baseUrl }
                 ?: candidates.firstOrNull { profile -> profile.addresses.any { isRelay(it) && it in addresses } }
             val label = name?.trim()?.takeIf { it.isNotEmpty() }
-            saved = existing?.copy(name = label ?: existing.name, baseUrl = baseUrl, secret = secret, credential = credential, addresses = addresses)
+            saved = existing?.copy(
+                name = label ?: existing.name,
+                baseUrl = baseUrl,
+                secret = secret,
+                credential = credential,
+                addresses = addresses,
+                headers = headers.ifEmpty { existing.headers },
+            )
                 ?: ServerProfile(
                     id = newId(),
                     name = label ?: baseUrl.substringAfter("://"),
@@ -342,6 +380,7 @@ internal class StoredServerRepository(
                     credential = credential,
                     addedAt = clock(),
                     addresses = addresses,
+                    headers = headers,
                 )
             StoredServers(current.profiles.filterNot { it.id == saved.id } + saved, saved.id)
         }
@@ -376,6 +415,9 @@ internal class StoredServerRepository(
 
     private fun StoredServers.sortedProfiles() = profiles.sortedByDescending { it.addedAt }
     private fun StoredServers.activeProfile() = profiles.firstOrNull { it.id == activeId }
+
+    /** What a route probe sends: the sign-in and the custom headers of the server. */
+    private class ServerCredentials(val basic: BasicCredentials, val headers: Map<String, String>)
 
     private companion object {
         const val ROUTE_PROBE_TIMEOUT_MILLIS = 3_000L

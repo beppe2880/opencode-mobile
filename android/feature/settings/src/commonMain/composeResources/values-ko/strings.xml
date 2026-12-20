@@ -476,4 +476,11 @@
     <string name="settings_version_short">v%1$s</string>
     <string name="settings_connected_servers">연결 유지 서버</string>
     <string name="settings_connected_servers_sub">앱이 열려 있는 동안 현재 서버와 최근에 사용한 서버는 연결된 상태를 유지합니다. 다시 전환하면 즉시 바뀌고, 서버 메뉴에서 각 서버의 실행 상태를 볼 수 있습니다. 1이면 현재 서버만 유지합니다.</string>
+    <string name="settings_access_title">Cloudflare Access</string>
+    <string name="settings_access_badge">Access</string>
+    <string name="settings_access_message">service token으로 앱이 Cloudflare Access를 통과해 %1$s에 연결합니다. 서버에서 확인된 후 이 휴대폰에 암호화되어 저장됩니다.</string>
+    <string name="settings_access_saved">service token이 저장되어 있습니다. 새로 입력하면 교체됩니다.</string>
+    <string name="settings_access_client_id">Client ID</string>
+    <string name="settings_access_client_secret">Client Secret</string>
+    <string name="settings_access_remove">토큰 제거</string>
 </resources>

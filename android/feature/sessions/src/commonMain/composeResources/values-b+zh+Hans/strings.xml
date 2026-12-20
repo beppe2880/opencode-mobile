@@ -164,4 +164,5 @@
         <item quantity="other">%1$d 个等待你处理</item>
     </plurals>
     <string name="sessions_other_servers_busy">%1$s 上有活动</string>
+    <string name="sessions_connection_access_blocked">已被 Cloudflare Access 阻止</string>
 </resources>

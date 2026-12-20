@@ -18,6 +18,10 @@ The app has no user accounts. A "session" with a server is a saved
   The app redeems it with an unauthenticated `GET /auth/connect/<code>` and
   `Accept: application/json`, receiving `{ "token" }`. Codes are single-use and
   expire after about five minutes.
+- A profile may carry custom `headers` (a Cloudflare Access service token, `CloudflareAccess`)
+  sent with every request; they are stored and redacted like the secret, never shown again after
+  saving, and kept when signing in again with the fields empty. Comparisons of "same connection"
+  use `ServerProfile.connectsLike` (address, secret and headers).
 - `ConnectLinkParser` (core:network) is the only parser for scanned, pasted or
   typed input. Bare hosts default to port 4096.
 

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_cloudflare_access_title">Cloudflare Access 뒤의 서버</string>
+    <string name="tips_cloudflare_access_body">Cloudflare Access(Zero Trust)로 보호되는 Cloudflare Tunnel을 통해 게시된 서버가 이제 작동합니다. 연결할 때 또는 설정의 서버 메뉴에서 Cloudflare Access를 열고 service token의 Client ID와 Client Secret을 입력하세요. 이 값은 암호화되어 저장되며, 실시간 업데이트와 터미널을 포함해 해당 서버로 보내는 모든 요청에 전송됩니다. Access가 앱을 거부하면 일반적인 연결 오류 대신 그 사실을 알려 줍니다.</string>
+    <string name="tips_cloudflare_access_demo">Cloudflare Access 뒤의 서버는 처음에는 차단됩니다. service token의 Client ID와 Client Secret을 입력하면 서버에 연결됩니다.</string>
+    <string name="tips_cloudflare_access_connected">Cloudflare Access를 통해 연결 가능</string>
+</resources>

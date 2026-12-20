@@ -41,7 +41,7 @@ internal class RemoteSessionMediaRepository(
                 // index is turned off: the transcript is read instead. Only a lost connection or
                 // rejected credentials are failures. A page failing after the first one would leave
                 // the older media out, so the transcript is read then too.
-                if (e is OpenCodeError.Unreachable || e is OpenCodeError.Unauthorized) throw e
+                if (e is OpenCodeError.Unreachable || e is OpenCodeError.Unauthorized || e is OpenCodeError.AccessBlocked) throw e
                 return@resultOf null
             }
             response.`data`.mapTo(items) { it.toDomain() }

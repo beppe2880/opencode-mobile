@@ -150,7 +150,7 @@ class SessionMonitor(
         }
         // An authorization failure invalidates the locally tracked running sessions.
         scope.launch {
-            events.connection.filter { it == ConnectionState.Unauthorized }.collect { reset() }
+            events.connection.filter { it == ConnectionState.Unauthorized || it == ConnectionState.AccessBlocked }.collect { reset() }
         }
         // A request answered or a session deleted from a screen is known before its event, or without
         // one: the notification follows what every screen already shows, without asking the server.

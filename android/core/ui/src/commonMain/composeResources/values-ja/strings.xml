@@ -120,4 +120,7 @@
     <string name="oc_markdown_image_failed">読み込めませんでした。タップして再試行</string>
     <string name="oc_markdown_image_load">画像を読み込む</string>
     <string name="oc_markdown_image_open">画像のリンクを開く</string>
+    <string name="oc_access_blocked_title">Cloudflare Access によりブロックされました</string>
+    <string name="oc_access_blocked_message">Cloudflare Access がこのサーバーの service token を受け付けませんでした。有効なトークンで再度サインインするまで、ライブ更新は停止しています。</string>
+    <string name="oc_error_access_blocked">リクエストがサーバーに届く前に Cloudflare Access がブロックしました。このサーバーの service token を追加するか、まだ有効か確認してください。</string>
 </resources>

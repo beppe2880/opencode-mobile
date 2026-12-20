@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_cloudflare_access_title">Serveurs derrière Cloudflare Access</string>
+    <string name="tips_cloudflare_access_body">Un serveur publié via un Cloudflare Tunnel protégé par Cloudflare Access (Zero Trust) fonctionne désormais : ouvrez Cloudflare Access à la connexion, ou dans le menu du serveur dans Réglages, puis saisissez le Client ID et le Client Secret d'un service token. Ils sont stockés chiffrés et envoyés à chaque requête vers ce serveur, y compris les mises à jour en direct et le terminal. Lorsque Access refuse l'application, il l'indique au lieu d'afficher une erreur de connexion générique.</string>
+    <string name="tips_cloudflare_access_demo">Un serveur derrière Cloudflare Access est d'abord bloqué. Le Client ID et le Client Secret d'un service token sont saisis, et le serveur se connecte.</string>
+    <string name="tips_cloudflare_access_connected">Accessible via Cloudflare Access</string>
+</resources>

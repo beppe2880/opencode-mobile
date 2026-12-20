@@ -476,4 +476,11 @@
     <string name="settings_version_short">v%1$s</string>
     <string name="settings_connected_servers">保持连接的服务器</string>
     <string name="settings_connected_servers_sub">应用打开期间，当前服务器和最近使用的服务器保持连接：切换回来即时完成，服务器菜单会显示每台服务器上正在运行的内容。设为 1 则只保持当前服务器连接。</string>
+    <string name="settings_access_title">Cloudflare Access</string>
+    <string name="settings_access_badge">Access</string>
+    <string name="settings_access_message">service token 让应用通过 Cloudflare Access 连接到 %1$s。它会先与服务器核验，然后加密保存在此手机上。</string>
+    <string name="settings_access_saved">service token 已保存。输入新的令牌即可替换。</string>
+    <string name="settings_access_client_id">Client ID</string>
+    <string name="settings_access_client_secret">Client Secret</string>
+    <string name="settings_access_remove">移除令牌</string>
 </resources>

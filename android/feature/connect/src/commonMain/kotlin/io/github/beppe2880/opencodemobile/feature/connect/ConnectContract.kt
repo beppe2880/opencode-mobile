@@ -55,7 +55,15 @@ data class ConnectState(
      * controls and the saved servers to switch to, never a sign-in form.
      */
     val thisDeviceFocus: Boolean = false,
+    /** The optional Cloudflare Access service token fields are shown. */
+    val accessOpen: Boolean = false,
+    val accessClientId: String = "",
+    val accessClientSecret: String = "",
+    val accessError: UiText? = null,
 ) {
+    /** Signing in again to a server that keeps its saved service token when the fields stay empty. */
+    val accessSaved: Boolean get() = signingInTo?.usesCloudflareAccess == true
+
     val busy: Boolean get() = probing || submitting
     val canSubmit: Boolean get() = url.isNotBlank() && secret.isNotBlank() && !busy
 
@@ -76,6 +84,9 @@ sealed interface ConnectEvent {
     data class SelectServer(val serverId: String) : ConnectEvent
     data class UseDiscovered(val baseUrl: String) : ConnectEvent
     data object Rediscover : ConnectEvent
+    data object ToggleAccess : ConnectEvent
+    data class AccessClientIdChanged(val value: String) : ConnectEvent
+    data class AccessClientSecretChanged(val value: String) : ConnectEvent
 
     /** Opens the form for the saved server [serverId]: its address filled in, the secret empty. */
     data class SignInAgain(val serverId: String) : ConnectEvent

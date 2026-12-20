@@ -164,4 +164,5 @@
         <item quantity="other">%1$d개 응답 대기 중</item>
     </plurals>
     <string name="sessions_other_servers_busy">%1$s 활동</string>
+    <string name="sessions_connection_access_blocked">Cloudflare Access에서 차단됨</string>
 </resources>

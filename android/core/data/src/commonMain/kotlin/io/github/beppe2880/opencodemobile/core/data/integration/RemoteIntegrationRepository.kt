@@ -76,7 +76,7 @@ internal class RemoteIntegrationRepository(
             val current = oauthStep(ProviderOAuthStage.ServerChanged) {
                 val now = servers.servers.value.firstOrNull { it.id == serverId }
                 require(
-                    now != null && now.username == profile.username && now.secret == profile.secret &&
+                    now != null && now.username == profile.username && now.secret == profile.secret && now.headers == profile.headers &&
                         protectedOAuthTransport(now.baseUrl) && servers.activeServer.value?.id == serverId,
                 )
                 now

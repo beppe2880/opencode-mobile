@@ -73,6 +73,8 @@
     <string name="sessions_connection_reconnecting">Reconnecting…</string>
     <string name="sessions_connection_disconnected">Offline</string>
     <string name="sessions_connection_unauthorized">Sign-in expired · pair again</string>
+    <!-- Cloudflare Access is a product name. -->
+    <string name="sessions_connection_access_blocked">Blocked by Cloudflare Access</string>
     <!-- Under the server name: %1$s is the connection status, %2$s how the server is reached (sessions_route_local or sessions_route_remote). -->
     <string name="sessions_status_with_route">%1$s · %2$s</string>
     <!-- Reached directly, on the local network or a VPN. -->

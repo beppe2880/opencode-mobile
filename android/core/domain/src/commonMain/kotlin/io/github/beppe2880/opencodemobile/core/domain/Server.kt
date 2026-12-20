@@ -4,7 +4,9 @@ package io.github.beppe2880.opencodemobile.core.domain
  * A saved OpenCode server. [secret] is either the server password or a paired session token.
  * [baseUrl] is the address in use; [addresses] are every address the server reported (LAN, VPN,
  * OpenTunnel), among which the app picks the route automatically; [networkRoutes] remembers
- * the address that worked on each network the phone was on.
+ * the address that worked on each network the phone was on. [headers] are sent with every request
+ * to the server, such as a Cloudflare Access service token ([CloudflareAccess]); they are secrets
+ * like [secret].
  */
 data class ServerProfile(
     val id: String,
@@ -16,7 +18,15 @@ data class ServerProfile(
     val addedAt: Long,
     val addresses: List<String> = emptyList(),
     val networkRoutes: Map<String, String> = emptyMap(),
+    val headers: Map<String, String> = emptyMap(),
 ) {
+    /** Whether requests to [other] go to the same address with the same credentials. */
+    fun connectsLike(other: ServerProfile): Boolean =
+        baseUrl == other.baseUrl && secret == other.secret && headers == other.headers
+
+    /** Whether the server is reached with a Cloudflare Access service token. */
+    val usesCloudflareAccess: Boolean get() = CloudflareAccess.CLIENT_ID in headers
+
     /** How the server is reached; null unless it also has an OpenTunnel address to switch to. */
     val route: ServerRoute?
         get() = when {
@@ -27,6 +37,22 @@ data class ServerProfile(
 
     companion object {
         const val DEFAULT_USERNAME = "opencode"
+    }
+}
+
+/**
+ * A Cloudflare Access (Zero Trust) service token: two headers that let the app through Access, which
+ * otherwise wants an interactive browser login before any request reaches the server.
+ */
+object CloudflareAccess {
+    const val CLIENT_ID = "CF-Access-Client-Id"
+    const val CLIENT_SECRET = "CF-Access-Client-Secret"
+
+    /** The headers of a service token; empty when either part is blank. */
+    fun headers(clientId: String, clientSecret: String): Map<String, String> {
+        val id = clientId.trim()
+        val secret = clientSecret.trim()
+        return if (id.isEmpty() || secret.isEmpty()) emptyMap() else mapOf(CLIENT_ID to id, CLIENT_SECRET to secret)
     }
 }
 

@@ -65,4 +65,11 @@
     <string name="connect_this_device_check">再次检查</string>
     <string name="connect_this_device_focus_subtitle">此手机上的服务器无需输入密码：在此处启动它，或切换到另一个已保存的服务器。</string>
     <string name="connect_other_ways">其他连接方式</string>
+    <string name="connect_access_title">Cloudflare Access</string>
+    <string name="connect_access_subtitle">可选 · 适用于位于 Cloudflare Zero Trust 之后的服务器</string>
+    <string name="connect_access_hint">在 Cloudflare Zero Trust（Access → Service credentials）中创建 service token，并在应用上使用 Service Auth 策略允许它。令牌加密存储在此手机上，且仅发送至此服务器。</string>
+    <string name="connect_access_client_id">Client ID</string>
+    <string name="connect_access_client_secret">Client Secret</string>
+    <string name="connect_access_saved">此服务器已保存 service token。将字段留空即可保留。</string>
+    <string name="connect_access_incomplete">请输入 Client ID 和 Client Secret</string>
 </resources>

@@ -122,7 +122,7 @@ internal class RemoteTerminalRepository(
                 if (failure == null) break
                 when (val error = failure.toOpenCodeError()) {
                     is OpenCodeError.NotFound -> break
-                    is OpenCodeError.Unauthorized -> throw error
+                    is OpenCodeError.Unauthorized, is OpenCodeError.AccessBlocked -> throw error
                     else -> {
                         link(TerminalLink.Reconnecting)
                         visible.firstOrNull { it } ?: awaitCancellation()

@@ -126,4 +126,7 @@
     <string name="oc_markdown_image_failed">Не удалось загрузить. Нажмите, чтобы повторить</string>
     <string name="oc_markdown_image_load">Загрузить изображение</string>
     <string name="oc_markdown_image_open">Открыть ссылку на изображение</string>
+    <string name="oc_access_blocked_title">Заблокировано Cloudflare Access</string>
+    <string name="oc_access_blocked_message">Cloudflare Access не принял сервисный токен этого сервера. Обновления в реальном времени приостановлены, пока вы не войдёте снова с действительным токеном.</string>
+    <string name="oc_error_access_blocked">Cloudflare Access заблокировал запрос до того, как он дошёл до сервера. Добавьте сервисный токен этого сервера или проверьте, что он ещё действителен.</string>
 </resources>

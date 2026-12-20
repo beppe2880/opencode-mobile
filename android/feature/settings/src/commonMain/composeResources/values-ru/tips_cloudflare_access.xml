@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_cloudflare_access_title">Серверы за Cloudflare Access</string>
+    <string name="tips_cloudflare_access_body">Теперь работает сервер, опубликованный через Cloudflare Tunnel и защищённый Cloudflare Access (Zero Trust): откройте Cloudflare Access при подключении или в меню сервера в Настройках и введите Client ID и Client Secret сервисного токена. Они хранятся в зашифрованном виде и отправляются с каждым запросом к этому серверу, включая обновления в реальном времени и терминал. Если Access отклоняет приложение, об этом сообщается вместо общей ошибки подключения.</string>
+    <string name="tips_cloudflare_access_demo">Сервер за Cloudflare Access сначала заблокирован. Вводятся Client ID и Client Secret сервисного токена, и сервер подключается.</string>
+    <string name="tips_cloudflare_access_connected">Доступен через Cloudflare Access</string>
+</resources>

@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
 import io.github.beppe2880.opencodemobile.core.ui.resources.Res
+import io.github.beppe2880.opencodemobile.core.ui.resources.oc_error_access_blocked
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_error_generic
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_error_not_found
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_error_pairing
@@ -40,6 +41,7 @@ fun Throwable.toUiText(): UiText = when (this) {
     is OpenCodeError.Unreachable -> UiText.Resource(Res.string.oc_error_unreachable)
     is OpenCodeError.PairingFailed -> UiText.Resource(Res.string.oc_error_pairing)
     is OpenCodeError.NotFound -> UiText.Resource(Res.string.oc_error_not_found)
+    is OpenCodeError.AccessBlocked -> UiText.Resource(Res.string.oc_error_access_blocked)
     is OpenCodeError.Server -> UiText.Resource(Res.string.oc_error_server, listOf(status, message ?: tag ?: ""))
     else -> UiText.Resource(Res.string.oc_error_generic, listOf(message ?: this::class.simpleName ?: ""))
 }

@@ -169,4 +169,5 @@
         <item quantity="other">%1$d en attente de vous</item>
     </plurals>
     <string name="sessions_other_servers_busy">Activité sur %1$s</string>
+    <string name="sessions_connection_access_blocked">Bloqué par Cloudflare Access</string>
 </resources>

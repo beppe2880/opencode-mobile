@@ -4,6 +4,7 @@ import io.github.beppe2880.opencodemobile.core.data.FakeServerStore
 import io.github.beppe2880.opencodemobile.core.data.TestGraph
 import io.github.beppe2880.opencodemobile.core.data.baseUrl
 import io.github.beppe2880.opencodemobile.core.data.profile
+import io.github.beppe2880.opencodemobile.core.domain.CloudflareAccess
 import io.github.beppe2880.opencodemobile.core.domain.ConnectTarget
 import io.github.beppe2880.opencodemobile.core.domain.CredentialKind
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
@@ -98,6 +99,50 @@ class StoredServerRepositoryTest {
 
         assertTrue(TestGraph(store).servers.probe(url, null).exceptionOrNull() is OpenCodeError.Unauthorized)
         assertEquals(null, server.takeRequest().getHeader("Authorization"))
+    }
+
+    @Test
+    fun `a service token is validated, saved and kept when signing in again without it`() = runBlocking {
+        val token = CloudflareAccess.headers("id.access", "client-secret")
+        server.enqueue(MockResponse().setHeader("Content-Type", "application/json").setBody(info))
+        server.enqueue(MockResponse().setHeader("Content-Type", "application/json").setBody(info))
+        val repository = TestGraph(store).servers
+
+        val saved = repository.addWithPassword(url, "pw", null, token).getOrThrow()
+        val again = repository.addWithPassword(url, "pw2", null, emptyMap()).getOrThrow()
+
+        assertEquals(token, saved.headers)
+        assertEquals(token, store.stored.profiles.single().headers)
+        assertEquals(saved.id, again.id)
+        assertEquals(token, again.headers)
+        repeat(2) { assertEquals("client-secret", server.takeRequest().getHeader(CloudflareAccess.CLIENT_SECRET)) }
+    }
+
+    @Test
+    fun `Access refusing the server saves nothing`() = runBlocking {
+        server.enqueue(MockResponse().setResponseCode(302).setHeader("Location", "https://team.cloudflareaccess.com/cdn-cgi/access/login/x"))
+
+        val error = TestGraph(store).servers.pair(url, "CODE").exceptionOrNull()
+
+        assertTrue(error is OpenCodeError.AccessBlocked)
+        assertEquals(0, store.saves)
+    }
+
+    @Test
+    fun `headers of a saved server change only when the server accepts them`() = runBlocking {
+        val token = CloudflareAccess.headers("id.access", "client-secret")
+        server.enqueue(MockResponse().setHeader("Content-Type", "application/json").setBody(info))
+        server.enqueue(MockResponse().setResponseCode(403).setHeader("Server", "cloudflare").setBody("Forbidden"))
+        server.enqueue(MockResponse().setHeader("Content-Type", "application/json").setBody(info))
+        val repository = TestGraph(store).servers
+        val saved = repository.addWithPassword(url, "pw").getOrThrow()
+
+        val refused = repository.setHeaders(saved.id, CloudflareAccess.headers("id.access", "wrong")).exceptionOrNull()
+        assertTrue(refused is OpenCodeError.AccessBlocked)
+        assertEquals(emptyMap<String, String>(), repository.servers.value.single().headers)
+
+        repository.setHeaders(saved.id, token).getOrThrow()
+        assertEquals(token, repository.activeServer.value!!.headers)
     }
 
     @Test

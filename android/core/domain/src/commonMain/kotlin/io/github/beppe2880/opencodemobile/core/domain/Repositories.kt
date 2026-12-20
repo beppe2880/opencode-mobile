@@ -31,10 +31,20 @@ sealed class OpenCodeError(message: String, cause: Throwable? = null) : Exceptio
 
     /** Any other HTTP or decoding failure. [tag] is the server `_tag` when present. */
     class Server(val status: Int, val tag: String?, message: String) : OpenCodeError(message)
+
+    /**
+     * Cloudflare Access stopped the request before it reached the server (a redirect to its login
+     * page, or 401/403 from Cloudflare): the service token of the server is missing or rejected.
+     */
+    class AccessBlocked(message: String = "Blocked by Cloudflare Access") : OpenCodeError(message)
 }
 
-/** [Unauthorized]: the server rejected the saved credentials; no retry until the server is paired again. */
-enum class ConnectionState { Disconnected, Connecting, Connected, Reconnecting, Unauthorized }
+/**
+ * [Unauthorized]: the server rejected the saved credentials; [AccessBlocked]: Cloudflare Access
+ * rejected the service token before the server saw the request. Neither retries until the server
+ * is signed in again.
+ */
+enum class ConnectionState { Disconnected, Connecting, Connected, Reconnecting, Unauthorized, AccessBlocked }
 
 interface ServerRepository {
     /** Saved servers, most recently added first. */
@@ -54,6 +64,22 @@ interface ServerRepository {
 
     /** Validates the password and saves + activates the server. */
     suspend fun addWithPassword(baseUrl: String, password: String, name: String? = null): Result<ServerProfile>
+
+    /**
+     * [probe], [pair] and [addWithPassword] with custom [headers] sent on every request (a
+     * Cloudflare Access service token). Empty [headers] keep those already saved for a server at
+     * that address.
+     */
+    suspend fun probe(baseUrl: String, password: String?, headers: Map<String, String>): Result<ServerInfo> = probe(baseUrl, password)
+
+    suspend fun pair(baseUrl: String, code: String, name: String?, headers: Map<String, String>): Result<ServerProfile> = pair(baseUrl, code, name)
+
+    suspend fun addWithPassword(baseUrl: String, password: String, name: String?, headers: Map<String, String>): Result<ServerProfile> =
+        addWithPassword(baseUrl, password, name)
+
+    /** Replaces the custom headers of a saved server after checking that the server accepts them; empty removes them without a check. */
+    suspend fun setHeaders(serverId: String, headers: Map<String, String>): Result<Unit> =
+        Result.failure(OpenCodeError.NotFound("Custom headers are not supported"))
 
     suspend fun activate(serverId: String)
     suspend fun rename(serverId: String, name: String)

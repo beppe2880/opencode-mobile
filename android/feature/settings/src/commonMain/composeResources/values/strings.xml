@@ -20,6 +20,17 @@
     <string name="settings_rename_title">Rename server</string>
     <string name="settings_rename_label">Name</string>
     <string name="settings_save">Save</string>
+    <!-- Server menu entry and dialog title. Cloudflare Access is a product name. -->
+    <string name="settings_access_title">Cloudflare Access</string>
+    <!-- Added to the server line in the list when it uses a Cloudflare Access service token. -->
+    <string name="settings_access_badge">Access</string>
+    <!-- %1$s is the server name. "Service token" is the Cloudflare Zero Trust term. -->
+    <string name="settings_access_message">The service token lets the app through Cloudflare Access to %1$s. It is checked with the server, then stored encrypted on this phone.</string>
+    <string name="settings_access_saved">A service token is saved. Enter a new one to replace it.</string>
+    <string name="settings_access_client_id">Client ID</string>
+    <string name="settings_access_client_secret">Client Secret</string>
+    <!-- Removes the saved service token. -->
+    <string name="settings_access_remove">Remove token</string>
     <string name="settings_remove_title">Remove server?</string>
     <string name="settings_remove_message">“%1$s” and its saved credentials will be removed from this device. You can pair again later.</string>
     <string name="settings_theme">Theme</string>

@@ -481,4 +481,11 @@
     <string name="settings_version_short">v%1$s</string>
     <string name="settings_connected_servers">Server dauerhaft verbunden</string>
     <string name="settings_connected_servers_sub">Solange die App geöffnet ist, bleiben der aktive Server und die zuletzt genutzten verbunden: Zurückwechseln geht sofort, und das Servermenü zeigt, was auf jedem läuft. 1 behält nur den aktiven Server.</string>
+    <string name="settings_access_title">Cloudflare Access</string>
+    <string name="settings_access_badge">Access</string>
+    <string name="settings_access_message">Das Service-Token lässt die App durch Cloudflare Access zu %1$s durch. Es wird mit dem Server geprüft und danach verschlüsselt auf diesem Telefon gespeichert.</string>
+    <string name="settings_access_saved">Ein Service-Token ist gespeichert. Gib ein neues ein, um es zu ersetzen.</string>
+    <string name="settings_access_client_id">Client ID</string>
+    <string name="settings_access_client_secret">Client Secret</string>
+    <string name="settings_access_remove">Token entfernen</string>
 </resources>

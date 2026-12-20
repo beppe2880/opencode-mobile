@@ -198,10 +198,14 @@ class OpenCodeClient internal constructor(
             throw e
         } catch (e: OpenCodeError) {
             e
-        } catch (e: WebSocketException) {
-            handshakeError(e)
         } catch (e: Exception) {
-            e.toOpenCodeError()
+            val status = handshakeStatus(e)
+            when {
+                // Some engines (OkHttp) drop the headers of a refused handshake: ask again over plain HTTP.
+                status != null && status in ACCESS_STATUSES && refusedByAccess() -> OpenCodeError.AccessBlocked()
+                status != null -> httpError(status, null)
+                else -> e.toOpenCodeError()
+            }
         }
         if (failure != null) close(failure)
     }.buffer(Channel.UNLIMITED)
@@ -367,6 +371,16 @@ class OpenCodeClient internal constructor(
         }
     }
 
+    /** Whether Cloudflare Access refuses a plain request to the server (see [CloudflareAccessGuard]). */
+    private suspend fun refusedByAccess(): Boolean = try {
+        awaitSuccess { server.serverInfo() }
+        false
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: OpenCodeError) {
+        e is OpenCodeError.AccessBlocked
+    }
+
     /** Releases this client; the shared engine and its connections stay open for the others. */
     fun close() {
         credentialHttp.close()
@@ -406,13 +420,16 @@ internal fun decodePtyControl(bytes: ByteArray): PtyFrame.Cursor? {
 }
 
 /**
- * Ktor reports a refused handshake as "... expected status code 101 but was 401"; map the
- * status like any other HTTP error.
+ * The status of a refused WebSocket handshake: Ktor reports "... expected status code 101 but was
+ * 401", OkHttp "Expected HTTP 101 response but was '302 Found'". Null for other failures.
  */
-private fun handshakeError(e: WebSocketException): OpenCodeError {
-    val status = e.message?.let { Regex("""but was (\d{3})""").find(it) }?.groupValues?.get(1)?.toIntOrNull()
-    return if (status != null) httpError(status, null) else e.toOpenCodeError()
+internal fun handshakeStatus(e: Throwable): Int? {
+    if (e !is WebSocketException && e !is IOException) return null
+    return e.message?.let { Regex("""101 .*but was '?(\d{3})""", RegexOption.IGNORE_CASE).find(it) }?.groupValues?.get(1)?.toIntOrNull()
 }
+
+/** Handshake statuses that may be Cloudflare Access (a login redirect or 403); a 401 stays the server's own. */
+private val ACCESS_STATUSES = setOf(301, 302, 303, 307, 308, 403)
 
 /**
  * One payload of the event stream: its [event] when this client knows the type, and where the

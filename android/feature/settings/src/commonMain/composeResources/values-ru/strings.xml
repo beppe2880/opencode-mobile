@@ -491,4 +491,11 @@
     <string name="settings_version_short">v%1$s</string>
     <string name="settings_connected_servers">Серверы, которые остаются на связи</string>
     <string name="settings_connected_servers_sub">Пока приложение открыто, активный сервер и недавно использованные остаются подключёнными: переключение обратно происходит мгновенно, а в меню серверов видно, что работает на каждом. 1 — только активный сервер.</string>
+    <string name="settings_access_title">Cloudflare Access</string>
+    <string name="settings_access_badge">Access</string>
+    <string name="settings_access_message">Сервисный токен пропускает приложение через Cloudflare Access к %1$s. Он проверяется на сервере, после чего сохраняется в зашифрованном виде на этом телефоне.</string>
+    <string name="settings_access_saved">Сервисный токен сохранён. Введите новый, чтобы заменить его.</string>
+    <string name="settings_access_client_id">Client ID</string>
+    <string name="settings_access_client_secret">Client Secret</string>
+    <string name="settings_access_remove">Удалить токен</string>
 </resources>
