@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_files_offline_title">Sfoglia file offline</string>
+    <string name="tips_files_offline_body">Sfoglia file conserva sul dispositivo le cartelle che apri, per ogni server e cartella di sessione. Una cartella già aperta si mostra subito e poi si aggiorna dal server. Se il server non è raggiungibile, le cartelle salvate si aprono con l'etichetta Offline che indica quando sono state salvate; una cartella mai aperta prima mostra che il server è offline invece di un errore, e il menu della chat te lo segnala prima di aprirla. Tutto si ricarica quando la connessione torna, e rimuovere un server elimina le sue cartelle salvate.</string>
+    <string name="tips_files_offline_demo">Viene mostrata la radice del progetto, poi la connessione cade: lo stesso elenco resta con l'etichetta Offline, e aprendo la cartella src compare il suo elenco salvato.</string>
+    <string name="tips_files_offline_banner">Offline. Elenco salvato 5 min fa.</string>
+</resources>

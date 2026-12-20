@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_files_offline_title">Navegar pelos arquivos offline</string>
+    <string name="tips_files_offline_body">Navegar pelos arquivos mantém no dispositivo as pastas que você abre, para cada servidor e pasta de sessão. Uma pasta já aberta aparece na hora e depois é atualizada pelo servidor. Quando o servidor não pode ser acessado, as pastas salvas abrem com o rótulo Offline, que indica quando foram salvas; uma pasta nunca aberta antes mostra que o servidor está offline em vez de um erro, e o menu do chat avisa isso antes de você abrir. Tudo é recarregado quando a conexão volta, e remover um servidor remove as pastas salvas dele.</string>
+    <string name="tips_files_offline_demo">A raiz do projeto é listada, depois a conexão cai: a mesma lista continua com o rótulo Offline, e ao abrir a pasta src aparece a lista salva.</string>
+    <string name="tips_files_offline_banner">Offline. Mostrando a lista salva há 5 min.</string>
+</resources>

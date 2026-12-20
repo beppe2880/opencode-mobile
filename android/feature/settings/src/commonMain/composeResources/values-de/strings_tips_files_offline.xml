@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_files_offline_title">Dateien durchsuchen offline</string>
+    <string name="tips_files_offline_body">Dateien durchsuchen speichert die Ordner, die du öffnest, auf diesem Gerät, für jeden Server und jeden Sitzungsordner. Ein bereits geöffneter Ordner erscheint sofort und wird dann vom Server aktualisiert. Ist der Server nicht erreichbar, öffnen sich gespeicherte Ordner mit dem Hinweis Offline, der angibt, wann sie gespeichert wurden; ein noch nie geöffneter Ordner zeigt statt eines Fehlers an, dass der Server offline ist, und das Chatmenü weist dich darauf hin, bevor du es öffnest. Alles wird neu geladen, sobald die Verbindung zurück ist, und das Entfernen eines Servers löscht seine gespeicherten Ordner.</string>
+    <string name="tips_files_offline_demo">Die Projektwurzel wird angezeigt, dann bricht die Verbindung ab: dieselbe Liste bleibt mit dem Hinweis Offline, und beim Öffnen des Ordners src erscheint seine gespeicherte Liste.</string>
+    <string name="tips_files_offline_banner">Offline. Die Liste wird angezeigt, wie sie vor 5 Min. gespeichert wurde.</string>
+</resources>

@@ -13,6 +13,10 @@
     <string name="browser_empty">This folder is empty</string>
     <string name="browser_error">Couldn't open the folder</string>
     <string name="browser_refresh_failed">Couldn't refresh. Showing the last loaded list.</string>
+    <string name="browser_offline">Offline. Showing the last loaded list.</string>
+    <string name="browser_offline_saved">Offline. Showing the list saved %1$s.</string>
+    <string name="browser_offline_title">Server offline</string>
+    <string name="browser_offline_message">This folder hasn't been saved on this device yet. It opens once the server is reachable again.</string>
     <string name="browser_counts">%1$s · %2$s</string>
     <string name="browser_change_added">new file</string>
     <string name="browser_change_deleted">deleted</string>

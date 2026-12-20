@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_files_offline_title">Explorar archivos sin conexión</string>
+    <string name="tips_files_offline_body">Explorar archivos guarda en este dispositivo las carpetas que abres, para cada servidor y carpeta de sesión. Una carpeta que ya abriste se muestra al instante y luego se actualiza desde el servidor. Cuando no se puede acceder al servidor, las carpetas guardadas se abren con la etiqueta Sin conexión, que indica cuándo se guardaron; una carpeta que nunca abriste muestra que el servidor está sin conexión en lugar de un error, y el menú del chat te lo indica antes de abrirla. Todo se recarga cuando vuelve la conexión, y quitar un servidor elimina sus carpetas guardadas.</string>
+    <string name="tips_files_offline_demo">Se muestra la raíz del proyecto y luego se corta la conexión: la misma lista sigue con la etiqueta Sin conexión, y al abrir la carpeta src aparece su lista guardada.</string>
+    <string name="tips_files_offline_banner">Sin conexión. Se muestra la lista guardada hace 5 min.</string>
+</resources>

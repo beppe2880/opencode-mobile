@@ -162,6 +162,7 @@
     <string name="chat_permission_collapse">طيّ طلب الإذن</string>
     <string name="chat_permission_expand">توسيع طلب الإذن</string>
     <string name="chat_offline">غير متصل · جارٍ إعادة الاتصال</string>
+    <string name="chat_browse_files_offline">الخادم غير متصل · المجلدات المحفوظة فقط</string>
     <string name="chat_shell_exit">رمز الخروج %1$s</string>
     <string name="chat_shell_hint">يُشغَّل في الصدفة</string>
     <string name="chat_shell_hint_in">يُشغَّل في الصدفة ضمن %1$s</string>

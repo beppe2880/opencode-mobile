@@ -1,0 +1,7 @@
+<resources>
+    <string name="tips_files_offline_title">Browse files offline</string>
+    <string name="tips_files_offline_body">Browse files keeps the folders you open on this device, for each server and session folder. A folder you opened before shows at once and then refreshes from the server. When the server can't be reached, saved folders still open with an Offline label that says when they were saved, a folder never opened before says the server is offline instead of showing an error, and the chat menu tells you so before you open it. Everything reloads once the connection is back, and removing a server removes its saved folders.</string>
+    <string name="tips_files_offline_demo">The project root is listed, then the connection drops: the same list stays with an Offline label, and opening the src folder shows its saved list.</string>
+    <!-- Same as browser_offline_saved in Browse files, with "5 min ago" as the time. -->
+    <string name="tips_files_offline_banner">Offline. Showing the list saved 5 min ago.</string>
+</resources>

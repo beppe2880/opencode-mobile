@@ -193,8 +193,9 @@ internal abstract class MessageCacheDao {
         SessionEntity::class,
         SessionListEntity::class,
         SessionListEntryEntity::class,
+        FolderListingEntity::class,
     ],
-    version = 6,
+    version = 7,
     exportSchema = true,
 )
 @ConstructedBy(CacheDatabaseConstructor::class)
@@ -203,6 +204,7 @@ internal abstract class CacheDatabase : RoomDatabase() {
     abstract fun lists(): ListCacheDao
     abstract fun media(): MediaFileDao
     abstract fun sessions(): SessionStoreDao
+    abstract fun folders(): FolderListingDao
 
     companion object {
         const val FILE_NAME = "message-cache.db"
@@ -228,6 +230,11 @@ internal const val CREATE_MEDIA_FILE_TABLE =
 
 /** Version 5 added the session's last fetched `time.updated`; a session that has not moved skips its fetch. */
 internal const val ADD_SESSION_SYNC_UPDATED_AT = "ALTER TABLE `session_sync` ADD COLUMN `updatedAt` REAL"
+
+/** Version 7 added the file browser's saved folder listings (`folder_listing`); everything else is kept. */
+internal const val CREATE_FOLDER_LISTING_TABLE =
+    "CREATE TABLE IF NOT EXISTS `folder_listing` (`serverId` TEXT NOT NULL, `directory` TEXT NOT NULL, `folder` TEXT NOT NULL, " +
+        "`json` TEXT NOT NULL, `savedAt` INTEGER NOT NULL, PRIMARY KEY(`serverId`, `directory`, `folder`))"
 
 /** The migrations of the cache database, implemented for the platform's SQLite access. */
 internal expect fun cacheMigrations(): Array<Migration>

@@ -2,6 +2,8 @@ package io.github.beppe2880.opencodemobile.feature.files
 
 import io.github.beppe2880.opencodemobile.core.domain.FileChange
 import io.github.beppe2880.opencodemobile.core.domain.FileChangeKind
+import io.github.beppe2880.opencodemobile.core.domain.ServerEvent
+import io.github.beppe2880.opencodemobile.core.domain.ServerPaths
 import io.github.beppe2880.opencodemobile.core.domain.WorkspaceEntry
 
 /**
@@ -34,4 +36,24 @@ data class FolderChanges(val files: Map<String, FileChange>, val folders: Set<St
             return FolderChanges(files, folders)
         }
     }
+}
+
+/**
+ * Whether [event] adds a file to or removes one from the listing of [target]: a change of a file's
+ * contents leaves the listing as it is, and so does a change in another folder or worktree.
+ */
+internal fun changesListing(event: ServerEvent.FileChanged, target: FileBrowserTarget): Boolean {
+    if (event.kind == ServerEvent.FileChanged.Kind.Changed) return false
+    val root = ServerPaths.normalize(target.directory).replace('\\', '/').trimEnd('/')
+    val relative = if (ServerPaths.isAbsolute(event.file)) {
+        val file = ServerPaths.normalize(event.file).replace('\\', '/')
+        if (!file.startsWith("$root/")) return false
+        file.removePrefix("$root/")
+    } else {
+        // A relative path is relative to the event's location.
+        val location = event.directory?.let { ServerPaths.normalize(it).replace('\\', '/').trimEnd('/') }
+        if (location != root) return false
+        event.file.replace('\\', '/').removePrefix("./")
+    }
+    return relative.substringBeforeLast('/', "") == target.folder
 }

@@ -13,6 +13,10 @@
     <string name="browser_empty">هذا المجلد فارغ</string>
     <string name="browser_error">تعذر فتح المجلد</string>
     <string name="browser_refresh_failed">تعذر التحديث. يتم عرض آخر قائمة محمّلة.</string>
+    <string name="browser_offline">غير متصل. يتم عرض آخر قائمة محمّلة.</string>
+    <string name="browser_offline_saved">غير متصل. يتم عرض القائمة المحفوظة %1$s.</string>
+    <string name="browser_offline_title">الخادم غير متصل</string>
+    <string name="browser_offline_message">لم يُحفظ هذا المجلد على هذا الجهاز بعد. سيُفتح عند عودة الاتصال بالخادم.</string>
     <string name="browser_counts">%1$s · %2$s</string>
     <string name="browser_change_added">ملف جديد</string>
     <string name="browser_change_deleted">محذوف</string>

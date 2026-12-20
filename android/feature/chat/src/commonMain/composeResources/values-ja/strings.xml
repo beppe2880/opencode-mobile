@@ -117,6 +117,7 @@
     <string name="chat_permission_collapse">権限のリクエストを折りたたむ</string>
     <string name="chat_permission_expand">権限のリクエストを展開</string>
     <string name="chat_offline">オフライン · 再接続中</string>
+    <string name="chat_browse_files_offline">サーバーがオフライン · 保存済みフォルダーのみ</string>
     <string name="chat_shell_exit">終了コード %1$s</string>
     <string name="chat_shell_hint">シェルで実行されます</string>
     <string name="chat_shell_hint_in">%1$s のシェルで実行されます</string>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_files_offline_title">オフラインでのファイル閲覧</string>
+    <string name="tips_files_offline_body">ファイルを閲覧では、開いたフォルダーをサーバーとセッションフォルダーごとにこの端末へ保存します。以前開いたフォルダーはすぐに表示され、その後サーバーから更新されます。サーバーに接続できない場合、保存済みのフォルダーは保存日時を示す「オフライン」ラベル付きで開きます。一度も開いたことのないフォルダーはエラーではなくサーバーがオフラインであることを表示し、チャットメニューでも開く前にその旨が分かります。接続が戻ると再読み込みされ、サーバーを削除すると保存済みのフォルダーも削除されます。</string>
+    <string name="tips_files_offline_demo">プロジェクトのルートが表示された後、接続が切れます。同じ一覧が「オフライン」ラベル付きで残り、src フォルダーを開くと保存済みの一覧が表示されます。</string>
+    <string name="tips_files_offline_banner">オフラインです。5 分前に保存した一覧を表示しています。</string>
+</resources>
