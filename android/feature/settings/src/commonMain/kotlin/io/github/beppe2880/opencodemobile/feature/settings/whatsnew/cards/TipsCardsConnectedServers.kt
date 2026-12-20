@@ -74,9 +74,10 @@ internal val tipsCardsConnectedServers: List<FeatureCard> = listOf(
 )
 
 /** Name, version and whether something runs there, as the server menu shows them. */
-private data class DemoServer(val name: String, val version: String, val running: Boolean)
+private data class ConnectedDemoServer(val name: String, val version: String, val running: Boolean)
 
-private val CONNECTED_SERVERS = listOf(DemoServer("Desktop", "2.3.0", false), DemoServer("Laptop", "1.14.0", true), DemoServer("Studio", "2.2.1", false))
+private val CONNECTED_SERVERS =
+    listOf(ConnectedDemoServer("Desktop", "2.3.0", false), ConnectedDemoServer("Laptop", "1.14.0", true), ConnectedDemoServer("Studio", "2.2.1", false))
 
 private val CONNECTED_SESSIONS = mapOf(
     "Desktop" to listOf(Triple("Review settings layout", "mobile", "2m"), Triple("Tidy shell aliases", "dotfiles", "1h")),
@@ -173,7 +174,7 @@ private fun ConnectedServersDemo(active: Boolean) {
 }
 
 @Composable
-private fun ConnectedServerRow(server: DemoServer, selected: Boolean, modifier: Modifier = Modifier) {
+private fun ConnectedServerRow(server: ConnectedDemoServer, selected: Boolean, modifier: Modifier = Modifier) {
     val c = OcTheme.colors
     val connected = stringResource(Res.string.tips_server_switcher_connected)
     val status =
