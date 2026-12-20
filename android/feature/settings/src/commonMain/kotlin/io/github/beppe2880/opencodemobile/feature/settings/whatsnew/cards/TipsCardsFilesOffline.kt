@@ -18,7 +18,7 @@ internal val tipsCardsFilesOffline: List<FeatureCard> = listOf(
         body = Res.string.tips_files_offline_body,
         demoDescription = Res.string.tips_files_offline_demo,
         author = "beppe2880",
-        pullRequest = 478,
+        pullRequest = 480,
         demo = { FilesOfflineDemo(it) },
     ),
 )
