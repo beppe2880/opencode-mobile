@@ -14,6 +14,10 @@
     <string name="browser_error">Impossible d'ouvrir le dossier</string>
     <string name="browser_refresh_failed">Impossible d'actualiser. Affichage de la dernière liste chargée.</string>
     <string name="browser_counts">%1$s · %2$s</string>
+    <string name="browser_change_added">nouveau fichier</string>
+    <string name="browser_change_deleted">supprimé</string>
+    <string name="browser_change_stats">%1$d lignes ajoutées, %2$d supprimées</string>
+    <string name="browser_folder_changes">Contient des modifications</string>
     <plurals name="browser_folder_count">
         <item quantity="one">%1$s dossier</item>
         <item quantity="other">%1$s dossiers</item>

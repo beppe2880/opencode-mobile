@@ -1,0 +1,9 @@
+<resources>
+    <string name="tips_o_image_editor_title">送信前に画像に注釈を付ける</string>
+    <string name="tips_o_image_editor_body">画像を選んだ直後、またはメッセージ欄の画像をタップすると全画面で開きます。「画像を編集」をタップすると、描画、矢印・四角・円・テキストの追加、個人情報の非表示、切り抜き、回転ができます。2本指で細部を拡大でき、元に戻す・やり直すもいつでも使えます。番号付きマーカーを置くと、対応する変更点のリストが画像のキャプションに追加され、そのまま編集できます。すべて端末上で処理されます。キャンセルすると画像は元のまま、保存すると選んだ画質で編集したコピーに置き換わります。</string>
+    <string name="tips_o_image_editor_demo">スクリーンショットを全画面で開き、「画像を編集」でエディタを開いて、矢印と2つの番号付きマーカーを追加します。保存すると、編集した画像が全画面に戻り、キャプションに変更点の番号付きリストが入ります。</string>
+    <string name="tips_o_image_editor_edit">画像を編集</string>
+    <string name="tips_o_image_editor_save">保存</string>
+    <string name="tips_o_image_editor_marker_1">このボタンを大きくする</string>
+    <string name="tips_o_image_editor_marker_2">タイトルを修正する</string>
+</resources>

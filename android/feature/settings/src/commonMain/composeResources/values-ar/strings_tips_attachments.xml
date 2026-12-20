@@ -1,0 +1,14 @@
+<resources>
+    <string name="tips_o_attachments_title">الصور وجودتها</string>
+    <string name="tips_o_attachments_body">انقر على + لالتقاط صورة أو اختيار صور أو ملفات أو لصق صورة أو إعادة استخدام صورة أُرسلت من قبل في هذه المحادثة. تُفتح الصور بملء الشاشة قبل إرفاقها: اسحب للتنقل بينها، وقارن الحجم الفعلي للخيارات الأصلية والمحسّنة والمضغوطة، وأضف تعليقًا، وغيّر الترتيب أو أزل إحداها. انقر على صورة في مربع الرسالة لتغييرها مرة أخرى. إذا كان النموذج لا يستطيع قراءة الصور، يظهر تنبيه بذلك ويعرض تغييره.</string>
+    <string name="tips_o_attachments_demo">يؤدي النقر على + ثم الكاميرا إلى فتح الصورة بملء الشاشة، حيث تُختار الأصلية بدلًا من المحسّنة ويُضاف تعليق قبل أن تنضم الصورة إلى مربع الرسالة.</string>
+    <string name="tips_o_camera">الكاميرا</string>
+    <string name="tips_o_photo">صورة</string>
+    <string name="tips_o_file">ملف</string>
+    <string name="tips_o_paste">لصق</string>
+    <string name="tips_o_original">الأصلية</string>
+    <string name="tips_o_optimized">محسّنة</string>
+    <string name="tips_o_compressed">مضغوطة</string>
+    <string name="tips_o_attach">إرفاق الصورة</string>
+    <string name="tips_o_caption">الخطأ في الأسفل</string>
+</resources>

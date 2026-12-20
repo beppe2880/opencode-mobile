@@ -1,0 +1,13 @@
+<resources>
+    <string name="tips_picker_title">منتقٍ واحد للوكيل والنموذج</string>
+    <string name="tips_picker_body">يُختار الوكيل والنموذج والاستدلال في لوحة واحدة. اضغط على النجمة بجوار نموذج للاحتفاظ به في المفضلة على هذا الخادم؛ وتبدّل الشرائح أعلى القائمة بين كل النماذج ومفضلتك ومزوّد واحد. تظهر النماذج المميزة بنجمة والمستخدمة مؤخرًا أولًا، ويعثر البحث على النموذج من بضعة أحرف من اسمه أو معرّفه أو مزوّده. اختر نموذجًا لتضبط مستوى استدلاله في المكان نفسه.</string>
+    <string name="tips_picker_demo">يعثر البحث على GPT-5.2 وتضيفه النجمة إلى المفضلة. ثم تعرضه شريحة المفضلة وحده؛ وعند اختياره تظهر مستويات استدلاله ويُختار High.</string>
+    <string name="tips_picker_sheet_title">الوكيل والنموذج</string>
+    <string name="tips_picker_search">البحث عن نماذج</string>
+    <string name="tips_picker_all">الكل</string>
+    <string name="tips_picker_favorites">المفضلة</string>
+    <string name="tips_picker_recent">المستخدمة مؤخرًا</string>
+    <string name="tips_picker_reasoning">الاستدلال</string>
+    <string name="tips_picker_default">الافتراضي</string>
+    <string name="tips_picker_results">النتائج</string>
+</resources>

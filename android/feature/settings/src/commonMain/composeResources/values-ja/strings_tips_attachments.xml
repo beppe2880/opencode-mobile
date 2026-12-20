@@ -1,0 +1,14 @@
+<resources>
+    <string name="tips_o_attachments_title">写真と画質</string>
+    <string name="tips_o_attachments_body">+ をタップすると、写真の撮影、写真やファイルの選択、画像の貼り付け、このチャットで送信済みの画像の再利用ができます。画像は添付する前に全画面で開きます。スワイプで画像を切り替え、オリジナル・最適化・圧縮の実際のサイズを比べ、キャプションの追加、順序の変更、画像の削除ができます。メッセージ欄の画像をタップすると、もう一度変更できます。モデルが画像を読み取れない場合は、その旨の通知が表示され、モデルの変更を提案します。</string>
+    <string name="tips_o_attachments_demo">+ とカメラをタップすると写真が全画面で開き、画像がメッセージ欄に追加される前に、最適化ではなくオリジナルを選んでキャプションを追加します。</string>
+    <string name="tips_o_camera">カメラ</string>
+    <string name="tips_o_photo">写真</string>
+    <string name="tips_o_file">ファイル</string>
+    <string name="tips_o_paste">貼り付け</string>
+    <string name="tips_o_original">オリジナル</string>
+    <string name="tips_o_optimized">最適化</string>
+    <string name="tips_o_compressed">圧縮</string>
+    <string name="tips_o_attach">画像を添付</string>
+    <string name="tips_o_caption">下部のエラー</string>
+</resources>

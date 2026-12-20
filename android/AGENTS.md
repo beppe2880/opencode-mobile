@@ -29,7 +29,7 @@ repository boundaries.
 
 | Module | Responsibility |
 |---|---|
-| `:app` | Android only: `OpenCodeApplication` (starts Koin), `MainActivity`, `appModule`, optional session notifications (`notifications/`: `SessionMonitor`, foreground service, permission reply receiver), home screen widget (`widget/`, Glance), share menu entry (`share/`: `ShareActivity` copies shared text and images into `ShareRepository`) |
+| `:app` | Android only: `OpenCodeApplication` (starts Koin), `MainActivity`, `appModule`, optional session notifications (`notifications/`: `SessionMonitor`, foreground service, permission reply receiver), home screen widget (`widget/`, Glance), share menu entry (`share/`: `ShareActivity` copies shared text and images into `ShareRepository`); in the `github` build only, This device control of the companion app running a server on the phone (`runtime/`: `AndroidLocalRuntime`, a signature-checked Messenger client) |
 | `:shared` | Shared by both apps: `OpenCodeApp` shell, root navigation (`AppNavHost`), `sharedModule` (ViewModels), widget model and loader (`widget/`); iOS entry point `MainViewController()`, `opencodemobile://` links and the widget snapshot for WidgetKit, in the `Shared` framework |
 | `:feature:connect` | QR scan, paste link, manual URL + password/code, saved servers |
 | `:feature:sessions` | Session list, search, project filter, create/rename/delete |
@@ -44,6 +44,8 @@ repository boundaries.
 | `:core:network` | Ktor client (OkHttp engine on Android, Darwin on iOS), Basic auth, SSE reader, error mapping, generated-to-domain mappers |
 | `:core:api` | Generated OpenCode client. Never edit; run `bun run generate` in `../tools/api-gen` |
 | `:core:testing` | `MainDispatcherRule` and shared test support |
+| `:runtime` | Android only, `github` builds: the companion app running the OpenCode service on the phone under its own UID (signature-protected Messenger service, `RuntimeController`), with two engines: native Bun (`-PruntimePayload`, `tools/runtime-bionic`) and Debian under PRoot (`-PdebianPayload`, `tools/runtime-proot`); `-PruntimeAbi=<abi>` builds one APK per ABI, as `.github/workflows/runtime.yml` does for releases |
+| `:runtime-debian` | Android only: code-less add-on APK with the Debian root file system for one ABI (`-PdebianPayload`, `-PdebianAbi`), read by `:runtime` when signed with the same key |
 | `:benchmark` | Android only, test module: Macrobenchmark performance tests run against the app's `benchmark` build type |
 
 Dependency direction: `app -> shared -> feature -> core:{ui,mvi,domain}`; `app -> core:data

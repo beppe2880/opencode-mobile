@@ -1,0 +1,11 @@
+# Pinned inputs of the experimental Android service payload (issue #456).
+# Columns: file name, download URL, SHA-256. fetch.sh refuses any file whose hash differs.
+opencode-2.5.1.tar.gz	https://github.com/anomalyco/opencode/archive/refs/tags/v2.5.1.tar.gz	b1caaf0d861e96c3e40bbb1063ed12c80d2042062d89899f53b9e2e2f5cd3aa7
+bun-linux-x64.zip	https://github.com/oven-sh/bun/releases/download/bun-v1.4.5/bun-linux-x64.zip	94559b3b528995a49452f9f2404cec74f2efd7d06e0a000a8cd214b02c3666eb
+bun-linux-x64-android.zip	https://github.com/oven-sh/bun/releases/download/bun-v1.4.5/bun-linux-x64-android.zip	73e963d3e332ac261ef3fad48735bc1b0b7e719142e4484ff7fc0f377412c281
+bun-linux-aarch64-android.zip	https://github.com/oven-sh/bun/releases/download/bun-v1.4.5/bun-linux-aarch64-android.zip	587471d26c8cc685debc5655cd5bf6d95d052a3b4a4956bdc922f8c6f1779396
+bun-SHASUMS256.txt.asc	https://github.com/oven-sh/bun/releases/download/bun-v1.4.5/SHASUMS256.txt.asc	2091113b267a5a7d5c9859820e91425d37418855f65886d25a785dea27774976
+bun-LICENSE.md	https://raw.githubusercontent.com/oven-sh/bun/bun-v1.4.5/LICENSE.md	362fe32c954ec829240bd7429c53d705eef08c6bfa45ffc2d02005f857cba4dd
+ripgrep-16.0.0-src.tar.gz	https://github.com/BurntSushi/ripgrep/archive/refs/tags/16.0.0.tar.gz	17e7a1a0db80ed9618a0963c7ae4aecb8fce25c70cf7ebed514daf2b38a0d153
+bun-pty-0.4.11-src.tar.gz	https://github.com/sursaone/bun-pty/archive/refs/tags/v0.4.11.tar.gz	07ff88c9ee96019dd1691e9ede485e35221c036e599545075587cb85537157b2
+git-2.56.1.tar.xz	https://www.kernel.org/pub/software/scm/git/git-2.56.1.tar.xz	f0b0bf89264b9bd2e1c640363e7529643989da76281600473c50745cd34a607f

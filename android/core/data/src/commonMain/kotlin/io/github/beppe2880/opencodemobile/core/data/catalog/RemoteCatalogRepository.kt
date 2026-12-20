@@ -17,6 +17,7 @@ import io.github.beppe2880.opencodemobile.core.domain.ModelInfo
 import io.github.beppe2880.opencodemobile.core.domain.ModelRef
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
 import io.github.beppe2880.opencodemobile.core.domain.ServerPaths
+import io.github.beppe2880.opencodemobile.core.domain.Skill
 import io.github.beppe2880.opencodemobile.core.network.awaitBody
 import io.github.beppe2880.opencodemobile.core.network.mapping.configuredModel
 import io.github.beppe2880.opencodemobile.core.network.mapping.toDomain
@@ -81,6 +82,13 @@ internal class RemoteCatalogRepository(
             .sortedBy { it.name }
     }
 
+    override suspend fun skills(directory: String?): Result<List<Skill>> = remembered("skills", directory) {
+        val api = clients.active().skills
+        awaitBody { api.skillList(locationDirectory = directory) }.data
+            .map { Skill(it.id, it.name, it.description?.takeIf(String::isNotBlank)) }
+            .sortedBy { it.name.lowercase() }
+    }
+
     override suspend fun findFiles(directory: String, query: String, limit: Int): Result<FileMatches> = resultOf {
         require(limit > 0)
         val api = clients.active().files
@@ -93,6 +101,11 @@ internal class RemoteCatalogRepository(
         val windows = ServerPaths.isWindows(directory)
         val paths = response.data.asSequence().mapNotNull { workspacePath(it.path, windows) }.distinct().take(limit).toList()
         FileMatches(paths, reachedLimit = limit.takeIf { response.data.size >= it })
+    }
+
+    override suspend fun serverDirectory(): Result<String?> = resultOf {
+        // Without a location the server answers with its default one: the folder it runs in.
+        awaitBody { clients.active().locations.locationGet() }.directory.takeIf { it.isNotBlank() }
     }
 
     override suspend fun listFolders(path: String?): Result<FolderListing> = resultOf {

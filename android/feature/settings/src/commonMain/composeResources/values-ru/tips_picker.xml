@@ -1,0 +1,13 @@
+<resources>
+    <string name="tips_picker_title">Один выбор для агента и модели</string>
+    <string name="tips_picker_body">Агент, модель и рассуждение выбираются в одной панели. Нажмите на звёздочку рядом с моделью, чтобы сохранить её в «Избранном» на этом сервере; чипы над списком переключают между всеми моделями, избранными и одним провайдером. Отмеченные и недавно использованные модели идут первыми, а поиск находит модель по нескольким буквам её названия, id или провайдера. Выберите модель, чтобы сразу задать её уровень рассуждения.</string>
+    <string name="tips_picker_demo">Поиск находит GPT-5.2, и звёздочка добавляет её в избранное. Затем чип «Избранное» показывает только её; при выборе появляются её уровни рассуждения и выбирается High.</string>
+    <string name="tips_picker_sheet_title">Агент и модель</string>
+    <string name="tips_picker_search">Поиск моделей</string>
+    <string name="tips_picker_all">Все</string>
+    <string name="tips_picker_favorites">Избранное</string>
+    <string name="tips_picker_recent">Недавно использованные</string>
+    <string name="tips_picker_reasoning">Рассуждение</string>
+    <string name="tips_picker_default">По умолчанию</string>
+    <string name="tips_picker_results">Результаты</string>
+</resources>

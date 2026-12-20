@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Only apps signed with this companion's key (the OpenCode Mobile client) may control it. -->
+    <permission
+        android:name="${applicationId}.permission.CONTROL"
+        android:description="@string/control_permission_description"
+        android:label="@string/control_permission_label"
+        android:protectionLevel="signature" />
+
+    <!-- The service listens on loopback only; sockets still need INTERNET. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+
+    <!-- Caller checks resolve the client's package and signature; the Debian add-on is read the same way. -->
+    <queries>
+        <package android:name="${clientPackage}" />
+        <package android:name="${debianPackage}" />
+    </queries>
+
+    <application
+        android:name=".RuntimeApplication"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:icon="@drawable/ic_launcher_runtime"
+        android:label="@string/app_name"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:supportsRtl="true"
+        android:theme="@style/RuntimeTheme">
+        <activity
+            android:name=".RuntimeActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <service
+            android:name=".RuntimeService"
+            android:exported="true"
+            android:foregroundServiceType="specialUse"
+            android:permission="${applicationId}.permission.CONTROL">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Runs a local coding service on loopback that the user starts and stops explicitly." />
+        </service>
+    </application>
+</manifest>

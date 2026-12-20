@@ -1,9 +1,11 @@
 package io.github.beppe2880.opencodemobile
 
 import io.github.beppe2880.opencodemobile.core.domain.EventRepository
+import io.github.beppe2880.opencodemobile.core.domain.LocalRuntime
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeThemeIds
 import io.github.beppe2880.opencodemobile.core.domain.ServerRepository
 import io.github.beppe2880.opencodemobile.core.domain.SessionEventObserver
+import io.github.beppe2880.opencodemobile.core.domain.ThisDeviceServer
 import io.github.beppe2880.opencodemobile.core.ui.theme.OpenCodeThemes
 import io.github.beppe2880.opencodemobile.feature.chat.BtwMemory
 import io.github.beppe2880.opencodemobile.feature.chat.ChatViewModel
@@ -12,6 +14,7 @@ import io.github.beppe2880.opencodemobile.feature.chat.ImageMemory
 import io.github.beppe2880.opencodemobile.feature.chat.ProviderConnectionViewModel
 import io.github.beppe2880.opencodemobile.feature.chat.RecentChats
 import io.github.beppe2880.opencodemobile.feature.chat.ScrollMemory
+import io.github.beppe2880.opencodemobile.feature.chat.SessionMediaViewModel
 import io.github.beppe2880.opencodemobile.feature.chat.VoiceInputViewModel
 import io.github.beppe2880.opencodemobile.feature.chat.WorktreePickerViewModel
 import io.github.beppe2880.opencodemobile.feature.connect.ConnectViewModel
@@ -56,7 +59,10 @@ fun sharedModule(appInfo: AppInfo): Module = module {
     single { appInfo }
     // Stored ids of themes no longer shipped read as none (PreferencesSettingsRepository).
     single<OpenCodeThemeIds> { OpenCodeThemeIds { OpenCodeThemes.byId(it) != null } }
-    viewModel { ConnectViewModel(get(), get()) }
+    // The runtime is bound only by the Android GitHub build, which controls the companion running a
+    // server on the phone; one instance, so every request to it and its effect run one at a time.
+    single { ThisDeviceServer(getOrNull<LocalRuntime>() ?: LocalRuntime.None, get()) }
+    viewModel { ConnectViewModel(get(), get(), get<ThisDeviceServer>()) }
     viewModel {
         SessionsViewModel(
             get(), get(), get(), get(), get(), get(), get(), get(), get(), get(),
@@ -79,11 +85,13 @@ fun sharedModule(appInfo: AppInfo): Module = module {
             serverId = get<ServerRepository>().activeServer.value?.id.orEmpty(),
             recentChats = get(),
             live = get(),
+            mentionRecents = get(),
             reviews = get(),
         )
     }
     viewModel { VoiceInputViewModel(get(), get(), get()) }
     viewModel { params -> WorktreePickerViewModel(get(), get(), get(), params.get()) }
+    viewModel { params -> SessionMediaViewModel(params.get(), get(), get()) }
     viewModel { ProviderConnectionViewModel(get(), get(), get()) }
     viewModel { params ->
         SettingsViewModel(get(), get(), get(), get(), get(), params.getOrNull(), wifi = get(), connection = get<EventRepository>().connection)
@@ -98,11 +106,11 @@ fun sharedModule(appInfo: AppInfo): Module = module {
     viewModel { WhatsNewButtonViewModel(get(), get(), get()) }
     // The banner above the sessions passes true: opening it counts a day of use.
     viewModel { params -> GitHubStarViewModel(get(), countUse = params.getOrNull<Boolean>() ?: false) }
-    viewModel { RemoteAccessNoticeViewModel(get()) }
+    viewModel { RemoteAccessNoticeViewModel(get(), get()) }
     single { TerminalTimelines() }
     viewModel { params -> TerminalViewModel(params.get(), get(), get(), get()) }
     viewModel { params -> FileViewerViewModel(params.get(), get()) }
-    viewModel { params -> FileBrowserViewModel(params.get(), get(), get(), get()) }
+    viewModel { params -> FileBrowserViewModel(params.get(), get(), get(), get(), get()) }
     // Home screen widget: Glance on Android, WidgetKit on iOS.
     single { WidgetLoader(get(), get(), mutes = get(), live = get()) }
 }

@@ -14,6 +14,10 @@
     <string name="browser_error">تعذر فتح المجلد</string>
     <string name="browser_refresh_failed">تعذر التحديث. يتم عرض آخر قائمة محمّلة.</string>
     <string name="browser_counts">%1$s · %2$s</string>
+    <string name="browser_change_added">ملف جديد</string>
+    <string name="browser_change_deleted">محذوف</string>
+    <string name="browser_change_stats">أُضيفت %1$d أسطر وحُذفت %2$d أسطر</string>
+    <string name="browser_folder_changes">يحتوي على تغييرات</string>
     <plurals name="browser_folder_count">
         <item quantity="zero">المجلدات: %1$s</item>
         <item quantity="one">المجلدات: %1$s</item>

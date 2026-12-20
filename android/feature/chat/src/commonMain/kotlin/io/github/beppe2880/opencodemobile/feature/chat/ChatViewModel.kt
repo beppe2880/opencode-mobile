@@ -18,14 +18,18 @@ import io.github.beppe2880.opencodemobile.core.domain.ModelRef
 import io.github.beppe2880.opencodemobile.core.domain.MutedSessionRepository
 import io.github.beppe2880.opencodemobile.core.domain.NewChatModel
 import io.github.beppe2880.opencodemobile.core.domain.NoticeKind
+import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
 import io.github.beppe2880.opencodemobile.core.domain.Part
 import io.github.beppe2880.opencodemobile.core.domain.PermissionDecision
 import io.github.beppe2880.opencodemobile.core.domain.PermissionRequest
 import io.github.beppe2880.opencodemobile.core.domain.PinnedSessionRepository
 import io.github.beppe2880.opencodemobile.core.domain.PromptAttachment
 import io.github.beppe2880.opencodemobile.core.domain.PromptDelivery
+import io.github.beppe2880.opencodemobile.core.domain.PromptReference
+import io.github.beppe2880.opencodemobile.core.domain.PromptSummary
 import io.github.beppe2880.opencodemobile.core.domain.QueuedPrompt
 import io.github.beppe2880.opencodemobile.core.domain.RECENT_MODELS
+import io.github.beppe2880.opencodemobile.core.domain.RecentMentionRepository
 import io.github.beppe2880.opencodemobile.core.domain.RecentModelRepository
 import io.github.beppe2880.opencodemobile.core.domain.RunningCommand
 import io.github.beppe2880.opencodemobile.core.domain.RunningWork
@@ -41,6 +45,7 @@ import io.github.beppe2880.opencodemobile.core.domain.SessionRepository
 import io.github.beppe2880.opencodemobile.core.domain.SessionStateRepository
 import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
 import io.github.beppe2880.opencodemobile.core.domain.ShareRepository
+import io.github.beppe2880.opencodemobile.core.domain.ThisDevice
 import io.github.beppe2880.opencodemobile.core.domain.ToolStatus
 import io.github.beppe2880.opencodemobile.core.domain.Tracked
 import io.github.beppe2880.opencodemobile.core.domain.TranscriptReducer
@@ -63,6 +68,7 @@ import io.github.beppe2880.opencodemobile.core.ui.components.selectablePrimary
 import io.github.beppe2880.opencodemobile.core.ui.text.UiText
 import io.github.beppe2880.opencodemobile.core.ui.text.toUiText
 import io.github.beppe2880.opencodemobile.feature.chat.resources.Res
+import io.github.beppe2880.opencodemobile.feature.chat.resources.attach_camera_denied
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_attachment_failed
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_attachments_limit
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_btw_text_only
@@ -76,6 +82,8 @@ import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_running_st
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_running_stop_commands_failed
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_session_deleted
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_worktrees_move_queued
+import io.github.beppe2880.opencodemobile.feature.chat.resources.media_source_missing
+import io.github.beppe2880.opencodemobile.feature.chat.resources.mentions_sent_as_text
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -126,11 +134,13 @@ class ChatViewModel(
     private val exportDispatcher: CoroutineDispatcher = Dispatchers.Default,
     /** Where "search in chat" scans the history, off the main thread. */
     private val searchDispatcher: CoroutineDispatcher = Dispatchers.Default,
+    mentionRecents: RecentMentionRepository = RecentMentionRepository.InMemory(),
     /** The review comments of each chat, kept for the whole app run. */
     private val reviews: DiffReviewMemory = DiffReviewMemory(),
 ) : BaseViewModel<ChatState, ChatEvent, ChatEffect>(
     ChatState(
         sessionId = sessionId,
+        onThisDevice = serverId == ThisDevice.SERVER_ID,
         savedScroll = scroll.get(serverId, sessionId),
         btw = btwMemory.get(serverId, sessionId),
         review = reviews.get(serverId, sessionId),
@@ -194,6 +204,18 @@ class ChatViewModel(
     /** Loads the transcript's older pages up to the match the user stepped to. */
     private var jumpJob: Job? = null
 
+    /** Loads the transcript's older pages up to the prompt the user moved to. */
+    private var promptJob: Job? = null
+
+    /** Reads the prompts of the open index from the server; cancelled when the index closes. */
+    private var promptIndexJob: Job? = null
+
+    /** The prompts the server listed for the open index, oldest first. */
+    private var serverPrompts: List<PromptSummary> = emptyList()
+
+    /** Loads the transcript's older pages up to the message "Show in chat" of the media gallery asked for. */
+    private var sourceJob: Job? = null
+
     /** Opens the list of matches once the index is read; cancelled when the list closes first. */
     private var listJob: Job? = null
 
@@ -248,6 +270,7 @@ class ChatViewModel(
     /** Tool calls whose files were requested in this chat ([ToolMedia.fetchKey]). */
     private val toolMediaRequests = HashSet<String>()
     private var suggestJob: Job? = null
+    private val mentions = MentionSource(catalog, sessions, mentionRecents, clock)
     private var changesJob: Job? = null
     private var queueJob: Job? = null
     private var mcpJob: Job? = null
@@ -497,7 +520,8 @@ class ChatViewModel(
             }
             ChatEvent.Retry -> loadAll()
             is ChatEvent.DraftChanged -> {
-                updateState { it.copy(draft = event.text) }
+                // A reference whose `@` text was deleted is no longer sent, so its chip goes too.
+                updateState { it.copy(draft = event.text, references = it.references.filter { r -> event.text.contains(r.mention) }) }
                 updateSuggestions(event.text)
             }
             is ChatEvent.Quote -> {
@@ -536,7 +560,12 @@ class ChatViewModel(
             ChatEvent.BrowseFiles -> currentState.directory.takeIf { it.isNotBlank() }?.let { sendEffect(ChatEffect.BrowseFiles(it)) }
             is ChatEvent.SwitchSession -> if (currentState.swipe == ChatSwipe.SwitchChats) sendEffect(ChatEffect.SwitchSession(event.sessionId))
             ChatEvent.LoadOlder -> loadOlder()
+            is ChatEvent.PromptIndex -> promptIndex(event.open)
+            is ChatEvent.JumpToPrompt -> jumpToPrompt(event.messageId)
+            is ChatEvent.PreviousPrompt -> previousPrompt(event.beforeRow)
             ChatEvent.OpenSearch -> openSearch()
+            ChatEvent.OpenMedia -> sendEffect(ChatEffect.OpenMedia)
+            is ChatEvent.ShowSource -> showSource(event.messageId, event.callId)
             is ChatEvent.SearchQuery -> searchQuery(event.query)
             ChatEvent.SearchNext -> moveSearch(1)
             ChatEvent.SearchPrevious -> moveSearch(-1)
@@ -559,9 +588,15 @@ class ChatViewModel(
                 it.copy(groupExpansion = it.groupExpansion + (event.key to event.expanded), searchOpened = it.searchOpened - event.key)
             }
             is ChatEvent.SelectAgent -> selectAgent(event.agent)
-            is ChatEvent.ModelSheet -> updateState { it.copy(modelSheetOpen = event.open) }
+            is ChatEvent.ModelSheet -> updateState {
+                it.copy(modelSheetOpen = event.open, favoriteModels = if (event.open) recents.favorites() else it.favoriteModels)
+            }
             is ChatEvent.SelectModel -> selectModel(event.model)
             is ChatEvent.SelectVariant -> selectVariant(event.variant)
+            is ChatEvent.ToggleFavoriteModel -> {
+                recents.setFavorite(event.model, currentState.favoriteModels.none { it.key == event.model.key })
+                updateState { it.copy(favoriteModels = recents.favorites()) }
+            }
             is ChatEvent.ReplyPermission -> reply(event.requestId, event.decision)
             is ChatEvent.CollapsePermission -> updateState { s ->
                 s.copy(toggledPermissions = s.toggledPermissions.toggle(event.requestId, event.collapsed != s.permissionsCollapsedByDefault))
@@ -574,12 +609,41 @@ class ChatViewModel(
                         sendEffect(ChatEffect.ShowMessage(UiText.Resource(Res.string.chat_attachment_failed)))
                     }
                     addAttachments(result.attachments)
+                    // Picked images open full screen, optimized, before they join the composer.
+                    val images = result.images.map { it.attachment(ImageQuality.Optimized) to ComposerImage(it) }
+                    pickImages(images.map { it.first }, images.associate { (attachment, image) -> attachment.uri to image })
                 }
+                AttachmentReadResult.CameraDenied -> sendEffect(ChatEffect.ShowMessage(UiText.Resource(Res.string.attach_camera_denied)))
                 AttachmentReadResult.Failed -> sendEffect(ChatEffect.ShowMessage(UiText.Resource(Res.string.chat_attachment_failed)))
                 AttachmentReadResult.NoImage -> sendEffect(ChatEffect.ShowMessage(UiText.Resource(Res.string.chat_paste_no_image)))
             }
-            is ChatEvent.RemoveAttachment -> updateState { s -> s.copy(attachments = s.attachments.filterNot { it.uri == event.uri }) }
-            is ChatEvent.PreviewAttachment -> previewAttachment(event.uri)
+            is ChatEvent.RemoveAttachment -> removeAttachment(event.uri)
+            is ChatEvent.PreviewAttachment -> updateState { s ->
+                if (s.uploads.any { it.uri == event.uri && it.isImage }) s.copy(attachmentPreview = event.uri) else s
+            }
+            ChatEvent.CloseAttachmentPreview -> updateState { it.copy(attachmentPreview = null) }
+            ChatEvent.AddPickedImages -> {
+                val picked = currentState.pickedImages
+                updateState { it.copy(pickedImages = emptyList()) }
+                addAttachments(picked)
+            }
+            ChatEvent.DiscardPickedImages -> updateState { s ->
+                val attached = s.attachments.mapTo(HashSet()) { it.uri }
+                val discarded = s.pickedImages.map { it.uri }.filterNot { it in attached }
+                s.copy(pickedImages = emptyList(), composerImages = s.composerImages - discarded.toSet())
+            }
+            is ChatEvent.AttachmentQuality -> changeQuality(event.uri, event.quality)
+            is ChatEvent.MoveAttachment -> updateState { s -> s.inListOf(event.uri) { it.moveUpload(event.uri, event.by) } }
+            // Kept as typed, so the preview's field keeps its spaces; trimmed when sent.
+            is ChatEvent.CaptionAttachment -> updateState { s ->
+                val caption = event.caption.takeIf { it.isNotBlank() }
+                s.inListOf(event.uri) { list -> list.map { if (it.uri == event.uri) it.copy(caption = caption) else it } }
+            }
+            is ChatEvent.AttachMenuOpen -> updateState { it.copy(attachMenu = if (event.open) AttachMenu(recentImages()) else null) }
+            is ChatEvent.AttachRecent -> attachRecent(event.messageId, event.index)
+            is ChatEvent.EditAttachment -> editAttachment(event.uri)
+            ChatEvent.CloseImageEditor -> updateState { it.copy(imageEditor = null) }
+            is ChatEvent.SaveEditedImage -> saveEditedImage(event)
             is ChatEvent.OpenImage -> openImage(event.messageId, event.index)
             is ChatEvent.OpenToolImage -> openToolImage(event.messageId, event.callId, event.index)
             is ChatEvent.LoadToolMedia -> loadToolMedia(event.messageId, event.callId)
@@ -610,6 +674,11 @@ class ChatViewModel(
                 if (!event.ok) sendEffect(ChatEffect.ShowMessage(UiText.Resource(Res.string.chat_image_export_failed)))
             }
             is ChatEvent.PickSuggestion -> pickSuggestion(event.suggestion)
+            is ChatEvent.MentionFilterChanged -> {
+                updateState { it.copy(mentionMenu = it.mentionMenu?.copy(filter = event.filter)) }
+                updateSuggestions(currentState.draft)
+            }
+            is ChatEvent.RemoveReference -> updateState { s -> s.copy(references = s.references.filterNot { it.mention == event.mention }) }
             is ChatEvent.FormAnswerChanged -> updateState { s ->
                 s.copy(formAnswers = if (event.answer == null) s.formAnswers - event.key else s.formAnswers + (event.key to event.answer))
             }
@@ -711,6 +780,112 @@ class ChatViewModel(
         }
         if (overflow) {
             sendEffect(ChatEffect.ShowMessage(UiText.Resource(Res.string.chat_attachments_limit, listOf(AttachmentLimits.MAX_PICKED))))
+        }
+    }
+
+    /** Picked [images] open full screen, after any already there; [encodings] keeps their other qualities. */
+    private fun pickImages(images: List<PromptAttachment>, encodings: Map<String, ComposerImage> = emptyMap()) {
+        if (images.isEmpty()) return
+        updateState { s ->
+            s.copy(
+                attachMenu = null,
+                pickedImages = (s.pickedImages + images).distinctBy { it.uri },
+                composerImages = s.composerImages + encodings.filterKeys { it !in s.composerImages },
+            )
+        }
+    }
+
+    /** [change] applied to the list holding [uri]: the images being picked or the composer's attachments. */
+    private fun ChatState.inListOf(uri: String, change: (List<PromptAttachment>) -> List<PromptAttachment>): ChatState =
+        if (pickedImages.any { it.uri == uri }) copy(pickedImages = change(pickedImages)) else copy(attachments = change(attachments))
+
+    /** Removes an image being picked or an upload with its other encodings; the preview moves to another image or closes. */
+    private fun removeAttachment(uri: String) = updateState { s ->
+        val left = s.inListOf(uri) { list -> list.filterNot { it.uri == uri } }
+        val preview = s.attachmentPreview?.takeIf { it != uri }
+            ?: s.attachmentPreview?.let { left.uploads.firstOrNull { it.isImage }?.uri }
+        val used = left.attachments.any { it.uri == uri } || left.pickedImages.any { it.uri == uri }
+        left.copy(composerImages = if (used) s.composerImages else s.composerImages - uri, attachmentPreview = preview)
+    }
+
+    /** Swaps a picked image for its encoding at [quality], in place and with its caption. */
+    private fun changeQuality(uri: String, quality: ImageQuality) = updateState { s ->
+        val picked = s.composerImages[uri]?.takeIf { it.quality != quality && it.available(quality) } ?: return@updateState s
+        val current = (s.pickedImages + s.attachments).firstOrNull { it.uri == uri } ?: return@updateState s
+        val swapped = picked.image.attachment(quality, current.caption)
+        // Another image already sends these bytes: leave both as they are.
+        if (swapped.uri != uri && (s.pickedImages + s.attachments).any { it.uri == swapped.uri }) return@updateState s
+        s.inListOf(uri) { list -> list.map { if (it.uri == uri) swapped else it } }.copy(
+            composerImages = s.composerImages - uri + (swapped.uri to picked.copy(quality = quality)),
+            attachmentPreview = if (s.attachmentPreview == uri) swapped.uri else s.attachmentPreview,
+        )
+    }
+
+    /**
+     * Opens an image being picked, or in the composer, in the editor, from its best encoding. New
+     * markers are numbered after those already drawn into it.
+     */
+    private fun editAttachment(uri: String) {
+        val state = currentState
+        val attachment = (state.pickedImages + state.attachments).firstOrNull { it.uri == uri && it.mention == null && it.isImage } ?: return
+        val picked = state.composerImages[uri]
+        val request = ImageEditorRequest(attachment, firstMarker = (picked?.markers ?: 0) + 1, source = picked?.image?.variant(ImageQuality.Original))
+        updateState { it.copy(imageEditor = request) }
+    }
+
+    /**
+     * Puts the edited copy in place of the original, in the quality the original had when the copy
+     * has it, and adds the marker instructions to its caption, where they can still be changed.
+     */
+    private fun saveEditedImage(event: ChatEvent.SaveEditedImage) = updateState { s ->
+        val uri = event.originalUri
+        val original = (s.pickedImages + s.attachments).firstOrNull { it.uri == uri } ?: return@updateState s.copy(imageEditor = null)
+        val before = s.composerImages[uri]
+        val edited = ComposerImage(
+            event.edited,
+            quality = before?.quality?.takeIf { it in event.edited.variants } ?: ImageQuality.Optimized,
+            markers = (before?.markers ?: 0) + event.markers,
+        )
+        val caption = listOfNotNull(original.caption?.trimEnd(), event.notes).filter { it.isNotBlank() }.joinToString("\n").takeIf { it.isNotEmpty() }
+        val replacement = event.edited.attachment(edited.quality, caption)
+        s.inListOf(uri) { list -> list.map { if (it.uri == uri) replacement else it }.distinctBy { it.uri } }.copy(
+            composerImages = s.composerImages - uri + (replacement.uri to edited),
+            attachmentPreview = if (s.attachmentPreview == uri) replacement.uri else s.attachmentPreview,
+            imageEditor = null,
+        )
+    }
+
+    /** Images of this chat's earlier prompts, newest first, that are not attached already. */
+    private fun recentImages(): List<RecentImage> {
+        val attached = currentState.attachments.mapTo(HashSet()) { it.uri }
+        return messages.asReversed().asSequence()
+            .filterIsInstance<Message.User>()
+            .filterNot { it.id.startsWith(LOCAL_PREFIX) }
+            .flatMap { message ->
+                withSentImages(message).images.withIndex().reversed().mapNotNull { (i, image) ->
+                    val uri = image.dataUri ?: return@mapNotNull null
+                    RecentImage(message.id, i, image.name ?: "image-${i + 1}", image.mime, uri)
+                }
+            }
+            .filterNot { it.uri in attached }
+            .distinctBy { it.uri }
+            .take(MAX_RECENT_IMAGES)
+            .toList()
+    }
+
+    /** Attaches an image sent before as it was sent; a payload the cache dropped is fetched again. */
+    private fun attachRecent(messageId: String, index: Int) {
+        val recent = currentState.attachMenu?.recents?.firstOrNull { it.messageId == messageId && it.index == index }
+        updateState { it.copy(attachMenu = null) }
+        val image = recent ?: return
+        viewModelScope.launch {
+            val uri = image.uri.takeUnless(CachedMedia::isCached)
+                ?: (images.get(messageId) ?: chat.messageImages(sessionId, messageId).getOrNull())?.getOrNull(index)
+            if (uri == null) {
+                sendEffect(ChatEffect.ShowMessage(UiText.Resource(Res.string.chat_attachment_failed)))
+            } else {
+                pickImages(listOf(PromptAttachment(uri = uri, name = image.name, mime = image.mime)))
+            }
         }
     }
 
@@ -1052,6 +1227,111 @@ class ChatViewModel(
         updateState { it.copy(loadingOlder = false, olderFailed = page.isFailure, hasOlder = hasOlder) }
         if (added.isNotEmpty() || revealsHead) rebuild()
         return hasOlder && page.isSuccess
+    }
+
+    /**
+     * Opens the index of every prompt: the prompts the transcript holds show at once, then the
+     * server lists them all, a page at a time from the newest, without loading the replies. When
+     * it cannot, the index keeps the loaded prompts and says older ones may be missing.
+     */
+    private fun promptIndex(open: Boolean) {
+        promptIndexJob?.cancel()
+        promptIndexJob = null
+        serverPrompts = emptyList()
+        if (!open) {
+            updateState { it.copy(promptIndex = null) }
+            return
+        }
+        updateState { it.copy(promptIndex = PromptIndexState(entries = promptEntries())) }
+        promptIndexJob = viewModelScope.launch {
+            var cursor: String? = null
+            var partial = false
+            while (true) {
+                val page = chat.promptPage(sessionId, cursor).getOrNull()
+                if (page == null) {
+                    partial = true
+                    break
+                }
+                serverPrompts = page.prompts + serverPrompts
+                cursor = page.next
+                if (cursor == null) break
+                updateState { s -> s.copy(promptIndex = s.promptIndex?.copy(entries = promptEntries())) }
+            }
+            updateState { s -> s.copy(promptIndex = s.promptIndex?.copy(entries = promptEntries(), loading = false, partial = partial)) }
+        }
+    }
+
+    /** The prompts of the index: those the server listed and those of the transcript, without queued or undone ones. */
+    private fun promptEntries(
+        visible: List<Message> = visibleMessages(),
+        queued: Set<String> = currentState.queued.mapTo(HashSet()) { it.id },
+    ): List<PromptEntry> {
+        val local = visible.filterIsInstance<Message.User>().filter { it.id !in queued }
+        return mergePrompts(serverPrompts.filter { it.id !in queued }, local, revertMessageId)
+    }
+
+    /** Shows the prompt [id]: the index closes, the pages up to it join the transcript, and the transcript scrolls to it. */
+    private fun jumpToPrompt(id: String) {
+        promptJob?.cancel()
+        promptJob = null
+        if (currentState.promptIndex != null) promptIndex(open = false)
+        if (messages.any { it.id == id }) {
+            showPrompt(id)
+            return
+        }
+        promptJob = viewModelScope.launch {
+            while (messages.none { it.id == id } && currentState.hasOlder) {
+                if (!loadOlderPage()) break
+            }
+            promptJob = null
+            showPrompt(id)
+        }
+    }
+
+    /**
+     * Shows the last prompt before the row [beforeRow]: when none is loaded above it, older pages
+     * load one at a time until one is, or the history starts.
+     */
+    private fun previousPrompt(beforeRow: String?) {
+        promptJob?.cancel()
+        promptJob = viewModelScope.launch {
+            while (true) {
+                val items = currentState.items
+                val boundary = beforeRow?.let { key -> items.indexOfFirst { it.key == key } }?.takeIf { it >= 0 } ?: items.size
+                val row = previousPromptRow(promptRows(items), boundary)
+                if (row != null) {
+                    promptJob = null
+                    showPrompt(items[row].key)
+                    return@launch
+                }
+                if (!currentState.hasOlder || !loadOlderPage()) break
+            }
+            promptJob = null
+        }
+    }
+
+    private fun showPrompt(id: String) {
+        if (currentState.items.none { it.key == id }) return
+        updateState { it.copy(promptJump = PromptJump(id, (it.promptJump?.seq ?: 0) + 1)) }
+    }
+
+    /**
+     * Scrolls to the row showing message [messageId] (its tool call [callId], when set), for the
+     * media gallery: older pages load the usual way until it is in the transcript.
+     */
+    private fun showSource(messageId: String, callId: String?) {
+        sourceJob?.cancel()
+        sourceJob = viewModelScope.launch {
+            while (messages.none { it.id == messageId } && currentState.hasOlder) {
+                if (!loadOlderPage()) break
+            }
+            val row = sourceRow(currentState.items, messageId, callId)
+            if (row == null) {
+                sendEffect(ChatEffect.ShowMessage(UiText.Resource(Res.string.media_source_missing)))
+            } else {
+                updateState { it.copy(jump = TranscriptJump(row, (it.jump?.seq ?: 0) + 1)) }
+            }
+        }
     }
 
     /** Opens "search in chat" empty; its first query starts reading the history. */
@@ -1410,13 +1690,6 @@ class ChatViewModel(
         return if (index > 0) messages.subList(0, index).toList() else emptyList()
     }
 
-    /** Shows the composer's images, opened at the attachment [uri]. */
-    private fun previewAttachment(uri: String) {
-        val shown = currentState.attachments.filter { it.uri == uri || it.mime?.startsWith("image/") == true }
-        val index = shown.indexOfFirst { it.uri == uri }.takeIf { it >= 0 } ?: return
-        openPreview(shown.map { PreviewImage(it.name, it.uri) to PreviewSource.Local }, index)
-    }
-
     /**
      * Shows the images of a sent prompt, opened at [index]. The local cache keeps prompts without
      * their image payload (too big to store), so a missing one is fetched with its message.
@@ -1488,7 +1761,6 @@ class ChatViewModel(
         val key = when (source) {
             is PreviewSource.Prompt -> source.messageId
             is PreviewSource.Tool -> toolMediaKey(source.messageId, source.callId)
-            PreviewSource.Local -> return
         }
         if (previewJobs[key]?.isActive == true) return
         previewJobs[key] = viewModelScope.launch {
@@ -2519,6 +2791,8 @@ class ChatViewModel(
                 compacting = compacting,
                 vcs = vcsLine(visible),
                 search = it.search?.let { search -> withLocations(search, items) },
+                // An open index follows the prompts sent, undone or loaded meanwhile.
+                promptIndex = it.promptIndex?.copy(entries = promptEntries(visible, queuedIds)),
             )
         }
         requestScan(query = false)
@@ -2589,23 +2863,30 @@ class ChatViewModel(
     private fun send() {
         val state = currentState
         if (!state.canSend) return
-        val typed = state.draft.trim()
+        val text = state.draft.trim()
         val review = state.reviewDraft
         if (state.isBtw) return sendBtw()
         // With a review the message is a prompt, whatever its text starts with.
-        val text = if (review.isEmpty()) typed else withReview(typed, reviewPrompt(review, state.directory))
         if (review.isEmpty()) Completions.shell(text)?.let { return runShell(it, text) }
         val slash = if (review.isEmpty()) Completions.slash(text) else null
         Completions.Builtin.of(slash?.name)?.let { return runBuiltin(it) }
         val command = slash?.name?.takeIf { name -> state.commands.any { it.name == name } }
         val arguments = slash?.arguments.orEmpty()
-        val attachments = state.attachments
+        val attachments = state.attachments.map { it.copy(caption = it.caption?.trim()?.takeIf(String::isNotEmpty)) }
+        val references = state.references.filter { text.contains(it.mention) }
+        val reviewText = review.takeIf { it.isNotEmpty() }?.let { reviewPrompt(it, state.directory) }
+        // Captions join the text sent after the references, and the review comes last so the
+        // transcript can show it as a card; the draft kept for a retry stays without them.
+        val sentText = { native: Boolean ->
+            val prompt = promptWithCaptions(ReferenceText.append(text, references, native), attachments)
+            reviewText?.let { withReview(prompt, it) } ?: prompt
+        }
         val delivery = state.delivery
         val revert = revertMessageId
         val local = Message.User(
             "$LOCAL_PREFIX${localIds++}",
             clock(),
-            text,
+            if (command != null) ReferenceText.append(text, references, state.nativeReferences) else sentText(state.nativeReferences),
             pending = true,
             attachments = attachments.size,
             // Shown at once, while they upload.
@@ -2615,23 +2896,43 @@ class ChatViewModel(
         val reverted = takeReverted()
         messages = messages + local
         if (review.isNotEmpty()) reviews.updateAttached(serverId, sessionId) { emptyList() }
-        updateState { it.copy(draft = "", attachments = emptyList(), reviewDraft = emptyList(), suggestions = emptyList(), sending = true) }
+        updateState {
+            it.copy(
+                draft = "",
+                attachments = emptyList(),
+                references = emptyList(),
+                reviewDraft = emptyList(),
+                suggestions = emptyList(),
+                mentionMenu = null,
+                sending = true,
+            )
+        }
         rebuild()
         sendEffect(ChatEffect.PromptSent)
         viewModelScope.launch {
             var committed = revert == null
             val settle: (suspend () -> Result<Unit>)? = revert?.let { { chat.commitRevert(sessionId).onSuccess { committed = true } } }
+            val deliver: suspend (Boolean) -> Result<Unit> = { native ->
+                val nativeReferences = ReferenceText.nativeOnly(references, native)
+                if (command != null) {
+                    val sentArguments = promptWithCaptions(ReferenceText.append(arguments, references, native), attachments)
+                    chat.command(sessionId, command, sentArguments, delivery, attachments, nativeReferences)
+                } else {
+                    chat.prompt(sessionId, sentText(native), delivery, attachments, nativeReferences)
+                }
+            }
             val result = prepareSend(apply = delivery == PromptDelivery.Steer, settle).fold(
-                onSuccess = {
-                    if (command != null) chat.command(sessionId, command, arguments, delivery, attachments)
-                    else chat.prompt(sessionId, text, delivery, attachments)
-                },
+                onSuccess = { deliverReferences(local.id, text, references, deliver, if (command != null) null else sentText) },
                 onFailure = { Result.failure(it) },
             )
             result.fold(
                 onSuccess = {
                     sent()
-                    updateState { it.copy(sending = false, running = true) }
+                    updateState { s ->
+                        // The sent images' other encodings are no longer needed; a failed send keeps them for the retry.
+                        val attached = (s.attachments + s.pickedImages).mapTo(HashSet()) { it.uri }
+                        s.copy(sending = false, running = true, composerImages = s.composerImages.filterKeys { it in attached })
+                    }
                     rebuild()
                     scheduleReload()
                     hideKeyboardIfWanted()
@@ -2643,8 +2944,9 @@ class ChatViewModel(
                     updateState {
                         it.copy(
                             sending = false,
-                            draft = if (it.draft.isEmpty()) typed else it.draft,
+                            draft = if (it.draft.isEmpty()) text else it.draft,
                             attachments = if (it.attachments.isEmpty()) attachments else it.attachments,
+                            references = if (it.draft.isEmpty()) references else it.references,
                             reviewDraft = restored.ifEmpty { it.reviewDraft },
                         )
                     }
@@ -2706,7 +3008,7 @@ class ChatViewModel(
     private fun sendBtw(command: Boolean = false) {
         val state = currentState
         if (state.btw?.loading == true) return
-        if (state.attachments.isNotEmpty()) {
+        if (state.attachments.isNotEmpty() || state.references.isNotEmpty()) {
             sendEffect(ChatEffect.ShowMessage(UiText.Resource(Res.string.chat_btw_text_only)))
             return
         }
@@ -2931,24 +3233,55 @@ class ChatViewModel(
     private fun updateSuggestions(draft: String) {
         suggestJob?.cancel()
         if (Completions.shell(draft) != null) {
-            if (currentState.suggestions.isNotEmpty()) updateState { it.copy(suggestions = emptyList()) }
+            if (currentState.suggestions.isNotEmpty() || currentState.mentionMenu != null) {
+                updateState { it.copy(suggestions = emptyList(), mentionMenu = null) }
+            }
             return
         }
         Completions.slashSuggestions(draft, currentState.commands)?.let { commands ->
-            updateState { it.copy(suggestions = commands) }
+            updateState { it.copy(suggestions = commands, mentionMenu = null) }
             return
         }
         val query = Completions.mentionQuery(draft)
         val directory = currentState.directory
         if (query == null || directory.isEmpty()) {
-            if (currentState.suggestions.isNotEmpty()) updateState { it.copy(suggestions = emptyList()) }
+            if (currentState.suggestions.isNotEmpty() || currentState.mentionMenu != null) {
+                updateState { it.copy(suggestions = emptyList(), mentionMenu = null) }
+            }
             return
         }
+        val filter = currentState.mentionMenu?.filter
+        updateState { it.copy(mentionMenu = MentionMenu(filter, searching = true)) }
         suggestJob = viewModelScope.launch {
             delay(SUGGEST_DEBOUNCE_MS)
-            catalog.findFiles(directory, query).onSuccess { matches ->
-                updateState { it.copy(suggestions = matches.paths.map(Suggestion::File)) }
-            }
+            val found = mentions.suggest(serverId, directory, sessionId, query, filter)
+            updateState { it.copy(suggestions = found, mentionMenu = it.mentionMenu?.copy(searching = false)) }
+        }
+    }
+
+    /**
+     * Sends with agents and skills as server references. A refusal (400, for example a skill removed
+     * since it was listed) sends them once more as text and tells the user; after that, the
+     * prompts of this chat write them as text.
+     */
+    private suspend fun deliverReferences(
+        localId: String,
+        text: String,
+        references: List<PromptReference>,
+        deliver: suspend (Boolean) -> Result<Unit>,
+        /** The text the prompt is sent with, by whether references go natively; [text] with them by default. */
+        sentText: ((Boolean) -> String)? = null,
+    ): Result<Unit> {
+        val native = currentState.nativeReferences
+        val first = deliver(native)
+        val refused = (first.exceptionOrNull() as? OpenCodeError.Server)?.status == 400
+        if (!native || !refused || ReferenceText.nativeOnly(references, native = true).isEmpty()) return first
+        // Once at most; a prompt that fails for another reason keeps the references for the next one.
+        return deliver(false).onSuccess {
+            updateState { it.copy(nativeReferences = false) }
+            val sent = sentText?.invoke(false) ?: ReferenceText.append(text, references, native = false)
+            messages = messages.map { if (it.id == localId && it is Message.User) it.copy(text = sent) else it }
+            sendEffect(ChatEffect.ShowMessage(UiText.Resource(Res.string.mentions_sent_as_text)))
         }
     }
 
@@ -2965,11 +3298,30 @@ class ChatViewModel(
                     s.copy(
                         draft = draft,
                         suggestions = emptyList(),
+                        mentionMenu = null,
                         attachments = s.attachments.filterNot { it.uri == attachment.uri } + attachment,
                     )
                 }
+                mentions.used(serverId, state.directory, suggestion)
             }
+            is Suggestion.Agent -> pickReference(suggestion, PromptReference.Agent(suggestion.name, "@${suggestion.name}"))
+            is Suggestion.Skill -> pickReference(suggestion, PromptReference.Skill(suggestion.id, suggestion.name, "@${suggestion.name}"))
+            is Suggestion.Session ->
+                pickReference(suggestion, PromptReference.Session(suggestion.id, suggestion.title, sessionMention(suggestion.title)))
         }
+    }
+
+    private fun pickReference(suggestion: Suggestion, reference: PromptReference) {
+        val draft = Completions.replaceMention(currentState.draft, reference.mention) ?: return
+        updateState { s ->
+            s.copy(
+                draft = draft,
+                suggestions = emptyList(),
+                mentionMenu = null,
+                references = s.references.filterNot { it.mention == reference.mention } + reference,
+            )
+        }
+        mentions.used(serverId, currentState.directory, suggestion)
     }
 
     /** The session [step] places away from this one in the session list, for swiping. */
@@ -3159,8 +3511,14 @@ class ChatViewModel(
     private fun selectModel(model: ModelRef) {
         val previous = currentState.model
         if (currentState.closeModelPickerOnSelect) updateState { it.copy(modelSheetOpen = false) }
-        // Picking the same model again keeps its variant; another model starts from its default.
-        if (model.key != previous?.key) switchModel(model.copy(variant = null))
+        // Picking the same model again keeps its variant; another one gets the reasoning level it
+        // was last used with on this server, when it still offers it, else its default.
+        if (model.key != previous?.key) switchModel(model.copy(variant = rememberedVariant(model)))
+    }
+
+    private fun rememberedVariant(model: ModelRef): String? {
+        val offered = currentState.models.firstOrNull { it.ref.key == model.key }?.variants.orEmpty()
+        return (currentState.recentModels + recents.recent()).firstOrNull { it.key == model.key }?.variant?.takeIf { it in offered }
     }
 
     /** Changes the reasoning level of the current model; the sheet stays open. */
@@ -3377,6 +3735,9 @@ class ChatViewModel(
 
         /** Newest messages cached for the neighbors in the list: about a screen of transcript. */
         const val NEIGHBOR_MESSAGES = 50
+
+        /** Earlier images the attachment menu offers again. */
+        const val MAX_RECENT_IMAGES = 12
     }
 }
 
@@ -3396,7 +3757,4 @@ private fun Set<String>.toggle(id: String, present: Boolean): Set<String> = if (
 private sealed interface PreviewSource {
     data class Prompt(val messageId: String, val index: Int) : PreviewSource
     data class Tool(val messageId: String, val callId: String, val index: Int) : PreviewSource
-
-    /** An attachment of the composer: always here. */
-    data object Local : PreviewSource
 }

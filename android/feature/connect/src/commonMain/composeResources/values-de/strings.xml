@@ -45,4 +45,24 @@
     <string name="connect_warning_public_http">Diese Adresse scheint öffentlich zu sein und nutzt unverschlüsseltes HTTP: Das Passwort würde unverschlüsselt über das Internet gesendet. Nutze besser dein lokales Netz, ein VPN oder HTTPS.</string>
     <string name="connect_try_demo">Ohne Server ausprobieren</string>
     <string name="connect_try_demo_hint">Noch kein Server? Sieh dich mit Beispielsitzungen um. Nichts verlässt dein Telefon.</string>
+    <!-- The entry for an OpenCode server running on this phone, through the separate OpenCode runtime companion app. -->
+    <string name="connect_this_device_title">Dieses Gerät</string>
+    <string name="connect_this_device_experimental">Experimentell</string>
+    <string name="connect_this_device_checking">OpenCode Runtime-App wird geprüft…</string>
+    <string name="connect_this_device_missing">Führe OpenCode auf diesem Telefon mit der OpenCode Runtime-App aus. Sie ist nicht installiert.</string>
+    <string name="connect_this_device_unsupported">Die installierte OpenCode Runtime-App funktioniert nicht mit dieser Version oder stammt aus einer anderen Quelle. Installiere beide Apps aus demselben Release.</string>
+    <string name="connect_this_device_no_answer">Die OpenCode Runtime-App hat nicht geantwortet. Öffne sie einmal und prüfe dann erneut.</string>
+    <string name="connect_this_device_unavailable">Die OpenCode Runtime-App kann auf diesem Telefon keinen Server ausführen.</string>
+    <string name="connect_this_device_stopped">Der Server auf diesem Telefon ist gestoppt.</string>
+    <string name="connect_this_device_starting">Server auf diesem Telefon wird gestartet…</string>
+    <!-- %1$d is the local port number. -->
+    <string name="connect_this_device_running">Läuft auf diesem Telefon, Port %1$d</string>
+    <string name="connect_this_device_stopping">Server auf diesem Telefon wird gestoppt…</string>
+    <string name="connect_this_device_failed">Der Server auf diesem Telefon ist nicht gestartet. Prüfe die OpenCode Runtime-App und versuche es erneut.</string>
+    <string name="connect_this_device_start">Starten</string>
+    <string name="connect_this_device_stop">Stoppen</string>
+    <string name="connect_this_device_connect">Verbinden</string>
+    <string name="connect_this_device_check">Erneut prüfen</string>
+    <string name="connect_this_device_focus_subtitle">Für den Server auf diesem Telefon musst du kein Passwort eingeben: Starte ihn hier oder wechsle zu einem anderen gespeicherten Server.</string>
+    <string name="connect_other_ways">Andere Verbindungsmöglichkeiten</string>
 </resources>

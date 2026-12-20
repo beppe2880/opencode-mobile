@@ -139,6 +139,8 @@ data class PromptAttachment(
     val mime: String? = null,
     /** The `@path` text of a file mention inside the prompt, when the file was mentioned. */
     val mention: String? = null,
+    /** What the user wrote about this file; sent as its description. */
+    val caption: String? = null,
 )
 
 /** A slash command defined on the server. */

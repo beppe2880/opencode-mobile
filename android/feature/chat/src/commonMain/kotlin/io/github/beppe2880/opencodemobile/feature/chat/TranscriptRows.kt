@@ -283,12 +283,25 @@ private fun PendingLabel(item: ChatItem.User) {
 }
 
 @Composable
-internal fun AssistantText(item: ChatItem.Text, cache: MarkdownCache, modifier: Modifier = Modifier) {
+internal fun AssistantText(
+    item: ChatItem.Text,
+    cache: MarkdownCache,
+    modifier: Modifier = Modifier,
+    /** Copies a long-pressed link. */
+    onCopy: ((String) -> Unit)? = null,
+) {
     Column(modifier = modifier.fillMaxWidth()) {
         if (item.text.isNotEmpty()) {
             SelectionContainer {
                 val highlight = searchHighlight(SearchTarget(item.key, SearchField.Text))
-                OcMarkdown(id = item.key, content = item.text, cache = cache, highlight = highlight, modifier = Modifier.revealMatch(highlight, item.text))
+                OcMarkdown(
+                    id = item.key,
+                    content = item.text,
+                    cache = cache,
+                    highlight = highlight,
+                    modifier = Modifier.revealMatch(highlight, item.text),
+                    onLinkLongPress = onCopy,
+                )
             }
         }
         if (item.streaming) {
@@ -447,6 +460,8 @@ internal fun NoticeRow(
     expanded: Boolean,
     onToggle: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Copies a long-pressed link of the summary. */
+    onCopy: ((String) -> Unit)? = null,
 ) {
     val c = OcTheme.colors
     val color = if (item.kind == NoticeKind.Error) c.danger.fg else c.textFaint
@@ -500,6 +515,7 @@ internal fun NoticeRow(
                             cache = cache,
                             highlight = highlight,
                             modifier = Modifier.revealMatch(highlight, summary),
+                            onLinkLongPress = onCopy,
                         )
                     }
                 }

@@ -1,0 +1,7 @@
+<resources>
+    <string name="tips_n_git_status_title">Cambios de Git en Explorar archivos</string>
+    <string name="tips_n_git_status_body">Explorar archivos marca lo que aún no está confirmado, igual que la hoja Cambios: un archivo modificado muestra sus líneas añadidas y eliminadas, un archivo nuevo lo indica y una carpeta con cambios dentro lleva un punto. Los archivos eliminados siguen en su carpeta, tachados, al final de la lista. Fuera de un repositorio Git el explorador se ve igual que antes.</string>
+    <string name="tips_n_git_status_demo">En la raíz del proyecto, la carpeta src tiene un punto y README.md muestra sus líneas cambiadas; dentro de src se marcan un archivo modificado, uno nuevo y uno eliminado.</string>
+    <string name="tips_n_git_status_new">archivo nuevo</string>
+    <string name="tips_n_git_status_deleted">eliminado</string>
+</resources>

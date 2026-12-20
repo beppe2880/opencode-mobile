@@ -1,0 +1,13 @@
+<resources>
+    <string name="tips_o_mentions_title">Sitzungen, Agenten und Skills erwähnen</string>
+    <string name="tips_o_mentions_body">Gib @ im Nachrichtenfeld ein, um in einem Menü Dateien, andere Sitzungen dieses Projekts, Agenten und Skills zu suchen. Filtere nach Typ und wähle zuletzt Verwendetes erneut. Tippe auf Was gesendet wird, um zu sehen, wie jede Referenz den Server erreicht: Sitzungen werden als Titel und ID gesendet, nie mit ihren Nachrichten.</string>
+    <string name="tips_o_mentions_demo">Die Eingabe von @ öffnet gruppierte Vorschläge. Der Filter Sitzungen grenzt die Liste ein, und die gewählte Sitzung erscheint als Referenz über dem Nachrichtenfeld.</string>
+    <string name="tips_o_mentions_prompt">Vergleiche mit</string>
+    <string name="tips_o_mentions_session">Login-Fehler beheben</string>
+    <string name="tips_o_mentions_session_other">Dunkelmodus hinzufügen</string>
+    <string name="tips_o_mentions_all">Alle</string>
+    <string name="tips_o_mentions_agents">Agenten</string>
+    <string name="tips_o_mentions_sessions">Sitzungen</string>
+    <string name="tips_o_mentions_kind_session">Sitzung</string>
+    <string name="tips_o_mentions_preview">Was gesendet wird</string>
+</resources>

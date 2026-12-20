@@ -1,0 +1,13 @@
+<resources>
+    <string name="tips_o_mentions_title">Mention sessions, agents and skills</string>
+    <string name="tips_o_mentions_body">Type @ in the message box to search files, other sessions of this project, agents and skills in one menu. Filter by type and pick recent choices again. Tap What is sent to see how each reference reaches the server: sessions go as their title and ID, never their messages.</string>
+    <string name="tips_o_mentions_demo">Typing @ opens grouped suggestions. The Sessions filter narrows the list, and the picked session appears above the message box as a reference.</string>
+    <string name="tips_o_mentions_prompt">Compare with</string>
+    <string name="tips_o_mentions_session">Fix the login bug</string>
+    <string name="tips_o_mentions_session_other">Add dark mode</string>
+    <string name="tips_o_mentions_all">All</string>
+    <string name="tips_o_mentions_agents">Agents</string>
+    <string name="tips_o_mentions_sessions">Sessions</string>
+    <string name="tips_o_mentions_kind_session">Session</string>
+    <string name="tips_o_mentions_preview">What is sent</string>
+</resources>

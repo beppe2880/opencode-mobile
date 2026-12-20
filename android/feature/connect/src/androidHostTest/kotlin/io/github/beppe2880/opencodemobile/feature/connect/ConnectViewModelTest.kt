@@ -2,11 +2,15 @@ package io.github.beppe2880.opencodemobile.feature.connect
 
 import io.github.beppe2880.opencodemobile.core.domain.ConnectTarget
 import io.github.beppe2880.opencodemobile.core.domain.CredentialKind
+import io.github.beppe2880.opencodemobile.core.domain.LocalRuntime
+import io.github.beppe2880.opencodemobile.core.domain.LocalRuntimeState
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
 import io.github.beppe2880.opencodemobile.core.domain.ServerDiscovery
 import io.github.beppe2880.opencodemobile.core.domain.ServerInfo
 import io.github.beppe2880.opencodemobile.core.domain.ServerProfile
 import io.github.beppe2880.opencodemobile.core.domain.ServerRepository
+import io.github.beppe2880.opencodemobile.core.domain.ThisDevice
+import io.github.beppe2880.opencodemobile.core.domain.ThisDeviceServer
 import io.github.beppe2880.opencodemobile.core.testing.MainDispatcherRule
 import io.github.beppe2880.opencodemobile.core.ui.text.UiText
 import io.github.beppe2880.opencodemobile.feature.connect.resources.Res
@@ -298,6 +302,167 @@ class ConnectViewModelTest {
 
         assertEquals("http://localhost:4096" to "ABC123", repo.paired.single())
     }
+
+    @Test
+    fun `builds without a companion show no This device entry`() = runTest(main.testDispatcher) {
+        val vm = ConnectViewModel(repo, discovery)
+        advanceUntilIdle()
+
+        assertNull(vm.state.value.thisDevice)
+    }
+
+    @Test
+    fun `a missing companion is reported and nothing connects`() = runTest(main.testDispatcher) {
+        val runtime = FakeRuntime(status = LocalRuntimeState.Missing)
+        val vm = ConnectViewModel(repo, discovery, ThisDeviceServer(runtime, repo))
+        advanceUntilIdle()
+
+        assertEquals(ThisDeviceStatus.Missing, vm.state.value.thisDevice?.status)
+        assertEquals(false, vm.state.value.thisDevice?.busy)
+        assertTrue(repo.thisDeviceConnections.isEmpty())
+    }
+
+    @Test
+    fun `starting the server connects to it with the reported port and password`() = runTest(main.testDispatcher) {
+        val runtime = FakeRuntime(status = LocalRuntimeState.Stopped, started = LocalRuntimeState.Running(41_873, "temp"))
+        val vm = ConnectViewModel(repo, discovery, ThisDeviceServer(runtime, repo))
+        advanceUntilIdle()
+
+        vm.onEvent(ConnectEvent.StartThisDevice("This device"))
+        advanceUntilIdle()
+
+        assertEquals(1, runtime.starts)
+        assertEquals(listOf(Triple(41_873, "temp", "This device")), repo.thisDeviceConnections)
+        assertEquals(ThisDeviceStatus.Running, vm.state.value.thisDevice?.status)
+        assertEquals(41_873, vm.state.value.thisDevice?.port)
+        assertEquals(ConnectEffect.Connected, vm.effect.first())
+    }
+
+    @Test
+    fun `a server still starting is never shown as running`() = runTest(main.testDispatcher) {
+        val runtime = FakeRuntime(status = LocalRuntimeState.Stopped, started = LocalRuntimeState.Starting)
+        val vm = ConnectViewModel(repo, discovery, ThisDeviceServer(runtime, repo))
+        advanceUntilIdle()
+
+        vm.onEvent(ConnectEvent.StartThisDevice("This device"))
+        advanceUntilIdle()
+
+        assertEquals(ThisDeviceStatus.Starting, vm.state.value.thisDevice?.status)
+        assertNull(vm.state.value.thisDevice?.port)
+        assertTrue(repo.thisDeviceConnections.isEmpty())
+    }
+
+    @Test
+    fun `a failed start is reported`() = runTest(main.testDispatcher) {
+        val runtime = FakeRuntime(status = LocalRuntimeState.Stopped, started = LocalRuntimeState.Failed)
+        val vm = ConnectViewModel(repo, discovery, ThisDeviceServer(runtime, repo))
+        advanceUntilIdle()
+
+        vm.onEvent(ConnectEvent.StartThisDevice("This device"))
+        advanceUntilIdle()
+
+        assertEquals(ThisDeviceStatus.Failed, vm.state.value.thisDevice?.status)
+        assertTrue(repo.thisDeviceConnections.isEmpty())
+    }
+
+    @Test
+    fun `a server that rejects the reported password shows the error`() = runTest(main.testDispatcher) {
+        repo.thisDeviceResult = Result.failure(OpenCodeError.Unauthorized())
+        val runtime = FakeRuntime(status = LocalRuntimeState.Running(5000, "temp"))
+        val vm = ConnectViewModel(repo, discovery, ThisDeviceServer(runtime, repo))
+        advanceUntilIdle()
+
+        vm.onEvent(ConnectEvent.ConnectThisDevice("This device"))
+        advanceUntilIdle()
+
+        assertNotNull(vm.state.value.thisDevice?.error)
+        assertEquals(false, vm.state.value.thisDevice?.busy)
+    }
+
+    @Test
+    fun `stopping the server forgets its password`() = runTest(main.testDispatcher) {
+        val runtime = FakeRuntime(status = LocalRuntimeState.Running(5000, "temp"), stopped = LocalRuntimeState.Stopped)
+        val vm = ConnectViewModel(repo, discovery, ThisDeviceServer(runtime, repo))
+        advanceUntilIdle()
+
+        vm.onEvent(ConnectEvent.StopThisDevice)
+        advanceUntilIdle()
+
+        assertEquals(1, runtime.stops)
+        assertEquals(1, repo.forgotten)
+        assertEquals(ThisDeviceStatus.Stopped, vm.state.value.thisDevice?.status)
+    }
+
+    @Test
+    fun `choosing the saved server on this device asks the companion for its password`() = runTest(main.testDispatcher) {
+        val runtime = FakeRuntime(status = LocalRuntimeState.Running(5001, "fresh"))
+        val vm = ConnectViewModel(repo, discovery, ThisDeviceServer(runtime, repo))
+        advanceUntilIdle()
+
+        vm.onEvent(ConnectEvent.SelectServer(ThisDevice.SERVER_ID))
+        advanceUntilIdle()
+
+        assertTrue(repo.activated.isEmpty())
+        assertEquals(listOf(Triple(5001, "fresh", null)), repo.thisDeviceConnections)
+    }
+
+    @Test
+    fun `signing in again to the server on this device shows its entry instead of the form`() = runTest(main.testDispatcher) {
+        val runtime = FakeRuntime(status = LocalRuntimeState.Stopped)
+        val vm = ConnectViewModel(repo, discovery, ThisDeviceServer(runtime, repo))
+        advanceUntilIdle()
+
+        vm.onEvent(ConnectEvent.SignInAgain(ThisDevice.SERVER_ID))
+        advanceUntilIdle()
+
+        assertNull(vm.state.value.signingInTo)
+        assertEquals("", vm.state.value.url)
+        assertEquals(2, runtime.statuses)
+        assertTrue(vm.state.value.thisDeviceFocus)
+    }
+
+    @Test
+    fun `the This device view leads to every other way to connect`() = runTest(main.testDispatcher) {
+        val vm = ConnectViewModel(repo, discovery, ThisDeviceServer(FakeRuntime(status = LocalRuntimeState.Stopped), repo))
+        vm.onEvent(ConnectEvent.SignInAgain(ThisDevice.SERVER_ID))
+        advanceUntilIdle()
+
+        vm.onEvent(ConnectEvent.ShowAllWays)
+
+        assertEquals(false, vm.state.value.thisDeviceFocus)
+    }
+
+    @Test
+    fun `without a companion the server on this device never gets a This device view`() = runTest(main.testDispatcher) {
+        val vm = ConnectViewModel(repo, discovery)
+        vm.onEvent(ConnectEvent.SignInAgain(ThisDevice.SERVER_ID))
+        advanceUntilIdle()
+
+        assertEquals(false, vm.state.value.thisDeviceFocus)
+    }
+}
+
+private class FakeRuntime(
+    var status: LocalRuntimeState,
+    var started: LocalRuntimeState = LocalRuntimeState.Failed,
+    var stopped: LocalRuntimeState = LocalRuntimeState.Stopped,
+) : LocalRuntime {
+    var starts = 0
+    var stops = 0
+    var statuses = 0
+    override val supported: Boolean = true
+    override suspend fun status(): LocalRuntimeState {
+        statuses++
+        return status
+    }
+    override suspend fun start(): LocalRuntimeState {
+        starts++
+        return started
+    }
+    override suspend fun stop(): LocalRuntimeState {
+        stops++
+        return stopped
+    }
 }
 
 private class FakeDiscovery : ServerDiscovery {
@@ -324,6 +489,17 @@ private class FakeServerRepository : ServerRepository {
     /** Per-address probe results; a null value never answers (suspends past the timeout). */
     var probeByUrl: Map<String, Result<ServerInfo>?>? = null
     var qrTarget: ConnectTarget? = null
+    val thisDeviceConnections = mutableListOf<Triple<Int, String, String?>>()
+    var thisDeviceResult: Result<ServerProfile> = Result.success(profile.copy(id = ThisDevice.SERVER_ID))
+    var forgotten = 0
+
+    override suspend fun connectThisDevice(port: Int, password: String, name: String?, activate: Boolean): Result<ServerProfile> {
+        if (thisDeviceResult.isSuccess) thisDeviceConnections += Triple(port, password, name)
+        return thisDeviceResult
+    }
+    override suspend fun forgetThisDevice() {
+        forgotten++
+    }
 
     override suspend fun probe(baseUrl: String, password: String?): Result<ServerInfo> {
         probedPasswords += password

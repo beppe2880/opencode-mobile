@@ -7,10 +7,12 @@ import io.github.beppe2880.opencodemobile.core.data.state.SessionProjection
 import io.github.beppe2880.opencodemobile.core.domain.ConnectionState
 import io.github.beppe2880.opencodemobile.core.domain.EventRepository
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
+import io.github.beppe2880.opencodemobile.core.domain.ServerAddresses
 import io.github.beppe2880.opencodemobile.core.domain.ServerEvent
 import io.github.beppe2880.opencodemobile.core.domain.ServerProfile
 import io.github.beppe2880.opencodemobile.core.domain.ServerRepository
 import io.github.beppe2880.opencodemobile.core.domain.SessionEventObserver
+import io.github.beppe2880.opencodemobile.core.domain.isThisDevice
 import io.github.beppe2880.opencodemobile.core.network.OpenCodeClient
 import io.github.beppe2880.opencodemobile.core.network.mapping.toDomain
 import kotlinx.coroutines.CancellationException
@@ -73,6 +75,8 @@ internal class SseEventRepository(
     /** Told of every connection and session event as it arrives, also when no screen handles it. */
     private val observer: SessionEventObserver = SessionEventObserver.None,
     private val projection: SessionProjection? = null,
+    /** Whether an address is on this device, so it needs no network; tests stand a local mock server for a remote one. */
+    private val onDevice: (String) -> Boolean = ServerAddresses::isLoopback,
 ) : EventRepository {
 
     private val _connection = MutableStateFlow(ConnectionState.Disconnected)
@@ -107,13 +111,20 @@ internal class SseEventRepository(
             .shareIn(scope, SharingStarted.WhileSubscribed(stopTimeoutMillis))
 
     private fun reconnecting(server: ServerProfile): Flow<ServerEvent> = channelFlow {
+        if (server.isThisDevice && server.secret.isEmpty()) {
+            // The server on this device stopped: nothing answers for it until the companion reports it
+            // running again, and its old port may belong to another program by now.
+            updateConnection(server.id, ConnectionState.Unauthorized)
+            awaitCancellation()
+        }
         // The gate collapses several network changes during one wait into the latest state.
-        val gate = NetworkGate(network)
+        val serverNetwork = network.toward(server.baseUrl, onDevice)
+        val gate = NetworkGate(serverNetwork)
         gate.start(this)
         // A switch of address restarts this stream (see sameConnection), so the result is not needed here.
         launch {
             routes.reroute(server.id)
-            network.connected.drop(1).filter { it }.collectLatest {
+            serverNetwork.connected.drop(1).filter { it }.collectLatest {
                 // A network can report before its routes work (Wi-Fi just joined): check a few
                 // times while it settles. A switch restarts this stream, which ends the checks.
                 var waited = 0L

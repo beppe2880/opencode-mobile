@@ -7,6 +7,10 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.isSpecified
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.LocalViewConfiguration
+import androidx.compose.ui.platform.ViewConfiguration
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.TextStyle
@@ -14,6 +18,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.TextUnit
 import com.mikepenz.markdown.compose.LocalMarkdownTypography
 import com.mikepenz.markdown.compose.components.CurrentComponentsBridge
@@ -32,6 +37,8 @@ import com.mikepenz.markdown.model.MarkdownTypography
 import com.mikepenz.markdown.model.markdownAnnotator
 import com.mikepenz.markdown.model.markdownInlineContent
 import dev.snipme.highlights.Highlights
+import io.github.beppe2880.opencodemobile.core.ui.resources.Res
+import io.github.beppe2880.opencodemobile.core.ui.resources.oc_markdown_image
 import io.github.beppe2880.opencodemobile.core.ui.text.TextHighlight
 import io.github.beppe2880.opencodemobile.core.ui.text.searchRanges
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcColors
@@ -39,6 +46,7 @@ import io.github.beppe2880.opencodemobile.core.ui.theme.OcMarkdownPalette
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcMonoTypography
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import org.intellij.markdown.MarkdownElementTypes
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * Renders assistant markdown with highlighted code fences (with copy header).
@@ -52,6 +60,8 @@ fun OcMarkdown(
     modifier: Modifier = Modifier,
     /** Search matches to mark in the text; code blocks are not marked. */
     highlight: TextHighlight? = null,
+    /** Called with a link's address when it is long pressed, to copy it; null leaves long presses alone. */
+    onLinkLongPress: ((String) -> Unit)? = null,
 ) {
     val colors = OcTheme.colors
     val typography = MaterialTheme.typography
@@ -72,22 +82,28 @@ fun OcMarkdown(
         palette?.let { markdownTypography(typography, mono, colors, it, quoteText = true, growLines = growLines) }
     }
     val ranges = remember(parsed, highlight?.needle) { highlight?.let { searchRanges(parsed.text, it.needle) }.orEmpty() }
-    val annotator = remember(palette, formulas, mdTypography, mdColors, ranges, highlight) {
+    val imageText = stringResource(Res.string.oc_markdown_image)
+    val annotator = remember(palette, formulas, mdTypography, mdColors, ranges, highlight, imageText) {
         val base = mathAnnotator(if (palette != null) coloredAnnotator(palette) else markdownAnnotator(), formulas, mdTypography.inlineCode.toSpanStyle())
         val highlighted = if (highlight == null) base else highlightAnnotator(base, ranges, highlight)
-        tableCodeAnnotator(highlighted, mdTypography.inlineCode.copy(background = mdColors.inlineCodeBackground).toSpanStyle())
+        val images = imageAnnotator(highlighted, mdTypography.textLink, imageText)
+        tableCodeAnnotator(images, mdTypography.inlineCode.copy(background = mdColors.inlineCodeBackground).toSpanStyle())
     }
     val mathContent = rememberMathInlineContent(formulas, mdTypography.paragraph, colors.isDark)
-    val components = remember(highlights, quoteTypography, formulas, mathContent) {
+    val imageIconColor = mdTypography.textLink.style?.color?.takeIf { it.isSpecified } ?: colors.textAccent
+    val inlineContent = markdownInlineContent(remember(mathContent, imageIconColor) { mathContent + imageIconContent(imageIconColor) })
+    val viewConfiguration = LocalViewConfiguration.current
+    val components = remember(highlights, quoteTypography, formulas, mathContent, viewConfiguration) {
         val defaultBlockQuote = CurrentComponentsBridge.blockQuote
         val defaultParagraph = CurrentComponentsBridge.paragraph
         markdownComponents(
             paragraph = { model ->
                 val formula = soleDisplayFormula(model.content.substring(model.node.startOffset, model.node.endOffset), formulas)
-                if (formula == null) {
-                    defaultParagraph(model)
-                } else {
-                    MathBlock(formula, typesetOf(formula, formulas, mathContent), model.typography.paragraph, model.typography.inlineCode)
+                val imageParts = remember(model.node) { if (formula == null) imageParagraphParts(model.node) else null }
+                when {
+                    formula != null -> MathBlock(formula, typesetOf(formula, formulas, mathContent), model.typography.paragraph, model.typography.inlineCode)
+                    imageParts != null -> ImageParagraph(model.content, model.node, imageParts, model.typography.paragraph)
+                    else -> defaultParagraph(model)
                 }
             },
             blockQuote = if (quoteTypography == null) {
@@ -97,6 +113,7 @@ fun OcMarkdown(
                     CompositionLocalProvider(LocalMarkdownTypography provides quoteTypography) { defaultBlockQuote(model) }
                 }
             },
+            // Code blocks keep the screen's touch targets for their copy buttons; see inlineLinkTargets.
             codeFence = {
                 val code = @Composable {
                     MarkdownHighlightedCodeFence(
@@ -108,16 +125,20 @@ fun OcMarkdown(
                     )
                 }
                 val mermaid = remember(it.content, it.node) { mermaidFenceOf(it.content.substring(it.node.startOffset, it.node.endOffset)) }
-                if (mermaid == null) code() else MermaidBlock(mermaid, code)
+                CompositionLocalProvider(LocalViewConfiguration provides viewConfiguration) {
+                    if (mermaid == null) code() else MermaidBlock(mermaid, code)
+                }
             },
             codeBlock = {
-                MarkdownHighlightedCodeBlock(
-                    content = it.content,
-                    node = it.node,
-                    style = it.typography.code,
-                    highlightsBuilder = highlights,
-                    showHeader = true,
-                )
+                CompositionLocalProvider(LocalViewConfiguration provides viewConfiguration) {
+                    MarkdownHighlightedCodeBlock(
+                        content = it.content,
+                        node = it.node,
+                        style = it.typography.code,
+                        highlightsBuilder = highlights,
+                        showHeader = true,
+                    )
+                }
             },
             // Cells wrap instead of being cut to one line: on a phone a cut cell cannot be read
             // even by scrolling the table sideways.
@@ -141,15 +162,37 @@ fun OcMarkdown(
             },
         )
     }
-    Markdown(
-        state = parsed.state,
-        colors = mdColors,
-        typography = mdTypography,
-        components = components,
-        annotator = annotator,
-        inlineContent = markdownInlineContent(mathContent),
-        modifier = modifier,
-    )
+    val markdown = @Composable { markdownModifier: Modifier ->
+        Markdown(
+            state = parsed.state,
+            colors = mdColors,
+            typography = mdTypography,
+            components = components,
+            annotator = annotator,
+            inlineContent = inlineContent,
+            modifier = markdownModifier,
+        )
+    }
+    val linkTargets = remember(viewConfiguration) { inlineLinkTargets(viewConfiguration) }
+    CompositionLocalProvider(LocalViewConfiguration provides linkTargets) {
+        if (onLinkLongPress == null) {
+            markdown(modifier)
+        } else {
+            val press = remember { LinkLongPress() }
+            CompositionLocalProvider(LocalUriHandler provides rememberLinkUriHandler(press, onLinkLongPress)) {
+                markdown(modifier.watchLongPress(press))
+            }
+        }
+    }
+}
+
+/**
+ * [screen] without the minimum touch target. Compose grows a link's touch area to 48dp, about two
+ * lines of text: a press on the line above or below a link then opened or copied it, and the text
+ * there could not be selected. A link in a paragraph is as tall as its line, as in a TextView.
+ */
+private fun inlineLinkTargets(screen: ViewConfiguration): ViewConfiguration = object : ViewConfiguration by screen {
+    override val minimumTouchTargetSize: DpSize get() = DpSize.Zero
 }
 
 private fun markdownColors(c: OcColors): MarkdownColors = DefaultMarkdownColors(

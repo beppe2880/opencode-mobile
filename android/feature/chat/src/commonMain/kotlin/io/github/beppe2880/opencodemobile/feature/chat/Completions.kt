@@ -69,4 +69,10 @@ internal object Completions {
         val attachment = PromptAttachment(uri = "file://" + directory.trimEnd('/') + "/" + path, name = path, mention = token)
         return draft.substring(0, match.range.first) + token + " " to attachment
     }
+
+    /** Replaces the `@mention` being typed with [token] (an agent, skill or session reference). */
+    fun replaceMention(draft: String, token: String): String? {
+        val match = MENTION.find(draft) ?: return null
+        return draft.substring(0, match.range.first) + token + " "
+    }
 }

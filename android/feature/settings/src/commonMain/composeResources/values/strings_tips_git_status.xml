@@ -1,0 +1,7 @@
+<resources>
+    <string name="tips_n_git_status_title">Git changes in Browse files</string>
+    <string name="tips_n_git_status_body">Browse files marks what isn't committed yet, the same way the Changes sheet does: a changed file shows its added and removed lines, a new file says so, and a folder with changes inside gets a dot. Deleted files stay in their folder, struck through, at the end of the list. Outside a Git repository the browser looks the same as before.</string>
+    <string name="tips_n_git_status_demo">At the project root, the src folder has a dot and README.md shows its changed lines; inside src, a changed file, a new file and a deleted file are marked.</string>
+    <string name="tips_n_git_status_new">new file</string>
+    <string name="tips_n_git_status_deleted">deleted</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_server_switcher_title">Quick server switcher</string>
+    <string name="tips_server_switcher_body">Tap or long-press the server name at the top of Sessions: a menu opens right below it with your saved servers. The active one is marked and shows its connection status. Pick another server to switch the list, or open Manage servers at the bottom.</string>
+    <string name="tips_server_switcher_demo">Tapping the server name opens a menu of saved servers below it, with Desktop marked as connected. Choosing Laptop closes the menu and shows the sessions of Laptop.</string>
+    <string name="tips_server_switcher_connected">Connected</string>
+</resources>

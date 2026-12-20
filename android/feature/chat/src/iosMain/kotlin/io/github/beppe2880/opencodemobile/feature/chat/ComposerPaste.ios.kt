@@ -9,7 +9,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import io.github.beppe2880.opencodemobile.core.domain.PromptAttachment
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -134,20 +133,20 @@ private fun pastePasteboardImage(scope: CoroutineScope, onRead: (AttachmentReadR
 private suspend fun readPasteboardImage(): AttachmentReadResult {
     val pasteboard = UIPasteboard.generalPasteboard
     if (!pasteboard.hasImages) return AttachmentReadResult.NoImage
-    val read: List<PromptAttachment?> = withContext(Dispatchers.IO) {
+    val read: List<PickedFile?> = withContext(Dispatchers.IO) {
         val original = originalImage(pasteboard)
         if (original != null) {
-            listOf(AttachmentEncoder.encode(original.first, original.second, pastedName(original.second)))
+            listOf(AttachmentEncoder.pick(original.first, original.second, pastedName(original.second)))
         } else {
             pasteboard.images
                 ?.map { image ->
                     val png = (image as? UIImage)?.let { UIImagePNGRepresentation(it) }
-                    png?.let { AttachmentEncoder.encode(it, "image/png", "pasted_image.png") }
+                    png?.let { AttachmentEncoder.pick(it, "image/png", "pasted_image.png") }
                 }
                 .orEmpty()
         }
     }
-    return if (read.isEmpty()) AttachmentReadResult.NoImage else read.toReadResult()
+    return if (read.isEmpty()) AttachmentReadResult.NoImage else read.toPickResult()
 }
 
 private fun now(): Long = Clock.System.now().toEpochMilliseconds()

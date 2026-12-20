@@ -36,6 +36,8 @@ data class AppInfo(
     val apiVersion: String,
     /** Where this platform's app is updated from. */
     val updateTarget: UpdateTarget,
+    /** This build can run a server on the phone through OpenCode Runtime (the Android GitHub build). */
+    val thisDevice: Boolean = false,
 )
 
 @Immutable
@@ -176,6 +178,18 @@ sealed interface SettingsEvent {
     data class ChatHeaderStyleChanged(val style: ChatHeaderStyle) : SettingsEvent
     data class ChatSwipeChanged(val swipe: ChatSwipe) : SettingsEvent
     data class SwipeSensitivityChanged(val sensitivity: SwipeSensitivity) : SettingsEvent
+    data class ChatFastScrollChanged(val enabled: Boolean) : SettingsEvent
+    data class ChatPromptToolbarChanged(val enabled: Boolean) : SettingsEvent
+    data class PromptArrowsAtBottomChanged(val enabled: Boolean) : SettingsEvent
+    data class PromptIndexChanged(val enabled: Boolean) : SettingsEvent
+    data class PromptPositionChanged(val enabled: Boolean) : SettingsEvent
+    data class PromptIndexEndChanged(val enabled: Boolean) : SettingsEvent
+    data class PromptJumpLatestChanged(val enabled: Boolean) : SettingsEvent
+    data class PromptHideIdleChanged(val enabled: Boolean) : SettingsEvent
+
+    /** The wait before the toolbar's buttons hide, in milliseconds; kept to the offered range and steps. */
+    data class PromptHideIdleDelayChanged(val ms: Long) : SettingsEvent
+    data class CompactRunningChipsChanged(val enabled: Boolean) : SettingsEvent
     data class RunningInListChanged(val enabled: Boolean) : SettingsEvent
     data class ProjectCardsChanged(val enabled: Boolean) : SettingsEvent
     data class ConfirmStopChanged(val enabled: Boolean) : SettingsEvent

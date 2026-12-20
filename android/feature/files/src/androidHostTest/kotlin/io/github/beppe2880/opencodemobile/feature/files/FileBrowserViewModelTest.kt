@@ -3,11 +3,16 @@ package io.github.beppe2880.opencodemobile.feature.files
 import io.github.beppe2880.opencodemobile.core.domain.CatalogRepository
 import io.github.beppe2880.opencodemobile.core.domain.ConnectionState
 import io.github.beppe2880.opencodemobile.core.domain.EventRepository
+import io.github.beppe2880.opencodemobile.core.domain.FileChange
+import io.github.beppe2880.opencodemobile.core.domain.FileChangeKind
 import io.github.beppe2880.opencodemobile.core.domain.FileContent
+import io.github.beppe2880.opencodemobile.core.domain.FileDiff
 import io.github.beppe2880.opencodemobile.core.domain.FileMatches
 import io.github.beppe2880.opencodemobile.core.domain.FileRepository
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
 import io.github.beppe2880.opencodemobile.core.domain.ServerEvent
+import io.github.beppe2880.opencodemobile.core.domain.VcsBranch
+import io.github.beppe2880.opencodemobile.core.domain.VcsRepository
 import io.github.beppe2880.opencodemobile.core.domain.WorkspaceEntry
 import io.github.beppe2880.opencodemobile.core.testing.MainDispatcherRule
 import kotlinx.coroutines.CompletableDeferred
@@ -34,6 +39,7 @@ class FileBrowserViewModelTest {
     private val files = BrowserFiles(original)
     private val events = BrowserEvents()
 
+    private val vcs = BrowserVcs()
     private val queries = mutableListOf<Triple<String, String, Int>>()
     private var find: suspend (String) -> Result<List<String>> = { Result.success(listOf("src/$it.kt")) }
     private val catalog = object : CatalogRepository {
@@ -45,7 +51,8 @@ class FileBrowserViewModelTest {
         }
     }
 
-    private fun browser() = FileBrowserViewModel(FileBrowserTarget("/project/worktree", "docs"), files, events, catalog, main.testDispatcher)
+    private fun browser(folder: String = "docs") =
+        FileBrowserViewModel(FileBrowserTarget("/project/worktree", folder), files, events, catalog, vcs, main.testDispatcher)
 
     @Test
     fun `fuzzy hits filling the main search hide the limit hint`() = runTest(main.testDispatcher) {
@@ -318,6 +325,66 @@ class FileBrowserViewModelTest {
         assertEquals(original, browser.state.value.entries)
         assertTrue(browser.state.value.refreshFailed)
     }
+
+    @Test
+    fun `the folder shows Git's changes of its files and of its subfolders`() = runTest(main.testDispatcher) {
+        files.listing = { Result.success(listOf(WorkspaceEntry("src/ui", true), WorkspaceEntry("src/Main.kt", false))) }
+        val changed = FileChange("src/Main.kt", FileChangeKind.Modified, 2, 1)
+        val deep = FileChange("src/ui/Button.kt", FileChangeKind.Added, 9, 0)
+        val gone = FileChange("src/Old.kt", FileChangeKind.Deleted, 0, 4)
+        vcs.changes = Result.success(listOf(changed, deep, gone, FileChange("README.md", FileChangeKind.Modified, 1, 1)))
+        val browser = browser("src")
+        runCurrent()
+
+        val changes = browser.state.value.changes
+        assertEquals(mapOf("src/Main.kt" to changed, "src/Old.kt" to gone), changes.files)
+        assertEquals(setOf("src/ui"), changes.folders)
+        assertEquals(listOf(gone), browser.state.value.deleted)
+    }
+
+    @Test
+    fun `marks that fail to refresh are cleared, not kept stale`() = runTest(main.testDispatcher) {
+        val gone = FileChange("docs/file_2.txt", FileChangeKind.Deleted, 0, 3)
+        vcs.changes = Result.success(listOf(FileChange("docs/file_1.txt", FileChangeKind.Modified, 1, 0), gone))
+        val browser = browser()
+        runCurrent()
+        assertEquals(listOf(gone), browser.state.value.deleted)
+
+        // The file is restored, but Git's status fails this time: neither mark may stay.
+        files.listing = { Result.success(updated) }
+        vcs.changes = Result.failure(OpenCodeError.Unreachable("offline"))
+        browser.onEvent(FileBrowserEvent.Reload)
+        runCurrent()
+        assertEquals(updated, browser.state.value.entries)
+        assertEquals(FolderChanges.None, browser.state.value.changes)
+        assertEquals(emptyList<FileChange>(), browser.state.value.deleted)
+    }
+
+    @Test
+    fun `without Git's changes the folder still lists, and reload asks again`() = runTest(main.testDispatcher) {
+        vcs.changes = Result.failure(OpenCodeError.Unreachable("offline"))
+        val browser = browser()
+        runCurrent()
+        assertEquals(original, browser.state.value.entries)
+        assertEquals(FolderChanges.None, browser.state.value.changes)
+
+        vcs.changes = Result.success(listOf(FileChange("docs/file_1.txt", FileChangeKind.Modified, 1, 0)))
+        browser.onEvent(FileBrowserEvent.Reload)
+        runCurrent()
+        assertEquals(2, vcs.asked)
+        assertNotNull(browser.state.value.changes.files["docs/file_1.txt"])
+        // A refresh keeps the marks until the new ones arrive.
+        browser.onEvent(FileBrowserEvent.Reload)
+        assertNotNull(browser.state.value.changes.files["docs/file_1.txt"])
+    }
+
+    @Test
+    fun `a deleted file the listing still has is marked, not shown twice`() {
+        val gone = FileChange("a.kt", FileChangeKind.Deleted, 0, 3)
+        val changes = FolderChanges.of("", listOf(gone))
+        assertTrue(changes.deleted(listOf(WorkspaceEntry("a.kt", false))).isEmpty())
+        assertEquals(listOf(gone), changes.deleted(emptyList()))
+    }
 }
 
 private class BrowserFiles(entries: List<WorkspaceEntry>) : FileRepository {
@@ -335,4 +402,16 @@ private class BrowserFiles(entries: List<WorkspaceEntry>) : FileRepository {
 private class BrowserEvents : EventRepository {
     override val connection = MutableStateFlow(ConnectionState.Connected)
     override val events = MutableSharedFlow<ServerEvent>()
+}
+
+private class BrowserVcs : VcsRepository {
+    var changes: Result<List<FileChange>> = Result.success(emptyList())
+    var asked = 0
+    override suspend fun branch(directory: String): Result<VcsBranch?> = Result.success(null)
+    override suspend fun changedFiles(directory: String): Result<List<String>> = Result.success(emptyList())
+    override suspend fun workingChanges(directory: String): Result<List<FileDiff>> = Result.success(emptyList())
+    override suspend fun fileChanges(directory: String): Result<List<FileChange>> {
+        asked++
+        return changes
+    }
 }

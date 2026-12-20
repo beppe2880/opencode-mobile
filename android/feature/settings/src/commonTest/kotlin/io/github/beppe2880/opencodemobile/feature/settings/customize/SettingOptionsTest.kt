@@ -7,7 +7,10 @@ import io.github.beppe2880.opencodemobile.core.domain.SettingsArea
 import io.github.beppe2880.opencodemobile.core.domain.SettingsPart
 import io.github.beppe2880.opencodemobile.core.domain.UnfoldedLayout
 import io.github.beppe2880.opencodemobile.core.domain.VoiceEngine
+import io.github.beppe2880.opencodemobile.core.domain.promptHideIdleMs
 import io.github.beppe2880.opencodemobile.core.ui.platform.shareTargetSupported
+import io.github.beppe2880.opencodemobile.feature.settings.SettingsEvent
+import io.github.beppe2880.opencodemobile.feature.settings.updatedBy
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -44,7 +47,12 @@ class SettingOptionsTest {
     fun eachPartOffersOnlyItsOwnOptions() {
         assertEquals(listOf(SettingOption.HeaderLine, SettingOption.HeaderStyle, SettingOption.HeaderOpens), SettingsPart.Header.options)
         assertEquals(
-            listOf(SettingOption.PermissionsCollapsed, SettingOption.QuestionsCollapsed, SettingOption.RunningChips),
+            listOf(
+                SettingOption.PermissionsCollapsed,
+                SettingOption.QuestionsCollapsed,
+                SettingOption.RunningChips,
+                SettingOption.CompactRunningChips,
+            ) + NAVIGATION_TOOLBAR_OPTIONS,
             SettingsPart.PendingCards.options,
         )
         // The running chips sit above the composer like the pending cards, in the chat's category.
@@ -129,6 +137,77 @@ class SettingOptionsTest {
         assertFalse(SettingOption.SwipeSensitivity.appliesTo(AppSettings(chatSwipe = ChatSwipe.SwitchChats)))
         assertFalse(SettingOption.SwipeSensitivity.appliesTo(AppSettings(chatSwipe = ChatSwipe.Off)))
         assertTrue(SettingOption.SwipeSensitivity.searchKeywords.containsAll(listOf("swipe", "sensitivity", "gesture")))
+    }
+
+    @Test
+    fun theFastScrollHandleIsOnByDefault() {
+        assertTrue(AppSettings().chatFastScroll)
+        assertEquals(SettingsArea.Chat, SettingOption.ChatFastScroll.area)
+        assertEquals(SettingsPart.Messages, SettingOption.ChatFastScroll.part)
+        assertTrue(SettingOption.ChatFastScroll.appliesTo(AppSettings()))
+        assertTrue(SettingOption.ChatFastScroll.searchKeywords.containsAll(listOf("scroll", "scrollbar")))
+    }
+
+    @Test
+    fun thePromptToolbarIsAnOptOutChatOptionOfTheMessages() {
+        assertTrue(AppSettings().chatPromptToolbar)
+        assertEquals(SettingsArea.Chat, SettingOption.ChatPromptToolbar.area)
+        // With the chips above the message box, where the toolbar is.
+        assertEquals(SettingsPart.PendingCards, SettingOption.ChatPromptToolbar.part)
+        assertTrue(SettingOption.ChatPromptToolbar.appliesTo(AppSettings(chatPromptToolbar = false)))
+    }
+
+    @Test
+    fun theToolbarOptionsDefaultAsApprovedAndFollowTheirSwitches() {
+        val defaults = AppSettings()
+        assertTrue(defaults.chatPromptArrowsAtBottom && defaults.chatPromptIndex && defaults.chatPromptPosition)
+        assertTrue(defaults.chatPromptIndexEnd && defaults.chatPromptJumpLatest)
+        // Hiding when idle is on for new preferences, after 0.8 seconds.
+        assertTrue(defaults.chatPromptHideIdle)
+        assertEquals(800L, defaults.chatPromptHideIdleMs)
+        listOf(SettingOption.PromptArrowsAtBottom, SettingOption.PromptIndex, SettingOption.PromptJumpLatest, SettingOption.PromptHideIdle).forEach {
+            assertEquals(SettingOption.ChatPromptToolbar, it.requires, "$it")
+            assertTrue(it.appliesTo(defaults), "$it")
+            assertFalse(it.appliesTo(AppSettings(chatPromptToolbar = false)), "$it")
+        }
+        listOf(SettingOption.PromptPosition, SettingOption.PromptIndexEnd).forEach {
+            assertEquals(SettingOption.PromptIndex, it.requires, "$it")
+            assertFalse(it.appliesTo(AppSettings(chatPromptIndex = false)), "$it")
+            assertFalse(it.appliesTo(AppSettings(chatPromptToolbar = false)), "$it")
+        }
+        NAVIGATION_TOOLBAR_OPTIONS.forEach {
+            assertEquals(SettingsArea.Chat, it.area, "$it")
+            assertEquals(SettingsPart.PendingCards, it.part, "$it")
+        }
+    }
+
+    @Test
+    fun runningChipsDefaultToLabelsAndCanBeMadeCompact() {
+        assertTrue(AppSettings().runningChips)
+        assertFalse(AppSettings().compactRunningChips)
+        assertEquals(SettingOption.RunningChips, SettingOption.CompactRunningChips.requires)
+        assertEquals(SettingsArea.Chat, SettingOption.CompactRunningChips.area)
+        assertEquals(SettingsPart.PendingCards, SettingOption.CompactRunningChips.part)
+        assertTrue(SettingOption.CompactRunningChips.appliesTo(AppSettings()))
+        assertFalse(SettingOption.CompactRunningChips.appliesTo(AppSettings(runningChips = false)))
+    }
+
+    @Test
+    fun theHideDelayShowsUnderItsSwitchAndKeepsToTheOfferedSteps() {
+        assertEquals(SettingOption.PromptHideIdle, SettingOption.PromptHideIdleDelay.requires)
+        assertTrue(SettingOption.PromptHideIdleDelay in NAVIGATION_TOOLBAR_OPTIONS)
+        assertTrue(SettingOption.PromptHideIdleDelay.appliesTo(AppSettings()))
+        assertFalse(SettingOption.PromptHideIdleDelay.appliesTo(AppSettings(chatPromptHideIdle = false)))
+        assertFalse(SettingOption.PromptHideIdleDelay.appliesTo(AppSettings(chatPromptToolbar = false)))
+        assertEquals(800L, promptHideIdleMs(800))
+        assertEquals(1_200L, promptHideIdleMs(1_249))
+        assertEquals(1_300L, promptHideIdleMs(1_250))
+        assertEquals(5_000L, promptHideIdleMs(Long.MAX_VALUE))
+        assertEquals(300L, promptHideIdleMs(0))
+        assertEquals(300L, promptHideIdleMs(-5_000))
+        assertEquals(5_000L, promptHideIdleMs(60_000))
+        // A change from the slider is kept to the offered steps too.
+        assertEquals(2_100L, AppSettings().updatedBy(SettingsEvent.PromptHideIdleDelayChanged(2_149))?.chatPromptHideIdleMs)
     }
 
     @Test

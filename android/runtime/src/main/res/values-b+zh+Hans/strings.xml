@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="control_permission_label">控制本地 OpenCode 运行时</string>
+    <string name="control_permission_description">启动、停止并连接到在此设备上运行的 OpenCode 服务。</string>
+    <string name="runtime_intro">在此设备上运行 OpenCode 服务，使用此应用自己的存储空间。它仅在此设备上监听，可通过 OpenCode Mobile 访问。</string>
+    <string name="runtime_start">启动</string>
+    <string name="runtime_stop">停止</string>
+    <string name="runtime_state_unavailable">不可用：此版本不包含该服务。</string>
+    <string name="runtime_state_stopped">已停止</string>
+    <string name="runtime_state_starting">正在启动…</string>
+    <string name="runtime_state_running">正在 127.0.0.1:%1$d 上运行</string>
+    <string name="runtime_state_stopping">正在停止…</string>
+    <string name="runtime_state_error">服务已停止或启动失败。</string>
+    <string name="runtime_channel_name">本地服务</string>
+    <string name="runtime_notification_title">OpenCode 服务</string>
+    <string name="runtime_engine_title">引擎</string>
+    <string name="runtime_engine_native">原生 (Bun)</string>
+    <string name="runtime_engine_debian">Debian (PRoot)</string>
+    <string name="runtime_engine_switch_note">服务运行时切换引擎会将其重启。两个引擎共享工作区和会话。</string>
+    <string name="runtime_debian_not_bundled">此版本不包含 Debian 引擎。</string>
+    <string name="runtime_debian_not_installed">Debian 需要 OpenCode Runtime Debian 附加组件。请安装后返回此处。</string>
+    <string name="runtime_debian_untrusted">已安装的 Debian 附加组件未使用此应用的密钥签名，因此不会使用。</string>
+    <string name="runtime_debian_other_abi">已安装的 Debian 附加组件是为其他处理器构建的。</string>
+    <string name="runtime_debian_dns_note">Debian 使用公共 DNS 服务器 1.1.1.1 和 8.8.8.8 解析域名，不使用 Android 的网络设置或私人 DNS。</string>
+    <string name="runtime_debian_usage">此设备上的 Debian 文件：%1$s</string>
+    <string name="runtime_debian_usage_none">此设备上没有 Debian 文件。</string>
+    <string name="runtime_debian_remove">移除 Debian 文件</string>
+    <string name="runtime_debian_remove_confirm">移除已解压的 Debian 文件吗？工作区和会话将保留。下次启动 Debian 时将从附加组件重新准备。</string>
+    <string name="runtime_debian_copying">正在准备 Debian：复制文件 (%1$d%%)…</string>
+    <string name="runtime_debian_copying_unknown">正在准备 Debian：复制文件…</string>
+    <string name="runtime_debian_extracting">正在准备 Debian：解压文件。首次启动可能需要几分钟…</string>
+    <string name="runtime_debian_unavailable">Debian 附加组件不可用。请安装它或切换到原生引擎。</string>
+    <string name="runtime_debian_no_space">存储空间不足，无法准备 Debian。</string>
+    <string name="runtime_debian_damaged">Debian 附加组件的文件已损坏。请重新安装该附加组件。</string>
+</resources>

@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <paths>
     <cache-path name="chat_images" path="chat-image-exports/" />
+    <!-- Photos taken for an attachment; read and deleted at once. -->
+    <cache-path name="chat_camera" path="chat-camera/" />
 </paths>

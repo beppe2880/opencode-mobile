@@ -1,0 +1,13 @@
+<resources>
+    <string name="chat_nav_previous">Предыдущий промпт</string>
+    <string name="chat_nav_next">Следующий промпт</string>
+    <string name="chat_nav_index">Все промпты</string>
+    <string name="chat_nav_index_title">Промпты в этом чате</string>
+    <string name="chat_nav_index_loading">Загрузка списка старых промптов…</string>
+    <string name="chat_nav_index_partial">Некоторые старые промпты не удалось показать в списке. Они появятся здесь, когда загрузится их часть чата.</string>
+    <string name="chat_nav_index_empty">Промптов пока нет</string>
+    <string name="chat_nav_index_attachments">Только вложения</string>
+    <string name="chat_nav_index_row">Промпт %1$s, %2$s</string>
+    <string name="chat_nav_index_here">Вы здесь</string>
+    <string name="chat_nav_reached">Переход к промпту: %1$s</string>
+</resources>

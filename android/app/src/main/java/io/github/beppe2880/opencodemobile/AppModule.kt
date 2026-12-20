@@ -25,7 +25,12 @@ private val AppVisible = named("AppVisible")
 val appModule = module {
     includes(
         sharedModule(
-            AppInfo(versionName = BuildConfig.VERSION_NAME, apiVersion = OpenCodeApiVersion.OPENCODE, updateTarget = distributionUpdateTarget),
+            AppInfo(
+                versionName = BuildConfig.VERSION_NAME,
+                apiVersion = OpenCodeApiVersion.OPENCODE,
+                updateTarget = distributionUpdateTarget,
+                thisDevice = DISTRIBUTION_HAS_THIS_DEVICE,
+            ),
         ),
     )
 

@@ -1,0 +1,14 @@
+<resources>
+    <string name="tips_o_attachments_title">Photos and image quality</string>
+    <string name="tips_o_attachments_body">Tap + to take a photo, choose photos or files, paste an image or reuse one already sent in this chat. Images open full screen before they are attached: swipe between them, compare the real size of Original, Optimized and Compressed, add a caption, change the order or remove one. Tap an image in the message box to change it again. If the model cannot read images, a notice says so and offers to change it.</string>
+    <string name="tips_o_attachments_demo">Tapping + and Camera opens the photo full screen, where Original is chosen instead of Optimized and a caption is added before the image joins the message box.</string>
+    <string name="tips_o_camera">Camera</string>
+    <string name="tips_o_photo">Photo</string>
+    <string name="tips_o_file">File</string>
+    <string name="tips_o_paste">Paste</string>
+    <string name="tips_o_original">Original</string>
+    <string name="tips_o_optimized">Optimized</string>
+    <string name="tips_o_compressed">Compressed</string>
+    <string name="tips_o_attach">Attach image</string>
+    <string name="tips_o_caption">The error at the bottom</string>
+</resources>

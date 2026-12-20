@@ -217,6 +217,31 @@ class RemoteRepositoriesTest {
     }
 
     @Test
+    fun `the prompt index reads only prompts, newest page first, without storing them`() = runBlocking {
+        val chat = RemoteChatRepository(graph.clients, InMemoryMessageCache(), testMediaCache())
+        server.enqueue(page(*(250 downTo 51).map(::userMessage).toTypedArray(), next = "c1"))
+        server.enqueue(page(userMessage(50), userMessage(10), next = "c2"))
+
+        val newest = chat.promptPage("ses_1", null).getOrThrow()
+        assertEquals(listOf("msg_51", "msg_250"), listOf(newest.prompts.first().id, newest.prompts.last().id))
+        assertEquals("prompt 250", newest.prompts.last().text)
+        assertEquals("c1", newest.next)
+        val first = server.takeRequest().requestUrl!!
+        assertEquals("user", first.queryParameter("type"))
+        assertEquals("200", first.queryParameter("limit"))
+        assertEquals(null, first.queryParameter("cursor"))
+
+        val oldest = chat.promptPage("ses_1", "c1").getOrThrow()
+        assertEquals(listOf("msg_10", "msg_50"), oldest.prompts.map { it.id })
+        // A short page starts the session.
+        assertEquals(null, oldest.next)
+        val second = server.takeRequest().requestUrl!!
+        assertEquals("c1", second.queryParameter("cursor"))
+        assertEquals("user", second.queryParameter("type"))
+        assertTrue(chat.cachedMessages("ses_1").isEmpty())
+    }
+
+    @Test
     fun `history beyond the cache cap is still loaded but not stored`() = runBlocking {
         val chat = RemoteChatRepository(graph.clients, InMemoryMessageCache(), testMediaCache(), maxMessages = 150)
         server.enqueue(session())
@@ -327,6 +352,20 @@ class RemoteRepositoriesTest {
         assertEquals("/api/fs/list", request.encodedPath)
         assertEquals(setOf("path"), request.queryParameterNames)
         assertEquals("/home/u///", request.queryParameter("path"))
+    }
+
+    @Test
+    fun `the server folder is its default location, asked without one`() = runBlocking {
+        server.enqueue(
+            MockResponse().setHeader("Content-Type", "application/json").setBody(
+                """{"directory":"/srv/workspace","project":{"id":"global","directory":"/srv/workspace","canonical":"/srv/workspace"}}""",
+            ),
+        )
+
+        assertEquals("/srv/workspace", RemoteCatalogRepository(graph.clients).serverDirectory().getOrThrow())
+        val request = server.takeRequest().requestUrl!!
+        assertEquals("/api/location", request.encodedPath)
+        assertEquals(emptySet<String>(), request.queryParameterNames)
     }
 
     @Test

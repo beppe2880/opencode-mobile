@@ -1,0 +1,13 @@
+<resources>
+    <string name="tips_o_mentions_title">Упоминайте сессии, агентов и навыки</string>
+    <string name="tips_o_mentions_body">Введите @ в поле сообщения, чтобы в одном меню искать файлы, другие сессии этого проекта, агентов и навыки. Фильтруйте по типу и снова выбирайте недавние варианты. Нажмите «Что отправляется», чтобы увидеть, как каждая ссылка попадает на сервер: сессии передаются как название и ID, но никогда не с сообщениями.</string>
+    <string name="tips_o_mentions_demo">Ввод @ открывает сгруппированные подсказки. Фильтр «Сессии» сужает список, а выбранная сессия появляется как ссылка над полем сообщения.</string>
+    <string name="tips_o_mentions_prompt">Сравни с</string>
+    <string name="tips_o_mentions_session">Исправить ошибку входа</string>
+    <string name="tips_o_mentions_session_other">Добавить тёмную тему</string>
+    <string name="tips_o_mentions_all">Все</string>
+    <string name="tips_o_mentions_agents">Агенты</string>
+    <string name="tips_o_mentions_sessions">Сессии</string>
+    <string name="tips_o_mentions_kind_session">Сессия</string>
+    <string name="tips_o_mentions_preview">Что отправляется</string>
+</resources>

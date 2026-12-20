@@ -45,6 +45,9 @@ import io.github.beppe2880.opencodemobile.core.domain.PermissionDecision
 import io.github.beppe2880.opencodemobile.core.domain.PermissionRequest
 import io.github.beppe2880.opencodemobile.core.domain.PromptAttachment
 import io.github.beppe2880.opencodemobile.core.domain.PromptDelivery
+import io.github.beppe2880.opencodemobile.core.domain.PromptPage
+import io.github.beppe2880.opencodemobile.core.domain.PromptReference
+import io.github.beppe2880.opencodemobile.core.domain.PromptSummary
 import io.github.beppe2880.opencodemobile.core.domain.QueuedPrompt
 import io.github.beppe2880.opencodemobile.core.domain.RunningCommand
 import io.github.beppe2880.opencodemobile.core.domain.ServerPaths
@@ -54,6 +57,8 @@ import io.github.beppe2880.opencodemobile.core.network.OpenCodeClient
 import io.github.beppe2880.opencodemobile.core.network.awaitBody
 import io.github.beppe2880.opencodemobile.core.network.awaitSuccess
 import io.github.beppe2880.opencodemobile.core.network.isTimeout
+import io.github.beppe2880.opencodemobile.core.network.mapping.agentsToApi
+import io.github.beppe2880.opencodemobile.core.network.mapping.skillsToApi
 import io.github.beppe2880.opencodemobile.core.network.mapping.toApi
 import io.github.beppe2880.opencodemobile.core.network.mapping.toDomain
 import io.github.beppe2880.opencodemobile.core.network.mapping.toJson
@@ -403,6 +408,17 @@ internal class RemoteChatRepository(
         HistoryPage(page.data.asReversed().mapNotNull { it.toDomain() }.resolveMedia(), next)
     }
 
+    /** The server filters the prompts before paging, so a page holds no replies; images are not fetched. */
+    override suspend fun promptPage(sessionId: String, cursor: String?): Result<PromptPage> = resultOf {
+        val page = page(sessionId, PAGE_SIZE, cursor, type = SessionApi.TypeSessionMessageList.USER)
+        val next = page.cursor.next.takeIf { page.data.receivedCount == PAGE_SIZE }
+        media.settle()
+        val prompts = page.data.asReversed().mapNotNull { info ->
+            (info.toDomain() as? Message.User)?.let { PromptSummary(it.id, it.text.take(PROMPT_SUMMARY_CHARS), it.createdAt, it.attachments) }
+        }
+        PromptPage(prompts, next)
+    }
+
     /**
      * History older than a full cache. The first time, the cursor before the oldest cached
      * entry is found by paging from the newest message (the cache cap was reached by a sync,
@@ -555,9 +571,23 @@ internal class RemoteChatRepository(
         text: String,
         delivery: PromptDelivery,
         attachments: List<PromptAttachment>,
+    ): Result<Unit> = prompt(sessionId, text, delivery, attachments, emptyList())
+
+    override suspend fun prompt(
+        sessionId: String,
+        text: String,
+        delivery: PromptDelivery,
+        attachments: List<PromptAttachment>,
+        references: List<PromptReference>,
     ): Result<Unit> = resultOf {
         val api = clients.active().sessions
-        val request = SessionPromptRequest(text = text, files = attachments.toApi(text), delivery = delivery.toApi())
+        val request = SessionPromptRequest(
+            text = text,
+            files = attachments.toApi(text),
+            agents = references.agentsToApi(text),
+            skills = references.skillsToApi(text),
+            delivery = delivery.toApi(),
+        )
         awaitSuccess { api.sessionPrompt(sessionId, request) }
     }
 
@@ -567,12 +597,23 @@ internal class RemoteChatRepository(
         arguments: String,
         delivery: PromptDelivery,
         attachments: List<PromptAttachment>,
+    ): Result<Unit> = command(sessionId, name, arguments, delivery, attachments, emptyList())
+
+    override suspend fun command(
+        sessionId: String,
+        name: String,
+        arguments: String,
+        delivery: PromptDelivery,
+        attachments: List<PromptAttachment>,
+        references: List<PromptReference>,
     ): Result<Unit> = resultOf {
         val api = clients.active().sessions
         val request = SessionCommandRequest(
             name = name,
             text = arguments,
             files = attachments.toApi(arguments),
+            agents = references.agentsToApi(arguments),
+            skills = references.skillsToApi(arguments),
             delivery = delivery.toApi(),
         )
         awaitSuccess { api.sessionCommand(sessionId, request) }
@@ -607,7 +648,8 @@ internal class RemoteChatRepository(
         return projection.shellsRead(ticket, directory, listed)
     }
 
-    override fun serverClockOffsetMs(): Long = if (clients.activeIdOrNull() == null) 0L else clients.active().clock.offsetMs
+    // No active server, or the server on this device without its password: no clock to compare with.
+    override fun serverClockOffsetMs(): Long = if (clients.activeIdOrNull() == null) 0L else runCatching { clients.active().clock.offsetMs }.getOrDefault(0L)
 
     override suspend fun stopShell(directory: String, shellId: String): Result<Unit> = resultOf {
         val call = clients.activeCall()
@@ -804,6 +846,9 @@ internal class RemoteChatRepository(
 
         const val PROMPT_PAGE_SIZE = 50
         const val MAX_PROMPT_PAGES = 20
+
+        /** What the prompt index keeps of a prompt: enough for its preview, not a pasted log. */
+        const val PROMPT_SUMMARY_CHARS = 400
 
         /** The server's own limit for media a tool reads (`MAX_MEDIA_INGEST_BYTES`). */
         const val MAX_TOOL_FILE_BYTES = 20L * 1024 * 1024

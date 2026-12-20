@@ -3,6 +3,7 @@ package io.github.beppe2880.opencodemobile.core.data
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
 import io.github.beppe2880.opencodemobile.core.domain.ServerProfile
 import io.github.beppe2880.opencodemobile.core.domain.ServerRepository
+import io.github.beppe2880.opencodemobile.core.domain.isThisDevice
 import io.github.beppe2880.opencodemobile.core.network.BasicCredentials
 import io.github.beppe2880.opencodemobile.core.network.OpenCodeClient
 import io.github.beppe2880.opencodemobile.core.network.OpenCodeClientFactory
@@ -23,6 +24,10 @@ internal class ServerCall(val profile: ServerProfile, val client: OpenCodeClient
 /**
  * Caches one authenticated client per saved server, rebuilt when its address or secret changes.
  * [onReplaced] is told the server and the new generation whenever that happens.
+ *
+ * The server on this device without a password (stopped, or its companion not asked since) has no
+ * client: every call fails at once with [OpenCodeError.Unauthorized] and nothing is sent, not even
+ * to its last port, which another program may hold by now.
  */
 internal class OpenCodeClients(
     private val factory: OpenCodeClientFactory,
@@ -33,16 +38,25 @@ internal class OpenCodeClients(
 
     private val cache = ConcurrentMap<String, Entry>()
 
+    // The last generation of each server, kept when its client is closed so a new one never reuses it.
+    private val generations = ConcurrentMap<String, Int>()
+
     fun forProfile(profile: ServerProfile): OpenCodeClient = entry(profile).client
 
     private fun entry(profile: ServerProfile): Entry {
+        if (profile.isThisDevice && profile.secret.isEmpty()) {
+            forget(profile.id)
+            throw OpenCodeError.Unauthorized(THIS_DEVICE_STOPPED)
+        }
         val previous = cache[profile.id]
         if (previous != null && previous.profile.baseUrl == profile.baseUrl && previous.profile.secret == profile.secret) return previous
-        val next = Entry(profile, factory.create(profile.baseUrl, BasicCredentials(profile.username, profile.secret)), (previous?.generation ?: 0) + 1)
+        val generation = maxOf(previous?.generation ?: 0, generations[profile.id] ?: 0) + 1
+        val next = Entry(profile, factory.create(profile.baseUrl, BasicCredentials(profile.username, profile.secret)), generation)
         cache[profile.id] = next
+        generations[profile.id] = generation
         // The old address or secret is no longer valid; its calls fail like a dropped connection.
         previous?.client?.close()
-        if (previous != null) onReplaced(profile.id, next.generation)
+        if (generation > 1) onReplaced(profile.id, generation)
         return next
     }
 
@@ -84,9 +98,13 @@ internal class OpenCodeClients(
     /** Whether [serverId] is a saved server (or the saved servers are not read yet). */
     fun isSaved(serverId: String): Boolean = !servers.loaded.value || servers.servers.value.any { it.id == serverId }
 
-    /** Drops the client of a removed server. */
+    /** Closes the client of a removed server, or of the server on this device that lost its password. */
     fun forget(serverId: String) {
         cache.remove(serverId)?.client?.close()
+    }
+
+    private companion object {
+        const val THIS_DEVICE_STOPPED = "The server on this device is not running"
     }
 }
 

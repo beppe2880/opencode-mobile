@@ -147,6 +147,20 @@ fun ChatRoute(
             providersOpen = false
         }
     }
+    // The media gallery, over the chat; its ViewModel stays with the chat, so it opens again at once.
+    var mediaOpen by rememberSaveable(sessionId) { mutableStateOf(false) }
+    if (mediaOpen) {
+        SessionMediaHost(
+            sessionId = sessionId,
+            serverId = viewModel.serverId,
+            directory = state.directory,
+            onDismiss = { mediaOpen = false },
+            onShowInChat = { messageId, callId ->
+                mediaOpen = false
+                viewModel.onEvent(ChatEvent.ShowSource(messageId, callId))
+            },
+        )
+    }
     // Per session: in list + detail the same route shows another session after a swipe.
     val listState = rememberSaveable(sessionId, saver = LazyListState.Saver) { LazyListState() }
 
@@ -261,12 +275,17 @@ fun ChatRoute(
             is ChatEffect.OpenTerminal -> onOpenTerminal(effect.directory)
             is ChatEffect.OpenFile -> onOpenFile(effect.directory, effect.path)
             is ChatEffect.BrowseFiles -> onBrowseFiles(effect.directory)
+            ChatEffect.OpenMedia -> {
+                focusManager.clearFocus()
+                keyboard?.hide()
+                mediaOpen = true
+            }
             ChatEffect.SignInAgain -> onSignInAgain()
         }
     }
 
     ChatScreen(
-        externalOverlayOpen = providersOpen || worktreeState.open,
+        externalOverlayOpen = providersOpen || worktreeState.open || mediaOpen,
         // Worktrees exist only in a repository: known from the branch line or the read-ahead project.
         onOpenWorktrees = if (
             state.projectId.isNotBlank() &&
@@ -292,6 +311,7 @@ fun ChatRoute(
         modifier = modifier,
         onAttachPhoto = attachments::pickPhotos,
         onAttachFile = attachments::pickFiles,
+        onTakePhoto = if (attachments.canTakePhoto) attachments::takePhoto else null,
         voice = when {
             !state.dictation -> null
             cloud -> {

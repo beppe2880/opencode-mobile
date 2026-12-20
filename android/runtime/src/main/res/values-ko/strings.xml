@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="control_permission_label">로컬 OpenCode 런타임 제어</string>
+    <string name="control_permission_description">이 기기에서 실행 중인 OpenCode 서비스를 시작, 중지하고 연결합니다.</string>
+    <string name="runtime_intro">이 앱의 자체 저장소를 사용하여 이 기기에서 OpenCode 서비스를 실행합니다. 이 기기에서만 수신 대기하며 OpenCode Mobile에서 접근할 수 있습니다.</string>
+    <string name="runtime_start">시작</string>
+    <string name="runtime_stop">중지</string>
+    <string name="runtime_state_unavailable">사용할 수 없음: 이 빌드에는 서비스가 포함되어 있지 않습니다.</string>
+    <string name="runtime_state_stopped">중지됨</string>
+    <string name="runtime_state_starting">시작 중…</string>
+    <string name="runtime_state_running">127.0.0.1:%1$d에서 실행 중</string>
+    <string name="runtime_state_stopping">중지 중…</string>
+    <string name="runtime_state_error">서비스가 중지되었거나 시작하지 못했습니다.</string>
+    <string name="runtime_channel_name">로컬 서비스</string>
+    <string name="runtime_notification_title">OpenCode 서비스</string>
+    <string name="runtime_engine_title">엔진</string>
+    <string name="runtime_engine_native">네이티브 (Bun)</string>
+    <string name="runtime_engine_debian">Debian (PRoot)</string>
+    <string name="runtime_engine_switch_note">서비스 실행 중에 엔진을 전환하면 서비스가 다시 시작됩니다. 두 엔진은 작업 공간과 세션을 공유합니다.</string>
+    <string name="runtime_debian_not_bundled">이 빌드에는 Debian 엔진이 포함되어 있지 않습니다.</string>
+    <string name="runtime_debian_not_installed">Debian에는 OpenCode Runtime Debian 추가 기능이 필요합니다. 설치한 후 여기로 돌아오세요.</string>
+    <string name="runtime_debian_untrusted">설치된 Debian 추가 기능이 이 앱의 키로 서명되지 않아 사용되지 않습니다.</string>
+    <string name="runtime_debian_other_abi">설치된 Debian 추가 기능은 다른 프로세서용으로 빌드되었습니다.</string>
+    <string name="runtime_debian_dns_note">Debian은 Android 네트워크 설정이나 비공개 DNS가 아닌 공개 DNS 서버 1.1.1.1 및 8.8.8.8로 이름을 확인합니다.</string>
+    <string name="runtime_debian_usage">이 기기의 Debian 파일: %1$s</string>
+    <string name="runtime_debian_usage_none">이 기기에는 Debian 파일이 없습니다.</string>
+    <string name="runtime_debian_remove">Debian 파일 제거</string>
+    <string name="runtime_debian_remove_confirm">추출된 Debian 파일을 제거하시겠습니까? 작업 공간과 세션은 유지됩니다. 다음 Debian 시작 시 추가 기능에서 다시 준비됩니다.</string>
+    <string name="runtime_debian_copying">Debian 준비 중: 파일 복사 중 (%1$d%%)…</string>
+    <string name="runtime_debian_copying_unknown">Debian 준비 중: 파일 복사 중…</string>
+    <string name="runtime_debian_extracting">Debian 준비 중: 파일 압축 해제 중. 첫 시작에는 몇 분이 걸릴 수 있습니다…</string>
+    <string name="runtime_debian_unavailable">Debian 추가 기능을 사용할 수 없습니다. 설치하거나 네이티브 엔진으로 전환하세요.</string>
+    <string name="runtime_debian_no_space">Debian을 준비하기에 저장 공간이 부족합니다.</string>
+    <string name="runtime_debian_damaged">Debian 추가 기능의 파일이 손상되었습니다. 추가 기능을 다시 설치하세요.</string>
+</resources>

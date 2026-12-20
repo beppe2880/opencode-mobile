@@ -93,4 +93,10 @@
     <string name="oc_mermaid_failed">この図は描画できません</string>
     <string name="oc_mermaid_description">Mermaid 図: %1$s</string>
     <string name="oc_mermaid_open">全画面で開く</string>
+    <string name="oc_markdown_image">画像</string>
+    <string name="oc_markdown_image_tap_to_load">タップして読み込む</string>
+    <string name="oc_markdown_image_loading">読み込み中…</string>
+    <string name="oc_markdown_image_failed">読み込めませんでした。タップして再試行</string>
+    <string name="oc_markdown_image_load">画像を読み込む</string>
+    <string name="oc_markdown_image_open">画像のリンクを開く</string>
 </resources>

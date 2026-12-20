@@ -1,0 +1,23 @@
+<resources>
+    <string name="tips_media_title">Media della sessione</string>
+    <string name="tips_media_body">Media, nel menu della chat, raccoglie immagini, video, audio, documenti e link di una chat, ciascuno mostrato una sola volta. I chip li filtrano per tipo. Tocca un'immagine per visualizzarla; tienila premuta, oppure usa il pulsante ⋮ di un documento o di un link, per aprirlo, condividerlo o salvarlo. Mostra nella chat chiude la galleria e scorre fino al messaggio da cui proviene.</string>
+    <string name="tips_media_demo">I media di una chat mostrano immagini, documenti e un link. I chip Documenti e Link elencano ciascun tipo; poi si tiene premuta un'immagine in Immagini, si aprono le sue azioni e Mostra nella chat fa scorrere la chat fino al messaggio che l'ha inviata, evidenziato per un momento.</string>
+    <string name="tips_media_screen">Media</string>
+    <plurals name="tips_media_count">
+        <item quantity="one">%1$d elemento</item>
+        <item quantity="other">%1$d elementi</item>
+    </plurals>
+    <string name="tips_media_all">Tutti</string>
+    <string name="tips_media_images">Immagini</string>
+    <string name="tips_media_documents">Documenti</string>
+    <string name="tips_media_links">Link</string>
+    <string name="tips_media_action_view">Visualizza</string>
+    <string name="tips_media_action_share">Condividi</string>
+    <string name="tips_media_action_save">Salva sul dispositivo</string>
+    <string name="tips_media_action_copy">Copia immagine</string>
+    <string name="tips_media_action_show_in_chat">Mostra nella chat</string>
+    <string name="tips_media_origin_prompt">Allegato a un messaggio</string>
+    <string name="tips_media_session">Correggi il redirect del login</string>
+    <string name="tips_media_prompt">Dopo l'accesso, finisce su questa pagina</string>
+    <string name="tips_media_reply">Il callback perde l'indirizzo di ritorno. Lo conserverò nel parametro state.</string>
+</resources>

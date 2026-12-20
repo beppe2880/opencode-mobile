@@ -1,6 +1,7 @@
 package io.github.beppe2880.opencodemobile.core.data
 
 import io.github.beppe2880.opencodemobile.core.data.session.RemoteWorktreeRepository
+import io.github.beppe2880.opencodemobile.core.domain.FileChange
 import io.github.beppe2880.opencodemobile.core.domain.FileDiff
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
 import io.github.beppe2880.opencodemobile.core.domain.ProjectWorktrees
@@ -29,6 +30,7 @@ class RemoteWorktreeRepositoryTest {
         }
         override suspend fun changedFiles(directory: String): Result<List<String>> = Result.success(emptyList())
         override suspend fun workingChanges(directory: String): Result<List<FileDiff>> = Result.success(emptyList())
+        override suspend fun fileChanges(directory: String): Result<List<FileChange>> = Result.success(emptyList())
     }
 
     @Before

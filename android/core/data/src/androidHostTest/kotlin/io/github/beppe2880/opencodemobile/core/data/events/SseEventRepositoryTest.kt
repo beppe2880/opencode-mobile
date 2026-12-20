@@ -74,6 +74,8 @@ class SseEventRepositoryTest {
         routes: ServerRoutes = ServerRoutes.None,
         observer: SessionEventObserver = SessionEventObserver.None,
         projection: SessionProjection? = null,
+        // The mock server listens on loopback; unless a test says otherwise it stands for a server across the network.
+        onDevice: (String) -> Boolean = { false },
     ) = SseEventRepository(
         servers = graph.servers,
         clients = graph.clients,
@@ -92,6 +94,7 @@ class SseEventRepositoryTest {
         networkRecheckMillis = listOf(0),
         observer = observer,
         projection = projection,
+        onDevice = onDevice,
     )
 
     private class CountingRoutes : ServerRoutes {
@@ -449,6 +452,18 @@ class SseEventRepositoryTest {
         assertEquals(0, server.requestCount)
 
         networkSignals.value = true
+        withTimeout(5_000) { repository.connection.first { it == ConnectionState.Connected } }
+        assertEquals(1, server.requestCount)
+        collecting.cancel()
+    }
+
+    @Test
+    fun `a server on this device connects with no network`() = runBlocking {
+        networkSignals.value = false
+        repository = repository(onDevice = { it == graph.servers.activeServer.value?.baseUrl })
+        server.enqueue(stream("ses_1", open = true))
+        val collecting = repository.events.launchIn(scope)
+
         withTimeout(5_000) { repository.connection.first { it == ConnectionState.Connected } }
         assertEquals(1, server.requestCount)
         collecting.cancel()

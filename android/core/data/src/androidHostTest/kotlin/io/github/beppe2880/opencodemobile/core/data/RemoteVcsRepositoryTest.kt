@@ -1,6 +1,9 @@
 package io.github.beppe2880.opencodemobile.core.data
 
 import io.github.beppe2880.opencodemobile.core.data.vcs.RemoteVcsRepository
+import io.github.beppe2880.opencodemobile.core.data.vcs.pathInside
+import io.github.beppe2880.opencodemobile.core.domain.FileChange
+import io.github.beppe2880.opencodemobile.core.domain.FileChangeKind
 import io.github.beppe2880.opencodemobile.core.domain.FileDiff
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
 import io.github.beppe2880.opencodemobile.core.domain.VcsBranch
@@ -86,5 +89,53 @@ class RemoteVcsRepositoryTest {
     fun `failures stay typed`() = runBlocking {
         server.enqueue(MockResponse().setResponseCode(401).setBody("""{"_tag":"UnauthorizedError","message":"Authentication required"}"""))
         assertTrue(vcs.changedFiles("/repo").exceptionOrNull() is OpenCodeError.Unauthorized)
+    }
+
+    @Test
+    fun `file changes are relative to the directory asked for, inside its repository`() = runBlocking {
+        server.enqueue(MockResponse().setBody("""{"location":{"directory":"/repo/app"},"data":{"provider":"git","branch":{"current":"main"}}}"""))
+        server.enqueue(
+            MockResponse().setBody(
+                """{"directory":"/repo/app","project":{"id":"p","directory":"/repo","canonical":"/repo"}}""",
+            ),
+        )
+        repeat(2) {
+            server.enqueue(
+                MockResponse().setBody(
+                    """{"location":{"directory":"/repo/app"},"data":[
+                        {"file":"app/src/Main.kt","additions":2,"deletions":1,"status":"modified"},
+                        {"file":"app/Old.kt","additions":0,"deletions":4,"status":"deleted"},
+                        {"file":"apps/Other.kt","additions":1,"deletions":0,"status":"added"}
+                    ]}""",
+                ),
+            )
+        }
+        val expected = listOf(
+            FileChange("src/Main.kt", FileChangeKind.Modified, 2, 1),
+            FileChange("Old.kt", FileChangeKind.Deleted, 0, 4),
+        )
+        assertEquals(expected, vcs.fileChanges("/repo/app").getOrThrow())
+        assertEquals(listOf("/api/vcs", "/api/location", "/api/vcs/status"), List(3) { server.takeRequest().requestUrl!!.encodedPath })
+
+        // The second folder of the same directory only asks for the status.
+        assertEquals(expected, vcs.fileChanges("/repo/app").getOrThrow())
+        assertEquals("/api/vcs/status", server.takeRequest().requestUrl!!.encodedPath)
+        assertEquals(4, server.requestCount)
+    }
+
+    @Test
+    fun `a directory outside a repository has no file changes`() = runBlocking {
+        repeat(3) { server.enqueue(MockResponse().setBody("""{"location":{"directory":"/tmp"},"data":{"branch":{}}}""")) }
+        assertTrue(vcs.fileChanges("/tmp").getOrThrow().isEmpty())
+        assertEquals(3, server.requestCount)
+    }
+
+    @Test
+    fun `the place inside the repository ignores trailing and Windows separators`() {
+        assertEquals("", pathInside("/repo", "/repo/"))
+        assertEquals("app/web", pathInside("/repo/", "/repo/app/web"))
+        assertEquals("app", pathInside("C:\\work\\repo", "C:\\work\\repo\\app"))
+        assertEquals("app", pathInside("C:/Repo", "c:/Repo/app"))
+        assertEquals("", pathInside("/repo", "/repository"))
     }
 }

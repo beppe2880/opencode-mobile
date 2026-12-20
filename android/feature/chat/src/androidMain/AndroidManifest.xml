@@ -8,6 +8,12 @@
     <!-- Dictation in the composer; asked only when the microphone button is tapped. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
+    <!-- Photos taken from the attachment menu; asked only when Camera is tapped. -->
+    <uses-feature
+        android:name="android.hardware.camera.any"
+        android:required="false" />
+    <uses-permission android:name="android.permission.CAMERA" />
+
     <!-- Lets SpeechRecognizer find the system speech service on Android 11+. -->
     <queries>
         <intent>

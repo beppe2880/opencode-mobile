@@ -1,0 +1,14 @@
+<resources>
+    <string name="tips_o_attachments_title">사진과 이미지 화질</string>
+    <string name="tips_o_attachments_body">+를 탭하면 사진을 찍거나, 사진 또는 파일을 고르거나, 이미지를 붙여넣거나, 이 채팅에서 이미 보낸 이미지를 다시 사용할 수 있습니다. 이미지는 첨부하기 전에 전체 화면으로 열립니다. 스와이프해 이미지를 넘기고, 원본, 최적화, 압축의 실제 크기를 비교하고, 캡션을 추가하고, 순서를 바꾸거나 이미지를 제거하세요. 메시지 상자의 이미지를 탭하면 다시 변경할 수 있습니다. 모델이 이미지를 읽을 수 없으면 알림이 표시되고 모델 변경을 제안합니다.</string>
+    <string name="tips_o_attachments_demo">+와 카메라를 탭하면 사진이 전체 화면으로 열리고, 이미지가 메시지 상자에 들어가기 전에 최적화 대신 원본을 선택하고 캡션을 추가합니다.</string>
+    <string name="tips_o_camera">카메라</string>
+    <string name="tips_o_photo">사진</string>
+    <string name="tips_o_file">파일</string>
+    <string name="tips_o_paste">붙여넣기</string>
+    <string name="tips_o_original">원본</string>
+    <string name="tips_o_optimized">최적화</string>
+    <string name="tips_o_compressed">압축</string>
+    <string name="tips_o_attach">이미지 첨부</string>
+    <string name="tips_o_caption">아래쪽 오류</string>
+</resources>

@@ -1,0 +1,13 @@
+<resources>
+    <string name="tips_picker_title">에이전트와 모델을 하나의 선택기에서</string>
+    <string name="tips_picker_body">에이전트, 모델, 추론을 하나의 시트에서 선택합니다. 모델 옆의 별표를 탭하면 이 서버의 즐겨찾기에 보관됩니다. 목록 위의 칩으로 전체 모델, 즐겨찾기, 단일 제공업체 사이를 전환합니다. 별표를 표시한 모델과 최근 사용한 모델이 먼저 나오고, 검색은 이름, ID 또는 제공업체의 몇 글자만으로 모델을 찾습니다. 모델을 선택하면 그 자리에서 추론 수준을 설정할 수 있습니다.</string>
+    <string name="tips_picker_demo">검색으로 GPT-5.2를 찾고 별표로 즐겨찾기에 추가합니다. 그러면 즐겨찾기 칩에 이 모델만 표시되고, 선택하면 추론 수준이 나타나며 High가 선택됩니다.</string>
+    <string name="tips_picker_sheet_title">에이전트 및 모델</string>
+    <string name="tips_picker_search">모델 검색</string>
+    <string name="tips_picker_all">전체</string>
+    <string name="tips_picker_favorites">즐겨찾기</string>
+    <string name="tips_picker_recent">최근 사용</string>
+    <string name="tips_picker_reasoning">추론</string>
+    <string name="tips_picker_default">기본값</string>
+    <string name="tips_picker_results">결과</string>
+</resources>
