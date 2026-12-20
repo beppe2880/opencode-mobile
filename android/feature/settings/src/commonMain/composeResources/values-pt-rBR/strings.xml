@@ -256,8 +256,8 @@
     <string name="settings_update_notice_window">Janela</string>
     <string name="settings_update_notice_banner">Banner</string>
     <string name="settings_update_notice_off">Desativado</string>
-    <string name="settings_update_notice_window_sub">Ao abrir o app, no máximo uma vez por dia, procura uma nova versão e mostra o que mudou em uma janela</string>
-    <string name="settings_update_notice_banner_sub">Ao abrir o app, no máximo uma vez por dia, procura uma nova versão e mostra um aviso acima da lista de sessões</string>
+    <string name="settings_update_notice_window_sub">Ao abrir o app, no máximo a cada 3 horas, procura uma nova versão e mostra o que mudou em uma janela</string>
+    <string name="settings_update_notice_banner_sub">Ao abrir o app, no máximo a cada 3 horas, procura uma nova versão e mostra um aviso acima da lista de sessões</string>
     <string name="settings_update_notice_off_sub">Nunca procura novas versões</string>
     <string name="update_available">A versão %1$s está disponível</string>
     <string name="update_view">Ver</string>

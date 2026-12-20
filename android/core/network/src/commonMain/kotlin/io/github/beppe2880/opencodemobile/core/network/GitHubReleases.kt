@@ -16,6 +16,7 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.isSuccess
 import kotlinx.coroutines.CancellationException
 import kotlinx.io.IOException
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
@@ -48,8 +49,17 @@ class GitHubReleases(
      */
     suspend fun history(): List<AppRelease> = fetchLogged(HISTORY_COUNT)
 
-    private suspend fun fetchLogged(count: Int): List<AppRelease> = try {
-        fetch(count)
+    /**
+     * The current nightly build: the rolling `nightly` pre-release, rebuilt from `main`. Its
+     * version is in the name of its APK (`OpenCode-Mobile-0.26.0-nightly.812.apk`); empty when
+     * there is no nightly or it ships no APK. Throws like [recent].
+     */
+    suspend fun nightly(): List<AppRelease> = logged { fetchNightly() }
+
+    private suspend fun fetchLogged(count: Int): List<AppRelease> = logged { fetch(count) }
+
+    private suspend fun logged(fetch: suspend () -> List<AppRelease>): List<AppRelease> = try {
+        fetch()
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
@@ -58,25 +68,40 @@ class GitHubReleases(
         throw e
     }
 
-    private suspend fun fetch(count: Int): List<AppRelease> {
-        val response = http.get(releasesUrl) {
-            parameter("per_page", count)
+    private suspend fun fetchNightly(): List<AppRelease> {
+        val release = get("$releasesUrl/tags/$NIGHTLY_TAG", null)?.let { decode(Release.serializer(), it) } ?: return emptyList()
+        if (release.draft || !release.htmlUrl.startsWith(RELEASES_PAGE)) return emptyList()
+        val apk = apkOf(release.assets) ?: return emptyList()
+        val version = nightlyVersionOf(apk.url.substringAfterLast('/')) ?: return emptyList()
+        return listOf(AppRelease(version, release.htmlUrl, release.body.orEmpty(), release.publishedAt?.let(::epochMillis), apk))
+    }
+
+    /** The body of [url], or null when GitHub has nothing there (404). */
+    private suspend fun get(url: String, count: Int?): String? {
+        val response = http.get(url) {
+            if (count != null) parameter("per_page", count)
             header(HttpHeaders.Accept, "application/vnd.github+json")
             header(HttpHeaders.UserAgent, USER_AGENT)
         }
-        if (response.status == HttpStatusCode.NotFound) return emptyList()
+        if (response.status == HttpStatusCode.NotFound) return null
         if (!response.status.isSuccess()) {
             val limited = rateLimitOf(response.status, response.headers)
             if (limited != null) throw limited
             throw IOException("GitHub answered ${response.status.value}")
         }
-        val releases = try {
-            ReleaseJson.decodeFromString(ListSerializer(Release.serializer()), response.bodyAsText())
-        } catch (e: SerializationException) {
-            throw IOException("Unexpected GitHub releases", e)
-        } catch (e: IllegalArgumentException) {
-            throw IOException("Unexpected GitHub releases", e)
-        }
+        return response.bodyAsText()
+    }
+
+    private fun <T> decode(serializer: KSerializer<T>, json: String): T = try {
+        ReleaseJson.decodeFromString(serializer, json)
+    } catch (e: SerializationException) {
+        throw IOException("Unexpected GitHub releases", e)
+    } catch (e: IllegalArgumentException) {
+        throw IOException("Unexpected GitHub releases", e)
+    }
+
+    private suspend fun fetch(count: Int): List<AppRelease> {
+        val releases = get(releasesUrl, count)?.let { decode(ListSerializer(Release.serializer()), it) } ?: return emptyList()
         return releases
             .filterNot { it.draft || it.prerelease }
             // Only GitHub pages are opened from the notice.
@@ -130,6 +155,10 @@ class GitHubReleases(
         return ReleaseApk(apk.downloadUrl, apk.size, checksums?.downloadUrl)
     }
 
+    /** `OpenCode-Mobile-0.26.0-nightly.812.apk` -> `0.26.0-nightly.812`; null for any other name. */
+    internal fun nightlyVersionOf(assetName: String): String? = NightlyApk.matchEntire(assetName)?.groupValues?.get(1)
+        ?.takeIf { AppVersion.parse(it)?.nightlyBuild != null }
+
     @Serializable
     private class Asset(
         val name: String,
@@ -159,6 +188,7 @@ class GitHubReleases(
         private const val RELEASES_PAGE = "https://github.com/$REPOSITORY/releases/"
         private const val DOWNLOAD_BASE = "https://github.com/$REPOSITORY/releases/download/"
         private const val CHECKSUMS_ASSET = "SHA256SUMS"
+        private const val NIGHTLY_TAG = "nightly"
         private const val USER_AGENT = "opencode-mobile"
         private const val REMAINING_HEADER = "x-ratelimit-remaining"
         private const val RESET_HEADER = "x-ratelimit-reset"
@@ -166,6 +196,7 @@ class GitHubReleases(
         private const val TAG = "GitHubReleases"
 
         private val ReleaseJson = Json { ignoreUnknownKeys = true }
+        private val NightlyApk = Regex("""^OpenCode-Mobile-v?(\d+\.\d+\.\d+-nightly\.\d+)\.apk$""")
 
         private fun defaultClient(): HttpClient = HttpClient {
             expectSuccess = false

@@ -269,8 +269,8 @@
     <string name="settings_update_notice_window">Window</string>
     <string name="settings_update_notice_banner">Banner</string>
     <string name="settings_update_notice_off">Off</string>
-    <string name="settings_update_notice_window_sub">When the app opens, at most once a day, look for a new version and show what changed in a window</string>
-    <string name="settings_update_notice_banner_sub">When the app opens, at most once a day, look for a new version and show a notice above the session list</string>
+    <string name="settings_update_notice_window_sub">When the app opens, at most every 3 hours, look for a new version and show what changed in a window</string>
+    <string name="settings_update_notice_banner_sub">When the app opens, at most every 3 hours, look for a new version and show a notice above the session list</string>
     <string name="settings_update_notice_off_sub">Never look for new versions</string>
     <string name="update_available">Version %1$s is available</string>
     <string name="update_view">View</string>

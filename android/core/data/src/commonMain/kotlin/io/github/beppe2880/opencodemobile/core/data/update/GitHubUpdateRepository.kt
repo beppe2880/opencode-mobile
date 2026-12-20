@@ -6,6 +6,7 @@ import io.github.beppe2880.opencodemobile.core.domain.AppUpdate
 import io.github.beppe2880.opencodemobile.core.domain.AppVersion
 import io.github.beppe2880.opencodemobile.core.domain.GitHubRateLimitException
 import io.github.beppe2880.opencodemobile.core.domain.ReleaseApk
+import io.github.beppe2880.opencodemobile.core.domain.UpdateChannel
 import io.github.beppe2880.opencodemobile.core.domain.UpdateRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
@@ -20,12 +21,16 @@ import kotlin.time.Clock
  * Checks [fetchReleases] (the GitHub API, one request for the recent releases) at most once
  * every [CHECK_INTERVAL_MS] and keeps the releases found in [prefs], with the version dismissed
  * by the user. A check that fails is not counted, so an offline launch is retried at the next one.
- * [checkNow] asks at once and counts as the day's check when it succeeds. While GitHub's rate
+ * [checkNow] asks at once and counts as a check when it succeeds. While GitHub's rate
  * limit lasts, neither asks it again. Releases saved by an older version of the app lack what
  * this one needs (the APK of each release), so they are asked again without waiting for the day.
+ *
+ * [fetchReleases] gets the channel of the installed build: nightly builds look only at the
+ * nightly pre-release, stable builds only at releases. The two are separate apps with separate
+ * [prefs], so what one keeps never reaches the other.
  */
 internal class GitHubUpdateRepository(
-    private val fetchReleases: suspend () -> List<AppRelease>,
+    private val fetchReleases: suspend (UpdateChannel) -> List<AppRelease>,
     private val prefs: Settings,
     private val now: () -> Long = { Clock.System.now().toEpochMilliseconds() },
 ) : UpdateRepository {
@@ -35,7 +40,7 @@ internal class GitHubUpdateRepository(
     override suspend fun availableUpdate(installedVersion: String): AppUpdate? = mutex.withLock {
         // Builds without a release version (local or CI builds) never look for updates.
         if (AppVersion.parse(installedVersion) == null) return null
-        val known = if (checkDue() && !rateLimited()) check() else stored()
+        val known = if (checkDue() && !rateLimited()) check(UpdateChannel.of(installedVersion)) else stored()
         val newer = newer(known, installedVersion)
         val latest = newer.firstOrNull()?.takeUnless(::isDismissed) ?: return null
         AppUpdate(latest, newer)
@@ -46,7 +51,7 @@ internal class GitHubUpdateRepository(
         // Asked again before GitHub accepts requests: its rate limit still stands.
         if (rateLimited()) return Result.failure(GitHubRateLimitException(prefs.getLongOrNull(KEY_RETRY_AT)))
         val releases = try {
-            fetchReleases()
+            fetchReleases(UpdateChannel.of(installedVersion))
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -94,9 +99,9 @@ internal class GitHubUpdateRepository(
         prefs.putLong(KEY_RETRY_AT, retryAt)
     }
 
-    private suspend fun check(): List<AppRelease> {
+    private suspend fun check(channel: UpdateChannel): List<AppRelease> {
         val releases = try {
-            fetchReleases()
+            fetchReleases(channel)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -169,7 +174,12 @@ internal class GitHubUpdateRepository(
     private class StoredApk(val url: String, val size: Long, val checksumsUrl: String? = null)
 
     internal companion object {
-        const val CHECK_INTERVAL_MS = 24L * 60 * 60 * 1000
+        /**
+         * Every 3 hours: a release or a nightly is offered the same day. GitHub allows 60
+         * unauthenticated requests an hour per address, so even many phones behind one network
+         * stay far below it.
+         */
+        const val CHECK_INTERVAL_MS = 3L * 60 * 60 * 1000
         const val KEY_CHECKED_AT = "update_checked_at"
         const val KEY_RELEASES = "update_releases"
         const val KEY_VERSION = "update_latest_version"

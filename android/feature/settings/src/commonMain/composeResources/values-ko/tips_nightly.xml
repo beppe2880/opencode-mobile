@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_nightly_title">나이틀리 빌드</string>
+    <string name="tips_nightly_body">정식 출시 전에 수정 사항과 새 기능을 먼저 써볼 수 있습니다. main에 새 변경 사항이 생긴 날마다 서명된 빌드가 GitHub에 나이틀리 프리릴리스로 게시됩니다. OpenCode Mobile Nightly는 이 앱과 나란히 설치되며, 보라색 아이콘과 별도의 데이터를 가지고, 새 나이틀리 빌드가 나올 때마다 자동으로 업데이트됩니다. 나이틀리 빌드는 문제가 있을 수 있으니 일상적인 작업에는 안정 버전 앱을 사용하세요.</string>
+    <string name="tips_nightly_demo">홈 화면에 보라색 아이콘의 OpenCode Mobile과 OpenCode Mobile Nightly가 표시됩니다. 나이틀리 앱을 열면 다음 나이틀리 빌드를 제안하는 업데이트 시트가 나타나며, '다운로드 및 설치' 버튼이 있습니다.</string>
+    <string name="tips_nightly_open">나이틀리 빌드 열기</string>
+</resources>

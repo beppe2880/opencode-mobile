@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_nightly_title">ナイトリービルド</string>
+    <string name="tips_nightly_body">正式リリースの前に修正や新機能を試せます。main に新しい変更が入った夜ごとに、署名付きビルドが GitHub にナイトリープレリリースとして公開されます。OpenCode Mobile Nightly はこのアプリと並べてインストールされ、紫のアイコンと独自のデータを持ち、新しいナイトリービルドが出るたびに自動で更新されます。ナイトリービルドは不安定な場合があるため、普段使いには安定版を使ってください。</string>
+    <string name="tips_nightly_demo">ホーム画面に紫のアイコンの OpenCode Mobile と OpenCode Mobile Nightly が表示されます。ナイトリーアプリを開くと、次のナイトリービルドを案内する更新シートが表示され、「ダウンロードしてインストール」が選べます。</string>
+    <string name="tips_nightly_open">ナイトリービルドを開く</string>
+</resources>

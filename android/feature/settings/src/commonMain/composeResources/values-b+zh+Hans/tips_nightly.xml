@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_nightly_title">每夜构建</string>
+    <string name="tips_nightly_body">在正式发布前抢先体验修复和新功能。每当 main 分支有新的更改，当晚都会在 GitHub 上以夜间预发布版的形式发布一个签名构建。OpenCode Mobile Nightly 会与本应用并存安装，拥有紫色图标和独立数据，并会随每个新的每夜构建自动更新。每夜构建可能不稳定：日常使用请保留稳定版应用。</string>
+    <string name="tips_nightly_demo">主屏幕上显示带紫色图标的 OpenCode Mobile 和 OpenCode Mobile Nightly。打开夜间版应用时，更新面板会提供下一个每夜构建，并带有"下载并安装"按钮。</string>
+    <string name="tips_nightly_open">打开每夜构建</string>
+</resources>

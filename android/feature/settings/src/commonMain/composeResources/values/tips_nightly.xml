@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_nightly_title">Nightly builds</string>
+    <!-- "OpenCode Mobile Nightly" is an app name: keep it as is. -->
+    <string name="tips_nightly_body">Try fixes and features before they are released. Each night with new changes on main, a signed build is published as the nightly pre-release on GitHub. OpenCode Mobile Nightly installs beside this app, with its own violet icon and its own data, and updates itself to each new nightly build. Nightly builds may break: keep the stable app for daily work.</string>
+    <string name="tips_nightly_demo">The home screen shows OpenCode Mobile and OpenCode Mobile Nightly with a violet icon. Opening the nightly app shows the update sheet offering the next nightly build, with Download and install.</string>
+    <string name="tips_nightly_open">Open nightly builds</string>
+</resources>

@@ -35,10 +35,10 @@ val releaseSigning: Map<String, String>? = run {
     if (values.values.all { !it.isNullOrBlank() }) values.mapValues { it.value!! } else null
 }
 
-// In CI a release build must never fall back to the public debug key: users could not update
-// from such an APK to properly signed ones.
+// In CI a release or nightly build must never fall back to the public debug key: users could not
+// update from such an APK to properly signed ones.
 if (System.getenv("CI") != null && releaseSigning == null &&
-    gradle.startParameter.taskNames.any { it.contains("Release", ignoreCase = true) }
+    gradle.startParameter.taskNames.any { it.contains("Release", ignoreCase = true) || it.contains("Nightly", ignoreCase = true) }
 ) {
     error("Release signing is incomplete: set all OCM_KEYSTORE_* / OCM_KEY_* variables.")
 }
@@ -49,10 +49,21 @@ if (System.getenv("CI") != null && releaseSigning == null &&
  */
 val runtimeApplicationId = "io.github.beppe2880.opencodemobile.runtime"
 
-fun com.android.build.api.dsl.ApplicationBuildType.runtimeCompanion(applicationId: String) {
+fun com.android.build.api.dsl.ApplicationBuildType.runtimeCompanion(applicationId: String, available: Boolean = true) {
     manifestPlaceholders["runtimeApplicationId"] = applicationId
     buildConfigField("String", "RUNTIME_APPLICATION_ID", "\"$applicationId\"")
+    buildConfigField("boolean", "HAS_THIS_DEVICE", available.toString())
 }
+
+/**
+ * Nightly builds (`githubNightly`, nightly.yml) are named `<version.txt>-nightly.<build>+<commit>`,
+ * where the build is the number of commits on `main`: it only grows, so it is also the version
+ * code of the nightly app. CI passes `-PnightlyBuild` and `-PnightlyCommit`; local builds ask git.
+ */
+val nightlyBuild: Provider<String> = providers.gradleProperty("nightlyBuild")
+    .orElse(providers.exec { commandLine("git", "rev-list", "--count", "HEAD") }.standardOutput.asText.map { it.trim() })
+val nightlyCommit: Provider<String> = providers.gradleProperty("nightlyCommit")
+    .orElse(providers.exec { commandLine("git", "rev-parse", "--short=7", "HEAD") }.standardOutput.asText.map { it.trim() })
 
 android {
     namespace = "io.github.beppe2880.opencodemobile"
@@ -113,6 +124,16 @@ android {
             applicationIdSuffix = ".benchmark"
             buildConfigField("boolean", "USE_FAKE_DATA", "true")
         }
+        // The nightly build of `main`: release code and signing, installed beside the stable app
+        // with its own name and icon, and updated from the rolling `nightly` pre-release. The
+        // runtime companion accepts only the stable app, so This device is left out.
+        create("nightly") {
+            initWith(getByName("release"))
+            matchingFallbacks += "release"
+            applicationIdSuffix = ".nightly"
+            runtimeCompanion(runtimeApplicationId, available = false)
+            resValue("string", "app_name", "OpenCode Mobile Nightly")
+        }
     }
     // Where the app is published. `github`, the APK attached to GitHub releases, downloads and
     // installs its own updates. `play`, the App Bundle for Google Play, has none of that code nor
@@ -128,8 +149,9 @@ android {
             dimension = "distribution"
         }
     }
-    // The benchmark build type has no sources of its own: it compiles the release ones.
+    // The benchmark and nightly build types have no sources of their own: they compile the release ones.
     sourceSets.getByName("benchmark").kotlin.directories.add("src/release/java")
+    sourceSets.getByName("nightly").kotlin.directories.add("src/release/java")
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
@@ -138,6 +160,19 @@ android {
         compose = true
         buildConfig = true
         resValues = true
+    }
+}
+
+androidComponents {
+    // Nightly builds are only published as GitHub APKs, which update themselves.
+    beforeVariants(selector().withBuildType("nightly").withFlavor("distribution" to "play")) { it.enable = false }
+    onVariants(selector().withBuildType("nightly")) { variant ->
+        // A local copy: the configuration cache cannot keep references to the script.
+        val base = appVersionName
+        variant.outputs.forEach { output ->
+            output.versionName.set(nightlyBuild.zip(nightlyCommit) { build, commit -> "$base-nightly.$build+$commit" })
+            output.versionCode.set(nightlyBuild.map { it.toInt() })
+        }
     }
 }
 

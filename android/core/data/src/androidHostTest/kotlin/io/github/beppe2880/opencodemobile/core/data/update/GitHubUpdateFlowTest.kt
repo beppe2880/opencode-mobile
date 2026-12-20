@@ -18,8 +18,9 @@ class GitHubUpdateFlowTest {
     private val server = MockWebServer().apply { start() }
     private val prefs = MapSettings()
     private var now = 1_000_000L
+    private val releases = GitHubReleases(releasesUrl = server.url("/repos/beppe2880/opencode-mobile/releases").toString())
     private val repository = GitHubUpdateRepository(
-        fetchReleases = GitHubReleases(releasesUrl = server.url("/repos/beppe2880/opencode-mobile/releases").toString())::recent,
+        fetchReleases = { releases.recent() },
         prefs = prefs,
         now = { now },
     )

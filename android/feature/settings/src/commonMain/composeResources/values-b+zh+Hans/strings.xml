@@ -253,8 +253,8 @@
     <string name="settings_update_notice_window">窗口</string>
     <string name="settings_update_notice_banner">横幅</string>
     <string name="settings_update_notice_off">关闭</string>
-    <string name="settings_update_notice_window_sub">应用启动时（每天最多一次）检查新版本，并在窗口中显示更新内容</string>
-    <string name="settings_update_notice_banner_sub">应用启动时（每天最多一次）检查新版本，并在会话列表上方显示提示</string>
+    <string name="settings_update_notice_window_sub">应用启动时（最多每3小时一次）检查新版本，并在窗口中显示更新内容</string>
+    <string name="settings_update_notice_banner_sub">应用启动时（最多每3小时一次）检查新版本，并在会话列表上方显示提示</string>
     <string name="settings_update_notice_off_sub">从不检查新版本</string>
     <string name="update_available">版本 %1$s 可用</string>
     <string name="update_view">查看</string>

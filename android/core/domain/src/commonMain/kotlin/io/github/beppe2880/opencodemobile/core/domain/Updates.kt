@@ -41,13 +41,13 @@ data class AppUpdate(
 interface UpdateRepository {
     /**
      * The releases newer than [installedVersion] when the newest was not dismissed, else null.
-     * Asks GitHub at most once a day; in between, and when it cannot be reached, the releases
+     * Asks GitHub at most every 3 hours; in between, and when it cannot be reached, the releases
      * found by the last check are used.
      */
     suspend fun availableUpdate(installedVersion: String): AppUpdate?
 
     /**
-     * Asks GitHub now, for "Check for updates": ignores the once-a-day limit and a dismissed
+     * Asks GitHub now, for "Check for updates": ignores that limit and a dismissed
      * version, and keeps the releases found for the next [availableUpdate]. Null when the
      * installed version is the newest (or is not a release version); a failure when GitHub
      * cannot be reached.
@@ -77,15 +77,38 @@ enum class UpdateNoticeStyle {
     Off,
 }
 
+/** Where an installed build of the app gets its updates from. */
+enum class UpdateChannel {
+    /** Releases: tagged on GitHub (and published on Google Play). */
+    Stable,
+
+    /** The rolling `nightly` pre-release on GitHub, rebuilt from `main` once a day when it changed. */
+    Nightly,
+
+    ;
+
+    companion object {
+        /** The channel of the build named [installedVersion]: nightly builds say so in their version. */
+        fun of(installedVersion: String): UpdateChannel =
+            if (AppVersion.parse(installedVersion)?.nightlyBuild != null) Nightly else Stable
+    }
+}
+
 /**
  * A version such as `0.9.0`, `v1.2`, `0.9.0-kmp` or `1.0.0+build.5`. Only the numeric parts are
  * compared: a suffix marks a pre-release (`-`) or build metadata (`+`), so a local or debug build
  * like `0.9.0-kmp` is not told that `0.9.0` is newer.
+ *
+ * Nightly builds are named `<last release>-nightly.<build>+<commit>` (`0.26.0-nightly.812+ab12cd3`):
+ * [nightlyBuild] is the number of commits on `main`, which only grows, and orders nightlies of the
+ * same release.
  */
 class AppVersion private constructor(
     private val numbers: List<Int>,
-    /** The version has a `-` suffix (`1.0.0-beta`): never offered as an update. */
+    /** The version has a `-` suffix (`1.0.0-beta`): never offered as an update to stable builds. */
     val isPreRelease: Boolean,
+    /** The build number of a nightly build (`-nightly.<build>`); null for every other version. */
+    val nightlyBuild: Int?,
 ) : Comparable<AppVersion> {
 
     override fun compareTo(other: AppVersion): Int {
@@ -93,6 +116,8 @@ class AppVersion private constructor(
             val diff = numbers.getOrElse(i) { 0 }.compareTo(other.numbers.getOrElse(i) { 0 })
             if (diff != 0) return diff
         }
+        // Two nightlies of the same release: the later build is newer.
+        if (nightlyBuild != null && other.nightlyBuild != null) return nightlyBuild.compareTo(other.nightlyBuild)
         return 0
     }
 
@@ -101,21 +126,27 @@ class AppVersion private constructor(
 
     companion object {
         private val Pattern = Regex("""^[vV]?(\d{1,9}(?:\.\d{1,9}){0,3})(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$""")
+        private val Nightly = Regex("""^-nightly\.(\d{1,9})$""")
 
         /** Null when [text] is not a version. */
         fun parse(text: String): AppVersion? {
             val match = Pattern.matchEntire(text.trim()) ?: return null
             val numbers = match.groupValues[1].split('.').map { it.toInt() }
-            return AppVersion(numbers, isPreRelease = match.groupValues[2].isNotEmpty())
+            val suffix = match.groupValues[2]
+            val nightly = Nightly.matchEntire(suffix)?.groupValues?.get(1)?.toInt()
+            return AppVersion(numbers, isPreRelease = suffix.isNotEmpty(), nightlyBuild = nightly)
         }
 
         /**
-         * [release] is a stable version newer than [installed]. False when either is not a
+         * [release] is an update for the build named [installed]: a stable version newer than a
+         * stable (or local) build, or a later nightly build than a nightly one. Nightly and stable
+         * builds are separate apps, so neither is offered the other. False when either is not a
          * version: unknown builds are not asked to update.
          */
         fun isUpdate(release: String, installed: String): Boolean {
             val candidate = parse(release) ?: return false
             val current = parse(installed) ?: return false
+            if (current.nightlyBuild != null) return candidate.nightlyBuild != null && candidate > current
             return !candidate.isPreRelease && candidate > current
         }
     }

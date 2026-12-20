@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The nightly app's launcher icon: the same mark on violet, told apart from the stable app. -->
+    <color name="oc_launcher_bg">#5B3FD1</color>
+</resources>

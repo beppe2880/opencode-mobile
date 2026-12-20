@@ -116,6 +116,7 @@ import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCa
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsMedia
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsN
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsNavigation
+import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsNightly
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsO
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsPicker
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsQueuedActions
@@ -151,6 +152,10 @@ internal class FeatureCard(
     val demo: @Composable (active: Boolean) -> Unit,
     /** Only in builds that can run a server on the phone ([AppInfo.thisDevice]). */
     val needsThisDevice: Boolean = false,
+    /** Only in builds that download and install their own updates (the GitHub APK). */
+    val needsApkUpdates: Boolean = false,
+    /** A page to open from the card, with the label of its button. */
+    val link: FeatureLink? = null,
 ) {
     /** Every pull request that shaped the feature, oldest first. */
     val pullRequests: List<Int> get() = listOfNotNull(pullRequest) + morePullRequests
@@ -163,7 +168,7 @@ private const val REPOSITORY = "https://github.com/beppe2880/opencode-mobile"
 
 /** Every card, newest version first within the page (the page groups and sorts them by version). */
 internal val featureCards: List<FeatureCard> by lazy {
-    baseCards + tipsCardsA + tipsCardsB + tipsCardsC + tipsCardsD + tipsCardsE + tipsCardsF + tipsCardsG + tipsCardsH + tipsCardsI +
+    baseCards + tipsCardsNightly + tipsCardsA + tipsCardsB + tipsCardsC + tipsCardsD + tipsCardsE + tipsCardsF + tipsCardsG + tipsCardsH + tipsCardsI +
         tipsCardsJ + tipsCardsK + tipsCardsL + tipsCardsM + tipsCardsN + tipsCardsServerSwitcher + tipsCardsO +
         tipsCardsMedia + tipsCardsPicker + tipsCardsAttachments + tipsCardsNavigation + tipsCardsImageEditor +
         tipsCardsThisDevice + tipsCardsRuntimeEngines + tipsCardsReviewQueue + tipsCardsDiffReview +
@@ -172,7 +177,13 @@ internal val featureCards: List<FeatureCard> by lazy {
 }
 
 /** The cards of what this build has: features only some builds ship are left out elsewhere. */
-internal fun featureCardsFor(app: AppInfo): List<FeatureCard> = featureCards.filter { !it.needsThisDevice || app.thisDevice }
+internal fun featureCardsFor(app: AppInfo): List<FeatureCard> = featureCards.filter {
+    (!it.needsThisDevice || app.thisDevice) && (!it.needsApkUpdates || app.updateTarget.downloadsInApp)
+}
+
+/** A page a [FeatureCard] opens: [label] is its button. */
+@Immutable
+internal class FeatureLink(val label: StringResource, val url: String)
 
 private val baseCards = listOf(
     FeatureCard(
