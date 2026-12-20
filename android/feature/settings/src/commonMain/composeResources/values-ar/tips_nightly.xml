@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_nightly_title">البنيات الليلية</string>
+    <string name="tips_nightly_body">جرّب الإصلاحات والميزات قبل إصدارها. في كل ليلة تصل فيها تغييرات جديدة إلى main، يُنشر بناءٌ موقّع على GitHub كإصدار أولي ليلي. يُثبَّت OpenCode Mobile Nightly بجانب هذا التطبيق، بأيقونته البنفسجية وبياناته الخاصة، ويُحدَّث تلقائياً مع كل بناء ليلي جديد. قد تتعطّل البنيات الليلية، لذا استخدم التطبيق المستقر للعمل اليومي.</string>
+    <string name="tips_nightly_demo">تعرض الشاشة الرئيسية OpenCode Mobile وOpenCode Mobile Nightly بأيقونة بنفسجية. عند فتح تطبيق النسخة الليلية تظهر ورقة التحديث التي تعرض البناء الليلي التالي، مع زر تنزيل وتثبيت.</string>
+    <string name="tips_nightly_open">فتح البنيات الليلية</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_nightly_title">Compilaciones nocturnas</string>
+    <string name="tips_nightly_body">Prueba correcciones y funciones antes de que se publiquen. Cada noche con cambios nuevos en main, se publica en GitHub una compilación firmada como prerelease nocturna. OpenCode Mobile Nightly se instala junto a esta app, con su icono violeta y sus propios datos, y se actualiza solo con cada nueva compilación nocturna. Las compilaciones nocturnas pueden fallar: usa la app estable para el trabajo diario.</string>
+    <string name="tips_nightly_demo">La pantalla de inicio muestra OpenCode Mobile y OpenCode Mobile Nightly con un icono violeta. Al abrir la app nightly aparece la hoja de actualización con la siguiente compilación nocturna, con Descargar e instalar.</string>
+    <string name="tips_nightly_open">Abrir compilaciones nocturnas</string>
+</resources>

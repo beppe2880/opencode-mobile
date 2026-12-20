@@ -79,6 +79,7 @@ import io.github.beppe2880.opencodemobile.core.domain.ShareRepository
 import io.github.beppe2880.opencodemobile.core.domain.SpeechToTextRepository
 import io.github.beppe2880.opencodemobile.core.domain.TerminalRepository
 import io.github.beppe2880.opencodemobile.core.domain.UnreadSessionRepository
+import io.github.beppe2880.opencodemobile.core.domain.UpdateChannel
 import io.github.beppe2880.opencodemobile.core.domain.UpdateRepository
 import io.github.beppe2880.opencodemobile.core.domain.VcsRepository
 import io.github.beppe2880.opencodemobile.core.domain.WhatsNewRepository
@@ -236,7 +237,15 @@ val dataModule = module {
     single<SpeechToTextRepository> { CloudSpeechToTextRepository(get(SttKeysStore), get(), SpeechToTextClient(), ::appLanguage) }
     single<UpdateRepository> {
         val releases = GitHubReleases()
-        GitHubUpdateRepository(releases::recent, get(SettingsStore))
+        GitHubUpdateRepository(
+            fetchReleases = { channel ->
+                when (channel) {
+                    UpdateChannel.Stable -> releases.recent()
+                    UpdateChannel.Nightly -> releases.nightly()
+                }
+            },
+            prefs = get(SettingsStore),
+        )
     }
     single<WhatsNewRepository> {
         val releases = GitHubReleases()

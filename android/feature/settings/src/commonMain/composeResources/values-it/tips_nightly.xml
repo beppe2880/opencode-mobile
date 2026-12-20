@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_nightly_title">Build notturne</string>
+    <string name="tips_nightly_body">Prova correzioni e funzionalità prima che vengano rilasciate. Ogni notte con nuove modifiche su main, una build firmata viene pubblicata su GitHub come pre-release notturna. OpenCode Mobile Nightly si installa accanto a questa app, con la sua icona viola e i suoi dati, e si aggiorna da sola a ogni nuova build notturna. Le build notturne possono avere problemi: usa l'app stabile per il lavoro quotidiano.</string>
+    <string name="tips_nightly_demo">La schermata home mostra OpenCode Mobile e OpenCode Mobile Nightly con un'icona viola. Aprendo l'app nightly appare il foglio di aggiornamento che propone la prossima build notturna, con Scarica e installa.</string>
+    <string name="tips_nightly_open">Apri le build notturne</string>
+</resources>

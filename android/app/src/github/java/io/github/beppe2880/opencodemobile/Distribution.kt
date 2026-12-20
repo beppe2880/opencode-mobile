@@ -30,12 +30,16 @@ import org.koin.dsl.module
  */
 internal val distributionUpdateTarget: UpdateTarget = UpdateTarget.Android
 
-internal const val DISTRIBUTION_HAS_THIS_DEVICE = true
+/** False in the nightly build: the runtime companion accepts only the stable app. */
+internal const val DISTRIBUTION_HAS_THIS_DEVICE = BuildConfig.HAS_THIS_DEVICE
 
 internal val distributionModule = module {
     single<UpdateInstaller> { AndroidUpdateInstaller(androidContext()) }
-    single { AndroidLocalRuntime(androidContext(), BuildConfig.RUNTIME_APPLICATION_ID) }
-    single<LocalRuntime> { get<AndroidLocalRuntime>() }
+    // Without it This device is hidden (LocalRuntime.None).
+    if (DISTRIBUTION_HAS_THIS_DEVICE) {
+        single { AndroidLocalRuntime(androidContext(), BuildConfig.RUNTIME_APPLICATION_ID) }
+        single<LocalRuntime> { get<AndroidLocalRuntime>() }
+    }
 }
 
 /**
@@ -46,6 +50,7 @@ internal val distributionModule = module {
  */
 @Suppress("UnusedReceiverParameter")
 internal fun Context.startDistribution(koin: Koin, scope: CoroutineScope) {
+    if (!DISTRIBUTION_HAS_THIS_DEVICE) return
     val servers = koin.get<ServerRepository>()
     val thisDevice = koin.get<ThisDeviceServer>()
     val visible = ProcessLifecycleOwner.get().lifecycle.currentStateFlow.map { it.isAtLeast(Lifecycle.State.STARTED) }

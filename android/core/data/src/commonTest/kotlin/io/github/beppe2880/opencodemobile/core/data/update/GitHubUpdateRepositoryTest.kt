@@ -11,6 +11,7 @@ import io.github.beppe2880.opencodemobile.core.domain.AppRelease
 import io.github.beppe2880.opencodemobile.core.domain.AppUpdate
 import io.github.beppe2880.opencodemobile.core.domain.GitHubRateLimitException
 import io.github.beppe2880.opencodemobile.core.domain.ReleaseApk
+import io.github.beppe2880.opencodemobile.core.domain.UpdateChannel
 import kotlinx.coroutines.test.runTest
 import kotlinx.io.IOException
 import kotlin.test.Test
@@ -25,17 +26,22 @@ class GitHubUpdateRepositoryTest {
     private var published: List<AppRelease> = listOf(release("1.0.0"))
     private var failing = false
     private var fetches = 0
+    private val channels = mutableListOf<UpdateChannel>()
+
+    /** What the nightly pre-release holds, asked only by nightly builds. */
+    private var nightly: List<AppRelease> = emptyList()
 
     /** When set, the check is refused by a rate limit that asks to be asked again then. */
     private var limitedFrom: Long? = null
     private var limited = false
 
     private fun repository() = GitHubUpdateRepository(
-        fetchReleases = {
+        fetchReleases = { channel ->
             fetches++
+            channels += channel
             if (limited) throw GitHubRateLimitException(limitedFrom)
             if (failing) throw IOException("offline")
-            published
+            if (channel == UpdateChannel.Nightly) nightly else published
         },
         prefs = prefs,
         now = { now },
@@ -113,6 +119,41 @@ class GitHubUpdateRepositoryTest {
         assertNull(repository.availableUpdate("1.0.0-kmp"))
         assertNull(repository.availableUpdate("1.2.0"))
         assertEquals(update("1.0.0"), repository.availableUpdate("0.9.0-kmp"))
+    }
+
+    @Test
+    fun stableBuildsAskForReleasesAndNightlyBuildsForTheNightly() = runTest {
+        published = listOf(release("1.0.0"))
+        nightly = listOf(release("0.9.0-nightly.120"))
+        assertEquals(update("1.0.0"), repository().availableUpdate("0.9.0"))
+        assertEquals(listOf(UpdateChannel.Stable), channels)
+
+        // A nightly build has its own app and preferences.
+        prefs.clear()
+        assertEquals(update("0.9.0-nightly.120"), repository().availableUpdate("0.9.0-nightly.110+abc1234"))
+        assertEquals(UpdateChannel.Nightly, channels.last())
+    }
+
+    @Test
+    fun aNightlyBuildIsOfferedOnlyALaterNightly() = runTest {
+        nightly = listOf(release("0.9.0-nightly.120"))
+        assertNull(repository().checkNow("0.9.0-nightly.120+abc1234").getOrThrow())
+        assertNull(repository().checkNow("0.9.0-nightly.121+def5678").getOrThrow())
+        assertEquals(update("0.9.0-nightly.120"), repository().checkNow("0.9.0-nightly.119+0123456").getOrThrow())
+    }
+
+    @Test
+    fun aSkippedNightlyHidesItUntilTheNextBuild() = runTest {
+        val repository = repository()
+        nightly = listOf(release("0.9.0-nightly.120"))
+        val update = repository.availableUpdate("0.9.0-nightly.110+abc1234")!!
+        repository.dismiss(update.latest)
+        assertNull(repository.availableUpdate("0.9.0-nightly.110+abc1234"))
+
+        nightly = listOf(release("0.9.0-nightly.121"))
+        assertEquals(update("0.9.0-nightly.121"), repository.checkNow("0.9.0-nightly.110+abc1234").getOrThrow())
+        now += CHECK_INTERVAL_MS
+        assertEquals(update("0.9.0-nightly.121"), repository.availableUpdate("0.9.0-nightly.110+abc1234"))
     }
 
     @Test

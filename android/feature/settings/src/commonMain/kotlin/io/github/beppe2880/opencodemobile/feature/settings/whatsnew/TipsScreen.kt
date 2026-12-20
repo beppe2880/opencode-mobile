@@ -253,6 +253,13 @@ fun FeatureRoute(id: String, onBack: () -> Unit, modifier: Modifier = Modifier) 
                 Text(stringResource(card.title), style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.SemiBold), color = c.textBase)
                 Text(stringResource(card.body), style = MaterialTheme.typography.bodyLarge, color = c.textMuted)
                 Author(card, openUrl)
+                card.link?.let { link ->
+                    OcButton(
+                        text = stringResource(link.label),
+                        onClick = { openUrl(link.url) },
+                        modifier = Modifier.testTag("feature_link_${card.id}"),
+                    )
+                }
                 card.latestPullRequest?.let { pr ->
                     OcButton(
                         text = stringResource(Res.string.feature_open_pr),

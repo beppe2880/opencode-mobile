@@ -1,0 +1,194 @@
+name: Nightly
+
+# Once a day, builds the newest commit on main that passed CI, when it differs from the last
+# nightly, and publishes it as the rolling `nightly` pre-release: one signed APK of the `github`
+# flavor's `nightly` build type (application id ...opencodemobile.nightly, named OpenCode Mobile
+# Nightly), its SHA256SUMS and the changes since the previous nightly. The tag moves to the new
+# commit and the release is replaced, so https://github.com/<repo>/releases/tag/nightly always
+# holds the current build. Nightly builds update themselves from it; stable builds never see it
+# (pre-releases are skipped).
+#
+# Version: <version.txt>-nightly.<commits on main>+<short SHA>; the commit count is also the
+# version code. Signing reuses the release secrets (see release.yml).
+
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Build even when main has not changed since the last nightly
+        type: boolean
+        default: false
+
+concurrency:
+  group: nightly
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Changes since the last nightly
+    runs-on: ubuntu-latest
+    if: ${{ !github.event.repository.fork }}
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      build: ${{ steps.check.outputs.build }}
+      sha: ${{ steps.check.outputs.sha }}
+      previous: ${{ steps.check.outputs.previous }}
+    steps:
+      - name: Find the newest commit on main that passed CI
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          FORCE: ${{ inputs.force || false }}
+        run: |
+          set -euo pipefail
+          sha="$(gh run list --workflow ci.yml --branch main --event push --status success --limit 1 --json headSha --jq '.[0].headSha // ""')"
+          if [ -z "$sha" ]; then
+            echo "::notice::No commit on main has passed CI yet."
+            echo "build=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          previous="$(gh api "repos/$GH_REPO/git/ref/tags/nightly" --jq '.object.sha' 2>/dev/null || true)"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "previous=$previous" >> "$GITHUB_OUTPUT"
+          if [ "$sha" = "$previous" ] && [ "$FORCE" != "true" ]; then
+            echo "::notice::The nightly is already at $sha."
+            echo "build=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  nightly:
+    name: Signed nightly APK
+    needs: check
+    if: ${{ needs.check.outputs.build == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    env:
+      SHA: ${{ needs.check.outputs.sha }}
+      PREVIOUS: ${{ needs.check.outputs.previous }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.check.outputs.sha }}
+          # The build number counts the commits; the notes need the previous nightly's commit.
+          fetch-depth: 0
+      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-read-only: true
+
+      - name: Version
+        id: version
+        run: |
+          set -euo pipefail
+          build="$(git rev-list --count HEAD)"
+          commit="$(git rev-parse --short=7 HEAD)"
+          base="$(tr -d '[:space:]' < version.txt)"
+          {
+            echo "build=$build"
+            echo "commit=$commit"
+            # The APK's name carries the version the app reads; the commit only goes in the app.
+            echo "version=$base-nightly.$build"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Restore the signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.OCM_KEYSTORE_BASE64 }}
+        run: |
+          set -euo pipefail
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::OCM_KEYSTORE_BASE64 is not set; refusing to publish a debug-signed APK."
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
+
+      - name: Build the signed nightly APK
+        working-directory: android
+        env:
+          OCM_KEYSTORE_FILE: ${{ runner.temp }}/release.jks
+          OCM_KEYSTORE_PASSWORD: ${{ secrets.OCM_KEYSTORE_PASSWORD }}
+          OCM_KEY_ALIAS: ${{ secrets.OCM_KEY_ALIAS }}
+          OCM_KEY_PASSWORD: ${{ secrets.OCM_KEY_PASSWORD }}
+          BUILD: ${{ steps.version.outputs.build }}
+          COMMIT: ${{ steps.version.outputs.commit }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          # CI already ran the tests and lint on this commit.
+          ./gradlew :app:assembleGithubNightly -PnightlyBuild="$BUILD" -PnightlyCommit="$COMMIT" --console=plain
+          mkdir -p ../dist
+          cp app/build/outputs/apk/github/nightly/app-github-nightly.apk "../dist/OpenCode-Mobile-$VERSION.apk"
+          cp app/build/outputs/mapping/githubNightly/mapping.txt "../dist/mapping-$VERSION.txt"
+          (cd ../dist && sha256sum -- *.apk > SHA256SUMS)
+
+      - name: Check the signing certificate and the version
+        env:
+          # SHA-256 of the release certificate (public, see apksigner verify --print-certs).
+          EXPECTED_CERT: df43c2d50156cb0946bc95161fe11d4091660b5bdad2c46a499a88c4538b680a
+          VERSION: ${{ steps.version.outputs.version }}
+          COMMIT: ${{ steps.version.outputs.commit }}
+        run: |
+          set -euo pipefail
+          tools="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
+          actual="$("$tools/apksigner" verify --print-certs dist/*.apk | sed -n 's/.*certificate SHA-256 digest: //p' | head -1)"
+          if [ "$actual" != "$EXPECTED_CERT" ]; then
+            echo "::error::The APK is signed with an unexpected certificate ($actual)."
+            exit 1
+          fi
+          badging="$("$tools/aapt2" dump badging dist/*.apk | head -1)"
+          echo "$badging"
+          case "$badging" in
+            *"name='io.github.beppe2880.opencodemobile.nightly'"*"versionName='$VERSION+$COMMIT'"*) ;;
+            *)
+              echo "::error::The APK is not the nightly app at $VERSION+$COMMIT."
+              exit 1
+              ;;
+          esac
+
+      - name: Release notes
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          since="$PREVIOUS"
+          # No nightly yet, or one built from a commit no longer on main: since the last release.
+          if [ -z "$since" ] || ! git merge-base --is-ancestor "$since" "$SHA" 2>/dev/null; then
+            since="$(git describe --tags --abbrev=0 --match 'v*' "$SHA")"
+          fi
+          python3 .github/scripts/nightly-notes.py "$VERSION" "$SHA" "$since" > "$RUNNER_TEMP/notes.md"
+          cat "$RUNNER_TEMP/notes.md"
+
+      - name: Publish the nightly pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          # Replaced as a whole: the tag moves to the new commit and old APKs disappear, so an
+          # app that read the previous nightly never downloads a build other than the one it saw.
+          if gh release view nightly > /dev/null 2>&1; then
+            gh release delete nightly --cleanup-tag --yes
+          elif gh api "repos/$GH_REPO/git/ref/tags/nightly" > /dev/null 2>&1; then
+            gh api -X DELETE "repos/$GH_REPO/git/refs/tags/nightly"
+          fi
+          gh release create nightly dist/* \
+            --target "$SHA" \
+            --title "Nightly $VERSION" \
+            --notes-file "$RUNNER_TEMP/notes.md" \
+            --prerelease \
+            --latest=false

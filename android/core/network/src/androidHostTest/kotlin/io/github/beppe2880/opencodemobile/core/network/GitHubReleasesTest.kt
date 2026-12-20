@@ -213,6 +213,63 @@ class GitHubReleasesTest {
         releases.recent()
     }
 
+    private fun nightlyRelease(apk: String = "OpenCode-Mobile-0.26.0-nightly.812.apk", url: String = PAGE + "nightly", draft: Boolean = false) =
+        """{"tag_name":"nightly","html_url":"$url","prerelease":true,"draft":$draft,"body":"### Features\n\n* **chat:** Something",""" +
+            """"published_at":"2026-12-20T03:12:44Z","assets":[""" +
+            """{"name":"$apk","size":9000000,"browser_download_url":"${DOWNLOAD}nightly/$apk"},""" +
+            """{"name":"SHA256SUMS","size":120,"browser_download_url":"${DOWNLOAD}nightly/SHA256SUMS"}]}"""
+
+    @Test
+    fun `the nightly is the rolling pre-release, versioned by its APK`() = runBlocking {
+        respond(nightlyRelease())
+
+        assertEquals(
+            listOf(
+                AppRelease(
+                    "0.26.0-nightly.812",
+                    PAGE + "nightly",
+                    "### Features\n\n* **chat:** Something",
+                    1_797_736_364_000,
+                    ReleaseApk("${DOWNLOAD}nightly/OpenCode-Mobile-0.26.0-nightly.812.apk", 9_000_000, "${DOWNLOAD}nightly/SHA256SUMS"),
+                ),
+            ),
+            releases.nightly(),
+        )
+        val request = server.takeRequest()
+        assertEquals("/repos/beppe2880/opencode-mobile/releases/tags/nightly", request.path)
+        assertNull(request.getHeader("Authorization"))
+    }
+
+    @Test
+    fun `a nightly without a versioned APK, a draft or a foreign page is no nightly`() = runBlocking {
+        respond(nightlyRelease(apk = "OpenCode-Mobile-nightly.apk"))
+        assertEquals(emptyList<AppRelease>(), releases.nightly())
+        respond(nightlyRelease(apk = "OpenCode-Mobile-v0.26.0.apk"))
+        assertEquals(emptyList<AppRelease>(), releases.nightly())
+        respond(nightlyRelease(draft = true))
+        assertEquals(emptyList<AppRelease>(), releases.nightly())
+        respond(nightlyRelease(url = "https://example.com/nightly"))
+        assertEquals(emptyList<AppRelease>(), releases.nightly())
+    }
+
+    @Test
+    fun `no nightly yet is not an error`() = runBlocking {
+        respond("""{"message":"Not Found"}""", code = 404)
+        assertEquals(emptyList<AppRelease>(), releases.nightly())
+    }
+
+    @Test
+    fun `a rate limited nightly check is a failure`(): Unit = runBlocking {
+        respondLimited(403, "x-ratelimit-remaining" to "0", "x-ratelimit-reset" to "1800000000")
+        val failure = try {
+            releases.nightly()
+            null
+        } catch (e: GitHubRateLimitException) {
+            e
+        }
+        assertEquals(1_800_000_000_000, failure?.retryAtMillis)
+    }
+
     private companion object {
         const val PAGE = "https://github.com/beppe2880/opencode-mobile/releases/tag/"
         const val DOWNLOAD = "https://github.com/beppe2880/opencode-mobile/releases/download/"

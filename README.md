@@ -214,6 +214,15 @@ signed with the same key as the GitHub APK, so it updates a version you already 
 2. With the same Google account, open the [testing page](https://play.google.com/apps/testing/io.github.beppe2880.opencodemobile) and tap **Become a tester**.
 3. Install the app from the Play Store.
 
+### Android nightly builds
+
+Each night with new changes on `main` that passed CI, a signed APK is published as the
+[`nightly` pre-release](https://github.com/beppe2880/opencode-mobile/releases/tag/nightly), with
+its checksums and the changes since the previous nightly. **OpenCode Mobile Nightly** is a
+separate app (`io.github.beppe2880.opencodemobile.nightly`, violet icon): it installs beside the
+stable app with its own data and updates itself to each new nightly build. Stable apps never
+offer nightly builds. Nightlies may break; This device is available only in the stable app.
+
 ### What else you need
 
 An **[OpenCode 2.x](https://opencode.ai) server** that your phone can reach: on the same
