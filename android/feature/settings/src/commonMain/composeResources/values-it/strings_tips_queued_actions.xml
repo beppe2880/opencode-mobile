@@ -1,0 +1,8 @@
+<resources>
+    <string name="tips_queued_actions_title">Agisci su un messaggio in coda</string>
+    <string name="tips_queued_actions_body">Un messaggio inviato mentre l'agente lavora attende con l'etichetta In coda. Toccalo, o tienilo premuto, per scegliere cosa farne: Invia ora lo consegna al prossimo passo invece che dopo il lavoro attuale, Chiedi a parte lo invia come domanda a parte /btw che non attende il lavoro, Modifica lo riporta nella casella del messaggio e Rimuovi lo elimina. Le stesse azioni si aprono da un messaggio nella coda sopra la casella. Se nel frattempo l'agente prende il messaggio, le azioni si chiudono e nulla viene inviato due volte.</string>
+    <string name="tips_queued_actions_demo">Mentre l'agente lavora, si tocca un messaggio in coda nella chat. Un foglio elenca Invia ora, Chiedi a parte, Modifica e Rimuovi; si sceglie Chiedi a parte, il messaggio esce dalla chat e un chip sopra la casella mostra la domanda a parte in risposta.</string>
+    <string name="tips_queued_actions_working">Esecuzione dei test in corso…</string>
+    <string name="tips_queued_actions_message">Serve un test per la funzione di retry?</string>
+    <string name="tips_queued_actions_labels">In coda\nMessaggio in coda\nInvia ora\nChiedi a parte (/btw)\nModifica\nRimuovi\nPreparazione della risposta…</string>
+</resources>

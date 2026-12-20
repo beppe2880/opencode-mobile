@@ -80,6 +80,7 @@ import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_copy_respo
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_interrupted
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_message_actions
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_queued
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_queued_actions
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_sending
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_shell_exit
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_thinking
@@ -102,6 +103,8 @@ internal fun UserBubble(
     item: ChatItem.User,
     modifier: Modifier = Modifier,
     onLongPress: (() -> Unit)? = null,
+    /** A prompt waiting in the inbox: a tap or a long press opens what can still be done with it. */
+    onQueuedActions: (() -> Unit)? = null,
     onOpenImage: (Int) -> Unit = {},
     onImageLongPress: ((Int) -> Unit)? = null,
     /** Indices of the selected images while selecting images; null otherwise (taps then open the viewer). */
@@ -160,7 +163,14 @@ internal fun UserBubble(
             Unit // The card below takes the long press.
         } else if (text.isBlank() && item.images.isNotEmpty()) {
             // An image-only prompt still needs a way to reach the message actions.
-            if (onLongPress != null) {
+            if (onQueuedActions != null) {
+                OcIconButton(
+                    icon = Icons.Outlined.MoreVert,
+                    contentDescription = stringResource(Res.string.chat_queued_actions),
+                    onClick = onQueuedActions,
+                    modifier = Modifier.testTag("chat_user_queued_actions_${item.key}"),
+                )
+            } else if (onLongPress != null) {
                 OcIconButton(
                     icon = Icons.Outlined.MoreVert,
                     contentDescription = stringResource(Res.string.chat_message_actions),
@@ -168,6 +178,23 @@ internal fun UserBubble(
                     modifier = Modifier.testTag("chat_user_message_actions_${item.key}"),
                 )
             }
+        } else if (onQueuedActions != null) {
+            val label = stringResource(Res.string.chat_queued_actions)
+            Text(
+                text = quoted,
+                style = MaterialTheme.typography.bodyMedium,
+                color = c.userBubbleText,
+                modifier = bubble
+                    .combinedClickable(
+                        role = Role.Button,
+                        onClickLabel = label,
+                        onLongClickLabel = label,
+                        onLongClick = onQueuedActions,
+                        onClick = onQueuedActions,
+                    )
+                    .padding(horizontal = OcSpacing.md, vertical = 10.dp)
+                    .testTag("chat_user_queued_${item.key}"),
+            )
         } else if (onLongPress != null) {
             // Long press opens the message actions (copy, undo), replacing text selection.
             Text(

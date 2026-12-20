@@ -1,0 +1,8 @@
+<resources>
+    <string name="tips_queued_actions_title">キュー内のメッセージを操作</string>
+    <string name="tips_queued_actions_body">エージェントの作業中に送ったメッセージは「キュー内」ラベル付きで待機します。タップまたは長押しすると、その扱いを選べます。今すぐ送信は現在の作業の後ではなく次のステップで届けます。別に質問は作業を待たずに /btw の別の質問として送ります。編集はメッセージ入力欄に戻し、削除はキューから消します。入力欄の上のキュー内メッセージからも同じ操作を開けます。その間にエージェントがメッセージを受け取った場合は操作が閉じ、二重送信はされません。</string>
+    <string name="tips_queued_actions_demo">エージェントの作業中に、チャットでキュー内のメッセージをタップします。シートに今すぐ送信、別に質問、編集、削除が表示されます。別に質問を選ぶと、メッセージはチャットから消え、入力欄の上のチップに回答中の別の質問が表示されます。</string>
+    <string name="tips_queued_actions_working">テストスイートを実行中…</string>
+    <string name="tips_queued_actions_message">リトライ用のヘルパーにテストは必要ですか？</string>
+    <string name="tips_queued_actions_labels">キュー内\nキュー内のメッセージ\n今すぐ送信\n別に質問 (/btw)\n編集\n削除\n回答を準備中…</string>
+</resources>

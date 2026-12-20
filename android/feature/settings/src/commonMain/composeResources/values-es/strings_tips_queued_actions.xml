@@ -1,0 +1,8 @@
+<resources>
+    <string name="tips_queued_actions_title">Actuar sobre un mensaje en cola</string>
+    <string name="tips_queued_actions_body">Un mensaje enviado mientras el agente trabaja espera con la etiqueta En cola. Tócalo, o mantenlo pulsado, para elegir qué pasa con él: Enviar ahora lo entrega en el siguiente paso en lugar de después del trabajo actual, Preguntar aparte lo envía como pregunta aparte /btw que no espera al trabajo, Editar lo devuelve al cuadro de mensaje y Quitar lo elimina. Las mismas acciones se abren desde un mensaje de la cola sobre el cuadro de mensaje. Si el agente toma el mensaje mientras tanto, las acciones se cierran y nada se envía dos veces.</string>
+    <string name="tips_queued_actions_demo">Mientras el agente trabaja, se toca un mensaje en cola en el chat. Una hoja muestra Enviar ahora, Preguntar aparte, Editar y Quitar; se elige Preguntar aparte, el mensaje sale del chat y un chip sobre el cuadro de mensaje muestra la pregunta aparte que se está respondiendo.</string>
+    <string name="tips_queued_actions_working">Ejecutando la suite de tests…</string>
+    <string name="tips_queued_actions_message">¿La función de reintento necesita un test?</string>
+    <string name="tips_queued_actions_labels">En cola\nMensaje en cola\nEnviar ahora\nPreguntar aparte (/btw)\nEditar\nQuitar\nPreparando respuesta…</string>
+</resources>

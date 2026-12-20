@@ -37,6 +37,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.beppe2880.opencodemobile.core.domain.ConnectionState
@@ -61,6 +62,7 @@ import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_queue_edit
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_queue_remove
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_queue_steer
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_queue_title
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_queued_actions
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_restore
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_reverted
 import kotlinx.coroutines.delay
@@ -263,7 +265,7 @@ private fun RevertBanner(count: Int, onRestore: () -> Unit) {
     }
 }
 
-/** Prompts waiting for the agent to finish, each one can be sent now, edited or removed. */
+/** Prompts waiting for the agent to finish, each one can be sent now, edited or removed; a tap opens all its actions. */
 @Composable
 private fun QueuedPrompts(queued: List<QueuedPrompt>, onEvent: (ChatEvent) -> Unit) {
     val c = OcTheme.colors
@@ -285,6 +287,10 @@ private fun QueuedPrompts(queued: List<QueuedPrompt>, onEvent: (ChatEvent) -> Un
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .clickable(
+                            onClickLabel = stringResource(Res.string.chat_queued_actions),
+                            role = Role.Button,
+                        ) { onEvent(ChatEvent.QueuedActionsFor(prompt.id)) }
                         .padding(start = OcSpacing.md, end = OcSpacing.xxs)
                         .testTag("chat_queued_${prompt.id}"),
                     verticalAlignment = Alignment.CenterVertically,

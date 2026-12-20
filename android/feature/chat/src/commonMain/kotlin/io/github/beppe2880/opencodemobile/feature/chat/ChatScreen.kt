@@ -336,6 +336,7 @@ internal fun ChatScreen(
         PromptIndexSheet(index, current, onEvent)
     }
     if (state.btwOpen) state.btw?.let { BtwPanel(it, onEvent, onCopy) }
+    state.queuedActions?.let { QueuedActionsSheet(it, onEvent) }
     if (state.workOpen) RunningListSheet(state, onEvent)
     state.runningPanel?.let { panel ->
         panel.item?.let { item -> RunningItemSheet(state, panel, item, onEvent, onCopy, onShare) }

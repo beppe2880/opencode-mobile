@@ -1,0 +1,8 @@
+<resources>
+    <string name="tips_queued_actions_title">处理排队的消息</string>
+    <string name="tips_queued_actions_body">智能体工作时发送的消息会带着“已加入队列”标签等待。点按或长按它，即可选择如何处理：立即发送会在下一步送达，而不是等当前工作完成后；单独提问会将其作为 /btw 旁支问题提出，不等待当前工作；编辑会把它放回消息输入框；移除会将其删除。同样的操作也可以从消息输入框上方队列中的消息打开。如果智能体同时接收了这条消息，操作会关闭，且不会重复发送。</string>
+    <string name="tips_queued_actions_demo">智能体工作时，在聊天中点按一条排队的消息。面板列出立即发送、单独提问、编辑和移除；选择单独提问后，消息离开聊天，消息输入框上方的标签显示正在回答的旁支问题。</string>
+    <string name="tips_queued_actions_working">正在运行测试套件…</string>
+    <string name="tips_queued_actions_message">重试辅助函数需要测试吗？</string>
+    <string name="tips_queued_actions_labels">已加入队列\n排队的消息\n立即发送\n单独提问 (/btw)\n编辑\n移除\n正在准备回答…</string>
+</resources>

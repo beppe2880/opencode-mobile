@@ -1,0 +1,8 @@
+<resources>
+    <string name="tips_queued_actions_title">Agir sobre uma mensagem na fila</string>
+    <string name="tips_queued_actions_body">Uma mensagem enviada enquanto o agente trabalha fica com o rótulo Na fila. Toque nela, ou pressione por mais tempo, para escolher o que acontece com ela: Enviar agora a entrega no próximo passo em vez de depois do trabalho atual, Perguntar à parte a envia como pergunta à parte /btw, que não espera o trabalho, Editar a devolve para a caixa de mensagem e Remover a exclui. As mesmas ações abrem a partir de uma mensagem na fila acima da caixa de mensagem. Se o agente pegar a mensagem nesse meio-tempo, as ações fecham e nada é enviado duas vezes.</string>
+    <string name="tips_queued_actions_demo">Enquanto o agente trabalha, toca-se em uma mensagem na fila no chat. Uma folha lista Enviar agora, Perguntar à parte, Editar e Remover; Perguntar à parte é escolhida, a mensagem sai do chat e um chip acima da caixa de mensagem mostra a pergunta à parte sendo respondida.</string>
+    <string name="tips_queued_actions_working">Executando a suíte de testes…</string>
+    <string name="tips_queued_actions_message">A função de nova tentativa precisa de um teste?</string>
+    <string name="tips_queued_actions_labels">Na fila\nMensagem na fila\nEnviar agora\nPerguntar à parte (/btw)\nEditar\nRemover\nPreparando resposta…</string>
+</resources>

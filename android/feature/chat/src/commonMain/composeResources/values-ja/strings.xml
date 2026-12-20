@@ -15,6 +15,19 @@
     <string name="chat_queue_edit">キュー内のプロンプトを編集</string>
     <string name="chat_queue_remove">キュー内のプロンプトを削除</string>
     <string name="chat_sending">送信中…</string>
+    <string name="chat_queued_actions">キュー内メッセージの操作</string>
+    <string name="chat_queued_title">キュー内のメッセージ</string>
+    <string name="chat_queued_waiting">現在の作業が終わるまで待機します。</string>
+    <string name="chat_queued_steered">次のステップでエージェントに届きます。</string>
+    <string name="chat_queued_action_steer">今すぐ送信</string>
+    <string name="chat_queued_action_steer_hint">現在の作業の後ではなく、次のステップで届けます</string>
+    <string name="chat_queued_action_aside">別に質問 (/btw)</string>
+    <string name="chat_queued_action_aside_hint">別の質問として送信します。現在の作業は続きます</string>
+    <string name="chat_queued_action_edit">編集</string>
+    <string name="chat_queued_action_edit_hint">メッセージ入力欄に戻します</string>
+    <string name="chat_queued_action_remove">削除</string>
+    <string name="chat_queued_action_remove_hint">キューから削除します</string>
+    <string name="chat_queued_aside_busy">別の質問への回答がまだ進行中です。完了してからもう一度お試しください。</string>
     <plurals name="chat_attachments">
         <item quantity="other">添付 %1$d 件</item>
     </plurals>
