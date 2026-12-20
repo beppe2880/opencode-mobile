@@ -78,6 +78,7 @@ import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_image_skip
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_nothing_to_redo
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_nothing_to_undo
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_paste_no_image
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_queued_aside_busy
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_running_stop_agents_failed
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_running_stop_commands_failed
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_session_deleted
@@ -761,6 +762,8 @@ class ChatViewModel(
             is ChatEvent.SteerQueued -> steerQueued(event.id)
             is ChatEvent.EditQueued -> editQueued(event.id)
             is ChatEvent.RemoveQueued -> removeQueued(event.id)
+            is ChatEvent.QueuedActionsFor -> updateState { it.copy(queuedActions = event.id?.let(::queuedActions)) }
+            is ChatEvent.AskQueuedAside -> askQueuedAside(event.id)
         }
     }
 
@@ -2485,9 +2488,22 @@ class ChatViewModel(
         }
     }
 
+    /**
+     * A prompt still in the server inbox: queued above the composer, or steered and waiting in
+     * the transcript for the next step. Null once the session took it or it was never there;
+     * prompts still being sent from here are not in the inbox yet.
+     */
+    private fun queuedActions(id: String): QueuedActions? {
+        val queued = currentState.queued.firstOrNull { it.id == id }
+        val message = messages.firstOrNull { it.id == id } as? Message.User
+        val waiting = message?.takeIf { it.pending && !it.id.startsWith(LOCAL_PREFIX) }
+        val text = queued?.text ?: waiting?.text ?: return null
+        return QueuedActions(id, text, steerable = queued != null, aside = text.isNotBlank() && (message?.attachments ?: 0) == 0)
+    }
+
     private fun steerQueued(id: String) {
         val prompt = currentState.queued.firstOrNull { it.id == id } ?: return
-        updateState { s -> s.copy(queued = s.queued - prompt) }
+        updateState { s -> s.copy(queued = s.queued - prompt, queuedActions = null) }
         // Shown in the transcript as pending until delivered at the next step.
         if (messages.none { it.id == id }) messages = messages + Message.User(id, prompt.createdAt, prompt.text, pending = true)
         rebuild()
@@ -2501,14 +2517,18 @@ class ChatViewModel(
 
     /** Cancels the queued prompt and puts its text back in the composer, before what is typed there. */
     private fun editQueued(id: String) {
-        val prompt = currentState.queued.firstOrNull { it.id == id } ?: return
+        val prompt = queuedActions(id) ?: return
         removeQueued(id)
-        updateState { s -> s.copy(draft = listOf(prompt.text, s.draft).filter { it.isNotBlank() }.joinToString("\n\n")) }
+        updateState { s ->
+            s.copy(draft = listOf(prompt.text, s.draft).filter { it.isNotBlank() }.joinToString("\n\n"), composerFocus = s.composerFocus + 1)
+        }
+        updateSuggestions(currentState.draft)
     }
 
+    /** Removes a queued or steered prompt that has not been delivered yet. */
     private fun removeQueued(id: String) {
-        val prompt = currentState.queued.firstOrNull { it.id == id } ?: return
-        updateState { s -> s.copy(queued = s.queued - prompt) }
+        if (queuedActions(id) == null) return
+        updateState { s -> s.copy(queued = s.queued.filterNot { it.id == id }, queuedActions = null) }
         messages = messages.filterNot { it.id == id }
         rebuild()
         viewModelScope.launch {
@@ -2517,6 +2537,24 @@ class ChatViewModel(
                 refreshQueue()
             }
         }
+    }
+
+    /**
+     * Asks a waiting prompt as a side question. It leaves the inbox only once the side question
+     * started, so a prompt that cannot be asked aside stays where it was.
+     */
+    private fun askQueuedAside(id: String) {
+        val prompt = queuedActions(id) ?: return updateState { it.copy(queuedActions = null) }
+        if (!prompt.aside) {
+            updateState { it.copy(queuedActions = null) }
+            return sendEffect(ChatEffect.ShowMessage(UiText.Resource(Res.string.chat_btw_text_only)))
+        }
+        if (!askBtw(prompt.text)) {
+            updateState { it.copy(queuedActions = null) }
+            return sendEffect(ChatEffect.ShowMessage(UiText.Resource(Res.string.chat_queued_aside_busy)))
+        }
+        sendEffect(ChatEffect.BtwSent)
+        removeQueued(id)
     }
 
     private fun List<QueuedPrompt>.queuedOnly(): List<QueuedPrompt> = filter { it.delivery == PromptDelivery.Queue }
@@ -2793,6 +2831,8 @@ class ChatViewModel(
                 search = it.search?.let { search -> withLocations(search, items) },
                 // An open index follows the prompts sent, undone or loaded meanwhile.
                 promptIndex = it.promptIndex?.copy(entries = promptEntries(visible, queuedIds)),
+                // The session took the prompt, or it was removed elsewhere: its actions close.
+                queuedActions = it.queuedActions?.let { open -> queuedActions(open.id) },
             )
         }
         requestScan(query = false)
@@ -3029,14 +3069,16 @@ class ChatViewModel(
         updateState { it.copy(btw = btwMemory.get(serverId, sessionId), btwOpen = false) }
     }
 
-    private fun askBtw(question: String) {
-        btwMemory.ask(serverId, sessionId, question) {
+    /** Returns false when the side question could not start, for example while another is answered. */
+    private fun askBtw(question: String): Boolean {
+        val started = btwMemory.ask(serverId, sessionId, question) {
             val instructions = "The user is asking a quick side question about the conversation so far. " +
                 "Answer directly and concisely in markdown from what you already know. " +
                 "Do not call any tools and do not take any actions."
             chat.generate(sessionId, "$instructions\n\n$question", serverId = serverId.takeIf { it.isNotEmpty() })
         }
         updateState { it.copy(btw = btwMemory.get(serverId, sessionId)) }
+        return started
     }
 
     private fun exportSession(save: Boolean) {

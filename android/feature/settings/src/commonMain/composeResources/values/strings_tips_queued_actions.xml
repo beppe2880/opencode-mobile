@@ -1,0 +1,9 @@
+<resources>
+    <string name="tips_queued_actions_title">Act on a queued message</string>
+    <string name="tips_queued_actions_body">A message sent while the agent works waits with the Queued label. Tap it, or long press it, to choose what happens to it: Steer now delivers it at the next step instead of after the current work, Ask aside asks it as a /btw side question that does not wait for the work, Edit takes it back into the message box, and Remove deletes it. The same actions open from a message in the queue above the message box. If the agent takes the message meanwhile, the actions close and nothing is sent twice.</string>
+    <string name="tips_queued_actions_demo">While the agent works, a queued message is tapped in the chat. A sheet lists Steer now, Ask aside, Edit and Remove; Ask aside is chosen, the message leaves the chat and a chip above the message box shows the side question being answered.</string>
+    <string name="tips_queued_actions_working">Running the test suite…</string>
+    <string name="tips_queued_actions_message">Does the retry helper need a test?</string>
+    <!-- Lines, in order. Same as chat_queued, chat_queued_title, chat_queued_action_steer, chat_queued_action_aside, chat_queued_action_edit, chat_queued_action_remove in the chat, then the /btw chip while it waits (same as chat_btw_loading). -->
+    <string name="tips_queued_actions_labels">Queued\nQueued message\nSteer now\nAsk aside (/btw)\nEdit\nRemove\nPreparing answer…</string>
+</resources>

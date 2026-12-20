@@ -2754,6 +2754,123 @@ class ChatViewModelTest {
     private fun ChatViewModel.users() = state.value.items.filterIsInstance<ChatItem.User>()
 
     @Test
+    fun `a queued prompt opens its actions and can be steered from them`() = runTest(main.testDispatcher) {
+        chat.inbox = listOf(QueuedPrompt("q1", "add tests", PromptDelivery.Queue, 1))
+        val vm = vm()
+        advanceUntilIdle()
+
+        vm.onEvent(ChatEvent.QueuedActionsFor("q1"))
+        assertEquals(QueuedActions("q1", "add tests", steerable = true, aside = true), vm.state.value.queuedActions)
+
+        vm.onEvent(ChatEvent.SteerQueued("q1"))
+        advanceUntilIdle()
+        assertEquals(listOf("q1"), chat.steered)
+        assertNull(vm.state.value.queuedActions)
+    }
+
+    @Test
+    fun `a steered prompt waiting in the transcript can be edited or removed but not steered again`() = runTest(main.testDispatcher) {
+        chat.inbox = listOf(
+            QueuedPrompt("s2", "stop that", PromptDelivery.Steer, 20),
+            QueuedPrompt("s3", "and this", PromptDelivery.Steer, 30),
+        )
+        val vm = vm()
+        advanceUntilIdle()
+
+        vm.onEvent(ChatEvent.QueuedActionsFor("s2"))
+        assertEquals(QueuedActions("s2", "stop that", steerable = false, aside = true), vm.state.value.queuedActions)
+        vm.onEvent(ChatEvent.DraftChanged("typed"))
+        vm.onEvent(ChatEvent.EditQueued("s2"))
+        advanceUntilIdle()
+        assertEquals(listOf("s2"), chat.cancelled)
+        assertEquals("stop that\n\ntyped", vm.state.value.draft)
+        assertNull(vm.state.value.queuedActions)
+        assertEquals(listOf("u1", "s3"), vm.users().map { it.key })
+
+        vm.onEvent(ChatEvent.RemoveQueued("s3"))
+        advanceUntilIdle()
+        assertEquals(listOf("s2", "s3"), chat.cancelled)
+        assertEquals(listOf("u1"), vm.users().map { it.key })
+    }
+
+    @Test
+    fun `prompts still being sent or already delivered open no actions`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        chat.promptGate = CompletableDeferred()
+        vm.onEvent(ChatEvent.DraftChanged("look"))
+        vm.onEvent(ChatEvent.Send)
+        runCurrent()
+        val sending = vm.users().last()
+        assertTrue(sending.sending)
+
+        vm.onEvent(ChatEvent.QueuedActionsFor(sending.key))
+        assertNull(vm.state.value.queuedActions)
+        vm.onEvent(ChatEvent.QueuedActionsFor("u1"))
+        assertNull(vm.state.value.queuedActions)
+        chat.promptGate!!.complete(Unit)
+    }
+
+    @Test
+    fun `the actions close when the session takes the prompt meanwhile`() = runTest(main.testDispatcher) {
+        chat.inbox = listOf(QueuedPrompt("s2", "stop that", PromptDelivery.Steer, 20))
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.QueuedActionsFor("s2"))
+        assertNotNull(vm.state.value.queuedActions)
+
+        chat.inbox = emptyList()
+        events.flow.emit(ServerEvent.InboxDelivered("s1", "s2"))
+        advanceUntilIdle()
+        assertNull(vm.state.value.queuedActions)
+
+        // Too late to act: nothing goes to the server.
+        vm.onEvent(ChatEvent.AskQueuedAside("s2"))
+        vm.onEvent(ChatEvent.RemoveQueued("s2"))
+        advanceUntilIdle()
+        assertTrue(chat.generations.isEmpty())
+        assertTrue(chat.cancelled.isEmpty())
+    }
+
+    @Test
+    fun `asking a queued prompt aside starts a side question then removes it from the inbox`() = runTest(main.testDispatcher) {
+        chat.inbox = listOf(QueuedPrompt("q1", "which file?", PromptDelivery.Queue, 1))
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.QueuedActionsFor("q1"))
+
+        vm.onEvent(ChatEvent.AskQueuedAside("q1"))
+        advanceUntilIdle()
+        assertTrue(chat.generations.single().endsWith("which file?"))
+        assertEquals("A short answer", vm.state.value.btw!!.answer)
+        assertEquals(listOf("q1"), chat.cancelled)
+        assertTrue(vm.state.value.queued.isEmpty())
+        assertNull(vm.state.value.queuedActions)
+        assertTrue(chat.prompts.isEmpty())
+    }
+
+    @Test
+    fun `a queued prompt stays queued when its side question cannot start`() = runTest(main.testDispatcher) {
+        chat.inbox = listOf(QueuedPrompt("q1", "which file?", PromptDelivery.Queue, 1))
+        chat.generateGate = CompletableDeferred()
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.DraftChanged("/btw first question"))
+        vm.onEvent(ChatEvent.Send)
+        runCurrent()
+        assertTrue(vm.state.value.btw!!.loading)
+
+        vm.onEvent(ChatEvent.QueuedActionsFor("q1"))
+        vm.onEvent(ChatEvent.AskQueuedAside("q1"))
+        advanceUntilIdle()
+        assertEquals(1, chat.generations.size)
+        assertTrue(chat.cancelled.isEmpty())
+        assertEquals(listOf("q1"), vm.state.value.queued.map { it.id })
+        assertNull(vm.state.value.queuedActions)
+        chat.generateGate!!.complete(Unit)
+    }
+
+    @Test
     fun `steered prompts waiting in the inbox show as pending when the chat opens`() = runTest(main.testDispatcher) {
         chat.inbox = listOf(
             QueuedPrompt("s3", "later", PromptDelivery.Steer, 30),

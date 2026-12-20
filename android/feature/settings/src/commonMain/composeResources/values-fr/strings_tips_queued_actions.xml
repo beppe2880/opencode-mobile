@@ -1,0 +1,8 @@
+<resources>
+    <string name="tips_queued_actions_title">Agir sur un message en attente</string>
+    <string name="tips_queued_actions_body">Un message envoyé pendant que l'agent travaille reste avec le libellé En attente. Touchez-le, ou appuyez longuement dessus, pour choisir ce qu'il devient : Envoyer maintenant le livre à la prochaine étape au lieu d'attendre la fin du travail en cours, Demander à part l'envoie comme question à part /btw qui n'attend pas le travail, Modifier le remet dans la zone de saisie et Supprimer le retire. Les mêmes actions s'ouvrent depuis un message de la file au-dessus de la zone de saisie. Si l'agent prend le message entre-temps, les actions se ferment et rien n'est envoyé deux fois.</string>
+    <string name="tips_queued_actions_demo">Pendant que l'agent travaille, un message en attente est touché dans le chat. Une feuille liste Envoyer maintenant, Demander à part, Modifier et Supprimer ; Demander à part est choisi, le message quitte le chat et une puce au-dessus de la zone de saisie affiche la question à part en cours de réponse.</string>
+    <string name="tips_queued_actions_working">Exécution de la suite de tests…</string>
+    <string name="tips_queued_actions_message">La fonction de nouvelle tentative a-t-elle besoin d'un test ?</string>
+    <string name="tips_queued_actions_labels">En attente\nMessage en attente\nEnvoyer maintenant\nDemander à part (/btw)\nModifier\nSupprimer\nPréparation de la réponse…</string>
+</resources>

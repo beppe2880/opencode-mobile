@@ -187,6 +187,8 @@ data class ChatState(
     val savedScroll: ScrollMemory.Anchor? = null,
     /** Prompts queued to run after the current work, oldest first; shown above the composer. */
     val queued: List<QueuedPrompt> = emptyList(),
+    /** The actions of a waiting prompt tapped in the transcript; null while closed. */
+    val queuedActions: QueuedActions? = null,
     /** The sheet of files the session changed; null while closed. */
     val changes: ChangesPanel? = null,
     /** Comments on lines of the changes, kept on this device until they go into the message box. */
@@ -320,6 +322,18 @@ data class ChatSearchState(
     /** At least [MIN_QUERY] characters are typed, so the count means something. */
     val typed: Boolean get() = searchNeedle(query).length >= MIN_QUERY
 }
+
+/**
+ * A prompt in the server inbox, not delivered yet, whose actions are open. [steerable] while it
+ * waits for the current work to end (a steered one already goes at the next step); [aside] when
+ * it can be asked as a side question, that is text without attachments.
+ */
+data class QueuedActions(
+    val id: String,
+    val text: String,
+    val steerable: Boolean,
+    val aside: Boolean,
+)
 
 /** Transient side conversation, never included in the transcript or saved on disk. */
 data class BtwState(
@@ -872,6 +886,12 @@ sealed interface ChatEvent {
     /** Takes a queued prompt back into the composer. */
     data class EditQueued(val id: String) : ChatEvent
     data class RemoveQueued(val id: String) : ChatEvent
+
+    /** Opens the actions of a waiting prompt shown in the transcript; null closes them. */
+    data class QueuedActionsFor(val id: String?) : ChatEvent
+
+    /** Takes a waiting prompt out of the inbox and asks it as a `/btw` side question instead. */
+    data class AskQueuedAside(val id: String) : ChatEvent
 }
 
 sealed interface ChatEffect {
