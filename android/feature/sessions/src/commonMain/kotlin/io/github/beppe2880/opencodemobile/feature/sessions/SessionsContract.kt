@@ -6,6 +6,7 @@ import io.github.beppe2880.opencodemobile.core.domain.ConnectionState
 import io.github.beppe2880.opencodemobile.core.domain.ModelInfo
 import io.github.beppe2880.opencodemobile.core.domain.ModelRef
 import io.github.beppe2880.opencodemobile.core.domain.Project
+import io.github.beppe2880.opencodemobile.core.domain.ProjectFolders
 import io.github.beppe2880.opencodemobile.core.domain.ProjectListOptions
 import io.github.beppe2880.opencodemobile.core.domain.RunningWork
 import io.github.beppe2880.opencodemobile.core.domain.ServerRoute
@@ -107,7 +108,10 @@ data class SessionsState(
     val query: String = "",
     val projects: List<Project> = emptyList(),
     val hiddenDirectories: Set<String> = emptySet(),
-    /** Order and folder kinds of the New session sheet's projects, saved per server. */
+    /**
+     * Order of the New session sheet's projects and the folder kinds listed there, on the project
+     * cards and in the Projects picker; saved per server.
+     */
     val projectListOptions: ProjectListOptions = ProjectListOptions(),
     /** The server's temp folder, which marks temporary projects; null until read or when not reported. */
     val temporaryDirectory: String? = null,
@@ -219,8 +223,15 @@ data class SessionsState(
     fun isUnread(session: Session): Boolean = session.isUnread || session.id in manualUnread
     val visibleProjects: List<Project> get() = projects.filter { it.directory !in hiddenDirectories }
 
-    /** The visible projects shown as cards, most recent activity first. */
-    val projectCards: List<Project> get() = if (showProjectCards) projectCards(visibleProjects, projectActivity) else emptyList()
+    /**
+     * The visible projects the [projectListOptions] list: temporary folders and worktrees are left
+     * out unless shown (filter sheet or New session sheet). Their sessions stay in the list.
+     */
+    val listedProjects: List<Project>
+        get() = visibleProjects.filter { projectListOptions.shows(ProjectFolders.kind(it.directory, temporaryDirectory)) }
+
+    /** The listed projects shown as cards, most recent activity first. */
+    val projectCards: List<Project> get() = if (showProjectCards) projectCards(listedProjects, projectActivity) else emptyList()
 
     /** What the sessions of each project directory ([directoryKey]) are doing, for the card dots. */
     val projectBusy: Map<String, ProjectBusy> get() = projectBusy(running, waiting, sessionDirectories)
@@ -229,9 +240,16 @@ data class SessionsState(
     /** The project of [directoryFilter]; null without a filter or for a folder that has no project. */
     val filteredProject: Project? get() = directoryFilter?.let { dir -> projects.firstOrNull { directoryKey(it.directory) == directoryKey(dir) } }
 
-    /** The rows of the Projects picker for its search, see [projectPickerRows]. */
+    /**
+     * The rows of the Projects picker for its search, see [projectPickerRows]: the listed projects,
+     * and while searching also the temporary folders and worktrees left out of the list.
+     */
     val projectPickerRows: List<ProjectPickerRow>
-        get() = projectPickerRows(visibleProjects, projectActivity, directoryFilter, filteredProject, projectPicker?.query.orEmpty())
+        get() {
+            val query = projectPicker?.query.orEmpty()
+            val projects = if (query.isBlank()) listedProjects else visibleProjects
+            return projectPickerRows(projects, projectActivity, directoryFilter, filteredProject, query)
+        }
 
     /** The selected sessions of the list shown, in list order. */
     val selectedSessions: List<Session>
@@ -287,7 +305,7 @@ sealed interface SessionsEvent {
     data class HideProject(val directory: String) : SessionsEvent
     data class UnhideProject(val directory: String) : SessionsEvent
 
-    /** Changes and saves for this server how the New session sheet lists projects. */
+    /** Changes and saves for this server how the New session sheet, the project cards and the Projects picker list projects. */
     data class SetProjectListOptions(val options: ProjectListOptions) : SessionsEvent
     data class Open(val sessionId: String) : SessionsEvent
 

@@ -37,6 +37,10 @@
     <string name="sessions_filter_custom_range">カスタム範囲…</string>
     <string name="sessions_filter_range_hint">開始日と終了日を選択</string>
     <string name="sessions_filter_outcome">結果</string>
+    <!-- Section header in the session filters: which folders OpenCode creates by itself get a project card. -->
+    <string name="sessions_filter_project_folders">自動フォルダー</string>
+    <!-- Under the Automatic folders section of the session filters. -->
+    <string name="sessions_filter_project_folders_hint">一時フォルダーと OpenCode のワークツリーにあるプロジェクトにはカードが表示されず、選択しない限りプロジェクトピッカーにも表示されません。そのセッションは一覧に残ります。</string>
     <string name="sessions_unread">未読</string>
     <string name="sessions_draft">下書き</string>
     <string name="sessions_draft_preview">下書き: %1$s</string>

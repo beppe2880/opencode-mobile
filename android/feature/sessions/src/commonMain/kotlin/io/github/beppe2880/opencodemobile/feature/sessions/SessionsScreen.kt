@@ -118,6 +118,7 @@ import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
 import io.github.beppe2880.opencodemobile.core.domain.ConnectionState
+import io.github.beppe2880.opencodemobile.core.domain.ProjectListOptions
 import io.github.beppe2880.opencodemobile.core.domain.RunningWork
 import io.github.beppe2880.opencodemobile.core.domain.SessionOutcome
 import io.github.beppe2880.opencodemobile.core.domain.SettingsPart
@@ -188,6 +189,8 @@ import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_fi
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_filter_last_7_days
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_filter_last_updated
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_filter_outcome
+import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_filter_project_folders
+import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_filter_project_folders_hint
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_filter_range_hint
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_filter_read
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_filter_remove
@@ -203,6 +206,8 @@ import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_ma
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_mark_unread
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_mute
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_new
+import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_new_show_temporary
+import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_new_show_worktrees
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_older
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_outcome_succeeded
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_pin
@@ -974,7 +979,14 @@ private fun readStateLabel(state: SessionRead): String = when (state) {
 @Composable
 private fun ProjectBar(state: SessionsState, onEvent: (SessionsEvent) -> Unit, enabled: Boolean) {
     val c = OcTheme.colors
-    val cards = remember(state.projects, state.hiddenDirectories, state.projectActivity, state.showProjectCards) { state.projectCards }
+    val cards = remember(
+        state.projects,
+        state.hiddenDirectories,
+        state.projectActivity,
+        state.showProjectCards,
+        state.projectListOptions,
+        state.temporaryDirectory,
+    ) { state.projectCards }
     val busy = remember(state.running, state.waiting, state.sessionDirectories) { state.projectBusy }
     val selected = state.directoryFilter?.let(::directoryKey)
     // The selected card is the highlight; the filter keeps its label, so the cards do not move under the finger.
@@ -1249,6 +1261,44 @@ private fun SessionsOverlays(state: SessionsState, onEvent: (SessionsEvent) -> U
     state.projectPicker?.let { ProjectPickerSheet(state, it, onEvent) }
 }
 
+/**
+ * Whether the project cards and the Projects picker list temporary folders and worktrees, the
+ * folders OpenCode creates by itself; saved per server with the New session sheet's options, and
+ * not reset with the session filters.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ProjectFoldersFilter(options: ProjectListOptions, onEvent: (SessionsEvent) -> Unit) {
+    Text(
+        text = stringResource(Res.string.sessions_filter_project_folders),
+        style = MaterialTheme.typography.labelLarge,
+        color = OcTheme.colors.textMuted,
+    )
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs),
+        verticalArrangement = Arrangement.spacedBy(OcSpacing.xs),
+    ) {
+        OcChip(
+            text = stringResource(Res.string.sessions_new_show_temporary),
+            onClick = { onEvent(SessionsEvent.SetProjectListOptions(options.copy(showTemporary = !options.showTemporary))) },
+            selected = options.showTemporary,
+            modifier = Modifier.testTag("sessions_filter_show_temporary"),
+        )
+        OcChip(
+            text = stringResource(Res.string.sessions_new_show_worktrees),
+            onClick = { onEvent(SessionsEvent.SetProjectListOptions(options.copy(showWorktrees = !options.showWorktrees))) },
+            selected = options.showWorktrees,
+            modifier = Modifier.testTag("sessions_filter_show_worktrees"),
+        )
+    }
+    Text(
+        text = stringResource(Res.string.sessions_filter_project_folders_hint),
+        style = MaterialTheme.typography.bodySmall,
+        color = OcTheme.colors.textFaint,
+    )
+}
+
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 private fun SessionsFilterSheet(state: SessionsState, onEvent: (SessionsEvent) -> Unit) {
@@ -1369,6 +1419,7 @@ private fun SessionsFilterSheet(state: SessionsState, onEvent: (SessionsEvent) -
                     )
                 }
             }
+            ProjectFoldersFilter(state.projectListOptions, onEvent)
             Row(
                 modifier = Modifier.fillMaxWidth().padding(top = OcSpacing.sm),
                 verticalAlignment = Alignment.CenterVertically,
