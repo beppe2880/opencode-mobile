@@ -5,9 +5,6 @@ import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -223,7 +220,7 @@ internal fun TranscriptToolbar(
                         // Kept while it fades out.
                         val shown = remember { arrayOfNulls<ChatItem.User>(1) }
                         reached?.let { shown[0] = it }
-                        androidx.compose.animation.AnimatedVisibility(reached != null, enter = fadeIn(), exit = fadeOut()) {
+                        androidx.compose.animation.AnimatedVisibility(reached != null, enter = OcTheme.motion.fadeIn, exit = OcTheme.motion.fadeOut) {
                             shown[0]?.let { ReachedPrompt(it) }
                         }
                     }
@@ -405,7 +402,7 @@ private fun BackgroundButton(onClick: () -> Unit) {
     val hint = stringResource(Res.string.chat_background_hint)
     val action = stringResource(Res.string.chat_background_action)
     val shown = remember { MutableTransitionState(false).apply { targetState = true } }
-    AnimatedVisibility(shown, enter = fadeIn() + scaleIn(initialScale = 0.8f)) {
+    AnimatedVisibility(shown, enter = OcTheme.motion.popIn(initialScale = 0.8f)) {
         Box(
             Modifier
                 .size(TOOLBAR_HEIGHT)

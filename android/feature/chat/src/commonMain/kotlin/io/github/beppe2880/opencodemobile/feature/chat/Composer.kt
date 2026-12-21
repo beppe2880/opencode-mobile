@@ -225,10 +225,12 @@ internal fun Composer(
         Column(Modifier.padding(start = OcSpacing.md, end = OcSpacing.xs, top = OcSpacing.sm, bottom = OcSpacing.xs)) {
             AnimatedVisibility(
                 visible = (state.running || state.btwMode) && (state.draft.isNotBlank() || state.reviewDraft.isNotEmpty()) && (!state.isShell || state.isBtw),
+                enter = OcTheme.motion.expand(),
+                exit = OcTheme.motion.collapse(),
             ) {
                 DeliveryToggle(state, onEvent)
             }
-            AnimatedVisibility(visible = state.isShell) { ShellHint(state.directory) }
+            AnimatedVisibility(visible = state.isShell, enter = OcTheme.motion.expand(), exit = OcTheme.motion.collapse()) { ShellHint(state.directory) }
             if (state.reviewDraft.isNotEmpty()) ReviewDraftCard(state.reviewDraft, state.directory, onEvent)
             if (state.uploads.isNotEmpty()) {
                 AttachmentChips(
@@ -237,7 +239,7 @@ internal fun Composer(
                     onPreview = { onEvent(ChatEvent.PreviewAttachment(it)) },
                 )
             }
-            AnimatedVisibility(visible = state.imagesUnsupported) {
+            AnimatedVisibility(visible = state.imagesUnsupported, enter = OcTheme.motion.expand(), exit = OcTheme.motion.collapse()) {
                 ImagesUnsupportedNotice(
                     state.modelLabel?.name.orEmpty(),
                     onChange = { onEvent(ChatEvent.ModelSheet(true)) },
@@ -280,7 +282,11 @@ internal fun Composer(
                     )
                 }
             }
-            AnimatedVisibility(visible = clipboardImage?.available == true && !state.isBtw && box == BoxMode.Editor) {
+            AnimatedVisibility(
+                visible = clipboardImage?.available == true && !state.isBtw && box == BoxMode.Editor,
+                enter = OcTheme.motion.expand(),
+                exit = OcTheme.motion.collapse(),
+            ) {
                 CopiedImageChip(onPaste = { clipboardImage?.paste() }, onDismiss = { clipboardImage?.dismiss() })
             }
             val placeholder = stringResource(Res.string.chat_composer_placeholder)
@@ -396,11 +402,11 @@ internal fun Composer(
                 }
             }
             val strip = cloud != null && cloud != CloudVoicePhase.Idle && (voice.style == VoiceRecordingStyle.Compact || cloud is CloudVoicePhase.Failed)
-            AnimatedVisibility(visible = strip) {
+            AnimatedVisibility(visible = strip, enter = OcTheme.motion.expand(), exit = OcTheme.motion.collapse()) {
                 if (cloud != null && cloud != CloudVoicePhase.Idle) VoiceStrip(cloud, voice.provider, onVoice)
             }
             // Hidden while the box records with a tap; kept while the microphone is held, it is under the finger.
-            AnimatedVisibility(visible = box == BoxMode.Editor || box == BoxMode.Held) {
+            AnimatedVisibility(visible = box == BoxMode.Editor || box == BoxMode.Held, enter = OcTheme.motion.expand(), exit = OcTheme.motion.collapse()) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs)) {
                     // Selectors take only the space the stop/send buttons leave; on narrow phones the
                     // model button shrinks and ellipsizes instead of pushing the buttons off screen.

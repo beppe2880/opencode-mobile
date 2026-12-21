@@ -74,6 +74,9 @@ object OcTheme {
     val markdown: OcMarkdownPalette?
         @Composable @ReadOnlyComposable
         get() = LocalOcColors.current.markdown
+    val motion: OcMotion
+        @Composable @ReadOnlyComposable
+        get() = LocalOcMotion.current
     val spacing: OcSpacing get() = OcSpacing
     val radius: OcRadius get() = OcRadius
 }
@@ -98,7 +101,7 @@ fun OcTheme(
     content: @Composable () -> Unit,
 ) {
     val colors = remember(openCodeTheme, darkTheme) { ocColors(openCodeTheme, darkTheme) }
-    CompositionLocalProvider(LocalOcColors provides colors, LocalOcMono provides ocMonoTypography()) {
+    CompositionLocalProvider(LocalOcColors provides colors, LocalOcMono provides ocMonoTypography(), LocalOcMotion provides rememberPlatformMotion()) {
         MaterialTheme(
             colorScheme = colors.toColorScheme(),
             typography = ocMaterialTypography(),

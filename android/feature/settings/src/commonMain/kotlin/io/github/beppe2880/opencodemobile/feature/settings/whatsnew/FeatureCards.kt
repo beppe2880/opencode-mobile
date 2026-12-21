@@ -110,6 +110,7 @@ import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCa
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsH
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsI
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsImageEditor
+import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsIosMotion
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsJ
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsK
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsL
@@ -175,7 +176,7 @@ internal val featureCards: List<FeatureCard> by lazy {
         tipsCardsThisDevice + tipsCardsRuntimeEngines + tipsCardsReviewQueue + tipsCardsDiffReview +
         tipsCardsQueuedActions + tipsCardsFilesOffline + tipsCardsConnectedServers +
         tipsCardsCloudflareAccess +
-        tipsCardsCompactComposer
+        tipsCardsCompactComposer + tipsCardsIosMotion
 }
 
 /** The cards of what this build has: features only some builds ship are left out elsewhere. */

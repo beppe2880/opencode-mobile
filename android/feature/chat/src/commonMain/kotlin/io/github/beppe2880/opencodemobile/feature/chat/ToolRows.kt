@@ -106,7 +106,7 @@ internal fun ToolsGroup(
             tools = item.tools,
             onCopy = onCopy,
         )
-        AnimatedVisibility(visible = open) {
+        AnimatedVisibility(visible = open, enter = OcTheme.motion.expand(), exit = OcTheme.motion.collapse()) {
             Column(
                 modifier = Modifier
                     .padding(top = OcSpacing.xs)
@@ -185,7 +185,7 @@ internal fun ActivityGroup(
             tools = item.tools,
             onCopy = onCopy,
         )
-        AnimatedVisibility(visible = open) {
+        AnimatedVisibility(visible = open, enter = OcTheme.motion.expand(), exit = OcTheme.motion.collapse()) {
             Column(
                 modifier = Modifier.padding(start = OcSpacing.md, top = OcSpacing.xs),
                 verticalArrangement = Arrangement.spacedBy(OcSpacing.xs),
@@ -395,7 +395,7 @@ private fun ToolRow(
             }
         }
         // A running tool has nothing to show until its output starts arriving.
-        AnimatedVisibility(visible = open && !(running && tool.output.isNullOrEmpty())) {
+        AnimatedVisibility(visible = open && !(running && tool.output.isNullOrEmpty()), enter = OcTheme.motion.expand(), exit = OcTheme.motion.collapse()) {
             if (tool.diffs.isNotEmpty() && tool.error == null) {
                 // Patches change several files and have no button of their own: each diff gets one.
                 ToolDiffs(tool, directory, full, onToggleFull, onOpenFile.takeIf { file == null })

@@ -69,7 +69,10 @@ private const val DRAWER_FRACTION = 0.85f
 private val DrawerMaxWidth = 360.dp
 
 /** Stiffness of the spring that settles the drawer, and the list beside the chat, after a release. */
-internal const val DRAWER_SETTLE_STIFFNESS = 600f
+internal expect val DRAWER_SETTLE_STIFFNESS: Float
+
+/** Ends within half a pixel: the default threshold keeps the still drawer "moving", and its scrim taking touches, for much longer. */
+private val SettleSpec = spring(stiffness = DRAWER_SETTLE_STIFFNESS, visibilityThreshold = 0.5f)
 
 /**
  * Where the chat list drawer is: [position] goes from 0 (closed) to [width] (open), in pixels.
@@ -86,6 +89,9 @@ internal class SessionDrawerState(private val scope: CoroutineScope) : SessionDr
     /** The swipe sensitivity in use; set by the host as the setting changes. */
     var tuning: DrawerSwipeTuning = DrawerSwipeTuning.Medium
     var flingVelocity: Float = 0f
+
+    /** Opening and closing without a finger is instant; a released drag still settles. */
+    var reducedMotion: Boolean = false
 
     /** Whether the drag in progress started from the open side; null between drags. */
     private var dragFromOpen: Boolean? = null
@@ -112,9 +118,15 @@ internal class SessionDrawerState(private val scope: CoroutineScope) : SessionDr
         settle(if (open) width else 0f, velocity)
     }
 
-    fun open() = settle(width)
+    fun open() = moveTo(width)
 
-    fun close() = settle(0f)
+    fun close() = moveTo(0f)
+
+    private fun moveTo(target: Float) {
+        if (!reducedMotion) return settle(target)
+        settling?.cancel()
+        position = target
+    }
 
     /** A new window width: an open drawer stays open at its new width. */
     fun resize(newWidth: Float) {
@@ -127,7 +139,7 @@ internal class SessionDrawerState(private val scope: CoroutineScope) : SessionDr
     private fun settle(target: Float, velocity: Float = 0f) {
         settling?.cancel()
         settling = scope.launch {
-            animate(position, target, velocity, spring(stiffness = DRAWER_SETTLE_STIFFNESS)) { value, _ -> position = value }
+            animate(position, target, velocity, SettleSpec) { value, _ -> position = value }
         }
     }
 }
@@ -156,7 +168,9 @@ internal fun SessionDrawerHost(
     // Not saved: a chat shown again (Back from Settings, recreation) starts with the list closed.
     val drawer = remember { SessionDrawerState(scope) }
     val tuning = sensitivity.drawerTuning
+    val reducedMotion = OcTheme.motion.reduced
     SideEffect {
+        drawer.reducedMotion = reducedMotion
         drawer.tuning = tuning
         drawer.flingVelocity = with(density) { tuning.flingVelocity.toPx() }
     }
