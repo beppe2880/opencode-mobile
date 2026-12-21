@@ -46,6 +46,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.beppe2880.opencodemobile.core.domain.FileDiff
 import io.github.beppe2880.opencodemobile.core.ui.components.OcIconButton
+import io.github.beppe2880.opencodemobile.core.ui.text.MAX_UNWRAPPED_LINE_CHARS
+import io.github.beppe2880.opencodemobile.core.ui.text.clipUnwrapped
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcColors
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
@@ -316,9 +318,17 @@ internal fun DiffExcerpt(lines: List<DiffLine>, maxHeight: Dp, modifier: Modifie
     }
 }
 
+/**
+ * The content of [line] as drawn: tabs as four spaces, cut to [MAX_UNWRAPPED_LINE_CHARS] because
+ * lines are not wrapped and the diff column measures its widest line (minified code or an inline
+ * SVG can hold hundreds of thousands of characters on one line).
+ */
+internal fun diffLineContent(line: DiffLine): String =
+    if (line.kind == DiffLineKind.Hunk) line.text.clipUnwrapped() else line.text.replace("\t", "    ").clipUnwrapped()
+
 private fun diffLineText(line: DiffLine, numberWidth: Int, c: OcColors): AnnotatedString = buildAnnotatedString {
     if (line.kind == DiffLineKind.Hunk) {
-        withStyle(SpanStyle(color = c.diff.hunkText)) { append(line.text) }
+        withStyle(SpanStyle(color = c.diff.hunkText)) { append(diffLineContent(line)) }
         return@buildAnnotatedString
     }
     withStyle(SpanStyle(color = c.diff.lineNumber)) {
@@ -332,7 +342,7 @@ private fun diffLineText(line: DiffLine, numberWidth: Int, c: OcColors): Annotat
         DiffLineKind.Removed -> withStyle(SpanStyle(color = c.diff.removed)) { append("- ") }
         else -> append("  ")
     }
-    withStyle(SpanStyle(color = c.diff.text)) { append(line.text.replace("\t", "    ")) }
+    withStyle(SpanStyle(color = c.diff.text)) { append(diffLineContent(line)) }
 }
 
 @PreviewLightDark
