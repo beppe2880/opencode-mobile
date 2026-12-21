@@ -4210,6 +4210,32 @@ class SessionsViewModelTest {
     }
 
     @Test
+    fun `by default the list is plain even with a saved Needs attention view and a waiting session`() = runTest(main.testDispatcher) {
+        settings.settings.value = AppSettings(sessionListView = SessionListView.NeedsAttention)
+        val repository = FakeSessionRepository(
+            listOf(
+                session("unread", now - hour, idleAt = 10, viewedAt = 5),
+                session("asking", now - 2 * hour, idleAt = 10, viewedAt = 10),
+            ),
+        )
+        repository.activeIds = setOf("asking")
+        chat.pendingPermissions = mapOf("asking" to listOf(PermissionRequest("per", "asking", "bash", listOf("git push"), null, canSave = false)))
+        val vm = vm(repository)
+        advanceUntilIdle()
+        shown(vm) { advanceTimeBy(2_000) }
+        advanceUntilIdle()
+
+        assertFalse(vm.state.value.attentionEnabled)
+        assertEquals(SessionListView.All, vm.state.value.listView)
+        assertFalse(vm.state.value.showsAttention)
+        assertTrue(vm.state.value.groups.none { it.bucket == DayBucket.Waiting })
+        assertEquals(setOf("unread", "asking"), vm.state.value.ids().toSet())
+        vm.onEvent(SessionsEvent.StartReview)
+        advanceUntilIdle()
+        assertNull(vm.state.value.review)
+    }
+
+    @Test
     fun `switched off in Settings the list shows every session plainly and offers no review`() = runTest(main.testDispatcher) {
         settings.settings.value = AppSettings(sessionAttention = true)
         val repository = FakeSessionRepository(
