@@ -200,8 +200,8 @@ class SettingOptionsTest {
     }
 
     @Test
-    fun fullScreenIsOnAndTheCompactBoxIsASeparateOptionOff() {
-        assertTrue(AppSettings().fullScreenOnScroll)
+    fun theFullScreenAndTheCompactBoxAreSeparateAndOff() {
+        assertFalse(AppSettings().fullScreenOnScroll)
         assertFalse(AppSettings().compactComposerOnScroll)
         assertEquals(SettingsPart.ComposerBox, SettingOption.FullScreenOnScroll.part)
         assertTrue(SettingOption.FullScreenOnScroll.appliesTo(AppSettings()))
