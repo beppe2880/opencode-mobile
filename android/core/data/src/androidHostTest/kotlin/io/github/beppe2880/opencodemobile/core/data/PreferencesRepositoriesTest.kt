@@ -278,6 +278,26 @@ class PreferencesRepositoriesTest {
     }
 
     @Test
+    fun `needs attention starts off once for every install and keeps a later choice`() = runBlocking {
+        fun open(prefs: InMemoryPreferences) = PreferencesSettingsRepository(SharedPreferencesSettings(prefs)).settings.value
+
+        // Turned on by an earlier version: off once.
+        val enabled = InMemoryPreferences()
+        enabled.edit().putBoolean("session_attention", true).putString("session_list_view", "NeedsAttention").commit()
+        assertFalse(open(enabled).sessionAttention)
+        assertFalse(open(enabled).sessionAttention)
+
+        // A fresh install starts off too.
+        assertFalse(open(InMemoryPreferences()).sessionAttention)
+
+        // Turned on again after the reset: it stays on, also across restarts.
+        PreferencesSettingsRepository(SharedPreferencesSettings(enabled)).update { it.copy(sessionAttention = true) }
+        assertTrue(open(enabled).sessionAttention)
+        assertTrue(open(enabled).sessionAttention)
+        assertEquals(SessionListView.NeedsAttention, open(enabled).sessionListView)
+    }
+
+    @Test
     fun `images read by the agent start at medium and keep every choice`() = runBlocking {
         val prefs = InMemoryPreferences()
         fun size() = PreferencesSettingsRepository(SharedPreferencesSettings(prefs)).settings.value.toolMediaSize

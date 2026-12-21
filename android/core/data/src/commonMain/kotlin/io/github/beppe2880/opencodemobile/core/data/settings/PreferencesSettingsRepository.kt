@@ -54,6 +54,7 @@ internal class PreferencesSettingsRepository(
     private val _settings = MutableStateFlow(
         run {
             migrateBottomRowDefaults()
+            resetSessionAttention()
             read()
         },
     )
@@ -180,6 +181,16 @@ internal class PreferencesSettingsRepository(
         if (prefs.getBooleanOrNull(KEY_COMPACT_RUNNING_CHIPS) == false) prefs.remove(KEY_COMPACT_RUNNING_CHIPS)
         if (prefs.getBooleanOrNull(KEY_CHAT_PROMPT_HIDE_IDLE) == true) prefs.remove(KEY_CHAT_PROMPT_HIDE_IDLE)
         prefs.putInt(KEY_BOTTOM_ROW_DEFAULTS, BOTTOM_ROW_DEFAULTS_VERSION)
+    }
+
+    /**
+     * Needs attention and All stays hidden until its design is settled (#477). Builds that showed it
+     * by default stored it as on, so every install starts with it off once; a later choice is kept.
+     */
+    private fun resetSessionAttention() {
+        if (prefs.getInt(KEY_SESSION_ATTENTION_RESET, 0) >= SESSION_ATTENTION_RESET_VERSION) return
+        prefs.remove(KEY_SESSION_ATTENTION)
+        prefs.putInt(KEY_SESSION_ATTENTION_RESET, SESSION_ATTENTION_RESET_VERSION)
     }
 
     private fun read(): AppSettings {
@@ -368,6 +379,8 @@ internal class PreferencesSettingsRepository(
         const val KEY_UNREAD_SESSIONS = "unread_sessions"
         const val KEY_SESSION_LIST_VIEW = "session_list_view"
         const val KEY_SESSION_ATTENTION = "session_attention"
+        const val KEY_SESSION_ATTENTION_RESET = "session_attention_reset"
+        const val SESSION_ATTENTION_RESET_VERSION = 1
         const val KEY_SESSION_SHORTCUTS = "session_shortcuts"
         const val KEY_RUNNING_CHIPS = "running_chips"
         const val KEY_AGENT_OUTLINE = "agent_color_outline"
