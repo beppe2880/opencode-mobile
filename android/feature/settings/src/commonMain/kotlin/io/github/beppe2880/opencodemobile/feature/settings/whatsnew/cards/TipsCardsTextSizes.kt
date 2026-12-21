@@ -64,7 +64,7 @@ internal val tipsCardsTextSizes: List<FeatureCard> = listOf(
         body = Res.string.tips_text_sizes_body,
         demoDescription = Res.string.tips_text_sizes_demo,
         author = "beppe2880",
-        pullRequest = null,
+        pullRequest = 508,
         demo = { TextSizesDemo(it) },
     ),
 )
