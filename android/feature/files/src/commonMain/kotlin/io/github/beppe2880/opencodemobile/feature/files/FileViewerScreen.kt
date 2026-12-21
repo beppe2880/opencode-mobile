@@ -55,6 +55,7 @@ import io.github.beppe2880.opencodemobile.core.ui.components.OcSpinner
 import io.github.beppe2880.opencodemobile.core.ui.components.OcTopBar
 import io.github.beppe2880.opencodemobile.core.ui.markdown.highlightCode
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_back
+import io.github.beppe2880.opencodemobile.core.ui.text.clipUnwrapped
 import io.github.beppe2880.opencodemobile.core.ui.text.formatFileSize
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
@@ -184,10 +185,13 @@ private fun CodeView(content: FileContent.Text, name: String, wrap: Boolean, bot
     val lines by produceState<List<AnnotatedString>?>(null, content, dark, syntax) {
         value = withContext(Dispatchers.Default) { splitLines(highlightCode(content.text, name, dark, syntax)) }
     }
-    val shown = lines ?: run {
+    val all = lines ?: run {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { OcSpinner(size = 20.dp) }
         return
     }
+    // Unwrapped, the list is as wide as its longest line: cut lines Compose could not measure.
+    val clipped = remember(all) { all.map { it.clipUnwrapped() } }
+    val shown = if (wrap) all else clipped
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
     val charWidth = remember(style, density) { with(density) { measurer.measure("0", style).size.width.toDp() } }
