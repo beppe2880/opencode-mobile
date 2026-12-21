@@ -37,6 +37,10 @@
     <string name="sessions_filter_custom_range">Plage personnalisée…</string>
     <string name="sessions_filter_range_hint">Choisissez une date de début et de fin</string>
     <string name="sessions_filter_outcome">Résultat</string>
+    <!-- Section header in the session filters: which folders OpenCode creates by itself get a project card. -->
+    <string name="sessions_filter_project_folders">Dossiers automatiques</string>
+    <!-- Under the Automatic folders section of the session filters. -->
+    <string name="sessions_filter_project_folders_hint">Les projets situés dans des dossiers temporaires et dans les arbres de travail d'OpenCode n'ont pas de carte et restent hors du sélecteur de projets, sauf s'ils sont sélectionnés. Leurs sessions restent dans la liste.</string>
     <string name="sessions_unread">Non lues</string>
     <string name="sessions_draft">Brouillon</string>
     <string name="sessions_draft_preview">Brouillon : %1$s</string>

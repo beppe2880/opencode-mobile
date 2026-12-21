@@ -37,6 +37,10 @@
     <string name="sessions_filter_custom_range">自定义范围…</string>
     <string name="sessions_filter_range_hint">选择开始和结束日期</string>
     <string name="sessions_filter_outcome">结果</string>
+    <!-- Section header in the session filters: which folders OpenCode creates by itself get a project card. -->
+    <string name="sessions_filter_project_folders">自动文件夹</string>
+    <!-- Under the Automatic folders section of the session filters. -->
+    <string name="sessions_filter_project_folders_hint">位于临时文件夹和 OpenCode 工作树中的项目不会显示卡片，除非被选中，否则也不会出现在项目选择器中。它们的会话仍保留在列表中。</string>
     <string name="sessions_unread">未读</string>
     <string name="sessions_draft">草稿</string>
     <string name="sessions_draft_preview">草稿：%1$s</string>

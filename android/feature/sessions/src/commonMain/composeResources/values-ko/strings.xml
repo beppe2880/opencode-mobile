@@ -37,6 +37,10 @@
     <string name="sessions_filter_custom_range">사용자 지정 범위…</string>
     <string name="sessions_filter_range_hint">시작일과 종료일을 선택하세요</string>
     <string name="sessions_filter_outcome">결과</string>
+    <!-- Section header in the session filters: which folders OpenCode creates by itself get a project card. -->
+    <string name="sessions_filter_project_folders">자동 폴더</string>
+    <!-- Under the Automatic folders section of the session filters. -->
+    <string name="sessions_filter_project_folders_hint">임시 폴더와 OpenCode 워크트리의 프로젝트에는 카드가 표시되지 않으며, 선택하지 않는 한 프로젝트 선택기에도 나타나지 않습니다. 해당 세션은 목록에 그대로 남습니다.</string>
     <string name="sessions_unread">읽지 않음</string>
     <string name="sessions_draft">임시저장</string>
     <string name="sessions_draft_preview">임시저장: %1$s</string>
