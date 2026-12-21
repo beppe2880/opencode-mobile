@@ -97,8 +97,8 @@ class ComposerCompactionTest {
     }
 
     @Test
-    fun theHeaderHidesInTheReadingDirectionAndComesBackWhenTheScrollTurns() {
-        val collapse = ScrollCollapse(thresholdPx = 10f)
+    fun theHeaderHidesWhileTheScrollKeepsOneWayAndComesBackWhenItTurns() {
+        val collapse = ScrollCollapse(thresholdPx = 10f, hideAgainPx = 40f)
         collapse.onUserScroll(-6f, allowed = true, headerAllowed = true)
         assertFalse(collapse.headerHidden)
         collapse.onUserScroll(-6f, allowed = true, headerAllowed = true)
@@ -108,15 +108,24 @@ class ComposerCompactionTest {
         collapse.onUserScroll(1f, allowed = true, headerAllowed = true)
         assertFalse(collapse.headerHidden)
         assertTrue(collapse.collapsed)
-        // Going on the other way keeps it.
-        collapse.onUserScroll(200f, allowed = true, headerAllowed = true)
+        // Going on the new way hides it again, after a longer stretch.
+        collapse.onUserScroll(30f, allowed = true, headerAllowed = true)
         assertFalse(collapse.headerHidden)
-
-        // Back in the reading direction it hides again after the threshold.
-        collapse.onUserScroll(-5f, allowed = true, headerAllowed = true)
-        assertFalse(collapse.headerHidden)
-        collapse.onUserScroll(-5f, allowed = true, headerAllowed = true)
+        collapse.onUserScroll(10f, allowed = true, headerAllowed = true)
         assertTrue(collapse.headerHidden)
+
+        // Back the first way: shown, then hidden again the same way.
+        collapse.onUserScroll(-1f, allowed = true, headerAllowed = true)
+        assertFalse(collapse.headerHidden)
+        collapse.onUserScroll(-39f, allowed = true, headerAllowed = true)
+        assertTrue(collapse.headerHidden)
+    }
+
+    @Test
+    fun aFirstScrollEitherWayHidesTheHeaderAfterTheThreshold() {
+        val down = ScrollCollapse(thresholdPx = 10f)
+        down.onUserScroll(12f, allowed = true, headerAllowed = true)
+        assertTrue(down.headerHidden)
     }
 
     @Test

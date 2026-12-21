@@ -25,7 +25,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -34,7 +33,6 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -75,17 +73,6 @@ internal fun rememberCollapseProgress(collapsed: Boolean, reducedMotion: Boolean
         if (reducedMotion) progress.snapTo(target) else progress.animateTo(target, MORPH_SPRING)
     }
     return progress.asState()
-}
-
-/**
- * Slides the content up out of its own bounds by [fraction] (0 shown, 1 gone), giving the room it
- * leaves to what is below; read while laying out, so the slide recomposes nothing.
- */
-internal fun Modifier.slideAwayUp(fraction: () -> Float): Modifier = clipToBounds().layout { measurable, constraints ->
-    val placeable = measurable.measure(constraints)
-    val f = fraction().coerceIn(0f, 1f)
-    val height = (placeable.height * (1f - f)).roundToInt()
-    layout(placeable.width, height) { placeable.placeRelative(0, height - placeable.height) }
 }
 
 /** The full box is gone by this point of the morph; the pill starts to appear at [PILL_FADE_START]. */

@@ -1,10 +1,13 @@
 package io.github.beppe2880.opencodemobile.feature.chat
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -34,6 +37,7 @@ import androidx.compose.material.icons.outlined.ArrowDownward
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.KeyboardArrowUp
 import androidx.compose.material.icons.outlined.KeyboardDoubleArrowDown
+import androidx.compose.material.icons.outlined.MoveDown
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -67,6 +71,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
@@ -81,6 +86,8 @@ import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.feature.chat.resources.Res
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_background_action
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_background_hint
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_jump_latest
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_nav_index
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_nav_index_attachments
@@ -166,6 +173,7 @@ internal fun TranscriptToolbar(
 ) {
     val c = OcTheme.colors
     val chips = if (showRunning) state.runningChipList else emptyList()
+    val offerBackground = rememberBackgroundOffer(state.backgroundable) && !searching
     val index = stringResource(Res.string.chat_nav_index)
     val count = if (nav.position != null && nav.total != null) "${formatInteger(nav.position.toLong())} / ${formatInteger(nav.total.toLong())}" else null
     val controls = !searching && !look.idle && look.arrows
@@ -176,7 +184,8 @@ internal fun TranscriptToolbar(
     val buttons = (if (controls) 2 else 0) + (if (showJump) 1 else 0)
     // What may show in another state (both arrows, the jump that new messages bring, the index) takes
     // its room from the chips already, so they never change look while scrolling.
-    val reserve = TOOLBAR_HEIGHT * (3 - buttons) + if (look.index && !showIndex) TOOLBAR_HEIGHT else 0.dp
+    val reserve = TOOLBAR_HEIGHT * (3 - buttons) + (if (look.index && !showIndex) TOOLBAR_HEIGHT else 0.dp) +
+        if (state.backgroundable != null && !offerBackground) TOOLBAR_HEIGHT else 0.dp
     val rowAnnouncement = reached?.takeIf { !showIndex && !searching }?.let {
         stringResource(Res.string.chat_nav_reached, promptLabel(it.text, it.attachments))
     }
@@ -219,6 +228,7 @@ internal fun TranscriptToolbar(
                         }
                     }
                 }
+                if (offerBackground) BackgroundButton(onClick = { onEvent(ChatEvent.MoveToBackground) })
                 if (showIndex && look.indexEnd) indexButton()
                 if (controls) {
                     ToolbarButton(
@@ -381,6 +391,40 @@ private fun ToolbarButton(icon: ImageVector, description: String, tag: String, e
         colors = IconButtonDefaults.iconButtonColors(contentColor = c.iconBase, disabledContentColor = c.textFaint),
     ) {
         Icon(icon, contentDescription = description, modifier = Modifier.size(24.dp))
+    }
+}
+
+/**
+ * Moves the long running shell or subagent to the background, like the TUI's ctrl+b: a tinted
+ * button by the chips instead of a row of its own above the message box. It names the command
+ * still running for screen readers and fades in, as the row it replaces did.
+ */
+@Composable
+private fun BackgroundButton(onClick: () -> Unit) {
+    val c = OcTheme.colors
+    val hint = stringResource(Res.string.chat_background_hint)
+    val action = stringResource(Res.string.chat_background_action)
+    val shown = remember { MutableTransitionState(false).apply { targetState = true } }
+    AnimatedVisibility(shown, enter = fadeIn() + scaleIn(initialScale = 0.8f)) {
+        Box(
+            Modifier
+                .size(TOOLBAR_HEIGHT)
+                .clip(CircleShape)
+                .clickable(role = Role.Button, onClickLabel = action, onClick = onClick)
+                .semantics {
+                    contentDescription = action
+                    stateDescription = hint
+                }
+                .testTag("chat_background_button"),
+            contentAlignment = Alignment.Center,
+        ) {
+            Box(
+                Modifier.size(34.dp).clip(CircleShape).background(c.warning.bg),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(Icons.Outlined.MoveDown, contentDescription = null, tint = c.warning.fg, modifier = Modifier.size(20.dp))
+            }
+        }
     }
 }
 

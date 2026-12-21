@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
@@ -55,8 +56,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
@@ -201,41 +204,49 @@ internal fun ChatScreen(
         }
     }
     val headerAway = rememberCollapseProgress(mayHideHeader && collapse.headerHidden, rememberReducedMotion())
+    val header: @Composable () -> Unit = {
+        val search = state.search
+        if (selectingImages) {
+            ImageSelectionTopBar(state, onEvent, applyStatusBarInset = false)
+        } else if (search != null) {
+            ChatSearchBar(search, onEvent, applyStatusBarInset = false)
+        } else {
+            ChatTopBar(
+                state,
+                showBack,
+                onBack = { onEvent(ChatEvent.Back) },
+                onContext = { contextOpen = true },
+                onChanges = { onEvent(ChatEvent.OpenChanges) },
+                onOpenWorktrees = onOpenWorktrees,
+                onTerminal = { onEvent(ChatEvent.OpenTerminal) },
+                onMcps = { onEvent(ChatEvent.OpenMcps) },
+                onProviders = { onEvent(ChatEvent.OpenProviders) },
+                onPin = { onEvent(ChatEvent.SetPinned(it)) },
+                onMenuEvent = onEvent,
+                bottomAreaTop = { bottomAreaTop },
+                applyStatusBarInset = false,
+            )
+        }
+        if (state.showsRunningLine) {
+            RunningLine(state.displayCounts, state.headerStyle) {
+                focus.clearFocus()
+                onEvent(ChatEvent.RunningSheet(true))
+            }
+        }
+    }
+    // In full screen the header floats over the transcript, which runs under it: showing and hiding
+    // it moves no line of what is being read. Otherwise it takes its own room above the transcript.
+    val overlayHeader = state.compactComposerOnScroll
+    var headerHeight by remember { mutableStateOf(0) }
+    val statusTop = WindowInsets.statusBars.getTop(density)
+    val topInset = if (overlayHeader) with(density) { (statusTop + headerHeight).toDp() } else 0.dp
     Scaffold(
         modifier = modifier,
         containerColor = c.bgBase,
         contentWindowInsets = WindowInsets(0),
         topBar = {
-            // The status bar keeps its place; only the header under it slides away.
-            Column(Modifier.background(c.bgBase).windowInsetsPadding(WindowInsets.statusBars).slideAwayUp { headerAway.value }) {
-                val search = state.search
-                if (selectingImages) {
-                    ImageSelectionTopBar(state, onEvent, applyStatusBarInset = false)
-                } else if (search != null) {
-                    ChatSearchBar(search, onEvent, applyStatusBarInset = false)
-                } else {
-                    ChatTopBar(
-                        state,
-                        showBack,
-                        onBack = { onEvent(ChatEvent.Back) },
-                        onContext = { contextOpen = true },
-                        onChanges = { onEvent(ChatEvent.OpenChanges) },
-                        onOpenWorktrees = onOpenWorktrees,
-                        onTerminal = { onEvent(ChatEvent.OpenTerminal) },
-                        onMcps = { onEvent(ChatEvent.OpenMcps) },
-                        onProviders = { onEvent(ChatEvent.OpenProviders) },
-                        onPin = { onEvent(ChatEvent.SetPinned(it)) },
-                        onMenuEvent = onEvent,
-                        bottomAreaTop = { bottomAreaTop },
-                        applyStatusBarInset = false,
-                    )
-                }
-                if (state.showsRunningLine) {
-                    RunningLine(state.displayCounts, state.headerStyle) {
-                        focus.clearFocus()
-                        onEvent(ChatEvent.RunningSheet(true))
-                    }
-                }
+            if (!overlayHeader) {
+                Column(Modifier.background(c.bgBase).windowInsetsPadding(WindowInsets.statusBars)) { header() }
             }
         },
         snackbarHost = {
@@ -247,74 +258,88 @@ internal fun ChatScreen(
             )
         },
     ) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .consumeWindowInsets(padding)
-                .imePadding(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            // While the user reads earlier messages the running chips move into the transcript's toolbar.
-            val follow = rememberTranscriptFollow(state)
-            val transcriptShown = !state.loading && state.error == null && state.items.isNotEmpty()
-            val searchShown by rememberUpdatedState(state.search?.shownRow != null)
-            // The chips keep the toolbar's row at the latest content too: one place for them while scrolling.
-            val arrowsAtBottom by rememberUpdatedState(state.promptArrowsAtBottom || state.runningChipList.isNotEmpty())
-            val toolbarVisible by remember(follow, listState) {
-                derivedStateOf { toolbarShown(follow.following, searchShown, listState.canScrollForward, always = arrowsAtBottom) }
-            }
-            // Keyed so a chat replaced in place (list + detail) starts without a leftover drag.
-            key(state.sessionId) {
-                SessionSwipe(
-                    previous = state.previousSession,
-                    next = state.nextSession,
-                    // Without a drawer here the drawer swipe does nothing.
-                    mode = if (drawerSwipe && sessionDrawer != null) ChatSwipe.SessionDrawer else state.swipe,
-                    drawer = sessionDrawer,
-                    onSwitch = { onEvent(ChatEvent.SwitchSession(it)) },
-                    modifier = Modifier.weight(1f).fillMaxWidth().nestedScroll(collapseOnScroll),
-                    sensitivity = state.swipeSensitivity,
-                ) {
-                    when {
-                        state.loading -> TranscriptSkeleton()
-                        state.error != null -> OcErrorState(
-                            title = stringResource(Res.string.chat_error_title),
-                            message = state.error.resolve(),
-                            onRetry = { onEvent(ChatEvent.Retry) },
-                            retryTestTag = "chat_retry_button",
-                            modifier = Modifier.align(Alignment.Center),
-                        )
-                        state.items.isEmpty() -> OcEmptyState(
-                            icon = Icons.Outlined.ChatBubbleOutline,
-                            title = stringResource(Res.string.chat_empty_title),
-                            message = stringResource(Res.string.chat_empty_message, state.directory.ifEmpty { "~" }),
-                            modifier = Modifier.align(Alignment.Center),
-                        )
-                        else -> Transcript(state, onEvent, onCopy, listState, markdownCache, follow)
+        Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .imePadding(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                // While the user reads earlier messages the running chips move into the transcript's toolbar.
+                val follow = rememberTranscriptFollow(state)
+                val transcriptShown = !state.loading && state.error == null && state.items.isNotEmpty()
+                val searchShown by rememberUpdatedState(state.search?.shownRow != null)
+                // The chips keep the toolbar's row at the latest content too: one place for them while scrolling.
+                val arrowsAtBottom by rememberUpdatedState(state.promptArrowsAtBottom || state.holdsToolbarRow)
+                val toolbarVisible by remember(follow, listState) {
+                    derivedStateOf { toolbarShown(follow.following, searchShown, listState.canScrollForward, always = arrowsAtBottom) }
+                }
+                // Keyed so a chat replaced in place (list + detail) starts without a leftover drag.
+                key(state.sessionId) {
+                    SessionSwipe(
+                        previous = state.previousSession,
+                        next = state.nextSession,
+                        // Without a drawer here the drawer swipe does nothing.
+                        mode = if (drawerSwipe && sessionDrawer != null) ChatSwipe.SessionDrawer else state.swipe,
+                        drawer = sessionDrawer,
+                        onSwitch = { onEvent(ChatEvent.SwitchSession(it)) },
+                        modifier = Modifier.weight(1f).fillMaxWidth().nestedScroll(collapseOnScroll),
+                        sensitivity = state.swipeSensitivity,
+                    ) {
+                        when {
+                            state.loading -> Box(Modifier.padding(top = topInset)) { TranscriptSkeleton() }
+                            state.error != null -> OcErrorState(
+                                title = stringResource(Res.string.chat_error_title),
+                                message = state.error.resolve(),
+                                onRetry = { onEvent(ChatEvent.Retry) },
+                                retryTestTag = "chat_retry_button",
+                                modifier = Modifier.align(Alignment.Center).padding(top = topInset),
+                            )
+                            state.items.isEmpty() -> OcEmptyState(
+                                icon = Icons.Outlined.ChatBubbleOutline,
+                                title = stringResource(Res.string.chat_empty_title),
+                                message = stringResource(Res.string.chat_empty_message, state.directory.ifEmpty { "~" }),
+                                modifier = Modifier.align(Alignment.Center).padding(top = topInset),
+                            )
+                            else -> Transcript(state, onEvent, onCopy, listState, markdownCache, follow, topInset = topInset)
+                        }
                     }
                 }
+                Box(
+                    Modifier.fillMaxWidth()
+                        .onSizeChanged { bottomBarHeight = it.height }
+                        .onGloballyPositioned { bottomAreaTop = it.positionInWindow().y },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    BottomArea(
+                        state,
+                        onEvent,
+                        onAttachPhoto,
+                        onAttachFile,
+                        voice,
+                        onDictate,
+                        onVoice,
+                        onHoldVoice,
+                        onTakePhoto,
+                        runningInToolbar = transcriptShown && state.promptToolbar && toolbarVisible,
+                        composerCompact = mayCompact && collapse.collapsed,
+                        backgroundInToolbar = transcriptShown && state.promptToolbar && toolbarVisible,
+                        onExpandComposer = collapse::expand,
+                    )
+                }
             }
-            Box(
-                Modifier.fillMaxWidth()
-                    .onSizeChanged { bottomBarHeight = it.height }
-                    .onGloballyPositioned { bottomAreaTop = it.positionInWindow().y },
-                contentAlignment = Alignment.Center,
-            ) {
-                BottomArea(
-                    state,
-                    onEvent,
-                    onAttachPhoto,
-                    onAttachFile,
-                    voice,
-                    onDictate,
-                    onVoice,
-                    onHoldVoice,
-                    onTakePhoto,
-                    runningInToolbar = transcriptShown && state.promptToolbar && toolbarVisible,
-                    composerCompact = mayCompact && collapse.collapsed,
-                    onExpandComposer = collapse::expand,
-                )
+            if (overlayHeader) {
+                // The header slides up behind the status bar's own strip, which stays where it is.
+                Box(Modifier.fillMaxWidth().clipToBounds()) {
+                    Column(
+                        Modifier
+                            .padding(top = with(density) { statusTop.toDp() })
+                            .onSizeChanged { headerHeight = it.height }
+                            .graphicsLayer { translationY = -headerAway.value * size.height }
+                            .background(c.bgBase),
+                    ) { header() }
+                    Box(Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).background(c.bgBase))
+                }
             }
         }
     }
