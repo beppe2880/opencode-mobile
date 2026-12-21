@@ -139,8 +139,10 @@
     <string name="settings_agent_outline_sub">Colora il bordo del riquadro di scrittura con il colore dell'agente selezionato</string>
     <string name="settings_hide_keyboard_after_send">Chiudi la tastiera dopo l'invio</string>
     <string name="settings_hide_keyboard_after_send_sub">Chiudi la tastiera quando invii un messaggio, così la risposta occupa tutto lo schermo; tocca il riquadro di scrittura per scrivere di nuovo</string>
-    <string name="settings_compact_composer_on_scroll">Schermo intero durante lo scorrimento</string>
-    <string name="settings_compact_composer_on_scroll_sub">Scorrendo la chat, l'intestazione scorre via e un riquadro di scrittura vuoto diventa una piccola pillola; scorri nell'altra direzione per riportare l'intestazione, tocca la pillola per il riquadro completo</string>
+    <string name="settings_compact_composer_on_scroll">Riduci il riquadro di scrittura durante lo scorrimento</string>
+    <string name="settings_compact_composer_on_scroll_sub">Scorrendo la chat, un riquadro di scrittura vuoto diventa una piccola pillola, lasciando più spazio per leggere; tocca per riportare il riquadro completo</string>
+    <string name="settings_full_screen_on_scroll">Schermo intero durante lo scorrimento</string>
+    <string name="settings_full_screen_on_scroll_sub">L'intestazione della chat scorre via mentre continui a scorrere in una direzione e torna non appena scorri nell'altra</string>
     <string name="settings_open_keyboard_after_undo">Apri la tastiera dopo Annulla</string>
     <string name="settings_open_keyboard_after_undo_sub">Dopo Annulla il prompt torna nel riquadro di scrittura pronto da modificare; disattiva per tenere chiusa la tastiera e leggere prima la chat</string>
     <string name="settings_dictation">Input vocale</string>

@@ -14,6 +14,8 @@
     <string name="settings_prompt_index_end_sub">Die Listen-Schaltfläche neben die Pfeile setzen, damit die Shell- und Agentenzähler links bleiben</string>
     <string name="settings_prompt_jump_latest">Schaltfläche Zur neuesten</string>
     <string name="settings_prompt_jump_latest_sub">Eine Schaltfläche, die direkt zur neuesten Nachricht springt und anzeigt, wenn neue Nachrichten eingetroffen sind</string>
+    <string name="settings_background_in_toolbar">In den Hintergrund verschieben in der Symbolleiste</string>
+    <string name="settings_background_in_toolbar_sub">Wenn ein Befehl lange läuft, wird angeboten, ihn mit einer Schaltfläche neben den Pfeilen in den Hintergrund zu verschieben, statt mit einer Zeile über dem Nachrichtenfeld</string>
     <string name="settings_prompt_hide_idle">Schaltflächen im Ruhezustand ausblenden</string>
     <string name="settings_prompt_hide_idle_sub">Die Schaltflächen der Leiste verschwinden kurz nach dem Scrollen und kehren beim erneuten Scrollen zurück; die Zähler und Hinweise auf neue Nachrichten bleiben</string>
     <string name="settings_prompt_hide_idle_delay">Ausblenden nach</string>

@@ -112,6 +112,8 @@ internal class PreferencesSettingsRepository(
         prefs.putBoolean(KEY_AGENT_OUTLINE, next.agentColorOutline)
         prefs.putBoolean(KEY_HIDE_KEYBOARD_AFTER_SEND, next.hideKeyboardAfterSend)
         prefs.putBoolean(KEY_COMPACT_COMPOSER_ON_SCROLL, next.compactComposerOnScroll)
+        prefs.putBoolean(KEY_FULL_SCREEN_ON_SCROLL, next.fullScreenOnScroll)
+        prefs.putBoolean(KEY_CHAT_BACKGROUND_IN_TOOLBAR, next.chatBackgroundInToolbar)
         prefs.putBoolean(KEY_OPEN_KEYBOARD_AFTER_UNDO, next.openKeyboardAfterUndo)
         prefs.putBoolean(KEY_DICTATION, next.dictation)
         prefs.putString(KEY_VOICE_ENGINE, next.voiceEngine.name)
@@ -242,6 +244,8 @@ internal class PreferencesSettingsRepository(
             agentColorOutline = prefs.getBoolean(KEY_AGENT_OUTLINE, defaults.agentColorOutline),
             hideKeyboardAfterSend = prefs.getBoolean(KEY_HIDE_KEYBOARD_AFTER_SEND, defaults.hideKeyboardAfterSend),
             compactComposerOnScroll = prefs.getBoolean(KEY_COMPACT_COMPOSER_ON_SCROLL, defaults.compactComposerOnScroll),
+            fullScreenOnScroll = prefs.getBoolean(KEY_FULL_SCREEN_ON_SCROLL, defaults.fullScreenOnScroll),
+            chatBackgroundInToolbar = prefs.getBoolean(KEY_CHAT_BACKGROUND_IN_TOOLBAR, defaults.chatBackgroundInToolbar),
             openKeyboardAfterUndo = prefs.getBoolean(KEY_OPEN_KEYBOARD_AFTER_UNDO, defaults.openKeyboardAfterUndo),
             dictation = prefs.getBoolean(KEY_DICTATION, defaults.dictation),
             voiceEngine = VoiceEngine.entries.firstOrNull { it.name == prefs.getStringOrNull(KEY_VOICE_ENGINE) } ?: defaults.voiceEngine,
@@ -369,6 +373,8 @@ internal class PreferencesSettingsRepository(
         const val KEY_AGENT_OUTLINE = "agent_color_outline"
         const val KEY_HIDE_KEYBOARD_AFTER_SEND = "hide_keyboard_after_send"
         const val KEY_COMPACT_COMPOSER_ON_SCROLL = "compact_composer_on_scroll"
+        const val KEY_FULL_SCREEN_ON_SCROLL = "full_screen_on_scroll"
+        const val KEY_CHAT_BACKGROUND_IN_TOOLBAR = "chat_background_in_toolbar"
         const val KEY_OPEN_KEYBOARD_AFTER_UNDO = "open_keyboard_after_undo"
         const val KEY_DICTATION = "dictation"
         const val KEY_VOICE_ENGINE = "voice_engine"

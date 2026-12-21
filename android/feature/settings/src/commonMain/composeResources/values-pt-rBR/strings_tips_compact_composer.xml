@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="tips_p_compact_composer_title">Tela cheia enquanto você lê</string>
-    <string name="tips_p_compact_composer_body">Ative Tela cheia ao rolar em Configurações → Caixa de mensagem: ao rolar o chat, o cabeçalho sai da tela e uma caixa de mensagem vazia vira uma pequena pílula, para que a conversa ocupe quase a tela toda. Role no sentido contrário e o cabeçalho volta na hora. A pílula continua pequena até você tocar nela ou o teclado abrir, e a caixa nunca diminui enquanto tiver texto, anexos ou uma gravação.</string>
+    <string name="tips_p_compact_composer_body">Ative Tela cheia ao rolar e Reduzir a caixa de mensagem ao rolar em Configurações → Caixa de mensagem: ao rolar o chat, o cabeçalho sai da tela e uma caixa de mensagem vazia vira uma pequena pílula, para que a conversa ocupe quase a tela toda. Role no sentido contrário e o cabeçalho volta na hora. A pílula continua pequena até você tocar nela ou o teclado abrir, e a caixa nunca diminui enquanto tiver texto, anexos ou uma gravação.</string>
     <string name="tips_p_compact_composer_demo">Uma resposta longa é rolada; o cabeçalho sai da tela e a caixa de mensagem encolhe para uma pílula. Ao rolar de volta, o cabeçalho reaparece e a pílula continua, até que um toque traga a caixa completa de volta.</string>
     <string name="tips_p_compact_composer_prompt">Explique o fluxo de lançamento</string>
     <string name="tips_p_compact_composer_answer">Cada merge em **main** atualiza o PR de lançamento. Fazer o merge dele marca a versão, compila o APK e o arquivo do iOS e publica as notas a partir dos commits.</string>

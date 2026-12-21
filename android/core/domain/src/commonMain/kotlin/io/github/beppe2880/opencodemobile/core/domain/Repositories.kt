@@ -906,6 +906,8 @@ data class AppSettings(
     val chatPromptIndexEnd: Boolean = true,
     /** With [chatPromptToolbar]: the button straight to the latest message. */
     val chatPromptJumpLatest: Boolean = true,
+    /** With [chatPromptToolbar]: moving long running work to the background is a button in the toolbar instead of a row above the message box. */
+    val chatBackgroundInToolbar: Boolean = false,
     /**
      * With [chatPromptToolbar]: its buttons hide [chatPromptHideIdleMs] after scrolling stops and come back with the next scroll;
      * the activity counters and new message alerts stay.
@@ -917,11 +919,10 @@ data class AppSettings(
     val agentColorOutline: Boolean = true,
     /** Once a message is sent, the keyboard closes and the message box loses the focus, leaving the transcript the whole screen. */
     val hideKeyboardAfterSend: Boolean = false,
-    /**
-     * Full screen while scrolling: the chat header slides away until the scroll turns back, and an empty message box
-     * shrinks into a compact pill until it is tapped or the keyboard opens.
-     */
+    /** Scrolling the transcript shrinks an empty message box into a compact pill until it is tapped or the keyboard opens. */
     val compactComposerOnScroll: Boolean = false,
+    /** Full screen while scrolling: the chat header slides away while the scroll keeps one way and comes back when it turns. */
+    val fullScreenOnScroll: Boolean = false,
     /** After Undo the reverted prompt returns to the message box focused, with the keyboard open; off it waits there with the keyboard closed. */
     val openKeyboardAfterUndo: Boolean = true,
     /** A microphone button in the composer dictates through the system speech recognizer. */

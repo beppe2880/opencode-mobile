@@ -14,6 +14,8 @@
     <string name="settings_prompt_index_end_sub">Coloca o botão da lista ao lado das setas, para que os contadores de shells e agentes fiquem à esquerda</string>
     <string name="settings_prompt_jump_latest">Botão Ir para a mais recente</string>
     <string name="settings_prompt_jump_latest_sub">Um botão que vai direto para a mensagem mais recente e avisa quando chegam novas mensagens</string>
+    <string name="settings_background_in_toolbar">Mover para segundo plano na barra de ferramentas</string>
+    <string name="settings_background_in_toolbar_sub">Quando um comando demora, oferece mover para segundo plano com um botão ao lado das setas, em vez de uma linha acima da caixa de mensagem</string>
     <string name="settings_prompt_hide_idle">Ocultar botões quando parado</string>
     <string name="settings_prompt_hide_idle_sub">Os botões da barra somem pouco depois que você para de rolar e voltam quando você rola de novo; os contadores e os avisos de novas mensagens ficam</string>
     <string name="settings_prompt_hide_idle_delay">Ocultar após</string>

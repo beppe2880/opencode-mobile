@@ -14,6 +14,8 @@
     <string name="settings_prompt_index_end_sub">一覧ボタンを矢印の隣に置き、シェルとエージェントのカウンターを左側に残します</string>
     <string name="settings_prompt_jump_latest">最新へ移動ボタン</string>
     <string name="settings_prompt_jump_latest_sub">最新のメッセージへすぐに移動し、新しいメッセージが届いたことを知らせるボタンです</string>
+    <string name="settings_background_in_toolbar">ツールバーのバックグラウンドに移動</string>
+    <string name="settings_background_in_toolbar_sub">コマンドの実行が長引くと、メッセージ入力欄の上の行ではなく、矢印の横のボタンでバックグラウンドへの移動を提案します</string>
     <string name="settings_prompt_hide_idle">操作していないときはボタンを隠す</string>
     <string name="settings_prompt_hide_idle_sub">スクロールを止めて少したつとツールバーのボタンが隠れ、もう一度スクロールすると戻ります。カウンターと新着メッセージの通知は表示されたままです</string>
     <string name="settings_prompt_hide_idle_delay">隠すまでの時間</string>

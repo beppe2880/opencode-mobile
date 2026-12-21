@@ -192,7 +192,7 @@ internal fun ChatScreen(
     val mayCompact = state.composerMayCompact(keyboardOpen, voice.busy)
     val canCompact by rememberUpdatedState(mayCompact)
     LaunchedEffect(mayCompact) { if (!mayCompact) collapse.expand() }
-    val mayHideHeader = state.compactComposerOnScroll && !keyboardOpen && state.search == null && !selectingImages
+    val mayHideHeader = state.fullScreenOnScroll && !keyboardOpen && state.search == null && !selectingImages
     val canHideHeader by rememberUpdatedState(mayHideHeader)
     LaunchedEffect(mayHideHeader) { if (!mayHideHeader) collapse.showHeader() }
     val collapseOnScroll = remember(collapse) {
@@ -236,7 +236,7 @@ internal fun ChatScreen(
     }
     // In full screen the header floats over the transcript, which runs under it: showing and hiding
     // it moves no line of what is being read. Otherwise it takes its own room above the transcript.
-    val overlayHeader = state.compactComposerOnScroll
+    val overlayHeader = state.fullScreenOnScroll
     var headerHeight by remember { mutableStateOf(0) }
     val statusTop = WindowInsets.statusBars.getTop(density)
     val topInset = if (overlayHeader) with(density) { (statusTop + headerHeight).toDp() } else 0.dp
@@ -323,7 +323,7 @@ internal fun ChatScreen(
                         onTakePhoto,
                         runningInToolbar = transcriptShown && state.promptToolbar && toolbarVisible,
                         composerCompact = mayCompact && collapse.collapsed,
-                        backgroundInToolbar = transcriptShown && state.promptToolbar && toolbarVisible,
+                        backgroundInToolbar = state.backgroundInToolbar && transcriptShown && state.promptToolbar && toolbarVisible,
                         onExpandComposer = collapse::expand,
                     )
                 }

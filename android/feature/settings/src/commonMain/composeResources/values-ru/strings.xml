@@ -139,8 +139,10 @@
     <string name="settings_agent_outline_sub">Выделять поле сообщения цветом выбранного агента</string>
     <string name="settings_hide_keyboard_after_send">Скрывать клавиатуру после отправки</string>
     <string name="settings_hide_keyboard_after_send_sub">Закрывать клавиатуру после отправки сообщения, чтобы ответ занимал весь экран; коснитесь поля сообщения, чтобы снова печатать</string>
-    <string name="settings_compact_composer_on_scroll">Полный экран при прокрутке</string>
-    <string name="settings_compact_composer_on_scroll_sub">При прокрутке чата заголовок уезжает вверх, а пустое поле сообщения превращается в небольшую капсулу; прокрутите в обратную сторону, чтобы вернуть заголовок, коснитесь капсулы, чтобы открыть полное поле</string>
+    <string name="settings_compact_composer_on_scroll">Сворачивать поле сообщения при прокрутке</string>
+    <string name="settings_compact_composer_on_scroll_sub">При прокрутке чата пустое поле сообщения превращается в небольшую капсулу, освобождая место для чтения; коснитесь её, чтобы вернуть полное поле</string>
+    <string name="settings_full_screen_on_scroll">Полный экран при прокрутке</string>
+    <string name="settings_full_screen_on_scroll_sub">Заголовок чата уезжает вверх, пока вы продолжаете прокручивать в одну сторону, и возвращается, как только вы прокручиваете в обратную</string>
     <string name="settings_open_keyboard_after_undo">Открывать клавиатуру после отмены</string>
     <string name="settings_open_keyboard_after_undo_sub">После отмены сообщение возвращается в поле сообщения, готовое к редактированию; выключите, чтобы клавиатура оставалась закрытой и сначала можно было прочитать чат</string>
     <string name="settings_dictation">Голосовой ввод</string>

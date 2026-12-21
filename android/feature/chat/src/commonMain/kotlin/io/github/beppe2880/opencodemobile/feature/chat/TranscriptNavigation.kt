@@ -173,7 +173,7 @@ internal fun TranscriptToolbar(
 ) {
     val c = OcTheme.colors
     val chips = if (showRunning) state.runningChipList else emptyList()
-    val offerBackground = rememberBackgroundOffer(state.backgroundable) && !searching
+    val offerBackground = state.backgroundInToolbar && rememberBackgroundOffer(state.backgroundable) && !searching
     val index = stringResource(Res.string.chat_nav_index)
     val count = if (nav.position != null && nav.total != null) "${formatInteger(nav.position.toLong())} / ${formatInteger(nav.total.toLong())}" else null
     val controls = !searching && !look.idle && look.arrows
@@ -185,7 +185,7 @@ internal fun TranscriptToolbar(
     // What may show in another state (both arrows, the jump that new messages bring, the index) takes
     // its room from the chips already, so they never change look while scrolling.
     val reserve = TOOLBAR_HEIGHT * (3 - buttons) + (if (look.index && !showIndex) TOOLBAR_HEIGHT else 0.dp) +
-        if (state.backgroundable != null && !offerBackground) TOOLBAR_HEIGHT else 0.dp
+        if (state.backgroundInToolbar && state.backgroundable != null && !offerBackground) TOOLBAR_HEIGHT else 0.dp
     val rowAnnouncement = reached?.takeIf { !showIndex && !searching }?.let {
         stringResource(Res.string.chat_nav_reached, promptLabel(it.text, it.attachments))
     }

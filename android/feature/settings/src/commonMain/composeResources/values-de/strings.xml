@@ -139,8 +139,10 @@
     <string name="settings_agent_outline_sub">Nachrichtenfeld in der Farbe des ausgewählten Agenten umranden</string>
     <string name="settings_hide_keyboard_after_send">Tastatur nach dem Senden ausblenden</string>
     <string name="settings_hide_keyboard_after_send_sub">Schließt die Tastatur, sobald eine Nachricht gesendet ist, damit die Antwort den ganzen Bildschirm nutzt; tippe auf das Nachrichtenfeld, um wieder zu schreiben</string>
-    <string name="settings_compact_composer_on_scroll">Vollbild beim Scrollen</string>
-    <string name="settings_compact_composer_on_scroll_sub">Beim Scrollen im Chat gleitet die Kopfzeile weg und ein leeres Nachrichtenfeld wird zu einer kleinen Pille; in die andere Richtung scrollen, um die Kopfzeile zurückzuholen, auf die Pille tippen für das volle Feld</string>
+    <string name="settings_compact_composer_on_scroll">Nachrichtenfeld beim Scrollen verkleinern</string>
+    <string name="settings_compact_composer_on_scroll_sub">Beim Scrollen im Chat wird ein leeres Nachrichtenfeld zu einer kleinen Pille und schafft mehr Platz zum Lesen; tippe darauf, um das volle Feld zurückzuholen</string>
+    <string name="settings_full_screen_on_scroll">Vollbild beim Scrollen</string>
+    <string name="settings_full_screen_on_scroll_sub">Die Kopfzeile des Chats gleitet weg, solange du in eine Richtung weiterscrollst, und kehrt zurück, sobald du in die andere Richtung scrollst</string>
     <string name="settings_open_keyboard_after_undo">Tastatur nach Rückgängig öffnen</string>
     <string name="settings_open_keyboard_after_undo_sub">Nach „Rückgängig“ kommt die Nachricht zurück in das Nachrichtenfeld und lässt sich sofort bearbeiten; ausschalten, damit die Tastatur geschlossen bleibt und du zuerst den Chat lesen kannst</string>
     <string name="settings_dictation">Spracheingabe</string>

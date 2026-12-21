@@ -14,6 +14,8 @@
     <string name="settings_prompt_index_end_sub">Metti il pulsante elenco accanto alle frecce, così i contatori di shell e agenti restano a sinistra</string>
     <string name="settings_prompt_jump_latest">Pulsante Vai all’ultimo</string>
     <string name="settings_prompt_jump_latest_sub">Un pulsante che porta subito all’ultimo messaggio e segnala quando arrivano nuovi messaggi</string>
+    <string name="settings_background_in_toolbar">Sposta in background nella barra degli strumenti</string>
+    <string name="settings_background_in_toolbar_sub">Quando un comando dura a lungo, proponi di spostarlo in background con un pulsante accanto alle frecce invece che con una riga sopra il riquadro di scrittura</string>
     <string name="settings_prompt_hide_idle">Nascondi i pulsanti da fermo</string>
     <string name="settings_prompt_hide_idle_sub">I pulsanti della barra si nascondono poco dopo che smetti di scorrere e ricompaiono quando scorri di nuovo; i contatori e gli avvisi di nuovi messaggi restano</string>
     <string name="settings_prompt_hide_idle_delay">Nascondi dopo</string>

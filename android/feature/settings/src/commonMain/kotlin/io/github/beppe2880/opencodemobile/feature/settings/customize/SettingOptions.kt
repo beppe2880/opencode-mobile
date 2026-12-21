@@ -47,6 +47,7 @@ enum class SettingOption(val fields: List<String>, val requires: SettingOption? 
     AgentOutline(listOf("agentColorOutline")),
     HideKeyboardAfterSend(listOf("hideKeyboardAfterSend")),
     CompactComposerOnScroll(listOf("compactComposerOnScroll")),
+    FullScreenOnScroll(listOf("fullScreenOnScroll")),
     OpenKeyboardAfterUndo(listOf("openKeyboardAfterUndo")),
     Dictation(listOf("dictation")),
     VoiceMode(listOf("voiceEngine"), requires = Dictation),
@@ -82,6 +83,7 @@ enum class SettingOption(val fields: List<String>, val requires: SettingOption? 
     PromptJumpLatest(listOf("chatPromptJumpLatest"), requires = ChatPromptToolbar),
     PromptHideIdle(listOf("chatPromptHideIdle"), requires = ChatPromptToolbar),
     PromptHideIdleDelay(listOf("chatPromptHideIdleMs"), requires = PromptHideIdle),
+    BackgroundInToolbar(listOf("chatBackgroundInToolbar"), requires = ChatPromptToolbar),
     SplitView(listOf("splitView")),
 
     /** Its panel choice turns off the options of the list beside the chat. */
@@ -176,6 +178,7 @@ val SettingsPart.options: List<SettingOption>
             SettingOption.HideKeyboardAfterSend,
             SettingOption.OpenKeyboardAfterUndo,
             SettingOption.CompactComposerOnScroll,
+            SettingOption.FullScreenOnScroll,
             SettingOption.Dictation,
         )
         SettingsPart.VoiceInput -> VOICE_OPTIONS
@@ -216,6 +219,7 @@ val NAVIGATION_TOOLBAR_OPTIONS: List<SettingOption> = listOf(
     SettingOption.PromptJumpLatest,
     SettingOption.PromptHideIdle,
     SettingOption.PromptHideIdleDelay,
+    SettingOption.BackgroundInToolbar,
 )
 
 /** The app lock, when it asks again and where it does not, in the order Settings lists them. */
@@ -264,7 +268,9 @@ fun SettingOption.appliesTo(settings: AppSettings, notificationsOn: Boolean = se
     SettingOption.LiveInterval -> settings.followRunningTools && settings.liveShell
     SettingOption.CompactRunningChips -> settings.runningChips
     SettingOption.SessionListView -> settings.sessionAttention
-    SettingOption.PromptArrowsAtBottom, SettingOption.PromptIndex, SettingOption.PromptJumpLatest, SettingOption.PromptHideIdle -> settings.chatPromptToolbar
+    SettingOption.PromptArrowsAtBottom, SettingOption.PromptIndex, SettingOption.PromptJumpLatest, SettingOption.PromptHideIdle,
+    SettingOption.BackgroundInToolbar,
+    -> settings.chatPromptToolbar
     SettingOption.PromptPosition, SettingOption.PromptIndexEnd -> settings.chatPromptToolbar && settings.chatPromptIndex
     SettingOption.PromptHideIdleDelay -> settings.chatPromptToolbar && settings.chatPromptHideIdle
     SettingOption.UnfoldedLayout, SettingOption.ListSwipe -> settings.splitView
@@ -293,8 +299,9 @@ internal val SettingOption.searchKeywords: List<String>
         SettingOption.AttachedImageSize -> listOf("attachment", "image", "picture", "photo", "screenshot", "thumbnail", "size")
         SettingOption.CloseModelPickerOnSelect -> listOf("model", "picker", "reasoning", "default", "close")
         SettingOption.HideKeyboardAfterSend -> listOf("keyboard", "send", "hide", "close", "focus")
-        SettingOption.CompactComposerOnScroll ->
-            listOf("full screen", "fullscreen", "immersive", "header", "compact", "shrink", "scroll", "message box", "composer", "pill")
+        SettingOption.CompactComposerOnScroll -> listOf("compact", "shrink", "scroll", "message box", "composer", "pill", "space")
+        SettingOption.FullScreenOnScroll -> listOf("full screen", "fullscreen", "immersive", "header", "hide", "scroll", "space")
+        SettingOption.BackgroundInToolbar -> listOf("background", "ctrl+b", "shell", "command", "toolbar", "button")
         SettingOption.OpenKeyboardAfterUndo -> listOf("keyboard", "undo", "revert", "open", "focus", "composer")
         SettingOption.SwipeChats -> listOf("swipe", "gesture", "drawer", "sidebar")
         SettingOption.SplitView, SettingOption.UnfoldedLayout -> listOf("split", "tablet", "foldable", "wide", "sidebar")

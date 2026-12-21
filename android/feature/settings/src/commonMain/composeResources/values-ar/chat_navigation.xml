@@ -14,6 +14,8 @@
     <string name="settings_prompt_index_end_sub">ضع زر القائمة بجوار الأسهم، لتبقى عدادات الصدفات والوكلاء في مكانها على اليمين</string>
     <string name="settings_prompt_jump_latest">زر الانتقال إلى الأحدث</string>
     <string name="settings_prompt_jump_latest_sub">زر ينقلك مباشرة إلى أحدث رسالة ويُظهر وصول رسائل جديدة</string>
+    <string name="settings_background_in_toolbar">نقل إلى الخلفية في شريط الأدوات</string>
+    <string name="settings_background_in_toolbar_sub">عندما يطول تشغيل أمر، يُعرض زر بجانب الأسهم لنقله إلى الخلفية، بدلًا من صف فوق مربع الرسالة</string>
     <string name="settings_prompt_hide_idle">إخفاء الأزرار عند التوقف</string>
     <string name="settings_prompt_hide_idle_sub">تختفي أزرار الشريط بعد وقت قصير من توقفك عن التمرير وتعود عند التمرير مرة أخرى؛ وتبقى العدادات وتنبيهات الرسائل الجديدة ظاهرة</string>
     <string name="settings_prompt_hide_idle_delay">الإخفاء بعد</string>

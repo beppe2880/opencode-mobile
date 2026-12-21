@@ -139,8 +139,10 @@
     <string name="settings_agent_outline_sub">Contornar a caixa de mensagem com a cor do agente selecionado</string>
     <string name="settings_hide_keyboard_after_send">Ocultar o teclado após enviar</string>
     <string name="settings_hide_keyboard_after_send_sub">Fecha o teclado quando uma mensagem é enviada, para que a resposta ocupe a tela inteira; toque na caixa de mensagem para digitar de novo</string>
-    <string name="settings_compact_composer_on_scroll">Tela cheia ao rolar</string>
-    <string name="settings_compact_composer_on_scroll_sub">Rolar o chat faz o cabeçalho sumir e transforma uma caixa de mensagem vazia em uma pequena pílula; role no sentido contrário para trazer o cabeçalho de volta e toque na pílula para a caixa completa</string>
+    <string name="settings_compact_composer_on_scroll">Reduzir a caixa de mensagem ao rolar</string>
+    <string name="settings_compact_composer_on_scroll_sub">Rolar o chat transforma uma caixa de mensagem vazia em uma pequena pílula, deixando mais espaço para ler; toque nela para trazer a caixa completa de volta</string>
+    <string name="settings_full_screen_on_scroll">Tela cheia ao rolar</string>
+    <string name="settings_full_screen_on_scroll_sub">O cabeçalho do chat sai da tela enquanto você continua rolando em uma direção e volta assim que você rola no sentido contrário</string>
     <string name="settings_open_keyboard_after_undo">Abrir o teclado após Desfazer</string>
     <string name="settings_open_keyboard_after_undo_sub">Depois de Desfazer, a mensagem volta para a caixa de mensagem, pronta para editar; desative para manter o teclado fechado e ler o chat antes</string>
     <string name="settings_dictation">Entrada de voz</string>

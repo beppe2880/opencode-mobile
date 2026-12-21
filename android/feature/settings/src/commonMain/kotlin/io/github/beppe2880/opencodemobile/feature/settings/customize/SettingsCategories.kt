@@ -178,6 +178,7 @@ val SettingsArea.groups: List<OptionGroup>
                     SettingOption.HideKeyboardAfterSend,
                     SettingOption.OpenKeyboardAfterUndo,
                     SettingOption.CompactComposerOnScroll,
+                    SettingOption.FullScreenOnScroll,
                 ),
             ),
             OptionGroup(

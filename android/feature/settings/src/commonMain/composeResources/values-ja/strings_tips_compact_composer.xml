@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="tips_p_compact_composer_title">読書中は全画面</string>
-    <string name="tips_p_compact_composer_body">設定 → 入力欄 で「スクロール中は全画面」をオンにすると、チャットをスクロールしたときに上部のヘッダーが消え、空の入力欄が小さなピルになって、会話がほぼ画面全体を使えます。逆方向にスクロールするとヘッダーがすぐ戻ります。ピルはタップするかキーボードが開くまで小さいままで、テキスト、添付ファイル、録音がある間は縮小されません。</string>
+    <string name="tips_p_compact_composer_body">設定 → 入力欄 で「スクロール中は全画面」と「スクロール中に入力欄を縮小」をオンにすると、チャットをスクロールしたときに上部のヘッダーが消え、空の入力欄が小さなピルになって、会話がほぼ画面全体を使えます。逆方向にスクロールするとヘッダーがすぐ戻ります。ピルはタップするかキーボードが開くまで小さいままで、テキスト、添付ファイル、録音がある間は縮小されません。</string>
     <string name="tips_p_compact_composer_demo">長い回答をスクロールすると、ヘッダーが消え、入力欄がピルに縮小します。スクロールを戻すとヘッダーは再び表示され、ピルはそのまま残ります。タップすると入力欄全体が戻ります。</string>
     <string name="tips_p_compact_composer_prompt">リリースの流れを説明して</string>
     <string name="tips_p_compact_composer_answer">**main** へのマージのたびにリリース PR が更新されます。それをマージするとバージョンにタグが付き、APK と iOS アーカイブがビルドされ、コミットからリリースノートが公開されます。</string>

@@ -526,7 +526,7 @@ internal class TranscriptFollow(following: Boolean) {
 internal fun rememberTranscriptFollow(state: ChatState): TranscriptFollow = remember(state.sessionId) { TranscriptFollow(state.savedScroll == null) }
 
 /** Running chips or work that can move to the background keep the toolbar's row, also at the latest content. */
-internal val ChatState.holdsToolbarRow: Boolean get() = runningChipList.isNotEmpty() || backgroundable != null
+internal val ChatState.holdsToolbarRow: Boolean get() = runningChipList.isNotEmpty() || (backgroundInToolbar && backgroundable != null)
 
 /**
  * Whether the transcript shows its toolbar: while the user reads above the latest content and, with

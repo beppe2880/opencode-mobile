@@ -64,6 +64,7 @@ class SettingOptionsTest {
                 SettingOption.HideKeyboardAfterSend,
                 SettingOption.OpenKeyboardAfterUndo,
                 SettingOption.CompactComposerOnScroll,
+                SettingOption.FullScreenOnScroll,
                 SettingOption.Dictation,
             ),
             SettingsPart.ComposerBox.options,
@@ -174,7 +175,15 @@ class SettingOptionsTest {
         // The buttons stay by default; turned on, hiding waits 0.8 seconds.
         assertFalse(defaults.chatPromptHideIdle)
         assertEquals(800L, defaults.chatPromptHideIdleMs)
-        listOf(SettingOption.PromptArrowsAtBottom, SettingOption.PromptIndex, SettingOption.PromptJumpLatest, SettingOption.PromptHideIdle).forEach {
+        // The background offer keeps its own row above the message box unless turned on.
+        assertFalse(defaults.chatBackgroundInToolbar)
+        listOf(
+            SettingOption.PromptArrowsAtBottom,
+            SettingOption.PromptIndex,
+            SettingOption.PromptJumpLatest,
+            SettingOption.PromptHideIdle,
+            SettingOption.BackgroundInToolbar,
+        ).forEach {
             assertEquals(SettingOption.ChatPromptToolbar, it.requires, "$it")
             assertTrue(it.appliesTo(defaults), "$it")
             assertFalse(it.appliesTo(AppSettings(chatPromptToolbar = false)), "$it")
@@ -188,6 +197,14 @@ class SettingOptionsTest {
             assertEquals(SettingsArea.Chat, it.area, "$it")
             assertEquals(SettingsPart.PendingCards, it.part, "$it")
         }
+    }
+
+    @Test
+    fun theFullScreenAndTheCompactBoxAreSeparateAndOff() {
+        assertFalse(AppSettings().fullScreenOnScroll)
+        assertFalse(AppSettings().compactComposerOnScroll)
+        assertEquals(SettingsPart.ComposerBox, SettingOption.FullScreenOnScroll.part)
+        assertTrue(SettingOption.FullScreenOnScroll.appliesTo(AppSettings()))
     }
 
     @Test
