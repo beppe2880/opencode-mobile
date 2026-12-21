@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_group_text">النص والخطوط</string>
+    <string name="settings_chat_text_size">الدردشة</string>
+    <string name="settings_chat_text_size_sub">رسائلك والردود</string>
+    <string name="settings_code_text_size">الشيفرة</string>
+    <string name="settings_code_text_size_sub">كتل الشيفرة والفروقات ومخرجات الأوامر والملفات</string>
+    <string name="settings_code_font">خط الشيفرة</string>
+    <string name="settings_code_font_sub">خط الشيفرة والفروقات ومخرجات الأوامر</string>
+    <string name="settings_terminal_text_size">الطرفية</string>
+    <string name="settings_terminal_text_size_sub">نص شاشة الطرفية</string>
+    <string name="settings_terminal_font">خط الطرفية</string>
+    <string name="settings_terminal_font_sub">خط شاشة الطرفية</string>
+    <string name="settings_interface_text_size">الواجهة</string>
+    <string name="settings_interface_text_size_sub">قائمة الجلسات والترويسات ومربع الرسالة والإعدادات</string>
+    <string name="settings_reset_text">الأحجام والخطوط الافتراضية</string>
+    <string name="settings_reset_text_sub">إعادة كل أحجام النص والخطوط إلى قيمها الأصلية</string>
+    <string name="settings_text_reset">إعادة الضبط</string>
+    <string name="settings_font_system">النظام</string>
+    <string name="settings_text_size_value">%1$d%</string>
+    <string name="settings_text_sample">إصلاح اختبارات السلة الفاشلة</string>
+    <string name="settings_text_sample_sub">تم تغيير ملفين</string>
+    <string name="settings_summary_text_custom">أحجام نص مخصصة</string>
+    <string name="tips_text_sizes_title">حجم وخط لكل نوع من النص</string>
+    <string name="tips_text_sizes_body">كبّر رسائل الدردشة وأبقِ قائمة الجلسات مدمجة، أو صغّر الشيفرة لتتسع أكثر في السطر، أو اختر خطًا آخر للطرفية. في الإعدادات › المظهر، صار للدردشة والشيفرة والطرفية والواجهة حجمها الخاص فوق حجم النظام، وللشيفرة والطرفية خطهما الخاص.</string>
+    <string name="tips_text_sizes_demo">يغيّر منزلقان حجم رسالة في الدردشة وحجم شيفرتها كلٌّ على حدة، ثم يغيّر خط الشيفرة.</string>
+    <string name="tips_text_sizes_message">فاتَ المجموع الخصم. تم الإصلاح:</string>
+</resources>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_group_text">Texto e fontes</string>
+    <string name="settings_chat_text_size">Chat</string>
+    <string name="settings_chat_text_size_sub">Suas mensagens e as respostas</string>
+    <string name="settings_code_text_size">Código</string>
+    <string name="settings_code_text_size_sub">Blocos de código, diffs, saída de comandos e arquivos</string>
+    <string name="settings_code_font">Fonte do código</string>
+    <string name="settings_code_font_sub">Fonte do código, dos diffs e da saída de comandos</string>
+    <string name="settings_terminal_text_size">Terminal</string>
+    <string name="settings_terminal_text_size_sub">Texto da tela do terminal</string>
+    <string name="settings_terminal_font">Fonte do terminal</string>
+    <string name="settings_terminal_font_sub">Fonte da tela do terminal</string>
+    <string name="settings_interface_text_size">Interface</string>
+    <string name="settings_interface_text_size_sub">Lista de sessões, cabeçalhos, caixa de mensagem e configurações</string>
+    <string name="settings_reset_text">Tamanhos e fontes padrão</string>
+    <string name="settings_reset_text_sub">Restaura cada tamanho de texto e fonte</string>
+    <string name="settings_text_reset">Redefinir</string>
+    <string name="settings_font_system">Sistema</string>
+    <string name="settings_text_size_value">%1$d%</string>
+    <string name="settings_text_sample">Corrigir os testes do carrinho que falham</string>
+    <string name="settings_text_sample_sub">2 arquivos alterados</string>
+    <string name="settings_summary_text_custom">Tamanhos de texto personalizados</string>
+    <string name="tips_text_sizes_title">Um tamanho e uma fonte para cada tipo de texto</string>
+    <string name="tips_text_sizes_body">Aumente as mensagens do chat e mantenha a lista de sessões compacta, reduza o código para caber mais em uma linha ou troque a fonte do terminal. Em Configurações › Aparência, o chat, o código, o terminal e a interface agora têm tamanho próprio, além do tamanho do sistema, e o código e o terminal têm fonte própria.</string>
+    <string name="tips_text_sizes_demo">Dois controles deslizantes mudam separadamente o tamanho de uma mensagem do chat e do código dela; depois, o código muda de fonte.</string>
+    <string name="tips_text_sizes_message">O total ignorou o desconto. Corrigido:</string>
+</resources>

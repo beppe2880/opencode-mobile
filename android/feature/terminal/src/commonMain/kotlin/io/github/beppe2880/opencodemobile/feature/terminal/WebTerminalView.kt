@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -35,6 +36,8 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import io.github.beppe2880.opencodemobile.core.domain.MonoFont
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButtonVariant
 import io.github.beppe2880.opencodemobile.core.ui.components.OcIconButton
@@ -43,9 +46,11 @@ import io.github.beppe2880.opencodemobile.core.ui.platform.rememberTextClipboard
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_close
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_copied
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_copy
+import io.github.beppe2880.opencodemobile.core.ui.theme.LocalOcText
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcColors
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
+import io.github.beppe2880.opencodemobile.core.ui.theme.TERMINAL_FONT_SIZE
 import io.github.beppe2880.opencodemobile.core.ui.theme.terminalAnsi
 import io.github.beppe2880.opencodemobile.feature.terminal.resources.Res
 import io.github.beppe2880.opencodemobile.feature.terminal.resources.terminal_copy_failed
@@ -62,8 +67,8 @@ import kotlin.io.encoding.Base64
 import io.github.beppe2880.opencodemobile.core.ui.resources.Res as UiRes
 
 /**
- * The bundled page and what it needs: [uri] of `index.html` among its scripts, and IBM Plex
- * Mono, the app's monospace font, as base64 for the page to load.
+ * The bundled page and what it needs: [uri] of `index.html` among its scripts, and the
+ * chosen font as base64 for the page to load, empty for the system one.
  */
 internal class TerminalPage(val uri: String, val fontBase64: String)
 
@@ -89,30 +94,37 @@ internal fun WebTerminalView(surface: WebSurface, openKeyboard: Boolean, snackba
     }
     LaunchedEffect(surface, startLabel, endLabel, positionLabel) { surface.setSelectionLabels(startLabel, endLabel, positionLabel) }
     OcBackHandler(enabled = selecting || picking) { surface.clearSelection() }
-    val font by produceState(TerminalFont.cached) { value = TerminalFont.load() }
+    val text = LocalOcText.current
+    // The system text size applies on top: the page itself knows nothing about it.
+    val fontSize = with(density) { (TERMINAL_FONT_SIZE * text.terminalScale).sp.toDp().value }
+    LaunchedEffect(surface, fontSize) { surface.setFontSize(fontSize) }
+    val font by produceState(TerminalFonts.cached(text.terminalFont), text.terminalFont) { value = TerminalFonts.load(text.terminalFont) }
     Box(modifier) {
+        // The page loads its font once: another one needs a new page.
         font?.let {
-            PlatformTerminalView(
-                surface, TerminalPage(Res.getUri(PAGE), it), openKeyboard,
-                onSelectionChanged = { active, atTop ->
-                    selecting = active
-                    toolbarAtTop = atTop
-                },
-                onCopy = { text ->
-                    scope.launch {
-                        try {
-                            clipboard.setText(text)
-                            surface.clearSelection()
-                            snackbarHostState.showSnackbar(copiedMessage)
-                        } catch (e: CancellationException) {
-                            throw e
-                        } catch (_: Exception) {
-                            snackbarHostState.showSnackbar(copyFailedMessage)
+            key(it) {
+                PlatformTerminalView(
+                    surface, TerminalPage(Res.getUri(PAGE), it), openKeyboard,
+                    onSelectionChanged = { active, atTop ->
+                        selecting = active
+                        toolbarAtTop = atTop
+                    },
+                    onCopy = { text ->
+                        scope.launch {
+                            try {
+                                clipboard.setText(text)
+                                surface.clearSelection()
+                                snackbarHostState.showSnackbar(copiedMessage)
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (_: Exception) {
+                                snackbarHostState.showSnackbar(copyFailedMessage)
+                            }
                         }
-                    }
-                },
-                modifier = Modifier.fillMaxSize(),
-            )
+                    },
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
         }
         if (picking) {
             Surface(
@@ -179,18 +191,23 @@ internal expect fun PlatformTerminalView(
 
 private const val PAGE = "files/terminal/index.html"
 
-private object TerminalFont {
-    var cached: String? = null
-        private set
+private object TerminalFonts {
+    private val loaded = mutableMapOf<MonoFont, String>()
 
-    suspend fun load(): String = cached ?: try {
-        Base64.encode(UiRes.readBytes("font/plex_mono_regular.ttf"))
+    fun cached(font: MonoFont): String? = loaded[font]
+
+    suspend fun load(font: MonoFont): String = loaded[font] ?: try {
+        when (font) {
+            MonoFont.PlexMono -> Base64.encode(UiRes.readBytes("font/plex_mono_regular.ttf"))
+            MonoFont.JetBrainsMono -> Base64.encode(UiRes.readBytes("font/jetbrains_mono_regular.ttf"))
+            MonoFont.System -> ""
+        }
     } catch (e: CancellationException) {
         throw e
     } catch (_: Exception) {
         // The page falls back to the system monospace font.
         ""
-    }.also { cached = it }
+    }.also { loaded[font] = it }
 }
 
 internal fun OcColors.xtermTheme(): String {

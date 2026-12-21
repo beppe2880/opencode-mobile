@@ -30,6 +30,7 @@ import io.github.beppe2880.opencodemobile.core.domain.SessionListView
 import io.github.beppe2880.opencodemobile.core.domain.ShareOpens
 import io.github.beppe2880.opencodemobile.core.domain.SwipeSensitivity
 import io.github.beppe2880.opencodemobile.core.domain.TEXT_SCALE_CHOICES
+import io.github.beppe2880.opencodemobile.core.domain.TextRole
 import io.github.beppe2880.opencodemobile.core.domain.ThemeMode
 import io.github.beppe2880.opencodemobile.core.domain.ToolMediaSize
 import io.github.beppe2880.opencodemobile.core.domain.UnfoldChat
@@ -37,6 +38,7 @@ import io.github.beppe2880.opencodemobile.core.domain.UnfoldedLayout
 import io.github.beppe2880.opencodemobile.core.domain.UnreadSessions
 import io.github.beppe2880.opencodemobile.core.domain.UpdateNoticeStyle
 import io.github.beppe2880.opencodemobile.core.domain.VoiceEngine
+import io.github.beppe2880.opencodemobile.core.domain.commonTextScale
 import io.github.beppe2880.opencodemobile.core.domain.promptHideIdleMs
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButtonVariant
@@ -73,8 +75,14 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_ch
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_chat_fast_scroll_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_chat_prompt_toolbar
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_chat_prompt_toolbar_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_chat_text_size
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_chat_text_size_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_close_model_picker
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_close_model_picker_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_code_font
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_code_font_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_code_text_size
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_code_text_size_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_compact_composer_on_scroll
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_compact_composer_on_scroll_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_compact_running_chips
@@ -120,6 +128,8 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_he
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_header_style_short_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_hide_keyboard_after_send
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_hide_keyboard_after_send_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_interface_text_size
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_interface_text_size_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_keep_live_open
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_keep_live_open_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_list_handle
@@ -183,6 +193,8 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_re
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_refresh_fastest
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_refresh_normal
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_refresh_slow
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_reset_text
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_reset_text_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_running_chips
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_running_chips_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_running_in_list
@@ -230,6 +242,8 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_sw
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_swipe_sensitivity_low_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_swipe_sensitivity_medium
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_swipe_sensitivity_medium_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_terminal_font
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_terminal_font_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_terminal_fullscreen
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_terminal_fullscreen_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_terminal_keyboard
@@ -237,6 +251,8 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_te
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_terminal_keys
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_terminal_keys_reset
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_terminal_keys_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_terminal_text_size
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_terminal_text_size_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_text_size
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_text_size_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_theme
@@ -308,6 +324,13 @@ internal val SettingOption.titleRes: StringResource
     get() = when (this) {
         SettingOption.Theme -> Res.string.settings_theme
         SettingOption.TextSize -> Res.string.settings_text_size
+        SettingOption.ChatTextSize -> Res.string.settings_chat_text_size
+        SettingOption.CodeTextSize -> Res.string.settings_code_text_size
+        SettingOption.CodeFont -> Res.string.settings_code_font
+        SettingOption.TerminalTextSize -> Res.string.settings_terminal_text_size
+        SettingOption.TerminalFont -> Res.string.settings_terminal_font
+        SettingOption.InterfaceTextSize -> Res.string.settings_interface_text_size
+        SettingOption.ResetText -> Res.string.settings_reset_text
         SettingOption.OpenCodeTheme -> Res.string.settings_opencode_theme
         SettingOption.HeaderLine -> Res.string.settings_header_line
         SettingOption.HeaderStyle -> Res.string.settings_header_style
@@ -400,6 +423,13 @@ internal val SettingOption.descriptionRes: StringResource
     get() = when (this) {
         SettingOption.Theme -> Res.string.settings_theme_sub
         SettingOption.TextSize -> Res.string.settings_text_size_sub
+        SettingOption.ChatTextSize -> Res.string.settings_chat_text_size_sub
+        SettingOption.CodeTextSize -> Res.string.settings_code_text_size_sub
+        SettingOption.CodeFont -> Res.string.settings_code_font_sub
+        SettingOption.TerminalTextSize -> Res.string.settings_terminal_text_size_sub
+        SettingOption.TerminalFont -> Res.string.settings_terminal_font_sub
+        SettingOption.InterfaceTextSize -> Res.string.settings_interface_text_size_sub
+        SettingOption.ResetText -> Res.string.settings_reset_text_sub
         SettingOption.OpenCodeTheme -> Res.string.settings_opencode_theme_sub
         SettingOption.HeaderLine -> Res.string.settings_header_line_all_sub
         SettingOption.HeaderStyle -> Res.string.settings_header_style_icons_sub
@@ -513,9 +543,17 @@ internal fun SettingOptionControl(option: SettingOption, state: SettingsState, o
             title = title,
             subtitle = subtitle,
             choices = TEXT_SCALE_CHOICES.mapIndexed { i, scale -> OcSegment(scale, stringResource(TEXT_SIZE_LABELS[i]), "settings_text_size_$i") },
-            selected = settings.chatTextScale,
-            onSelect = { onEvent(SettingsEvent.ChatTextScaleChanged(it)) },
+            // None when the kinds of text differ, or share a size in between.
+            selected = settings.commonTextScale ?: Float.NaN,
+            onSelect = { onEvent(SettingsEvent.AllTextScaleChanged(it)) },
         )
+        SettingOption.ChatTextSize -> TextSizeControl(TextRole.Chat, title, subtitle, settings, onEvent, tag, modifier)
+        SettingOption.CodeTextSize -> TextSizeControl(TextRole.Code, title, subtitle, settings, onEvent, tag, modifier)
+        SettingOption.TerminalTextSize -> TextSizeControl(TextRole.Terminal, title, subtitle, settings, onEvent, tag, modifier)
+        SettingOption.InterfaceTextSize -> TextSizeControl(TextRole.Interface, title, subtitle, settings, onEvent, tag, modifier)
+        SettingOption.CodeFont -> MonoFontControl(title, subtitle, settings.codeFont, { onEvent(SettingsEvent.CodeFontChanged(it)) }, tag)
+        SettingOption.TerminalFont -> MonoFontControl(title, subtitle, settings.terminalFont, { onEvent(SettingsEvent.TerminalFontChanged(it)) }, tag)
+        SettingOption.ResetText -> ResetTextControl(title, subtitle, settings, onEvent, tag)
         SettingOption.OpenCodeTheme -> OpenCodeThemeControl(title, subtitle, settings.openCodeTheme, onEvent, modifier)
         SettingOption.HeaderLine -> ChoiceRow(
             title = title,
@@ -962,6 +1000,13 @@ internal fun SettingOptionControl(option: SettingOption, state: SettingsState, o
 private val SettingOption.tag: String
     get() = when (this) {
         SettingOption.OpenCodeTheme -> "opencode_theme"
+        SettingOption.ChatTextSize -> "chat_text_size"
+        SettingOption.CodeTextSize -> "code_text_size"
+        SettingOption.CodeFont -> "code_font"
+        SettingOption.TerminalTextSize -> "terminal_text_size"
+        SettingOption.TerminalFont -> "terminal_font"
+        SettingOption.InterfaceTextSize -> "interface_text_size"
+        SettingOption.ResetText -> "reset_text"
         SettingOption.ShowReasoning -> "show_reasoning"
         SettingOption.GroupThoughts -> "group_thoughts"
         SettingOption.GroupActivity -> "group_activity"

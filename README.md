@@ -323,5 +323,5 @@ and Conventional Commit titles.
 
 ## License
 
-[MIT](LICENSE). Inter and IBM Plex Mono are licensed under the SIL Open Font License;
+[MIT](LICENSE). Inter, IBM Plex Mono and JetBrains Mono are licensed under the SIL Open Font License;
 see [NOTICE](NOTICE).

@@ -590,7 +590,7 @@ internal fun ShellBlock(item: ChatItem.Shell, modifier: Modifier = Modifier) {
             val commandHighlight = searchHighlight(SearchTarget(item.key, SearchField.ShellCommand))
             Text(
                 remember(item.command, commandHighlight) { AnnotatedString("$ ") + highlighted(item.command, commandHighlight) },
-                style = OcTheme.mono.code,
+                style = OcTheme.code.code,
                 color = c.textBase,
                 modifier = Modifier.weight(1f, fill = false),
             )
@@ -609,7 +609,7 @@ internal fun ShellBlock(item: ChatItem.Shell, modifier: Modifier = Modifier) {
                 remember(shown, outputHighlight) { highlighted(shown, outputHighlight) },
                 onTextLayout = { layout.result = it },
                 modifier = Modifier.revealMatch(outputHighlight, shown, layout),
-                style = OcTheme.mono.codeSmall,
+                style = OcTheme.code.codeSmall,
                 color = c.textMuted,
             )
         }

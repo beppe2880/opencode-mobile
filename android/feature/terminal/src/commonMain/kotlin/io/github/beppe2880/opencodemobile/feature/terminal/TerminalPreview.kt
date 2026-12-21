@@ -29,6 +29,7 @@ import io.github.beppe2880.opencodemobile.core.ui.components.PartPreview
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
+import io.github.beppe2880.opencodemobile.core.ui.theme.ocTerminalTextStyle
 import io.github.beppe2880.opencodemobile.core.ui.theme.terminalAnsi
 import io.github.beppe2880.opencodemobile.feature.terminal.resources.Res
 import io.github.beppe2880.opencodemobile.feature.terminal.resources.terminal_preview_fullscreen
@@ -57,7 +58,7 @@ fun TerminalPreview(preview: PartPreview, modifier: Modifier = Modifier) {
                     )
                 }
                 val ansi = c.terminalAnsi
-                val mono = OcTheme.mono.code
+                val mono = ocTerminalTextStyle()
                 Column(
                     Modifier.fillMaxWidth().background(c.layer01, RoundedCornerShape(OcRadius.md)).padding(OcSpacing.sm),
                     verticalArrangement = Arrangement.spacedBy(OcSpacing.xxs),

@@ -3,6 +3,8 @@ package io.github.beppe2880.opencodemobile.feature.settings
 import io.github.beppe2880.opencodemobile.core.domain.APP_LOCK_MAX_MINUTES
 import io.github.beppe2880.opencodemobile.core.domain.AppSettings
 import io.github.beppe2880.opencodemobile.core.domain.promptHideIdleMs
+import io.github.beppe2880.opencodemobile.core.domain.resetText
+import io.github.beppe2880.opencodemobile.core.domain.withTextScale
 
 /** [this] changed by a settings switch or choice; null for events that are not a setting. */
 internal fun AppSettings.updatedBy(event: SettingsEvent): AppSettings? = when (event) {
@@ -32,7 +34,11 @@ internal fun AppSettings.updatedBy(event: SettingsEvent): AppSettings? = when (e
     is SettingsEvent.OutputPreviewLinesChanged -> copy(outputPreviewLines = event.lines)
     is SettingsEvent.LiveOutputIntervalChanged -> copy(liveOutputIntervalMs = event.millis)
     is SettingsEvent.KeepLiveStepsOpenChanged -> copy(keepLiveStepsOpen = event.enabled)
-    is SettingsEvent.ChatTextScaleChanged -> copy(chatTextScale = event.scale)
+    is SettingsEvent.TextScaleChanged -> withTextScale(event.role, event.scale)
+    is SettingsEvent.AllTextScaleChanged -> withTextScale(event.scale)
+    is SettingsEvent.CodeFontChanged -> copy(codeFont = event.font)
+    is SettingsEvent.TerminalFontChanged -> copy(terminalFont = event.font)
+    SettingsEvent.ResetText -> resetText()
     is SettingsEvent.OpenCodeThemeChanged -> copy(openCodeTheme = event.id)
     is SettingsEvent.ShowCostChanged -> copy(showCost = event.enabled)
     is SettingsEvent.ChatHeaderLineChanged -> copy(chatHeaderLine = event.line)

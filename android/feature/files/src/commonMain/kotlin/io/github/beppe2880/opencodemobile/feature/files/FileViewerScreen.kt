@@ -179,7 +179,7 @@ fun FileViewerScreen(
 @Composable
 private fun CodeView(content: FileContent.Text, name: String, wrap: Boolean, bottomPadding: Dp) {
     val c = OcTheme.colors
-    val style = OcTheme.mono.code
+    val style = OcTheme.code.code
     val dark = c.isDark
     val syntax = c.syntax
     val lines by produceState<List<AnnotatedString>?>(null, content, dark, syntax) {
