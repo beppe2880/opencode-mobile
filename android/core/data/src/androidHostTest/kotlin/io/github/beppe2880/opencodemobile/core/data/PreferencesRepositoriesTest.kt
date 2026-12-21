@@ -120,7 +120,7 @@ class PreferencesRepositoriesTest {
             runningChips = false,
             hideKeyboardAfterSend = true,
             compactComposerOnScroll = true,
-            fullScreenOnScroll = true,
+            fullScreenOnScroll = false,
             chatBackgroundInToolbar = true,
             openKeyboardAfterUndo = false,
             questionsCollapsed = true,
@@ -185,8 +185,8 @@ class PreferencesRepositoriesTest {
         assertFalse(AppSettings().hideKeyboardAfterSend)
         assertEquals(true, prefs.values["compact_composer_on_scroll"])
         assertFalse(AppSettings().compactComposerOnScroll)
-        assertEquals(true, prefs.values["full_screen_on_scroll"])
-        assertFalse(AppSettings().fullScreenOnScroll)
+        assertEquals(false, prefs.values["full_screen_on_scroll"])
+        assertTrue(AppSettings().fullScreenOnScroll)
         assertEquals(true, prefs.values["chat_background_in_toolbar"])
         assertFalse(AppSettings().chatBackgroundInToolbar)
         assertEquals(false, prefs.values["open_keyboard_after_undo"])

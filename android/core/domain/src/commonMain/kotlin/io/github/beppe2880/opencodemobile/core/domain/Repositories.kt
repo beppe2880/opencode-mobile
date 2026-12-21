@@ -922,7 +922,7 @@ data class AppSettings(
     /** Scrolling the transcript shrinks an empty message box into a compact pill until it is tapped or the keyboard opens. */
     val compactComposerOnScroll: Boolean = false,
     /** Full screen while scrolling: the chat header slides away while the scroll keeps one way and comes back when it turns. */
-    val fullScreenOnScroll: Boolean = false,
+    val fullScreenOnScroll: Boolean = true,
     /** After Undo the reverted prompt returns to the message box focused, with the keyboard open; off it waits there with the keyboard closed. */
     val openKeyboardAfterUndo: Boolean = true,
     /** A microphone button in the composer dictates through the system speech recognizer. */
