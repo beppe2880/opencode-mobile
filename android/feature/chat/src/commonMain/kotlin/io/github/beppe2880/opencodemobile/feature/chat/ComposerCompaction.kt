@@ -10,7 +10,7 @@ import kotlin.math.abs
  * Whether the message box may shrink into its compact pill (setting): only while it holds nothing
  * and nothing is being picked or typed. Typed text (an edited queued prompt comes back as text),
  * attachments, `@` references, queued prompts, a recording or dictation ([voiceBusy]), an open
- * completion, `@` menu, attachment menu, image preparation or model picker, and an open keyboard
+ * completion, `@` menu, attachment menu or model picker, and an open keyboard
  * all keep it full.
  */
 internal fun ChatState.composerMayCompact(keyboardOpen: Boolean, voiceBusy: Boolean): Boolean =
@@ -24,7 +24,6 @@ internal fun ChatState.composerMayCompact(keyboardOpen: Boolean, voiceBusy: Bool
         suggestions.isEmpty() &&
         mentionMenu == null &&
         attachMenu == null &&
-        imagePrep == null &&
         imageEditor == null &&
         !modelSheetOpen
 
