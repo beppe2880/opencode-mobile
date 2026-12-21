@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_p_compact_composer_title">阅读时全屏显示</string>
+    <string name="tips_p_compact_composer_body">在 设置 → 消息框 中开启“滚动时全屏显示”：滚动聊天时，顶部标题栏会滑出屏幕，让对话几乎占满整个屏幕；反向滚动，标题栏会立即回来。同一处还可以开启“滚动时收起消息框”：空的消息框会变成一个小胶囊，直到你点按它或键盘弹出；消息框中有文本、附件或录音时，它永远不会收起。</string>
+    <string name="tips_p_compact_composer_demo">长回复被滚动；标题栏滑出屏幕，消息框缩小为胶囊。滚回时标题栏重新出现，胶囊保持不变，直到点按使完整消息框恢复。</string>
+    <string name="tips_p_compact_composer_prompt">解释发布流程</string>
+    <string name="tips_p_compact_composer_answer">每次合并到 **main** 都会更新发布 PR。合并该 PR 会为版本打标签、构建 APK 和 iOS 归档，并根据提交发布更新说明。</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_p_compact_composer_title">Pantalla completa mientras lees</string>
+    <string name="tips_p_compact_composer_body">Activa Pantalla completa al desplazarse en Ajustes → Cuadro del mensaje: al desplazar el chat, el encabezado se desliza fuera de la vista para que la conversación ocupe casi toda la pantalla; desplázate en sentido contrario y vuelve al instante. Allí también puedes activar Reducir el cuadro del mensaje al desplazarse: un cuadro del mensaje vacío se convierte en una pastilla pequeña hasta que lo toques o se abra el teclado, y nunca se reduce mientras contenga texto, adjuntos o una grabación.</string>
+    <string name="tips_p_compact_composer_demo">Se desplaza una respuesta larga; el encabezado se desliza fuera de la vista y el cuadro del mensaje se reduce a una pastilla. Al volver atrás reaparece el encabezado y la pastilla se mantiene, hasta que un toque vuelve a mostrar el cuadro completo.</string>
+    <string name="tips_p_compact_composer_prompt">Explica el flujo de publicación</string>
+    <string name="tips_p_compact_composer_answer">Cada fusión en **main** actualiza el PR de publicación. Al fusionarlo se etiqueta la versión, se compila el APK y el archivo de iOS, y se publican las notas a partir de los commits.</string>
+</resources>

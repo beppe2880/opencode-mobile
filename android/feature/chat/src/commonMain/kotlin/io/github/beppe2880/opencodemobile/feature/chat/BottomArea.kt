@@ -84,6 +84,11 @@ internal fun BottomArea(
     onTakePhoto: (() -> Unit)? = null,
     /** The transcript's toolbar shows the running chips (the user reads earlier messages): not here too. */
     runningInToolbar: Boolean = false,
+    /** The message box shows as its compact pill (setting, while the transcript was scrolled); [onExpandComposer] brings it back. */
+    composerCompact: Boolean = false,
+    onExpandComposer: () -> Unit = {},
+    /** The transcript's toolbar offers to move long running work to the background: no row of its own here. */
+    backgroundInToolbar: Boolean = false,
 ) {
     val c = OcTheme.colors
     val editMode = LocalEditMode.current
@@ -145,8 +150,10 @@ internal fun BottomArea(
                 )
             }
         }
-        state.backgroundable?.let { work ->
-            BackgroundHint(work, onMove = { onEvent(ChatEvent.MoveToBackground) })
+        if (!backgroundInToolbar) {
+            state.backgroundable?.let { work ->
+                BackgroundHint(work, onMove = { onEvent(ChatEvent.MoveToBackground) })
+            }
         }
         if (state.revertedCount > 0) {
             RevertBanner(state.revertedCount, onRestore = { onEvent(ChatEvent.RestoreRevert) })
@@ -197,20 +204,29 @@ internal fun BottomArea(
             onVoice = onVoice,
             onHoldVoice = onHoldVoice,
             onTakePhoto = onTakePhoto,
+            compact = composerCompact,
+            onExpand = onExpandComposer,
         )
     }
 }
 
-/** Appears once [work] has run for a few seconds, like the TUI's ctrl+b hint. */
+/** Whether the offer to move [work] to the background shows: once it has run for a few seconds, like the TUI's ctrl+b hint. */
 @Composable
-private fun BackgroundHint(work: BackgroundableWork, onMove: () -> Unit) {
-    var visible by remember(work.key) { mutableStateOf(false) }
-    LaunchedEffect(work.key) {
+internal fun rememberBackgroundOffer(work: BackgroundableWork?): Boolean {
+    var visible by remember(work?.key) { mutableStateOf(false) }
+    LaunchedEffect(work?.key) {
+        if (work == null) return@LaunchedEffect
         val elapsed = work.startedAt?.let { Clock.System.now().toEpochMilliseconds() - it } ?: 0L
         delay((BackgroundableWork.HINT_DELAY_MS - elapsed).coerceAtLeast(0))
         visible = true
     }
-    if (!visible) return
+    return work != null && visible
+}
+
+/** The offer as a row of its own, where the transcript's toolbar does not hold it. */
+@Composable
+private fun BackgroundHint(work: BackgroundableWork, onMove: () -> Unit) {
+    if (!rememberBackgroundOffer(work)) return
     val c = OcTheme.colors
     Row(
         modifier = Modifier

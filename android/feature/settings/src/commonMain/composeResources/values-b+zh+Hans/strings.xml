@@ -139,6 +139,10 @@
     <string name="settings_agent_outline_sub">使用所选智能体的颜色描绘消息框边框</string>
     <string name="settings_hide_keyboard_after_send">发送后隐藏键盘</string>
     <string name="settings_hide_keyboard_after_send_sub">发送消息后关闭键盘，让回复占满整个屏幕；点按消息框即可再次输入</string>
+    <string name="settings_compact_composer_on_scroll">滚动时收起消息框</string>
+    <string name="settings_compact_composer_on_scroll_sub">滚动聊天时，空的消息框会变成一个小胶囊，为阅读腾出更多空间；点按即可恢复完整消息框</string>
+    <string name="settings_full_screen_on_scroll">滚动时全屏显示</string>
+    <string name="settings_full_screen_on_scroll_sub">只要持续向一个方向滚动，聊天的顶部标题栏就会滑出屏幕；一旦反向滚动，标题栏立即回来</string>
     <string name="settings_open_keyboard_after_undo">撤销后打开键盘</string>
     <string name="settings_open_keyboard_after_undo_sub">撤销后，该消息会回到消息框中，方便直接编辑；关闭后键盘保持收起，可先阅读聊天内容</string>
     <string name="settings_dictation">语音输入</string>

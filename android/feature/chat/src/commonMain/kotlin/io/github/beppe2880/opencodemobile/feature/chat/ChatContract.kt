@@ -109,6 +109,12 @@ data class ChatState(
     val agentColorOutline: Boolean = true,
     /** A sent message closes the keyboard (setting). */
     val hideKeyboardAfterSend: Boolean = false,
+    /** Scrolling the transcript shrinks an empty message box into a pill until it is tapped (setting). */
+    val compactComposerOnScroll: Boolean = false,
+    /** Scrolling the transcript hides the header while the scroll keeps one way (setting). */
+    val fullScreenOnScroll: Boolean = false,
+    /** Moving long running work to the background is a button in the transcript toolbar (setting). */
+    val backgroundInToolbar: Boolean = false,
     /** Undo focuses the message box with its prompt; off it lets go of the keyboard (setting). */
     val openKeyboardAfterUndo: Boolean = true,
     /** The microphone button of the composer (setting). */
@@ -226,7 +232,7 @@ data class ChatState(
     /** Chips above the composer count what runs (setting). */
     val runningChips: Boolean = true,
     /** The chips show an icon and a count, all the same size; off, words when they fit (setting). */
-    val compactRunningChips: Boolean = false,
+    val compactRunningChips: Boolean = true,
     /** The list or item the running chips opened; null when closed. */
     val runningPanel: RunningPanel? = null,
     /** The branch line under the title; null while unknown, empty or turned off (setting). */
@@ -261,7 +267,7 @@ data class ChatState(
     /** With [promptToolbar]: the button straight to the latest message. (setting) */
     val promptJumpLatest: Boolean = true,
     /** With [promptToolbar]: its buttons hide [promptHideIdleMs] after scrolling stops and come back with the next scroll (setting). */
-    val promptHideIdle: Boolean = true,
+    val promptHideIdle: Boolean = false,
     /** How long the toolbar's buttons wait before hiding, in milliseconds (setting). */
     val promptHideIdleMs: Long = PROMPT_HIDE_IDLE_DEFAULT_MS,
     /** The row "Show in chat" of the media gallery scrolled to last, marked for a moment; null before. */
@@ -368,6 +374,9 @@ internal fun ChatState.withSettings(s: AppSettings): ChatState = copy(
     promptHideIdleMs = s.chatPromptHideIdleMs,
     agentColorOutline = s.agentColorOutline,
     hideKeyboardAfterSend = s.hideKeyboardAfterSend,
+    compactComposerOnScroll = s.compactComposerOnScroll,
+    fullScreenOnScroll = s.fullScreenOnScroll,
+    backgroundInToolbar = s.chatBackgroundInToolbar,
     openKeyboardAfterUndo = s.openKeyboardAfterUndo,
     closeModelPickerOnSelect = s.closeModelPickerOnSelect,
     dictation = s.dictation,

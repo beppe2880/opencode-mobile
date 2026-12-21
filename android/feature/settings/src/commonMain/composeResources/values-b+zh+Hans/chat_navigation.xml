@@ -14,6 +14,8 @@
     <string name="settings_prompt_index_end_sub">将列表按钮放在箭头旁边，使 Shell 和代理计数保持在左侧</string>
     <string name="settings_prompt_jump_latest">跳到最新按钮</string>
     <string name="settings_prompt_jump_latest_sub">直接跳到最新消息的按钮，并在有新消息时提示</string>
+    <string name="settings_background_in_toolbar">在工具栏中转到后台</string>
+    <string name="settings_background_in_toolbar_sub">命令运行较久时，在箭头旁边提供一个按钮以将其转到后台，而不是在消息框上方显示一行</string>
     <string name="settings_prompt_hide_idle">空闲时隐藏按钮</string>
     <string name="settings_prompt_hide_idle_sub">停止滚动后不久，工具栏按钮会隐藏，再次滚动时重新出现；计数和新消息提醒始终显示</string>
     <string name="settings_prompt_hide_idle_delay">隐藏延迟</string>

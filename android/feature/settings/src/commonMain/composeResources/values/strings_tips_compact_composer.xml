@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_p_compact_composer_title">Full screen while you read</string>
+    <string name="tips_p_compact_composer_body">Turn on Full screen while scrolling in Settings → Message box: when you scroll the chat, the header slides away so the conversation takes almost the whole screen; scroll the other way and it comes back at once. There you can also turn on Shrink the message box while scrolling: an empty message box then turns into a small pill until you tap it or the keyboard opens, and it never shrinks while it holds text, attachments or a recording.</string>
+    <string name="tips_p_compact_composer_demo">A long answer is scrolled; the header slides away and the message box shrinks into a pill. Scrolling back brings the header back while the pill stays, until a tap brings the full box back.</string>
+    <string name="tips_p_compact_composer_prompt">Explain the release workflow</string>
+    <string name="tips_p_compact_composer_answer">Each merge to **main** updates the release PR. Merging it tags the version, builds the APK and the iOS archive, and publishes the notes from the commits.</string>
+</resources>

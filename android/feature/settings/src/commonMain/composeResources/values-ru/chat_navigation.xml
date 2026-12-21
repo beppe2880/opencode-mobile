@@ -14,6 +14,8 @@
     <string name="settings_prompt_index_end_sub">Разместить кнопку списка рядом со стрелками, чтобы счётчики оболочек и агентов оставались слева</string>
     <string name="settings_prompt_jump_latest">Кнопка перехода к последнему</string>
     <string name="settings_prompt_jump_latest_sub">Кнопка, которая сразу переходит к последнему сообщению и показывает, что пришли новые сообщения</string>
+    <string name="settings_background_in_toolbar">Перевести в фон на панели инструментов</string>
+    <string name="settings_background_in_toolbar_sub">Если команда выполняется долго, предлагается перевести её в фон кнопкой рядом со стрелками, а не строкой над полем сообщения</string>
     <string name="settings_prompt_hide_idle">Скрывать кнопки в покое</string>
     <string name="settings_prompt_hide_idle_sub">Кнопки панели скрываются вскоре после остановки прокрутки и появляются снова при прокрутке; счётчики и уведомления о новых сообщениях остаются</string>
     <string name="settings_prompt_hide_idle_delay">Скрывать через</string>

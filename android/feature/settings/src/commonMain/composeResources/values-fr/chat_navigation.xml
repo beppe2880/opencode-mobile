@@ -14,6 +14,8 @@
     <string name="settings_prompt_index_end_sub">Placer le bouton de liste à côté des flèches, pour que les compteurs de shells et d’agents restent à gauche</string>
     <string name="settings_prompt_jump_latest">Bouton Aller au dernier</string>
     <string name="settings_prompt_jump_latest_sub">Un bouton qui mène directement au dernier message et signale l’arrivée de nouveaux messages</string>
+    <string name="settings_background_in_toolbar">Passer en arrière-plan dans la barre d'outils</string>
+    <string name="settings_background_in_toolbar_sub">Quand une commande dure longtemps, proposez de la passer en arrière-plan avec un bouton à côté des flèches, au lieu d'une ligne au-dessus du champ de message</string>
     <string name="settings_prompt_hide_idle">Masquer les boutons au repos</string>
     <string name="settings_prompt_hide_idle_sub">Les boutons de la barre se masquent peu après l’arrêt du défilement et reviennent dès que vous faites défiler ; les compteurs et les alertes de nouveaux messages restent</string>
     <string name="settings_prompt_hide_idle_delay">Masquer après</string>

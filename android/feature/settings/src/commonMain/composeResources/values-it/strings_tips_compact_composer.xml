@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_p_compact_composer_title">Schermo intero mentre leggi</string>
+    <string name="tips_p_compact_composer_body">Attiva Schermo intero durante lo scorrimento in Impostazioni → Riquadro di scrittura: scorrendo la chat, l'intestazione scorre via così la conversazione occupa quasi tutto lo schermo; scorri nell'altra direzione e torna subito. Lì puoi anche attivare Riduci il riquadro di scrittura durante lo scorrimento: un riquadro di scrittura vuoto diventa una piccola pillola finché non lo tocchi o non si apre la tastiera, e non si riduce mai mentre contiene testo, allegati o una registrazione.</string>
+    <string name="tips_p_compact_composer_demo">Una risposta lunga viene fatta scorrere; l'intestazione scorre via e il riquadro di scrittura si riduce a pillola. Tornando indietro l'intestazione riappare mentre la pillola resta, finché un tocco non riporta il riquadro completo.</string>
+    <string name="tips_p_compact_composer_prompt">Spiega il flusso di rilascio</string>
+    <string name="tips_p_compact_composer_answer">Ogni merge su **main** aggiorna la PR di rilascio. Unirla tagga la versione, compila l'APK e l'archivio iOS e pubblica le note dai commit.</string>
+</resources>

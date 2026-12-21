@@ -62,6 +62,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import io.github.beppe2880.opencodemobile.core.domain.SettingsPart
@@ -120,6 +121,8 @@ internal fun Transcript(
     listState: LazyListState,
     cache: MarkdownCache,
     follow: TranscriptFollow = rememberTranscriptFollow(state),
+    /** Room at the top taken by a header floating over the transcript; the rows scroll under it. */
+    topInset: Dp = 0.dp,
 ) {
     val currentRows by rememberUpdatedState(state.items)
     val scope = rememberCoroutineScope()
@@ -364,14 +367,16 @@ internal fun Transcript(
     val readingAbove = toolbarShown(stickToBottom, searching, belowMatch)
     // Where the toolbar holds the row above the message box, with the chips: at the latest content too
     // when its arrows stay there (setting). The same as the screen's, so the chips are in one place.
-    val toolbarVisible = toolbarShown(stickToBottom, searching, belowMatch, always = state.promptArrowsAtBottom)
+    // Running chips keep it there too, so they stay in one place while scrolling.
+    val toolbarVisible = toolbarShown(stickToBottom, searching, belowMatch, always = state.promptArrowsAtBottom || state.holdsToolbarRow)
     // The wait before the buttons rest; unlimited while an accessibility service asks controls to stay.
     val restTimeout = LocalAccessibilityManager.current
         ?.calculateRecommendedTimeoutMillis(state.promptHideIdleMs, containsIcons = true, containsControls = true)
         ?: state.promptHideIdleMs
     val idle = rememberToolbarIdle(state, restTimeout, userActivity, fastDragging)
     val look = state.toolbarLook(idle = idle, atLatest = stickToBottom)
-    val chipsInRow = state.runningChipList.isNotEmpty()
+    // The offer to move work to the background sits by the chips and holds the row like them.
+    val chipsInRow = state.holdsToolbarRow
     // At the latest content with resting buttons and no counters to hold, the buttons float at the
     // bottom end instead of taking a row from the transcript: resting, they fade without moving a line.
     val floating = state.promptToolbar && state.promptHideIdle && restTimeout != Long.MAX_VALUE &&
@@ -388,7 +393,7 @@ internal fun Transcript(
                         state = listState,
                         // Top anchoring keeps the paragraph being read still when this same row grows.
                         modifier = Modifier.fillMaxSize().nestedScroll(readingScroll).testTag("chat_transcript"),
-                        contentPadding = PaddingValues(vertical = OcSpacing.lg),
+                        contentPadding = PaddingValues(top = OcSpacing.lg + topInset, bottom = OcSpacing.lg),
                         verticalArrangement = Arrangement.spacedBy(OcSpacing.md, Alignment.Bottom),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
@@ -407,10 +412,10 @@ internal fun Transcript(
                             )
                         }
                     }
-                    OlderHistoryStatus(state, onEvent, Modifier.align(Alignment.TopCenter).padding(top = OcSpacing.sm))
+                    OlderHistoryStatus(state, onEvent, Modifier.align(Alignment.TopCenter).padding(top = OcSpacing.sm + topInset))
                     state.search?.let { search ->
-                        ChatSearchTicks(search, state.items, Modifier.align(Alignment.CenterEnd).padding(vertical = OcSpacing.sm))
-                        ChatSearchNotice(search, Modifier.align(Alignment.TopCenter).padding(top = OcSpacing.sm))
+                        ChatSearchTicks(search, state.items, Modifier.align(Alignment.CenterEnd).padding(top = OcSpacing.sm + topInset, bottom = OcSpacing.sm))
+                        ChatSearchNotice(search, Modifier.align(Alignment.TopCenter).padding(top = OcSpacing.sm + topInset))
                     }
                     if (state.fastScroll && state.search == null) {
                         TranscriptFastScroller(
@@ -421,7 +426,7 @@ internal fun Transcript(
                                 if (held) stickToBottom = false
                                 fastDragging = held
                             },
-                            modifier = Modifier.padding(vertical = OcSpacing.sm),
+                            modifier = Modifier.padding(top = OcSpacing.sm + topInset, bottom = OcSpacing.sm),
                         )
                     }
                     // Pinned to the latest content: the buttons float at the bottom end while they are awake.
@@ -519,6 +524,9 @@ internal class TranscriptFollow(following: Boolean) {
 /** A [TranscriptFollow] for this session: following unless a reading position was saved. */
 @Composable
 internal fun rememberTranscriptFollow(state: ChatState): TranscriptFollow = remember(state.sessionId) { TranscriptFollow(state.savedScroll == null) }
+
+/** Running chips or work that can move to the background keep the toolbar's row, also at the latest content. */
+internal val ChatState.holdsToolbarRow: Boolean get() = runningChipList.isNotEmpty() || (backgroundInToolbar && backgroundable != null)
 
 /**
  * Whether the transcript shows its toolbar: while the user reads above the latest content and, with

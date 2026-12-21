@@ -94,6 +94,8 @@ class SettingsCategoriesTest {
                 SettingOption.AgentOutline,
                 SettingOption.HideKeyboardAfterSend,
                 SettingOption.OpenKeyboardAfterUndo,
+                SettingOption.CompactComposerOnScroll,
+                SettingOption.FullScreenOnScroll,
                 SettingOption.SelectionApply,
                 SettingOption.CloseModelPickerOnSelect,
                 SettingOption.NewChatModel,

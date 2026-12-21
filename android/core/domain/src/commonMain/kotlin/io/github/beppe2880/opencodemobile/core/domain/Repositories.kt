@@ -887,7 +887,7 @@ data class AppSettings(
     /** Chips above the composer count the running shells and subagents, and open them. */
     val runningChips: Boolean = true,
     /** With [runningChips]: each chip shows an icon and its count instead of words, all of the same size. */
-    val compactRunningChips: Boolean = false,
+    val compactRunningChips: Boolean = true,
     /** What a horizontal swipe in a chat does. */
     val chatSwipe: ChatSwipe = ChatSwipe.SessionDrawer,
     /** With [ChatSwipe.SessionDrawer]: how easily the swipe opens and closes the chat list. */
@@ -906,17 +906,23 @@ data class AppSettings(
     val chatPromptIndexEnd: Boolean = true,
     /** With [chatPromptToolbar]: the button straight to the latest message. */
     val chatPromptJumpLatest: Boolean = true,
+    /** With [chatPromptToolbar]: moving long running work to the background is a button in the toolbar instead of a row above the message box. */
+    val chatBackgroundInToolbar: Boolean = false,
     /**
      * With [chatPromptToolbar]: its buttons hide [chatPromptHideIdleMs] after scrolling stops and come back with the next scroll;
      * the activity counters and new message alerts stay.
      */
-    val chatPromptHideIdle: Boolean = true,
+    val chatPromptHideIdle: Boolean = false,
     /** With [chatPromptHideIdle]: how long the buttons wait before hiding, in milliseconds; see [PROMPT_HIDE_IDLE_RANGE_MS]. */
     val chatPromptHideIdleMs: Long = PROMPT_HIDE_IDLE_DEFAULT_MS,
     /** The composer outline takes the selected agent's color. */
     val agentColorOutline: Boolean = true,
     /** Once a message is sent, the keyboard closes and the message box loses the focus, leaving the transcript the whole screen. */
     val hideKeyboardAfterSend: Boolean = false,
+    /** Scrolling the transcript shrinks an empty message box into a compact pill until it is tapped or the keyboard opens. */
+    val compactComposerOnScroll: Boolean = false,
+    /** Full screen while scrolling: the chat header slides away while the scroll keeps one way and comes back when it turns. */
+    val fullScreenOnScroll: Boolean = false,
     /** After Undo the reverted prompt returns to the message box focused, with the keyboard open; off it waits there with the keyboard closed. */
     val openKeyboardAfterUndo: Boolean = true,
     /** A microphone button in the composer dictates through the system speech recognizer. */

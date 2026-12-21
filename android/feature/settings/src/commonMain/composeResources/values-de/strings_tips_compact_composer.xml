@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_p_compact_composer_title">Vollbild beim Lesen</string>
+    <string name="tips_p_compact_composer_body">Aktiviere unter Einstellungen → Nachrichtenfeld die Option Vollbild beim Scrollen: Beim Scrollen im Chat gleitet die Kopfzeile weg, sodass das Gespräch fast den ganzen Bildschirm einnimmt; in die andere Richtung scrollen, und sie kehrt sofort zurück. Dort kannst du auch Nachrichtenfeld beim Scrollen verkleinern aktivieren: Ein leeres Nachrichtenfeld wird dann zu einer kleinen Pille, bis du sie antippst oder die Tastatur sich öffnet, und es wird nie verkleinert, solange Text, Anhänge oder eine Aufnahme darin sind.</string>
+    <string name="tips_p_compact_composer_demo">Eine lange Antwort wird gescrollt; die Kopfzeile gleitet weg und das Nachrichtenfeld schrumpft zu einer Pille. Beim Zurückscrollen kehrt die Kopfzeile zurück, die Pille bleibt, bis ein Tippen das volle Feld zurückholt.</string>
+    <string name="tips_p_compact_composer_prompt">Erkläre den Release-Ablauf</string>
+    <string name="tips_p_compact_composer_answer">Jeder Merge nach **main** aktualisiert den Release-PR. Ihn zu mergen setzt den Versions-Tag, baut das APK und das iOS-Archiv und veröffentlicht die Notizen aus den Commits.</string>
+</resources>
