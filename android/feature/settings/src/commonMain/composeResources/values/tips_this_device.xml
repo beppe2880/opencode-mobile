@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="tips_this_device_title">This device (experimental)</string>
+    <string name="tips_this_device_title">This device (beta)</string>
     <!-- "OpenCode Runtime" is an app name: keep it as is. -->
     <string name="tips_this_device_body">In the Android app from GitHub releases, with OpenCode Runtime installed, the connect screen shows This device. Start the server there and use sessions, chat and the terminal on the phone, also offline; stop it when you are done. Its password changes at every start and is never saved.</string>
     <string name="tips_this_device_demo">The This device entry shows the server as stopped. Tapping Start shows it starting, then running on a local port; tapping Connect opens the sessions of this phone.</string>
     <string name="tips_this_device_name">This device</string>
-    <string name="tips_this_device_experimental">Experimental</string>
+    <string name="tips_this_device_beta">Beta</string>
     <string name="tips_this_device_stopped">Stopped</string>
     <string name="tips_this_device_starting">Starting…</string>
     <!-- %1$d is the local port number. -->

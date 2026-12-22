@@ -61,7 +61,7 @@ fun sharedModule(appInfo: AppInfo): Module = module {
     single<OpenCodeThemeIds> { OpenCodeThemeIds { OpenCodeThemes.byId(it) != null } }
     // The runtime is bound only by the Android GitHub build, which controls the companion running a
     // server on the phone; one instance, so every request to it and its effect run one at a time.
-    single { ThisDeviceServer(getOrNull<LocalRuntime>() ?: LocalRuntime.None, get()) }
+    single { ThisDeviceServer(getOrNull<LocalRuntime>() ?: LocalRuntime.None, get(), get(), betaAvailable = appInfo.hasBetaFeatures) }
     viewModel { ConnectViewModel(get(), get(), get<ThisDeviceServer>()) }
     viewModel {
         SessionsViewModel(

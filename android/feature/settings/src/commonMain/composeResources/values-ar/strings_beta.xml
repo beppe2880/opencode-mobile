@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- مفتاح في الإعدادات > حول يعرض الميزات التي ما زالت قيد الاختبار. -->
+    <string name="settings_beta_features">ميزات بيتا</string>
+    <string name="settings_beta_features_sub">جرّب الميزات التي ما زالت قيد الاختبار. قد تتغير أو لا تعمل بشكل جيد.</string>
+    <!-- يظهر أثناء تشغيل المفتاح. "هذا الجهاز" هو الإدخال الخاص بخادم OpenCode الذي يعمل على هذا الهاتف (connect_this_device_title)؛ و"إضافة خادم" هو settings_add_server. -->
+    <string name="settings_beta_features_on">يظهر «هذا الجهاز» عند إضافة خادم: يشغّل OpenCode على هذا الهاتف.</string>
+</resources>

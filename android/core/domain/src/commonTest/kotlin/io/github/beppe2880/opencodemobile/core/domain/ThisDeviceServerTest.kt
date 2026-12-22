@@ -2,11 +2,13 @@ package io.github.beppe2880.opencodemobile.core.domain
 
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -17,7 +19,7 @@ class ThisDeviceServerTest {
         val servers = Servers()
         val runtime = Runtime(started = LocalRuntimeState.Running(5000, "fresh"))
 
-        val answer = ThisDeviceServer(runtime, servers).start("This device")
+        val answer = ThisDeviceServer(runtime, servers, Settings(), betaAvailable = true).start("This device")
 
         assertTrue(answer.connection!!.isSuccess)
         assertEquals("fresh", servers.saved()?.secret)
@@ -29,7 +31,7 @@ class ThisDeviceServerTest {
         val servers = Servers(saved(secret = "lease"))
         val runtime = Runtime(stopped = LocalRuntimeState.Stopping)
 
-        ThisDeviceServer(runtime, servers).stop()
+        ThisDeviceServer(runtime, servers, Settings(), betaAvailable = true).stop()
 
         assertEquals("", servers.saved()?.secret)
     }
@@ -39,7 +41,7 @@ class ThisDeviceServerTest {
         val servers = Servers(saved(secret = "old"), connectFails = true)
         val runtime = Runtime(status = LocalRuntimeState.Running(5001, "new"))
 
-        val answer = ThisDeviceServer(runtime, servers).connect(null)
+        val answer = ThisDeviceServer(runtime, servers, Settings(), betaAvailable = true).connect(null)
 
         assertTrue(answer.connection!!.isFailure)
         assertEquals("", servers.saved()?.secret)
@@ -50,7 +52,7 @@ class ThisDeviceServerTest {
         val servers = Servers(saved(secret = ""))
         val gate = CompletableDeferred<LocalRuntimeState>()
         val runtime = Runtime(status = LocalRuntimeState.Stopped, startGate = gate)
-        val server = ThisDeviceServer(runtime, servers)
+        val server = ThisDeviceServer(runtime, servers, Settings(), betaAvailable = true)
 
         launch { server.start(null) }
         runCurrent()
@@ -71,7 +73,7 @@ class ThisDeviceServerTest {
     fun syncAsksNothingWithoutTheServerSaved() = runTest {
         val runtime = Runtime()
 
-        ThisDeviceServer(runtime, Servers()).sync()
+        ThisDeviceServer(runtime, Servers(), Settings(), betaAvailable = true).sync()
 
         assertTrue(runtime.calls.isEmpty())
     }
@@ -81,7 +83,7 @@ class ThisDeviceServerTest {
         val servers = Servers(saved(secret = ""))
         val runtime = Runtime(status = LocalRuntimeState.Running(5003, "now"))
 
-        ThisDeviceServer(runtime, servers).sync()
+        ThisDeviceServer(runtime, servers, Settings(), betaAvailable = true).sync()
 
         assertEquals("now", servers.saved()?.secret)
         assertEquals(ThisDevice.baseUrl(5003), servers.saved()?.baseUrl)
@@ -93,7 +95,7 @@ class ThisDeviceServerTest {
         val servers = Servers(saved(secret = "lease"))
         val runtime = Runtime()
 
-        ThisDeviceServer(runtime, servers).release()
+        ThisDeviceServer(runtime, servers, Settings(), betaAvailable = true).release()
 
         assertEquals("", servers.saved()?.secret)
         assertTrue(runtime.calls.isEmpty())
@@ -102,6 +104,64 @@ class ThisDeviceServerTest {
     private fun saved(secret: String) = ServerProfile(
         ThisDevice.SERVER_ID, "This device", ThisDevice.baseUrl(4000), secret = secret, credential = CredentialKind.Password, addedAt = 0,
     )
+
+    @Test
+    fun thisDeviceStaysHiddenUntilTheBetaFeaturesAreOn() = runTest {
+        val settings = Settings()
+        val shown = ThisDeviceServer(Runtime(), Servers(), settings, betaAvailable = true).shown
+
+        assertFalse(shown.first())
+        settings.update { it.copy(betaFeatures = true) }
+        assertTrue(shown.first())
+    }
+
+    @Test
+    fun buildsThatOfferNoBetaKeepThisDeviceHiddenEvenWithTheSwitchSavedOn() = runTest {
+        val settings = Settings(AppSettings(betaFeatures = true))
+        val servers = Servers()
+        val shown = ThisDeviceServer(Runtime(), servers, settings, betaAvailable = false).shown
+
+        assertFalse(shown.first())
+        servers.servers.value = listOf(saved(secret = ""))
+        assertTrue(shown.first())
+    }
+
+    @Test
+    fun aServerAlreadySavedKeepsItsEntryWithoutTheBetaFeatures() = runTest {
+        val servers = Servers(saved(secret = ""))
+        val shown = ThisDeviceServer(Runtime(), servers, Settings(), betaAvailable = true).shown
+
+        assertTrue(shown.first())
+        servers.servers.value = emptyList()
+        assertFalse(shown.first())
+    }
+
+    @Test
+    fun theSavedServersAreReadBeforeHidingAnything() = runTest {
+        val servers = Servers(saved(secret = ""), loaded = false)
+        val seen = mutableListOf<Boolean>()
+        backgroundScope.launch { ThisDeviceServer(Runtime(), servers, Settings(), betaAvailable = true).shown.collect { seen += it } }
+        runCurrent()
+        assertTrue(seen.isEmpty())
+
+        servers.loaded.value = true
+        runCurrent()
+        assertEquals(listOf(true), seen)
+    }
+
+    @Test
+    fun buildsWithoutACompanionNeverShowThisDevice() = runTest {
+        val settings = Settings(AppSettings(betaFeatures = true))
+
+        assertFalse(ThisDeviceServer(LocalRuntime.None, Servers(saved(secret = "")), settings, betaAvailable = true).shown.first())
+    }
+
+    private class Settings(initial: AppSettings = AppSettings()) : SettingsRepository {
+        override val settings = MutableStateFlow(initial)
+        override suspend fun update(transform: (AppSettings) -> AppSettings) {
+            settings.value = transform(settings.value)
+        }
+    }
 
     private class Runtime(
         val status: LocalRuntimeState = LocalRuntimeState.Stopped,
@@ -120,7 +180,8 @@ class ThisDeviceServerTest {
     }
 
     /** Keeps the server on this device like the real repository, without the network. */
-    private class Servers(initial: ServerProfile? = null, private val connectFails: Boolean = false) : ServerRepository {
+    private class Servers(initial: ServerProfile? = null, private val connectFails: Boolean = false, loaded: Boolean = true) : ServerRepository {
+        override val loaded = MutableStateFlow(loaded)
         override val servers = MutableStateFlow(listOfNotNull(initial))
         override val activeServer: MutableStateFlow<ServerProfile?> = MutableStateFlow(null)
 

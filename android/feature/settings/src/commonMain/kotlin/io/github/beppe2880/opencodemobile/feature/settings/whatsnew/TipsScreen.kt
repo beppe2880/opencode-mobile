@@ -51,7 +51,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.beppe2880.opencodemobile.core.domain.AppVersion
+import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
 import io.github.beppe2880.opencodemobile.core.ui.components.OcBadge
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButtonVariant
@@ -87,6 +89,13 @@ internal enum class TipsLayout { Carousel, List }
 // Kept for the whole run of the app; a setting once the layout is chosen for good.
 private var tipsLayout by mutableStateOf(TipsLayout.Carousel)
 
+/** The app with the features it offers now: cards of beta features stay out until those are turned on. */
+@Composable
+private fun offeredApp(): AppInfo {
+    val settings by koinInject<SettingsRepository>().settings.collectAsStateWithLifecycle()
+    return koinInject<AppInfo>().offered(settings)
+}
+
 /** The new features of every version, newest first, each opening its own page. */
 @Composable
 fun TipsRoute(
@@ -97,7 +106,7 @@ fun TipsRoute(
     modifier: Modifier = Modifier,
 ) {
     val c = OcTheme.colors
-    val app = koinInject<AppInfo>()
+    val app = offeredApp()
     val installed = app.versionName
     val versions = featureCardsFor(app).groupBy { it.version }.toList().sortedByDescending { (version, _) -> version.versionKey() }
     Scaffold(
@@ -224,7 +233,7 @@ private fun FeatureTile(card: FeatureCard, active: Boolean, onClick: () -> Unit)
 @Composable
 fun FeatureRoute(id: String, onBack: () -> Unit, modifier: Modifier = Modifier) {
     val c = OcTheme.colors
-    val card = featureCardsFor(koinInject()).firstOrNull { it.id == id } ?: return
+    val card = featureCardsFor(offeredApp()).firstOrNull { it.id == id } ?: return
     val uriHandler = LocalUriHandler.current
     val openUrl: (String) -> Unit = { runCatching { uriHandler.openUri(it) } }
     Scaffold(
@@ -348,7 +357,7 @@ private fun VersionHeader(version: String, count: Int, status: VersionStatus, on
 @Composable
 fun VersionRoute(version: String, onBack: () -> Unit, onOpenFeature: (String) -> Unit, modifier: Modifier = Modifier) {
     val c = OcTheme.colors
-    val app = koinInject<AppInfo>()
+    val app = offeredApp()
     val installed = app.versionName
     val cards = featureCardsFor(app).filter { it.version == version }
     Scaffold(

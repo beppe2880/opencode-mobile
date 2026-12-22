@@ -1,7 +1,13 @@
 package io.github.beppe2880.opencodemobile.core.domain
 
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -126,10 +132,30 @@ class ThisDeviceAnswer(val state: LocalRuntimeState, val connection: Result<Serv
  * one at a time, so an older answer never overwrites a newer one, nor revives a password dropped
  * meanwhile. The password is used only right after the companion gave it.
  */
-class ThisDeviceServer(private val runtime: LocalRuntime, private val servers: ServerRepository) {
+class ThisDeviceServer(
+    private val runtime: LocalRuntime,
+    private val servers: ServerRepository,
+    private val settings: SettingsRepository,
+    /** Whether this build offers its beta features at all. */
+    private val betaAvailable: Boolean,
+) {
     private val mutex = Mutex()
 
     val supported: Boolean get() = runtime.supported
+
+    /**
+     * Whether to offer This device: a beta feature, so only in builds that offer those and with
+     * [AppSettings.betaFeatures] on. A server already saved keeps its entry in any case, or it could not be started,
+     * stopped or reconnected.
+     */
+    val shown: Flow<Boolean> = flow {
+        if (!runtime.supported) {
+            emit(false)
+            return@flow
+        }
+        servers.loaded.first { it }
+        emitAll(combine(settings.settings.map { it.betaFeatures }, servers.servers) { beta, saved -> (betaAvailable && beta) || saved.any { it.isThisDevice } })
+    }.distinctUntilChanged()
 
     /** Asks the companion now and follows its answer. */
     suspend fun refresh(): LocalRuntimeState = mutex.withLock {

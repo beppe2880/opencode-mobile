@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="tips_this_device_title">Este dispositivo (experimental)</string>
+    <string name="tips_this_device_title">Este dispositivo (beta)</string>
     <string name="tips_this_device_body">En la app de Android de las versiones de GitHub, con la app OpenCode Runtime instalada, la pantalla de conexión muestra Este dispositivo. Inicia allí el servidor y usa sesiones, chat y la terminal en el teléfono, también sin conexión; detenlo cuando termines. Su contraseña cambia en cada inicio y nunca se guarda.</string>
     <string name="tips_this_device_demo">La entrada Este dispositivo muestra el servidor detenido. Al tocar Iniciar se ve cómo arranca y luego se ejecuta en un puerto local; al tocar Conectar se abren las sesiones de este teléfono.</string>
     <string name="tips_this_device_name">Este dispositivo</string>
-    <string name="tips_this_device_experimental">Experimental</string>
+    <string name="tips_this_device_beta">Beta</string>
     <string name="tips_this_device_stopped">Detenido</string>
     <string name="tips_this_device_starting">Iniciando…</string>
     <!-- %1$d is the local port number. -->

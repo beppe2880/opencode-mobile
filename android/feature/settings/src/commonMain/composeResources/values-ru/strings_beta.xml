@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Переключатель в Настройки > О приложении, который показывает функции, которые еще тестируются. -->
+    <string name="settings_beta_features">Бета-функции</string>
+    <string name="settings_beta_features_sub">Попробуйте функции, которые еще тестируются. Они могут измениться или работать нестабильно.</string>
+    <!-- Показывается, пока переключатель включен. "Это устройство" — это запись для сервера OpenCode, запущенного на этом телефоне (connect_this_device_title); "Добавить сервер" — settings_add_server. -->
+    <string name="settings_beta_features_on">«Это устройство» появляется, когда вы добавляете сервер: оно запускает OpenCode на этом телефоне.</string>
+</resources>

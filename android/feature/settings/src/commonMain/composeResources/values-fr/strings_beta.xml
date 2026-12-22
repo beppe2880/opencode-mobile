@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Interrupteur dans Paramètres > À propos qui affiche les fonctionnalités encore en test. -->
+    <string name="settings_beta_features">Fonctionnalités bêta</string>
+    <string name="settings_beta_features_sub">Essayez des fonctionnalités encore en test. Elles peuvent changer ou mal fonctionner.</string>
+    <!-- Affiché pendant que l'interrupteur est activé. "Cet appareil" est l'entrée d'un serveur OpenCode exécuté sur ce téléphone (connect_this_device_title) ; "Ajouter un serveur" est settings_add_server. -->
+    <string name="settings_beta_features_on">« Cet appareil » apparaît lorsque vous ajoutez un serveur : il exécute OpenCode sur ce téléphone.</string>
+</resources>

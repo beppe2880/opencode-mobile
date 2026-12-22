@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Switch in Settings > About that shows features still being tested. -->
+    <string name="settings_beta_features">Beta features</string>
+    <string name="settings_beta_features_sub">Try features still being tested. They may change or not work well.</string>
+    <!-- Shown while the switch is on. "This device" is the entry for an OpenCode server running on this phone (connect_this_device_title); "Add server" is settings_add_server. -->
+    <string name="settings_beta_features_on">“This device” now appears when you add a server: it runs OpenCode on this phone.</string>
+</resources>

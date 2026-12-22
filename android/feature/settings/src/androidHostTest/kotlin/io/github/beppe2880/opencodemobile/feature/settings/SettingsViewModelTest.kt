@@ -244,6 +244,21 @@ class SettingsViewModelTest {
     }
 
     @Test
+    fun `beta features are off by default and only where the build offers any`() = runTest(main.testDispatcher) {
+        val vm = SettingsViewModel(servers, settings, AppInfo("1.0", "2.0.27", UpdateTarget.Android, thisDevice = true, betaAvailable = true), stt, star)
+        advanceUntilIdle()
+        assertTrue(vm.state.value.hasBetaFeatures)
+        assertFalse(vm.state.value.settings.betaFeatures)
+        val hidden = AppInfo("1.0", "2.0.27", UpdateTarget.Android, thisDevice = true)
+        assertFalse(SettingsViewModel(servers, settings, hidden, stt, star).state.value.hasBetaFeatures)
+        assertFalse(vm().state.value.hasBetaFeatures)
+
+        vm.onEvent(SettingsEvent.BetaFeaturesChanged(true))
+        advanceUntilIdle()
+        assertTrue(settings.settings.value.betaFeatures)
+    }
+
+    @Test
     fun `the OpenCode theme is none by default and goes back to none`() = runTest(main.testDispatcher) {
         val vm = vm()
         advanceUntilIdle()

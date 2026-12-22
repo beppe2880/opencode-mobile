@@ -136,8 +136,10 @@ enum class SettingOption(val fields: List<String>, val requires: SettingOption? 
 /**
  * Properties no option changes: the one-time notifications explanation, and how Settings itself
  * looks (the edit marks and the preview size of the previews, the style picked at its top, Nerd mode).
+ * The beta features have their switch in About.
  */
-internal val UNLISTED_FIELDS = setOf("notificationsIntroShown", "showEditMarks", "settingsStyle", "settingsPreviewFraction", "nerdMode")
+internal val UNLISTED_FIELDS =
+    setOf("notificationsIntroShown", "showEditMarks", "settingsStyle", "settingsPreviewFraction", "nerdMode", "betaFeatures")
 
 /** Every option of this part of a preview, applying or not. */
 val SettingsPart.options: List<SettingOption>
