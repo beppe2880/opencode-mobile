@@ -143,8 +143,8 @@ transport-specific decision.
   validated, and the Room caches never throw: an unreadable session or list is dropped and
   fetched again.
 - A return to the foreground never uses a connection from before it (`SseEventRepository`): streams
-  start again, also one kept for the notifications, and the idle pooled connections are closed
-  (Android; NSURLSession has no such call). A connection that died while the phone slept gives no
+  start again, also one kept for the notifications, and pooled connections are left behind
+  (`evictAll` on OkHttp, `flush` on NSURLSession). A connection that died while the phone slept gives no
   sign of it: each request on it waits 30 s, the stream 45 s. A list that still fails while the
   stream is connected is asked again by itself, up to 5 times.
 - Reload messages after `ServerEvent.Connected` (reconnect), step end, execution
