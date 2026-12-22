@@ -113,6 +113,9 @@ class SessionsViewModel(
     private var browseJob: Job? = null
     private var archiveJob: Job? = null
     private var useJob: Job? = null
+
+    /** Reads the agents and models of the New session sheet, which decide its default model. */
+    private var newSessionJob: Job? = null
     private var newSessionDirectoryCleared = false
     private var sessionList: List<Session> = emptyList()
 
@@ -436,6 +439,7 @@ class SessionsViewModel(
             SessionsEvent.DismissNewSession -> {
                 browseJob?.cancel()
                 useJob?.cancel()
+                newSessionJob?.cancel()
                 val shared = currentState.newSession?.shared
                 updateState { it.copy(newSession = null) }
                 // Opened by the share itself: closing it drops the share; picking a chat goes on.
@@ -2066,7 +2070,8 @@ class SessionsViewModel(
         // Folders used since the last load are new projects: list them.
         loadProjects()
         readProjectUse()
-        viewModelScope.launch {
+        newSessionJob?.cancel()
+        newSessionJob = viewModelScope.launch {
             val dir = directory.ifBlank { null }
             // A config that cannot be read only skips its step.
             val configuredRequest = async { catalog.configuredModel(dir).getOrNull() }
@@ -2278,10 +2283,12 @@ class SessionsViewModel(
     }
 
     private fun create() {
-        val new = currentState.newSession ?: return
-        if (!new.canCreate) return
+        if (currentState.newSession?.canCreate != true) return
         updateNew { it.copy(creating = true, error = null) }
         viewModelScope.launch {
+            // Until the models are read the default one is unknown, and the server would pick its own.
+            newSessionJob?.join()
+            val new = currentState.newSession?.takeIf { it.creating } ?: return@launch
             sessions.create(new.directory.trim(), new.agent, new.effectiveModel).fold(
                 onSuccess = { session ->
                     if (new.shared != null) {
