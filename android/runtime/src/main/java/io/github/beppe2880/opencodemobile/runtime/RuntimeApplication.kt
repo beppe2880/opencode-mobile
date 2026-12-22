@@ -19,7 +19,12 @@ class RuntimeApplication : Application() {
         PayloadExtractor(File(applicationInfo.sourceDir), filesDir.resolve("runtime-debian"), PayloadExtractor.DEBIAN_PREFIX)
     }
 
-    val engines: EnginePreference by lazy { EnginePreference.from(getSharedPreferences("runtime", MODE_PRIVATE)) }
+    /** Debian, a full Linux with Git over HTTPS and apt, is recommended as soon as its add-on is there. */
+    val engines: EnginePreference by lazy {
+        EnginePreference.from(getSharedPreferences("runtime", MODE_PRIVATE)) {
+            if (debianBundled && debianAddon.check() is DebianAddon.Available) RuntimeEngine.DEBIAN else RuntimeEngine.NATIVE
+        }
+    }
 
     val debianAddon by lazy { InstalledDebianAddon(this, BuildConfig.DEBIAN_PACKAGE, DebianAddon.abiOf(System.getProperty("os.arch"))) }
 
@@ -72,6 +77,7 @@ class RuntimeApplication : Application() {
     }
 
     private fun prepare(password: String): LaunchSpec {
+        engines.refresh()
         val engine = engines.engine.value
         launchedEngine = engine
         debian.clear()

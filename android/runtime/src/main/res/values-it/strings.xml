@@ -15,7 +15,7 @@
     <string name="runtime_notification_title">Servizio OpenCode</string>
     <string name="runtime_engine_title">Motore</string>
     <string name="runtime_engine_native">Nativo (Bun)</string>
-    <string name="runtime_engine_debian">Debian (PRoot)</string>
+    <string name="runtime_engine_debian">Debian (PRoot), consigliato</string>
     <string name="runtime_engine_switch_note">Cambiare motore mentre il servizio è in esecuzione lo riavvia. I due motori condividono area di lavoro e sessioni.</string>
     <string name="runtime_debian_not_bundled">Questa build non include il motore Debian.</string>
     <string name="runtime_debian_not_installed">Debian richiede il componente aggiuntivo OpenCode Runtime Debian. Installalo, poi torna qui.</string>
@@ -32,4 +32,6 @@
     <string name="runtime_debian_unavailable">Il componente aggiuntivo Debian non è disponibile. Installalo o passa al motore nativo.</string>
     <string name="runtime_debian_no_space">Spazio di archiviazione insufficiente per preparare Debian.</string>
     <string name="runtime_debian_damaged">I file del componente aggiuntivo Debian sono danneggiati. Reinstalla il componente aggiuntivo.</string>
+    <string name="runtime_data_note">Progetti e sessioni si trovano dentro questa app: disinstallarla o cancellarne i dati li elimina. Esegui il push del tuo lavoro su un repository remoto. Aggiornare o rimuovere i file Debian elimina anche i pacchetti installati con apt.</string>
+    <string name="runtime_limits_note">Android consente 32 processi figlio in background per tutte le app insieme. Build parallele grandi possono superare il limite e Android interrompe il servizio: riavvialo, i tuoi file restano.</string>
 </resources>

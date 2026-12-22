@@ -15,7 +15,7 @@
     <string name="runtime_notification_title">OpenCode-Dienst</string>
     <string name="runtime_engine_title">Engine</string>
     <string name="runtime_engine_native">Nativ (Bun)</string>
-    <string name="runtime_engine_debian">Debian (PRoot)</string>
+    <string name="runtime_engine_debian">Debian (PRoot), empfohlen</string>
     <string name="runtime_engine_switch_note">Ein Wechsel der Engine, während der Dienst läuft, startet ihn neu. Beide Engines teilen sich Arbeitsbereich und Sitzungen.</string>
     <string name="runtime_debian_not_bundled">Dieser Build enthält die Debian-Engine nicht.</string>
     <string name="runtime_debian_not_installed">Debian benötigt das Add-on OpenCode Runtime Debian. Installiere es und komm dann hierher zurück.</string>
@@ -32,4 +32,6 @@
     <string name="runtime_debian_unavailable">Das Debian-Add-on ist nicht verfügbar. Installiere es oder wechsle zur nativen Engine.</string>
     <string name="runtime_debian_no_space">Nicht genug freier Speicher, um Debian vorzubereiten.</string>
     <string name="runtime_debian_damaged">Die Dateien des Debian-Add-ons sind beschädigt. Installiere das Add-on neu.</string>
+    <string name="runtime_data_note">Projekte und Sitzungen liegen in dieser App: Deinstallierst du sie oder löschst du ihre Daten, werden sie gelöscht. Pushe deine Arbeit in ein Remote-Repository. Beim Aktualisieren oder Entfernen der Debian-Dateien werden auch die mit apt installierten Pakete entfernt.</string>
+    <string name="runtime_limits_note">Android erlaubt allen Apps zusammen 32 Hintergrund-Kindprozesse. Große parallele Builds können dieses Limit überschreiten, dann beendet Android den Dienst: Starte ihn neu, deine Dateien bleiben erhalten.</string>
 </resources>

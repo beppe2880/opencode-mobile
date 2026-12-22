@@ -15,7 +15,7 @@
     <string name="runtime_notification_title">OpenCode サービス</string>
     <string name="runtime_engine_title">エンジン</string>
     <string name="runtime_engine_native">ネイティブ (Bun)</string>
-    <string name="runtime_engine_debian">Debian (PRoot)</string>
+    <string name="runtime_engine_debian">Debian (PRoot)（推奨）</string>
     <string name="runtime_engine_switch_note">サービス実行中にエンジンを切り替えると再起動します。両方のエンジンはワークスペースとセッションを共有します。</string>
     <string name="runtime_debian_not_bundled">このビルドには Debian エンジンが含まれていません。</string>
     <string name="runtime_debian_not_installed">Debian には OpenCode Runtime Debian アドオンが必要です。インストールしてからここに戻ってください。</string>
@@ -32,4 +32,6 @@
     <string name="runtime_debian_unavailable">Debian アドオンが利用できません。インストールするか、ネイティブエンジンに切り替えてください。</string>
     <string name="runtime_debian_no_space">Debian を準備するための空き容量が不足しています。</string>
     <string name="runtime_debian_damaged">Debian アドオンのファイルが破損しています。アドオンを再インストールしてください。</string>
+    <string name="runtime_data_note">プロジェクトとセッションはこのアプリ内に保存されます。アンインストールまたはデータを消去すると削除されます。作業はリモートリポジトリにプッシュしてください。Debian ファイルを更新または削除すると、apt でインストールしたパッケージも削除されます。</string>
+    <string name="runtime_limits_note">Android では、すべてのアプリを合わせてバックグラウンドの子プロセスは 32 個までです。大規模な並列ビルドはこれを超えることがあり、その場合 Android はサービスを停止します。サービスを再開してください。ファイルは残ります。</string>
 </resources>
