@@ -77,6 +77,9 @@ interface LocalRuntime {
 
 /** The saved server the companion runs on this device. */
 object ThisDevice {
+    /** Where the companion and its Debian add-on are published, apart from the app's own releases. */
+    const val DOWNLOAD_URL = "https://github.com/beppe2880/opencode-mobile/releases/tag/runtime-beta"
+
     /** Its id stays the same whatever port the server gets, so it is saved only once. */
     const val SERVER_ID = "this-device"
 
@@ -156,6 +159,12 @@ class ThisDeviceServer(
         servers.loaded.first { it }
         emitAll(combine(settings.settings.map { it.betaFeatures }, servers.servers) { beta, saved -> (betaAvailable && beta) || saved.any { it.isThisDevice } })
     }.distinctUntilChanged()
+
+    /** Whether to offer turning on the beta features for This device: this build has it, but does not show it yet. */
+    val offered: Flow<Boolean> = shown.map { !it && runtime.supported && betaAvailable }.distinctUntilChanged()
+
+    /** Turns on the beta features, which [shown] follows. */
+    suspend fun enableBeta() = settings.update { it.copy(betaFeatures = true) }
 
     /** Asks the companion now and follows its answer. */
     suspend fun refresh(): LocalRuntimeState = mutex.withLock {

@@ -14,6 +14,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
@@ -21,6 +22,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import io.github.beppe2880.opencodemobile.core.domain.ThisDevice
 import io.github.beppe2880.opencodemobile.core.ui.components.OcBadge
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButtonVariant
@@ -33,9 +35,13 @@ import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_this
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_this_device_check
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_this_device_checking
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_this_device_connect
+import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_this_device_download
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_this_device_failed
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_this_device_missing
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_this_device_no_answer
+import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_this_device_offer_body
+import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_this_device_offer_enable
+import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_this_device_offer_title
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_this_device_running
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_this_device_start
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_this_device_starting
@@ -88,6 +94,17 @@ internal fun ThisDeviceCard(state: ThisDeviceState, enabled: Boolean, onEvent: (
             Row(horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm)) {
                 when (state.status) {
                     ThisDeviceStatus.Checking -> Unit
+                    ThisDeviceStatus.Missing -> {
+                        val uriHandler = LocalUriHandler.current
+                        OcButton(
+                            text = stringResource(Res.string.connect_this_device_download),
+                            onClick = { runCatching { uriHandler.openUri(ThisDevice.DOWNLOAD_URL) } },
+                            enabled = actionsEnabled,
+                            compact = true,
+                            modifier = Modifier.testTag("connect_this_device_download"),
+                        )
+                        CheckAgainButton(actionsEnabled, onEvent)
+                    }
                     ThisDeviceStatus.Stopped, ThisDeviceStatus.Failed -> OcButton(
                         text = stringResource(Res.string.connect_this_device_start),
                         onClick = { onEvent(ConnectEvent.StartThisDevice(name)) },
@@ -113,16 +130,50 @@ internal fun ThisDeviceCard(state: ThisDeviceState, enabled: Boolean, onEvent: (
                             modifier = Modifier.testTag("connect_this_device_stop"),
                         )
                     }
-                    else -> OcButton(
-                        text = stringResource(Res.string.connect_this_device_check),
-                        onClick = { onEvent(ConnectEvent.RefreshThisDevice) },
-                        enabled = actionsEnabled,
-                        variant = OcButtonVariant.Secondary,
-                        compact = true,
-                        modifier = Modifier.testTag("connect_this_device_check"),
-                    )
+                    else -> CheckAgainButton(actionsEnabled, onEvent)
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun CheckAgainButton(enabled: Boolean, onEvent: (ConnectEvent) -> Unit) {
+    OcButton(
+        text = stringResource(Res.string.connect_this_device_check),
+        onClick = { onEvent(ConnectEvent.RefreshThisDevice) },
+        enabled = enabled,
+        variant = OcButtonVariant.Secondary,
+        compact = true,
+        modifier = Modifier.testTag("connect_this_device_check"),
+    )
+}
+
+/** Offers the beta to people without a server too, who cannot reach its switch in Settings. */
+@Composable
+internal fun ThisDeviceOffer(onEnable: () -> Unit, enabled: Boolean, modifier: Modifier = Modifier) {
+    val c = OcTheme.colors
+    OcCard(modifier = modifier.fillMaxWidth().testTag("connect_this_device_offer")) {
+        Column(Modifier.padding(OcSpacing.md), verticalArrangement = Arrangement.spacedBy(OcSpacing.sm)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm)) {
+                Icon(Icons.Outlined.PhoneAndroid, contentDescription = null, tint = c.iconMuted, modifier = Modifier.size(20.dp))
+                Text(
+                    stringResource(Res.string.connect_this_device_offer_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = c.textBase,
+                    modifier = Modifier.weight(1f).semantics { heading() },
+                )
+                OcBadge(stringResource(Res.string.connect_this_device_beta), c.warning)
+            }
+            Text(stringResource(Res.string.connect_this_device_offer_body), style = MaterialTheme.typography.bodySmall, color = c.textMuted)
+            OcButton(
+                text = stringResource(Res.string.connect_this_device_offer_enable),
+                onClick = onEnable,
+                enabled = enabled,
+                variant = OcButtonVariant.Secondary,
+                compact = true,
+                modifier = Modifier.testTag("connect_this_device_enable"),
+            )
         }
     }
 }

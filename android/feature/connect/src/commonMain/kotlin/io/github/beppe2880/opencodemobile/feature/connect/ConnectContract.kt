@@ -50,6 +50,8 @@ data class ConnectState(
     val signingInTo: ServerProfile? = null,
     /** The server the companion app runs on this phone; null where this build cannot control one or does not show it ([io.github.beppe2880.opencodemobile.core.domain.ThisDeviceServer.shown]). */
     val thisDevice: ThisDeviceState? = null,
+    /** This build can run a server on this phone as a beta feature, still turned off: offers to turn it on. */
+    val thisDeviceOffered: Boolean = false,
     /**
      * Opened for the server on this phone (it stopped, or was never asked): only its status and
      * controls and the saved servers to switch to, never a sign-in form.
@@ -91,6 +93,8 @@ sealed interface ConnectEvent {
     /** Opens the form for the saved server [serverId]: its address filled in, the secret empty. */
     data class SignInAgain(val serverId: String) : ConnectEvent
 
+    /** Turns on the beta features, which show This device. */
+    data object EnableThisDevice : ConnectEvent
     data object RefreshThisDevice : ConnectEvent
 
     /** Starts the server on this phone, then connects to it; [name] names it when first saved. */
