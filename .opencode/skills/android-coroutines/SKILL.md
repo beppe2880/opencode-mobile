@@ -20,7 +20,8 @@ suspending APIs over hidden fire-and-forget work.
   lifecycle callback.
 - The app-scoped `CoroutineScope` registered in `dataModule` owns the shared
   event stream (`stateIn`/`shareIn` with `WhileSubscribed`). It pauses while the
-  app is in the background and restarts when the active server changes.
+  app is in the background, starts on new connections when it returns and restarts when the active
+  server changes.
 - Reconnection uses bounded exponential backoff and stops when there are no
   collectors; never reconnect in a tight loop.
 - Use WorkManager or a platform service for work that must outlive the current

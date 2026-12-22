@@ -129,8 +129,12 @@ transport-specific decision.
   fetched newest-first (first page 50) until the anchor; everything after it is replaced.
   Without a usable anchor (none cached, not found, undecodable cache) the cache restarts
   from the newest page of 50.
-- The sessions list calls `prefetch` for its 5 most recent sessions: sessions not cached
-  yet store their last 2 messages, so they open with content.
+- The sessions list reads ahead the chats on screen (`ReadAhead`, at most 10, 2 at a time, once per
+  `time.updated`): `ChatRepository.readAhead` syncs the stored transcript, so a chat that changed
+  opens with its newest messages and asks for none. It only sends GETs of messages, so it never marks
+  a chat as viewed; it runs only while the list is on screen with a list the server answered, and
+  stops for rows that scroll away. A chat never read gets one page of 20; one more than a page of 200
+  behind, or with over 4 MiB stored, is left to the chat itself.
 - The cache keeps the 50 most recently synced sessions per server and is cleared when a
   server is removed. Schema changes add a Room `Migration` (schemas exported to
   `core/data/schemas`, tested from a database built with the previous schema in
@@ -138,6 +142,11 @@ transport-specific decision.
   back to a destructive one. `CacheDatabaseHolder` replaces a file that cannot be opened or
   validated, and the Room caches never throw: an unreadable session or list is dropped and
   fetched again.
+- A return to the foreground never uses a connection from before it (`SseEventRepository`): streams
+  start again, also one kept for the notifications, and the idle pooled connections are closed
+  (Android; NSURLSession has no such call). A connection that died while the phone slept gives no
+  sign of it: each request on it waits 30 s, the stream 45 s. A list that still fails while the
+  stream is connected is asked again by itself, up to 5 times.
 - Reload messages after `ServerEvent.Connected` (reconnect), step end, execution
   end and structural changes, then `TranscriptReducer.merge` keeps queued prompts
   and the live assistant message that the server has not persisted yet.

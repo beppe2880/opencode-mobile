@@ -23,6 +23,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -70,6 +71,10 @@ import kotlin.time.TimeSource
  * of a server connects or stops, since what it knows is only kept current in between, and the
  * `durable` position of every payload in the order of the stream, where a jump hints at events that
  * were missed. Only the active server's events reach [events].
+ *
+ * A return to the foreground starts over on new connections, also when a stream was kept alive in the
+ * background: a connection that died while the phone slept gives no sign of it, so whatever used it
+ * would wait for its read timeout, one dead connection after another, showing old state meanwhile.
  *
  * The server's address follows [routes]: checked when its stream starts, after each failure and
  * a few times after the network changes ([networkRecheckMillis]); a new address restarts the
@@ -159,13 +164,20 @@ internal class SseEventRepository(
             }
         }
         scope.launch {
+            var shown: Boolean? = null
             combine(
                 combine(servers.servers, servers.activeServer, ::Pair),
                 combine(visibility.isVisible, keepAlive, demanded, ::Triple),
                 combine(limit, recent, ::Pair),
             ) { (saved, active), (visible, alive, used), (max, order) ->
-                wanted(saved, active, visible, alive, used, max, order)
-            }.collect(::connect)
+                visible to wanted(saved, active, visible, alive, used, max, order)
+            }.collect { (visible, targets) ->
+                val changed = shown != null && shown != visible
+                if (changed && visible) stopAll()
+                connect(targets)
+                if (changed && !visible) clients.dropIdleConnections()
+                shown = visible
+            }
         }
     }
 
@@ -207,6 +219,14 @@ internal class SseEventRepository(
         }
     }
 
+    /** Ends every connection and closes the idle ones, so whatever starts next opens its own. */
+    private suspend fun stopAll() {
+        val stopped = synchronized(lock) { pool.value.values.toList().also { pool.value = emptyMap() } }
+        // Ended before the pool is emptied: a connection still in use would stay in it.
+        stopped.forEach { it.job?.cancelAndJoin() }
+        clients.dropIdleConnections()
+    }
+
     private fun isCurrent(link: Link): Boolean = pool.value[link.server.id] === link
 
     private fun updateConnection(link: Link, state: ConnectionState, stopped: Boolean = false) {
@@ -244,6 +264,8 @@ internal class SseEventRepository(
         launch {
             routes.reroute(server.id)
             serverNetwork.connected.drop(1).filter { it }.collectLatest {
+                // Those of the previous network may lead nowhere now.
+                clients.dropIdleConnections()
                 // A network can report before its routes work (Wi-Fi just joined): check a few
                 // times while it settles. A switch restarts this stream, which ends the checks.
                 var waited = 0L

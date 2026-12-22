@@ -99,6 +99,9 @@ internal class OpenCodeClients(
     /** Whether [serverId] is a saved server (or the saved servers are not read yet). */
     fun isSaved(serverId: String): Boolean = !servers.loaded.value || servers.servers.value.any { it.id == serverId }
 
+    /** See [OpenCodeClientFactory.dropIdleConnections]. */
+    fun dropIdleConnections() = factory.dropIdleConnections()
+
     /** Closes the client of a removed server, or of the server on this device that lost its password. */
     fun forget(serverId: String) {
         cache.remove(serverId)?.client?.close()

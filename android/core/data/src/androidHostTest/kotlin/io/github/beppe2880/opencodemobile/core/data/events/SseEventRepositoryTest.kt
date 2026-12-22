@@ -20,9 +20,11 @@ import io.github.beppe2880.opencodemobile.core.domain.Tracked
 import io.github.beppe2880.opencodemobile.core.domain.isFresh
 import io.github.beppe2880.opencodemobile.core.domain.valueOrNull
 import io.github.beppe2880.opencodemobile.core.network.OpenCodeClient
+import io.github.beppe2880.opencodemobile.core.network.awaitBody
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -34,8 +36,10 @@ import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
+import okhttp3.mockwebserver.RecordedRequest
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -370,6 +374,54 @@ class SseEventRepositoryTest {
 
         repository.keepAliveInBackground(false)
         withTimeout(5_000) { repository.connection.first { it == ConnectionState.Disconnected } }
+        collecting.cancel()
+    }
+
+    @Test
+    fun `a stream kept in the background is opened again when the app returns`() = runBlocking {
+        server.enqueue(openStream())
+        server.enqueue(openStream())
+        val collecting = repository.events.launchIn(scope)
+        withTimeout(5_000) { repository.connection.first { it == ConnectionState.Connected } }
+        repository.keepAliveInBackground(true)
+        visible.value = false
+        delay(300)
+        assertEquals(1, server.requestCount)
+
+        // The connection may have died unseen while the phone slept: nothing tells before the read timeout.
+        visible.value = true
+
+        withTimeout(5_000) { while (server.requestCount < 2) delay(10) }
+        withTimeout(5_000) { repository.connection.first { it == ConnectionState.Connected } }
+        collecting.cancel()
+    }
+
+    @Test
+    fun `requests after a return never use a connection from before the background`() = runBlocking {
+        val connections = java.util.concurrent.CopyOnWriteArrayList<Int>()
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse {
+                if (request.path == "/api/event") return openStream()
+                // 0 for the first request of a connection, more when a pooled one is used again.
+                connections += request.sequenceNumber
+                return MockResponse().setHeader("Content-Type", "application/json").setBody("""{"data":{}}""").setBodyDelay(200, TimeUnit.MILLISECONDS)
+            }
+        }
+        val collecting = repository.events.launchIn(scope)
+        withTimeout(5_000) { repository.connection.first { it == ConnectionState.Connected } }
+        val api = graph.clients.active().sessions
+        // Several at once, as a chat opening does: the pool is left with more than the stream takes.
+        List(3) { async { awaitBody { api.sessionActive() } } }.awaitAll()
+        awaitBody { api.sessionActive() }
+        assertTrue("the pool is used while the app stays open", connections.last() > 0)
+
+        visible.value = false
+        withTimeout(5_000) { repository.connection.first { it == ConnectionState.Disconnected } }
+        visible.value = true
+        withTimeout(5_000) { repository.connection.first { it == ConnectionState.Connected } }
+        awaitBody { api.sessionActive() }
+
+        assertEquals(0, connections.last())
         collecting.cancel()
     }
 

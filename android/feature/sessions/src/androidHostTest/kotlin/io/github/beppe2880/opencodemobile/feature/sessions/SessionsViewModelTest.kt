@@ -58,6 +58,7 @@ import io.github.beppe2880.opencodemobile.core.ui.text.toUiText
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -970,30 +971,55 @@ class SessionsViewModelTest {
     }
 
     @Test
-    fun `the most recent sessions get their last messages prefetched`() = runTest(main.testDispatcher) {
-        sessions.listResult = Result.success((1..7).map { session("s$it", now - it * hour) }.shuffled())
-        vm()
-        advanceUntilIdle()
+    fun `the chats on screen are read ahead once per change and nothing marks them viewed`() = runTest(main.testDispatcher) {
+        sessions.listResult = Result.success((1..14).map { session("s$it", now - it * hour) })
+        val vm = vm()
+        vm.onEvent(SessionsEvent.Visible(true))
+        try {
+            vm.onEvent(SessionsEvent.RowsShown((2..14).map { "s$it" }))
+            advanceTimeBy(5_000)
+            // Ten at most, those at the top, two at a time.
+            assertEquals((2..11).map { "s$it" to now - it * hour }, chat.ahead)
+            assertEquals(2, chat.maxReadingAhead)
 
-        assertEquals(listOf(listOf("s1", "s2", "s3", "s4", "s5") to 2), chat.prefetched)
+            chat.ahead.clear()
+            events.flow.emit(renamed("s3", "Again").copy(at = now + 1))
+            events.flow.emit(renamed("s14", "Out of sight").copy(at = now + 1))
+            vm.onEvent(SessionsEvent.RowsShown((2..11).map { "s$it" }))
+            advanceTimeBy(5_000)
+            assertEquals(listOf("s3" to now + 1), chat.ahead)
+            assertTrue(sessions.viewedCalls.isEmpty())
+        } finally {
+            vm.onEvent(SessionsEvent.Visible(false))
+        }
     }
 
     @Test
-    fun `a changed row prefetches only a session new among the most recent`() = runTest(main.testDispatcher) {
-        sessions.listResult = Result.success((1..7).map { session("s$it", now - it * hour) })
-        vm()
-        advanceUntilIdle()
-        chat.prefetched.clear()
+    fun `reading ahead stops for rows that scroll away and when the list is left`() = runTest(main.testDispatcher) {
+        sessions.listResult = Result.success((1..6).map { session("s$it", now - it * hour) })
+        val vm = vm()
+        vm.onEvent(SessionsEvent.Visible(true))
+        advanceTimeBy(2_000)
+        try {
+            // Passing by while scrolling asks for nothing.
+            vm.onEvent(SessionsEvent.RowsShown(listOf("s1")))
+            advanceTimeBy(100)
+            chat.aheadGate = CompletableDeferred()
+            vm.onEvent(SessionsEvent.RowsShown(listOf("s2", "s3")))
+            advanceTimeBy(1_000)
+            assertEquals(listOf("s2", "s3"), chat.ahead.map { it.first })
 
-        // Moving among the five most recent asks for nothing.
-        events.flow.emit(ServerEvent.SessionChanged("s3", change = ServerEvent.SessionChange.Renamed("Again"), at = now))
-        advanceUntilIdle()
-        assertTrue(chat.prefetched.isEmpty())
-
-        // One coming from below is asked for alone.
-        events.flow.emit(ServerEvent.SessionChanged("s7", change = ServerEvent.SessionChange.Renamed("Up"), at = now + 1))
-        advanceUntilIdle()
-        assertEquals(listOf(listOf("s7") to 2), chat.prefetched)
+            vm.onEvent(SessionsEvent.RowsShown(listOf("s3")))
+            runCurrent()
+            assertEquals(listOf("s2"), chat.aheadCancelled)
+            vm.onEvent(SessionsEvent.Visible(false))
+            runCurrent()
+            assertEquals(listOf("s2", "s3"), chat.aheadCancelled)
+            advanceTimeBy(60_000)
+            assertEquals(2, chat.ahead.size)
+        } finally {
+            vm.onEvent(SessionsEvent.Visible(false))
+        }
     }
 
     @Test
@@ -3818,6 +3844,53 @@ class SessionsViewModelTest {
     }
 
     @Test
+    fun `a list that fails while the stream is connected is read again by itself`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(SessionsEvent.Visible(true))
+        advanceTimeBy(2_000)
+        vm.onEvent(SessionsEvent.Visible(false))
+        // The request goes out on a connection that died in the background; the stream is on another one.
+        sessions.listResult = Result.failure(OpenCodeError.Unreachable("timeout"))
+
+        vm.onEvent(SessionsEvent.Visible(true))
+        try {
+            events.flow.emit(ServerEvent.Connected)
+            advanceTimeBy(1_000)
+            assertEquals(listOf("today", "yesterday", "week", "old"), vm.state.value.ids())
+
+            sessions.listResult = Result.success(listOf(session("changed", now)))
+            advanceTimeBy(10_000)
+            assertEquals(listOf("changed"), vm.state.value.ids())
+        } finally {
+            vm.onEvent(SessionsEvent.Visible(false))
+        }
+    }
+
+    @Test
+    fun `a list that keeps failing is asked a few times only and never while away`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(SessionsEvent.Visible(true))
+        sessions.listResult = Result.failure(OpenCodeError.Unreachable("timeout"))
+        val before = sessions.listCalls
+        try {
+            events.flow.emit(ServerEvent.Connected)
+            advanceTimeBy(600_000)
+            assertEquals(before + 6, sessions.listCalls)
+
+            events.flow.emit(ServerEvent.Connected)
+            advanceTimeBy(100)
+            val asked = sessions.listCalls
+            vm.onEvent(SessionsEvent.Visible(false))
+            advanceTimeBy(600_000)
+            assertEquals(asked, sessions.listCalls)
+        } finally {
+            vm.onEvent(SessionsEvent.Visible(false))
+        }
+    }
+
+    @Test
     fun `an event after the return's list was asked is not lost`() = runTest(main.testDispatcher) {
         val vm = vm()
         advanceUntilIdle()
@@ -4567,10 +4640,25 @@ private class FakeSessionRepository(initial: List<Session>) : SessionRepository 
 }
 
 private class FakeChat : ChatRepository {
-    val prefetched = mutableListOf<Pair<List<String>, Int>>()
+    val ahead = mutableListOf<Pair<String, Long>>()
+    val aheadCancelled = mutableListOf<String>()
+    var aheadGate: CompletableDeferred<Unit>? = null
+    var maxReadingAhead = 0
+    private var readingAhead = 0
 
-    override suspend fun prefetch(sessionIds: List<String>, lastMessages: Int) {
-        prefetched += sessionIds to lastMessages
+    override suspend fun readAhead(sessionId: String, updatedAt: Long): Result<Unit> {
+        ahead += sessionId to updatedAt
+        maxReadingAhead = maxOf(maxReadingAhead, ++readingAhead)
+        try {
+            delay(50)
+            aheadGate?.await()
+        } catch (e: CancellationException) {
+            aheadCancelled += sessionId
+            throw e
+        } finally {
+            readingAhead--
+        }
+        return Result.success(Unit)
     }
     var commands: List<RunningCommand> = emptyList()
     var failing: Set<String> = emptySet()

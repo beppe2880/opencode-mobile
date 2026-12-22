@@ -62,6 +62,9 @@ internal abstract class MessageCacheDao {
     )
     abstract suspend fun newest(serverId: String, sessionId: String, updatedAt: Long, limit: Int): List<CachedEntry>
 
+    @Query("SELECT COALESCE(SUM(length(json)), 0) FROM message WHERE serverId = :serverId AND sessionId = :sessionId")
+    abstract suspend fun weight(serverId: String, sessionId: String): Long
+
     @Query("SELECT * FROM session_sync WHERE serverId = :serverId AND sessionId = :sessionId")
     abstract suspend fun sync(serverId: String, sessionId: String): SessionSyncEntity?
 
@@ -264,6 +267,9 @@ internal class RoomMessageCache(
         cacheOperation("Reading a chat preview", { emptyList() }) {
             dao().newest(serverId, sessionId, updatedAt, limit).takeWhile { it.json.isNotEmpty() }.reversed()
         }
+
+    override suspend fun weight(serverId: String, sessionId: String): Long =
+        cacheOperation("Measuring a cached session", { Long.MAX_VALUE }) { dao().weight(serverId, sessionId) }
 
     /**
      * An unreadable session (e.g. a row too big for the cursor window) is dropped and synced

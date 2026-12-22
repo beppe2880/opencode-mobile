@@ -133,6 +133,9 @@ class SessionsViewModel(
     /** The list load in flight, see [LoadRun]. */
     private var loadRun: LoadRun? = null
 
+    /** Times the list was asked again in a row after it could not be read, see [retryList]. */
+    private var listRetries = 0
+
     /** What [sessionList] was read from the server for; null while it shows stored rows or nothing. */
     private var listView: ListView? = null
 
@@ -160,6 +163,10 @@ class SessionsViewModel(
     /** The saved server shown; its cached lists are shown before each server answers. */
     private val serverId: String? get() = currentState.serverId
     private val serverSwitch = Mutex()
+
+    /** The rows on screen, top to bottom, see [readAhead]. */
+    private var shownRows: List<String> = emptyList()
+    private val ahead = ReadAhead(viewModelScope) { id, updatedAt -> chat.readAhead(id, updatedAt) }
 
     /** The next load first shows the stored list of the server and filter. */
     private var showCachedFirst = false
@@ -218,6 +225,7 @@ class SessionsViewModel(
                     events.connectionFor(server.id).collect { connection ->
                         if (connection != ConnectionState.Connected) connectionDrops++
                         updateState { it.copy(connection = connection) }
+                        readAhead()
                     }
                 }
             }
@@ -319,6 +327,10 @@ class SessionsViewModel(
     override fun onEvent(event: SessionsEvent) {
         when (event) {
             is SessionsEvent.Visible -> if (event.visible != listVisible) onVisible(event.visible)
+            is SessionsEvent.RowsShown -> {
+                shownRows = event.sessionIds
+                readAhead()
+            }
             SessionsEvent.Refresh -> {
                 reorderProjects = true
                 missing.retryAll()
@@ -491,6 +503,7 @@ class SessionsViewModel(
         sessionReads.cancel()
         listStore.cancel()
         reading = emptySet()
+        ahead.reset()
         subagents.clear()
         missing.clear()
         kept = emptySet()
@@ -641,6 +654,7 @@ class SessionsViewModel(
 
     private fun onVisible(shown: Boolean) {
         listVisible = shown
+        listRetries = 0
         // Coming back reads everything again: the wait before dimming starts over.
         provisionalJob?.cancel()
         provisionalJob = null
@@ -649,6 +663,7 @@ class SessionsViewModel(
         restartWorkTimer()
         if (!shown) {
             leftSinceLoad = true
+            readAhead()
             // Showing the list again reads it whole: what waited to be read is part of that.
             sessionReads.cancel()
             reading = emptySet()
@@ -714,6 +729,7 @@ class SessionsViewModel(
      */
     private fun onStreamConnected() {
         missing.retryAll()
+        listRetries = 0
         if (hidden) return
         val run = loadRun?.takeIf { loadJob?.isActive == true }
         if (run != null && (!run.reading || (run.live && run.drops == connectionDrops))) return
@@ -924,7 +940,6 @@ class SessionsViewModel(
 
     /** Shows [list] after a change to single rows: the selection keeps the rows still shown, and the stored list follows. */
     private fun showRows(list: List<Session>) {
-        val recent = recentIds(sessionList)
         sessionList = list
         val groups = group(list)
         val visible = groups.flatMapTo(HashSet()) { group -> group.sessions.map { it.id } }
@@ -936,9 +951,7 @@ class SessionsViewModel(
                 bulkDeleteCount = it.bulkDeleteCount.takeIf { count -> count == selection.size },
             )
         }
-        // Only a session new among the most recent ones: the others were asked for when they got there.
-        val entered = recentIds(list) - recent.toSet()
-        if (entered.isNotEmpty()) viewModelScope.launch { chat.prefetch(entered, PREFETCH_MESSAGES) }
+        readAhead()
         listStore.request(Unit, LIST_STORE_DEBOUNCE_MS)
     }
 
@@ -1319,6 +1332,7 @@ class SessionsViewModel(
         currentCoroutineContext().ensureActive()
         return result.fold(
             onSuccess = { listed ->
+                listRetries = 0
                 val beyond = pinnedBeyond(listed, search, state.directoryFilter, filters)
                 listedForPin = beyond.mapTo(HashSet()) { it.id }
                 val list = listed + beyond
@@ -1343,8 +1357,8 @@ class SessionsViewModel(
                 }
                 fillNewSessionDirectory()
                 fillProjectUse()
-                prefetch(list)
                 replay(run, run.events)
+                readAhead()
                 // The running sessions were just read: the scan does not ask for them again.
                 requestWork(WorkScan(sweep = true, active = active))
                 requestWaiting()
@@ -1358,9 +1372,19 @@ class SessionsViewModel(
                 // No answer covers the events it was to include: each is read by itself, while the server answers at all.
                 if (error !is OpenCodeError.Unreachable) replay(run, run.early + run.events)
                 listStore.request(Unit, LIST_STORE_DEBOUNCE_MS)
+                if (background) retryList()
                 false
             },
         )
+    }
+
+    /**
+     * The list could not be read while the stream is connected, so no reconnect will ask for it: it
+     * is asked again a few times, further and further apart. Without a stream its connection does.
+     */
+    private fun retryList() {
+        if (!listVisible || currentState.connection != ConnectionState.Connected || listRetries >= MAX_LIST_RETRIES) return
+        scheduleReload(LIST_RETRY_MS shl listRetries++)
     }
 
     /** Applies again [events], received while [run] was at work; too many are read as one more list. */
@@ -1371,14 +1395,14 @@ class SessionsViewModel(
         if (run.overflow) scheduleReload(EVENT_DEBOUNCE_MS)
     }
 
-    /** Caches the last messages of the most recent sessions, so opening them shows content at once. */
-    private fun prefetch(list: List<Session>) {
-        val recent = recentIds(list)
-        if (recent.isNotEmpty()) viewModelScope.launch { chat.prefetch(recent, PREFETCH_MESSAGES) }
+    /**
+     * Brings the stored transcripts of the chats on screen up to date. Only once the server answered
+     * the last list asked for: the rows shown before that do not say which chats changed.
+     */
+    private fun readAhead() {
+        val current = listVisible && loadRun == null && listView != null && currentState.connection == ConnectionState.Connected
+        ahead.show(if (current) sessionList.associateBy { it.id }.let { rows -> shownRows.mapNotNull(rows::get) } else emptyList())
     }
-
-    private fun recentIds(list: List<Session>): List<String> =
-        list.sortedByDescending { it.updatedAt }.take(PREFETCH_SESSIONS).map { it.id }
 
     /**
      * Shows the sessions of [directory] (every project when null) known without the network, while the
@@ -2284,8 +2308,6 @@ class SessionsViewModel(
     private companion object {
         const val SEARCH_DEBOUNCE_MS = 300L
         const val EVENT_DEBOUNCE_MS = 600L
-        const val PREFETCH_SESSIONS = 5
-        const val PREFETCH_MESSAGES = 2
 
         /** The default page; a date filter may need sessions older than it. */
         const val DEFAULT_LIST_LIMIT = 100
@@ -2306,6 +2328,10 @@ class SessionsViewModel(
 
         /** How long a list read at start or on return waits for the stream, to be read once. */
         const val STREAM_GRACE_MS = 1_000L
+
+        /** The first wait before a list that failed is asked again; it doubles each time. */
+        const val LIST_RETRY_MS = 2_000L
+        const val MAX_LIST_RETRIES = 5
         const val SESSION_READ_DEBOUNCE_MS = 300L
 
         /** More changed rows than this are read as one list. */

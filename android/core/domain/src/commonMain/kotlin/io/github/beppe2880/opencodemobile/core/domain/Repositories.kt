@@ -524,6 +524,13 @@ interface ChatRepository {
     /** Stores the last [lastMessages] of sessions not cached yet so they open instantly. Never fails. */
     suspend fun prefetch(sessionIds: List<String>, lastMessages: Int = 2) {}
 
+    /**
+     * Brings the stored transcript of a session last changed at [updatedAt] up to date without
+     * showing it, so the chat opens with its newest messages and has none to wait for. Reads
+     * nothing when it already is, only messages otherwise: the session is not marked as viewed.
+     */
+    suspend fun readAhead(sessionId: String, updatedAt: Long): Result<Unit> = Result.success(Unit)
+
     suspend fun prompt(
         sessionId: String,
         text: String,

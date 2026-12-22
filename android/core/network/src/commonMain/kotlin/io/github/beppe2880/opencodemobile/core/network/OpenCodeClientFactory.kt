@@ -32,7 +32,7 @@ class BasicCredentials(val username: String = ServerProfile.DEFAULT_USERNAME, va
  */
 class OpenCodeClientFactory(private val debugLogging: Boolean = false) {
 
-    private val baseHttp: HttpClient = platformHttpClient(PING_INTERVAL_MILLIS) {
+    private val platform = platformHttpClient(PING_INTERVAL_MILLIS) {
         expectSuccess = false
         install(HttpTimeout) {
             connectTimeoutMillis = 10_000
@@ -47,6 +47,14 @@ class OpenCodeClientFactory(private val debugLogging: Boolean = false) {
         // Pings detect a dead terminal connection; OkHttp sends its own (see platformHttpClient).
         install(WebSockets) { pingIntervalMillis = PING_INTERVAL_MILLIS }
     }
+    private val baseHttp: HttpClient = platform.client
+
+    /**
+     * Closes the pooled connections no request is using, so the next requests open new ones. After
+     * the phone slept or changed network a pooled connection can be dead without any sign of it,
+     * and a request sent on it only fails at its read timeout.
+     */
+    fun dropIdleConnections() = platform.dropIdleConnections()
 
     /**
      * A client for [baseUrl] that sends [credentials] and the custom [headers] of the server (a
@@ -98,8 +106,11 @@ class OpenCodeClientFactory(private val debugLogging: Boolean = false) {
     }
 }
 
-/** The client on the platform engine; [pingIntervalMillis] applies to WebSockets. */
-internal expect fun platformHttpClient(pingIntervalMillis: Long, block: HttpClientConfig<*>.() -> Unit): HttpClient
+/** The client on the platform engine, with what the engine offers to renew its pooled connections. */
+internal class PlatformHttpClient(val client: HttpClient, val dropIdleConnections: () -> Unit)
+
+/** [pingIntervalMillis] applies to WebSockets. */
+internal expect fun platformHttpClient(pingIntervalMillis: Long, block: HttpClientConfig<*>.() -> Unit): PlatformHttpClient
 
 /**
  * The generated client marks every POST/PUT/PATCH as JSON, also without a body (interrupt,
