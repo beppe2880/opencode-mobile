@@ -49,7 +49,7 @@ internal val tipsCardsNerdMode: List<FeatureCard> = listOf(
         body = Res.string.tips_nerd_mode_body,
         demoDescription = Res.string.tips_nerd_mode_demo,
         author = "beppe2880",
-        pullRequest = 507,
+        pullRequest = 511,
         demo = { NerdModeDemo(it) },
     ),
 )
