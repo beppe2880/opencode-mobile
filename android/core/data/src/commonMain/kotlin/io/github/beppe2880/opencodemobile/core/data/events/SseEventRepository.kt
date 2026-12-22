@@ -173,8 +173,9 @@ internal class SseEventRepository(
                 combine(servers.servers, servers.activeServer, ::Pair),
                 combine(visibility.isVisible, keepAlive, demanded, ::Triple),
                 combine(limit, recent, ::Pair),
-            ) { (saved, active), (visible, alive, used), (max, order) ->
-                visible to wanted(saved, active, visible, alive, used, max, order)
+            ) { (saved, active), (visible, _, used), (max, order) ->
+                // Read now: turned on just before the app left, its change may arrive after that one.
+                visible to wanted(saved, active, visible, keepAlive.value, used, max, order)
             }.collect { (visible, targets) ->
                 val changed = shown != null && shown != visible
                 if (changed && visible) stopAll()
