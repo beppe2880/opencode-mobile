@@ -1,18 +1,20 @@
 # Nerd Fonts symbols
 
-`android/core/ui/src/commonMain/composeResources/files/nerdfonts/SymbolsNerdFontMono-Regular.ttf`
-is the symbols-only font of Nerd Fonts, unmodified. The app fits its glyphs to the character
-cell of the terminal font in memory, when a terminal or a font sample opens (`SymbolsFont.kt`).
+The symbols-only font of Nerd Fonts is not part of the app: the terminal offers to download it, or
+Settings does, straight from the repository of its project. The app keeps only a file with the
+checksum below (`DownloadedNerdFonts.kt`) and fits its glyphs to the character cell of the terminal
+font in memory, when a terminal or a font sample opens (`SymbolsFont.kt`). An unmodified copy for
+the tests is in `android/core/ui/src/androidHostTest/resources`.
 
 | | |
 |---|---|
 | Version | 3.5.1 |
-| Source | <https://github.com/ryanoasis/nerd-fonts/releases/tag/v3.5.1>, `NerdFontsSymbolsOnly.tar.xz` |
-| SHA-256 of the archive | `01172f37db8543edb102e5cb5c64101c9f4686630804d49b419aa07b23a69996` (as published in `SHA-256.txt`) |
+| Source | <https://github.com/ryanoasis/nerd-fonts/releases/tag/v3.5.1>, commit `b894ea7803af6aade63d60a4381e006098ec9c4d`, `patched-fonts/NerdFontsSymbolsOnly/SymbolsNerdFontMono-Regular.ttf` |
+| SHA-256 of the release archive (`NerdFontsSymbolsOnly.tar.xz`, same font) | `01172f37db8543edb102e5cb5c64101c9f4686630804d49b419aa07b23a69996` (as published in `SHA-256.txt`) |
 | SHA-256 of the font | `fe471e538392f51910faab985fa8e192a39dd3426125edd15b71b3680df0e749` (checked by `SymbolsFontFileTest`) |
 
-To update it, download the archive of the new release, check it against `SHA-256.txt`, replace
-the font and update this file and the test.
+To update it, check the font of the new release against its `SHA-256.txt`, then change the version,
+commit, checksum and size in the code, the copy for the tests and this file.
 
 ## Icon sets
 

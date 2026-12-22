@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="terminal_nerd_fonts_title">더 나은 표시를 위해 Nerd Fonts 다운로드</string>
+    <!-- %1$s is a size in megabytes, e.g. 2.6 -->
+    <string name="terminal_nerd_fonts_text">Neovim, Starship, eza 등 도구가 아이콘을 표시하려면 필요합니다. GitHub에서 %1$s MB.</string>
+    <string name="terminal_nerd_fonts_failed">다운로드에 실패했습니다. 이 기기가 인터넷에 연결되는지 확인한 뒤 다시 시도하세요.</string>
+    <string name="terminal_nerd_fonts_download">다운로드</string>
+    <string name="terminal_nerd_fonts_retry">다시 시도</string>
+    <!-- Closes the offer; the download stays available in Settings. -->
+    <string name="terminal_nerd_fonts_later">나중에</string>
+</resources>

@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.beppe2880.opencodemobile.core.domain.ImportedFont
 import io.github.beppe2880.opencodemobile.core.domain.MonoFont
+import io.github.beppe2880.opencodemobile.core.domain.NerdFontsStatus
 import io.github.beppe2880.opencodemobile.core.domain.TerminalFont
 import io.github.beppe2880.opencodemobile.core.domain.fonts.FontFile
 import io.github.beppe2880.opencodemobile.core.domain.fonts.FontProblem
@@ -49,6 +50,7 @@ import io.github.beppe2880.opencodemobile.core.ui.components.OcButtonVariant
 import io.github.beppe2880.opencodemobile.core.ui.components.OcConfirmDialog
 import io.github.beppe2880.opencodemobile.core.ui.components.OcIconButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcInfoDialog
+import io.github.beppe2880.opencodemobile.core.ui.components.OcListRow
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSegment
 import io.github.beppe2880.opencodemobile.core.ui.components.OcTextInputDialog
 import io.github.beppe2880.opencodemobile.core.ui.theme.LocalTerminalFont
@@ -82,6 +84,11 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_fo
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_font_rename_named
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_font_rename_title
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_font_use
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_nerd_fonts
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_nerd_fonts_download
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_nerd_fonts_failed
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_nerd_fonts_ready
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_nerd_fonts_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_rename_label
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_save
 import kotlinx.coroutines.CancellationException
@@ -115,9 +122,11 @@ internal fun TerminalFontControl(title: String, subtitle: String, state: Setting
         }
         state.terminalFont?.let { font ->
             val family = LocalTerminalFont.current ?: monoFamily(state.settings.terminalFont)
-            TerminalFontSample(family, rememberSymbols(font), Modifier.padding(horizontal = OcSpacing.lg, vertical = OcSpacing.xs).testTag("${tag}_sample"))
+            val symbols = rememberSymbols(font, state.nerdFontsFile)
+            TerminalFontSample(family, symbols, Modifier.padding(horizontal = OcSpacing.lg, vertical = OcSpacing.xs).testTag("${tag}_sample"))
         }
         if (state.managesFonts) {
+            NerdFontsRow(state.nerdFonts, onEvent, tag)
             Column(Modifier.padding(horizontal = OcSpacing.lg), verticalArrangement = Arrangement.spacedBy(OcSpacing.xs)) {
                 OcButton(
                     text = stringResource(Res.string.settings_font_import),
@@ -130,6 +139,34 @@ internal fun TerminalFontControl(title: String, subtitle: String, state: Setting
             }
         }
     }
+}
+
+/** The icons for the characters fonts do not have: to download, or to remove. */
+@Composable
+private fun NerdFontsRow(status: NerdFontsStatus, onEvent: (SettingsEvent) -> Unit, tag: String) {
+    val ready = status == NerdFontsStatus.Ready
+    OcListRow(
+        title = stringResource(Res.string.settings_nerd_fonts),
+        subtitle = stringResource(
+            when (status) {
+                NerdFontsStatus.Ready -> Res.string.settings_nerd_fonts_ready
+                NerdFontsStatus.Failed -> Res.string.settings_nerd_fonts_failed
+                NerdFontsStatus.Missing, NerdFontsStatus.Downloading -> Res.string.settings_nerd_fonts_sub
+            },
+        ),
+        titleMaxLines = Int.MAX_VALUE,
+        subtitleMaxLines = Int.MAX_VALUE,
+        trailing = {
+            OcButton(
+                text = stringResource(if (ready) Res.string.settings_font_remove else Res.string.settings_nerd_fonts_download),
+                onClick = { onEvent(if (ready) SettingsEvent.RemoveNerdFonts else SettingsEvent.DownloadNerdFonts) },
+                variant = OcButtonVariant.Secondary,
+                loading = status == NerdFontsStatus.Downloading,
+                compact = true,
+                modifier = Modifier.heightIn(min = 48.dp).testTag("${tag}_nerd_fonts"),
+            )
+        },
+    )
 }
 
 @Composable
@@ -184,7 +221,7 @@ internal fun TerminalFontDialogs(state: SettingsState, onEvent: (SettingsEvent) 
                 verticalArrangement = Arrangement.spacedBy(OcSpacing.md),
             ) {
                 Text(preview.name, style = MaterialTheme.typography.titleMedium, color = c.textBase, modifier = Modifier.semantics { heading() })
-                preview.family?.let { TerminalFontSample(it, rememberSymbols(TerminalFont.Imported("", preview.bytes), key = preview)) }
+                preview.family?.let { TerminalFontSample(it, rememberSymbols(TerminalFont.Imported("", preview.bytes), state.nerdFontsFile, key = preview)) }
                 if (!preview.monospaced) {
                     Text(
                         stringResource(Res.string.settings_font_not_mono_warning),
@@ -249,12 +286,12 @@ internal fun ProvideTerminalFont(font: TerminalFont?, content: @Composable () ->
     CompositionLocalProvider(LocalTerminalFont provides family, content = content)
 }
 
-/** The icons the terminal adds to [font]; null until they are ready. */
+/** The Nerd Fonts of [file] as the terminal adds them to [font]; null without them. */
 @Composable
-internal fun rememberSymbols(font: TerminalFont, key: Any = font): FontFamily? {
-    val symbols by produceState<FontFamily?>(null, key) {
+private fun rememberSymbols(font: TerminalFont, file: ByteArray?, key: Any = font): FontFamily? {
+    val symbols by produceState<FontFamily?>(null, key, file) {
         value = try {
-            withContext(Dispatchers.Default) { loadFontFamily(terminalSymbols(font.bytes())) }
+            withContext(Dispatchers.Default) { file?.let { loadFontFamily(terminalSymbols(it, font.bytes())) } }
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
@@ -271,6 +308,9 @@ internal fun TerminalFontSample(family: FontFamily, symbols: FontFamily?, modifi
     val shape = RoundedCornerShape(OcRadius.md)
     val ansi = c.terminalAnsi
     val icon = SpanStyle(fontFamily = symbols)
+
+    // Without the icons the terminal shows boxes.
+    fun glyph(symbol: String) = if (symbols != null) symbol else "▯"
     Column(
         modifier
             .fillMaxWidth()
@@ -283,20 +323,20 @@ internal fun TerminalFontSample(family: FontFamily, symbols: FontFamily?, modifi
             buildAnnotatedString {
                 append("ABC abc 0O 1lI {}[] => !=\n")
                 append("┌───────────┬───────┐\n")
-                fun file(glyph: String, color: Int, name: String, size: String) {
+                fun file(symbol: String, color: Int, name: String, size: String) {
                     append("│ ")
-                    withStyle(icon.copy(color = ansi[color])) { append(glyph) }
+                    withStyle(icon.copy(color = ansi[color])) { append(glyph(symbol)) }
                     append(" $name │ $size │\n")
                 }
                 file("\uF07B", 4, "src    ", "  4 K")
                 file("\uE718", 2, "app.js ", " 12 K")
                 append("└───────────┴───────┘\n")
                 withStyle(SpanStyle(background = ansi[4], color = c.bgBase)) { append(" NORMAL ") }
-                withStyle(icon.copy(background = c.layer03, color = ansi[4])) { append("\uE0B0") }
+                withStyle(icon.copy(background = c.layer03, color = ansi[4])) { append(glyph("\uE0B0")) }
                 withStyle(SpanStyle(background = c.layer03)) { append(" ") }
-                withStyle(icon.copy(background = c.layer03)) { append("\uE0A0") }
+                withStyle(icon.copy(background = c.layer03)) { append(glyph("\uE0A0")) }
                 withStyle(SpanStyle(background = c.layer03)) { append(" main ") }
-                withStyle(icon.copy(color = c.layer03)) { append("\uE0B0") }
+                withStyle(icon.copy(color = c.layer03)) { append(glyph("\uE0B0")) }
             },
             style = TextStyle(fontFamily = family, fontSize = 13.sp),
             color = c.textBase,

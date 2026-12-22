@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="terminal_nerd_fonts_title">نزّل Nerd Fonts لعرض أفضل</string>
+    <!-- %1$s is a size in megabytes, e.g. 2.6 -->
+    <string name="terminal_nerd_fonts_text">تحتاجه Neovim وStarship وeza وأدوات أخرى لعرض أيقوناتها. %1$s ميغابايت، من GitHub.</string>
+    <string name="terminal_nerd_fonts_failed">فشل التنزيل. تحقّق من اتصال هذا الجهاز بالإنترنت، ثم حاول مرة أخرى.</string>
+    <string name="terminal_nerd_fonts_download">تنزيل</string>
+    <string name="terminal_nerd_fonts_retry">حاول مرة أخرى</string>
+    <!-- Closes the offer; the download stays available in Settings. -->
+    <string name="terminal_nerd_fonts_later">ليس الآن</string>
+</resources>

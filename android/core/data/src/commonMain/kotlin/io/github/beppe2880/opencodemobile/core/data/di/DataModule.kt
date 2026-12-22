@@ -51,6 +51,7 @@ import io.github.beppe2880.opencodemobile.core.data.state.SharedSessionState
 import io.github.beppe2880.opencodemobile.core.data.state.SingleFlight
 import io.github.beppe2880.opencodemobile.core.data.stt.CloudSpeechToTextRepository
 import io.github.beppe2880.opencodemobile.core.data.stt.appLanguage
+import io.github.beppe2880.opencodemobile.core.data.terminal.DownloadedNerdFonts
 import io.github.beppe2880.opencodemobile.core.data.terminal.RemoteTerminalRepository
 import io.github.beppe2880.opencodemobile.core.data.terminal.StoredTerminalFonts
 import io.github.beppe2880.opencodemobile.core.data.update.GitHubUpdateRepository
@@ -68,6 +69,7 @@ import io.github.beppe2880.opencodemobile.core.domain.GitHubStarRepository
 import io.github.beppe2880.opencodemobile.core.domain.IntegrationRepository
 import io.github.beppe2880.opencodemobile.core.domain.McpRepository
 import io.github.beppe2880.opencodemobile.core.domain.MutedSessionRepository
+import io.github.beppe2880.opencodemobile.core.domain.NerdFontsRepository
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeThemeIds
 import io.github.beppe2880.opencodemobile.core.domain.PinnedSessionRepository
 import io.github.beppe2880.opencodemobile.core.domain.PublicImageLoader
@@ -92,6 +94,7 @@ import io.github.beppe2880.opencodemobile.core.domain.WhatsNewRepository
 import io.github.beppe2880.opencodemobile.core.domain.WifiNetworks
 import io.github.beppe2880.opencodemobile.core.domain.WorktreeRepository
 import io.github.beppe2880.opencodemobile.core.network.GitHubReleases
+import io.github.beppe2880.opencodemobile.core.network.PublicFileClient
 import io.github.beppe2880.opencodemobile.core.network.PublicImageClient
 import io.github.beppe2880.opencodemobile.core.network.SpeechToTextClient
 import kotlinx.coroutines.CoroutineScope
@@ -233,6 +236,12 @@ val dataModule = module {
     single<CatalogRepository> { RemoteCatalogRepository(get()) }
     single<TerminalRepository> { RemoteTerminalRepository(get(), network = get()) }
     single<TerminalFontRepository> { StoredTerminalFonts(Path(get<String>(TerminalFontsDir)), get(SettingsStore)) }
+    single<NerdFontsRepository> {
+        val files = PublicFileClient()
+        DownloadedNerdFonts(Path(get<String>(TerminalFontsDir), DownloadedNerdFonts.DIRECTORY), get(SettingsStore), get(AppScope)) { url ->
+            files.download(url, maxBytes = NerdFontsRepository.DOWNLOAD_BYTES.toLong())
+        }
+    }
     single<FolderListingCache> {
         val database = get<CacheDatabaseHolder>()
         RoomFolderListingCache({ database.get().folders() })

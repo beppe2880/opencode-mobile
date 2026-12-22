@@ -8,6 +8,8 @@ import io.github.beppe2880.opencodemobile.core.domain.CloudflareAccess
 import io.github.beppe2880.opencodemobile.core.domain.ConnectedServersRepository
 import io.github.beppe2880.opencodemobile.core.domain.ConnectionState
 import io.github.beppe2880.opencodemobile.core.domain.GitHubStarRepository
+import io.github.beppe2880.opencodemobile.core.domain.NerdFontsRepository
+import io.github.beppe2880.opencodemobile.core.domain.NerdFontsStatus
 import io.github.beppe2880.opencodemobile.core.domain.ServerLink
 import io.github.beppe2880.opencodemobile.core.domain.ServerProfile
 import io.github.beppe2880.opencodemobile.core.domain.ServerRepository
@@ -54,6 +56,7 @@ class SettingsViewModel(
     /** The saved servers connected now, to mark them in the list. */
     links: Flow<Map<String, ServerLink>> = emptyFlow(),
     private val fonts: TerminalFontRepository = TerminalFontRepository.InMemory(),
+    private val nerdFonts: NerdFontsRepository = NerdFontsRepository.None,
     /** Whether, and how, the system can draw a font file. */
     private val fontFamily: (ByteArray) -> FontFamily? = ::loadFontFamily,
     /** Connects again to a server that Cloudflare Access refused. */
@@ -82,6 +85,13 @@ class SettingsViewModel(
         viewModelScope.launch { star.state.collect { s -> updateState { it.copy(starred = s.thanked) } } }
         viewModelScope.launch { connected.limit.collect { n -> updateState { it.copy(connectedServers = n) } } }
         viewModelScope.launch { links.collect { l -> updateState { it.copy(serverLinks = l) } } }
+        viewModelScope.launch {
+            nerdFonts.status.collect { status ->
+                updateState { it.copy(nerdFonts = status) }
+                val file = if (status == NerdFontsStatus.Ready) nerdFonts.read() else null
+                updateState { it.copy(nerdFontsFile = file) }
+            }
+        }
         viewModelScope.launch { fonts.fonts.collect { f -> updateState { it.copy(importedFonts = f) } } }
         viewModelScope.launch {
             settings.settings.distinctUntilChangedBy { it.terminalFont to it.terminalFontFile }.collect { chosen ->
@@ -279,6 +289,8 @@ class SettingsViewModel(
                     fonts.remove(font.id)
                 }
             }
+            SettingsEvent.DownloadNerdFonts -> nerdFonts.download()
+            SettingsEvent.RemoveNerdFonts -> viewModelScope.launch { nerdFonts.remove() }
             // Switches and choices of a single setting.
             else -> {
                 // A test speaks for the provider, address and model it was made with.

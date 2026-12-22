@@ -1,6 +1,8 @@
 package io.github.beppe2880.opencodemobile.feature.terminal
 
 import androidx.lifecycle.viewModelScope
+import io.github.beppe2880.opencodemobile.core.domain.NerdFontsRepository
+import io.github.beppe2880.opencodemobile.core.domain.NerdFontsStatus
 import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
 import io.github.beppe2880.opencodemobile.core.domain.TerminalFontRepository
 import io.github.beppe2880.opencodemobile.core.domain.TerminalLink
@@ -15,6 +17,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.distinctUntilChangedBy
@@ -32,6 +35,7 @@ class TerminalViewModel(
     private val settings: SettingsRepository,
     private val timelines: TerminalTimelines = TerminalTimelines(),
     private val fonts: TerminalFontRepository = TerminalFontRepository.InMemory(),
+    private val nerdFonts: NerdFontsRepository = NerdFontsRepository.None,
 ) : BaseViewModel<TerminalState, TerminalEvent, TerminalEffect>(TerminalState(directory)) {
 
     private val input = Channel<ByteArray>(Channel.UNLIMITED)
@@ -57,10 +61,15 @@ class TerminalViewModel(
                 .collect { (rows, openKeyboard) -> updateState { it.copy(keyRows = rows, openKeyboard = openKeyboard) } }
         }
         viewModelScope.launch {
-            settings.settings.distinctUntilChangedBy { it.terminalFont to it.terminalFontFile }.collect { chosen ->
-                val font = fonts.chosen(chosen)
-                updateState { it.copy(font = font) }
-            }
+            combine(
+                settings.settings.distinctUntilChangedBy { it.terminalFont to it.terminalFontFile },
+                nerdFonts.status.map { it == NerdFontsStatus.Ready }.distinctUntilChanged(),
+            ) { chosen, icons -> TerminalFonts(fonts.chosen(chosen), if (icons) nerdFonts.read() else null) }
+                .collect { read -> updateState { it.copy(fonts = read) } }
+        }
+        viewModelScope.launch {
+            combine(nerdFonts.status, nerdFonts.offered) { status, offered -> status.takeIf { offered && it != NerdFontsStatus.Ready } }
+                .collect { offer -> updateState { it.copy(nerdFontsOffer = offer) } }
         }
         viewModelScope.launch {
             state.map { modifierMask(it) }.distinctUntilChanged().collect(surface::setModifiers)
@@ -95,6 +104,8 @@ class TerminalViewModel(
             TerminalEvent.AskClose -> updateState { it.copy(confirmClose = true) }
             TerminalEvent.DismissClose -> updateState { it.copy(confirmClose = false) }
             TerminalEvent.ConfirmClose -> closeTerminal()
+            TerminalEvent.DownloadNerdFonts -> nerdFonts.download()
+            TerminalEvent.DismissNerdFonts -> nerdFonts.dismissOffer()
             TerminalEvent.Back -> sendEffect(TerminalEffect.NavigateBack)
         }
     }

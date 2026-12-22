@@ -1,9 +1,13 @@
 package io.github.beppe2880.opencodemobile.feature.terminal
 
 import androidx.compose.runtime.Immutable
+import io.github.beppe2880.opencodemobile.core.domain.NerdFontsStatus
 import io.github.beppe2880.opencodemobile.core.domain.TerminalFont
 import io.github.beppe2880.opencodemobile.core.domain.TerminalLink
 import io.github.beppe2880.opencodemobile.core.ui.text.UiText
+
+/** The font of the terminal and the Nerd Fonts [symbols] for the characters it does not have, null without them. */
+class TerminalFonts(val font: TerminalFont, val symbols: ByteArray?)
 
 @Immutable
 data class TerminalState(
@@ -16,8 +20,10 @@ data class TerminalState(
     val keyRows: List<List<BarKey>> = BarKeys.Default,
     /** Entering the terminal shows the on-screen keyboard (setting). */
     val openKeyboard: Boolean = true,
-    /** The font to draw with; null while an imported one is read. */
-    val font: TerminalFont? = null,
+    /** What to draw with; null while the files are read. */
+    val fonts: TerminalFonts? = null,
+    /** The download of the Nerd Fonts icons offered above the terminal; null when there is nothing to offer. */
+    val nerdFontsOffer: NerdFontsStatus? = null,
     /** Title bar and system bars hidden; starts from the terminalFullscreenByDefault setting. */
     val fullscreen: Boolean = false,
     /** Modifiers of the key bar, also applied to keys typed on the keyboard. */
@@ -44,6 +50,8 @@ sealed interface TerminalEvent {
     data object DismissClose : TerminalEvent
     data object ConfirmClose : TerminalEvent
     data object Back : TerminalEvent
+    data object DownloadNerdFonts : TerminalEvent
+    data object DismissNerdFonts : TerminalEvent
 }
 
 sealed interface TerminalEffect {

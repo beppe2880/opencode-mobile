@@ -42,6 +42,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.beppe2880.opencodemobile.core.domain.NerdFontsRepository
 import io.github.beppe2880.opencodemobile.core.domain.SettingsArea
 import io.github.beppe2880.opencodemobile.core.domain.SettingsPart
 import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
@@ -99,11 +100,14 @@ fun LiveEditHost(
     val fonts = koinInject<TerminalFontRepository>()
     val importedFonts by fonts.fonts.collectAsStateWithLifecycle()
     val terminalFont by produceState<TerminalFont?>(null, settings.terminalFont, settings.terminalFontFile) { value = fonts.chosen(settings) }
+    val nerdFonts = koinInject<NerdFontsRepository>()
+    val symbols by produceState<ByteArray?>(null) { value = nerdFonts.read() }
     // Every option of the tapped part, whatever Developer mode: the parts are marked on the real screens.
     val state = SettingsState(
         settings = settings.copy(developerMode = true),
         importedFonts = importedFonts,
         terminalFont = terminalFont,
+        nerdFontsFile = symbols,
         managesFonts = false,
     )
     val onEvent: (SettingsEvent) -> Unit = { event -> scope.launch { repository.update { it.updatedBy(event) ?: it } } }

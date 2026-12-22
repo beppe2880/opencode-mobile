@@ -20,10 +20,9 @@ suspend fun TerminalFont.bytes(): ByteArray? = when (this) {
     }
 }
 
-/** The Nerd Fonts icons (see docs/licenses/NerdFonts.md) as wide and high as the characters of [font], the file of a terminal font. */
-suspend fun terminalSymbols(font: ByteArray?): ByteArray = withContext(Dispatchers.Default) {
-    val cell = font?.let { FontFile.inspect(it).getOrNull()?.cell } ?: FontCell.Default
-    SymbolsFont.fit(Res.readBytes("files/nerdfonts/SymbolsNerdFontMono-Regular.ttf"), cell)
+/** The Nerd Fonts [symbols] as wide and high as the characters of [font], the file of a terminal font. */
+suspend fun terminalSymbols(symbols: ByteArray, font: ByteArray?): ByteArray = withContext(Dispatchers.Default) {
+    SymbolsFont.fit(symbols, font?.let { FontFile.inspect(it).getOrNull()?.cell } ?: FontCell.Default)
 }
 
 /** A font file as a family; null when the system cannot draw it. Reads the whole font: call it off the main thread. */

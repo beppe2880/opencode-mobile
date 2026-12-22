@@ -72,7 +72,7 @@ import io.github.beppe2880.opencodemobile.core.ui.resources.Res as UiRes
 
 /**
  * The bundled page and what it needs: [uri] of `index.html` among its scripts, and as base64 the
- * chosen font, empty for the system one, and the icons for the characters it does not have.
+ * chosen font, empty for the system one, and the icons for the characters it does not have, if downloaded.
  */
 internal class TerminalPage(val uri: String, val fontBase64: String, val symbolsBase64: String)
 
@@ -81,7 +81,7 @@ internal class TerminalPage(val uri: String, val fontBase64: String, val symbols
 internal fun WebTerminalView(
     surface: WebSurface,
     /** Null until it is known: the page waits for it. */
-    font: TerminalFont?,
+    fonts: TerminalFonts?,
     openKeyboard: Boolean,
     snackbarHostState: SnackbarHostState,
     modifier: Modifier = Modifier,
@@ -109,10 +109,10 @@ internal fun WebTerminalView(
     // The system text size applies on top: the page itself knows nothing about it.
     val fontSize = with(density) { (TERMINAL_FONT_SIZE * text.terminalScale).sp.toDp().value }
     LaunchedEffect(surface, fontSize) { surface.setFontSize(fontSize) }
-    val fonts by produceState(PageFonts.cached(font), font) { value = font?.let { PageFonts.load(it) } }
+    val pageFonts by produceState(PageFonts.cached(fonts), fonts) { value = fonts?.let { PageFonts.load(it) } }
     Box(modifier) {
         // The page loads its fonts once: another one needs a new page.
-        fonts?.let {
+        pageFonts?.let {
             key(it) {
                 PlatformTerminalView(
                     surface, TerminalPage(Res.getUri(PAGE), it.font, it.symbols), openKeyboard,
@@ -205,16 +205,16 @@ private const val PAGE = "files/terminal/index.html"
 /** The files a page draws with, as base64; the last ones are kept for the next visit. */
 internal class PageFonts(val font: String, val symbols: String) {
     companion object {
-        private var last: Pair<TerminalFont, PageFonts>? = null
+        private var last: Pair<TerminalFonts, PageFonts>? = null
 
-        fun cached(font: TerminalFont?): PageFonts? = last?.takeIf { (key, _) -> key.sameAs(font) }?.second
+        fun cached(fonts: TerminalFonts?): PageFonts? = last?.takeIf { (key, _) -> fonts != null && key.sameAs(fonts) }?.second
 
-        suspend fun load(font: TerminalFont): PageFonts = cached(font) ?: withContext(Dispatchers.Default) {
+        suspend fun load(fonts: TerminalFonts): PageFonts = cached(fonts) ?: withContext(Dispatchers.Default) {
             // The terminal opens in any case: without a file the page falls back to the system monospace font.
-            val bytes = attempt { font.bytes() }
-            val symbols = attempt { terminalSymbols(bytes) }
-            PageFonts(bytes?.let(Base64::encode).orEmpty(), symbols?.let(Base64::encode).orEmpty())
-        }.also { last = font to it }
+            val font = attempt { fonts.font.bytes() }
+            val symbols = attempt { fonts.symbols?.let { terminalSymbols(it, font) } }
+            PageFonts(font?.let(Base64::encode).orEmpty(), symbols?.let(Base64::encode).orEmpty())
+        }.also { last = fonts to it }
 
         private suspend fun attempt(read: suspend () -> ByteArray?): ByteArray? = try {
             read()
@@ -224,8 +224,8 @@ internal class PageFonts(val font: String, val symbols: String) {
             null
         }
 
-        private fun TerminalFont.sameAs(other: TerminalFont?): Boolean =
-            this == other || (this is TerminalFont.Imported && other is TerminalFont.Imported && id == other.id)
+        private fun TerminalFonts.sameAs(other: TerminalFonts): Boolean = (symbols == null) == (other.symbols == null) &&
+            (font == other.font || (font is TerminalFont.Imported && other.font is TerminalFont.Imported && font.id == other.font.id))
     }
 }
 

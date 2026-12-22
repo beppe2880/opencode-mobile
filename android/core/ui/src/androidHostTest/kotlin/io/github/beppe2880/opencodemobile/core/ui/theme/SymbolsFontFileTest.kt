@@ -14,10 +14,12 @@ import java.awt.geom.Rectangle2D
 import java.io.File
 import java.security.MessageDigest
 
-/** The bundled fonts, read with the JVM's own font engine to check what the app makes of them. */
+/** The bundled fonts and the downloaded symbols, read with the JVM's own font engine to check what the app makes of them. */
 class SymbolsFontFileTest {
     private val resources = File("src/commonMain/composeResources")
-    private val symbols = File(resources, "files/nerdfonts/SymbolsNerdFontMono-Regular.ttf").readBytes()
+
+    /** The file the app downloads, kept here for the tests only. */
+    private val symbols = File("src/androidHostTest/resources/SymbolsNerdFontMono-Regular.ttf").readBytes()
     private fun bundled(name: String) = File(resources, "font/$name.ttf").readBytes()
 
     @Test

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_font_import">Importar fonte</string>
-    <string name="settings_font_import_sub">Um arquivo .ttf ou .otf deste dispositivo. Os ícones do Nerd Fonts funcionam com qualquer fonte.</string>
+    <string name="settings_font_import_sub">Um arquivo .ttf ou .otf deste dispositivo</string>
     <!-- Under a font whose characters have different widths. -->
     <string name="settings_font_not_mono">Não monoespaçada</string>
     <string name="settings_font_not_mono_warning">Esta fonte não é monoespaçada: os caracteres têm larguras diferentes, então o texto do terminal pode parecer irregular.</string>
@@ -9,7 +9,7 @@
     <string name="settings_font_use">Usar no terminal</string>
     <string name="settings_font_problem_title">Não é possível usar este arquivo</string>
     <string name="settings_font_problem_unsupported">Não é uma fonte .ttf ou .otf válida.</string>
-    <string name="settings_font_problem_letters">Esta fonte não tem letras, só símbolos. O terminal já inclui os ícones do Nerd Fonts.</string>
+    <string name="settings_font_problem_letters">Esta fonte não tem letras, só símbolos. Para os ícones, baixe o Nerd Fonts e mantenha a fonte que você gosta.</string>
     <string name="settings_font_problem_size">É grande demais: as fontes podem ter até %1$d MB.</string>
     <string name="settings_font_problem_unreadable">Não foi possível ler ou salvar o arquivo. Tente de novo.</string>
     <string name="settings_font_problem_ok">OK</string>
@@ -20,7 +20,12 @@
     <string name="settings_font_remove_title">Remover fonte?</string>
     <string name="settings_font_remove_message">“%1$s” será excluída do app. Se o terminal estiver usando, ele volta para a fonte padrão.</string>
     <string name="settings_font_remove">Remover</string>
+    <string name="settings_nerd_fonts">Ícones do Nerd Fonts</string>
+    <string name="settings_nerd_fonts_sub">Ícones e barras powerline para Neovim, Starship, eza e outras ferramentas, com qualquer fonte</string>
+    <string name="settings_nerd_fonts_ready">Baixadas. Funcionam com qualquer fonte</string>
+    <string name="settings_nerd_fonts_failed">Falha ao baixar. Verifique se este dispositivo consegue acessar a internet e tente de novo</string>
+    <string name="settings_nerd_fonts_download">Baixar</string>
     <string name="tips_nerd_fonts_title">Ícones no terminal e sua própria fonte</string>
-    <string name="tips_nerd_fonts_body">Neovim, Starship, eza, lazygit e outras ferramentas agora mostram os ícones do Nerd Fonts e as barras powerline com qualquer fonte do terminal, sem instalar nada. Para usar outra fonte, ative o Modo de desenvolvedor, abra Configurações › Aparência › Fonte do terminal e importe um arquivo .ttf ou .otf.</string>
-    <string name="tips_nerd_fonts_demo">Um terminal lista arquivos com caixas vazias no lugar dos ícones; depois aparecem os ícones e uma barra powerline.</string>
+    <string name="tips_nerd_fonts_body">Na primeira vez que abrir o terminal, toque em Baixar para obter o Nerd Fonts: Neovim, Starship, eza, lazygit e outras ferramentas passam a mostrar seus ícones e barras powerline, com qualquer fonte do terminal. Para usar outra fonte, ative o Modo de desenvolvedor, abra Configurações › Aparência › Fonte do terminal e importe um arquivo .ttf ou .otf.</string>
+    <string name="tips_nerd_fonts_demo">Um terminal lista arquivos com caixas vazias no lugar dos ícones. Depois de tocar em Baixar, aparecem os ícones e uma barra powerline.</string>
 </resources>

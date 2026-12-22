@@ -13,6 +13,7 @@ import io.github.beppe2880.opencodemobile.core.domain.DEFAULT_CONNECTED_SERVERS
 import io.github.beppe2880.opencodemobile.core.domain.FoldChat
 import io.github.beppe2880.opencodemobile.core.domain.ImportedFont
 import io.github.beppe2880.opencodemobile.core.domain.MonoFont
+import io.github.beppe2880.opencodemobile.core.domain.NerdFontsStatus
 import io.github.beppe2880.opencodemobile.core.domain.NewChatModel
 import io.github.beppe2880.opencodemobile.core.domain.SelectionApply
 import io.github.beppe2880.opencodemobile.core.domain.ServerLink
@@ -125,6 +126,9 @@ data class SettingsState(
     val importedFonts: List<ImportedFont> = emptyList(),
     /** The font the terminal uses now, with the file of an imported one; null until it is read. */
     val terminalFont: TerminalFont? = null,
+    val nerdFonts: NerdFontsStatus = NerdFontsStatus.Missing,
+    /** The file of the Nerd Fonts icons, to draw samples with; null until they are downloaded and read. */
+    val nerdFontsFile: ByteArray? = null,
     /** A font picked from the phone, shown before it is imported. */
     val fontPreview: FontPreview? = null,
     val fontImporting: Boolean = false,
@@ -256,6 +260,8 @@ sealed interface SettingsEvent {
     data class ConfirmRenameFont(val name: String) : SettingsEvent
     data class RequestRemoveFont(val font: ImportedFont) : SettingsEvent
     data object ConfirmRemoveFont : SettingsEvent
+    data object DownloadNerdFonts : SettingsEvent
+    data object RemoveNerdFonts : SettingsEvent
     data object ResetText : SettingsEvent
 
     /** The OpenCode theme picked by its id; null for none (the app's own colors). */

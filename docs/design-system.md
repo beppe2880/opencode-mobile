@@ -108,8 +108,8 @@ Without a theme `diff` holds the colors the diff always had (state colors, `laye
 - UI: **Inter** (regular 400, medium 500, semibold 600), bundled in `core/ui/res/font`.
 - Code, tool names, paths, URLs: **IBM Plex Mono** via `OcTheme.mono`.
 - Terminal: the chosen font (IBM Plex Mono, JetBrains Mono, the system one or an imported `.ttf` /
-  `.otf`), then the symbols of **Nerd Fonts** for the icons and powerline glyphs it does not have,
-  fitted to its character cell by `SymbolsFont` (version, checksum and licenses in
+  `.otf`), then the symbols of **Nerd Fonts**, once downloaded, for the icons and powerline glyphs it does
+  not have, fitted to its character cell by `SymbolsFont` (version, checksum and licenses in
   `docs/licenses/NerdFonts.md`).
 - Body is 14sp (`bodyMedium`) to match the web density; `bodySmall` 12sp for metadata,
   `labelSmall` 11sp for footers and badges, `titleSmall` 14sp/medium for top bars and section titles.

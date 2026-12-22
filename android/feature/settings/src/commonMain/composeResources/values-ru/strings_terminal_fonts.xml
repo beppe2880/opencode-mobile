@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_font_import">Импорт шрифта</string>
-    <string name="settings_font_import_sub">Файл .ttf или .otf с этого устройства. Иконки Nerd Fonts работают с любым шрифтом.</string>
+    <string name="settings_font_import_sub">Файл .ttf или .otf с этого устройства</string>
     <!-- Under a font whose characters have different widths. -->
     <string name="settings_font_not_mono">Не моноширинный</string>
     <string name="settings_font_not_mono_warning">Этот шрифт не моноширинный: его символы имеют разную ширину, поэтому текст в терминале может выглядеть неровно.</string>
@@ -9,7 +9,7 @@
     <string name="settings_font_use">Использовать в терминале</string>
     <string name="settings_font_problem_title">Не удаётся использовать этот файл</string>
     <string name="settings_font_problem_unsupported">Это не допустимый шрифт .ttf или .otf.</string>
-    <string name="settings_font_problem_letters">В этом шрифте нет букв, только символы. Иконки Nerd Fonts уже встроены в терминал.</string>
+    <string name="settings_font_problem_letters">В этом шрифте нет букв, только символы. Для иконок скачайте Nerd Fonts и оставьте любимый шрифт.</string>
     <string name="settings_font_problem_size">Файл слишком большой: шрифты могут быть до %1$d МБ.</string>
     <string name="settings_font_problem_unreadable">Не удалось прочитать или сохранить файл. Попробуйте ещё раз.</string>
     <string name="settings_font_problem_ok">OK</string>
@@ -20,7 +20,12 @@
     <string name="settings_font_remove_title">Удалить шрифт?</string>
     <string name="settings_font_remove_message">«%1$s» будет удалён из приложения. Если терминал использует его, он вернётся к шрифту по умолчанию.</string>
     <string name="settings_font_remove">Удалить</string>
+    <string name="settings_nerd_fonts">Иконки Nerd Fonts</string>
+    <string name="settings_nerd_fonts_sub">Иконки и полосы powerline для Neovim, Starship, eza и других инструментов, с любым шрифтом</string>
+    <string name="settings_nerd_fonts_ready">Скачано. Работают с любым шрифтом</string>
+    <string name="settings_nerd_fonts_failed">Не удалось скачать. Проверьте, есть ли у устройства доступ в интернет, и попробуйте снова</string>
+    <string name="settings_nerd_fonts_download">Скачать</string>
     <string name="tips_nerd_fonts_title">Иконки в терминале и свой шрифт</string>
-    <string name="tips_nerd_fonts_body">Neovim, Starship, eza, lazygit и другие инструменты теперь показывают иконки Nerd Fonts и полосы powerline с любым шрифтом терминала, ничего не устанавливая. Чтобы использовать другой шрифт, включите Режим разработчика, откройте Настройки › Оформление › Шрифт терминала и импортируйте файл .ttf или .otf.</string>
-    <string name="tips_nerd_fonts_demo">Терминал выводит список файлов с пустыми квадратами вместо иконок, затем появляются иконки и полоса powerline.</string>
+    <string name="tips_nerd_fonts_body">При первом открытии терминала нажмите «Скачать», чтобы получить Nerd Fonts: Neovim, Starship, eza, lazygit и другие инструменты будут показывать свои иконки и полосы powerline с любым шрифтом терминала. Чтобы использовать другой шрифт, включите Режим разработчика, откройте Настройки › Оформление › Шрифт терминала и импортируйте файл .ttf или .otf.</string>
+    <string name="tips_nerd_fonts_demo">Терминал выводит список файлов с пустыми квадратами вместо иконок. После нажатия «Скачать» появляются иконки и полоса powerline.</string>
 </resources>
