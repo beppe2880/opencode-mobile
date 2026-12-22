@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_ios_motion_title">Animações mais rápidas no iPhone</string>
+    <string name="tips_ios_motion_body">No iPhone e no iPad, abrir um chat, voltar e expandir uma linha agora acompanham o ritmo do resto do iOS. O deslize para voltar fica sob o seu dedo e se assenta assim que você solta. Com Reduzir Movimento ativado nos ajustes do iOS, as telas aparecem com fade em vez de deslizar.</string>
+    <string name="tips_ios_motion_demo">Um toque em um chat o desliza sobre a lista. Um deslize a partir da borda da tela o traz de volta acompanhando o dedo, e depois ele se assenta rapidamente.</string>
+</resources>

@@ -222,7 +222,8 @@ fun SettingsScreen(
             }
         } else {
             OcBackHandler(enabled = state.area != null) { onEvent(SettingsEvent.CloseArea) }
-            AnimatedContent(targetState = state.area, label = "settings_area") { area ->
+            val motion = OcTheme.motion
+            AnimatedContent(targetState = state.area, transitionSpec = { motion.page() }, label = "settings_area") { area ->
                 when {
                     area == null -> home(null, { onEvent(SettingsEvent.Back) }, Modifier)
                     // Servers and about have no preview: both styles show their page.

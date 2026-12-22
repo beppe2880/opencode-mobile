@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_ios_motion_title">iPhoneでのアニメーションを高速化</string>
+    <string name="tips_ios_motion_body">iPhone と iPad では、チャットを開く、戻る、行を展開する操作が iOS の他の部分と同じテンポで動くようになりました。戻るスワイプは指に追従し、指を離すとすぐに収まります。iOS の設定で「視差効果を減らす」をオンにすると、画面はスライドではなくフェードで切り替わります。</string>
+    <string name="tips_ios_motion_demo">チャットをタップすると、リストの上にスライドして表示されます。画面の端からスワイプすると指に合わせて戻り、すぐに収まります。</string>
+</resources>

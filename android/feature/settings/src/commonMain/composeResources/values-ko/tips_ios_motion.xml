@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_ios_motion_title">iPhone에서 더 빠른 애니메이션</string>
+    <string name="tips_ios_motion_body">iPhone과 iPad에서 채팅 열기, 뒤로 가기, 행 펼치기가 이제 나머지 iOS와 같은 속도로 움직입니다. 뒤로 가기 스와이프는 손가락을 따라가다 손을 떼면 바로 자리를 잡습니다. iOS 설정에서 동작 줄이기를 켜면 화면이 슬라이드 대신 페이드로 나타납니다.</string>
+    <string name="tips_ios_motion_demo">채팅을 탭하면 목록 위로 슬라이드되어 들어옵니다. 화면 가장자리에서 스와이프하면 손가락을 따라 뒤로 돌아가고 곧바로 자리를 잡습니다.</string>
+</resources>

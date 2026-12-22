@@ -1,12 +1,6 @@
 package io.github.beppe2880.opencodemobile.feature.chat
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Arrangement
@@ -432,8 +426,8 @@ internal fun Transcript(
                     // Pinned to the latest content: the buttons float at the bottom end while they are awake.
                     androidx.compose.animation.AnimatedVisibility(
                         visible = floating && !idle && toolbarVisible,
-                        enter = fadeIn(),
-                        exit = fadeOut(),
+                        enter = OcTheme.motion.fadeIn,
+                        exit = OcTheme.motion.fadeOut,
                         modifier = Modifier.align(Alignment.BottomEnd).padding(end = OcSpacing.xxl, bottom = OcSpacing.sm),
                     ) {
                         FloatingPromptControls(
@@ -451,8 +445,8 @@ internal fun Transcript(
                     if (!state.promptToolbar) {
                         androidx.compose.animation.AnimatedVisibility(
                             visible = readingAbove,
-                            enter = fadeIn() + scaleIn(),
-                            exit = fadeOut() + scaleOut(),
+                            enter = OcTheme.motion.popIn(),
+                            exit = OcTheme.motion.popOut(),
                             modifier = Modifier.align(Alignment.BottomEnd).padding(end = OcSpacing.xxl, bottom = OcSpacing.sm),
                         ) {
                             JumpToLatest(hasNew, onClick = jumpToLatest)
@@ -463,8 +457,8 @@ internal fun Transcript(
                 AnimatedVisibility(
                     visible = toolbarShowing,
                     // Growing from the bottom edge, the rows keep their place: the toolbar only takes the space under them.
-                    enter = fadeIn() + expandVertically(expandFrom = Alignment.Top),
-                    exit = if (floating) androidx.compose.animation.ExitTransition.None else fadeOut() + shrinkVertically(shrinkTowards = Alignment.Top),
+                    enter = OcTheme.motion.expand(from = Alignment.Top),
+                    exit = if (floating) androidx.compose.animation.ExitTransition.None else OcTheme.motion.collapse(towards = Alignment.Top),
                 ) {
                     TranscriptToolbar(
                         nav = promptNav,

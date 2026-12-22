@@ -98,7 +98,7 @@ internal fun FormCard(
     OcCard(
         modifier = modifier
             .fillMaxWidth()
-            .animateContentSize()
+            .animateContentSize(OcTheme.motion.sizeSpec)
             .semantics { liveRegion = LiveRegionMode.Polite }
             .testTag("form_card"),
         color = if (c.isDark) c.layer01 else c.info.bg,

@@ -64,7 +64,7 @@ internal fun PermissionCard(
     OcCard(
         modifier = modifier
             .fillMaxWidth()
-            .animateContentSize()
+            .animateContentSize(OcTheme.motion.sizeSpec)
             .semantics { liveRegion = LiveRegionMode.Polite }
             .testTag("permission_card"),
         color = if (c.isDark) c.layer01 else c.warning.bg,

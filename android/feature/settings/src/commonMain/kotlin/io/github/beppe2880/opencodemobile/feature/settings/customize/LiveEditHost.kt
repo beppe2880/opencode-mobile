@@ -104,7 +104,11 @@ fun LiveEditHost(
                     content()
                 }
             }
-            AnimatedVisibility(visible = selected != null, enter = expandVertically(), exit = shrinkVertically()) {
+            AnimatedVisibility(
+                visible = selected != null,
+                enter = expandVertically(OcTheme.motion.sizeSpec),
+                exit = shrinkVertically(OcTheme.motion.sizeSpec),
+            ) {
                 selected?.let { part -> OptionsPanel(part, state, onEvent, onClose = { selected = null }, onOpenArea, Modifier.heightIn(max = panelMax)) }
             }
             EditBar(

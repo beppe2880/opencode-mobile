@@ -1,9 +1,7 @@
 package io.github.beppe2880.opencodemobile.feature.sessions
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -261,6 +259,7 @@ private fun CardStack(
         }
     }
 
+    val settleSpec = OcTheme.motion.settleSpec
     val open = { if (!leaving) onEvent(SessionsEvent.ReviewOpen(current)) }
     val onExit by rememberUpdatedState<(Exit) -> Unit> { act(it) }
     Column(
@@ -306,7 +305,7 @@ private fun CardStack(
                             if (abs(moved) > widthPx * SWIPE_SHARE || flung) {
                                 onExit(if ((moved > 0) != rtl) Exit.End else Exit.Start)
                             } else {
-                                scope.launch { offset.animateTo(0f, spring(stiffness = Spring.StiffnessMediumLow)) }
+                                scope.launch { offset.animateTo(0f, settleSpec) }
                             }
                         }
                     }

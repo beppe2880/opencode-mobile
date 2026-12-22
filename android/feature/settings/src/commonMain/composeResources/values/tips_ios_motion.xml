@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_ios_motion_title">Faster animations on iPhone</string>
+    <string name="tips_ios_motion_body">On iPhone and iPad, opening a chat, going back and expanding a row now keep up with the rest of iOS. Swiping back stays under your finger and settles as soon as you let go. With Reduce Motion on in the iOS settings, screens fade instead of sliding.</string>
+    <string name="tips_ios_motion_demo">A tap on a chat slides it in over the list. A swipe from the edge of the screen moves it back with the finger, then it settles quickly.</string>
+</resources>
