@@ -8,10 +8,14 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+import io.github.beppe2880.opencodemobile.core.domain.MonoFont
 import io.github.beppe2880.opencodemobile.core.ui.resources.Res
 import io.github.beppe2880.opencodemobile.core.ui.resources.inter_medium
 import io.github.beppe2880.opencodemobile.core.ui.resources.inter_regular
 import io.github.beppe2880.opencodemobile.core.ui.resources.inter_semibold
+import io.github.beppe2880.opencodemobile.core.ui.resources.jetbrains_mono_medium
+import io.github.beppe2880.opencodemobile.core.ui.resources.jetbrains_mono_regular
+import io.github.beppe2880.opencodemobile.core.ui.resources.jetbrains_mono_semibold
 import io.github.beppe2880.opencodemobile.core.ui.resources.plex_mono_medium
 import io.github.beppe2880.opencodemobile.core.ui.resources.plex_mono_regular
 import io.github.beppe2880.opencodemobile.core.ui.resources.plex_mono_semibold
@@ -35,6 +39,22 @@ fun plexMonoFamily(): FontFamily = FontFamily(
     Font(Res.font.plex_mono_semibold, FontWeight.Bold),
 )
 
+/** JetBrains Mono, without its ligatures. */
+@Composable
+fun jetBrainsMonoFamily(): FontFamily = FontFamily(
+    Font(Res.font.jetbrains_mono_regular, FontWeight.Normal),
+    Font(Res.font.jetbrains_mono_medium, FontWeight.Medium),
+    Font(Res.font.jetbrains_mono_semibold, FontWeight.SemiBold),
+    Font(Res.font.jetbrains_mono_semibold, FontWeight.Bold),
+)
+
+@Composable
+fun monoFamily(font: MonoFont): FontFamily = when (font) {
+    MonoFont.PlexMono -> plexMonoFamily()
+    MonoFont.JetBrainsMono -> jetBrainsMonoFamily()
+    MonoFont.System -> FontFamily.Monospace
+}
+
 private fun FontFamily.style(size: Int, line: Int, weight: FontWeight = FontWeight.Normal, tracking: Double = 0.0) = TextStyle(
     fontFamily = this,
     fontWeight = weight,
@@ -45,9 +65,9 @@ private fun FontFamily.style(size: Int, line: Int, weight: FontWeight = FontWeig
 
 /** Inter based Material scale, tuned to the dense OpenCode web UI (14sp body). */
 @Composable
-fun ocMaterialTypography(): Typography {
+fun ocMaterialTypography(scale: Float = 1f): Typography {
     val inter = interFamily()
-    return remember(inter) { inter.materialTypography() }
+    return remember(inter, scale) { inter.materialTypography().scaled(scale) }
 }
 
 private fun FontFamily.materialTypography() = Typography(
@@ -74,16 +94,19 @@ data class OcMonoTypography(
     val code: TextStyle,
     val codeSmall: TextStyle,
     val label: TextStyle,
+    /** Size of these styles relative to the text around them. */
+    val scale: Float = 1f,
 )
 
 @Composable
-fun ocMonoTypography(): OcMonoTypography {
-    val plexMono = plexMonoFamily()
-    return remember(plexMono) {
+fun ocMonoTypography(font: MonoFont = MonoFont.PlexMono, scale: Float = 1f): OcMonoTypography {
+    val family = monoFamily(font)
+    return remember(family, scale) {
         OcMonoTypography(
-            code = TextStyle(fontFamily = plexMono, fontSize = 13.sp, lineHeight = 19.sp),
-            codeSmall = TextStyle(fontFamily = plexMono, fontSize = 12.sp, lineHeight = 17.sp),
-            label = TextStyle(fontFamily = plexMono, fontWeight = FontWeight.Medium, fontSize = 12.sp, lineHeight = 16.sp),
+            code = TextStyle(fontFamily = family, fontSize = 13.sp, lineHeight = 19.sp).scaled(scale),
+            codeSmall = TextStyle(fontFamily = family, fontSize = 12.sp, lineHeight = 17.sp).scaled(scale),
+            label = TextStyle(fontFamily = family, fontWeight = FontWeight.Medium, fontSize = 12.sp, lineHeight = 16.sp).scaled(scale),
+            scale = scale,
         )
     }
 }

@@ -53,8 +53,8 @@
     <string name="settings_refresh_fast">0.7 ث</string>
     <string name="settings_refresh_normal">1.5 ث</string>
     <string name="settings_refresh_slow">3 ث</string>
-    <string name="settings_text_size">حجم نص الدردشة</string>
-    <string name="settings_text_size_sub">حجم الرسائل ومخرجات الأدوات، إضافةً إلى حجم النظام</string>
+    <string name="settings_text_size">حجم النص</string>
+    <string name="settings_text_size_sub">كل شيء دفعة واحدة، فوق حجم النظام</string>
     <string name="settings_opencode_theme">ثيم OpenCode</string>
     <string name="settings_opencode_theme_sub">ألوان ثيم من تطبيق OpenCode الطرفي، للتطبيق بأكمله ولنص Markdown في الردود</string>
     <string name="settings_opencode_theme_none">لا شيء</string>
@@ -393,7 +393,7 @@
     <string name="settings_search_empty">لا يوجد إعداد مطابق</string>
     <string name="settings_search_result">%1$s › %2$s</string>
     <string name="settings_areas">تخصيص</string>
-    <string name="settings_area_appearance_sub">السمة وألوان OpenCode وحجم النص</string>
+    <string name="settings_area_appearance_sub">السمة وألوان OpenCode وأحجام النص والخطوط</string>
     <string name="settings_area_chat_sub">الرأس والتفكير والأدوات والبطاقات والتكلفة والسحب</string>
     <string name="settings_area_live_sub">ما يبقى مفتوحًا أثناء عمل الوكيل</string>
     <string name="settings_area_composer_sub">لون الوكيل وتغييرات الوكيل والنموذج والنموذج للدردشات الجديدة</string>

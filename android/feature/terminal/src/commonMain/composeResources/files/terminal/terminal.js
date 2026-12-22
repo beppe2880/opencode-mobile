@@ -307,6 +307,17 @@
     selectAll() { selection.all(); },
     copySelection() { selection.copy(); },
     clearSelection() { selection.clear(); },
+    fontSize(size) {
+      if (term.options.fontSize === size) return;
+      term.options.fontSize = size;
+      // Before the shell is live its replay keeps its size; the first fit comes later.
+      if (!live || fitPending) return;
+      const epoch = liveEpoch;
+      enqueue((done) => {
+        if (live && epoch === liveEpoch) fit.fit();
+        done();
+      });
+    },
     theme(theme) {
       term.options.theme = theme;
       document.body.style.background = theme.background;
@@ -314,13 +325,14 @@
   };
 
   async function start() {
-    let fontFamily = "monospace";
+    // iOS maps the generic name to Courier.
+    let fontFamily = "Menlo, monospace";
     try {
       const bytes = Uint8Array.from(atob(bridge.font()), (c) => c.charCodeAt(0));
-      const face = new FontFace("Plex Mono", bytes.buffer);
+      const face = new FontFace("App Mono", bytes.buffer);
       await face.load();
       document.fonts.add(face);
-      fontFamily = "'Plex Mono', monospace";
+      fontFamily = "'App Mono', monospace";
     } catch (e) {
       // The system monospace font is a fine fallback.
     }

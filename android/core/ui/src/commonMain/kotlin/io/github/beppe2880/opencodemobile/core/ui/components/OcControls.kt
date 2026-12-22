@@ -400,6 +400,7 @@ fun OcSliderRow(
     modifier: Modifier = Modifier,
     subtitle: String? = null,
     steps: Int = 0,
+    onValueChangeFinished: (() -> Unit)? = null,
 ) {
     val c = OcTheme.colors
     Column(modifier = modifier.fillMaxWidth().padding(horizontal = OcSpacing.lg, vertical = OcSpacing.sm)) {
@@ -418,6 +419,7 @@ fun OcSliderRow(
             onValueChange = onValueChange,
             valueRange = valueRange,
             steps = steps,
+            onValueChangeFinished = onValueChangeFinished,
             colors = SliderDefaults.colors(
                 thumbColor = c.bgAccent,
                 activeTrackColor = c.bgAccent,

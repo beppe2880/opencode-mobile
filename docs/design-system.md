@@ -14,7 +14,10 @@ no hard-coded colors outside `theme/OcColors.kt`.
 | `isDarkTheme(openCodeTheme, dark)` | Whether the app is actually dark: an OpenCode theme with a single mode keeps it. System bar icons follow this (inside `OcTheme`, `OcTheme.colors.isDark`). |
 | `OcTheme.colors` | Full token set (`OcColors`), including state, agent and diff colors, and the markdown, syntax and terminal colors of an OpenCode theme. |
 | `OcTheme.markdown` | The markdown colors of the active OpenCode theme, null without one. |
-| `OcTheme.mono` | IBM Plex Mono styles: `code`, `codeSmall`, `label`. |
+| `OcTheme.mono` | IBM Plex Mono styles for labels inside other text (tool names, paths, URLs): `code`, `codeSmall`, `label`. |
+| `OcTheme.code` | The same styles in the code font and size of Settings, for code to read: code blocks, diffs, command output, files. |
+| `OcChatText` | Chat text at the chat size of Settings; code inside keeps the code size. |
+| `ocTerminalTextStyle()` | Terminal text in the terminal font and size of Settings. |
 | `OcSpacing`, `OcRadius` | Spacing and corner scales. |
 
 Material components keep working because the token set is mapped onto `MaterialTheme.colorScheme`
@@ -107,7 +110,7 @@ Without a theme `diff` holds the colors the diff always had (state colors, `laye
   `labelSmall` 11sp for footers and badges, `titleSmall` 14sp/medium for top bars and section titles.
 - All sizes are `sp` and follow the system text size: the Android font scale, and Dynamic Type on
   iOS (0.8 to 1.8). The chat text size of the settings multiplies it in the transcript.
-- Layouts sit side by side up to font scale 1.3; above it `isLargeText()` is true and rows of
+- Layouts sit side by side up to font scale 1.3, the interface size of the settings included; above it `isLargeText()` is true and rows of
   buttons or labels that would be cut stack instead (session rows, permission buttons, segments).
 
 ## Spacing and shape

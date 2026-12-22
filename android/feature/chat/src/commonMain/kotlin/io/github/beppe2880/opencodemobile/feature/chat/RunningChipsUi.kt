@@ -825,9 +825,9 @@ private fun ShellOutput(output: String?, error: String?) {
         error?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = c.danger.fg) }
         val text = output?.takeIf { it.isNotEmpty() }
         if (text == null) {
-            Text(stringResource(Res.string.chat_running_no_output), style = OcTheme.mono.codeSmall, color = c.textMuted)
+            Text(stringResource(Res.string.chat_running_no_output), style = OcTheme.code.codeSmall, color = c.textMuted)
         } else {
-            SelectionContainer { Text(text, style = OcTheme.mono.codeSmall, color = c.textBase) }
+            SelectionContainer { Text(text, style = OcTheme.code.codeSmall, color = c.textBase) }
         }
     }
 }

@@ -15,6 +15,7 @@ import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderStyle
 import io.github.beppe2880.opencodemobile.core.domain.ChatSwipe
 import io.github.beppe2880.opencodemobile.core.domain.FoldChat
 import io.github.beppe2880.opencodemobile.core.domain.ModelRef
+import io.github.beppe2880.opencodemobile.core.domain.MonoFont
 import io.github.beppe2880.opencodemobile.core.domain.NewChatModel
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeThemeIds
 import io.github.beppe2880.opencodemobile.core.domain.ProjectListOptions
@@ -140,6 +141,11 @@ class PreferencesRepositoriesTest {
             chatPromptHideIdleMs = 2_500,
             compactRunningChips = false,
             chatTextScale = 1.15f,
+            codeTextScale = 0.85f,
+            terminalTextScale = 1.4f,
+            interfaceTextScale = 0.9f,
+            codeFont = MonoFont.JetBrainsMono,
+            terminalFont = MonoFont.System,
             openCodeTheme = "tokyonight",
             terminalOpenKeyboard = false,
             terminalFullscreenByDefault = true,
@@ -192,6 +198,23 @@ class PreferencesRepositoriesTest {
         assertEquals(false, prefs.values["open_keyboard_after_undo"])
         assertTrue(AppSettings().openKeyboardAfterUndo)
         assertEquals(AppSettings(), PreferencesSettingsRepository(SharedPreferencesSettings(InMemoryPreferences())).settings.value)
+    }
+
+    @Test
+    fun `the former chat text size stays for messages and their code only`() = runBlocking {
+        val prefs = InMemoryPreferences()
+        fun settings() = PreferencesSettingsRepository(SharedPreferencesSettings(prefs)).settings.value
+        prefs.edit().putFloat("chat_text_scale", 1.3f).commit()
+        assertEquals(AppSettings(chatTextScale = 1.3f, codeTextScale = 1.3f), settings())
+
+        // Once saved, code no longer follows the chat.
+        PreferencesSettingsRepository(SharedPreferencesSettings(prefs)).update { it.copy(chatTextScale = 0.85f) }
+        assertEquals(AppSettings(chatTextScale = 0.85f, codeTextScale = 1.3f), settings())
+
+        prefs.edit().putFloat("interface_text_scale", 4f).putFloat("terminal_text_scale", 1.12f).putString("code_font", "Comic").commit()
+        assertEquals(1f, settings().interfaceTextScale)
+        assertEquals(1.1f, settings().terminalTextScale)
+        assertEquals(MonoFont.PlexMono, settings().codeFont)
     }
 
     @Test

@@ -9,8 +9,9 @@ private const val LARGE_TEXT_SCALE = 1.3f
 
 /**
  * Whether the text is larger than the usual sizes (the iOS accessibility sizes, the top of the
- * Android font size setting): what sits side by side then stacks, so nothing is cut.
+ * Android font size setting), the interface size of the settings included: what sits side by side
+ * then stacks, so nothing is cut.
  */
 @Composable
 @ReadOnlyComposable
-fun isLargeText(): Boolean = LocalDensity.current.fontScale > LARGE_TEXT_SCALE
+fun isLargeText(): Boolean = LocalDensity.current.fontScale * OcTheme.mono.scale > LARGE_TEXT_SCALE

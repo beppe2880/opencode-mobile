@@ -463,7 +463,7 @@ private fun ToolOutput(tool: Part.Tool, full: Boolean, onToggleFull: () -> Unit,
                 } else {
                     remember(shown, highlight) { highlighted(shown, highlight) }
                 },
-                style = OcTheme.mono.codeSmall,
+                style = OcTheme.code.codeSmall,
                 color = if (tool.error != null) c.danger.fg else c.textMuted,
                 softWrap = false,
                 onTextLayout = { layout.result = it },

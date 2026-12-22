@@ -53,8 +53,8 @@
     <string name="settings_refresh_fast">0,7 s</string>
     <string name="settings_refresh_normal">1,5 s</string>
     <string name="settings_refresh_slow">3 s</string>
-    <string name="settings_text_size">Dimensione testo chat</string>
-    <string name="settings_text_size_sub">Dimensione di messaggi e output degli strumenti, in aggiunta a quella di sistema</string>
+    <string name="settings_text_size">Dimensione testo</string>
+    <string name="settings_text_size_sub">Tutto insieme, in aggiunta alla dimensione di sistema</string>
     <string name="settings_opencode_theme">Tema di OpenCode</string>
     <string name="settings_opencode_theme_sub">Colori di un tema dell'app terminale OpenCode, per l'intera app e il markdown nelle risposte</string>
     <string name="settings_opencode_theme_none">Nessuno</string>
@@ -377,7 +377,7 @@
     <string name="settings_search_empty">Nessuna impostazione corrisponde</string>
     <string name="settings_search_result">%1$s › %2$s</string>
     <string name="settings_areas">Personalizza</string>
-    <string name="settings_area_appearance_sub">Tema, colori di OpenCode e dimensione del testo</string>
+    <string name="settings_area_appearance_sub">Tema, colori di OpenCode, dimensioni del testo e font</string>
     <string name="settings_area_chat_sub">Intestazione, ragionamento, strumenti, schede, costo e scorrimento</string>
     <string name="settings_area_live_sub">Cosa resta aperto mentre l'agente lavora</string>
     <string name="settings_area_composer_sub">Colore dell'agente, modifiche ad agente e modello, modello per le nuove chat</string>
