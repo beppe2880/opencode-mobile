@@ -47,6 +47,7 @@ fun SettingsRoute(
             SettingsEffect.NavigateBack -> onBack()
             SettingsEffect.OpenConnect -> onAddServer()
             is SettingsEffect.SignInAgain -> onSignInAgain(effect.serverId)
+            SettingsEffect.AccessClosed -> Unit
             SettingsEffect.OpenUsage -> onOpenUsage()
             SettingsEffect.OpenWhatsNew -> onOpenWhatsNew()
             is SettingsEffect.OpenUrl -> runCatching { uriHandler.openUri(effect.url) }

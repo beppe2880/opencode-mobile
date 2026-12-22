@@ -85,35 +85,81 @@ object ToolInfo {
         return null
     }
 
+    fun isQuestion(name: String): Boolean = name.lowercase() == "question"
+
+    /**
+     * What a question call was about, on one line: the answers given, else (waiting, dismissed or
+     * left blank) the questions asked. The choices of one question are separated by commas.
+     */
+    fun questionSummary(tool: Part.Tool): String? {
+        val answers = tool.metadata["answers"]?.let(::stringLists).orEmpty()
+            .map { choices -> choices.map(::oneLine).filter { it.isNotEmpty() }.joinToString(", ") }
+        return listOf(answers, stringFields(tool.input, "question").map(::oneLine).toList())
+            .map { texts -> texts.filter { it.isNotEmpty() }.joinToString(" · ") }
+            .firstOrNull { it.isNotEmpty() }
+    }
+
+    private fun oneLine(text: String): String = text.split(' ', '\n', '\r', '\t').filter { it.isNotEmpty() }.joinToString(" ")
+
+    /** The strings of each inner array of a JSON `[["a","b"],["c"]]`. */
+    private fun stringLists(json: String): List<List<String>> {
+        val lists = mutableListOf<MutableList<String>>()
+        var depth = 0
+        var i = 0
+        while (i < json.length) {
+            when (json[i]) {
+                '[' -> if (++depth == 2) lists += mutableListOf<String>()
+                ']' -> depth--
+                '"' -> {
+                    val end = json.stringEnd(i + 1)
+                    if (depth == 2) lists.last() += unescape(json.substring(i + 1, end))
+                    i = end
+                }
+            }
+            i++
+        }
+        return lists
+    }
+
     /**
      * Extracts a top-level-ish JSON string field without a full parser; works on partial input.
      * A plain scan rather than a regex: the Kotlin/Native regex engine recurses once per character
      * of a repeated group, and the long values of tool input (a whole file written) overflowed
      * the stack on iOS.
      */
-    internal fun stringField(json: String, key: String): String? {
+    internal fun stringField(json: String, key: String): String? = stringFields(json, key).firstOrNull()
+
+    /** Every value of the string field [key], in order, read like [stringField]. */
+    private fun stringFields(json: String, key: String): Sequence<String> = sequence {
         val quoted = "\"" + key + "\""
         var from = 0
         while (true) {
             val at = json.indexOf(quoted, from)
-            if (at < 0) return null
+            if (at < 0) return@sequence
             from = at + 1
             var i = json.skipSpaces(at + quoted.length)
             if (i >= json.length || json[i] != ':') continue
             i = json.skipSpaces(i + 1)
             if (i >= json.length || json[i] != '"') continue
             val start = i + 1
-            var end = start
-            while (end < json.length) {
-                when (json[end]) {
-                    '"' -> break
-                    // An escape cut off at the end of partial input is left out.
-                    '\\' -> if (end + 1 < json.length) end += 2 else break
-                    else -> end++
-                }
-            }
-            return unescape(json.substring(start, end))
+            val end = json.stringEnd(start)
+            yield(unescape(json.substring(start, end)))
+            from = end
         }
+    }
+
+    /** Where the JSON string starting at [start] (after its quote) ends: its closing quote, or the end of partial input. */
+    private fun String.stringEnd(start: Int): Int {
+        var end = start
+        while (end < length) {
+            when (this[end]) {
+                '"' -> break
+                // An escape cut off at the end of partial input is left out.
+                '\\' -> if (end + 1 < length) end += 2 else break
+                else -> end++
+            }
+        }
+        return end
     }
 
     private fun String.skipSpaces(from: Int): Int {

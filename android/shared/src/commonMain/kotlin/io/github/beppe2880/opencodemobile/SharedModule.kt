@@ -97,6 +97,7 @@ fun sharedModule(appInfo: AppInfo): Module = module {
         SettingsViewModel(
             get(), get(), get(), get(), get(), params.getOrNull(), wifi = get(),
             connection = get<EventRepository>().connection, connected = get(), links = get<EventRepository>().links,
+            reconnect = get<EventRepository>()::reconnect,
         )
     }
     viewModel { UsageViewModel(get(), get()) }

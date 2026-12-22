@@ -62,7 +62,9 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import io.github.beppe2880.opencodemobile.core.domain.ConnectionState
 import io.github.beppe2880.opencodemobile.core.domain.DEFAULT_LIST_PANE_FRACTION
+import io.github.beppe2880.opencodemobile.core.domain.EventRepository
 import io.github.beppe2880.opencodemobile.core.domain.FileChangeKind
 import io.github.beppe2880.opencodemobile.core.domain.ServerRepository
 import io.github.beppe2880.opencodemobile.core.domain.SettingsArea
@@ -133,8 +135,9 @@ data class ChatDestination(val sessionId: String)
 @Serializable
 data class SettingsDestination(val area: String? = null)
 
+/** The saved servers, asking at once for the Cloudflare Access service token of [accessServerId] when set. */
 @Serializable
-data object ServersDestination
+data class ServersDestination(val accessServerId: String? = null)
 
 @Serializable
 data object UsageDestination
@@ -209,8 +212,18 @@ fun AppNavHost(
     val signInAgain: (String) -> Unit = { serverId ->
         navController.navigate(ConnectDestination(addServer = true, signInServerId = serverId)) { launchSingleTop = true }
     }
-    // Only the active server has a connection that can be rejected.
-    val signInToActive: () -> Unit = { servers.activeServer.value?.id?.let(signInAgain) }
+    val events = koinInject<EventRepository>()
+    // Only the active server has a connection that can be rejected. Behind a Cloudflare Access refusal
+    // the sign-in may still be good: only the service token is asked for.
+    val signInToActive: () -> Unit = {
+        servers.activeServer.value?.id?.let { id ->
+            if (events.connection.value == ConnectionState.AccessBlocked) {
+                navController.navigate(ServersDestination(accessServerId = id)) { launchSingleTop = true }
+            } else {
+                signInAgain(id)
+            }
+        }
+    }
 
     // Losing the active server (removed in Settings) always returns to Connect with a clean stack.
     LaunchedEffect(hasActiveServer) {
@@ -328,7 +341,7 @@ fun AppNavHost(
                 onOpenChatFullScreen = navController::openChat,
                 onOpenSettings = { navController.navigate(SettingsDestination()) },
                 // Rapid taps should still leave one page to pop when returning to Sessions.
-                onOpenServers = { navController.navigate(ServersDestination) { launchSingleTop = true } },
+                onOpenServers = { navController.navigate(ServersDestination()) { launchSingleTop = true } },
                 onOpenWhatsNew = navController::openWhatsNew,
                 openNewSession = pendingNewSession,
                 onNewSessionOpened = { pendingNewSession = false },
@@ -396,8 +409,11 @@ fun AppNavHost(
                 onSignInAgain = signInAgain,
             )
         }
-        composable<ServersDestination> {
+        composable<ServersDestination> { entry ->
             ServersRoute(
+                accessServerId = entry.toRoute<ServersDestination>().accessServerId,
+                // Back to the list or the chat the token was asked from.
+                onAccessClosed = { navController.popBackStack() },
                 demo = isDemo,
                 onBack = { navController.popBackStack(SessionsDestination, inclusive = false) },
                 onAddServer = onConnectServer ?: { navController.navigate(ConnectDestination(addServer = true)) },

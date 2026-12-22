@@ -459,6 +459,25 @@ class SseEventRepositoryTest {
     }
 
     @Test
+    fun `connects again on request once Access lets the same credentials through`() = runBlocking {
+        server.enqueue(MockResponse().setResponseCode(403).setHeader("Server", "cloudflare").setBody("Forbidden"))
+        server.enqueue(openStream())
+        val collecting = repository.events.launchIn(scope)
+        withTimeout(5_000) { repository.connection.first { it == ConnectionState.AccessBlocked } }
+
+        repository.reconnect("s1")
+        withTimeout(5_000) { repository.connection.first { it == ConnectionState.Connected } }
+
+        // A stream that works is left alone.
+        repository.reconnect("s1")
+        assertNotNull(server.takeRequest(1, TimeUnit.SECONDS))
+        assertNotNull(server.takeRequest(1, TimeUnit.SECONDS))
+        assertNull(server.takeRequest(300, TimeUnit.MILLISECONDS))
+        assertEquals(ConnectionState.Connected, repository.connection.value)
+        collecting.cancel()
+    }
+
+    @Test
     fun `reconnects when the stream stalls`() = runBlocking {
         repository = repository(readTimeoutMillis = 300)
         // Sends `server.connected`, then nothing (not even heartbeats) for longer than the read timeout.

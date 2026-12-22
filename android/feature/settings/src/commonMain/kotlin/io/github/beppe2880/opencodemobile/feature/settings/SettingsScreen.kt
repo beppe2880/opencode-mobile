@@ -98,6 +98,7 @@ import io.github.beppe2880.opencodemobile.core.ui.components.exposeTestTags
 import io.github.beppe2880.opencodemobile.core.ui.platform.OcBackHandler
 import io.github.beppe2880.opencodemobile.core.ui.platform.ScreenCapabilities
 import io.github.beppe2880.opencodemobile.core.ui.platform.rememberScreenCapabilities
+import io.github.beppe2880.opencodemobile.core.ui.resources.oc_access_enter_token
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_back
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_sign_in_again
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_sign_in_expired_title
@@ -602,6 +603,7 @@ internal fun ServersSection(
                         selectActiveServer,
                         onEvent,
                         signInExpired = active && state.signInExpired,
+                        accessBlocked = active && state.accessBlocked,
                         link = state.serverLinks[server.id],
                     )
                     OcDivider()
@@ -638,6 +640,8 @@ private fun ServerRow(
     onEvent: (SettingsEvent) -> Unit,
     /** Selected but no longer signed in: shown as such, with the way to sign in again. */
     signInExpired: Boolean = false,
+    /** With [signInExpired]: Cloudflare Access refuses it, so its service token is what to renew. */
+    accessBlocked: Boolean = false,
     /** Its live connection, when it has one: connected servers are marked, with their version. */
     link: ServerLink? = null,
 ) {
@@ -664,7 +668,8 @@ private fun ServerRow(
                 if (local) {
                     OcBadge(stringResource(UiRes.string.oc_this_device_not_running), c.warning, Modifier.testTag("settings_server_expired_${server.id}"))
                 } else {
-                    OcBadge(stringResource(UiRes.string.oc_sign_in_expired_title), c.danger, Modifier.testTag("settings_server_expired_${server.id}"))
+                    val refusal = if (accessBlocked) Res.string.settings_access_title else UiRes.string.oc_sign_in_expired_title
+                    OcBadge(stringResource(refusal), c.danger, Modifier.testTag("settings_server_expired_${server.id}"))
                 }
             } else if (active) {
                 OcBadge(stringResource(Res.string.settings_active), c.success)
@@ -715,8 +720,8 @@ private fun ServerRow(
     )
     if (signInExpired) {
         OcButton(
-            text = renew,
-            onClick = { onEvent(SettingsEvent.SignInAgain(server.id)) },
+            text = if (accessBlocked) stringResource(UiRes.string.oc_access_enter_token) else renew,
+            onClick = { onEvent(if (accessBlocked) SettingsEvent.RequestAccess(server) else SettingsEvent.SignInAgain(server.id)) },
             leadingIcon = if (local) Icons.Outlined.PhoneAndroid else Icons.Outlined.Key,
             compact = true,
             modifier = Modifier

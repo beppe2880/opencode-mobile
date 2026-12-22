@@ -313,7 +313,7 @@ private fun ToolRow(
     val child = SessionInsights.childSession(tool)
     val file = ToolInfo.filePath(tool)
     val github = remember(tool.name, tool.status == ToolStatus.Streaming, tool.input, tool.output, tool.error) { GitHubLinks.forTool(tool) }
-    val argument = toolArgument(tool.input, directory)
+    val argument = toolArgument(tool, directory)
     val titleHighlight = searchHighlight(toolTarget(owner, tool.callId, SearchField.ToolName))
     val argumentTarget = toolTarget(owner, tool.callId, SearchField.ToolArgument)
     val argumentHighlight = searchHighlight(argumentTarget)

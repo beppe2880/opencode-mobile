@@ -69,6 +69,9 @@
     <string name="sessions_empty_message">새 세션을 시작하여 프로젝트에서 에이전트에게 작업을 맡기세요.</string>
     <string name="sessions_empty_search_title">일치하는 세션이 없습니다</string>
     <string name="sessions_empty_search_message">다른 검색어나 프로젝트 필터를 사용하세요.</string>
+    <string name="sessions_search_local">서버가 응답하지 않습니다. 이 휴대폰에 저장된 세션 중에서만 일치 항목을 표시합니다.</string>
+    <string name="sessions_empty_local_title">이 휴대폰에 일치하는 항목이 없습니다</string>
+    <string name="sessions_empty_local_message">서버의 다른 세션이 일치할 수 있습니다. 서버가 응답하면 검색이 다시 실행됩니다.</string>
     <string name="sessions_error_title">세션을 불러올 수 없습니다</string>
     <string name="sessions_connection_connected">연결됨</string>
     <string name="sessions_connection_connecting">연결 중…</string>

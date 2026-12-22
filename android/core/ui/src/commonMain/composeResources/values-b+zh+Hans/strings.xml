@@ -121,6 +121,7 @@
     <string name="oc_markdown_image_load">加载图片</string>
     <string name="oc_markdown_image_open">打开图片链接</string>
     <string name="oc_access_blocked_title">已被 Cloudflare Access 阻止</string>
-    <string name="oc_access_blocked_message">Cloudflare Access 未接受此服务器的 service token。在您使用有效令牌重新登录之前，实时更新将保持暂停。</string>
+    <string name="oc_access_blocked_message">此服务器的 service token 缺失或已失效。在您输入有效的 token 之前，实时更新将保持暂停。</string>
+    <string name="oc_access_enter_token">输入 service token</string>
     <string name="oc_error_access_blocked">请求到达服务器之前已被 Cloudflare Access 阻止。请添加此服务器的 service token，或检查其是否仍然有效。</string>
 </resources>

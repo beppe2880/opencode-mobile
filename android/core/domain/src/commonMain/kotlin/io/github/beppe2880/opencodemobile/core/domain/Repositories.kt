@@ -77,7 +77,11 @@ interface ServerRepository {
     suspend fun addWithPassword(baseUrl: String, password: String, name: String?, headers: Map<String, String>): Result<ServerProfile> =
         addWithPassword(baseUrl, password, name)
 
-    /** Replaces the custom headers of a saved server after checking that the server accepts them; empty removes them without a check. */
+    /**
+     * Replaces the custom headers of a saved server after checking that Cloudflare Access lets them
+     * through; empty removes them without a check. The server's own refusal of the saved sign-in does
+     * not reject them.
+     */
     suspend fun setHeaders(serverId: String, headers: Map<String, String>): Result<Unit> =
         Result.failure(OpenCodeError.NotFound("Custom headers are not supported"))
 
@@ -162,6 +166,12 @@ interface EventRepository {
      * watching running sessions to notify the user. Normally the stream pauses in the background.
      */
     fun keepAliveInBackground(enabled: Boolean) {}
+
+    /**
+     * Connects again to a server whose stream stopped at a refusal ([ConnectionState.Unauthorized] or
+     * [ConnectionState.AccessBlocked]), for when what refused it changed but its address and credentials did not.
+     */
+    fun reconnect(serverId: String) {}
 }
 
 /**

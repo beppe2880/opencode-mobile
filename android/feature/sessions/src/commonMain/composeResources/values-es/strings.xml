@@ -69,6 +69,9 @@
     <string name="sessions_empty_message">Inicia una sesión para asignar una tarea al agente en uno de tus proyectos.</string>
     <string name="sessions_empty_search_title">No hay sesiones coincidentes</string>
     <string name="sessions_empty_search_message">Prueba otra búsqueda o filtro de proyecto.</string>
+    <string name="sessions_search_local">El servidor no responde. Se muestran coincidencias solo entre las sesiones guardadas en este dispositivo.</string>
+    <string name="sessions_empty_local_title">No hay coincidencias en este dispositivo</string>
+    <string name="sessions_empty_local_message">Otras sesiones del servidor podrían coincidir. La búsqueda se repite cuando el servidor responda.</string>
     <string name="sessions_error_title">No se pudieron cargar las sesiones</string>
     <string name="sessions_connection_connected">Conectado</string>
     <string name="sessions_connection_connecting">Conectando…</string>

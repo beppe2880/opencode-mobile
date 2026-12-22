@@ -106,6 +106,11 @@ data class SessionsState(
     val serverRoute: ServerRoute? = null,
     val connection: ConnectionState = ConnectionState.Disconnected,
     val query: String = "",
+    /**
+     * The rows answer [query] from the sessions known on this device only, because the server did not
+     * answer it: older sessions may be missing.
+     */
+    val localSearch: Boolean = false,
     val projects: List<Project> = emptyList(),
     val hiddenDirectories: Set<String> = emptySet(),
     /**

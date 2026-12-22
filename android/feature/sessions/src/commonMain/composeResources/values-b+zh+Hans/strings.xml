@@ -69,6 +69,9 @@
     <string name="sessions_empty_message">新建会话，让智能体在你的项目中执行任务。</string>
     <string name="sessions_empty_search_title">没有匹配的会话</string>
     <string name="sessions_empty_search_message">请尝试其他关键词或项目筛选条件。</string>
+    <string name="sessions_search_local">服务器无响应。仅显示与此设备上保存的会话的匹配结果。</string>
+    <string name="sessions_empty_local_title">此设备上没有匹配项</string>
+    <string name="sessions_empty_local_message">服务器上的其他会话可能匹配。服务器恢复响应后将重新搜索。</string>
     <string name="sessions_error_title">无法加载会话</string>
     <string name="sessions_connection_connected">已连接</string>
     <string name="sessions_connection_connecting">正在连接…</string>

@@ -10,7 +10,9 @@
     <string name="oc_sign_in_expired_message">The server no longer accepts the saved pairing or password. Live updates are paused until you sign in again.</string>
     <!-- Notice on Sessions and in a chat when Cloudflare Access (product name) rejects the request before it reaches the server. -->
     <string name="oc_access_blocked_title">Blocked by Cloudflare Access</string>
-    <string name="oc_access_blocked_message">Cloudflare Access did not accept the service token of this server. Live updates are paused until you sign in again with a valid token.</string>
+    <string name="oc_access_blocked_message">The service token of this server is missing or no longer valid. Live updates are paused until you enter a valid one.</string>
+    <!-- Button that opens the Cloudflare Access service token of the saved server, to type a new one. -->
+    <string name="oc_access_enter_token">Enter service token</string>
     <!-- Button that opens the connect screen for the same saved server, with its address filled in. -->
     <string name="oc_sign_in_again">Sign in again</string>
     <string name="oc_copy">Copy</string>

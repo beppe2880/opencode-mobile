@@ -69,6 +69,9 @@
     <string name="sessions_empty_message">新しいセッションを開始して、プロジェクト内のタスクをエージェントに依頼してください。</string>
     <string name="sessions_empty_search_title">一致するセッションがありません</string>
     <string name="sessions_empty_search_message">検索条件やプロジェクトの絞り込みを変更してください。</string>
+    <string name="sessions_search_local">サーバーが応答していません。この端末に保存されたセッションの中だけで一致するものを表示しています。</string>
+    <string name="sessions_empty_local_title">この端末に一致するものはありません</string>
+    <string name="sessions_empty_local_message">サーバー上の他のセッションが一致する可能性があります。サーバーが応答すると検索を再実行します。</string>
     <string name="sessions_error_title">セッションを読み込めませんでした</string>
     <string name="sessions_connection_connected">接続済み</string>
     <string name="sessions_connection_connecting">接続中…</string>
