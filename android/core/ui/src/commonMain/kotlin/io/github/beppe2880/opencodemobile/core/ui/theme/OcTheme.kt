@@ -61,14 +61,24 @@ val LocalOcMono = staticCompositionLocalOf {
     )
 }
 
+/** Styles in the font and size chosen for code; provided by [OcTheme] and [OcChatText]. */
+val LocalOcCode = staticCompositionLocalOf { OcMonoTypography(code = TextStyle.Default, codeSmall = TextStyle.Default, label = TextStyle.Default) }
+
 /** Entry point for OpenCode tokens beyond Material's scheme. */
 object OcTheme {
     val colors: OcColors
         @Composable @ReadOnlyComposable
         get() = LocalOcColors.current
+
+    /** Monospace labels that belong to the text around them: tool names, paths, URLs, times. */
     val mono: OcMonoTypography
         @Composable @ReadOnlyComposable
         get() = LocalOcMono.current
+
+    /** Code to read: code blocks, inline code, diffs, command output, files. */
+    val code: OcMonoTypography
+        @Composable @ReadOnlyComposable
+        get() = LocalOcCode.current
 
     /** The markdown colors of the active OpenCode theme; null renders markdown uncolored. */
     val markdown: OcMarkdownPalette?
@@ -92,19 +102,27 @@ fun ThemeMode.isDark(): Boolean = when (this) {
  * The app theme. [openCodeTheme] is the id of an OpenCode terminal app theme ([OpenCodeThemes]):
  * the whole app then takes its colors in the [darkTheme] mode, or its only mode, and
  * [OcColors.isDark] (also the Material scheme) follows the theme rather than [darkTheme]. Null or
- * an unknown id keeps the app's own colors.
+ * an unknown id keeps the app's own colors. [text] holds the text sizes and fonts; a nested theme
+ * keeps those around it.
  */
 @Composable
 fun OcTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     openCodeTheme: String? = null,
+    text: OcTextSettings = LocalOcText.current,
     content: @Composable () -> Unit,
 ) {
     val colors = remember(openCodeTheme, darkTheme) { ocColors(openCodeTheme, darkTheme) }
-    CompositionLocalProvider(LocalOcColors provides colors, LocalOcMono provides ocMonoTypography(), LocalOcMotion provides rememberPlatformMotion()) {
+    CompositionLocalProvider(
+        LocalOcColors provides colors,
+        LocalOcText provides text,
+        LocalOcMono provides ocMonoTypography(scale = text.interfaceScale),
+        LocalOcCode provides ocMonoTypography(text.codeFont, text.codeScale),
+        LocalOcMotion provides rememberPlatformMotion(),
+    ) {
         MaterialTheme(
             colorScheme = colors.toColorScheme(),
-            typography = ocMaterialTypography(),
+            typography = ocMaterialTypography(text.interfaceScale),
             shapes = OcShapes,
             content = content,
         )

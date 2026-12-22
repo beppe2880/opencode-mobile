@@ -7,6 +7,8 @@ OpenCode project or its authors. "OpenCode" is used only to describe compatibili
 Bundled fonts, under the SIL Open Font License 1.1:
 - Inter, Copyright (c) 2016 The Inter Project Authors (docs/licenses/Inter-OFL.txt)
 - IBM Plex Mono, Copyright (c) 2017 IBM Corp. (docs/licenses/IBMPlexMono-OFL.txt)
+- JetBrains Mono, Copyright 2020 The JetBrains Mono Project Authors (docs/licenses/JetBrainsMono-OFL.txt),
+  the version without ligatures and hinting
 
 The API client in android/core/api is generated from the OpenCode server's OpenAPI document
 (OpenCode is MIT licensed, https://github.com/sst/opencode).

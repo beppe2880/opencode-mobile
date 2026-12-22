@@ -107,7 +107,7 @@ private fun ExpandedPermission(
         request.resources.take(3).forEach { resource ->
             Text(
                 resource,
-                style = OcTheme.mono.codeSmall,
+                style = OcTheme.code.codeSmall,
                 color = c.textCodePath,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,

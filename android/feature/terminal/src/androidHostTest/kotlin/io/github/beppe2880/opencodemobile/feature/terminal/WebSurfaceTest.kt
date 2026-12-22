@@ -34,6 +34,23 @@ class WebSurfaceTest {
     }
 
     @Test
+    fun `each page gets the font size before the output and then its changes`() = runTest(main.testDispatcher) {
+        val surface = WebSurface({}, { _, _ -> }, {})
+        surface.setFontSize(18.2f)
+        surface.write("prompt")
+        val calls = mutableListOf<Pair<String, List<String>>>()
+        surface.attach(object : WebTerminalPage {
+            override fun call(function: String, vararg arguments: String) {
+                calls += function to arguments.toList()
+            }
+        })
+        assertEquals("fontSize" to listOf("18.2"), calls.first())
+        surface.setFontSize(13f)
+        assertEquals("fontSize" to listOf("13.0"), calls.last())
+        surface.close()
+    }
+
+    @Test
     fun `trimming history retains the geometry at the new beginning`() = runTest(main.testDispatcher) {
         val surface = WebSurface({}, { _, _ -> }, {})
         surface.write("a".repeat(300_000) + "\n")
