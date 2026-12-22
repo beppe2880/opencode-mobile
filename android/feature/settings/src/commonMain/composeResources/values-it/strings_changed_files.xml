@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_changed_files">I file modificati si aprono su</string>
+    <string name="settings_changed_files_sub">Cosa mostra Sfoglia file per primo quando un file ha modifiche non committate; puoi cambiare vista mentre lo leggi</string>
+    <string name="settings_changed_files_diff">Diff</string>
+    <string name="settings_changed_files_full">File completo</string>
+    <string name="tips_file_diffs_title">I file modificati si aprono sul diff</string>
+    <string name="tips_file_diffs_body">In Sfoglia file, tocca un file con modifiche non committate per vedere il suo diff, da una cartella o dai risultati della ricerca. Tocca File completo in alto per leggerlo tutto. Anche i file eliminati si aprono, sulle righe che avevano. Per partire dal file completo, attiva Developer mode e cambia l'opzione in Impostazioni, Chat.</string>
+    <string name="tips_file_diffs_demo">Un file modificato viene toccato in Sfoglia file e si apre sul suo diff, con righe aggiunte e rimosse; l'interruttore in alto mostra poi il file completo.</string>
+</resources>

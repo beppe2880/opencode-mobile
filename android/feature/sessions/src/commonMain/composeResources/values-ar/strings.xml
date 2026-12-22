@@ -69,6 +69,9 @@
     <string name="sessions_empty_message">ابدأ جلسة جديدة لتكليف الوكيل بمهمة في أحد مشاريعك.</string>
     <string name="sessions_empty_search_title">لا توجد جلسات مطابقة</string>
     <string name="sessions_empty_search_message">جرّب بحثًا أو تصفية مشاريع مختلفة.</string>
+    <string name="sessions_search_local">الخادم لا يستجيب. تُعرض النتائج المطابقة من الجلسات المحفوظة على هذا الجهاز فقط.</string>
+    <string name="sessions_empty_local_title">لا توجد نتائج مطابقة على هذا الجهاز</string>
+    <string name="sessions_empty_local_message">قد تتطابق جلسات أخرى على الخادم. ستُعاد عملية البحث حين يستجيب الخادم.</string>
     <string name="sessions_error_title">تعذر تحميل الجلسات</string>
     <string name="sessions_connection_connected">متصل</string>
     <string name="sessions_connection_connecting">جارٍ الاتصال…</string>

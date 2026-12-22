@@ -8,9 +8,10 @@ import io.github.beppe2880.opencodemobile.core.domain.WorkspaceEntry
 
 /**
  * What Git reports for one folder of the browser: the changes of the files right in it ([files],
- * by path) and its subfolders with changes somewhere inside ([folders]).
+ * by path) and its subfolders with changes somewhere inside ([folders]). [all] are the changes of the
+ * whole directory by path, for the files a search finds in other folders.
  */
-data class FolderChanges(val files: Map<String, FileChange>, val folders: Set<String>) {
+data class FolderChanges(val files: Map<String, FileChange>, val folders: Set<String>, val all: Map<String, FileChange> = files) {
     /** Deleted files of the folder: the listing no longer has them, so they are shown on their own. */
     fun deleted(entries: List<WorkspaceEntry>): List<FileChange> {
         // Most folders have no deleted file: then the listing is not indexed at all.
@@ -33,7 +34,7 @@ data class FolderChanges(val files: Map<String, FileChange>, val folders: Set<St
                 val slash = rest.indexOf('/')
                 if (slash < 0) files[change.path] = change else folders += prefix + rest.substring(0, slash)
             }
-            return FolderChanges(files, folders)
+            return FolderChanges(files, folders, changes.associateBy { it.path })
         }
     }
 }

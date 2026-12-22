@@ -135,7 +135,13 @@ internal class StoredServerRepository(
         _loaded.first { it }
         val server = stored.profiles.firstOrNull { it.id == serverId } ?: throw OpenCodeError.NotFound("Server is no longer saved")
         // Removing needs no check: the server may have left Access, and a refusal then says so.
-        if (headers.isNotEmpty()) fetchInfo(server.baseUrl, BasicCredentials(server.username, server.secret), headers)
+        if (headers.isNotEmpty()) {
+            try {
+                fetchInfo(server.baseUrl, BasicCredentials(server.username, server.secret), headers)
+            } catch (_: OpenCodeError.Unauthorized) {
+                // OpenCode itself answered, so Access accepted the token; its connection asks to sign in again.
+            }
+        }
         update { current ->
             current.copy(profiles = current.profiles.map { if (it.id == serverId) it.copy(headers = headers) else it })
         }

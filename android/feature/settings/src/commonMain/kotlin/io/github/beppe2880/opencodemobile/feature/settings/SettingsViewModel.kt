@@ -35,6 +35,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -55,6 +56,8 @@ class SettingsViewModel(
     private val fonts: TerminalFontRepository = TerminalFontRepository.InMemory(),
     /** Whether, and how, the system can draw a font file. */
     private val fontFamily: (ByteArray) -> FontFamily? = ::loadFontFamily,
+    /** Connects again to a server that Cloudflare Access refused. */
+    private val reconnect: (serverId: String) -> Unit = {},
 ) : BaseViewModel<SettingsState, SettingsEvent, SettingsEffect>(
     SettingsState(
         appVersion = appInfo.versionName,
@@ -88,7 +91,8 @@ class SettingsViewModel(
         }
         viewModelScope.launch {
             connection.collect { c ->
-                updateState { it.copy(signInExpired = c == ConnectionState.Unauthorized || c == ConnectionState.AccessBlocked) }
+                val blocked = c == ConnectionState.AccessBlocked
+                updateState { it.copy(signInExpired = c == ConnectionState.Unauthorized || blocked, accessBlocked = blocked) }
             }
         }
         viewModelScope.launch {
@@ -144,10 +148,12 @@ class SettingsViewModel(
             is SettingsEvent.RequestRemove -> updateState { it.copy(removing = event.server) }
             is SettingsEvent.SignInAgain -> sendEffect(SettingsEffect.SignInAgain(event.serverId))
             is SettingsEvent.RequestAccess -> updateState { it.copy(editingAccess = event.server, accessSaving = false, accessError = null) }
+            is SettingsEvent.EditAccess -> editAccess(event.serverId)
             is SettingsEvent.SaveAccess -> saveAccess(CloudflareAccess.headers(event.clientId, event.clientSecret))
             SettingsEvent.RemoveAccess -> saveAccess(emptyMap())
             SettingsEvent.DismissDialog -> {
                 accessJob?.cancel()
+                if (currentState.editingAccess != null) sendEffect(SettingsEffect.AccessClosed)
                 updateState {
                     it.copy(
                         renaming = null,
@@ -310,6 +316,15 @@ class SettingsViewModel(
 
     private fun Throwable.problem(): FontProblem = (this as? FontException)?.problem ?: FontProblem.Unreadable
 
+    private fun editAccess(serverId: String) {
+        // Asked again when the screen is recreated: keep the check in progress.
+        if (currentState.editingAccess?.id == serverId) return
+        viewModelScope.launch {
+            servers.loaded.first { it }
+            servers.servers.value.firstOrNull { it.id == serverId }?.let { onEvent(SettingsEvent.RequestAccess(it)) }
+        }
+    }
+
     /** Keeps [headers] for the server being edited once the server accepts them; empty removes the token. */
     private fun saveAccess(headers: Map<String, String>) {
         val server = currentState.editingAccess ?: return
@@ -317,7 +332,12 @@ class SettingsViewModel(
         updateState { it.copy(accessSaving = true, accessError = null) }
         accessJob = viewModelScope.launch {
             servers.setHeaders(server.id, headers).fold(
-                onSuccess = { updateState { it.copy(editingAccess = null, accessSaving = false) } },
+                onSuccess = {
+                    // The same token can be accepted again, after its policy changed: nothing else would tell the stream.
+                    if (headers.isNotEmpty()) reconnect(server.id)
+                    updateState { it.copy(editingAccess = null, accessSaving = false) }
+                    sendEffect(SettingsEffect.AccessClosed)
+                },
                 onFailure = { error -> updateState { it.copy(accessSaving = false, accessError = error.toUiText()) } },
             )
         }

@@ -96,7 +96,9 @@ fun sharedModule(appInfo: AppInfo): Module = module {
     viewModel { params ->
         SettingsViewModel(
             get(), get(), get(), get(), get(), params.getOrNull(), wifi = get(),
-            connection = get<EventRepository>().connection, connected = get(), links = get<EventRepository>().links, fonts = get(),
+            connection = get<EventRepository>().connection, connected = get(), links = get<EventRepository>().links,
+            reconnect = get<EventRepository>()::reconnect,
+            fonts = get(),
         )
     }
     viewModel { UsageViewModel(get(), get()) }
@@ -112,7 +114,7 @@ fun sharedModule(appInfo: AppInfo): Module = module {
     viewModel { RemoteAccessNoticeViewModel(get(), get()) }
     single { TerminalTimelines() }
     viewModel { params -> TerminalViewModel(params.get(), get(), get(), get(), get()) }
-    viewModel { params -> FileViewerViewModel(params.get(), get()) }
+    viewModel { params -> FileViewerViewModel(params.get(), get(), get(), get()) }
     viewModel { params -> FileBrowserViewModel(params.get(), get(), get(), get(), get()) }
     // Home screen widget: Glance on Android, WidgetKit on iOS.
     single { WidgetLoader(get(), get(), mutes = get(), live = get()) }

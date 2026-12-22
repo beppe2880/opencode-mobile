@@ -2,6 +2,9 @@ package io.github.beppe2880.opencodemobile.feature.chat
 
 import io.github.beppe2880.opencodemobile.core.domain.ChangesScope
 import io.github.beppe2880.opencodemobile.core.domain.FileDiff
+import io.github.beppe2880.opencodemobile.core.ui.diff.DiffLine
+import io.github.beppe2880.opencodemobile.core.ui.diff.DiffLineKind
+import io.github.beppe2880.opencodemobile.core.ui.diff.UnifiedDiff
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

@@ -5,6 +5,7 @@ import io.github.beppe2880.opencodemobile.core.domain.Message
 import io.github.beppe2880.opencodemobile.core.domain.ModelRef
 import io.github.beppe2880.opencodemobile.core.domain.Part
 import io.github.beppe2880.opencodemobile.core.domain.ToolStatus
+import io.github.beppe2880.opencodemobile.core.ui.diff.UnifiedDiff
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue

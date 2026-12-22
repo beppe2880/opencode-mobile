@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="file_view_diff">Diff</string>
+    <string name="file_view_full">Ganze Datei</string>
+    <string name="file_diff_no_lines">Keine geänderten Zeilen zum Anzeigen: Die Datei ist binär oder leer, oder nur ihre Berechtigungen haben sich geändert.</string>
+    <string name="file_diff_too_large">Es gibt zu viele Änderungen, als dass der Server dieses Diff senden kann.</string>
+    <string name="file_diff_no_change">Diese Datei hat keine nicht committeten Änderungen mehr.</string>
+    <string name="file_diff_failed">Diff konnte nicht geladen werden. %1$s</string>
+    <string name="file_diff_error_title">Diff konnte nicht geladen werden</string>
+</resources>

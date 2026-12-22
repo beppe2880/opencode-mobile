@@ -77,7 +77,11 @@ interface ServerRepository {
     suspend fun addWithPassword(baseUrl: String, password: String, name: String?, headers: Map<String, String>): Result<ServerProfile> =
         addWithPassword(baseUrl, password, name)
 
-    /** Replaces the custom headers of a saved server after checking that the server accepts them; empty removes them without a check. */
+    /**
+     * Replaces the custom headers of a saved server after checking that Cloudflare Access lets them
+     * through; empty removes them without a check. The server's own refusal of the saved sign-in does
+     * not reject them.
+     */
     suspend fun setHeaders(serverId: String, headers: Map<String, String>): Result<Unit> =
         Result.failure(OpenCodeError.NotFound("Custom headers are not supported"))
 
@@ -162,6 +166,12 @@ interface EventRepository {
      * watching running sessions to notify the user. Normally the stream pauses in the background.
      */
     fun keepAliveInBackground(enabled: Boolean) {}
+
+    /**
+     * Connects again to a server whose stream stopped at a refusal ([ConnectionState.Unauthorized] or
+     * [ConnectionState.AccessBlocked]), for when what refused it changed but its address and credentials did not.
+     */
+    fun reconnect(serverId: String) {}
 }
 
 /**
@@ -808,6 +818,9 @@ enum class FoldChat {
  */
 enum class SwipeSensitivity { Low, Medium, High }
 
+/** What Browse files shows first when a file with uncommitted changes is opened. */
+enum class ChangedFileView { Diff, FullFile }
+
 /** Scopes the chat header line can open. */
 val HEADER_OPENS_CHOICES = listOf(ChangesScope.Folder, ChangesScope.Session)
 
@@ -887,6 +900,8 @@ data class AppSettings(
     val chatHeaderStyle: ChatHeaderStyle = ChatHeaderStyle.Icons,
     /** Changes opened by tapping the header line: [ChangesScope.Folder] or [ChangesScope.Session]. */
     val headerOpens: ChangesScope = ChangesScope.Folder,
+    /** What a changed file opens on in Browse files; a deleted one only has its diff. */
+    val changedFileView: ChangedFileView = ChangedFileView.Diff,
     /** Session rows show what runs in the background (subagents, commands); refreshed while the list is visible. */
     val showRunningWorkInList: Boolean = true,
     /** Cards of the most recently active projects next to the project filter, filtering with one tap. */

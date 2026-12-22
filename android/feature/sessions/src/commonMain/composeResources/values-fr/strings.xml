@@ -69,6 +69,9 @@
     <string name="sessions_empty_message">Démarrez une session pour confier une tâche à l’agent dans l’un de vos projets.</string>
     <string name="sessions_empty_search_title">Aucune session correspondante</string>
     <string name="sessions_empty_search_message">Essayez une autre recherche ou un autre filtre de projet.</string>
+    <string name="sessions_search_local">Le serveur ne répond pas. Seules les correspondances parmi les sessions enregistrées sur cet appareil sont affichées.</string>
+    <string name="sessions_empty_local_title">Aucune correspondance sur cet appareil</string>
+    <string name="sessions_empty_local_message">D'autres sessions du serveur peuvent correspondre. La recherche se relance dès que le serveur répond.</string>
     <string name="sessions_error_title">Impossible de charger les sessions</string>
     <string name="sessions_connection_connected">Connecté</string>
     <string name="sessions_connection_connecting">Connexion…</string>

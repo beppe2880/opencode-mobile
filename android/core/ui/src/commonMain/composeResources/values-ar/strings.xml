@@ -131,6 +131,7 @@
     <string name="oc_markdown_image_load">تحميل الصورة</string>
     <string name="oc_markdown_image_open">فتح رابط الصورة</string>
     <string name="oc_access_blocked_title">محجوب بواسطة Cloudflare Access</string>
-    <string name="oc_access_blocked_message">لم يقبل Cloudflare Access رمز service token الخاص بهذا الخادم. التحديثات المباشرة متوقفة حتى تسجل الدخول مرة أخرى برمز صالح.</string>
+    <string name="oc_access_blocked_message">رمز service token الخاص بهذا الخادم مفقود أو لم يعد صالحًا. التحديثات المباشرة متوقفة حتى تُدخل رمزًا صالحًا.</string>
+    <string name="oc_access_enter_token">إدخال رمز service token</string>
     <string name="oc_error_access_blocked">حجب Cloudflare Access الطلب قبل وصوله إلى الخادم. أضف رمز service token الخاص بهذا الخادم، أو تحقّق من أنه ما زال صالحًا.</string>
 </resources>

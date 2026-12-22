@@ -42,6 +42,8 @@ The app has no user accounts. A "session" with a server is a saved
 - A 401 on a saved profile is surfaced as `OpenCodeError.Unauthorized` and
   leads the user to re-pair or update the password. Network failures stay
   retryable and never delete a profile.
+- A Cloudflare Access refusal (`OpenCodeError.AccessBlocked`) is not a rejected sign-in: it leads to
+  the service token of that server only, never to a new pairing.
 - Removing the active server activates the next saved server or returns to the
   connect flow.
 - Never log, toast, screenshot or put in analytics: passwords, tokens, pairing

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_changed_files">Изменённые файлы открываются в</string>
+    <string name="settings_changed_files_sub">Что «Просмотр файлов» показывает первым для файла с незакоммиченными изменениями; можно переключить во время чтения</string>
+    <string name="settings_changed_files_diff">Diff</string>
+    <string name="settings_changed_files_full">Весь файл</string>
+    <string name="tips_file_diffs_title">Изменённые файлы открываются в diff</string>
+    <string name="tips_file_diffs_body">В «Просмотре файлов» нажмите на файл с незакоммиченными изменениями, чтобы увидеть его diff — из папки или из результатов поиска. Переключитесь на «Весь файл» вверху, чтобы прочитать его целиком. Удалённые файлы тоже открываются — на строках, которые в них были. Чтобы сначала открывать весь файл, включите режим разработчика и измените это в Настройки, Чат.</string>
+    <string name="tips_file_diffs_demo">Изменённый файл нажимается в «Просмотре файлов» и открывается в diff с добавленными и удалёнными строками; переключатель вверху затем показывает весь файл.</string>
+</resources>

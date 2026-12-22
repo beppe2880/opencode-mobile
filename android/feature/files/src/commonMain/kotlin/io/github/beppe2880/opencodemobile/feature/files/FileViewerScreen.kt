@@ -4,6 +4,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -22,6 +24,7 @@ import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.WrapText
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.Difference
 import androidx.compose.material.icons.outlined.InsertDriveFile
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.MaterialTheme
@@ -33,13 +36,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -48,11 +54,18 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.beppe2880.opencodemobile.core.domain.FileContent
+import io.github.beppe2880.opencodemobile.core.ui.components.OcDivider
 import io.github.beppe2880.opencodemobile.core.ui.components.OcEmptyState
 import io.github.beppe2880.opencodemobile.core.ui.components.OcErrorState
 import io.github.beppe2880.opencodemobile.core.ui.components.OcIconButton
+import io.github.beppe2880.opencodemobile.core.ui.components.OcSegment
+import io.github.beppe2880.opencodemobile.core.ui.components.OcSegmentedControl
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSpinner
 import io.github.beppe2880.opencodemobile.core.ui.components.OcTopBar
+import io.github.beppe2880.opencodemobile.core.ui.diff.DiffLine
+import io.github.beppe2880.opencodemobile.core.ui.diff.DiffLineRow
+import io.github.beppe2880.opencodemobile.core.ui.diff.diffLineColumns
+import io.github.beppe2880.opencodemobile.core.ui.diff.numberWidth
 import io.github.beppe2880.opencodemobile.core.ui.markdown.highlightCode
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_back
 import io.github.beppe2880.opencodemobile.core.ui.text.clipUnwrapped
@@ -63,10 +76,17 @@ import io.github.beppe2880.opencodemobile.feature.files.resources.Res
 import io.github.beppe2880.opencodemobile.feature.files.resources.file_binary_message
 import io.github.beppe2880.opencodemobile.feature.files.resources.file_binary_title
 import io.github.beppe2880.opencodemobile.feature.files.resources.file_copy
+import io.github.beppe2880.opencodemobile.feature.files.resources.file_diff_error_title
+import io.github.beppe2880.opencodemobile.feature.files.resources.file_diff_failed
+import io.github.beppe2880.opencodemobile.feature.files.resources.file_diff_no_change
+import io.github.beppe2880.opencodemobile.feature.files.resources.file_diff_no_lines
+import io.github.beppe2880.opencodemobile.feature.files.resources.file_diff_too_large
 import io.github.beppe2880.opencodemobile.feature.files.resources.file_empty
 import io.github.beppe2880.opencodemobile.feature.files.resources.file_error_title
 import io.github.beppe2880.opencodemobile.feature.files.resources.file_reload
 import io.github.beppe2880.opencodemobile.feature.files.resources.file_truncated
+import io.github.beppe2880.opencodemobile.feature.files.resources.file_view_diff
+import io.github.beppe2880.opencodemobile.feature.files.resources.file_view_full
 import io.github.beppe2880.opencodemobile.feature.files.resources.file_wrap_lines
 import io.github.beppe2880.opencodemobile.feature.files.resources.file_wrap_off
 import io.github.beppe2880.opencodemobile.feature.files.resources.file_wrap_on
@@ -84,92 +104,193 @@ fun FileViewerScreen(
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     val c = OcTheme.colors
-    val content = state.content
+    val content = state.content.takeIf { state.view == FileView.Full }
+    // Each view keeps its scroll position while the other one shows.
+    val positions = rememberSaveableStateHolder()
     Scaffold(
         modifier = modifier,
         containerColor = c.bgBase,
         contentWindowInsets = WindowInsets(0),
         topBar = {
-            OcTopBar(
-                title = state.name,
-                subtitle = state.displayPath.takeIf { it != state.name },
-                leading = {
-                    OcIconButton(
-                        icon = Icons.AutoMirrored.Outlined.ArrowBack,
-                        contentDescription = stringResource(UiRes.string.oc_back),
-                        onClick = { onEvent(FileViewerEvent.Back) },
-                        modifier = Modifier.testTag("file_back_button"),
-                    )
-                },
-                titleAccessory = { if (state.loading && content != null) OcSpinner(Modifier.testTag("file_reloading")) },
-                actions = {
-                    if (content is FileContent.Text && content.text.isNotEmpty()) {
-                        val wrapLabel = stringResource(Res.string.file_wrap_lines)
-                        val stateLabel = stringResource(if (state.wrap) Res.string.file_wrap_on else Res.string.file_wrap_off)
+            Column {
+                OcTopBar(
+                    title = state.name,
+                    subtitle = state.displayPath.takeIf { it != state.name },
+                    leading = {
                         OcIconButton(
-                            icon = Icons.AutoMirrored.Outlined.WrapText,
-                            contentDescription = wrapLabel,
-                            onClick = { onEvent(FileViewerEvent.ToggleWrap) },
-                            tint = if (state.wrap) c.textAccent else c.iconBase,
-                            modifier = Modifier
-                                .semantics {
-                                    role = Role.Switch
-                                    stateDescription = stateLabel
-                                }
-                                .testTag("file_wrap_button"),
+                            icon = Icons.AutoMirrored.Outlined.ArrowBack,
+                            contentDescription = stringResource(UiRes.string.oc_back),
+                            onClick = { onEvent(FileViewerEvent.Back) },
+                            modifier = Modifier.testTag("file_back_button"),
                         )
+                    },
+                    titleAccessory = {
+                        state.diff?.takeIf { state.view == FileView.Diff }?.let { ChangeMark(it.change) }
+                        if (state.loading && (content != null || state.diff != null)) OcSpinner(Modifier.testTag("file_reloading"))
+                    },
+                    actions = {
+                        if (content is FileContent.Text && content.text.isNotEmpty()) {
+                            val wrapLabel = stringResource(Res.string.file_wrap_lines)
+                            val stateLabel = stringResource(if (state.wrap) Res.string.file_wrap_on else Res.string.file_wrap_off)
+                            OcIconButton(
+                                icon = Icons.AutoMirrored.Outlined.WrapText,
+                                contentDescription = wrapLabel,
+                                onClick = { onEvent(FileViewerEvent.ToggleWrap) },
+                                tint = if (state.wrap) c.textAccent else c.iconBase,
+                                modifier = Modifier
+                                    .semantics {
+                                        role = Role.Switch
+                                        stateDescription = stateLabel
+                                    }
+                                    .testTag("file_wrap_button"),
+                            )
+                            OcIconButton(
+                                icon = Icons.Outlined.ContentCopy,
+                                contentDescription = stringResource(Res.string.file_copy),
+                                onClick = { onCopy(content.text) },
+                                modifier = Modifier.testTag("file_copy_button"),
+                            )
+                        }
                         OcIconButton(
-                            icon = Icons.Outlined.ContentCopy,
-                            contentDescription = stringResource(Res.string.file_copy),
-                            onClick = { onCopy(content.text) },
-                            modifier = Modifier.testTag("file_copy_button"),
+                            icon = Icons.Outlined.Refresh,
+                            contentDescription = stringResource(Res.string.file_reload),
+                            onClick = { onEvent(FileViewerEvent.Reload) },
+                            enabled = !state.loading,
+                            modifier = Modifier.testTag("file_reload_button"),
                         )
-                    }
-                    OcIconButton(
-                        icon = Icons.Outlined.Refresh,
-                        contentDescription = stringResource(Res.string.file_reload),
-                        onClick = { onEvent(FileViewerEvent.Reload) },
-                        enabled = !state.loading,
-                        modifier = Modifier.testTag("file_reload_button"),
-                    )
-                },
-            )
+                    },
+                )
+                if (state.views.size > 1) FileViewSwitch(state.views, state.view, onSelect = { onEvent(FileViewerEvent.ViewSelected(it)) })
+                // Why the file shows instead of its diff.
+                if (content != null) state.diffProblem?.let { DiffNotice(it.message()) }
+            }
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { padding ->
         val bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
         Box(Modifier.fillMaxSize().padding(padding)) {
-            when (content) {
-                null -> if (state.error != null) {
-                    OcErrorState(
-                        title = stringResource(Res.string.file_error_title),
-                        message = state.error.resolve(),
-                        onRetry = { onEvent(FileViewerEvent.Reload) },
-                        retryTestTag = "file_retry_button",
-                        modifier = Modifier.align(Alignment.Center),
+            positions.SaveableStateProvider(state.view) {
+                if (state.view == FileView.Diff) {
+                    DiffPane(state, bottom, onRetry = { onEvent(FileViewerEvent.Reload) }, Modifier.align(Alignment.Center))
+                } else when (content) {
+                    null -> if (state.error != null) {
+                        OcErrorState(
+                            title = stringResource(Res.string.file_error_title),
+                            message = state.error.resolve(),
+                            onRetry = { onEvent(FileViewerEvent.Reload) },
+                            retryTestTag = "file_retry_button",
+                            modifier = Modifier.align(Alignment.Center),
+                        )
+                    } else {
+                        OcSpinner(Modifier.align(Alignment.Center).testTag("file_loading"), size = 20.dp)
+                    }
+
+                    is FileContent.Text -> if (content.text.isEmpty()) {
+                        OcEmptyState(
+                            icon = Icons.Outlined.Description,
+                            title = stringResource(Res.string.file_empty),
+                            modifier = Modifier.align(Alignment.Center).testTag("file_empty"),
+                        )
+                    } else {
+                        CodeView(content, state.name, state.wrap, bottom)
+                    }
+
+                    is FileContent.Image -> ImageView(content, state.name, Modifier.padding(bottom = bottom))
+
+                    is FileContent.Binary -> OcEmptyState(
+                        icon = Icons.Outlined.InsertDriveFile,
+                        title = stringResource(Res.string.file_binary_title),
+                        message = stringResource(Res.string.file_binary_message, content.mime, fileSize(content.size)),
+                        modifier = Modifier.align(Alignment.Center).testTag("file_binary"),
                     )
-                } else {
-                    OcSpinner(Modifier.align(Alignment.Center).testTag("file_loading"), size = 20.dp)
                 }
+            }
+        }
+    }
+}
 
-                is FileContent.Text -> if (content.text.isEmpty()) {
-                    OcEmptyState(
-                        icon = Icons.Outlined.Description,
-                        title = stringResource(Res.string.file_empty),
-                        modifier = Modifier.align(Alignment.Center).testTag("file_empty"),
-                    )
-                } else {
-                    CodeView(content, state.name, state.wrap, bottom)
+/** Switches between the [views] of the file. */
+@Composable
+private fun FileViewSwitch(views: List<FileView>, selected: FileView, onSelect: (FileView) -> Unit) {
+    OcSegmentedControl(
+        segments = views.map { view ->
+            when (view) {
+                FileView.Diff -> OcSegment(view, stringResource(Res.string.file_view_diff), "file_view_diff")
+                FileView.Full -> OcSegment(view, stringResource(Res.string.file_view_full), "file_view_full")
+            }
+        },
+        selected = selected,
+        onSelect = onSelect,
+        modifier = Modifier.padding(horizontal = OcSpacing.md, vertical = OcSpacing.sm),
+    )
+    OcDivider()
+}
+
+@Composable
+private fun DiffNotice(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodySmall,
+        color = OcTheme.colors.textBase,
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(OcTheme.colors.warning.bg)
+            .padding(horizontal = OcSpacing.lg, vertical = OcSpacing.sm)
+            .semantics { liveRegion = LiveRegionMode.Polite }
+            .testTag("file_diff_notice"),
+    )
+}
+
+@Composable
+private fun DiffProblem.message(): String = when (this) {
+    DiffProblem.NoLines -> stringResource(Res.string.file_diff_no_lines)
+    DiffProblem.TooLarge -> stringResource(Res.string.file_diff_too_large)
+    DiffProblem.NoChange -> stringResource(Res.string.file_diff_no_change)
+    is DiffProblem.Failed -> stringResource(Res.string.file_diff_failed, message.resolve())
+}
+
+/** The diff, or why a deleted file has none: there is no file to show in its place. */
+@Composable
+private fun DiffPane(state: FileViewerState, bottomPadding: Dp, onRetry: () -> Unit, centered: Modifier) {
+    val problem = state.diffProblem
+    when {
+        state.diff != null -> DiffLines(state.diff.lines, bottomPadding)
+        state.diffLoading || problem == null -> OcSpinner(centered.testTag("file_diff_loading"), size = 20.dp)
+        problem is DiffProblem.Failed -> OcErrorState(
+            title = stringResource(Res.string.file_diff_error_title),
+            message = problem.message.resolve(),
+            onRetry = onRetry,
+            retryTestTag = "file_diff_retry_button",
+            modifier = centered,
+        )
+        else -> OcEmptyState(
+            icon = Icons.Outlined.Difference,
+            title = problem.message(),
+            modifier = centered.testTag("file_diff_empty"),
+        )
+    }
+}
+
+/** The rows of the changes sheet in a lazy list, so a long diff opens at once; all lines scroll sideways together. */
+@Composable
+private fun DiffLines(lines: List<DiffLine>, bottomPadding: Dp) {
+    val c = OcTheme.colors
+    val style = OcTheme.code.codeSmall
+    val numberWidth = remember(lines) { lines.numberWidth() }
+    val columns = remember(lines) { lines.maxOfOrNull { diffLineColumns(it, numberWidth) } ?: 0 }
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val charWidth = remember(style, density) { with(density) { measurer.measure("0", style).size.width.toDp() } }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val width = maxOf(maxWidth, charWidth * (columns + 1) + OcSpacing.sm * 2)
+        Box(Modifier.fillMaxSize().horizontalScroll(rememberScrollState())) {
+            SelectionContainer {
+                LazyColumn(
+                    modifier = Modifier.width(width).fillMaxHeight().testTag("file_diff_lines"),
+                    contentPadding = PaddingValues(bottom = OcSpacing.lg + bottomPadding),
+                ) {
+                    items(lines.size, key = { it }) { index -> DiffLineRow(lines[index], numberWidth, c) }
                 }
-
-                is FileContent.Image -> ImageView(content, state.name, Modifier.padding(bottom = bottom))
-
-                is FileContent.Binary -> OcEmptyState(
-                    icon = Icons.Outlined.InsertDriveFile,
-                    title = stringResource(Res.string.file_binary_title),
-                    message = stringResource(Res.string.file_binary_message, content.mime, fileSize(content.size)),
-                    modifier = Modifier.align(Alignment.Center).testTag("file_binary"),
-                )
             }
         }
     }

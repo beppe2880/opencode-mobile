@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_changed_files">Arquivos alterados abrem em</string>
+    <string name="settings_changed_files_sub">O que Navegar pelos arquivos mostra primeiro para um arquivo com alterações não commitadas; você pode trocar enquanto lê</string>
+    <string name="settings_changed_files_diff">Diff</string>
+    <string name="settings_changed_files_full">Arquivo completo</string>
+    <string name="tips_file_diffs_title">Arquivos alterados abrem no diff</string>
+    <string name="tips_file_diffs_body">Em Navegar pelos arquivos, toque em um arquivo com alterações não commitadas para ver o diff dele, a partir de uma pasta ou dos resultados da busca. Troque para Arquivo completo no topo para ler tudo. Arquivos excluídos também abrem, nas linhas que tinham. Para começar pelo arquivo completo, ative o Modo de desenvolvedor e altere em Configurações, Conversa.</string>
+    <string name="tips_file_diffs_demo">Um arquivo alterado é tocado em Navegar pelos arquivos e abre no diff, com linhas adicionadas e removidas; a chave no topo então mostra o arquivo completo.</string>
+</resources>

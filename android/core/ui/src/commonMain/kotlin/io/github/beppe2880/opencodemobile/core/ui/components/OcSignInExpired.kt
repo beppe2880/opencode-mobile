@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import io.github.beppe2880.opencodemobile.core.ui.resources.Res
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_access_blocked_message
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_access_blocked_title
+import io.github.beppe2880.opencodemobile.core.ui.resources.oc_access_enter_token
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_sign_in_again
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_sign_in_expired_message
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_sign_in_expired_title
@@ -40,7 +41,7 @@ import org.jetbrains.compose.resources.stringResource
 /**
  * The server rejected the saved pairing token or password: says so and offers to sign in again,
  * the way out of this state. Only for a rejected sign-in, never for an offline server. With
- * [accessBlocked] it is Cloudflare Access that refused the service token of the server.
+ * [accessBlocked] it is Cloudflare Access that refused the request: the way out is its service token.
  */
 @Composable
 fun OcSignInExpired(onSignInAgain: () -> Unit, modifier: Modifier = Modifier, accessBlocked: Boolean = false) {
@@ -76,7 +77,7 @@ fun OcSignInExpired(onSignInAgain: () -> Unit, modifier: Modifier = Modifier, ac
             }
         }
         OcButton(
-            text = stringResource(Res.string.oc_sign_in_again),
+            text = stringResource(if (accessBlocked) Res.string.oc_access_enter_token else Res.string.oc_sign_in_again),
             onClick = onSignInAgain,
             leadingIcon = Icons.Outlined.Key,
             compact = true,

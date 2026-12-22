@@ -4,6 +4,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.text.font.FontFamily
 import io.github.beppe2880.opencodemobile.core.domain.AppSettings
 import io.github.beppe2880.opencodemobile.core.domain.AttachedImageSize
+import io.github.beppe2880.opencodemobile.core.domain.ChangedFileView
 import io.github.beppe2880.opencodemobile.core.domain.ChangesScope
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderLine
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderStyle
@@ -64,6 +65,8 @@ data class SettingsState(
     val activeServerId: String? = null,
     /** The active server rejected the saved credentials: it is selected but no longer signed in. */
     val signInExpired: Boolean = false,
+    /** What refuses the active server is Cloudflare Access: its service token is to be renewed, not the sign-in. */
+    val accessBlocked: Boolean = false,
     /** How many saved servers stay connected at once, the active one included. */
     val connectedServers: Int = DEFAULT_CONNECTED_SERVERS,
     /** The saved servers connected now, with the version each reported. */
@@ -195,6 +198,9 @@ sealed interface SettingsEvent {
 
     /** Opens the Cloudflare Access service token of [server], to set, replace or remove it. */
     data class RequestAccess(val server: ServerProfile) : SettingsEvent
+
+    /** [RequestAccess] for the saved server [serverId], from outside Settings. */
+    data class EditAccess(val serverId: String) : SettingsEvent
     data class SaveAccess(val clientId: String, val clientSecret: String) : SettingsEvent
     data object RemoveAccess : SettingsEvent
 
@@ -263,6 +269,7 @@ sealed interface SettingsEvent {
     data class ShowCostChanged(val enabled: Boolean) : SettingsEvent
     data class ChatHeaderLineChanged(val line: ChatHeaderLine) : SettingsEvent
     data class HeaderOpensChanged(val scope: ChangesScope) : SettingsEvent
+    data class ChangedFileViewChanged(val view: ChangedFileView) : SettingsEvent
     data class ChatHeaderStyleChanged(val style: ChatHeaderStyle) : SettingsEvent
     data class ChatSwipeChanged(val swipe: ChatSwipe) : SettingsEvent
     data class SwipeSensitivityChanged(val sensitivity: SwipeSensitivity) : SettingsEvent
@@ -349,6 +356,9 @@ sealed interface SettingsEffect {
     data object NavigateBack : SettingsEffect
     data object OpenConnect : SettingsEffect
     data class SignInAgain(val serverId: String) : SettingsEffect
+
+    /** The service token was saved, removed or left as it was. */
+    data object AccessClosed : SettingsEffect
     data object OpenUsage : SettingsEffect
     data object OpenWhatsNew : SettingsEffect
     data class OpenUrl(val url: String) : SettingsEffect

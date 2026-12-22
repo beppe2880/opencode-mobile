@@ -4,10 +4,12 @@ import androidx.compose.ui.text.font.FontFamily
 import io.github.beppe2880.opencodemobile.core.domain.APP_REPOSITORY_URL
 import io.github.beppe2880.opencodemobile.core.domain.AppSettings
 import io.github.beppe2880.opencodemobile.core.domain.AttachedImageSize
+import io.github.beppe2880.opencodemobile.core.domain.ChangedFileView
 import io.github.beppe2880.opencodemobile.core.domain.ChangesScope
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderLine
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderStyle
 import io.github.beppe2880.opencodemobile.core.domain.ChatSwipe
+import io.github.beppe2880.opencodemobile.core.domain.CloudflareAccess
 import io.github.beppe2880.opencodemobile.core.domain.ConnectedServersRepository
 import io.github.beppe2880.opencodemobile.core.domain.ConnectionState
 import io.github.beppe2880.opencodemobile.core.domain.CredentialKind
@@ -18,6 +20,7 @@ import io.github.beppe2880.opencodemobile.core.domain.GitHubStarRepository
 import io.github.beppe2880.opencodemobile.core.domain.GitHubStarState
 import io.github.beppe2880.opencodemobile.core.domain.MonoFont
 import io.github.beppe2880.opencodemobile.core.domain.NewChatModel
+import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
 import io.github.beppe2880.opencodemobile.core.domain.SelectionApply
 import io.github.beppe2880.opencodemobile.core.domain.ServerInfo
 import io.github.beppe2880.opencodemobile.core.domain.ServerLink
@@ -57,6 +60,7 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -154,6 +158,58 @@ class SettingsViewModelTest {
     }
 
     @Test
+    fun `a Cloudflare Access refusal asks for the service token and keeps the server and its sign-in`() = runTest(main.testDispatcher) {
+        val connection = MutableStateFlow(ConnectionState.AccessBlocked)
+        val reconnected = mutableListOf<String>()
+        val vm = SettingsViewModel(
+            servers, settings, AppInfo("1.0", "2.0.27", UpdateTarget.Android), stt, star,
+            connection = connection, reconnect = reconnected::add,
+        )
+        val before = servers.servers.value
+        advanceUntilIdle()
+        assertTrue(vm.state.value.accessBlocked)
+
+        vm.onEvent(SettingsEvent.EditAccess("a"))
+        advanceUntilIdle()
+        assertEquals("a", vm.state.value.editingAccess?.id)
+
+        servers.headersResult = Result.failure(OpenCodeError.AccessBlocked())
+        vm.onEvent(SettingsEvent.SaveAccess("id.access", "wrong"))
+        advanceUntilIdle()
+        assertNotNull(vm.state.value.accessError)
+        assertEquals("a", vm.state.value.editingAccess?.id)
+        assertEquals(before, servers.servers.value)
+
+        servers.headersResult = Result.success(Unit)
+        vm.onEvent(SettingsEvent.SaveAccess("id.access", "right"))
+        advanceUntilIdle()
+        assertEquals(SettingsEffect.AccessClosed, vm.effect.first())
+        assertNull(vm.state.value.editingAccess)
+        assertEquals(listOf("a"), reconnected)
+        val token = CloudflareAccess.headers("id.access", "right")
+        assertEquals(before.map { if (it.id == "a") it.copy(headers = token) else it }, servers.servers.value)
+
+        // The server's own refusal is about the sign-in again.
+        connection.value = ConnectionState.Unauthorized
+        advanceUntilIdle()
+        assertTrue(vm.state.value.signInExpired)
+        assertFalse(vm.state.value.accessBlocked)
+    }
+
+    @Test
+    fun `leaving the service token as it was closes it without a change`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        vm.onEvent(SettingsEvent.EditAccess("a"))
+        advanceUntilIdle()
+
+        vm.onEvent(SettingsEvent.DismissDialog)
+
+        assertEquals(SettingsEffect.AccessClosed, vm.effect.first())
+        assertNull(vm.state.value.editingAccess)
+        assertTrue(servers.servers.value.none { it.usesCloudflareAccess })
+    }
+
+    @Test
     fun `how many servers stay connected is chosen here and connected servers show their version`() = runTest(main.testDispatcher) {
         val connected = ConnectedServersRepository.InMemory()
         val links = MutableStateFlow(mapOf("b" to ServerLink(ConnectionState.Connected, "1.14.0")))
@@ -178,6 +234,7 @@ class SettingsViewModelTest {
         vm.onEvent(SettingsEvent.ShowCostChanged(false))
         vm.onEvent(SettingsEvent.ChatHeaderLineChanged(ChatHeaderLine.BranchFiles))
         vm.onEvent(SettingsEvent.HeaderOpensChanged(ChangesScope.Session))
+        vm.onEvent(SettingsEvent.ChangedFileViewChanged(ChangedFileView.FullFile))
         vm.onEvent(SettingsEvent.ChatHeaderStyleChanged(ChatHeaderStyle.Short))
         vm.onEvent(SettingsEvent.ChatSwipeChanged(ChatSwipe.SessionDrawer))
         vm.onEvent(SettingsEvent.SwipeSensitivityChanged(SwipeSensitivity.Low))
@@ -262,6 +319,7 @@ class SettingsViewModelTest {
                 showCost = false,
                 chatHeaderLine = ChatHeaderLine.BranchFiles,
                 headerOpens = ChangesScope.Session,
+                changedFileView = ChangedFileView.FullFile,
                 chatHeaderStyle = ChatHeaderStyle.Short,
                 chatSwipe = ChatSwipe.SessionDrawer,
                 swipeSensitivity = SwipeSensitivity.Low,
@@ -726,6 +784,10 @@ private class FakeServers : ServerRepository {
     override suspend fun addWithPassword(baseUrl: String, password: String, name: String?) = Result.success(p("c"))
     override suspend fun activate(serverId: String) {
         activeServer.value = servers.value.first { it.id == serverId }
+    }
+    var headersResult: Result<Unit> = Result.success(Unit)
+    override suspend fun setHeaders(serverId: String, headers: Map<String, String>): Result<Unit> = headersResult.onSuccess {
+        servers.value = servers.value.map { if (it.id == serverId) it.copy(headers = headers) else it }
     }
     override suspend fun rename(serverId: String, name: String) {
         servers.value = servers.value.map { if (it.id == serverId) it.copy(name = name) else it }

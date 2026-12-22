@@ -1,6 +1,7 @@
 package io.github.beppe2880.opencodemobile.feature.settings
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.beppe2880.opencodemobile.core.domain.SettingsArea
@@ -10,14 +11,27 @@ import org.koin.compose.viewmodel.koinViewModel
 
 /** The existing server management page, opened directly from Sessions. */
 @Composable
-fun ServersRoute(demo: Boolean, onBack: () -> Unit, onAddServer: () -> Unit, onSignInAgain: (serverId: String) -> Unit = {}) {
+fun ServersRoute(
+    demo: Boolean,
+    onBack: () -> Unit,
+    onAddServer: () -> Unit,
+    onSignInAgain: (serverId: String) -> Unit = {},
+    /** The saved server whose Cloudflare Access service token to enter at once, after Access refused it. */
+    accessServerId: String? = null,
+    /** The token asked for with [accessServerId] was saved or left as it was. */
+    onAccessClosed: () -> Unit = {},
+) {
     val viewModel: SettingsViewModel = koinViewModel()
     val state by viewModel.state.collectAsStateWithLifecycle()
+    LaunchedEffect(accessServerId) {
+        accessServerId?.let { viewModel.onEvent(SettingsEvent.EditAccess(it)) }
+    }
     CollectEffect(viewModel.effect) { effect ->
         when (effect) {
             SettingsEffect.NavigateBack -> onBack()
             SettingsEffect.OpenConnect -> onAddServer()
             is SettingsEffect.SignInAgain -> onSignInAgain(effect.serverId)
+            SettingsEffect.AccessClosed -> if (accessServerId != null) onAccessClosed()
             else -> Unit
         }
     }

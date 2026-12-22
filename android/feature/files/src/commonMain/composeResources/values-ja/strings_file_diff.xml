@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="file_view_diff">Diff</string>
+    <string name="file_view_full">ファイル全体</string>
+    <string name="file_diff_no_lines">表示できる変更行がありません。ファイルがバイナリか空、またはパーミッションのみ変更されています。</string>
+    <string name="file_diff_too_large">変更が多すぎるため、サーバーはこの差分を送信できません。</string>
+    <string name="file_diff_no_change">このファイルには未コミットの変更がなくなりました。</string>
+    <string name="file_diff_failed">差分を読み込めませんでした。%1$s</string>
+    <string name="file_diff_error_title">差分を読み込めませんでした</string>
+</resources>

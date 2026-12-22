@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="file_view_diff">Diff</string>
+    <string name="file_view_full">전체 파일</string>
+    <string name="file_diff_no_lines">표시할 변경된 줄이 없습니다. 파일이 바이너리이거나 비어 있거나, 권한만 변경되었습니다.</string>
+    <string name="file_diff_too_large">변경 사항이 너무 많아 서버가 이 diff를 보낼 수 없습니다.</string>
+    <string name="file_diff_no_change">이 파일에는 더 이상 커밋되지 않은 변경 사항이 없습니다.</string>
+    <string name="file_diff_failed">diff를 불러오지 못했습니다. %1$s</string>
+    <string name="file_diff_error_title">diff를 불러오지 못했습니다</string>
+</resources>
