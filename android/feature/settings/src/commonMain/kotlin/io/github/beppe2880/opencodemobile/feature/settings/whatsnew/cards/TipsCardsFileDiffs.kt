@@ -53,7 +53,7 @@ internal val tipsCardsFileDiffs: List<FeatureCard> = listOf(
         body = Res.string.tips_file_diffs_body,
         demoDescription = Res.string.tips_file_diffs_demo,
         author = "beppe2880",
-        pullRequest = 517,
+        pullRequest = 523,
         demo = { FileDiffsDemo(it) },
     ),
 )
