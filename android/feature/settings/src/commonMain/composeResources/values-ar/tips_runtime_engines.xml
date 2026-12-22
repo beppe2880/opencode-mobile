@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="tips_runtime_engines_title">محرك أصلي أو Debian (بيتا)</string>
-    <string name="tips_runtime_engines_body">يشغّل OpenCode Runtime هذا الجهاز بمحرك أصلي خفيف. للحصول على صدفة Linux كاملة مع apt وGit وأدوات اللغات، ثبّت الإضافة OpenCode Runtime Debian واختر Debian في تطبيق وقت التشغيل. يعيد التبديل تشغيل الخادم؛ وتبقى الجلسات ومساحة العمل كما هي. يعرض تطبيق وقت التشغيل المساحة التي يستخدمها Debian ويمكنه حذف ملفاته.</string>
+    <string name="tips_runtime_engines_body">مع تثبيت الإضافة OpenCode Runtime Debian، يعمل هذا الجهاز في Debian: صدفة Linux كاملة مع apt وGit وأدوات اللغات. بدونها، أو إذا اخترت ذلك في تطبيق وقت التشغيل، يعمل بدلًا منها محرك أصلي أخف مع أدوات أساسية فقط. يعيد التبديل تشغيل الخادم؛ وتبقى الجلسات ومساحة العمل كما هي. يعرض تطبيق وقت التشغيل المساحة التي يستخدمها Debian ويمكنه حذف ملفاته.</string>
     <string name="tips_runtime_engines_demo">يشغّل تطبيق وقت التشغيل الخادم باستخدام المحرك الأصلي. يؤدي النقر على Debian إلى تجهيز ملفات Debian، ثم يعمل الخادم مجددًا على منفذ محلي وتظهر المساحة التي يستخدمها Debian.</string>
     <string name="tips_runtime_engines_engine">المحرك</string>
     <string name="tips_runtime_engines_native">أصلي (Bun)</string>
