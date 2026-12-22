@@ -69,6 +69,9 @@
     <string name="sessions_empty_message">Начните сессию, чтобы поручить агенту задачу в одном из проектов.</string>
     <string name="sessions_empty_search_title">Нет подходящих сессий</string>
     <string name="sessions_empty_search_message">Попробуйте другой запрос или фильтр проектов.</string>
+    <string name="sessions_search_local">Сервер не отвечает. Показаны совпадения только среди сессий, сохранённых на этом устройстве.</string>
+    <string name="sessions_empty_local_title">Нет совпадений на этом устройстве</string>
+    <string name="sessions_empty_local_message">Другие сессии на сервере могут подходить. Поиск повторится, когда сервер ответит.</string>
     <string name="sessions_error_title">Не удалось загрузить сессии</string>
     <string name="sessions_connection_connected">Подключено</string>
     <string name="sessions_connection_connecting">Подключение…</string>
