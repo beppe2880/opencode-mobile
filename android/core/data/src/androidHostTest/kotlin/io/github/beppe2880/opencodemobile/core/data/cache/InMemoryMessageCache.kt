@@ -22,6 +22,12 @@ internal class InMemoryMessageCache : MessageCache {
         return stored.copy(revision = revisionOf(stored))
     }
 
+    override suspend fun preview(serverId: String, sessionId: String, updatedAt: Long, limit: Int): List<CachedEntry> =
+        sessions[serverId to sessionId]?.takeIf { it.updatedAt?.toLong() == updatedAt }?.entries.orEmpty().takeLast(limit)
+
+    override suspend fun weight(serverId: String, sessionId: String): Long =
+        sessions[serverId to sessionId]?.entries.orEmpty().sumOf { it.json.length.toLong() }
+
     override fun revision(serverId: String, sessionId: String): Long? = sessions[serverId to sessionId]?.let(::revisionOf)
 
     private fun revisionOf(stored: CachedTranscript): Long = revisions.getOrPut(stored) { ++last }

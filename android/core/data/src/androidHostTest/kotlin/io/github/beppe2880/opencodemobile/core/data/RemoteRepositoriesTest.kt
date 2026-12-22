@@ -332,6 +332,59 @@ class RemoteRepositoriesTest {
     }
 
     @Test
+    fun `a chat read ahead opens with its newest messages and asks for none`() = runBlocking {
+        val cache = InMemoryMessageCache()
+        val chat = RemoteChatRepository(graph.clients, cache, testMediaCache())
+        cache.sessions["s1" to "ses_1"] = CachedTranscript(
+            listOf(CachedEntry("msg_1", userMessage(1)), CachedEntry("msg_2", idleMessage(2))),
+            olderCursor = "c0",
+            updatedAt = 5.0,
+        )
+        server.enqueue(page(idleMessage(4), userMessage(3), idleMessage(2), userMessage(1), next = "c1"))
+
+        chat.readAhead("ses_1", updatedAt = 9).getOrThrow()
+        val request = server.takeRequest()
+        assertEquals("GET", request.method)
+        assertEquals("/api/session/ses_1/message?limit=20", request.path)
+
+        // What was stored before stays, with the way to the history before it.
+        assertEquals("c0", cache.sessions["s1" to "ses_1"]?.olderCursor)
+        val opened = chat.messages("ses_1", updatedAt = 9, running = false).getOrThrow()
+        assertEquals(listOf("msg_1", "msg_2", "msg_3", "msg_4"), opened.map { it.id })
+        // Read ahead again, unchanged: nothing is asked, and nothing ever marked the chat as viewed.
+        chat.readAhead("ses_1", updatedAt = 9).getOrThrow()
+        assertEquals(1, server.requestCount)
+    }
+
+    @Test
+    fun `a chat too far behind keeps its stored history when read ahead`() = runBlocking {
+        val cache = InMemoryMessageCache()
+        val chat = RemoteChatRepository(graph.clients, cache, testMediaCache())
+        val stored = CachedTranscript(listOf(CachedEntry("msg_1", userMessage(1)), CachedEntry("msg_2", idleMessage(2))), updatedAt = 5.0)
+        cache.sessions["s1" to "ses_1"] = stored
+        server.enqueue(page(*(400 downTo 381).map(::userMessage).toTypedArray(), next = "c1"))
+        server.enqueue(page(*(380 downTo 181).map(::userMessage).toTypedArray(), next = "c2"))
+
+        chat.readAhead("ses_1", updatedAt = 9).getOrThrow()
+
+        assertEquals(2, server.requestCount)
+        assertEquals(stored, cache.sessions["s1" to "ses_1"])
+    }
+
+    @Test
+    fun `a chat never read is read ahead with one short page`() = runBlocking {
+        val cache = InMemoryMessageCache()
+        val chat = RemoteChatRepository(graph.clients, cache, testMediaCache())
+        server.enqueue(page(*(40 downTo 21).map(::userMessage).toTypedArray(), next = "c1"))
+
+        chat.readAhead("ses_1", updatedAt = 9).getOrThrow()
+
+        assertEquals(1, server.requestCount)
+        assertEquals(20, cache.sessions["s1" to "ses_1"]?.entries?.size)
+        assertEquals("c1", cache.sessions["s1" to "ses_1"]?.olderCursor)
+    }
+
+    @Test
     fun `folder listings extract child names from server-relative paths and put dot folders last`() = runBlocking {
         server.enqueue(
             json(

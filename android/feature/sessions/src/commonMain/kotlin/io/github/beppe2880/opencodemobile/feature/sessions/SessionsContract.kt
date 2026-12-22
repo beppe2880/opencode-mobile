@@ -272,6 +272,9 @@ private fun adjacentServerIndex(size: Int, active: Int, direction: ServerSwitchD
 
 sealed interface SessionsEvent {
     data class Visible(val visible: Boolean) : SessionsEvent
+
+    /** The sessions whose rows are on screen now, top to bottom. */
+    data class RowsShown(val sessionIds: List<String>) : SessionsEvent
     data object Refresh : SessionsEvent
     data class SwitchServer(val fromServerId: String, val targetServerId: String) : SessionsEvent
     data class QueryChanged(val query: String) : SessionsEvent

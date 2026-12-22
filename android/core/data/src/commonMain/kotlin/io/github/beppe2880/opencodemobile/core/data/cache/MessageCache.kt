@@ -29,6 +29,9 @@ internal interface MessageCache {
     /** A bounded suffix of an existing disk snapshot, oldest first, without changing its revision. */
     suspend fun preview(serverId: String, sessionId: String, updatedAt: Long, limit: Int): List<CachedEntry> = emptyList()
 
+    /** Characters of JSON stored for the session: about what a [read] takes in memory. */
+    suspend fun weight(serverId: String, sessionId: String): Long = 0L
+
     /**
      * The [CachedTranscript.revision] a [read] would return now, without reading anything.
      * Null when it is unknown: never read or written in this process, dropped, or while

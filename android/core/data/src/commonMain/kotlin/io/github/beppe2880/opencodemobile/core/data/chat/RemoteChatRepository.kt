@@ -220,6 +220,44 @@ internal class RemoteChatRepository(
     }
 
     /**
+     * A bounded [messages] for a chat that is not open: the stored transcript follows the same
+     * rules, but nothing of it is returned. A chat never read gets its newest messages only. One
+     * with more new messages than [READ_AHEAD_PAGE] and a page after it, or a stored transcript
+     * too heavy to decode for a guess, is left to the chat itself.
+     */
+    override suspend fun readAhead(sessionId: String, updatedAt: Long): Result<Unit> = resultOf {
+        val serverId = clients.activeProfile().id
+        val sync = syncOf(serverId, sessionId)
+        sync.newer.withLock newer@{
+            // The usual case first, without reading the transcript: nothing changed.
+            val last = cache.preview(serverId, sessionId, updatedAt, 1).lastOrNull()
+            if (last != null && MessageCodec.decode(last.json)?.let(MessageCodec::isIdle) == true) return@newer
+            if (cache.weight(serverId, sessionId) > READ_AHEAD_MAX_WEIGHT) return@newer
+            val (stored, version) = sync.transcript(serverId, sessionId)
+            val settled = stored.entries.orEmpty().takeWhile { it.settled }
+            val fetched = fetchNewer(sessionId, settled.mapTo(HashSet()) { it.id }, READ_AHEAD_PAGE, maxMessages = READ_AHEAD_PAGE + 1)
+            // Too far behind to join what is stored: the chat pages through it when it opens.
+            if (fetched.anchor == null && settled.isNotEmpty()) return@newer
+            sync.store.withLock store@{
+                // Older pages stored meanwhile stay, with their cursor, as in [messages].
+                val current = if (sync.holds(serverId, sessionId, stored.revision, version)) stored else current(serverId, sessionId)
+                val entries = current.entries.orEmpty()
+                val anchor = fetched.anchor?.let { anchor -> entries.indexOfFirst { it.id == anchor } }
+                if (anchor == -1) return@store
+                val olderCursor = if (fetched.anchor != null) current.olderCursor else fetched.olderCursor
+                val newer = fetched.newestFirst.asReversed()
+                val revision = cache.write(serverId, sessionId, fetched.anchor, newer.toEntries(), olderCursor, maxMessages, updatedAt.toDouble())
+                sync.writes++
+                // Of use to the chat opened last only: that one opens again without decoding everything.
+                val all = anchor?.let { entries.take(it + 1) }.orEmpty() + newer.map { it.toEntry() }
+                val kept = all.takeLast(maxMessages)
+                open.keep(DecodedTranscript(serverId, sessionId, revision, kept, olderCursor.takeIf { all.size <= maxMessages }, updatedAt.toDouble()))
+            }
+        }
+        media.settle()
+    }
+
+    /**
      * How the requests of one session share its stored transcript: [newer] serializes the syncs
      * of the newest messages (and prefetches), [older] the older pages, and [store] guards each
      * read and write of the cache. Only [store] is held around the cache, never across a request,
@@ -493,12 +531,17 @@ internal class RemoteChatRepository(
 
     /**
      * Pages newest-first (the server default). Without [known] messages only the newest page is
-     * read; otherwise paging continues until one of them or the history cap.
+     * read; otherwise paging continues until one of them or [maxMessages].
      */
-    private suspend fun fetchNewer(sessionId: String, known: Set<String>): Fetched {
+    private suspend fun fetchNewer(
+        sessionId: String,
+        known: Set<String>,
+        firstPage: Int = NEWEST_PAGE_SIZE,
+        maxMessages: Int = this.maxMessages,
+    ): Fetched {
         val newestFirst = mutableListOf<Stored>()
         var cursor: String? = null
-        var pageSize = NEWEST_PAGE_SIZE
+        var pageSize = firstPage
         var more: Boolean
         do {
             val page = page(sessionId, pageSize, cursor)
@@ -840,6 +883,12 @@ internal class RemoteChatRepository(
 
         /** First page of every sync: enough to fill the screen, and usually all that is new. */
         const val NEWEST_PAGE_SIZE = 50
+
+        /** First page of a chat read ahead: fills the screen, for a chat that may never be opened. */
+        const val READ_AHEAD_PAGE = 20
+
+        /** Characters of stored JSON above which a chat is not read ahead: decoding it is only worth it for a chat that opens. */
+        const val READ_AHEAD_MAX_WEIGHT = 4L * 1024 * 1024
 
         /** Unchanged lines around each hunk; without them the server sends whole files. */
         const val DIFF_CONTEXT_LINES = 3

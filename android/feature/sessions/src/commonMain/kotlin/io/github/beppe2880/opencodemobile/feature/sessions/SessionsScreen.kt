@@ -86,6 +86,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -246,6 +247,7 @@ import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_wa
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_waiting_permission
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_yesterday
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.dropWhile
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.LocalDate
@@ -332,6 +334,13 @@ fun SessionsScreen(
     }
     // Kept out of the list, so the list scrolls back to where it was after a review.
     val listState = rememberLazyListState()
+    val currentOnEvent by rememberUpdatedState(onEvent)
+    LaunchedEffect(listState, selectedSessionId) {
+        // The chat open beside the list keeps itself up to date.
+        snapshotFlow {
+            listState.layoutInfo.visibleItemsInfo.filter { it.contentType == SESSION_ROW && it.key != selectedSessionId }.map { it.key as String }
+        }.distinctUntilChanged().collect { currentOnEvent(SessionsEvent.RowsShown(it)) }
+    }
     // Over the whole list; not in the drawer over a chat, where the list only switches chats.
     val review = state.review.takeIf { !inDrawer }
     if (review != null) {
@@ -474,7 +483,7 @@ fun SessionsScreen(
                                 )
                             }
                         }
-                        items(group.sessions, key = { it.id }, contentType = { "session" }) { session ->
+                        items(group.sessions, key = { it.id }, contentType = { SESSION_ROW }) { session ->
                             val pinned = session.id in state.pinned
                             SessionRow(
                                 session = session,
@@ -611,6 +620,7 @@ private fun SessionsTopBar(
     )
 }
 
+private const val SESSION_ROW = "session"
 private val SelectionTouchTarget = 48.dp
 private val MarkReadIcon get() = Icons.Outlined.Drafts
 
