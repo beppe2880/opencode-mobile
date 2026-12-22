@@ -40,6 +40,11 @@ Compose UI returned by `MainViewController()` in
 - Back navigation uses `OcBackHandler` (navigation-event back gesture on iOS).
 - Lifecycle maps to Android states (background → `ON_STOP`); the event stream
   pauses in the background (`ApplicationStateVisibility`) and resumes on return.
+- Text size: Compose reads Dynamic Type only when it creates a window. `FollowSystemTextSize`
+  (`core/ui/platform`) applies its changes while the app runs; it wraps the app root and the
+  content of `OcBottomSheet` and full dialogs, which are windows of their own. The scales match
+  Compose's internal table (0.8 to 1.8): check `UIView.density` when upgrading Compose.
+  Test with `xcrun simctl ui <udid> content_size accessibility-extra-extra-extra-large`.
 - `testTag` does not become an accessibility identifier; UI automation and
   VoiceOver use labels. Every icon-only control needs a content description.
 - Strings, fonts and plurals come from Compose resources and follow the app

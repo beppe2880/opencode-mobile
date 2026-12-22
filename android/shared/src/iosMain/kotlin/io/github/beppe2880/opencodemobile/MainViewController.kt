@@ -16,6 +16,7 @@ import io.github.beppe2880.opencodemobile.core.domain.NoUpdateInstaller
 import io.github.beppe2880.opencodemobile.core.domain.SettingsArea
 import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
 import io.github.beppe2880.opencodemobile.core.domain.UpdateInstaller
+import io.github.beppe2880.opencodemobile.core.ui.platform.FollowSystemTextSize
 import io.github.beppe2880.opencodemobile.core.ui.theme.isDark
 import io.github.beppe2880.opencodemobile.core.ui.theme.isDarkTheme
 import io.github.beppe2880.opencodemobile.fake.DemoContainer
@@ -70,44 +71,46 @@ fun MainViewController(reloadWidgets: () -> Unit): UIViewController {
         var liveDemo by rememberSaveable { mutableStateOf(false) }
         var openSettings by rememberSaveable { mutableStateOf(false) }
         var openSettingsArea by rememberSaveable { mutableStateOf<String?>(null) }
-        if (demo) {
-            DemoHost(
-                container = demoData.container(realSettings = settings.takeIf { liveDemo }),
-                onExit = {
-                    demoData.close()
-                    demo = false
-                    if (liveDemo) openSettings = true
-                    liveDemo = false
-                },
-                onOpenSettingsArea = { area ->
-                    demoData.close()
-                    demo = false
-                    openSettings = true
-                    openSettingsArea = area.name
-                    liveDemo = false
-                },
-                edit = liveDemo,
-                realDarkTheme = isDarkTheme(appSettings.openCodeTheme, appSettings.theme.isDark()),
-            )
-        } else {
-            key("real") {
-                OpenCodeApp(
-                    onTryDemo = { demo = true },
-                    onCustomizeInDemo = {
-                        liveDemo = true
-                        demo = true
+        FollowSystemTextSize {
+            if (demo) {
+                DemoHost(
+                    container = demoData.container(realSettings = settings.takeIf { liveDemo }),
+                    onExit = {
+                        demoData.close()
+                        demo = false
+                        if (liveDemo) openSettings = true
+                        liveDemo = false
                     },
-                    openSettings = openSettings,
-                    openSettingsArea = SettingsArea.entries.firstOrNull { it.name == openSettingsArea },
-                    onSettingsOpened = {
-                        openSettings = false
-                        openSettingsArea = null
+                    onOpenSettingsArea = { area ->
+                        demoData.close()
+                        demo = false
+                        openSettings = true
+                        openSettingsArea = area.name
+                        liveDemo = false
                     },
-                    openSessionId = sessionToOpen,
-                    onSessionOpened = { AppLinks.sessionToOpen.value = null },
-                    openNewSession = newSession,
-                    onNewSessionOpened = { AppLinks.newSession.value = false },
+                    edit = liveDemo,
+                    realDarkTheme = isDarkTheme(appSettings.openCodeTheme, appSettings.theme.isDark()),
                 )
+            } else {
+                key("real") {
+                    OpenCodeApp(
+                        onTryDemo = { demo = true },
+                        onCustomizeInDemo = {
+                            liveDemo = true
+                            demo = true
+                        },
+                        openSettings = openSettings,
+                        openSettingsArea = SettingsArea.entries.firstOrNull { it.name == openSettingsArea },
+                        onSettingsOpened = {
+                            openSettings = false
+                            openSettingsArea = null
+                        },
+                        openSessionId = sessionToOpen,
+                        onSessionOpened = { AppLinks.sessionToOpen.value = null },
+                        openNewSession = newSession,
+                        onNewSessionOpened = { AppLinks.newSession.value = false },
+                    )
+                }
             }
         }
     }

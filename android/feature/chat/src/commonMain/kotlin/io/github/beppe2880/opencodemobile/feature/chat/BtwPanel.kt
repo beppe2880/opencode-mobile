@@ -46,6 +46,7 @@ import io.github.beppe2880.opencodemobile.core.ui.components.OcTextField
 import io.github.beppe2880.opencodemobile.core.ui.components.exposeTestTags
 import io.github.beppe2880.opencodemobile.core.ui.markdown.OcMarkdown
 import io.github.beppe2880.opencodemobile.core.ui.markdown.rememberMarkdownCache
+import io.github.beppe2880.opencodemobile.core.ui.platform.FollowSystemTextSize
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_close
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_copy
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_retry
@@ -115,7 +116,7 @@ internal fun BtwPanel(state: BtwState, onEvent: (ChatEvent) -> Unit, onCopy: (St
                 shape = RoundedCornerShape(OcRadius.sheet),
                 modifier = Modifier.widthIn(max = 640.dp).fillMaxWidth().testTag("chat_btw_panel").exposeTestTags(),
             ) {
-                BtwContent(state, onEvent, onCopy, Modifier.heightIn(max = maxHeight))
+                FollowSystemTextSize { BtwContent(state, onEvent, onCopy, Modifier.heightIn(max = maxHeight)) }
             }
         }
     } else {

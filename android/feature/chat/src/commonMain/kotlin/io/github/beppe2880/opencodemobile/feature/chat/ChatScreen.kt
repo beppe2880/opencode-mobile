@@ -81,6 +81,7 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderStyle
 import io.github.beppe2880.opencodemobile.core.domain.ChatSwipe
 import io.github.beppe2880.opencodemobile.core.domain.ConnectionState
@@ -619,7 +620,7 @@ private fun VcsSubtitle(line: VcsLine, style: ChatHeaderStyle, opensWorktrees: B
         first = { part(folder) },
         separator = { if (icons) Spacer(Modifier.width(OcSpacing.sm)) else part(VcsPart(null, SEPARATOR)) },
         second = rest,
-        firstMinWidth = FOLDER_MIN_WIDTH,
+        firstMinWidth = with(LocalDensity.current) { FOLDER_MIN_WIDTH.toDp() },
         modifier = modifier,
     )
 }
@@ -706,8 +707,8 @@ private val VcsIcon.vector: ImageVector
         VcsIcon.Edits -> Icons.Outlined.Edit
     }
 
-/** Width the folder (icon and "openc…") keeps, when it is that long; below it the folder is left out. */
-private val FOLDER_MIN_WIDTH = 40.dp
+/** Width the folder (icon and "openc…") keeps at the text size, when it is that long; below it the folder is left out. */
+private val FOLDER_MIN_WIDTH = 40.sp
 
 /**
  * [first], [separator] and [second] on one line. When they do not fit, [first] shrinks down to

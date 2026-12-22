@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_ios_text_size_title">iPhone の文字サイズをアプリ全体に適用</string>
+    <string name="tips_ios_text_size_body">iPhone と iPad では、iOS の設定にある「テキストサイズ」と「さらに大きな文字」に従うようになり、アプリを開いたままでも即座に変わります。設定のチャットの文字サイズは、その上でこれまでどおり機能します。</string>
+    <string name="tips_ios_text_size_demo">iOS のテキストサイズのスライダーが大きいサイズに動き、その下のチャットの文字が一緒に大きくなります。</string>
+    <string name="tips_ios_text_size_label">テキストサイズ</string>
+</resources>

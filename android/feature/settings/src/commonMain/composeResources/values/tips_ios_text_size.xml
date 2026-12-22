@@ -1,0 +1,6 @@
+<resources>
+    <string name="tips_ios_text_size_title">Your iPhone text size, in the whole app</string>
+    <string name="tips_ios_text_size_body">On iPhone and iPad the app now follows Text Size and Larger Text from the iOS settings, and changes at once while it is open. The chat text size in Settings still works on top of it.</string>
+    <string name="tips_ios_text_size_demo">The iOS text size slider moves to a larger size, and the text of the chat below grows with it.</string>
+    <string name="tips_ios_text_size_label">Text Size</string>
+</resources>

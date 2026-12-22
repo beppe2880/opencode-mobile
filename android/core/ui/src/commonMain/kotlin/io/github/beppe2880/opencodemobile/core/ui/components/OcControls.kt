@@ -6,6 +6,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -38,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -45,12 +47,14 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
+import io.github.beppe2880.opencodemobile.core.ui.theme.isLargeText
 
 /**
  * Filter / selector chip. [dotColor] renders a leading color dot (agents); [secondaryText]
@@ -186,40 +190,63 @@ fun <T> OcSegmentedControl(
     onSelect: (T) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val c = OcTheme.colors
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(OcRadius.md))
-            .background(c.layer02)
-            .padding(3.dp)
-            .selectableGroup(),
-        horizontalArrangement = Arrangement.spacedBy(3.dp),
-    ) {
-        segments.forEach { segment ->
-            val isSelected = segment.value == selected
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .heightIn(min = 40.dp)
-                    .clip(RoundedCornerShape(OcRadius.sm))
-                    .background(if (isSelected) c.bgBase else Color.Transparent)
-                    .then(
-                        if (isSelected) Modifier.border(1.dp, c.borderBase, RoundedCornerShape(OcRadius.sm)) else Modifier,
-                    )
-                    .selectable(selected = isSelected, role = Role.Tab, onClick = { onSelect(segment.value) })
-                    .testTag(segment.testTag),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = segment.label,
-                    style = MaterialTheme.typography.labelLarge,
-                    color = if (isSelected) c.textBase else c.textMuted,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+    if (!isLargeText()) {
+        SegmentRow(segments, selected, onSelect, modifier)
+        return
+    }
+    val measurer = rememberTextMeasurer()
+    val style = MaterialTheme.typography.labelLarge
+    BoxWithConstraints(modifier) {
+        val widest = segments.maxOfOrNull { measurer.measure(it.label, style, maxLines = 1).size.width } ?: 0
+        val room = with(LocalDensity.current) { (maxWidth - SegmentGap * (segments.size + 1)).toPx() / segments.size.coerceAtLeast(1) }
+        if (widest <= room) {
+            SegmentRow(segments, selected, onSelect)
+        } else {
+            Column(Modifier.segmentTrack(), verticalArrangement = Arrangement.spacedBy(SegmentGap)) {
+                segments.forEach { Segment(it, it.value == selected, onSelect, Modifier.fillMaxWidth()) }
             }
         }
+    }
+}
+
+private val SegmentGap = 3.dp
+
+@Composable
+private fun Modifier.segmentTrack(): Modifier = fillMaxWidth()
+    .clip(RoundedCornerShape(OcRadius.md))
+    .background(OcTheme.colors.layer02)
+    .padding(SegmentGap)
+    .selectableGroup()
+
+@Composable
+private fun <T> SegmentRow(segments: List<OcSegment<T>>, selected: T, onSelect: (T) -> Unit, modifier: Modifier = Modifier) {
+    Row(modifier = modifier.segmentTrack(), horizontalArrangement = Arrangement.spacedBy(SegmentGap)) {
+        segments.forEach { Segment(it, it.value == selected, onSelect, Modifier.weight(1f)) }
+    }
+}
+
+@Composable
+private fun <T> Segment(segment: OcSegment<T>, isSelected: Boolean, onSelect: (T) -> Unit, modifier: Modifier) {
+    val c = OcTheme.colors
+    Box(
+        modifier = modifier
+            .heightIn(min = 40.dp)
+            .clip(RoundedCornerShape(OcRadius.sm))
+            .background(if (isSelected) c.bgBase else Color.Transparent)
+            .then(
+                if (isSelected) Modifier.border(1.dp, c.borderBase, RoundedCornerShape(OcRadius.sm)) else Modifier,
+            )
+            .selectable(selected = isSelected, role = Role.Tab, onClick = { onSelect(segment.value) })
+            .testTag(segment.testTag),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = segment.label,
+            style = MaterialTheme.typography.labelLarge,
+            color = if (isSelected) c.textBase else c.textMuted,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
@@ -268,8 +295,10 @@ fun OcTopBar(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(56.dp)
-                .padding(start = if (leading == null) OcSpacing.gutter else OcSpacing.xs, end = OcSpacing.xs),
+                // Grows with a large system text size instead of cutting the subtitle.
+                .heightIn(min = 56.dp)
+                .padding(start = if (leading == null) OcSpacing.gutter else OcSpacing.xs, end = OcSpacing.xs)
+                .padding(vertical = OcSpacing.xs),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             leading?.invoke()

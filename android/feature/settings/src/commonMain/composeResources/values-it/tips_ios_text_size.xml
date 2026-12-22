@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_ios_text_size_title">La dimensione testo del tuo iPhone, in tutta l'app</string>
+    <string name="tips_ios_text_size_body">Su iPhone e iPad l'app ora segue Dimensioni testo e Testo più grande dalle impostazioni di iOS, e cambia subito mentre è aperta. La dimensione del testo della chat nelle Impostazioni continua a funzionare in aggiunta.</string>
+    <string name="tips_ios_text_size_demo">Il cursore Dimensioni testo di iOS si sposta su una dimensione maggiore e il testo della chat sotto cresce di conseguenza.</string>
+    <string name="tips_ios_text_size_label">Dimensioni testo</string>
+</resources>
