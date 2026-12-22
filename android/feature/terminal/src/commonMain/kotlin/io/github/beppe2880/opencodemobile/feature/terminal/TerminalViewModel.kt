@@ -2,9 +2,11 @@ package io.github.beppe2880.opencodemobile.feature.terminal
 
 import androidx.lifecycle.viewModelScope
 import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
+import io.github.beppe2880.opencodemobile.core.domain.TerminalFontRepository
 import io.github.beppe2880.opencodemobile.core.domain.TerminalLink
 import io.github.beppe2880.opencodemobile.core.domain.TerminalRepository
 import io.github.beppe2880.opencodemobile.core.domain.TerminalUpdate
+import io.github.beppe2880.opencodemobile.core.domain.chosen
 import io.github.beppe2880.opencodemobile.core.mvi.BaseViewModel
 import io.github.beppe2880.opencodemobile.core.ui.text.toUiText
 import kotlinx.coroutines.CancellationException
@@ -15,6 +17,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
@@ -28,6 +31,7 @@ class TerminalViewModel(
     private val terminals: TerminalRepository,
     private val settings: SettingsRepository,
     private val timelines: TerminalTimelines = TerminalTimelines(),
+    private val fonts: TerminalFontRepository = TerminalFontRepository.InMemory(),
 ) : BaseViewModel<TerminalState, TerminalEvent, TerminalEffect>(TerminalState(directory)) {
 
     private val input = Channel<ByteArray>(Channel.UNLIMITED)
@@ -51,6 +55,12 @@ class TerminalViewModel(
         viewModelScope.launch {
             settings.settings.map { BarKeys.fromSettings(it.terminalKeys) to it.terminalOpenKeyboard }.distinctUntilChanged()
                 .collect { (rows, openKeyboard) -> updateState { it.copy(keyRows = rows, openKeyboard = openKeyboard) } }
+        }
+        viewModelScope.launch {
+            settings.settings.distinctUntilChangedBy { it.terminalFont to it.terminalFontFile }.collect { chosen ->
+                val font = fonts.chosen(chosen)
+                updateState { it.copy(font = font) }
+            }
         }
         viewModelScope.launch {
             state.map { modifierMask(it) }.distinctUntilChanged().collect(surface::setModifiers)

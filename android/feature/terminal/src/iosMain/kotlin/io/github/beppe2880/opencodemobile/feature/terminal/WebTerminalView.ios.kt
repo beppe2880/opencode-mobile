@@ -31,7 +31,7 @@ private const val HANDLER = "oc"
 
 /**
  * The page's `OcTerminal` bridge over WebKit messages. iOS has no synchronous bridge, so the
- * font is injected before the page runs and `font()` returns it.
+ * fonts are injected before the page runs and `font()` and `symbols()` return them.
  */
 private const val BRIDGE = """
 window.OcTerminal = (function () {
@@ -46,6 +46,7 @@ window.OcTerminal = (function () {
     selectionPicking(picking) { post({ t: "selectionPicking", picking: String(picking) }); },
     copy(data) { post({ t: "copy", d: data }); },
     font() { return window.__ocFont || ""; },
+    symbols() { return window.__ocSymbols || ""; },
   };
 })();
 """
@@ -97,7 +98,7 @@ private class IosTerminalView(
     fun create(page: TerminalPage): WKWebView {
         val configuration = WKWebViewConfiguration()
         val content = configuration.userContentController
-        content.addUserScript(script("window.__ocFont = \"${page.fontBase64}\";"))
+        content.addUserScript(script("window.__ocFont = \"${page.fontBase64}\"; window.__ocSymbols = \"${page.symbolsBase64}\";"))
         content.addUserScript(script(BRIDGE))
         val view = WKWebView(frame = CGRectMake(0.0, 0.0, 0.0, 0.0), configuration = configuration)
         val calls = object : WebTerminalPage {

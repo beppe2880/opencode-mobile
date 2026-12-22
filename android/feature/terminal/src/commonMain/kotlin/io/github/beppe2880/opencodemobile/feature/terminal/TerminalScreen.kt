@@ -127,7 +127,7 @@ fun TerminalScreen(
                         modifier = Modifier.align(Alignment.Center),
                     )
                 } else {
-                    WebTerminalView(surface, state.openKeyboard, snackbarHostState, Modifier.fillMaxSize().testTag("terminal_view"))
+                    WebTerminalView(surface, state.font, state.openKeyboard, snackbarHostState, Modifier.fillMaxSize().testTag("terminal_view"))
                 }
                 // Above the key bar and the keyboard: the Scaffold's slot would sit behind them.
                 SnackbarHost(snackbarHostState, Modifier.align(Alignment.BottomCenter))

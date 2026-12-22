@@ -29,6 +29,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -44,6 +45,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.beppe2880.opencodemobile.core.domain.SettingsArea
 import io.github.beppe2880.opencodemobile.core.domain.SettingsPart
 import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
+import io.github.beppe2880.opencodemobile.core.domain.TerminalFont
+import io.github.beppe2880.opencodemobile.core.domain.TerminalFontRepository
+import io.github.beppe2880.opencodemobile.core.domain.chosen
 import io.github.beppe2880.opencodemobile.core.ui.components.EditMode
 import io.github.beppe2880.opencodemobile.core.ui.components.LocalEditMode
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButton
@@ -92,8 +96,16 @@ fun LiveEditHost(
     val scope = rememberCoroutineScope()
     var editing by rememberSaveable { mutableStateOf(true) }
     var selected by rememberSaveable { mutableStateOf<SettingsPart?>(null) }
+    val fonts = koinInject<TerminalFontRepository>()
+    val importedFonts by fonts.fonts.collectAsStateWithLifecycle()
+    val terminalFont by produceState<TerminalFont?>(null, settings.terminalFont, settings.terminalFontFile) { value = fonts.chosen(settings) }
     // Every option of the tapped part, whatever Developer mode: the parts are marked on the real screens.
-    val state = SettingsState(settings = settings.copy(developerMode = true))
+    val state = SettingsState(
+        settings = settings.copy(developerMode = true),
+        importedFonts = importedFonts,
+        terminalFont = terminalFont,
+        managesFonts = false,
+    )
     val onEvent: (SettingsEvent) -> Unit = { event -> scope.launch { repository.update { it.updatedBy(event) ?: it } } }
     OcBackHandler(enabled = selected != null) { selected = null }
     BoxWithConstraints(modifier.fillMaxSize()) {

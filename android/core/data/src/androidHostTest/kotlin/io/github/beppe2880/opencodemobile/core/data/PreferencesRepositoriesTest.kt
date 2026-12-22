@@ -146,6 +146,7 @@ class PreferencesRepositoriesTest {
             interfaceTextScale = 0.9f,
             codeFont = MonoFont.JetBrainsMono,
             terminalFont = MonoFont.System,
+            terminalFontFile = "font",
             openCodeTheme = "tokyonight",
             terminalOpenKeyboard = false,
             terminalFullscreenByDefault = true,

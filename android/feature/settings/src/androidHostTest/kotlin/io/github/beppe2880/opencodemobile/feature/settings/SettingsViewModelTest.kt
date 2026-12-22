@@ -1,5 +1,6 @@
 package io.github.beppe2880.opencodemobile.feature.settings
 
+import androidx.compose.ui.text.font.FontFamily
 import io.github.beppe2880.opencodemobile.core.domain.APP_REPOSITORY_URL
 import io.github.beppe2880.opencodemobile.core.domain.AppSettings
 import io.github.beppe2880.opencodemobile.core.domain.AttachedImageSize
@@ -30,6 +31,8 @@ import io.github.beppe2880.opencodemobile.core.domain.ShareOpens
 import io.github.beppe2880.opencodemobile.core.domain.SpeechToTextRepository
 import io.github.beppe2880.opencodemobile.core.domain.SttProvider
 import io.github.beppe2880.opencodemobile.core.domain.SwipeSensitivity
+import io.github.beppe2880.opencodemobile.core.domain.TerminalFont
+import io.github.beppe2880.opencodemobile.core.domain.TerminalFontRepository
 import io.github.beppe2880.opencodemobile.core.domain.TextRole
 import io.github.beppe2880.opencodemobile.core.domain.ThemeMode
 import io.github.beppe2880.opencodemobile.core.domain.ToolMediaSize
@@ -41,6 +44,7 @@ import io.github.beppe2880.opencodemobile.core.domain.UpdateNoticeStyle
 import io.github.beppe2880.opencodemobile.core.domain.VoiceClip
 import io.github.beppe2880.opencodemobile.core.domain.VoiceEngine
 import io.github.beppe2880.opencodemobile.core.domain.VoiceRecordingStyle
+import io.github.beppe2880.opencodemobile.core.domain.fonts.FontProblem
 import io.github.beppe2880.opencodemobile.core.domain.sttModel
 import io.github.beppe2880.opencodemobile.core.testing.MainDispatcherRule
 import io.github.beppe2880.opencodemobile.feature.settings.customize.SettingOption
@@ -57,6 +61,9 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import java.io.File
+
+private val PLEX = File("../../core/ui/src/commonMain/composeResources/font/plex_mono_regular.ttf").readBytes()
 
 class SettingsViewModelTest {
 
@@ -80,6 +87,52 @@ class SettingsViewModelTest {
         assertEquals("1.0", state.appVersion)
         assertEquals("2.0.27", state.apiVersion)
     }
+
+    @Test
+    fun `a picked font is previewed, imported, used and removed`() = runTest(main.testDispatcher) {
+        val fonts = TerminalFontRepository.InMemory()
+        val vm = fontsVm(fonts)
+        vm.onEvent(SettingsEvent.FontPicked("font.ttf", PLEX))
+        val preview = vm.state.first { it.fontPreview != null }.fontPreview!!
+        assertEquals("IBM Plex Mono", preview.name)
+        assertTrue(preview.monospaced)
+        assertTrue(fonts.fonts.value.isEmpty())
+
+        vm.onEvent(SettingsEvent.ConfirmFont)
+        advanceUntilIdle()
+        val font = fonts.fonts.value.single()
+        assertNull(vm.state.value.fontPreview)
+        assertEquals(font.id, settings.settings.value.terminalFontFile)
+        assertTrue(vm.state.value.terminalFont is TerminalFont.Imported)
+
+        vm.onEvent(SettingsEvent.RequestRenameFont(font))
+        vm.onEvent(SettingsEvent.ConfirmRenameFont(" Work "))
+        advanceUntilIdle()
+        assertEquals("Work", vm.state.value.importedFonts.single().name)
+
+        vm.onEvent(SettingsEvent.RequestRemoveFont(font))
+        vm.onEvent(SettingsEvent.ConfirmRemoveFont)
+        advanceUntilIdle()
+        assertTrue(vm.state.value.importedFonts.isEmpty())
+        assertNull(settings.settings.value.terminalFontFile)
+        assertEquals(TerminalFont.Bundled(MonoFont.PlexMono), vm.state.value.terminalFont)
+    }
+
+    @Test
+    fun `a file that cannot be a font says why`() = runTest(main.testDispatcher) {
+        suspend fun SettingsViewModel.problemOf(bytes: ByteArray?): FontProblem? {
+            onEvent(SettingsEvent.FontPicked("font.ttf", bytes))
+            return state.first { it.fontProblem != null }.fontProblem.also { onEvent(SettingsEvent.DismissDialog) }
+        }
+        val vm = fontsVm()
+        assertEquals(FontProblem.Unreadable, vm.problemOf(null))
+        assertEquals(FontProblem.Unsupported, vm.problemOf(ByteArray(10)))
+        assertEquals(FontProblem.Unsupported, fontsVm(family = { null }).problemOf(PLEX))
+        assertNull(vm.state.value.fontPreview)
+    }
+
+    private fun fontsVm(fonts: TerminalFontRepository = TerminalFontRepository.InMemory(), family: (ByteArray) -> FontFamily? = { FontFamily.Monospace }) =
+        SettingsViewModel(servers, settings, AppInfo("1.0", "2.0.27", UpdateTarget.Android), stt, star, fonts = fonts, fontFamily = family)
 
     @Test
     fun `a rejected sign-in marks the active server and offers to sign in again`() = runTest(main.testDispatcher) {

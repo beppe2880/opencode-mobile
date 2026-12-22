@@ -37,7 +37,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.github.beppe2880.opencodemobile.core.domain.MonoFont
+import io.github.beppe2880.opencodemobile.core.domain.TerminalFont
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButtonVariant
 import io.github.beppe2880.opencodemobile.core.ui.components.OcIconButton
@@ -51,7 +51,9 @@ import io.github.beppe2880.opencodemobile.core.ui.theme.OcColors
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.core.ui.theme.TERMINAL_FONT_SIZE
+import io.github.beppe2880.opencodemobile.core.ui.theme.bytes
 import io.github.beppe2880.opencodemobile.core.ui.theme.terminalAnsi
+import io.github.beppe2880.opencodemobile.core.ui.theme.terminalSymbols
 import io.github.beppe2880.opencodemobile.feature.terminal.resources.Res
 import io.github.beppe2880.opencodemobile.feature.terminal.resources.terminal_copy_failed
 import io.github.beppe2880.opencodemobile.feature.terminal.resources.terminal_select_all
@@ -60,21 +62,30 @@ import io.github.beppe2880.opencodemobile.feature.terminal.resources.terminal_se
 import io.github.beppe2880.opencodemobile.feature.terminal.resources.terminal_selection_start
 import io.github.beppe2880.opencodemobile.feature.terminal.resources.terminal_selection_tap_word
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
 import kotlin.io.encoding.Base64
 import io.github.beppe2880.opencodemobile.core.ui.resources.Res as UiRes
 
 /**
- * The bundled page and what it needs: [uri] of `index.html` among its scripts, and the
- * chosen font as base64 for the page to load, empty for the system one.
+ * The bundled page and what it needs: [uri] of `index.html` among its scripts, and as base64 the
+ * chosen font, empty for the system one, and the icons for the characters it does not have.
  */
-internal class TerminalPage(val uri: String, val fontBase64: String)
+internal class TerminalPage(val uri: String, val fontBase64: String, val symbolsBase64: String)
 
 /** xterm.js in a web view that only loads the bundled page. */
 @Composable
-internal fun WebTerminalView(surface: WebSurface, openKeyboard: Boolean, snackbarHostState: SnackbarHostState, modifier: Modifier = Modifier) {
+internal fun WebTerminalView(
+    surface: WebSurface,
+    /** Null until it is known: the page waits for it. */
+    font: TerminalFont?,
+    openKeyboard: Boolean,
+    snackbarHostState: SnackbarHostState,
+    modifier: Modifier = Modifier,
+) {
     val colors = OcTheme.colors
     val clipboard = rememberTextClipboard()
     val scope = rememberCoroutineScope()
@@ -98,13 +109,13 @@ internal fun WebTerminalView(surface: WebSurface, openKeyboard: Boolean, snackba
     // The system text size applies on top: the page itself knows nothing about it.
     val fontSize = with(density) { (TERMINAL_FONT_SIZE * text.terminalScale).sp.toDp().value }
     LaunchedEffect(surface, fontSize) { surface.setFontSize(fontSize) }
-    val font by produceState(TerminalFonts.cached(text.terminalFont), text.terminalFont) { value = TerminalFonts.load(text.terminalFont) }
+    val fonts by produceState(PageFonts.cached(font), font) { value = font?.let { PageFonts.load(it) } }
     Box(modifier) {
-        // The page loads its font once: another one needs a new page.
-        font?.let {
+        // The page loads its fonts once: another one needs a new page.
+        fonts?.let {
             key(it) {
                 PlatformTerminalView(
-                    surface, TerminalPage(Res.getUri(PAGE), it), openKeyboard,
+                    surface, TerminalPage(Res.getUri(PAGE), it.font, it.symbols), openKeyboard,
                     onSelectionChanged = { active, atTop ->
                         selecting = active
                         toolbarAtTop = atTop
@@ -191,23 +202,31 @@ internal expect fun PlatformTerminalView(
 
 private const val PAGE = "files/terminal/index.html"
 
-private object TerminalFonts {
-    private val loaded = mutableMapOf<MonoFont, String>()
+/** The files a page draws with, as base64; the last ones are kept for the next visit. */
+internal class PageFonts(val font: String, val symbols: String) {
+    companion object {
+        private var last: Pair<TerminalFont, PageFonts>? = null
 
-    fun cached(font: MonoFont): String? = loaded[font]
+        fun cached(font: TerminalFont?): PageFonts? = last?.takeIf { (key, _) -> key.sameAs(font) }?.second
 
-    suspend fun load(font: MonoFont): String = loaded[font] ?: try {
-        when (font) {
-            MonoFont.PlexMono -> Base64.encode(UiRes.readBytes("font/plex_mono_regular.ttf"))
-            MonoFont.JetBrainsMono -> Base64.encode(UiRes.readBytes("font/jetbrains_mono_regular.ttf"))
-            MonoFont.System -> ""
+        suspend fun load(font: TerminalFont): PageFonts = cached(font) ?: withContext(Dispatchers.Default) {
+            // The terminal opens in any case: without a file the page falls back to the system monospace font.
+            val bytes = attempt { font.bytes() }
+            val symbols = attempt { terminalSymbols(bytes) }
+            PageFonts(bytes?.let(Base64::encode).orEmpty(), symbols?.let(Base64::encode).orEmpty())
+        }.also { last = font to it }
+
+        private suspend fun attempt(read: suspend () -> ByteArray?): ByteArray? = try {
+            read()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null
         }
-    } catch (e: CancellationException) {
-        throw e
-    } catch (_: Exception) {
-        // The page falls back to the system monospace font.
-        ""
-    }.also { loaded[font] = it }
+
+        private fun TerminalFont.sameAs(other: TerminalFont?): Boolean =
+            this == other || (this is TerminalFont.Imported && other is TerminalFont.Imported && id == other.id)
+    }
 }
 
 internal fun OcColors.xtermTheme(): String {

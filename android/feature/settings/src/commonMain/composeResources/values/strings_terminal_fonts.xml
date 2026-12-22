@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_font_import">Import font</string>
+    <string name="settings_font_import_sub">A .ttf or .otf file from this device. Nerd Fonts icons work with every font.</string>
+    <!-- Under a font whose characters have different widths. -->
+    <string name="settings_font_not_mono">Not monospaced</string>
+    <string name="settings_font_not_mono_warning">This font is not monospaced: its characters have different widths, so terminal text may look uneven.</string>
+    <string name="settings_font_missing">The file of the chosen font is missing or damaged. The terminal uses one of the app’s fonts instead.</string>
+    <string name="settings_font_use">Use in the terminal</string>
+    <string name="settings_font_problem_title">Can’t use this file</string>
+    <string name="settings_font_problem_unsupported">It isn’t a valid .ttf or .otf font.</string>
+    <string name="settings_font_problem_letters">This font has no letters, only symbols. The terminal already includes the Nerd Fonts icons.</string>
+    <string name="settings_font_problem_size">It’s too large: fonts can be up to %1$d MB.</string>
+    <string name="settings_font_problem_unreadable">The file couldn’t be read or saved. Try again.</string>
+    <string name="settings_font_problem_ok">OK</string>
+    <string name="settings_font_rename_title">Rename font</string>
+    <!-- Read by screen readers; %1$s is the name of a font. -->
+    <string name="settings_font_rename_named">Rename %1$s</string>
+    <string name="settings_font_remove_named">Remove %1$s</string>
+    <string name="settings_font_remove_title">Remove font?</string>
+    <string name="settings_font_remove_message">“%1$s” will be deleted from the app. If the terminal is using it, it goes back to the default font.</string>
+    <string name="settings_font_remove">Remove</string>
+    <string name="tips_nerd_fonts_title">Icons in the terminal, and your own font</string>
+    <string name="tips_nerd_fonts_body">Neovim, Starship, eza, lazygit and other tools now show their Nerd Fonts icons and powerline bars, with every terminal font and nothing to install. To use another font, turn on Developer mode, open Settings › Appearance › Terminal font and import a .ttf or .otf file.</string>
+    <string name="tips_nerd_fonts_demo">A terminal lists files with empty boxes instead of icons, then the icons and a powerline bar appear.</string>
+</resources>

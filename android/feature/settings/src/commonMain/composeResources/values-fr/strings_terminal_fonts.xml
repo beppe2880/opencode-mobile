@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_font_import">Importer une police</string>
+    <string name="settings_font_import_sub">Un fichier .ttf ou .otf de cet appareil. Les icônes Nerd Fonts fonctionnent avec toutes les polices.</string>
+    <!-- Under a font whose characters have different widths. -->
+    <string name="settings_font_not_mono">Non monospacée</string>
+    <string name="settings_font_not_mono_warning">Cette police n’est pas monospacée : ses caractères ont des largeurs différentes, le texte du terminal peut donc paraître irrégulier.</string>
+    <string name="settings_font_missing">Le fichier de la police choisie est manquant ou endommagé. Le terminal utilise une des polices de l’application à la place.</string>
+    <string name="settings_font_use">Utiliser dans le terminal</string>
+    <string name="settings_font_problem_title">Impossible d’utiliser ce fichier</string>
+    <string name="settings_font_problem_unsupported">Ce n’est pas une police .ttf ou .otf valide.</string>
+    <string name="settings_font_problem_letters">Cette police ne contient aucune lettre, seulement des symboles. Le terminal inclut déjà les icônes Nerd Fonts.</string>
+    <string name="settings_font_problem_size">Il est trop volumineux : les polices peuvent aller jusqu’à %1$d Mo.</string>
+    <string name="settings_font_problem_unreadable">Le fichier n’a pas pu être lu ou enregistré. Réessayez.</string>
+    <string name="settings_font_problem_ok">OK</string>
+    <string name="settings_font_rename_title">Renommer la police</string>
+    <!-- Read by screen readers; %1$s is the name of a font. -->
+    <string name="settings_font_rename_named">Renommer %1$s</string>
+    <string name="settings_font_remove_named">Supprimer %1$s</string>
+    <string name="settings_font_remove_title">Supprimer la police ?</string>
+    <string name="settings_font_remove_message">« %1$s » sera supprimée de l’application. Si le terminal l’utilise, il revient à la police par défaut.</string>
+    <string name="settings_font_remove">Supprimer</string>
+    <string name="tips_nerd_fonts_title">Icônes dans le terminal et votre propre police</string>
+    <string name="tips_nerd_fonts_body">Neovim, Starship, eza, lazygit et d’autres outils affichent désormais leurs icônes Nerd Fonts et leurs barres powerline avec toutes les polices de terminal, sans rien installer. Pour utiliser une autre police, activez le Mode développeur, ouvrez Paramètres › Apparence › Police du terminal et importez un fichier .ttf ou .otf.</string>
+    <string name="tips_nerd_fonts_demo">Un terminal affiche des fichiers avec des cases vides à la place des icônes, puis les icônes et une barre powerline apparaissent.</string>
+</resources>

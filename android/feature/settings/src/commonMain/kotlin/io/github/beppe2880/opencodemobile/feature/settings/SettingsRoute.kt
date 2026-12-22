@@ -42,9 +42,11 @@ fun SettingsRoute(
         viewModel.onEvent(SettingsEvent.NotificationAccess(allowed = demo || notifications.allowed()))
         onPauseOrDispose { }
     }
+    val pickFont = rememberFontPicker { name, bytes -> viewModel.onEvent(SettingsEvent.FontPicked(name, bytes)) }
     CollectEffect(viewModel.effect) { effect ->
         when (effect) {
             SettingsEffect.NavigateBack -> onBack()
+            SettingsEffect.PickFont -> pickFont()
             SettingsEffect.OpenConnect -> onAddServer()
             is SettingsEffect.SignInAgain -> onSignInAgain(effect.serverId)
             SettingsEffect.OpenUsage -> onOpenUsage()

@@ -1,6 +1,7 @@
 package io.github.beppe2880.opencodemobile.feature.settings
 
 import androidx.compose.runtime.Immutable
+import androidx.compose.ui.text.font.FontFamily
 import io.github.beppe2880.opencodemobile.core.domain.AppSettings
 import io.github.beppe2880.opencodemobile.core.domain.AttachedImageSize
 import io.github.beppe2880.opencodemobile.core.domain.ChangesScope
@@ -9,6 +10,7 @@ import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderStyle
 import io.github.beppe2880.opencodemobile.core.domain.ChatSwipe
 import io.github.beppe2880.opencodemobile.core.domain.DEFAULT_CONNECTED_SERVERS
 import io.github.beppe2880.opencodemobile.core.domain.FoldChat
+import io.github.beppe2880.opencodemobile.core.domain.ImportedFont
 import io.github.beppe2880.opencodemobile.core.domain.MonoFont
 import io.github.beppe2880.opencodemobile.core.domain.NewChatModel
 import io.github.beppe2880.opencodemobile.core.domain.SelectionApply
@@ -22,6 +24,7 @@ import io.github.beppe2880.opencodemobile.core.domain.SettingsStyle
 import io.github.beppe2880.opencodemobile.core.domain.ShareOpens
 import io.github.beppe2880.opencodemobile.core.domain.SttProvider
 import io.github.beppe2880.opencodemobile.core.domain.SwipeSensitivity
+import io.github.beppe2880.opencodemobile.core.domain.TerminalFont
 import io.github.beppe2880.opencodemobile.core.domain.TextRole
 import io.github.beppe2880.opencodemobile.core.domain.ThemeMode
 import io.github.beppe2880.opencodemobile.core.domain.ToolMediaSize
@@ -32,6 +35,7 @@ import io.github.beppe2880.opencodemobile.core.domain.UnreadSessions
 import io.github.beppe2880.opencodemobile.core.domain.UpdateNoticeStyle
 import io.github.beppe2880.opencodemobile.core.domain.VoiceEngine
 import io.github.beppe2880.opencodemobile.core.domain.VoiceRecordingStyle
+import io.github.beppe2880.opencodemobile.core.domain.fonts.FontProblem
 import io.github.beppe2880.opencodemobile.core.ui.text.UiText
 import io.github.beppe2880.opencodemobile.feature.settings.customize.SettingOption
 import io.github.beppe2880.opencodemobile.feature.settings.update.UpdateTarget
@@ -114,10 +118,26 @@ data class SettingsState(
     val sttModelsLoading: Boolean = false,
     /** "Star on GitHub" was opened in this run of the app: About thanks for it until a restart. */
     val starred: Boolean = false,
+    /** The fonts imported for the terminal. */
+    val importedFonts: List<ImportedFont> = emptyList(),
+    /** The font the terminal uses now, with the file of an imported one; null until it is read. */
+    val terminalFont: TerminalFont? = null,
+    /** A font picked from the phone, shown before it is imported. */
+    val fontPreview: FontPreview? = null,
+    val fontImporting: Boolean = false,
+    /** Why the last file picked cannot be used. */
+    val fontProblem: FontProblem? = null,
+    val renamingFont: ImportedFont? = null,
+    val removingFont: ImportedFont? = null,
+    /** Fonts can be imported, renamed and removed here, not only chosen. */
+    val managesFonts: Boolean = true,
 ) {
     /** Notifications are on and the system lets the app post them. */
     val notificationsOn: Boolean get() = settings.notifications && notificationsAllowed
 }
+
+/** A font about to be imported: its [bytes], and [family] to draw a sample with. */
+class FontPreview(val name: String, val monospaced: Boolean, val bytes: ByteArray, val family: FontFamily?)
 
 /** A Developer mode option found by search, or a [part] of a preview with only such options, tapped while Developer mode is off. */
 data class DeveloperPrompt(val area: SettingsArea, val part: SettingsPart?, val option: SettingOption? = null)
@@ -216,6 +236,20 @@ sealed interface SettingsEvent {
     data class AllTextScaleChanged(val scale: Float) : SettingsEvent
     data class CodeFontChanged(val font: MonoFont) : SettingsEvent
     data class TerminalFontChanged(val font: MonoFont) : SettingsEvent
+
+    /** An imported font picked for the terminal by its id. */
+    data class ImportedFontSelected(val id: String) : SettingsEvent
+    data object PickFont : SettingsEvent
+
+    /** A file came back from the system's picker; without [bytes] it could not be read. */
+    data class FontPicked(val name: String, val bytes: ByteArray?) : SettingsEvent
+
+    /** Keeps the previewed font and uses it in the terminal. */
+    data object ConfirmFont : SettingsEvent
+    data class RequestRenameFont(val font: ImportedFont) : SettingsEvent
+    data class ConfirmRenameFont(val name: String) : SettingsEvent
+    data class RequestRemoveFont(val font: ImportedFont) : SettingsEvent
+    data object ConfirmRemoveFont : SettingsEvent
     data object ResetText : SettingsEvent
 
     /** The OpenCode theme picked by its id; null for none (the app's own colors). */
@@ -310,6 +344,8 @@ sealed interface SettingsEvent {
 }
 
 sealed interface SettingsEffect {
+    /** Opens the system's file picker for a font. */
+    data object PickFont : SettingsEffect
     data object NavigateBack : SettingsEffect
     data object OpenConnect : SettingsEffect
     data class SignInAgain(val serverId: String) : SettingsEffect

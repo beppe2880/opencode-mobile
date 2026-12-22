@@ -52,6 +52,7 @@ import io.github.beppe2880.opencodemobile.core.data.state.SingleFlight
 import io.github.beppe2880.opencodemobile.core.data.stt.CloudSpeechToTextRepository
 import io.github.beppe2880.opencodemobile.core.data.stt.appLanguage
 import io.github.beppe2880.opencodemobile.core.data.terminal.RemoteTerminalRepository
+import io.github.beppe2880.opencodemobile.core.data.terminal.StoredTerminalFonts
 import io.github.beppe2880.opencodemobile.core.data.update.GitHubUpdateRepository
 import io.github.beppe2880.opencodemobile.core.data.update.GitHubWhatsNewRepository
 import io.github.beppe2880.opencodemobile.core.data.vcs.RemoteVcsRepository
@@ -81,6 +82,7 @@ import io.github.beppe2880.opencodemobile.core.domain.SessionStateRepository
 import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
 import io.github.beppe2880.opencodemobile.core.domain.ShareRepository
 import io.github.beppe2880.opencodemobile.core.domain.SpeechToTextRepository
+import io.github.beppe2880.opencodemobile.core.domain.TerminalFontRepository
 import io.github.beppe2880.opencodemobile.core.domain.TerminalRepository
 import io.github.beppe2880.opencodemobile.core.domain.UnreadSessionRepository
 import io.github.beppe2880.opencodemobile.core.domain.UpdateChannel
@@ -117,10 +119,13 @@ internal val SttKeysStore = named("stt_keys")
 /** Qualifier of the absolute path of the media cache folder, inside the platform cache folder. */
 internal val MediaCacheDir = named("media_cache_dir")
 
+/** Qualifier of the absolute path of the folder of imported terminal fonts, in the app's private storage. */
+internal val TerminalFontsDir = named("terminal_fonts_dir")
+
 /**
  * Platform bindings: `OpenCodeClientFactory`, `ServerStore`, `CacheDatabaseHolder`, `AppVisibility`, `ScreenState`, `LockNetworks`, `LocalNetworks`,
  * `ServerDiscovery`, `NetworkMonitor`, `ShareStore`, `VoiceRecorder`, the [SettingsStore] /
- * [DraftsStore] / [SttKeysStore] [Settings] and the [MediaCacheDir] path.
+ * [DraftsStore] / [SttKeysStore] [Settings] and the [MediaCacheDir] and [TerminalFontsDir] paths.
  */
 internal expect val platformDataModule: Module
 
@@ -227,6 +232,7 @@ val dataModule = module {
     single { RemoteChatRepository(get(), get(), get(), open = get(), projection = get(), flights = get()) } bind ChatRepository::class
     single<CatalogRepository> { RemoteCatalogRepository(get()) }
     single<TerminalRepository> { RemoteTerminalRepository(get(), network = get()) }
+    single<TerminalFontRepository> { StoredTerminalFonts(Path(get<String>(TerminalFontsDir)), get(SettingsStore)) }
     single<FolderListingCache> {
         val database = get<CacheDatabaseHolder>()
         RoomFolderListingCache({ database.get().folders() })

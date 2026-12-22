@@ -1,6 +1,7 @@
 package io.github.beppe2880.opencodemobile.feature.terminal
 
 import androidx.compose.runtime.Immutable
+import io.github.beppe2880.opencodemobile.core.domain.TerminalFont
 import io.github.beppe2880.opencodemobile.core.domain.TerminalLink
 import io.github.beppe2880.opencodemobile.core.ui.text.UiText
 
@@ -15,6 +16,8 @@ data class TerminalState(
     val keyRows: List<List<BarKey>> = BarKeys.Default,
     /** Entering the terminal shows the on-screen keyboard (setting). */
     val openKeyboard: Boolean = true,
+    /** The font to draw with; null while an imported one is read. */
+    val font: TerminalFont? = null,
     /** Title bar and system bars hidden; starts from the terminalFullscreenByDefault setting. */
     val fullscreen: Boolean = false,
     /** Modifiers of the key bar, also applied to keys typed on the keyboard. */

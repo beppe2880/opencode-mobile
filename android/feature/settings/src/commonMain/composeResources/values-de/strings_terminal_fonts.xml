@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_font_import">Schrift importieren</string>
+    <string name="settings_font_import_sub">Eine .ttf- oder .otf-Datei von diesem Gerät. Nerd-Fonts-Symbole funktionieren mit jeder Schrift.</string>
+    <!-- Under a font whose characters have different widths. -->
+    <string name="settings_font_not_mono">Nicht dicktengleich</string>
+    <string name="settings_font_not_mono_warning">Diese Schrift ist nicht dicktengleich: Ihre Zeichen haben unterschiedliche Breiten, daher kann der Terminaltext ungleichmäßig aussehen.</string>
+    <string name="settings_font_missing">Die Datei der gewählten Schrift fehlt oder ist beschädigt. Das Terminal verwendet stattdessen eine der Schriften der App.</string>
+    <string name="settings_font_use">Im Terminal verwenden</string>
+    <string name="settings_font_problem_title">Diese Datei kann nicht verwendet werden</string>
+    <string name="settings_font_problem_unsupported">Es ist keine gültige .ttf- oder .otf-Schrift.</string>
+    <string name="settings_font_problem_letters">Diese Schrift enthält keine Buchstaben, nur Symbole. Das Terminal enthält die Nerd-Fonts-Symbole bereits.</string>
+    <string name="settings_font_problem_size">Die Datei ist zu groß: Schriften dürfen bis zu %1$d MB groß sein.</string>
+    <string name="settings_font_problem_unreadable">Die Datei konnte nicht gelesen oder gespeichert werden. Versuche es erneut.</string>
+    <string name="settings_font_problem_ok">OK</string>
+    <string name="settings_font_rename_title">Schrift umbenennen</string>
+    <!-- Read by screen readers; %1$s is the name of a font. -->
+    <string name="settings_font_rename_named">%1$s umbenennen</string>
+    <string name="settings_font_remove_named">%1$s entfernen</string>
+    <string name="settings_font_remove_title">Schrift entfernen?</string>
+    <string name="settings_font_remove_message">„%1$s“ wird aus der App gelöscht. Verwendet das Terminal sie, wechselt es zur Standardschrift.</string>
+    <string name="settings_font_remove">Entfernen</string>
+    <string name="tips_nerd_fonts_title">Symbole im Terminal und eine eigene Schrift</string>
+    <string name="tips_nerd_fonts_body">Neovim, Starship, eza, lazygit und andere Tools zeigen jetzt ihre Nerd-Fonts-Symbole und Powerline-Leisten mit jeder Terminalschrift, ohne dass du etwas installieren musst. Um eine andere Schrift zu verwenden, schalte den Entwicklermodus ein, öffne Einstellungen › Darstellung › Terminalschrift und importiere eine .ttf- oder .otf-Datei.</string>
+    <string name="tips_nerd_fonts_demo">Ein Terminal listet Dateien mit leeren Kästchen statt Symbolen auf, dann erscheinen die Symbole und eine Powerline-Leiste.</string>
+</resources>
