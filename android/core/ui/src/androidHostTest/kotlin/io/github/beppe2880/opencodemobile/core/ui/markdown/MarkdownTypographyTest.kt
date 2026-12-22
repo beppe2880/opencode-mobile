@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.sp
 import dev.snipme.highlights.model.SyntaxThemes
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcDarkColors
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcLightColors
@@ -41,6 +42,18 @@ class MarkdownTypographyTest {
         assertEquals(Color(0xFFB0851F), light.blockQuote)
         assertEquals(Color(0xFF3B7DD8), light.listBullet)
         assertEquals(Color(0xFF318795), light.listNumber)
+    }
+
+    @Test
+    fun `inline code has its own size and lines grow only to fit it`() {
+        val text = Typography(bodyMedium = TextStyle(fontSize = 14.sp, lineHeight = 21.sp), bodySmall = TextStyle(fontSize = 12.sp, lineHeight = 17.sp))
+        fun with(scale: Float) = markdownTypography(text, mono.copy(scale = scale), OcDarkColors, palette = null)
+        assertEquals(12.88f, with(1f).inlineCode.fontSize.value, 0.01f)
+        assertEquals(21.sp, with(1f).paragraph.lineHeight)
+        assertEquals(9.02f, with(0.7f).inlineCode.fontSize.value, 0.01f)
+        assertEquals(21.sp, with(0.7f).paragraph.lineHeight)
+        assertEquals(14.sp, with(1.5f).paragraph.fontSize)
+        assertEquals(27.05f, with(1.5f).paragraph.lineHeight.value, 0.01f)
     }
 
     @Test

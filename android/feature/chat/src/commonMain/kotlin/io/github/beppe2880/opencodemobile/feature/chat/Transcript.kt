@@ -61,7 +61,6 @@ import androidx.compose.ui.platform.LocalAccessibilityManager
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
@@ -74,6 +73,7 @@ import io.github.beppe2880.opencodemobile.core.ui.components.OcSkeleton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSpinner
 import io.github.beppe2880.opencodemobile.core.ui.components.editable
 import io.github.beppe2880.opencodemobile.core.ui.markdown.MarkdownCache
+import io.github.beppe2880.opencodemobile.core.ui.theme.OcChatText
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
@@ -587,13 +587,12 @@ internal suspend fun LazyListState.scrollToLatest() {
 /** The chat text size and the tool output length of the settings, for transcript rows. */
 @Composable
 internal fun TranscriptLocals(state: ChatState, content: @Composable () -> Unit) {
-    val density = LocalDensity.current
     CompositionLocalProvider(
-        LocalDensity provides Density(density.density, density.fontScale * state.chatTextScale),
         LocalOutputLines provides state.outputPreviewLines,
         LocalChatSearch provides state.search,
-        content = content,
-    )
+    ) {
+        OcChatText(state.chatTextScale, content)
+    }
 }
 
 /**

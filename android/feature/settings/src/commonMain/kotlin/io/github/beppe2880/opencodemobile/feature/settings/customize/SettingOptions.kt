@@ -17,7 +17,18 @@ import io.github.beppe2880.opencodemobile.core.ui.platform.wifiNameSupported
 enum class SettingOption(val fields: List<String>, val requires: SettingOption? = null) {
     Theme(listOf("theme")),
     OpenCodeTheme(listOf("openCodeTheme")),
-    TextSize(listOf("chatTextScale")),
+
+    /** The quick size of every kind of text; the ones after it set each on its own ([TEXT_OPTIONS]). */
+    TextSize(listOf("chatTextScale", "codeTextScale", "terminalTextScale", "interfaceTextScale")),
+    ChatTextSize(listOf("chatTextScale")),
+    CodeTextSize(listOf("codeTextScale")),
+    CodeFont(listOf("codeFont")),
+    TerminalTextSize(listOf("terminalTextScale")),
+    TerminalFont(listOf("terminalFont")),
+    InterfaceTextSize(listOf("interfaceTextScale")),
+
+    /** Default sizes and fonts; changes the properties of the options above. */
+    ResetText(emptyList()),
     HeaderLine(listOf("chatHeaderLine")),
     HeaderStyle(listOf("chatHeaderStyle")),
     HeaderOpens(listOf("headerOpens")),
@@ -129,12 +140,14 @@ val SettingsPart.options: List<SettingOption>
     get() = when (this) {
         SettingsPart.Theme -> listOf(SettingOption.Theme, SettingOption.OpenCodeTheme)
         // The theme also colors the markdown of answers.
-        SettingsPart.TextSize -> listOf(SettingOption.TextSize, SettingOption.OpenCodeTheme)
+        SettingsPart.TextSize -> listOf(SettingOption.TextSize) + TEXT_OPTIONS + SettingOption.OpenCodeTheme
         SettingsPart.Header -> listOf(SettingOption.HeaderLine, SettingOption.HeaderStyle, SettingOption.HeaderOpens)
         // The images attached to a prompt show above its bubble, on the scale of those the agent reads.
         // The handle that moves through the messages shows on the edge of the transcript.
         SettingsPart.Messages -> listOf(
-            SettingOption.TextSize,
+            SettingOption.ChatTextSize,
+            SettingOption.CodeTextSize,
+            SettingOption.CodeFont,
             SettingOption.OpenCodeTheme,
             SettingOption.AttachedImageSize,
             SettingOption.ChatFastScroll,
@@ -200,7 +213,7 @@ val SettingsPart.options: List<SettingOption>
         SettingsPart.SplitView -> LARGE_SCREEN_OPTIONS
         SettingsPart.KeyBar -> listOf(SettingOption.TerminalKeys, SettingOption.TerminalKeyboard)
         SettingsPart.TerminalKeyboard -> listOf(SettingOption.TerminalKeyboard)
-        SettingsPart.TerminalFullscreen -> listOf(SettingOption.TerminalFullscreen)
+        SettingsPart.TerminalFullscreen -> listOf(SettingOption.TerminalFullscreen, SettingOption.TerminalTextSize, SettingOption.TerminalFont)
         SettingsPart.NotificationShade -> listOf(SettingOption.Notifications)
         SettingsPart.PermissionNotification -> listOf(SettingOption.NotifyPermissions)
         SettingsPart.QuestionNotification -> listOf(SettingOption.NotifyQuestions)
@@ -208,6 +221,17 @@ val SettingsPart.options: List<SettingOption>
         SettingsPart.UpdateNotice -> listOf(SettingOption.UpdateNotice, SettingOption.WhatsNewButton)
         SettingsPart.LockScreen -> APP_LOCK_OPTIONS
     }
+
+/** The size and font of each kind of text, in the order Settings lists them: one group, for who wants more than the quick size. */
+val TEXT_OPTIONS: List<SettingOption> = listOf(
+    SettingOption.ChatTextSize,
+    SettingOption.CodeTextSize,
+    SettingOption.CodeFont,
+    SettingOption.TerminalTextSize,
+    SettingOption.TerminalFont,
+    SettingOption.InterfaceTextSize,
+    SettingOption.ResetText,
+)
 
 /** The prompt toolbar and what it shows, in the order Settings lists them; the preview of the navigation shows them all. */
 val NAVIGATION_TOOLBAR_OPTIONS: List<SettingOption> = listOf(
@@ -295,6 +319,14 @@ fun SettingOption.appliesTo(settings: AppSettings, notificationsOn: Boolean = se
 internal val SettingOption.searchKeywords: List<String>
     get() = when (this) {
         SettingOption.OpenCodeTheme -> listOf("theme", "colors", "opencode", "markdown")
+        SettingOption.TextSize -> listOf("font", "text", "size", "zoom", "scale", "bigger", "smaller")
+        SettingOption.ChatTextSize -> listOf("font", "text", "size", "zoom", "scale", "message", "prompt", "answer")
+        SettingOption.CodeTextSize -> listOf("font", "text", "size", "zoom", "scale", "diff", "monospace")
+        SettingOption.TerminalTextSize -> listOf("font", "text", "size", "zoom", "scale", "shell", "monospace")
+        SettingOption.InterfaceTextSize -> listOf("font", "text", "size", "zoom", "scale", "ui", "menu", "list")
+        SettingOption.CodeFont -> listOf("font", "typeface", "monospace", "ibm plex mono", "jetbrains mono", "diff")
+        SettingOption.TerminalFont -> listOf("font", "typeface", "monospace", "ibm plex mono", "jetbrains mono", "shell")
+        SettingOption.ResetText -> listOf("font", "text", "size", "default", "reset")
         SettingOption.ToolMediaSize -> listOf("screenshot", "image", "picture", "preview")
         SettingOption.AttachedImageSize -> listOf("attachment", "image", "picture", "photo", "screenshot", "thumbnail", "size")
         SettingOption.CloseModelPickerOnSelect -> listOf("model", "picker", "reasoning", "default", "close")

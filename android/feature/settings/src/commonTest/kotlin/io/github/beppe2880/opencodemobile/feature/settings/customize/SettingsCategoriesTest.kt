@@ -67,7 +67,9 @@ class SettingsCategoriesTest {
 
     @Test
     fun theCategoriesTheIssueAskedFor() {
-        assertEquals(listOf(SettingOption.Theme, SettingOption.OpenCodeTheme, SettingOption.TextSize), SettingsArea.Appearance.options)
+        assertEquals(listOf(SettingOption.Theme, SettingOption.OpenCodeTheme, SettingOption.TextSize), SettingsArea.Appearance.groups.first().options)
+        // The size and font of each kind of text stay together, apart from the quick size.
+        assertEquals(TEXT_OPTIONS, SettingsArea.Appearance.groups.last().options)
         // The list beside the chat moved from Appearance to its own category, in three groups.
         assertEquals(LARGE_SCREEN_OPTIONS, SettingsArea.LargeScreens.options)
         assertEquals(

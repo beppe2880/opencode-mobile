@@ -124,6 +124,7 @@ import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCa
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsReviewQueue
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsRuntimeEngines
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsServerSwitcher
+import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsTextSizes
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsThisDevice
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -175,7 +176,7 @@ internal val featureCards: List<FeatureCard> by lazy {
         tipsCardsThisDevice + tipsCardsRuntimeEngines + tipsCardsReviewQueue + tipsCardsDiffReview +
         tipsCardsQueuedActions + tipsCardsFilesOffline + tipsCardsConnectedServers +
         tipsCardsCloudflareAccess +
-        tipsCardsCompactComposer
+        tipsCardsCompactComposer + tipsCardsTextSizes
 }
 
 /** The cards of what this build has: features only some builds ship are left out elsewhere. */

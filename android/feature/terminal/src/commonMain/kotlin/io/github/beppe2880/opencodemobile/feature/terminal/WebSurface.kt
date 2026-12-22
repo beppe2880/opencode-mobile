@@ -38,6 +38,7 @@ class WebSurface(
     private var live = false
     private var modifiers = 0
     private var theme: String? = null
+    private var fontSize: Float? = null
     private var fitBeforeReplay = false
     private var selectionLabels: List<String>? = null
     private val mutableSelectionAvailable = MutableStateFlow(false)
@@ -50,6 +51,7 @@ class WebSurface(
     fun attach(page: WebTerminalPage) {
         this.page = page
         theme?.let { page.call("theme", it) }
+        fontSize?.let { page.call("fontSize", it.toString()) }
         selectionLabels?.let { labels -> page.call("selectionLabels", *labels.map(::js).toTypedArray()) }
         page.call("keyboardVisible", imeVisible.toString())
         if (fitBeforeReplay && sizes.isEmpty()) page.call("fitBeforeReplay")
@@ -74,6 +76,12 @@ class WebSurface(
     fun setTheme(theme: String) {
         this.theme = theme
         page?.call("theme", theme)
+    }
+
+    /** [size] in CSS pixels; the page fits its columns and rows to it. */
+    fun setFontSize(size: Float) {
+        fontSize = size
+        page?.call("fontSize", size.toString())
     }
 
     // Bridge callbacks may arrive on a web view thread (Android).

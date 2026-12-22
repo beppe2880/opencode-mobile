@@ -53,6 +53,8 @@ internal actual fun PlatformTerminalView(
                 settings.allowFileAccess = false
                 settings.allowContentAccess = false
                 settings.domStorageEnabled = false
+                // The app sizes the text itself, system text size included; zoomed text would not match xterm's cells.
+                settings.textZoom = 100
                 isVerticalScrollBarEnabled = false
                 // xterm's hidden textarea must not open Android's native Paste popup.
                 setOnLongClickListener { true }
@@ -169,7 +171,7 @@ private class Bridge(
         view.post { onCopy(text) }
     }
 
-    /** IBM Plex Mono, the app's monospace font, for the page to load. */
+    /** The chosen font for the page to load; empty for the system one. */
     @JavascriptInterface
     fun font(): String = fontBase64
 }

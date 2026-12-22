@@ -281,7 +281,7 @@ private fun DiffLineRow(
     }
     Text(
         text = remember(line, numberWidth, c) { diffLineText(line, numberWidth, c) },
-        style = OcTheme.mono.codeSmall,
+        style = OcTheme.code.codeSmall,
         softWrap = false,
         modifier = modifier
             .fillMaxWidth()

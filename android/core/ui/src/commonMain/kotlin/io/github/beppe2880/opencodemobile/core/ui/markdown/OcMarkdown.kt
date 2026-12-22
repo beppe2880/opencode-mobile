@@ -65,7 +65,7 @@ fun OcMarkdown(
 ) {
     val colors = OcTheme.colors
     val typography = MaterialTheme.typography
-    val mono = OcTheme.mono
+    val mono = OcTheme.code
     val highlights = remember(colors.isDark, colors.syntax) {
         Highlights.Builder().theme(syntaxTheme(colors.syntax, colors.isDark))
     }
@@ -226,8 +226,16 @@ internal fun markdownTypography(
     } else {
         this
     }
-    val body: TextStyle = t.bodyMedium.copy(color = c.textBase).growing()
-    val inlineCode = body.merge(mono.code.copy(fontSize = body.fontSize * 0.92f))
+    // Inline code keeps its own size: lines grow when it is larger than the text can hold.
+    val codeSize = t.bodyMedium.fontSize * 0.92f * mono.scale
+    val codeLine = codeSize * CODE_LINE
+    fun TextStyle.fitting() = if (mono.scale > 1f && lineHeight.isSp && codeLine > lineHeight) {
+        copy(lineHeight = codeLine)
+    } else {
+        this
+    }
+    val body: TextStyle = t.bodyMedium.copy(color = c.textBase).fitting().growing()
+    val inlineCode = body.merge(mono.code.copy(fontSize = codeSize))
     if (palette == null) {
         return DefaultMarkdownTypography(
             h1 = t.titleLarge,
@@ -247,7 +255,7 @@ internal fun markdownTypography(
             textLink = TextLinkStyles(
                 style = body.copy(color = c.textAccent, textDecoration = TextDecoration.Underline).toSpanStyle(),
             ),
-            table = t.bodySmall.growing(),
+            table = t.bodySmall.fitting().growing(),
         )
     }
     val paragraph = body.copy(color = palette.text)
@@ -274,9 +282,12 @@ internal fun markdownTypography(
         textLink = TextLinkStyles(
             style = paragraph.copy(color = palette.linkText, textDecoration = TextDecoration.Underline).toSpanStyle(),
         ),
-        table = t.bodySmall.copy(color = palette.text).growing(),
+        table = t.bodySmall.copy(color = palette.text).fitting().growing(),
     )
 }
+
+/** Line height of code relative to its size. */
+private const val CODE_LINE = 1.4f
 
 /**
  * Colors bold and italic text with [palette]. The renderer styles them itself (bold, italic)
