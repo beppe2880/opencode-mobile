@@ -64,6 +64,7 @@ install -m 644 "$here/runtime/start.sh" "$staging/assets/runtime/start.sh"
 
 licenses="$staging/assets/runtime/licenses"
 install -m 644 "$src/LICENSE" "$licenses/opencode-LICENSE"
+install -m 644 "$build/THIRD_PARTY_NOTICES.txt" "$licenses/THIRD_PARTY_NOTICES.txt"
 install -m 644 "$cache/bun-LICENSE.md" "$licenses/bun-LICENSE.md"
 install -m 644 "$build/dist-arm64/LICENSE" "$licenses/parcel-watcher-LICENSE"
 if [[ -d "$natives/licenses" ]]; then install -m 644 "$natives/licenses/"* "$licenses/"; fi

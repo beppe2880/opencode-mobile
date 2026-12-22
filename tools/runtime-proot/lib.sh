@@ -10,6 +10,8 @@ ROOT_DIR=${RUNTIME_PROOT_ROOT:-${TMPDIR:-/tmp}/opencode-runtime-proot}
 CACHE_DIR=${RUNTIME_PROOT_CACHE:-$ROOT_DIR/cache}
 WORK_DIR=${RUNTIME_PROOT_WORK:-$ROOT_DIR/work}
 PAYLOAD_DIR=${RUNTIME_PROOT_OUT:-$ROOT_DIR/payload}
+# <abi>/opencode and THIRD_PARTY_NOTICES.txt, built by tools/runtime-bionic/build-bundle.sh.
+OPENCODE_DIR=${RUNTIME_PROOT_OPENCODE:-$ROOT_DIR/opencode}
 PAYLOAD_MARKER=".runtime-proot-payload"
 
 die() {

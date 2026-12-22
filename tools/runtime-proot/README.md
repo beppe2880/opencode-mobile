@@ -20,7 +20,7 @@ All pins live in `sources.json`.
 
 | Component | Pin | Origin | Trust |
 |---|---|---|---|
-| OpenCode | 2.5.1, same as the native engine, glibc build | GitHub release of `anomalyco/opencode` | SHA-256 from the release `SHA256SUMS` |
+| OpenCode | 2.5.1, same as the native engine, glibc build | built by `tools/runtime-bionic/build-bundle.sh` from the pinned source, without the proprietary Claude Agent SDK the upstream executable embeds | SHA-256 of the source archive |
 | Root file system | Debian 13.8 trixie slim, epoch 1795392000 | official Debian image artifacts (debuerreotype), pinned commit per architecture | layer digest matches the OCI manifest at that commit |
 | Extra packages | `ca-certificates git ripgrep procps less` | `snapshot.debian.org` at 20261123T000000Z | apt verifies the Debian archive signatures |
 | PRoot | Termux fork 5.1.107.105 | `packages.termux.dev` | Termux `InRelease` signature → `Packages` → `.deb` SHA-256 |
@@ -72,7 +72,7 @@ The payload is split between two APKs signed with the same key:
 
 The companion finds the add-on through `<queries>`, reads it only when
 `PackageManager.checkSignatures` reports the same key, and keeps the user's choice of engine
-(native by default) in its preferences. Its screen shows the choice, why Debian is unavailable
+(Debian while the add-on is usable, native otherwise, until they choose) in its preferences. Its screen shows the choice, why Debian is unavailable
 (add-on missing, signed with another key, or built for another CPU), the space used by the
 Debian files, an action to remove them while Debian does not run, and the guest DNS warning.
 Switching engine while the service runs restarts it with the other engine; the client sees a
@@ -136,7 +136,9 @@ Tools come from Nix; nothing is installed globally. All commands run from this d
 nix shell nixpkgs#jq -c ./fetch.sh x86_64
 # 2. Optional: cross-check pins against signed upstream metadata
 nix shell nixpkgs#jq nixpkgs#gnupg -c ./verify-upstream.sh x86_64 arm64-v8a
-# 3. Build the guest root file system (~1 min for x86_64, needs network for apt)
+# 3. Build OpenCode (tools/runtime-bionic: fetch.sh, build-bundle.sh) and point here to its output
+export RUNTIME_PROOT_OPENCODE=<RUNTIME_BIONIC_BUILD>/guest
+#    Build the guest root file system (~1 min for x86_64, needs network for apt)
 nix shell nixpkgs#jq nixpkgs#proot nixpkgs#gnutar -c ./build-rootfs.sh x86_64
 # 4. Stage the payload into $RUNTIME_PROOT_OUT
 nix shell nixpkgs#jq nixpkgs#patchelf nixpkgs#dpkg -c ./stage.sh x86_64
@@ -207,11 +209,16 @@ supervisor should stop by closing stdin, then signal the guest service, then kil
 
 ## Limitations and open points
 
-- Not tested on a physical device or on an arm64 Android runtime.
+- Tested on one physical arm64 phone (HONOR, Android 16, 4 KB pages, 2026-12-22): first start in
+  about 9 s, a prompt with tools, apt, Git over HTTPS and 10 minutes with the screen off. Other
+  vendors and 16 KB page devices are untested.
+- Android 12 and later kill child processes beyond 32 across all apps, the oldest first: that is
+  the service itself. Large parallel builds can hit it.
+- A new root file system replaces the old one: packages installed with apt are lost, `HOME` and the
+  workspace stay.
 - SELinux denies `setattr` on `/proc` paths to the app; these appear as audit messages and
   did not affect the checks.
-- No model prompt was sent; provider access, plugin installation and network-dependent
-  features were not exercised.
+- Plugin installation was not exercised.
 - Termux keeps only the latest build of each package. When a pinned `.deb` rotates out,
   `fetch.sh` fails with a download error and `verify-upstream.sh` reports the current
   version: refresh the pins (version, path, SHA-256, source) in `sources.json` from the
@@ -245,8 +252,8 @@ with the Nix commands above, pinned to the nixpkgs revision in the workflow (job
 `arm64-v8a` builds natively on an `ubuntu-24.04-arm` runner, so no QEMU is involved. The cache
 directory is kept by `actions/cache`, keyed on the ABI and `sources.json`. Each ABI's payload
 goes into its own add-on APK (`-PdebianAbi`) and into the runtime APK of that ABI
-(`-PruntimeAbi`); a release attaches `OpenCode-Runtime-Debian-<tag>-<abi>.apk`, checksums in
-`SHA256SUMS-runtime`. A rotated Termux pin fails the `fetch.sh` step (see above).
+(`-PruntimeAbi`); the `runtime-beta` pre-release holds `OpenCode-Runtime-Debian-<version>-<abi>.apk`,
+checksums in `SHA256SUMS-runtime`. A rotated Termux pin fails the `fetch.sh` step (see above).
 
 ## Licensing
 

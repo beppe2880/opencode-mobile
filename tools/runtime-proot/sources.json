@@ -3,17 +3,6 @@
     "version": "2.5.1",
     "license": "MIT",
     "source": "https://github.com/anomalyco/opencode/tree/v2.5.1",
-    "checksums": "https://github.com/anomalyco/opencode/releases/download/v2.5.1/SHA256SUMS",
-    "artifacts": {
-      "x86_64": {
-        "url": "https://github.com/anomalyco/opencode/releases/download/v2.5.1/opencode-linux-x64-baseline.tar.gz",
-        "sha256": "44fb9fb3de611c98ea42a1f5b5fc016952044f69afafd392b86f867b64291def"
-      },
-      "arm64-v8a": {
-        "url": "https://github.com/anomalyco/opencode/releases/download/v2.5.1/opencode-linux-arm64.tar.gz",
-        "sha256": "6afc1b953127381518082622e338aec53d4f11f4840d99c3123e3b8845f23372"
-      }
-    },
     "licenseFile": {
       "url": "https://raw.githubusercontent.com/anomalyco/opencode/v2.5.1/LICENSE",
       "sha256": "625f0f619133f89bbbb2abe37369613dfa1885eba1e50d02170deb62bb42cb6b"

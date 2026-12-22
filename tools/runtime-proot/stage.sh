@@ -86,6 +86,7 @@ for abi in "${abis[@]}"; do
 done
 
 cp "$CACHE_DIR/opencode-$oc_version/LICENSE" "$assets/licenses/opencode.MIT"
+cp "$OPENCODE_DIR/THIRD_PARTY_NOTICES.txt" "$assets/licenses/opencode-THIRD_PARTY_NOTICES.txt"
 
 jq --argjson abis "$(printf '%s\n' "${abis[@]}" | jq -R . | jq -s .)" \
   '{
@@ -101,8 +102,7 @@ jq --argjson abis "$(printf '%s\n' "${abis[@]}" | jq -R . | jq -s .)" \
 cat >"$assets/licenses/NOTICE.md" <<EOF
 # Runtime payload notices
 
-This experimental payload redistributes unmodified upstream binaries, renamed for Android
-packaging. The PRoot executable and its two libraries were edited with patchelf (16 KB pages
+This experimental payload redistributes upstream binaries, renamed for Android packaging. The PRoot executable and its two libraries were edited with patchelf (16 KB pages
 kept): the libtalloc dependency and soname are renamed to libtalloc.so and the Termux library
 search path is removed. The PRoot loader is unmodified.
 
@@ -111,7 +111,7 @@ search path is removed. The PRoot loader is unmodified.
 | PRoot (Termux fork) | $(pin .termux.packages.proot.version) | GPL-2.0-or-later (GPL-2) | $(pin .termux.packages.proot.source) (sha256 $(pin .termux.packages.proot.sourceSha256)), build recipe $(pin .termux.packages.proot.recipe) |
 | talloc | $(pin .termux.packages.libtalloc.version) | LGPL-3.0-or-later (LGPL-3, GPL-3) | $(pin .termux.packages.libtalloc.source) (sha256 $(pin .termux.packages.libtalloc.sourceSha256)), build recipe $(pin .termux.packages.libtalloc.recipe) |
 | libandroid-shmem | $(pin '.termux.packages["libandroid-shmem"].version') | BSD-3-Clause (libandroid-shmem.BSD-3-Clause) | $(pin '.termux.packages["libandroid-shmem"].source') |
-| OpenCode | $oc_version | MIT (opencode.MIT) | $(pin .opencode.source) |
+| OpenCode, built from source without the Claude Agent SDK | $oc_version | MIT (opencode.MIT), npm packages in opencode-THIRD_PARTY_NOTICES.txt | $(pin .opencode.source), patch and build script in https://github.com/beppe2880/opencode-mobile/tree/main/tools/runtime-bionic |
 | Debian root file system | $(pin .rootfs.snapshot) | Per package: /usr/share/doc/*/copyright inside the root file system | Debian snapshot archive $(pin .rootfs.mirror), image builder $(pin .rootfs.builder) |
 
 Package versions in the root file system are listed in packages-<abi>.txt. Debian source
