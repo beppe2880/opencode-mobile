@@ -114,9 +114,11 @@ import io.github.beppe2880.opencodemobile.feature.settings.customize.AreaPreview
 import io.github.beppe2880.opencodemobile.feature.settings.customize.AreaScreen
 import io.github.beppe2880.opencodemobile.feature.settings.customize.DeveloperModeCard
 import io.github.beppe2880.opencodemobile.feature.settings.customize.DeveloperModeDialog
+import io.github.beppe2880.opencodemobile.feature.settings.customize.ProvideTerminalFont
 import io.github.beppe2880.opencodemobile.feature.settings.customize.ResetAreaDialog
 import io.github.beppe2880.opencodemobile.feature.settings.customize.SettingOption
 import io.github.beppe2880.opencodemobile.feature.settings.customize.SettingOptionControl
+import io.github.beppe2880.opencodemobile.feature.settings.customize.TerminalFontDialogs
 import io.github.beppe2880.opencodemobile.feature.settings.customize.area
 import io.github.beppe2880.opencodemobile.feature.settings.customize.areaDescription
 import io.github.beppe2880.opencodemobile.feature.settings.customize.descriptionRes
@@ -203,6 +205,24 @@ fun SettingsScreen(
     onOpenLiveDemo: (() -> Unit)? = null,
     /** Whether this device folds or can give the app a wide window: phones have no large screen options. */
     screen: ScreenCapabilities = rememberScreenCapabilities(),
+) {
+    // The samples and previews of the terminal are drawn with its imported font too.
+    ProvideTerminalFont(state.terminalFont) {
+        SettingsPages(state, onEvent, preview, modifier, showNotifications, demo, onOpenLiveDemo, screen)
+    }
+    TerminalFontDialogs(state, onEvent)
+}
+
+@Composable
+private fun SettingsPages(
+    state: SettingsState,
+    onEvent: (SettingsEvent) -> Unit,
+    preview: AreaPreviewContent,
+    modifier: Modifier,
+    showNotifications: Boolean,
+    demo: Boolean,
+    onOpenLiveDemo: (() -> Unit)?,
+    screen: ScreenCapabilities,
 ) {
     val areas = visibleAreas(showNotifications, screen)
     val list = state.settings.settingsStyle == SettingsStyle.List

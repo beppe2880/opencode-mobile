@@ -44,6 +44,7 @@ import io.github.beppe2880.opencodemobile.core.domain.ModelInfo
 import io.github.beppe2880.opencodemobile.core.domain.ModelRef
 import io.github.beppe2880.opencodemobile.core.domain.ModelUsage
 import io.github.beppe2880.opencodemobile.core.domain.MutedSessionRepository
+import io.github.beppe2880.opencodemobile.core.domain.NerdFontsRepository
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
 import io.github.beppe2880.opencodemobile.core.domain.PermissionDecision
 import io.github.beppe2880.opencodemobile.core.domain.PermissionRequest
@@ -75,6 +76,7 @@ import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
 import io.github.beppe2880.opencodemobile.core.domain.ShareRepository
 import io.github.beppe2880.opencodemobile.core.domain.Skill
 import io.github.beppe2880.opencodemobile.core.domain.SpeechToTextRepository
+import io.github.beppe2880.opencodemobile.core.domain.TerminalFontRepository
 import io.github.beppe2880.opencodemobile.core.domain.TerminalInfo
 import io.github.beppe2880.opencodemobile.core.domain.TerminalLink
 import io.github.beppe2880.opencodemobile.core.domain.TerminalRepository
@@ -212,6 +214,10 @@ val fakeDataModule = module {
             }
         }
     }
+    // The demo stays offline.
+    single<NerdFontsRepository> { NerdFontsRepository.None }
+    // Fonts imported in the demo go away with it.
+    single<TerminalFontRepository> { TerminalFontRepository.InMemory() }
     // The demo never shows the banner; the star buttons still answer.
     single<GitHubStarRepository> {
         object : GitHubStarRepository {

@@ -26,6 +26,7 @@ import io.github.beppe2880.opencodemobile.core.data.share.FileShareStore
 import io.github.beppe2880.opencodemobile.core.data.share.ShareStore
 import io.github.beppe2880.opencodemobile.core.data.stt.AudioRecordVoiceRecorder
 import io.github.beppe2880.opencodemobile.core.data.stt.BackgroundRecording
+import io.github.beppe2880.opencodemobile.core.data.terminal.StoredTerminalFonts
 import io.github.beppe2880.opencodemobile.core.domain.ServerDiscovery
 import io.github.beppe2880.opencodemobile.core.domain.VoiceRecorder
 import io.github.beppe2880.opencodemobile.core.network.OpenCodeClientFactory
@@ -47,6 +48,7 @@ internal actual val platformDataModule: Module = module {
     single { cacheDatabase(androidContext()) }
     // In the cache folder: "Clear cache" removes the images, not the servers.
     single(MediaCacheDir) { File(androidContext().cacheDir, FileMediaCache.DIRECTORY).absolutePath }
+    single(TerminalFontsDir) { File(androidContext().noBackupFilesDir, StoredTerminalFonts.DIRECTORY).absolutePath }
     single<LockNetworks> { AndroidLockNetworks(androidContext()) }
     single { LanServerDiscovery(androidContext().getSystemService(ConnectivityManager::class.java)) } binds
         arrayOf(ServerDiscovery::class, LocalNetworks::class)

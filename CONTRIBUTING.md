@@ -39,7 +39,7 @@ Before opening a pull request, run what CI runs:
 (cd tools/api-gen && bun install && bun run check)   # only if you touched the API or the generator
 ```
 
-For terminal WebView changes, also run `bun test tools/terminal-touch.test.ts` from the root.
+For terminal WebView changes, also run `bun test tools/terminal-*.test.ts` from the root.
 After changing the Android widget strings (`widget_*` in `android/app/src/main/res`), run
 `bun tools/ios-widget-strings.ts` to update the iOS widget's String Catalog.
 

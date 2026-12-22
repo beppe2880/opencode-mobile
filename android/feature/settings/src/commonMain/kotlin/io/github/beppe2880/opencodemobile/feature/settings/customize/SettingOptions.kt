@@ -25,7 +25,7 @@ enum class SettingOption(val fields: List<String>, val requires: SettingOption? 
     CodeTextSize(listOf("codeTextScale")),
     CodeFont(listOf("codeFont")),
     TerminalTextSize(listOf("terminalTextScale")),
-    TerminalFont(listOf("terminalFont")),
+    TerminalFont(listOf("terminalFont", "terminalFontFile")),
     InterfaceTextSize(listOf("interfaceTextScale")),
 
     /** Default sizes and fonts; changes the properties of the options above. */
@@ -337,7 +337,8 @@ internal val SettingOption.searchKeywords: List<String>
         SettingOption.TerminalTextSize -> listOf("font", "text", "size", "zoom", "scale", "shell", "monospace")
         SettingOption.InterfaceTextSize -> listOf("font", "text", "size", "zoom", "scale", "ui", "menu", "list")
         SettingOption.CodeFont -> listOf("font", "typeface", "monospace", "ibm plex mono", "jetbrains mono", "diff")
-        SettingOption.TerminalFont -> listOf("font", "typeface", "monospace", "ibm plex mono", "jetbrains mono", "shell")
+        SettingOption.TerminalFont ->
+            listOf("font", "typeface", "monospace", "ibm plex mono", "jetbrains mono", "shell", "import", "ttf", "otf", "nerd font", "icons", "powerline")
         SettingOption.ResetText -> listOf("font", "text", "size", "default", "reset")
         SettingOption.ToolMediaSize -> listOf("screenshot", "image", "picture", "preview")
         SettingOption.AttachedImageSize -> listOf("attachment", "image", "picture", "photo", "screenshot", "thumbnail", "size")

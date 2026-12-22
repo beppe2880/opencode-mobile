@@ -87,6 +87,8 @@ internal class PreferencesSettingsRepository(
         prefs.putFloat(KEY_INTERFACE_TEXT_SCALE, next.interfaceTextScale)
         prefs.putString(KEY_CODE_FONT, next.codeFont.name)
         prefs.putString(KEY_TERMINAL_FONT, next.terminalFont.name)
+        val fontFile = next.terminalFontFile
+        if (fontFile == null) prefs.remove(KEY_TERMINAL_FONT_FILE) else prefs.putString(KEY_TERMINAL_FONT_FILE, fontFile)
         val openCodeTheme = next.openCodeTheme
         if (openCodeTheme == null) prefs.remove(KEY_OPENCODE_THEME) else prefs.putString(KEY_OPENCODE_THEME, openCodeTheme)
         // Read once into the theme; a choice of None must not bring it back.
@@ -234,6 +236,7 @@ internal class PreferencesSettingsRepository(
             interfaceTextScale = textScale(TextRole.Interface, KEY_INTERFACE_TEXT_SCALE),
             codeFont = MonoFont.entries.firstOrNull { it.name == prefs.getStringOrNull(KEY_CODE_FONT) } ?: defaults.codeFont,
             terminalFont = MonoFont.entries.firstOrNull { it.name == prefs.getStringOrNull(KEY_TERMINAL_FONT) } ?: defaults.terminalFont,
+            terminalFontFile = prefs.getStringOrNull(KEY_TERMINAL_FONT_FILE),
             // Before the themes there was a "Colored markdown" switch, which used the OpenCode theme.
             openCodeTheme = (prefs.getStringOrNull(KEY_OPENCODE_THEME) ?: OPENCODE_THEME.takeIf { prefs.getBoolean(KEY_COLORED_MARKDOWN, false) })
                 ?.takeIf { it in themes },
@@ -370,6 +373,7 @@ internal class PreferencesSettingsRepository(
         const val KEY_INTERFACE_TEXT_SCALE = "interface_text_scale"
         const val KEY_CODE_FONT = "code_font"
         const val KEY_TERMINAL_FONT = "terminal_font"
+        const val KEY_TERMINAL_FONT_FILE = "terminal_font_file"
         const val KEY_OPENCODE_THEME = "opencode_theme"
 
         /** The former "Colored markdown" switch; true reads as [OPENCODE_THEME] until a theme is written. */

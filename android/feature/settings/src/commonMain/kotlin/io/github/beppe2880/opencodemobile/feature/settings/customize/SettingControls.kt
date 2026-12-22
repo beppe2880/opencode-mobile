@@ -570,7 +570,7 @@ internal fun SettingOptionControl(option: SettingOption, state: SettingsState, o
         SettingOption.TerminalTextSize -> TextSizeControl(TextRole.Terminal, title, subtitle, settings, onEvent, tag, modifier)
         SettingOption.InterfaceTextSize -> TextSizeControl(TextRole.Interface, title, subtitle, settings, onEvent, tag, modifier)
         SettingOption.CodeFont -> MonoFontControl(title, subtitle, settings.codeFont, { onEvent(SettingsEvent.CodeFontChanged(it)) }, tag)
-        SettingOption.TerminalFont -> MonoFontControl(title, subtitle, settings.terminalFont, { onEvent(SettingsEvent.TerminalFontChanged(it)) }, tag)
+        SettingOption.TerminalFont -> TerminalFontControl(title, subtitle, state, onEvent, tag)
         SettingOption.ResetText -> ResetTextControl(title, subtitle, settings, onEvent, tag)
         SettingOption.Language -> OcListRow(
             title = title,

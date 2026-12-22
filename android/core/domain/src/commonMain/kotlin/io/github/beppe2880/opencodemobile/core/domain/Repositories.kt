@@ -877,6 +877,8 @@ data class AppSettings(
     /** Font of [TextRole.Code] text. */
     val codeFont: MonoFont = MonoFont.PlexMono,
     val terminalFont: MonoFont = MonoFont.PlexMono,
+    /** Id of the [ImportedFont] the terminal uses instead of [terminalFont]; null for none. */
+    val terminalFontFile: String? = null,
     /**
      * Id of the OpenCode terminal theme the app takes its colors from (markdown included); null
      * keeps the app's own colors. One of [OpenCodeThemeIds].

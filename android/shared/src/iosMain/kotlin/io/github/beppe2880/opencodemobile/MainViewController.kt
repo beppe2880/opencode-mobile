@@ -15,6 +15,7 @@ import io.github.beppe2880.opencodemobile.core.data.di.dataModule
 import io.github.beppe2880.opencodemobile.core.domain.NoUpdateInstaller
 import io.github.beppe2880.opencodemobile.core.domain.SettingsArea
 import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
+import io.github.beppe2880.opencodemobile.core.domain.TerminalFontRepository
 import io.github.beppe2880.opencodemobile.core.domain.UpdateInstaller
 import io.github.beppe2880.opencodemobile.core.ui.platform.FollowSystemTextSize
 import io.github.beppe2880.opencodemobile.core.ui.theme.isDark
@@ -63,6 +64,7 @@ fun MainViewController(reloadWidgets: () -> Unit): UIViewController {
     // behavior would shift the focused field a second time.
     return ComposeUIViewController(configure = { onFocusBehavior = OnFocusBehavior.DoNothing }) {
         val settings = remember { app.get<SettingsRepository>() }
+        val fonts = remember { app.get<TerminalFontRepository>() }
         val appSettings by settings.settings.collectAsState()
         val sessionToOpen by AppLinks.sessionToOpen.collectAsState()
         val newSession by AppLinks.newSession.collectAsState()
@@ -74,7 +76,7 @@ fun MainViewController(reloadWidgets: () -> Unit): UIViewController {
         FollowSystemTextSize {
             if (demo) {
                 DemoHost(
-                    container = demoData.container(realSettings = settings.takeIf { liveDemo }),
+                    container = demoData.container(realSettings = settings.takeIf { liveDemo }, realFonts = fonts.takeIf { liveDemo }),
                     onExit = {
                         demoData.close()
                         demo = false

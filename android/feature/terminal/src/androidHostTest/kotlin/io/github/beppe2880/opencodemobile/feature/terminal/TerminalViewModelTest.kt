@@ -1,6 +1,8 @@
 package io.github.beppe2880.opencodemobile.feature.terminal
 
 import io.github.beppe2880.opencodemobile.core.domain.AppSettings
+import io.github.beppe2880.opencodemobile.core.domain.NerdFontsRepository
+import io.github.beppe2880.opencodemobile.core.domain.NerdFontsStatus
 import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
 import io.github.beppe2880.opencodemobile.core.domain.TerminalInfo
 import io.github.beppe2880.opencodemobile.core.domain.TerminalLink
@@ -16,6 +18,8 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Rule
 import org.junit.Test
 
@@ -41,6 +45,40 @@ class TerminalViewModelTest {
         assertEquals(listOf("\"hello\"", "\"again\""), page.writes)
         assertEquals(TerminalLink.Connected, viewModel.state.value.link)
         assertEquals(1, terminals.openCalls)
+    }
+
+    @Test
+    fun `the terminal offers the icons and draws with them once downloaded`() = runTest(main.testDispatcher) {
+        val icons = FakeNerdFonts()
+        val viewModel = TerminalViewModel("/project", FakeTerminals(), FakeSettings(), nerdFonts = icons)
+        advanceUntilIdle()
+        assertEquals(NerdFontsStatus.Missing, viewModel.state.value.nerdFontsOffer)
+        assertNull(viewModel.state.value.fonts!!.symbols)
+
+        viewModel.onEvent(TerminalEvent.DownloadNerdFonts)
+        advanceUntilIdle()
+        assertNull(viewModel.state.value.nerdFontsOffer)
+        assertEquals(1, viewModel.state.value.fonts!!.symbols!!.size)
+    }
+
+    @Test
+    fun `an offer turned down leaves the terminal as it is`() = runTest(main.testDispatcher) {
+        val viewModel = TerminalViewModel("/project", FakeTerminals(), FakeSettings(), nerdFonts = FakeNerdFonts())
+        advanceUntilIdle()
+        val fonts = viewModel.state.value.fonts
+        viewModel.onEvent(TerminalEvent.DismissNerdFonts)
+        advanceUntilIdle()
+        assertNull(viewModel.state.value.nerdFontsOffer)
+        assertSame(fonts, viewModel.state.value.fonts)
+    }
+
+    private class FakeNerdFonts : NerdFontsRepository {
+        override val status = MutableStateFlow(NerdFontsStatus.Missing)
+        override val offered = MutableStateFlow(true)
+        override fun download() { status.value = NerdFontsStatus.Ready }
+        override fun dismissOffer() { offered.value = false }
+        override suspend fun remove() = Unit
+        override suspend fun read() = ByteArray(1)
     }
 
     @Test

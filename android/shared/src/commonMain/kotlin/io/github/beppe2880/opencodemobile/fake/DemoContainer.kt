@@ -1,6 +1,7 @@
 package io.github.beppe2880.opencodemobile.fake
 
 import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
+import io.github.beppe2880.opencodemobile.core.domain.TerminalFontRepository
 import org.koin.core.KoinApplication
 import org.koin.core.module.Module
 import org.koin.dsl.KoinAppDeclaration
@@ -18,10 +19,12 @@ class DemoContainer(private val appModules: List<Module>, private val platform: 
      * The demo's container; with [realSettings] (the live demo's edit mode) the settings are the
      * user's own, so what is changed in the demo is kept, while everything else stays sample data.
      */
-    fun container(realSettings: SettingsRepository? = null): KoinApplication = application ?: koinApplication {
+    fun container(realSettings: SettingsRepository? = null, realFonts: TerminalFontRepository? = null): KoinApplication = application ?: koinApplication {
         platform()
         modules(listOf(fakeDataModule) + appModules)
         if (realSettings != null) modules(module { single<SettingsRepository> { realSettings } })
+        // The settings may choose a font the user imported.
+        if (realFonts != null) modules(module { single<TerminalFontRepository> { realFonts } })
     }.also { application = it }
 
     fun close() {

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="terminal_nerd_fonts_title">表示を改善するために Nerd Fonts をダウンロード</string>
+    <!-- %1$s is a size in megabytes, e.g. 2.6 -->
+    <string name="terminal_nerd_fonts_text">Neovim、Starship、eza などのツールがアイコンを表示するために必要です。%1$s MB、GitHub から。</string>
+    <string name="terminal_nerd_fonts_failed">ダウンロードに失敗しました。この端末がインターネットに接続できるか確認してから、もう一度お試しください。</string>
+    <string name="terminal_nerd_fonts_download">ダウンロード</string>
+    <string name="terminal_nerd_fonts_retry">再試行</string>
+    <!-- Closes the offer; the download stays available in Settings. -->
+    <string name="terminal_nerd_fonts_later">今はしない</string>
+</resources>
