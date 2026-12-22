@@ -47,10 +47,11 @@ internal fun searchNeedle(query: String): String = foldForSearch(query.trim())
 
 /**
  * The argument a tool row shows next to its title: the first line of its main input field, with
- * the session folder left out of paths.
+ * the session folder left out of paths; for a question, its answer or the question itself.
  */
-internal fun toolArgument(input: String, directory: String): String? =
-    ToolInfo.primaryArgument(input)?.let { arg ->
+internal fun toolArgument(tool: Part.Tool, directory: String): String? =
+    if (ToolInfo.isQuestion(tool.name)) ToolInfo.questionSummary(tool)
+    else ToolInfo.primaryArgument(tool.input)?.let { arg ->
         if (directory.isNotEmpty() && arg.startsWith("$directory/")) arg.removePrefix("$directory/") else arg
     }
 
@@ -83,7 +84,7 @@ internal fun searchTexts(message: Message, showReasoning: Boolean, directory: St
             is ChatItem.Tools -> row.tools.forEach { tool ->
                 val key = toolTarget(message.id, tool.callId, SearchField.ToolName).key
                 add(key, SearchField.ToolName, ToolInfo.title(tool.name))
-                add(key, SearchField.ToolArgument, toolArgument(tool.input, directory))
+                add(key, SearchField.ToolArgument, toolArgument(tool, directory))
                 if (showsToolOutput(tool)) toolBody(tool).let { (field, text) -> add(key, field, text) }
             }
             is ChatItem.Error -> add(row.key, SearchField.Error, row.text)
