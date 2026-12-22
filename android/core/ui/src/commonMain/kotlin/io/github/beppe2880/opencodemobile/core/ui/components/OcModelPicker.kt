@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
@@ -217,6 +218,7 @@ private fun VariantRow(variants: List<String>, selected: String?, onSelect: (Str
             modifier = Modifier
                 .fillMaxWidth()
                 .horizontalScroll(rememberScrollState())
+                .selectableGroup()
                 .padding(horizontal = OcSpacing.lg),
             horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs),
         ) {
@@ -227,6 +229,7 @@ private fun VariantRow(variants: List<String>, selected: String?, onSelect: (Str
                     onClick = { onSelect(variant) },
                     selected = isSelected,
                     leadingIcon = if (isSelected) Icons.Outlined.Check else null,
+                    choiceRole = Role.RadioButton,
                     // Bounded width: OcChip's label is weighted and collapses inside a horizontal scroll.
                     modifier = Modifier.widthIn(max = 160.dp).testTag("model_variant_${variant ?: "default"}"),
                 )
@@ -241,6 +244,7 @@ private fun FilterChips(providers: List<ModelProvider>, filter: ModelFilter, fav
         modifier = Modifier
             .fillMaxWidth()
             .horizontalScroll(rememberScrollState())
+            .selectableGroup()
             .padding(horizontal = OcSpacing.lg)
             .padding(bottom = OcSpacing.xs),
         horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs),
@@ -249,6 +253,7 @@ private fun FilterChips(providers: List<ModelProvider>, filter: ModelFilter, fav
             text = stringResource(Res.string.oc_picker_all),
             onClick = { onFilter(FILTER_ALL) },
             selected = filter == ModelFilter.All,
+            choiceRole = Role.Tab,
             modifier = Modifier.widthIn(max = 160.dp).testTag("model_filter_all"),
         )
         if (favorites) {
@@ -257,6 +262,7 @@ private fun FilterChips(providers: List<ModelProvider>, filter: ModelFilter, fav
                 onClick = { onFilter(FILTER_FAVORITES) },
                 selected = filter == ModelFilter.Favorites,
                 leadingIcon = Icons.Filled.Star,
+                choiceRole = Role.Tab,
                 modifier = Modifier.widthIn(max = 160.dp).testTag("model_filter_favorites"),
             )
         }
@@ -267,6 +273,7 @@ private fun FilterChips(providers: List<ModelProvider>, filter: ModelFilter, fav
                     onClick = { onFilter(FILTER_PROVIDER + provider.id) },
                     selected = filter == ModelFilter.Provider(provider.id),
                     secondaryText = provider.count.toString(),
+                    choiceRole = Role.Tab,
                     modifier = Modifier.widthIn(max = 200.dp).testTag("model_filter_provider_${provider.id}"),
                 )
             }

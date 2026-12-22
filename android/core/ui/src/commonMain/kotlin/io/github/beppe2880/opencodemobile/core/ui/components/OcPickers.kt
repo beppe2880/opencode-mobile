@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -13,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
@@ -36,7 +38,7 @@ fun OcAgentChips(
 ) {
     val c = OcTheme.colors
     Row(
-        modifier = modifier.horizontalScroll(rememberScrollState()),
+        modifier = modifier.horizontalScroll(rememberScrollState()).selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm),
     ) {
         agents.forEach { agent ->
@@ -45,6 +47,7 @@ fun OcAgentChips(
                 selected = agent.id == selected,
                 onClick = { onSelect(agent.id) },
                 dotColor = c.agents.forAgent(agent.id),
+                choiceRole = Role.RadioButton,
                 // A bounded width: in this horizontally scrolling row the chip's weighted label
                 // would otherwise get no space at all.
                 modifier = Modifier.widthIn(max = 240.dp).testTag("${testTagPrefix}_${agent.id}"),

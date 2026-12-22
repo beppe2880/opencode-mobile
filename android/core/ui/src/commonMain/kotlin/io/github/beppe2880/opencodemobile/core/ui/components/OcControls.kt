@@ -44,6 +44,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -58,7 +60,9 @@ import io.github.beppe2880.opencodemobile.core.ui.theme.isLargeText
 
 /**
  * Filter / selector chip. [dotColor] renders a leading color dot (agents); [secondaryText]
- * follows [text] in a fainter color (e.g. the provider of a model).
+ * follows [text] in a fainter color (e.g. the provider of a model). A chip that is one choice of
+ * a group sets [choiceRole], which exposes [selected] to accessibility services; its row is a
+ * `selectableGroup`.
  */
 @Composable
 fun OcChip(
@@ -75,12 +79,21 @@ fun OcChip(
     /** Makes [trailingIcon] a separate button (e.g. remove) instead of part of the chip. */
     onTrailingClick: (() -> Unit)? = null,
     trailingContentDescription: String? = null,
+    choiceRole: Role? = null,
 ) {
     val c = OcTheme.colors
+    val choice = if (choiceRole == null) {
+        Modifier
+    } else {
+        Modifier.semantics {
+            this.selected = selected
+            role = choiceRole
+        }
+    }
     Surface(
         onClick = onClick,
         enabled = enabled,
-        modifier = modifier.heightIn(min = 32.dp),
+        modifier = modifier.then(choice).heightIn(min = 32.dp),
         shape = RoundedCornerShape(OcRadius.md),
         color = if (selected) c.layer03 else c.bgBase,
         contentColor = if (selected) c.textBase else c.textMuted,
