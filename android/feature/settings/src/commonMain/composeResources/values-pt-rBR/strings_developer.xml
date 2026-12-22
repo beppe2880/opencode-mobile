@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_developer_mode">Modo de desenvolvedor</string>
+    <string name="settings_developer_mode_sub">Mostrar todas as opções avançadas</string>
+    <plurals name="settings_developer_mode_changed">
+        <item quantity="one">%1$d opção oculta foi alterada e continua funcionando</item>
+        <item quantity="other">%1$d opções ocultas foram alteradas e continuam funcionando</item>
+    </plurals>
+    <plurals name="settings_developer_mode_more">
+        <item quantity="one">%1$d opção a mais aqui. Toque para mostrá-la</item>
+        <item quantity="other">%1$d opções a mais aqui. Toque para mostrá-las</item>
+    </plurals>
+    <string name="settings_developer_mode_on">Ativado em todas as seções. Toque para desativar</string>
+    <string name="settings_developer_mode_ask_title">Ativar o Modo de desenvolvedor?</string>
+    <string name="settings_developer_mode_ask_text">“%1$s” é uma opção avançada. Você pode desativar o Modo de desenvolvedor de novo no topo de uma seção ou no fim das Configurações.</string>
+    <string name="settings_developer_mode_ask_confirm">Ativar e abrir</string>
+    <string name="settings_language">Idioma do app</string>
+    <string name="settings_language_sub">Abre as configurações do sistema</string>
+    <string name="settings_language_name">Português (Brasil)</string>
+    <string name="settings_reset_area">Redefinir esta seção</string>
+    <string name="settings_reset_area_title">Redefinir “%1$s”?</string>
+    <string name="settings_reset_area_message">As opções desta seção voltam ao padrão.</string>
+    <plurals name="settings_reset_area_hidden">
+        <item quantity="one">Isto também redefine %1$d opção oculta enquanto o Modo de desenvolvedor está desativado.</item>
+        <item quantity="other">Isto também redefine %1$d opções ocultas enquanto o Modo de desenvolvedor está desativado.</item>
+    </plurals>
+    <string name="tips_developer_mode_title">Configurações mais simples, com o Modo de desenvolvedor</string>
+    <string name="tips_developer_mode_body">As Configurações agora mostram só as opções de que a maioria das pessoas precisa. Para ver todas, toque em Modo de desenvolvedor no topo de uma seção ou ative-o no fim das Configurações. O que você já alterou continua funcionando, e a busca encontra todas as opções.</string>
+    <string name="tips_developer_mode_demo">Seção com uma opção; tocar em Modo de desenvolvedor acima mostra as avançadas</string>
+</resources>

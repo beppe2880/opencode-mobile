@@ -92,15 +92,15 @@ class SettingsViewModel(
             is SettingsEvent.OpenArea -> {
                 val part = event.part ?: event.option?.part ?: listedParts(event.area, currentState.settings).firstOrNull()
                 if (event.option?.listedWith(currentState.settings) == false) {
-                    updateState { it.copy(nerdPrompt = NerdPrompt(event.area, part, event.option)) }
+                    updateState { it.copy(developerPrompt = DeveloperPrompt(event.area, part, event.option)) }
                 } else {
                     updateState { it.copy(area = event.area, selected = part, focus = event.option) }
                 }
             }
-            SettingsEvent.ConfirmNerdMode -> {
-                val prompt = currentState.nerdPrompt ?: return
-                update { it.copy(nerdMode = true) }
-                updateState { it.copy(nerdPrompt = null, area = prompt.area, selected = prompt.part, focus = prompt.option) }
+            SettingsEvent.ConfirmDeveloperMode -> {
+                val prompt = currentState.developerPrompt ?: return
+                update { it.copy(developerMode = true) }
+                updateState { it.copy(developerPrompt = null, area = prompt.area, selected = prompt.part, focus = prompt.option) }
             }
             SettingsEvent.CloseArea -> closeArea()
             // A part of another group (the composer in the chat) opens that group.
@@ -108,7 +108,7 @@ class SettingsViewModel(
                 if (event.part.listedWith(it.settings)) {
                     it.copy(area = event.part.area, selected = event.part, focus = null)
                 } else {
-                    it.copy(nerdPrompt = NerdPrompt(event.part.area, event.part))
+                    it.copy(developerPrompt = DeveloperPrompt(event.part.area, event.part))
                 }
             }
             is SettingsEvent.PreviewRunning -> updateState { it.copy(running = event.running) }
@@ -133,7 +133,7 @@ class SettingsViewModel(
                         removing = null,
                         resetting = false,
                         resettingArea = null,
-                        nerdPrompt = null,
+                        developerPrompt = null,
                         editingAccess = null,
                         accessSaving = false,
                         accessError = null,

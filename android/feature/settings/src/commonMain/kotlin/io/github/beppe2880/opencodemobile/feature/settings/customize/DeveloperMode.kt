@@ -9,13 +9,13 @@ import io.github.beppe2880.opencodemobile.core.domain.withTextScale
 import io.github.beppe2880.opencodemobile.core.ui.platform.ScreenCapabilities
 
 /*
- * Settings shows the essential options; Nerd mode, the switch at the bottom of its first page,
+ * Settings shows the essential options; Developer mode, the switch at the bottom of its first page,
  * shows all of them. It never touches the values: a hidden option keeps the one it has.
  */
 
 /**
  * The options most people need, always shown. Every other one, new options included, waits behind
- * Nerd mode. An essential option never depends on one that is not.
+ * Developer mode. An essential option never depends on one that is not.
  */
 val ESSENTIAL_OPTIONS: Set<SettingOption> = setOf(
     SettingOption.Theme,
@@ -45,8 +45,8 @@ val ESSENTIAL_OPTIONS: Set<SettingOption> = setOf(
 
 val SettingOption.essential: Boolean get() = this in ESSENTIAL_OPTIONS
 
-/** Whether Settings lists the option: always when [essential], else only in Nerd mode. */
-fun SettingOption.listedWith(settings: AppSettings): Boolean = settings.nerdMode || essential
+/** Whether Settings lists the option: always when [essential], else only in Developer mode. */
+fun SettingOption.listedWith(settings: AppSettings): Boolean = settings.developerMode || essential
 
 /** Whether any option of this part of a preview is listed. */
 fun SettingsPart.listedWith(settings: AppSettings): Boolean = options.any { it.listedWith(settings) }
@@ -57,8 +57,12 @@ fun listedParts(area: SettingsArea, settings: AppSettings): List<SettingsPart> =
 /** Whether the option has another value than its default. */
 fun SettingOption.changedIn(settings: AppSettings): Boolean = settings.withDefault(this) != settings
 
-/** The Nerd mode options that differ from their defaults and have an effect on this device. */
-fun changedNerdOptions(settings: AppSettings, screen: ScreenCapabilities): List<SettingOption> =
+/** The options the page of [area] shows only with Developer mode on, in its order. */
+fun advancedOptions(area: SettingsArea, settings: AppSettings, notificationsOn: Boolean, screen: ScreenCapabilities): List<SettingOption> =
+    visibleGroups(area, settings.copy(developerMode = true), notificationsOn, screen).flatMap { it.options }.filter { !it.essential }
+
+/** The Developer mode options that differ from their defaults and have an effect on this device. */
+fun changedAdvancedOptions(settings: AppSettings, screen: ScreenCapabilities): List<SettingOption> =
     SettingOption.entries.filter { !it.essential && it.availableOn(screen) && it.appliesTo(settings) && it.changedOnItsOwn(settings) }
 
 /** The options of [area] a reset of the category changes, hidden ones included. */

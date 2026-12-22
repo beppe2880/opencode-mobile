@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_developer_mode">وضع المطوّر</string>
+    <string name="settings_developer_mode_sub">عرض كل الخيارات المتقدمة</string>
+    <plurals name="settings_developer_mode_changed">
+        <item quantity="zero">تم تغيير %1$d خيار مخفي، وما زالت تعمل</item>
+        <item quantity="one">تم تغيير %1$d خيار مخفي، وما زال يعمل</item>
+        <item quantity="two">تم تغيير %1$d من الخيارات المخفية، وما زالت تعمل</item>
+        <item quantity="few">تم تغيير %1$d خيارات مخفية، وما زالت تعمل</item>
+        <item quantity="many">تم تغيير %1$d خيارًا مخفيًا، وما زال يعمل</item>
+        <item quantity="other">تم تغيير %1$d خيار مخفي، وما زالت تعمل</item>
+    </plurals>
+    <plurals name="settings_developer_mode_more">
+        <item quantity="zero">يوجد %1$d خيار إضافي هنا. اضغط لعرضه</item>
+        <item quantity="one">هناك خيار إضافي واحد هنا (%1$d). اضغط لعرضه</item>
+        <item quantity="two">هناك خياران إضافيان هنا (%1$d). اضغط لعرضهما</item>
+        <item quantity="few">يوجد %1$d خيارات إضافية هنا. اضغط لعرضها</item>
+        <item quantity="many">يوجد %1$d خيارًا إضافيًا هنا. اضغط لعرضه</item>
+        <item quantity="other">يوجد %1$d خيار إضافي هنا. اضغط لعرضه</item>
+    </plurals>
+    <string name="settings_developer_mode_on">مُفعَّل في كل قسم. اضغط لإيقافه</string>
+    <string name="settings_developer_mode_ask_title">تشغيل وضع المطوّر؟</string>
+    <string name="settings_developer_mode_ask_text">“%1$s” خيار متقدم. يمكنك إيقاف وضع المطوّر مجددًا في أعلى أي قسم أو في أسفل «الإعدادات».</string>
+    <string name="settings_developer_mode_ask_confirm">تشغيل وفتح</string>
+    <string name="settings_language">لغة التطبيق</string>
+    <string name="settings_language_sub">يفتح إعدادات النظام</string>
+    <string name="settings_language_name">العربية</string>
+    <string name="settings_reset_area">إعادة ضبط هذا القسم</string>
+    <string name="settings_reset_area_title">إعادة ضبط «%1$s»؟</string>
+    <string name="settings_reset_area_message">تعود خيارات هذا القسم إلى قيمها الافتراضية.</string>
+    <plurals name="settings_reset_area_hidden">
+        <item quantity="zero">يُعاد ضبط %1$d خيار مخفي أيضًا مع إيقاف وضع المطوّر.</item>
+        <item quantity="one">يُعاد ضبط %1$d خيار مخفي أيضًا مع إيقاف وضع المطوّر.</item>
+        <item quantity="two">يُعاد ضبط %1$d من الخيارات المخفية أيضًا مع إيقاف وضع المطوّر.</item>
+        <item quantity="few">يُعاد ضبط %1$d خيارات مخفية أيضًا مع إيقاف وضع المطوّر.</item>
+        <item quantity="many">يُعاد ضبط %1$d خيارًا مخفيًا أيضًا مع إيقاف وضع المطوّر.</item>
+        <item quantity="other">يُعاد ضبط %1$d خيار مخفي أيضًا مع إيقاف وضع المطوّر.</item>
+    </plurals>
+    <string name="tips_developer_mode_title">إعدادات أبسط، مع وضع المطوّر</string>
+    <string name="tips_developer_mode_body">تعرض الإعدادات الآن الخيارات التي يحتاجها معظم الناس فقط. لرؤية كل الخيارات، اضغط وضع المطوّر في أعلى أي قسم، أو فعّله في أسفل الإعدادات. ما غيّرته سابقًا يبقى كما هو، والبحث يجد كل الخيارات.</string>
+    <string name="tips_developer_mode_demo">قسم به خيار واحد؛ الضغط على وضع المطوّر أعلاه يكشف الخيارات المتقدمة</string>
+</resources>

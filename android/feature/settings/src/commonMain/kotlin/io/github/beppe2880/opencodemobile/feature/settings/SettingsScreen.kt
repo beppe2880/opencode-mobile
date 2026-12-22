@@ -111,8 +111,8 @@ import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.feature.settings.customize.AreaPreview
 import io.github.beppe2880.opencodemobile.feature.settings.customize.AreaPreviewContent
 import io.github.beppe2880.opencodemobile.feature.settings.customize.AreaScreen
-import io.github.beppe2880.opencodemobile.feature.settings.customize.NerdModeCard
-import io.github.beppe2880.opencodemobile.feature.settings.customize.NerdModeDialog
+import io.github.beppe2880.opencodemobile.feature.settings.customize.DeveloperModeCard
+import io.github.beppe2880.opencodemobile.feature.settings.customize.DeveloperModeDialog
 import io.github.beppe2880.opencodemobile.feature.settings.customize.ResetAreaDialog
 import io.github.beppe2880.opencodemobile.feature.settings.customize.SettingOption
 import io.github.beppe2880.opencodemobile.feature.settings.customize.SettingOptionControl
@@ -144,11 +144,11 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_co
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_connected_servers_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_demo_server
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_demo_server_hint
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_developer_mode
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_developer_mode_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_github_star_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_live_demo
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_live_demo_sub
-import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_nerd_mode
-import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_nerd_mode_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_paired
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_password
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_remove
@@ -246,7 +246,7 @@ fun SettingsScreen(
         )
     }
     state.resettingArea?.let { ResetAreaDialog(it, state, screen, onEvent) }
-    state.nerdPrompt?.let { NerdModeDialog(it, onEvent) }
+    state.developerPrompt?.let { DeveloperModeDialog(it, onEvent) }
 }
 
 @Composable
@@ -356,7 +356,7 @@ private fun SettingsHome(
                 ),
                 verticalArrangement = Arrangement.spacedBy(OcSpacing.sm),
             ) {
-                if (state.settings.nerdMode) item(key = "style") { StylePicker(state.settings.settingsStyle, onEvent, onOpenLiveDemo) }
+                if (state.settings.developerMode) item(key = "style") { StylePicker(state.settings.settingsStyle, onEvent, onOpenLiveDemo) }
                 item(key = "search") {
                     OcSearchField(
                         value = state.query,
@@ -382,7 +382,7 @@ private fun SettingsHome(
                 }
                 if (list) {
                     categoryRows(areas, state, onEvent, demo, selected)
-                    item(key = "nerd_mode") { NerdModeCard(state.settings, screen, onEvent) }
+                    item(key = "developer_mode") { DeveloperModeCard(state.settings, screen, onEvent) }
                     return@LazyColumn
                 }
                 item(key = "areas_title") { SectionTitle(stringResource(Res.string.settings_areas)) }
@@ -398,7 +398,7 @@ private fun SettingsHome(
                 if (state.activeServerId != null) item(key = "usage") { UsageSection(onEvent) }
                 item(key = "reset") { ResetSection(onEvent) }
                 item(key = "about") { AboutSection(state, onEvent, showUpdateNotice = false) }
-                item(key = "nerd_mode") { NerdModeCard(state.settings, screen, onEvent) }
+                item(key = "developer_mode") { DeveloperModeCard(state.settings, screen, onEvent) }
             }
         }
     }
@@ -436,9 +436,9 @@ private fun StylePicker(style: SettingsStyle, onEvent: (SettingsEvent) -> Unit, 
     }
 }
 
-/** What a search found: categories by name or description, then options, and the switch of Nerd mode itself. */
-private class SearchHits(val areas: List<SettingsArea>, val options: List<SettingOption>, val nerdMode: Boolean) {
-    fun isEmpty() = areas.isEmpty() && options.isEmpty() && !nerdMode
+/** What a search found: categories by name or description, then options, and the switch of Developer mode itself. */
+private class SearchHits(val areas: List<SettingsArea>, val options: List<SettingOption>, val developerMode: Boolean) {
+    fun isEmpty() = areas.isEmpty() && options.isEmpty() && !developerMode
 }
 
 /**
@@ -464,7 +464,7 @@ private fun searchResults(query: String, areas: List<SettingsArea>, settings: Ap
         areas = searchAreas(query, areas, { areaNames.getValue(it) }, { areaDescriptions.getValue(it) }),
         options = searchOptions(query, { titles.getValue(it) }, { descriptions.getValue(it) })
             .filter { it.findableIn(areas, screen) },
-        nerdMode = matchesSearch(query, stringResource(Res.string.settings_nerd_mode) + " " + stringResource(Res.string.settings_nerd_mode_sub)),
+        developerMode = matchesSearch(query, stringResource(Res.string.settings_developer_mode) + " " + stringResource(Res.string.settings_developer_mode_sub)),
     )
 }
 
@@ -473,7 +473,7 @@ private fun SearchResults(results: SearchHits, settings: AppSettings, screen: Sc
     val c = OcTheme.colors
     val list = settings.settingsStyle == SettingsStyle.List
     Column(verticalArrangement = Arrangement.spacedBy(OcSpacing.md)) {
-        if (results.nerdMode) NerdModeCard(settings, screen, onEvent)
+        if (results.developerMode) DeveloperModeCard(settings, screen, onEvent)
         if (results.areas.isNotEmpty()) {
             OcCard {
                 results.areas.forEachIndexed { i, area ->
@@ -500,8 +500,8 @@ private fun SearchResults(results: SearchHits, settings: AppSettings, screen: Sc
                         subtitle = place?.let { stringResource(Res.string.settings_search_result, option.area.label(), it) } ?: option.area.label(),
                         onClick = { onEvent(SettingsEvent.OpenArea(option.area, option = option)) },
                         trailing = {
-                            // Hidden for now: the tap offers to turn Nerd mode on.
-                            if (!option.listedWith(settings)) OcBadge(stringResource(Res.string.settings_nerd_mode), c.info)
+                            // Hidden for now: the tap offers to turn Developer mode on.
+                            if (!option.listedWith(settings)) OcBadge(stringResource(Res.string.settings_developer_mode), c.info)
                             Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, tint = c.iconMuted)
                         },
                         modifier = Modifier.testTag("settings_result_${option.name.lowercase()}"),

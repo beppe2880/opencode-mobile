@@ -22,7 +22,7 @@
     <string name="settings_text_sample_sub">2 fichiers modifiés</string>
     <string name="settings_summary_text_custom">Tailles de texte personnalisées</string>
     <string name="tips_text_sizes_title">Une taille et une police pour chaque type de texte</string>
-    <string name="tips_text_sizes_body">Agrandissez les messages du chat et gardez la liste des sessions compacte, réduisez le code pour en voir davantage sur une ligne, ou donnez au terminal une autre police. Dans Paramètres › Apparence, avec Nerd mode activé, le chat, le code, le terminal et l’interface ont désormais leur propre taille, en plus de celle du système, et le code et le terminal leur propre police.</string>
+    <string name="tips_text_sizes_body">Agrandissez les messages du chat et gardez la liste des sessions compacte, réduisez le code pour en voir davantage sur une ligne, ou donnez au terminal une autre police. Dans Paramètres › Apparence, avec le Mode développeur activé, le chat, le code, le terminal et l’interface ont désormais leur propre taille, en plus de celle du système, et le code et le terminal leur propre police.</string>
     <string name="tips_text_sizes_demo">Deux curseurs changent séparément la taille d’un message du chat et de son code, puis le code change de police.</string>
     <string name="tips_text_sizes_message">Le total a oublié la remise. Corrigé :</string>
 </resources>

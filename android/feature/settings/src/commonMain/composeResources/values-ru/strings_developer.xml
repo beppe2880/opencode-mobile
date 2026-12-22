@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_developer_mode">Режим разработчика</string>
+    <string name="settings_developer_mode_sub">Показать все расширенные настройки</string>
+    <plurals name="settings_developer_mode_changed">
+        <item quantity="one">%1$d скрытая настройка изменена и продолжает работать</item>
+        <item quantity="few">%1$d скрытые настройки изменены и продолжают работать</item>
+        <item quantity="many">%1$d скрытых настроек изменено и продолжают работать</item>
+        <item quantity="other">%1$d скрытой настройки изменено и продолжает работать</item>
+    </plurals>
+    <plurals name="settings_developer_mode_more">
+        <item quantity="one">Здесь ещё %1$d настройка. Нажмите, чтобы показать её</item>
+        <item quantity="few">Здесь ещё %1$d настройки. Нажмите, чтобы показать их</item>
+        <item quantity="many">Здесь ещё %1$d настроек. Нажмите, чтобы показать их</item>
+        <item quantity="other">Здесь ещё %1$d настройки. Нажмите, чтобы показать их</item>
+    </plurals>
+    <string name="settings_developer_mode_on">Включён в каждом разделе. Нажмите, чтобы выключить</string>
+    <string name="settings_developer_mode_ask_title">Включить Режим разработчика?</string>
+    <string name="settings_developer_mode_ask_text">“%1$s” — расширенная настройка. Режим разработчика можно снова выключить в начале раздела или внизу «Настроек».</string>
+    <string name="settings_developer_mode_ask_confirm">Включить и открыть</string>
+    <string name="settings_language">Язык приложения</string>
+    <string name="settings_language_sub">Открывает системные настройки</string>
+    <string name="settings_language_name">Русский</string>
+    <string name="settings_reset_area">Сбросить этот раздел</string>
+    <string name="settings_reset_area_title">Сбросить «%1$s»?</string>
+    <string name="settings_reset_area_message">Настройки этого раздела вернутся к значениям по умолчанию.</string>
+    <plurals name="settings_reset_area_hidden">
+        <item quantity="one">Также сбрасывается %1$d скрытая при выключенном Режиме разработчика настройка.</item>
+        <item quantity="few">Также сбрасываются %1$d скрытые при выключенном Режиме разработчика настройки.</item>
+        <item quantity="many">Также сбрасываются %1$d скрытых при выключенном Режиме разработчика настроек.</item>
+        <item quantity="other">Также сбрасывается %1$d скрытой при выключенном Режиме разработчика настройки.</item>
+    </plurals>
+    <string name="tips_developer_mode_title">Проще настройки, с Режимом разработчика</string>
+    <string name="tips_developer_mode_body">В настройках теперь показаны только самые нужные большинству опции. Чтобы увидеть все, нажмите Режим разработчика в начале раздела или включите его внизу настроек. Уже изменённое продолжает работать, а поиск находит все настройки.</string>
+    <string name="tips_developer_mode_demo">Раздел с одной настройкой; нажатие Режима разработчика над ним открывает расширенные</string>
+</resources>

@@ -93,10 +93,10 @@ class SettingsSearchTest {
     }
 
     @Test
-    fun theNerdModeSwitchIsFoundByItsWords() {
-        assertTrue(matchesSearch("NERD", "Nerd mode Show every advanced option"))
-        assertTrue(matchesSearch("advanced option", "Nerd mode Show every advanced option"))
-        assertTrue(!matchesSearch(" ", "Nerd mode") && !matchesSearch("nerd theme", "Nerd mode"))
+    fun theDeveloperModeSwitchIsFoundByItsWords() {
+        assertTrue(matchesSearch("DEVELOPER", "Developer mode Show every advanced option"))
+        assertTrue(matchesSearch("advanced option", "Developer mode Show every advanced option"))
+        assertTrue(!matchesSearch(" ", "Developer mode") && !matchesSearch("developer theme", "Developer mode"))
     }
 
     @Test

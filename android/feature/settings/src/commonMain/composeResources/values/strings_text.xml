@@ -24,7 +24,7 @@
     <!-- In the Appearance row of Settings, when the kinds of text have different sizes -->
     <string name="settings_summary_text_custom">Custom text sizes</string>
     <string name="tips_text_sizes_title">A size and a font for each kind of text</string>
-    <string name="tips_text_sizes_body">Make chat messages larger and keep the session list compact, shrink code to fit more on a line, or give the terminal another font. In Settings › Appearance, with Nerd mode on, chat, code, terminal and interface now have their own size, on top of the system one, and code and terminal their own font.</string>
+    <string name="tips_text_sizes_body">Make chat messages larger and keep the session list compact, shrink code to fit more on a line, or give the terminal another font. In Settings › Appearance, with Developer mode on, chat, code, terminal and interface now have their own size, on top of the system one, and code and terminal their own font.</string>
     <string name="tips_text_sizes_demo">Two sliders change the size of a chat message and of its code separately, then the code changes font.</string>
     <string name="tips_text_sizes_message">The total skipped the discount. Fixed:</string>
 </resources>

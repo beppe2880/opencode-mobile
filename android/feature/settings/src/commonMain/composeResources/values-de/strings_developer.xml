@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_developer_mode">Entwicklermodus</string>
+    <string name="settings_developer_mode_sub">Alle erweiterten Optionen anzeigen</string>
+    <plurals name="settings_developer_mode_changed">
+        <item quantity="one">%1$d versteckte Option wurde geändert und funktioniert weiterhin</item>
+        <item quantity="other">%1$d versteckte Optionen wurden geändert und funktionieren weiterhin</item>
+    </plurals>
+    <plurals name="settings_developer_mode_more">
+        <item quantity="one">%1$d weitere Option hier. Tippen, um sie anzuzeigen</item>
+        <item quantity="other">%1$d weitere Optionen hier. Tippen, um sie anzuzeigen</item>
+    </plurals>
+    <string name="settings_developer_mode_on">In jedem Bereich eingeschaltet. Tippen, um ihn auszuschalten</string>
+    <string name="settings_developer_mode_ask_title">Entwicklermodus einschalten?</string>
+    <string name="settings_developer_mode_ask_text">„%1$s“ ist eine erweiterte Option. Du kannst den Entwicklermodus oben in einem Bereich oder unten in den Einstellungen wieder ausschalten.</string>
+    <string name="settings_developer_mode_ask_confirm">Einschalten und öffnen</string>
+    <string name="settings_language">App-Sprache</string>
+    <string name="settings_language_sub">Öffnet die Systemeinstellungen</string>
+    <string name="settings_language_name">Deutsch</string>
+    <string name="settings_reset_area">Diesen Bereich zurücksetzen</string>
+    <string name="settings_reset_area_title">„%1$s“ zurücksetzen?</string>
+    <string name="settings_reset_area_message">Die Optionen dieses Bereichs werden auf ihre Standardwerte zurückgesetzt.</string>
+    <plurals name="settings_reset_area_hidden">
+        <item quantity="one">Dabei wird auch %1$d Option zurückgesetzt, die bei ausgeschaltetem Entwicklermodus versteckt ist.</item>
+        <item quantity="other">Dabei werden auch %1$d Optionen zurückgesetzt, die bei ausgeschaltetem Entwicklermodus versteckt sind.</item>
+    </plurals>
+    <string name="tips_developer_mode_title">Einfachere Einstellungen, mit Entwicklermodus</string>
+    <string name="tips_developer_mode_body">Die Einstellungen zeigen jetzt nur die Optionen, die die meisten Menschen brauchen. Tippe oben in einem Bereich auf den Entwicklermodus oder schalte ihn unten in den Einstellungen ein, um alle zu sehen. Was du bereits geändert hast, funktioniert weiter, und die Suche findet jede Option.</string>
+    <string name="tips_developer_mode_demo">Ein Bereich mit einer Option; Tippen auf den Entwicklermodus darüber zeigt die erweiterten</string>
+</resources>

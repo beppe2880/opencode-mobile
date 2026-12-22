@@ -15,16 +15,16 @@ import io.github.beppe2880.opencodemobile.core.ui.components.OcSwitchRow
 import io.github.beppe2880.opencodemobile.core.ui.platform.ScreenCapabilities
 import io.github.beppe2880.opencodemobile.core.ui.text.label
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
-import io.github.beppe2880.opencodemobile.feature.settings.NerdPrompt
+import io.github.beppe2880.opencodemobile.feature.settings.DeveloperPrompt
 import io.github.beppe2880.opencodemobile.feature.settings.SettingsEvent
 import io.github.beppe2880.opencodemobile.feature.settings.SettingsState
 import io.github.beppe2880.opencodemobile.feature.settings.resources.Res
-import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_nerd_mode
-import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_nerd_mode_ask_confirm
-import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_nerd_mode_ask_text
-import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_nerd_mode_ask_title
-import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_nerd_mode_changed
-import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_nerd_mode_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_developer_mode
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_developer_mode_ask_confirm
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_developer_mode_ask_text
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_developer_mode_ask_title
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_developer_mode_changed
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_developer_mode_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_reset_area
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_reset_area_hidden
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_reset_area_message
@@ -33,7 +33,7 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_re
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
-/** What [area] covers with these [settings]: while Nerd mode hides some of its options, the names of the others. */
+/** What [area] covers with these [settings]: while Developer mode hides some of its options, the names of the others. */
 @Composable
 internal fun areaDescription(area: SettingsArea, settings: AppSettings): String {
     val listed = area.options.filter { it.listedWith(settings) && it.supported }
@@ -41,33 +41,33 @@ internal fun areaDescription(area: SettingsArea, settings: AppSettings): String 
     return listed.map { stringResource(it.titleRes) }.joinToString(" · ")
 }
 
-/** The Nerd mode switch; while off it says how many hidden options were changed, as they keep working. */
+/** The Developer mode switch; while off it says how many hidden options were changed, as they keep working. */
 @Composable
-internal fun NerdModeCard(settings: AppSettings, screen: ScreenCapabilities, onEvent: (SettingsEvent) -> Unit, modifier: Modifier = Modifier) {
-    val changed = if (settings.nerdMode) 0 else changedNerdOptions(settings, screen).size
-    val sub = stringResource(Res.string.settings_nerd_mode_sub)
+internal fun DeveloperModeCard(settings: AppSettings, screen: ScreenCapabilities, onEvent: (SettingsEvent) -> Unit, modifier: Modifier = Modifier) {
+    val changed = if (settings.developerMode) 0 else changedAdvancedOptions(settings, screen).size
+    val sub = stringResource(Res.string.settings_developer_mode_sub)
     OcCard(modifier) {
         OcSwitchRow(
-            title = stringResource(Res.string.settings_nerd_mode),
-            subtitle = if (changed == 0) sub else sub + "\n" + pluralStringResource(Res.plurals.settings_nerd_mode_changed, changed, changed),
-            checked = settings.nerdMode,
-            onCheckedChange = { onEvent(SettingsEvent.NerdModeChanged(it)) },
-            modifier = Modifier.testTag("settings_nerd_mode_switch"),
+            title = stringResource(Res.string.settings_developer_mode),
+            subtitle = if (changed == 0) sub else sub + "\n" + pluralStringResource(Res.plurals.settings_developer_mode_changed, changed, changed),
+            checked = settings.developerMode,
+            onCheckedChange = { onEvent(SettingsEvent.DeveloperModeChanged(it)) },
+            modifier = Modifier.testTag("settings_developer_mode_switch"),
         )
     }
 }
 
-/** Asks to turn Nerd mode on to reach what was tapped. */
+/** Asks to turn Developer mode on to reach what was tapped. */
 @Composable
-internal fun NerdModeDialog(prompt: NerdPrompt, onEvent: (SettingsEvent) -> Unit) {
+internal fun DeveloperModeDialog(prompt: DeveloperPrompt, onEvent: (SettingsEvent) -> Unit) {
     val name = prompt.option?.let { stringResource(it.titleRes) } ?: prompt.part?.label() ?: prompt.area.label()
     OcConfirmDialog(
-        title = stringResource(Res.string.settings_nerd_mode_ask_title),
-        text = stringResource(Res.string.settings_nerd_mode_ask_text, name),
-        confirmLabel = stringResource(Res.string.settings_nerd_mode_ask_confirm),
-        onConfirm = { onEvent(SettingsEvent.ConfirmNerdMode) },
+        title = stringResource(Res.string.settings_developer_mode_ask_title),
+        text = stringResource(Res.string.settings_developer_mode_ask_text, name),
+        confirmLabel = stringResource(Res.string.settings_developer_mode_ask_confirm),
+        onConfirm = { onEvent(SettingsEvent.ConfirmDeveloperMode) },
         onDismiss = { onEvent(SettingsEvent.DismissDialog) },
-        testTagPrefix = "settings_nerd_mode",
+        testTagPrefix = "settings_developer_mode",
     )
 }
 

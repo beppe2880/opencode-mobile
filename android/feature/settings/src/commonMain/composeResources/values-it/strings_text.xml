@@ -22,7 +22,7 @@
     <string name="settings_text_sample_sub">2 file modificati</string>
     <string name="settings_summary_text_custom">Dimensioni del testo personalizzate</string>
     <string name="tips_text_sizes_title">Una dimensione e un font per ogni tipo di testo</string>
-    <string name="tips_text_sizes_body">Ingrandisci i messaggi della chat e tieni compatto l'elenco delle sessioni, riduci il codice per averne di più su una riga, oppure dai al terminale un altro font. In Impostazioni › Aspetto, con Nerd mode attiva, chat, codice, terminale e interfaccia hanno ora una dimensione propria, in aggiunta a quella di sistema, e codice e terminale un font proprio.</string>
+    <string name="tips_text_sizes_body">Ingrandisci i messaggi della chat e tieni compatto l'elenco delle sessioni, riduci il codice per averne di più su una riga, oppure dai al terminale un altro font. In Impostazioni › Aspetto, con Developer mode attiva, chat, codice, terminale e interfaccia hanno ora una dimensione propria, in aggiunta a quella di sistema, e codice e terminale un font proprio.</string>
     <string name="tips_text_sizes_demo">Due cursori cambiano separatamente la dimensione di un messaggio della chat e del suo codice, poi il codice cambia font.</string>
     <string name="tips_text_sizes_message">Il totale ha saltato lo sconto. Corretto:</string>
 </resources>

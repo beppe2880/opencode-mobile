@@ -325,7 +325,7 @@ val SettingsArea.description: StringResource
 /**
  * The current values of [area] in a few words, joined into one line by its row on the first
  * page; empty when there is nothing to say, and the row shows [description] instead. The values
- * of the options behind Nerd mode only show with it on.
+ * of the options behind Developer mode only show with it on.
  */
 fun summary(area: SettingsArea, state: SettingsState, demo: Boolean = false): List<UiText> {
     val s = state.settings
@@ -345,28 +345,28 @@ fun summary(area: SettingsArea, state: SettingsState, demo: Boolean = false): Li
         )
         SettingsArea.Chat -> on(
             s.showReasoning to Res.string.settings_summary_reasoning,
-            (s.nerdMode && s.groupActivity) to Res.string.settings_summary_grouped,
-            (s.nerdMode && s.showCost) to Res.string.settings_summary_cost,
+            (s.developerMode && s.groupActivity) to Res.string.settings_summary_grouped,
+            (s.developerMode && s.showCost) to Res.string.settings_summary_cost,
             (s.chatSwipe == ChatSwipe.SwitchChats) to Res.string.settings_summary_swipe,
             (s.chatSwipe == ChatSwipe.SessionDrawer) to Res.string.settings_summary_swipe_drawer,
-            (s.nerdMode && s.chatFastScroll) to Res.string.settings_summary_fast_scroll,
+            (s.developerMode && s.chatFastScroll) to Res.string.settings_summary_fast_scroll,
         )
         SettingsArea.LiveActivity -> if (!s.followRunningTools) {
             listOf(res(Res.string.settings_summary_off))
         } else {
             on(
                 s.liveThinking to Res.string.settings_live_thinking,
-                (s.nerdMode && s.liveShell) to Res.string.settings_live_shell,
+                (s.developerMode && s.liveShell) to Res.string.settings_live_shell,
                 s.liveEdits to Res.string.settings_live_edits,
                 s.liveReads to Res.string.settings_live_reads,
-                (s.nerdMode && s.liveOther) to Res.string.settings_live_other,
+                (s.developerMode && s.liveOther) to Res.string.settings_live_other,
             ).ifEmpty { listOf(res(Res.string.settings_summary_on)) }
         }
-        SettingsArea.Composer -> on((s.nerdMode && s.agentColorOutline) to Res.string.settings_agent_outline) + listOfNotNull(
+        SettingsArea.Composer -> on((s.developerMode && s.agentColorOutline) to Res.string.settings_agent_outline) + listOfNotNull(
             res(
                 Res.string.settings_summary_apply,
                 res(if (s.selectionApply == SelectionApply.NextMessage) Res.string.settings_selection_apply_next else Res.string.settings_selection_apply_now),
-            ).takeIf { s.nerdMode },
+            ).takeIf { s.developerMode },
             res(
                 Res.string.settings_summary_new_chats,
                 res(if (s.newChatModel == NewChatModel.LastUsed) Res.string.settings_new_chat_model_last else Res.string.settings_new_chat_model_server),
@@ -384,14 +384,14 @@ fun summary(area: SettingsArea, state: SettingsState, demo: Boolean = false): Li
         }
         SettingsArea.Sessions -> on(
             s.showRunningWorkInList to Res.string.settings_summary_running,
-            (s.nerdMode && s.confirmStopCommand) to Res.string.settings_summary_confirm_stop,
+            (s.developerMode && s.confirmStopCommand) to Res.string.settings_summary_confirm_stop,
         )
         SettingsArea.LargeScreens -> when {
             !s.splitView -> listOf(res(Res.string.settings_summary_off))
             s.unfoldedLayout == UnfoldedLayout.ListPanel -> listOf(res(Res.string.settings_unfolded_layout_panel))
             else -> listOfNotNull(
                 res(Res.string.settings_summary_split),
-                res(Res.string.settings_summary_list_width, ((s.listPaneFraction ?: DEFAULT_LIST_PANE_FRACTION) * 100).roundToInt()).takeIf { s.nerdMode },
+                res(Res.string.settings_summary_list_width, ((s.listPaneFraction ?: DEFAULT_LIST_PANE_FRACTION) * 100).roundToInt()).takeIf { s.developerMode },
             )
         }
         SettingsArea.Sharing -> if (!s.showInShareMenu) {
@@ -400,7 +400,7 @@ fun summary(area: SettingsArea, state: SettingsState, demo: Boolean = false): Li
             listOfNotNull(
                 res(Res.string.settings_summary_share_menu),
                 res(if (s.shareOpens == ShareOpens.NewSession) Res.string.settings_share_opens_new else Res.string.settings_share_opens_choose).takeIf {
-                    s.nerdMode
+                    s.developerMode
                 },
             )
         }

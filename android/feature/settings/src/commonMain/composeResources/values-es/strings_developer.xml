@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_developer_mode">Modo desarrollador</string>
+    <string name="settings_developer_mode_sub">Muestra todas las opciones avanzadas</string>
+    <plurals name="settings_developer_mode_changed">
+        <item quantity="one">%1$d opción oculta se cambió y sigue funcionando</item>
+        <item quantity="other">%1$d opciones ocultas se cambiaron y siguen funcionando</item>
+    </plurals>
+    <plurals name="settings_developer_mode_more">
+        <item quantity="one">%1$d opción más aquí. Toca para mostrarla</item>
+        <item quantity="other">%1$d opciones más aquí. Toca para mostrarlas</item>
+    </plurals>
+    <string name="settings_developer_mode_on">Activado en todas las secciones. Toca para desactivarlo</string>
+    <string name="settings_developer_mode_ask_title">¿Activar Modo desarrollador?</string>
+    <string name="settings_developer_mode_ask_text">“%1$s” es una opción avanzada. Puedes volver a desactivar el Modo desarrollador en la parte superior de una sección o en la parte inferior de Ajustes.</string>
+    <string name="settings_developer_mode_ask_confirm">Activar y abrir</string>
+    <string name="settings_language">Idioma de la app</string>
+    <string name="settings_language_sub">Abre los ajustes del sistema</string>
+    <string name="settings_language_name">Español</string>
+    <string name="settings_reset_area">Restablecer esta sección</string>
+    <string name="settings_reset_area_title">¿Restablecer “%1$s”?</string>
+    <string name="settings_reset_area_message">Las opciones de esta sección vuelven a sus valores predeterminados.</string>
+    <plurals name="settings_reset_area_hidden">
+        <item quantity="one">Esto también restablece %1$d opción oculta mientras el Modo desarrollador está desactivado.</item>
+        <item quantity="other">Esto también restablece %1$d opciones ocultas mientras el Modo desarrollador está desactivado.</item>
+    </plurals>
+    <string name="tips_developer_mode_title">Ajustes más simples, con Modo desarrollador</string>
+    <string name="tips_developer_mode_body">Ajustes ahora muestra solo las opciones que necesita la mayoría. Para verlas todas, toca Modo desarrollador en la parte superior de una sección o actívalo en la parte inferior de Ajustes. Lo que ya cambiaste sigue funcionando y la búsqueda encuentra todas las opciones.</string>
+    <string name="tips_developer_mode_demo">Sección con una opción; al tocar Modo desarrollador encima aparecen las avanzadas</string>
+</resources>

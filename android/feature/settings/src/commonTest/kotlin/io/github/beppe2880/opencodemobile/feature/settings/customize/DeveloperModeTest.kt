@@ -13,17 +13,17 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-class NerdModeTest {
+class DeveloperModeTest {
 
-    private val nerd = AppSettings(nerdMode = true)
+    private val developer = AppSettings(developerMode = true)
 
     private fun listed(area: SettingsArea, settings: AppSettings) =
         visibleGroups(area, settings, notificationsOn = true, ScreenCapabilities.Foldable).flatMap { it.options }
 
     @Test
-    fun nerdModeStartsOffAndSurvivesAReset() {
-        assertFalse(AppSettings().nerdMode)
-        assertTrue(AppSettings(nerdMode = true, showCost = false).reset().nerdMode)
+    fun developerModeStartsOffAndSurvivesAReset() {
+        assertFalse(AppSettings().developerMode)
+        assertTrue(AppSettings(developerMode = true, showCost = false).reset().developerMode)
     }
 
     /** The lists approved in the issue (#507). */
@@ -56,13 +56,27 @@ class NerdModeTest {
     }
 
     @Test
-    fun pagesListTheAdvancedOptionsOnlyInNerdMode() {
+    fun pagesListTheAdvancedOptionsOnlyInDeveloperMode() {
         SettingsArea.entries.forEach { area ->
             assertTrue(listed(area, AppSettings()).all { it.essential }, "$area")
-            assertTrue(listed(area, nerd).containsAll(listed(area, AppSettings())), "$area")
+            assertTrue(listed(area, developer).containsAll(listed(area, AppSettings())), "$area")
         }
-        assertTrue(SettingOption.FullScreenOnScroll in listed(SettingsArea.Composer, nerd))
-        assertTrue(SettingOption.ShowCost in listed(SettingsArea.Chat, nerd))
+        assertTrue(SettingOption.FullScreenOnScroll in listed(SettingsArea.Composer, developer))
+        assertTrue(SettingOption.ShowCost in listed(SettingsArea.Chat, developer))
+    }
+
+    /** What the end of each page counts while Developer mode is off. */
+    @Test
+    fun aSectionCountsTheOptionsItWouldReveal() {
+        SettingsArea.entries.forEach { area ->
+            val advanced = advancedOptions(area, AppSettings(), notificationsOn = true, ScreenCapabilities.Foldable)
+            assertEquals(listed(area, developer) - listed(area, AppSettings()).toSet(), advanced, "$area")
+            // The same with it on, where it can be turned off.
+            assertEquals(advanced, advancedOptions(area, developer, notificationsOn = true, ScreenCapabilities.Foldable), "$area")
+        }
+        listOf(SettingsArea.Servers, SettingsArea.VoiceInput, SettingsArea.Terminal, SettingsArea.Security, SettingsArea.About).forEach {
+            assertTrue(advancedOptions(it, AppSettings(), notificationsOn = true, ScreenCapabilities.Phone).isEmpty(), "$it")
+        }
     }
 
     @Test
@@ -70,7 +84,7 @@ class NerdModeTest {
         SettingsArea.entries.filter { it.options.isNotEmpty() }.forEach { area ->
             assertTrue(area.options.any { it.essential }, "$area")
             assertTrue(listedParts(area, AppSettings()).isNotEmpty(), "$area")
-            assertEquals(SettingsPart.of(area), listedParts(area, nerd))
+            assertEquals(SettingsPart.of(area), listedParts(area, developer))
         }
         assertFalse(SettingsPart.Header in listedParts(SettingsArea.Chat, AppSettings()))
     }
@@ -78,28 +92,28 @@ class NerdModeTest {
     @Test
     fun changedOptionsAreCountedOnlyWhereTheyWork() {
         val phone = ScreenCapabilities.Phone
-        assertTrue(changedNerdOptions(AppSettings(), phone).isEmpty())
+        assertTrue(changedAdvancedOptions(AppSettings(), phone).isEmpty())
         // Essential options are in sight: they do not count.
-        assertTrue(changedNerdOptions(AppSettings(showReasoning = false, voiceEngine = VoiceEngine.Cloud), phone).isEmpty())
-        assertEquals(listOf(SettingOption.ShowCost), changedNerdOptions(AppSettings(showCost = false), phone))
+        assertTrue(changedAdvancedOptions(AppSettings(showReasoning = false, voiceEngine = VoiceEngine.Cloud), phone).isEmpty())
+        assertEquals(listOf(SettingOption.ShowCost), changedAdvancedOptions(AppSettings(showCost = false), phone))
         // Nothing to say about the list beside the chat on a phone, or about the wait of buttons that do not hide.
-        assertTrue(changedNerdOptions(AppSettings(listSwipe = false, chatPromptHideIdleMs = 2_000), phone).isEmpty())
-        assertEquals(listOf(SettingOption.ListSwipe), changedNerdOptions(AppSettings(listSwipe = false), ScreenCapabilities.Foldable))
+        assertTrue(changedAdvancedOptions(AppSettings(listSwipe = false, chatPromptHideIdleMs = 2_000), phone).isEmpty())
+        assertEquals(listOf(SettingOption.ListSwipe), changedAdvancedOptions(AppSettings(listSwipe = false), ScreenCapabilities.Foldable))
     }
 
     @Test
     fun textSizesCountOnlyWhenTheQuickSizeCannotShowThem() {
         val phone = ScreenCapabilities.Phone
-        assertTrue(changedNerdOptions(AppSettings().withTextScale(1.15f), phone).isEmpty())
+        assertTrue(changedAdvancedOptions(AppSettings().withTextScale(1.15f), phone).isEmpty())
         assertEquals(
             listOf(SettingOption.TextSize),
             changedOptions(SettingsArea.Appearance, AppSettings().withTextScale(1.15f), phone),
         )
         val mixed = AppSettings(codeTextScale = 0.8f, terminalFont = MonoFont.System)
-        assertEquals(listOf(SettingOption.CodeTextSize, SettingOption.TerminalFont), changedNerdOptions(mixed, phone))
+        assertEquals(listOf(SettingOption.CodeTextSize, SettingOption.TerminalFont), changedAdvancedOptions(mixed, phone))
         assertEquals(AppSettings(), SettingsArea.Appearance.options.fold(mixed, AppSettings::withDefault))
         // The same size for all, but between two quick choices.
-        assertEquals(4, changedNerdOptions(AppSettings().withTextScale(0.95f), phone).size)
+        assertEquals(4, changedAdvancedOptions(AppSettings().withTextScale(0.95f), phone).size)
     }
 
     @Test

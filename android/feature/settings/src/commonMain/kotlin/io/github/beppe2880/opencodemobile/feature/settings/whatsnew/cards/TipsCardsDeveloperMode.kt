@@ -16,21 +16,22 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import io.github.beppe2880.opencodemobile.core.domain.SettingsArea
 import io.github.beppe2880.opencodemobile.core.ui.components.OcCard
 import io.github.beppe2880.opencodemobile.core.ui.components.OcDivider
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSwitchRow
+import io.github.beppe2880.opencodemobile.core.ui.text.label
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
+import io.github.beppe2880.opencodemobile.feature.settings.customize.DeveloperModeStrip
+import io.github.beppe2880.opencodemobile.feature.settings.customize.SettingOption
 import io.github.beppe2880.opencodemobile.feature.settings.resources.Res
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_full_commands
-import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_nerd_mode
-import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_nerd_mode_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_show_cost
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_show_reasoning
-import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_title
-import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_nerd_mode_body
-import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_nerd_mode_demo
-import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_nerd_mode_title
+import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_developer_mode_body
+import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_developer_mode_demo
+import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_developer_mode_title
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.DemoFinger
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.DemoLoop
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.DemoTargets
@@ -39,45 +40,51 @@ import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.FeatureCard
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 
-/** The card of Nerd mode in Settings; see the toolkit in ../DemoKit.kt. */
-internal val tipsCardsNerdMode: List<FeatureCard> = listOf(
+/** The card of Developer mode in Settings; see the toolkit in ../DemoKit.kt. */
+internal val tipsCardsDeveloperMode: List<FeatureCard> = listOf(
     FeatureCard(
-        id = "settings-nerd-mode",
+        id = "settings-developer-mode",
         version = "0.27.0",
         icon = Icons.Outlined.Tune,
-        title = Res.string.tips_nerd_mode_title,
-        body = Res.string.tips_nerd_mode_body,
-        demoDescription = Res.string.tips_nerd_mode_demo,
+        title = Res.string.tips_developer_mode_title,
+        body = Res.string.tips_developer_mode_body,
+        demoDescription = Res.string.tips_developer_mode_demo,
         author = "beppe2880",
         pullRequest = 511,
-        demo = { NerdModeDemo(it) },
+        demo = { DeveloperModeDemo(it) },
     ),
 )
 
-/** The finger turns Nerd mode on and the advanced options appear above it. */
+/** The finger turns Developer mode on and the advanced options appear under it. */
 @Composable
-private fun NerdModeDemo(active: Boolean) {
-    var nerd by remember { mutableStateOf(true) }
+private fun DeveloperModeDemo(active: Boolean) {
+    var developer by remember { mutableStateOf(true) }
     val finger = remember { DemoFinger() }
     val targets = remember { DemoTargets() }
-    DemoLoop(active, finalFrame = { nerd = true; finger.hide() }) {
-        nerd = false
+    DemoLoop(active, finalFrame = { developer = true; finger.hide() }) {
+        developer = false
         delay(1200)
-        val switch = targets.center("nerd")
+        val switch = targets.center("developer")
         finger.show(switch + Offset(0f, 80f))
         finger.moveTo(switch)
         finger.tap()
-        nerd = true
+        developer = true
         finger.hide()
         delay(2600)
     }
     Box(targets.root().fillMaxSize().background(OcTheme.colors.bgDeep)) {
         Column {
-            DemoTopBar(stringResource(Res.string.settings_title))
+            DemoTopBar(SettingsArea.Chat.label())
             Column(Modifier.padding(OcSpacing.md), verticalArrangement = Arrangement.spacedBy(OcSpacing.md)) {
+                DeveloperModeStrip(
+                    on = developer,
+                    options = listOf(SettingOption.FullCommands, SettingOption.ShowCost),
+                    onChange = {},
+                    modifier = targets.target("developer"),
+                )
                 OcCard {
                     OcSwitchRow(title = stringResource(Res.string.settings_show_reasoning), checked = true, onCheckedChange = {})
-                    AnimatedVisibility(nerd) {
+                    AnimatedVisibility(developer) {
                         Column {
                             OcDivider()
                             OcSwitchRow(title = stringResource(Res.string.settings_full_commands), checked = false, onCheckedChange = {})
@@ -85,14 +92,6 @@ private fun NerdModeDemo(active: Boolean) {
                             OcSwitchRow(title = stringResource(Res.string.settings_show_cost), checked = true, onCheckedChange = {})
                         }
                     }
-                }
-                OcCard(targets.target("nerd")) {
-                    OcSwitchRow(
-                        title = stringResource(Res.string.settings_nerd_mode),
-                        subtitle = stringResource(Res.string.settings_nerd_mode_sub),
-                        checked = nerd,
-                        onCheckedChange = {},
-                    )
                 }
             }
         }

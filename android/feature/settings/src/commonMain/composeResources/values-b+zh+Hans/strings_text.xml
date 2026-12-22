@@ -22,7 +22,7 @@
     <string name="settings_text_sample_sub">已更改 2 个文件</string>
     <string name="settings_summary_text_custom">自定义文字大小</string>
     <string name="tips_text_sizes_title">为每种文字设置大小和字体</string>
-    <string name="tips_text_sizes_body">放大聊天消息并保持会话列表紧凑，缩小代码以便一行显示更多内容，或为终端更换字体。在“设置 › 外观”中，开启极客模式后，聊天、代码、终端和界面现在可以各自设置大小（在系统字号基础上调整），代码和终端还可以设置各自的字体。</string>
+    <string name="tips_text_sizes_body">放大聊天消息并保持会话列表紧凑，缩小代码以便一行显示更多内容，或为终端更换字体。在“设置 › 外观”中，开启开发者模式后，聊天、代码、终端和界面现在可以各自设置大小（在系统字号基础上调整），代码和终端还可以设置各自的字体。</string>
     <string name="tips_text_sizes_demo">两个滑块分别改变一条聊天消息及其代码的大小，然后代码更换字体。</string>
     <string name="tips_text_sizes_message">合计时漏掉了折扣。已修复：</string>
 </resources>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_developer_mode">開発者モード</string>
+    <string name="settings_developer_mode_sub">すべての詳細オプションを表示</string>
+    <plurals name="settings_developer_mode_changed">
+        <item quantity="other">%1$d 件の非表示オプションを変更しましたが、引き続き機能します</item>
+    </plurals>
+    <plurals name="settings_developer_mode_more">
+        <item quantity="other">ここにあと %1$d 件のオプション。タップして表示</item>
+    </plurals>
+    <string name="settings_developer_mode_on">すべてのセクションでオン。タップしてオフにします</string>
+    <string name="settings_developer_mode_ask_title">開発者モードをオンにしますか？</string>
+    <string name="settings_developer_mode_ask_text">「%1$s」は詳細オプションです。詳細オプションを再び隠すには、セクションの先頭または設定の一番下で開発者モードをオフにしてください。</string>
+    <string name="settings_developer_mode_ask_confirm">オンにして開く</string>
+    <string name="settings_language">アプリの言語</string>
+    <string name="settings_language_sub">システム設定を開きます</string>
+    <string name="settings_language_name">日本語</string>
+    <string name="settings_reset_area">このセクションをリセット</string>
+    <string name="settings_reset_area_title">「%1$s」をリセットしますか？</string>
+    <string name="settings_reset_area_message">このセクションのオプションは初期設定に戻ります。</string>
+    <plurals name="settings_reset_area_hidden">
+        <item quantity="other">開発者モードがオフの間に非表示になっているオプション %1$d 件もリセットされます。</item>
+    </plurals>
+    <string name="tips_developer_mode_title">よりシンプルな設定と、開発者モード</string>
+    <string name="tips_developer_mode_body">設定には、多くの人に必要なオプションだけが表示されるようになりました。すべて表示するには、セクションの先頭にある開発者モードをタップするか、設定の一番下でオンにしてください。変更済みの内容はそのまま機能し、検索からはすべてのオプションを見つけられます。</string>
+    <string name="tips_developer_mode_demo">オプションが1つあるセクション。その上の開発者モードをタップすると詳細オプションが表示されます</string>
+</resources>
