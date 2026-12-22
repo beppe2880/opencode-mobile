@@ -18,8 +18,7 @@ internal val tipsCardsIosTextSize: List<FeatureCard> = listOf(
         body = Res.string.tips_ios_text_size_body,
         demoDescription = Res.string.tips_ios_text_size_demo,
         author = "beppe2880",
-        // Set when the pull request is opened.
-        pullRequest = null,
+        pullRequest = 510,
         demo = { IosTextSizeDemo(it) },
         needsIos = true,
     ),
