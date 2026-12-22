@@ -59,6 +59,7 @@ import io.github.beppe2880.opencodemobile.core.ui.components.OcEmptyState
 import io.github.beppe2880.opencodemobile.core.ui.components.OcIconButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcTextField
 import io.github.beppe2880.opencodemobile.core.ui.components.exposeTestTags
+import io.github.beppe2880.opencodemobile.core.ui.platform.FollowSystemTextSize
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_cancel
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
@@ -413,7 +414,7 @@ internal fun ReviewEditorPanel(editor: ReviewEditor, directory: String, onEvent:
                 shape = RoundedCornerShape(OcRadius.sheet),
                 modifier = Modifier.widthIn(max = 640.dp).fillMaxWidth().testTag("chat_review_editor").exposeTestTags(),
             ) {
-                ReviewEditorContent(editor, directory, onEvent, Modifier.heightIn(max = maxHeight))
+                FollowSystemTextSize { ReviewEditorContent(editor, directory, onEvent, Modifier.heightIn(max = maxHeight)) }
             }
         }
     } else {

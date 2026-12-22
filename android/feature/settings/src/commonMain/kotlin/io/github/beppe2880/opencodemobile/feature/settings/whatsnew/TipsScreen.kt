@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -61,6 +62,7 @@ import io.github.beppe2880.opencodemobile.core.ui.resources.oc_back
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
+import io.github.beppe2880.opencodemobile.core.ui.theme.isLargeText
 import io.github.beppe2880.opencodemobile.feature.settings.AppInfo
 import io.github.beppe2880.opencodemobile.feature.settings.resources.Res
 import io.github.beppe2880.opencodemobile.feature.settings.resources.feature_new
@@ -308,19 +310,36 @@ private fun VersionHeader(version: String, count: Int, status: VersionStatus, on
         horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm),
     ) {
         Box(Modifier.size(10.dp).background(color, CircleShape))
-        Text(
-            stringResource(Res.string.tips_version, version),
-            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
-            color = color,
-            modifier = Modifier.semantics { heading() },
-        )
-        when (status) {
-            VersionStatus.Installed -> OcBadge(stringResource(Res.string.tips_installed), c.success)
-            VersionStatus.Newer -> OcBadge(stringResource(Res.string.tips_newer), c.info)
-            VersionStatus.Older -> Unit
+        val name = @Composable {
+            Text(
+                stringResource(Res.string.tips_version, version),
+                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
+                color = color,
+                modifier = Modifier.semantics { heading() },
+            )
+            when (status) {
+                VersionStatus.Installed -> OcBadge(stringResource(Res.string.tips_installed), c.success)
+                VersionStatus.Newer -> OcBadge(stringResource(Res.string.tips_newer), c.info)
+                VersionStatus.Older -> Unit
+            }
         }
-        Spacer(Modifier.weight(1f))
-        Text(pluralStringResource(Res.plurals.tips_feature_count, count, count), style = MaterialTheme.typography.labelMedium, color = c.textFaint)
+        val features = @Composable {
+            Text(pluralStringResource(Res.plurals.tips_feature_count, count, count), style = MaterialTheme.typography.labelMedium, color = c.textFaint)
+        }
+        if (isLargeText()) {
+            FlowRow(
+                Modifier.weight(1f),
+                horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm),
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
+                name()
+                features()
+            }
+        } else {
+            name()
+            Spacer(Modifier.weight(1f))
+            features()
+        }
         if (onClick != null) Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, tint = c.iconMuted)
     }
 }

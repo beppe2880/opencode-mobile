@@ -16,6 +16,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import io.github.beppe2880.opencodemobile.core.ui.platform.FollowSystemTextSize
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 
@@ -55,6 +56,6 @@ fun OcBottomSheet(
                     .background(c.layer04, RoundedCornerShape(2.dp)),
             )
         },
-        content = content,
+        content = { FollowSystemTextSize { content() } },
     )
 }

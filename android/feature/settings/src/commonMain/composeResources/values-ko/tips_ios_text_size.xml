@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_ios_text_size_title">iPhone의 텍스트 크기를 앱 전체에 적용</string>
+    <string name="tips_ios_text_size_body">iPhone과 iPad에서 앱이 이제 iOS 설정의 "텍스트 크기"와 "더 큰 텍스트"를 따르며, 앱이 열려 있는 동안 즉시 바뀝니다. 설정의 채팅 글자 크기도 그 위에서 계속 작동합니다.</string>
+    <string name="tips_ios_text_size_demo">iOS 텍스트 크기 슬라이더가 더 큰 크기로 움직이고, 아래 채팅의 텍스트도 함께 커집니다.</string>
+    <string name="tips_ios_text_size_label">텍스트 크기</string>
+</resources>

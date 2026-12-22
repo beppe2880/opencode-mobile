@@ -6,6 +6,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -56,6 +57,7 @@ import io.github.beppe2880.opencodemobile.core.ui.text.relativeTime
 import io.github.beppe2880.opencodemobile.core.ui.text.runningSummary
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
+import io.github.beppe2880.opencodemobile.core.ui.theme.isLargeText
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.Res
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_delete
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_draft
@@ -113,6 +115,8 @@ internal fun SessionRow(
     /** What runs and waits is as last known, not confirmed: its markers are dimmed. */
     provisional: Boolean = false,
 ) {
+    // With large text the time and the badges leave the title and the project name no room beside them.
+    val largeText = isLargeText()
     val liveAlpha = if (provisional) PROVISIONAL_ALPHA else 1f
     val c = OcTheme.colors
     val currentOnDelete by rememberUpdatedState(onSwipeDelete)
@@ -225,18 +229,37 @@ internal fun SessionRow(
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                val project = @Composable { nameModifier: Modifier ->
                     Text(
-                        text = if (compact) session.directoryName + " · " + relativeTime(session.updatedAt, now) else session.directoryName,
+                        text = if (compact && !largeText) session.directoryName + " · " + relativeTime(session.updatedAt, now) else session.directoryName,
                         style = MaterialTheme.typography.bodySmall,
                         color = c.textMuted,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false),
+                        modifier = nameModifier,
                     )
+                }
+                val badges = @Composable {
                     OutcomeBadge(session.outcome, running)
                     if (running && waitingLabel != null) {
                         OcBadge(waitingLabel, c.warning, Modifier.alpha(liveAlpha).testTag("session_waiting_${session.id}"))
+                    }
+                }
+                if (largeText) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(OcSpacing.xxs)) {
+                        project(Modifier)
+                        Text(
+                            text = relativeTime(session.updatedAt, now),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = c.textFaint,
+                            maxLines = 1,
+                        )
+                        badges()
+                    }
+                } else {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        project(Modifier.weight(1f, fill = false))
+                        badges()
                     }
                 }
                 if (draftLine != null) DraftLine(draftLine, Modifier.testTag("session_row_draft_${session.id}"))
@@ -252,7 +275,7 @@ internal fun SessionRow(
                 }
             }
             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                if (!compact) {
+                if (!compact && !largeText) {
                     Text(
                         text = relativeTime(session.updatedAt, now),
                         style = MaterialTheme.typography.labelSmall,

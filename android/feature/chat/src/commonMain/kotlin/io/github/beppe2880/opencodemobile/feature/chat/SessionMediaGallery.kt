@@ -87,6 +87,7 @@ import io.github.beppe2880.opencodemobile.core.ui.components.OcSkeleton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSpinner
 import io.github.beppe2880.opencodemobile.core.ui.components.OcTopBar
 import io.github.beppe2880.opencodemobile.core.ui.components.exposeTestTags
+import io.github.beppe2880.opencodemobile.core.ui.platform.FollowSystemTextSize
 import io.github.beppe2880.opencodemobile.core.ui.platform.rememberTextClipboard
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_copied
 import io.github.beppe2880.opencodemobile.core.ui.text.asString
@@ -199,7 +200,7 @@ internal fun SessionMediaHost(
     Dialog(onDismissRequest = onDismiss, properties = edgeToEdgeDialogProperties()) {
         MediaWindowBars(dark = OcTheme.colors.isDark)
         Box(Modifier.fillMaxSize().background(OcTheme.colors.bgBase).exposeTestTags().testTag("media_gallery")) {
-            SessionMediaScreen(state, viewModel::onEvent, onClose = onDismiss)
+            FollowSystemTextSize { SessionMediaScreen(state, viewModel::onEvent, onClose = onDismiss) }
             SnackbarHost(
                 snackbar,
                 Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)),
