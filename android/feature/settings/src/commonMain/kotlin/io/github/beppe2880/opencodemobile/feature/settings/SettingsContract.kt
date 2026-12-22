@@ -60,6 +60,8 @@ data class SettingsState(
     val activeServerId: String? = null,
     /** The active server rejected the saved credentials: it is selected but no longer signed in. */
     val signInExpired: Boolean = false,
+    /** What refuses the active server is Cloudflare Access: its service token is to be renewed, not the sign-in. */
+    val accessBlocked: Boolean = false,
     /** How many saved servers stay connected at once, the active one included. */
     val connectedServers: Int = DEFAULT_CONNECTED_SERVERS,
     /** The saved servers connected now, with the version each reported. */
@@ -175,6 +177,9 @@ sealed interface SettingsEvent {
 
     /** Opens the Cloudflare Access service token of [server], to set, replace or remove it. */
     data class RequestAccess(val server: ServerProfile) : SettingsEvent
+
+    /** [RequestAccess] for the saved server [serverId], from outside Settings. */
+    data class EditAccess(val serverId: String) : SettingsEvent
     data class SaveAccess(val clientId: String, val clientSecret: String) : SettingsEvent
     data object RemoveAccess : SettingsEvent
 
@@ -313,6 +318,9 @@ sealed interface SettingsEffect {
     data object NavigateBack : SettingsEffect
     data object OpenConnect : SettingsEffect
     data class SignInAgain(val serverId: String) : SettingsEffect
+
+    /** The service token was saved, removed or left as it was. */
+    data object AccessClosed : SettingsEffect
     data object OpenUsage : SettingsEffect
     data object OpenWhatsNew : SettingsEffect
     data class OpenUrl(val url: String) : SettingsEffect

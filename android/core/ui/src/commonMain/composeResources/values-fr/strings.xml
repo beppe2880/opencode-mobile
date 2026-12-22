@@ -123,6 +123,7 @@
     <string name="oc_markdown_image_load">Charger l’image</string>
     <string name="oc_markdown_image_open">Ouvrir le lien de l’image</string>
     <string name="oc_access_blocked_title">Bloqué par Cloudflare Access</string>
-    <string name="oc_access_blocked_message">Cloudflare Access n'a pas accepté le service token de ce serveur. Les mises à jour en direct restent suspendues tant que vous ne vous reconnectez pas avec un jeton valide.</string>
+    <string name="oc_access_blocked_message">Le service token de ce serveur est absent ou n'est plus valide. Les mises à jour en direct restent suspendues tant que vous n'en saisissez pas un valide.</string>
+    <string name="oc_access_enter_token">Saisir le service token</string>
     <string name="oc_error_access_blocked">Cloudflare Access a bloqué la requête avant qu'elle n'atteigne le serveur. Ajoutez le service token de ce serveur ou vérifiez qu'il est toujours valide.</string>
 </resources>
