@@ -309,8 +309,8 @@ internal fun TerminalFontSample(family: FontFamily, symbols: FontFamily?, modifi
     val ansi = c.terminalAnsi
     val icon = SpanStyle(fontFamily = symbols)
 
-    // Without the icons the terminal shows boxes.
-    fun glyph(symbol: String) = if (symbols != null) symbol else "▯"
+    // Without the icons the terminal shows boxes; here a character every font has keeps the columns straight.
+    fun glyph(symbol: String) = if (symbols != null) symbol else "?"
     Column(
         modifier
             .fillMaxWidth()
