@@ -22,7 +22,7 @@
     <string name="settings_text_sample_sub">2 Dateien geändert</string>
     <string name="settings_summary_text_custom">Benutzerdefinierte Textgrößen</string>
     <string name="tips_text_sizes_title">Eine Größe und eine Schrift für jede Textart</string>
-    <string name="tips_text_sizes_body">Mach Chat-Nachrichten größer und halte die Sitzungsliste kompakt, verkleinere Code, damit mehr in eine Zeile passt, oder gib dem Terminal eine andere Schrift. Unter Einstellungen › Darstellung haben bei eingeschaltetem Nerd mode Chat, Code, Terminal und Oberfläche jetzt jeweils eine eigene Größe, zusätzlich zur Systemgröße, und Code und Terminal eine eigene Schrift.</string>
+    <string name="tips_text_sizes_body">Mach Chat-Nachrichten größer und halte die Sitzungsliste kompakt, verkleinere Code, damit mehr in eine Zeile passt, oder gib dem Terminal eine andere Schrift. Unter Einstellungen › Darstellung haben bei eingeschaltetem Entwicklermodus Chat, Code, Terminal und Oberfläche jetzt jeweils eine eigene Größe, zusätzlich zur Systemgröße, und Code und Terminal eine eigene Schrift.</string>
     <string name="tips_text_sizes_demo">Zwei Regler ändern die Größe einer Chat-Nachricht und ihres Codes getrennt, dann wechselt der Code die Schrift.</string>
     <string name="tips_text_sizes_message">Die Summe hat den Rabatt übersprungen. Behoben:</string>
 </resources>

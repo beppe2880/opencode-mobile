@@ -92,8 +92,8 @@ fun LiveEditHost(
     val scope = rememberCoroutineScope()
     var editing by rememberSaveable { mutableStateOf(true) }
     var selected by rememberSaveable { mutableStateOf<SettingsPart?>(null) }
-    // Every option of the tapped part, whatever Nerd mode: the parts are marked on the real screens.
-    val state = SettingsState(settings = settings.copy(nerdMode = true))
+    // Every option of the tapped part, whatever Developer mode: the parts are marked on the real screens.
+    val state = SettingsState(settings = settings.copy(developerMode = true))
     val onEvent: (SettingsEvent) -> Unit = { event -> scope.launch { repository.update { it.updatedBy(event) ?: it } } }
     OcBackHandler(enabled = selected != null) { selected = null }
     BoxWithConstraints(modifier.fillMaxSize()) {

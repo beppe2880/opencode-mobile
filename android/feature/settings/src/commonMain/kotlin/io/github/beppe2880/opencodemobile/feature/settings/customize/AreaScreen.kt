@@ -166,7 +166,7 @@ internal fun AreaScreen(
                 .padding(padding)
                 .windowInsetsPadding(WindowInsets.navigationBars),
         ) {
-            val parts = remember(area, state.settings.nerdMode) { listedParts(area, state.settings) }
+            val parts = remember(area, state.settings.developerMode) { listedParts(area, state.settings) }
             val listState = rememberLazyListState()
             OptionsFollowPreview(parts, state.selected, listState, onSelect = { onEvent(SettingsEvent.SelectPart(it)) })
             val frame: @Composable (Modifier) -> Unit = { frameModifier ->
@@ -341,7 +341,13 @@ private fun OptionsList(
         contentPadding = PaddingValues(start = OcSpacing.md, end = OcSpacing.md, top = OcSpacing.xs, bottom = tail),
         verticalArrangement = Arrangement.spacedBy(OcSpacing.md),
     ) {
-        items(parts, key = { it.name }) { part -> PartOptions(part, state, onEvent, screen) }
+        items(parts, key = { it.name }) { part ->
+            Column(verticalArrangement = Arrangement.spacedBy(OcSpacing.md)) {
+                // Inside the first item: the list and the parts keep the same indexes.
+                if (part == parts.first()) state.area?.let { AreaDeveloperMode(it, state, screen, onEvent) }
+                PartOptions(part, state, onEvent, screen)
+            }
+        }
         state.area?.let { area -> item(key = "reset") { ResetAreaButton(area, state.settings, screen, onEvent) } }
     }
 }

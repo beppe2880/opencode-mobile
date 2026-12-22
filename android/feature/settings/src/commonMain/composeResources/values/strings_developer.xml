@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_developer_mode">Developer mode</string>
+    <string name="settings_developer_mode_sub">Show every advanced option</string>
+    <plurals name="settings_developer_mode_changed">
+        <item quantity="one">%1$d hidden option was changed and still works</item>
+        <item quantity="other">%1$d hidden options were changed and still work</item>
+    </plurals>
+    <!-- Under the name of Developer mode at the top of a section. -->
+    <plurals name="settings_developer_mode_more">
+        <item quantity="one">%1$d more option here. Tap to show it</item>
+        <item quantity="other">%1$d more options here. Tap to show them</item>
+    </plurals>
+    <string name="settings_developer_mode_on">On in every section. Tap to turn it off</string>
+    <string name="settings_developer_mode_ask_title">Turn on Developer mode?</string>
+    <string name="settings_developer_mode_ask_text">“%1$s” is an advanced option. You can turn Developer mode off again at the top of a section or at the bottom of Settings.</string>
+    <string name="settings_developer_mode_ask_confirm">Turn on and open</string>
+    <string name="settings_language">App language</string>
+    <string name="settings_language_sub">Opens the system settings</string>
+    <!-- The name of this file's language, in that language. -->
+    <string name="settings_language_name">English</string>
+    <string name="settings_reset_area">Reset this section</string>
+    <string name="settings_reset_area_title">Reset “%1$s”?</string>
+    <string name="settings_reset_area_message">The options of this section go back to their defaults.</string>
+    <plurals name="settings_reset_area_hidden">
+        <item quantity="one">This also resets %1$d option hidden while Developer mode is off.</item>
+        <item quantity="other">This also resets %1$d options hidden while Developer mode is off.</item>
+    </plurals>
+    <string name="tips_developer_mode_title">Simpler Settings, with a Developer mode</string>
+    <string name="tips_developer_mode_body">Settings now shows only the options most people need. For all of them, tap Developer mode at the top of a section, or turn it on at the bottom of Settings. What you already changed keeps working, and search still finds every option.</string>
+    <string name="tips_developer_mode_demo">A section with one option; tapping Developer mode above it reveals the advanced ones</string>
+</resources>

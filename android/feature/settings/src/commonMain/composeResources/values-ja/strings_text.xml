@@ -22,7 +22,7 @@
     <string name="settings_text_sample_sub">2 ファイルを変更</string>
     <string name="settings_summary_text_custom">文字サイズのカスタム設定</string>
     <string name="tips_text_sizes_title">テキストの種類ごとのサイズとフォント</string>
-    <string name="tips_text_sizes_body">チャットのメッセージを大きくしてセッション一覧をコンパクトに保ったり、コードを小さくして1行により多く収めたり、ターミナルのフォントを変えたりできます。設定 › 外観で、ナードモードをオンにすると、チャット、コード、ターミナル、インターフェースにそれぞれ、システムのサイズに加えて独自のサイズを設定できるようになり、コードとターミナルには独自のフォントも設定できます。</string>
+    <string name="tips_text_sizes_body">チャットのメッセージを大きくしてセッション一覧をコンパクトに保ったり、コードを小さくして1行により多く収めたり、ターミナルのフォントを変えたりできます。設定 › 外観で、開発者モードをオンにすると、チャット、コード、ターミナル、インターフェースにそれぞれ、システムのサイズに加えて独自のサイズを設定できるようになり、コードとターミナルには独自のフォントも設定できます。</string>
     <string name="tips_text_sizes_demo">2 つのスライダーで、チャットのメッセージとそのコードのサイズをそれぞれ変更し、その後コードのフォントを変えます。</string>
     <string name="tips_text_sizes_message">合計で割引が抜けていました。修正済み:</string>
 </resources>

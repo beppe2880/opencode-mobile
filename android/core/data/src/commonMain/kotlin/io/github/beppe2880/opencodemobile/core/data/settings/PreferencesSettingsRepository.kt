@@ -167,7 +167,7 @@ internal class PreferencesSettingsRepository(
         prefs.putBoolean(KEY_BETA_FEATURES, next.betaFeatures)
         prefs.putBoolean(KEY_EDIT_MARKS, next.showEditMarks)
         prefs.putString(KEY_SETTINGS_STYLE, next.settingsStyle.name)
-        prefs.putBoolean(KEY_NERD_MODE, next.nerdMode)
+        prefs.putBoolean(KEY_NERD_MODE, next.developerMode)
         val previewFraction = next.settingsPreviewFraction
         if (previewFraction == null) prefs.remove(KEY_PREVIEW_FRACTION) else prefs.putFloat(KEY_PREVIEW_FRACTION, previewFraction)
         prefs.putBoolean(KEY_APP_LOCK, next.appLock)
@@ -316,7 +316,7 @@ internal class PreferencesSettingsRepository(
             listSwipe = prefs.getBoolean(KEY_LIST_SWIPE, defaults.listSwipe),
             showEditMarks = prefs.getBoolean(KEY_EDIT_MARKS, defaults.showEditMarks),
             settingsStyle = SettingsStyle.entries.firstOrNull { it.name == prefs.getStringOrNull(KEY_SETTINGS_STYLE) } ?: defaults.settingsStyle,
-            nerdMode = prefs.getBoolean(KEY_NERD_MODE, defaults.nerdMode),
+            developerMode = prefs.getBoolean(KEY_NERD_MODE, defaults.developerMode),
             settingsPreviewFraction = prefs.getFloatOrNull(KEY_PREVIEW_FRACTION)?.takeIf { it in 0f..1f },
             appLock = prefs.getBoolean(KEY_APP_LOCK, defaults.appLock),
             appLockAfterMinutes = prefs.getInt(KEY_APP_LOCK_MINUTES, defaults.appLockAfterMinutes)
@@ -459,7 +459,7 @@ internal class PreferencesSettingsRepository(
         const val KEY_LIST_SWIPE = "list_swipe"
         const val KEY_EDIT_MARKS = "settings_edit_marks"
         const val KEY_SETTINGS_STYLE = "settings_style"
-        const val KEY_NERD_MODE = "settings_nerd_mode"
+        const val KEY_NERD_MODE = "settings_developer_mode"
         const val KEY_PREVIEW_FRACTION = "settings_preview_fraction"
         val KeyRows = ListSerializer(ListSerializer(String.serializer()))
     }

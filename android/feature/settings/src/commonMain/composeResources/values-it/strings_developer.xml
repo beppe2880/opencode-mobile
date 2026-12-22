@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_developer_mode">Developer mode</string>
+    <string name="settings_developer_mode_sub">Mostra tutte le opzioni avanzate</string>
+    <plurals name="settings_developer_mode_changed">
+        <item quantity="one">%1$d opzione nascosta è stata modificata e funziona ancora</item>
+        <item quantity="other">%1$d opzioni nascoste sono state modificate e funzionano ancora</item>
+    </plurals>
+    <plurals name="settings_developer_mode_more">
+        <item quantity="one">%1$d altra opzione qui. Tocca per mostrarla</item>
+        <item quantity="other">%1$d altre opzioni qui. Tocca per mostrarle</item>
+    </plurals>
+    <string name="settings_developer_mode_on">Attiva in ogni sezione. Tocca per disattivarla</string>
+    <string name="settings_developer_mode_ask_title">Attivare Developer mode?</string>
+    <string name="settings_developer_mode_ask_text">“%1$s” è un’opzione avanzata. Puoi disattivare di nuovo Developer mode in cima a una sezione o in fondo alle Impostazioni.</string>
+    <string name="settings_developer_mode_ask_confirm">Attiva e apri</string>
+    <string name="settings_language">Lingua dell'app</string>
+    <string name="settings_language_sub">Apre le impostazioni di sistema</string>
+    <string name="settings_language_name">Italiano</string>
+    <string name="settings_reset_area">Ripristina questa sezione</string>
+    <string name="settings_reset_area_title">Ripristinare “%1$s”?</string>
+    <string name="settings_reset_area_message">Le opzioni di questa sezione tornano ai valori predefiniti.</string>
+    <plurals name="settings_reset_area_hidden">
+        <item quantity="one">Ripristina anche %1$d opzione nascosta mentre Developer mode è disattivata.</item>
+        <item quantity="other">Ripristina anche %1$d opzioni nascoste mentre Developer mode è disattivata.</item>
+    </plurals>
+    <string name="tips_developer_mode_title">Impostazioni più semplici, con Developer mode</string>
+    <string name="tips_developer_mode_body">Impostazioni ora mostra solo le opzioni che servono alla maggior parte delle persone. Per vederle tutte, tocca Developer mode in cima a una sezione o attivala in fondo alle Impostazioni. Ciò che hai già cambiato continua a funzionare e la ricerca trova ancora ogni opzione.</string>
+    <string name="tips_developer_mode_demo">Una sezione con un’opzione; toccando Developer mode sopra compaiono quelle avanzate</string>
+</resources>
