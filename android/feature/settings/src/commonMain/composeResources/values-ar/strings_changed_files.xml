@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_changed_files">تُفتح الملفات المعدّلة على</string>
+    <string name="settings_changed_files_sub">ما يعرضه «تصفح الملفات» أولاً للملف الذي فيه تغييرات غير مُثبَّتة؛ يمكنك التبديل أثناء القراءة</string>
+    <string name="settings_changed_files_diff">Diff</string>
+    <string name="settings_changed_files_full">الملف كاملاً</string>
+    <string name="tips_file_diffs_title">تُفتح الملفات المعدّلة على فرقها (diff)</string>
+    <string name="tips_file_diffs_body">في «تصفح الملفات»، اضغط على ملف فيه تغييرات غير مُثبَّتة لرؤية فرقه، من مجلد أو من نتائج البحث. انتقل إلى «الملف كاملاً» في الأعلى لقراءته كله. تُفتح الملفات المحذوفة أيضاً، على الأسطر التي كانت فيها. لتبدأ بالملف كاملاً، فعّل وضع المطوّر وغيّره في الإعدادات، ثم المحادثة.</string>
+    <string name="tips_file_diffs_demo">يُضغط على ملف معدّل في «تصفح الملفات» فيُفتح على فرقه مع الأسطر المُضافة والمحذوفة؛ ثم يعرض المفتاح في الأعلى الملف كاملاً.</string>
+</resources>

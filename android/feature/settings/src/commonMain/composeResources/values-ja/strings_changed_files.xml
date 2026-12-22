@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_changed_files">変更されたファイルの開き方</string>
+    <string name="settings_changed_files_sub">未コミットの変更があるファイルを「ファイルを閲覧」で最初に表示する形式。閲覧中に切り替えられます</string>
+    <string name="settings_changed_files_diff">Diff</string>
+    <string name="settings_changed_files_full">ファイル全体</string>
+    <string name="tips_file_diffs_title">変更されたファイルは差分で開きます</string>
+    <string name="tips_file_diffs_body">「ファイルを閲覧」で未コミットの変更があるファイルをタップすると、フォルダや検索結果から、その差分を表示します。上部の「ファイル全体」に切り替えると全体を読めます。削除されたファイルも開くことができ、削除前の行を表示します。最初からファイル全体で開くには、開発者モードをオンにして、「設定」「チャット」で変更してください。</string>
+    <string name="tips_file_diffs_demo">「ファイルを閲覧」で変更されたファイルをタップすると、追加・削除された行を含む差分で開きます。上部の切り替えでファイル全体を表示できます。</string>
+</resources>

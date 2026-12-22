@@ -3,6 +3,7 @@ package io.github.beppe2880.opencodemobile.feature.settings
 import io.github.beppe2880.opencodemobile.core.domain.APP_REPOSITORY_URL
 import io.github.beppe2880.opencodemobile.core.domain.AppSettings
 import io.github.beppe2880.opencodemobile.core.domain.AttachedImageSize
+import io.github.beppe2880.opencodemobile.core.domain.ChangedFileView
 import io.github.beppe2880.opencodemobile.core.domain.ChangesScope
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderLine
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderStyle
@@ -125,6 +126,7 @@ class SettingsViewModelTest {
         vm.onEvent(SettingsEvent.ShowCostChanged(false))
         vm.onEvent(SettingsEvent.ChatHeaderLineChanged(ChatHeaderLine.BranchFiles))
         vm.onEvent(SettingsEvent.HeaderOpensChanged(ChangesScope.Session))
+        vm.onEvent(SettingsEvent.ChangedFileViewChanged(ChangedFileView.FullFile))
         vm.onEvent(SettingsEvent.ChatHeaderStyleChanged(ChatHeaderStyle.Short))
         vm.onEvent(SettingsEvent.ChatSwipeChanged(ChatSwipe.SessionDrawer))
         vm.onEvent(SettingsEvent.SwipeSensitivityChanged(SwipeSensitivity.Low))
@@ -209,6 +211,7 @@ class SettingsViewModelTest {
                 showCost = false,
                 chatHeaderLine = ChatHeaderLine.BranchFiles,
                 headerOpens = ChangesScope.Session,
+                changedFileView = ChangedFileView.FullFile,
                 chatHeaderStyle = ChatHeaderStyle.Short,
                 chatSwipe = ChatSwipe.SessionDrawer,
                 swipeSensitivity = SwipeSensitivity.Low,

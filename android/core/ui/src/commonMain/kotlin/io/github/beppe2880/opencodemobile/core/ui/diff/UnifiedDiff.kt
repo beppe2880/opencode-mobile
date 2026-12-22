@@ -1,4 +1,4 @@
-package io.github.beppe2880.opencodemobile.feature.chat
+package io.github.beppe2880.opencodemobile.core.ui.diff
 
 enum class DiffLineKind { Hunk, Context, Added, Removed }
 
@@ -6,7 +6,7 @@ enum class DiffLineKind { Hunk, Context, Added, Removed }
 data class DiffLine(val kind: DiffLineKind, val oldLine: Int?, val newLine: Int?, val text: String)
 
 /** Parses unified diff hunks; file headers (`Index:`, `---`, `+++`) before the first hunk are skipped. */
-internal object UnifiedDiff {
+object UnifiedDiff {
 
     private val HUNK = Regex("""^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@(.*)$""")
 

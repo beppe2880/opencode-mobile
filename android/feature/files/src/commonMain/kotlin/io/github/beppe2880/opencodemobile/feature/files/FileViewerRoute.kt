@@ -17,11 +17,11 @@ import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import io.github.beppe2880.opencodemobile.core.ui.resources.Res as UiRes
 
-/** Read-only view of [path] (absolute, or relative to the session folder [directory]). */
+/** Read-only view of the file at [target]. */
 @Composable
-fun FileViewerRoute(directory: String, path: String, onBack: () -> Unit, modifier: Modifier = Modifier) {
-    val viewModel: FileViewerViewModel = koinViewModel(key = "file-$directory-$path") {
-        parametersOf(FileTarget(directory, path))
+fun FileViewerRoute(target: FileTarget, onBack: () -> Unit, modifier: Modifier = Modifier) {
+    val viewModel: FileViewerViewModel = koinViewModel(key = "file-${target.directory}-${target.path}") {
+        parametersOf(target)
     }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }

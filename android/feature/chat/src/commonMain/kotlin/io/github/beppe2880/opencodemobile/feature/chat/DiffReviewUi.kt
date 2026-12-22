@@ -59,6 +59,8 @@ import io.github.beppe2880.opencodemobile.core.ui.components.OcEmptyState
 import io.github.beppe2880.opencodemobile.core.ui.components.OcIconButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcTextField
 import io.github.beppe2880.opencodemobile.core.ui.components.exposeTestTags
+import io.github.beppe2880.opencodemobile.core.ui.diff.DiffLine
+import io.github.beppe2880.opencodemobile.core.ui.diff.UnifiedDiff
 import io.github.beppe2880.opencodemobile.core.ui.platform.FollowSystemTextSize
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_cancel
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius

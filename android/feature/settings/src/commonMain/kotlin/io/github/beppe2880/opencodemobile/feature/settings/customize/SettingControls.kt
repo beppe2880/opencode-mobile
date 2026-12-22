@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import io.github.beppe2880.opencodemobile.core.domain.AttachedImageSize
+import io.github.beppe2880.opencodemobile.core.domain.ChangedFileView
 import io.github.beppe2880.opencodemobile.core.domain.ChangesScope
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderLine
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderStyle
@@ -77,6 +78,10 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_ba
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_back_shows_list_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_background_in_toolbar
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_background_in_toolbar_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_changed_files
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_changed_files_diff
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_changed_files_full
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_changed_files_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_chat_fast_scroll
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_chat_fast_scroll_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_chat_prompt_toolbar
@@ -345,6 +350,7 @@ internal val SettingOption.titleRes: StringResource
         SettingOption.HeaderLine -> Res.string.settings_header_line
         SettingOption.HeaderStyle -> Res.string.settings_header_style
         SettingOption.HeaderOpens -> Res.string.settings_header_opens
+        SettingOption.ChangedFiles -> Res.string.settings_changed_files
         SettingOption.ShowReasoning -> Res.string.settings_show_reasoning
         SettingOption.GroupThoughts -> Res.string.settings_group_thoughts
         SettingOption.GroupActivity -> Res.string.settings_group_activity
@@ -445,6 +451,7 @@ internal val SettingOption.descriptionRes: StringResource
         SettingOption.HeaderLine -> Res.string.settings_header_line_all_sub
         SettingOption.HeaderStyle -> Res.string.settings_header_style_icons_sub
         SettingOption.HeaderOpens -> Res.string.settings_header_opens_sub
+        SettingOption.ChangedFiles -> Res.string.settings_changed_files_sub
         SettingOption.ShowReasoning -> Res.string.settings_show_reasoning_sub
         SettingOption.GroupThoughts -> Res.string.settings_group_thoughts_sub
         SettingOption.GroupActivity -> Res.string.settings_group_activity_sub
@@ -619,6 +626,16 @@ internal fun SettingOptionControl(option: SettingOption, state: SettingsState, o
             ),
             selected = settings.headerOpens,
             onSelect = { onEvent(SettingsEvent.HeaderOpensChanged(it)) },
+        )
+        SettingOption.ChangedFiles -> ChoiceRow(
+            title = title,
+            subtitle = subtitle,
+            choices = listOf(
+                OcSegment(ChangedFileView.Diff, stringResource(Res.string.settings_changed_files_diff), "settings_changed_files_diff"),
+                OcSegment(ChangedFileView.FullFile, stringResource(Res.string.settings_changed_files_full), "settings_changed_files_full"),
+            ),
+            selected = settings.changedFileView,
+            onSelect = { onEvent(SettingsEvent.ChangedFileViewChanged(it)) },
         )
         SettingOption.ShowReasoning -> switch(settings.showReasoning, SettingsEvent::ShowReasoningChanged)()
         SettingOption.GroupThoughts -> switch(settings.groupThoughts, SettingsEvent::GroupThoughtsChanged)()

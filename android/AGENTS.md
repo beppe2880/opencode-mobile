@@ -36,7 +36,7 @@ repository boundaries.
 | `:feature:chat` | Live transcript, composer, agent/model pickers, permissions, interrupt |
 | `:feature:settings` | Servers, theme, display preferences, about |
 | `:feature:terminal` | Server shell over the PTY WebSocket (xterm.js from `composeResources/files/terminal` in a WebView on Android, a WKWebView on iOS), configurable key bar |
-| `:feature:files` | Read-only file viewer (`/api/fs/read`): highlighted text with line numbers, images |
+| `:feature:files` | Browse files (listing, search, Git marks) and the read-only file viewer: highlighted text with line numbers (`/api/fs/read`), images, and the diff of changed files; the views of a file are `FileView` |
 | `:core:ui` | `OcTheme` tokens, typography (Inter, IBM Plex Mono, JetBrains Mono; text sizes and fonts per role), `Oc*` components, Markdown (Mermaid fences drawn by mermaid.js from `composeResources/files/mermaid` in one offscreen web view) |
 | `:core:mvi` | `BaseViewModel`, `CollectEffect`, `OptimisticState` |
 | `:core:domain` | UI-facing models, repository interfaces, `TranscriptReducer`, the shared session state contract (`SessionStateRepository`) |

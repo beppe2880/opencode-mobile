@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_changed_files">Changed files open on</string>
+    <string name="settings_changed_files_sub">What Browse files shows first for a file with uncommitted changes; you can switch while reading it</string>
+    <string name="settings_changed_files_diff">Diff</string>
+    <string name="settings_changed_files_full">Full file</string>
+    <string name="tips_file_diffs_title">Changed files open on their diff</string>
+    <string name="tips_file_diffs_body">In Browse files, tap a file with uncommitted changes to see its diff, from a folder or from the search results. Switch to Full file at the top to read all of it. Deleted files open too, on the lines they had. To start from the full file instead, turn on Developer mode and change it in Settings, Chat.</string>
+    <string name="tips_file_diffs_demo">A changed file is tapped in Browse files and opens on its diff, with added and removed lines; the switch at the top then shows the full file.</string>
+</resources>

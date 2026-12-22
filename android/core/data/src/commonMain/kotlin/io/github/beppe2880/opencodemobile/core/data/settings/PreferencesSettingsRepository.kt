@@ -4,6 +4,7 @@ import com.russhwolf.settings.Settings
 import io.github.beppe2880.opencodemobile.core.domain.APP_LOCK_MAX_MINUTES
 import io.github.beppe2880.opencodemobile.core.domain.AppSettings
 import io.github.beppe2880.opencodemobile.core.domain.AttachedImageSize
+import io.github.beppe2880.opencodemobile.core.domain.ChangedFileView
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderLine
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderStyle
 import io.github.beppe2880.opencodemobile.core.domain.ChatSwipe
@@ -93,6 +94,7 @@ internal class PreferencesSettingsRepository(
         prefs.putBoolean(KEY_SHOW_COST, next.showCost)
         prefs.putString(KEY_HEADER_LINE, next.chatHeaderLine.name)
         prefs.putString(KEY_HEADER_OPENS, next.headerOpens.name)
+        prefs.putString(KEY_CHANGED_FILE_VIEW, next.changedFileView.name)
         prefs.putString(KEY_HEADER_STYLE, next.chatHeaderStyle.name)
         prefs.putString(KEY_CHAT_SWIPE, next.chatSwipe.name)
         // Kept for older versions of the app, which only had the switch.
@@ -239,6 +241,7 @@ internal class PreferencesSettingsRepository(
             chatHeaderLine = ChatHeaderLine.entries.firstOrNull { it.name == prefs.getStringOrNull(KEY_HEADER_LINE) } ?: defaults.chatHeaderLine,
             chatHeaderStyle = ChatHeaderStyle.entries.firstOrNull { it.name == prefs.getStringOrNull(KEY_HEADER_STYLE) } ?: defaults.chatHeaderStyle,
             headerOpens = HEADER_OPENS_CHOICES.firstOrNull { it.name == prefs.getStringOrNull(KEY_HEADER_OPENS) } ?: defaults.headerOpens,
+            changedFileView = ChangedFileView.entries.firstOrNull { it.name == prefs.getStringOrNull(KEY_CHANGED_FILE_VIEW) } ?: defaults.changedFileView,
             chatSwipe = ChatSwipe.entries.firstOrNull { it.name == prefs.getStringOrNull(KEY_CHAT_SWIPE) }
                 // Before the choice there was a switch: off stays off.
                 ?: if (prefs.getBooleanOrNull(KEY_SWIPE_CHATS) == false) ChatSwipe.Off else defaults.chatSwipe,
@@ -377,6 +380,7 @@ internal class PreferencesSettingsRepository(
         const val KEY_SHOW_COST = "show_cost"
         const val KEY_HEADER_LINE = "chat_header_line"
         const val KEY_HEADER_OPENS = "chat_header_opens"
+        const val KEY_CHANGED_FILE_VIEW = "changed_file_view"
         const val KEY_HEADER_STYLE = "chat_header_style"
 
         /** The former "Swipe between chats" switch; false reads as [ChatSwipe.Off] until a choice is written. */

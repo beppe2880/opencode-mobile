@@ -24,4 +24,10 @@ interface VcsRepository {
      * (the server reports them from the repository root); empty when it is not in a repository.
      */
     suspend fun fileChanges(directory: String): Result<List<FileChange>>
+
+    /**
+     * The uncommitted change of one file with its unified diff; [path] is relative to [directory], as in
+     * [fileChanges]. Null when the file has none or [directory] is not in a repository.
+     */
+    suspend fun fileDiff(directory: String, path: String): Result<FileDiff?> = Result.success(null)
 }

@@ -3,6 +3,7 @@ package io.github.beppe2880.opencodemobile.feature.settings
 import androidx.compose.runtime.Immutable
 import io.github.beppe2880.opencodemobile.core.domain.AppSettings
 import io.github.beppe2880.opencodemobile.core.domain.AttachedImageSize
+import io.github.beppe2880.opencodemobile.core.domain.ChangedFileView
 import io.github.beppe2880.opencodemobile.core.domain.ChangesScope
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderLine
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderStyle
@@ -229,6 +230,7 @@ sealed interface SettingsEvent {
     data class ShowCostChanged(val enabled: Boolean) : SettingsEvent
     data class ChatHeaderLineChanged(val line: ChatHeaderLine) : SettingsEvent
     data class HeaderOpensChanged(val scope: ChangesScope) : SettingsEvent
+    data class ChangedFileViewChanged(val view: ChangedFileView) : SettingsEvent
     data class ChatHeaderStyleChanged(val style: ChatHeaderStyle) : SettingsEvent
     data class ChatSwipeChanged(val swipe: ChatSwipe) : SettingsEvent
     data class SwipeSensitivityChanged(val sensitivity: SwipeSensitivity) : SettingsEvent
