@@ -47,7 +47,7 @@
     <string name="connect_try_demo_hint">아직 서버가 없나요? 샘플 세션으로 둘러보세요. 모든 내용은 휴대폰 밖으로 나가지 않습니다.</string>
     <!-- The entry for an OpenCode server running on this phone, through the separate OpenCode runtime companion app. -->
     <string name="connect_this_device_title">이 기기</string>
-    <string name="connect_this_device_experimental">실험적</string>
+    <string name="connect_this_device_beta">베타</string>
     <string name="connect_this_device_checking">OpenCode Runtime 앱 확인 중…</string>
     <string name="connect_this_device_missing">OpenCode Runtime 앱으로 이 휴대폰에서 OpenCode를 실행하세요. 앱이 설치되어 있지 않습니다.</string>
     <string name="connect_this_device_unsupported">설치된 OpenCode Runtime 앱이 이 버전과 호환되지 않거나 다른 출처에서 설치되었습니다. 두 앱을 같은 릴리스에서 설치하세요.</string>

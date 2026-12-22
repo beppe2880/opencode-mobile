@@ -48,7 +48,7 @@ data class ConnectState(
     val discovering: Boolean = false,
     /** The saved server whose sign-in expired, when this screen signs in to it again. */
     val signingInTo: ServerProfile? = null,
-    /** The server the companion app runs on this phone; null where this build cannot control one. */
+    /** The server the companion app runs on this phone; null where this build cannot control one or does not show it ([io.github.beppe2880.opencodemobile.core.domain.ThisDeviceServer.shown]). */
     val thisDevice: ThisDeviceState? = null,
     /**
      * Opened for the server on this phone (it stopped, or was never asked): only its status and

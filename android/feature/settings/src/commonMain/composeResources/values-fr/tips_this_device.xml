@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="tips_this_device_title">Cet appareil (expérimental)</string>
+    <string name="tips_this_device_title">Cet appareil (bêta)</string>
     <string name="tips_this_device_body">Dans l'app Android des versions GitHub, avec l'app OpenCode Runtime installée, l'écran de connexion affiche Cet appareil. Démarrez-y le serveur et utilisez les sessions, le chat et le terminal sur le téléphone, même hors ligne ; arrêtez-le quand vous avez terminé. Son mot de passe change à chaque démarrage et n'est jamais enregistré.</string>
     <string name="tips_this_device_demo">L'entrée Cet appareil affiche le serveur arrêté. Toucher Démarrer le montre en cours de démarrage, puis en cours d'exécution sur un port local ; toucher Connecter ouvre les sessions de ce téléphone.</string>
     <string name="tips_this_device_name">Cet appareil</string>
-    <string name="tips_this_device_experimental">Expérimental</string>
+    <string name="tips_this_device_beta">Bêta</string>
     <string name="tips_this_device_stopped">Arrêté</string>
     <string name="tips_this_device_starting">Démarrage…</string>
     <!-- %1$d is the local port number. -->

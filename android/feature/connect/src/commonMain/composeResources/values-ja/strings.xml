@@ -47,7 +47,7 @@
     <string name="connect_try_demo_hint">サーバーがまだ？サンプルセッションで試してみてください。データは端末の外に出ません。</string>
     <!-- The entry for an OpenCode server running on this phone, through the separate OpenCode runtime companion app. -->
     <string name="connect_this_device_title">このデバイス</string>
-    <string name="connect_this_device_experimental">試験運用</string>
+    <string name="connect_this_device_beta">ベータ</string>
     <string name="connect_this_device_checking">OpenCode Runtime アプリを確認しています…</string>
     <string name="connect_this_device_missing">OpenCode Runtime アプリを使うと、このスマートフォンで OpenCode を実行できます。インストールされていません。</string>
     <string name="connect_this_device_unsupported">インストールされている OpenCode Runtime アプリはこのバージョンで動作しないか、別の提供元のものです。両方のアプリを同じリリースからインストールしてください。</string>

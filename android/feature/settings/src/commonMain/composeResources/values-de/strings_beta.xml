@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Schalter in Einstellungen > Info, der Funktionen anzeigt, die noch getestet werden. -->
+    <string name="settings_beta_features">Beta-Funktionen</string>
+    <string name="settings_beta_features_sub">Teste Funktionen, die noch getestet werden. Sie können sich ändern oder nicht gut funktionieren.</string>
+    <!-- Wird angezeigt, solange der Schalter eingeschaltet ist. "Dieses Gerät" ist der Eintrag für einen OpenCode-Server, der auf diesem Telefon läuft (connect_this_device_title); "Server hinzufügen" ist settings_add_server. -->
+    <string name="settings_beta_features_on">„Dieses Gerät“ erscheint, wenn du einen Server hinzufügst: Es führt OpenCode auf diesem Telefon aus.</string>
+</resources>

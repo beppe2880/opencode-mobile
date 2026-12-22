@@ -75,6 +75,8 @@ android {
         targetSdk = 36
         versionCode = appVersionCode
         versionName = appVersionName
+        // Features in beta are hidden, their switch in Settings included: `-PbetaFeatures=true` offers it.
+        buildConfigField("boolean", "BETA_FEATURES", (project.findProperty("betaFeatures") == "true").toString())
     }
 
     signingConfigs {

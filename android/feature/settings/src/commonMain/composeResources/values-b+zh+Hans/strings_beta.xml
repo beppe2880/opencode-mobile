@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 在“设置 > 关于”中的开关，用于显示仍在测试中的功能。 -->
+    <string name="settings_beta_features">测试版功能</string>
+    <string name="settings_beta_features_sub">试用仍在测试中的功能。它们可能会更改，或运行不稳定。</string>
+    <!-- 开关开启时显示。“此设备”是在这部手机上运行的 OpenCode 服务器的条目（connect_this_device_title）；“添加服务器”是 settings_add_server。 -->
+    <string name="settings_beta_features_on">添加服务器时会出现“此设备”：它可在这部手机上运行 OpenCode。</string>
+</resources>

@@ -29,10 +29,10 @@ import io.github.beppe2880.opencodemobile.core.ui.components.OcSpinner
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.feature.connect.resources.Res
+import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_this_device_beta
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_this_device_check
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_this_device_checking
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_this_device_connect
-import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_this_device_experimental
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_this_device_failed
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_this_device_missing
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_this_device_no_answer
@@ -66,7 +66,7 @@ internal fun ThisDeviceCard(state: ThisDeviceState, enabled: Boolean, onEvent: (
                     color = c.textBase,
                     modifier = Modifier.weight(1f).semantics { heading() },
                 )
-                OcBadge(stringResource(Res.string.connect_this_device_experimental), c.warning)
+                OcBadge(stringResource(Res.string.connect_this_device_beta), c.warning)
             }
             val transient = state.status in setOf(ThisDeviceStatus.Checking, ThisDeviceStatus.Starting, ThisDeviceStatus.Stopping)
             Row(

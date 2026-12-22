@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="tips_runtime_engines_title">Motore nativo o Debian (sperimentale)</string>
+    <string name="tips_runtime_engines_title">Motore nativo o Debian (beta)</string>
     <string name="tips_runtime_engines_body">OpenCode Runtime esegue Questo dispositivo con un motore nativo leggero. Per una shell Linux completa con apt, Git e gli strumenti dei linguaggi, installa il componente aggiuntivo OpenCode Runtime Debian e scegli Debian nell'app runtime. Il cambio riavvia il server; sessioni e area di lavoro restano. L'app runtime mostra quanto spazio usa Debian e può rimuoverne i file.</string>
     <string name="tips_runtime_engines_demo">L'app runtime esegue il server con il motore nativo. Toccando Debian vengono preparati i file Debian, poi il server torna in esecuzione su una porta locale e compare lo spazio usato da Debian.</string>
     <string name="tips_runtime_engines_engine">Motore</string>
