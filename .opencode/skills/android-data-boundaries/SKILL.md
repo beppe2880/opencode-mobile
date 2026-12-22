@@ -144,7 +144,7 @@ transport-specific decision.
   fetched again.
 - A return to the foreground never uses a connection from before it (`SseEventRepository`): streams
   start again, also one kept for the notifications, and pooled connections are left behind
-  (`evictAll` on OkHttp, `flush` on NSURLSession). A connection that died while the phone slept gives no
+  (`evictAll` on OkHttp, a new NSURLSession on Darwin, whose `flush` keeps using them). A connection that died while the phone slept gives no
   sign of it: each request on it waits 30 s, the stream 45 s. A list that still fails while the
   stream is connected is asked again by itself, up to 5 times.
 - Reload messages after `ServerEvent.Connected` (reconnect), step end, execution
