@@ -292,7 +292,13 @@ class SseEventRepositoryTest {
         fun started(seq: Int) = "data: {\"id\":\"e$seq\",\"created\":1,\"type\":\"session.execution.started\"," +
             "\"data\":{\"sessionID\":\"ses_1\"},\"durable\":{\"aggregateID\":\"ses_1\",\"seq\":$seq,\"version\":1}}\n\n"
         // The first connection ends at 5; the second starts at 40, with everything in between missed while away.
-        server.enqueue(MockResponse().setHeader("Content-Type", "text/event-stream").setBody(connectedEvent + started(4) + started(5)))
+        val first = connectedEvent + started(4) + started(5)
+        // It ends a moment after its events: what is read because of it is asked while it is still open.
+        server.enqueue(
+            MockResponse().setHeader("Content-Type", "text/event-stream")
+                .setBody("$first: heartbeat\n\n")
+                .throttleBody(first.length.toLong(), 300, TimeUnit.MILLISECONDS),
+        )
         server.enqueue(
             MockResponse().setHeader("Content-Type", "text/event-stream")
                 .setBody(connectedEvent + started(40) + started(41) + ": heartbeat\n\n".repeat(10_000))
@@ -491,6 +497,27 @@ class SseEventRepositoryTest {
         // Without recovery the next attempt would wait at least 30 s.
         assertEquals(ServerEvent.Connected, withTimeout(5_000) { connected.await() })
         assertEquals(2, server.requestCount)
+    }
+
+    @Test
+    fun `an open stream starts again on a new network`() = runBlocking {
+        server.enqueue(openStream())
+        server.enqueue(openStream())
+        val collecting = repository.events.launchIn(scope)
+        withTimeout(5_000) { repository.connection.first { it == ConnectionState.Connected } }
+        delay(200)
+        assertEquals(1, server.requestCount)
+
+        // The old connection says nothing: it belonged to the previous network.
+        networkSignals.value = false
+        delay(200)
+        networkSignals.value = true
+
+        withTimeout(5_000) { while (server.requestCount < 2) delay(10) }
+        withTimeout(5_000) { repository.connection.first { it == ConnectionState.Connected } }
+        delay(300)
+        assertEquals(2, server.requestCount)
+        collecting.cancel()
     }
 
     @Test
