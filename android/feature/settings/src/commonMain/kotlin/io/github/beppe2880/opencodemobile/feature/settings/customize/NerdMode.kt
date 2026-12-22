@@ -3,6 +3,9 @@ package io.github.beppe2880.opencodemobile.feature.settings.customize
 import io.github.beppe2880.opencodemobile.core.domain.AppSettings
 import io.github.beppe2880.opencodemobile.core.domain.SettingsArea
 import io.github.beppe2880.opencodemobile.core.domain.SettingsPart
+import io.github.beppe2880.opencodemobile.core.domain.TEXT_SCALE_CHOICES
+import io.github.beppe2880.opencodemobile.core.domain.commonTextScale
+import io.github.beppe2880.opencodemobile.core.domain.withTextScale
 import io.github.beppe2880.opencodemobile.core.ui.platform.ScreenCapabilities
 
 /*
@@ -56,11 +59,17 @@ fun SettingOption.changedIn(settings: AppSettings): Boolean = settings.withDefau
 
 /** The Nerd mode options that differ from their defaults and have an effect on this device. */
 fun changedNerdOptions(settings: AppSettings, screen: ScreenCapabilities): List<SettingOption> =
-    SettingOption.entries.filter { !it.essential && it.availableOn(screen) && it.appliesTo(settings) && it.changedIn(settings) }
+    SettingOption.entries.filter { !it.essential && it.availableOn(screen) && it.appliesTo(settings) && it.changedOnItsOwn(settings) }
 
 /** The options of [area] a reset of the category changes, hidden ones included. */
 fun changedOptions(area: SettingsArea, settings: AppSettings, screen: ScreenCapabilities): List<SettingOption> =
-    area.options.filter { it.availableOn(screen) && it.changedIn(settings) }
+    area.options.filter { it.availableOn(screen) && it.changedOnItsOwn(settings) }
+
+private val textSizes = setOf(SettingOption.ChatTextSize, SettingOption.CodeTextSize, SettingOption.TerminalTextSize, SettingOption.InterfaceTextSize)
+
+/** [changedIn], except the size of each kind of text while the quick text size, always in sight, shows it. */
+private fun SettingOption.changedOnItsOwn(settings: AppSettings): Boolean =
+    changedIn(settings) && !(this in textSizes && settings.commonTextScale in TEXT_SCALE_CHOICES)
 
 private val defaults = AppSettings()
 
@@ -68,7 +77,13 @@ private val defaults = AppSettings()
 fun AppSettings.withDefault(option: SettingOption): AppSettings = when (option) {
     SettingOption.Theme -> copy(theme = defaults.theme)
     SettingOption.OpenCodeTheme -> copy(openCodeTheme = defaults.openCodeTheme)
-    SettingOption.TextSize -> copy(chatTextScale = defaults.chatTextScale)
+    SettingOption.TextSize -> withTextScale(1f)
+    SettingOption.ChatTextSize -> copy(chatTextScale = defaults.chatTextScale)
+    SettingOption.CodeTextSize -> copy(codeTextScale = defaults.codeTextScale)
+    SettingOption.CodeFont -> copy(codeFont = defaults.codeFont)
+    SettingOption.TerminalTextSize -> copy(terminalTextScale = defaults.terminalTextScale)
+    SettingOption.TerminalFont -> copy(terminalFont = defaults.terminalFont)
+    SettingOption.InterfaceTextSize -> copy(interfaceTextScale = defaults.interfaceTextScale)
     SettingOption.HeaderLine -> copy(chatHeaderLine = defaults.chatHeaderLine)
     SettingOption.HeaderStyle -> copy(chatHeaderStyle = defaults.chatHeaderStyle)
     SettingOption.HeaderOpens -> copy(headerOpens = defaults.headerOpens)
@@ -152,6 +167,6 @@ fun AppSettings.withDefault(option: SettingOption): AppSettings = when (option) 
     SettingOption.AppLockOnScreenOff -> copy(appLockOnScreenOff = defaults.appLockOnScreenOff, appLockScreenOffMinutes = defaults.appLockScreenOffMinutes)
     SettingOption.AppLockTrustedWifi -> copy(appLockTrustedWifi = defaults.appLockTrustedWifi)
     SettingOption.AppLockTrustLocalServer -> copy(appLockTrustLocalServer = defaults.appLockTrustLocalServer)
-    // Kept outside the settings: the system and the secure storage have them.
-    SettingOption.Language, SettingOption.VoiceKey -> this
+    // Kept outside the settings, in the system and the secure storage; the last one is only a button.
+    SettingOption.Language, SettingOption.VoiceKey, SettingOption.ResetText -> this
 }

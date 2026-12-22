@@ -9,6 +9,7 @@ import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderStyle
 import io.github.beppe2880.opencodemobile.core.domain.ChatSwipe
 import io.github.beppe2880.opencodemobile.core.domain.DEFAULT_CONNECTED_SERVERS
 import io.github.beppe2880.opencodemobile.core.domain.FoldChat
+import io.github.beppe2880.opencodemobile.core.domain.MonoFont
 import io.github.beppe2880.opencodemobile.core.domain.NewChatModel
 import io.github.beppe2880.opencodemobile.core.domain.SelectionApply
 import io.github.beppe2880.opencodemobile.core.domain.ServerLink
@@ -21,6 +22,7 @@ import io.github.beppe2880.opencodemobile.core.domain.SettingsStyle
 import io.github.beppe2880.opencodemobile.core.domain.ShareOpens
 import io.github.beppe2880.opencodemobile.core.domain.SttProvider
 import io.github.beppe2880.opencodemobile.core.domain.SwipeSensitivity
+import io.github.beppe2880.opencodemobile.core.domain.TextRole
 import io.github.beppe2880.opencodemobile.core.domain.ThemeMode
 import io.github.beppe2880.opencodemobile.core.domain.ToolMediaSize
 import io.github.beppe2880.opencodemobile.core.domain.TranscriptionError
@@ -198,7 +200,13 @@ sealed interface SettingsEvent {
     data class OutputPreviewLinesChanged(val lines: Int) : SettingsEvent
     data class LiveOutputIntervalChanged(val millis: Long) : SettingsEvent
     data class KeepLiveStepsOpenChanged(val enabled: Boolean) : SettingsEvent
-    data class ChatTextScaleChanged(val scale: Float) : SettingsEvent
+    data class TextScaleChanged(val role: TextRole, val scale: Float) : SettingsEvent
+
+    /** The quick text size: every kind of text at once. */
+    data class AllTextScaleChanged(val scale: Float) : SettingsEvent
+    data class CodeFontChanged(val font: MonoFont) : SettingsEvent
+    data class TerminalFontChanged(val font: MonoFont) : SettingsEvent
+    data object ResetText : SettingsEvent
 
     /** The OpenCode theme picked by its id; null for none (the app's own colors). */
     data class OpenCodeThemeChanged(val id: String?) : SettingsEvent

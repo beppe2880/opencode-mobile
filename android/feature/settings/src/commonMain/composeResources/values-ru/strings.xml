@@ -53,8 +53,8 @@
     <string name="settings_refresh_fast">0,7 с</string>
     <string name="settings_refresh_normal">1,5 с</string>
     <string name="settings_refresh_slow">3 с</string>
-    <string name="settings_text_size">Размер текста чата</string>
-    <string name="settings_text_size_sub">Размер сообщений и вывода инструментов поверх системного размера</string>
+    <string name="settings_text_size">Размер текста</string>
+    <string name="settings_text_size_sub">Всё сразу, поверх системного размера</string>
     <string name="settings_opencode_theme">Тема OpenCode</string>
     <string name="settings_opencode_theme_sub">Использовать цвета темы терминала OpenCode</string>
     <string name="settings_opencode_theme_none">Нет</string>
@@ -385,7 +385,7 @@
     <string name="settings_search_empty">Нет подходящих настроек</string>
     <string name="settings_search_result">%1$s › %2$s</string>
     <string name="settings_areas">Настроить</string>
-    <string name="settings_area_appearance_sub">Тема, цвета OpenCode и размер текста</string>
+    <string name="settings_area_appearance_sub">Тема, цвета OpenCode, размеры текста и шрифты</string>
     <string name="settings_area_chat_sub">Заголовок, рассуждения, инструменты, карточки, стоимость и свайпы</string>
     <string name="settings_area_live_sub">Что остаётся открытым, пока агент работает</string>
     <string name="settings_area_composer_sub">Цвет агента, смена агента и модели, модель для новых чатов</string>

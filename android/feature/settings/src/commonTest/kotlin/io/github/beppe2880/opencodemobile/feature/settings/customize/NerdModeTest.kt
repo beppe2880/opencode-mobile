@@ -1,10 +1,12 @@
 package io.github.beppe2880.opencodemobile.feature.settings.customize
 
 import io.github.beppe2880.opencodemobile.core.domain.AppSettings
+import io.github.beppe2880.opencodemobile.core.domain.MonoFont
 import io.github.beppe2880.opencodemobile.core.domain.SettingsArea
 import io.github.beppe2880.opencodemobile.core.domain.SettingsPart
 import io.github.beppe2880.opencodemobile.core.domain.VoiceEngine
 import io.github.beppe2880.opencodemobile.core.domain.reset
+import io.github.beppe2880.opencodemobile.core.domain.withTextScale
 import io.github.beppe2880.opencodemobile.core.ui.platform.ScreenCapabilities
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -83,6 +85,21 @@ class NerdModeTest {
         // Nothing to say about the list beside the chat on a phone, or about the wait of buttons that do not hide.
         assertTrue(changedNerdOptions(AppSettings(listSwipe = false, chatPromptHideIdleMs = 2_000), phone).isEmpty())
         assertEquals(listOf(SettingOption.ListSwipe), changedNerdOptions(AppSettings(listSwipe = false), ScreenCapabilities.Foldable))
+    }
+
+    @Test
+    fun textSizesCountOnlyWhenTheQuickSizeCannotShowThem() {
+        val phone = ScreenCapabilities.Phone
+        assertTrue(changedNerdOptions(AppSettings().withTextScale(1.15f), phone).isEmpty())
+        assertEquals(
+            listOf(SettingOption.TextSize),
+            changedOptions(SettingsArea.Appearance, AppSettings().withTextScale(1.15f), phone),
+        )
+        val mixed = AppSettings(codeTextScale = 0.8f, terminalFont = MonoFont.System)
+        assertEquals(listOf(SettingOption.CodeTextSize, SettingOption.TerminalFont), changedNerdOptions(mixed, phone))
+        assertEquals(AppSettings(), SettingsArea.Appearance.options.fold(mixed, AppSettings::withDefault))
+        // The same size for all, but between two quick choices.
+        assertEquals(4, changedNerdOptions(AppSettings().withTextScale(0.95f), phone).size)
     }
 
     @Test

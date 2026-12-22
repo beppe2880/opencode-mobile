@@ -38,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -47,6 +48,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
@@ -268,7 +270,7 @@ fun OcTopBar(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(56.dp)
+                .height(topBarHeight())
                 .padding(start = if (leading == null) OcSpacing.gutter else OcSpacing.xs, end = OcSpacing.xs),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -281,6 +283,14 @@ fun OcTopBar(
         }
         OcDivider()
     }
+}
+
+/** 56dp, or what the two lines of [OcTopBarTitle] need with large text. */
+@Composable
+private fun topBarHeight(): Dp {
+    val typography = MaterialTheme.typography
+    val lines = with(LocalDensity.current) { typography.titleSmall.lineHeight.toDp() + typography.bodySmall.lineHeight.toDp() }
+    return (lines + OcSpacing.xs).coerceAtLeast(56.dp)
 }
 
 /** Default title and status layout for an [OcTopBar] title slot. */
@@ -371,6 +381,7 @@ fun OcSliderRow(
     modifier: Modifier = Modifier,
     subtitle: String? = null,
     steps: Int = 0,
+    onValueChangeFinished: (() -> Unit)? = null,
 ) {
     val c = OcTheme.colors
     Column(modifier = modifier.fillMaxWidth().padding(horizontal = OcSpacing.lg, vertical = OcSpacing.sm)) {
@@ -389,6 +400,7 @@ fun OcSliderRow(
             onValueChange = onValueChange,
             valueRange = valueRange,
             steps = steps,
+            onValueChangeFinished = onValueChangeFinished,
             colors = SliderDefaults.colors(
                 thumbColor = c.bgAccent,
                 activeTrackColor = c.bgAccent,

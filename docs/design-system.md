@@ -14,7 +14,10 @@ no hard-coded colors outside `theme/OcColors.kt`.
 | `isDarkTheme(openCodeTheme, dark)` | Whether the app is actually dark: an OpenCode theme with a single mode keeps it. System bar icons follow this (inside `OcTheme`, `OcTheme.colors.isDark`). |
 | `OcTheme.colors` | Full token set (`OcColors`), including state, agent and diff colors, and the markdown, syntax and terminal colors of an OpenCode theme. |
 | `OcTheme.markdown` | The markdown colors of the active OpenCode theme, null without one. |
-| `OcTheme.mono` | IBM Plex Mono styles: `code`, `codeSmall`, `label`. |
+| `OcTheme.mono` | IBM Plex Mono styles for labels inside other text (tool names, paths, URLs): `code`, `codeSmall`, `label`. |
+| `OcTheme.code` | The same styles in the code font and size of Settings, for code to read: code blocks, diffs, command output, files. |
+| `OcChatText` | Chat text at the chat size of Settings; code inside keeps the code size. |
+| `ocTerminalTextStyle()` | Terminal text in the terminal font and size of Settings. |
 | `OcSpacing`, `OcRadius` | Spacing and corner scales. |
 
 Material components keep working because the token set is mapped onto `MaterialTheme.colorScheme`

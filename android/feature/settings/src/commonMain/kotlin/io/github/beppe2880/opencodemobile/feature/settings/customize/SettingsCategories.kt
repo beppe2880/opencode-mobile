@@ -13,6 +13,7 @@ import io.github.beppe2880.opencodemobile.core.domain.ThemeMode
 import io.github.beppe2880.opencodemobile.core.domain.UnfoldedLayout
 import io.github.beppe2880.opencodemobile.core.domain.UpdateNoticeStyle
 import io.github.beppe2880.opencodemobile.core.domain.VoiceEngine
+import io.github.beppe2880.opencodemobile.core.domain.commonTextScale
 import io.github.beppe2880.opencodemobile.core.domain.sttModel
 import io.github.beppe2880.opencodemobile.core.ui.platform.ScreenCapabilities
 import io.github.beppe2880.opencodemobile.core.ui.platform.shareTargetSupported
@@ -48,6 +49,7 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_gr
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_group_layout
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_group_navigation
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_group_output
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_group_text
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_group_transcript
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_live_edits
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_live_other
@@ -93,6 +95,7 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_su
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_summary_split
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_summary_swipe
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_summary_swipe_drawer
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_summary_text_custom
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_summary_version
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_text_default
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_text_large
@@ -129,6 +132,7 @@ val SettingsArea.groups: List<OptionGroup>
         SettingsArea.Servers, SettingsArea.About -> emptyList()
         SettingsArea.Appearance -> listOf(
             OptionGroup(null, listOf(SettingOption.Theme, SettingOption.OpenCodeTheme, SettingOption.TextSize, SettingOption.Language)),
+            OptionGroup(Res.string.settings_group_text, TEXT_OPTIONS),
         )
         SettingsArea.Chat -> listOf(
             OptionGroup(
@@ -337,7 +341,7 @@ fun summary(area: SettingsArea, state: SettingsState, demo: Boolean = false): Li
         SettingsArea.Appearance -> listOfNotNull(
             res(s.theme.labelRes),
             OpenCodeThemes.byId(s.openCodeTheme)?.let { UiText.Raw(it.displayName) },
-            res(textSizeLabel(s.chatTextScale)),
+            res(s.commonTextScale?.let(::textSizeLabel) ?: Res.string.settings_summary_text_custom),
         )
         SettingsArea.Chat -> on(
             s.showReasoning to Res.string.settings_summary_reasoning,
@@ -450,8 +454,8 @@ internal val ThemeMode.labelRes: StringResource
         ThemeMode.Dark -> Res.string.settings_theme_dark
     }
 
-/** The name of the chat text size [scale], as its choice shows it. */
-internal fun textSizeLabel(scale: Float): StringResource = TEXT_SIZE_LABELS[TEXT_SCALE_CHOICES.indexOf(scale).takeIf { it >= 0 } ?: 1]
+/** The name of the quick text size [scale], as its choice shows it; null for sizes in between. */
+internal fun textSizeLabel(scale: Float): StringResource? = TEXT_SIZE_LABELS.getOrNull(TEXT_SCALE_CHOICES.indexOf(scale))
 
 internal val TEXT_SIZE_LABELS =
     listOf(Res.string.settings_text_small, Res.string.settings_text_default, Res.string.settings_text_large, Res.string.settings_text_largest)

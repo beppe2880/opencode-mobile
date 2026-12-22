@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_group_text">テキストとフォント</string>
+    <string name="settings_chat_text_size">チャット</string>
+    <string name="settings_chat_text_size_sub">自分のメッセージと回答</string>
+    <string name="settings_code_text_size">コード</string>
+    <string name="settings_code_text_size_sub">コードブロック、差分、コマンド出力、ファイル</string>
+    <string name="settings_code_font">コードのフォント</string>
+    <string name="settings_code_font_sub">コード、差分、コマンド出力のフォント</string>
+    <string name="settings_terminal_text_size">ターミナル</string>
+    <string name="settings_terminal_text_size_sub">ターミナル画面のテキスト</string>
+    <string name="settings_terminal_font">ターミナルのフォント</string>
+    <string name="settings_terminal_font_sub">ターミナル画面のフォント</string>
+    <string name="settings_interface_text_size">インターフェース</string>
+    <string name="settings_interface_text_size_sub">セッション一覧、ヘッダー、メッセージ欄、設定</string>
+    <string name="settings_reset_text">サイズとフォントの初期値</string>
+    <string name="settings_reset_text_sub">すべての文字サイズとフォントを元に戻します</string>
+    <string name="settings_text_reset">リセット</string>
+    <string name="settings_font_system">システム</string>
+    <string name="settings_text_size_value">%1$d%</string>
+    <string name="settings_text_sample">失敗しているカートのテストを修正</string>
+    <string name="settings_text_sample_sub">2 ファイルを変更</string>
+    <string name="settings_summary_text_custom">文字サイズのカスタム設定</string>
+    <string name="tips_text_sizes_title">テキストの種類ごとのサイズとフォント</string>
+    <string name="tips_text_sizes_body">チャットのメッセージを大きくしてセッション一覧をコンパクトに保ったり、コードを小さくして1行により多く収めたり、ターミナルのフォントを変えたりできます。設定 › 外観で、ナードモードをオンにすると、チャット、コード、ターミナル、インターフェースにそれぞれ、システムのサイズに加えて独自のサイズを設定できるようになり、コードとターミナルには独自のフォントも設定できます。</string>
+    <string name="tips_text_sizes_demo">2 つのスライダーで、チャットのメッセージとそのコードのサイズをそれぞれ変更し、その後コードのフォントを変えます。</string>
+    <string name="tips_text_sizes_message">合計で割引が抜けていました。修正済み:</string>
+</resources>

@@ -820,6 +820,7 @@ fun promptHideIdleMs(ms: Long): Long {
     return (bounded + PROMPT_HIDE_IDLE_STEP_MS / 2) / PROMPT_HIDE_IDLE_STEP_MS * PROMPT_HIDE_IDLE_STEP_MS
 }
 
+/** The quick text sizes, for every [TextRole] at once. */
 val TEXT_SCALE_CHOICES = listOf(0.85f, 1f, 1.15f, 1.3f)
 
 /** Defaults for everything a user can change, keeping what is not a preference (seen intros, terminal keys, Nerd mode). */
@@ -848,8 +849,14 @@ data class AppSettings(
     val liveOutputIntervalMs: Long = 700,
     /** The steps followed live stay open after the answer ends instead of folding back. */
     val keepLiveStepsOpen: Boolean = false,
-    /** Text size of the chat transcript relative to the system one; one of [TEXT_SCALE_CHOICES]. */
+    /** Size of [TextRole.Chat] text relative to the system one, like the other text sizes. */
     val chatTextScale: Float = 1f,
+    val codeTextScale: Float = 1f,
+    val terminalTextScale: Float = 1f,
+    val interfaceTextScale: Float = 1f,
+    /** Font of [TextRole.Code] text. */
+    val codeFont: MonoFont = MonoFont.PlexMono,
+    val terminalFont: MonoFont = MonoFont.PlexMono,
     /**
      * Id of the OpenCode terminal theme the app takes its colors from (markdown included); null
      * keeps the app's own colors. One of [OpenCodeThemeIds].

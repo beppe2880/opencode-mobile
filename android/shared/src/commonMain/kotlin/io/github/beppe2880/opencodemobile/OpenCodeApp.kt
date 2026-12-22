@@ -21,6 +21,7 @@ import io.github.beppe2880.opencodemobile.core.ui.markdown.LocalPublicImageLoade
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.core.ui.theme.isDark
 import io.github.beppe2880.opencodemobile.core.ui.theme.isDarkTheme
+import io.github.beppe2880.opencodemobile.core.ui.theme.ocText
 import io.github.beppe2880.opencodemobile.navigation.AppNavHost
 import org.koin.compose.getKoin
 import org.koin.compose.koinInject
@@ -61,7 +62,7 @@ fun OpenCodeApp(
     // Markdown images download through it; the demo provides none and stays offline.
     val koin = getKoin()
     val images = remember(koin) { koin.getOrNull<PublicImageLoader>() }
-    OcTheme(darkTheme = dark, openCodeTheme = appSettings.openCodeTheme) {
+    OcTheme(darkTheme = dark, openCodeTheme = appSettings.openCodeTheme, text = appSettings.ocText()) {
         CompositionLocalProvider(LocalPublicImageLoader provides images) {
             Box(modifier.fillMaxSize().background(OcTheme.colors.bgBase).dismissKeyboardOnTap()) {
                 // Choosing the start screen needs the saved servers, read off the main thread.

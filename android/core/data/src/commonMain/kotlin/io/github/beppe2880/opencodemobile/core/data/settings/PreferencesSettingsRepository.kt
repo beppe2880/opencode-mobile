@@ -10,6 +10,7 @@ import io.github.beppe2880.opencodemobile.core.domain.ChatSwipe
 import io.github.beppe2880.opencodemobile.core.domain.FoldChat
 import io.github.beppe2880.opencodemobile.core.domain.HEADER_OPENS_CHOICES
 import io.github.beppe2880.opencodemobile.core.domain.LIVE_INTERVAL_CHOICES
+import io.github.beppe2880.opencodemobile.core.domain.MonoFont
 import io.github.beppe2880.opencodemobile.core.domain.NewChatModel
 import io.github.beppe2880.opencodemobile.core.domain.OUTPUT_LINE_CHOICES
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeThemeIds
@@ -21,7 +22,7 @@ import io.github.beppe2880.opencodemobile.core.domain.SettingsStyle
 import io.github.beppe2880.opencodemobile.core.domain.ShareOpens
 import io.github.beppe2880.opencodemobile.core.domain.SttProvider
 import io.github.beppe2880.opencodemobile.core.domain.SwipeSensitivity
-import io.github.beppe2880.opencodemobile.core.domain.TEXT_SCALE_CHOICES
+import io.github.beppe2880.opencodemobile.core.domain.TextRole
 import io.github.beppe2880.opencodemobile.core.domain.ThemeMode
 import io.github.beppe2880.opencodemobile.core.domain.ToolMediaSize
 import io.github.beppe2880.opencodemobile.core.domain.UnfoldChat
@@ -80,6 +81,11 @@ internal class PreferencesSettingsRepository(
         prefs.putLong(KEY_LIVE_INTERVAL, next.liveOutputIntervalMs)
         prefs.putBoolean(KEY_KEEP_LIVE_OPEN, next.keepLiveStepsOpen)
         prefs.putFloat(KEY_TEXT_SCALE, next.chatTextScale)
+        prefs.putFloat(KEY_CODE_TEXT_SCALE, next.codeTextScale)
+        prefs.putFloat(KEY_TERMINAL_TEXT_SCALE, next.terminalTextScale)
+        prefs.putFloat(KEY_INTERFACE_TEXT_SCALE, next.interfaceTextScale)
+        prefs.putString(KEY_CODE_FONT, next.codeFont.name)
+        prefs.putString(KEY_TERMINAL_FONT, next.terminalFont.name)
         val openCodeTheme = next.openCodeTheme
         if (openCodeTheme == null) prefs.remove(KEY_OPENCODE_THEME) else prefs.putString(KEY_OPENCODE_THEME, openCodeTheme)
         // Read once into the theme; a choice of None must not bring it back.
@@ -194,6 +200,8 @@ internal class PreferencesSettingsRepository(
         prefs.putInt(KEY_SESSION_ATTENTION_RESET, SESSION_ATTENTION_RESET_VERSION)
     }
 
+    private fun textScale(role: TextRole, key: String): Float = prefs.getFloatOrNull(key)?.takeIf { it in role.range }?.let(role::scale) ?: 1f
+
     private fun read(): AppSettings {
         val defaults = AppSettings()
         return AppSettings(
@@ -216,8 +224,13 @@ internal class PreferencesSettingsRepository(
             liveOutputIntervalMs = prefs.getLong(KEY_LIVE_INTERVAL, defaults.liveOutputIntervalMs)
                 .takeIf { it in LIVE_INTERVAL_CHOICES } ?: defaults.liveOutputIntervalMs,
             keepLiveStepsOpen = prefs.getBoolean(KEY_KEEP_LIVE_OPEN, defaults.keepLiveStepsOpen),
-            chatTextScale = prefs.getFloat(KEY_TEXT_SCALE, defaults.chatTextScale)
-                .takeIf { it in TEXT_SCALE_CHOICES } ?: defaults.chatTextScale,
+            chatTextScale = textScale(TextRole.Chat, KEY_TEXT_SCALE),
+            // Before the separate sizes the chat size also applied to its code: it keeps it.
+            codeTextScale = textScale(TextRole.Code, if (prefs.hasKey(KEY_CODE_TEXT_SCALE)) KEY_CODE_TEXT_SCALE else KEY_TEXT_SCALE),
+            terminalTextScale = textScale(TextRole.Terminal, KEY_TERMINAL_TEXT_SCALE),
+            interfaceTextScale = textScale(TextRole.Interface, KEY_INTERFACE_TEXT_SCALE),
+            codeFont = MonoFont.entries.firstOrNull { it.name == prefs.getStringOrNull(KEY_CODE_FONT) } ?: defaults.codeFont,
+            terminalFont = MonoFont.entries.firstOrNull { it.name == prefs.getStringOrNull(KEY_TERMINAL_FONT) } ?: defaults.terminalFont,
             // Before the themes there was a "Colored markdown" switch, which used the OpenCode theme.
             openCodeTheme = (prefs.getStringOrNull(KEY_OPENCODE_THEME) ?: OPENCODE_THEME.takeIf { prefs.getBoolean(KEY_COLORED_MARKDOWN, false) })
                 ?.takeIf { it in themes },
@@ -347,6 +360,11 @@ internal class PreferencesSettingsRepository(
         const val KEY_LIVE_INTERVAL = "live_output_interval_ms"
         const val KEY_KEEP_LIVE_OPEN = "keep_live_steps_open"
         const val KEY_TEXT_SCALE = "chat_text_scale"
+        const val KEY_CODE_TEXT_SCALE = "code_text_scale"
+        const val KEY_TERMINAL_TEXT_SCALE = "terminal_text_scale"
+        const val KEY_INTERFACE_TEXT_SCALE = "interface_text_scale"
+        const val KEY_CODE_FONT = "code_font"
+        const val KEY_TERMINAL_FONT = "terminal_font"
         const val KEY_OPENCODE_THEME = "opencode_theme"
 
         /** The former "Colored markdown" switch; true reads as [OPENCODE_THEME] until a theme is written. */

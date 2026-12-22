@@ -15,6 +15,7 @@ import io.github.beppe2880.opencodemobile.core.domain.FoldChat
 import io.github.beppe2880.opencodemobile.core.domain.GitHubStarChoice
 import io.github.beppe2880.opencodemobile.core.domain.GitHubStarRepository
 import io.github.beppe2880.opencodemobile.core.domain.GitHubStarState
+import io.github.beppe2880.opencodemobile.core.domain.MonoFont
 import io.github.beppe2880.opencodemobile.core.domain.NewChatModel
 import io.github.beppe2880.opencodemobile.core.domain.SelectionApply
 import io.github.beppe2880.opencodemobile.core.domain.ServerInfo
@@ -29,6 +30,7 @@ import io.github.beppe2880.opencodemobile.core.domain.ShareOpens
 import io.github.beppe2880.opencodemobile.core.domain.SpeechToTextRepository
 import io.github.beppe2880.opencodemobile.core.domain.SttProvider
 import io.github.beppe2880.opencodemobile.core.domain.SwipeSensitivity
+import io.github.beppe2880.opencodemobile.core.domain.TextRole
 import io.github.beppe2880.opencodemobile.core.domain.ThemeMode
 import io.github.beppe2880.opencodemobile.core.domain.ToolMediaSize
 import io.github.beppe2880.opencodemobile.core.domain.TranscriptionError
@@ -149,7 +151,11 @@ class SettingsViewModelTest {
         vm.onEvent(SettingsEvent.OutputPreviewLinesChanged(24))
         vm.onEvent(SettingsEvent.LiveOutputIntervalChanged(1_500))
         vm.onEvent(SettingsEvent.KeepLiveStepsOpenChanged(true))
-        vm.onEvent(SettingsEvent.ChatTextScaleChanged(0.85f))
+        vm.onEvent(SettingsEvent.AllTextScaleChanged(1.15f))
+        vm.onEvent(SettingsEvent.TextScaleChanged(TextRole.Chat, 0.85f))
+        vm.onEvent(SettingsEvent.TextScaleChanged(TextRole.Terminal, 1.4f))
+        vm.onEvent(SettingsEvent.CodeFontChanged(MonoFont.JetBrainsMono))
+        vm.onEvent(SettingsEvent.TerminalFontChanged(MonoFont.System))
         vm.onEvent(SettingsEvent.OpenCodeThemeChanged("opencode"))
         vm.onEvent(SettingsEvent.LiveThinkingChanged(false))
         vm.onEvent(SettingsEvent.LiveShellChanged(false))
@@ -194,6 +200,11 @@ class SettingsViewModelTest {
                 liveOutputIntervalMs = 1_500,
                 keepLiveStepsOpen = true,
                 chatTextScale = 0.85f,
+                codeTextScale = 1.15f,
+                terminalTextScale = 1.4f,
+                interfaceTextScale = 1.15f,
+                codeFont = MonoFont.JetBrainsMono,
+                terminalFont = MonoFont.System,
                 openCodeTheme = "opencode",
                 showCost = false,
                 chatHeaderLine = ChatHeaderLine.BranchFiles,

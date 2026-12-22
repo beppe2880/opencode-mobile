@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_group_text">Texto y fuentes</string>
+    <string name="settings_chat_text_size">Chat</string>
+    <string name="settings_chat_text_size_sub">Tus mensajes y las respuestas</string>
+    <string name="settings_code_text_size">Código</string>
+    <string name="settings_code_text_size_sub">Bloques de código, diffs, salida de comandos y archivos</string>
+    <string name="settings_code_font">Fuente del código</string>
+    <string name="settings_code_font_sub">Fuente del código, diffs y salida de comandos</string>
+    <string name="settings_terminal_text_size">Terminal</string>
+    <string name="settings_terminal_text_size_sub">Texto de la pantalla de la terminal</string>
+    <string name="settings_terminal_font">Fuente de la terminal</string>
+    <string name="settings_terminal_font_sub">Fuente de la pantalla de la terminal</string>
+    <string name="settings_interface_text_size">Interfaz</string>
+    <string name="settings_interface_text_size_sub">Lista de sesiones, encabezados, cuadro de mensaje y ajustes</string>
+    <string name="settings_reset_text">Tamaños y fuentes predeterminados</string>
+    <string name="settings_reset_text_sub">Restablece cada tamaño de texto y fuente</string>
+    <string name="settings_text_reset">Restablecer</string>
+    <string name="settings_font_system">Sistema</string>
+    <string name="settings_text_size_value">%1$d%</string>
+    <string name="settings_text_sample">Corrige los tests del carrito que fallan</string>
+    <string name="settings_text_sample_sub">2 archivos modificados</string>
+    <string name="settings_summary_text_custom">Tamaños de texto personalizados</string>
+    <string name="tips_text_sizes_title">Un tamaño y una fuente para cada tipo de texto</string>
+    <string name="tips_text_sizes_body">Aumenta los mensajes del chat y mantén compacta la lista de sesiones, reduce el código para que quepa más en una línea o cambia la fuente de la terminal. En Ajustes › Apariencia, con Nerd mode activado, el chat, el código, la terminal y la interfaz tienen ahora su propio tamaño, sobre el del sistema, y el código y la terminal su propia fuente.</string>
+    <string name="tips_text_sizes_demo">Dos deslizadores cambian por separado el tamaño de un mensaje del chat y de su código; luego el código cambia de fuente.</string>
+    <string name="tips_text_sizes_message">El total omitió el descuento. Corregido:</string>
+</resources>

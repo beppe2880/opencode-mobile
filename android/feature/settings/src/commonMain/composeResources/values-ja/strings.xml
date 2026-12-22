@@ -53,8 +53,8 @@
     <string name="settings_refresh_fast">0.7秒</string>
     <string name="settings_refresh_normal">1.5秒</string>
     <string name="settings_refresh_slow">3秒</string>
-    <string name="settings_text_size">チャットの文字サイズ</string>
-    <string name="settings_text_size_sub">メッセージとツール出力の大きさ。システムの文字サイズに加えて適用されます</string>
+    <string name="settings_text_size">文字サイズ</string>
+    <string name="settings_text_size_sub">すべてまとめて。システムの文字サイズに加えて適用されます</string>
     <string name="settings_opencode_theme">OpenCodeのテーマ</string>
     <string name="settings_opencode_theme_sub">OpenCodeターミナルテーマの配色を使う</string>
     <string name="settings_opencode_theme_none">なし</string>
@@ -373,7 +373,7 @@
     <string name="settings_search_empty">一致する設定がありません</string>
     <string name="settings_search_result">%1$s › %2$s</string>
     <string name="settings_areas">カスタマイズ</string>
-    <string name="settings_area_appearance_sub">テーマ、OpenCodeの色、文字サイズ</string>
+    <string name="settings_area_appearance_sub">テーマ、OpenCodeの色、文字サイズとフォント</string>
     <string name="settings_area_chat_sub">ヘッダー、思考、ツール、カード、費用、スワイプ</string>
     <string name="settings_area_live_sub">エージェントの作業中に開いたままにする内容</string>
     <string name="settings_area_composer_sub">エージェントの色、エージェントとモデルの変更、新しいチャットのモデル</string>
