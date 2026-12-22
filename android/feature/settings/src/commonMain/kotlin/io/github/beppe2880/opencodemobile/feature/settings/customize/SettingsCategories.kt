@@ -131,7 +131,7 @@ val SettingsArea.groups: List<OptionGroup>
     get() = when (this) {
         SettingsArea.Servers, SettingsArea.About -> emptyList()
         SettingsArea.Appearance -> listOf(
-            OptionGroup(null, listOf(SettingOption.Theme, SettingOption.OpenCodeTheme, SettingOption.TextSize)),
+            OptionGroup(null, listOf(SettingOption.Theme, SettingOption.OpenCodeTheme, SettingOption.TextSize, SettingOption.Language)),
             OptionGroup(Res.string.settings_group_text, TEXT_OPTIONS),
         )
         SettingsArea.Chat -> listOf(
@@ -283,13 +283,13 @@ fun visibleAreas(notifications: Boolean, screen: ScreenCapabilities, sharing: Bo
 
 /**
  * The groups of [area] as its page shows them with the current settings: only the options this
- * device has (see [availableOn]) that apply (dependent ones appear under their parent once it
+ * device has (see [availableOn]) and Settings lists (see [listedWith]) that apply (dependent ones appear under their parent once it
  * allows them) and the groups left with any. The large screen options show on narrow windows too,
  * to be set before unfolding.
  */
 fun visibleGroups(area: SettingsArea, settings: AppSettings, notificationsOn: Boolean, screen: ScreenCapabilities): List<OptionGroup> =
     area.groups.mapNotNull { group ->
-        val shown = group.options.filter { it.availableOn(screen) && it.appliesTo(settings, notificationsOn) }
+        val shown = group.options.filter { it.listedWith(settings) && it.availableOn(screen) && it.appliesTo(settings, notificationsOn) }
         if (shown.isEmpty()) null else OptionGroup(group.title, shown)
     }
 
@@ -324,7 +324,8 @@ val SettingsArea.description: StringResource
 
 /**
  * The current values of [area] in a few words, joined into one line by its row on the first
- * page; empty when there is nothing to say, and the row shows [description] instead.
+ * page; empty when there is nothing to say, and the row shows [description] instead. The values
+ * of the options behind Nerd mode only show with it on.
  */
 fun summary(area: SettingsArea, state: SettingsState, demo: Boolean = false): List<UiText> {
     val s = state.settings
@@ -344,28 +345,28 @@ fun summary(area: SettingsArea, state: SettingsState, demo: Boolean = false): Li
         )
         SettingsArea.Chat -> on(
             s.showReasoning to Res.string.settings_summary_reasoning,
-            s.groupActivity to Res.string.settings_summary_grouped,
-            s.showCost to Res.string.settings_summary_cost,
+            (s.nerdMode && s.groupActivity) to Res.string.settings_summary_grouped,
+            (s.nerdMode && s.showCost) to Res.string.settings_summary_cost,
             (s.chatSwipe == ChatSwipe.SwitchChats) to Res.string.settings_summary_swipe,
             (s.chatSwipe == ChatSwipe.SessionDrawer) to Res.string.settings_summary_swipe_drawer,
-            s.chatFastScroll to Res.string.settings_summary_fast_scroll,
+            (s.nerdMode && s.chatFastScroll) to Res.string.settings_summary_fast_scroll,
         )
         SettingsArea.LiveActivity -> if (!s.followRunningTools) {
             listOf(res(Res.string.settings_summary_off))
         } else {
             on(
                 s.liveThinking to Res.string.settings_live_thinking,
-                s.liveShell to Res.string.settings_live_shell,
+                (s.nerdMode && s.liveShell) to Res.string.settings_live_shell,
                 s.liveEdits to Res.string.settings_live_edits,
                 s.liveReads to Res.string.settings_live_reads,
-                s.liveOther to Res.string.settings_live_other,
+                (s.nerdMode && s.liveOther) to Res.string.settings_live_other,
             ).ifEmpty { listOf(res(Res.string.settings_summary_on)) }
         }
-        SettingsArea.Composer -> on(s.agentColorOutline to Res.string.settings_agent_outline) + listOf(
+        SettingsArea.Composer -> on((s.nerdMode && s.agentColorOutline) to Res.string.settings_agent_outline) + listOfNotNull(
             res(
                 Res.string.settings_summary_apply,
                 res(if (s.selectionApply == SelectionApply.NextMessage) Res.string.settings_selection_apply_next else Res.string.settings_selection_apply_now),
-            ),
+            ).takeIf { s.nerdMode },
             res(
                 Res.string.settings_summary_new_chats,
                 res(if (s.newChatModel == NewChatModel.LastUsed) Res.string.settings_new_chat_model_last else Res.string.settings_new_chat_model_server),
@@ -383,22 +384,24 @@ fun summary(area: SettingsArea, state: SettingsState, demo: Boolean = false): Li
         }
         SettingsArea.Sessions -> on(
             s.showRunningWorkInList to Res.string.settings_summary_running,
-            s.confirmStopCommand to Res.string.settings_summary_confirm_stop,
+            (s.nerdMode && s.confirmStopCommand) to Res.string.settings_summary_confirm_stop,
         )
         SettingsArea.LargeScreens -> when {
             !s.splitView -> listOf(res(Res.string.settings_summary_off))
             s.unfoldedLayout == UnfoldedLayout.ListPanel -> listOf(res(Res.string.settings_unfolded_layout_panel))
-            else -> listOf(
+            else -> listOfNotNull(
                 res(Res.string.settings_summary_split),
-                res(Res.string.settings_summary_list_width, ((s.listPaneFraction ?: DEFAULT_LIST_PANE_FRACTION) * 100).roundToInt()),
+                res(Res.string.settings_summary_list_width, ((s.listPaneFraction ?: DEFAULT_LIST_PANE_FRACTION) * 100).roundToInt()).takeIf { s.nerdMode },
             )
         }
         SettingsArea.Sharing -> if (!s.showInShareMenu) {
             listOf(res(Res.string.settings_summary_off))
         } else {
-            listOf(
+            listOfNotNull(
                 res(Res.string.settings_summary_share_menu),
-                res(if (s.shareOpens == ShareOpens.NewSession) Res.string.settings_share_opens_new else Res.string.settings_share_opens_choose),
+                res(if (s.shareOpens == ShareOpens.NewSession) Res.string.settings_share_opens_new else Res.string.settings_share_opens_choose).takeIf {
+                    s.nerdMode
+                },
             )
         }
         SettingsArea.Notifications -> when {

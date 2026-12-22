@@ -823,8 +823,9 @@ fun promptHideIdleMs(ms: Long): Long {
 /** The quick text sizes, for every [TextRole] at once. */
 val TEXT_SCALE_CHOICES = listOf(0.85f, 1f, 1.15f, 1.3f)
 
-/** Defaults for everything a user can change, keeping what is not a preference (seen intros, terminal keys). */
-fun AppSettings.reset(): AppSettings = AppSettings(notificationsIntroShown = notificationsIntroShown, terminalKeys = terminalKeys)
+/** Defaults for everything a user can change, keeping what is not a preference (seen intros, terminal keys, Nerd mode). */
+fun AppSettings.reset(): AppSettings =
+    AppSettings(notificationsIntroShown = notificationsIntroShown, terminalKeys = terminalKeys, nerdMode = nerdMode)
 
 data class AppSettings(
     val theme: ThemeMode = ThemeMode.System,
@@ -1021,6 +1022,8 @@ data class AppSettings(
     val showEditMarks: Boolean = true,
     /** How Settings opens: the classic list or the previews of each group. */
     val settingsStyle: SettingsStyle = SettingsStyle.List,
+    /** Settings shows the advanced options too. Only what Settings shows: hidden options keep their values and their effect. */
+    val nerdMode: Boolean = false,
     /** Share of the height the preview takes above its options on narrow screens; 0 hides it, null for the default. */
     val settingsPreviewFraction: Float? = null,
     /** The app asks for the face, a fingerprint or the device passcode before showing anything. */

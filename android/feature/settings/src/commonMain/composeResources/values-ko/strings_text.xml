@@ -22,7 +22,7 @@
     <string name="settings_text_sample_sub">파일 2개 변경됨</string>
     <string name="settings_summary_text_custom">사용자 지정 글자 크기</string>
     <string name="tips_text_sizes_title">텍스트 종류마다 크기와 글꼴 지정</string>
-    <string name="tips_text_sizes_body">채팅 메시지를 키우고 세션 목록은 작게 유지하거나, 코드를 줄여 한 줄에 더 많이 담거나, 터미널에 다른 글꼴을 쓸 수 있습니다. 설정 › 화면에서 채팅, 코드, 터미널, 인터페이스가 이제 시스템 크기에 더해 각자의 크기를 가지며, 코드와 터미널은 각자의 글꼴도 가집니다.</string>
+    <string name="tips_text_sizes_body">채팅 메시지를 키우고 세션 목록은 작게 유지하거나, 코드를 줄여 한 줄에 더 많이 담거나, 터미널에 다른 글꼴을 쓸 수 있습니다. 설정 › 화면에서 너드 모드를 켜면 채팅, 코드, 터미널, 인터페이스가 이제 시스템 크기에 더해 각자의 크기를 가지며, 코드와 터미널은 각자의 글꼴도 가집니다.</string>
     <string name="tips_text_sizes_demo">두 슬라이더로 채팅 메시지와 그 코드의 크기를 따로 바꾸고, 그다음 코드의 글꼴을 바꿉니다.</string>
     <string name="tips_text_sizes_message">합계에서 할인이 빠져 있었습니다. 수정됨:</string>
 </resources>

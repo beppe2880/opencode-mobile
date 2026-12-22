@@ -67,7 +67,10 @@ class SettingsCategoriesTest {
 
     @Test
     fun theCategoriesTheIssueAskedFor() {
-        assertEquals(listOf(SettingOption.Theme, SettingOption.OpenCodeTheme, SettingOption.TextSize), SettingsArea.Appearance.groups.first().options)
+        assertEquals(
+            listOf(SettingOption.Theme, SettingOption.OpenCodeTheme, SettingOption.TextSize, SettingOption.Language),
+            SettingsArea.Appearance.groups.first().options,
+        )
         // The size and font of each kind of text stay together, apart from the quick size.
         assertEquals(TEXT_OPTIONS, SettingsArea.Appearance.groups.last().options)
         // The list beside the chat moved from Appearance to its own category, in three groups.
@@ -156,16 +159,16 @@ class SettingsCategoriesTest {
         assertEquals(listOf(SettingOption.Dictation), off.flatMap { it.options })
 
         // Every large screen option out of the box on a foldable, folded or not: they can be set before unfolding.
-        assertEquals(LARGE_SCREEN_OPTIONS, largeScreenOptions(AppSettings(), ScreenCapabilities.Foldable))
+        assertEquals(LARGE_SCREEN_OPTIONS, largeScreenOptions(AppSettings(nerdMode = true), ScreenCapabilities.Foldable))
         // Without the list beside the chat only its switch is left.
-        assertEquals(listOf(SettingOption.SplitView), largeScreenOptions(AppSettings(splitView = false), ScreenCapabilities.Foldable))
+        assertEquals(listOf(SettingOption.SplitView), largeScreenOptions(AppSettings(nerdMode = true, splitView = false), ScreenCapabilities.Foldable))
         // The chat list panel keeps only the layout choice and the swipe.
         assertEquals(
             listOf(SettingOption.SplitView, SettingOption.UnfoldedLayout, SettingOption.ListSwipe),
-            largeScreenOptions(AppSettings(unfoldedLayout = UnfoldedLayout.ListPanel), ScreenCapabilities.Foldable),
+            largeScreenOptions(AppSettings(nerdMode = true, unfoldedLayout = UnfoldedLayout.ListPanel), ScreenCapabilities.Foldable),
         )
 
-        val folder = visibleGroups(SettingsArea.Chat, AppSettings(chatHeaderLine = ChatHeaderLine.Folder), true, ScreenCapabilities.Phone)
+        val folder = visibleGroups(SettingsArea.Chat, AppSettings(nerdMode = true, chatHeaderLine = ChatHeaderLine.Folder), true, ScreenCapabilities.Phone)
             .flatMap { it.options }
         assertTrue(SettingOption.HeaderLine in folder && SettingOption.HeaderStyle !in folder)
         assertTrue(visibleGroups(SettingsArea.Servers, AppSettings(), true, ScreenCapabilities.Foldable).isEmpty())
@@ -173,11 +176,11 @@ class SettingsCategoriesTest {
 
     @Test
     fun foldingAndUnfoldingOnlyOnFoldables() {
-        val foldable = visibleGroups(SettingsArea.LargeScreens, AppSettings(), true, ScreenCapabilities.Foldable)
+        val foldable = visibleGroups(SettingsArea.LargeScreens, AppSettings(nerdMode = true), true, ScreenCapabilities.Foldable)
         assertEquals(3, foldable.size)
         assertTrue(FOLDING_OPTIONS.all { it.availableOn(ScreenCapabilities.Foldable) })
         // A tablet keeps the layout and the divider, without the group about folding.
-        val tablet = visibleGroups(SettingsArea.LargeScreens, AppSettings(), true, ScreenCapabilities.Tablet)
+        val tablet = visibleGroups(SettingsArea.LargeScreens, AppSettings(nerdMode = true), true, ScreenCapabilities.Tablet)
         assertEquals(
             listOf(
                 listOf(SettingOption.SplitView, SettingOption.UnfoldedLayout, SettingOption.ListWidth),
@@ -187,7 +190,7 @@ class SettingsCategoriesTest {
         )
         assertEquals(foldable.map { it.title } - SettingOption.UnfoldOpenChat.group.title, tablet.map { it.title })
         // A phone has none of them.
-        assertTrue(largeScreenOptions(AppSettings(), ScreenCapabilities.Phone).isEmpty())
+        assertTrue(largeScreenOptions(AppSettings(nerdMode = true), ScreenCapabilities.Phone).isEmpty())
         assertTrue(LARGE_SCREEN_OPTIONS.none { it.availableOn(ScreenCapabilities.Phone) })
         // The other options do not depend on the screen.
         assertTrue(SettingOption.entries.filter { it !in LARGE_SCREEN_OPTIONS }.all { it.availableOn(ScreenCapabilities.Phone) == it.supported })
@@ -262,8 +265,10 @@ class SettingsCategoriesTest {
         assertEquals(2, summaryOf(SettingsArea.Appearance, AppSettings(openCodeTheme = "retired")).size)
         val off = listOf(UiText.Resource(Res.string.settings_summary_off))
         assertEquals(off, summaryOf(SettingsArea.LiveActivity, AppSettings(followRunningTools = false)))
-        val everything = AppSettings(liveThinking = true, liveShell = true, liveEdits = true, liveReads = true, liveOther = true)
+        val everything = AppSettings(nerdMode = true, liveThinking = true, liveShell = true, liveEdits = true, liveReads = true, liveOther = true)
         assertEquals(5, summaryOf(SettingsArea.LiveActivity, everything).size)
+        // The values behind Nerd mode are not named while it is off.
+        assertEquals(3, summaryOf(SettingsArea.LiveActivity, everything.copy(nerdMode = false)).size)
         assertEquals(off, summaryOf(SettingsArea.Sharing, AppSettings(showInShareMenu = false)))
         // Nothing on: the row falls back to what the category covers.
         assertTrue(summaryOf(SettingsArea.Sessions, AppSettings(showRunningWorkInList = false, confirmStopCommand = false)).isEmpty())
@@ -291,11 +296,11 @@ class SettingsCategoriesTest {
     fun largeScreensSummaryNamesTheLayoutAndTheListWidth() {
         assertEquals(
             listOf(UiText.Resource(Res.string.settings_summary_split), UiText.Resource(Res.string.settings_summary_list_width, listOf(40))),
-            summaryOf(SettingsArea.LargeScreens, AppSettings()),
+            summaryOf(SettingsArea.LargeScreens, AppSettings(nerdMode = true)),
         )
         assertEquals(
             UiText.Resource(Res.string.settings_summary_list_width, listOf(35)),
-            summaryOf(SettingsArea.LargeScreens, AppSettings(listPaneFraction = 0.35f)).last(),
+            summaryOf(SettingsArea.LargeScreens, AppSettings(nerdMode = true, listPaneFraction = 0.35f)).last(),
         )
         assertEquals(
             listOf(UiText.Resource(Res.string.settings_unfolded_layout_panel)),

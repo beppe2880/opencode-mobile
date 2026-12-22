@@ -166,6 +166,7 @@ class PreferencesRepositoriesTest {
             listSwipe = false,
             showEditMarks = false,
             settingsStyle = SettingsStyle.Preview,
+            nerdMode = true,
             settingsPreviewFraction = 0.25f,
             voiceEngine = VoiceEngine.Cloud,
             sttProvider = SttProvider.Custom,

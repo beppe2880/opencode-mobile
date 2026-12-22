@@ -54,6 +54,7 @@ class EditModeTest {
             SettingOption.TextSize,
             SettingOption.InterfaceTextSize,
             SettingOption.ResetText,
+            SettingOption.Language,
             SettingOption.SwipeChats,
             SettingOption.SwipeSensitivity,
             // Only while an agent works.

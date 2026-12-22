@@ -5,6 +5,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.OpenInNew
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -42,6 +46,7 @@ import io.github.beppe2880.opencodemobile.core.domain.commonTextScale
 import io.github.beppe2880.opencodemobile.core.domain.promptHideIdleMs
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButtonVariant
+import io.github.beppe2880.opencodemobile.core.ui.components.OcListRow
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSegment
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSliderRow
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSwitchRow
@@ -51,6 +56,7 @@ import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.feature.settings.ChoiceRow
 import io.github.beppe2880.opencodemobile.feature.settings.SettingsEvent
 import io.github.beppe2880.opencodemobile.feature.settings.SettingsState
+import io.github.beppe2880.opencodemobile.feature.settings.rememberOpenAppLanguage
 import io.github.beppe2880.opencodemobile.feature.settings.resources.Res
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_agent_outline
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_agent_outline_sub
@@ -132,6 +138,9 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_in
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_interface_text_size_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_keep_live_open
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_keep_live_open_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_language
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_language_name
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_language_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_list_handle
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_list_handle_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_list_swipe
@@ -331,6 +340,7 @@ internal val SettingOption.titleRes: StringResource
         SettingOption.TerminalFont -> Res.string.settings_terminal_font
         SettingOption.InterfaceTextSize -> Res.string.settings_interface_text_size
         SettingOption.ResetText -> Res.string.settings_reset_text
+        SettingOption.Language -> Res.string.settings_language
         SettingOption.OpenCodeTheme -> Res.string.settings_opencode_theme
         SettingOption.HeaderLine -> Res.string.settings_header_line
         SettingOption.HeaderStyle -> Res.string.settings_header_style
@@ -430,6 +440,7 @@ internal val SettingOption.descriptionRes: StringResource
         SettingOption.TerminalFont -> Res.string.settings_terminal_font_sub
         SettingOption.InterfaceTextSize -> Res.string.settings_interface_text_size_sub
         SettingOption.ResetText -> Res.string.settings_reset_text_sub
+        SettingOption.Language -> Res.string.settings_language_sub
         SettingOption.OpenCodeTheme -> Res.string.settings_opencode_theme_sub
         SettingOption.HeaderLine -> Res.string.settings_header_line_all_sub
         SettingOption.HeaderStyle -> Res.string.settings_header_style_icons_sub
@@ -554,6 +565,16 @@ internal fun SettingOptionControl(option: SettingOption, state: SettingsState, o
         SettingOption.CodeFont -> MonoFontControl(title, subtitle, settings.codeFont, { onEvent(SettingsEvent.CodeFontChanged(it)) }, tag)
         SettingOption.TerminalFont -> MonoFontControl(title, subtitle, settings.terminalFont, { onEvent(SettingsEvent.TerminalFontChanged(it)) }, tag)
         SettingOption.ResetText -> ResetTextControl(title, subtitle, settings, onEvent, tag)
+        SettingOption.Language -> OcListRow(
+            title = title,
+            subtitle = subtitle,
+            onClick = rememberOpenAppLanguage(),
+            trailing = {
+                Text(stringResource(Res.string.settings_language_name), style = MaterialTheme.typography.bodyMedium, color = OcTheme.colors.textMuted)
+                Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null, tint = OcTheme.colors.iconMuted, modifier = Modifier.size(18.dp))
+            },
+            modifier = modifier.testTag(tag),
+        )
         SettingOption.OpenCodeTheme -> OpenCodeThemeControl(title, subtitle, settings.openCodeTheme, onEvent, modifier)
         SettingOption.HeaderLine -> ChoiceRow(
             title = title,

@@ -11,7 +11,6 @@ import io.github.beppe2880.opencodemobile.core.domain.ServerLink
 import io.github.beppe2880.opencodemobile.core.domain.ServerProfile
 import io.github.beppe2880.opencodemobile.core.domain.ServerRepository
 import io.github.beppe2880.opencodemobile.core.domain.SettingsArea
-import io.github.beppe2880.opencodemobile.core.domain.SettingsPart
 import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
 import io.github.beppe2880.opencodemobile.core.domain.SpeechToTextRepository
 import io.github.beppe2880.opencodemobile.core.domain.TranscriptionError
@@ -19,6 +18,10 @@ import io.github.beppe2880.opencodemobile.core.domain.WifiNetworks
 import io.github.beppe2880.opencodemobile.core.domain.reset
 import io.github.beppe2880.opencodemobile.core.mvi.BaseViewModel
 import io.github.beppe2880.opencodemobile.core.ui.text.toUiText
+import io.github.beppe2880.opencodemobile.feature.settings.customize.listedParts
+import io.github.beppe2880.opencodemobile.feature.settings.customize.listedWith
+import io.github.beppe2880.opencodemobile.feature.settings.customize.options
+import io.github.beppe2880.opencodemobile.feature.settings.customize.withDefault
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChangedBy
@@ -45,7 +48,7 @@ class SettingsViewModel(
         apiVersion = appInfo.apiVersion,
         updateTarget = appInfo.updateTarget,
         area = initialArea,
-        selected = initialArea?.let { SettingsPart.of(it).firstOrNull() },
+        selected = initialArea?.let { listedParts(it, settings.settings.value).firstOrNull() },
     ),
 ) {
     private var probeJob: Job? = null
@@ -86,13 +89,28 @@ class SettingsViewModel(
                 sendEffect(SettingsEffect.OpenUrl(APP_REPOSITORY_URL))
                 viewModelScope.launch { star.starred() }
             }
-            is SettingsEvent.OpenArea -> updateState {
-                val part = event.part ?: event.option?.part ?: SettingsPart.of(event.area).firstOrNull()
-                it.copy(area = event.area, selected = part, focus = event.option)
+            is SettingsEvent.OpenArea -> {
+                val part = event.part ?: event.option?.part ?: listedParts(event.area, currentState.settings).firstOrNull()
+                if (event.option?.listedWith(currentState.settings) == false) {
+                    updateState { it.copy(nerdPrompt = NerdPrompt(event.area, part, event.option)) }
+                } else {
+                    updateState { it.copy(area = event.area, selected = part, focus = event.option) }
+                }
+            }
+            SettingsEvent.ConfirmNerdMode -> {
+                val prompt = currentState.nerdPrompt ?: return
+                update { it.copy(nerdMode = true) }
+                updateState { it.copy(nerdPrompt = null, area = prompt.area, selected = prompt.part, focus = prompt.option) }
             }
             SettingsEvent.CloseArea -> closeArea()
             // A part of another group (the composer in the chat) opens that group.
-            is SettingsEvent.SelectPart -> updateState { it.copy(area = event.part.area, selected = event.part, focus = null) }
+            is SettingsEvent.SelectPart -> updateState {
+                if (event.part.listedWith(it.settings)) {
+                    it.copy(area = event.part.area, selected = event.part, focus = null)
+                } else {
+                    it.copy(nerdPrompt = NerdPrompt(event.part.area, event.part))
+                }
+            }
             is SettingsEvent.PreviewRunning -> updateState { it.copy(running = event.running) }
             is SettingsEvent.QueryChanged -> updateState { it.copy(query = event.query) }
             is SettingsEvent.SelectServer -> viewModelScope.launch {
@@ -109,12 +127,30 @@ class SettingsViewModel(
             SettingsEvent.RemoveAccess -> saveAccess(emptyMap())
             SettingsEvent.DismissDialog -> {
                 accessJob?.cancel()
-                updateState { it.copy(renaming = null, removing = null, resetting = false, editingAccess = null, accessSaving = false, accessError = null) }
+                updateState {
+                    it.copy(
+                        renaming = null,
+                        removing = null,
+                        resetting = false,
+                        resettingArea = null,
+                        nerdPrompt = null,
+                        editingAccess = null,
+                        accessSaving = false,
+                        accessError = null,
+                    )
+                }
             }
             SettingsEvent.RequestReset -> updateState { it.copy(resetting = true) }
             SettingsEvent.ConfirmReset -> {
                 updateState { it.copy(resetting = false) }
                 update { it.reset() }
+            }
+            is SettingsEvent.RequestResetArea -> updateState { it.copy(resettingArea = event.area) }
+            SettingsEvent.ConfirmResetArea -> {
+                val area = currentState.resettingArea ?: return
+                updateState { it.copy(resettingArea = null) }
+                if (area == SettingsArea.VoiceInput) clearSttTest()
+                update { area.options.fold(it, AppSettings::withDefault) }
             }
             is SettingsEvent.ConfirmRename -> {
                 val server = currentState.renaming ?: return

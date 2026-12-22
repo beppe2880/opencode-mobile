@@ -9,6 +9,7 @@ import io.github.beppe2880.opencodemobile.core.domain.listBesideChat
 import io.github.beppe2880.opencodemobile.core.ui.platform.ScreenCapabilities
 import io.github.beppe2880.opencodemobile.core.ui.platform.shareTargetSupported
 import io.github.beppe2880.opencodemobile.core.ui.platform.wifiNameSupported
+import io.github.beppe2880.opencodemobile.feature.settings.appLanguageSettingsSupported
 
 /**
  * One control of Settings. [fields] are the [AppSettings] properties it changes (a test checks
@@ -29,6 +30,9 @@ enum class SettingOption(val fields: List<String>, val requires: SettingOption? 
 
     /** Default sizes and fonts; changes the properties of the options above. */
     ResetText(emptyList()),
+
+    /** Chosen in the system settings of the app, which keep it. */
+    Language(emptyList()),
     HeaderLine(listOf("chatHeaderLine")),
     HeaderStyle(listOf("chatHeaderStyle")),
     HeaderOpens(listOf("headerOpens")),
@@ -131,14 +135,14 @@ enum class SettingOption(val fields: List<String>, val requires: SettingOption? 
 
 /**
  * Properties no option changes: the one-time notifications explanation, and how Settings itself
- * looks (the edit marks and the preview size of the previews, the style picked at its top).
+ * looks (the edit marks and the preview size of the previews, the style picked at its top, Nerd mode).
  */
-internal val UNLISTED_FIELDS = setOf("notificationsIntroShown", "showEditMarks", "settingsStyle", "settingsPreviewFraction")
+internal val UNLISTED_FIELDS = setOf("notificationsIntroShown", "showEditMarks", "settingsStyle", "settingsPreviewFraction", "nerdMode")
 
 /** Every option of this part of a preview, applying or not. */
 val SettingsPart.options: List<SettingOption>
     get() = when (this) {
-        SettingsPart.Theme -> listOf(SettingOption.Theme, SettingOption.OpenCodeTheme)
+        SettingsPart.Theme -> listOf(SettingOption.Theme, SettingOption.OpenCodeTheme, SettingOption.Language)
         // The theme also colors the markdown of answers.
         SettingsPart.TextSize -> listOf(SettingOption.TextSize) + TEXT_OPTIONS + SettingOption.OpenCodeTheme
         SettingsPart.Header -> listOf(SettingOption.HeaderLine, SettingOption.HeaderStyle, SettingOption.HeaderOpens)
@@ -318,6 +322,9 @@ fun SettingOption.appliesTo(settings: AppSettings, notificationsOn: Boolean = se
 /** Words search also finds the option by in every language, besides its translated texts. */
 internal val SettingOption.searchKeywords: List<String>
     get() = when (this) {
+        SettingOption.Language -> listOf("language", "locale", "translation", "english")
+        SettingOption.LiveEdits -> listOf("diff", "edit", "write", "patch")
+        SettingOption.LiveReads -> listOf("read", "grep", "glob", "list", "search")
         SettingOption.OpenCodeTheme -> listOf("theme", "colors", "opencode", "markdown")
         SettingOption.TextSize -> listOf("font", "text", "size", "zoom", "scale", "bigger", "smaller")
         SettingOption.ChatTextSize -> listOf("font", "text", "size", "zoom", "scale", "message", "prompt", "answer")
@@ -370,6 +377,7 @@ internal val SettingOption.searchKeywords: List<String>
 val SettingOption.supported: Boolean
     get() = when (this) {
         SettingOption.ShareMenu, SettingOption.ShareOpens -> shareTargetSupported
+        SettingOption.Language -> appLanguageSettingsSupported
         SettingOption.AppLockTrustedWifi -> wifiNameSupported
         else -> true
     }

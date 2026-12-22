@@ -166,7 +166,7 @@ internal fun AreaScreen(
                 .padding(padding)
                 .windowInsetsPadding(WindowInsets.navigationBars),
         ) {
-            val parts = remember(area) { SettingsPart.of(area) }
+            val parts = remember(area, state.settings.nerdMode) { listedParts(area, state.settings) }
             val listState = rememberLazyListState()
             OptionsFollowPreview(parts, state.selected, listState, onSelect = { onEvent(SettingsEvent.SelectPart(it)) })
             val frame: @Composable (Modifier) -> Unit = { frameModifier ->
@@ -342,6 +342,7 @@ private fun OptionsList(
         verticalArrangement = Arrangement.spacedBy(OcSpacing.md),
     ) {
         items(parts, key = { it.name }) { part -> PartOptions(part, state, onEvent, screen) }
+        state.area?.let { area -> item(key = "reset") { ResetAreaButton(area, state.settings, screen, onEvent) } }
     }
 }
 
@@ -379,7 +380,7 @@ internal fun PartOptionsCard(
     inPreview: Boolean = true,
 ) {
     val c = OcTheme.colors
-    val options = part.options.filter { it.availableOn(screen) }
+    val options = part.options.filter { it.listedWith(state.settings) && it.availableOn(screen) }
     val shown = options.filter { it.appliesTo(state.settings, state.notificationsOn) }
     // The switch to turn on first: past the ones that do not apply themselves (live kinds before the interval).
     val needs = options.filterNot { it in shown }.mapNotNull { hidden ->

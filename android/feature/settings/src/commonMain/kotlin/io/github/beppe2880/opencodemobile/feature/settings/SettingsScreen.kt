@@ -111,13 +111,18 @@ import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.feature.settings.customize.AreaPreview
 import io.github.beppe2880.opencodemobile.feature.settings.customize.AreaPreviewContent
 import io.github.beppe2880.opencodemobile.feature.settings.customize.AreaScreen
+import io.github.beppe2880.opencodemobile.feature.settings.customize.NerdModeCard
+import io.github.beppe2880.opencodemobile.feature.settings.customize.NerdModeDialog
+import io.github.beppe2880.opencodemobile.feature.settings.customize.ResetAreaDialog
 import io.github.beppe2880.opencodemobile.feature.settings.customize.SettingOption
 import io.github.beppe2880.opencodemobile.feature.settings.customize.SettingOptionControl
 import io.github.beppe2880.opencodemobile.feature.settings.customize.area
-import io.github.beppe2880.opencodemobile.feature.settings.customize.description
+import io.github.beppe2880.opencodemobile.feature.settings.customize.areaDescription
 import io.github.beppe2880.opencodemobile.feature.settings.customize.descriptionRes
 import io.github.beppe2880.opencodemobile.feature.settings.customize.findableIn
 import io.github.beppe2880.opencodemobile.feature.settings.customize.group
+import io.github.beppe2880.opencodemobile.feature.settings.customize.listedWith
+import io.github.beppe2880.opencodemobile.feature.settings.customize.matchesSearch
 import io.github.beppe2880.opencodemobile.feature.settings.customize.searchAreas
 import io.github.beppe2880.opencodemobile.feature.settings.customize.searchKeywords
 import io.github.beppe2880.opencodemobile.feature.settings.customize.searchOptions
@@ -142,6 +147,8 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_de
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_github_star_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_live_demo
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_live_demo_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_nerd_mode
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_nerd_mode_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_paired
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_password
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_remove
@@ -238,6 +245,8 @@ fun SettingsScreen(
             testTagPrefix = "settings_reset",
         )
     }
+    state.resettingArea?.let { ResetAreaDialog(it, state, screen, onEvent) }
+    state.nerdPrompt?.let { NerdModeDialog(it, onEvent) }
 }
 
 @Composable
@@ -335,7 +344,7 @@ private fun SettingsHome(
             val width = minOf(maxWidth, 840.dp)
             val columns = ((width - OcSpacing.gutter * 2) / AreaCardMinWidth).toInt().coerceIn(2, 4)
             val previewed = areas.filter { SettingsPart.of(it).isNotEmpty() }
-            val results = searchResults(state.query, areas, screen)
+            val results = searchResults(state.query, areas, state.settings, screen)
             LazyColumn(
                 state = listState,
                 modifier = Modifier.widthIn(max = if (list) 640.dp else 840.dp).fillMaxSize().testTag("settings_list"),
@@ -347,7 +356,7 @@ private fun SettingsHome(
                 ),
                 verticalArrangement = Arrangement.spacedBy(OcSpacing.sm),
             ) {
-                item(key = "style") { StylePicker(state.settings.settingsStyle, onEvent, onOpenLiveDemo) }
+                if (state.settings.nerdMode) item(key = "style") { StylePicker(state.settings.settingsStyle, onEvent, onOpenLiveDemo) }
                 item(key = "search") {
                     OcSearchField(
                         value = state.query,
@@ -367,12 +376,13 @@ private fun SettingsHome(
                             )
                         }
                     } else {
-                        item(key = "results") { SearchResults(results, list, onEvent) }
+                        item(key = "results") { SearchResults(results, state.settings, screen, onEvent) }
                     }
                     return@LazyColumn
                 }
                 if (list) {
                     categoryRows(areas, state, onEvent, demo, selected)
+                    item(key = "nerd_mode") { NerdModeCard(state.settings, screen, onEvent) }
                     return@LazyColumn
                 }
                 item(key = "areas_title") { SectionTitle(stringResource(Res.string.settings_areas)) }
@@ -388,6 +398,7 @@ private fun SettingsHome(
                 if (state.activeServerId != null) item(key = "usage") { UsageSection(onEvent) }
                 item(key = "reset") { ResetSection(onEvent) }
                 item(key = "about") { AboutSection(state, onEvent, showUpdateNotice = false) }
+                item(key = "nerd_mode") { NerdModeCard(state.settings, screen, onEvent) }
             }
         }
     }
@@ -425,9 +436,9 @@ private fun StylePicker(style: SettingsStyle, onEvent: (SettingsEvent) -> Unit, 
     }
 }
 
-/** What a search found: categories by name or description, then options. */
-private class SearchHits(val areas: List<SettingsArea>, val options: List<SettingOption>) {
-    fun isEmpty() = areas.isEmpty() && options.isEmpty()
+/** What a search found: categories by name or description, then options, and the switch of Nerd mode itself. */
+private class SearchHits(val areas: List<SettingsArea>, val options: List<SettingOption>, val nerdMode: Boolean) {
+    fun isEmpty() = areas.isEmpty() && options.isEmpty() && !nerdMode
 }
 
 /**
@@ -436,10 +447,10 @@ private class SearchHits(val areas: List<SettingsArea>, val options: List<Settin
  * and part (Preview); the large screen ones also on narrow windows, where their page says when they apply.
  */
 @Composable
-private fun searchResults(query: String, areas: List<SettingsArea>, screen: ScreenCapabilities): SearchHits? {
+private fun searchResults(query: String, areas: List<SettingsArea>, settings: AppSettings, screen: ScreenCapabilities): SearchHits? {
     if (query.isBlank()) return null
     val areaNames = areas.associateWith { it.label() }
-    val areaDescriptions = areas.associateWith { stringResource(it.description) }
+    val areaDescriptions = areas.associateWith { areaDescription(it, settings) }
     val titles = SettingOption.entries.associateWith { stringResource(it.titleRes) }
     val descriptions = SettingOption.entries.associateWith { option ->
         listOfNotNull(
@@ -453,20 +464,23 @@ private fun searchResults(query: String, areas: List<SettingsArea>, screen: Scre
         areas = searchAreas(query, areas, { areaNames.getValue(it) }, { areaDescriptions.getValue(it) }),
         options = searchOptions(query, { titles.getValue(it) }, { descriptions.getValue(it) })
             .filter { it.findableIn(areas, screen) },
+        nerdMode = matchesSearch(query, stringResource(Res.string.settings_nerd_mode) + " " + stringResource(Res.string.settings_nerd_mode_sub)),
     )
 }
 
 @Composable
-private fun SearchResults(results: SearchHits, list: Boolean, onEvent: (SettingsEvent) -> Unit) {
+private fun SearchResults(results: SearchHits, settings: AppSettings, screen: ScreenCapabilities, onEvent: (SettingsEvent) -> Unit) {
     val c = OcTheme.colors
+    val list = settings.settingsStyle == SettingsStyle.List
     Column(verticalArrangement = Arrangement.spacedBy(OcSpacing.md)) {
+        if (results.nerdMode) NerdModeCard(settings, screen, onEvent)
         if (results.areas.isNotEmpty()) {
             OcCard {
                 results.areas.forEachIndexed { i, area ->
                     if (i > 0) OcDivider()
                     OcListRow(
                         title = area.label(),
-                        subtitle = stringResource(area.description),
+                        subtitle = areaDescription(area, settings),
                         onClick = { onEvent(SettingsEvent.OpenArea(area)) },
                         leading = { Icon(area.icon, contentDescription = null, tint = c.iconMuted) },
                         trailing = { Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, tint = c.iconMuted) },
@@ -485,7 +499,11 @@ private fun SearchResults(results: SearchHits, list: Boolean, onEvent: (Settings
                         title = stringResource(option.titleRes),
                         subtitle = place?.let { stringResource(Res.string.settings_search_result, option.area.label(), it) } ?: option.area.label(),
                         onClick = { onEvent(SettingsEvent.OpenArea(option.area, option = option)) },
-                        trailing = { Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, tint = c.iconMuted) },
+                        trailing = {
+                            // Hidden for now: the tap offers to turn Nerd mode on.
+                            if (!option.listedWith(settings)) OcBadge(stringResource(Res.string.settings_nerd_mode), c.info)
+                            Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, tint = c.iconMuted)
+                        },
                         modifier = Modifier.testTag("settings_result_${option.name.lowercase()}"),
                     )
                 }
@@ -515,7 +533,7 @@ private fun AreaCard(area: SettingsArea, state: SettingsState, preview: AreaPrev
         Column(Modifier.padding(horizontal = OcSpacing.md, vertical = OcSpacing.sm)) {
             Text(name, style = MaterialTheme.typography.titleSmall, color = c.textBase, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(
-                stringResource(area.description),
+                areaDescription(area, state.settings),
                 style = MaterialTheme.typography.bodySmall,
                 color = c.textMuted,
                 maxLines = 3,
