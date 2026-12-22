@@ -115,7 +115,8 @@ Releases are automated with [release-please](https://github.com/googleapis/relea
    version (minor while the version is below 1.0).
 2. When a maintainer merges it, the release is tagged, published on GitHub Releases, and the
    signed APK, the signed App Bundle for Google Play, the R8 mapping file and SHA-256
-   checksums are attached. A separate job then attaches the runtime companion and Debian add-on
+   checksums are attached. While the repository variable `PUBLISH_RUNTIME` is `true` (off for
+   now), a separate job then attaches the runtime companion and Debian add-on
    APKs for each ABI with `SHA256SUMS-runtime`; when it fails, the client release is unaffected.
 
 Only `feat`, `fix`, `perf`, `revert` and `docs` appear in the changelog. The app's version
