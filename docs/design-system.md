@@ -172,6 +172,11 @@ Text helpers live in `core/ui/text`: `UiText` (localizable text for State), `Thr
   From 600dp the categories stay on the left with the open one on the right. Preview: cards of the
   categories that have a preview, with a live miniature (`OcThumbnail`), then servers, usage,
   reset and versions.
+- **Nerd mode**: a switch at the bottom of Settings, off by default. Off, Settings lists only
+  `ESSENTIAL_OPTIONS` (`NerdMode.kt`) and hides the style choice and the demo; a new option is
+  advanced until it is added there. Hidden options keep their values and their effect, and the
+  switch says how many were changed. Search finds them with a "Nerd mode" badge and asks to turn
+  it on before opening them. A category with changed options has "Reset this section".
 - **Setting group**: a live preview drawn by the real components of each screen from sample data
   (`ChatPreview`, `SessionsPreview`, `TerminalPreview`, ... handed to Settings by `:shared`), every
   part wrapped in `OcCustomizable` (dashed outline, pencil on its corner outside the content, solid

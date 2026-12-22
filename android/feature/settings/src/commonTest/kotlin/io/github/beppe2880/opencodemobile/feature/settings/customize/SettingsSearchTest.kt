@@ -93,6 +93,13 @@ class SettingsSearchTest {
     }
 
     @Test
+    fun theNerdModeSwitchIsFoundByItsWords() {
+        assertTrue(matchesSearch("NERD", "Nerd mode Show every advanced option"))
+        assertTrue(matchesSearch("advanced option", "Nerd mode Show every advanced option"))
+        assertTrue(!matchesSearch(" ", "Nerd mode") && !matchesSearch("nerd theme", "Nerd mode"))
+    }
+
+    @Test
     fun reasoningFindsTheModelPickerPreference() {
         assertEquals(listOf(SettingOption.CloseModelPickerOnSelect), search("model reasoning"))
     }

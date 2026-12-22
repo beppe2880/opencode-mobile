@@ -1,0 +1,157 @@
+package io.github.beppe2880.opencodemobile.feature.settings.customize
+
+import io.github.beppe2880.opencodemobile.core.domain.AppSettings
+import io.github.beppe2880.opencodemobile.core.domain.SettingsArea
+import io.github.beppe2880.opencodemobile.core.domain.SettingsPart
+import io.github.beppe2880.opencodemobile.core.ui.platform.ScreenCapabilities
+
+/*
+ * Settings shows the essential options; Nerd mode, the switch at the bottom of its first page,
+ * shows all of them. It never touches the values: a hidden option keeps the one it has.
+ */
+
+/**
+ * The options most people need, always shown. Every other one, new options included, waits behind
+ * Nerd mode. An essential option never depends on one that is not.
+ */
+val ESSENTIAL_OPTIONS: Set<SettingOption> = setOf(
+    SettingOption.Theme,
+    SettingOption.OpenCodeTheme,
+    SettingOption.TextSize,
+    SettingOption.Language,
+    SettingOption.ShowReasoning,
+    SettingOption.SwipeChats,
+    SettingOption.FollowRunning,
+    SettingOption.LiveThinking,
+    SettingOption.LiveEdits,
+    SettingOption.LiveReads,
+    SettingOption.NewChatModel,
+    SettingOption.RunningInList,
+    SettingOption.ProjectCards,
+    SettingOption.SplitView,
+    SettingOption.ShareMenu,
+    SettingOption.TerminalKeys,
+    SettingOption.TerminalKeyboard,
+    SettingOption.TerminalFullscreen,
+    SettingOption.Notifications,
+    SettingOption.NotifyPermissions,
+    SettingOption.NotifyQuestions,
+    SettingOption.NotifyFinished,
+    SettingOption.UpdateNotice,
+) + VOICE_OPTIONS + APP_LOCK_OPTIONS
+
+val SettingOption.essential: Boolean get() = this in ESSENTIAL_OPTIONS
+
+/** Whether Settings lists the option: always when [essential], else only in Nerd mode. */
+fun SettingOption.listedWith(settings: AppSettings): Boolean = settings.nerdMode || essential
+
+/** Whether any option of this part of a preview is listed. */
+fun SettingsPart.listedWith(settings: AppSettings): Boolean = options.any { it.listedWith(settings) }
+
+/** The parts of the preview of [area] with options to show. */
+fun listedParts(area: SettingsArea, settings: AppSettings): List<SettingsPart> = SettingsPart.of(area).filter { it.listedWith(settings) }
+
+/** Whether the option has another value than its default. */
+fun SettingOption.changedIn(settings: AppSettings): Boolean = settings.withDefault(this) != settings
+
+/** The Nerd mode options that differ from their defaults and have an effect on this device. */
+fun changedNerdOptions(settings: AppSettings, screen: ScreenCapabilities): List<SettingOption> =
+    SettingOption.entries.filter { !it.essential && it.availableOn(screen) && it.appliesTo(settings) && it.changedIn(settings) }
+
+/** The options of [area] a reset of the category changes, hidden ones included. */
+fun changedOptions(area: SettingsArea, settings: AppSettings, screen: ScreenCapabilities): List<SettingOption> =
+    area.options.filter { it.availableOn(screen) && it.changedIn(settings) }
+
+private val defaults = AppSettings()
+
+/** These settings with [option] back to its default; a test checks that it changes all of its fields and nothing else. */
+fun AppSettings.withDefault(option: SettingOption): AppSettings = when (option) {
+    SettingOption.Theme -> copy(theme = defaults.theme)
+    SettingOption.OpenCodeTheme -> copy(openCodeTheme = defaults.openCodeTheme)
+    SettingOption.TextSize -> copy(chatTextScale = defaults.chatTextScale)
+    SettingOption.HeaderLine -> copy(chatHeaderLine = defaults.chatHeaderLine)
+    SettingOption.HeaderStyle -> copy(chatHeaderStyle = defaults.chatHeaderStyle)
+    SettingOption.HeaderOpens -> copy(headerOpens = defaults.headerOpens)
+    SettingOption.ShowReasoning -> copy(showReasoning = defaults.showReasoning)
+    SettingOption.GroupThoughts -> copy(groupThoughts = defaults.groupThoughts)
+    SettingOption.GroupActivity -> copy(groupActivity = defaults.groupActivity)
+    SettingOption.ExpandTools -> copy(expandToolsByDefault = defaults.expandToolsByDefault)
+    SettingOption.ToolDetails -> copy(showToolDetails = defaults.showToolDetails)
+    SettingOption.FullCommands -> copy(showFullCommands = defaults.showFullCommands)
+    SettingOption.ToolMediaSize -> copy(toolMediaSize = defaults.toolMediaSize)
+    SettingOption.AttachedImageSize -> copy(attachedImageSize = defaults.attachedImageSize)
+    SettingOption.OutputLines -> copy(outputPreviewLines = defaults.outputPreviewLines)
+    SettingOption.ShowCost -> copy(showCost = defaults.showCost)
+    SettingOption.PermissionsCollapsed -> copy(permissionsCollapsed = defaults.permissionsCollapsed)
+    SettingOption.QuestionsCollapsed -> copy(questionsCollapsed = defaults.questionsCollapsed)
+    SettingOption.RunningChips -> copy(runningChips = defaults.runningChips)
+    SettingOption.CompactRunningChips -> copy(compactRunningChips = defaults.compactRunningChips)
+    SettingOption.ConfirmStop -> copy(confirmStopCommand = defaults.confirmStopCommand)
+    SettingOption.FollowRunning -> copy(followRunningTools = defaults.followRunningTools)
+    SettingOption.KeepLiveOpen -> copy(keepLiveStepsOpen = defaults.keepLiveStepsOpen)
+    SettingOption.LiveThinking -> copy(liveThinking = defaults.liveThinking)
+    SettingOption.LiveShell -> copy(liveShell = defaults.liveShell)
+    SettingOption.LiveInterval -> copy(liveOutputIntervalMs = defaults.liveOutputIntervalMs)
+    SettingOption.LiveEdits -> copy(liveEdits = defaults.liveEdits)
+    SettingOption.LiveReads -> copy(liveReads = defaults.liveReads)
+    SettingOption.LiveOther -> copy(liveOther = defaults.liveOther)
+    SettingOption.AgentOutline -> copy(agentColorOutline = defaults.agentColorOutline)
+    SettingOption.HideKeyboardAfterSend -> copy(hideKeyboardAfterSend = defaults.hideKeyboardAfterSend)
+    SettingOption.CompactComposerOnScroll -> copy(compactComposerOnScroll = defaults.compactComposerOnScroll)
+    SettingOption.FullScreenOnScroll -> copy(fullScreenOnScroll = defaults.fullScreenOnScroll)
+    SettingOption.OpenKeyboardAfterUndo -> copy(openKeyboardAfterUndo = defaults.openKeyboardAfterUndo)
+    SettingOption.Dictation -> copy(dictation = defaults.dictation)
+    SettingOption.VoiceMode -> copy(voiceEngine = defaults.voiceEngine)
+    SettingOption.VoiceProvider -> copy(sttProvider = defaults.sttProvider, sttBaseUrl = defaults.sttBaseUrl)
+    SettingOption.VoiceModel -> copy(sttModels = defaults.sttModels)
+    SettingOption.VoiceLanguage -> copy(sttLanguageHint = defaults.sttLanguageHint)
+    SettingOption.VoiceStyle -> copy(voiceRecordingStyle = defaults.voiceRecordingStyle)
+    SettingOption.VoiceHold -> copy(voiceHoldToRecord = defaults.voiceHoldToRecord)
+    SettingOption.SelectionApply -> copy(selectionApply = defaults.selectionApply)
+    SettingOption.CloseModelPickerOnSelect -> copy(closeModelPickerOnSelect = defaults.closeModelPickerOnSelect)
+    SettingOption.NewChatModel -> copy(newChatModel = defaults.newChatModel)
+    SettingOption.ShareMenu -> copy(showInShareMenu = defaults.showInShareMenu)
+    SettingOption.ShareOpens -> copy(shareOpens = defaults.shareOpens)
+    SettingOption.RunningInList -> copy(showRunningWorkInList = defaults.showRunningWorkInList)
+    SettingOption.ProjectCards -> copy(projectCards = defaults.projectCards)
+    SettingOption.UnreadSessions -> copy(unreadSessions = defaults.unreadSessions)
+    SettingOption.SessionAttention -> copy(sessionAttention = defaults.sessionAttention)
+    SettingOption.SessionListView -> copy(sessionListView = defaults.sessionListView)
+    SettingOption.SessionShortcuts -> copy(sessionShortcuts = defaults.sessionShortcuts)
+    SettingOption.SwipeChats -> copy(chatSwipe = defaults.chatSwipe)
+    SettingOption.SwipeSensitivity -> copy(swipeSensitivity = defaults.swipeSensitivity)
+    SettingOption.ChatFastScroll -> copy(chatFastScroll = defaults.chatFastScroll)
+    SettingOption.ChatPromptToolbar -> copy(chatPromptToolbar = defaults.chatPromptToolbar)
+    SettingOption.PromptArrowsAtBottom -> copy(chatPromptArrowsAtBottom = defaults.chatPromptArrowsAtBottom)
+    SettingOption.PromptIndex -> copy(chatPromptIndex = defaults.chatPromptIndex)
+    SettingOption.PromptPosition -> copy(chatPromptPosition = defaults.chatPromptPosition)
+    SettingOption.PromptIndexEnd -> copy(chatPromptIndexEnd = defaults.chatPromptIndexEnd)
+    SettingOption.PromptJumpLatest -> copy(chatPromptJumpLatest = defaults.chatPromptJumpLatest)
+    SettingOption.PromptHideIdle -> copy(chatPromptHideIdle = defaults.chatPromptHideIdle)
+    SettingOption.PromptHideIdleDelay -> copy(chatPromptHideIdleMs = defaults.chatPromptHideIdleMs)
+    SettingOption.BackgroundInToolbar -> copy(chatBackgroundInToolbar = defaults.chatBackgroundInToolbar)
+    SettingOption.SplitView -> copy(splitView = defaults.splitView)
+    SettingOption.UnfoldedLayout -> copy(unfoldedLayout = defaults.unfoldedLayout)
+    SettingOption.ListWidth -> copy(listPaneFraction = defaults.listPaneFraction)
+    SettingOption.ListHandle -> copy(listPaneHandle = defaults.listPaneHandle)
+    SettingOption.BackShowsList -> copy(backShowsList = defaults.backShowsList)
+    SettingOption.UnfoldOpenChat -> copy(unfoldOpenChat = defaults.unfoldOpenChat)
+    SettingOption.FoldOpenChat -> copy(foldOpenChat = defaults.foldOpenChat)
+    SettingOption.ListSwipe -> copy(listSwipe = defaults.listSwipe)
+    SettingOption.TerminalKeys -> copy(terminalKeys = defaults.terminalKeys)
+    SettingOption.TerminalKeyboard -> copy(terminalOpenKeyboard = defaults.terminalOpenKeyboard)
+    SettingOption.TerminalFullscreen -> copy(terminalFullscreenByDefault = defaults.terminalFullscreenByDefault)
+    SettingOption.Notifications -> copy(notifications = defaults.notifications)
+    SettingOption.NotifyPermissions -> copy(notifyPermissions = defaults.notifyPermissions)
+    SettingOption.NotifyQuestions -> copy(notifyQuestions = defaults.notifyQuestions)
+    SettingOption.NotifyFinished -> copy(notifyFinished = defaults.notifyFinished)
+    SettingOption.UpdateNotice -> copy(updateNotice = defaults.updateNotice)
+    SettingOption.WhatsNewButton -> copy(whatsNewButton = defaults.whatsNewButton)
+    SettingOption.AppLock -> copy(appLock = defaults.appLock)
+    SettingOption.AppLockOnLeave -> copy(appLockOnLeave = defaults.appLockOnLeave, appLockAfterMinutes = defaults.appLockAfterMinutes)
+    SettingOption.AppLockOnScreenOff -> copy(appLockOnScreenOff = defaults.appLockOnScreenOff, appLockScreenOffMinutes = defaults.appLockScreenOffMinutes)
+    SettingOption.AppLockTrustedWifi -> copy(appLockTrustedWifi = defaults.appLockTrustedWifi)
+    SettingOption.AppLockTrustLocalServer -> copy(appLockTrustLocalServer = defaults.appLockTrustLocalServer)
+    // Kept outside the settings: the system and the secure storage have them.
+    SettingOption.Language, SettingOption.VoiceKey -> this
+}

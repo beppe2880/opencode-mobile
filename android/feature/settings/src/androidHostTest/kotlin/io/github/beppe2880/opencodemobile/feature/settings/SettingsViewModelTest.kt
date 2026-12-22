@@ -351,7 +351,8 @@ class SettingsViewModelTest {
         val vm = vm()
         vm.onEvent(SettingsEvent.OpenArea(SettingsArea.Chat))
         assertEquals(SettingsArea.Chat, vm.state.value.area)
-        assertEquals(SettingsPart.Header, vm.state.value.selected)
+        // The first part with something to show: the header only has Nerd mode options.
+        assertEquals(SettingsPart.Messages, vm.state.value.selected)
 
         vm.onEvent(SettingsEvent.Back)
         assertNull(vm.state.value.area)
@@ -374,7 +375,9 @@ class SettingsViewModelTest {
 
     @Test
     fun `a search result opens its area at its part with the option in focus`() = runTest(main.testDispatcher) {
+        settings.settings.value = AppSettings(nerdMode = true)
         val vm = vm()
+        advanceUntilIdle()
         vm.onEvent(SettingsEvent.QueryChanged("refresh"))
         assertEquals("refresh", vm.state.value.query)
 
@@ -419,6 +422,59 @@ class SettingsViewModelTest {
         vm.onEvent(SettingsEvent.Leave)
         assertEquals(SettingsEffect.NavigateBack, vm.effect.first())
         assertEquals(SettingsArea.Composer, vm.state.value.area)
+    }
+
+    @Test
+    fun `a hidden search result offers Nerd mode and opens once accepted`() = runTest(main.testDispatcher) {
+        settings.settings.value = AppSettings(showCost = false)
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(SettingsEvent.OpenArea(SettingsArea.Chat, option = SettingOption.ShowCost))
+        assertNull(vm.state.value.area)
+        assertEquals(SettingOption.ShowCost, vm.state.value.nerdPrompt?.option)
+
+        vm.onEvent(SettingsEvent.DismissDialog)
+        advanceUntilIdle()
+        assertNull(vm.state.value.nerdPrompt)
+        assertFalse(settings.settings.value.nerdMode)
+
+        vm.onEvent(SettingsEvent.OpenArea(SettingsArea.Chat, option = SettingOption.ShowCost))
+        vm.onEvent(SettingsEvent.ConfirmNerdMode)
+        advanceUntilIdle()
+        assertNull(vm.state.value.nerdPrompt)
+        assertEquals(SettingsArea.Chat, vm.state.value.area)
+        assertEquals(SettingOption.ShowCost, vm.state.value.focus)
+        // Only what Settings shows changed.
+        assertEquals(AppSettings(showCost = false, nerdMode = true), settings.settings.value)
+        vm.onEvent(SettingsEvent.NerdModeChanged(false))
+        advanceUntilIdle()
+        assertEquals(AppSettings(showCost = false), settings.settings.value)
+    }
+
+    @Test
+    fun `a preview part with only hidden options offers Nerd mode`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(SettingsEvent.OpenArea(SettingsArea.Chat))
+        vm.onEvent(SettingsEvent.SelectPart(SettingsPart.Header))
+        assertEquals(SettingsPart.Messages, vm.state.value.selected)
+        assertEquals(SettingsPart.Header, vm.state.value.nerdPrompt?.part)
+        vm.onEvent(SettingsEvent.ConfirmNerdMode)
+        advanceUntilIdle()
+        assertEquals(SettingsPart.Header, vm.state.value.selected)
+    }
+
+    @Test
+    fun `a category is reset once confirmed, hidden options included`() = runTest(main.testDispatcher) {
+        settings.settings.value = AppSettings(showCost = false, showReasoning = false, agentColorOutline = false)
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(SettingsEvent.RequestResetArea(SettingsArea.Chat))
+        assertEquals(SettingsArea.Chat, vm.state.value.resettingArea)
+        vm.onEvent(SettingsEvent.ConfirmResetArea)
+        advanceUntilIdle()
+        assertNull(vm.state.value.resettingArea)
+        assertEquals(AppSettings(agentColorOutline = false), settings.settings.value)
     }
 
     @Test

@@ -74,11 +74,12 @@ import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.feature.settings.customize.NavigationPreview
+import io.github.beppe2880.opencodemobile.feature.settings.customize.ResetAreaButton
 import io.github.beppe2880.opencodemobile.feature.settings.customize.SettingOptionControl
 import io.github.beppe2880.opencodemobile.feature.settings.customize.anchor
 import io.github.beppe2880.opencodemobile.feature.settings.customize.area
+import io.github.beppe2880.opencodemobile.feature.settings.customize.areaDescription
 import io.github.beppe2880.opencodemobile.feature.settings.customize.depthIn
-import io.github.beppe2880.opencodemobile.feature.settings.customize.description
 import io.github.beppe2880.opencodemobile.feature.settings.customize.summary
 import io.github.beppe2880.opencodemobile.feature.settings.customize.visibleGroups
 import io.github.beppe2880.opencodemobile.feature.settings.resources.Res
@@ -133,7 +134,7 @@ private fun CategoryRow(area: SettingsArea, state: SettingsState, onEvent: (Sett
     val values = summary(area, state, demo).map { it.text() }
     OcListRow(
         title = area.label(),
-        subtitle = values.joinToString(" · ").ifEmpty { stringResource(area.description) },
+        subtitle = values.joinToString(" · ").ifEmpty { areaDescription(area, state.settings) },
         onClick = { onEvent(SettingsEvent.OpenArea(area)) },
         leading = { Icon(area.icon, contentDescription = null, tint = if (selected) c.textAccent else c.iconMuted) },
         trailing = { Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, tint = c.iconMuted) },
@@ -292,6 +293,7 @@ private fun CategoryOptions(
             val title = group.title
             if (title != null) Section(stringResource(title), content) else Column(Modifier.padding(bottom = OcSpacing.lg)) { content() }
         }
+        ResetAreaButton(area, state.settings, screen, onEvent)
     }
 }
 

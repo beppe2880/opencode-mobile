@@ -5,6 +5,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.OpenInNew
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,6 +44,7 @@ import io.github.beppe2880.opencodemobile.core.domain.VoiceEngine
 import io.github.beppe2880.opencodemobile.core.domain.promptHideIdleMs
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButtonVariant
+import io.github.beppe2880.opencodemobile.core.ui.components.OcListRow
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSegment
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSliderRow
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSwitchRow
@@ -49,6 +54,7 @@ import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.feature.settings.ChoiceRow
 import io.github.beppe2880.opencodemobile.feature.settings.SettingsEvent
 import io.github.beppe2880.opencodemobile.feature.settings.SettingsState
+import io.github.beppe2880.opencodemobile.feature.settings.rememberOpenAppLanguage
 import io.github.beppe2880.opencodemobile.feature.settings.resources.Res
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_agent_outline
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_agent_outline_sub
@@ -122,6 +128,9 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_hi
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_hide_keyboard_after_send_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_keep_live_open
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_keep_live_open_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_language
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_language_name
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_language_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_list_handle
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_list_handle_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_list_swipe
@@ -308,6 +317,7 @@ internal val SettingOption.titleRes: StringResource
     get() = when (this) {
         SettingOption.Theme -> Res.string.settings_theme
         SettingOption.TextSize -> Res.string.settings_text_size
+        SettingOption.Language -> Res.string.settings_language
         SettingOption.OpenCodeTheme -> Res.string.settings_opencode_theme
         SettingOption.HeaderLine -> Res.string.settings_header_line
         SettingOption.HeaderStyle -> Res.string.settings_header_style
@@ -400,6 +410,7 @@ internal val SettingOption.descriptionRes: StringResource
     get() = when (this) {
         SettingOption.Theme -> Res.string.settings_theme_sub
         SettingOption.TextSize -> Res.string.settings_text_size_sub
+        SettingOption.Language -> Res.string.settings_language_sub
         SettingOption.OpenCodeTheme -> Res.string.settings_opencode_theme_sub
         SettingOption.HeaderLine -> Res.string.settings_header_line_all_sub
         SettingOption.HeaderStyle -> Res.string.settings_header_style_icons_sub
@@ -515,6 +526,16 @@ internal fun SettingOptionControl(option: SettingOption, state: SettingsState, o
             choices = TEXT_SCALE_CHOICES.mapIndexed { i, scale -> OcSegment(scale, stringResource(TEXT_SIZE_LABELS[i]), "settings_text_size_$i") },
             selected = settings.chatTextScale,
             onSelect = { onEvent(SettingsEvent.ChatTextScaleChanged(it)) },
+        )
+        SettingOption.Language -> OcListRow(
+            title = title,
+            subtitle = subtitle,
+            onClick = rememberOpenAppLanguage(),
+            trailing = {
+                Text(stringResource(Res.string.settings_language_name), style = MaterialTheme.typography.bodyMedium, color = OcTheme.colors.textMuted)
+                Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null, tint = OcTheme.colors.iconMuted, modifier = Modifier.size(18.dp))
+            },
+            modifier = modifier.testTag(tag),
         )
         SettingOption.OpenCodeTheme -> OpenCodeThemeControl(title, subtitle, settings.openCodeTheme, onEvent, modifier)
         SettingOption.HeaderLine -> ChoiceRow(

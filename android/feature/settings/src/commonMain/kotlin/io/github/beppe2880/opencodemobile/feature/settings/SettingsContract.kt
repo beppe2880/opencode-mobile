@@ -72,6 +72,10 @@ data class SettingsState(
     val wifiNameMissing: Boolean = false,
     /** The confirmation to reset every setting is open. */
     val resetting: Boolean = false,
+    /** The category whose reset waits for a confirmation. */
+    val resettingArea: SettingsArea? = null,
+    /** What was tapped is behind Nerd mode: asks to turn it on and go there. */
+    val nerdPrompt: NerdPrompt? = null,
     /** The system lets the app post notifications. */
     val notificationsAllowed: Boolean = true,
     /** The permission was denied: only the system settings can grant it now. */
@@ -102,6 +106,9 @@ data class SettingsState(
     /** Notifications are on and the system lets the app post them. */
     val notificationsOn: Boolean get() = settings.notifications && notificationsAllowed
 }
+
+/** A Nerd mode option found by search, or a [part] of a preview with only such options, tapped while Nerd mode is off. */
+data class NerdPrompt(val area: SettingsArea, val part: SettingsPart?, val option: SettingOption? = null)
 
 /** Outcome of the speech-to-text "Test" button. */
 sealed interface SttTest {
@@ -135,6 +142,10 @@ sealed interface SettingsEvent {
     data class PreviewRunning(val running: Boolean) : SettingsEvent
     data class QueryChanged(val query: String) : SettingsEvent
     data class EditMarksChanged(val visible: Boolean) : SettingsEvent
+    data class NerdModeChanged(val enabled: Boolean) : SettingsEvent
+
+    /** Turns Nerd mode on and opens what [SettingsState.nerdPrompt] asks about. */
+    data object ConfirmNerdMode : SettingsEvent
     data class SettingsStyleChanged(val style: SettingsStyle) : SettingsEvent
 
     /** The divider between preview and options was dragged, or a size was picked; 0 hides the preview. */
@@ -193,6 +204,10 @@ sealed interface SettingsEvent {
     data class OpenCodeThemeChanged(val id: String?) : SettingsEvent
     data object RequestReset : SettingsEvent
     data object ConfirmReset : SettingsEvent
+
+    /** Every option of [area] back to its default, the hidden ones too. */
+    data class RequestResetArea(val area: SettingsArea) : SettingsEvent
+    data object ConfirmResetArea : SettingsEvent
     data class ShowCostChanged(val enabled: Boolean) : SettingsEvent
     data class ChatHeaderLineChanged(val line: ChatHeaderLine) : SettingsEvent
     data class HeaderOpensChanged(val scope: ChangesScope) : SettingsEvent

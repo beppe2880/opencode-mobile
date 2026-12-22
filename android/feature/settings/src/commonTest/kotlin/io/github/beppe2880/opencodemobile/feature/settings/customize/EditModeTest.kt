@@ -51,6 +51,7 @@ class EditModeTest {
         val withoutElement = setOf(
             // The whole app, not one element.
             SettingOption.Theme,
+            SettingOption.Language,
             SettingOption.SwipeChats,
             SettingOption.SwipeSensitivity,
             // Only while an agent works.

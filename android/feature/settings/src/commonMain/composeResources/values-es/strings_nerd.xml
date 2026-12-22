@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_nerd_mode">Nerd mode</string>
+    <string name="settings_nerd_mode_sub">Muestra todas las opciones avanzadas</string>
+    <plurals name="settings_nerd_mode_changed">
+        <item quantity="one">%1$d opción oculta se cambió y sigue funcionando</item>
+        <item quantity="other">%1$d opciones ocultas se cambiaron y siguen funcionando</item>
+    </plurals>
+    <string name="settings_nerd_mode_ask_title">¿Activar Nerd mode?</string>
+    <string name="settings_nerd_mode_ask_text">“%1$s” es una opción avanzada. Para volver a ocultar las opciones avanzadas, desactiva Nerd mode al final de Ajustes.</string>
+    <string name="settings_nerd_mode_ask_confirm">Activar y abrir</string>
+    <string name="settings_language">Idioma de la app</string>
+    <string name="settings_language_sub">Abre los ajustes del sistema</string>
+    <string name="settings_language_name">Español</string>
+    <string name="settings_reset_area">Restablecer esta sección</string>
+    <string name="settings_reset_area_title">¿Restablecer “%1$s”?</string>
+    <string name="settings_reset_area_message">Las opciones de esta sección vuelven a sus valores predeterminados.</string>
+    <plurals name="settings_reset_area_hidden">
+        <item quantity="one">Esto también restablece %1$d opción oculta mientras Nerd mode está desactivado.</item>
+        <item quantity="other">Esto también restablece %1$d opciones ocultas mientras Nerd mode está desactivado.</item>
+    </plurals>
+    <string name="tips_nerd_mode_title">Ajustes más simples, con un Nerd mode</string>
+    <string name="tips_nerd_mode_body">Ajustes ahora muestra solo las opciones que necesita la mayoría. Activa Nerd mode al final para verlas todas. Lo que ya cambiaste sigue funcionando y la búsqueda encuentra todas las opciones.</string>
+    <string name="tips_nerd_mode_demo">Ajustes con algunas opciones; al activar Nerd mode aparecen las avanzadas</string>
+</resources>

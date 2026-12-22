@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_nerd_mode">Nerd mode</string>
+    <string name="settings_nerd_mode_sub">Mostrar todas as opções avançadas</string>
+    <plurals name="settings_nerd_mode_changed">
+        <item quantity="one">%1$d opção oculta foi alterada e continua funcionando</item>
+        <item quantity="other">%1$d opções ocultas foram alteradas e continuam funcionando</item>
+    </plurals>
+    <string name="settings_nerd_mode_ask_title">Ativar o Nerd mode?</string>
+    <string name="settings_nerd_mode_ask_text">“%1$s” é uma opção avançada. Para ocultar as opções avançadas de novo, desative o Nerd mode no fim das Configurações.</string>
+    <string name="settings_nerd_mode_ask_confirm">Ativar e abrir</string>
+    <string name="settings_language">Idioma do app</string>
+    <string name="settings_language_sub">Abre as configurações do sistema</string>
+    <string name="settings_language_name">Português (Brasil)</string>
+    <string name="settings_reset_area">Redefinir esta seção</string>
+    <string name="settings_reset_area_title">Redefinir “%1$s”?</string>
+    <string name="settings_reset_area_message">As opções desta seção voltam ao padrão.</string>
+    <plurals name="settings_reset_area_hidden">
+        <item quantity="one">Isto também redefine %1$d opção oculta enquanto o Nerd mode está desativado.</item>
+        <item quantity="other">Isto também redefine %1$d opções ocultas enquanto o Nerd mode está desativado.</item>
+    </plurals>
+    <string name="tips_nerd_mode_title">Configurações mais simples, com um Nerd mode</string>
+    <string name="tips_nerd_mode_body">As Configurações agora mostram só as opções de que a maioria das pessoas precisa. Ative o Nerd mode no fim para ver todas. O que você já alterou continua funcionando, e a busca encontra todas as opções.</string>
+    <string name="tips_nerd_mode_demo">Configurações com algumas opções; ativar o Nerd mode mostra as avançadas</string>
+</resources>
