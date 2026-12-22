@@ -94,6 +94,7 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.feature_mat
 import io.github.beppe2880.opencodemobile.feature.settings.resources.feature_math_demo
 import io.github.beppe2880.opencodemobile.feature.settings.resources.feature_math_title
 import io.github.beppe2880.opencodemobile.feature.settings.resources.feature_new
+import io.github.beppe2880.opencodemobile.feature.settings.update.UpdateTarget
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsA
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsAttachments
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsB
@@ -111,6 +112,7 @@ import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCa
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsI
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsImageEditor
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsIosMotion
+import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsIosTextSize
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsJ
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsK
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsL
@@ -157,6 +159,8 @@ internal class FeatureCard(
     val needsThisDevice: Boolean = false,
     /** Only in builds that download and install their own updates (the GitHub APK). */
     val needsApkUpdates: Boolean = false,
+    /** Only on iPhone and iPad, for what Android already did. */
+    val needsIos: Boolean = false,
     /** A page to open from the card, with the label of its button. */
     val link: FeatureLink? = null,
 ) {
@@ -177,12 +181,13 @@ internal val featureCards: List<FeatureCard> by lazy {
         tipsCardsThisDevice + tipsCardsRuntimeEngines + tipsCardsReviewQueue + tipsCardsDiffReview +
         tipsCardsQueuedActions + tipsCardsFilesOffline + tipsCardsConnectedServers +
         tipsCardsCloudflareAccess +
-        tipsCardsCompactComposer + tipsCardsTextSizes + tipsCardsIosMotion
+        tipsCardsCompactComposer + tipsCardsTextSizes + tipsCardsIosTextSize + tipsCardsIosMotion
 }
 
 /** The cards of what this build has: features only some builds ship are left out elsewhere. */
 internal fun featureCardsFor(app: AppInfo): List<FeatureCard> = featureCards.filter {
-    (!it.needsThisDevice || app.thisDevice) && (!it.needsApkUpdates || app.updateTarget.downloadsInApp)
+    (!it.needsThisDevice || app.thisDevice) && (!it.needsApkUpdates || app.updateTarget.downloadsInApp) &&
+        (!it.needsIos || app.updateTarget == UpdateTarget.Ios)
 }
 
 /** A page a [FeatureCard] opens: [label] is its button. */

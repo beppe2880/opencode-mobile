@@ -34,6 +34,7 @@ import io.github.beppe2880.opencodemobile.core.ui.components.OcCard
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
+import io.github.beppe2880.opencodemobile.core.ui.theme.isLargeText
 import io.github.beppe2880.opencodemobile.feature.chat.resources.Res
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_permission_always
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_permission_collapse
@@ -119,33 +120,47 @@ private fun ExpandedPermission(
         if (pendingCount > 1) {
             Text(stringResource(Res.string.chat_permission_more, pendingCount - 1), style = MaterialTheme.typography.labelSmall, color = c.textFaint)
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm)) {
+        val reject = @Composable { buttonModifier: Modifier ->
             OcButton(
                 text = stringResource(Res.string.chat_permission_reject),
                 onClick = { onReply(PermissionDecision.Reject) },
                 variant = OcButtonVariant.Secondary,
                 enabled = !replying,
                 compact = true,
-                modifier = Modifier.weight(1f).testTag("permission_reject_button"),
+                modifier = buttonModifier.testTag("permission_reject_button"),
             )
-            if (request.canSave) {
-                OcButton(
-                    text = stringResource(Res.string.chat_permission_always),
-                    onClick = { onReply(PermissionDecision.Always) },
-                    variant = OcButtonVariant.Secondary,
-                    enabled = !replying,
-                    compact = true,
-                    modifier = Modifier.weight(1f).testTag("permission_always_button"),
-                )
-            }
+        }
+        val always = @Composable { buttonModifier: Modifier ->
+            OcButton(
+                text = stringResource(Res.string.chat_permission_always),
+                onClick = { onReply(PermissionDecision.Always) },
+                variant = OcButtonVariant.Secondary,
+                enabled = !replying,
+                compact = true,
+                modifier = buttonModifier.testTag("permission_always_button"),
+            )
+        }
+        val once = @Composable { buttonModifier: Modifier ->
             OcButton(
                 text = stringResource(Res.string.chat_permission_once),
                 onClick = { onReply(PermissionDecision.Once) },
                 variant = OcButtonVariant.Inverse,
                 loading = replying,
                 compact = true,
-                modifier = Modifier.weight(1.2f).testTag("permission_allow_once_button"),
+                modifier = buttonModifier.testTag("permission_allow_once_button"),
             )
+        }
+        if (isLargeText()) {
+            // Side by side the labels would be cut, and "Allow" alone does not say for how long.
+            once(Modifier.fillMaxWidth())
+            if (request.canSave) always(Modifier.fillMaxWidth())
+            reject(Modifier.fillMaxWidth())
+        } else {
+            Row(horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm)) {
+                reject(Modifier.weight(1f))
+                if (request.canSave) always(Modifier.weight(1f))
+                once(Modifier.weight(1.2f))
+            }
         }
     }
 }

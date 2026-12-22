@@ -109,7 +109,10 @@ Without a theme `diff` holds the colors the diff always had (state colors, `laye
 - Code, tool names, paths, URLs: **IBM Plex Mono** via `OcTheme.mono`.
 - Body is 14sp (`bodyMedium`) to match the web density; `bodySmall` 12sp for metadata,
   `labelSmall` 11sp for footers and badges, `titleSmall` 14sp/medium for top bars and section titles.
-- All sizes are `sp`; layouts were checked at font scale 1.3.
+- All sizes are `sp` and follow the system text size: the Android font scale, and Dynamic Type on
+  iOS (0.8 to 1.8). The chat text size of the settings multiplies it in the transcript.
+- Layouts sit side by side up to font scale 1.3, the interface size of the settings included; above it `isLargeText()` is true and rows of
+  buttons or labels that would be cut stack instead (session rows, permission buttons, segments).
 
 ## Spacing and shape
 

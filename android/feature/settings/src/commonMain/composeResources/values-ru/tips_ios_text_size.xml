@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_ios_text_size_title">Размер текста вашего iPhone во всём приложении</string>
+    <string name="tips_ios_text_size_body">На iPhone и iPad приложение теперь следует настройкам «Размер текста» и «Увеличенный текст» из настроек iOS и меняется сразу, пока открыто. Размер текста чата в настройках по-прежнему работает поверх этого.</string>
+    <string name="tips_ios_text_size_demo">Ползунок «Размер текста» в iOS сдвигается к большему размеру, и текст чата под ним увеличивается вместе с ним.</string>
+    <string name="tips_ios_text_size_label">Размер текста</string>
+</resources>
