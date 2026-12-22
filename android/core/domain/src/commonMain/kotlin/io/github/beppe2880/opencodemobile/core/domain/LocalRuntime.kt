@@ -162,10 +162,17 @@ class ThisDeviceServer(
         runtime.status().also { servers.followThisDevice(it) }
     }
 
-    /** Like [refresh], only when the server on this device is saved: nothing to ask otherwise. */
+    /**
+     * Like [refresh], only when the server on this device is saved: nothing to ask otherwise. Asks
+     * again while the companion is starting or does not answer, as when both apps just started.
+     */
     suspend fun sync() {
         servers.loaded.first { it }
-        if (servers.servers.value.any { it.isThisDevice }) refresh()
+        while (servers.servers.value.any { it.isThisDevice }) {
+            val state = refresh()
+            if (state != LocalRuntimeState.NoAnswer && state != LocalRuntimeState.Starting) return
+            delay(SYNC_RETRY_MILLIS)
+        }
     }
 
     /** Drops the password without asking the companion, when it can no longer be trusted to be current. */
@@ -197,5 +204,9 @@ class ThisDeviceServer(
         val connection = servers.connectThisDevice(state.port, state.password, name, activate = true)
         if (connection.isFailure) servers.forgetThisDevice()
         return ThisDeviceAnswer(state, connection)
+    }
+
+    private companion object {
+        const val SYNC_RETRY_MILLIS = 2_000L
     }
 }

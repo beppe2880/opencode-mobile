@@ -91,6 +91,23 @@ class ThisDeviceServerTest {
     }
 
     @Test
+    fun syncAsksAgainUntilTheCompanionSettles() = runTest {
+        val servers = Servers(saved(secret = ""))
+        val answers = ArrayDeque(listOf(LocalRuntimeState.NoAnswer, LocalRuntimeState.Starting, LocalRuntimeState.Running(5004, "late")))
+        val runtime = object : LocalRuntime {
+            override val supported = true
+            override suspend fun status(): LocalRuntimeState = answers.removeFirst()
+            override suspend fun start(): LocalRuntimeState = error("sync never starts the server")
+            override suspend fun stop(): LocalRuntimeState = error("sync never stops the server")
+        }
+
+        ThisDeviceServer(runtime, servers, Settings(), betaAvailable = true).sync()
+
+        assertEquals("late", servers.saved()?.secret)
+        assertTrue(answers.isEmpty())
+    }
+
+    @Test
     fun releaseDropsThePasswordWithoutAskingTheCompanion() = runTest {
         val servers = Servers(saved(secret = "lease"))
         val runtime = Runtime()
