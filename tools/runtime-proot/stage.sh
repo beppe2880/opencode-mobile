@@ -68,7 +68,7 @@ for abi in "${abis[@]}"; do
   mkdir -p "$libs"
   install -m 0755 "$prefix/bin/proot" "$libs/libproot.so"
   install -m 0755 "$prefix/libexec/proot/loader" "$libs/libproot-loader.so"
-  install -m 0755 "$prefix/lib/libtalloc.so.2.5.0" "$libs/libtalloc.so"
+  install -m 0755 "$prefix/lib/libtalloc.so.$(pin .termux.packages.libtalloc.version)" "$libs/libtalloc.so"
   install -m 0755 "$prefix/lib/libandroid-shmem.so" "$libs/libandroid-shmem.so"
   patchelf --page-size 16384 --replace-needed libtalloc.so.2 libtalloc.so --remove-rpath "$libs/libproot.so"
   patchelf --page-size 16384 --set-soname libtalloc.so --remove-rpath "$libs/libtalloc.so"

@@ -24,7 +24,7 @@ All pins live in `sources.json`.
 | Root file system | Debian 13.8 trixie slim, epoch 1795392000 | official Debian image artifacts (debuerreotype), pinned commit per architecture | layer digest matches the OCI manifest at that commit |
 | Extra packages | `ca-certificates git ripgrep procps less` | `snapshot.debian.org` at 20261123T000000Z | apt verifies the Debian archive signatures |
 | PRoot | Termux fork 5.1.107.105 | `packages.termux.dev` | Termux `InRelease` signature → `Packages` → `.deb` SHA-256 |
-| talloc, libandroid-shmem | 2.5.0, 0.7 | same | same |
+| talloc, libandroid-shmem | 2.6.0, 0.7 | same | same |
 
 The Termux binaries are bionic executables built for Android; the Debian userland is the
 regular glibc distribution and runs unmodified inside the guest.
