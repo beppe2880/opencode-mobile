@@ -146,6 +146,21 @@ class StoredServerRepositoryTest {
     }
 
     @Test
+    fun `a token Access accepts is kept when the server behind it rejects the sign-in`() = runBlocking {
+        val token = CloudflareAccess.headers("id.access", "client-secret")
+        val saved = profile("s", url, secret = "expired")
+        store.stored = StoredServers(listOf(saved), activeId = "s")
+        server.enqueue(MockResponse().setResponseCode(401).setHeader("Server", "cloudflare").setHeader("WWW-Authenticate", "Basic realm=\"opencode\""))
+        val repository = TestGraph(store).servers
+
+        // The token did its part: the next refusal is the server's own, which asks to sign in again.
+        repository.setHeaders("s", token).getOrThrow()
+
+        assertEquals(saved.copy(headers = token), repository.servers.value.single())
+        assertEquals("s", repository.activeServer.value!!.id)
+    }
+
+    @Test
     fun `invalid address fails without a request`() = runBlocking {
         assertTrue(TestGraph(store).servers.probe("not a url", "pw").exceptionOrNull() is OpenCodeError.Unreachable)
         assertEquals(0, server.requestCount)

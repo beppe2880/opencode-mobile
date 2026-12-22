@@ -121,6 +121,7 @@
     <string name="oc_markdown_image_load">이미지 불러오기</string>
     <string name="oc_markdown_image_open">이미지 링크 열기</string>
     <string name="oc_access_blocked_title">Cloudflare Access에서 차단됨</string>
-    <string name="oc_access_blocked_message">Cloudflare Access가 이 서버의 service token을 허용하지 않았습니다. 유효한 토큰으로 다시 로그인할 때까지 실시간 업데이트가 일시 중지됩니다.</string>
+    <string name="oc_access_blocked_message">이 서버의 service token이 없거나 더 이상 유효하지 않습니다. 유효한 토큰을 입력할 때까지 실시간 업데이트가 일시 중지됩니다.</string>
+    <string name="oc_access_enter_token">service token 입력</string>
     <string name="oc_error_access_blocked">요청이 서버에 도달하기 전에 Cloudflare Access가 차단했습니다. 이 서버의 service token을 추가하거나 아직 유효한지 확인하세요.</string>
 </resources>

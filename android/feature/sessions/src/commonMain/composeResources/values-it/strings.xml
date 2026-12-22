@@ -69,6 +69,9 @@
     <string name="sessions_empty_message">Avvia una nuova sessione per affidare un compito all'agente in uno dei tuoi progetti.</string>
     <string name="sessions_empty_search_title">Nessuna sessione trovata</string>
     <string name="sessions_empty_search_message">Prova un'altra ricerca o un altro progetto.</string>
+    <string name="sessions_search_local">Il server non risponde. Sono mostrate solo le corrispondenze tra le sessioni salvate su questo dispositivo.</string>
+    <string name="sessions_empty_local_title">Nessuna corrispondenza su questo dispositivo</string>
+    <string name="sessions_empty_local_message">Altre sessioni sul server potrebbero corrispondere. La ricerca viene ripetuta quando il server risponde.</string>
     <string name="sessions_error_title">Impossibile caricare le sessioni</string>
     <string name="sessions_connection_connected">Connesso</string>
     <string name="sessions_connection_connecting">Connessione…</string>
