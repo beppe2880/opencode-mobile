@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_changed_files">已更改的文件打开方式</string>
+    <string name="settings_changed_files_sub">“浏览文件”中，有未提交更改的文件默认先显示的内容；阅读时可随时切换</string>
+    <string name="settings_changed_files_diff">Diff</string>
+    <string name="settings_changed_files_full">完整文件</string>
+    <string name="tips_file_diffs_title">已更改的文件默认打开差异视图</string>
+    <string name="tips_file_diffs_body">在“浏览文件”中，点按有未提交更改的文件，即可查看其差异，可从文件夹或搜索结果进入。点按顶部的“完整文件”即可阅读全文。已删除的文件也可以打开，显示其原有的行。若想默认从完整文件开始，请开启开发者模式，并在“设置”“聊天”中更改。</string>
+    <string name="tips_file_diffs_demo">在“浏览文件”中点按一个已更改的文件，它会打开差异视图，显示新增和删除的行；顶部的切换按钮随后可显示完整文件。</string>
+</resources>

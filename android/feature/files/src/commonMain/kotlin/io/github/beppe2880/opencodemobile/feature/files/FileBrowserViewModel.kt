@@ -5,6 +5,7 @@ import io.github.beppe2880.opencodemobile.core.domain.CatalogRepository
 import io.github.beppe2880.opencodemobile.core.domain.ConnectionState
 import io.github.beppe2880.opencodemobile.core.domain.EventRepository
 import io.github.beppe2880.opencodemobile.core.domain.FileChange
+import io.github.beppe2880.opencodemobile.core.domain.FileChangeKind
 import io.github.beppe2880.opencodemobile.core.domain.FileRepository
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
 import io.github.beppe2880.opencodemobile.core.domain.ServerEvent
@@ -68,7 +69,9 @@ sealed interface FileBrowserEvent {
 
 sealed interface FileBrowserEffect {
     data object NavigateBack : FileBrowserEffect
-    data class Open(val entry: WorkspaceEntry) : FileBrowserEffect
+
+    /** [change] is how Git marks the file, null when it is unchanged or its status is not known. */
+    data class Open(val entry: WorkspaceEntry, val change: FileChangeKind? = null) : FileBrowserEffect
 }
 
 class FileBrowserViewModel(
@@ -126,7 +129,7 @@ class FileBrowserViewModel(
             } else {
                 sendEffect(FileBrowserEffect.NavigateBack)
             }
-            is FileBrowserEvent.Open -> sendEffect(FileBrowserEffect.Open(event.entry))
+            is FileBrowserEvent.Open -> sendEffect(FileBrowserEffect.Open(event.entry, changeOf(event.entry)))
             is FileBrowserEvent.VisibilityChanged -> {
                 visible = event.visible
                 when {
@@ -136,6 +139,13 @@ class FileBrowserViewModel(
                 }
             }
         }
+    }
+
+    private fun changeOf(entry: WorkspaceEntry): FileChangeKind? {
+        val kind = currentState.changes.all[entry.path]?.kind
+        // Deleted in Git but written again since: there is a file to read.
+        val exists = kind == FileChangeKind.Deleted && currentState.deleted.none { it.path == entry.path }
+        return if (exists) FileChangeKind.Modified else kind
     }
 
     private fun search(query: String) {

@@ -20,6 +20,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -467,6 +468,46 @@ class FileBrowserViewModelTest {
         assertEquals(mapOf("src/Main.kt" to changed, "src/Old.kt" to gone), changes.files)
         assertEquals(setOf("src/ui"), changes.folders)
         assertEquals(listOf(gone), browser.state.value.deleted)
+    }
+
+    @Test
+    fun `opening a file says how it changed, also from the search of other folders`() = runTest(main.testDispatcher) {
+        files.listing = {
+            Result.success(listOf(WorkspaceEntry("src/Main.kt", false), WorkspaceEntry("src/Back.kt", false), WorkspaceEntry("src/Same.kt", false)))
+        }
+        vcs.changes = Result.success(
+            listOf(
+                FileChange("src/Main.kt", FileChangeKind.Modified, 2, 1),
+                // Deleted in Git, but written again: it can be read.
+                FileChange("src/Back.kt", FileChangeKind.Deleted, 0, 4),
+                FileChange("src/Old.kt", FileChangeKind.Deleted, 0, 4),
+                FileChange("docs/New.md", FileChangeKind.Added, 9, 0),
+            ),
+        )
+        val browser = browser("src")
+        runCurrent()
+
+        val expected = mapOf(
+            "src/Main.kt" to FileChangeKind.Modified,
+            "src/Back.kt" to FileChangeKind.Modified,
+            "src/Old.kt" to FileChangeKind.Deleted,
+            "docs/New.md" to FileChangeKind.Added,
+            "src/Same.kt" to null,
+        )
+        for ((path, change) in expected) {
+            val entry = WorkspaceEntry(path, false)
+            browser.onEvent(FileBrowserEvent.Open(entry))
+            assertEquals(FileBrowserEffect.Open(entry, change), browser.effect.first())
+        }
+    }
+
+    @Test
+    fun `without Git's status files open as unchanged ones`() = runTest(main.testDispatcher) {
+        vcs.changes = Result.failure(OpenCodeError.Server(500, null, "git failed"))
+        val browser = browser()
+        runCurrent()
+        browser.onEvent(FileBrowserEvent.Open(original.single()))
+        assertEquals(FileBrowserEffect.Open(original.single(), null), browser.effect.first())
     }
 
     @Test

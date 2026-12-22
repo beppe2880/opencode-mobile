@@ -74,6 +74,9 @@ import io.github.beppe2880.opencodemobile.core.domain.VcsBranch
 import io.github.beppe2880.opencodemobile.core.domain.VcsRepository
 import io.github.beppe2880.opencodemobile.core.domain.shellOwners
 import io.github.beppe2880.opencodemobile.core.testing.MainDispatcherRule
+import io.github.beppe2880.opencodemobile.core.ui.diff.DiffLine
+import io.github.beppe2880.opencodemobile.core.ui.diff.DiffLineKind
+import io.github.beppe2880.opencodemobile.core.ui.diff.UnifiedDiff
 import io.github.beppe2880.opencodemobile.core.ui.text.UiText
 import io.github.beppe2880.opencodemobile.feature.chat.resources.Res
 import io.github.beppe2880.opencodemobile.feature.chat.resources.attach_camera_denied

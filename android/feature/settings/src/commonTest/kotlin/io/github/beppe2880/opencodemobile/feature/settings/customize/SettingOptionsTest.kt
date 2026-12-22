@@ -45,7 +45,10 @@ class SettingOptionsTest {
 
     @Test
     fun eachPartOffersOnlyItsOwnOptions() {
-        assertEquals(listOf(SettingOption.HeaderLine, SettingOption.HeaderStyle, SettingOption.HeaderOpens), SettingsPart.Header.options)
+        assertEquals(
+            listOf(SettingOption.HeaderLine, SettingOption.HeaderStyle, SettingOption.HeaderOpens, SettingOption.ChangedFiles),
+            SettingsPart.Header.options,
+        )
         assertEquals(
             listOf(
                 SettingOption.PermissionsCollapsed,

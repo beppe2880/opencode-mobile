@@ -43,6 +43,7 @@ internal fun AppSettings.updatedBy(event: SettingsEvent): AppSettings? = when (e
     is SettingsEvent.ShowCostChanged -> copy(showCost = event.enabled)
     is SettingsEvent.ChatHeaderLineChanged -> copy(chatHeaderLine = event.line)
     is SettingsEvent.HeaderOpensChanged -> copy(headerOpens = event.scope)
+    is SettingsEvent.ChangedFileViewChanged -> copy(changedFileView = event.view)
     is SettingsEvent.ChatHeaderStyleChanged -> copy(chatHeaderStyle = event.style)
     is SettingsEvent.ChatSwipeChanged -> copy(chatSwipe = event.swipe)
     is SettingsEvent.SwipeSensitivityChanged -> copy(swipeSensitivity = event.sensitivity)

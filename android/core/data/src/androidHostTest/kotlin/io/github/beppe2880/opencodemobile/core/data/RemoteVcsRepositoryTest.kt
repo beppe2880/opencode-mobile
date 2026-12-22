@@ -130,6 +130,58 @@ class RemoteVcsRepositoryTest {
         assertEquals(3, server.requestCount)
     }
 
+    private fun enqueueRepository(directory: String) {
+        server.enqueue(MockResponse().setBody("""{"location":{"directory":"$directory"},"data":{"provider":"git","branch":{"current":"main"}}}"""))
+    }
+
+    private fun enqueueDiff(vararg files: String) {
+        server.enqueue(MockResponse().setBody("""{"location":{"directory":"/repo"},"data":[${files.joinToString(",")}]}"""))
+    }
+
+    @Test
+    fun `the diff of a file is found by its path in the directory`() = runBlocking {
+        enqueueRepository("/repo/app")
+        server.enqueue(MockResponse().setBody("""{"directory":"/repo/app","project":{"id":"p","directory":"/repo","canonical":"/repo"}}"""))
+        val main = """{"file":"app/src/Main.kt","patch":"@@ -1 +1 @@\n-a\n+b","additions":1,"deletions":1,"status":"modified"}"""
+        val other = """{"file":"src/Main.kt","patch":"@@ -1 +1 @@\n-x\n+y","additions":1,"deletions":1,"status":"modified"}"""
+        enqueueDiff(other, main)
+        assertEquals(FileDiff("src/Main.kt", "modified", 1, 1, "@@ -1 +1 @@\n-a\n+b"), vcs.fileDiff("/repo/app", "src/Main.kt").getOrThrow())
+
+        enqueueDiff(other, main)
+        assertNull(vcs.fileDiff("/repo/app", "src/Same.kt").getOrThrow())
+        assertEquals(4, server.requestCount)
+    }
+
+    @Test
+    fun `a diff left out by the server's size limit is asked for in the file's own folder`() = runBlocking {
+        val leftOut = """{"file":"src/ui/Button.kt","patch":"Index: src/ui/Button.kt\n","additions":1,"deletions":1,"status":"modified"}"""
+        val whole = """{"file":"src/ui/Button.kt","patch":"@@ -1 +1 @@\n-a\n+b","additions":1,"deletions":1,"status":"modified"}"""
+        enqueueRepository("/repo")
+        server.enqueue(MockResponse().setBody("""{"directory":"/repo","project":{"id":"p","directory":"/repo","canonical":"/repo"}}"""))
+        enqueueDiff(leftOut)
+        enqueueRepository("/repo/src/ui")
+        enqueueDiff(whole)
+        assertTrue(vcs.fileDiff("/repo", "src/ui/Button.kt").getOrThrow()!!.hasLines)
+        val asked = List(5) { server.takeRequest().requestUrl!!.queryParameter("location[directory]") }
+        assertEquals(listOf("/repo", "/repo", "/repo", "/repo/src/ui", "/repo/src/ui"), asked)
+
+        // Too large on its own as well, or its folder is gone: what is known about it stays.
+        enqueueDiff(leftOut)
+        server.enqueue(MockResponse().setResponseCode(404).setBody("{}"))
+        val diff = vcs.fileDiff("/repo", "src/ui/Button.kt").getOrThrow()!!
+        assertEquals(false, diff.hasLines)
+        assertEquals(1, diff.additions)
+    }
+
+    @Test
+    fun `a binary file is not asked for twice`() = runBlocking {
+        enqueueRepository("/repo")
+        server.enqueue(MockResponse().setBody("""{"directory":"/repo","project":{"id":"p","directory":"/repo","canonical":"/repo"}}"""))
+        enqueueDiff("""{"file":"img/logo.png","patch":"Binary files differ\n","additions":0,"deletions":0,"status":"modified"}""")
+        assertEquals(false, vcs.fileDiff("/repo", "img/logo.png").getOrThrow()!!.hasLines)
+        assertEquals(3, server.requestCount)
+    }
+
     @Test
     fun `the place inside the repository ignores trailing and Windows separators`() {
         assertEquals("", pathInside("/repo", "/repo/"))

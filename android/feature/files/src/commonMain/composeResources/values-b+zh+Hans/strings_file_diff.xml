@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="file_view_diff">Diff</string>
+    <string name="file_view_full">完整文件</string>
+    <string name="file_diff_no_lines">没有可显示的已更改行：文件是二进制或为空，或者只更改了权限。</string>
+    <string name="file_diff_too_large">更改太多，服务器无法发送此差异。</string>
+    <string name="file_diff_no_change">此文件已没有未提交的更改。</string>
+    <string name="file_diff_failed">无法加载差异。%1$s</string>
+    <string name="file_diff_error_title">无法加载差异</string>
+</resources>

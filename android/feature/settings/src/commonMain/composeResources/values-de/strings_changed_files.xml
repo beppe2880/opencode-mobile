@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_changed_files">Geänderte Dateien öffnen sich in</string>
+    <string name="settings_changed_files_sub">Was Dateien durchsuchen bei einer Datei mit nicht committeten Änderungen zuerst zeigt; du kannst beim Lesen wechseln</string>
+    <string name="settings_changed_files_diff">Diff</string>
+    <string name="settings_changed_files_full">Ganze Datei</string>
+    <string name="tips_file_diffs_title">Geänderte Dateien öffnen sich im Diff</string>
+    <string name="tips_file_diffs_body">Tippe in Dateien durchsuchen auf eine Datei mit nicht committeten Änderungen, um ihr Diff zu sehen, aus einem Ordner oder aus den Suchergebnissen. Wechsle oben zu Ganze Datei, um sie komplett zu lesen. Gelöschte Dateien öffnen sich ebenfalls, auf den Zeilen, die sie hatten. Um stattdessen mit der ganzen Datei zu starten, aktiviere den Entwicklermodus und ändere es unter Einstellungen, Chat.</string>
+    <string name="tips_file_diffs_demo">Eine geänderte Datei wird in Dateien durchsuchen angetippt und öffnet sich im Diff mit hinzugefügten und entfernten Zeilen; der Schalter oben zeigt danach die ganze Datei.</string>
+</resources>

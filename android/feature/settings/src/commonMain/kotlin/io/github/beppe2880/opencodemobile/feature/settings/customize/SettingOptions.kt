@@ -36,6 +36,7 @@ enum class SettingOption(val fields: List<String>, val requires: SettingOption? 
     HeaderLine(listOf("chatHeaderLine")),
     HeaderStyle(listOf("chatHeaderStyle")),
     HeaderOpens(listOf("headerOpens")),
+    ChangedFiles(listOf("changedFileView")),
     ShowReasoning(listOf("showReasoning")),
     GroupThoughts(listOf("groupThoughts")),
     GroupActivity(listOf("groupActivity")),
@@ -147,7 +148,8 @@ val SettingsPart.options: List<SettingOption>
         SettingsPart.Theme -> listOf(SettingOption.Theme, SettingOption.OpenCodeTheme, SettingOption.Language)
         // The theme also colors the markdown of answers.
         SettingsPart.TextSize -> listOf(SettingOption.TextSize) + TEXT_OPTIONS + SettingOption.OpenCodeTheme
-        SettingsPart.Header -> listOf(SettingOption.HeaderLine, SettingOption.HeaderStyle, SettingOption.HeaderOpens)
+        // Browse files opens from the menu of the header.
+        SettingsPart.Header -> listOf(SettingOption.HeaderLine, SettingOption.HeaderStyle, SettingOption.HeaderOpens, SettingOption.ChangedFiles)
         // The images attached to a prompt show above its bubble, on the scale of those the agent reads.
         // The handle that moves through the messages shows on the edge of the transcript.
         SettingsPart.Messages -> listOf(
@@ -325,6 +327,7 @@ fun SettingOption.appliesTo(settings: AppSettings, notificationsOn: Boolean = se
 internal val SettingOption.searchKeywords: List<String>
     get() = when (this) {
         SettingOption.Language -> listOf("language", "locale", "translation", "english")
+        SettingOption.ChangedFiles -> listOf("diff", "file", "browse", "git", "changes", "source", "full")
         SettingOption.LiveEdits -> listOf("diff", "edit", "write", "patch")
         SettingOption.LiveReads -> listOf("read", "grep", "glob", "list", "search")
         SettingOption.OpenCodeTheme -> listOf("theme", "colors", "opencode", "markdown")

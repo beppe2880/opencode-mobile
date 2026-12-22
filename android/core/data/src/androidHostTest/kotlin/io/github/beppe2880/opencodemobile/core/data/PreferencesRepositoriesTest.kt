@@ -9,6 +9,7 @@ import io.github.beppe2880.opencodemobile.core.data.server.StoredServers
 import io.github.beppe2880.opencodemobile.core.data.settings.PreferencesSettingsRepository
 import io.github.beppe2880.opencodemobile.core.domain.AppSettings
 import io.github.beppe2880.opencodemobile.core.domain.AttachedImageSize
+import io.github.beppe2880.opencodemobile.core.domain.ChangedFileView
 import io.github.beppe2880.opencodemobile.core.domain.ChangesScope
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderLine
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderStyle
@@ -110,6 +111,7 @@ class PreferencesRepositoriesTest {
             chatHeaderLine = ChatHeaderLine.BranchFiles,
             chatHeaderStyle = ChatHeaderStyle.Full,
             headerOpens = ChangesScope.Session,
+            changedFileView = ChangedFileView.FullFile,
             groupActivity = false,
             groupThoughts = false,
             showRunningWorkInList = false,

@@ -287,6 +287,7 @@ val fakeDataModule = module {
                 Result.success(VcsBranch(if ("-worktrees/" in directory) directory.substringAfterLast('/') else "main", "main"))
             override suspend fun changedFiles(directory: String) = Result.success(FakeSamples.diffs(directory).map { it.path })
             override suspend fun workingChanges(directory: String) = Result.success(FakeSamples.diffs(directory))
+            override suspend fun fileDiff(directory: String, path: String) = Result.success(FakeSamples.diffs(directory).firstOrNull { it.path == path })
             override suspend fun fileChanges(directory: String) = Result.success(
                 FakeSamples.diffs(directory).map { diff ->
                     val kind = when (diff.status) {

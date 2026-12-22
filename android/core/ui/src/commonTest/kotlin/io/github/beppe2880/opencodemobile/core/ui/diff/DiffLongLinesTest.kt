@@ -1,4 +1,4 @@
-package io.github.beppe2880.opencodemobile.feature.chat
+package io.github.beppe2880.opencodemobile.core.ui.diff
 
 import io.github.beppe2880.opencodemobile.core.ui.text.LINE_CUT_MARK
 import io.github.beppe2880.opencodemobile.core.ui.text.MAX_UNWRAPPED_LINE_CHARS
@@ -27,6 +27,14 @@ class DiffLongLinesTest {
     fun shortLinesAreDrawnWhole() {
         val line = DiffLine(DiffLineKind.Context, 1, 1, "\tval a = 1")
         assertEquals("    val a = 1", diffLineContent(line))
+    }
+
+    @Test
+    fun theRoomOfALineCountsItsNumbersMarkerAndWideCharacters() {
+        // "10 11  + ab"
+        assertEquals(11, diffLineColumns(DiffLine(DiffLineKind.Added, 10, 11, "ab"), numberWidth = 2))
+        assertEquals(13, diffLineColumns(DiffLine(DiffLineKind.Added, 10, 11, "変更"), numberWidth = 2))
+        assertEquals(6, diffLineColumns(DiffLine(DiffLineKind.Hunk, null, null, "@@ -1 "), numberWidth = 2))
     }
 }
 

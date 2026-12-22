@@ -65,6 +65,7 @@ import androidx.navigation.toRoute
 import io.github.beppe2880.opencodemobile.core.domain.ConnectionState
 import io.github.beppe2880.opencodemobile.core.domain.DEFAULT_LIST_PANE_FRACTION
 import io.github.beppe2880.opencodemobile.core.domain.EventRepository
+import io.github.beppe2880.opencodemobile.core.domain.FileChangeKind
 import io.github.beppe2880.opencodemobile.core.domain.ServerRepository
 import io.github.beppe2880.opencodemobile.core.domain.SettingsArea
 import io.github.beppe2880.opencodemobile.core.domain.SettingsPart
@@ -89,6 +90,7 @@ import io.github.beppe2880.opencodemobile.feature.chat.drawerTuning
 import io.github.beppe2880.opencodemobile.feature.connect.ConnectRoute
 import io.github.beppe2880.opencodemobile.feature.files.FileBrowserRoute
 import io.github.beppe2880.opencodemobile.feature.files.FileBrowserTarget
+import io.github.beppe2880.opencodemobile.feature.files.FileTarget
 import io.github.beppe2880.opencodemobile.feature.files.FileViewerRoute
 import io.github.beppe2880.opencodemobile.feature.sessions.SessionsRoute
 import io.github.beppe2880.opencodemobile.feature.settings.AppInfo
@@ -160,7 +162,12 @@ data class FeatureDestination(val id: String)
 data class TerminalDestination(val directory: String)
 
 @Serializable
-data class FileDestination(val directory: String, val path: String)
+data class FileDestination(
+    val directory: String,
+    val path: String,
+    /** The name of the file's [FileChangeKind] when it was opened as a changed file. */
+    val change: String? = null,
+)
 
 @Serializable
 data class FileBrowserDestination(val directory: String, val folder: String = "")
@@ -442,7 +449,10 @@ fun AppNavHost(
         }
         composable<FileDestination> { entry ->
             val args = entry.toRoute<FileDestination>()
-            FileViewerRoute(directory = args.directory, path = args.path, onBack = { navController.popBackStack() })
+            FileViewerRoute(
+                target = FileTarget(args.directory, args.path, FileChangeKind.entries.firstOrNull { it.name == args.change }),
+                onBack = { navController.popBackStack() },
+            )
         }
         composable<FileBrowserDestination> { entry ->
             val args = entry.toRoute<FileBrowserDestination>()
@@ -453,7 +463,9 @@ fun AppNavHost(
                 onOpenFolder = { folder ->
                     if (navController.currentBackStackEntry == entry) navController.navigate(FileBrowserDestination(args.directory, folder))
                 },
-                onOpenFile = { path -> navController.navigate(FileDestination(args.directory, path)) { launchSingleTop = true } },
+                onOpenFile = { path, change ->
+                    navController.navigate(FileDestination(args.directory, path, change?.name)) { launchSingleTop = true }
+                },
                 onOpenAncestor = { folder -> navController.popBackStack(FileBrowserDestination(args.directory, folder), inclusive = false) },
             )
         }
