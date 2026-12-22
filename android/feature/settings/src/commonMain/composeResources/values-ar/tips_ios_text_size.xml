@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_ios_text_size_title">حجم نص iPhone في التطبيق بأكمله</string>
+    <string name="tips_ios_text_size_body">على iPhone وiPad يتبع التطبيق الآن «حجم النص» و«نص أكبر» من إعدادات iOS، ويتغير فورًا أثناء فتحه. ما زال حجم نص الدردشة في الإعدادات يعمل فوق ذلك.</string>
+    <string name="tips_ios_text_size_demo">يتحرك شريط تمرير «حجم النص» في iOS إلى حجم أكبر، ويكبر نص الدردشة أدناه معه.</string>
+    <string name="tips_ios_text_size_label">حجم النص</string>
+</resources>

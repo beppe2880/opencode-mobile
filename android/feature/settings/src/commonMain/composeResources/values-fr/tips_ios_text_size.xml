@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_ios_text_size_title">La taille du texte de votre iPhone, dans toute l'application</string>
+    <string name="tips_ios_text_size_body">Sur iPhone et iPad, l'application suit désormais Taille du texte et Police plus grande des réglages iOS, et se met à jour immédiatement pendant qu'elle est ouverte. La taille du texte du chat dans les Réglages s'applique toujours par-dessus.</string>
+    <string name="tips_ios_text_size_demo">Le curseur Taille du texte d'iOS passe à une taille plus grande, et le texte du chat ci-dessous grandit avec lui.</string>
+    <string name="tips_ios_text_size_label">Taille du texte</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_ios_text_size_title">在整个应用中使用 iPhone 的文字大小</string>
+    <string name="tips_ios_text_size_body">在 iPhone 和 iPad 上，应用现在会跟随 iOS 设置中的“文字大小”和“更大字体”，并在应用打开时立即更新。设置中的聊天文字大小仍会在此基础上生效。</string>
+    <string name="tips_ios_text_size_demo">iOS 的文字大小滑块移到更大的字号，下方聊天的文字随之变大。</string>
+    <string name="tips_ios_text_size_label">文字大小</string>
+</resources>
