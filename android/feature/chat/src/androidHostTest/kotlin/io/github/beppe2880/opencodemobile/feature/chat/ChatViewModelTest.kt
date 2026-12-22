@@ -6766,7 +6766,7 @@ private class FakeChat(var transcript: List<Message>) : ChatRepository {
     }
 }
 
-private class FakeCatalog(private val model: ModelRef) : CatalogRepository {
+internal class FakeCatalog(private val model: ModelRef) : CatalogRepository {
     override suspend fun agents(directory: String?) = Result.success(
         listOf(
             Agent("build", "build", null, AgentMode.Primary, false, null),
@@ -6818,7 +6818,7 @@ private class FakeMcps : McpRepository {
     }
 }
 
-private class FakeRecents : RecentModelRepository {
+internal class FakeRecents : RecentModelRepository {
     val models = mutableListOf<ModelRef>()
     val starred = mutableListOf<ModelRef>()
     override fun recent(): List<ModelRef> = models.toList()
@@ -6878,7 +6878,7 @@ private class FakeDrafts : DraftRepository {
     }
 }
 
-private class FakeSettings : SettingsRepository {
+internal class FakeSettings : SettingsRepository {
     override val settings = MutableStateFlow(AppSettings())
     override suspend fun update(transform: (AppSettings) -> AppSettings) {
         settings.value = transform(settings.value)

@@ -1,11 +1,14 @@
 package io.github.beppe2880.opencodemobile.feature.chat
 
 import androidx.lifecycle.viewModelScope
+import io.github.beppe2880.opencodemobile.core.domain.CatalogRepository
 import io.github.beppe2880.opencodemobile.core.domain.EventRepository
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
 import io.github.beppe2880.opencodemobile.core.domain.ProjectWorktrees
+import io.github.beppe2880.opencodemobile.core.domain.RecentModelRepository
 import io.github.beppe2880.opencodemobile.core.domain.ServerEvent
 import io.github.beppe2880.opencodemobile.core.domain.SessionRepository
+import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
 import io.github.beppe2880.opencodemobile.core.domain.WorktreeRepository
 import io.github.beppe2880.opencodemobile.core.mvi.BaseViewModel
 import io.github.beppe2880.opencodemobile.core.ui.text.UiText
@@ -96,6 +99,9 @@ class WorktreePickerViewModel(
     private val worktrees: WorktreeRepository,
     private val sessions: SessionRepository,
     events: EventRepository,
+    private val catalog: CatalogRepository,
+    private val settings: SettingsRepository,
+    private val recents: RecentModelRepository,
     private val serverId: String,
 ) : BaseViewModel<WorktreePickerState, WorktreePickerEvent, WorktreePickerEffect>(WorktreePickerState()) {
     private var revalidation: Job? = null
@@ -242,8 +248,9 @@ class WorktreePickerViewModel(
         updateState { it.copy(inventory = inventory) }
     }
 
+    /** The server resolves the agent; the model follows the "Model for new chats" setting, as in the New session sheet. */
     private suspend fun startSession(directory: String) {
-        val session = sessions.create(directory).getOrThrow()
+        val session = sessions.create(directory, agent = null, model = modelForNewChat(directory, settings, catalog, recents, sessions)).getOrThrow()
         close()
         sendEffect(WorktreePickerEffect.OpenSession(session.id))
     }

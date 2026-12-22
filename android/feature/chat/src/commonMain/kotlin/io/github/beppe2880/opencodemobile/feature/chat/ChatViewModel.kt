@@ -16,7 +16,6 @@ import io.github.beppe2880.opencodemobile.core.domain.McpRepository
 import io.github.beppe2880.opencodemobile.core.domain.Message
 import io.github.beppe2880.opencodemobile.core.domain.ModelRef
 import io.github.beppe2880.opencodemobile.core.domain.MutedSessionRepository
-import io.github.beppe2880.opencodemobile.core.domain.NewChatModel
 import io.github.beppe2880.opencodemobile.core.domain.NoticeKind
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
 import io.github.beppe2880.opencodemobile.core.domain.Part
@@ -56,9 +55,6 @@ import io.github.beppe2880.opencodemobile.core.domain.following
 import io.github.beppe2880.opencodemobile.core.domain.initialAnswers
 import io.github.beppe2880.opencodemobile.core.domain.isComplete
 import io.github.beppe2880.opencodemobile.core.domain.isFresh
-import io.github.beppe2880.opencodemobile.core.domain.newChatAgent
-import io.github.beppe2880.opencodemobile.core.domain.newChatModel
-import io.github.beppe2880.opencodemobile.core.domain.recentModels
 import io.github.beppe2880.opencodemobile.core.domain.reply
 import io.github.beppe2880.opencodemobile.core.domain.runningCounts
 import io.github.beppe2880.opencodemobile.core.domain.shellOwners
@@ -2079,13 +2075,11 @@ class ChatViewModel(
             val agents = async { catalog.agents(directory) }
             val models = async { catalog.models(directory) }
             val commands = async { catalog.commands(directory) }
-            // The session list already has every session's model; ask the server only without it.
-            val listed = sessions.browseOrder().mapNotNull(sessions::cached)
-            val recent = async { if (listed.isNotEmpty()) listed else sessions.list(limit = RECENT_SESSIONS).getOrDefault(emptyList()) }
+            val recent = async { sessions.recentModels() }
             val agentList = agents.await().getOrDefault(emptyList()).selectablePrimary()
             val modelList = models.await().getOrDefault(emptyList())
             val commandList = commands.await().getOrDefault(emptyList())
-            recentFromSessions = recent.await().recentModels()
+            recentFromSessions = recent.await()
             updateState { it.copy(agents = agentList, models = modelList, commands = commandList, recentModels = recentModels()) }
             rebuild()
         }
@@ -3129,7 +3123,7 @@ class ChatViewModel(
         val directory = currentState.directory
         updateState { it.copy(creatingSession = true) }
         viewModelScope.launch {
-            sessions.create(directory, agent = null, model = modelForNewChat(directory)).fold(
+            sessions.create(directory, agent = null, model = modelForNewChat(directory, settings, catalog, recents, sessions)).fold(
                 onSuccess = { session ->
                     updateState { it.copy(creatingSession = false) }
                     sendEffect(ChatEffect.OpenSession(session.id))
@@ -3139,22 +3133,6 @@ class ChatViewModel(
                     sendEffect(ChatEffect.ShowMessage(error.toUiText()))
                 },
             )
-        }
-    }
-
-    /**
-     * The model the New session sheet would start a chat in [directory] with ([newChatModel], for
-     * the agent a new chat starts with); null leaves it to the server. The catalog is read again
-     * because `/new` can run before this chat has loaded it.
-     */
-    private suspend fun modelForNewChat(directory: String): ModelRef? {
-        if (settings.settings.value.newChatModel == NewChatModel.ServerDefault) return null
-        return coroutineScope {
-            // A config that cannot be read only skips its step.
-            val configured = async { catalog.configuredModel(directory).getOrNull() }
-            val agents = async { catalog.agents(directory).getOrDefault(emptyList()).selectablePrimary() }
-            val models = catalog.models(directory).getOrDefault(emptyList())
-            newChatModel(agents.await().newChatAgent(), configured.await(), models, recents.recent() + recentFromSessions)
         }
     }
 
@@ -3771,9 +3749,6 @@ class ChatViewModel(
 
         /** How long what runs stays unconfirmed on screen before it is dimmed. */
         const val PROVISIONAL_GRACE_MS = 2_000L
-
-        /** Sessions scanned for recently used models. */
-        const val RECENT_SESSIONS = 30
 
         /** Newest messages cached for the neighbors in the list: about a screen of transcript. */
         const val NEIGHBOR_MESSAGES = 50
