@@ -442,7 +442,7 @@ private fun ManualSection(state: ConnectState, onEvent: (ConnectEvent) -> Unit, 
             modifier = Modifier.testTag("connect_url_field"),
         )
         val publicCleartext = remember(state.url) { isPublicCleartext(state.url) }
-        AnimatedVisibility(visible = publicCleartext) {
+        AnimatedVisibility(visible = publicCleartext, enter = OcTheme.motion.expand(), exit = OcTheme.motion.collapse()) {
             Row(
                 modifier = Modifier.fillMaxWidth().testTag("connect_cleartext_warning"),
                 horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm),
@@ -529,7 +529,7 @@ private fun AccessSection(state: ConnectState, onEvent: (ConnectEvent) -> Unit) 
             },
             modifier = Modifier.testTag("connect_access_toggle"),
         )
-        AnimatedVisibility(visible = state.accessOpen) {
+        AnimatedVisibility(visible = state.accessOpen, enter = OcTheme.motion.expand(), exit = OcTheme.motion.collapse()) {
             Column(
                 modifier = Modifier.padding(start = OcSpacing.lg, end = OcSpacing.lg, bottom = OcSpacing.lg),
                 verticalArrangement = Arrangement.spacedBy(OcSpacing.md),
@@ -581,7 +581,7 @@ private fun ProbeLine(state: ConnectState) {
         state.probe is ProbeResult.Failed -> Triple(state.probe.message.resolve(), c.danger.fg, Icons.Outlined.ErrorOutline)
         else -> Triple(null, c.textMuted, null)
     }
-    AnimatedVisibility(visible = text != null || state.probing) {
+    AnimatedVisibility(visible = text != null || state.probing, enter = OcTheme.motion.expand(), exit = OcTheme.motion.collapse()) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()

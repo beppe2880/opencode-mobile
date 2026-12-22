@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_ios_motion_title">iPhone 上的动画更快</string>
+    <string name="tips_ios_motion_body">在 iPhone 和 iPad 上，打开聊天、返回和展开行的动画现在与 iOS 其他部分保持同步。返回滑动会跟随手指移动，松开后迅速定位。在 iOS 设置中开启“减弱动态效果”后，屏幕将以淡入淡出代替滑动。</string>
+    <string name="tips_ios_motion_demo">点按聊天会将其滑入列表上方。从屏幕边缘滑动会跟随手指将其退回，然后迅速定位。</string>
+</resources>

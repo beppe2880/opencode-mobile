@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_ios_motion_title">Animazioni più rapide su iPhone</string>
+    <string name="tips_ios_motion_body">Su iPhone e iPad, aprire una chat, tornare indietro ed espandere una riga ora seguono il ritmo del resto di iOS. Lo swipe per tornare indietro resta sotto il dito e si assesta appena lo rilasci. Con Riduci movimento attivo nelle impostazioni di iOS, le schermate sfumano invece di scorrere.</string>
+    <string name="tips_ios_motion_demo">Un tocco su una chat la fa scorrere sopra l'elenco. Uno swipe dal bordo dello schermo la riporta indietro seguendo il dito, poi si assesta rapidamente.</string>
+</resources>

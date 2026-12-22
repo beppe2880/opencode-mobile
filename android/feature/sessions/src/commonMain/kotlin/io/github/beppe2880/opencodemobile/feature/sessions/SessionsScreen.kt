@@ -500,7 +500,9 @@ fun SessionsScreen(
                                     }
                                 },
                                 onSwipeDelete = { onEvent(SessionsEvent.RequestDelete(session)) },
-                                modifier = Modifier.animateItem().editable(SettingsPart.SessionRows, LocalEditMode.current),
+                                modifier = Modifier
+                                    .animateItem(OcTheme.motion.fadeSpec, OcTheme.motion.placementSpec, OcTheme.motion.fadeSpec)
+                                    .editable(SettingsPart.SessionRows, LocalEditMode.current),
                                 compact = compact,
                                 work = if (state.showRunningWork) state.work[session.id] ?: RunningWork() else null,
                                 swipeToDelete = !inDrawer && !state.selectionMode,

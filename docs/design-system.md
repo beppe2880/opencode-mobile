@@ -19,6 +19,7 @@ no hard-coded colors outside `theme/OcColors.kt`.
 | `OcChatText` | Chat text at the chat size of Settings; code inside keeps the code size. |
 | `ocTerminalTextStyle()` | Terminal text in the terminal font and size of Settings. |
 | `OcSpacing`, `OcRadius` | Spacing and corner scales. |
+| `OcTheme.motion` (`OcMotion`) | Springs and fades of small interface changes, per platform; see Motion. |
 
 Material components keep working because the token set is mapped onto `MaterialTheme.colorScheme`
 (`primary = bg-accent`, `surface = bg-base`, `background = bg-deep`, `outlineVariant = border-base`,
@@ -124,6 +125,19 @@ Without a theme `diff` holds the colors the diff always had (state colors, `laye
 Cards use `lg` radius with a 1dp `borderBase` hairline and no elevation; only the composer and FAB
 have a subtle 2dp shadow. Touch targets are at least 48dp (icon buttons, rows) even when the visual
 control is smaller (chips 32dp, round send button 36dp inside a 48dp target).
+
+## Motion
+
+Rows that expand, fades and size changes take their animation from `OcTheme.motion`, never from
+the Compose defaults (`AnimatedVisibility` without `enter`/`exit`, `animateContentSize()`):
+
+- `expand()` / `collapse()` for rows and cards, `fadeIn` / `fadeOut`, `popIn()` / `popOut()` for
+  floating buttons, `sizeSpec` for `animateContentSize`, `placementSpec` for list items,
+  `settleSpec` for what a finger let go, `page()` for pages replaced in place.
+- Android keeps the Compose defaults. iOS uses stiffer springs, and screens slide with the
+  curves of `NavTransitions.ios.kt`, tuned on frame by frame measurements of UIKit.
+- With Reduce Motion on iOS `reduced` is true: sizes and positions change at once, new content
+  only fades in and screens cross-fade. Gestures still follow the finger.
 
 ## Components (`core/ui/components`)
 

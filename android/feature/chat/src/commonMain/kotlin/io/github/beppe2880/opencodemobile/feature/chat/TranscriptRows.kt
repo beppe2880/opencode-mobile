@@ -363,7 +363,7 @@ internal fun ReasoningBlock(
             if (item.streaming) OcSpinner(size = 10.dp)
         }
         // Summarized thinking only arrives at the end: no empty box while it streams.
-        AnimatedVisibility(visible = open && item.text.isNotBlank()) {
+        AnimatedVisibility(visible = open && item.text.isNotBlank(), enter = OcTheme.motion.expand(), exit = OcTheme.motion.collapse()) {
             ThoughtText(item.text, searchHighlight(SearchTarget(item.key, SearchField.Reasoning)))
         }
     }
@@ -411,10 +411,10 @@ internal fun ThoughtsGroup(
             )
             if (item.streaming) OcSpinner(size = 10.dp)
         }
-        AnimatedVisibility(visible = followLatest) {
+        AnimatedVisibility(visible = followLatest, enter = OcTheme.motion.expand(), exit = OcTheme.motion.collapse()) {
             ThoughtText(latest.text, searchHighlight(SearchTarget(latest.key, SearchField.Reasoning)))
         }
-        AnimatedVisibility(visible = expanded) {
+        AnimatedVisibility(visible = expanded, enter = OcTheme.motion.expand(), exit = OcTheme.motion.collapse()) {
             Column(
                 modifier = Modifier.padding(start = OcSpacing.md, top = OcSpacing.xs),
                 verticalArrangement = Arrangement.spacedBy(OcSpacing.xs),
@@ -525,7 +525,7 @@ internal fun NoticeRow(
             Box(Modifier.weight(1f).heightIn(min = 1.dp, max = 1.dp).background(c.borderMuted))
         }
         if (summary != null) {
-            AnimatedVisibility(visible = expanded) {
+            AnimatedVisibility(visible = expanded, enter = OcTheme.motion.expand(), exit = OcTheme.motion.collapse()) {
                 Box(
                     Modifier
                         .padding(top = OcSpacing.xs)

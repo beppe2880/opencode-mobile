@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_ios_motion_title">Animations plus rapides sur iPhone</string>
+    <string name="tips_ios_motion_body">Sur iPhone et iPad, l'ouverture d'une conversation, le retour en arrière et le développement d'une ligne suivent désormais le rythme du reste d'iOS. Le balayage de retour reste sous votre doigt et se stabilise dès que vous relâchez. Avec Réduire les animations activé dans les réglages d'iOS, les écrans apparaissent en fondu au lieu de glisser.</string>
+    <string name="tips_ios_motion_demo">Un toucher sur une conversation la fait glisser par-dessus la liste. Un balayage depuis le bord de l'écran la ramène en suivant le doigt, puis elle se stabilise rapidement.</string>
+</resources>

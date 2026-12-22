@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_ios_motion_title">Schnellere Animationen auf dem iPhone</string>
+    <string name="tips_ios_motion_body">Auf iPhone und iPad folgen das Öffnen eines Chats, das Zurückgehen und das Aufklappen einer Zeile nun dem Rhythmus des restlichen iOS. Die Wischbewegung zurück bleibt unter deinem Finger und rastet ein, sobald du loslässt. Wenn in den iOS-Einstellungen „Bewegung reduzieren“ aktiv ist, blenden Bildschirme ein, statt zu gleiten.</string>
+    <string name="tips_ios_motion_demo">Ein Tippen auf einen Chat schiebt ihn über die Liste. Ein Wischen vom Bildschirmrand bewegt ihn mit dem Finger zurück, dann rastet er schnell ein.</string>
+</resources>

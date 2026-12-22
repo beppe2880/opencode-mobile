@@ -76,6 +76,7 @@ import io.github.beppe2880.opencodemobile.core.ui.components.OcEmptyState
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSharedContent
 import io.github.beppe2880.opencodemobile.core.ui.components.editable
 import io.github.beppe2880.opencodemobile.core.ui.platform.OcBackHandler
+import io.github.beppe2880.opencodemobile.core.ui.platform.rememberReducedMotion
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
@@ -274,10 +275,18 @@ fun AppNavHost(
         }
     }
 
+    val reducedMotion = rememberReducedMotion()
+    val transitions = remember(reducedMotion) { navTransitions(reducedMotion) }
     NavHost(
         navController = navController,
         startDestination = start,
         modifier = modifier.onSizeChanged { width = with(density) { it.width.toDp() } },
+        enterTransition = transitions.enter,
+        exitTransition = transitions.exit,
+        popEnterTransition = transitions.popEnter,
+        popExitTransition = transitions.popExit,
+        predictivePopEnterTransition = transitions.swipeEnter,
+        predictivePopExitTransition = transitions.swipeExit,
     ) {
         composable<ConnectDestination> { entry ->
             val args = entry.toRoute<ConnectDestination>()
@@ -546,10 +555,11 @@ private fun SessionsListDetail(
             val target = if (hidden) 0.dp else shownWidth
             val animatedWidth = remember { Animatable(target, Dp.VectorConverter) }
             var dragWidth by remember { mutableStateOf<Dp?>(null) }
+            val motion = OcTheme.motion
             LaunchedEffect(target) {
                 // Already on its way there, settling a swipe with the finger's velocity.
                 if (animatedWidth.isRunning && animatedWidth.targetValue == target) return@LaunchedEffect
-                animatedWidth.animateTo(target)
+                if (motion.reduced) animatedWidth.snapTo(target) else animatedWidth.animateTo(target)
             }
             val listWidth = dragWidth ?: animatedWidth.value
             val scope = rememberCoroutineScope()
