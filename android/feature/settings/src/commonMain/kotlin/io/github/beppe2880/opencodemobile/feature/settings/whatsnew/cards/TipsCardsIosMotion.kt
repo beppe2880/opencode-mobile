@@ -18,8 +18,7 @@ internal val tipsCardsIosMotion: List<FeatureCard> = listOf(
         body = Res.string.tips_ios_motion_body,
         demoDescription = Res.string.tips_ios_motion_demo,
         author = "beppe2880",
-        // Set when the pull request is opened.
-        pullRequest = null,
+        pullRequest = 509,
         demo = { IosMotionDemo(it) },
     ),
 )
