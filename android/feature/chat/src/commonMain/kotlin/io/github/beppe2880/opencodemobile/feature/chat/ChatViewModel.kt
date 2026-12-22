@@ -331,6 +331,9 @@ class ChatViewModel(
 
     /** First message of a staged revert; it and everything after are hidden. */
     private var revertMessageId: String? = null
+
+    /** What the undo of [revertMessageId] did to the message box, taken back by [restoreRevert]. */
+    private var undoneComposer: UndoneComposer? = null
     private var localIds = 0
 
     /** The session's idle and viewed watermarks as last loaded; the viewed one is reported once. */
@@ -3185,6 +3188,8 @@ class ChatViewModel(
     private fun revert(message: Message.User) {
         val messageId = message.id
         if (currentState.reverting) return
+        // Undoing one more prompt: Restore brings them all back, so the message box of before the first counts.
+        val earlier = undoneComposer?.takeIf { it.messageId == revertMessageId }
         updateState { it.copy(reverting = true) }
         viewModelScope.launch {
             // The server refuses to revert a busy session: stop it first.
@@ -3197,6 +3202,13 @@ class ChatViewModel(
                     revertMessageId = messageId
                     val restored = restoredImages(message)
                     val openKeyboard = currentState.openKeyboardAfterUndo
+                    val before = currentState
+                    undoneComposer = UndoneComposer(
+                        messageId = messageId,
+                        text = message.text,
+                        draftBefore = if (earlier?.owns(before.draft) == true) earlier.draftBefore else before.draft,
+                        images = earlier?.images.orEmpty() + restored.filter { image -> before.attachments.none { it.uri == image.uri } },
+                    )
                     updateState { s ->
                         s.copy(
                             reverting = false,
@@ -3260,15 +3272,38 @@ class ChatViewModel(
             sendEffect(ChatEffect.ShowMessage(UiText.Resource(Res.string.chat_nothing_to_redo)))
             return
         }
+        // Opened again since the undo, the chat only knows the prompt it put in the kept draft.
+        val undone = undoneComposer?.takeIf { it.messageId == previous }
+            ?: (messages.firstOrNull { it.id == previous } as? Message.User)?.let { UndoneComposer(previous, it.text) }
         revertMessageId = null
         rebuild()
         viewModelScope.launch {
-            chat.clearRevert(sessionId).onFailure { error ->
+            chat.clearRevert(sessionId).onSuccess {
+                if (undone != null) takeBackUndone(undone)
+            }.onFailure { error ->
                 revertMessageId = previous
                 rebuild()
                 sendEffect(ChatEffect.ShowMessage(error.toUiText()))
             }
         }
+    }
+
+    /** The message box as it was before the undo; one written in since then is the user's and stays. */
+    private fun takeBackUndone(undone: UndoneComposer) = updateState { s ->
+        if (undone.owns(s.draft)) s.copy(draft = undone.draftBefore, attachments = s.attachments - undone.images.toSet()) else s
+    }
+
+    /**
+     * The undo of [messageId] put [text] and [images] in the message box, in place of [draftBefore].
+     */
+    private class UndoneComposer(
+        val messageId: String,
+        val text: String,
+        val draftBefore: String = "",
+        val images: List<PromptAttachment> = emptyList(),
+    ) {
+        /** [draft] is still what the undo left, or nothing: a command such as `/redo` empties the box. */
+        fun owns(draft: String): Boolean = draft == text || draft.isEmpty()
     }
 
     /** Offers `/` commands at the start of the draft and `@` files for the word being typed. */
