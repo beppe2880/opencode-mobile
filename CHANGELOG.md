@@ -1,5 +1,47 @@
 # Changelog
 
+## [0.27.0](https://github.com/beppe2880/opencode-mobile/compare/v0.26.0...v0.27.0) (2026-12-22)
+
+
+### Features
+
+* **chat:** Annotate attached images with numbered instructions ([#448](https://github.com/beppe2880/opencode-mobile/issues/448)) ([cf0e8a8](https://github.com/beppe2880/opencode-mobile/commit/cf0e8a84facd144ce899440faa6833e775e537a4))
+* **chat:** Browse media and links from a session ([#445](https://github.com/beppe2880/opencode-mobile/issues/445)) ([4b9d259](https://github.com/beppe2880/opencode-mobile/commit/4b9d2590b08ac66ec75b56b571bd609e2aa2f849))
+* **chat:** Capture photos and prepare images before sending ([#446](https://github.com/beppe2880/opencode-mobile/issues/446)) ([1e5e551](https://github.com/beppe2880/opencode-mobile/commit/1e5e55163b6d4a2327b725acba6847cbfe0bc9b9))
+* **chat:** Export Mermaid diagrams as PNG or SVG and copy their image or code ([#485](https://github.com/beppe2880/opencode-mobile/issues/485)) ([1918464](https://github.com/beppe2880/opencode-mobile/commit/1918464bf0d70fc36810777d9ce0e7af2bc96dd3))
+* **chat:** Full screen while scrolling and a stable bottom row ([#488](https://github.com/beppe2880/opencode-mobile/issues/488)) ([5f58ed5](https://github.com/beppe2880/opencode-mobile/commit/5f58ed587b9f7833805e2a7f0d3101ab2452c77d))
+* **chat:** Jump between prompts and fast-scroll long conversations ([#449](https://github.com/beppe2880/opencode-mobile/issues/449)) ([0a007a6](https://github.com/beppe2880/opencode-mobile/commit/0a007a63fc5237539b164930bbf2f48705ab2ecf))
+* **chat:** Mention agents, skills and sessions from the composer ([#444](https://github.com/beppe2880/opencode-mobile/issues/444)) ([4b3d126](https://github.com/beppe2880/opencode-mobile/commit/4b3d126bbdba08e5795cdacf58eb89f0347ccbc7))
+* **chat:** Pick agents, favorite models and reasoning levels together ([#443](https://github.com/beppe2880/opencode-mobile/issues/443)) ([9320e91](https://github.com/beppe2880/opencode-mobile/commit/9320e918645343746b186c36a116a81025e1bbae))
+* **chat:** Review changed lines and add comments to a draft ([#451](https://github.com/beppe2880/opencode-mobile/issues/451)) ([ba99ac4](https://github.com/beppe2880/opencode-mobile/commit/ba99ac400fedf63c15d52b7d049b2f67fb1f022e))
+* **chat:** Tap a queued message to steer it, ask it aside, edit or remove it ([#478](https://github.com/beppe2880/opencode-mobile/issues/478)) ([7e9a36f](https://github.com/beppe2880/opencode-mobile/commit/7e9a36f0c28fa04f26eecb6c78ffae9e5928566e)), closes [#285](https://github.com/beppe2880/opencode-mobile/issues/285)
+* **connect:** Support Cloudflare Access service tokens per server ([#483](https://github.com/beppe2880/opencode-mobile/issues/483)) ([cf3e366](https://github.com/beppe2880/opencode-mobile/commit/cf3e366a1285ab3899639ba7c4fad6217b160221))
+* **data:** Browse saved folders offline and cache folder listings ([#480](https://github.com/beppe2880/opencode-mobile/issues/480)) ([94ae137](https://github.com/beppe2880/opencode-mobile/commit/94ae137ff90afe0747f7a05a5d29003f2727f111))
+* **data:** Keep several saved servers connected at once ([#482](https://github.com/beppe2880/opencode-mobile/issues/482)) ([1e67490](https://github.com/beppe2880/opencode-mobile/commit/1e67490c0740d8cd53a484c30c1d2275ee3776cc))
+* **release:** Publish Android nightly builds with in-app updates ([#479](https://github.com/beppe2880/opencode-mobile/issues/479)) ([8a9b068](https://github.com/beppe2880/opencode-mobile/commit/8a9b06802e3281c20c122c45b649305ab32bf604))
+* **sessions:** Review pending requests and unread updates ([#447](https://github.com/beppe2880/opencode-mobile/issues/447)) ([e32971d](https://github.com/beppe2880/opencode-mobile/commit/e32971d70ab1f90ddc18a232c5ab910b77708bb4))
+* **settings:** Put Developer mode at the top of each section ([#515](https://github.com/beppe2880/opencode-mobile/issues/515)) ([a920a67](https://github.com/beppe2880/opencode-mobile/commit/a920a6762d4dc192ee428808c6382e6d4af8720c))
+* **settings:** Separate text sizes and fonts for chat, code, terminal and interface ([#508](https://github.com/beppe2880/opencode-mobile/issues/508)) ([b695a5b](https://github.com/beppe2880/opencode-mobile/commit/b695a5be44b10d11711120a279bafffd3fd98c27))
+* **settings:** Show only the essentials, with a Nerd mode for advanced options ([#511](https://github.com/beppe2880/opencode-mobile/issues/511)) ([3774b19](https://github.com/beppe2880/opencode-mobile/commit/3774b1918fd6d71ed172fa2768fa3840cff136ca))
+* **ui:** Follow the iPhone text size while the app runs ([#510](https://github.com/beppe2880/opencode-mobile/issues/510)) ([fc96282](https://github.com/beppe2880/opencode-mobile/commit/fc962822d34c125709a2b291c91fd92fd7d38f35))
+* **ui:** Make iOS animations as fast as the system ones ([#509](https://github.com/beppe2880/opencode-mobile/issues/509)) ([337aa59](https://github.com/beppe2880/opencode-mobile/commit/337aa59789ab74d733f08485c8b0448d5e3f454e))
+* **ui:** Show Git status in the file browser ([#429](https://github.com/beppe2880/opencode-mobile/issues/429)) ([0d420fa](https://github.com/beppe2880/opencode-mobile/commit/0d420fad9dcb233b059765c18802208ef357e142))
+
+
+### Bug fixes
+
+* **chat:** Cut very long diff lines so the changes sheet no longer crashes ([#493](https://github.com/beppe2880/opencode-mobile/issues/493)) ([25f5cc2](https://github.com/beppe2880/opencode-mobile/commit/25f5cc2398a4b03c468fb876b5b8c7c5600e8567))
+* **chat:** Long press a link in a reply to copy it ([#468](https://github.com/beppe2880/opencode-mobile/issues/468)) ([d49471d](https://github.com/beppe2880/opencode-mobile/commit/d49471db91a2168647cdf46ce8b8666a64b96ed3))
+* **chat:** Render Markdown images without empty placeholders ([#453](https://github.com/beppe2880/opencode-mobile/issues/453)) ([76a7ecd](https://github.com/beppe2880/opencode-mobile/commit/76a7ecd791f6402c9927accaa3b912060183e044))
+* **sessions:** Hide temporary folders and worktrees from the project cards ([#499](https://github.com/beppe2880/opencode-mobile/issues/499)) ([eb7ab5e](https://github.com/beppe2880/opencode-mobile/commit/eb7ab5ef9210cd52d092577f5f52a0a011e92a7f))
+* **sessions:** Refresh the list and visible chats when the app returns ([#514](https://github.com/beppe2880/opencode-mobile/issues/514)) ([9fb0483](https://github.com/beppe2880/opencode-mobile/commit/9fb0483c15ae0e5351a5fc049f48ca2c3273c21a))
+* **sessions:** Turn Needs attention and All off once on every install ([#491](https://github.com/beppe2880/opencode-mobile/issues/491)) ([45d725b](https://github.com/beppe2880/opencode-mobile/commit/45d725bf331783dd7700c8496be929bd6fbd214f))
+
+
+### Performance
+
+* **data:** Share one widget load across all widget instances per refresh ([#481](https://github.com/beppe2880/opencode-mobile/issues/481)) ([ab88c72](https://github.com/beppe2880/opencode-mobile/commit/ab88c72142309258e7c87666ed0ad0f84eff83d2))
+
 ## [0.26.0](https://github.com/beppe2880/opencode-mobile/compare/v0.25.0...v0.26.0) (2026-12-17)
 
 
