@@ -42,12 +42,10 @@ internal val tipsCardsNerdFonts: List<FeatureCard> = listOf(
         body = Res.string.tips_nerd_fonts_body,
         demoDescription = Res.string.tips_nerd_fonts_demo,
         author = "beppe2880",
-        pullRequest = PULL_REQUEST,
+        pullRequest = 525,
         demo = { NerdFontsDemo(it) },
     ),
 )
-
-private const val PULL_REQUEST = 519
 
 private class DemoFile(val icon: String, val color: Int, val name: String)
 
