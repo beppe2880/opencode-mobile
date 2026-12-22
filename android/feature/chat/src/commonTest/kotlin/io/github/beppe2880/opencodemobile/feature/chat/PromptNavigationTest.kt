@@ -94,6 +94,17 @@ class PromptNavigationTest {
     }
 
     @Test
+    fun atTheLatestContentTheLastPromptIsTheOneBeingRead() {
+        // The reply of p2 still shows above p3.
+        val reading = promptAnchor(rows, first = 4, atLatest = true)
+        assertEquals(3, promptsUpTo(rows, reading))
+        assertNull(nextPromptRow(rows, reading))
+        assertEquals(4, promptAnchor(rows, first = 4, atLatest = false))
+        assertEquals(6, promptAnchor(rows, first = 6, atLatest = true))
+        assertEquals(1, promptAnchor(intArrayOf(), first = 1, atLatest = true))
+    }
+
+    @Test
     fun theIndexMergesServerAndLoadedPromptsInSendingOrder() {
         val server = listOf(PromptSummary("m1", "first", 1), PromptSummary("m2", "second", 2))
         val local = listOf(Message.User("m2", 2, "second, as shown"), Message.User("m3", 3, "sent since"))

@@ -11,6 +11,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.assertContentDescriptionContains
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasText
@@ -276,6 +277,36 @@ class TranscriptScrollTest {
         compose.onNodeWithTag("chat_prompt_nav_floating").assertDoesNotExist()
     }
 
+    @Test
+    fun atTheBottomTheCounterIsTheLastPromptWhateverTheHeight() {
+        // The end of the third reply still shows above the fourth prompt.
+        state = prompts(4)
+        showTranscript()
+        assertAtBottom()
+        compose.runOnIdle { assertTrue(list.firstVisibleItemIndex < state.items.lastIndex - 1) }
+        assertPosition("4 / 4")
+        compose.onNodeWithTag("chat_next_prompt_button").assertIsNotEnabled()
+        // As the keyboard does, opening and closing.
+        update { viewportHeight = 200.dp }
+        assertAtBottom()
+        assertPosition("4 / 4")
+        update { viewportHeight = 450.dp }
+        assertPosition("4 / 4")
+        compose.onNodeWithTag("chat_next_prompt_button").assertIsNotEnabled()
+        // Previous goes to the prompt above what is on screen, and earlier messages count as before.
+        compose.onNodeWithTag("chat_previous_prompt_button").performClick()
+        compose.runOnIdle {
+            assertEquals(ChatEvent.PreviousPrompt(state.items[list.firstVisibleItemIndex].key), events.last { it is ChatEvent.PreviousPrompt })
+        }
+        compose.onNodeWithTag("chat_transcript").performTouchInput { swipeDown() }
+        compose.waitForIdle()
+        compose.runOnIdle { assertTrue(list.canScrollForward) }
+        compose.onNodeWithTag("chat_next_prompt_button").assertIsEnabled()
+    }
+
+    private fun assertPosition(text: String) =
+        compose.onNodeWithTag("chat_prompt_index_button").assertContentDescriptionContains(text, substring = true)
+
     private fun transcriptHeight() = compose.onNodeWithTag("chat_transcript").fetchSemanticsNode().boundsInRoot.height
 
     private fun lastRowEnd() = compose.runOnIdle { list.layoutInfo.visibleItemsInfo.last().let { it.offset + it.size } }
@@ -492,6 +523,15 @@ class TranscriptScrollTest {
         fun rows(range: IntRange) = chat(60).copy(
             hasOlder = true,
             items = range.map { ChatItem.Text("row-$it", "Reading paragraph $it. A finished message.", false) },
+        )
+
+        /** [count] prompts, each with a reply taller than half the viewport but the last, which is short. */
+        fun prompts(count: Int) = chat(1).copy(
+            running = false,
+            items = (1..count).flatMap { n ->
+                val reply = (1..if (n == count) 2 else 12).joinToString("\n\n") { "Reply $n, paragraph $it." }
+                listOf(ChatItem.User("p$n", "Prompt $n", pending = false, attachments = 0), ChatItem.Text("r$n", reply, false))
+            },
         )
 
         fun chat(paragraphs: Int) = ChatState(

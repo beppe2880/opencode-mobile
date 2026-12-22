@@ -324,18 +324,21 @@ internal fun Transcript(
     val currentPrompts by rememberUpdatedState(prompts)
     val hasOlder by rememberUpdatedState(state.hasOlder)
     val slack = with(LocalDensity.current) { PROMPT_TOP_SLACK.roundToPx() }
-    val promptNav by remember(listState, slack) {
+    val promptNav by remember(listState, follow, slack) {
         derivedStateOf {
             val rows = currentRows
             val target = jumpingTo?.let { key -> rows.indexOfFirst { it.key == key } }?.takeIf { it >= 0 }
             val first = target ?: listState.firstVisibleItemIndex
             val boundary = target ?: promptBoundary(rows, first, listState.firstVisibleItemScrollOffset, slack)
+            // Following counts as the bottom too: while a reply grows the list is briefly short of it.
+            val atLatest = target == null && (stickToBottom || (!listState.canScrollForward && listState.layoutInfo.totalItemsCount > 0))
+            val reading = promptAnchor(currentPrompts, first, atLatest)
             // Counted only once the whole history is loaded: the loaded prompts alone would give wrong numbers.
-            val position = promptsUpTo(currentPrompts, first)
+            val position = promptsUpTo(currentPrompts, reading)
             PromptNav(
                 canPrevious = previousPromptRow(currentPrompts, boundary) != null || hasOlder,
                 beforeRow = rows.getOrNull(boundary)?.key,
-                next = nextPromptRow(currentPrompts, first)?.let { rows.getOrNull(it)?.key },
+                next = nextPromptRow(currentPrompts, reading)?.let { rows.getOrNull(it)?.key },
                 position = position.takeIf { !hasOlder && it > 0 },
                 total = currentPrompts.size.takeIf { !hasOlder },
             )
