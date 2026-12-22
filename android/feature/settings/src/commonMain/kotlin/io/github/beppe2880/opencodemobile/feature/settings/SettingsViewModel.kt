@@ -46,6 +46,7 @@ class SettingsViewModel(
     SettingsState(
         appVersion = appInfo.versionName,
         apiVersion = appInfo.apiVersion,
+        hasBetaFeatures = appInfo.hasBetaFeatures,
         updateTarget = appInfo.updateTarget,
         area = initialArea,
         selected = initialArea?.let { listedParts(it, settings.settings.value).firstOrNull() },

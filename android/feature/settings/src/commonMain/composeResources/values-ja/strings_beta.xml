@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 設定 > 情報 にあり、まだテスト中の機能を表示するスイッチ。 -->
+    <string name="settings_beta_features">ベータ機能</string>
+    <string name="settings_beta_features_sub">まだテスト中の機能を試せます。変更されたり、正常に動作しなかったりする場合があります。</string>
+    <!-- スイッチがオンの間に表示されます。「このデバイス」は、このスマートフォンで動作する OpenCode サーバーの項目です（connect_this_device_title）。「サーバーを追加」は settings_add_server です。 -->
+    <string name="settings_beta_features_on">サーバーを追加するときに「このデバイス」が表示され、このスマートフォンで OpenCode を実行します。</string>
+</resources>

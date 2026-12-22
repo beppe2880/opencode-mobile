@@ -30,6 +30,7 @@ val appModule = module {
                 apiVersion = OpenCodeApiVersion.OPENCODE,
                 updateTarget = distributionUpdateTarget,
                 thisDevice = DISTRIBUTION_HAS_THIS_DEVICE,
+                betaAvailable = BuildConfig.BETA_FEATURES,
             ),
         ),
     )

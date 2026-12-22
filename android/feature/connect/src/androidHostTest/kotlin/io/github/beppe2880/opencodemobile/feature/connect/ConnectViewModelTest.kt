@@ -1,5 +1,6 @@
 package io.github.beppe2880.opencodemobile.feature.connect
 
+import io.github.beppe2880.opencodemobile.core.domain.AppSettings
 import io.github.beppe2880.opencodemobile.core.domain.CloudflareAccess
 import io.github.beppe2880.opencodemobile.core.domain.ConnectTarget
 import io.github.beppe2880.opencodemobile.core.domain.CredentialKind
@@ -10,6 +11,7 @@ import io.github.beppe2880.opencodemobile.core.domain.ServerDiscovery
 import io.github.beppe2880.opencodemobile.core.domain.ServerInfo
 import io.github.beppe2880.opencodemobile.core.domain.ServerProfile
 import io.github.beppe2880.opencodemobile.core.domain.ServerRepository
+import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
 import io.github.beppe2880.opencodemobile.core.domain.ThisDevice
 import io.github.beppe2880.opencodemobile.core.domain.ThisDeviceServer
 import io.github.beppe2880.opencodemobile.core.testing.MainDispatcherRule
@@ -40,6 +42,7 @@ class ConnectViewModelTest {
 
     private val repo = FakeServerRepository()
     private val discovery = FakeDiscovery()
+    private val settings = FakeSettings(AppSettings(betaFeatures = true))
 
     @Test
     fun `servers found on the network are listed except saved ones`() = runTest(main.testDispatcher) {
@@ -314,9 +317,47 @@ class ConnectViewModelTest {
     }
 
     @Test
+    fun `without the beta features the companion is neither shown nor asked`() = runTest(main.testDispatcher) {
+        settings.settings.value = AppSettings()
+        val runtime = FakeRuntime(status = LocalRuntimeState.Running(5000, "temp"))
+        val vm = ConnectViewModel(repo, discovery, ThisDeviceServer(runtime, repo, settings, betaAvailable = true))
+        advanceUntilIdle()
+
+        assertNull(vm.state.value.thisDevice)
+        assertEquals(0, runtime.statuses)
+
+        settings.settings.value = AppSettings(betaFeatures = true)
+        advanceUntilIdle()
+        assertEquals(ThisDeviceStatus.Running, vm.state.value.thisDevice?.status)
+
+        settings.settings.value = AppSettings()
+        advanceUntilIdle()
+        assertNull(vm.state.value.thisDevice)
+    }
+
+    @Test
+    fun `a saved server on this device still opens and reconnects without the beta features`() = runTest(main.testDispatcher) {
+        settings.settings.value = AppSettings()
+        repo.servers.value += repo.servers.value.first().copy(id = ThisDevice.SERVER_ID, secret = "")
+        val runtime = FakeRuntime(status = LocalRuntimeState.Running(5001, "fresh"))
+        val vm = ConnectViewModel(repo, discovery, ThisDeviceServer(runtime, repo, settings, betaAvailable = true))
+        // As ConnectRoute does, before anything was collected.
+        vm.onEvent(ConnectEvent.SignInAgain(ThisDevice.SERVER_ID))
+        advanceUntilIdle()
+
+        assertTrue(vm.state.value.thisDeviceFocus)
+        assertNull(vm.state.value.signingInTo)
+        assertEquals(ThisDeviceStatus.Running, vm.state.value.thisDevice?.status)
+
+        vm.onEvent(ConnectEvent.SelectServer(ThisDevice.SERVER_ID))
+        advanceUntilIdle()
+        assertEquals(Triple(5001, "fresh", null), repo.thisDeviceConnections.last())
+    }
+
+    @Test
     fun `a missing companion is reported and nothing connects`() = runTest(main.testDispatcher) {
         val runtime = FakeRuntime(status = LocalRuntimeState.Missing)
-        val vm = ConnectViewModel(repo, discovery, ThisDeviceServer(runtime, repo))
+        val vm = ConnectViewModel(repo, discovery, ThisDeviceServer(runtime, repo, settings, betaAvailable = true))
         advanceUntilIdle()
 
         assertEquals(ThisDeviceStatus.Missing, vm.state.value.thisDevice?.status)
@@ -327,7 +368,7 @@ class ConnectViewModelTest {
     @Test
     fun `starting the server connects to it with the reported port and password`() = runTest(main.testDispatcher) {
         val runtime = FakeRuntime(status = LocalRuntimeState.Stopped, started = LocalRuntimeState.Running(41_873, "temp"))
-        val vm = ConnectViewModel(repo, discovery, ThisDeviceServer(runtime, repo))
+        val vm = ConnectViewModel(repo, discovery, ThisDeviceServer(runtime, repo, settings, betaAvailable = true))
         advanceUntilIdle()
 
         vm.onEvent(ConnectEvent.StartThisDevice("This device"))
@@ -343,7 +384,7 @@ class ConnectViewModelTest {
     @Test
     fun `a server still starting is never shown as running`() = runTest(main.testDispatcher) {
         val runtime = FakeRuntime(status = LocalRuntimeState.Stopped, started = LocalRuntimeState.Starting)
-        val vm = ConnectViewModel(repo, discovery, ThisDeviceServer(runtime, repo))
+        val vm = ConnectViewModel(repo, discovery, ThisDeviceServer(runtime, repo, settings, betaAvailable = true))
         advanceUntilIdle()
 
         vm.onEvent(ConnectEvent.StartThisDevice("This device"))
@@ -357,7 +398,7 @@ class ConnectViewModelTest {
     @Test
     fun `a failed start is reported`() = runTest(main.testDispatcher) {
         val runtime = FakeRuntime(status = LocalRuntimeState.Stopped, started = LocalRuntimeState.Failed)
-        val vm = ConnectViewModel(repo, discovery, ThisDeviceServer(runtime, repo))
+        val vm = ConnectViewModel(repo, discovery, ThisDeviceServer(runtime, repo, settings, betaAvailable = true))
         advanceUntilIdle()
 
         vm.onEvent(ConnectEvent.StartThisDevice("This device"))
@@ -371,7 +412,7 @@ class ConnectViewModelTest {
     fun `a server that rejects the reported password shows the error`() = runTest(main.testDispatcher) {
         repo.thisDeviceResult = Result.failure(OpenCodeError.Unauthorized())
         val runtime = FakeRuntime(status = LocalRuntimeState.Running(5000, "temp"))
-        val vm = ConnectViewModel(repo, discovery, ThisDeviceServer(runtime, repo))
+        val vm = ConnectViewModel(repo, discovery, ThisDeviceServer(runtime, repo, settings, betaAvailable = true))
         advanceUntilIdle()
 
         vm.onEvent(ConnectEvent.ConnectThisDevice("This device"))
@@ -384,7 +425,7 @@ class ConnectViewModelTest {
     @Test
     fun `stopping the server forgets its password`() = runTest(main.testDispatcher) {
         val runtime = FakeRuntime(status = LocalRuntimeState.Running(5000, "temp"), stopped = LocalRuntimeState.Stopped)
-        val vm = ConnectViewModel(repo, discovery, ThisDeviceServer(runtime, repo))
+        val vm = ConnectViewModel(repo, discovery, ThisDeviceServer(runtime, repo, settings, betaAvailable = true))
         advanceUntilIdle()
 
         vm.onEvent(ConnectEvent.StopThisDevice)
@@ -398,7 +439,7 @@ class ConnectViewModelTest {
     @Test
     fun `choosing the saved server on this device asks the companion for its password`() = runTest(main.testDispatcher) {
         val runtime = FakeRuntime(status = LocalRuntimeState.Running(5001, "fresh"))
-        val vm = ConnectViewModel(repo, discovery, ThisDeviceServer(runtime, repo))
+        val vm = ConnectViewModel(repo, discovery, ThisDeviceServer(runtime, repo, settings, betaAvailable = true))
         advanceUntilIdle()
 
         vm.onEvent(ConnectEvent.SelectServer(ThisDevice.SERVER_ID))
@@ -411,7 +452,7 @@ class ConnectViewModelTest {
     @Test
     fun `signing in again to the server on this device shows its entry instead of the form`() = runTest(main.testDispatcher) {
         val runtime = FakeRuntime(status = LocalRuntimeState.Stopped)
-        val vm = ConnectViewModel(repo, discovery, ThisDeviceServer(runtime, repo))
+        val vm = ConnectViewModel(repo, discovery, ThisDeviceServer(runtime, repo, settings, betaAvailable = true))
         advanceUntilIdle()
 
         vm.onEvent(ConnectEvent.SignInAgain(ThisDevice.SERVER_ID))
@@ -425,7 +466,7 @@ class ConnectViewModelTest {
 
     @Test
     fun `the This device view leads to every other way to connect`() = runTest(main.testDispatcher) {
-        val vm = ConnectViewModel(repo, discovery, ThisDeviceServer(FakeRuntime(status = LocalRuntimeState.Stopped), repo))
+        val vm = ConnectViewModel(repo, discovery, ThisDeviceServer(FakeRuntime(status = LocalRuntimeState.Stopped), repo, settings, betaAvailable = true))
         vm.onEvent(ConnectEvent.SignInAgain(ThisDevice.SERVER_ID))
         advanceUntilIdle()
 
@@ -513,6 +554,13 @@ private class FakeRuntime(
     }
 }
 
+private class FakeSettings(initial: AppSettings) : SettingsRepository {
+    override val settings = MutableStateFlow(initial)
+    override suspend fun update(transform: (AppSettings) -> AppSettings) {
+        settings.value = transform(settings.value)
+    }
+}
+
 private class FakeDiscovery : ServerDiscovery {
     var found: List<String> = emptyList()
     var error: Throwable? = null
@@ -525,7 +573,7 @@ private class FakeDiscovery : ServerDiscovery {
 
 private class FakeServerRepository : ServerRepository {
     private val profile = ServerProfile("s1", "Desk", "http://localhost:4096", secret = "x", credential = CredentialKind.PairingToken, addedAt = 0)
-    override val servers: StateFlow<List<ServerProfile>> = MutableStateFlow(listOf(profile))
+    override val servers = MutableStateFlow(listOf(profile))
     override val activeServer: StateFlow<ServerProfile?> = MutableStateFlow(null)
     var probeResult: Result<ServerInfo> = Result.success(ServerInfo("2.0.27", emptyList()))
     var addResult: Result<ServerProfile> = Result.success(profile)

@@ -94,6 +94,7 @@ internal fun AppSettings.updatedBy(event: SettingsEvent): AppSettings? = when (e
     is SettingsEvent.NotifyFinishedChanged -> copy(notifyFinished = event.enabled)
     is SettingsEvent.UpdateNoticeChanged -> copy(updateNotice = event.style)
     is SettingsEvent.WhatsNewButtonChanged -> copy(whatsNewButton = event.enabled)
+    is SettingsEvent.BetaFeaturesChanged -> copy(betaFeatures = event.enabled)
     is SettingsEvent.AppLockChanged -> copy(appLock = event.enabled)
     is SettingsEvent.AppLockOnLeaveChanged -> copy(
         appLockOnLeave = event.minutes != null,

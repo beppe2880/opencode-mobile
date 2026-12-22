@@ -234,7 +234,7 @@ internal fun CategoryScreen(
                 when (area) {
                     SettingsArea.Servers -> ServersSection(state, onEvent, demo, titled = false, selectActiveServer = selectActiveServer)
                     SettingsArea.About -> {
-                        AboutSection(state, onEvent, showUpdateNotice = false)
+                        AboutSection(state, onEvent, showUpdateNotice = false, demo = demo)
                         ResetSection(onEvent)
                     }
                     else -> CategoryOptions(area, state, onEvent, wide, screen, scroll)

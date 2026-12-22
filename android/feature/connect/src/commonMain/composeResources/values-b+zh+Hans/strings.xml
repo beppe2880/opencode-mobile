@@ -47,7 +47,7 @@
     <string name="connect_try_demo_hint">还没有服务器？先看看示例会话吧。所有内容都不会离开你的手机。</string>
     <!-- The entry for an OpenCode server running on this phone, through the separate OpenCode runtime companion app. -->
     <string name="connect_this_device_title">此设备</string>
-    <string name="connect_this_device_experimental">实验性</string>
+    <string name="connect_this_device_beta">测试版</string>
     <string name="connect_this_device_checking">正在检查 OpenCode Runtime 应用…</string>
     <string name="connect_this_device_missing">使用 OpenCode Runtime 应用在此手机上运行 OpenCode。该应用尚未安装。</string>
     <string name="connect_this_device_unsupported">已安装的 OpenCode Runtime 应用与此版本不兼容，或来自其他来源。请从同一发布版本安装这两个应用。</string>

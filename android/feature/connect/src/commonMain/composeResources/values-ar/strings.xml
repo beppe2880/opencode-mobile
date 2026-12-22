@@ -47,7 +47,7 @@
     <string name="connect_try_demo_hint">لا يوجد خادم بعد؟ تصفّح الجلسات التجريبية. لا يغادر شيء هاتفك.</string>
     <!-- The entry for an OpenCode server running on this phone, through the separate OpenCode runtime companion app. -->
     <string name="connect_this_device_title">هذا الجهاز</string>
-    <string name="connect_this_device_experimental">تجريبي</string>
+    <string name="connect_this_device_beta">بيتا</string>
     <string name="connect_this_device_checking">جارٍ التحقق من تطبيق OpenCode Runtime…</string>
     <string name="connect_this_device_missing">شغّل OpenCode على هذا الهاتف باستخدام تطبيق OpenCode Runtime. التطبيق غير مثبّت.</string>
     <string name="connect_this_device_unsupported">تطبيق OpenCode Runtime المثبّت لا يعمل مع هذا الإصدار أو مصدره مختلف. ثبّت التطبيقين من الإصدار نفسه.</string>

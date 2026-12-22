@@ -1005,6 +1005,8 @@ data class AppSettings(
     val updateNotice: UpdateNoticeStyle = UpdateNoticeStyle.Window,
     /** The "Tips & new features" button above the session list; off hides it for good. */
     val whatsNewButton: Boolean = true,
+    /** Shows the features still in beta, where the build has any: for now This device ([ThisDeviceServer.shown]). */
+    val betaFeatures: Boolean = false,
     /** With [listPaneHandle]: Back shows a hidden session list again instead of leaving the app. */
     val backShowsList: Boolean = true,
     /** With [splitView]: whether wide windows put the list beside the chat or in a panel over it. */

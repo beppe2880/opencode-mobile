@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="tips_runtime_engines_title">ネイティブまたは Debian エンジン（実験的）</string>
+    <string name="tips_runtime_engines_title">ネイティブまたは Debian エンジン（ベータ）</string>
     <string name="tips_runtime_engines_body">OpenCode Runtime は軽量なネイティブエンジンでこのデバイスを実行します。apt、Git、言語ツールチェーンを備えた完全な Linux シェルが必要な場合は、OpenCode Runtime Debian アドオンをインストールし、ランタイムアプリで Debian を選択してください。切り替えるとサーバーが再起動しますが、セッションとワークスペースは保持されます。ランタイムアプリには Debian が使用している容量が表示され、そのファイルを削除することもできます。</string>
     <string name="tips_runtime_engines_demo">ランタイムアプリはネイティブエンジンでサーバーを実行します。Debian をタップすると Debian ファイルが準備され、その後サーバーがローカルポートで再び実行され、Debian の使用容量が表示されます。</string>
     <string name="tips_runtime_engines_engine">エンジン</string>

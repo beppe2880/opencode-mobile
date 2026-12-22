@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 설정 > 정보에 있는, 아직 테스트 중인 기능을 표시하는 스위치. -->
+    <string name="settings_beta_features">베타 기능</string>
+    <string name="settings_beta_features_sub">아직 테스트 중인 기능을 사용해 보세요. 변경되거나 제대로 작동하지 않을 수 있습니다.</string>
+    <!-- 스위치가 켜져 있는 동안 표시됩니다. '이 기기'는 이 휴대폰에서 실행되는 OpenCode 서버의 항목입니다(connect_this_device_title). '서버 추가'는 settings_add_server입니다. -->
+    <string name="settings_beta_features_on">서버를 추가할 때 '이 기기'가 나타나며, 이 휴대폰에서 OpenCode를 실행합니다.</string>
+</resources>

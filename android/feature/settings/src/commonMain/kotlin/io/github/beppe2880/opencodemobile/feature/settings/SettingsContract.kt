@@ -44,7 +44,15 @@ data class AppInfo(
     val updateTarget: UpdateTarget,
     /** This build can run a server on the phone through OpenCode Runtime (the Android GitHub build). */
     val thisDevice: Boolean = false,
-)
+    /** This build offers its features in beta; without it they stay hidden, whatever was saved. */
+    val betaAvailable: Boolean = false,
+) {
+    /** This build has something for [AppSettings.betaFeatures] to show: only then its switch appears. */
+    val hasBetaFeatures: Boolean get() = betaAvailable && thisDevice
+
+    /** What the build offers with [settings]: features in beta count only once they are turned on. */
+    fun offered(settings: AppSettings): AppInfo = copy(thisDevice = hasBetaFeatures && settings.betaFeatures)
+}
 
 @Immutable
 data class SettingsState(
@@ -61,6 +69,8 @@ data class SettingsState(
     val serverVersionLoading: Boolean = false,
     val appVersion: String = "",
     val apiVersion: String = "",
+    /** The build has features in beta, so About shows their switch. */
+    val hasBetaFeatures: Boolean = false,
     /** Where this platform's app is updated from, for the update banner's preview. */
     val updateTarget: UpdateTarget = UpdateTarget.Android,
     val renaming: ServerProfile? = null,
@@ -279,6 +289,7 @@ sealed interface SettingsEvent {
     data class NotifyFinishedChanged(val enabled: Boolean) : SettingsEvent
     data class UpdateNoticeChanged(val style: UpdateNoticeStyle) : SettingsEvent
     data class WhatsNewButtonChanged(val enabled: Boolean) : SettingsEvent
+    data class BetaFeaturesChanged(val enabled: Boolean) : SettingsEvent
 
     /** Sent once the user authenticated to turn it on; turning it off needs nothing. */
     data class AppLockChanged(val enabled: Boolean) : SettingsEvent

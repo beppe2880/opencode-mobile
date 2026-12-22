@@ -164,6 +164,7 @@ internal class PreferencesSettingsRepository(
         // Kept for older versions of the app, which only had the switch.
         prefs.putBoolean(KEY_CHECK_UPDATES, next.updateNotice != UpdateNoticeStyle.Off)
         prefs.putBoolean(KEY_WHATS_NEW_BUTTON, next.whatsNewButton)
+        prefs.putBoolean(KEY_BETA_FEATURES, next.betaFeatures)
         prefs.putBoolean(KEY_EDIT_MARKS, next.showEditMarks)
         prefs.putString(KEY_SETTINGS_STYLE, next.settingsStyle.name)
         prefs.putBoolean(KEY_NERD_MODE, next.developerMode)
@@ -307,6 +308,7 @@ internal class PreferencesSettingsRepository(
                 // Before the choice there was a switch: off stays off.
                 ?: if (prefs.getBooleanOrNull(KEY_CHECK_UPDATES) == false) UpdateNoticeStyle.Off else defaults.updateNotice,
             whatsNewButton = prefs.getBoolean(KEY_WHATS_NEW_BUTTON, defaults.whatsNewButton),
+            betaFeatures = prefs.getBoolean(KEY_BETA_FEATURES, defaults.betaFeatures),
             backShowsList = prefs.getBoolean(KEY_BACK_SHOWS_LIST, defaults.backShowsList),
             unfoldedLayout = UnfoldedLayout.entries.firstOrNull { it.name == prefs.getStringOrNull(KEY_UNFOLDED_LAYOUT) } ?: defaults.unfoldedLayout,
             unfoldOpenChat = UnfoldChat.entries.firstOrNull { it.name == prefs.getStringOrNull(KEY_UNFOLD_OPEN_CHAT) } ?: defaults.unfoldOpenChat,
@@ -442,6 +444,7 @@ internal class PreferencesSettingsRepository(
         const val KEY_CHECK_UPDATES = "check_for_updates"
         const val KEY_UPDATE_NOTICE = "update_notice"
         const val KEY_WHATS_NEW_BUTTON = "whats_new_button"
+        const val KEY_BETA_FEATURES = "beta_features"
         const val KEY_APP_LOCK = "app_lock"
         const val KEY_APP_LOCK_MINUTES = "app_lock_after_minutes"
         const val KEY_APP_LOCK_ON_LEAVE = "app_lock_on_leave"

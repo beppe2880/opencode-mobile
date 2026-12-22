@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="tips_this_device_title">このデバイス（試験運用）</string>
+    <string name="tips_this_device_title">このデバイス（ベータ）</string>
     <string name="tips_this_device_body">GitHub リリースの Android アプリでは、OpenCode Runtime アプリをインストールすると、接続画面に「このデバイス」が表示されます。そこでサーバーを開始すると、スマートフォンでセッション、チャット、ターミナルをオフラインでも使えます。使い終わったら停止してください。パスワードは開始のたびに変わり、保存されることはありません。</string>
     <string name="tips_this_device_demo">「このデバイス」の項目にはサーバーが停止中と表示されます。「開始」をタップするとサーバーが開始され、ローカルポートで実行中になります。「接続」をタップすると、このスマートフォンのセッションが開きます。</string>
     <string name="tips_this_device_name">このデバイス</string>
-    <string name="tips_this_device_experimental">試験運用</string>
+    <string name="tips_this_device_beta">ベータ</string>
     <string name="tips_this_device_stopped">停止中</string>
     <string name="tips_this_device_starting">開始しています…</string>
     <!-- %1$d is the local port number. -->

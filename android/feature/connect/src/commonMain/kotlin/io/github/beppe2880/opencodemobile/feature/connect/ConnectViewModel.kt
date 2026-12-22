@@ -50,9 +50,16 @@ class ConnectViewModel(
                 .collect { (list, activeId) -> updateState { it.copy(servers = list, activeServerId = activeId) } }
         }
         discover()
-        if (thisDevice?.supported == true) {
-            updateState { it.copy(thisDevice = ThisDeviceState()) }
-            refreshThisDevice()
+        if (thisDevice != null) {
+            viewModelScope.launch {
+                thisDevice.shown.collect { shown ->
+                    if (!shown) {
+                        updateState { it.copy(thisDevice = null, thisDeviceFocus = false) }
+                    } else if (openThisDevice()) {
+                        refreshThisDevice()
+                    }
+                }
+            }
         }
     }
 
@@ -118,7 +125,8 @@ class ConnectViewModel(
 
     private fun selectServer(serverId: String) {
         // Its password lives only while the server runs: ask the companion for the current one.
-        if (serverId == ThisDevice.SERVER_ID && currentState.thisDevice != null) {
+        if (serverId == ThisDevice.SERVER_ID && thisDevice?.supported == true) {
+            openThisDevice()
             connectThisDevice(name = null)
             return
         }
@@ -126,6 +134,13 @@ class ConnectViewModel(
             servers.activate(serverId)
             sendEffect(ConnectEffect.Connected)
         }
+    }
+
+    /** Adds the This device entry where this build can have one; false when it was already there or cannot be. */
+    private fun openThisDevice(): Boolean {
+        if (thisDevice?.supported != true || currentState.thisDevice != null) return false
+        updateState { it.copy(thisDevice = ThisDeviceState()) }
+        return true
     }
 
     /** Runs one This device action at a time, marked busy until it ends. */
@@ -174,7 +189,8 @@ class ConnectViewModel(
 
     private fun signInAgain(serverId: String) {
         // The server on this device has no password to type: its entry shows what the companion reports.
-        if (serverId == ThisDevice.SERVER_ID && currentState.thisDevice != null) {
+        if (serverId == ThisDevice.SERVER_ID && thisDevice?.supported == true) {
+            openThisDevice()
             updateState { it.copy(thisDeviceFocus = true, signingInTo = null) }
             refreshThisDevice()
             return

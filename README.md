@@ -221,7 +221,7 @@ Each night with new changes on `main` that passed CI, a signed APK is published 
 its checksums and the changes since the previous nightly. **OpenCode Mobile Nightly** is a
 separate app (`io.github.beppe2880.opencodemobile.nightly`, violet icon): it installs beside the
 stable app with its own data and updates itself to each new nightly build. Stable apps never
-offer nightly builds. Nightlies may break; This device is available only in the stable app.
+offer nightly builds. Nightlies may break.
 
 ### What else you need
 

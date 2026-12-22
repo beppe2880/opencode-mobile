@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Switch em Configurações > Sobre que mostra os recursos que ainda estão em teste. -->
+    <string name="settings_beta_features">Recursos beta</string>
+    <string name="settings_beta_features_sub">Experimente recursos que ainda estão em teste. Eles podem mudar ou não funcionar bem.</string>
+    <!-- Mostrado enquanto o switch estiver ligado. "Este dispositivo" é a entrada para um servidor OpenCode executado neste celular (connect_this_device_title); "Adicionar servidor" é settings_add_server. -->
+    <string name="settings_beta_features_on">“Este dispositivo” aparece quando você adiciona um servidor: ele executa o OpenCode neste celular.</string>
+</resources>

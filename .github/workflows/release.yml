@@ -4,7 +4,8 @@ name: Release
 # up to date with the next version (from the Conventional Commit titles), CHANGELOG.md and
 # version.txt. Merging that pull request tags the release, publishes the GitHub Release and
 # builds the signed APK attached to it. The runtime companion and Debian add-on APKs (one per
-# ABI, runtime.yml) follow in a separate job with SHA256SUMS-runtime.
+# ABI, runtime.yml) follow in a separate job with SHA256SUMS-runtime, only while the repository
+# variable PUBLISH_RUNTIME is `true`: the app hides This device for now, so nobody needs them.
 #
 # Repository secrets for signing:
 #   OCM_KEYSTORE_BASE64    base64 of the release keystore (.jks)
@@ -123,7 +124,7 @@ jobs:
   runtime:
     name: Runtime
     needs: release-please
-    if: ${{ needs.release-please.outputs.created == 'true' }}
+    if: ${{ needs.release-please.outputs.created == 'true' && vars.PUBLISH_RUNTIME == 'true' }}
     uses: ./.github/workflows/runtime.yml
     permissions:
       contents: read

@@ -47,7 +47,7 @@
     <string name="connect_try_demo_hint">Non hai ancora un server? Esplora le sessioni di esempio. Nulla lascia il telefono.</string>
     <!-- The entry for an OpenCode server running on this phone, through the separate OpenCode runtime companion app. -->
     <string name="connect_this_device_title">Questo dispositivo</string>
-    <string name="connect_this_device_experimental">Sperimentale</string>
+    <string name="connect_this_device_beta">Beta</string>
     <string name="connect_this_device_checking">Controllo dell'app OpenCode Runtime…</string>
     <string name="connect_this_device_missing">Esegui OpenCode su questo telefono con l'app OpenCode Runtime. Non è installata.</string>
     <string name="connect_this_device_unsupported">L'app OpenCode Runtime installata non funziona con questa versione o proviene da un'altra fonte. Installa entrambe le app dalla stessa release.</string>

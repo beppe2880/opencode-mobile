@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Switch en Ajustes > Acerca de que muestra las funciones que aún se están probando. -->
+    <string name="settings_beta_features">Funciones beta</string>
+    <string name="settings_beta_features_sub">Prueba funciones que aún se están probando. Podrían cambiar o no funcionar bien.</string>
+    <!-- Se muestra mientras el interruptor está activado. "Este dispositivo" es la entrada para un servidor OpenCode que se ejecuta en este teléfono (connect_this_device_title); "Añadir servidor" es settings_add_server. -->
+    <string name="settings_beta_features_on">«Este dispositivo» aparece al añadir un servidor: ejecuta OpenCode en este teléfono.</string>
+</resources>

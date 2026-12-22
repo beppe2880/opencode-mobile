@@ -157,6 +157,7 @@ class PreferencesRepositoriesTest {
             newChatModel = NewChatModel.ServerDefault,
             updateNotice = UpdateNoticeStyle.Banner,
             whatsNewButton = false,
+            betaFeatures = true,
             showInShareMenu = false,
             shareOpens = ShareOpens.ChooseChat,
             backShowsList = false,

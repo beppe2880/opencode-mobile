@@ -139,6 +139,9 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_ad
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_api_version
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_app_version
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_areas
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_beta_features
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_beta_features_on
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_beta_features_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_connected
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_connected_servers
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_connected_servers_sub
@@ -397,7 +400,7 @@ private fun SettingsHome(
                 item(key = "servers") { ServersSection(state, onEvent, demo) }
                 if (state.activeServerId != null) item(key = "usage") { UsageSection(onEvent) }
                 item(key = "reset") { ResetSection(onEvent) }
-                item(key = "about") { AboutSection(state, onEvent, showUpdateNotice = false) }
+                item(key = "about") { AboutSection(state, onEvent, showUpdateNotice = false, demo = demo) }
                 item(key = "developer_mode") { DeveloperModeCard(state.settings, screen, onEvent) }
             }
         }
@@ -769,7 +772,7 @@ internal fun ResetSection(onEvent: (SettingsEvent) -> Unit) {
 }
 
 @Composable
-internal fun AboutSection(state: SettingsState, onEvent: (SettingsEvent) -> Unit, showUpdateNotice: Boolean) {
+internal fun AboutSection(state: SettingsState, onEvent: (SettingsEvent) -> Unit, showUpdateNotice: Boolean, demo: Boolean) {
     val c = OcTheme.colors
     Section(stringResource(Res.string.settings_about)) {
         OcCard {
@@ -808,6 +811,18 @@ internal fun AboutSection(state: SettingsState, onEvent: (SettingsEvent) -> Unit
             if (showUpdateNotice) {
                 OcDivider()
                 SettingOptionControl(SettingOption.UpdateNotice, state, onEvent)
+            }
+            // The demo's sample data has no beta features.
+            if (state.hasBetaFeatures && !demo) {
+                OcDivider()
+                val on = state.settings.betaFeatures
+                OcSwitchRow(
+                    title = stringResource(Res.string.settings_beta_features),
+                    subtitle = stringResource(if (on) Res.string.settings_beta_features_on else Res.string.settings_beta_features_sub),
+                    checked = on,
+                    onCheckedChange = { onEvent(SettingsEvent.BetaFeaturesChanged(it)) },
+                    modifier = Modifier.testTag("settings_beta_features_switch"),
+                )
             }
         }
     }

@@ -31,10 +31,10 @@ import io.github.beppe2880.opencodemobile.core.ui.components.OcSpinner
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.feature.settings.resources.Res
+import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_this_device_beta
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_this_device_body
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_this_device_connect
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_this_device_demo
-import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_this_device_experimental
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_this_device_name
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_this_device_running
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_this_device_start
@@ -127,7 +127,7 @@ private fun ThisDeviceEntry(phase: DemoServer, modifier: Modifier, actionModifie
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                 )
-                OcBadge(stringResource(Res.string.tips_this_device_experimental), c.warning)
+                OcBadge(stringResource(Res.string.tips_this_device_beta), c.warning)
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm)) {
                 if (phase == DemoServer.Starting) OcSpinner()
