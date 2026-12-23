@@ -25,6 +25,11 @@ class RuntimeApplication : Application() {
     /** The service was started and not stopped by the user since, whatever ended it. */
     val wanted: Boolean get() = preferences.getBoolean(KEY_WANTED, false)
 
+    /** The guided setup offered Claude Agent and the user passed. */
+    var claudeSkipped: Boolean
+        get() = preferences.getBoolean(KEY_CLAUDE_SKIPPED, false)
+        set(value) = preferences.edit { putBoolean(KEY_CLAUDE_SKIPPED, value) }
+
     /** Debian, a full Linux with Git over HTTPS and apt, is recommended as soon as its add-on is there. */
     val engines: EnginePreference by lazy {
         EnginePreference.from(preferences) {
@@ -51,6 +56,16 @@ class RuntimeApplication : Application() {
 
     /** This build carries the Debian engine; the add-on with the root file system may still be missing. */
     val debianBundled: Boolean by lazy { debianScript.isBundled() && libraries.resolve("libproot.so").isFile }
+
+    /** Optional and proprietary: downloaded from Anthropic only when the user asks. A running Debian picks it up by restarting. */
+    val claudeAgent: ClaudeAgent by lazy {
+        ClaudeAgent(
+            directory = filesDir.resolve("home/.local/share/opencode-runtime/claude-agent"),
+            packages = ClaudeAgent.packages(debianAddon.abi),
+            scope = scope,
+            onChanged = { if (launchedEngine == RuntimeEngine.DEBIAN) controller.restart() },
+        )
+    }
 
     /** The engine of the current or last launch. */
     @Volatile
@@ -121,6 +136,7 @@ class RuntimeApplication : Application() {
 
     private companion object {
         const val KEY_WANTED = "wanted"
+        const val KEY_CLAUDE_SKIPPED = "claude_skipped"
 
         /** start.sh verifies and extracts the root file system before the service listens. */
         val DEBIAN_FIRST_START = 10.minutes

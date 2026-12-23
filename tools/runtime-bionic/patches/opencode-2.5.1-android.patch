@@ -190,3 +190,19 @@ diff --git a/packages/core/package.json b/packages/core/package.json
      },
      "#persistent-pty-binary": {
        "workerd": "./src/persistent-pty/binary.workerd.ts",
+diff --git a/packages/core/src/plugin/provider/claude-agent/claude/sdk.ts b/packages/core/src/plugin/provider/claude-agent/claude/sdk.ts
+--- a/packages/core/src/plugin/provider/claude-agent/claude/sdk.ts
++++ b/packages/core/src/plugin/provider/claude-agent/claude/sdk.ts
+@@ -1,6 +1,11 @@
+ export * as ClaudeSDK from "./sdk.js"
+ 
+-const importSdk = () => import("#claude-agent-sdk")
++// The proprietary SDK is not part of this build: the user may download it from Anthropic, and this is its path.
++const importSdk = (): Promise<typeof import("#claude-agent-sdk")> => {
++  const file = process.env.OPENCODE_CLAUDE_SDK_PATH
++  if (file) return import(file)
++  return import("#claude-agent-sdk")
++}
+ 
+ // Loaded on first use, so opencode starts without loading the SDK.
+ let sdk: ReturnType<typeof importSdk> | undefined

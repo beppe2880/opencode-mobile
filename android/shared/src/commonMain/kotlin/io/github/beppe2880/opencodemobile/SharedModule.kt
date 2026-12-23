@@ -121,7 +121,12 @@ fun sharedModule(appInfo: AppInfo): Module = module {
     viewModel { params -> GitHubStarViewModel(get(), countUse = params.getOrNull<Boolean>() ?: false) }
     viewModel { RemoteAccessNoticeViewModel(get(), get()) }
     single { TerminalTimelines() }
-    viewModel { params -> TerminalViewModel(params.get(), get(), get(), get(), get(), get()) }
+    viewModel { params ->
+        TerminalViewModel(
+            params.get(), get(), get(), get(), get(), get(),
+            login = params.getOrNull<Boolean>() ?: false, integrations = get(), catalog = get(), servers = get(),
+        )
+    }
     viewModel { params -> FileViewerViewModel(params.get(), get(), get(), get()) }
     viewModel { params -> FileBrowserViewModel(params.get(), get(), get(), get(), get()) }
     // Home screen widget: Glance on Android, WidgetKit on iOS.

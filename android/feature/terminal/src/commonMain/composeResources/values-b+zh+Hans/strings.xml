@@ -56,4 +56,9 @@
     <string name="terminal_selection_unavailable">全屏终端应用或鼠标模式下无法选择文本。</string>
     <string name="terminal_selection_position">第 %1$d 行，第 %2$d 列</string>
     <string name="terminal_selection_tap_word">点按一个词以选中它</string>
+    <string name="terminal_link_title">打开此链接？</string>
+    <string name="terminal_link_open">打开</string>
+    <string name="terminal_login_steps">1. 点按蓝色链接，并使用 Claude 登录。\n2. 复制代码，回到这里点按粘贴，然后按键盘上的回车。\n代码只会发送给 Claude Code。</string>
+    <string name="terminal_login_checking">正在连接 Claude Agent…</string>
+    <string name="terminal_login_failed">未登录。请在下方重新开始并完成登录。</string>
 </resources>

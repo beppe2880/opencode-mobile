@@ -51,6 +51,9 @@ sealed interface ProviderConnectionEvent {
     data class ChooseOAuth(val id: String) : ProviderConnectionEvent
     data object StartOAuth : ProviderConnectionEvent
     data object OpenBrowser : ProviderConnectionEvent
+
+    /** Signs in with Claude Code's own command, in the terminal. */
+    data object TerminalLogin : ProviderConnectionEvent
     data class Visible(val value: Boolean) : ProviderConnectionEvent
 }
 
@@ -58,6 +61,7 @@ sealed interface ProviderConnectionEffect {
     data object Connected : ProviderConnectionEffect
     data object Close : ProviderConnectionEffect
     data class OpenBrowser(val url: String) : ProviderConnectionEffect
+    data class OpenTerminalLogin(val directory: String) : ProviderConnectionEffect
 }
 
 class ProviderConnectionViewModel(
@@ -100,6 +104,9 @@ class ProviderConnectionViewModel(
                 sendEffect(ProviderConnectionEffect.OpenBrowser(it))
             }
             ProviderConnectionEvent.StartOAuth -> startOAuth()
+            ProviderConnectionEvent.TerminalLogin -> if (currentState.selected?.terminalLogin == true) {
+                sendEffect(ProviderConnectionEffect.OpenTerminalLogin(directory))
+            }
             is ProviderConnectionEvent.ChooseOAuth -> {
                 if (currentState.saving || currentState.attempt != null) return
                 val method = currentState.selected?.oauthMethods?.firstOrNull { it.id == event.id && it.mobileSupported } ?: return

@@ -56,4 +56,9 @@
     <string name="terminal_selection_unavailable">全画面のターミナルアプリやマウスモードではテキストを選択できません。</string>
     <string name="terminal_selection_position">%1$d 行、%2$d 列</string>
     <string name="terminal_selection_tap_word">単語をタップして選択</string>
+    <string name="terminal_link_title">このリンクを開きますか？</string>
+    <string name="terminal_link_open">開く</string>
+    <string name="terminal_login_steps">1. 青いリンクをタップし、Claude でサインインします。\n2. コードをコピーしてここに戻り、ターミナル下の貼り付けをタップしてから、キーボードの Enter を押します。\nコードは Claude Code にのみ送信されます。</string>
+    <string name="terminal_login_checking">Claude Agent に接続中…</string>
+    <string name="terminal_login_failed">サインインしていません。下から最初にやり直して、サインインを完了してください。</string>
 </resources>

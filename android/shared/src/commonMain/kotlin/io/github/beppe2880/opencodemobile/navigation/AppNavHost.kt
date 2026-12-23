@@ -173,7 +173,11 @@ data class VersionDestination(val version: String)
 data class FeatureDestination(val id: String)
 
 @Serializable
-data class TerminalDestination(val directory: String)
+data class TerminalDestination(
+    val directory: String,
+    /** Claude Code's sign-in instead of a shell. */
+    val login: Boolean = false,
+)
 
 @Serializable
 data class FileDestination(
@@ -374,6 +378,7 @@ fun AppNavHost(
                     selectSession = pendingSelection,
                     onSessionSelected = { pendingSelection = null },
                     onOpenTerminal = { navController.navigate(TerminalDestination(it)) },
+                    onOpenTerminalLogin = { navController.navigate(TerminalDestination(it, login = true)) },
                     onOpenFile = { directory, path -> navController.navigate(FileDestination(directory, path)) },
                     onBrowseFiles = { navController.navigate(FileBrowserDestination(it)) { launchSingleTop = true } },
                     onSignInAgain = signInToActive,
@@ -411,6 +416,7 @@ fun AppNavHost(
                         onBack = { navController.popBackStack() },
                         onOpenSession = navController::openChat,
                         onOpenTerminal = { navController.navigate(TerminalDestination(it)) },
+                        onOpenTerminalLogin = { navController.navigate(TerminalDestination(it, login = true)) },
                         onOpenFile = { directory, path -> navController.navigate(FileDestination(directory, path)) },
                         onBrowseFiles = { navController.navigate(FileBrowserDestination(it)) { launchSingleTop = true } },
                         onSwitchSession = switchSession,
@@ -483,7 +489,8 @@ fun AppNavHost(
                 FeatureRoute(id = entry.toRoute<FeatureDestination>().id, onBack = { navController.popBackStack() })
             }
             composable<TerminalDestination> { entry ->
-                TerminalRoute(directory = entry.toRoute<TerminalDestination>().directory, onBack = { navController.popBackStack() })
+                val args = entry.toRoute<TerminalDestination>()
+                TerminalRoute(directory = args.directory, onBack = { navController.popBackStack() }, login = args.login)
             }
             composable<FileDestination> { entry ->
                 val args = entry.toRoute<FileDestination>()
@@ -562,6 +569,7 @@ private fun SessionsListDetail(
     onOpenWhatsNew: () -> Unit,
     onOpenAssistant: () -> Unit,
     onOpenTerminal: (String) -> Unit,
+    onOpenTerminalLogin: (String) -> Unit,
     onOpenFile: (String, String) -> Unit,
     onBrowseFiles: (String) -> Unit,
     openNewSession: Boolean,
@@ -715,6 +723,7 @@ private fun SessionsListDetail(
                             showBack = false,
                             onOpenSession = onOpenChatFullScreen,
                             onOpenTerminal = onOpenTerminal,
+                            onOpenTerminalLogin = onOpenTerminalLogin,
                             onOpenFile = onOpenFile,
                             onBrowseFiles = onBrowseFiles,
                             onSwitchSession = select,

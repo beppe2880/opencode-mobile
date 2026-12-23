@@ -10,7 +10,9 @@ import io.github.beppe2880.opencodemobile.core.network.OpenCodeClientFactory
 import io.github.beppe2880.opencodemobile.core.network.toOpenCodeError
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * A request pinned to the server and credentials it was made for. [generation] counts the
@@ -72,6 +74,15 @@ internal class OpenCodeClients(
         servers.activeServer.value ?: throw OpenCodeError.Unauthorized("No server selected")
 
     fun activeProfileOrNull(): ServerProfile? = servers.activeServer.value
+
+    /**
+     * The password of the server on this device is dropped while the app is hidden and asked again
+     * once it shows. True when the active server was missing only that and has it within [timeoutMillis].
+     */
+    suspend fun awaitThisDevicePassword(timeoutMillis: Long): Boolean {
+        if (servers.activeServer.value?.let { it.isThisDevice && it.secret.isEmpty() } != true) return false
+        return withTimeoutOrNull(timeoutMillis) { servers.activeServer.first { it?.isThisDevice != true || it.secret.isNotEmpty() } } != null
+    }
 
     fun activeIdOrNull(): String? = servers.activeServer.value?.id
 

@@ -1,14 +1,18 @@
 package io.github.beppe2880.opencodemobile.core.data.integration
 
+import io.github.beppe2880.opencodemobile.api.models.ConnectionInfo
 import io.github.beppe2880.opencodemobile.api.models.CredentialCreateInput
 import io.github.beppe2880.opencodemobile.api.models.CredentialOAuth
 import io.github.beppe2880.opencodemobile.api.models.CredentialValue
 import io.github.beppe2880.opencodemobile.api.models.IntegrationAttemptEncoded
 import io.github.beppe2880.opencodemobile.api.models.IntegrationAttemptStatus
+import io.github.beppe2880.opencodemobile.api.models.IntegrationConnectExternalRequest
 import io.github.beppe2880.opencodemobile.api.models.IntegrationConnectKeyRequest
 import io.github.beppe2880.opencodemobile.api.models.IntegrationOauthConnectRequest
 import io.github.beppe2880.opencodemobile.core.data.OpenCodeClients
 import io.github.beppe2880.opencodemobile.core.data.resultOf
+import io.github.beppe2880.opencodemobile.core.data.terminal.runs
+import io.github.beppe2880.opencodemobile.core.domain.ClaudeCodeLogin
 import io.github.beppe2880.opencodemobile.core.domain.FormAnswer
 import io.github.beppe2880.opencodemobile.core.domain.IntegrationRepository
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
@@ -24,12 +28,16 @@ import io.github.beppe2880.opencodemobile.core.network.mapping.toKeyIntegration
 import io.ktor.http.Url
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+
+private const val LOGIN_CHECKS = 20
+private const val LOGIN_CHECK_MILLIS = 1_000L
 
 internal class RemoteIntegrationRepository(
     private val clients: OpenCodeClients,
@@ -141,6 +149,27 @@ internal class RemoteIntegrationRepository(
     private fun client(serverId: String) = clients.forProfile(
         servers.servers.value.firstOrNull { it.id == serverId } ?: throw OpenCodeError.NotFound("Server removed"),
     )
+
+    override suspend fun finishClaudeCodeLogin(directory: String) = resultOf {
+        val client = clients.active()
+        // Only its exit tells a finished sign-in: the server lists the models without one too.
+        val login = awaitBody { client.pty.ptyList(locationDirectory = directory) }.data.lastOrNull { it.runs(ClaudeCodeLogin.program) }
+        if (login?.exitCode != 0L) return@resultOf false
+        val api = client.integrations
+        suspend fun connections() = awaitBody { api.integrationGet(ClaudeCodeLogin.INTEGRATION_ID, directory) }.data?.connections.orEmpty()
+            .filterIsInstance<ConnectionInfo.CredentialWrapper>().map { it.value }
+        val earlier = connections()
+        // The server checks the sign-in again only for a new connection.
+        awaitSuccess { api.integrationConnectExternal(ClaudeCodeLogin.INTEGRATION_ID, IntegrationConnectExternalRequest(ClaudeCodeLogin.METHOD_ID), directory) }
+        earlier.forEach { awaitSuccess { client.credentials.credentialRemove(it.id) } }
+        repeat(LOGIN_CHECKS) {
+            delay(LOGIN_CHECK_MILLIS)
+            if (connections().any { it.status != null }) return@resultOf false
+            val models = awaitBody { client.models.modelList(locationDirectory = directory) }.data
+            if (models.any { it.providerID == ClaudeCodeLogin.INTEGRATION_ID }) return@resultOf true
+        }
+        true
+    }
 
     override suspend fun listKeys(serverId: String, directory: String) = resultOf {
         val api = client(serverId).integrations

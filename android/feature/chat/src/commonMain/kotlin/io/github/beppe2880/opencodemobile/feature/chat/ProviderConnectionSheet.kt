@@ -31,6 +31,9 @@ import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.feature.chat.resources.Res
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_provider_browser
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_provider_browser_waiting
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_provider_claude_key_hint
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_provider_claude_login
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_provider_claude_login_hint
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_provider_computer
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_provider_device
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_provider_secure
@@ -141,6 +144,22 @@ internal fun ProviderConnectionSheet(state: ProviderConnectionState, onEvent: (P
                             enabled = !state.saving,
                             modifier = Modifier.testTag("provider_api_key"),
                         )
+                    }
+                    if (selected.terminalLogin) item("terminal_login") {
+                        Column(verticalArrangement = Arrangement.spacedBy(OcSpacing.md)) {
+                            Text(
+                                stringResource(Res.string.chat_provider_claude_login_hint),
+                                style = MaterialTheme.typography.bodyMedium, color = c.textMuted,
+                            )
+                            OcButton(
+                                stringResource(Res.string.chat_provider_claude_login), { onEvent(ProviderConnectionEvent.TerminalLogin) },
+                                modifier = Modifier.fillMaxWidth().testTag("provider_terminal_login"),
+                            )
+                            Text(
+                                stringResource(Res.string.chat_provider_claude_key_hint),
+                                style = MaterialTheme.typography.bodySmall, color = c.textMuted,
+                            )
+                        }
                     }
                     item("submit") {
                         Row(horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm)) {

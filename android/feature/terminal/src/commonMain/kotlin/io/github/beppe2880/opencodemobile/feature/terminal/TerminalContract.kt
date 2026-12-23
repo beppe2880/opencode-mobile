@@ -30,6 +30,11 @@ data class TerminalState(
     val modifiers: Map<TermModifier, ModifierState> = emptyMap(),
     val editingKeys: Boolean = false,
     val confirmClose: Boolean = false,
+    /** This terminal only signs in to Claude Code. */
+    val login: Boolean = false,
+    /** Claude Code's command ended: the server checks the sign-in. */
+    val checkingLogin: Boolean = false,
+    val loginFailed: Boolean = false,
 ) {
     fun modifier(modifier: TermModifier): ModifierState = modifiers[modifier] ?: ModifierState.Off
 }
@@ -57,4 +62,7 @@ sealed interface TerminalEvent {
 sealed interface TerminalEffect {
     data class ShowMessage(val message: UiText) : TerminalEffect
     data object NavigateBack : TerminalEffect
+
+    /** Signed in to Claude Code and its provider is connected. */
+    data object SignedIn : TerminalEffect
 }

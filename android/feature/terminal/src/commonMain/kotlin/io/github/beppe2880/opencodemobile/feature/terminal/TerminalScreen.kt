@@ -34,6 +34,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -66,6 +67,11 @@ import io.github.beppe2880.opencodemobile.feature.terminal.resources.terminal_cl
 import io.github.beppe2880.opencodemobile.feature.terminal.resources.terminal_error_title
 import io.github.beppe2880.opencodemobile.feature.terminal.resources.terminal_exited
 import io.github.beppe2880.opencodemobile.feature.terminal.resources.terminal_fullscreen
+import io.github.beppe2880.opencodemobile.feature.terminal.resources.terminal_link_open
+import io.github.beppe2880.opencodemobile.feature.terminal.resources.terminal_link_title
+import io.github.beppe2880.opencodemobile.feature.terminal.resources.terminal_login_checking
+import io.github.beppe2880.opencodemobile.feature.terminal.resources.terminal_login_failed
+import io.github.beppe2880.opencodemobile.feature.terminal.resources.terminal_login_steps
 import io.github.beppe2880.opencodemobile.feature.terminal.resources.terminal_nerd_fonts_download
 import io.github.beppe2880.opencodemobile.feature.terminal.resources.terminal_nerd_fonts_failed
 import io.github.beppe2880.opencodemobile.feature.terminal.resources.terminal_nerd_fonts_later
@@ -129,6 +135,7 @@ fun TerminalScreen(
                 .then(if (state.fullscreen) Modifier.windowInsetsPadding(WindowInsets.displayCutout.union(WindowInsets.statusBars)) else Modifier)
                 .imePadding(),
         ) {
+            if (state.login && state.error == null) LoginSteps(state)
             if (state.error == null) state.nerdFontsOffer?.let { NerdFontsOffer(it, onEvent) }
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 if (state.error != null) {
@@ -146,7 +153,7 @@ fun TerminalScreen(
                 SnackbarHost(snackbarHostState, Modifier.align(Alignment.BottomCenter))
             }
             // Keep connection feedback outside the selection overlay's bounds.
-            LinkBanner(state.link, onRestart = { onEvent(TerminalEvent.Restart) })
+            if (!state.checkingLogin) LinkBanner(state.link, onRestart = { onEvent(TerminalEvent.Restart) })
             KeyBar(
                 rows = state.keyRows,
                 modifierState = state::modifier,
@@ -174,6 +181,22 @@ fun TerminalScreen(
             onSave = { onEvent(TerminalEvent.SaveKeys(it)) },
             onReset = { onEvent(TerminalEvent.ResetKeys) },
             onDismiss = { onEvent(TerminalEvent.EditKeys(false)) },
+        )
+    }
+
+    val link by surface.tappedLink.collectAsState()
+    val uriHandler = LocalUriHandler.current
+    link?.let { address ->
+        OcConfirmDialog(
+            title = stringResource(Res.string.terminal_link_title),
+            text = address,
+            confirmLabel = stringResource(Res.string.terminal_link_open),
+            onConfirm = {
+                surface.linkHandled()
+                runCatching { uriHandler.openUri(address) }
+            },
+            onDismiss = surface::linkHandled,
+            testTagPrefix = "terminal_link",
         )
     }
 
@@ -228,6 +251,31 @@ private fun TopBar(state: TerminalState, onEvent: (TerminalEvent) -> Unit, selec
             )
         },
     )
+}
+
+/** What to do in the terminal of Claude Code's own sign-in, then how the check goes. */
+@Composable
+private fun LoginSteps(state: TerminalState) {
+    val c = OcTheme.colors
+    Row(
+        Modifier.fillMaxWidth().background(c.layer02).padding(horizontal = OcSpacing.gutter, vertical = OcSpacing.md)
+            .semantics { liveRegion = LiveRegionMode.Polite }.testTag("terminal_login_steps"),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm),
+    ) {
+        if (state.checkingLogin) OcSpinner()
+        Text(
+            stringResource(
+                when {
+                    state.checkingLogin -> Res.string.terminal_login_checking
+                    state.loginFailed -> Res.string.terminal_login_failed
+                    else -> Res.string.terminal_login_steps
+                },
+            ),
+            style = MaterialTheme.typography.bodyMedium,
+            color = if (state.loginFailed) c.danger.fg else c.textBase,
+        )
+    }
 }
 
 private val Waiting = setOf(TerminalLink.Connecting, TerminalLink.Reconnecting)

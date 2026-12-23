@@ -1,139 +1,104 @@
 package io.github.beppe2880.opencodemobile.runtime
 
 import android.Manifest
-import android.app.Activity
 import android.app.AlertDialog
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.text.format.Formatter
-import android.util.TypedValue
-import android.view.View
-import android.view.ViewGroup
-import android.widget.Button
-import android.widget.LinearLayout
-import android.widget.RadioButton
-import android.widget.RadioGroup
-import android.widget.ScrollView
-import android.widget.TextView
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
-import kotlinx.coroutines.CoroutineScope
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
+import io.github.beppe2880.opencodemobile.core.domain.ThisDevice
+import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.MainScope
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * Shows the runtime state with Start and Stop, and the engine choice; the service never starts
- * without the user.
+ * Shows the runtime state with Start and Stop, the engine choice and what can be added; the service
+ * never starts from here without the user.
  */
-class RuntimeActivity : Activity() {
+class RuntimeActivity : ComponentActivity() {
 
     private val app by lazy { runtimeApplication }
     private val controller by lazy { runtimeController }
-    private val scope: CoroutineScope = MainScope()
-    private var observer: Job? = null
 
     /** The add-on and the Debian files on disk, refreshed on start and after changes. */
-    private val debianInfo = MutableStateFlow(DebianInfo(DebianAddon.NotInstalled, 0))
-    private lateinit var state: TextView
-    private lateinit var detail: TextView
-    private lateinit var start: Button
-    private lateinit var stop: Button
-    private lateinit var engines: RadioGroup
-    private lateinit var native: RadioButton
-    private lateinit var debian: RadioButton
-    private lateinit var debianNote: TextView
-    private lateinit var usage: TextView
-    private lateinit var remove: Button
+    private val debianInfo = MutableStateFlow(DebianInfo(DebianAddon.NotInstalled, 0, extracted = false))
+    private var claudeSkipped by mutableStateOf(false)
 
-    private class DebianInfo(val addon: DebianAddon, val usage: Long)
+    private class DebianInfo(val addon: DebianAddon, val usage: Long, val extracted: Boolean)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val padding = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 24f, resources.displayMetrics).toInt()
-        state = TextView(this).apply {
-            id = R.id.runtime_state
-            setTextAppearance(android.R.style.TextAppearance_Material_Title)
+        enableEdgeToEdge()
+        claudeSkipped = app.claudeSkipped
+        // Files appear while Debian prepares and leave when its archive is cleaned up.
+        lifecycleScope.launch { controller.status.distinctUntilChangedBy { it::class }.collect { refreshDebian() } }
+        val base = combine(controller.status, app.engines.engine, app.debian.phase, debianInfo, app.claudeAgent.state, ::screenState)
+        val actions = RuntimeActions(
+            start = ::onStartClicked,
+            stop = controller::stop,
+            openClient = ::openClient,
+            // A running service follows the choice at once; a stopped one uses it on the next start.
+            selectEngine = { if (app.engines.select(it)) controller.restart() },
+            removeDebian = ::confirmRemove,
+            downloadDebian = { runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(ThisDevice.DOWNLOAD_URL))) } },
+            // Its first start copies and unpacks the files.
+            installDebian = {
+                app.engines.select(RuntimeEngine.DEBIAN)
+                if (!controller.restart()) onStartClicked()
+            },
+            skipClaude = {
+                app.claudeSkipped = true
+                claudeSkipped = true
+            },
+            installClaude = ::confirmClaude,
+            cancelClaude = app.claudeAgent::remove,
+            removeClaude = { lifecycleScope.launch(Dispatchers.IO) { app.claudeAgent.remove() } },
+        )
+        val initial = RuntimeScreenState(engine = app.engines.engine.value)
+        setContent {
+            val state by remember { base }.collectAsStateWithLifecycle(initial)
+            OcTheme { RuntimeScreen(state.copy(claudeSkipped = claudeSkipped), actions) }
         }
-        detail = TextView(this).apply { id = R.id.runtime_detail }
-        start = Button(this).apply {
-            id = R.id.runtime_start
-            setText(R.string.runtime_start)
-            setOnClickListener { onStartClicked() }
-        }
-        stop = Button(this).apply {
-            id = R.id.runtime_stop
-            setText(R.string.runtime_stop)
-            setOnClickListener { controller.stop() }
-        }
-        val intro = TextView(this).apply { setText(R.string.runtime_intro) }
-        val engineTitle = TextView(this).apply {
-            setText(R.string.runtime_engine_title)
-            setTextAppearance(android.R.style.TextAppearance_Material_Subhead)
-        }
-        native = RadioButton(this).apply {
-            id = R.id.runtime_engine_native
-            setText(R.string.runtime_engine_native)
-        }
-        debian = RadioButton(this).apply {
-            id = R.id.runtime_engine_debian
-            setText(R.string.runtime_engine_debian)
-        }
-        engines = RadioGroup(this).apply {
-            id = R.id.runtime_engine
-            addView(native)
-            addView(debian)
-            check(if (app.engines.engine.value == RuntimeEngine.DEBIAN) R.id.runtime_engine_debian else R.id.runtime_engine_native)
-            setOnCheckedChangeListener { _, checked ->
-                onEngineSelected(if (checked == R.id.runtime_engine_debian) RuntimeEngine.DEBIAN else RuntimeEngine.NATIVE)
-            }
-        }
-        val switchNote = TextView(this).apply { setText(R.string.runtime_engine_switch_note) }
-        debianNote = TextView(this).apply { id = R.id.runtime_debian_note }
-        usage = TextView(this).apply { id = R.id.runtime_debian_usage }
-        remove = Button(this).apply {
-            id = R.id.runtime_debian_remove
-            setText(R.string.runtime_debian_remove)
-            setOnClickListener { confirmRemove() }
-        }
-        val dnsNote = TextView(this).apply { setText(R.string.runtime_debian_dns_note) }
-        val dataNote = TextView(this).apply {
-            id = R.id.runtime_data_note
-            setText(R.string.runtime_data_note)
-        }
-        val limitsNote = TextView(this).apply { setText(R.string.runtime_limits_note) }
-        val content = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            listOf(
-                intro, state, detail, start, stop, engineTitle, engines, switchNote,
-                debianNote, usage, remove, dnsNote, dataNote, limitsNote,
-            ).forEach { view ->
-                addView(
-                    view,
-                    LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                        topMargin = padding / 2
-                    },
-                )
-            }
-            ViewCompat.setOnApplyWindowInsetsListener(this) { view, insets ->
-                val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
-                view.setPadding(padding + bars.left, padding + bars.top, padding + bars.right, padding + bars.bottom)
-                insets
-            }
-        }
-        setContentView(ScrollView(this).apply { addView(content) })
     }
+
+    private fun screenState(status: RuntimeStatus, engine: RuntimeEngine, phase: DebianPhase, debian: DebianInfo, claude: ClaudeAgentState) =
+        RuntimeScreenState(
+            status = status,
+            engine = engine,
+            phase = phase,
+            nativeBundled = app.nativeBundled,
+            debianUsable = app.debianBundled && debian.addon is DebianAddon.Available,
+            debianNote = when {
+                !app.debianBundled -> R.string.runtime_debian_not_bundled
+                debian.addon == DebianAddon.NotInstalled -> R.string.runtime_debian_not_installed
+                debian.addon == DebianAddon.Untrusted -> R.string.runtime_debian_untrusted
+                debian.addon == DebianAddon.OtherAbi || app.debianFiles == null -> R.string.runtime_debian_other_abi
+                else -> null
+            },
+            debianBytes = debian.usage,
+            debianInstalled = debian.extracted,
+            nativeChosen = app.engines.nativeChosen,
+            claude = claude,
+            clientInstalled = clientIntent() != null,
+        )
 
     /** Follows the add-on being installed, updated or removed while this screen shows. */
     private val packageChanges = object : BroadcastReceiver() {
@@ -154,79 +119,29 @@ class RuntimeActivity : Activity() {
         ContextCompat.registerReceiver(this, packageChanges, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
         // The add-on may have been installed, updated or removed meanwhile.
         refreshDebian()
-        observer = scope.launch {
-            combine(controller.status, app.engines.engine, app.debian.phase, debianInfo, ::Screen).collect(::render)
-        }
     }
 
     override fun onStop() {
         unregisterReceiver(packageChanges)
-        observer?.cancel()
-        observer = null
         super.onStop()
     }
 
-    override fun onDestroy() {
-        scope.cancel()
-        super.onDestroy()
+    private fun clientIntent(): Intent? = packageManager.getLaunchIntentForPackage(BuildConfig.CLIENT_PACKAGE)
+
+    private fun openClient() {
+        clientIntent()?.let(::startActivity)
     }
 
-    private class Screen(val status: RuntimeStatus, val engine: RuntimeEngine, val phase: DebianPhase, val debian: DebianInfo)
-
-    private var lastStatus: RuntimeStatus? = null
-
-    private fun render(screen: Screen) {
-        val status = screen.status
-        state.text = statusText(this, status)
-        start.isEnabled = status == RuntimeStatus.Stopped || status == RuntimeStatus.Error
-        stop.isEnabled = status == RuntimeStatus.Starting || status is RuntimeStatus.Running
-
-        val phaseText = when (val phase = screen.phase) {
-            is DebianPhase.Copying -> phase.percent?.let { getString(R.string.runtime_debian_copying, it) }
-                ?: getString(R.string.runtime_debian_copying_unknown)
-            DebianPhase.Extracting -> getString(R.string.runtime_debian_extracting)
-            DebianPhase.Unavailable -> getString(R.string.runtime_debian_unavailable)
-            DebianPhase.NoSpace -> getString(R.string.runtime_debian_no_space)
-            DebianPhase.Damaged -> getString(R.string.runtime_debian_damaged)
-            DebianPhase.Idle -> null
-        }
-        detail.text = phaseText.orEmpty()
-        detail.visibility = if (phaseText == null) View.GONE else View.VISIBLE
-
-        val addon = screen.debian.addon
-        val debianReady = app.debianBundled && addon is DebianAddon.Available
-        engines.check(if (screen.engine == RuntimeEngine.DEBIAN) R.id.runtime_engine_debian else R.id.runtime_engine_native)
-        native.isEnabled = app.nativeBundled
-        // A selected but unusable engine stays selectable, so the user can switch away from it.
-        debian.isEnabled = debianReady || screen.engine == RuntimeEngine.DEBIAN
-        val note = when {
-            !app.debianBundled -> getString(R.string.runtime_debian_not_bundled)
-            addon == DebianAddon.NotInstalled -> getString(R.string.runtime_debian_not_installed)
-            addon == DebianAddon.Untrusted -> getString(R.string.runtime_debian_untrusted)
-            addon == DebianAddon.OtherAbi || app.debianFiles == null -> getString(R.string.runtime_debian_other_abi)
-            else -> null
-        }
-        debianNote.text = note.orEmpty()
-        debianNote.visibility = if (note == null) View.GONE else View.VISIBLE
-
-        val bytes = screen.debian.usage
-        usage.text = if (bytes > 0) {
-            getString(R.string.runtime_debian_usage, Formatter.formatShortFileSize(this, bytes))
-        } else {
-            getString(R.string.runtime_debian_usage_none)
-        }
-        remove.isEnabled = bytes > 0 && !app.debianInUse()
-
-        // Files appear while preparing and leave when the archive is cleaned up.
-        val previous = lastStatus
-        if (previous != null && previous::class != status::class) refreshDebian()
-        lastStatus = status
-    }
-
-    private fun onEngineSelected(engine: RuntimeEngine) {
-        if (!app.engines.select(engine)) return
-        // A running service follows the choice at once; a stopped one uses it on the next start.
-        controller.restart()
+    private fun confirmClaude() {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.runtime_claude_title)
+            .setMessage(R.string.runtime_claude_confirm)
+            .setPositiveButton(R.string.runtime_claude_accept) { _, _ -> app.claudeAgent.install() }
+            .setNeutralButton(R.string.runtime_claude_terms) { _, _ ->
+                runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(ClaudeAgent.TERMS_URL))) }
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     private fun confirmRemove() {
@@ -238,18 +153,22 @@ class RuntimeActivity : Activity() {
     }
 
     private fun removeDebian() {
-        remove.isEnabled = false
-        scope.launch {
+        lifecycleScope.launch {
             withContext(Dispatchers.IO) { runCatching { app.debian.remove { app.debianInUse() } } }
             refreshDebian()
         }
     }
 
     private fun refreshDebian() {
-        scope.launch {
+        lifecycleScope.launch {
             debianInfo.value = withContext(Dispatchers.IO) {
                 app.engines.refresh()
-                DebianInfo(app.debianAddon.check(), runCatching { app.debianFiles?.usage() ?: 0L }.getOrDefault(0L))
+                val addon = app.debianAddon.check()
+                DebianInfo(
+                    addon = addon,
+                    usage = runCatching { app.debianFiles?.usage() ?: 0L }.getOrDefault(0L),
+                    extracted = addon is DebianAddon.Available && app.debianFiles?.extracted(addon.sha256) == true,
+                )
             }
         }
     }

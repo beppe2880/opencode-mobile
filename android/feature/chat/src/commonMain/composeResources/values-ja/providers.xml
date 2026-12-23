@@ -11,4 +11,7 @@
     <string name="chat_providers_connected">認証情報をサーバーに保存しました。</string>
     <string name="chat_providers_error">リクエストを完了できませんでした。接続と必須項目を確認して、再試行してください。</string>
     <string name="chat_providers_empty">一致する連携はありません。</string>
+    <string name="chat_provider_claude_login_hint">Claude Agent はこのサーバー上の Claude Code を使用します。サインインは Claude Code 内で行われ、このアプリがパスワードやトークンを見ることはありません。</string>
+    <string name="chat_provider_claude_login">Claude Code にサインイン</string>
+    <string name="chat_provider_claude_key_hint">代わりに従量課金で支払うには、戻って Anthropic を選び、API キーを入力してください。</string>
 </resources>

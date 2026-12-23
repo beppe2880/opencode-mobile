@@ -56,4 +56,9 @@
     <string name="terminal_selection_unavailable">Выделение текста недоступно в полноэкранных терминальных приложениях и в режиме мыши.</string>
     <string name="terminal_selection_position">Строка %1$d, столбец %2$d</string>
     <string name="terminal_selection_tap_word">Нажмите на слово, чтобы выделить его</string>
+    <string name="terminal_link_title">Открыть эту ссылку?</string>
+    <string name="terminal_link_open">Открыть</string>
+    <string name="terminal_login_steps">1. Нажмите синюю ссылку и войдите в Claude.\n2. Скопируйте код, вернитесь сюда и нажмите «Вставить», затем Enter на клавиатуре.\nКод передаётся только в Claude Code.</string>
+    <string name="terminal_login_checking">Подключение Claude Agent…</string>
+    <string name="terminal_login_failed">Вход не выполнен. Начните заново ниже и завершите вход.</string>
 </resources>

@@ -11,4 +11,7 @@
     <string name="chat_providers_connected">Учётные данные сохранены на сервере.</string>
     <string name="chat_providers_error">Не удалось выполнить запрос. Проверьте соединение и обязательные поля и повторите попытку.</string>
     <string name="chat_providers_empty">Нет подходящих интеграций.</string>
+    <string name="chat_provider_claude_login_hint">Claude Agent использует Claude Code на этом сервере. Вход выполняется в Claude Code: это приложение никогда не видит ваш пароль или токен.</string>
+    <string name="chat_provider_claude_login">Войти в Claude Code</string>
+    <string name="chat_provider_claude_key_hint">Чтобы платить за использование, вернитесь, выберите Anthropic и введите API-ключ.</string>
 </resources>

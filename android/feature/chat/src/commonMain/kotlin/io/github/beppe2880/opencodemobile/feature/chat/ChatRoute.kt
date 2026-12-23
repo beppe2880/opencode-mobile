@@ -62,6 +62,8 @@ fun ChatRoute(
     drawerSwipe: Boolean = false,
     /** Opens a shell in the folder of the session. */
     onOpenTerminal: (String) -> Unit = {},
+    /** Opens the terminal of Claude Code's sign-in in a folder. */
+    onOpenTerminalLogin: (String) -> Unit = {},
     /** Opens a file read-only: the session folder and the path, absolute or relative to it. */
     onOpenFile: (directory: String, path: String) -> Unit = { _, _ -> },
     onBrowseFiles: (directory: String) -> Unit = {},
@@ -126,6 +128,12 @@ fun ChatRoute(
         onStopOrDispose { providerModel.onEvent(ProviderConnectionEvent.Visible(false)) }
     }
     var providersOpen by remember(sessionId) { mutableStateOf(false) }
+    var signingIn by rememberSaveable(sessionId) { mutableStateOf(false) }
+    LaunchedEffect(viewModel) {
+        // Back from the sign-in: its models may be there now.
+        if (signingIn) viewModel.onEvent(ChatEvent.ProvidersConnected)
+        signingIn = false
+    }
     val providerState by providerModel.state.collectAsStateWithLifecycle()
     DisposableEffect(providerModel) {
         onDispose { providerModel.onEvent(ProviderConnectionEvent.Close) }
@@ -134,6 +142,10 @@ fun ChatRoute(
         when (effect) {
             ProviderConnectionEffect.Connected -> viewModel.onEvent(ChatEvent.ProvidersConnected)
             ProviderConnectionEffect.Close -> providersOpen = false
+            is ProviderConnectionEffect.OpenTerminalLogin -> {
+                signingIn = true
+                onOpenTerminalLogin(effect.directory)
+            }
             is ProviderConnectionEffect.OpenBrowser -> {
                 if (runCatching { providerBrowser.openUri(effect.url) }.isFailure) {
                     snackbar.showSnackbar(getString(Res.string.chat_providers_error))
