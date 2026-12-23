@@ -4950,7 +4950,7 @@ private class FakeEventRepository : EventRepository {
     override val events = flow
 }
 
-private class FakeCatalog(
+internal class FakeCatalog(
     private val agents: List<Agent> = listOf(
         Agent("build", "build", null, AgentMode.Primary, hidden = false, color = null),
         Agent("explore", "explore", null, AgentMode.Subagent, hidden = false, color = null),
@@ -5047,7 +5047,7 @@ private fun noProjects() = FakeSessionRepository(emptyList()).apply { serverProj
 private val thisPhone =
     ServerProfile(ThisDevice.SERVER_ID, "This device", ThisDevice.baseUrl(41873), secret = "x", credential = CredentialKind.Password, addedAt = 2)
 
-private class FakeServers : ServerRepository {
+internal class FakeServers : ServerRepository {
     private val profile = ServerProfile("s1", "Desk", "http://x", secret = "x", credential = CredentialKind.Password, addedAt = 0)
     private val other = ServerProfile("s2", "Laptop", "http://y", secret = "y", credential = CredentialKind.Password, addedAt = 1)
     override val servers = MutableStateFlow(listOf(profile, other))

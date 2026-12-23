@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="github_row">Клонировать из GitHub</string>
+    <string name="github_title">GitHub</string>
+    <string name="github_subtitle">Подключите аккаунт, чтобы клонировать репозитории и отправлять свою работу. Вход остаётся на сервере: это приложение никогда не видит ваш пароль или токен.</string>
+    <string name="github_connect">Подключить GitHub</string>
+    <string name="github_missing">Серверу нужен инструмент командной строки GitHub, gh. Установите его там и вернитесь.</string>
+    <string name="github_step">Вставьте этот код на GitHub и подтвердите, затем вернитесь сюда.</string>
+    <string name="github_code_label">Одноразовый код</string>
+    <string name="github_open">Скопировать и открыть GitHub</string>
+    <string name="github_waiting">Ожидание вашего подтверждения…</string>
+    <string name="github_cancel">Отмена</string>
+    <string name="github_connected_as">Подключено как %1$s</string>
+    <string name="github_sign_out">Отключить</string>
+    <string name="github_search">Поиск или вставьте owner/name</string>
+    <string name="github_clone_typed">Клонировать %1$s</string>
+    <string name="github_private">Приватный</string>
+    <string name="github_empty">Репозиторий не найден.</string>
+    <string name="github_cloning">Клонирование %1$s…</string>
+    <string name="github_cloned_into">Назначение: %1$s</string>
+    <string name="github_folder_exists">Папка по пути %1$s уже существует.</string>
+    <string name="github_retry">Повторить</string>
+</resources>

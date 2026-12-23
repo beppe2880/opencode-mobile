@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_github_title">Клонировать из GitHub</string>
+    <string name="tips_github_body">В разделе «Новая сессия» нажмите «Клонировать из GitHub». Подключите аккаунт один раз, подтвердив код, затем выберите репозиторий: он клонируется на сервер и готов для чата, а ваш агент может отправлять изменения. На компьютере серверу нужен инструмент GitHub, gh.</string>
+    <string name="tips_github_demo">Одноразовый код копируется и подтверждается на GitHub; появляется список репозиториев, вы выбираете один, он клонируется, и открывается его сессия.</string>
+    <string name="tips_github_code">Одноразовый код</string>
+    <string name="tips_github_open">Скопировать и открыть GitHub</string>
+    <string name="tips_github_connected">Подключено как %1$s</string>
+    <string name="tips_github_cloning">Клонирование %1$s…</string>
+</resources>

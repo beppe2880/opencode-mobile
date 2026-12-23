@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="github_row">GitHubからクローン</string>
+    <string name="github_title">GitHub</string>
+    <string name="github_subtitle">アカウントを接続すると、リポジトリをクローンして作業をプッシュできます。サインインはサーバーで行われ、このアプリがパスワードやトークンを見ることはありません。</string>
+    <string name="github_connect">GitHubに接続</string>
+    <string name="github_missing">サーバーにGitHubのコマンドラインツール gh が必要です。そこにインストールしてから戻ってください。</string>
+    <string name="github_step">このコードをGitHubに貼り付けて確認してから、ここに戻ってください。</string>
+    <string name="github_code_label">ワンタイムコード</string>
+    <string name="github_open">コピーしてGitHubを開く</string>
+    <string name="github_waiting">確認を待っています…</string>
+    <string name="github_cancel">キャンセル</string>
+    <string name="github_connected_as">%1$s として接続済み</string>
+    <string name="github_sign_out">切断</string>
+    <string name="github_search">検索、または owner/name を貼り付け</string>
+    <string name="github_clone_typed">%1$s をクローン</string>
+    <string name="github_private">プライベート</string>
+    <string name="github_empty">リポジトリが見つかりません。</string>
+    <string name="github_cloning">%1$s をクローン中…</string>
+    <string name="github_cloned_into">保存先: %1$s</string>
+    <string name="github_folder_exists">%1$s にはすでにフォルダーがあります。</string>
+    <string name="github_retry">再試行</string>
+</resources>

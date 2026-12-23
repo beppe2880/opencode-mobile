@@ -21,6 +21,7 @@ import io.github.beppe2880.opencodemobile.feature.chat.WorktreePickerViewModel
 import io.github.beppe2880.opencodemobile.feature.connect.ConnectViewModel
 import io.github.beppe2880.opencodemobile.feature.files.FileBrowserViewModel
 import io.github.beppe2880.opencodemobile.feature.files.FileViewerViewModel
+import io.github.beppe2880.opencodemobile.feature.sessions.GitHubViewModel
 import io.github.beppe2880.opencodemobile.feature.sessions.SessionsViewModel
 import io.github.beppe2880.opencodemobile.feature.settings.AppInfo
 import io.github.beppe2880.opencodemobile.feature.settings.SettingsViewModel
@@ -73,6 +74,7 @@ fun sharedModule(appInfo: AppInfo): Module = module {
             mutes = get(), unreadStore = get(), drafts = get(), live = get(),
         )
     }
+    viewModel { GitHubViewModel(get(), get(), get()) }
     // Kept across chats for the whole app run.
     single { ImageMemory() }
     // These forget the chats of a server once it is removed.

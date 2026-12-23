@@ -21,6 +21,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.CloudDownload
 import androidx.compose.material.icons.outlined.CreateNewFolder
 import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
@@ -81,6 +82,7 @@ import io.github.beppe2880.opencodemobile.core.ui.components.editable
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.Res
+import io.github.beppe2880.opencodemobile.feature.sessions.resources.github_row
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_new_agent
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_new_create
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_new_directory
@@ -125,6 +127,8 @@ internal fun NewSessionSheet(
     options: ProjectListOptions = ProjectListOptions(),
     /** The server's temp folder, which marks temporary projects. */
     temporaryDirectory: String? = null,
+    /** Opens [GitHubSheet]; null hides its row. */
+    onGitHub: (() -> Unit)? = null,
 ) {
     OcBottomSheet(onDismiss = { onEvent(SessionsEvent.DismissNewSession) }, testTag = "sessions_new_sheet") {
         if (state.pickingModel) {
@@ -145,7 +149,7 @@ internal fun NewSessionSheet(
                 modifier = Modifier.imePadding().windowInsetsPadding(WindowInsets.navigationBars),
             )
         } else {
-            NewSessionForm(state, projects, onEvent, hidden = hidden, options = options, temporaryDirectory = temporaryDirectory)
+            NewSessionForm(state, projects, onEvent, hidden = hidden, options = options, temporaryDirectory = temporaryDirectory, onGitHub = onGitHub)
         }
     }
 }
@@ -162,6 +166,7 @@ internal fun NewSessionForm(
     /** Order of the projects and the temporary folders and worktrees listed, see [sheetProjects]. */
     options: ProjectListOptions = ProjectListOptions(),
     temporaryDirectory: String? = null,
+    onGitHub: (() -> Unit)? = null,
 ) {
     val c = OcTheme.colors
     val focusManager = LocalFocusManager.current
@@ -309,6 +314,14 @@ internal fun NewSessionForm(
                     modifier = Modifier.padding(horizontal = OcSpacing.lg).testTag("sessions_new_path_field"),
                 )
             }
+            if (onGitHub != null) {
+                FooterLink(
+                    text = stringResource(Res.string.github_row),
+                    onClick = onGitHub,
+                    leadingIcon = Icons.Outlined.CloudDownload,
+                    modifier = Modifier.testTag("sessions_new_github"),
+                )
+            }
         }
         if (state.agents.isNotEmpty()) {
             Label(stringResource(Res.string.sessions_new_agent))
@@ -422,6 +435,7 @@ private fun FooterLink(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     trailingIcon: ImageVector? = null,
+    leadingIcon: ImageVector? = null,
 ) {
     val c = OcTheme.colors
     Row(
@@ -433,6 +447,7 @@ private fun FooterLink(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs),
     ) {
+        if (leadingIcon != null) Icon(leadingIcon, contentDescription = null, tint = c.textAccent, modifier = Modifier.size(20.dp))
         Text(text, style = MaterialTheme.typography.labelLarge, color = c.textAccent)
         if (trailingIcon != null) Icon(trailingIcon, contentDescription = null, tint = c.textAccent, modifier = Modifier.size(18.dp))
     }

@@ -18,6 +18,7 @@
     "securityMirror": "http://snapshot.debian.org/archive/debian-security/20261123T000000Z",
     "packages": [
       "ca-certificates",
+      "gh",
       "git",
       "ripgrep",
       "procps",
