@@ -65,7 +65,7 @@ internal val tipsCardsAssistant: List<FeatureCard> = listOf(
         body = Res.string.tips_assistant_body,
         demoDescription = Res.string.tips_assistant_demo,
         author = "beppe2880",
-        pullRequest = 0,
+        pullRequest = 532,
         demo = { AssistantDemo(it) },
     ),
 )
