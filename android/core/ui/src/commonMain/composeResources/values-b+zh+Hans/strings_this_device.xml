@@ -6,4 +6,6 @@
     <string name="oc_this_device_open">打开“此设备”</string>
     <!-- Badge on the saved server of this phone while it is not running. -->
     <string name="oc_this_device_not_running">未运行</string>
+    <!-- The app is starting that server again by itself. -->
+    <string name="oc_this_device_starting">正在此手机上启动服务器…</string>
 </resources>

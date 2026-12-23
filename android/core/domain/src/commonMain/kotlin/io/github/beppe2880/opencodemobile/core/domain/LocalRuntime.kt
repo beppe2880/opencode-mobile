@@ -2,6 +2,9 @@ package io.github.beppe2880.opencodemobile.core.domain
 
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emitAll
@@ -52,7 +55,7 @@ sealed interface LocalRuntimeState {
 
 /**
  * The companion app that runs an OpenCode server on this device, controlled only on request:
- * nothing starts or stops it on its own.
+ * only [resume] starts it without a tap, and never after the user stopped it.
  */
 interface LocalRuntime {
     /** Whether this build can control a companion at all (the Android GitHub build). */
@@ -62,6 +65,9 @@ interface LocalRuntime {
 
     /** Asks the companion to start its server and follows it, for a bounded time, while it starts. */
     suspend fun start(): LocalRuntimeState
+
+    /** Asks the companion to start its server again if it was running and the user did not stop it; else like [status]. */
+    suspend fun resume(): LocalRuntimeState = status()
 
     /** Asks the companion to stop its server and follows it, for a bounded time, while it stops. */
     suspend fun stop(): LocalRuntimeState
@@ -143,6 +149,10 @@ class ThisDeviceServer(
     private val betaAvailable: Boolean,
 ) {
     private val mutex = Mutex()
+    private val _starting = MutableStateFlow(false)
+
+    /** The server on this device is starting without the user asking, see [sync]. */
+    val starting: StateFlow<Boolean> = _starting.asStateFlow()
 
     val supported: Boolean get() = runtime.supported
 
@@ -172,15 +182,24 @@ class ThisDeviceServer(
     }
 
     /**
-     * Like [refresh], only when the server on this device is saved: nothing to ask otherwise. Asks
-     * again while the companion is starting or does not answer, as when both apps just started.
+     * Like [refresh], only when the server on this device is saved: nothing to ask otherwise. When it
+     * is the active one it also starts again, unless the user stopped it: after a reboot, an update
+     * or when Android ended it. Asks again while the companion is starting or does not answer, as
+     * when both apps just started.
      */
     suspend fun sync() {
         servers.loaded.first { it }
-        while (servers.servers.value.any { it.isThisDevice }) {
-            val state = refresh()
-            if (state != LocalRuntimeState.NoAnswer && state != LocalRuntimeState.Starting) return
-            delay(SYNC_RETRY_MILLIS)
+        var resume = servers.activeServer.value?.isThisDevice == true
+        try {
+            while (servers.servers.value.any { it.isThisDevice }) {
+                val state = if (resume) mutex.withLock { runtime.resume().also { servers.followThisDevice(it) } } else refresh()
+                if (state != LocalRuntimeState.NoAnswer) resume = false
+                if (state != LocalRuntimeState.NoAnswer && state != LocalRuntimeState.Starting) return
+                _starting.value = state == LocalRuntimeState.Starting
+                delay(SYNC_RETRY_MILLIS)
+            }
+        } finally {
+            _starting.value = false
         }
     }
 
@@ -216,6 +235,6 @@ class ThisDeviceServer(
     }
 
     private companion object {
-        const val SYNC_RETRY_MILLIS = 2_000L
+        const val SYNC_RETRY_MILLIS = 1_000L
     }
 }

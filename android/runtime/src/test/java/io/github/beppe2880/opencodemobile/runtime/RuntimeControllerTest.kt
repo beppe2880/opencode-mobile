@@ -48,6 +48,7 @@ class RuntimeControllerTest {
         },
         bundled: Boolean = true,
         prepare: ((String) -> LaunchSpec)? = null,
+        onWanted: (Boolean) -> Unit = {},
     ): Pair<RuntimeController, File> {
         val workspace = temp.newFolder("workspace")
         val file = temp.newFile("start.sh").apply { writeText(script) }
@@ -60,6 +61,7 @@ class RuntimeControllerTest {
             listenTimeout = 5.seconds,
             readyTimeout = 5.seconds,
             stopTimeout = 2.seconds,
+            onWanted = onWanted,
         )
         return controller to workspace
     }
@@ -301,5 +303,22 @@ class RuntimeControllerTest {
         controller.stop()
 
         controller.await { it == RuntimeStatus.Stopped }
+    }
+
+    @Test
+    fun `a service that ends on its own stays wanted, a stopped one does not`() {
+        val wanted = CopyOnWriteArrayList<Boolean>()
+        val script = """if [ -f again ]; then echo '{"url":"http://127.0.0.1:4322"}'; cat > /dev/null; else touch again; exit 3; fi"""
+        val (controller, _) = controller(script, onWanted = { wanted += it })
+
+        controller.start()
+        controller.await { it == RuntimeStatus.Error }
+        assertEquals(listOf(true), wanted.toList())
+
+        controller.start()
+        controller.await { it is RuntimeStatus.Running }
+        controller.stop()
+        controller.await { it == RuntimeStatus.Stopped }
+        assertEquals(listOf(true, true, false), wanted.toList())
     }
 }

@@ -5,7 +5,7 @@ package io.github.beppe2880.opencodemobile.runtime
  *
  * The client binds explicitly to `<runtime package>/io.github.beppe2880.opencodemobile.runtime.RuntimeService`
  * holding `<runtime package>.permission.CONTROL`, sends a [android.os.Message] with `what` set to
- * [MSG_STATUS], [MSG_START] or [MSG_STOP] and `replyTo` set, and receives one reply with the same
+ * [MSG_STATUS], [MSG_START], [MSG_STOP] or [MSG_RESUME] and `replyTo` set, and receives one reply with the same
  * `what` whose data holds [KEY_STATE] and, only while [STATE_RUNNING], [KEY_PORT] and [KEY_PASSWORD]
  * (HTTP Basic auth, username `opencode`, at `http://127.0.0.1:<port>`). Requests carry no
  * arguments. While starting the client polls [MSG_STATUS].
@@ -14,6 +14,9 @@ object RuntimeContract {
     const val MSG_STATUS = 1
     const val MSG_START = 2
     const val MSG_STOP = 3
+
+    /** Starts the service only if it was running and nobody stopped it: after a reboot, an update or a crash. */
+    const val MSG_RESUME = 4
 
     const val KEY_STATE = "state"
     const val KEY_PORT = "port"

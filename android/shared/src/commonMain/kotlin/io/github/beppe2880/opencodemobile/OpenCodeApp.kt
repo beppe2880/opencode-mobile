@@ -17,12 +17,15 @@ import io.github.beppe2880.opencodemobile.core.domain.PublicImageLoader
 import io.github.beppe2880.opencodemobile.core.domain.ServerRepository
 import io.github.beppe2880.opencodemobile.core.domain.SettingsArea
 import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
+import io.github.beppe2880.opencodemobile.core.domain.ThisDeviceServer
+import io.github.beppe2880.opencodemobile.core.ui.components.LocalThisDeviceStarting
 import io.github.beppe2880.opencodemobile.core.ui.markdown.LocalPublicImageLoader
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.core.ui.theme.isDark
 import io.github.beppe2880.opencodemobile.core.ui.theme.isDarkTheme
 import io.github.beppe2880.opencodemobile.core.ui.theme.ocText
 import io.github.beppe2880.opencodemobile.navigation.AppNavHost
+import kotlinx.coroutines.flow.MutableStateFlow
 import org.koin.compose.getKoin
 import org.koin.compose.koinInject
 
@@ -62,8 +65,10 @@ fun OpenCodeApp(
     // Markdown images download through it; the demo provides none and stays offline.
     val koin = getKoin()
     val images = remember(koin) { koin.getOrNull<PublicImageLoader>() }
+    val thisDeviceStarting by (remember(koin) { koin.getOrNull<ThisDeviceServer>()?.starting } ?: remember { MutableStateFlow(false) })
+        .collectAsStateWithLifecycle()
     OcTheme(darkTheme = dark, openCodeTheme = appSettings.openCodeTheme, text = appSettings.ocText()) {
-        CompositionLocalProvider(LocalPublicImageLoader provides images) {
+        CompositionLocalProvider(LocalPublicImageLoader provides images, LocalThisDeviceStarting provides thisDeviceStarting) {
             Box(modifier.fillMaxSize().background(OcTheme.colors.bgBase).dismissKeyboardOnTap()) {
                 // Choosing the start screen needs the saved servers, read off the main thread.
                 // Hidden from accessibility services too while the lock screen covers it.

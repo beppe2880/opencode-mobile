@@ -1,6 +1,7 @@
 package io.github.beppe2880.opencodemobile.runtime
 
 import android.app.Application
+import androidx.core.content.edit
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -19,9 +20,14 @@ class RuntimeApplication : Application() {
         PayloadExtractor(File(applicationInfo.sourceDir), filesDir.resolve("runtime-debian"), PayloadExtractor.DEBIAN_PREFIX)
     }
 
+    private val preferences by lazy { getSharedPreferences("runtime", MODE_PRIVATE) }
+
+    /** The service was started and not stopped by the user since, whatever ended it. */
+    val wanted: Boolean get() = preferences.getBoolean(KEY_WANTED, false)
+
     /** Debian, a full Linux with Git over HTTPS and apt, is recommended as soon as its add-on is there. */
     val engines: EnginePreference by lazy {
-        EnginePreference.from(getSharedPreferences("runtime", MODE_PRIVATE)) {
+        EnginePreference.from(preferences) {
             if (debianBundled && debianAddon.check() is DebianAddon.Available) RuntimeEngine.DEBIAN else RuntimeEngine.NATIVE
         }
     }
@@ -63,6 +69,7 @@ class RuntimeApplication : Application() {
             scope = scope,
             isBundled = { nativeBundled || debianBundled },
             prepare = ::prepare,
+            onWanted = { wanted -> preferences.edit { putBoolean(KEY_WANTED, wanted) } },
         ).also { controller ->
             scope.launch {
                 controller.status.collect { status ->
@@ -113,6 +120,8 @@ class RuntimeApplication : Application() {
     }
 
     private companion object {
+        const val KEY_WANTED = "wanted"
+
         /** start.sh verifies and extracts the root file system before the service listens. */
         val DEBIAN_FIRST_START = 10.minutes
     }
