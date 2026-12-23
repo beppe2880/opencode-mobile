@@ -35,4 +35,17 @@
     <!-- Shown under the engine choice: what the user can lose. "apt" is a command: keep it as is. -->
     <string name="runtime_data_note">Projects and sessions live inside this app: uninstalling it or clearing its data deletes them. Push your work to a remote repository. Updating or removing the Debian files also removes the packages you installed with apt.</string>
     <string name="runtime_limits_note">Android allows 32 background child processes for all apps together. Large parallel builds can exceed it, and Android then stops the service: start it again, your files stay.</string>
+    <!-- Claude Agent is a provider in OpenCode; "Claude Agent", "Claude Code" and "Anthropic" are names. -->
+    <string name="runtime_claude_title">Claude Agent (optional)</string>
+    <string name="runtime_claude_missing">Uses Claude through your own Claude account, only with Debian. Not included in this app: it is downloaded from Anthropic.</string>
+    <string name="runtime_claude_downloading">Downloading from Anthropic (%1$d%%)… Keep this app open.</string>
+    <!-- "claude auth login" is a command: keep it as is. -->
+    <string name="runtime_claude_installed">Installed. To sign in, open the terminal in OpenCode Mobile and run: claude auth login. Then connect Claude Agent in the list of providers.</string>
+    <string name="runtime_claude_failed">The download failed. Check the connection and try again.</string>
+    <string name="runtime_claude_no_space">Not enough free storage: about 400 MB are needed.</string>
+    <string name="runtime_claude_install">Install from Anthropic</string>
+    <string name="runtime_claude_remove">Remove Claude Agent</string>
+    <string name="runtime_claude_confirm">This downloads Claude Code and the Claude Agent SDK (about 120 MB) from Anthropic to this phone. They are proprietary software: by installing them you accept Anthropic\'s terms. The service restarts when it is done.</string>
+    <string name="runtime_claude_accept">Accept and install</string>
+    <string name="runtime_claude_terms">Read the terms</string>
 </resources>

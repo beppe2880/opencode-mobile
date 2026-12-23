@@ -52,6 +52,16 @@ class RuntimeApplication : Application() {
     /** This build carries the Debian engine; the add-on with the root file system may still be missing. */
     val debianBundled: Boolean by lazy { debianScript.isBundled() && libraries.resolve("libproot.so").isFile }
 
+    /** Optional and proprietary: downloaded from Anthropic only when the user asks. A running Debian picks it up by restarting. */
+    val claudeAgent: ClaudeAgent by lazy {
+        ClaudeAgent(
+            directory = filesDir.resolve("home/.local/share/opencode-runtime/claude-agent"),
+            packages = ClaudeAgent.packages(debianAddon.abi),
+            scope = scope,
+            onChanged = { if (launchedEngine == RuntimeEngine.DEBIAN) controller.restart() },
+        )
+    }
+
     /** The engine of the current or last launch. */
     @Volatile
     var launchedEngine: RuntimeEngine? = null

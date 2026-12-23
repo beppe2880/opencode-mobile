@@ -180,6 +180,15 @@ done
 export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 export SHELL=/bin/bash TMPDIR=/tmp LANG=C.UTF-8 TERM=xterm-256color
 export OPENCODE_DISABLE_AUTOUPDATE=1
+# Claude Agent, only when the user had the companion download it from Anthropic (ClaudeAgent.kt).
+# The link gives terminals the `claude` command, for `claude auth login`.
+CLAUDE="$GUEST_HOME/.local/share/opencode-runtime/claude-agent"
+if [ -x "$CLAUDE/claude" ] && [ -f "$CLAUDE/sdk.mjs" ]; then
+  export OPENCODE_CLAUDE_SDK_PATH="$CLAUDE/sdk.mjs" OPENCODE_CLAUDE_PATH="$CLAUDE/claude" DISABLE_AUTOUPDATER=1
+  ln -sfn "$CLAUDE/claude" "$ROOTFS/usr/local/bin/claude"
+else
+  rm -f "$ROOTFS/usr/local/bin/claude"
+fi
 export LD_LIBRARY_PATH="$LIB_DIR"
 export PROOT_LOADER="$LIB_DIR/libproot-loader.so"
 export PROOT_TMP_DIR="$HOST_TMP/proot"

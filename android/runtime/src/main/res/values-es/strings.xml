@@ -34,4 +34,15 @@
     <string name="runtime_debian_damaged">Los archivos del complemento Debian están dañados. Reinstala el complemento.</string>
     <string name="runtime_data_note">Los proyectos y las sesiones viven dentro de esta app: desinstalarla o borrar sus datos los elimina. Sube tu trabajo a un repositorio remoto. Actualizar o quitar los archivos de Debian también elimina los paquetes que instalaste con apt.</string>
     <string name="runtime_limits_note">Android permite 32 procesos hijo en segundo plano para todas las apps juntas. Las compilaciones paralelas grandes pueden superar ese límite y Android detendrá el servicio: vuelve a iniciarlo, tus archivos se conservan.</string>
+    <string name="runtime_claude_title">Claude Agent (opcional)</string>
+    <string name="runtime_claude_missing">Usa Claude con tu propia cuenta de Claude, solo con Debian. No está incluido en esta app: se descarga de Anthropic.</string>
+    <string name="runtime_claude_downloading">Descargando de Anthropic (%1$d%%)… Mantén esta app abierta.</string>
+    <string name="runtime_claude_installed">Instalado. Para iniciar sesión, abre la terminal en OpenCode Mobile y ejecuta: claude auth login. Luego conecta Claude Agent en la lista de proveedores.</string>
+    <string name="runtime_claude_failed">La descarga falló. Comprueba la conexión e inténtalo de nuevo.</string>
+    <string name="runtime_claude_no_space">No hay suficiente almacenamiento libre: se necesitan unos 400 MB.</string>
+    <string name="runtime_claude_install">Instalar desde Anthropic</string>
+    <string name="runtime_claude_remove">Eliminar Claude Agent</string>
+    <string name="runtime_claude_confirm">Esto descarga Claude Code y el Claude Agent SDK (unos 120 MB) de Anthropic a este teléfono. Son software propietario: al instalarlos aceptas los términos de Anthropic. El servicio se reiniciará al terminar.</string>
+    <string name="runtime_claude_accept">Aceptar e instalar</string>
+    <string name="runtime_claude_terms">Leer los términos</string>
 </resources>

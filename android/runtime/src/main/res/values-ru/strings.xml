@@ -34,4 +34,15 @@
     <string name="runtime_debian_damaged">Файлы дополнительного компонента Debian повреждены. Переустановите компонент.</string>
     <string name="runtime_data_note">Проекты и сеансы хранятся внутри этого приложения: при удалении приложения или очистке его данных они удаляются. Отправьте свою работу в удалённый репозиторий (git push). Обновление или удаление файлов Debian также удаляет пакеты, установленные через apt.</string>
     <string name="runtime_limits_note">Android разрешает всем приложениям вместе 32 фоновых дочерних процесса. Большие параллельные сборки могут превысить этот лимит, и тогда Android остановит службу: запустите её снова, ваши файлы сохранятся.</string>
+    <string name="runtime_claude_title">Claude Agent (необязательно)</string>
+    <string name="runtime_claude_missing">Использует Claude через вашу учётную запись Claude, только с Debian. Не входит в это приложение: загружается с сайта Anthropic.</string>
+    <string name="runtime_claude_downloading">Загрузка с Anthropic (%1$d%%)… Не закрывайте приложение.</string>
+    <string name="runtime_claude_installed">Установлено. Чтобы войти, откройте терминал в OpenCode Mobile и выполните: claude auth login. Затем подключите Claude Agent в списке провайдеров.</string>
+    <string name="runtime_claude_failed">Не удалось загрузить. Проверьте подключение и попробуйте снова.</string>
+    <string name="runtime_claude_no_space">Недостаточно свободного места: нужно около 400 МБ.</string>
+    <string name="runtime_claude_install">Установить с Anthropic</string>
+    <string name="runtime_claude_remove">Удалить Claude Agent</string>
+    <string name="runtime_claude_confirm">Будут загружены Claude Code и Claude Agent SDK (около 120 МБ) с Anthropic на этот телефон. Это проприетарное ПО: устанавливая его, вы принимаете условия Anthropic. По завершении служба перезапустится.</string>
+    <string name="runtime_claude_accept">Принять и установить</string>
+    <string name="runtime_claude_terms">Читать условия</string>
 </resources>

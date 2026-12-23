@@ -11,4 +11,6 @@
     <item name="runtime_debian_usage" type="id" />
     <item name="runtime_debian_remove" type="id" />
     <item name="runtime_data_note" type="id" />
+    <item name="runtime_claude_status" type="id" />
+    <item name="runtime_claude_button" type="id" />
 </resources>

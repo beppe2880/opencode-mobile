@@ -34,4 +34,15 @@
     <string name="runtime_debian_damaged">I file del componente aggiuntivo Debian sono danneggiati. Reinstalla il componente aggiuntivo.</string>
     <string name="runtime_data_note">Progetti e sessioni si trovano dentro questa app: disinstallarla o cancellarne i dati li elimina. Esegui il push del tuo lavoro su un repository remoto. Aggiornare o rimuovere i file Debian elimina anche i pacchetti installati con apt.</string>
     <string name="runtime_limits_note">Android consente 32 processi figlio in background per tutte le app insieme. Build parallele grandi possono superare il limite e Android interrompe il servizio: riavvialo, i tuoi file restano.</string>
+    <string name="runtime_claude_title">Claude Agent (facoltativo)</string>
+    <string name="runtime_claude_missing">Usa Claude con il tuo account Claude, solo con Debian. Non incluso in questa app: viene scaricato da Anthropic.</string>
+    <string name="runtime_claude_downloading">Download da Anthropic (%1$d%%)… Tieni aperta questa app.</string>
+    <string name="runtime_claude_installed">Installato. Per accedere, apri il terminale in OpenCode Mobile ed esegui: claude auth login. Poi collega Claude Agent nell\'elenco dei provider.</string>
+    <string name="runtime_claude_failed">Il download non è riuscito. Controlla la connessione e riprova.</string>
+    <string name="runtime_claude_no_space">Spazio di archiviazione libero insufficiente: servono circa 400 MB.</string>
+    <string name="runtime_claude_install">Installa da Anthropic</string>
+    <string name="runtime_claude_remove">Rimuovi Claude Agent</string>
+    <string name="runtime_claude_confirm">Questo scarica Claude Code e Claude Agent SDK (circa 120 MB) da Anthropic su questo telefono. Sono software proprietario: installandoli accetti i termini di Anthropic. Il servizio si riavvia al termine.</string>
+    <string name="runtime_claude_accept">Accetta e installa</string>
+    <string name="runtime_claude_terms">Leggi i termini</string>
 </resources>

@@ -34,4 +34,15 @@
     <string name="runtime_debian_damaged">Die Dateien des Debian-Add-ons sind beschädigt. Installiere das Add-on neu.</string>
     <string name="runtime_data_note">Projekte und Sitzungen liegen in dieser App: Deinstallierst du sie oder löschst du ihre Daten, werden sie gelöscht. Pushe deine Arbeit in ein Remote-Repository. Beim Aktualisieren oder Entfernen der Debian-Dateien werden auch die mit apt installierten Pakete entfernt.</string>
     <string name="runtime_limits_note">Android erlaubt allen Apps zusammen 32 Hintergrund-Kindprozesse. Große parallele Builds können dieses Limit überschreiten, dann beendet Android den Dienst: Starte ihn neu, deine Dateien bleiben erhalten.</string>
+    <string name="runtime_claude_title">Claude Agent (optional)</string>
+    <string name="runtime_claude_missing">Nutzt Claude über dein eigenes Claude-Konto, nur mit Debian. Nicht in dieser App enthalten: Es wird von Anthropic heruntergeladen.</string>
+    <string name="runtime_claude_downloading">Download von Anthropic (%1$d%%)… Lass diese App geöffnet.</string>
+    <string name="runtime_claude_installed">Installiert. Zum Anmelden das Terminal in OpenCode Mobile öffnen und ausführen: claude auth login. Dann Claude Agent in der Liste der Anbieter verbinden.</string>
+    <string name="runtime_claude_failed">Der Download ist fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.</string>
+    <string name="runtime_claude_no_space">Nicht genug freier Speicher: etwa 400 MB werden benötigt.</string>
+    <string name="runtime_claude_install">Von Anthropic installieren</string>
+    <string name="runtime_claude_remove">Claude Agent entfernen</string>
+    <string name="runtime_claude_confirm">Dies lädt Claude Code und das Claude Agent SDK (etwa 120 MB) von Anthropic auf dieses Telefon. Es handelt sich um proprietäre Software: Mit der Installation akzeptierst du die Bedingungen von Anthropic. Der Dienst wird danach neu gestartet.</string>
+    <string name="runtime_claude_accept">Akzeptieren und installieren</string>
+    <string name="runtime_claude_terms">Bedingungen lesen</string>
 </resources>

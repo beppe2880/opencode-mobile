@@ -143,7 +143,10 @@ Patches in `patches/` are the only source changes:
   with the resulting `Cargo.lock`.
 
 The OpenCode patch also leaves out `@anthropic-ai/claude-agent-sdk`, which is proprietary, through the
-stub upstream uses on workerd: the Claude Agent provider reports that it is not installed.
+stub upstream uses on workerd: the Claude Agent provider reports that it is not installed. With
+`OPENCODE_CLAUDE_SDK_PATH` it is imported from that file instead. In the Debian engine the companion's
+"Install from Anthropic" button (`ClaudeAgent.kt`) downloads the SDK and Claude Code from Anthropic's npm
+packages, checksums pinned; its version must follow the one in OpenCode's `packages/core/package.json`.
 `build-bundle.sh` builds the Debian engine's glibc executables (`$RUNTIME_BIONIC_BUILD/guest/`) from
 the same patched sources.
 

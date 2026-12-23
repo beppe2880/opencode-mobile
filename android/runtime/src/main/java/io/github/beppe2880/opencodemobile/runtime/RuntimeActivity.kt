@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.text.format.Formatter
@@ -56,6 +57,8 @@ class RuntimeActivity : Activity() {
     private lateinit var debianNote: TextView
     private lateinit var usage: TextView
     private lateinit var remove: Button
+    private lateinit var claudeStatus: TextView
+    private lateinit var claude: Button
 
     private class DebianInfo(val addon: DebianAddon, val usage: Long)
 
@@ -113,11 +116,20 @@ class RuntimeActivity : Activity() {
             setText(R.string.runtime_data_note)
         }
         val limitsNote = TextView(this).apply { setText(R.string.runtime_limits_note) }
+        val claudeTitle = TextView(this).apply {
+            setText(R.string.runtime_claude_title)
+            setTextAppearance(android.R.style.TextAppearance_Material_Subhead)
+        }
+        claudeStatus = TextView(this).apply { id = R.id.runtime_claude_status }
+        claude = Button(this).apply {
+            id = R.id.runtime_claude_button
+            setOnClickListener { onClaudeClicked() }
+        }
         val content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             listOf(
                 intro, state, detail, start, stop, engineTitle, engines, switchNote,
-                debianNote, usage, remove, dnsNote, dataNote, limitsNote,
+                debianNote, usage, remove, dnsNote, claudeTitle, claudeStatus, claude, dataNote, limitsNote,
             ).forEach { view ->
                 addView(
                     view,
@@ -155,6 +167,7 @@ class RuntimeActivity : Activity() {
         // The add-on may have been installed, updated or removed meanwhile.
         refreshDebian()
         observer = scope.launch {
+            launch { combine(app.claudeAgent.state, app.engines.engine, ::Pair).collect { (state, engine) -> renderClaude(state, engine) } }
             combine(controller.status, app.engines.engine, app.debian.phase, debianInfo, ::Screen).collect(::render)
         }
     }
@@ -221,6 +234,41 @@ class RuntimeActivity : Activity() {
         val previous = lastStatus
         if (previous != null && previous::class != status::class) refreshDebian()
         lastStatus = status
+    }
+
+    private fun renderClaude(state: ClaudeAgentState, engine: RuntimeEngine) {
+        claudeStatus.text = when (state) {
+            ClaudeAgentState.Missing -> getString(R.string.runtime_claude_missing)
+            is ClaudeAgentState.Downloading -> getString(R.string.runtime_claude_downloading, state.percent ?: 0)
+            ClaudeAgentState.Installed -> getString(R.string.runtime_claude_installed)
+            ClaudeAgentState.Failed -> getString(R.string.runtime_claude_failed)
+            ClaudeAgentState.NoSpace -> getString(R.string.runtime_claude_no_space)
+        }
+        claude.setText(
+            when (state) {
+                ClaudeAgentState.Installed -> R.string.runtime_claude_remove
+                is ClaudeAgentState.Downloading -> android.R.string.cancel
+                else -> R.string.runtime_claude_install
+            },
+        )
+        // Claude Code is a glibc program: it runs only in Debian. What is there can always be removed.
+        claude.isEnabled = engine == RuntimeEngine.DEBIAN || state == ClaudeAgentState.Installed || state is ClaudeAgentState.Downloading
+    }
+
+    private fun onClaudeClicked() {
+        when (app.claudeAgent.state.value) {
+            is ClaudeAgentState.Downloading -> app.claudeAgent.remove()
+            ClaudeAgentState.Installed -> scope.launch(Dispatchers.IO) { app.claudeAgent.remove() }
+            else -> AlertDialog.Builder(this)
+                .setTitle(R.string.runtime_claude_title)
+                .setMessage(R.string.runtime_claude_confirm)
+                .setPositiveButton(R.string.runtime_claude_accept) { _, _ -> app.claudeAgent.install() }
+                .setNeutralButton(R.string.runtime_claude_terms) { _, _ ->
+                    runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(ClaudeAgent.TERMS_URL))) }
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
+        }
     }
 
     private fun onEngineSelected(engine: RuntimeEngine) {

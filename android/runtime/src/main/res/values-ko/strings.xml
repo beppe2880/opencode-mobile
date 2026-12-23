@@ -34,4 +34,15 @@
     <string name="runtime_debian_damaged">Debian 추가 기능의 파일이 손상되었습니다. 추가 기능을 다시 설치하세요.</string>
     <string name="runtime_data_note">프로젝트와 세션은 이 앱 안에 저장됩니다. 앱을 삭제하거나 데이터를 지우면 함께 삭제됩니다. 작업 내용은 원격 저장소에 푸시하세요. Debian 파일을 업데이트하거나 삭제하면 apt로 설치한 패키지도 함께 삭제됩니다.</string>
     <string name="runtime_limits_note">Android는 모든 앱을 합쳐 백그라운드 자식 프로세스를 32개까지만 허용합니다. 대규모 병렬 빌드는 이 한도를 넘을 수 있으며, 그러면 Android가 서비스를 중지합니다. 서비스를 다시 시작하세요. 파일은 그대로 남습니다.</string>
+    <string name="runtime_claude_title">Claude Agent (선택 사항)</string>
+    <string name="runtime_claude_missing">본인의 Claude 계정으로 Claude를 사용하며, Debian에서만 가능합니다. 이 앱에는 포함되어 있지 않으며 Anthropic에서 다운로드됩니다.</string>
+    <string name="runtime_claude_downloading">Anthropic에서 다운로드 중 (%1$d%%)… 이 앱을 열어 두세요.</string>
+    <string name="runtime_claude_installed">설치되었습니다. 로그인하려면 OpenCode Mobile에서 터미널을 열고 claude auth login을 실행하세요. 그런 다음 제공업체 목록에서 Claude Agent를 연결하세요.</string>
+    <string name="runtime_claude_failed">다운로드에 실패했습니다. 연결을 확인하고 다시 시도하세요.</string>
+    <string name="runtime_claude_no_space">사용 가능한 저장 공간이 부족합니다. 약 400MB가 필요합니다.</string>
+    <string name="runtime_claude_install">Anthropic에서 설치</string>
+    <string name="runtime_claude_remove">Claude Agent 제거</string>
+    <string name="runtime_claude_confirm">Claude Code와 Claude Agent SDK(약 120MB)를 Anthropic에서 이 휴대폰으로 다운로드합니다. 이는 독점 소프트웨어이며, 설치하면 Anthropic의 약관에 동의하는 것입니다. 완료되면 서비스가 다시 시작됩니다.</string>
+    <string name="runtime_claude_accept">동의 및 설치</string>
+    <string name="runtime_claude_terms">약관 읽기</string>
 </resources>
