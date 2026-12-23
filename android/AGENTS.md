@@ -89,6 +89,12 @@ Dependency direction: `app -> shared -> feature -> core:{ui,mvi,domain}`; `app -
   `"` and `%` unescaped. `:app` keeps Android resources for notifications. From the
   repository root, `bun test tools/locales.test.ts` checks translation coverage.
 
+## Settings
+
+Every setting is exposed to the AI: `AppSettings` property → `SettingOption` → `SettingOption.access`
+(`feature/settings/.../assistant/SettingAccess.kt`). The steps, and what is left out and why, are in
+`../docs/ai-settings.md`; keep that list current.
+
 ## Data And API
 
 - The server contract is generated; never hand-write DTOs. See the root `AGENTS.md`.

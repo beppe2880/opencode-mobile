@@ -23,7 +23,7 @@ precedence over this file.
 | `tools/fake-ai-providers/` | Stand-in for OpenRouter, OpenAI and Anthropic (Bun) to test Settings → Ask AI without a key | `tools/fake-ai-providers/README.md` |
 | `tools/cf-access-proxy/` | Local Cloudflare Access stand-in (Bun) to test service-token headers | `tools/cf-access-proxy/README.md` |
 | `.maestro/` | Android end-to-end test flows (testing only) | `.maestro/AGENTS.md` |
-| `docs/` | Design system, font licenses, README screenshots (planned work: GitHub issues) | - |
+| `docs/` | Design system, what Ask AI cannot configure (`ai-settings.md`), font licenses, README screenshots (planned work: GitHub issues) | - |
 | `.github/` | CI, release, PR title and template checks, issue templates | `CONTRIBUTING.md` |
 | `.opencode/skills/` | Project skills (Android, UX, Maestro) | `.opencode/skills/AGENTS.md` |
 
@@ -84,6 +84,11 @@ from the Ktor-based `multiplatform` library) -> `android/core/api/src/commonMain
   strings in every locale. Before merging a release PR, check that each feature it lists has a
   card for that version; the page groups cards by version, so a release without cards shows
   nothing new.
+- Every setting must be configurable by the AI (Settings → Ask AI). A new preference goes in
+  `AppSettings` with a `SettingOption`, and is offered in `SettingAccess.kt` with every value it can
+  take. Do not store a preference elsewhere or keep it only on a screen: the AI cannot see it there.
+  Exclude one only for security, credentials, system permissions or because it has no value to
+  pick, and write it in `docs/ai-settings.md`, the list of what the AI cannot configure.
 - Prompts sent during verification go only to a disposable session in a scratch directory,
   with a cheap model; never prompt in real sessions.
 - After UI or behavior changes, install the debug build on the emulator and inspect the
