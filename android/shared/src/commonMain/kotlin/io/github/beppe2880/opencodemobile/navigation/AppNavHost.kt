@@ -454,6 +454,7 @@ fun AppNavHost(
                     onBack = { navController.popBackStack() },
                     // The chat takes the place of this page: Back returns to where it was opened.
                     onOpenChat = { navController.navigate(ChatDestination(it)) { popUpTo<AssistantDestination> { inclusive = true } } },
+                    composer = assistantComposer,
                     preview = settingsPreviews,
                 )
             }

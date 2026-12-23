@@ -8,10 +8,11 @@
     <string name="assistant_example_compact">Rendre la discussion plus compacte</string>
     <string name="assistant_example_code">Texte de code plus grand et sans coûts</string>
     <string name="assistant_example_live">Afficher les modifications en direct, mais pas les lectures</string>
-    <string name="assistant_field">Décrivez ce qu'il faut changer</string>
-    <string name="assistant_field_adjust">Ajustez : « un peu plus petit »</string>
-    <string name="assistant_send">Envoyer</string>
-    <string name="assistant_stop">Arrêter</string>
+    <string name="assistant_idea_dark">App plus sombre, code plus grand…</string>
+    <string name="assistant_idea_quiet">Seulement les réponses, cache le reste…</string>
+    <string name="assistant_idea_keyboard">Ferme le clavier après l'envoi…</string>
+    <string name="assistant_field_adjust">Rends le texte un peu plus petit…</string>
+    <string name="assistant_adjust_keep">Garde le thème tel quel…</string>
     <string name="assistant_asking">Choix des modifications…</string>
     <string name="assistant_setup">Fournisseur d'IA</string>
     <string name="assistant_setup_text">Utilise votre propre clé API. Le fournisseur peut facturer chaque requête.</string>

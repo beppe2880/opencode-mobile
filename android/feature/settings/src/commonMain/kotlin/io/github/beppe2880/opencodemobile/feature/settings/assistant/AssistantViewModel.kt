@@ -16,6 +16,7 @@ import io.github.beppe2880.opencodemobile.core.ui.text.asString
 import io.github.beppe2880.opencodemobile.core.ui.text.toUiText
 import io.github.beppe2880.opencodemobile.feature.settings.AppInfo
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 /**
@@ -55,7 +56,16 @@ class AssistantViewModel(
 
     init {
         viewModelScope.launch { assistant.setup.collect { s -> updateState { it.copy(setup = s) } } }
-        if (agents != null && !start.demo) viewModelScope.launch { agents.server.collect { name -> updateState { it.copy(server = name) } } }
+        if (agents != null && !start.demo && start.proposal == null) {
+            viewModelScope.launch {
+                agents.server.collectLatest { name ->
+                    updateState { it.copy(server = name, choices = null) }
+                    if (name == null) return@collectLatest
+                    // A failure shows once it matters: sending reads them again.
+                    agents.choices().onSuccess { choices -> updateState { it.copy(choices = choices) } }
+                }
+            }
+        }
         viewModelScope.launch { settings.settings.collect { s -> updateState { it.copy(settings = s) } } }
     }
 
@@ -98,8 +108,16 @@ class AssistantViewModel(
                 useDictationKey(provider)
                 forgetModels(provider)
             }
+            is AssistantEvent.AgentSelected -> updateState { state ->
+                val choices = state.choices ?: return@updateState state
+                // An agent with a model of its own brings it along, as in a new chat.
+                val own = choices.agents.firstOrNull { it.id == event.agent }?.model?.takeIf { ref -> choices.models.any { it.ref.key == ref.key } }
+                state.copy(choices = choices.copy(agent = event.agent, model = own ?: choices.model))
+            }
+            is AssistantEvent.AgentModelSelected -> updateState { it.copy(choices = it.choices?.copy(model = event.model)) }
             is AssistantEvent.PickModel -> {
                 updateState { it.copy(pickingModel = event.open) }
+                if (currentState.source == AssistantSource.Agent) return
                 val list = currentState.models[currentState.setup.provider]
                 if (event.open && (list == null || list.error != null)) loadModels()
             }
@@ -198,7 +216,9 @@ class AssistantViewModel(
                 return@launch
             }
             updateState { it.copy(stage = AssistantStage.Asking, agentError = null, error = null, asked = listOf(request.words)) }
-            val result = agents?.start(request.words, context) ?: return@launch
+            val chats = agents ?: return@launch
+            val choices = currentState.choices?.let { Result.success(it) } ?: chats.choices()
+            val result = choices.fold({ chats.start(it, request.words, context) }, { Result.failure(it) })
             pending = if (result.isSuccess) null else request
             updateState {
                 it.copy(

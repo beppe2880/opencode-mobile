@@ -51,6 +51,7 @@ import io.github.beppe2880.opencodemobile.core.ui.components.OcButtonVariant
 import io.github.beppe2880.opencodemobile.core.ui.components.OcDivider
 import io.github.beppe2880.opencodemobile.core.ui.components.OcErrorState
 import io.github.beppe2880.opencodemobile.core.ui.components.OcListRow
+import io.github.beppe2880.opencodemobile.core.ui.components.OcModelPicker
 import io.github.beppe2880.opencodemobile.core.ui.components.OcPasswordField
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSearchField
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSegment
@@ -307,6 +308,26 @@ internal fun ModelSheet(state: AssistantState, onEvent: (AssistantEvent) -> Unit
                 }
             }
         }
+    }
+}
+
+/** The picker of the chat, for the agent and the model of the chat about to start. */
+@Composable
+internal fun AgentModelSheet(choices: AgentChoices, onEvent: (AssistantEvent) -> Unit) {
+    OcBottomSheet(onDismiss = { onEvent(AssistantEvent.PickModel(false)) }, testTag = "assistant_agent_model_sheet") {
+        OcModelPicker(
+            models = choices.models,
+            selected = choices.model,
+            recent = choices.recent,
+            onSelect = { onEvent(AssistantEvent.AgentModelSelected(it)) },
+            onSelectVariant = { variant -> choices.model?.let { onEvent(AssistantEvent.AgentModelSelected(it.copy(variant = variant))) } },
+            onDone = { onEvent(AssistantEvent.PickModel(false)) },
+            favorites = choices.favorites,
+            agents = choices.agents,
+            selectedAgent = choices.agent,
+            onSelectAgent = { onEvent(AssistantEvent.AgentSelected(it)) },
+            modifier = Modifier.navigationBarsPadding(),
+        )
     }
 }
 

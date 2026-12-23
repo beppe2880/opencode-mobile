@@ -8,10 +8,11 @@
     <string name="assistant_example_compact">Haz el chat más compacto</string>
     <string name="assistant_example_code">Texto de código más grande y sin costes</string>
     <string name="assistant_example_live">Muestra las ediciones en vivo, pero no las lecturas</string>
-    <string name="assistant_field">Describe qué cambiar</string>
-    <string name="assistant_field_adjust">Ajústalo: “un poco más pequeño”</string>
-    <string name="assistant_send">Enviar</string>
-    <string name="assistant_stop">Detener</string>
+    <string name="assistant_idea_dark">App más oscura, código más grande…</string>
+    <string name="assistant_idea_quiet">Solo las respuestas, oculta el resto…</string>
+    <string name="assistant_idea_keyboard">Cierra el teclado al enviar…</string>
+    <string name="assistant_field_adjust">Haz el texto un poco más pequeño…</string>
+    <string name="assistant_adjust_keep">Deja el tema como está…</string>
     <string name="assistant_asking">Eligiendo los cambios…</string>
     <string name="assistant_setup">Proveedor de IA</string>
     <string name="assistant_setup_text">Usa tu propia clave API. El proveedor puede cobrar por cada solicitud.</string>

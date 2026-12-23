@@ -8,10 +8,11 @@
     <string name="assistant_example_compact">Сделать чат компактнее</string>
     <string name="assistant_example_code">Крупнее текст кода и без расходов</string>
     <string name="assistant_example_live">Показывать правки сразу, но не чтение</string>
-    <string name="assistant_field">Опишите, что изменить</string>
-    <string name="assistant_field_adjust">Уточните: «чуть меньше»</string>
-    <string name="assistant_send">Отправить</string>
-    <string name="assistant_stop">Стоп</string>
+    <string name="assistant_idea_dark">Тёмное приложение с крупным кодом…</string>
+    <string name="assistant_idea_quiet">Только ответы, остальное скрой…</string>
+    <string name="assistant_idea_keyboard">Закрывай клавиатуру после отправки…</string>
+    <string name="assistant_field_adjust">Сделай текст чуть меньше…</string>
+    <string name="assistant_adjust_keep">Оставь тему как есть…</string>
     <string name="assistant_asking">Подбираем изменения…</string>
     <string name="assistant_setup">Провайдер ИИ</string>
     <string name="assistant_setup_text">Использует ваш собственный ключ API. Провайдер может взимать плату за каждый запрос.</string>

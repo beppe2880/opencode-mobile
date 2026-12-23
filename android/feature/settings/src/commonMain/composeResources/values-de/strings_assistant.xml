@@ -8,10 +8,11 @@
     <string name="assistant_example_compact">Den Chat kompakter machen</string>
     <string name="assistant_example_code">Größere Code-Schrift und keine Kosten</string>
     <string name="assistant_example_live">Bearbeitungen live anzeigen, Lesezugriffe nicht</string>
-    <string name="assistant_field">Beschreiben Sie, was geändert werden soll</string>
-    <string name="assistant_field_adjust">Anpassen: „etwas kleiner“</string>
-    <string name="assistant_send">Senden</string>
-    <string name="assistant_stop">Stopp</string>
+    <string name="assistant_idea_dark">Dunklere App mit größerem Code…</string>
+    <string name="assistant_idea_quiet">Nur die Antworten, den Rest ausblenden…</string>
+    <string name="assistant_idea_keyboard">Tastatur nach dem Senden schließen…</string>
+    <string name="assistant_field_adjust">Mach den Text etwas kleiner…</string>
+    <string name="assistant_adjust_keep">Lass das Design so, wie es ist…</string>
     <string name="assistant_asking">Änderungen werden ausgewählt…</string>
     <string name="assistant_setup">KI-Anbieter</string>
     <string name="assistant_setup_text">Verwendet Ihren eigenen API-Schlüssel. Der Anbieter kann für jede Anfrage Gebühren berechnen.</string>

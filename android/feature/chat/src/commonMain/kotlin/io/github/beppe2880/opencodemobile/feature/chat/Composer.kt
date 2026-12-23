@@ -835,7 +835,7 @@ private fun DeliveryToggle(state: ChatState, onEvent: (ChatEvent) -> Unit) {
 }
 
 @Composable
-private fun AgentSelector(agents: List<Agent>, selected: String?, onSelect: (String) -> Unit) {
+internal fun AgentSelector(agents: List<Agent>, selected: String?, onSelect: (String) -> Unit) {
     val c = OcTheme.colors
     var open by rememberSaveable { mutableStateOf(false) }
     val label = selected ?: agents.firstOrNull()?.id ?: "build"

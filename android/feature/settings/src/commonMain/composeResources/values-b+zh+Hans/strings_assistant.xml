@@ -8,10 +8,11 @@
     <string name="assistant_example_compact">让聊天更紧凑</string>
     <string name="assistant_example_code">代码文字更大，且不产生费用</string>
     <string name="assistant_example_live">实时显示编辑，但不显示读取</string>
-    <string name="assistant_field">描述要更改的内容</string>
-    <string name="assistant_field_adjust">调整一下：“再小一点”</string>
-    <string name="assistant_send">发送</string>
-    <string name="assistant_stop">停止</string>
+    <string name="assistant_idea_dark">深色一点的应用，代码字体更大…</string>
+    <string name="assistant_idea_quiet">只显示回答，隐藏其余内容…</string>
+    <string name="assistant_idea_keyboard">发送后收起键盘…</string>
+    <string name="assistant_field_adjust">把文字调小一点…</string>
+    <string name="assistant_adjust_keep">主题保持不变…</string>
     <string name="assistant_asking">正在选择更改…</string>
     <string name="assistant_setup">AI 服务商</string>
     <string name="assistant_setup_text">使用你自己的 API 密钥。服务商可能会对每次请求收费。</string>

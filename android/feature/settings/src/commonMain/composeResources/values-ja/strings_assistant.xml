@@ -8,10 +8,11 @@
     <string name="assistant_example_compact">チャットをよりコンパクトに</string>
     <string name="assistant_example_code">コードの文字を大きくして、費用は非表示に</string>
     <string name="assistant_example_live">編集はリアルタイムで表示、読み取りは表示しない</string>
-    <string name="assistant_field">変更内容を説明してください</string>
-    <string name="assistant_field_adjust">調整：「少し小さく」</string>
-    <string name="assistant_send">送信</string>
-    <string name="assistant_stop">停止</string>
+    <string name="assistant_idea_dark">暗めのアプリ、コードは大きく…</string>
+    <string name="assistant_idea_quiet">回答だけ表示して、ほかは隠して…</string>
+    <string name="assistant_idea_keyboard">送信したらキーボードを閉じて…</string>
+    <string name="assistant_field_adjust">文字を少し小さくして…</string>
+    <string name="assistant_adjust_keep">テーマはそのままにして…</string>
     <string name="assistant_asking">変更を選んでいます…</string>
     <string name="assistant_setup">AIプロバイダー</string>
     <string name="assistant_setup_text">ご自身のAPIキーを使用します。プロバイダーはリクエストごとに料金を請求する場合があります。</string>

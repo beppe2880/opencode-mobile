@@ -1,5 +1,7 @@
 package io.github.beppe2880.opencodemobile.feature.settings.assistant
 
+import io.github.beppe2880.opencodemobile.core.domain.Agent
+import io.github.beppe2880.opencodemobile.core.domain.AgentMode
 import io.github.beppe2880.opencodemobile.core.domain.AiModel
 import io.github.beppe2880.opencodemobile.core.domain.AiProvider
 import io.github.beppe2880.opencodemobile.core.domain.AiRequest
@@ -9,6 +11,8 @@ import io.github.beppe2880.opencodemobile.core.domain.AssistantError
 import io.github.beppe2880.opencodemobile.core.domain.AssistantRepository
 import io.github.beppe2880.opencodemobile.core.domain.AssistantSetup
 import io.github.beppe2880.opencodemobile.core.domain.AssistantSource
+import io.github.beppe2880.opencodemobile.core.domain.ModelInfo
+import io.github.beppe2880.opencodemobile.core.domain.ModelRef
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
 import io.github.beppe2880.opencodemobile.core.testing.MainDispatcherRule
 import io.github.beppe2880.opencodemobile.core.ui.platform.ScreenCapabilities
@@ -96,6 +100,22 @@ class AssistantViewModelTest {
         // Nothing goes to a provider, and nothing changed yet.
         assertTrue(assistant.requests.isEmpty())
         assertEquals(AppSettings(), settings.settings.value)
+    }
+
+    @Test
+    fun `the chat starts with the agent and model picked`() = runTest(main.testDispatcher) {
+        assistant.agreeAgent()
+        val agents = FakeAgentChats()
+        val vm = vm(agents = agents)
+        advanceUntilIdle()
+        assertEquals("build" to "a", vm.state.value.choices!!.let { it.agent to it.model?.id })
+        // The model configured for an agent comes with it.
+        vm.onEvent(AssistantEvent.AgentSelected("plan"))
+        assertEquals("own", vm.state.value.choices?.model?.id)
+        vm.onEvent(AssistantEvent.AgentModelSelected(ModelRef("a", "p", "high")))
+        vm.onEvent(AssistantEvent.Send("no costs"))
+        advanceUntilIdle()
+        assertEquals("plan" to ModelRef("a", "p", "high"), agents.picked.single().let { it.agent to it.model })
     }
 
     @Test
@@ -265,7 +285,20 @@ private class FakeAgentChats(name: String? = "Home") : AgentChats {
     override val server = MutableStateFlow(name)
     val started = mutableListOf<Pair<String, String>>()
     var result: Result<String> = Result.success("ses_1")
-    override suspend fun start(words: String, context: String): Result<String> {
+    val picked = mutableListOf<AgentChoices>()
+    override suspend fun choices() = Result.success(
+        AgentChoices(
+            directory = "/srv",
+            agents = listOf(agent("build"), agent("plan", ModelRef("own", "p"))),
+            models = listOf(model("a"), model("own")),
+            agent = "build",
+            model = ModelRef("a", "p"),
+        ),
+    )
+    private fun agent(id: String, model: ModelRef? = null) = Agent(id, id, null, AgentMode.Primary, hidden = false, color = null, model = model)
+    private fun model(id: String) = ModelInfo(ModelRef(id, "p"), id, "p", null, 0, false, emptyList(), 0, true, "active")
+    override suspend fun start(choices: AgentChoices, words: String, context: String): Result<String> {
+        picked += choices
         started += words to context
         return result
     }

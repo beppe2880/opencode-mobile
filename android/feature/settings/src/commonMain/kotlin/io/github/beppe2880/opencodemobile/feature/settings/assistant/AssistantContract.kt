@@ -7,6 +7,7 @@ import io.github.beppe2880.opencodemobile.core.domain.AppSettings
 import io.github.beppe2880.opencodemobile.core.domain.AssistantError
 import io.github.beppe2880.opencodemobile.core.domain.AssistantSetup
 import io.github.beppe2880.opencodemobile.core.domain.AssistantSource
+import io.github.beppe2880.opencodemobile.core.domain.ModelRef
 import io.github.beppe2880.opencodemobile.core.ui.text.UiText
 import io.github.beppe2880.opencodemobile.feature.settings.customize.SettingOption
 import io.github.beppe2880.opencodemobile.feature.settings.update.UpdateTarget
@@ -65,6 +66,8 @@ data class AssistantState(
     val error: AssistantError? = null,
     /** The active server, whose agents can answer; null without one or in the demo. */
     val server: String? = null,
+    /** Its agents and models, with the ones picked; null until they are read. */
+    val choices: AgentChoices? = null,
     /** Why the chat with the agent could not start. */
     val agentError: UiText? = null,
     /** The proposal came from a chat: it is adjusted there. */
@@ -106,6 +109,10 @@ sealed interface AssistantEvent {
 
     /** The user agreed to use the key saved for dictation here too. */
     data object UseDictationKey : AssistantEvent
+    data class AgentSelected(val agent: String) : AssistantEvent
+
+    /** The model of the agent, with its reasoning level. */
+    data class AgentModelSelected(val model: ModelRef) : AssistantEvent
     data class PickModel(val open: Boolean) : AssistantEvent
     data object ReloadModels : AssistantEvent
     data class ModelSelected(val model: AiModel) : AssistantEvent

@@ -8,10 +8,11 @@
     <string name="assistant_example_compact">اجعل المحادثة أكثر إحكامًا</string>
     <string name="assistant_example_code">خط كود أكبر وبلا تكاليف</string>
     <string name="assistant_example_live">أظهر التعديلات مباشرة، دون القراءات</string>
-    <string name="assistant_field">صِف ما تريد تغييره</string>
-    <string name="assistant_field_adjust">عدّله: “أصغر قليلًا”</string>
-    <string name="assistant_send">إرسال</string>
-    <string name="assistant_stop">إيقاف</string>
+    <string name="assistant_idea_dark">تطبيق أغمق مع خط كود أكبر…</string>
+    <string name="assistant_idea_quiet">الردود فقط، وأخفِ الباقي…</string>
+    <string name="assistant_idea_keyboard">أغلق لوحة المفاتيح بعد الإرسال…</string>
+    <string name="assistant_field_adjust">اجعل النص أصغر قليلًا…</string>
+    <string name="assistant_adjust_keep">أبقِ السمة كما هي…</string>
     <string name="assistant_asking">جارٍ اختيار التغييرات…</string>
     <string name="assistant_setup">مزوّد الذكاء الاصطناعي</string>
     <string name="assistant_setup_text">يستخدم مفتاح API الخاص بك. قد يفرض المزوّد رسومًا على كل طلب.</string>

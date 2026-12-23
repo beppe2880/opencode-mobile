@@ -20,15 +20,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.ArrowUpward
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.ErrorOutline
-import androidx.compose.material.icons.outlined.Stop
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -44,25 +41,22 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.beppe2880.opencodemobile.core.domain.AppSettings
 import io.github.beppe2880.opencodemobile.core.domain.AssistantError
 import io.github.beppe2880.opencodemobile.core.domain.AssistantSource
+import io.github.beppe2880.opencodemobile.core.domain.ModelRef
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButtonVariant
 import io.github.beppe2880.opencodemobile.core.ui.components.OcCard
 import io.github.beppe2880.opencodemobile.core.ui.components.OcDivider
 import io.github.beppe2880.opencodemobile.core.ui.components.OcIconButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcListRow
-import io.github.beppe2880.opencodemobile.core.ui.components.OcRoundIconButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSegment
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSegmentedControl
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSkeleton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSpinner
-import io.github.beppe2880.opencodemobile.core.ui.components.OcTextField
 import io.github.beppe2880.opencodemobile.core.ui.components.OcTopBar
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_back
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
@@ -71,6 +65,7 @@ import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.feature.settings.customize.AreaPreviewContent
 import io.github.beppe2880.opencodemobile.feature.settings.customize.titleRes
 import io.github.beppe2880.opencodemobile.feature.settings.resources.Res
+import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_adjust_keep
 import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_applied
 import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_apply
 import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_asking
@@ -81,19 +76,19 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_d
 import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_example_code
 import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_example_compact
 import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_example_live
-import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_field
 import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_field_adjust
 import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_hero_text
 import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_hero_title
+import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_idea_dark
+import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_idea_keyboard
+import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_idea_quiet
 import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_retry
-import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_send
 import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_setup
 import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_source_agent
 import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_source_agent_text
 import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_source_key
 import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_source_key_text
 import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_starting
-import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_stop
 import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_title
 import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_undo
 import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_undone
@@ -102,7 +97,13 @@ import org.jetbrains.compose.resources.stringResource
 import io.github.beppe2880.opencodemobile.core.ui.resources.Res as UiRes
 
 @Composable
-fun AssistantScreen(state: AssistantState, onEvent: (AssistantEvent) -> Unit, preview: AreaPreviewContent, modifier: Modifier = Modifier) {
+fun AssistantScreen(
+    state: AssistantState,
+    onEvent: (AssistantEvent) -> Unit,
+    preview: AreaPreviewContent,
+    composer: AssistantComposerContent,
+    modifier: Modifier = Modifier,
+) {
     val c = OcTheme.colors
     val setup = state.setup
     Scaffold(
@@ -135,7 +136,7 @@ fun AssistantScreen(state: AssistantState, onEvent: (AssistantEvent) -> Unit, pr
                 },
             )
         },
-        bottomBar = { if (!state.fromChat || state.stage is AssistantStage.Review) AssistantBar(state, onEvent) },
+        bottomBar = { if (!state.fromChat || state.stage is AssistantStage.Review) AssistantBar(state, onEvent, composer) },
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
             val list = rememberLazyListState()
@@ -162,7 +163,10 @@ fun AssistantScreen(state: AssistantState, onEvent: (AssistantEvent) -> Unit, pr
         }
     }
     if (state.configuring) SetupSheet(state, onEvent)
-    if (state.pickingModel) ModelSheet(state, onEvent)
+    if (state.pickingModel) {
+        val choices = state.choices
+        if (state.source == AssistantSource.ApiKey) ModelSheet(state, onEvent) else if (choices != null) AgentModelSheet(choices, onEvent)
+    }
     state.consent?.let { ConsentSheet(it.text, it.provider, onEvent) }
 }
 
@@ -383,7 +387,7 @@ private fun AppliedCard(stage: AssistantStage.Applied, settings: AppSettings, on
 
 /** The message field and, with a proposal, the buttons that decide on it. */
 @Composable
-private fun AssistantBar(state: AssistantState, onEvent: (AssistantEvent) -> Unit) {
+private fun AssistantBar(state: AssistantState, onEvent: (AssistantEvent) -> Unit, composer: AssistantComposerContent) {
     val c = OcTheme.colors
     val focus = LocalFocusManager.current
     val review = state.stage as? AssistantStage.Review
@@ -395,12 +399,11 @@ private fun AssistantBar(state: AssistantState, onEvent: (AssistantEvent) -> Uni
         }
     }
     Column(
-        Modifier.fillMaxWidth().background(c.bgBase).imePadding().windowInsetsPadding(WindowInsets.navigationBars),
+        Modifier.fillMaxWidth().imePadding().windowInsetsPadding(WindowInsets.navigationBars),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        OcDivider()
         Column(
-            Modifier.widthIn(max = 640.dp).fillMaxWidth().padding(horizontal = OcSpacing.gutter, vertical = OcSpacing.md),
+            Modifier.widthIn(max = 640.dp).fillMaxWidth().padding(horizontal = OcSpacing.md, vertical = OcSpacing.sm),
             verticalArrangement = Arrangement.spacedBy(OcSpacing.md),
         ) {
             if (review != null && review.proposal.changes.isNotEmpty()) {
@@ -426,25 +429,35 @@ private fun AssistantBar(state: AssistantState, onEvent: (AssistantEvent) -> Uni
                 }
                 return@Column
             }
-            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs)) {
-                OcTextField(
-                    value = state.input,
-                    onValueChange = { onEvent(AssistantEvent.InputChanged(it)) },
-                    placeholder = stringResource(if (review != null) Res.string.assistant_field_adjust else Res.string.assistant_field),
-                    singleLine = false,
-                    maxLines = 4,
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Send),
-                    keyboardActions = KeyboardActions(onSend = { send() }),
-                    modifier = Modifier.weight(1f).testTag("assistant_field"),
-                )
-                OcRoundIconButton(
-                    icon = if (asking) Icons.Outlined.Stop else Icons.Outlined.ArrowUpward,
-                    contentDescription = stringResource(if (asking) Res.string.assistant_stop else Res.string.assistant_send),
-                    onClick = { if (asking) onEvent(AssistantEvent.Stop) else send() },
-                    enabled = asking || state.canSend,
-                    modifier = Modifier.testTag(if (asking) "assistant_stop_button" else "assistant_send_button"),
-                )
-            }
+            val agent = state.source == AssistantSource.Agent
+            val choices = state.choices.takeIf { agent }
+            val picked = state.setup.model.takeIf { !agent }
+            val provider = state.setup.provider
+            composer(
+                AssistantComposerState(
+                    text = state.input,
+                    onTextChange = { onEvent(AssistantEvent.InputChanged(it)) },
+                    label = stringResource(if (review != null) Res.string.assistant_field_adjust else Res.string.assistant_hero_title),
+                    placeholders = (if (review != null) ADJUSTMENTS else IDEAS).map { stringResource(it) },
+                    canSend = state.canSend,
+                    onSend = send,
+                    busy = asking,
+                    onStop = { onEvent(AssistantEvent.Stop) },
+                    model = if (agent) choices?.model else picked?.let { ModelRef(it.id, provider.name.lowercase()) },
+                    modelName = if (agent) choices?.modelInfo?.name ?: choices?.model?.id else picked?.name,
+                    providerName = if (agent) choices?.modelInfo?.providerName ?: choices?.model?.providerId else provider.label,
+                    // Without a key there is no list to pick from yet.
+                    onPickModel = { onEvent(if (agent || state.setup.hasKey) AssistantEvent.PickModel(true) else AssistantEvent.Configure(true)) },
+                    agents = choices?.agents.orEmpty(),
+                    agent = choices?.agent,
+                    onSelectAgent = { onEvent(AssistantEvent.AgentSelected(it)) },
+                    agentOutline = state.settings.agentColorOutline,
+                ),
+            )
         }
     }
 }
+
+/** Requests to take after, in the empty message box; other ones than the examples above it. */
+private val IDEAS = listOf(Res.string.assistant_idea_dark, Res.string.assistant_idea_quiet, Res.string.assistant_idea_keyboard)
+private val ADJUSTMENTS = listOf(Res.string.assistant_field_adjust, Res.string.assistant_adjust_keep)

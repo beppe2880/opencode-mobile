@@ -21,6 +21,8 @@ fun AssistantRoute(
     onBack: () -> Unit,
     /** Opens the chat where an agent answers, in place of this page. */
     onOpenChat: (sessionId: String) -> Unit,
+    /** Draws the message box: the chat's own one. */
+    composer: AssistantComposerContent,
     modifier: Modifier = Modifier,
     /** Draws the previews of the groups that show other screens. */
     preview: AreaPreviewContent = { _, _, _ -> },
@@ -42,5 +44,5 @@ fun AssistantRoute(
             is AssistantEffect.OpenChat -> onOpenChat(effect.sessionId)
         }
     }
-    AssistantScreen(state, viewModel::onEvent, preview, modifier)
+    AssistantScreen(state, viewModel::onEvent, preview, composer, modifier)
 }
