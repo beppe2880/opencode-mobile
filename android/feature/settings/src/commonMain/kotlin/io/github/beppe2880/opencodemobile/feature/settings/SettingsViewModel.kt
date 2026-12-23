@@ -119,6 +119,7 @@ class SettingsViewModel(
             SettingsEvent.Leave -> sendEffect(SettingsEffect.NavigateBack)
             SettingsEvent.AddServer -> sendEffect(SettingsEffect.OpenConnect)
             SettingsEvent.OpenUsage -> sendEffect(SettingsEffect.OpenUsage)
+            is SettingsEvent.OpenAssistant -> sendEffect(SettingsEffect.OpenAssistant(event.request))
             SettingsEvent.OpenWhatsNew -> sendEffect(SettingsEffect.OpenWhatsNew)
             SettingsEvent.StarOnGitHub -> {
                 sendEffect(SettingsEffect.OpenUrl(APP_REPOSITORY_URL))

@@ -34,7 +34,7 @@ repository boundaries.
 | `:feature:connect` | QR scan, paste link, manual URL + password/code, saved servers |
 | `:feature:sessions` | Session list, search, project filter, create/rename/delete |
 | `:feature:chat` | Live transcript, composer, agent/model pickers, permissions, interrupt |
-| `:feature:settings` | Servers, theme, display preferences, about |
+| `:feature:settings` | Servers, theme, display preferences, about; "Ask AI" (`assistant/`): settings changed in words, with a new `SettingOption` offered or excluded in `SettingAccess.kt` |
 | `:feature:terminal` | Server shell over the PTY WebSocket (xterm.js from `composeResources/files/terminal` in a WebView on Android, a WKWebView on iOS), configurable key bar |
 | `:feature:files` | Browse files (listing, search, Git marks) and the read-only file viewer: highlighted text with line numbers (`/api/fs/read`), images, and the diff of changed files; the views of a file are `FileView` |
 | `:core:ui` | `OcTheme` tokens, typography (Inter, IBM Plex Mono, JetBrains Mono; text sizes and fonts per role), `Oc*` components, Markdown (Mermaid fences drawn by mermaid.js from `composeResources/files/mermaid` in one offscreen web view) |
@@ -88,6 +88,12 @@ Dependency direction: `app -> shared -> feature -> core:{ui,mvi,domain}`; `app -
   Japanese, Korean and Arabic. Placeholders are positional only (`%1$s`, `%2$d`); write `'`,
   `"` and `%` unescaped. `:app` keeps Android resources for notifications. From the
   repository root, `bun test tools/locales.test.ts` checks translation coverage.
+
+## Settings
+
+Every setting is exposed to the AI: `AppSettings` property → `SettingOption` → `SettingOption.access`
+(`feature/settings/.../assistant/SettingAccess.kt`). The steps, and what is left out and why, are in
+`../docs/ai-settings.md`; keep that list current.
 
 ## Data And API
 

@@ -124,9 +124,16 @@ fun OcMarkdown(
                         showHeader = true,
                     )
                 }
-                val mermaid = remember(it.content, it.node) { mermaidFenceOf(it.content.substring(it.node.startOffset, it.node.endOffset)) }
+                val fence = remember(it.content, it.node) { it.content.substring(it.node.startOffset, it.node.endOffset) }
+                val block = remember(fence) { fencedBlockOf(fence) }
+                val mermaid = remember(fence) { mermaidFenceOf(fence) }
+                val custom = block?.let { LocalFenceContent.current[block.language] }
                 CompositionLocalProvider(LocalViewConfiguration provides viewConfiguration) {
-                    if (mermaid == null) code() else MermaidBlock(mermaid, code)
+                    when {
+                        custom != null -> custom(block.source, block.closed)
+                        mermaid != null -> MermaidBlock(mermaid, code)
+                        else -> code()
+                    }
                 }
             },
             codeBlock = {
