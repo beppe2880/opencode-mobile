@@ -16,10 +16,6 @@ fetch_pinned "$(pin .opencode.licenseFile.url)" "$CACHE_DIR/opencode-$oc_version
 for abi in "${abis[@]}"; do
   check_abi "$abi"
 
-  url=$(pin ".opencode.artifacts[\"$abi\"].url")
-  fetch_pinned "$url" "$CACHE_DIR/opencode-$oc_version/$(basename "$url")" \
-    "$(pin ".opencode.artifacts[\"$abi\"].sha256")"
-
   fetch_pinned "$(pin ".rootfs.artifacts[\"$abi\"].url")" \
     "$CACHE_DIR/debian/$(pin ".rootfs.artifacts[\"$abi\"].file")" \
     "$(pin ".rootfs.artifacts[\"$abi\"].sha256")"

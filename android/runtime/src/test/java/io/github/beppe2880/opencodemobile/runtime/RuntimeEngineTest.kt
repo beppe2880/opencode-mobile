@@ -9,10 +9,27 @@ import org.junit.Test
 class RuntimeEngineTest {
 
     @Test
-    fun `native is the default for a missing or unknown value`() {
-        assertEquals(RuntimeEngine.NATIVE, EnginePreference.parse(null))
-        assertEquals(RuntimeEngine.NATIVE, EnginePreference.parse("debian"))
+    fun `a missing or unknown value is no choice`() {
+        assertNull(EnginePreference.parse(null))
+        assertNull(EnginePreference.parse("debian"))
         assertEquals(RuntimeEngine.DEBIAN, EnginePreference.parse("DEBIAN"))
+    }
+
+    @Test
+    fun `the recommended engine follows the add-on until the user chooses`() {
+        var recommended = RuntimeEngine.NATIVE
+        var stored: String? = null
+        val preference = EnginePreference(load = { stored }, save = { stored = it }, recommended = { recommended })
+        assertEquals(RuntimeEngine.NATIVE, preference.engine.value)
+
+        recommended = RuntimeEngine.DEBIAN
+        preference.refresh()
+        assertEquals(RuntimeEngine.DEBIAN, preference.engine.value)
+        assertNull(stored)
+
+        preference.select(RuntimeEngine.NATIVE)
+        preference.refresh()
+        assertEquals(RuntimeEngine.NATIVE, preference.engine.value)
     }
 
     @Test

@@ -65,7 +65,12 @@
     <string name="connect_this_device_title">This device</string>
     <string name="connect_this_device_beta">Beta</string>
     <string name="connect_this_device_checking">Checking OpenCode Runtime…</string>
-    <string name="connect_this_device_missing">Run OpenCode on this phone with OpenCode Runtime. It is not installed.</string>
+    <string name="connect_this_device_missing">Install OpenCode Runtime and its Debian add-on from GitHub, then come back. On most phones choose the files ending in arm64-v8a.</string>
+    <string name="connect_this_device_download">Download</string>
+    <!-- Offer shown while the beta is off. "Linux" and "GitHub" are names: keep them as is. -->
+    <string name="connect_this_device_offer_title">No computer? Use this phone</string>
+    <string name="connect_this_device_offer_body">Run OpenCode in a small Linux on this phone, without a computer. It is a beta: it needs two extra apps from GitHub and about 1 GB of free space.</string>
+    <string name="connect_this_device_offer_enable">Try the beta</string>
     <string name="connect_this_device_unsupported">The installed OpenCode Runtime does not work with this version or comes from another source. Install both apps from the same release.</string>
     <string name="connect_this_device_no_answer">OpenCode Runtime did not answer. Open it once, then check again.</string>
     <string name="connect_this_device_unavailable">OpenCode Runtime cannot run a server on this phone.</string>

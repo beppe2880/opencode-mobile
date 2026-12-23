@@ -15,7 +15,7 @@
     <string name="runtime_notification_title">Служба OpenCode</string>
     <string name="runtime_engine_title">Движок</string>
     <string name="runtime_engine_native">Нативный (Bun)</string>
-    <string name="runtime_engine_debian">Debian (PRoot)</string>
+    <string name="runtime_engine_debian">Debian (PRoot), рекомендуется</string>
     <string name="runtime_engine_switch_note">Переключение движка во время работы службы перезапускает её. Оба движка используют общие рабочее пространство и сеансы.</string>
     <string name="runtime_debian_not_bundled">Эта сборка не содержит движок Debian.</string>
     <string name="runtime_debian_not_installed">Для Debian нужен дополнительный компонент OpenCode Runtime Debian. Установите его и вернитесь сюда.</string>
@@ -32,4 +32,6 @@
     <string name="runtime_debian_unavailable">Дополнительный компонент Debian недоступен. Установите его или переключитесь на нативный движок.</string>
     <string name="runtime_debian_no_space">Недостаточно свободного места для подготовки Debian.</string>
     <string name="runtime_debian_damaged">Файлы дополнительного компонента Debian повреждены. Переустановите компонент.</string>
+    <string name="runtime_data_note">Проекты и сеансы хранятся внутри этого приложения: при удалении приложения или очистке его данных они удаляются. Отправьте свою работу в удалённый репозиторий (git push). Обновление или удаление файлов Debian также удаляет пакеты, установленные через apt.</string>
+    <string name="runtime_limits_note">Android разрешает всем приложениям вместе 32 фоновых дочерних процесса. Большие параллельные сборки могут превысить этот лимит, и тогда Android остановит службу: запустите её снова, ваши файлы сохранятся.</string>
 </resources>

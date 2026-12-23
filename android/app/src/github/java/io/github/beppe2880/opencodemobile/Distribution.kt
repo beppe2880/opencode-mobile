@@ -3,6 +3,8 @@ package io.github.beppe2880.opencodemobile
 import android.content.Context
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ProcessLifecycleOwner
+import io.github.beppe2880.opencodemobile.core.domain.ConnectionState
+import io.github.beppe2880.opencodemobile.core.domain.EventRepository
 import io.github.beppe2880.opencodemobile.core.domain.LocalRuntime
 import io.github.beppe2880.opencodemobile.core.domain.ServerRepository
 import io.github.beppe2880.opencodemobile.core.domain.ThisDeviceServer
@@ -13,6 +15,7 @@ import io.github.beppe2880.opencodemobile.runtime.AndroidLocalRuntime
 import io.github.beppe2880.opencodemobile.update.AndroidUpdateInstaller
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -42,11 +45,15 @@ internal val distributionModule = module {
     }
 }
 
+/** How long the server on this device may be unreachable before the companion is asked about it. */
+private const val LOST_SERVER_MILLIS = 3_000L
+
 /**
  * The password of the server on this device is used only right after the companion gave it. It is
  * dropped whenever the app leaves the screen, since the companion may stop or restart meanwhile and
  * another program take its port. Back on screen, and when that server becomes active without one,
- * the companion is asked again (only while that server is saved). Never started from here.
+ * the companion is asked again (only while that server is saved). It is also asked when the active
+ * server stops answering while on screen. The companion then starts it again, unless the user stopped it.
  */
 @Suppress("UnusedReceiverParameter")
 internal fun Context.startDistribution(koin: Koin, scope: CoroutineScope) {
@@ -67,6 +74,18 @@ internal fun Context.startDistribution(koin: Koin, scope: CoroutineScope) {
         combine(visible, waiting, ::Pair).distinctUntilChanged().collectLatest { (shown, needsPassword) ->
             // Back on screen the companion is asked again, whatever is known; leaving always drops it.
             if (shown) thisDevice.sync() else withContext(NonCancellable) { thisDevice.release() }
+        }
+    }
+    val events = koin.get<EventRepository>()
+    scope.launch {
+        combine(visible, servers.activeServer, events.connection) { shown, server, connection ->
+            shown && server != null && server.isThisDevice && server.secret.isNotEmpty() &&
+                (connection == ConnectionState.Reconnecting || connection == ConnectionState.Disconnected)
+        }.distinctUntilChanged().collectLatest { lost ->
+            if (lost) {
+                delay(LOST_SERVER_MILLIS)
+                thisDevice.sync()
+            }
         }
     }
 }

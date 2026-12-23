@@ -14,6 +14,9 @@ internal object RuntimeProtocol {
     const val START = 2
     const val STOP = 3
 
+    /** Starts the server only if it was running and the user did not stop it. */
+    const val RESUME = 4
+
     const val KEY_STATE = "state"
     const val KEY_PORT = "port"
     const val KEY_PASSWORD = "password"

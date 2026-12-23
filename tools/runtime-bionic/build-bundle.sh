@@ -37,4 +37,16 @@ done
 # The file watcher addon is the one native module the bundle loads; npm only ships it for arm64 Android.
 cp "$src/node_modules/.bun/@parcel+watcher-android-arm64@2.5.1/node_modules/@parcel/watcher-android-arm64/"{watcher.node,LICENSE} \
   "$build/dist-arm64/"
+"$bun" "$here/third-party-notices.ts" "$src" "$build/THIRD_PARTY_NOTICES.txt"
+
+# The Debian engine (tools/runtime-proot) runs the same sources as a glibc executable. The upstream
+# release binary embeds the proprietary Claude Agent SDK, which this repository may not redistribute.
+for pair in x86_64:linux-x64-baseline arm64-v8a:linux-arm64; do
+  IFS=: read -r abi target <<<"$pair"
+  (cd "$src/packages/cli" && PATH="$(dirname "$bun"):$PATH" OPENCODE_VERSION="$version" OPENCODE_CHANNEL=latest \
+    OPENCODE_TARGET="$target" BUN_COMPILE_RELEASE=bun-v1.4.5 \
+    "$bun" run script/build.ts --skip-install --skip-web-ui --outdir="$build/dist-$target")
+  install -D -m 755 "$build/dist-$target/cli-$target/bin/opencode" "$build/guest/$abi/opencode"
+done
+install -m 644 "$build/THIRD_PARTY_NOTICES.txt" "$build/guest/THIRD_PARTY_NOTICES.txt"
 echo "bundles in $build/dist-x64 and $build/dist-arm64; $src/node_modules (~4.7 GB) may be deleted now" >&2

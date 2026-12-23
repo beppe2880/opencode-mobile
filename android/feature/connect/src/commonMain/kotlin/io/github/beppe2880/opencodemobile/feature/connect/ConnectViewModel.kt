@@ -51,6 +51,7 @@ class ConnectViewModel(
         }
         discover()
         if (thisDevice != null) {
+            viewModelScope.launch { thisDevice.offered.collect { offered -> updateState { it.copy(thisDeviceOffered = offered) } } }
             viewModelScope.launch {
                 thisDevice.shown.collect { shown ->
                     if (!shown) {
@@ -107,6 +108,7 @@ class ConnectViewModel(
             is ConnectEvent.UseDiscovered -> useDiscovered(event.baseUrl)
             ConnectEvent.Rediscover -> discover()
             is ConnectEvent.SignInAgain -> signInAgain(event.serverId)
+            ConnectEvent.EnableThisDevice -> thisDevice?.let { viewModelScope.launch { it.enableBeta() } }
             ConnectEvent.RefreshThisDevice -> refreshThisDevice()
             is ConnectEvent.StartThisDevice -> startThisDevice(event.name)
             is ConnectEvent.ConnectThisDevice -> connectThisDevice(event.name)

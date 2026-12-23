@@ -49,7 +49,11 @@
     <string name="connect_this_device_title">Dieses Gerät</string>
     <string name="connect_this_device_beta">Beta</string>
     <string name="connect_this_device_checking">OpenCode Runtime-App wird geprüft…</string>
-    <string name="connect_this_device_missing">Führe OpenCode auf diesem Telefon mit der OpenCode Runtime-App aus. Sie ist nicht installiert.</string>
+    <string name="connect_this_device_missing">Installiere OpenCode Runtime und dessen Debian-Erweiterung von GitHub und komm dann zurück. Wähle auf den meisten Telefonen die Dateien mit der Endung arm64-v8a.</string>
+    <string name="connect_this_device_download">Herunterladen</string>
+    <string name="connect_this_device_offer_title">Kein Computer? Nutze dieses Telefon</string>
+    <string name="connect_this_device_offer_body">Führe OpenCode ganz ohne Computer in einem kleinen Linux auf diesem Telefon aus. Es ist eine Beta: Dafür werden zwei zusätzliche Apps von GitHub und etwa 1 GB freier Speicher benötigt.</string>
+    <string name="connect_this_device_offer_enable">Beta testen</string>
     <string name="connect_this_device_unsupported">Die installierte OpenCode Runtime-App funktioniert nicht mit dieser Version oder stammt aus einer anderen Quelle. Installiere beide Apps aus demselben Release.</string>
     <string name="connect_this_device_no_answer">Die OpenCode Runtime-App hat nicht geantwortet. Öffne sie einmal und prüfe dann erneut.</string>
     <string name="connect_this_device_unavailable">Die OpenCode Runtime-App kann auf diesem Telefon keinen Server ausführen.</string>

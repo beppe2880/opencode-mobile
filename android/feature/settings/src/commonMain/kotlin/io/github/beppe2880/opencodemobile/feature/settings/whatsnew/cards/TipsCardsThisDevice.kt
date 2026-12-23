@@ -54,7 +54,7 @@ import org.jetbrains.compose.resources.stringResource
 internal val tipsCardsThisDevice: List<FeatureCard> = listOf(
     FeatureCard(
         id = "this-device",
-        version = "0.27.0",
+        version = "0.28.0",
         icon = Icons.Outlined.PhoneAndroid,
         title = Res.string.tips_this_device_title,
         body = Res.string.tips_this_device_body,

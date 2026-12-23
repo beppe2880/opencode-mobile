@@ -336,6 +336,30 @@ class ConnectViewModelTest {
     }
 
     @Test
+    fun `the offer turns on the beta and leaves room for This device`() = runTest(main.testDispatcher) {
+        settings.settings.value = AppSettings()
+        val vm = ConnectViewModel(repo, discovery, ThisDeviceServer(FakeRuntime(status = LocalRuntimeState.Missing), repo, settings, betaAvailable = true))
+        advanceUntilIdle()
+        assertTrue(vm.state.value.thisDeviceOffered)
+
+        vm.onEvent(ConnectEvent.EnableThisDevice)
+        advanceUntilIdle()
+
+        assertTrue(settings.settings.value.betaFeatures)
+        assertEquals(false, vm.state.value.thisDeviceOffered)
+        assertEquals(ThisDeviceStatus.Missing, vm.state.value.thisDevice?.status)
+    }
+
+    @Test
+    fun `builds without beta features offer nothing`() = runTest(main.testDispatcher) {
+        settings.settings.value = AppSettings()
+        val vm = ConnectViewModel(repo, discovery, ThisDeviceServer(FakeRuntime(status = LocalRuntimeState.Missing), repo, settings, betaAvailable = false))
+        advanceUntilIdle()
+
+        assertEquals(false, vm.state.value.thisDeviceOffered)
+    }
+
+    @Test
     fun `a saved server on this device still opens and reconnects without the beta features`() = runTest(main.testDispatcher) {
         settings.settings.value = AppSettings()
         repo.servers.value += repo.servers.value.first().copy(id = ThisDevice.SERVER_ID, secret = "")

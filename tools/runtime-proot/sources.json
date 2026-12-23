@@ -3,17 +3,6 @@
     "version": "2.5.1",
     "license": "MIT",
     "source": "https://github.com/anomalyco/opencode/tree/v2.5.1",
-    "checksums": "https://github.com/anomalyco/opencode/releases/download/v2.5.1/SHA256SUMS",
-    "artifacts": {
-      "x86_64": {
-        "url": "https://github.com/anomalyco/opencode/releases/download/v2.5.1/opencode-linux-x64-baseline.tar.gz",
-        "sha256": "44fb9fb3de611c98ea42a1f5b5fc016952044f69afafd392b86f867b64291def"
-      },
-      "arm64-v8a": {
-        "url": "https://github.com/anomalyco/opencode/releases/download/v2.5.1/opencode-linux-arm64.tar.gz",
-        "sha256": "6afc1b953127381518082622e338aec53d4f11f4840d99c3123e3b8845f23372"
-      }
-    },
     "licenseFile": {
       "url": "https://raw.githubusercontent.com/anomalyco/opencode/v2.5.1/LICENSE",
       "sha256": "625f0f619133f89bbbb2abe37369613dfa1885eba1e50d02170deb62bb42cb6b"
@@ -74,19 +63,19 @@
         }
       },
       "libtalloc": {
-        "version": "2.5.0",
+        "version": "2.6.0",
         "license": "LGPL-3.0-or-later",
-        "source": "https://www.samba.org/ftp/talloc/talloc-2.5.0.tar.gz",
-        "sourceSha256": "912afa237510ae542a7733998eb18a12bcda35ab6729c8e2ddb43e8d0ebab007",
-        "recipe": "https://github.com/termux/termux-packages/tree/5cb94748e511e40f7047857e3a9fc4602adbdc4f/packages/libtalloc",
+        "source": "https://www.samba.org/ftp/talloc/talloc-2.6.0.tar.gz",
+        "sourceSha256": "26e4cfaaf37ef924b453079fcc08ef5deb612caf6579b11fe29ebedd6f60d93d",
+        "recipe": "https://github.com/termux/termux-packages/tree/c11b2bd0df626d4e91b0c1875818ada9c4c13b4b/packages/libtalloc",
         "artifacts": {
           "x86_64": {
-            "path": "pool/main/libt/libtalloc/libtalloc_2.5.0_x86_64.deb",
-            "sha256": "b8c6d95f20075dc1f9ec6573575b2444e8d526e48e0d8d6d5cf4e071e6e06530"
+            "path": "pool/main/libt/libtalloc/libtalloc_2.6.0_x86_64.deb",
+            "sha256": "55769ac31bb6ff4ac4ef3df9e12d4d78a48ac788047d3b45581bdcf577c93fff"
           },
           "arm64-v8a": {
-            "path": "pool/main/libt/libtalloc/libtalloc_2.5.0_aarch64.deb",
-            "sha256": "556591f43bb773ad8777e1a29522640866a55f95dab71914418b94a8c58ad5a7"
+            "path": "pool/main/libt/libtalloc/libtalloc_2.6.0_aarch64.deb",
+            "sha256": "9e1a28ccd53d96cf3f45ee51275f006f642cada4ee551dc38a1a96d4978d753d"
           }
         }
       },

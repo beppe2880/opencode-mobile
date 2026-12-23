@@ -91,6 +91,48 @@ class ThisDeviceServerTest {
     }
 
     @Test
+    fun syncAsksAgainUntilTheCompanionSettles() = runTest {
+        val servers = Servers(saved(secret = ""))
+        val answers = ArrayDeque(listOf(LocalRuntimeState.NoAnswer, LocalRuntimeState.Starting, LocalRuntimeState.Running(5004, "late")))
+        val runtime = object : LocalRuntime {
+            override val supported = true
+            override suspend fun status(): LocalRuntimeState = answers.removeFirst()
+            override suspend fun start(): LocalRuntimeState = error("sync never starts the server")
+            override suspend fun stop(): LocalRuntimeState = error("sync never stops the server")
+        }
+
+        ThisDeviceServer(runtime, servers, Settings(), betaAvailable = true).sync()
+
+        assertEquals("late", servers.saved()?.secret)
+        assertTrue(answers.isEmpty())
+    }
+
+    @Test
+    fun syncResumesTheActiveServerOnceAndSaysItIsStarting() = runTest {
+        val servers = Servers(saved(secret = ""))
+        servers.activeServer.value = servers.saved()
+        val calls = mutableListOf<String>()
+        val statuses = ArrayDeque(listOf(LocalRuntimeState.Starting, LocalRuntimeState.Running(5005, "again")))
+        val runtime = object : LocalRuntime {
+            override val supported = true
+            override suspend fun status(): LocalRuntimeState = statuses.removeFirst().also { calls += "status" }
+            override suspend fun resume(): LocalRuntimeState = LocalRuntimeState.Starting.also { calls += "resume" }
+            override suspend fun start(): LocalRuntimeState = error("only the companion decides to start")
+            override suspend fun stop(): LocalRuntimeState = error("sync never stops the server")
+        }
+        val server = ThisDeviceServer(runtime, servers, Settings(), betaAvailable = true)
+
+        val syncing = launch { server.sync() }
+        runCurrent()
+        assertTrue(server.starting.value)
+        syncing.join()
+
+        assertEquals(listOf("resume", "status", "status"), calls)
+        assertEquals("again", servers.saved()?.secret)
+        assertFalse(server.starting.value)
+    }
+
+    @Test
     fun releaseDropsThePasswordWithoutAskingTheCompanion() = runTest {
         val servers = Servers(saved(secret = "lease"))
         val runtime = Runtime()

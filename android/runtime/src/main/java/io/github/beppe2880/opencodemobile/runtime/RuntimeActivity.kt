@@ -108,9 +108,17 @@ class RuntimeActivity : Activity() {
             setOnClickListener { confirmRemove() }
         }
         val dnsNote = TextView(this).apply { setText(R.string.runtime_debian_dns_note) }
+        val dataNote = TextView(this).apply {
+            id = R.id.runtime_data_note
+            setText(R.string.runtime_data_note)
+        }
+        val limitsNote = TextView(this).apply { setText(R.string.runtime_limits_note) }
         val content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            listOf(intro, state, detail, start, stop, engineTitle, engines, switchNote, debianNote, usage, remove, dnsNote).forEach { view ->
+            listOf(
+                intro, state, detail, start, stop, engineTitle, engines, switchNote,
+                debianNote, usage, remove, dnsNote, dataNote, limitsNote,
+            ).forEach { view ->
                 addView(
                     view,
                     LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
@@ -187,6 +195,7 @@ class RuntimeActivity : Activity() {
 
         val addon = screen.debian.addon
         val debianReady = app.debianBundled && addon is DebianAddon.Available
+        engines.check(if (screen.engine == RuntimeEngine.DEBIAN) R.id.runtime_engine_debian else R.id.runtime_engine_native)
         native.isEnabled = app.nativeBundled
         // A selected but unusable engine stays selectable, so the user can switch away from it.
         debian.isEnabled = debianReady || screen.engine == RuntimeEngine.DEBIAN
@@ -239,6 +248,7 @@ class RuntimeActivity : Activity() {
     private fun refreshDebian() {
         scope.launch {
             debianInfo.value = withContext(Dispatchers.IO) {
+                app.engines.refresh()
                 DebianInfo(app.debianAddon.check(), runCatching { app.debianFiles?.usage() ?: 0L }.getOrDefault(0L))
             }
         }
