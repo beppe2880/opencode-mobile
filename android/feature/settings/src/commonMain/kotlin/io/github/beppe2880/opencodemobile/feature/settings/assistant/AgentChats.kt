@@ -11,7 +11,6 @@ import io.github.beppe2880.opencodemobile.core.domain.NewChatModel
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
 import io.github.beppe2880.opencodemobile.core.domain.PromptAttachment
 import io.github.beppe2880.opencodemobile.core.domain.PromptDelivery
-import io.github.beppe2880.opencodemobile.core.domain.RECENT_MODELS
 import io.github.beppe2880.opencodemobile.core.domain.RecentModelRepository
 import io.github.beppe2880.opencodemobile.core.domain.ServerRepository
 import io.github.beppe2880.opencodemobile.core.domain.SessionRepository
@@ -69,7 +68,7 @@ class ServerAgentChats(
         val agent = agents.newChatAgent()
         // As in the New session sheet: the chats of the server know what was used on other devices.
         val used = sessions.list(limit = RECENT_SESSIONS).getOrDefault(emptyList()).recentModels()
-        val recent = (recents.recent() + used).distinctBy { it.key }.take(RECENT_MODELS)
+        val recent = (recents.recent() + used).distinctBy { it.key }.take(settings.settings.value.recentModels)
         val model = if (settings.settings.value.newChatModel == NewChatModel.ServerDefault) {
             null
         } else {

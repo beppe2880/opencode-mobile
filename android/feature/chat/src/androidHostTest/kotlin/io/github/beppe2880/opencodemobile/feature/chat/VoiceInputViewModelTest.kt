@@ -177,7 +177,7 @@ class VoiceInputViewModelTest {
         recorder.progress(3_000, 0.5f)
         vm.onEvent(VoiceInputEvent.Cancel)
         runCurrent()
-        advanceTimeBy(VOICE_UNDO_MS + 1)
+        advanceTimeBy(vm.state.value.undoMs + 1)
 
         vm.onEvent(VoiceInputEvent.Undo)
         advanceUntilIdle()

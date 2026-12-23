@@ -5,6 +5,7 @@ import io.github.beppe2880.opencodemobile.core.domain.AppSettings
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderLine
 import io.github.beppe2880.opencodemobile.core.domain.ChatSwipe
 import io.github.beppe2880.opencodemobile.core.domain.UnfoldedLayout
+import io.github.beppe2880.opencodemobile.core.domain.UpdateNoticeStyle
 import io.github.beppe2880.opencodemobile.core.ui.platform.ScreenCapabilities
 import io.github.beppe2880.opencodemobile.feature.settings.customize.SettingOption
 import io.github.beppe2880.opencodemobile.feature.settings.customize.appliesTo
@@ -92,7 +93,8 @@ private fun SettingsDevice.notificationsOn(settings: AppSettings) = settings.not
 
 /** The option exists on this device and in this build, whatever its parents are set to. */
 private fun SettingsDevice.has(option: SettingOption): Boolean =
-    option.area in visibleAreas(notifications, screen) && option.availableOn(screen) && !(option == SettingOption.UpdateNotice && updatedByStore)
+    option.area in visibleAreas(notifications, screen) && option.availableOn(screen) &&
+        !(updatedByStore && (option == SettingOption.UpdateNotice || option == SettingOption.UpdateInterval))
 
 /** The value of a parent that brings the options under it back. */
 private val SettingOption.enablingValue: String
@@ -100,6 +102,7 @@ private val SettingOption.enablingValue: String
         SettingOption.SwipeChats -> ChatSwipe.SessionDrawer.name
         SettingOption.HeaderLine -> ChatHeaderLine.FolderBranchFiles.name
         SettingOption.UnfoldedLayout -> UnfoldedLayout.SideBySide.name
+        SettingOption.UpdateNotice -> UpdateNoticeStyle.Banner.name
         else -> true.toString()
     }
 

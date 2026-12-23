@@ -2,6 +2,7 @@ package io.github.beppe2880.opencodemobile.feature.chat
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
+import io.github.beppe2880.opencodemobile.core.domain.ImageQuality
 
 /**
  * The system photo and file pickers and the camera. Picked images are prepared in every quality

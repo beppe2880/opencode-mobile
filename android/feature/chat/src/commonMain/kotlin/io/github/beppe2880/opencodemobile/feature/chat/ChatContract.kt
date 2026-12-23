@@ -13,6 +13,7 @@ import io.github.beppe2880.opencodemobile.core.domain.ConnectionState
 import io.github.beppe2880.opencodemobile.core.domain.FileDiff
 import io.github.beppe2880.opencodemobile.core.domain.Form
 import io.github.beppe2880.opencodemobile.core.domain.FormAnswer
+import io.github.beppe2880.opencodemobile.core.domain.ImageQuality
 import io.github.beppe2880.opencodemobile.core.domain.McpServer
 import io.github.beppe2880.opencodemobile.core.domain.ModelInfo
 import io.github.beppe2880.opencodemobile.core.domain.ModelRef
@@ -93,6 +94,10 @@ data class ChatState(
     val live: LiveFollow? = LiveFollow(),
     /** Lines of tool output before "Show more" (setting). */
     val outputPreviewLines: Int = 12,
+    /** Lines of a diff before "Show more" (setting). */
+    val diffPreviewLines: Int = 60,
+    /** How long archiving can be undone, in seconds (setting). */
+    val undoSeconds: Int = 5,
     /** Steps followed live stay open after the answer (setting). */
     val keepLiveStepsOpen: Boolean = false,
     /** Transcript text size relative to the system one (setting). */
@@ -254,6 +259,8 @@ data class ChatState(
     val promptJump: PromptJump? = null,
     /** The drag handle on the edge of the transcript while it scrolls (setting). */
     val fastScroll: Boolean = true,
+    /** With [fastScroll]: how long the handle stays after the scroll (setting). */
+    val fastScrollHideMs: Long = 1_500,
     /** The prompt toolbar while the transcript is scrolled up; off, only the small jump to the latest content (setting). */
     val promptToolbar: Boolean = true,
     /** With [promptToolbar]: the toolbar stays at the latest message too, with its arrows; off it shows only while reading earlier messages. (setting) */
@@ -358,12 +365,15 @@ internal fun ChatState.withSettings(s: AppSettings): ChatState = copy(
     toolMediaSize = s.toolMediaSize,
     attachedImageSize = s.attachedImageSize,
     outputPreviewLines = s.outputPreviewLines,
+    diffPreviewLines = s.diffPreviewLines,
+    undoSeconds = s.undoSeconds,
     keepLiveStepsOpen = s.keepLiveStepsOpen,
     chatTextScale = s.chatTextScale,
     showCost = s.showCost,
     swipe = s.chatSwipe,
     swipeSensitivity = s.swipeSensitivity,
     fastScroll = s.chatFastScroll,
+    fastScrollHideMs = s.fastScrollHideMs,
     promptToolbar = s.chatPromptToolbar,
     promptArrowsAtBottom = s.chatPromptArrowsAtBottom,
     promptIndexButton = s.chatPromptIndex,

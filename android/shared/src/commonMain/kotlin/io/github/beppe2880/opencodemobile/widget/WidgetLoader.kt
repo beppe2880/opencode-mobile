@@ -1,5 +1,6 @@
 package io.github.beppe2880.opencodemobile.widget
 
+import io.github.beppe2880.opencodemobile.core.domain.AppSettings
 import io.github.beppe2880.opencodemobile.core.domain.MutedSessionRepository
 import io.github.beppe2880.opencodemobile.core.domain.ServerProfile
 import io.github.beppe2880.opencodemobile.core.domain.ServerRepository
@@ -32,6 +33,8 @@ class WidgetLoader(
     private val mutes: MutedSessionRepository,
     /** What the app last knew to be running, for when the server lists the sessions but not what runs. */
     private val live: SessionStateRepository = SessionStateRepository.Detached,
+    /** How many sessions the widget shows, at most (setting). */
+    private val limit: () -> Int = { AppSettings().widgetSessions },
 ) {
     /** A load on its way; the whole profile is the key, so new credentials or another server never join it. */
     private class Flight(val server: ServerProfile, val result: CompletableDeferred<WidgetModel>)
@@ -83,11 +86,11 @@ class WidgetLoader(
             val (recent, read) = fresh
             // Not read: the sessions last known to run, and the widget does not pass for current.
             val running = read ?: live.observe(server.id).value.running.valueOrNull.orEmpty()
-            return WidgetModel.Sessions(server.name, withMutes(server.id, widgetSessions(recent, running)), stale = read == null)
+            return WidgetModel.Sessions(server.name, withMutes(server.id, widgetSessions(recent, running, limit())), stale = read == null)
         }
         val cached = sessions.cachedList(server.id).orEmpty()
         // Without the server nothing is known to be running.
-        return WidgetModel.Sessions(server.name, withMutes(server.id, widgetSessions(cached, emptySet())), stale = true)
+        return WidgetModel.Sessions(server.name, withMutes(server.id, widgetSessions(cached, emptySet(), limit())), stale = true)
     }
 
     private fun withMutes(serverId: String, sessions: List<WidgetSession>): List<WidgetSession> {

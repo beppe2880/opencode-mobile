@@ -9,7 +9,6 @@ import io.github.beppe2880.opencodemobile.core.domain.ChangesScope
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderLine
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderStyle
 import io.github.beppe2880.opencodemobile.core.domain.ChatSwipe
-import io.github.beppe2880.opencodemobile.core.domain.DEFAULT_CONNECTED_SERVERS
 import io.github.beppe2880.opencodemobile.core.domain.FoldChat
 import io.github.beppe2880.opencodemobile.core.domain.ImportedFont
 import io.github.beppe2880.opencodemobile.core.domain.MonoFont
@@ -39,6 +38,7 @@ import io.github.beppe2880.opencodemobile.core.domain.VoiceEngine
 import io.github.beppe2880.opencodemobile.core.domain.VoiceRecordingStyle
 import io.github.beppe2880.opencodemobile.core.domain.fonts.FontProblem
 import io.github.beppe2880.opencodemobile.core.ui.text.UiText
+import io.github.beppe2880.opencodemobile.feature.settings.assistant.SettingAccess
 import io.github.beppe2880.opencodemobile.feature.settings.customize.SettingOption
 import io.github.beppe2880.opencodemobile.feature.settings.update.UpdateTarget
 
@@ -68,8 +68,6 @@ data class SettingsState(
     val signInExpired: Boolean = false,
     /** What refuses the active server is Cloudflare Access: its service token is to be renewed, not the sign-in. */
     val accessBlocked: Boolean = false,
-    /** How many saved servers stay connected at once, the active one included. */
-    val connectedServers: Int = DEFAULT_CONNECTED_SERVERS,
     /** The saved servers connected now, with the version each reported. */
     val serverLinks: Map<String, ServerLink> = emptyMap(),
     val settings: AppSettings = AppSettings(),
@@ -215,6 +213,9 @@ sealed interface SettingsEvent {
     data class SignInAgain(val serverId: String) : SettingsEvent
     data object ConfirmRemove : SettingsEvent
     data object DismissDialog : SettingsEvent
+
+    /** An option without an event of its own took the value with this id (see [SettingAccess.Editable]). */
+    data class ValueChanged(val option: SettingOption, val value: String) : SettingsEvent
     data class ThemeChanged(val theme: ThemeMode) : SettingsEvent
     data class ShowReasoningChanged(val enabled: Boolean) : SettingsEvent
     data class ExpandToolsChanged(val enabled: Boolean) : SettingsEvent

@@ -65,7 +65,6 @@ import io.github.beppe2880.opencodemobile.feature.chat.resources.diff_review_sel
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
-private const val DIFF_PREVIEW_LINES = 60
 private const val DIFF_MAX_LINES = 2_000
 
 /** "+12 −3" in success/danger colors, announced as a sentence. */
@@ -102,7 +101,8 @@ internal fun FileDiffView(
 ) {
     val c = OcTheme.colors
     val lines = remember(diff.patch) { UnifiedDiff.parse(diff.patch) }
-    val shown = if (full) lines.take(DIFF_MAX_LINES) else lines.take(DIFF_PREVIEW_LINES)
+    val previewLines = LocalDiffLines.current
+    val shown = if (full) lines.take(DIFF_MAX_LINES) else lines.take(previewLines)
     val hidden = lines.size - shown.size
     val numberWidth = remember(lines) { lines.numberWidth() }
     val labels = marks?.let {
@@ -172,13 +172,13 @@ internal fun FileDiffView(
             }
             if (end in breaks) marks?.notesAfter?.get(end)?.forEach { note -> key(note.id) { marks.noteContent(note) } }
         }
-        if (hidden > 0 || (full && lines.size > DIFF_PREVIEW_LINES)) {
+        if (hidden > 0 || (full && lines.size > previewLines)) {
             Text(
                 text = if (hidden > 0) pluralStringResource(Res.plurals.chat_diff_more_lines, hidden, hidden) else stringResource(Res.string.chat_show_less),
                 style = MaterialTheme.typography.labelMedium,
                 color = c.textAccent,
                 modifier = Modifier
-                    .clickable(role = Role.Button, enabled = !full || lines.size > DIFF_PREVIEW_LINES, onClick = onToggleFull)
+                    .clickable(role = Role.Button, enabled = !full || lines.size > previewLines, onClick = onToggleFull)
                     .heightIn(min = 40.dp)
                     .padding(horizontal = OcSpacing.sm, vertical = OcSpacing.sm)
                     .testTag("chat_diff_more_${diff.path}"),
@@ -237,7 +237,8 @@ internal class DiffLineMarks(
 )
 
 /** How many lines of a diff [FileDiffView] shows. */
-internal fun diffShownLines(full: Boolean): Int = if (full) DIFF_MAX_LINES else DIFF_PREVIEW_LINES
+@Composable
+internal fun diffShownLines(full: Boolean): Int = if (full) DIFF_MAX_LINES else LocalDiffLines.current
 
 /** The commented [lines] of a review note, as the diff showed them. */
 @Composable

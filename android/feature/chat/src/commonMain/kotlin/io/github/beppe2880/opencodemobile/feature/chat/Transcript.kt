@@ -416,6 +416,7 @@ internal fun Transcript(
                     }
                     if (state.fastScroll && state.search == null) {
                         TranscriptFastScroller(
+                            hideMs = state.fastScrollHideMs,
                             listState = listState,
                             items = state.items,
                             prompts = prompts,
@@ -586,6 +587,7 @@ internal suspend fun LazyListState.scrollToLatest() {
 internal fun TranscriptLocals(state: ChatState, content: @Composable () -> Unit) {
     CompositionLocalProvider(
         LocalOutputLines provides state.outputPreviewLines,
+        LocalDiffLines provides state.diffPreviewLines,
         LocalChatSearch provides state.search,
     ) {
         OcChatText(state.chatTextScale, content)

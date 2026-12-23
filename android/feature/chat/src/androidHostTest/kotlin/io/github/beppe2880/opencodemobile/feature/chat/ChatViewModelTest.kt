@@ -23,6 +23,7 @@ import io.github.beppe2880.opencodemobile.core.domain.FormField
 import io.github.beppe2880.opencodemobile.core.domain.FormOption
 import io.github.beppe2880.opencodemobile.core.domain.HistoryPage
 import io.github.beppe2880.opencodemobile.core.domain.ImageAttachment
+import io.github.beppe2880.opencodemobile.core.domain.ImageQuality
 import io.github.beppe2880.opencodemobile.core.domain.InMemoryPinnedSessions
 import io.github.beppe2880.opencodemobile.core.domain.InMemoryUnreadSessions
 import io.github.beppe2880.opencodemobile.core.domain.McpRepository
@@ -6005,6 +6006,25 @@ class ChatViewModelTest {
     }
 
     @Test
+    fun `queueing by default waits for a working agent only and gives way to a choice in the chat`() = runTest(main.testDispatcher) {
+        settings.update { it.copy(sendWhileBusy = PromptDelivery.Queue) }
+        val vm = vm()
+        advanceUntilIdle()
+        assertEquals(PromptDelivery.Queue, vm.state.value.delivery)
+        // Idle: sent at once, with the agent just picked.
+        vm.onEvent(ChatEvent.SelectAgent("build"))
+        vm.onEvent(ChatEvent.DraftChanged("now"))
+        vm.onEvent(ChatEvent.Send)
+        advanceUntilIdle()
+        assertEquals(listOf("agent:build", "prompt:now"), chat.calls)
+
+        vm.onEvent(ChatEvent.DeliveryChanged(PromptDelivery.Steer))
+        settings.update { it.copy(showCost = false) }
+        advanceUntilIdle()
+        assertEquals(PromptDelivery.Steer, vm.state.value.delivery)
+    }
+
+    @Test
     fun `a queued prompt still commits a staged revert without applying the selection`() = runTest(main.testDispatcher) {
         val vm = vm()
         advanceUntilIdle()
@@ -7003,7 +7023,7 @@ private class FakeDrafts : DraftRepository {
     }
 }
 
-private class FakeSettings : SettingsRepository {
+internal class FakeSettings : SettingsRepository {
     override val settings = MutableStateFlow(AppSettings())
     override suspend fun update(transform: (AppSettings) -> AppSettings) {
         settings.value = transform(settings.value)

@@ -1,10 +1,8 @@
 package io.github.beppe2880.opencodemobile.feature.chat
 
+import io.github.beppe2880.opencodemobile.core.domain.ImageQuality
 import io.github.beppe2880.opencodemobile.core.domain.PromptAttachment
 import kotlin.io.encoding.Base64
-
-/** How a picked image is prepared for upload: optimized at first, changed from its full-screen preview. */
-enum class ImageQuality { Original, Optimized, Compressed }
 
 /** One encoding of a picked image: exactly the bytes that would be uploaded. */
 class ImageVariant(val bytes: ByteArray, val mime: String, val name: String, val width: Int, val height: Int) {

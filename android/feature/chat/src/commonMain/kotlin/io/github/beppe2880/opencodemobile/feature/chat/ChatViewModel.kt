@@ -12,6 +12,7 @@ import io.github.beppe2880.opencodemobile.core.domain.DraftRepository
 import io.github.beppe2880.opencodemobile.core.domain.EventRepository
 import io.github.beppe2880.opencodemobile.core.domain.Form
 import io.github.beppe2880.opencodemobile.core.domain.ImageAttachment
+import io.github.beppe2880.opencodemobile.core.domain.ImageQuality
 import io.github.beppe2880.opencodemobile.core.domain.McpRepository
 import io.github.beppe2880.opencodemobile.core.domain.Message
 import io.github.beppe2880.opencodemobile.core.domain.ModelRef
@@ -28,7 +29,6 @@ import io.github.beppe2880.opencodemobile.core.domain.PromptDelivery
 import io.github.beppe2880.opencodemobile.core.domain.PromptReference
 import io.github.beppe2880.opencodemobile.core.domain.PromptSummary
 import io.github.beppe2880.opencodemobile.core.domain.QueuedPrompt
-import io.github.beppe2880.opencodemobile.core.domain.RECENT_MODELS
 import io.github.beppe2880.opencodemobile.core.domain.RecentMentionRepository
 import io.github.beppe2880.opencodemobile.core.domain.RecentModelRepository
 import io.github.beppe2880.opencodemobile.core.domain.RunningCommand
@@ -326,6 +326,9 @@ class ChatViewModel(
     private var branch: VcsBranch? = null
     private var changedFiles: Int = 0
 
+    /** What a message sent while the agent works does until this chat chooses (setting). */
+    private var defaultDelivery = PromptDelivery.Steer
+
     /** Shell readers wait on it before every read, so a hidden chat makes no output requests. */
     private val chatVisible = MutableStateFlow(true)
 
@@ -414,6 +417,11 @@ class ChatViewModel(
                 defaultDiffScope = s.headerOpens
                 if (vcsTurnedOn) refreshBranch()
                 updateState { it.withSettings(s) }
+                if (s.sendWhileBusy != defaultDelivery) {
+                    defaultDelivery = s.sendWhileBusy
+                    updateState { it.copy(delivery = s.sendWhileBusy) }
+                }
+                updateState { it.copy(recentModels = recentModels()) }
                 rebuild()
             }
         }
@@ -613,8 +621,11 @@ class ChatViewModel(
                         sendEffect(ChatEffect.ShowMessage(UiText.Resource(Res.string.chat_attachment_failed)))
                     }
                     addAttachments(result.attachments)
-                    // Picked images open full screen, optimized, before they join the composer.
-                    val images = result.images.map { it.attachment(ImageQuality.Optimized) to ComposerImage(it) }
+                    // Picked images open full screen, in the quality chosen in Settings, before they join the composer.
+                    val images = result.images.map { image ->
+                        val quality = settings.settings.value.imageQuality.takeIf { it in image.variants } ?: ImageQuality.Optimized
+                        image.attachment(quality) to ComposerImage(image, quality)
+                    }
                     pickImages(images.map { it.first }, images.associate { (attachment, image) -> attachment.uri to image })
                 }
                 AttachmentReadResult.CameraDenied -> sendEffect(ChatEffect.ShowMessage(UiText.Resource(Res.string.attach_camera_denied)))
@@ -2900,7 +2911,7 @@ class ChatViewModel(
         val fromTranscript = messages.asReversed().filterIsInstance<Message.Assistant>().map { it.model }
         return (listOfNotNull(sessionModel) + recents.recent() + recentFromSessions + fromTranscript)
             .distinctBy { it.key }
-            .take(RECENT_MODELS)
+            .take(settings.settings.value.recentModels)
     }
 
     private fun send() {
@@ -2924,7 +2935,8 @@ class ChatViewModel(
             val prompt = promptWithCaptions(ReferenceText.append(text, references, native), attachments)
             reviewText?.let { withReview(prompt, it) } ?: prompt
         }
-        val delivery = state.delivery
+        // Queueing by default is for a working agent: an idle one takes the message, and what was picked, at once.
+        val delivery = if (state.running || state.delivery != defaultDelivery) state.delivery else PromptDelivery.Steer
         val revert = revertMessageId
         val local = Message.User(
             "$LOCAL_PREFIX${localIds++}",

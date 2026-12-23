@@ -1,8 +1,11 @@
 package io.github.beppe2880.opencodemobile.feature.sessions
 
 import androidx.compose.runtime.Immutable
+import io.github.beppe2880.opencodemobile.core.domain.AppSettings
 import io.github.beppe2880.opencodemobile.core.domain.Session
+import io.github.beppe2880.opencodemobile.core.domain.SessionDates
 import io.github.beppe2880.opencodemobile.core.domain.SessionOutcome
+import io.github.beppe2880.opencodemobile.core.domain.UnreadSessions
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -74,6 +77,19 @@ data class SessionFilters(
         return date.matches(session.updatedAt, today, zone)
     }
 }
+
+/** The filters the session list starts with, as chosen in Settings. */
+internal fun startFilters(settings: AppSettings): SessionFilters = SessionFilters(
+    statuses = if (settings.archivedSessionsToo) SessionStatus.entries.toSet() else DefaultStatuses,
+    date = when (settings.sessionDates) {
+        SessionDates.AnyTime -> SessionDateFilter.AnyTime
+        SessionDates.Today -> SessionDateFilter.Today
+        SessionDates.Last7Days -> SessionDateFilter.Last7Days
+        SessionDates.Last30Days -> SessionDateFilter.Last30Days
+    },
+    // Without unread state there is nothing to narrow.
+    readState = SessionRead.Unread.takeIf { settings.onlyUnreadSessions && settings.unreadSessions != UnreadSessions.Off },
+)
 
 private fun SessionDateFilter.matches(updatedAt: Long, today: LocalDate, zone: TimeZone): Boolean {
     if (this == SessionDateFilter.AnyTime) return true

@@ -3,6 +3,7 @@ package io.github.beppe2880.opencodemobile.feature.chat
 import io.github.beppe2880.opencodemobile.core.domain.ChatRepository
 import io.github.beppe2880.opencodemobile.core.domain.HistoryPage
 import io.github.beppe2880.opencodemobile.core.domain.ImageAttachment
+import io.github.beppe2880.opencodemobile.core.domain.MediaFilter
 import io.github.beppe2880.opencodemobile.core.domain.Message
 import io.github.beppe2880.opencodemobile.core.domain.ModelRef
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
@@ -42,7 +43,7 @@ class SessionMediaViewModelTest {
                 listOf(Message.User("msg_1", 10, "first", images = listOf(ImageAttachment("a.png", "image/png", png)))),
             ),
         )
-        val model = SessionMediaViewModel("ses_1", FakeMedia(server = null), chat)
+        val model = SessionMediaViewModel("ses_1", FakeMedia(server = null), chat, FakeSettings())
 
         model.onEvent(SessionMediaEvent.Open("/srv"))
         advanceUntilIdle()
@@ -63,7 +64,7 @@ class SessionMediaViewModelTest {
         val indexed = item("msg_1:file:0", SessionMediaType.Video, SessionMediaRef.Blob("blb", null))
         val prompt = Message.User("msg_1", 10, "a clip and https://example.com", images = listOf(ImageAttachment("a.png", "image/png", png)))
         val chat = PagedChat(listOf(listOf(prompt)))
-        val model = SessionMediaViewModel("ses_1", FakeMedia(server = listOf(indexed)), chat)
+        val model = SessionMediaViewModel("ses_1", FakeMedia(server = listOf(indexed)), chat, FakeSettings())
 
         model.onEvent(SessionMediaEvent.Open("/srv"))
         advanceUntilIdle()
@@ -76,7 +77,7 @@ class SessionMediaViewModelTest {
     @Test
     fun `nothing readable shows the error, and retry reads again`() = runTest(main.testDispatcher) {
         val chat = PagedChat(emptyList(), failure = OpenCodeError.Unreachable("down"))
-        val model = SessionMediaViewModel("ses_1", FakeMedia(server = null), chat)
+        val model = SessionMediaViewModel("ses_1", FakeMedia(server = null), chat, FakeSettings())
 
         model.onEvent(SessionMediaEvent.Open("/srv"))
         advanceUntilIdle()
@@ -93,7 +94,7 @@ class SessionMediaViewModelTest {
     @Test
     fun `a tapped link opens, and show in chat leaves for its message`() = runTest(main.testDispatcher) {
         val chat = PagedChat(listOf(listOf(Message.User("msg_1", 10, "https://example.com/x"))))
-        val model = SessionMediaViewModel("ses_1", FakeMedia(server = null), chat)
+        val model = SessionMediaViewModel("ses_1", FakeMedia(server = null), chat, FakeSettings())
         model.onEvent(SessionMediaEvent.Open("/srv"))
         advanceUntilIdle()
         val link = model.state.value.items.single()
@@ -109,7 +110,7 @@ class SessionMediaViewModelTest {
     fun `an action waits for the content, then hands the file over`() = runTest(main.testDispatcher) {
         val document = item("doc", SessionMediaType.Document, SessionMediaRef.ServerFile("/srv/a.pdf"), mime = "application/pdf")
         val media = FakeMedia(server = listOf(document), content = mapOf("doc" to "ocmedia:application/pdf,/cache/x-1"))
-        val model = SessionMediaViewModel("ses_1", media, PagedChat(listOf(emptyList())))
+        val model = SessionMediaViewModel("ses_1", media, PagedChat(listOf(emptyList())), FakeSettings())
         model.onEvent(SessionMediaEvent.Open("/srv"))
         advanceUntilIdle()
 
@@ -126,7 +127,7 @@ class SessionMediaViewModelTest {
     @Test
     fun `a file that cannot be read says so instead of waiting`() = runTest(main.testDispatcher) {
         val document = item("doc", SessionMediaType.Document, SessionMediaRef.ServerFile("/srv/a.pdf"))
-        val model = SessionMediaViewModel("ses_1", FakeMedia(server = listOf(document)), PagedChat(listOf(emptyList())))
+        val model = SessionMediaViewModel("ses_1", FakeMedia(server = listOf(document)), PagedChat(listOf(emptyList())), FakeSettings())
         model.onEvent(SessionMediaEvent.Open("/srv"))
         advanceUntilIdle()
 
@@ -143,7 +144,7 @@ class SessionMediaViewModelTest {
             item("a", SessionMediaType.Image, SessionMediaRef.Prompt(0), at = 20).copy(uri = png),
             item("b", SessionMediaType.Image, SessionMediaRef.Prompt(1), at = 10).copy(uri = png),
         )
-        val model = SessionMediaViewModel("ses_1", FakeMedia(server = images), PagedChat(listOf(emptyList())))
+        val model = SessionMediaViewModel("ses_1", FakeMedia(server = images), PagedChat(listOf(emptyList())), FakeSettings())
         model.onEvent(SessionMediaEvent.Open("/srv"))
         advanceUntilIdle()
 

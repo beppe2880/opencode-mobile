@@ -1,21 +1,33 @@
 package io.github.beppe2880.opencodemobile.core.data.settings
 
 import com.russhwolf.settings.Settings
+import io.github.beppe2880.opencodemobile.core.data.catalog.PreferencesFolderPreferences
 import io.github.beppe2880.opencodemobile.core.domain.APP_LOCK_MAX_MINUTES
 import io.github.beppe2880.opencodemobile.core.domain.AppSettings
+import io.github.beppe2880.opencodemobile.core.domain.AssistantSource
 import io.github.beppe2880.opencodemobile.core.domain.AttachedImageSize
+import io.github.beppe2880.opencodemobile.core.domain.CONNECTED_SERVER_CHOICES
 import io.github.beppe2880.opencodemobile.core.domain.ChangedFileView
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderLine
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderStyle
 import io.github.beppe2880.opencodemobile.core.domain.ChatSwipe
+import io.github.beppe2880.opencodemobile.core.domain.DIFF_LINE_CHOICES
+import io.github.beppe2880.opencodemobile.core.domain.FAST_SCROLL_HIDE_CHOICES
 import io.github.beppe2880.opencodemobile.core.domain.FoldChat
 import io.github.beppe2880.opencodemobile.core.domain.HEADER_OPENS_CHOICES
+import io.github.beppe2880.opencodemobile.core.domain.ImageQuality
 import io.github.beppe2880.opencodemobile.core.domain.LIVE_INTERVAL_CHOICES
+import io.github.beppe2880.opencodemobile.core.domain.MediaFilter
 import io.github.beppe2880.opencodemobile.core.domain.MonoFont
 import io.github.beppe2880.opencodemobile.core.domain.NewChatModel
 import io.github.beppe2880.opencodemobile.core.domain.OUTPUT_LINE_CHOICES
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeThemeIds
+import io.github.beppe2880.opencodemobile.core.domain.PROJECT_CARD_CHOICES
+import io.github.beppe2880.opencodemobile.core.domain.ProjectSort
+import io.github.beppe2880.opencodemobile.core.domain.PromptDelivery
+import io.github.beppe2880.opencodemobile.core.domain.RECENT_COUNT_CHOICES
 import io.github.beppe2880.opencodemobile.core.domain.SelectionApply
+import io.github.beppe2880.opencodemobile.core.domain.SessionDates
 import io.github.beppe2880.opencodemobile.core.domain.SessionListView
 import io.github.beppe2880.opencodemobile.core.domain.SessionShortcut
 import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
@@ -26,12 +38,17 @@ import io.github.beppe2880.opencodemobile.core.domain.SwipeSensitivity
 import io.github.beppe2880.opencodemobile.core.domain.TextRole
 import io.github.beppe2880.opencodemobile.core.domain.ThemeMode
 import io.github.beppe2880.opencodemobile.core.domain.ToolMediaSize
+import io.github.beppe2880.opencodemobile.core.domain.UNDO_SECONDS_CHOICES
+import io.github.beppe2880.opencodemobile.core.domain.UPDATE_HOUR_CHOICES
 import io.github.beppe2880.opencodemobile.core.domain.UnfoldChat
 import io.github.beppe2880.opencodemobile.core.domain.UnfoldedLayout
 import io.github.beppe2880.opencodemobile.core.domain.UnreadSessions
 import io.github.beppe2880.opencodemobile.core.domain.UpdateNoticeStyle
+import io.github.beppe2880.opencodemobile.core.domain.UsagePeriod
+import io.github.beppe2880.opencodemobile.core.domain.VOICE_MINUTE_CHOICES
 import io.github.beppe2880.opencodemobile.core.domain.VoiceEngine
 import io.github.beppe2880.opencodemobile.core.domain.VoiceRecordingStyle
+import io.github.beppe2880.opencodemobile.core.domain.WIDGET_SESSION_CHOICES
 import io.github.beppe2880.opencodemobile.core.domain.promptHideIdleMs
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -57,6 +74,7 @@ internal class PreferencesSettingsRepository(
         run {
             migrateBottomRowDefaults()
             resetSessionAttention()
+            migrateProjectList()
             read()
         },
     )
@@ -181,6 +199,29 @@ internal class PreferencesSettingsRepository(
         prefs.putInt(KEY_APP_LOCK_SCREEN_OFF_MINUTES, next.appLockScreenOffMinutes)
         prefs.putString(KEY_APP_LOCK_TRUSTED_WIFI, Json.encodeToString(ListSerializer(String.serializer()), next.appLockTrustedWifi))
         prefs.putBoolean(KEY_APP_LOCK_TRUST_LOCAL_SERVER, next.appLockTrustLocalServer)
+        prefs.putString(KEY_PROJECT_SORT, next.projectSort.name)
+        prefs.putString(KEY_ASSISTANT_SOURCE, next.assistantSource.name)
+        prefs.putString(KEY_SEND_WHILE_BUSY, next.sendWhileBusy.name)
+        prefs.putString(KEY_IMAGE_QUALITY, next.imageQuality.name)
+        prefs.putString(KEY_USAGE_PERIOD, next.usagePeriod.name)
+        prefs.putString(KEY_SESSION_DATES, next.sessionDates.name)
+        prefs.putString(KEY_MEDIA_FILTER, next.mediaFilter.name)
+        prefs.putBoolean(KEY_TEMPORARY_PROJECTS, next.showTemporaryProjects)
+        prefs.putBoolean(KEY_WORKTREE_PROJECTS, next.showWorktreeProjects)
+        prefs.putBoolean(KEY_WRAP_FILE_LINES, next.wrapFileLines)
+        prefs.putBoolean(KEY_ONLY_UNREAD, next.onlyUnreadSessions)
+        prefs.putBoolean(KEY_ARCHIVED_TOO, next.archivedSessionsToo)
+        prefs.putInt(KEY_CONNECTED_SERVERS, next.connectedServers)
+        prefs.putInt(KEY_DIFF_LINES, next.diffPreviewLines)
+        prefs.putInt(KEY_MAX_PROJECT_CARDS, next.maxProjectCards)
+        prefs.putInt(KEY_UNDO_SECONDS, next.undoSeconds)
+        prefs.putInt(KEY_VOICE_MINUTES, next.voiceMaxMinutes)
+        prefs.putInt(KEY_RECENT_MODELS, next.recentModels)
+        prefs.putInt(KEY_RECENT_FOLDERS, next.recentFolders)
+        prefs.putInt(KEY_WIDGET_SESSIONS, next.widgetSessions)
+        prefs.putInt(KEY_UPDATE_HOURS, next.updateCheckHours)
+        prefs.putLong(KEY_FAST_SCROLL_HIDE, next.fastScrollHideMs)
+        prefs.putBoolean(KEY_ASSISTANT_HIDDEN, !next.assistantButton)
     }
 
     /**
@@ -204,6 +245,26 @@ internal class PreferencesSettingsRepository(
         prefs.remove(KEY_SESSION_ATTENTION)
         prefs.putInt(KEY_SESSION_ATTENTION_RESET, SESSION_ATTENTION_RESET_VERSION)
     }
+
+    /**
+     * How projects are listed was chosen on each server. The choice made on the server used last,
+     * or else on any other, becomes the one of them all.
+     */
+    private fun migrateProjectList() {
+        if (prefs.hasKey(KEY_PROJECT_SORT)) return
+        val chosen = prefs.keys.filter { it.startsWith(PreferencesFolderPreferences.SORT_PREFIX) }
+            .map { it.removePrefix(PreferencesFolderPreferences.SORT_PREFIX) }.sorted()
+        val used = prefs.getStringOrNull(KEY_RECENT_SERVERS)?.split('\n').orEmpty()
+        val server = used.firstOrNull { it in chosen } ?: chosen.firstOrNull() ?: return
+        prefs.getStringOrNull(PreferencesFolderPreferences.SORT_PREFIX + server)?.let { prefs.putString(KEY_PROJECT_SORT, it) }
+        prefs.putBoolean(KEY_TEMPORARY_PROJECTS, prefs.getBoolean(PreferencesFolderPreferences.SHOW_TEMPORARY_PREFIX + server, false))
+        prefs.putBoolean(KEY_WORKTREE_PROJECTS, prefs.getBoolean(PreferencesFolderPreferences.SHOW_WORKTREES_PREFIX + server, false))
+    }
+
+    private fun <T : Enum<T>> choice(key: String, entries: List<T>, default: T): T =
+        prefs.getStringOrNull(key)?.let { name -> entries.firstOrNull { it.name == name } } ?: default
+
+    private fun count(key: String, choices: List<Int>, default: Int): Int = prefs.getInt(key, default).takeIf { it in choices } ?: default
 
     private fun textScale(role: TextRole, key: String): Float = prefs.getFloatOrNull(key)?.takeIf { it in role.range }?.let(role::scale) ?: 1f
 
@@ -339,6 +400,30 @@ internal class PreferencesSettingsRepository(
                 }
             } ?: defaults.appLockTrustedWifi,
             appLockTrustLocalServer = prefs.getBoolean(KEY_APP_LOCK_TRUST_LOCAL_SERVER, defaults.appLockTrustLocalServer),
+            projectSort = choice(KEY_PROJECT_SORT, ProjectSort.entries, defaults.projectSort),
+            assistantSource = choice(KEY_ASSISTANT_SOURCE, AssistantSource.entries, defaults.assistantSource),
+            sendWhileBusy = choice(KEY_SEND_WHILE_BUSY, PromptDelivery.entries, defaults.sendWhileBusy),
+            imageQuality = choice(KEY_IMAGE_QUALITY, ImageQuality.entries, defaults.imageQuality),
+            usagePeriod = choice(KEY_USAGE_PERIOD, UsagePeriod.entries, defaults.usagePeriod),
+            sessionDates = choice(KEY_SESSION_DATES, SessionDates.entries, defaults.sessionDates),
+            mediaFilter = choice(KEY_MEDIA_FILTER, MediaFilter.entries, defaults.mediaFilter),
+            showTemporaryProjects = prefs.getBoolean(KEY_TEMPORARY_PROJECTS, defaults.showTemporaryProjects),
+            showWorktreeProjects = prefs.getBoolean(KEY_WORKTREE_PROJECTS, defaults.showWorktreeProjects),
+            wrapFileLines = prefs.getBoolean(KEY_WRAP_FILE_LINES, defaults.wrapFileLines),
+            onlyUnreadSessions = prefs.getBoolean(KEY_ONLY_UNREAD, defaults.onlyUnreadSessions),
+            archivedSessionsToo = prefs.getBoolean(KEY_ARCHIVED_TOO, defaults.archivedSessionsToo),
+            connectedServers = count(KEY_CONNECTED_SERVERS, CONNECTED_SERVER_CHOICES, defaults.connectedServers),
+            diffPreviewLines = count(KEY_DIFF_LINES, DIFF_LINE_CHOICES, defaults.diffPreviewLines),
+            maxProjectCards = count(KEY_MAX_PROJECT_CARDS, PROJECT_CARD_CHOICES, defaults.maxProjectCards),
+            undoSeconds = count(KEY_UNDO_SECONDS, UNDO_SECONDS_CHOICES, defaults.undoSeconds),
+            voiceMaxMinutes = count(KEY_VOICE_MINUTES, VOICE_MINUTE_CHOICES, defaults.voiceMaxMinutes),
+            recentModels = count(KEY_RECENT_MODELS, RECENT_COUNT_CHOICES, defaults.recentModels),
+            recentFolders = count(KEY_RECENT_FOLDERS, RECENT_COUNT_CHOICES, defaults.recentFolders),
+            widgetSessions = count(KEY_WIDGET_SESSIONS, WIDGET_SESSION_CHOICES, defaults.widgetSessions),
+            updateCheckHours = count(KEY_UPDATE_HOURS, UPDATE_HOUR_CHOICES, defaults.updateCheckHours),
+            fastScrollHideMs = prefs.getLong(KEY_FAST_SCROLL_HIDE, defaults.fastScrollHideMs)
+                .takeIf { it in FAST_SCROLL_HIDE_CHOICES } ?: defaults.fastScrollHideMs,
+            assistantButton = !prefs.getBoolean(KEY_ASSISTANT_HIDDEN, !defaults.assistantButton),
             listPaneFraction = prefs.getFloatOrNull(KEY_LIST_PANE_FRACTION)?.takeIf { it in 0.05f..0.95f },
             terminalKeys = prefs.getStringOrNull(KEY_TERMINAL_KEYS)?.let { stored ->
                 try {
@@ -469,6 +554,32 @@ internal class PreferencesSettingsRepository(
         const val KEY_SETTINGS_STYLE = "settings_style"
         const val KEY_NERD_MODE = "settings_developer_mode"
         const val KEY_PREVIEW_FRACTION = "settings_preview_fraction"
+        const val KEY_PROJECT_SORT = "project_sort"
+        const val KEY_ASSISTANT_SOURCE = "assistant_source"
+        const val KEY_SEND_WHILE_BUSY = "send_while_busy"
+        const val KEY_IMAGE_QUALITY = "image_quality"
+        const val KEY_USAGE_PERIOD = "usage_period"
+        const val KEY_SESSION_DATES = "session_dates"
+        const val KEY_MEDIA_FILTER = "media_filter"
+        const val KEY_TEMPORARY_PROJECTS = "project_show_temporary"
+        const val KEY_WORKTREE_PROJECTS = "project_show_worktrees"
+        const val KEY_WRAP_FILE_LINES = "wrap_file_lines"
+        const val KEY_ONLY_UNREAD = "only_unread_sessions"
+        const val KEY_ARCHIVED_TOO = "archived_sessions_too"
+        const val KEY_CONNECTED_SERVERS = "connected_servers"
+        const val KEY_DIFF_LINES = "diff_preview_lines"
+        const val KEY_MAX_PROJECT_CARDS = "max_project_cards"
+        const val KEY_UNDO_SECONDS = "undo_seconds"
+        const val KEY_VOICE_MINUTES = "voice_max_minutes"
+        const val KEY_RECENT_MODELS = "recent_models"
+        const val KEY_RECENT_FOLDERS = "recent_folders"
+        const val KEY_WIDGET_SESSIONS = "widget_sessions"
+        const val KEY_UPDATE_HOURS = "update_check_hours"
+        const val KEY_FAST_SCROLL_HIDE = "fast_scroll_hide_ms"
+
+        /** True once the X of the button was tapped. */
+        const val KEY_ASSISTANT_HIDDEN = "assistant_shortcut_hidden"
+        const val KEY_RECENT_SERVERS = "recent_servers"
         val KeyRows = ListSerializer(ListSerializer(String.serializer()))
     }
 }

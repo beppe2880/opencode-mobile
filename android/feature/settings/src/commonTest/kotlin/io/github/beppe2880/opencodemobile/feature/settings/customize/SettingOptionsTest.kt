@@ -46,7 +46,8 @@ class SettingOptionsTest {
     @Test
     fun eachPartOffersOnlyItsOwnOptions() {
         assertEquals(
-            listOf(SettingOption.HeaderLine, SettingOption.HeaderStyle, SettingOption.HeaderOpens, SettingOption.ChangedFiles),
+            listOf(SettingOption.HeaderLine, SettingOption.HeaderStyle, SettingOption.HeaderOpens, SettingOption.ChangedFiles) +
+                SettingOption.WrapFileLines,
             SettingsPart.Header.options,
         )
         assertEquals(
@@ -68,6 +69,8 @@ class SettingOptionsTest {
                 SettingOption.OpenKeyboardAfterUndo,
                 SettingOption.CompactComposerOnScroll,
                 SettingOption.FullScreenOnScroll,
+                SettingOption.SendWhileBusy,
+                SettingOption.ImageQuality,
                 SettingOption.Dictation,
             ),
             SettingsPart.ComposerBox.options,
@@ -75,7 +78,7 @@ class SettingOptionsTest {
         assertEquals(SettingsPart.VoiceInput, SettingOption.Dictation.part)
         assertEquals(SettingsPart.VoiceInput, SettingOption.VoiceKey.part)
         assertEquals(listOf(SettingOption.LiveShell, SettingOption.LiveInterval, SettingOption.OutputLines), SettingsPart.LiveShell.options)
-        assertEquals(listOf(SettingOption.UpdateNotice, SettingOption.WhatsNewButton), SettingsPart.UpdateNotice.options)
+        assertEquals(listOf(SettingOption.UpdateNotice, SettingOption.UpdateInterval, SettingOption.WhatsNewButton), SettingsPart.UpdateNotice.options)
         assertTrue(SettingsPart.Activity.options.containsAll(SettingsPart.Thoughts.options + SettingsPart.Tools.options))
         // The images read by the agent show under the tool rows, grouped or not.
         assertEquals(
@@ -85,6 +88,7 @@ class SettingOptionsTest {
                 SettingOption.FullCommands,
                 SettingOption.ToolMediaSize,
                 SettingOption.OutputLines,
+                SettingOption.DiffLines,
                 SettingOption.GroupActivity,
             ),
             SettingsPart.Tools.options,

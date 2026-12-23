@@ -31,11 +31,9 @@ sealed interface WidgetModel {
  * to [limit]. A running session missing from [recent] (older than the loaded page) is left out
  * rather than shown without a title.
  */
-fun widgetSessions(recent: List<Session>, running: Set<String>, limit: Int = MAX_WIDGET_SESSIONS): List<WidgetSession> =
+fun widgetSessions(recent: List<Session>, running: Set<String>, limit: Int): List<WidgetSession> =
     recent
         .filter { it.parentId == null && it.archivedAt == null }
         .sortedWith(compareByDescending<Session> { it.id in running }.thenByDescending { it.updatedAt })
         .take(limit)
         .map { WidgetSession(it.id, it.title, it.directoryName, it.updatedAt, running = it.id in running) }
-
-const val MAX_WIDGET_SESSIONS = 12

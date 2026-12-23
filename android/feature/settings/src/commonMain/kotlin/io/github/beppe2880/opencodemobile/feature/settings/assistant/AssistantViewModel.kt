@@ -75,7 +75,7 @@ class AssistantViewModel(
             is AssistantEvent.DeviceChanged -> device = event.device
             is AssistantEvent.SourceSelected -> {
                 updateState { it.copy(agentError = null) }
-                change { selectSource(event.source) }
+                viewModelScope.launch { settings.update { it.copy(assistantSource = event.source) } }
             }
             is AssistantEvent.InputChanged -> updateState { it.copy(input = event.text) }
             is AssistantEvent.Send -> send(event.text ?: currentState.input)

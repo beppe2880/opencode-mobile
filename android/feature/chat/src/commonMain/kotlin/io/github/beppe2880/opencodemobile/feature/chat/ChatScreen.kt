@@ -44,6 +44,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -381,7 +382,7 @@ internal fun ChatScreen(
             onSave = { edited, markers, notes -> onEvent(ChatEvent.SaveEditedImage(request.attachment.uri, edited, markers, notes)) },
         )
     }
-    state.changes?.let { ChangesSheet(state, it, onEvent) }
+    state.changes?.let { CompositionLocalProvider(LocalDiffLines provides state.diffPreviewLines) { ChangesSheet(state, it, onEvent) } }
     if (state.reviewOpen) ReviewSheet(state, onEvent)
     // Over the changes or the review list it was opened from.
     state.reviewEditor?.let { ReviewEditorPanel(it, state.directory, onEvent) }

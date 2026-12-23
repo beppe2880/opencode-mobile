@@ -79,7 +79,7 @@ data class AssistantState(
     val consent: Consent? = null,
 ) {
     /** Who answers now: without a server only the API key is left. */
-    val source: AssistantSource get() = if (server == null) AssistantSource.ApiKey else setup.source
+    val source: AssistantSource get() = if (server == null) AssistantSource.ApiKey else settings.assistantSource
     val ready: Boolean get() = source == AssistantSource.Agent || setup.ready
     val canSend: Boolean get() = input.isNotBlank() && stage != AssistantStage.Asking
 }

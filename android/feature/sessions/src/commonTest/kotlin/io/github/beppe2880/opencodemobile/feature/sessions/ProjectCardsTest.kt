@@ -22,7 +22,7 @@ class ProjectCardsTest {
         val activity = projectActivity(listOf(session("s1", "/c", 100), session("s2", "/b", 50), session("s3", "/c", 40)))
 
         assertEquals(mapOf("/c" to 100L, "/b" to 50L), activity)
-        assertEquals(listOf("c", "b", "a"), projectCards(projects, activity).map { it.id })
+        assertEquals(listOf("c", "b", "a"), projectCards(projects, activity, limit = 10).map { it.id })
     }
 
     @Test
@@ -30,15 +30,15 @@ class ProjectCardsTest {
         val projects = listOf(project("a", "/a", 300), project("b", "/b", 20), project("c", "/c", 10))
         val activity = mapOf("/c" to 100L)
 
-        assertEquals(listOf("a", "c", "b"), projectCards(projects, activity).map { it.id })
-        assertEquals(listOf("a", "b", "c"), projectCards(projects, emptyMap()).map { it.id })
+        assertEquals(listOf("a", "c", "b"), projectCards(projects, activity, limit = 10).map { it.id })
+        assertEquals(listOf("a", "b", "c"), projectCards(projects, emptyMap(), limit = 10).map { it.id })
     }
 
     @Test
     fun tiesKeepTheProjectOrderAndTheCardsStopAtTheLimit() {
         val projects = (1..12).map { project("p$it", "/p$it", 5) }
 
-        assertEquals((1..MAX_PROJECT_CARDS).map { "p$it" }, projectCards(projects, emptyMap()).map { it.id })
+        assertEquals((1..10).map { "p$it" }, projectCards(projects, emptyMap(), limit = 10).map { it.id })
     }
 
     @Test
@@ -46,7 +46,7 @@ class ProjectCardsTest {
         val projects = listOf(project("a", "/a/", 1), project("b", "/b", 2))
         val activity = projectActivity(listOf(session("s", "/a", 9)))
 
-        assertEquals(listOf("a", "b"), projectCards(projects, activity).map { it.id })
+        assertEquals(listOf("a", "b"), projectCards(projects, activity, limit = 10).map { it.id })
         assertEquals("/", directoryKey("/"))
         assertEquals("/", directoryKey(""))
     }
@@ -60,7 +60,7 @@ class ProjectCardsTest {
 
         val projects = listOf(project("a", "C:\\work\\a\\", 1), project("b", "C:\\work\\b", 2))
         val activity = projectActivity(listOf(session("s", "C:\\work\\a", 9)))
-        assertEquals(listOf("a", "b"), projectCards(projects, activity).map { it.id })
+        assertEquals(listOf("a", "b"), projectCards(projects, activity, limit = 10).map { it.id })
     }
 
     @Test

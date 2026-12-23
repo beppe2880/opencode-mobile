@@ -95,6 +95,9 @@ import org.jetbrains.compose.resources.stringResource
 /** Lines of tool and shell output shown before "Show more" (setting). */
 internal val LocalOutputLines = staticCompositionLocalOf { 12 }
 
+/** Lines of a diff before "Show more" (setting). */
+internal val LocalDiffLines = staticCompositionLocalOf { 60 }
+
 /** Prompts not delivered yet are dimmed: their text and images. */
 private const val PENDING_ALPHA = 0.75f
 

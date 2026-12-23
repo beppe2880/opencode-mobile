@@ -26,7 +26,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.beppe2880.opencodemobile.core.domain.AssistantRepository
+import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
@@ -40,10 +40,12 @@ import org.koin.compose.koinInject
 /** "Personalize with your AI" above the session list, beside What's New; its X hides it for good, Settings keeps an entry. */
 @Composable
 fun AssistantShortcutRoute(onOpen: () -> Unit, modifier: Modifier = Modifier) {
-    val assistant = koinInject<AssistantRepository>()
-    val setup by assistant.setup.collectAsStateWithLifecycle()
+    val settings = koinInject<SettingsRepository>()
+    val current by settings.settings.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
-    if (!setup.shortcutHidden) AssistantShortcut(onOpen, onHide = { scope.launch { assistant.hideShortcut() } }, modifier)
+    if (current.assistantButton) {
+        AssistantShortcut(onOpen, onHide = { scope.launch { settings.update { it.copy(assistantButton = false) } } }, modifier)
+    }
 }
 
 @Composable

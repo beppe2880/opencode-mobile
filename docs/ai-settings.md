@@ -30,57 +30,15 @@ The list sent to the model, the validation, the preview and Undo follow from it.
 Depends on these: how the recording looks, hold to record and the language hint are offered only
 while cloud voice is on; the kinds of notification only while notifications are on and allowed.
 
-## Settings without an option
+## Not settings
 
-In `AppSettings`, but in `UNLISTED_FIELDS`:
-
-| Property | What it is | Could be exposed |
-|---|---|---|
-| `developerMode` | Shows every setting | Yes |
-| `settingsStyle` | Settings as a list or with previews | Yes |
-| `showEditMarks` | Pencils on the previews | Yes |
-| `settingsPreviewFraction` | Height of the previews | Yes |
-| `betaFeatures` | Beta features, in the builds that have any | Only by hand: unfinished features |
-| `notificationsIntroShown` | An explanation already seen | No, not a setting |
-
-## Choices stored outside `AppSettings`
-
-| Choice | Where | Could be exposed |
-|---|---|---|
-| Servers connected at once (1 to 5) | `ConnectedServersRepository` | Yes |
-| New session: order of the projects, temporary folders, worktrees | `FolderPreferences`, per server | Yes, if made one setting for every server |
-| Ask AI: agent or API key, button above the sessions | `AssistantRepository` | Yes |
-| Ask AI: provider, model, key | `AssistantRepository` | No: credentials |
-| Favorite models | `RecentModelRepository`, per server | No: content of one server |
-| Hidden projects; pinned, muted and unread sessions | their repositories, per server | No: content of one server |
-
-## Choices that are not remembered
-
-Each starts from the same value every time; exposing one means adding a setting for its default.
-
-| Choice | Starts from |
+| What | Why |
 |---|---|
-| Prompt sent while the agent works: steer or queue | Steer |
-| Quality of attached images | Optimized |
-| Long lines in the file viewer | Wrapped |
-| Usage statistics period | A week |
-| Filters of the session list | None |
-| Filter of the media gallery | Everything |
-
-## Fixed in the code
-
-Values a user could want to change, today constants:
-
-| Value | Now |
-|---|---|
-| Lines of a diff before "Show more" (command output has its setting) | 60 |
-| Project cards above the sessions | 10 at most |
-| Time to undo archiving a session, or a voice transcript | 5 seconds |
-| Time before the fast scroll handle hides | 1.5 seconds |
-| Longest voice recording | 5 minutes |
-| Recent models, and recent folders | 5 each |
-| Sessions in the home screen widget | 12 at most |
-| How often the app looks for updates | Every 3 hours |
+| `betaFeatures` (About, in the builds that have any) | Unfinished features are turned on by hand |
+| `notificationsIntroShown` | An explanation already seen |
+| Ask AI: provider, model, key and consent (`AssistantRepository`) | Credentials, and what the user agreed to |
+| Favorite models, hidden projects; pinned, muted and unread sessions (per server) | Content of one server |
+| Status and outcome picked in the filter sheet, a custom range of dates | For one visit; the filters the list starts with are settings |
 
 Timeouts, caches, debounces, size limits that protect memory and animation times are left out:
 they are not preferences.
