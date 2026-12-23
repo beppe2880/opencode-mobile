@@ -166,6 +166,9 @@ sealed interface SettingsEvent {
     data object AddServer : SettingsEvent
     data object OpenUsage : SettingsEvent
 
+    /** "Ask AI", with a [request] to start from. */
+    data class OpenAssistant(val request: String? = null) : SettingsEvent
+
     /** The release history of the app, from About. */
     data object OpenWhatsNew : SettingsEvent
 
@@ -366,6 +369,7 @@ sealed interface SettingsEffect {
     /** The service token was saved, removed or left as it was. */
     data object AccessClosed : SettingsEffect
     data object OpenUsage : SettingsEffect
+    data class OpenAssistant(val request: String?) : SettingsEffect
     data object OpenWhatsNew : SettingsEffect
     data class OpenUrl(val url: String) : SettingsEffect
     data object RequestNotificationPermission : SettingsEffect

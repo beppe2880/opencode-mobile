@@ -5,6 +5,7 @@ import androidx.lifecycle.ProcessLifecycleOwner
 import io.github.beppe2880.opencodemobile.api.OpenCodeApiVersion
 import io.github.beppe2880.opencodemobile.core.data.di.AppScope
 import io.github.beppe2880.opencodemobile.core.data.stt.BackgroundRecording
+import io.github.beppe2880.opencodemobile.core.network.AssistantEndpoints
 import io.github.beppe2880.opencodemobile.feature.settings.AppInfo
 import io.github.beppe2880.opencodemobile.notifications.AndroidMonitorNotifier
 import io.github.beppe2880.opencodemobile.notifications.MonitorNotifier
@@ -37,6 +38,11 @@ val appModule = module {
 
     // How updates install: the GitHub build downloads the APK itself, the Play build leaves it to Play.
     includes(distributionModule)
+
+    // Debug builds can send "Ask AI" to a stand-in of the providers (tools/fake-ai-providers).
+    if (BuildConfig.DEBUG && BuildConfig.ASSISTANT_URL.isNotEmpty()) {
+        single { AssistantEndpoints { "${BuildConfig.ASSISTANT_URL}/${it.name}" } }
+    }
 
     single { AndroidMonitorNotifier(androidContext()) }
     single<MonitorNotifier> { get<AndroidMonitorNotifier>() }

@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="assistant_title">AI에게 묻기</string>
+    <string name="assistant_entry_sub">앱을 어떻게 하고 싶은지 말하고 변경 사항을 확인하세요</string>
+    <string name="assistant_entry_search">AI에게 묻기: “%1$s”</string>
+    <string name="assistant_hero_title">앱을 어떻게 하고 싶으세요?</string>
+    <string name="assistant_hero_text">원하는 내용을 자신의 말로 설명하세요. 모든 변경 사항을 먼저 보게 되며, 적용하기 전까지는 아무것도 바뀌지 않습니다.</string>
+    <string name="assistant_example_compact">채팅을 더 간결하게 만들기</string>
+    <string name="assistant_example_code">코드 글자를 크게 하고 비용 숨기기</string>
+    <string name="assistant_example_live">편집은 실시간으로 표시하고, 읽기는 표시하지 않기</string>
+    <string name="assistant_field">바꿀 내용을 설명하세요</string>
+    <string name="assistant_field_adjust">조정: “조금 더 작게”</string>
+    <string name="assistant_send">보내기</string>
+    <string name="assistant_stop">중지</string>
+    <string name="assistant_asking">변경 사항을 고르는 중…</string>
+    <string name="assistant_setup">AI 제공업체</string>
+    <string name="assistant_setup_text">자신의 API 키를 사용합니다. 제공업체는 요청마다 요금을 부과할 수 있습니다.</string>
+    <string name="assistant_key">API 키</string>
+    <string name="assistant_key_sub">%1$s 계정의 키입니다. 이 기기의 보안 저장소에 암호화되어 저장됩니다.</string>
+    <string name="assistant_key_saved">%1$s용으로 이 기기에 저장됨</string>
+    <string name="assistant_key_save">저장</string>
+    <string name="assistant_key_remove">키 삭제</string>
+    <string name="assistant_dictation_key">받아쓰기 키를 사용할까요?</string>
+    <string name="assistant_dictation_key_text">음성 입력용 %1$s 키가 이미 저장되어 있습니다. 여기에 복사할 수 있으며, 따로 삭제할 수도 있습니다.</string>
+    <string name="assistant_dictation_key_use">여기에서도 사용</string>
+    <string name="assistant_model">모델</string>
+    <string name="assistant_model_none">모델 선택</string>
+    <string name="assistant_model_needs_key">모델을 보려면 키를 저장하세요</string>
+    <string name="assistant_model_search">모델 검색</string>
+    <string name="assistant_model_empty">모델을 찾을 수 없음</string>
+    <string name="assistant_done">완료</string>
+    <string name="assistant_consent_title">%1$s로 전송되는 내용</string>
+    <string name="assistant_consent_sent">요청 내용과 현재 값이 포함된 앱 설정 목록입니다.</string>
+    <string name="assistant_consent_never">키, 비밀번호, 서버 주소, 채팅, 파일, 앱 잠금 설정은 절대 전송되지 않습니다.</string>
+    <string name="assistant_consent_show">정확한 텍스트 보기</string>
+    <string name="assistant_consent_hide">정확한 텍스트 숨기기</string>
+    <string name="assistant_consent_agree">동의하고 보내기</string>
+    <string name="assistant_cancel">취소</string>
+    <string name="assistant_preview">미리보기</string>
+    <string name="assistant_before">이전</string>
+    <string name="assistant_after">이후</string>
+    <plurals name="assistant_changes">
+        <item quantity="other">변경 %1$d개</item>
+    </plurals>
+    <string name="assistant_accept_all">모두 수락</string>
+    <string name="assistant_reject_all">모두 거부</string>
+    <string name="assistant_change_values">%1$s에서 %2$s(으)로</string>
+    <string name="assistant_needed_by">“%1$s”에 필요함</string>
+    <string name="assistant_no_changes">적용할 변경 사항이 없습니다</string>
+    <plurals name="assistant_discarded">
+        <item quantity="other">제안 %1$d개를 제외했습니다</item>
+    </plurals>
+    <string name="assistant_discard_unknown">이 설정은 존재하지 않습니다</string>
+    <string name="assistant_discard_protected">직접 수동으로만 변경할 수 있습니다</string>
+    <string name="assistant_discard_unavailable">이 기기나 현재 설정에서는 사용할 수 없습니다</string>
+    <string name="assistant_discard_invalid">“%1$s”은(는) 가능한 값이 아닙니다</string>
+    <string name="assistant_discard_unchanged">이미 이렇게 설정되어 있습니다</string>
+    <string name="assistant_discard_conflict">다른 변경 사항과 함께라면 효과가 없습니다</string>
+    <plurals name="assistant_apply">
+        <item quantity="other">변경 %1$d개 적용</item>
+    </plurals>
+    <string name="assistant_discard">버리기</string>
+    <plurals name="assistant_applied">
+        <item quantity="other">변경 %1$d개를 적용했습니다</item>
+    </plurals>
+    <string name="assistant_undo">실행 취소</string>
+    <string name="assistant_undone">이전 설정으로 되돌렸습니다</string>
+    <string name="assistant_retry">다시 시도</string>
+    <string name="assistant_error_no_key">먼저 API 키를 추가하세요.</string>
+    <string name="assistant_error_no_model">먼저 모델을 선택하세요.</string>
+    <string name="assistant_error_unauthorized">%1$s이(가) API 키를 받아들이지 않았습니다. 키를 확인하거나 새 키를 저장하세요.</string>
+    <string name="assistant_error_forbidden">%1$s은(는) 이 키로 이 요청을 허용하지 않습니다.</string>
+    <string name="assistant_error_credit">%1$s 계정의 크레딧이 없거나 지출 한도에 도달했습니다.</string>
+    <string name="assistant_error_rate">%1$s에 요청이 너무 많습니다. 잠시 기다렸다가 다시 시도하세요.</string>
+    <plurals name="assistant_error_rate_wait">
+        <item quantity="other">%2$s에 요청이 너무 많습니다. %1$d초 후에 다시 시도하세요.</item>
+    </plurals>
+    <string name="assistant_error_busy">%1$s이(가) 과부하이거나 중단되었습니다. 나중에 다시 시도하세요.</string>
+    <string name="assistant_error_model">이 모델은 사용할 수 없습니다. 다른 모델을 선택하세요.</string>
+    <string name="assistant_error_network">%1$s에 연결할 수 없습니다. 연결을 확인하세요.</string>
+    <string name="assistant_error_timeout">%1$s의 응답이 너무 오래 걸렸습니다.</string>
+    <string name="assistant_error_refused">모델이 이 요청을 거부했습니다. 다른 표현으로 시도하세요.</string>
+    <string name="assistant_error_unusable">모델의 답변을 사용할 수 없습니다. 다시 시도하거나 다른 모델을 선택하세요.</string>
+    <string name="assistant_error_provider">%1$s이(가) 오류로 응답했습니다: %2$s</string>
+    <string name="tips_assistant_title">앱을 어떻게 하고 싶은지 말하기</string>
+    <string name="tips_assistant_body">설정 맨 위의 AI에게 묻기는 말을 설정 변경으로 바꿔 줍니다. 실시간 미리보기로 확인하고, 하나씩 또는 한꺼번에 수락하고, 되돌릴 수 있습니다. 자신의 OpenRouter, OpenAI 또는 Anthropic 키를 사용합니다.</string>
+    <string name="tips_assistant_demo">“코드 글자를 크게 하고 비용 숨기기” 요청은 두 가지 변경이 되며, 적용하면 위의 코드가 커지고 비용이 사라집니다</string>
+</resources>

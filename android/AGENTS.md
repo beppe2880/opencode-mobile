@@ -34,7 +34,7 @@ repository boundaries.
 | `:feature:connect` | QR scan, paste link, manual URL + password/code, saved servers |
 | `:feature:sessions` | Session list, search, project filter, create/rename/delete |
 | `:feature:chat` | Live transcript, composer, agent/model pickers, permissions, interrupt |
-| `:feature:settings` | Servers, theme, display preferences, about |
+| `:feature:settings` | Servers, theme, display preferences, about; "Ask AI" (`assistant/`): settings changed in words, with a new `SettingOption` offered or excluded in `SettingAccess.kt` |
 | `:feature:terminal` | Server shell over the PTY WebSocket (xterm.js from `composeResources/files/terminal` in a WebView on Android, a WKWebView on iOS), configurable key bar |
 | `:feature:files` | Browse files (listing, search, Git marks) and the read-only file viewer: highlighted text with line numbers (`/api/fs/read`), images, and the diff of changed files; the views of a file are `FileView` |
 | `:core:ui` | `OcTheme` tokens, typography (Inter, IBM Plex Mono, JetBrains Mono; text sizes and fonts per role), `Oc*` components, Markdown (Mermaid fences drawn by mermaid.js from `composeResources/files/mermaid` in one offscreen web view) |

@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="assistant_title">Demander à l'IA</string>
+    <string name="assistant_entry_sub">Dites comment vous voulez l'app, vérifiez les modifications</string>
+    <string name="assistant_entry_search">Demander à l'IA : « %1$s »</string>
+    <string name="assistant_hero_title">Comment voulez-vous l'app ?</string>
+    <string name="assistant_hero_text">Décrivez-le avec vos mots. Vous voyez d'abord chaque modification, et rien ne change tant que vous ne l'appliquez pas.</string>
+    <string name="assistant_example_compact">Rendre la discussion plus compacte</string>
+    <string name="assistant_example_code">Texte de code plus grand et sans coûts</string>
+    <string name="assistant_example_live">Afficher les modifications en direct, mais pas les lectures</string>
+    <string name="assistant_field">Décrivez ce qu'il faut changer</string>
+    <string name="assistant_field_adjust">Ajustez : « un peu plus petit »</string>
+    <string name="assistant_send">Envoyer</string>
+    <string name="assistant_stop">Arrêter</string>
+    <string name="assistant_asking">Choix des modifications…</string>
+    <string name="assistant_setup">Fournisseur d'IA</string>
+    <string name="assistant_setup_text">Utilise votre propre clé API. Le fournisseur peut facturer chaque requête.</string>
+    <string name="assistant_key">Clé API</string>
+    <string name="assistant_key_sub">De votre compte %1$s. Conservée chiffrée sur cet appareil.</string>
+    <string name="assistant_key_saved">Enregistrée sur cet appareil pour %1$s</string>
+    <string name="assistant_key_save">Enregistrer</string>
+    <string name="assistant_key_remove">Supprimer la clé</string>
+    <string name="assistant_dictation_key">Utiliser votre clé de dictée ?</string>
+    <string name="assistant_dictation_key_text">Vous avez déjà enregistré une clé %1$s pour la saisie vocale. Elle peut être copiée ici et supprimée séparément.</string>
+    <string name="assistant_dictation_key_use">L'utiliser aussi ici</string>
+    <string name="assistant_model">Modèle</string>
+    <string name="assistant_model_none">Choisir un modèle</string>
+    <string name="assistant_model_needs_key">Enregistrez une clé pour voir les modèles</string>
+    <string name="assistant_model_search">Rechercher des modèles</string>
+    <string name="assistant_model_empty">Aucun modèle trouvé</string>
+    <string name="assistant_done">Terminé</string>
+    <string name="assistant_consent_title">Ce qui est envoyé à %1$s</string>
+    <string name="assistant_consent_sent">Votre demande, et la liste des réglages de l'app avec leurs valeurs actuelles.</string>
+    <string name="assistant_consent_never">Jamais de clés, mots de passe, adresses de serveur, discussions, fichiers ni réglages du verrouillage de l'app.</string>
+    <string name="assistant_consent_show">Afficher le texte exact</string>
+    <string name="assistant_consent_hide">Masquer le texte exact</string>
+    <string name="assistant_consent_agree">Accepter et envoyer</string>
+    <string name="assistant_cancel">Annuler</string>
+    <string name="assistant_preview">Aperçu</string>
+    <string name="assistant_before">Avant</string>
+    <string name="assistant_after">Après</string>
+    <plurals name="assistant_changes">
+        <item quantity="one">%1$d modification</item>
+        <item quantity="other">%1$d modifications</item>
+    </plurals>
+    <string name="assistant_accept_all">Tout accepter</string>
+    <string name="assistant_reject_all">Tout refuser</string>
+    <string name="assistant_change_values">De %1$s à %2$s</string>
+    <string name="assistant_needed_by">Nécessaire pour « %1$s »</string>
+    <string name="assistant_no_changes">Aucune modification à appliquer</string>
+    <plurals name="assistant_discarded">
+        <item quantity="one">%1$d suggestion écartée</item>
+        <item quantity="other">%1$d suggestions écartées</item>
+    </plurals>
+    <string name="assistant_discard_unknown">Ce réglage n'existe pas</string>
+    <string name="assistant_discard_protected">Ne peut être modifié qu'à la main</string>
+    <string name="assistant_discard_unavailable">Non disponible sur cet appareil ou avec vos réglages</string>
+    <string name="assistant_discard_invalid">« %1$s » n'est pas une valeur possible</string>
+    <string name="assistant_discard_unchanged">Déjà réglé ainsi</string>
+    <string name="assistant_discard_conflict">Sans effet avec les autres modifications</string>
+    <plurals name="assistant_apply">
+        <item quantity="one">Appliquer %1$d modification</item>
+        <item quantity="other">Appliquer %1$d modifications</item>
+    </plurals>
+    <string name="assistant_discard">Abandonner</string>
+    <plurals name="assistant_applied">
+        <item quantity="one">%1$d modification appliquée</item>
+        <item quantity="other">%1$d modifications appliquées</item>
+    </plurals>
+    <string name="assistant_undo">Annuler</string>
+    <string name="assistant_undone">Vos réglages précédents sont revenus</string>
+    <string name="assistant_retry">Réessayer</string>
+    <string name="assistant_error_no_key">Ajoutez d'abord une clé API.</string>
+    <string name="assistant_error_no_model">Choisissez d'abord un modèle.</string>
+    <string name="assistant_error_unauthorized">%1$s n'a pas accepté la clé API. Vérifiez-la ou enregistrez-en une nouvelle.</string>
+    <string name="assistant_error_forbidden">%1$s n'autorise pas cette requête avec votre clé.</string>
+    <string name="assistant_error_credit">Votre compte %1$s n'a plus de crédit ou a atteint sa limite de dépenses.</string>
+    <string name="assistant_error_rate">Trop de requêtes vers %1$s. Patientez un instant et réessayez.</string>
+    <plurals name="assistant_error_rate_wait">
+        <item quantity="one">Trop de requêtes vers %2$s. Réessayez dans %1$d seconde.</item>
+        <item quantity="other">Trop de requêtes vers %2$s. Réessayez dans %1$d secondes.</item>
+    </plurals>
+    <string name="assistant_error_busy">%1$s est surchargé ou hors service. Réessayez plus tard.</string>
+    <string name="assistant_error_model">Ce modèle n'est pas disponible. Choisissez-en un autre.</string>
+    <string name="assistant_error_network">Impossible de joindre %1$s. Vérifiez votre connexion.</string>
+    <string name="assistant_error_timeout">%1$s a mis trop de temps à répondre.</string>
+    <string name="assistant_error_refused">Le modèle a refusé cette requête. Essayez d'autres mots.</string>
+    <string name="assistant_error_unusable">La réponse du modèle n'a pas pu être utilisée. Réessayez ou choisissez un autre modèle.</string>
+    <string name="assistant_error_provider">%1$s a répondu avec une erreur : %2$s</string>
+    <string name="tips_assistant_title">Dites comment vous voulez l'app</string>
+    <string name="tips_assistant_body">Demander à l'IA, en haut des Réglages, transforme vos mots en modifications des réglages. Voyez un aperçu en direct, acceptez-les une à une ou toutes ensemble, et annulez-les. Utilise votre propre clé OpenRouter, OpenAI ou Anthropic.</string>
+    <string name="tips_assistant_demo">Une demande de texte de code plus grand et sans coûts devient deux modifications ; une fois appliquées, le code ci-dessus grandit et le coût disparaît</string>
+</resources>

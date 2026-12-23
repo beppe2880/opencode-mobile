@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="assistant_title">Ask AI</string>
+    <string name="assistant_entry_sub">Say how you want the app, review the changes</string>
+    <string name="assistant_entry_search">Ask AI: “%1$s”</string>
+    <string name="assistant_hero_title">How do you want the app?</string>
+    <string name="assistant_hero_text">Describe it in your own words. You see every change first, and nothing changes until you apply it.</string>
+    <string name="assistant_example_compact">Make the chat more compact</string>
+    <string name="assistant_example_code">Bigger code text and no costs</string>
+    <string name="assistant_example_live">Show edits live, but not reads</string>
+    <string name="assistant_field">Describe what to change</string>
+    <string name="assistant_field_adjust">Adjust it: “a bit smaller”</string>
+    <string name="assistant_send">Send</string>
+    <string name="assistant_stop">Stop</string>
+    <string name="assistant_asking">Choosing the changes…</string>
+    <string name="assistant_setup">AI provider</string>
+    <string name="assistant_setup_text">Uses your own API key. The provider may charge for each request.</string>
+    <string name="assistant_key">API key</string>
+    <string name="assistant_key_sub">From your %1$s account. Kept in this device's secure storage.</string>
+    <string name="assistant_key_saved">Saved on this device for %1$s</string>
+    <string name="assistant_key_save">Save</string>
+    <string name="assistant_key_remove">Remove key</string>
+    <string name="assistant_dictation_key">Use your dictation key?</string>
+    <string name="assistant_dictation_key_text">You already saved your %1$s key for voice input. It can be copied here, and removed separately.</string>
+    <string name="assistant_dictation_key_use">Use it here too</string>
+    <string name="assistant_model">Model</string>
+    <string name="assistant_model_none">Choose a model</string>
+    <string name="assistant_model_needs_key">Save a key to see the models</string>
+    <string name="assistant_model_search">Search models</string>
+    <string name="assistant_model_empty">No models found</string>
+    <string name="assistant_done">Done</string>
+    <string name="assistant_consent_title">What is sent to %1$s</string>
+    <string name="assistant_consent_sent">Your request, and the list of the app's settings with their current values.</string>
+    <string name="assistant_consent_never">Never keys, passwords, server addresses, chats, files or app lock settings.</string>
+    <string name="assistant_consent_show">Show the exact text</string>
+    <string name="assistant_consent_hide">Hide the exact text</string>
+    <string name="assistant_consent_agree">Agree and send</string>
+    <string name="assistant_cancel">Cancel</string>
+    <string name="assistant_preview">Preview</string>
+    <string name="assistant_before">Before</string>
+    <string name="assistant_after">After</string>
+    <plurals name="assistant_changes">
+        <item quantity="one">%1$d change</item>
+        <item quantity="other">%1$d changes</item>
+    </plurals>
+    <string name="assistant_accept_all">Accept all</string>
+    <string name="assistant_reject_all">Reject all</string>
+    <string name="assistant_change_values">From %1$s to %2$s</string>
+    <string name="assistant_needed_by">Needed for “%1$s”</string>
+    <string name="assistant_no_changes">No changes to apply</string>
+    <plurals name="assistant_discarded">
+        <item quantity="one">%1$d suggestion left out</item>
+        <item quantity="other">%1$d suggestions left out</item>
+    </plurals>
+    <string name="assistant_discard_unknown">This setting does not exist</string>
+    <string name="assistant_discard_protected">Can only be changed by hand</string>
+    <string name="assistant_discard_unavailable">Not available on this device or with your settings</string>
+    <string name="assistant_discard_invalid">“%1$s” is not a possible value</string>
+    <string name="assistant_discard_unchanged">Already set this way</string>
+    <string name="assistant_discard_conflict">Has no effect with the other changes</string>
+    <plurals name="assistant_apply">
+        <item quantity="one">Apply %1$d change</item>
+        <item quantity="other">Apply %1$d changes</item>
+    </plurals>
+    <string name="assistant_discard">Discard</string>
+    <plurals name="assistant_applied">
+        <item quantity="one">%1$d change applied</item>
+        <item quantity="other">%1$d changes applied</item>
+    </plurals>
+    <string name="assistant_undo">Undo</string>
+    <string name="assistant_undone">Your previous settings are back</string>
+    <string name="assistant_retry">Try again</string>
+    <string name="assistant_error_no_key">Add an API key first.</string>
+    <string name="assistant_error_no_model">Choose a model first.</string>
+    <string name="assistant_error_unauthorized">%1$s did not accept the API key. Check it or save a new one.</string>
+    <string name="assistant_error_forbidden">%1$s does not allow this request with your key.</string>
+    <string name="assistant_error_credit">Your %1$s account has no credit left or reached its spending limit.</string>
+    <string name="assistant_error_rate">Too many requests to %1$s. Wait a moment and try again.</string>
+    <plurals name="assistant_error_rate_wait">
+        <item quantity="one">Too many requests to %2$s. Try again in %1$d second.</item>
+        <item quantity="other">Too many requests to %2$s. Try again in %1$d seconds.</item>
+    </plurals>
+    <string name="assistant_error_busy">%1$s is overloaded or down. Try again later.</string>
+    <string name="assistant_error_model">This model is not available. Choose another one.</string>
+    <string name="assistant_error_network">Could not reach %1$s. Check your connection.</string>
+    <string name="assistant_error_timeout">%1$s took too long to answer.</string>
+    <string name="assistant_error_refused">The model declined this request. Try other words.</string>
+    <string name="assistant_error_unusable">The model's answer could not be used. Try again or choose another model.</string>
+    <string name="assistant_error_provider">%1$s answered with an error: %2$s</string>
+    <string name="tips_assistant_title">Say how you want the app</string>
+    <string name="tips_assistant_body">Ask AI, at the top of Settings, turns your words into changes to the settings. See a live preview, accept them one by one or all together, and undo them. It uses your own OpenRouter, OpenAI or Anthropic key.</string>
+    <string name="tips_assistant_demo">A request for bigger code text and no costs becomes two changes; once applied, the code above grows and the cost disappears</string>
+</resources>

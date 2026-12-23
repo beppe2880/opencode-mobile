@@ -9,6 +9,7 @@ import io.github.beppe2880.opencodemobile.core.domain.Agent
 import io.github.beppe2880.opencodemobile.core.domain.AppRelease
 import io.github.beppe2880.opencodemobile.core.domain.AppSettings
 import io.github.beppe2880.opencodemobile.core.domain.AppUpdate
+import io.github.beppe2880.opencodemobile.core.domain.AssistantRepository
 import io.github.beppe2880.opencodemobile.core.domain.CatalogRepository
 import io.github.beppe2880.opencodemobile.core.domain.ChangesScope
 import io.github.beppe2880.opencodemobile.core.domain.ChatRepository
@@ -309,6 +310,7 @@ val fakeDataModule = module {
     // Voice input never reaches a provider in the demo.
     single<VoiceRecorder> { FakeVoiceRecorder() }
     single<SpeechToTextRepository> { FakeSpeechToText() }
+    single<AssistantRepository> { FakeAssistant() }
     // The app lock's trusted networks are not offered from the demo's sample server.
     single<WifiNetworks> { WifiNetworks { null } }
 }

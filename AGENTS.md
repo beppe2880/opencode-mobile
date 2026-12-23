@@ -20,6 +20,7 @@ precedence over this file.
 | `api/` | Pinned server contract: `openapi.json`, `OPENCODE_VERSION` | This file |
 | `tools/api-gen/` | Spec preprocessing for the generator (Bun) | This file |
 | `tools/themes/` | OpenCode TUI themes (pinned `@opencode/theme` + assets) → generated `core/ui/.../theme/generated/OpenCodeThemes.kt`; `bun run refresh` / `generate` / `check` | `docs/design-system.md` |
+| `tools/fake-ai-providers/` | Stand-in for OpenRouter, OpenAI and Anthropic (Bun) to test Settings → Ask AI without a key | `tools/fake-ai-providers/README.md` |
 | `tools/cf-access-proxy/` | Local Cloudflare Access stand-in (Bun) to test service-token headers | `tools/cf-access-proxy/README.md` |
 | `.maestro/` | Android end-to-end test flows (testing only) | `.maestro/AGENTS.md` |
 | `docs/` | Design system, font licenses, README screenshots (planned work: GitHub issues) | - |

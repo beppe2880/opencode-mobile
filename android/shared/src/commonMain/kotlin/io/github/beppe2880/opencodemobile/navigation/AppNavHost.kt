@@ -96,6 +96,7 @@ import io.github.beppe2880.opencodemobile.feature.sessions.SessionsRoute
 import io.github.beppe2880.opencodemobile.feature.settings.AppInfo
 import io.github.beppe2880.opencodemobile.feature.settings.ServersRoute
 import io.github.beppe2880.opencodemobile.feature.settings.SettingsRoute
+import io.github.beppe2880.opencodemobile.feature.settings.assistant.AssistantRoute
 import io.github.beppe2880.opencodemobile.feature.settings.notice.RemoteAccessBannerRoute
 import io.github.beppe2880.opencodemobile.feature.settings.star.GitHubStarBannerRoute
 import io.github.beppe2880.opencodemobile.feature.settings.update.UpdateNoticeRoute
@@ -141,6 +142,10 @@ data class ServersDestination(val accessServerId: String? = null)
 
 @Serializable
 data object UsageDestination
+
+/** "Ask AI" of Settings; [request] is what to start from, null for nothing. */
+@Serializable
+data class AssistantDestination(val request: String? = null)
 
 /** The release history of the app, from the button above the session list or from Settings. */
 @Serializable
@@ -404,6 +409,7 @@ fun AppNavHost(
                 onAddServer = onConnectServer ?: { navController.navigate(ConnectDestination(addServer = true)) },
                 onOpenUsage = { navController.navigate(UsageDestination) },
                 onOpenWhatsNew = navController::openWhatsNew,
+                onOpenAssistant = { navController.navigate(AssistantDestination(it)) { launchSingleTop = true } },
                 preview = settingsPreviews,
                 onOpenLiveDemo = onCustomizeInDemo,
                 onSignInAgain = signInAgain,
@@ -418,6 +424,14 @@ fun AppNavHost(
                 onBack = { navController.popBackStack(SessionsDestination, inclusive = false) },
                 onAddServer = onConnectServer ?: { navController.navigate(ConnectDestination(addServer = true)) },
                 onSignInAgain = signInAgain,
+            )
+        }
+        composable<AssistantDestination> { entry ->
+            AssistantRoute(
+                onBack = { navController.popBackStack() },
+                initialRequest = entry.toRoute<AssistantDestination>().request,
+                preview = settingsPreviews,
+                demo = isDemo,
             )
         }
         composable<UsageDestination> {

@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="assistant_title">AIに聞く</string>
+    <string name="assistant_entry_sub">アプリにしたいことを伝えて、変更内容を確認します</string>
+    <string name="assistant_entry_search">AIに聞く：「%1$s」</string>
+    <string name="assistant_hero_title">アプリをどうしたいですか？</string>
+    <string name="assistant_hero_text">ご自身の言葉で説明してください。すべての変更を先に確認でき、適用するまで何も変わりません。</string>
+    <string name="assistant_example_compact">チャットをよりコンパクトに</string>
+    <string name="assistant_example_code">コードの文字を大きくして、費用は非表示に</string>
+    <string name="assistant_example_live">編集はリアルタイムで表示、読み取りは表示しない</string>
+    <string name="assistant_field">変更内容を説明してください</string>
+    <string name="assistant_field_adjust">調整：「少し小さく」</string>
+    <string name="assistant_send">送信</string>
+    <string name="assistant_stop">停止</string>
+    <string name="assistant_asking">変更を選んでいます…</string>
+    <string name="assistant_setup">AIプロバイダー</string>
+    <string name="assistant_setup_text">ご自身のAPIキーを使用します。プロバイダーはリクエストごとに料金を請求する場合があります。</string>
+    <string name="assistant_key">APIキー</string>
+    <string name="assistant_key_sub">%1$s のアカウントから。この端末の安全な保存領域に暗号化して保存されます。</string>
+    <string name="assistant_key_saved">%1$s 用に、この端末に保存済み</string>
+    <string name="assistant_key_save">保存</string>
+    <string name="assistant_key_remove">キーを削除</string>
+    <string name="assistant_dictation_key">音声入力のキーを使用しますか？</string>
+    <string name="assistant_dictation_key_text">音声入力用の %1$s キーが既に保存されています。ここにコピーすることも、個別に削除することもできます。</string>
+    <string name="assistant_dictation_key_use">ここでも使用する</string>
+    <string name="assistant_model">モデル</string>
+    <string name="assistant_model_none">モデルを選択</string>
+    <string name="assistant_model_needs_key">モデルを表示するにはキーを保存してください</string>
+    <string name="assistant_model_search">モデルを検索</string>
+    <string name="assistant_model_empty">モデルが見つかりません</string>
+    <string name="assistant_done">完了</string>
+    <string name="assistant_consent_title">%1$s に送信される内容</string>
+    <string name="assistant_consent_sent">お客様のリクエストと、現在の値を含むアプリの設定一覧。</string>
+    <string name="assistant_consent_never">キー、パスワード、サーバーアドレス、チャット、ファイル、アプリロックの設定は決して送信されません。</string>
+    <string name="assistant_consent_show">正確なテキストを表示</string>
+    <string name="assistant_consent_hide">正確なテキストを非表示</string>
+    <string name="assistant_consent_agree">同意して送信</string>
+    <string name="assistant_cancel">キャンセル</string>
+    <string name="assistant_preview">プレビュー</string>
+    <string name="assistant_before">変更前</string>
+    <string name="assistant_after">変更後</string>
+    <plurals name="assistant_changes">
+        <item quantity="other">%1$d 件の変更</item>
+    </plurals>
+    <string name="assistant_accept_all">すべて承認</string>
+    <string name="assistant_reject_all">すべて却下</string>
+    <string name="assistant_change_values">%1$s から %2$s へ</string>
+    <string name="assistant_needed_by">「%1$s」に必要</string>
+    <string name="assistant_no_changes">適用する変更はありません</string>
+    <plurals name="assistant_discarded">
+        <item quantity="other">%1$d 件の提案を除外しました</item>
+    </plurals>
+    <string name="assistant_discard_unknown">この設定は存在しません</string>
+    <string name="assistant_discard_protected">手動でのみ変更できます</string>
+    <string name="assistant_discard_unavailable">この端末または現在の設定では利用できません</string>
+    <string name="assistant_discard_invalid">「%1$s」は使用できない値です</string>
+    <string name="assistant_discard_unchanged">すでにこの設定です</string>
+    <string name="assistant_discard_conflict">ほかの変更と組み合わさると効果がありません</string>
+    <plurals name="assistant_apply">
+        <item quantity="other">%1$d 件の変更を適用</item>
+    </plurals>
+    <string name="assistant_discard">破棄</string>
+    <plurals name="assistant_applied">
+        <item quantity="other">%1$d 件の変更を適用しました</item>
+    </plurals>
+    <string name="assistant_undo">元に戻す</string>
+    <string name="assistant_undone">以前の設定に戻りました</string>
+    <string name="assistant_retry">再試行</string>
+    <string name="assistant_error_no_key">まずAPIキーを追加してください。</string>
+    <string name="assistant_error_no_model">まずモデルを選択してください。</string>
+    <string name="assistant_error_unauthorized">%1$s がAPIキーを受け付けませんでした。確認するか、新しいキーを保存してください。</string>
+    <string name="assistant_error_forbidden">%1$s はこのキーでのこのリクエストを許可していません。</string>
+    <string name="assistant_error_credit">%1$s のアカウントにクレジットがないか、利用上限に達しています。</string>
+    <string name="assistant_error_rate">%1$s へのリクエストが多すぎます。しばらく待ってから再試行してください。</string>
+    <plurals name="assistant_error_rate_wait">
+        <item quantity="other">%2$s へのリクエストが多すぎます。%1$d 秒後に再試行してください。</item>
+    </plurals>
+    <string name="assistant_error_busy">%1$s は混雑しているか、停止中です。後でもう一度お試しください。</string>
+    <string name="assistant_error_model">このモデルは利用できません。別のモデルを選択してください。</string>
+    <string name="assistant_error_network">%1$s に接続できません。接続を確認してください。</string>
+    <string name="assistant_error_timeout">%1$s の応答に時間がかかりすぎました。</string>
+    <string name="assistant_error_refused">モデルがこのリクエストを拒否しました。別の言い方をお試しください。</string>
+    <string name="assistant_error_unusable">モデルの回答を使用できませんでした。もう一度試すか、別のモデルを選択してください。</string>
+    <string name="assistant_error_provider">%1$s がエラーを返しました：%2$s</string>
+    <string name="tips_assistant_title">アプリにしたいことを伝える</string>
+    <string name="tips_assistant_body">設定の上部にある「AIに聞く」は、言葉を設定の変更に変換します。リアルタイムのプレビューを見て、一つずつまたはまとめて承認し、取り消すこともできます。お使いの OpenRouter、OpenAI、Anthropic のキーを使用します。</string>
+    <string name="tips_assistant_demo">「コードの文字を大きくして費用をなくす」というリクエストが二つの変更になり、適用すると上のコードが大きくなり、費用が消えます</string>
+</resources>
