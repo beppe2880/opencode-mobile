@@ -46,6 +46,10 @@ class WebSurface(
     private val mutableSelectionPicking = MutableStateFlow(false)
     val selectionPicking = mutableSelectionPicking.asStateFlow()
     private var imeVisible = false
+    private val mutableTappedLink = MutableStateFlow<String?>(null)
+
+    /** A web address tapped in the terminal, until [linkHandled]. */
+    val tappedLink = mutableTappedLink.asStateFlow()
 
     /** Called by the page once xterm.js is ready. */
     fun attach(page: WebTerminalPage) {
@@ -180,6 +184,16 @@ class WebSurface(
 
     fun onPageSelectionAvailable(available: Boolean) {
         main.launch { mutableSelectionAvailable.value = available }
+    }
+
+    /** Programs choose the address behind a link: only web pages, and never opened without the user seeing it. */
+    fun onPageLink(address: String) {
+        if (!address.startsWith("https://") && !address.startsWith("http://")) return
+        main.launch { mutableTappedLink.value = address }
+    }
+
+    fun linkHandled() {
+        mutableTappedLink.value = null
     }
 
     fun onPageSelectionPicking(picking: Boolean) {

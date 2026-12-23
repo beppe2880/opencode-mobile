@@ -89,7 +89,7 @@ function fixture() {
   const timers = new Map<number, () => void>(), frames = new Map<number, (time: number) => void>()
   let id = 0
   let clock = 0
-  const copied: string[] = [], changes: boolean[] = [], availability: boolean[] = [], picking: boolean[] = []
+  const copied: string[] = [], changes: boolean[] = [], availability: boolean[] = [], picking: boolean[] = [], opened: string[] = []
   const window: any = {}
   runInNewContext(script, {
     window, document: { createElement: () => new Element() },
@@ -104,10 +104,11 @@ function fixture() {
     selectionAvailable: (value: boolean) => availability.push(value),
     selectionPicking: (value: boolean) => picking.push(value),
     copy: (text: string) => copied.push(text),
+    openLink: (address: string) => opened.push(address),
   })
   const touch = (x: number, y: number) => ({ identifier: 1, clientX: x, clientY: y })
   return {
-    root, term, rows, buffer, markers, callbacks, controller, copied, changes, availability, picking, frames,
+    root, term, rows, buffer, markers, callbacks, controller, copied, opened, changes, availability, picking, frames,
     get selection() { return selection },
     get focused() { return focused },
     get blurred() { return blurred },
@@ -496,6 +497,29 @@ test("long press remains a direct selection while the picker is armed", () => {
   f.start(); f.hold(); f.end()
   expect(f.term.getSelection()).toBe("alpha")
   expect(f.picking).toEqual([true, false])
+})
+
+test("a tap opens the link a program marked, elsewhere it focuses the input", () => {
+  const f = fixture()
+  // Row 20 is the first one shown; its first ten cells are a link.
+  class Cell { extended = { urlId: 0 }; hasExtendedAttrs() { return this.extended.urlId > 0 } }
+  Object.assign(f.term, { _core: {
+    buffer: {
+      lines: { get: (y: number) => ({ loadCell(x: number, cell: Cell) { cell.extended = { urlId: y === 20 && x < 10 ? 7 : 0 }; return cell } }) },
+      getNullCell: () => new Cell(),
+    },
+    _oscLinkService: { getLinkData: (id: number) => id === 7 ? { uri: "https://example.com/" } : undefined },
+  } })
+  f.start(55, 10)
+  expect(f.end().defaultPrevented).toBe(true)
+  expect(f.opened).toEqual(["https://example.com/"])
+  expect(f.focused).toBe(0)
+
+  f.elapsed(1000)
+  f.start(155, 10)
+  f.end()
+  expect(f.opened.length).toBe(1)
+  expect(f.focused).toBe(1)
 })
 
 test("a mouse click in the picker selects without forwarding mouse input", () => {

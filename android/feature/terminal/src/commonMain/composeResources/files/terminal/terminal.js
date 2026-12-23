@@ -1,5 +1,5 @@
 // Glue between xterm.js and the app. The app calls window.oc.*; the page calls the
-// OcTerminal Java bridge: ready(), input(data), resize(cols, rows), modifiersUsed(), font(), symbols().
+// OcTerminal Java bridge: ready(), input(data), resize(cols, rows), openLink(address), modifiersUsed(), font(), symbols().
 (function () {
   "use strict";
 
@@ -359,6 +359,8 @@
       // A blinking cursor repaints the WebView twice a second even when nothing happens.
       cursorBlink: false,
       allowProposedApi: false,
+      // Links programs mark as such (OSC 8). The app shows the address before opening it.
+      linkHandler: { activate: (event, address) => bridge.openLink(address) },
     });
     fit = new FitAddon.FitAddon();
     term.loadAddon(fit);

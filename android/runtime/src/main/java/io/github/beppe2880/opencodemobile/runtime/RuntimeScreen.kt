@@ -28,7 +28,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
@@ -83,7 +82,6 @@ data class RuntimeScreenState(
     @StringRes val debianNote: Int? = null,
     val debianBytes: Long = 0,
     val claude: ClaudeAgentState = ClaudeAgentState.Missing,
-    val claudeCopied: Boolean = false,
     val claudeSkipped: Boolean = false,
     val clientInstalled: Boolean = true,
     /** The Debian files are unpacked and match the add-on. */
@@ -108,7 +106,6 @@ class RuntimeActions(
     val installClaude: () -> Unit = {},
     val cancelClaude: () -> Unit = {},
     val removeClaude: () -> Unit = {},
-    val copyLogin: () -> Unit = {},
 )
 
 @Composable
@@ -565,26 +562,7 @@ private fun ClaudeInstalled(state: RuntimeScreenState, actions: RuntimeActions) 
         Icon(Icons.Outlined.CheckCircle, contentDescription = null, tint = c.success.fg, modifier = Modifier.size(20.dp))
         Text(stringResource(R.string.runtime_claude_ready), style = MaterialTheme.typography.bodyMedium, color = c.textBase)
     }
-    NumberedStep(1, stringResource(R.string.runtime_claude_step_login))
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(OcRadius.md))
-            .background(c.layer02)
-            .padding(start = OcSpacing.md),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(CLAUDE_LOGIN, style = OcTheme.mono.code, color = c.textBase, modifier = Modifier.weight(1f))
-        OcButton(
-            stringResource(if (state.claudeCopied) R.string.runtime_copied else R.string.runtime_copy),
-            actions.copyLogin,
-            Modifier.testTag("runtime_claude_copy"),
-            variant = OcButtonVariant.Ghost,
-            leadingIcon = Icons.Outlined.ContentCopy,
-            compact = true,
-        )
-    }
-    NumberedStep(2, stringResource(R.string.runtime_claude_step_connect))
+    Text(stringResource(R.string.runtime_claude_sign_in), style = MaterialTheme.typography.bodyMedium, color = c.textMuted)
     OcButton(
         stringResource(R.string.runtime_claude_remove),
         actions.removeClaude,
@@ -592,12 +570,6 @@ private fun ClaudeInstalled(state: RuntimeScreenState, actions: RuntimeActions) 
         variant = OcButtonVariant.Secondary,
         compact = true,
     )
-}
-
-@Composable
-private fun NumberedStep(number: Int, text: String) = Row(horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm)) {
-    Text("$number.", style = MaterialTheme.typography.bodyMedium, color = OcTheme.colors.textFaint)
-    Text(text, style = MaterialTheme.typography.bodyMedium, color = OcTheme.colors.textMuted)
 }
 
 @Composable
@@ -630,8 +602,6 @@ private fun NotesCard() {
         }
     }
 }
-
-const val CLAUDE_LOGIN = "claude auth login"
 
 @PreviewLightDark
 @Composable

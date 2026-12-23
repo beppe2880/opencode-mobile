@@ -56,4 +56,11 @@
     <string name="terminal_selection_unavailable">Text selection is unavailable in full-screen terminal apps or mouse mode.</string>
     <string name="terminal_selection_position">Row %1$d, column %2$d</string>
     <string name="terminal_selection_tap_word">Tap a word to select it</string>
+    <!-- A link tapped in the terminal; its address is shown below the title. -->
+    <string name="terminal_link_title">Open this link?</string>
+    <string name="terminal_link_open">Open</string>
+    <!-- Above the terminal while Claude Code's own command signs in. "Paste" is the key below the terminal (terminal_key_paste), "Claude Code" a name. -->
+    <string name="terminal_login_steps">1. Tap the blue link and sign in with Claude.\n2. Copy the code, come back here and tap Paste, then Enter on the keyboard.\nThe code goes only to Claude Code.</string>
+    <string name="terminal_login_checking">Connecting Claude Agent…</string>
+    <string name="terminal_login_failed">Not signed in. Start again below and complete the sign-in.</string>
 </resources>

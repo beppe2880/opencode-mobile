@@ -56,4 +56,9 @@
     <string name="terminal_selection_unavailable">Die Textauswahl ist in Vollbild-Terminalanwendungen oder im Mausmodus nicht verfügbar.</string>
     <string name="terminal_selection_position">Zeile %1$d, Spalte %2$d</string>
     <string name="terminal_selection_tap_word">Tippe auf ein Wort, um es auszuwählen</string>
+    <string name="terminal_link_title">Diesen Link öffnen?</string>
+    <string name="terminal_link_open">Öffnen</string>
+    <string name="terminal_login_steps">1. Tippe auf den blauen Link und melde dich bei Claude an.\n2. Kopiere den Code, komm hierher zurück und tippe auf Einfügen, dann auf Enter auf der Tastatur.\nDer Code wird nur an Claude Code gesendet.</string>
+    <string name="terminal_login_checking">Claude Agent wird verbunden…</string>
+    <string name="terminal_login_failed">Nicht angemeldet. Starte unten neu und schließe die Anmeldung ab.</string>
 </resources>

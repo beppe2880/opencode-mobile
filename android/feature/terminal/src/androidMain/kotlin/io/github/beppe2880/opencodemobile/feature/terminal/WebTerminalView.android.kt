@@ -153,6 +153,9 @@ private class Bridge(
     }
 
     @JavascriptInterface
+    fun openLink(address: String) = surface.onPageLink(address)
+
+    @JavascriptInterface
     fun modifiersUsed() = surface.onPageModifiersUsed()
 
     @JavascriptInterface

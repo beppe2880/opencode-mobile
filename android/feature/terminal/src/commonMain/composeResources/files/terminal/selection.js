@@ -270,6 +270,18 @@
         cancelPending();
       }
     }, { passive: false, capture: true });
+    // The address of the link a program marked (OSC 8) at a cell. xterm's API does not expose it:
+    // these are its internals, so without them links just do not open by touch.
+    const linkAt = (cell) => {
+      try {
+        const core = term._core;
+        const data = core.buffer.lines.get(cell.y)?.loadCell(cell.x, new (core.buffer.getNullCell().constructor)());
+        const id = data?.hasExtendedAttrs() ? data.extended.urlId : 0;
+        return id ? core._oscLinkService.getLinkData(id)?.uri : undefined;
+      } catch (e) {
+        return undefined;
+      }
+    };
     root.addEventListener("touchend", (event) => {
       // WebView can defer timers while rendering/handling a touch. A held
       // press must not become a short tap (and open the IME) just because
@@ -282,6 +294,11 @@
       else if (tap && picking) {
         // A completed tap chooses the word, not the hidden shell input.
         wordAt(point(tap.x, tap.y));
+        suppressMouse = true;
+      } else if (tap && linkAt(point(tap.x, tap.y))) {
+        // xterm opens links only with a mouse, whose events a tap here never produces.
+        bridge.openLink(linkAt(point(tap.x, tap.y)));
+        lastTap = null;
         suppressMouse = true;
       } else if (tap) {
         const now = Date.now();

@@ -10,6 +10,8 @@ data class KeyIntegration(
     val hidden: Set<String> = emptySet(),
     val hasKey: Boolean = true,
     val oauthMethods: List<ProviderOAuthMethod> = emptyList(),
+    /** Signs in with a program in the server's terminal, see [ClaudeCodeLogin]. */
+    val terminalLogin: Boolean = false,
 ) {
     fun answers(values: Map<String, FormAnswer>): Map<String, FormAnswer> {
         val result = mutableMapOf<String, FormAnswer>()
@@ -78,6 +80,12 @@ interface IntegrationRepository {
     suspend fun oauthStatus(serverId: String, directory: String, integrationId: String, attemptId: String): Result<ProviderOAuthStatus> =
         Result.failure(OpenCodeError.NotFound("OAuth unavailable"))
     suspend fun cancelOAuth(serverId: String, directory: String, integrationId: String, attemptId: String): Result<Unit> = Result.success(Unit)
+
+    /**
+     * After [ClaudeCodeLogin]'s program ended: connects its provider and waits for the server to check
+     * the sign-in. True when it can be used.
+     */
+    suspend fun finishClaudeCodeLogin(directory: String): Result<Boolean> = Result.failure(OpenCodeError.NotFound("Claude Code unavailable"))
 
     /** Includes every integration offering a key method, scoped to the original saved server. */
     suspend fun listKeys(serverId: String, directory: String): Result<List<KeyIntegration>>

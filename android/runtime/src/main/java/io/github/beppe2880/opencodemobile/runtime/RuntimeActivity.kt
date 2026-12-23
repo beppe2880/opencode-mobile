@@ -3,8 +3,6 @@ package io.github.beppe2880.opencodemobile.runtime
 import android.Manifest
 import android.app.AlertDialog
 import android.content.BroadcastReceiver
-import android.content.ClipData
-import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -43,7 +41,6 @@ class RuntimeActivity : ComponentActivity() {
     /** The add-on and the Debian files on disk, refreshed on start and after changes. */
     private val debianInfo = MutableStateFlow(DebianInfo(DebianAddon.NotInstalled, 0, extracted = false))
     private var claudeSkipped by mutableStateOf(false)
-    private var claudeCopied by mutableStateOf(false)
 
     private class DebianInfo(val addon: DebianAddon, val usage: Long, val extracted: Boolean)
 
@@ -74,12 +71,11 @@ class RuntimeActivity : ComponentActivity() {
             installClaude = ::confirmClaude,
             cancelClaude = app.claudeAgent::remove,
             removeClaude = { lifecycleScope.launch(Dispatchers.IO) { app.claudeAgent.remove() } },
-            copyLogin = ::copyLogin,
         )
         val initial = RuntimeScreenState(engine = app.engines.engine.value)
         setContent {
             val state by remember { base }.collectAsStateWithLifecycle(initial)
-            OcTheme { RuntimeScreen(state.copy(claudeCopied = claudeCopied, claudeSkipped = claudeSkipped), actions) }
+            OcTheme { RuntimeScreen(state.copy(claudeSkipped = claudeSkipped), actions) }
         }
     }
 
@@ -134,11 +130,6 @@ class RuntimeActivity : ComponentActivity() {
 
     private fun openClient() {
         clientIntent()?.let(::startActivity)
-    }
-
-    private fun copyLogin() {
-        getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(CLAUDE_LOGIN, CLAUDE_LOGIN))
-        claudeCopied = true
     }
 
     private fun confirmClaude() {

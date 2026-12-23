@@ -1,11 +1,16 @@
 package io.github.beppe2880.opencodemobile.feature.terminal
 
 import io.github.beppe2880.opencodemobile.core.domain.AppSettings
+import io.github.beppe2880.opencodemobile.core.domain.ClaudeCodeLogin
+import io.github.beppe2880.opencodemobile.core.domain.FormAnswer
+import io.github.beppe2880.opencodemobile.core.domain.IntegrationRepository
+import io.github.beppe2880.opencodemobile.core.domain.KeyIntegration
 import io.github.beppe2880.opencodemobile.core.domain.NerdFontsRepository
 import io.github.beppe2880.opencodemobile.core.domain.NerdFontsStatus
 import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
 import io.github.beppe2880.opencodemobile.core.domain.TerminalInfo
 import io.github.beppe2880.opencodemobile.core.domain.TerminalLink
+import io.github.beppe2880.opencodemobile.core.domain.TerminalProgram
 import io.github.beppe2880.opencodemobile.core.domain.TerminalRepository
 import io.github.beppe2880.opencodemobile.core.domain.TerminalUpdate
 import io.github.beppe2880.opencodemobile.core.testing.MainDispatcherRule
@@ -181,8 +186,40 @@ class TerminalViewModelTest {
         }
     }
 
+    private class FakeIntegrations(private val signedIn: Boolean) : IntegrationRepository {
+        override suspend fun finishClaudeCodeLogin(directory: String) = Result.success(signedIn)
+        override suspend fun listKeys(serverId: String, directory: String) = Result.success(emptyList<KeyIntegration>())
+        override suspend fun connectKey(serverId: String, directory: String, integrationId: String, key: String, answers: Map<String, FormAnswer>) =
+            Result.success(Unit)
+    }
+
+    @Test
+    fun `the sign-in runs claude code and leaves once its provider works`() = runTest(main.testDispatcher) {
+        val terminals = FakeTerminals(exits = true)
+        val viewModel = TerminalViewModel("/project", terminals, FakeSettings(), login = true, integrations = FakeIntegrations(signedIn = true))
+        assertEquals(TerminalEffect.SignedIn, viewModel.effect.first())
+        assertEquals(listOf(ClaudeCodeLogin.program), terminals.programs)
+        assertEquals(0, terminals.openCalls)
+    }
+
+    @Test
+    fun `an unfinished sign-in stays to be started again`() = runTest(main.testDispatcher) {
+        val viewModel =
+            TerminalViewModel("/project", FakeTerminals(exits = true), FakeSettings(), login = true, integrations = FakeIntegrations(signedIn = false))
+        advanceUntilIdle()
+        assertEquals(true, viewModel.state.value.loginFailed)
+        assertEquals(false, viewModel.state.value.checkingLogin)
+        assertEquals(TerminalLink.Exited, viewModel.state.value.link)
+    }
+
     private class FakeTerminals(private val exits: Boolean = false, private val running: Boolean = false) : TerminalRepository {
         var openCalls = 0
+        val programs = mutableListOf<TerminalProgram>()
+        override suspend fun run(directory: String, program: TerminalProgram): Result<TerminalInfo> {
+            programs += program
+            return Result.success(TerminalInfo("login", program.title, running = true, created = true))
+        }
+
         val resizes = mutableListOf<Triple<String, Int, Int>>()
         override suspend fun open(directory: String): Result<TerminalInfo> {
             openCalls++

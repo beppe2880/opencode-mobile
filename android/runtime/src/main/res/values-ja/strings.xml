@@ -53,17 +53,13 @@
     <string name="runtime_engine_debian_sub">完全な Linux: apt、Git、任意の言語</string>
     <string name="runtime_engine_native_sub">軽量で基本ツールのみ</string>
     <string name="runtime_notes_title">知っておくと便利</string>
-    <string name="runtime_copy">コピー</string>
-    <string name="runtime_copied">コピーしました</string>
     <string name="runtime_claude_connecting">Anthropic に接続中…</string>
     <string name="runtime_claude_downloading">Anthropic からダウンロード中…</string>
     <string name="runtime_claude_amount">%1$s / %2$s · %3$d%%</string>
     <string name="runtime_claude_keep_open">完了するまでこのアプリを開いたままにしてください。</string>
     <string name="runtime_claude_finishing">インストール中…</string>
     <string name="runtime_claude_restarting">Claude Agent でサービスを再起動しています…</string>
-    <string name="runtime_claude_ready">Claude Agent の準備ができました。使用するにはサインインしてください:</string>
-    <string name="runtime_claude_step_login">OpenCode Mobile でターミナルを開き、次のコマンドを実行してください:</string>
-    <string name="runtime_claude_step_connect">次に、プロバイダーの一覧で Claude Agent を接続してください。</string>
+    <string name="runtime_claude_ready">Claude Agent の準備ができました。</string>
     <string name="runtime_setup_title">はじめる</string>
     <string name="runtime_setup_debian">Debian をインストール</string>
     <string name="runtime_setup_debian_done">Debian はインストール済みです</string>
@@ -73,4 +69,5 @@
     <string name="runtime_setup_claude">Claude Agent をインストール</string>
     <string name="runtime_setup_claude_wait">次のステップは、Debian のインストール後に行います。</string>
     <string name="runtime_setup_skip">今はしない</string>
+    <string name="runtime_claude_sign_in">サインインするには、OpenCode Mobile でチャットを開き、そのメニューから「プロバイダーを接続」を選んで Claude Agent を選択してください。</string>
 </resources>

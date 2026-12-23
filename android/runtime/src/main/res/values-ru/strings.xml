@@ -53,17 +53,13 @@
     <string name="runtime_engine_debian_sub">Полноценный Linux: apt, Git и любой язык</string>
     <string name="runtime_engine_native_sub">Легковесный, только базовые инструменты</string>
     <string name="runtime_notes_title">Полезно знать</string>
-    <string name="runtime_copy">Копировать</string>
-    <string name="runtime_copied">Скопировано</string>
     <string name="runtime_claude_connecting">Подключение к Anthropic…</string>
     <string name="runtime_claude_downloading">Загрузка с Anthropic…</string>
     <string name="runtime_claude_amount">%1$s из %2$s · %3$d%%</string>
     <string name="runtime_claude_keep_open">Не закрывайте приложение до завершения.</string>
     <string name="runtime_claude_finishing">Установка…</string>
     <string name="runtime_claude_restarting">Перезапуск службы с Claude Agent…</string>
-    <string name="runtime_claude_ready">Claude Agent готов. Войдите, чтобы использовать его:</string>
-    <string name="runtime_claude_step_login">Откройте терминал в OpenCode Mobile и выполните эту команду:</string>
-    <string name="runtime_claude_step_connect">Затем подключите Claude Agent в списке провайдеров.</string>
+    <string name="runtime_claude_ready">Claude Agent готов.</string>
     <string name="runtime_setup_title">Начало работы</string>
     <string name="runtime_setup_debian">Установить Debian</string>
     <string name="runtime_setup_debian_done">Debian установлен</string>
@@ -73,4 +69,5 @@
     <string name="runtime_setup_claude">Установить Claude Agent</string>
     <string name="runtime_setup_claude_wait">Следующий шаг — после установки Debian.</string>
     <string name="runtime_setup_skip">Не сейчас</string>
+    <string name="runtime_claude_sign_in">Чтобы войти, откройте чат в OpenCode Mobile, выберите в его меню «Подключить провайдера», а затем Claude Agent.</string>
 </resources>

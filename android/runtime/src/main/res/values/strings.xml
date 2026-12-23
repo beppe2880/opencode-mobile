@@ -58,17 +58,13 @@
     <string name="runtime_engine_debian_sub">A full Linux: apt, Git and any language</string>
     <string name="runtime_engine_native_sub">Light, with basic tools only</string>
     <string name="runtime_notes_title">Good to know</string>
-    <string name="runtime_copy">Copy</string>
-    <string name="runtime_copied">Copied</string>
     <string name="runtime_claude_connecting">Connecting to Anthropic…</string>
     <!-- Downloaded and total size and the percentage, such as "62 MB of 120 MB · 51%". -->
     <string name="runtime_claude_amount">%1$s of %2$s · %3$d%%</string>
     <string name="runtime_claude_keep_open">Keep this app open until it finishes.</string>
     <string name="runtime_claude_finishing">Installing…</string>
     <string name="runtime_claude_restarting">Restarting the service with Claude Agent…</string>
-    <string name="runtime_claude_ready">Claude Agent is ready. Sign in to use it:</string>
-    <string name="runtime_claude_step_login">Open the terminal in OpenCode Mobile and run this command:</string>
-    <string name="runtime_claude_step_connect">Then connect Claude Agent in the list of providers.</string>
+    <string name="runtime_claude_ready">Claude Agent is ready.</string>
     <!-- Guided setup of the companion app, one step after the other. "add-on" is the separate OpenCode Runtime Debian app. -->
     <string name="runtime_setup_title">Get started</string>
     <string name="runtime_setup_debian">Install Debian</string>
@@ -79,4 +75,6 @@
     <string name="runtime_setup_claude">Install Claude Agent</string>
     <string name="runtime_setup_claude_wait">Next step, once Debian is installed.</string>
     <string name="runtime_setup_skip">Not now</string>
+    <!-- "Connect provider" is the entry of the chat menu in OpenCode Mobile (chat_providers in feature/chat): use its text in each language. -->
+    <string name="runtime_claude_sign_in">To sign in, open a chat in OpenCode Mobile, choose “Connect provider” in its menu and then Claude Agent.</string>
 </resources>

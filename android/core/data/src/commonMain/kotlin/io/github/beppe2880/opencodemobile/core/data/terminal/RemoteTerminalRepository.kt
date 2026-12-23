@@ -9,10 +9,12 @@ import io.github.beppe2880.opencodemobile.core.data.events.NetworkGate
 import io.github.beppe2880.opencodemobile.core.data.events.NetworkMonitor
 import io.github.beppe2880.opencodemobile.core.data.events.toward
 import io.github.beppe2880.opencodemobile.core.data.resultOf
+import io.github.beppe2880.opencodemobile.core.domain.ClaudeCodeLogin
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
 import io.github.beppe2880.opencodemobile.core.domain.ServerAddresses
 import io.github.beppe2880.opencodemobile.core.domain.TerminalInfo
 import io.github.beppe2880.opencodemobile.core.domain.TerminalLink
+import io.github.beppe2880.opencodemobile.core.domain.TerminalProgram
 import io.github.beppe2880.opencodemobile.core.domain.TerminalRepository
 import io.github.beppe2880.opencodemobile.core.domain.TerminalUpdate
 import io.github.beppe2880.opencodemobile.core.network.PtyFrame
@@ -39,8 +41,16 @@ internal class RemoteTerminalRepository(
     override suspend fun open(directory: String): Result<TerminalInfo> = resultOf {
         val api = clients.active().pty
         val running = awaitBody { api.ptyList(locationDirectory = directory) }.data
-            .firstOrNull { it.status == Pty.Status.RUNNING }
+            .firstOrNull { it.status == Pty.Status.RUNNING && !it.runs(ClaudeCodeLogin.program) }
         running?.toDomain() ?: awaitBody { api.ptyCreate(PtyCreateRequest(), locationDirectory = directory) }.data.toDomain().copy(created = true)
+    }
+
+    override suspend fun run(directory: String, program: TerminalProgram): Result<TerminalInfo> = resultOf {
+        val api = clients.active().pty
+        awaitBody { api.ptyList(locationDirectory = directory) }.data.filter { it.runs(program) }
+            .forEach { old -> old.id?.let { id -> awaitSuccess { api.ptyRemove(id, locationDirectory = directory) } } }
+        val request = PtyCreateRequest(command = program.command, args = program.args, title = program.title)
+        awaitBody { api.ptyCreate(request, locationDirectory = directory) }.data.toDomain().copy(created = true)
     }
 
     override suspend fun resize(directory: String, terminalId: String, columns: Int, rows: Int): Result<Unit> = resultOf {
@@ -122,7 +132,11 @@ internal class RemoteTerminalRepository(
                 if (failure == null) break
                 when (val error = failure.toOpenCodeError()) {
                     is OpenCodeError.NotFound -> break
-                    is OpenCodeError.Unauthorized, is OpenCodeError.AccessBlocked -> throw error
+                    is OpenCodeError.AccessBlocked -> throw error
+                    is OpenCodeError.Unauthorized -> {
+                        link(TerminalLink.Reconnecting)
+                        if (!clients.awaitThisDevicePassword(THIS_DEVICE_PASSWORD_MILLIS)) throw error
+                    }
                     else -> {
                         link(TerminalLink.Reconnecting)
                         visible.firstOrNull { it } ?: awaitCancellation()
@@ -138,8 +152,12 @@ internal class RemoteTerminalRepository(
     }
 
     private companion object {
+        /** The server on this device may be starting again meanwhile. */
+        const val THIS_DEVICE_PASSWORD_MILLIS = 20_000L
         val RETRY_DELAYS_MILLIS = listOf(500L, 1_000L, 2_000L, 5_000L, 10_000L)
     }
 }
+
+internal fun Pty.runs(program: TerminalProgram) = command == program.command && args == program.args
 
 private fun Pty.toDomain() = TerminalInfo(id = id, title = title, running = status == Pty.Status.RUNNING)

@@ -11,4 +11,7 @@
     <string name="chat_providers_connected">인증 정보가 서버에 저장되었습니다.</string>
     <string name="chat_providers_error">요청을 완료하지 못했습니다. 연결과 필수 항목을 확인하고 다시 시도하세요.</string>
     <string name="chat_providers_empty">일치하는 통합이 없습니다.</string>
+    <string name="chat_provider_claude_login_hint">Claude Agent는 이 서버의 Claude Code를 사용합니다. 로그인은 Claude Code 안에서 하며, 이 앱은 비밀번호나 토큰을 전혀 보지 않습니다.</string>
+    <string name="chat_provider_claude_login">Claude Code에 로그인</string>
+    <string name="chat_provider_claude_key_hint">대신 사용량만큼 지불하려면 뒤로 가서 Anthropic을 선택하고 API 키를 입력하세요.</string>
 </resources>

@@ -14,8 +14,14 @@ import org.koin.core.parameter.parametersOf
 
 /** A shell on the server in [directory]; leaving keeps it running for the next visit. */
 @Composable
-fun TerminalRoute(directory: String, onBack: () -> Unit, modifier: Modifier = Modifier) {
-    val viewModel: TerminalViewModel = koinViewModel(key = "terminal-$directory") { parametersOf(directory) }
+fun TerminalRoute(
+    directory: String,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    /** Signs in to Claude Code instead of opening a shell. */
+    login: Boolean = false,
+) {
+    val viewModel: TerminalViewModel = koinViewModel(key = "terminal-$login-$directory") { parametersOf(directory, login) }
     LifecycleResumeEffect(viewModel) {
         viewModel.setTerminalVisible(true)
         onPauseOrDispose { viewModel.setTerminalVisible(false) }
@@ -24,7 +30,7 @@ fun TerminalRoute(directory: String, onBack: () -> Unit, modifier: Modifier = Mo
     val snackbar = remember { SnackbarHostState() }
     CollectEffect(viewModel.effect) { effect ->
         when (effect) {
-            TerminalEffect.NavigateBack -> onBack()
+            TerminalEffect.NavigateBack, TerminalEffect.SignedIn -> onBack()
             is TerminalEffect.ShowMessage -> snackbar.showSnackbar(effect.message.asString())
         }
     }

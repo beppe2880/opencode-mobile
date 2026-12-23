@@ -246,4 +246,54 @@ class RemoteIntegrationRepositoryTest {
         assertTrue(repository.listKeys("s1", "/repo").exceptionOrNull() is OpenCodeError.Unauthorized)
         assertTrue(repository.connectKey("removed", "/repo", "custom", "dummy", emptyMap()).exceptionOrNull() is OpenCodeError.NotFound)
     }
+
+    private fun claude(connections: String) = MockResponse().setBody(
+        """{"location":{"directory":"/repo"},"data":{"id":"claude-agent","name":"Claude Agent",
+            "methods":[{"type":"external","id":"claude-login","label":"Claude Code login"}],"connections":[$connections]}}""",
+    )
+
+    @Test fun `claude agent is listed for its sign-in in the terminal`() = runBlocking {
+        server.enqueue(
+            MockResponse().setBody(
+                """{"location":{"directory":"/repo"},"data":[{"id":"claude-agent","name":"Claude Agent",
+                    "methods":[{"type":"external","id":"claude-login","label":"Claude Code login"}],
+                    "connections":[{"type":"credential","id":"c","label":"Claude Agent","method":"external",
+                        "status":{"status":"needs_auth","message":"Not logged in"}}]},
+                    {"id":"other","name":"Other","methods":[{"type":"external","id":"x","label":"X"}],"connections":[]}]}""",
+            ),
+        )
+        val listed = repository.listKeys("s1", "/repo").getOrThrow().single()
+        assertEquals("claude-agent", listed.id)
+        assertTrue(listed.terminalLogin)
+        assertFalse(listed.connected)
+        assertFalse(listed.hasKey)
+    }
+
+    private fun loginExited(code: Int) = MockResponse().setBody(
+        """{"location":{"directory":"/repo"},"data":[{"id":"pty_1","title":"Claude Code","command":"claude","args":["auth","login"],
+            "cwd":"/repo","status":"exited","pid":1,"exitCode":$code}]}""",
+    )
+
+    @Test fun `an interrupted claude code sign-in leaves the connection alone`() = runBlocking {
+        server.enqueue(loginExited(130))
+        assertFalse(repository.finishClaudeCodeLogin("/repo").getOrThrow())
+        assertEquals(1, server.requestCount)
+    }
+
+    @Test fun `a sign-in the server refuses is reported and the earlier connection replaced`() = runBlocking {
+        val connection = """{"type":"credential","id":"%s","label":"Claude Agent","method":"external"%s}"""
+        server.enqueue(loginExited(0))
+        server.enqueue(claude(connection.format("old", "")))
+        server.enqueue(MockResponse().setResponseCode(204))
+        server.enqueue(MockResponse().setResponseCode(204))
+        server.enqueue(claude(connection.format("new", ""","status":{"status":"needs_auth","message":"Not logged in"}""")))
+
+        assertFalse(repository.finishClaudeCodeLogin("/repo").getOrThrow())
+
+        repeat(2) { server.takeRequest() }
+        assertEquals("/api/integration/claude-agent/connect/external", server.takeRequest().requestUrl!!.encodedPath)
+        val removed = server.takeRequest()
+        assertEquals("DELETE", removed.method)
+        assertEquals("/api/credential/old", removed.requestUrl!!.encodedPath)
+    }
 }

@@ -53,17 +53,13 @@
     <string name="runtime_engine_debian_sub">نظام Linux كامل: apt وGit وأي لغة</string>
     <string name="runtime_engine_native_sub">خفيف، بأدوات أساسية فقط</string>
     <string name="runtime_notes_title">معلومات مفيدة</string>
-    <string name="runtime_copy">نسخ</string>
-    <string name="runtime_copied">تم النسخ</string>
     <string name="runtime_claude_connecting">جارٍ الاتصال بـ Anthropic…</string>
     <string name="runtime_claude_downloading">جارٍ التنزيل من Anthropic…</string>
     <string name="runtime_claude_amount">%1$s من %2$s · %3$d%%</string>
     <string name="runtime_claude_keep_open">أبقِ التطبيق مفتوحًا حتى ينتهي.</string>
     <string name="runtime_claude_finishing">جارٍ التثبيت…</string>
     <string name="runtime_claude_restarting">جارٍ إعادة تشغيل الخدمة مع Claude Agent…</string>
-    <string name="runtime_claude_ready">Claude Agent جاهز. سجّل الدخول لاستخدامه:</string>
-    <string name="runtime_claude_step_login">افتح الطرفية في OpenCode Mobile ونفّذ هذا الأمر:</string>
-    <string name="runtime_claude_step_connect">ثم اربط Claude Agent في قائمة المزوّدين.</string>
+    <string name="runtime_claude_ready">Claude Agent جاهز.</string>
     <string name="runtime_setup_title">ابدأ</string>
     <string name="runtime_setup_debian">تثبيت Debian</string>
     <string name="runtime_setup_debian_done">تم تثبيت Debian</string>
@@ -73,4 +69,5 @@
     <string name="runtime_setup_claude">تثبيت Claude Agent</string>
     <string name="runtime_setup_claude_wait">الخطوة التالية، بعد تثبيت Debian.</string>
     <string name="runtime_setup_skip">ليس الآن</string>
+    <string name="runtime_claude_sign_in">لتسجيل الدخول، افتح محادثة في OpenCode Mobile، واختر «ربط مزوّد» من قائمتها، ثم Claude Agent.</string>
 </resources>

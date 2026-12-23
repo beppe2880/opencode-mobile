@@ -40,6 +40,7 @@ window.OcTerminal = (function () {
     ready() { post({ t: "ready" }); },
     input(data) { post({ t: "input", d: data }); },
     resize(columns, rows) { post({ t: "resize", c: String(columns), r: String(rows) }); },
+    openLink(address) { post({ t: "link", d: address }); },
     modifiersUsed() { post({ t: "modifiersUsed" }); },
     selectionChanged(active, top) { post({ t: "selectionChanged", active: String(active), top: String(top) }); },
     selectionAvailable(available) { post({ t: "selectionAvailable", available: String(available) }); },
@@ -158,6 +159,7 @@ private class Messages(
                 val rows = (body["r"] as? String)?.toIntOrNull() ?: return
                 if (columns > 0 && rows > 0) surface.onPageResize(columns, rows)
             }
+            "link" -> (body["d"] as? String)?.let(surface::onPageLink)
             "modifiersUsed" -> surface.onPageModifiersUsed()
             "selectionChanged" -> onSelectionChanged(body["active"] == "true", body["top"] == "true")
             "selectionAvailable" -> surface.onPageSelectionAvailable(body["available"] == "true")

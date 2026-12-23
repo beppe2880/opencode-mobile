@@ -53,17 +53,13 @@
     <string name="runtime_engine_debian_sub">完整的 Linux：apt、Git 及任何语言</string>
     <string name="runtime_engine_native_sub">轻量，仅含基本工具</string>
     <string name="runtime_notes_title">须知</string>
-    <string name="runtime_copy">复制</string>
-    <string name="runtime_copied">已复制</string>
     <string name="runtime_claude_connecting">正在连接 Anthropic…</string>
     <string name="runtime_claude_downloading">正在从 Anthropic 下载…</string>
     <string name="runtime_claude_amount">%1$s / %2$s · %3$d%%</string>
     <string name="runtime_claude_keep_open">请保持此应用打开直至完成。</string>
     <string name="runtime_claude_finishing">正在安装…</string>
     <string name="runtime_claude_restarting">正在使用 Claude Agent 重启服务…</string>
-    <string name="runtime_claude_ready">Claude Agent 已就绪。请登录以使用：</string>
-    <string name="runtime_claude_step_login">在 OpenCode Mobile 中打开终端，并运行以下命令：</string>
-    <string name="runtime_claude_step_connect">然后在提供商列表中连接 Claude Agent。</string>
+    <string name="runtime_claude_ready">Claude Agent 已就绪。</string>
     <string name="runtime_setup_title">开始</string>
     <string name="runtime_setup_debian">安装 Debian</string>
     <string name="runtime_setup_debian_done">Debian 已安装</string>
@@ -73,4 +69,5 @@
     <string name="runtime_setup_claude">安装 Claude Agent</string>
     <string name="runtime_setup_claude_wait">下一步，在 Debian 安装完成后进行。</string>
     <string name="runtime_setup_skip">暂不</string>
+    <string name="runtime_claude_sign_in">要登录，请在 OpenCode Mobile 中打开一个聊天，在其菜单中选择“连接提供商”，然后选择 Claude Agent。</string>
 </resources>

@@ -56,4 +56,9 @@
     <string name="terminal_selection_unavailable">A seleção de texto não está disponível em apps de terminal em tela cheia ou no modo mouse.</string>
     <string name="terminal_selection_position">Linha %1$d, coluna %2$d</string>
     <string name="terminal_selection_tap_word">Toque em uma palavra para selecioná-la</string>
+    <string name="terminal_link_title">Abrir este link?</string>
+    <string name="terminal_link_open">Abrir</string>
+    <string name="terminal_login_steps">1. Toque no link azul e entre com sua conta Claude.\n2. Copie o código, volte aqui e toque em Colar, depois em Enter no teclado.\nO código vai somente para o Claude Code.</string>
+    <string name="terminal_login_checking">Conectando Claude Agent…</string>
+    <string name="terminal_login_failed">Não conectado. Comece de novo abaixo e conclua o login.</string>
 </resources>
