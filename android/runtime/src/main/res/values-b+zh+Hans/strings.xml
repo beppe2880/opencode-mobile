@@ -15,7 +15,7 @@
     <string name="runtime_notification_title">OpenCode 服务</string>
     <string name="runtime_engine_title">引擎</string>
     <string name="runtime_engine_native">原生 (Bun)</string>
-    <string name="runtime_engine_debian">Debian (PRoot)</string>
+    <string name="runtime_engine_debian">Debian (PRoot)，推荐</string>
     <string name="runtime_engine_switch_note">服务运行时切换引擎会将其重启。两个引擎共享工作区和会话。</string>
     <string name="runtime_debian_not_bundled">此版本不包含 Debian 引擎。</string>
     <string name="runtime_debian_not_installed">Debian 需要 OpenCode Runtime Debian 附加组件。请安装后返回此处。</string>
@@ -32,4 +32,6 @@
     <string name="runtime_debian_unavailable">Debian 附加组件不可用。请安装它或切换到原生引擎。</string>
     <string name="runtime_debian_no_space">存储空间不足，无法准备 Debian。</string>
     <string name="runtime_debian_damaged">Debian 附加组件的文件已损坏。请重新安装该附加组件。</string>
+    <string name="runtime_data_note">项目和会话保存在此应用内：卸载应用或清除其数据会删除它们。请将你的工作推送到远程仓库。更新或删除 Debian 文件也会删除你通过 apt 安装的软件包。</string>
+    <string name="runtime_limits_note">Android 允许所有应用共同使用 32 个后台子进程。大型并行构建可能超出此限制，此时 Android 会停止服务：重新启动即可，你的文件会保留。</string>
 </resources>

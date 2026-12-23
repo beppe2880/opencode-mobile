@@ -6,4 +6,6 @@
     <string name="oc_this_device_open">Apri Questo dispositivo</string>
     <!-- Badge on the saved server of this phone while it is not running. -->
     <string name="oc_this_device_not_running">Non in esecuzione</string>
+    <!-- The app is starting that server again by itself. -->
+    <string name="oc_this_device_starting">Avvio del server su questo telefono…</string>
 </resources>

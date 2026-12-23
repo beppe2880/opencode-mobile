@@ -199,6 +199,9 @@ fun ConnectScreen(
                     SavedServers(state.servers, state.activeServerId, onSelect = { onEvent(ConnectEvent.SelectServer(it)) })
                 }
                 if (thisDevice != null && !companionInstalled) ThisDeviceCard(thisDevice, enabled = !state.busy, onEvent = onEvent)
+                if (state.thisDeviceOffered && state.signingInTo == null) {
+                    ThisDeviceOffer(onEnable = { onEvent(ConnectEvent.EnableThisDevice) }, enabled = !state.busy)
+                }
                 if (onTryDemo != null) TryDemo(onClick = onTryDemo, enabled = !state.busy)
             }
         }

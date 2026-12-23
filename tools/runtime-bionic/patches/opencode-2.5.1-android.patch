@@ -178,3 +178,15 @@ index 021bab37..fce26805 100644
  }
  
  export const hasNativeBinding = () => !!watcher()
+diff --git a/packages/core/package.json b/packages/core/package.json
+--- a/packages/core/package.json
++++ b/packages/core/package.json
+@@ -45,7 +45,7 @@
+     },
+     "#claude-agent-sdk": {
+       "workerd": "./src/plugin/provider/claude-agent/claude/agent-sdk.workerd.ts",
+-      "default": "./src/plugin/provider/claude-agent/claude/agent-sdk.ts"
++      "default": "./src/plugin/provider/claude-agent/claude/agent-sdk.workerd.ts"
+     },
+     "#persistent-pty-binary": {
+       "workerd": "./src/persistent-pty/binary.workerd.ts",

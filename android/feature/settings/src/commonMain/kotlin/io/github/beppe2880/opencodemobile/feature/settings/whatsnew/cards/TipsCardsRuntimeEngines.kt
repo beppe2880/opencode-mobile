@@ -47,7 +47,7 @@ import org.jetbrains.compose.resources.stringResource
 internal val tipsCardsRuntimeEngines: List<FeatureCard> = listOf(
     FeatureCard(
         id = "runtime-engines",
-        version = "0.27.0",
+        version = "0.28.0",
         icon = Icons.Outlined.Memory,
         title = Res.string.tips_runtime_engines_title,
         body = Res.string.tips_runtime_engines_body,

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="tips_this_device_title">Dieses Gerät (Beta)</string>
-    <string name="tips_this_device_body">In der Android-App aus den GitHub-Releases zeigt der Verbindungsbildschirm bei installierter OpenCode Runtime-App den Eintrag Dieses Gerät. Starte dort den Server und nutze Sitzungen, Chat und Terminal auf dem Telefon, auch offline; stoppe ihn, wenn du fertig bist. Sein Passwort ändert sich bei jedem Start und wird nie gespeichert.</string>
+    <string name="tips_this_device_body">In der Android-App aus den GitHub-Releases zeigt der Verbindungsbildschirm bei installierter OpenCode Runtime-App den Eintrag Dieses Gerät. Starte dort den Server und nutze Sitzungen, Chat und Terminal auf dem Telefon, auch offline; stoppe ihn, wenn du fertig bist. Sofern du ihn nicht gestoppt hast, startet die App ihn beim Öffnen von selbst neu, etwa nachdem das Telefon neu gestartet wurde. Sein Passwort ändert sich bei jedem Start und wird nie gespeichert.</string>
     <string name="tips_this_device_demo">Der Eintrag Dieses Gerät zeigt den Server als gestoppt. Ein Tippen auf Starten zeigt, wie er startet und dann auf einem lokalen Port läuft; ein Tippen auf Verbinden öffnet die Sitzungen dieses Telefons.</string>
     <string name="tips_this_device_name">Dieses Gerät</string>
     <string name="tips_this_device_beta">Beta</string>

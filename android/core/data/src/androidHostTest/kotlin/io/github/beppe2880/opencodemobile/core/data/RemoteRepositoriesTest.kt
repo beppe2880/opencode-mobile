@@ -1541,6 +1541,23 @@ class RemoteRepositoriesTest {
     }
 
     @Test
+    fun `an empty model list is asked again`() = runBlocking {
+        val providers = json("""{"location":{"directory":"/tmp/x"},"data":[]}""")
+        val loaded = catalogDispatcher(providers)
+        var ready = false
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse =
+                if (!ready && request.requestUrl?.encodedPath == "/api/model") providers else loaded.dispatch(request)
+        }
+        val catalog = RemoteCatalogRepository(graph.clients)
+        assertTrue(catalog.models("/tmp/x").getOrThrow().isEmpty())
+
+        ready = true
+
+        assertTrue(catalog.models("/tmp/x").getOrThrow().isNotEmpty())
+    }
+
+    @Test
     fun `no active server fails with Unauthorized`() = runBlocking {
         val empty = TestGraph(FakeServerStore(StoredServers()))
 

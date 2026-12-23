@@ -15,7 +15,7 @@
     <string name="runtime_notification_title">خدمة OpenCode</string>
     <string name="runtime_engine_title">المحرك</string>
     <string name="runtime_engine_native">أصلي (Bun)</string>
-    <string name="runtime_engine_debian">Debian (PRoot)</string>
+    <string name="runtime_engine_debian">Debian (PRoot)، موصى به</string>
     <string name="runtime_engine_switch_note">تبديل المحرك أثناء تشغيل الخدمة يعيد تشغيلها. يشترك المحركان في مساحة العمل والجلسات.</string>
     <string name="runtime_debian_not_bundled">لا يتضمن هذا الإصدار محرك Debian.</string>
     <string name="runtime_debian_not_installed">يتطلب Debian الإضافة OpenCode Runtime Debian. ثبّتها ثم عُد إلى هنا.</string>
@@ -32,4 +32,6 @@
     <string name="runtime_debian_unavailable">إضافة Debian غير متاحة. ثبّتها أو انتقل إلى المحرك الأصلي.</string>
     <string name="runtime_debian_no_space">مساحة التخزين الحرة غير كافية لتجهيز Debian.</string>
     <string name="runtime_debian_damaged">ملفات إضافة Debian تالفة. أعد تثبيت الإضافة.</string>
+    <string name="runtime_data_note">المشاريع والجلسات تبقى داخل هذا التطبيق: إلغاء تثبيته أو مسح بياناته يحذفها. ارفع عملك إلى مستودع بعيد عبر git push. تحديث ملفات Debian أو إزالتها يزيل أيضًا الحزم التي ثبّتها باستخدام apt.</string>
+    <string name="runtime_limits_note">يسمح Android بـ 32 عملية فرعية في الخلفية لجميع التطبيقات معًا. قد تتجاوز عمليات البناء المتوازية الكبيرة هذا الحد، فيوقف Android الخدمة: شغّلها من جديد، وملفاتك تبقى.</string>
 </resources>

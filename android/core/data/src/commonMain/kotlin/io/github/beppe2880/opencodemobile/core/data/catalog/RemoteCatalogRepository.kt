@@ -49,7 +49,8 @@ internal class RemoteCatalogRepository(
         val serverId = clients.activeIdOrNull()
         val key = MemoKey(serverId, kind, directory, if (kind == "models" && serverId != null) modelRevisions[serverId] else null)
         memo[key]?.let { (at, value) -> if (clock() - at < CATALOG_TTL_MS) return Result.success(value as T) }
-        return resultOf { load() }.onSuccess { memo[key] = clock() to it }
+        // A server that just started answers without models until it has loaded its providers.
+        return resultOf { load() }.onSuccess { if (kind != "models" || (it as? List<*>)?.isEmpty() != true) memo[key] = clock() to it }
     }
 
     override suspend fun agents(directory: String?): Result<List<Agent>> = remembered("agents", directory) {
