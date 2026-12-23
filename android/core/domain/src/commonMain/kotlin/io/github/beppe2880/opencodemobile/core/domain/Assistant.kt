@@ -28,8 +28,22 @@ data class AiRequest(
     val schema: String,
 )
 
+/** Who answers "Ask AI". */
+enum class AssistantSource {
+    /** A new chat with an agent of the active OpenCode server; no API key needed. */
+    Agent,
+
+    /** The app asks a provider by itself, with the user's API key and without a server. */
+    ApiKey,
+}
+
 /** What the user set up for the assistant; keys are only known to be there. */
 data class AssistantSetup(
+    val source: AssistantSource = AssistantSource.Agent,
+    /** The user agreed to send the settings to their agents, after seeing what is sent. */
+    val agentAgreed: Boolean = false,
+    /** The button above the session list was dismissed; Settings keeps its entry. */
+    val shortcutHidden: Boolean = false,
     val provider: AiProvider = AiProvider.OpenRouter,
     /** The model picked for each provider: there is no default, providers change them often. */
     val models: Map<AiProvider, AiModel> = emptyMap(),
@@ -86,6 +100,9 @@ sealed class AssistantError(message: String? = null, cause: Throwable? = null) :
 interface AssistantRepository {
     val setup: StateFlow<AssistantSetup>
 
+    suspend fun selectSource(source: AssistantSource)
+    suspend fun agreeAgent()
+    suspend fun hideShortcut()
     suspend fun selectProvider(provider: AiProvider)
     suspend fun selectModel(provider: AiProvider, model: AiModel)
 

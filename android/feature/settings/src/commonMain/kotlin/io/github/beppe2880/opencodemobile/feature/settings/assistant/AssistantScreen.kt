@@ -48,7 +48,9 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import io.github.beppe2880.opencodemobile.core.domain.AppSettings
 import io.github.beppe2880.opencodemobile.core.domain.AssistantError
+import io.github.beppe2880.opencodemobile.core.domain.AssistantSource
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButtonVariant
 import io.github.beppe2880.opencodemobile.core.ui.components.OcCard
@@ -56,6 +58,8 @@ import io.github.beppe2880.opencodemobile.core.ui.components.OcDivider
 import io.github.beppe2880.opencodemobile.core.ui.components.OcIconButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcListRow
 import io.github.beppe2880.opencodemobile.core.ui.components.OcRoundIconButton
+import io.github.beppe2880.opencodemobile.core.ui.components.OcSegment
+import io.github.beppe2880.opencodemobile.core.ui.components.OcSegmentedControl
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSkeleton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSpinner
 import io.github.beppe2880.opencodemobile.core.ui.components.OcTextField
@@ -70,6 +74,7 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.Res
 import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_applied
 import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_apply
 import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_asking
+import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_chat_hint
 import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_discard
 import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_done
 import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_example_code
@@ -82,6 +87,11 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_h
 import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_retry
 import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_send
 import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_setup
+import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_source_agent
+import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_source_agent_text
+import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_source_key
+import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_source_key_text
+import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_starting
 import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_stop
 import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_title
 import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_undo
@@ -101,7 +111,11 @@ fun AssistantScreen(state: AssistantState, onEvent: (AssistantEvent) -> Unit, pr
         topBar = {
             OcTopBar(
                 title = stringResource(Res.string.assistant_title),
-                subtitle = setup.model?.takeIf { setup.ready }?.let { "${setup.provider.label} · ${it.name}" },
+                subtitle = when {
+                    state.fromChat -> null
+                    state.source == AssistantSource.Agent -> state.server
+                    else -> setup.model?.takeIf { setup.ready }?.let { "${setup.provider.label} · ${it.name}" }
+                },
                 leading = {
                     OcIconButton(
                         icon = Icons.AutoMirrored.Outlined.ArrowBack,
@@ -111,7 +125,7 @@ fun AssistantScreen(state: AssistantState, onEvent: (AssistantEvent) -> Unit, pr
                     )
                 },
                 actions = {
-                    OcIconButton(
+                    if (state.source == AssistantSource.ApiKey && !state.fromChat) OcIconButton(
                         icon = Icons.Outlined.Tune,
                         contentDescription = stringResource(Res.string.assistant_setup),
                         onClick = { onEvent(AssistantEvent.Configure(true)) },
@@ -120,7 +134,7 @@ fun AssistantScreen(state: AssistantState, onEvent: (AssistantEvent) -> Unit, pr
                 },
             )
         },
-        bottomBar = { AssistantBar(state, onEvent) },
+        bottomBar = { if (!state.fromChat || state.stage is AssistantStage.Review) AssistantBar(state, onEvent) },
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
             val list = rememberLazyListState()
@@ -133,12 +147,15 @@ fun AssistantScreen(state: AssistantState, onEvent: (AssistantEvent) -> Unit, pr
                 verticalArrangement = Arrangement.spacedBy(OcSpacing.md),
             ) {
                 if (state.asked.isNotEmpty()) item(key = "asked") { Request(state.asked.last()) }
+                state.agentError?.let { error -> item(key = "agent_error") { AgentErrorCard(error.resolve(), onEvent) } }
                 state.error?.let { error -> item(key = "error") { ErrorCard(error, state, onEvent) } }
                 when (val stage = state.stage) {
                     AssistantStage.Idle -> if (state.error == null) idle(state, onEvent)
-                    AssistantStage.Asking -> item(key = "asking") { Asking() }
+                    AssistantStage.Asking -> item(key = "asking") {
+                        Asking(stringResource(if (state.source == AssistantSource.Agent) Res.string.assistant_starting else Res.string.assistant_asking))
+                    }
                     is AssistantStage.Review -> review(stage, state, onEvent, preview)
-                    is AssistantStage.Applied -> item(key = "applied") { AppliedCard(stage, onEvent) }
+                    is AssistantStage.Applied -> item(key = "applied") { AppliedCard(stage, state.settings, onEvent) }
                 }
             }
         }
@@ -175,7 +192,8 @@ private fun LazyListScope.idle(state: AssistantState, onEvent: (AssistantEvent) 
             )
         }
     }
-    if (state.setup.ready) {
+    if (state.server != null) item(key = "source") { SourcePicker(state, onEvent) }
+    if (state.ready) {
         item(key = "examples") {
             OcCard {
                 EXAMPLES.forEachIndexed { i, example ->
@@ -219,7 +237,7 @@ private fun Request(text: String) {
 }
 
 @Composable
-private fun Asking() {
+private fun Asking(text: String) {
     Column(verticalArrangement = Arrangement.spacedBy(OcSpacing.md)) {
         Row(
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("assistant_asking"),
@@ -227,9 +245,55 @@ private fun Asking() {
             horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm),
         ) {
             OcSpinner()
-            Text(stringResource(Res.string.assistant_asking), style = MaterialTheme.typography.bodyMedium, color = OcTheme.colors.textMuted)
+            Text(text, style = MaterialTheme.typography.bodyMedium, color = OcTheme.colors.textMuted)
         }
         repeat(3) { OcSkeleton(Modifier.fillMaxWidth().height(56.dp), RoundedCornerShape(OcRadius.lg)) }
+    }
+}
+
+/** Who answers: an agent in a real chat, or a provider asked by the app. */
+@Composable
+private fun SourcePicker(state: AssistantState, onEvent: (AssistantEvent) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(OcSpacing.sm)) {
+        OcSegmentedControl(
+            segments = listOf(
+                OcSegment(AssistantSource.Agent, stringResource(Res.string.assistant_source_agent), "assistant_source_agent"),
+                OcSegment(AssistantSource.ApiKey, stringResource(Res.string.assistant_source_key), "assistant_source_key"),
+            ),
+            selected = state.source,
+            onSelect = { onEvent(AssistantEvent.SourceSelected(it)) },
+        )
+        Text(
+            when (state.source) {
+                AssistantSource.Agent -> stringResource(Res.string.assistant_source_agent_text, state.server.orEmpty())
+                AssistantSource.ApiKey -> stringResource(Res.string.assistant_source_key_text)
+            },
+            style = MaterialTheme.typography.bodySmall,
+            color = OcTheme.colors.textMuted,
+            modifier = Modifier.padding(horizontal = OcSpacing.xs),
+        )
+    }
+}
+
+@Composable
+private fun AgentErrorCard(message: String, onEvent: (AssistantEvent) -> Unit) {
+    val c = OcTheme.colors
+    OcCard(
+        color = c.danger.bg, borderColor = c.danger.border,
+        modifier = Modifier.semantics {
+            liveRegion = LiveRegionMode.Polite
+        }.testTag("assistant_agent_error"),
+    ) {
+        Column(Modifier.padding(OcSpacing.md), verticalArrangement = Arrangement.spacedBy(OcSpacing.sm)) {
+            Text(message, style = MaterialTheme.typography.bodyMedium, color = c.textBase)
+            OcButton(
+                text = stringResource(Res.string.assistant_retry),
+                onClick = { onEvent(AssistantEvent.Retry) },
+                variant = OcButtonVariant.Secondary,
+                compact = true,
+                modifier = Modifier.testTag("assistant_agent_retry_button"),
+            )
+        }
     }
 }
 
@@ -270,7 +334,7 @@ private fun ErrorCard(error: AssistantError, state: AssistantState, onEvent: (As
 }
 
 @Composable
-private fun AppliedCard(stage: AssistantStage.Applied, onEvent: (AssistantEvent) -> Unit) {
+private fun AppliedCard(stage: AssistantStage.Applied, settings: AppSettings, onEvent: (AssistantEvent) -> Unit) {
     val c = OcTheme.colors
     val options = stage.changes.options
     OcCard(modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("assistant_applied")) {
@@ -289,11 +353,13 @@ private fun AppliedCard(stage: AssistantStage.Applied, onEvent: (AssistantEvent)
                 )
             }
             if (!stage.undone) {
-                Text(
-                    options.map { stringResource(it.titleRes) }.joinToString(" · "),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = c.textMuted,
-                )
+                Column {
+                    options.forEachIndexed { i, option ->
+                        if (i > 0) OcDivider()
+                        val value = option.editable?.read?.invoke(settings) ?: return@forEachIndexed
+                        ChangeLine(ProposedChange(option, value, reason = null), stage.changes.before)
+                    }
+                }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm)) {
                 if (!stage.undone) {
@@ -352,6 +418,12 @@ private fun AssistantBar(state: AssistantState, onEvent: (AssistantEvent) -> Uni
                         modifier = Modifier.weight(1f).testTag("assistant_apply_button"),
                     )
                 }
+            }
+            if (state.fromChat) {
+                if (review != null) {
+                    Text(stringResource(Res.string.assistant_chat_hint), style = MaterialTheme.typography.bodySmall, color = c.textMuted)
+                }
+                return@Column
             }
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs)) {
                 OcTextField(

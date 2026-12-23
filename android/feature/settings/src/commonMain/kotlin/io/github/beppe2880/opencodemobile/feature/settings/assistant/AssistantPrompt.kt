@@ -56,19 +56,43 @@ suspend fun settingsCatalog(settings: AppSettings, device: SettingsDevice, text:
 }
 
 /** The task and the [catalog]; the user's words are never part of it. */
-fun assistantInstructions(catalog: String): String = """
-You change the settings of OpenCode Mobile, a phone app to chat with coding agents. The user says how they want the app; you propose changes to its settings. The app shows them to the user, who accepts or rejects each one.
+fun assistantInstructions(catalog: String): String = "$TASK\n\nRules:\n$RULES\n\nSettings, one per line:\n$catalog"
+
+/** The language of the fenced block an agent answers with; the chat draws it as a card. */
+const val SETTINGS_FENCE = "opencode-mobile-settings"
+
+/** [assistantInstructions] for an agent of OpenCode, whose answer is text in a chat rather than JSON alone. */
+fun agentInstructions(catalog: String): String = """
+$TASK
+
+This is about the phone app only, not about the project in this folder. Do not use tools, and do not read or change files: everything you need is here.
+
+How to answer, every time you propose changes: one short sentence, then a single fenced code block with the language `$SETTINGS_FENCE` holding this JSON:
+
+```$SETTINGS_FENCE
+{"summary": "...", "changes": [{"setting": "<id>", "value": "<value>", "reason": "..."}]}
+```
+
+The app turns that block into a card with a preview. You cannot change the settings yourself, so never say that they are changed.
 
 Rules:
+$RULES
+
+Settings, one per line:
+$catalog
+""".trim()
+
+private val TASK = """
+You change the settings of OpenCode Mobile, a phone app to chat with coding agents. The user says how they want the app; you propose changes to its settings. The app shows them to the user, who accepts or rejects each one.
+""".trim()
+
+private val RULES = """
 - Only use the settings listed below, by their "setting" id, with one of their "values" as a string. For values with names, answer with the id, not the name.
 - Propose the few changes that do what was asked, and nothing else. Leave out settings that already have the right value.
 - When a setting "needs" another one that is off, propose both.
 - When the user asks for an adjustment, answer with the complete new list of changes, starting again from the "current" values.
 - If the settings cannot do what was asked, answer with no changes and say so in the summary.
 - "summary" is one short sentence. "reason" says in a few plain words what the user will notice. Write both in the language of the user's request, without ids or formatting.
-
-Settings, one per line:
-$catalog
 """.trim()
 
 /** The format of the answer. Plain enough for the strict modes of every provider: all fields required, no unions. */
@@ -117,6 +141,36 @@ fun parseDraft(answer: String): ProposalDraft? {
             DraftChange(change["setting"].word() ?: return@mapNotNull null, change["value"].word() ?: return@mapNotNull null, change["reason"].word().orEmpty())
         },
     )
+}
+
+/**
+ * What can be read of an answer still being written: the summary and the changes that are
+ * complete, in the order they were written. Ends the text at its last complete change, so it is
+ * read exactly like the whole answer will be.
+ */
+fun parsePartialDraft(answer: String): ProposalDraft {
+    val list = Regex("\"changes\"\\s*:\\s*\\[").find(answer)
+    val head = answer.substring(0, list?.range?.first ?: answer.length)
+    val summary = Regex("\"summary\"\\s*:\\s*(\"(?:[^\"\\\\]|\\\\.)*\")").find(head)?.groupValues?.get(1) ?: "\"\""
+    var complete = -1
+    if (list != null) {
+        var depth = 0
+        var quoted = false
+        var escaped = false
+        for (i in list.range.last + 1 until answer.length) {
+            val ch = answer[i]
+            when {
+                escaped -> escaped = false
+                quoted -> if (ch == '\\') escaped = true else if (ch == '"') quoted = false
+                ch == '"' -> quoted = true
+                ch == '{' -> depth++
+                ch == '}' -> if (--depth == 0) complete = i
+                ch == ']' && depth == 0 -> break
+            }
+        }
+    }
+    val changes = if (list == null || complete < 0) "" else answer.substring(list.range.last + 1, complete + 1)
+    return parseDraft("{\"summary\":$summary,\"changes\":[$changes]}") ?: ProposalDraft("", emptyList())
 }
 
 /** Also numbers and booleans: a `true` that is not a string means the same. */

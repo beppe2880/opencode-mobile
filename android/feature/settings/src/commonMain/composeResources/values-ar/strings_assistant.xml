@@ -108,6 +108,20 @@
     <string name="assistant_error_unusable">تعذّر استخدام رد النموذج. أعد المحاولة أو اختر نموذجًا آخر.</string>
     <string name="assistant_error_provider">ردّ %1$s بخطأ: %2$s</string>
     <string name="tips_assistant_title">قل كيف تريد التطبيق</string>
-    <string name="tips_assistant_body">«اسأل الذكاء الاصطناعي» في أعلى الإعدادات يحوّل كلماتك إلى تغييرات في الإعدادات. شاهد معاينة مباشرة، واقبلها واحدًا واحدًا أو جميعًا، وتراجع عنها. يستخدم مفتاح OpenRouter أو OpenAI أو Anthropic الخاص بك.</string>
+    <string name="tips_assistant_body">«اسأل الذكاء الاصطناعي» أعلى قائمة المحادثات وفي الإعدادات يحوّل كلماتك إلى تغييرات في الإعدادات. شاهد معاينة مباشرة، واقبلها واحدًا واحدًا أو جميعًا، وتراجع عنها. يجيب وكيل في محادثة على خادمك، أو مزوّد بمفتاح API الخاص بك.</string>
     <string name="tips_assistant_demo">طلب خط كود أكبر وبلا تكاليف يصبح تغييرين؛ وبعد تطبيقهما يكبر الكود أعلاه ويختفي التكلفة</string>
+    <string name="assistant_shortcut">خصّصه بالذكاء الاصطناعي</string>
+    <string name="assistant_shortcut_hide">إخفاء</string>
+    <string name="assistant_source_agent">وكيل OpenCode</string>
+    <string name="assistant_source_key">مفتاح API</string>
+    <string name="assistant_source_agent_text">يفتح محادثة جديدة على %1$s مع طلبك. يردّ الوكيل هناك بتغييرات يمكنك مراجعتها.</string>
+    <string name="assistant_source_key_text">يطلب التطبيق من المزوّد مباشرة من هذا الجهاز، دون خادم.</string>
+    <string name="assistant_starting">جارٍ بدء المحادثة…</string>
+    <string name="assistant_consent_agent_title">ما يُرسل إلى الوكيل</string>
+    <string name="assistant_chat_hint">لتعديل التغييرات، ردّ على الوكيل في المحادثة.</string>
+    <string name="assistant_card_title">تغييرات على التطبيق</string>
+    <string name="assistant_card_review">مراجعة التغييرات</string>
+    <string name="assistant_card_preparing">جارٍ تجهيز التغييرات…</string>
+    <string name="assistant_card_invalid">تعذّرت قراءة هذه التغييرات. اطلب من الوكيل المحاولة مرة أخرى.</string>
+    <string name="assistant_card_applied">طُبّقت بالفعل</string>
 </resources>

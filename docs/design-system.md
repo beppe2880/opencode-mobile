@@ -219,7 +219,10 @@ Text helpers live in `core/ui/text`: `UiText` (localizable text for State), `Thr
   would have, and one row per change (section, name, current → new value, reason, checkbox).
   Discard and Apply stay above the message field, which adjusts the proposal; after applying, Undo.
   Changes left out are folded under the list with their reason. The review (`ProposalReview.kt`)
-  only knows `SettingsProposal`, so a proposal from elsewhere looks and works the same.
+  only knows `SettingsProposal`, so a proposal from elsewhere looks and works the same. It opens
+  from Settings and from the "Personalize with your AI" button above the session list. With "OpenCode
+  agent" it starts a real chat: the agent answers with a fenced `opencode-mobile-settings` block,
+  which `LocalFenceContent` draws as a card whose button opens the same review.
 - **Live demo edit mode**: the offline demo on the user's real settings. Real composables mark
   their parts with `Modifier.editable(part, LocalEditMode.current)` (no-op outside it); a bottom
   bar switches Edit and Use and has Done; a tapped part's options dock above the bar, pushing

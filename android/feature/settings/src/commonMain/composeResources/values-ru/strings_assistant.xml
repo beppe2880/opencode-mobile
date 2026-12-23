@@ -98,6 +98,20 @@
     <string name="assistant_error_unusable">Ответ модели не удалось использовать. Повторите или выберите другую модель.</string>
     <string name="assistant_error_provider">%1$s ответил ошибкой: %2$s</string>
     <string name="tips_assistant_title">Опишите, каким должно быть приложение</string>
-    <string name="tips_assistant_body">«Спросить ИИ» вверху настроек превращает ваши слова в изменения настроек. Смотрите предпросмотр в реальном времени, принимайте изменения по одному или все сразу и отменяйте их. Используется ваш собственный ключ OpenRouter, OpenAI или Anthropic.</string>
+    <string name="tips_assistant_body">«Спросить ИИ» над списком чатов и в настройках превращает ваши слова в изменения настроек. Смотрите предпросмотр в реальном времени, принимайте изменения по одному или все сразу и отменяйте их. Отвечает агент в чате на вашем сервере или провайдер с вашим ключом API.</string>
     <string name="tips_assistant_demo">Запрос на более крупный текст кода и без расходов превращается в два изменения; после применения код сверху становится крупнее, а расходы исчезают</string>
+    <string name="assistant_shortcut">Настройте с помощью ИИ</string>
+    <string name="assistant_shortcut_hide">Скрыть</string>
+    <string name="assistant_source_agent">Агент OpenCode</string>
+    <string name="assistant_source_key">Ключ API</string>
+    <string name="assistant_source_agent_text">Открывает новый чат на %1$s с вашим запросом. Агент отвечает там изменениями, которые можно проверить.</string>
+    <string name="assistant_source_key_text">Приложение обращается к провайдеру напрямую с этого устройства, без сервера.</string>
+    <string name="assistant_starting">Запуск чата…</string>
+    <string name="assistant_consent_agent_title">Что отправляется агенту</string>
+    <string name="assistant_chat_hint">Чтобы уточнить изменения, ответьте агенту в чате.</string>
+    <string name="assistant_card_title">Изменения в приложении</string>
+    <string name="assistant_card_review">Проверить изменения</string>
+    <string name="assistant_card_preparing">Подготовка изменений…</string>
+    <string name="assistant_card_invalid">Не удалось прочитать эти изменения. Попросите агента попробовать снова.</string>
+    <string name="assistant_card_applied">Уже применено</string>
 </resources>

@@ -9,8 +9,10 @@ import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -28,6 +30,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -78,6 +81,8 @@ import io.github.beppe2880.opencodemobile.core.ui.components.OcButtonVariant
 import io.github.beppe2880.opencodemobile.core.ui.components.OcEmptyState
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSharedContent
 import io.github.beppe2880.opencodemobile.core.ui.components.editable
+import io.github.beppe2880.opencodemobile.core.ui.markdown.FenceContent
+import io.github.beppe2880.opencodemobile.core.ui.markdown.LocalFenceContent
 import io.github.beppe2880.opencodemobile.core.ui.platform.OcBackHandler
 import io.github.beppe2880.opencodemobile.core.ui.platform.rememberReducedMotion
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
@@ -97,6 +102,10 @@ import io.github.beppe2880.opencodemobile.feature.settings.AppInfo
 import io.github.beppe2880.opencodemobile.feature.settings.ServersRoute
 import io.github.beppe2880.opencodemobile.feature.settings.SettingsRoute
 import io.github.beppe2880.opencodemobile.feature.settings.assistant.AssistantRoute
+import io.github.beppe2880.opencodemobile.feature.settings.assistant.AssistantShortcutRoute
+import io.github.beppe2880.opencodemobile.feature.settings.assistant.AssistantStart
+import io.github.beppe2880.opencodemobile.feature.settings.assistant.SETTINGS_FENCE
+import io.github.beppe2880.opencodemobile.feature.settings.assistant.SettingsProposalCard
 import io.github.beppe2880.opencodemobile.feature.settings.notice.RemoteAccessBannerRoute
 import io.github.beppe2880.opencodemobile.feature.settings.star.GitHubStarBannerRoute
 import io.github.beppe2880.opencodemobile.feature.settings.update.UpdateNoticeRoute
@@ -143,9 +152,9 @@ data class ServersDestination(val accessServerId: String? = null)
 @Serializable
 data object UsageDestination
 
-/** "Ask AI" of Settings; [request] is what to start from, null for nothing. */
+/** "Ask AI": [request] is what to start from, [proposal] the answer of an agent to review. */
 @Serializable
-data class AssistantDestination(val request: String? = null)
+data class AssistantDestination(val request: String? = null, val proposal: String? = null)
 
 /** The release history of the app, from the button above the session list or from Settings. */
 @Serializable
@@ -302,186 +311,201 @@ fun AppNavHost(
 
     val reducedMotion = rememberReducedMotion()
     val transitions = remember(reducedMotion) { navTransitions(reducedMotion) }
-    NavHost(
-        navController = navController,
-        startDestination = start,
-        modifier = modifier.onSizeChanged { width = with(density) { it.width.toDp() } },
-        enterTransition = transitions.enter,
-        exitTransition = transitions.exit,
-        popEnterTransition = transitions.popEnter,
-        popExitTransition = transitions.popExit,
-        predictivePopEnterTransition = transitions.swipeEnter,
-        predictivePopExitTransition = transitions.swipeExit,
-    ) {
-        composable<ConnectDestination> { entry ->
-            val args = entry.toRoute<ConnectDestination>()
-            ConnectRoute(
-                // Only for a first connection: "Add server" from Settings is for real servers.
-                onTryDemo = onTryDemo.takeUnless { args.addServer },
-                showBack = args.addServer,
-                onBack = { navController.popBackStack() },
-                signInServerId = args.signInServerId,
-                banner = {
-                    share?.let { pending ->
-                        if (!isDemo) SharedWaitingForServer(pending.content, onDiscard = { scope.launch { shares.discard() } })
-                    }
-                },
-                onConnected = {
-                    if (args.signInServerId != null) {
-                        // Back where the sign-in was asked for, now signed in.
-                        navController.popBackStack()
-                    } else if (args.addServer) {
-                        navController.popBackStack(SessionsDestination, inclusive = false)
-                    } else {
-                        navController.navigate(SessionsDestination) {
-                            popUpTo<ConnectDestination> { inclusive = true }
-                        }
-                    }
-                },
-            )
-        }
-        composable<SessionsDestination> {
-            SessionsListDetail(
-                demo = isDemo,
-                onOpenChatFullScreen = navController::openChat,
-                onOpenSettings = { navController.navigate(SettingsDestination()) },
-                // Rapid taps should still leave one page to pop when returning to Sessions.
-                onOpenServers = { navController.navigate(ServersDestination()) { launchSingleTop = true } },
-                onOpenWhatsNew = navController::openWhatsNew,
-                openNewSession = pendingNewSession,
-                onNewSessionOpened = { pendingNewSession = false },
-                selectSession = pendingSelection,
-                onSessionSelected = { pendingSelection = null },
-                onOpenTerminal = { navController.navigate(TerminalDestination(it)) },
-                onOpenFile = { directory, path -> navController.navigate(FileDestination(directory, path)) },
-                onBrowseFiles = { navController.navigate(FileBrowserDestination(it)) { launchSingleTop = true } },
-                onSignInAgain = signInToActive,
-            )
-        }
-        // A session switch replaces the same surface. Cross-fading both copies briefly
-        // dims the entire chat and overlays the previous conversation on the new one.
-        composable<ChatDestination>(
-            enterTransition = { if (initialState.destination.hasRoute<ChatDestination>()) EnterTransition.None else null },
-            exitTransition = { if (targetState.destination.hasRoute<ChatDestination>()) ExitTransition.None else null },
-        ) { entry ->
-            val args = entry.toRoute<ChatDestination>()
-            val switchSession: (String) -> Unit = {
-                // Replaces this chat, so Back still returns to the session list.
-                navController.navigate(ChatDestination(it)) {
-                    popUpTo<ChatDestination> { inclusive = true }
-                }
-            }
-            // Shares the list's ViewModel with the session list below in the back stack.
-            val sessionsEntry = remember(entry) { runCatching { navController.getBackStackEntry(SessionsDestination) }.getOrNull() }
-            val swipeSensitivity = koinInject<SettingsRepository>().settings.collectAsStateWithLifecycle().value.swipeSensitivity
-            // Always there, so the chat stays in place when the swipe setting changes: the chat
-            // pulls the drawer only while its live settings choose it, or on wide windows showing
-            // the chat list panel instead of the list beside the chat.
-            SessionDrawerHost(
-                currentSessionId = args.sessionId,
-                sessionsOwner = sessionsEntry,
-                demo = isDemo,
-                sensitivity = swipeSensitivity,
-                onOpenChat = switchSession,
-                onOpenSettings = { navController.navigate(SettingsDestination()) },
-            ) { drawer ->
-                ChatRoute(
-                    sessionId = args.sessionId,
+    // The changes to the app an agent proposes in a chat.
+    val fences = remember(navController) {
+        mapOf<String, FenceContent>(
+            SETTINGS_FENCE to { source, closed ->
+                SettingsProposalCard(source, closed, settingsPreviews, onReview = {
+                    navController.navigate(AssistantDestination(proposal = it)) { launchSingleTop = true }
+                })
+            },
+        )
+    }
+    CompositionLocalProvider(LocalFenceContent provides fences) {
+        NavHost(
+            navController = navController,
+            startDestination = start,
+            modifier = modifier.onSizeChanged { width = with(density) { it.width.toDp() } },
+            enterTransition = transitions.enter,
+            exitTransition = transitions.exit,
+            popEnterTransition = transitions.popEnter,
+            popExitTransition = transitions.popExit,
+            predictivePopEnterTransition = transitions.swipeEnter,
+            predictivePopExitTransition = transitions.swipeExit,
+        ) {
+            composable<ConnectDestination> { entry ->
+                val args = entry.toRoute<ConnectDestination>()
+                ConnectRoute(
+                    // Only for a first connection: "Add server" from Settings is for real servers.
+                    onTryDemo = onTryDemo.takeUnless { args.addServer },
+                    showBack = args.addServer,
                     onBack = { navController.popBackStack() },
-                    onOpenSession = navController::openChat,
+                    signInServerId = args.signInServerId,
+                    banner = {
+                        share?.let { pending ->
+                            if (!isDemo) SharedWaitingForServer(pending.content, onDiscard = { scope.launch { shares.discard() } })
+                        }
+                    },
+                    onConnected = {
+                        if (args.signInServerId != null) {
+                            // Back where the sign-in was asked for, now signed in.
+                            navController.popBackStack()
+                        } else if (args.addServer) {
+                            navController.popBackStack(SessionsDestination, inclusive = false)
+                        } else {
+                            navController.navigate(SessionsDestination) {
+                                popUpTo<ConnectDestination> { inclusive = true }
+                            }
+                        }
+                    },
+                )
+            }
+            composable<SessionsDestination> {
+                SessionsListDetail(
+                    demo = isDemo,
+                    onOpenChatFullScreen = navController::openChat,
+                    onOpenSettings = { navController.navigate(SettingsDestination()) },
+                    // Rapid taps should still leave one page to pop when returning to Sessions.
+                    onOpenServers = { navController.navigate(ServersDestination()) { launchSingleTop = true } },
+                    onOpenWhatsNew = navController::openWhatsNew,
+                    onOpenAssistant = { navController.navigate(AssistantDestination()) { launchSingleTop = true } },
+                    openNewSession = pendingNewSession,
+                    onNewSessionOpened = { pendingNewSession = false },
+                    selectSession = pendingSelection,
+                    onSessionSelected = { pendingSelection = null },
                     onOpenTerminal = { navController.navigate(TerminalDestination(it)) },
                     onOpenFile = { directory, path -> navController.navigate(FileDestination(directory, path)) },
                     onBrowseFiles = { navController.navigate(FileBrowserDestination(it)) { launchSingleTop = true } },
-                    onSwitchSession = switchSession,
-                    sessionDrawer = drawer,
-                    // Reads the window width state here, so the choice follows folding and unfolding.
-                    drawerSwipe = appSettings.swipeShowsList(width?.let { it >= ListDetailMinWidth } == true),
                     onSignInAgain = signInToActive,
                 )
             }
-        }
-        composable<SettingsDestination> { entry ->
-            val area = entry.toRoute<SettingsDestination>().area
-            SettingsRoute(
-                initialArea = SettingsArea.entries.firstOrNull { it.name == area },
-                demo = isDemo,
-                onBack = { navController.popBackStack() },
-                onAddServer = onConnectServer ?: { navController.navigate(ConnectDestination(addServer = true)) },
-                onOpenUsage = { navController.navigate(UsageDestination) },
-                onOpenWhatsNew = navController::openWhatsNew,
-                onOpenAssistant = { navController.navigate(AssistantDestination(it)) { launchSingleTop = true } },
-                preview = settingsPreviews,
-                onOpenLiveDemo = onCustomizeInDemo,
-                onSignInAgain = signInAgain,
-            )
-        }
-        composable<ServersDestination> { entry ->
-            ServersRoute(
-                accessServerId = entry.toRoute<ServersDestination>().accessServerId,
-                // Back to the list or the chat the token was asked from.
-                onAccessClosed = { navController.popBackStack() },
-                demo = isDemo,
-                onBack = { navController.popBackStack(SessionsDestination, inclusive = false) },
-                onAddServer = onConnectServer ?: { navController.navigate(ConnectDestination(addServer = true)) },
-                onSignInAgain = signInAgain,
-            )
-        }
-        composable<AssistantDestination> { entry ->
-            AssistantRoute(
-                onBack = { navController.popBackStack() },
-                initialRequest = entry.toRoute<AssistantDestination>().request,
-                preview = settingsPreviews,
-                demo = isDemo,
-            )
-        }
-        composable<UsageDestination> {
-            UsageRoute(onBack = { navController.popBackStack() })
-        }
-        composable<WhatsNewDestination> {
-            TipsRoute(
-                onBack = { navController.popBackStack() },
-                onOpenChangelog = { navController.navigate(ChangelogDestination) },
-                onOpenVersion = { navController.navigate(VersionDestination(it)) },
-                onOpenFeature = { navController.navigate(FeatureDestination(it)) },
-            )
-        }
-        composable<ChangelogDestination> {
-            WhatsNewRoute(onBack = { navController.popBackStack() })
-        }
-        composable<VersionDestination> { entry ->
-            VersionRoute(
-                version = entry.toRoute<VersionDestination>().version,
-                onBack = { navController.popBackStack() },
-                onOpenFeature = { navController.navigate(FeatureDestination(it)) },
-            )
-        }
-        composable<FeatureDestination> { entry ->
-            FeatureRoute(id = entry.toRoute<FeatureDestination>().id, onBack = { navController.popBackStack() })
-        }
-        composable<TerminalDestination> { entry ->
-            TerminalRoute(directory = entry.toRoute<TerminalDestination>().directory, onBack = { navController.popBackStack() })
-        }
-        composable<FileDestination> { entry ->
-            val args = entry.toRoute<FileDestination>()
-            FileViewerRoute(
-                target = FileTarget(args.directory, args.path, FileChangeKind.entries.firstOrNull { it.name == args.change }),
-                onBack = { navController.popBackStack() },
-            )
-        }
-        composable<FileBrowserDestination> { entry ->
-            val args = entry.toRoute<FileBrowserDestination>()
-            FileBrowserRoute(
-                target = FileBrowserTarget(args.directory, args.folder),
-                onBack = { navController.popBackStack() },
-                onClose = { navController.popBackStack(FileBrowserDestination(args.directory), inclusive = true) },
-                onOpenFolder = { folder ->
-                    if (navController.currentBackStackEntry == entry) navController.navigate(FileBrowserDestination(args.directory, folder))
-                },
-                onOpenFile = { path, change ->
-                    navController.navigate(FileDestination(args.directory, path, change?.name)) { launchSingleTop = true }
-                },
-                onOpenAncestor = { folder -> navController.popBackStack(FileBrowserDestination(args.directory, folder), inclusive = false) },
-            )
+            // A session switch replaces the same surface. Cross-fading both copies briefly
+            // dims the entire chat and overlays the previous conversation on the new one.
+            composable<ChatDestination>(
+                enterTransition = { if (initialState.destination.hasRoute<ChatDestination>()) EnterTransition.None else null },
+                exitTransition = { if (targetState.destination.hasRoute<ChatDestination>()) ExitTransition.None else null },
+            ) { entry ->
+                val args = entry.toRoute<ChatDestination>()
+                val switchSession: (String) -> Unit = {
+                    // Replaces this chat, so Back still returns to the session list.
+                    navController.navigate(ChatDestination(it)) {
+                        popUpTo<ChatDestination> { inclusive = true }
+                    }
+                }
+                // Shares the list's ViewModel with the session list below in the back stack.
+                val sessionsEntry = remember(entry) { runCatching { navController.getBackStackEntry(SessionsDestination) }.getOrNull() }
+                val swipeSensitivity = koinInject<SettingsRepository>().settings.collectAsStateWithLifecycle().value.swipeSensitivity
+                // Always there, so the chat stays in place when the swipe setting changes: the chat
+                // pulls the drawer only while its live settings choose it, or on wide windows showing
+                // the chat list panel instead of the list beside the chat.
+                SessionDrawerHost(
+                    currentSessionId = args.sessionId,
+                    sessionsOwner = sessionsEntry,
+                    demo = isDemo,
+                    sensitivity = swipeSensitivity,
+                    onOpenChat = switchSession,
+                    onOpenSettings = { navController.navigate(SettingsDestination()) },
+                ) { drawer ->
+                    ChatRoute(
+                        sessionId = args.sessionId,
+                        onBack = { navController.popBackStack() },
+                        onOpenSession = navController::openChat,
+                        onOpenTerminal = { navController.navigate(TerminalDestination(it)) },
+                        onOpenFile = { directory, path -> navController.navigate(FileDestination(directory, path)) },
+                        onBrowseFiles = { navController.navigate(FileBrowserDestination(it)) { launchSingleTop = true } },
+                        onSwitchSession = switchSession,
+                        sessionDrawer = drawer,
+                        // Reads the window width state here, so the choice follows folding and unfolding.
+                        drawerSwipe = appSettings.swipeShowsList(width?.let { it >= ListDetailMinWidth } == true),
+                        onSignInAgain = signInToActive,
+                    )
+                }
+            }
+            composable<SettingsDestination> { entry ->
+                val area = entry.toRoute<SettingsDestination>().area
+                SettingsRoute(
+                    initialArea = SettingsArea.entries.firstOrNull { it.name == area },
+                    demo = isDemo,
+                    onBack = { navController.popBackStack() },
+                    onAddServer = onConnectServer ?: { navController.navigate(ConnectDestination(addServer = true)) },
+                    onOpenUsage = { navController.navigate(UsageDestination) },
+                    onOpenWhatsNew = navController::openWhatsNew,
+                    onOpenAssistant = { navController.navigate(AssistantDestination(it)) { launchSingleTop = true } },
+                    preview = settingsPreviews,
+                    onOpenLiveDemo = onCustomizeInDemo,
+                    onSignInAgain = signInAgain,
+                )
+            }
+            composable<ServersDestination> { entry ->
+                ServersRoute(
+                    accessServerId = entry.toRoute<ServersDestination>().accessServerId,
+                    // Back to the list or the chat the token was asked from.
+                    onAccessClosed = { navController.popBackStack() },
+                    demo = isDemo,
+                    onBack = { navController.popBackStack(SessionsDestination, inclusive = false) },
+                    onAddServer = onConnectServer ?: { navController.navigate(ConnectDestination(addServer = true)) },
+                    onSignInAgain = signInAgain,
+                )
+            }
+            composable<AssistantDestination> { entry ->
+                val args = entry.toRoute<AssistantDestination>()
+                AssistantRoute(
+                    start = AssistantStart(args.request, args.proposal, isDemo),
+                    onBack = { navController.popBackStack() },
+                    // The chat takes the place of this page: Back returns to where it was opened.
+                    onOpenChat = { navController.navigate(ChatDestination(it)) { popUpTo<AssistantDestination> { inclusive = true } } },
+                    preview = settingsPreviews,
+                )
+            }
+            composable<UsageDestination> {
+                UsageRoute(onBack = { navController.popBackStack() })
+            }
+            composable<WhatsNewDestination> {
+                TipsRoute(
+                    onBack = { navController.popBackStack() },
+                    onOpenChangelog = { navController.navigate(ChangelogDestination) },
+                    onOpenVersion = { navController.navigate(VersionDestination(it)) },
+                    onOpenFeature = { navController.navigate(FeatureDestination(it)) },
+                )
+            }
+            composable<ChangelogDestination> {
+                WhatsNewRoute(onBack = { navController.popBackStack() })
+            }
+            composable<VersionDestination> { entry ->
+                VersionRoute(
+                    version = entry.toRoute<VersionDestination>().version,
+                    onBack = { navController.popBackStack() },
+                    onOpenFeature = { navController.navigate(FeatureDestination(it)) },
+                )
+            }
+            composable<FeatureDestination> { entry ->
+                FeatureRoute(id = entry.toRoute<FeatureDestination>().id, onBack = { navController.popBackStack() })
+            }
+            composable<TerminalDestination> { entry ->
+                TerminalRoute(directory = entry.toRoute<TerminalDestination>().directory, onBack = { navController.popBackStack() })
+            }
+            composable<FileDestination> { entry ->
+                val args = entry.toRoute<FileDestination>()
+                FileViewerRoute(
+                    target = FileTarget(args.directory, args.path, FileChangeKind.entries.firstOrNull { it.name == args.change }),
+                    onBack = { navController.popBackStack() },
+                )
+            }
+            composable<FileBrowserDestination> { entry ->
+                val args = entry.toRoute<FileBrowserDestination>()
+                FileBrowserRoute(
+                    target = FileBrowserTarget(args.directory, args.folder),
+                    onBack = { navController.popBackStack() },
+                    onClose = { navController.popBackStack(FileBrowserDestination(args.directory), inclusive = true) },
+                    onOpenFolder = { folder ->
+                        if (navController.currentBackStackEntry == entry) navController.navigate(FileBrowserDestination(args.directory, folder))
+                    },
+                    onOpenFile = { path, change ->
+                        navController.navigate(FileDestination(args.directory, path, change?.name)) { launchSingleTop = true }
+                    },
+                    onOpenAncestor = { folder -> navController.popBackStack(FileBrowserDestination(args.directory, folder), inclusive = false) },
+                )
+            }
         }
     }
 }
@@ -500,6 +524,15 @@ private fun NavController.openChat(sessionId: String) {
 private fun NavController.openWhatsNew() {
     if (currentBackStackEntry?.destination?.hasRoute<WhatsNewDestination>() == true) return
     navigate(WhatsNewDestination)
+}
+
+/** The buttons above the session list, on a line each when they do not fit beside each other; each can be hidden. */
+@Composable
+private fun ListShortcuts(onOpenWhatsNew: () -> Unit, onOpenAssistant: () -> Unit) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm), verticalArrangement = Arrangement.spacedBy(OcSpacing.xs)) {
+        WhatsNewButtonRoute(onOpen = onOpenWhatsNew)
+        AssistantShortcutRoute(onOpen = onOpenAssistant)
+    }
 }
 
 /** The route of this entry for [splitStep]: the list, a chat, Connect, or another screen. */
@@ -526,6 +559,7 @@ private fun SessionsListDetail(
     onOpenSettings: () -> Unit,
     onOpenServers: () -> Unit,
     onOpenWhatsNew: () -> Unit,
+    onOpenAssistant: () -> Unit,
     onOpenTerminal: (String) -> Unit,
     onOpenFile: (String, String) -> Unit,
     onBrowseFiles: (String) -> Unit,
@@ -578,7 +612,7 @@ private fun SessionsListDetail(
                 openNewSession = openNewSession,
                 onNewSessionOpened = onNewSessionOpened,
                 banner = { UpdateBanner() },
-                headerTop = { WhatsNewButtonRoute(onOpen = onOpenWhatsNew) },
+                headerTop = { ListShortcuts(onOpenWhatsNew, onOpenAssistant) },
                 demo = demo,
                 onSignInAgain = onSignInAgain,
             )
@@ -665,7 +699,7 @@ private fun SessionsListDetail(
                     },
                     modifier = Modifier.width(listWidth).fillMaxHeight().clipToBounds(),
                     banner = { UpdateBanner() },
-                    headerTop = { WhatsNewButtonRoute(onOpen = onOpenWhatsNew) },
+                    headerTop = { ListShortcuts(onOpenWhatsNew, onOpenAssistant) },
                     demo = demo,
                     onSignInAgain = onSignInAgain,
                 )

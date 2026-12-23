@@ -88,6 +88,20 @@
     <string name="assistant_error_unusable">La risposta del modello non è utilizzabile. Riprova o scegli un altro modello.</string>
     <string name="assistant_error_provider">%1$s ha risposto con un errore: %2$s</string>
     <string name="tips_assistant_title">Di' come vuoi l'app</string>
-    <string name="tips_assistant_body">Chiedi all'IA, in cima alle Impostazioni, trasforma le tue parole in modifiche alle impostazioni. Vedi un'anteprima in tempo reale, accettale una per una o tutte insieme, e annullale. Usa la tua chiave OpenRouter, OpenAI o Anthropic.</string>
+    <string name="tips_assistant_body">“Chiedi all'IA”, sopra l'elenco delle chat e in Impostazioni, trasforma le tue parole in modifiche alle impostazioni. Vedi un'anteprima in tempo reale, accettale una per una o tutte insieme, e annullale. Risponde un agente in una chat sul tuo server, oppure un provider con la tua chiave API.</string>
     <string name="tips_assistant_demo">Una richiesta di testo del codice più grande e niente costi diventa due modifiche; una volta applicate, il codice sopra cresce e il costo scompare</string>
+    <string name="assistant_shortcut">Personalizza con l'IA</string>
+    <string name="assistant_shortcut_hide">Nascondi</string>
+    <string name="assistant_source_agent">Agente OpenCode</string>
+    <string name="assistant_source_key">Chiave API</string>
+    <string name="assistant_source_agent_text">Apre una nuova chat su %1$s con la tua richiesta. L'agente risponde lì con modifiche che puoi verificare.</string>
+    <string name="assistant_source_key_text">L'app interroga il provider direttamente da questo dispositivo, senza server.</string>
+    <string name="assistant_starting">Avvio della chat…</string>
+    <string name="assistant_consent_agent_title">Cosa viene inviato all'agente</string>
+    <string name="assistant_chat_hint">Per correggere le modifiche, rispondi all'agente nella chat.</string>
+    <string name="assistant_card_title">Modifiche all'app</string>
+    <string name="assistant_card_review">Verifica le modifiche</string>
+    <string name="assistant_card_preparing">Preparazione delle modifiche…</string>
+    <string name="assistant_card_invalid">Non è stato possibile leggere queste modifiche. Chiedi all'agente di riprovare.</string>
+    <string name="assistant_card_applied">Già applicate</string>
 </resources>

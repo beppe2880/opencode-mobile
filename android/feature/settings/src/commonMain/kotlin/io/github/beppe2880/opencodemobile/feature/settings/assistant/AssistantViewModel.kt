@@ -7,10 +7,12 @@ import io.github.beppe2880.opencodemobile.core.domain.AiRequest
 import io.github.beppe2880.opencodemobile.core.domain.AiRole
 import io.github.beppe2880.opencodemobile.core.domain.AssistantError
 import io.github.beppe2880.opencodemobile.core.domain.AssistantRepository
+import io.github.beppe2880.opencodemobile.core.domain.AssistantSource
 import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
 import io.github.beppe2880.opencodemobile.core.mvi.BaseViewModel
 import io.github.beppe2880.opencodemobile.core.ui.text.UiText
 import io.github.beppe2880.opencodemobile.core.ui.text.asString
+import io.github.beppe2880.opencodemobile.core.ui.text.toUiText
 import io.github.beppe2880.opencodemobile.feature.settings.AppInfo
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -23,18 +25,23 @@ class AssistantViewModel(
     private val assistant: AssistantRepository,
     private val settings: SettingsRepository,
     appInfo: AppInfo,
-    /** What the search of Settings did not find, to start from. */
-    initialRequest: String? = null,
+    private val start: AssistantStart = AssistantStart(),
+    private val agents: AgentChats? = null,
+    private val applied: AppliedProposals = AppliedProposals(settings),
     private val text: suspend (UiText) -> String = { it.asString() },
 ) : BaseViewModel<AssistantState, AssistantEvent, AssistantEffect>(
     AssistantState(
         setup = assistant.setup.value,
         settings = settings.settings.value,
         updateTarget = appInfo.updateTarget,
-        input = initialRequest.orEmpty(),
+        input = start.request.orEmpty(),
+        fromChat = start.proposal != null,
     ),
 ) {
     private var device: SettingsDevice? = null
+
+    /** The answer of a chat, checked once the device is known. */
+    private var received: ProposalDraft? = start.proposal?.let(::parseDraft)
 
     /** The messages so far, ending with the last answer; empty at the start of a conversation. */
     private var history: List<AiMessage> = emptyList()
@@ -49,13 +56,25 @@ class AssistantViewModel(
 
     init {
         viewModelScope.launch { assistant.setup.collect { s -> updateState { it.copy(setup = s) } } }
+        if (agents != null && !start.demo) viewModelScope.launch { agents.server.collect { name -> updateState { it.copy(server = name) } } }
         viewModelScope.launch { settings.settings.collect { s -> updateState { it.copy(settings = s) } } }
     }
 
     override fun onEvent(event: AssistantEvent) {
         when (event) {
             AssistantEvent.Back -> sendEffect(AssistantEffect.NavigateBack)
-            is AssistantEvent.DeviceChanged -> device = event.device
+            is AssistantEvent.DeviceChanged -> {
+                device = event.device
+                received?.let { draft ->
+                    received = null
+                    val proposal = draft.validated(settings.settings.value, event.device)
+                    updateState { it.copy(stage = AssistantStage.Review(proposal, proposal.changes.firstOrNull()?.option)) }
+                }
+            }
+            is AssistantEvent.SourceSelected -> {
+                updateState { it.copy(agentError = null) }
+                change { selectSource(event.source) }
+            }
             is AssistantEvent.InputChanged -> updateState { it.copy(input = event.text) }
             is AssistantEvent.Send -> send(event.text ?: currentState.input)
             AssistantEvent.Stop -> stop()
@@ -65,7 +84,7 @@ class AssistantViewModel(
                 val consent = currentState.consent ?: return
                 updateState { it.copy(consent = null) }
                 viewModelScope.launch {
-                    assistant.agree(consent.provider)
+                    if (consent.provider == null) assistant.agreeAgent() else assistant.agree(consent.provider)
                     submit(request)
                 }
             }
@@ -104,12 +123,12 @@ class AssistantViewModel(
             }
             is AssistantEvent.AcceptAll -> review { it.copy(proposal = it.proposal.toggledAll(event.accepted)) }
             AssistantEvent.Apply -> apply()
-            AssistantEvent.Discard -> restart(AssistantStage.Idle)
+            AssistantEvent.Discard -> if (currentState.fromChat) sendEffect(AssistantEffect.NavigateBack) else restart(AssistantStage.Idle)
             AssistantEvent.Undo -> {
                 val applied = currentState.stage as? AssistantStage.Applied ?: return
                 if (applied.undone) return
                 updateState { it.copy(stage = applied.copy(undone = true)) }
-                viewModelScope.launch { settings.update { it.undoing(applied.changes) } }
+                viewModelScope.launch { this@AssistantViewModel.applied.undo(applied.changes) }
             }
         }
     }
@@ -129,8 +148,7 @@ class AssistantViewModel(
     private fun send(words: String) {
         val request = words.trim().take(MAX_REQUEST)
         if (request.isEmpty() || currentState.stage == AssistantStage.Asking) return
-        val setup = currentState.setup
-        if (!setup.ready) {
+        if (!currentState.ready) {
             // The words wait in the field while the provider is set up.
             updateState { it.copy(input = words, configuring = true) }
             return
@@ -145,6 +163,10 @@ class AssistantViewModel(
         val device = device ?: return
         if (currentState.stage == AssistantStage.Asking) return
         pending = request
+        if (currentState.source == AssistantSource.Agent) {
+            askAgent(request, device)
+            return
+        }
         askJob = viewModelScope.launch {
             val before = settings.settings.value
             val messages = history + AiMessage(AiRole.User, request.message)
@@ -175,6 +197,29 @@ class AssistantViewModel(
         }
     }
 
+    /** Starts a chat with the user's words, the settings attached, and opens it: the answer comes there. */
+    private fun askAgent(request: Pending, device: SettingsDevice) {
+        askJob = viewModelScope.launch {
+            val context = agentInstructions(settingsCatalog(settings.settings.value, device, text))
+            if (!assistant.setup.value.agentAgreed) {
+                updateState { it.copy(consent = Consent(null, request.words + "\n\n" + context)) }
+                return@launch
+            }
+            updateState { it.copy(stage = AssistantStage.Asking, agentError = null, error = null, asked = listOf(request.words)) }
+            val result = agents?.start(request.words, context) ?: return@launch
+            pending = if (result.isSuccess) null else request
+            updateState {
+                it.copy(
+                    stage = AssistantStage.Idle,
+                    asked = emptyList(),
+                    agentError = result.exceptionOrNull()?.toUiText(),
+                    input = if (result.isSuccess) "" else request.words,
+                )
+            }
+            result.onSuccess { sendEffect(AssistantEffect.OpenChat(it)) }
+        }
+    }
+
     private fun stop() {
         val request = pending ?: return
         askJob?.cancel()
@@ -184,17 +229,11 @@ class AssistantViewModel(
 
     private fun apply() {
         val review = currentState.stage as? AssistantStage.Review ?: return
-        val accepted = review.proposal.accepted
-        if (accepted.isEmpty()) return
+        if (review.proposal.accepted.isEmpty()) return
         // Not again while the settings are written.
         updateState { it.copy(stage = AssistantStage.Asking) }
         viewModelScope.launch {
-            var before = currentState.settings
-            settings.update {
-                before = it
-                review.proposal.applyTo(it)
-            }
-            restart(AssistantStage.Applied(AppliedChanges(accepted.map { it.option }, before)))
+            restart(AssistantStage.Applied(applied.apply(review.proposal, start.proposal)))
         }
     }
 

@@ -6,6 +6,8 @@ import io.github.beppe2880.opencodemobile.core.domain.AiProvider
 import io.github.beppe2880.opencodemobile.core.domain.AppSettings
 import io.github.beppe2880.opencodemobile.core.domain.AssistantError
 import io.github.beppe2880.opencodemobile.core.domain.AssistantSetup
+import io.github.beppe2880.opencodemobile.core.domain.AssistantSource
+import io.github.beppe2880.opencodemobile.core.ui.text.UiText
 import io.github.beppe2880.opencodemobile.feature.settings.customize.SettingOption
 import io.github.beppe2880.opencodemobile.feature.settings.update.UpdateTarget
 
@@ -30,9 +32,23 @@ data class ModelList(
     val error: AssistantError? = null,
 )
 
-/** What is about to be sent to [provider], waiting for the user to agree; [text] is exactly what it gets. */
+/** What is about to be sent, waiting for the user to agree; [text] is exactly what is sent. */
 @Immutable
-data class Consent(val provider: AiProvider, val text: String)
+data class Consent(
+    /** Null for an agent of the user's server. */
+    val provider: AiProvider?,
+    val text: String,
+)
+
+/** How "Ask AI" opens. */
+data class AssistantStart(
+    /** What to write in the field, like a search of Settings that found nothing. */
+    val request: String? = null,
+    /** The answer of an agent to review, as its fenced block has it. */
+    val proposal: String? = null,
+    /** The offline demo has no agents to ask. */
+    val demo: Boolean = false,
+)
 
 @Immutable
 data class AssistantState(
@@ -45,12 +61,21 @@ data class AssistantState(
     val asked: List<String> = emptyList(),
     val stage: AssistantStage = AssistantStage.Idle,
     val error: AssistantError? = null,
+    /** The active server, whose agents can answer; null without one or in the demo. */
+    val server: String? = null,
+    /** Why the chat with the agent could not start. */
+    val agentError: UiText? = null,
+    /** The proposal came from a chat: it is adjusted there. */
+    val fromChat: Boolean = false,
     /** The provider, key and model are open. */
     val configuring: Boolean = false,
     val pickingModel: Boolean = false,
     val models: Map<AiProvider, ModelList> = emptyMap(),
     val consent: Consent? = null,
 ) {
+    /** Who answers now: without a server only the API key is left. */
+    val source: AssistantSource get() = if (server == null) AssistantSource.ApiKey else setup.source
+    val ready: Boolean get() = source == AssistantSource.Agent || setup.ready
     val canSend: Boolean get() = input.isNotBlank() && stage != AssistantStage.Asking
 }
 
@@ -69,6 +94,7 @@ sealed interface AssistantEvent {
     data object Retry : AssistantEvent
     data object Agree : AssistantEvent
     data object DismissConsent : AssistantEvent
+    data class SourceSelected(val source: AssistantSource) : AssistantEvent
     data class Configure(val open: Boolean) : AssistantEvent
     data class ProviderSelected(val provider: AiProvider) : AssistantEvent
 
@@ -94,4 +120,7 @@ sealed interface AssistantEvent {
 
 sealed interface AssistantEffect {
     data object NavigateBack : AssistantEffect
+
+    /** The chat where the agent answers. */
+    data class OpenChat(val sessionId: String) : AssistantEffect
 }

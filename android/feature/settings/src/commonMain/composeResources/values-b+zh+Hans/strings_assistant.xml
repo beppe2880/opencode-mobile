@@ -83,6 +83,20 @@
     <string name="assistant_error_unusable">无法使用模型的回复。请重试或选择其他模型。</string>
     <string name="assistant_error_provider">%1$s 返回错误：%2$s</string>
     <string name="tips_assistant_title">说说你想要的应用样子</string>
-    <string name="tips_assistant_body">设置顶部的“询问 AI”会把你的话转换为设置更改。实时预览，逐项或全部接受，也可以撤销。使用你自己的 OpenRouter、OpenAI 或 Anthropic 密钥。</string>
+    <string name="tips_assistant_body">“询问 AI”位于聊天列表上方和设置中，它会把你的话转换为设置更改。实时预览，逐项或全部接受，也可以撤销。可以由你服务器上聊天中的代理回答，也可以由使用你自己 API 密钥的服务商回答。</string>
     <string name="tips_assistant_demo">“代码文字更大且不产生费用”的请求会变成两项更改；应用后，上方的代码会变大，费用也会消失</string>
+    <string name="assistant_shortcut">用 AI 个性化</string>
+    <string name="assistant_shortcut_hide">隐藏</string>
+    <string name="assistant_source_agent">OpenCode 代理</string>
+    <string name="assistant_source_key">API 密钥</string>
+    <string name="assistant_source_agent_text">在 %1$s 上打开一个新聊天并发送你的请求。代理会在那里回复可供你检查的更改。</string>
+    <string name="assistant_source_key_text">应用直接从此设备向服务商发起请求，无需服务器。</string>
+    <string name="assistant_starting">正在启动聊天…</string>
+    <string name="assistant_consent_agent_title">发送给代理的内容</string>
+    <string name="assistant_chat_hint">要调整更改，请在聊天中回复代理。</string>
+    <string name="assistant_card_title">应用的更改</string>
+    <string name="assistant_card_review">检查更改</string>
+    <string name="assistant_card_preparing">正在准备更改…</string>
+    <string name="assistant_card_invalid">无法读取这些更改。请让代理重试。</string>
+    <string name="assistant_card_applied">已应用</string>
 </resources>

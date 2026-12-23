@@ -8,6 +8,8 @@ import io.github.beppe2880.opencodemobile.core.domain.AppSettings
 import io.github.beppe2880.opencodemobile.core.domain.AssistantError
 import io.github.beppe2880.opencodemobile.core.domain.AssistantRepository
 import io.github.beppe2880.opencodemobile.core.domain.AssistantSetup
+import io.github.beppe2880.opencodemobile.core.domain.AssistantSource
+import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
 import io.github.beppe2880.opencodemobile.core.testing.MainDispatcherRule
 import io.github.beppe2880.opencodemobile.core.ui.platform.ScreenCapabilities
 import io.github.beppe2880.opencodemobile.feature.settings.AppInfo
@@ -16,6 +18,7 @@ import io.github.beppe2880.opencodemobile.feature.settings.customize.SettingOpti
 import io.github.beppe2880.opencodemobile.feature.settings.update.UpdateTarget
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
@@ -33,8 +36,8 @@ class AssistantViewModelTest {
     private val settings = FakeSettings()
     private val assistant = FakeAssistantRepository()
     private val phone = SettingsDevice(ScreenCapabilities.Phone, notifications = true, notificationsAllowed = true, updatedByStore = false)
-    private fun vm(request: String? = null) =
-        AssistantViewModel(assistant, settings, AppInfo("1.0", "2.0.27", UpdateTarget.Android), request) { it.toString() }
+    private fun vm(request: String? = null, agents: AgentChats? = null, start: AssistantStart = AssistantStart(request)) =
+        AssistantViewModel(assistant, settings, AppInfo("1.0", "2.0.27", UpdateTarget.Android), start, agents) { it.toString() }
             .also { it.onEvent(AssistantEvent.DeviceChanged(phone)) }
 
     private val AssistantViewModel.review get() = state.value.stage as AssistantStage.Review
@@ -69,6 +72,69 @@ class AssistantViewModelTest {
         advanceUntilIdle()
         assertEquals(AiProvider.OpenAI, vm.state.value.consent?.provider)
         assertEquals(1, assistant.requests.size)
+    }
+
+    @Test
+    fun `an agent gets the request in a chat once the user agrees`() = runTest(main.testDispatcher) {
+        val agents = FakeAgentChats()
+        val vm = vm(agents = agents)
+        advanceUntilIdle()
+        assertEquals(AssistantSource.Agent, vm.state.value.source)
+        vm.onEvent(AssistantEvent.Send("no costs"))
+        advanceUntilIdle()
+        val consent = vm.state.value.consent!!
+        assertNull(consent.provider)
+        assertTrue(agents.started.isEmpty())
+
+        vm.onEvent(AssistantEvent.Agree)
+        advanceUntilIdle()
+        val (words, context) = agents.started.single()
+        assertEquals("no costs", words)
+        assertEquals(consent.text, "$words\n\n$context")
+        assertTrue("```$SETTINGS_FENCE" in context)
+        assertEquals(AssistantEffect.OpenChat("ses_1"), vm.effect.first())
+        // Nothing goes to a provider, and nothing changed yet.
+        assertTrue(assistant.requests.isEmpty())
+        assertEquals(AppSettings(), settings.settings.value)
+    }
+
+    @Test
+    fun `a chat that cannot start gives the words back and can be tried again`() = runTest(main.testDispatcher) {
+        assistant.agreeAgent()
+        val agents = FakeAgentChats().apply { result = Result.failure(OpenCodeError.Unreachable("down")) }
+        val vm = vm(agents = agents)
+        advanceUntilIdle()
+        vm.onEvent(AssistantEvent.Send("no costs"))
+        advanceUntilIdle()
+        assertTrue(vm.state.value.agentError != null)
+        assertEquals("no costs", vm.state.value.input)
+        agents.result = Result.success("ses_2")
+        vm.onEvent(AssistantEvent.Retry)
+        advanceUntilIdle()
+        assertNull(vm.state.value.agentError)
+        assertEquals(AssistantEffect.OpenChat("ses_2"), vm.effect.first())
+    }
+
+    @Test
+    fun `without a server or in the demo only the API key is left`() = runTest(main.testDispatcher) {
+        val none = vm(agents = FakeAgentChats(name = null))
+        val demo = vm(agents = FakeAgentChats(), start = AssistantStart(demo = true))
+        advanceUntilIdle()
+        assertEquals(AssistantSource.ApiKey, none.state.value.source)
+        assertEquals(AssistantSource.ApiKey, demo.state.value.source)
+    }
+
+    @Test
+    fun `the answer of an agent is checked and changes nothing until applied`() = runTest(main.testDispatcher) {
+        val block = """{"summary":"S","changes":[{"setting":"ShowCost","value":"false","reason":"r"},{"setting":"AppLock","value":"false","reason":"r"}]}"""
+        val vm = vm(start = AssistantStart(proposal = block))
+        advanceUntilIdle()
+        assertEquals(listOf(SettingOption.ShowCost), vm.review.proposal.changes.map { it.option })
+        assertEquals(DiscardReason.Protected, vm.review.proposal.discarded.single().reason)
+        assertEquals(AppSettings(), settings.settings.value)
+        vm.onEvent(AssistantEvent.Apply)
+        advanceUntilIdle()
+        assertEquals(AppSettings(showCost = false), settings.settings.value)
     }
 
     @Test
@@ -195,6 +261,16 @@ class AssistantViewModelTest {
     }
 }
 
+private class FakeAgentChats(name: String? = "Home") : AgentChats {
+    override val server = MutableStateFlow(name)
+    val started = mutableListOf<Pair<String, String>>()
+    var result: Result<String> = Result.success("ses_1")
+    override suspend fun start(words: String, context: String): Result<String> {
+        started += words to context
+        return result
+    }
+}
+
 private class FakeAssistantRepository : AssistantRepository {
     private val model = AiModel("m", "Model")
     override val setup = MutableStateFlow(
@@ -211,6 +287,9 @@ private class FakeAssistantRepository : AssistantRepository {
     private fun json(vararg changes: Pair<String, String>) =
         """{"summary":"S","changes":[${changes.joinToString(",") { """{"setting":"${it.first}","value":"${it.second}","reason":"r"}""" }}]}"""
 
+    override suspend fun selectSource(source: AssistantSource) = setup.update { it.copy(source = source) }
+    override suspend fun agreeAgent() = setup.update { it.copy(agentAgreed = true) }
+    override suspend fun hideShortcut() = setup.update { it.copy(shortcutHidden = true) }
     override suspend fun selectProvider(provider: AiProvider) = setup.update { it.copy(provider = provider) }
     override suspend fun selectModel(provider: AiProvider, model: AiModel) = setup.update { it.copy(models = it.models + (provider to model)) }
     override suspend fun saveKey(provider: AiProvider, key: String) = setup.update { it.copy(keys = it.keys + provider) }

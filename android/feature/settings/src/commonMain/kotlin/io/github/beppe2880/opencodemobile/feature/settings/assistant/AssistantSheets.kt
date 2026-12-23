@@ -61,6 +61,7 @@ import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.feature.settings.resources.Res
 import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_cancel
+import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_consent_agent_title
 import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_consent_agree
 import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_consent_hide
 import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_consent_never
@@ -311,12 +312,14 @@ internal fun ModelSheet(state: AssistantState, onEvent: (AssistantEvent) -> Unit
 
 /** Before the first request to a provider: what it gets, up to the exact [text]. */
 @Composable
-internal fun ConsentSheet(text: String, provider: AiProvider, onEvent: (AssistantEvent) -> Unit) {
+internal fun ConsentSheet(text: String, provider: AiProvider?, onEvent: (AssistantEvent) -> Unit) {
     val c = OcTheme.colors
     var exact by remember { mutableStateOf(false) }
     OcBottomSheet(onDismiss = { onEvent(AssistantEvent.DismissConsent) }, testTag = "assistant_consent_sheet") {
         Column(Modifier.navigationBarsPadding()) {
-            SheetTitle(stringResource(Res.string.assistant_consent_title, provider.label))
+            SheetTitle(
+                provider?.let { stringResource(Res.string.assistant_consent_title, it.label) } ?: stringResource(Res.string.assistant_consent_agent_title),
+            )
             Column(
                 Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = OcSpacing.lg),
                 verticalArrangement = Arrangement.spacedBy(OcSpacing.md),

@@ -15,28 +15,28 @@ import org.koin.core.parameter.parametersOf
 
 @Composable
 fun AssistantRoute(
+    start: AssistantStart,
     onBack: () -> Unit,
+    /** Opens the chat where an agent answers, in place of this page. */
+    onOpenChat: (sessionId: String) -> Unit,
     modifier: Modifier = Modifier,
-    /** What to start from, like a search of Settings that found nothing. */
-    initialRequest: String? = null,
     /** Draws the previews of the groups that show other screens. */
     preview: AreaPreviewContent = { _, _, _ -> },
-    /** The offline demo, where notification access is simulated. */
-    demo: Boolean = false,
 ) {
-    val viewModel: AssistantViewModel = koinViewModel { if (initialRequest != null) parametersOf(initialRequest) else parametersOf() }
+    val viewModel: AssistantViewModel = koinViewModel { parametersOf(start) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val screen = rememberScreenCapabilities()
     val notifications = rememberNotificationAccess { }
     // Notification access can change in the system settings at any time.
     LifecycleResumeEffect(screen, state.updateTarget) {
-        val device = SettingsDevice(screen, notificationsSupported, demo || notifications.allowed(), state.updateTarget.updatedByStore)
+        val device = SettingsDevice(screen, notificationsSupported, start.demo || notifications.allowed(), state.updateTarget.updatedByStore)
         viewModel.onEvent(AssistantEvent.DeviceChanged(device))
         onPauseOrDispose { }
     }
     CollectEffect(viewModel.effect) { effect ->
         when (effect) {
             AssistantEffect.NavigateBack -> onBack()
+            is AssistantEffect.OpenChat -> onOpenChat(effect.sessionId)
         }
     }
     AssistantScreen(state, viewModel::onEvent, preview, modifier)

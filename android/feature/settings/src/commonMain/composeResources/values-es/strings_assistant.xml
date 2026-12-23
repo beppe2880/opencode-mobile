@@ -88,6 +88,20 @@
     <string name="assistant_error_unusable">No se pudo usar la respuesta del modelo. Inténtalo de nuevo o elige otro modelo.</string>
     <string name="assistant_error_provider">%1$s respondió con un error: %2$s</string>
     <string name="tips_assistant_title">Dile cómo quieres la app</string>
-    <string name="tips_assistant_body">Pregunta a la IA, arriba en Ajustes, convierte tus palabras en cambios de los ajustes. Mira una vista previa en vivo, acéptalos uno a uno o todos juntos, y deshácelos. Usa tu propia clave de OpenRouter, OpenAI o Anthropic.</string>
+    <string name="tips_assistant_body">“Pregunta a la IA”, encima de la lista de chats y en Ajustes, convierte tus palabras en cambios de los ajustes. Mira una vista previa en vivo, acéptalos uno a uno o todos juntos, y deshácelos. Responde un agente en un chat de tu servidor, o un proveedor con tu propia clave API.</string>
     <string name="tips_assistant_demo">Una solicitud de texto de código más grande y sin costes se convierte en dos cambios; una vez aplicados, el código de arriba crece y el coste desaparece</string>
+    <string name="assistant_shortcut">Personaliza con tu IA</string>
+    <string name="assistant_shortcut_hide">Ocultar</string>
+    <string name="assistant_source_agent">Agente de OpenCode</string>
+    <string name="assistant_source_key">Clave API</string>
+    <string name="assistant_source_agent_text">Abre un chat nuevo en %1$s con tu solicitud. El agente responde allí con cambios que puedes revisar.</string>
+    <string name="assistant_source_key_text">La app consulta al proveedor directamente desde este dispositivo, sin servidor.</string>
+    <string name="assistant_starting">Iniciando el chat…</string>
+    <string name="assistant_consent_agent_title">Qué se envía al agente</string>
+    <string name="assistant_chat_hint">Para ajustar los cambios, responde al agente en el chat.</string>
+    <string name="assistant_card_title">Cambios en la app</string>
+    <string name="assistant_card_review">Revisar cambios</string>
+    <string name="assistant_card_preparing">Preparando los cambios…</string>
+    <string name="assistant_card_invalid">No se pudieron leer estos cambios. Pide al agente que lo intente de nuevo.</string>
+    <string name="assistant_card_applied">Ya aplicados</string>
 </resources>

@@ -88,6 +88,20 @@
     <string name="assistant_error_unusable">La réponse du modèle n'a pas pu être utilisée. Réessayez ou choisissez un autre modèle.</string>
     <string name="assistant_error_provider">%1$s a répondu avec une erreur : %2$s</string>
     <string name="tips_assistant_title">Dites comment vous voulez l'app</string>
-    <string name="tips_assistant_body">Demander à l'IA, en haut des Réglages, transforme vos mots en modifications des réglages. Voyez un aperçu en direct, acceptez-les une à une ou toutes ensemble, et annulez-les. Utilise votre propre clé OpenRouter, OpenAI ou Anthropic.</string>
+    <string name="tips_assistant_body">« Demander à l'IA », au-dessus de la liste des discussions et dans les Réglages, transforme vos mots en modifications des réglages. Voyez un aperçu en direct, acceptez-les une à une ou toutes ensemble, et annulez-les. Un agent répond dans une discussion sur votre serveur, ou un fournisseur avec votre propre clé API.</string>
     <string name="tips_assistant_demo">Une demande de texte de code plus grand et sans coûts devient deux modifications ; une fois appliquées, le code ci-dessus grandit et le coût disparaît</string>
+    <string name="assistant_shortcut">Personnalisez avec votre IA</string>
+    <string name="assistant_shortcut_hide">Masquer</string>
+    <string name="assistant_source_agent">Agent OpenCode</string>
+    <string name="assistant_source_key">Clé API</string>
+    <string name="assistant_source_agent_text">Ouvre une nouvelle discussion sur %1$s avec votre demande. L'agent y répond avec des modifications que vous pouvez examiner.</string>
+    <string name="assistant_source_key_text">L'app interroge directement le fournisseur depuis cet appareil, sans serveur.</string>
+    <string name="assistant_starting">Démarrage de la discussion…</string>
+    <string name="assistant_consent_agent_title">Ce qui est envoyé à l'agent</string>
+    <string name="assistant_chat_hint">Pour ajuster les modifications, répondez à l'agent dans la discussion.</string>
+    <string name="assistant_card_title">Modifications de l'app</string>
+    <string name="assistant_card_review">Examiner les modifications</string>
+    <string name="assistant_card_preparing">Préparation des modifications…</string>
+    <string name="assistant_card_invalid">Ces modifications n'ont pas pu être lues. Demandez à l'agent de réessayer.</string>
+    <string name="assistant_card_applied">Déjà appliquées</string>
 </resources>

@@ -88,6 +88,20 @@
     <string name="assistant_error_unusable">Die Antwort des Modells konnte nicht verwendet werden. Versuchen Sie es erneut oder wählen Sie ein anderes Modell.</string>
     <string name="assistant_error_provider">%1$s hat mit einem Fehler geantwortet: %2$s</string>
     <string name="tips_assistant_title">Beschreiben Sie, wie die App sein soll</string>
-    <string name="tips_assistant_body">KI fragen, oben in den Einstellungen, macht aus Ihren Worten Änderungen an den Einstellungen. Sehen Sie eine Live-Vorschau, akzeptieren Sie sie einzeln oder alle zusammen und machen Sie sie rückgängig. Verwendet Ihren eigenen OpenRouter-, OpenAI- oder Anthropic-Schlüssel.</string>
+    <string name="tips_assistant_body">„KI fragen“, oberhalb der Chatliste und in den Einstellungen, macht aus Ihren Worten Änderungen an den Einstellungen. Sehen Sie eine Live-Vorschau, akzeptieren Sie sie einzeln oder alle zusammen und machen Sie sie rückgängig. Antwortet ein Agent in einem Chat auf Ihrem Server oder ein Anbieter mit Ihrem eigenen API-Schlüssel.</string>
     <string name="tips_assistant_demo">Eine Anfrage nach größerer Code-Schrift und ohne Kosten wird zu zwei Änderungen; nach dem Anwenden wird der Code oben größer und die Kosten verschwinden</string>
+    <string name="assistant_shortcut">Mit KI anpassen</string>
+    <string name="assistant_shortcut_hide">Ausblenden</string>
+    <string name="assistant_source_agent">OpenCode-Agent</string>
+    <string name="assistant_source_key">API-Schlüssel</string>
+    <string name="assistant_source_agent_text">Öffnet einen neuen Chat auf %1$s mit Ihrer Anfrage. Der Agent antwortet dort mit Änderungen, die Sie prüfen können.</string>
+    <string name="assistant_source_key_text">Die App fragt den Anbieter direkt von diesem Gerät aus ab, ohne Server.</string>
+    <string name="assistant_starting">Chat wird gestartet…</string>
+    <string name="assistant_consent_agent_title">Was an den Agenten gesendet wird</string>
+    <string name="assistant_chat_hint">Um die Änderungen anzupassen, antworten Sie dem Agenten im Chat.</string>
+    <string name="assistant_card_title">Änderungen an der App</string>
+    <string name="assistant_card_review">Änderungen prüfen</string>
+    <string name="assistant_card_preparing">Änderungen werden vorbereitet…</string>
+    <string name="assistant_card_invalid">Diese Änderungen konnten nicht gelesen werden. Bitten Sie den Agenten, es erneut zu versuchen.</string>
+    <string name="assistant_card_applied">Bereits angewendet</string>
 </resources>

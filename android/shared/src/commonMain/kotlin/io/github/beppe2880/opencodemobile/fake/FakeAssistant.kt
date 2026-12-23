@@ -5,6 +5,7 @@ import io.github.beppe2880.opencodemobile.core.domain.AiProvider
 import io.github.beppe2880.opencodemobile.core.domain.AiRequest
 import io.github.beppe2880.opencodemobile.core.domain.AssistantRepository
 import io.github.beppe2880.opencodemobile.core.domain.AssistantSetup
+import io.github.beppe2880.opencodemobile.core.domain.AssistantSource
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -22,6 +23,9 @@ internal class FakeAssistant : AssistantRepository {
     )
     override val setup: StateFlow<AssistantSetup> = _setup.asStateFlow()
 
+    override suspend fun selectSource(source: AssistantSource) = _setup.update { it.copy(source = source) }
+    override suspend fun agreeAgent() = _setup.update { it.copy(agentAgreed = true) }
+    override suspend fun hideShortcut() = _setup.update { it.copy(shortcutHidden = true) }
     override suspend fun selectProvider(provider: AiProvider) = _setup.update { it.copy(provider = provider) }
     override suspend fun selectModel(provider: AiProvider, model: AiModel) = _setup.update { it.copy(models = it.models + (provider to model)) }
     override suspend fun saveKey(provider: AiProvider, key: String) = _setup.update { it.copy(keys = it.keys + provider) }

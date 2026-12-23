@@ -155,6 +155,24 @@ class SettingsProposalTest {
         listOf("", "Sure! Here you go", "[]", "{}", """{"changes":{}}""", """{"summary":"S","chan""").forEach { assertNull(parseDraft(it), it) }
     }
 
+    /** The card of a chat grows with the answer: at every character it is a start of the final list. */
+    @Test
+    fun `an answer still being written gives its complete changes`() {
+        val answer = """{"summary": "Say \"hi\"", "changes": [""" +
+            """{"setting":"ShowCost","value":"false","reason":"a } ] \" b"}, {"setting":"LiveReads","value":"true","reason":"r"}]}"""
+        val whole = parseDraft(answer)!!
+        var seen = 0
+        for (end in 0..answer.length) {
+            val partial = parsePartialDraft(answer.take(end))
+            assertEquals(whole.changes.take(partial.changes.size), partial.changes)
+            assertTrue(partial.changes.size >= seen, "at $end")
+            assertTrue(partial.summary == "" || partial.summary == whole.summary)
+            seen = partial.changes.size
+        }
+        assertEquals(whole, parsePartialDraft(answer))
+        assertEquals(ProposalDraft("", emptyList()), parsePartialDraft("Sure, "))
+    }
+
     @Test
     fun `an adjustment repeats the checked proposal and says what was rejected`() {
         val proposal = draft("ShowCost" to "false", "Turbo" to "1", "LiveReads" to "true").validated(defaults, phone)

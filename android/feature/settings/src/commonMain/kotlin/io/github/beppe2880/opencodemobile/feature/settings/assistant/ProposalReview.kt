@@ -36,7 +36,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.node.ModifierNodeElement
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.relocation.BringIntoViewModifierNode
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -138,15 +142,13 @@ internal fun ProposalPreview(
     // Not saved: a new proposal starts from its result.
     var showAfter by remember { mutableStateOf(true) }
     val settings = if (showAfter) after else before
-    val area = focus.area
-    val part = SettingsPart.of(area).filter { focus in it.options }.let { parts -> parts.firstOrNull { it.shownWith(settings) } ?: parts.firstOrNull() }
     OcCard(modifier.testTag("assistant_preview")) {
         Row(
             Modifier.fillMaxWidth().padding(start = OcSpacing.lg, end = OcSpacing.sm, top = OcSpacing.sm, bottom = OcSpacing.sm),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(OcSpacing.md),
         ) {
-            Text(area.label(), style = MaterialTheme.typography.labelMedium, color = c.textMuted, modifier = Modifier.weight(1f))
+            Text(focus.area.label(), style = MaterialTheme.typography.labelMedium, color = c.textMuted, modifier = Modifier.weight(1f))
             OcSegmentedControl(
                 segments = listOf(
                     OcSegment(false, stringResource(Res.string.assistant_before), "assistant_preview_before"),
@@ -158,25 +160,57 @@ internal fun ProposalPreview(
             )
         }
         OcDivider()
-        // Its own theme: the colors and the text sizes are part of what changes.
-        OcTheme(darkTheme = settings.theme.isDark(), openCodeTheme = settings.openCodeTheme, text = settings.ocText()) {
-            val description = stringResource(Res.string.assistant_preview)
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .height(PreviewHeight)
-                    .clipToBounds()
-                    .background(OcTheme.colors.bgBase)
-                    .clearAndSetSemantics { contentDescription = description },
-            ) {
-                key(area) {
-                    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(vertical = OcSpacing.sm)) {
-                        AreaPreview(area, PartPreview(settings, marks = false, selected = part, pencil = false), content, updateTarget = updateTarget)
-                    }
+        SettingsPreviewPane(focus, settings, content, updateTarget, Modifier.fillMaxWidth().height(PreviewHeight))
+    }
+}
+
+/**
+ * The screen [focus] is about with [settings], scrolled to the part it changes. In its own theme:
+ * the colors and the text sizes are part of what changes. Its scrolling stays inside.
+ */
+@Composable
+internal fun SettingsPreviewPane(
+    focus: SettingOption,
+    settings: AppSettings,
+    content: AreaPreviewContent,
+    updateTarget: UpdateTarget,
+    modifier: Modifier = Modifier,
+    /** For a card in a chat: nothing moves by itself. */
+    still: Boolean = false,
+) {
+    val area = focus.area
+    val part = SettingsPart.of(area).filter { focus in it.options }.let { parts -> parts.firstOrNull { it.shownWith(settings) } ?: parts.firstOrNull() }
+    OcTheme(darkTheme = settings.theme.isDark(), openCodeTheme = settings.openCodeTheme, text = settings.ocText()) {
+        val description = stringResource(Res.string.assistant_preview)
+        Box(
+            modifier
+                .clipToBounds()
+                .background(OcTheme.colors.bgBase)
+                .clearAndSetSemantics { contentDescription = description }
+                .then(KeepScrollInside),
+        ) {
+            key(area) {
+                Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(vertical = OcSpacing.sm)) {
+                    val preview = PartPreview(settings, marks = false, selected = part, still = still, pencil = false)
+                    AreaPreview(area, preview, content, updateTarget = updateTarget)
                 }
             }
         }
     }
+}
+
+/** The preview scrolls to its selected part; the page or chat around it stays where it is. */
+private object KeepScrollInside : ModifierNodeElement<KeepScrollInsideNode>() {
+    override fun create() = KeepScrollInsideNode()
+    override fun update(node: KeepScrollInsideNode) = Unit
+    override fun equals(other: Any?) = other === this
+    override fun hashCode() = 0
+}
+
+private class KeepScrollInsideNode :
+    Modifier.Node(),
+    BringIntoViewModifierNode {
+    override suspend fun bringIntoView(childCoordinates: LayoutCoordinates, boundsProvider: () -> Rect?) = Unit
 }
 
 private val PreviewHeight = 240.dp
@@ -213,10 +247,13 @@ internal fun ProposedChanges(
             }
         }
         OcCard {
+            val shown = rememberReveal(proposal.changes.size, animate = true)
             proposal.changes.forEachIndexed { i, change ->
                 key(change.option) {
-                    if (i > 0) OcDivider()
-                    ChangeRow(change, settings, focused = change.option == focus, { onFocus(change.option) }) { onAccept(change.option, it) }
+                    Revealed(i < shown) {
+                        if (i > 0) OcDivider()
+                        ChangeRow(change, settings, focused = change.option == focus, { onFocus(change.option) }) { onAccept(change.option, it) }
+                    }
                 }
             }
         }

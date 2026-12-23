@@ -83,6 +83,20 @@
     <string name="assistant_error_unusable">モデルの回答を使用できませんでした。もう一度試すか、別のモデルを選択してください。</string>
     <string name="assistant_error_provider">%1$s がエラーを返しました：%2$s</string>
     <string name="tips_assistant_title">アプリにしたいことを伝える</string>
-    <string name="tips_assistant_body">設定の上部にある「AIに聞く」は、言葉を設定の変更に変換します。リアルタイムのプレビューを見て、一つずつまたはまとめて承認し、取り消すこともできます。お使いの OpenRouter、OpenAI、Anthropic のキーを使用します。</string>
+    <string name="tips_assistant_body">「AIに聞く」は、チャット一覧の上と設定で、言葉を設定の変更に変換します。リアルタイムのプレビューを見て、一つずつまたはまとめて承認し、取り消すこともできます。サーバー上のチャットでエージェントが答えるか、ご自身のAPIキーを使うプロバイダーが答えます。</string>
     <string name="tips_assistant_demo">「コードの文字を大きくして費用をなくす」というリクエストが二つの変更になり、適用すると上のコードが大きくなり、費用が消えます</string>
+    <string name="assistant_shortcut">AIでカスタマイズ</string>
+    <string name="assistant_shortcut_hide">隠す</string>
+    <string name="assistant_source_agent">OpenCodeエージェント</string>
+    <string name="assistant_source_key">APIキー</string>
+    <string name="assistant_source_agent_text">%1$s で新しいチャットを開き、リクエストを送ります。エージェントはそこで、確認できる変更を返答します。</string>
+    <string name="assistant_source_key_text">アプリはこの端末から直接プロバイダーに問い合わせます。サーバーは使用しません。</string>
+    <string name="assistant_starting">チャットを開始しています…</string>
+    <string name="assistant_consent_agent_title">エージェントに送信される内容</string>
+    <string name="assistant_chat_hint">変更を調整するには、チャットでエージェントに返信してください。</string>
+    <string name="assistant_card_title">アプリへの変更</string>
+    <string name="assistant_card_review">変更を確認</string>
+    <string name="assistant_card_preparing">変更を準備しています…</string>
+    <string name="assistant_card_invalid">これらの変更を読み取れませんでした。エージェントに再試行を依頼してください。</string>
+    <string name="assistant_card_applied">適用済み</string>
 </resources>

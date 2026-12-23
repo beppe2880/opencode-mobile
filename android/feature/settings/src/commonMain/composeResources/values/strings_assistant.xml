@@ -88,6 +88,20 @@
     <string name="assistant_error_unusable">The model's answer could not be used. Try again or choose another model.</string>
     <string name="assistant_error_provider">%1$s answered with an error: %2$s</string>
     <string name="tips_assistant_title">Say how you want the app</string>
-    <string name="tips_assistant_body">Ask AI, at the top of Settings, turns your words into changes to the settings. See a live preview, accept them one by one or all together, and undo them. It uses your own OpenRouter, OpenAI or Anthropic key.</string>
+    <string name="tips_assistant_body">Ask AI, above the chat list and in Settings, turns your words into changes to the settings. See a live preview, accept them one by one or all together, and undo them. An agent answers in a chat on your server, or a provider with your own API key.</string>
     <string name="tips_assistant_demo">A request for bigger code text and no costs becomes two changes; once applied, the code above grows and the cost disappears</string>
+    <string name="assistant_shortcut">Personalize with your AI</string>
+    <string name="assistant_shortcut_hide">Hide</string>
+    <string name="assistant_source_agent">OpenCode agent</string>
+    <string name="assistant_source_key">API key</string>
+    <string name="assistant_source_agent_text">Opens a new chat on %1$s with your request. The agent answers there with changes you can review.</string>
+    <string name="assistant_source_key_text">The app asks the provider directly from this device, without a server.</string>
+    <string name="assistant_starting">Starting the chat…</string>
+    <string name="assistant_consent_agent_title">What is sent to your agent</string>
+    <string name="assistant_chat_hint">To adjust the changes, reply to the agent in the chat.</string>
+    <string name="assistant_card_title">Changes to the app</string>
+    <string name="assistant_card_review">Review changes</string>
+    <string name="assistant_card_preparing">Preparing the changes…</string>
+    <string name="assistant_card_invalid">These changes could not be read. Ask the agent to try again.</string>
+    <string name="assistant_card_applied">Already applied</string>
 </resources>
