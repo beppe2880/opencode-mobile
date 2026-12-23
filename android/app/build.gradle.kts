@@ -76,8 +76,8 @@ android {
         versionCode = appVersionCode
         versionName = appVersionName
         buildConfigField("String", "ASSISTANT_URL", "\"\"")
-        // Features in beta are hidden, their switch in Settings included: `-PbetaFeatures=true` offers it.
-        buildConfigField("boolean", "BETA_FEATURES", (project.findProperty("betaFeatures") == "true").toString())
+        // Offers the features in beta, off until turned on in Settings; `-PbetaFeatures=false` hides their switch too.
+        buildConfigField("boolean", "BETA_FEATURES", (project.findProperty("betaFeatures") != "false").toString())
     }
 
     signingConfigs {

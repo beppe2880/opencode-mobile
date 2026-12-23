@@ -83,6 +83,26 @@ acquire_lock() {
   echo $$ >"$LOCK/pid"
 }
 
+# unpack -t | -x <directory>. Up to Android 10 tar has neither --restrict nor -o, its -z needs a gunzip
+# that is not there, and gzip only reads its input. PRoot stands in for -o: apps cannot change owners.
+unpack() {
+  if tar --help 2>&1 | grep -q restrict; then
+    case "$1" in
+      -t) tar -tzf "$ARCHIVE" ;;
+      -x) tar -xzof "$ARCHIVE" -C "$2" --restrict ;;
+    esac
+  else
+    case "$1" in
+      -t) gzip -d <"$ARCHIVE" | tar -tf - ;;
+      -x)
+        mkdir -p "$HOST_TMP/proot"
+        gzip -d <"$ARCHIVE" | LD_LIBRARY_PATH="$LIB_DIR" PROOT_LOADER="$LIB_DIR/libproot-loader.so" \
+          PROOT_TMP_DIR="$HOST_TMP/proot" "$PROOT" --root-id /system/bin/tar -xf - -C "$2"
+        ;;
+    esac
+  fi
+}
+
 extract_rootfs() {
   want=$(cat "$CHECKSUM" 2>/dev/null || true)
   case "$want" in
@@ -101,7 +121,7 @@ extract_rootfs() {
   [ "$got" = "$want" ] || fail "root file system checksum mismatch"
   # Reject absolute names and parent references before writing anything. toybox tar -t
   # appends " -> target" to symlinks; relative targets stay inside the guest root.
-  if tar -tzf "$ARCHIVE" | sed 's/ -> .*//' | grep -Eq '^/|(^|/)\.\.(/|$)'; then
+  if unpack -t | sed 's/ -> .*//' | grep -Eq '^/|(^|/)\.\.(/|$)'; then
     fail "root file system archive contains unsafe paths"
   fi
 
@@ -109,8 +129,9 @@ extract_rootfs() {
   new="$ASSETS/.rootfs.new"
   rm -rf "$new"
   mkdir "$new"
-  tar -xzof "$ARCHIVE" -C "$new" --restrict
-  chmod -R u+rwX "$new"
+  unpack -x "$new"
+  # On old versions chmod -R fails on links whose target is not there.
+  chmod -R u+rwX "$new" 2>/dev/null || find "$new" ! -type l -exec chmod u+rwX {} +
   echo "$want" >"$new/.payload-sha256"
   if [ -e "$ROOTFS" ]; then
     rm -rf "$ASSETS/.rootfs.old"
@@ -181,18 +202,24 @@ export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 export SHELL=/bin/bash TMPDIR=/tmp LANG=C.UTF-8 TERM=xterm-256color
 export OPENCODE_DISABLE_AUTOUPDATE=1
 # Claude Agent, only when the user had the companion download it from Anthropic (ClaudeAgent.kt).
-# The link gives terminals the `claude` command, for `claude auth login`.
+# PATH is the guest's by now. The link gives terminals the `claude` command, for `claude auth login`.
 CLAUDE="$GUEST_HOME/.local/share/opencode-runtime/claude-agent"
 if [ -x "$CLAUDE/claude" ] && [ -f "$CLAUDE/sdk.mjs" ]; then
   export OPENCODE_CLAUDE_SDK_PATH="$CLAUDE/sdk.mjs" OPENCODE_CLAUDE_PATH="$CLAUDE/claude" DISABLE_AUTOUPDATER=1
-  ln -sfn "$CLAUDE/claude" "$ROOTFS/usr/local/bin/claude"
+  /system/bin/ln -sfn "$CLAUDE/claude" "$ROOTFS/usr/local/bin/claude"
 else
-  rm -f "$ROOTFS/usr/local/bin/claude"
+  /system/bin/rm -f "$ROOTFS/usr/local/bin/claude"
 fi
 export LD_LIBRARY_PATH="$LIB_DIR"
 export PROOT_LOADER="$LIB_DIR/libproot-loader.so"
 export PROOT_TMP_DIR="$HOST_TMP/proot"
 
+# Kernels before 4.8 (Android 8 and many phones with 9) run seccomp and ptrace in an order this
+# PRoot fails on: it then traces every system call, slower.
+case "$(/system/bin/uname -r)" in
+  3.* | 4.[0-7].*) export PROOT_NO_SECCOMP=1 ;;
+esac
+
 exec "$PROOT" "$@" /bin/sh -c \
-  'unset LD_LIBRARY_PATH PROOT_LOADER PROOT_TMP_DIR; exec "$@"' sh \
+  'unset LD_LIBRARY_PATH PROOT_LOADER PROOT_TMP_DIR PROOT_NO_SECCOMP; exec "$@"' sh \
   /opt/opencode/bin/opencode serve --stdio --hostname 127.0.0.1 --port 0

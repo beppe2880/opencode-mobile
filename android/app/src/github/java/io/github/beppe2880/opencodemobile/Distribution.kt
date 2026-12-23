@@ -1,6 +1,7 @@
 package io.github.beppe2880.opencodemobile
 
 import android.content.Context
+import android.os.Build
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ProcessLifecycleOwner
 import io.github.beppe2880.opencodemobile.core.domain.ConnectionState
@@ -33,8 +34,12 @@ import org.koin.dsl.module
  */
 internal val distributionUpdateTarget: UpdateTarget = UpdateTarget.Android
 
-/** False in the nightly build: the runtime companion accepts only the stable app. */
-internal const val DISTRIBUTION_HAS_THIS_DEVICE = BuildConfig.HAS_THIS_DEVICE
+/**
+ * False in the nightly build: the runtime companion accepts only the stable app. The companion needs
+ * Android 10: older versions kill or refuse system calls the server makes.
+ */
+internal val DISTRIBUTION_HAS_THIS_DEVICE: Boolean
+    get() = BuildConfig.HAS_THIS_DEVICE && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
 
 internal val distributionModule = module {
     single<UpdateInstaller> { AndroidUpdateInstaller(androidContext()) }
