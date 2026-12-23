@@ -28,6 +28,7 @@ import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Key
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Palette
@@ -132,6 +133,9 @@ import io.github.beppe2880.opencodemobile.feature.settings.customize.searchOptio
 import io.github.beppe2880.opencodemobile.feature.settings.customize.titleRes
 import io.github.beppe2880.opencodemobile.feature.settings.customize.visibleAreas
 import io.github.beppe2880.opencodemobile.feature.settings.resources.Res
+import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_entry_search
+import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_entry_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_title
 import io.github.beppe2880.opencodemobile.feature.settings.resources.github_star_button
 import io.github.beppe2880.opencodemobile.feature.settings.resources.github_star_thanks
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_about
@@ -389,6 +393,7 @@ private fun SettingsHome(
                         modifier = Modifier.padding(bottom = OcSpacing.sm).testTag("settings_search_field"),
                     )
                 }
+                if (results == null || results.isEmpty()) item(key = "assistant") { AssistantEntry(state.query.trim(), onEvent) }
                 if (results != null) {
                     if (results.isEmpty()) {
                         item(key = "no_results") {
@@ -429,6 +434,24 @@ private fun SettingsHome(
 }
 
 private val AreaCardMinWidth = 168.dp
+
+/** "Ask AI", carrying along a search that found nothing. */
+@Composable
+private fun AssistantEntry(query: String, onEvent: (SettingsEvent) -> Unit) {
+    val c = OcTheme.colors
+    OcCard(Modifier.padding(bottom = OcSpacing.sm)) {
+        OcListRow(
+            title = if (query.isEmpty()) stringResource(Res.string.assistant_title) else stringResource(Res.string.assistant_entry_search, query),
+            subtitle = stringResource(Res.string.assistant_entry_sub),
+            titleMaxLines = 2,
+            subtitleMaxLines = 2,
+            onClick = { onEvent(SettingsEvent.OpenAssistant(query.ifEmpty { null })) },
+            leading = { Icon(Icons.Outlined.AutoAwesome, contentDescription = null, tint = c.textAccent) },
+            trailing = { Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, tint = c.iconMuted) },
+            modifier = Modifier.testTag("settings_assistant_row"),
+        )
+    }
+}
 
 /**
  * How Settings looks: the list or the previews, kept for next time, and the live demo where the

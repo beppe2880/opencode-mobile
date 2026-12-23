@@ -75,6 +75,7 @@ android {
         targetSdk = 36
         versionCode = appVersionCode
         versionName = appVersionName
+        buildConfigField("String", "ASSISTANT_URL", "\"\"")
         // Features in beta are hidden, their switch in Settings included: `-PbetaFeatures=true` offers it.
         buildConfigField("boolean", "BETA_FEATURES", (project.findProperty("betaFeatures") == "true").toString())
     }
@@ -103,6 +104,8 @@ android {
             runtimeCompanion("$runtimeApplicationId.debug")
             // `-PfakeData=true` starts directly in the offline demo.
             buildConfigField("boolean", "USE_FAKE_DATA", (project.findProperty("fakeData") == "true").toString())
+            // `-PassistantUrl=http://10.0.2.2:4358` sends "Ask AI" to tools/fake-ai-providers instead of the real ones.
+            buildConfigField("String", "ASSISTANT_URL", "\"${project.findProperty("assistantUrl") ?: ""}\"")
             resValue("string", "app_name", "OpenCode Mobile Dev")
         }
         release {

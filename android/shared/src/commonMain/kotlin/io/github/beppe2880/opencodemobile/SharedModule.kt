@@ -23,6 +23,9 @@ import io.github.beppe2880.opencodemobile.feature.files.FileViewerViewModel
 import io.github.beppe2880.opencodemobile.feature.sessions.SessionsViewModel
 import io.github.beppe2880.opencodemobile.feature.settings.AppInfo
 import io.github.beppe2880.opencodemobile.feature.settings.SettingsViewModel
+import io.github.beppe2880.opencodemobile.feature.settings.assistant.AppliedProposals
+import io.github.beppe2880.opencodemobile.feature.settings.assistant.AssistantViewModel
+import io.github.beppe2880.opencodemobile.feature.settings.assistant.ServerAgentChats
 import io.github.beppe2880.opencodemobile.feature.settings.notice.RemoteAccessNoticeViewModel
 import io.github.beppe2880.opencodemobile.feature.settings.star.GitHubStarViewModel
 import io.github.beppe2880.opencodemobile.feature.settings.update.UpdateNoticeViewModel
@@ -102,6 +105,9 @@ fun sharedModule(appInfo: AppInfo): Module = module {
             nerdFonts = get(),
         )
     }
+    // Shared by the review and the cards of the chats.
+    single { AppliedProposals(get()) }
+    viewModel { params -> AssistantViewModel(get(), get(), get(), params.get(), ServerAgentChats(get(), get(), get(), get(), get(), get()), get()) }
     viewModel { UsageViewModel(get(), get()) }
     // The update sheet is offered once per app run; an update found by "Check for updates" is
     // shared with the session list.

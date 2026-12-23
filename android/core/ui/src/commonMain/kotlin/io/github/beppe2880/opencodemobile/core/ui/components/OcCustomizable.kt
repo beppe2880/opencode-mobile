@@ -64,6 +64,8 @@ data class PartPreview(
     val selected: SettingsPart? = null,
     val running: Boolean = false,
     val still: Boolean = false,
+    /** The pencil of a marked part; without it the outline only points at the part. */
+    val pencil: Boolean = true,
     val onCustomize: (SettingsPart) -> Unit = {},
 )
 
@@ -125,7 +127,7 @@ fun OcCustomizable(
                 .clip(RoundedCornerShape(OcRadius.lg))
                 .clickable { preview.onCustomize(part) },
         )
-        if (marks) {
+        if (marks && preview.pencil) {
             Box(
                 modifier = Modifier
                     .align(Alignment.TopEnd)

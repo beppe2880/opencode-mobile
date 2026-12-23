@@ -2,6 +2,7 @@ package io.github.beppe2880.opencodemobile.core.data.di
 
 import com.russhwolf.settings.Settings
 import io.github.beppe2880.opencodemobile.core.data.OpenCodeClients
+import io.github.beppe2880.opencodemobile.core.data.assistant.KeyedAssistantRepository
 import io.github.beppe2880.opencodemobile.core.data.cache.CacheDatabaseHolder
 import io.github.beppe2880.opencodemobile.core.data.cache.FileMediaCache
 import io.github.beppe2880.opencodemobile.core.data.cache.FolderListingCache
@@ -58,6 +59,7 @@ import io.github.beppe2880.opencodemobile.core.data.update.GitHubUpdateRepositor
 import io.github.beppe2880.opencodemobile.core.data.update.GitHubWhatsNewRepository
 import io.github.beppe2880.opencodemobile.core.data.vcs.RemoteVcsRepository
 import io.github.beppe2880.opencodemobile.core.domain.AppLock
+import io.github.beppe2880.opencodemobile.core.domain.AssistantRepository
 import io.github.beppe2880.opencodemobile.core.domain.CatalogRepository
 import io.github.beppe2880.opencodemobile.core.domain.ChatRepository
 import io.github.beppe2880.opencodemobile.core.domain.ConnectedServersRepository
@@ -93,6 +95,8 @@ import io.github.beppe2880.opencodemobile.core.domain.VcsRepository
 import io.github.beppe2880.opencodemobile.core.domain.WhatsNewRepository
 import io.github.beppe2880.opencodemobile.core.domain.WifiNetworks
 import io.github.beppe2880.opencodemobile.core.domain.WorktreeRepository
+import io.github.beppe2880.opencodemobile.core.network.AssistantClient
+import io.github.beppe2880.opencodemobile.core.network.AssistantEndpoints
 import io.github.beppe2880.opencodemobile.core.network.GitHubReleases
 import io.github.beppe2880.opencodemobile.core.network.PublicFileClient
 import io.github.beppe2880.opencodemobile.core.network.PublicImageClient
@@ -116,7 +120,7 @@ val AppScope = named("AppScope")
 internal val SettingsStore = named("settings")
 internal val DraftsStore = named("drafts")
 
-/** Qualifier of the secure store of speech-to-text API keys (EncryptedSharedPreferences / Keychain), never backed up. */
+/** Qualifier of the secure store of API keys, for speech-to-text and the settings assistant (EncryptedSharedPreferences / Keychain), never backed up. */
 internal val SttKeysStore = named("stt_keys")
 
 /** Qualifier of the absolute path of the media cache folder, inside the platform cache folder. */
@@ -263,6 +267,16 @@ val dataModule = module {
     single<UnreadSessionRepository> { PreferencesUnreadSessionRepository(get(SettingsStore), get()) }
     single<ShareRepository> { StoredShareRepository(get(), get(AppScope)) }
     single<SpeechToTextRepository> { CloudSpeechToTextRepository(get(SttKeysStore), get(), SpeechToTextClient(), ::appLanguage) }
+    // Debug builds may bind a stand-in of the providers (tools/fake-ai-providers).
+    single<AssistantRepository> {
+        KeyedAssistantRepository(
+            keys = get(SttKeysStore),
+            prefs = get(SettingsStore),
+            client = AssistantClient(getOrNull<AssistantEndpoints>() ?: AssistantEndpoints.Official),
+            dictation = get<SpeechToTextRepository>().savedKeys,
+            scope = get(AppScope),
+        )
+    }
     single<UpdateRepository> {
         val releases = GitHubReleases()
         GitHubUpdateRepository(

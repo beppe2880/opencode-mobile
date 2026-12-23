@@ -214,6 +214,17 @@ Text helpers live in `core/ui/text`: `UiText` (localizable text for State), `Thr
   On narrow windows a divider between preview and options can be dragged or set to Hide, Small,
   Half or Large, and stays where it was left. `SettingsCoverageTest` fails when an `AppSettings`
   property has no option.
+- **Ask AI** (`feature/settings/.../assistant`): the request as a prompt bubble, then the proposal: a
+  live preview of the focused change with Before / After, drawn in the theme and text sizes it
+  would have, and one row per change (section, name, current → new value, reason, checkbox).
+  Discard and Apply stay above the message box, which adjusts the proposal; after applying, Undo.
+  The box is the chat's own (`AskComposer`: same frame, agent selector, model button and send
+  button), handed over by `:shared`, with requests to take after fading in its placeholder.
+  Changes left out are folded under the list with their reason. The review (`ProposalReview.kt`)
+  only knows `SettingsProposal`, so a proposal from elsewhere looks and works the same. It opens
+  from Settings and from the "Personalize with your AI" button above the session list. With "OpenCode
+  agent" it starts a real chat: the agent answers with a fenced `opencode-mobile-settings` block,
+  which `LocalFenceContent` draws as a card whose button opens the same review.
 - **Live demo edit mode**: the offline demo on the user's real settings. Real composables mark
   their parts with `Modifier.editable(part, LocalEditMode.current)` (no-op outside it); a bottom
   bar switches Edit and Use and has Done; a tapped part's options dock above the bar, pushing
