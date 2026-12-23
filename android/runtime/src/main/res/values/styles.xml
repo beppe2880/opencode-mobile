@@ -1,3 +1,5 @@
 <resources>
-    <style name="RuntimeTheme" parent="@android:style/Theme.DeviceDefault.Light" />
+    <style name="RuntimeTheme" parent="@android:style/Theme.DeviceDefault.Light">
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
 </resources>
