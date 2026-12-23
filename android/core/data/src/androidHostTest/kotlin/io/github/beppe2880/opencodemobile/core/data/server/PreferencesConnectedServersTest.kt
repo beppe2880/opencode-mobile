@@ -4,6 +4,7 @@ import com.russhwolf.settings.MapSettings
 import io.github.beppe2880.opencodemobile.core.data.FakeServerStore
 import io.github.beppe2880.opencodemobile.core.data.TestGraph
 import io.github.beppe2880.opencodemobile.core.data.profile
+import io.github.beppe2880.opencodemobile.core.data.settings.PreferencesSettingsRepository
 import io.github.beppe2880.opencodemobile.core.domain.DEFAULT_CONNECTED_SERVERS
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -32,28 +33,28 @@ class PreferencesConnectedServersTest {
     fun tearDown() = scope.cancel()
 
     @Test
-    fun `three servers by default and only the offered counts are kept`() {
-        val connected = PreferencesConnectedServers(prefs, graph.servers, scope)
+    fun `three servers by default, then as many as the settings say`() = runBlocking {
+        val settings = PreferencesSettingsRepository(prefs)
+        val connected = PreferencesConnectedServers(prefs, settings, graph.servers, scope)
         assertEquals(DEFAULT_CONNECTED_SERVERS, connected.limit.value)
 
-        connected.setLimit(5)
-        connected.setLimit(9)
-        assertEquals(5, connected.limit.value)
-        assertEquals(5, PreferencesConnectedServers(prefs, graph.servers, scope).limit.value)
+        settings.update { it.copy(connectedServers = 5) }
+        withTimeout(5_000) { connected.limit.first { it == 5 } }
+        assertEquals(5, PreferencesConnectedServers(prefs, PreferencesSettingsRepository(prefs), graph.servers, scope).limit.value)
 
         prefs.putInt("connected_servers", 42)
-        assertEquals(DEFAULT_CONNECTED_SERVERS, PreferencesConnectedServers(prefs, graph.servers, scope).limit.value)
+        assertEquals(DEFAULT_CONNECTED_SERVERS, PreferencesSettingsRepository(prefs).settings.value.connectedServers)
     }
 
     @Test
     fun `remembers the servers used last, most recent first, and forgets removed ones`() = runBlocking {
-        val connected = PreferencesConnectedServers(prefs, graph.servers, scope)
+        val connected = PreferencesConnectedServers(prefs, PreferencesSettingsRepository(prefs), graph.servers, scope)
         withTimeout(5_000) { connected.recent.first { it == listOf("a") } }
 
         graph.servers.activate("c")
         graph.servers.activate("b")
         withTimeout(5_000) { connected.recent.first { it == listOf("b", "c", "a") } }
-        assertEquals(listOf("b", "c", "a"), PreferencesConnectedServers(prefs, graph.servers, scope).recent.value)
+        assertEquals(listOf("b", "c", "a"), PreferencesConnectedServers(prefs, PreferencesSettingsRepository(prefs), graph.servers, scope).recent.value)
 
         graph.servers.remove("c")
         withTimeout(5_000) { connected.recent.first { it == listOf("b", "a") } }

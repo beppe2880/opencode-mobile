@@ -5,9 +5,12 @@ import io.github.beppe2880.opencodemobile.core.domain.AppSettings
 import io.github.beppe2880.opencodemobile.core.domain.promptHideIdleMs
 import io.github.beppe2880.opencodemobile.core.domain.resetText
 import io.github.beppe2880.opencodemobile.core.domain.withTextScale
+import io.github.beppe2880.opencodemobile.feature.settings.assistant.editable
 
 /** [this] changed by a settings switch or choice; null for events that are not a setting. */
 internal fun AppSettings.updatedBy(event: SettingsEvent): AppSettings? = when (event) {
+    is SettingsEvent.ValueChanged -> event.option.editable?.write?.invoke(this, event.value)
+    is SettingsEvent.ConnectedServersChanged -> copy(connectedServers = event.count)
     is SettingsEvent.ThemeChanged -> copy(theme = event.theme)
     is SettingsEvent.ShowReasoningChanged -> copy(showReasoning = event.enabled)
     is SettingsEvent.ExpandToolsChanged -> copy(expandToolsByDefault = event.enabled)

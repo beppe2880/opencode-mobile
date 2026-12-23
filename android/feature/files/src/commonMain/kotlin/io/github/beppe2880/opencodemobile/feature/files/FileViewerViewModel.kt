@@ -33,6 +33,7 @@ class FileViewerViewModel(
             ChangedFileView.Diff -> FileView.Diff
             ChangedFileView.FullFile -> FileView.Full
         },
+        wrap = settings.settings.value.wrapFileLines,
     ),
 ) {
 

@@ -69,7 +69,7 @@ class WidgetLoaderTest {
             session("ses_archived", updatedAt = 8, archivedAt = 8),
         )
 
-        val shown = widgetSessions(recent, running = setOf("ses_run"))
+        val shown = widgetSessions(recent, running = setOf("ses_run"), limit = 12)
 
         assertEquals(listOf("ses_run", "ses_new", "ses_old"), shown.map { it.id })
         assertEquals(listOf(true, false, false), shown.map { it.running })
@@ -80,7 +80,7 @@ class WidgetLoaderTest {
     fun `the widget shows at most a dozen sessions`() {
         val recent = (1..20).map { session("ses_$it", updatedAt = it.toLong()) }
 
-        assertEquals(MAX_WIDGET_SESSIONS, widgetSessions(recent, emptySet()).size)
+        assertEquals(12, widgetSessions(recent, emptySet(), limit = 12).size)
     }
 
     @Test

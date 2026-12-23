@@ -5,7 +5,6 @@ import androidx.lifecycle.viewModelScope
 import io.github.beppe2880.opencodemobile.core.domain.APP_REPOSITORY_URL
 import io.github.beppe2880.opencodemobile.core.domain.AppSettings
 import io.github.beppe2880.opencodemobile.core.domain.CloudflareAccess
-import io.github.beppe2880.opencodemobile.core.domain.ConnectedServersRepository
 import io.github.beppe2880.opencodemobile.core.domain.ConnectionState
 import io.github.beppe2880.opencodemobile.core.domain.GitHubStarRepository
 import io.github.beppe2880.opencodemobile.core.domain.NerdFontsRepository
@@ -52,7 +51,6 @@ class SettingsViewModel(
     private val wifi: WifiNetworks = WifiNetworks { null },
     /** The connection of the active server, to tell a rejected sign-in apart. */
     connection: Flow<ConnectionState> = emptyFlow(),
-    private val connected: ConnectedServersRepository = ConnectedServersRepository.InMemory(),
     /** The saved servers connected now, to mark them in the list. */
     links: Flow<Map<String, ServerLink>> = emptyFlow(),
     private val fonts: TerminalFontRepository = TerminalFontRepository.InMemory(),
@@ -83,7 +81,6 @@ class SettingsViewModel(
         viewModelScope.launch { settings.settings.collect { s -> updateState { it.copy(settings = s) } } }
         viewModelScope.launch { stt.savedKeys.collect { keys -> updateState { it.copy(sttKeys = keys) } } }
         viewModelScope.launch { star.state.collect { s -> updateState { it.copy(starred = s.thanked) } } }
-        viewModelScope.launch { connected.limit.collect { n -> updateState { it.copy(connectedServers = n) } } }
         viewModelScope.launch { links.collect { l -> updateState { it.copy(serverLinks = l) } } }
         viewModelScope.launch {
             nerdFonts.status.collect { status ->
@@ -154,7 +151,6 @@ class SettingsViewModel(
                 // Finish persisting the selection before leaving this ViewModel's scope.
                 if (event.returnToSessions) sendEffect(SettingsEffect.NavigateBack)
             }
-            is SettingsEvent.ConnectedServersChanged -> connected.setLimit(event.count)
             is SettingsEvent.RequestRename -> updateState { it.copy(renaming = event.server) }
             is SettingsEvent.RequestRemove -> updateState { it.copy(removing = event.server) }
             is SettingsEvent.SignInAgain -> sendEffect(SettingsEffect.SignInAgain(event.serverId))
@@ -193,7 +189,7 @@ class SettingsViewModel(
                 val area = currentState.resettingArea ?: return
                 updateState { it.copy(resettingArea = null) }
                 if (area == SettingsArea.VoiceInput) clearSttTest()
-                update { area.options.fold(it, AppSettings::withDefault) }
+                update { (area.options - SettingOption.DeveloperMode).fold(it, AppSettings::withDefault) }
             }
             is SettingsEvent.ConfirmRename -> {
                 val server = currentState.renaming ?: return

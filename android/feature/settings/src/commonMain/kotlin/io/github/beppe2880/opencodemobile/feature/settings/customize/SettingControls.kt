@@ -1,6 +1,7 @@
 package io.github.beppe2880.opencodemobile.feature.settings.customize
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -16,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import io.github.beppe2880.opencodemobile.core.domain.AppSettings
 import io.github.beppe2880.opencodemobile.core.domain.AttachedImageSize
 import io.github.beppe2880.opencodemobile.core.domain.ChangedFileView
 import io.github.beppe2880.opencodemobile.core.domain.ChangesScope
@@ -47,6 +49,7 @@ import io.github.beppe2880.opencodemobile.core.domain.commonTextScale
 import io.github.beppe2880.opencodemobile.core.domain.promptHideIdleMs
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButtonVariant
+import io.github.beppe2880.opencodemobile.core.ui.components.OcChip
 import io.github.beppe2880.opencodemobile.core.ui.components.OcListRow
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSegment
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSliderRow
@@ -57,6 +60,9 @@ import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.feature.settings.ChoiceRow
 import io.github.beppe2880.opencodemobile.feature.settings.SettingsEvent
 import io.github.beppe2880.opencodemobile.feature.settings.SettingsState
+import io.github.beppe2880.opencodemobile.feature.settings.assistant.SettingValues
+import io.github.beppe2880.opencodemobile.feature.settings.assistant.access
+import io.github.beppe2880.opencodemobile.feature.settings.assistant.editable
 import io.github.beppe2880.opencodemobile.feature.settings.rememberOpenAppLanguage
 import io.github.beppe2880.opencodemobile.feature.settings.resources.Res
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_agent_outline
@@ -71,6 +77,12 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_ap
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_app_lock_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_app_lock_wifi
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_app_lock_wifi_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_archived_too
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_archived_too_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_assistant_button
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_assistant_button_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_assistant_source
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_assistant_source_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_attached_image_size
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_attached_image_size_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_attached_image_size_thumbnails
@@ -100,11 +112,21 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_co
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_compact_running_chips_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_confirm_stop
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_confirm_stop_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_connected_servers
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_connected_servers_short
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_developer_mode
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_developer_mode_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_dictation
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_dictation_cloud_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_dictation_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_diff_lines
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_diff_lines_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_edit_marks
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_edit_marks_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_expand_tools
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_expand_tools_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_fast_scroll_hide
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_fast_scroll_hide_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_fold_open_chat
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_fold_open_chat_keep
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_fold_open_chat_list
@@ -139,6 +161,8 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_he
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_header_style_short_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_hide_keyboard_after_send
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_hide_keyboard_after_send_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_image_quality
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_image_quality_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_interface_text_size
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_interface_text_size_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_keep_live_open
@@ -146,6 +170,8 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_ke
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_language
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_language_name
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_language_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_layout
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_layout_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_list_handle
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_list_handle_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_list_swipe
@@ -166,6 +192,8 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_li
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_live_shell_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_live_thinking
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_live_thinking_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_media_filter
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_media_filter_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_new_chat_model
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_new_chat_model_last
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_new_chat_model_server
@@ -176,6 +204,8 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_no
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_notify_permissions_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_notify_questions
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_notify_questions_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_only_unread
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_only_unread_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_open_keyboard_after_undo
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_open_keyboard_after_undo_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_opencode_theme
@@ -184,8 +214,14 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_ou
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_output_lines_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_permissions_collapsed
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_permissions_collapsed_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_preview_divider
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_preview_height_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_project_card_count
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_project_card_count_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_project_cards
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_project_cards_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_project_order
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_project_order_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_prompt_arrows_bottom
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_prompt_arrows_bottom_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_prompt_hide_idle
@@ -203,6 +239,10 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_pr
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_prompt_position_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_questions_collapsed
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_questions_collapsed_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_recent_folders
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_recent_folders_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_recent_models
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_recent_models_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_refresh_fast
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_refresh_fastest
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_refresh_normal
@@ -217,8 +257,12 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_se
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_selection_apply_next
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_selection_apply_now
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_selection_apply_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_send_while_busy
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_send_while_busy_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_session_attention
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_session_attention_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_session_dates
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_session_dates_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_session_list_view
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_session_list_view_all
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_session_list_view_all_sub
@@ -256,6 +300,8 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_sw
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_swipe_sensitivity_low_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_swipe_sensitivity_medium
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_swipe_sensitivity_medium_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_temporary_projects
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_temporary_projects_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_terminal_font
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_terminal_font_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_terminal_fullscreen
@@ -282,6 +328,8 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_to
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_tool_media_size_medium
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_tool_media_size_small
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_tool_media_size_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_undo_time
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_undo_time_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_unfold_open_chat
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_unfold_open_chat_beside
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_unfold_open_chat_full
@@ -301,6 +349,8 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_un
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_unread_sessions_off_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_update_from_store
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_update_from_store_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_update_interval
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_update_interval_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_update_notice
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_update_notice_banner
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_update_notice_banner_sub
@@ -308,12 +358,16 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_up
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_update_notice_off_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_update_notice_window
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_update_notice_window_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_usage_period
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_usage_period_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_voice_hold
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_voice_hold_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_voice_key
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_voice_key_search
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_voice_language
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_voice_language_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_voice_length
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_voice_length_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_voice_mode
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_voice_mode_cloud
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_voice_mode_cloud_sub
@@ -327,6 +381,13 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_vo
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_voice_style_waveform_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_whats_new_button
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_whats_new_button_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_widget_sessions
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_widget_sessions_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_worktree_projects
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_worktree_projects_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_wrap_file_lines
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_wrap_file_lines_sub
+import io.github.beppe2880.opencodemobile.feature.settings.text
 import io.github.beppe2880.opencodemobile.feature.settings.update.LocalUpdateCheck
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -426,6 +487,33 @@ internal val SettingOption.titleRes: StringResource
         SettingOption.NotifyQuestions -> Res.string.settings_notify_questions
         SettingOption.NotifyFinished -> Res.string.settings_notify_finished
         SettingOption.UpdateNotice -> Res.string.settings_update_notice
+        SettingOption.SettingsStyle -> Res.string.settings_layout
+        SettingOption.DeveloperMode -> Res.string.settings_developer_mode
+        SettingOption.EditMarks -> Res.string.settings_edit_marks
+        SettingOption.PreviewHeight -> Res.string.settings_preview_divider
+        SettingOption.DiffLines -> Res.string.settings_diff_lines
+        SettingOption.MediaFilter -> Res.string.settings_media_filter
+        SettingOption.WrapFileLines -> Res.string.settings_wrap_file_lines
+        SettingOption.FastScrollHide -> Res.string.settings_fast_scroll_hide
+        SettingOption.SendWhileBusy -> Res.string.settings_send_while_busy
+        SettingOption.ImageQuality -> Res.string.settings_image_quality
+        SettingOption.RecentModels -> Res.string.settings_recent_models
+        SettingOption.ProjectOrder -> Res.string.settings_project_order
+        SettingOption.TemporaryProjects -> Res.string.settings_temporary_projects
+        SettingOption.WorktreeProjects -> Res.string.settings_worktree_projects
+        SettingOption.RecentFolders -> Res.string.settings_recent_folders
+        SettingOption.VoiceLength -> Res.string.settings_voice_length
+        SettingOption.ProjectCardCount -> Res.string.settings_project_card_count
+        SettingOption.SessionDates -> Res.string.settings_session_dates
+        SettingOption.OnlyUnread -> Res.string.settings_only_unread
+        SettingOption.ArchivedToo -> Res.string.settings_archived_too
+        SettingOption.AssistantSource -> Res.string.settings_assistant_source
+        SettingOption.AssistantButton -> Res.string.settings_assistant_button
+        SettingOption.ConnectedServers -> Res.string.settings_connected_servers
+        SettingOption.UndoTime -> Res.string.settings_undo_time
+        SettingOption.WidgetSessions -> Res.string.settings_widget_sessions
+        SettingOption.UsagePeriod -> Res.string.settings_usage_period
+        SettingOption.UpdateInterval -> Res.string.settings_update_interval
         SettingOption.AppLock -> Res.string.settings_app_lock
         SettingOption.AppLockOnLeave -> Res.string.settings_app_lock_on_leave
         SettingOption.AppLockOnScreenOff -> Res.string.settings_app_lock_on_screen_off
@@ -527,6 +615,33 @@ internal val SettingOption.descriptionRes: StringResource
         SettingOption.NotifyQuestions -> Res.string.settings_notify_questions_sub
         SettingOption.NotifyFinished -> Res.string.settings_notify_finished_sub
         SettingOption.UpdateNotice -> Res.string.settings_update_notice_window_sub
+        SettingOption.SettingsStyle -> Res.string.settings_layout_sub
+        SettingOption.DeveloperMode -> Res.string.settings_developer_mode_sub
+        SettingOption.EditMarks -> Res.string.settings_edit_marks_sub
+        SettingOption.PreviewHeight -> Res.string.settings_preview_height_sub
+        SettingOption.DiffLines -> Res.string.settings_diff_lines_sub
+        SettingOption.MediaFilter -> Res.string.settings_media_filter_sub
+        SettingOption.WrapFileLines -> Res.string.settings_wrap_file_lines_sub
+        SettingOption.FastScrollHide -> Res.string.settings_fast_scroll_hide_sub
+        SettingOption.SendWhileBusy -> Res.string.settings_send_while_busy_sub
+        SettingOption.ImageQuality -> Res.string.settings_image_quality_sub
+        SettingOption.RecentModels -> Res.string.settings_recent_models_sub
+        SettingOption.ProjectOrder -> Res.string.settings_project_order_sub
+        SettingOption.TemporaryProjects -> Res.string.settings_temporary_projects_sub
+        SettingOption.WorktreeProjects -> Res.string.settings_worktree_projects_sub
+        SettingOption.RecentFolders -> Res.string.settings_recent_folders_sub
+        SettingOption.VoiceLength -> Res.string.settings_voice_length_sub
+        SettingOption.ProjectCardCount -> Res.string.settings_project_card_count_sub
+        SettingOption.SessionDates -> Res.string.settings_session_dates_sub
+        SettingOption.OnlyUnread -> Res.string.settings_only_unread_sub
+        SettingOption.ArchivedToo -> Res.string.settings_archived_too_sub
+        SettingOption.AssistantSource -> Res.string.settings_assistant_source_sub
+        SettingOption.AssistantButton -> Res.string.settings_assistant_button_sub
+        SettingOption.ConnectedServers -> Res.string.settings_connected_servers_short
+        SettingOption.UndoTime -> Res.string.settings_undo_time_sub
+        SettingOption.WidgetSessions -> Res.string.settings_widget_sessions_sub
+        SettingOption.UsagePeriod -> Res.string.settings_usage_period_sub
+        SettingOption.UpdateInterval -> Res.string.settings_update_interval_sub
         SettingOption.AppLock -> Res.string.settings_app_lock_sub
         SettingOption.AppLockOnLeave -> Res.string.settings_app_lock_on_leave_sub
         SettingOption.AppLockOnScreenOff -> Res.string.settings_app_lock_on_screen_off_sub
@@ -1014,6 +1129,14 @@ internal fun SettingOptionControl(option: SettingOption, state: SettingsState, o
             }
         }
         SettingOption.WhatsNewButton -> switch(settings.whatsNewButton, SettingsEvent::WhatsNewButtonChanged)()
+        SettingOption.SettingsStyle, SettingOption.DeveloperMode, SettingOption.EditMarks, SettingOption.PreviewHeight,
+        SettingOption.DiffLines, SettingOption.MediaFilter, SettingOption.WrapFileLines, SettingOption.FastScrollHide,
+        SettingOption.SendWhileBusy, SettingOption.ImageQuality, SettingOption.RecentModels, SettingOption.ProjectOrder,
+        SettingOption.TemporaryProjects, SettingOption.WorktreeProjects, SettingOption.RecentFolders, SettingOption.VoiceLength,
+        SettingOption.ProjectCardCount, SettingOption.SessionDates, SettingOption.OnlyUnread, SettingOption.ArchivedToo,
+        SettingOption.AssistantSource, SettingOption.AssistantButton, SettingOption.ConnectedServers, SettingOption.UndoTime,
+        SettingOption.WidgetSessions, SettingOption.UsagePeriod, SettingOption.UpdateInterval,
+        -> ValuesControl(option, title, subtitle, settings, onEvent, tag, modifier)
         SettingOption.AppLock -> AppLockControl(title, subtitle, settings.appLock, onEvent, modifier.testTag("${tag}_switch"))
         SettingOption.AppLockOnLeave -> AppLockAgainControl(
             title = title,
@@ -1033,6 +1156,57 @@ internal fun SettingOptionControl(option: SettingOption, state: SettingsState, o
         SettingOption.AppLockTrustLocalServer -> switch(settings.appLockTrustLocalServer, SettingsEvent::AppLockTrustLocalServerChanged)()
     }
 }
+
+/**
+ * The switch or choice of an option drawn from the values it can take ([access]), the same ones
+ * Ask AI picks from. Names too long for one row of segments become chips.
+ */
+@Composable
+private fun ValuesControl(
+    option: SettingOption,
+    title: String,
+    subtitle: String,
+    settings: AppSettings,
+    onEvent: (SettingsEvent) -> Unit,
+    tag: String,
+    modifier: Modifier,
+) {
+    val access = option.editable ?: return
+    val ids = (access.values as? SettingValues.OneOf ?: return).ids
+    val selected = access.read(settings)
+    fun pick(id: String) = onEvent(SettingsEvent.ValueChanged(option, id))
+    if (ids == listOf(true.toString(), false.toString())) {
+        OcSwitchRow(
+            title = title,
+            subtitle = subtitle,
+            checked = selected.toBoolean(),
+            onCheckedChange = { pick(it.toString()) },
+            modifier = modifier.testTag("${tag}_switch"),
+        )
+        return
+    }
+    val names = ids.map { id -> access.label(id).map { it.text() }.joinToString(" ") }
+    fun tagOf(id: String) = "${tag}_${id.lowercase()}"
+    if (names.maxOf { it.length } * names.size <= SEGMENTS_MAX_LENGTH) {
+        ChoiceRow(title, subtitle, ids.mapIndexed { i, id -> OcSegment(id, names[i], tagOf(id)) }, selected, ::pick)
+        return
+    }
+    androidx.compose.foundation.layout.Column(
+        modifier.fillMaxWidth().padding(horizontal = OcSpacing.lg, vertical = OcSpacing.md),
+        verticalArrangement = Arrangement.spacedBy(OcSpacing.sm),
+    ) {
+        androidx.compose.foundation.layout.Column {
+            Text(title, style = MaterialTheme.typography.bodyMedium, color = OcTheme.colors.textBase)
+            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = OcTheme.colors.textMuted)
+        }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs), verticalArrangement = Arrangement.spacedBy(OcSpacing.xs)) {
+            ids.forEachIndexed { i, id -> OcChip(names[i], selected = id == selected, onClick = { pick(id) }, modifier = Modifier.testTag(tagOf(id))) }
+        }
+    }
+}
+
+/** Characters a row of segments, all of the same width, has room for. */
+private const val SEGMENTS_MAX_LENGTH = 40
 
 /** Test tags keep the names the settings list used before the previews. */
 private val SettingOption.tag: String
@@ -1112,6 +1286,33 @@ private val SettingOption.tag: String
         SettingOption.NotifyPermissions -> "notify_permissions"
         SettingOption.NotifyQuestions -> "notify_questions"
         SettingOption.NotifyFinished -> "notify_finished"
+        SettingOption.SettingsStyle -> "settings_layout"
+        SettingOption.DeveloperMode -> "developer_mode_option"
+        SettingOption.EditMarks -> "edit_marks"
+        SettingOption.PreviewHeight -> "preview_height"
+        SettingOption.DiffLines -> "diff_lines"
+        SettingOption.MediaFilter -> "media_filter"
+        SettingOption.WrapFileLines -> "wrap_file_lines"
+        SettingOption.FastScrollHide -> "fast_scroll_hide"
+        SettingOption.SendWhileBusy -> "send_while_busy"
+        SettingOption.ImageQuality -> "image_quality"
+        SettingOption.RecentModels -> "recent_models"
+        SettingOption.ProjectOrder -> "project_order"
+        SettingOption.TemporaryProjects -> "temporary_projects"
+        SettingOption.WorktreeProjects -> "worktree_projects"
+        SettingOption.RecentFolders -> "recent_folders"
+        SettingOption.VoiceLength -> "voice_length"
+        SettingOption.ProjectCardCount -> "project_card_count"
+        SettingOption.SessionDates -> "session_dates"
+        SettingOption.OnlyUnread -> "only_unread"
+        SettingOption.ArchivedToo -> "archived_too"
+        SettingOption.AssistantSource -> "assistant_source"
+        SettingOption.AssistantButton -> "assistant_button"
+        SettingOption.ConnectedServers -> "connected_servers_option"
+        SettingOption.UndoTime -> "undo_time"
+        SettingOption.WidgetSessions -> "widget_sessions"
+        SettingOption.UsagePeriod -> "usage_period_option"
+        SettingOption.UpdateInterval -> "update_interval"
         SettingOption.AppLock -> "app_lock"
         SettingOption.AppLockOnLeave -> "app_lock_on_leave"
         SettingOption.AppLockOnScreenOff -> "app_lock_on_screen_off"

@@ -495,6 +495,8 @@ internal fun TranscriptFastScroller(
     items: List<ChatItem>,
     prompts: IntArray,
     onDragging: (Boolean) -> Unit,
+    /** How long the handle stays once the scroll ends. */
+    hideMs: Long,
     modifier: Modifier = Modifier,
 ) {
     val c = OcTheme.colors
@@ -503,12 +505,12 @@ internal fun TranscriptFastScroller(
     var dragVisible by remember { mutableIntStateOf(1) }
     var shown by remember { mutableStateOf(false) }
     val currentItems by rememberUpdatedState(items)
-    LaunchedEffect(listState) {
+    LaunchedEffect(listState, hideMs) {
         snapshotFlow { listState.isScrollInProgress || dragging }.collectLatest { active ->
             if (active) {
                 shown = true
             } else {
-                delay(FAST_SCROLL_HIDE_MS)
+                delay(hideMs)
                 shown = false
             }
         }
@@ -629,7 +631,6 @@ internal fun TranscriptFastScroller(
     }
 }
 
-private const val FAST_SCROLL_HIDE_MS = 1_500L
 private val THUMB_TOUCH_WIDTH = 32.dp
 private val THUMB_TOUCH_HEIGHT = 56.dp
 private val THUMB_PILL_HEIGHT = 44.dp

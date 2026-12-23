@@ -8,7 +8,6 @@ import io.github.beppe2880.opencodemobile.core.domain.AiRequest
 import io.github.beppe2880.opencodemobile.core.domain.AssistantError
 import io.github.beppe2880.opencodemobile.core.domain.AssistantRepository
 import io.github.beppe2880.opencodemobile.core.domain.AssistantSetup
-import io.github.beppe2880.opencodemobile.core.domain.AssistantSource
 import io.github.beppe2880.opencodemobile.core.domain.SttProvider
 import io.github.beppe2880.opencodemobile.core.network.AssistantClient
 import kotlinx.coroutines.CancellationException
@@ -49,9 +48,7 @@ internal class KeyedAssistantRepository(
     private fun read(): AssistantSetup {
         val agreed = prefs.getString(AGREED, "").split(',')
         return AssistantSetup(
-            source = prefs.getStringOrNull(SOURCE).let { name -> AssistantSource.entries.firstOrNull { it.name == name } } ?: AssistantSource.Agent,
             agentAgreed = prefs.getBoolean(AGENT_AGREED, false),
-            shortcutHidden = prefs.getBoolean(SHORTCUT_HIDDEN, false),
             provider = prefs.getStringOrNull(PROVIDER).let { name -> AiProvider.entries.firstOrNull { it.name == name } } ?: AiProvider.OpenRouter,
             models = AiProvider.entries.mapNotNull { provider ->
                 val id = prefs.getStringOrNull(modelKey(provider)) ?: return@mapNotNull null
@@ -65,9 +62,7 @@ internal class KeyedAssistantRepository(
     private fun AssistantSetup.withDictation() =
         copy(dictationKeys = AiProvider.entries.filter { it !in keys && it.dictation != null && it.dictation in dictation.value }.toSet())
 
-    override suspend fun selectSource(source: AssistantSource) = change({ prefs.putString(SOURCE, source.name) }) { it.copy(source = source) }
     override suspend fun agreeAgent() = change({ prefs.putBoolean(AGENT_AGREED, true) }) { it.copy(agentAgreed = true) }
-    override suspend fun hideShortcut() = change({ prefs.putBoolean(SHORTCUT_HIDDEN, true) }) { it.copy(shortcutHidden = true) }
 
     override suspend fun selectProvider(provider: AiProvider) = change({ prefs.putString(PROVIDER, provider.name) }) { it.copy(provider = provider) }
 
@@ -122,9 +117,7 @@ internal class KeyedAssistantRepository(
     }
 
     companion object {
-        private const val SOURCE = "assistant_source"
         private const val AGENT_AGREED = "assistant_agent_agreed"
-        private const val SHORTCUT_HIDDEN = "assistant_shortcut_hidden"
         private const val PROVIDER = "assistant_provider"
         private const val AGREED = "assistant_agreed"
         private fun modelKey(provider: AiProvider) = "assistant_model_" + provider.name.lowercase()

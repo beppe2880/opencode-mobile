@@ -115,9 +115,13 @@ data class SessionsState(
     val hiddenDirectories: Set<String> = emptySet(),
     /**
      * Order of the New session sheet's projects and the folder kinds listed there, on the project
-     * cards and in the Projects picker; saved per server.
+     * cards and in the Projects picker; one choice for every server (setting).
      */
     val projectListOptions: ProjectListOptions = ProjectListOptions(),
+    /** The project cards shown, at most (setting). */
+    val maxProjectCards: Int = 10,
+    /** How long archiving can be undone, in seconds (setting). */
+    val undoSeconds: Int = 5,
     /** The server's temp folder, which marks temporary projects; null until read or when not reported. */
     val temporaryDirectory: String? = null,
     val directoryFilter: String? = null,
@@ -236,7 +240,7 @@ data class SessionsState(
         get() = visibleProjects.filter { projectListOptions.shows(ProjectFolders.kind(it.directory, temporaryDirectory)) }
 
     /** The listed projects shown as cards, most recent activity first. */
-    val projectCards: List<Project> get() = if (showProjectCards) projectCards(listedProjects, projectActivity) else emptyList()
+    val projectCards: List<Project> get() = if (showProjectCards) projectCards(listedProjects, projectActivity, maxProjectCards) else emptyList()
 
     /** What the sessions of each project directory ([directoryKey]) are doing, for the card dots. */
     val projectBusy: Map<String, ProjectBusy> get() = projectBusy(running, waiting, sessionDirectories)

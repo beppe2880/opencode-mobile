@@ -320,9 +320,7 @@ private class FakeAssistantRepository : AssistantRepository {
     private fun json(vararg changes: Pair<String, String>) =
         """{"summary":"S","changes":[${changes.joinToString(",") { """{"setting":"${it.first}","value":"${it.second}","reason":"r"}""" }}]}"""
 
-    override suspend fun selectSource(source: AssistantSource) = setup.update { it.copy(source = source) }
     override suspend fun agreeAgent() = setup.update { it.copy(agentAgreed = true) }
-    override suspend fun hideShortcut() = setup.update { it.copy(shortcutHidden = true) }
     override suspend fun selectProvider(provider: AiProvider) = setup.update { it.copy(provider = provider) }
     override suspend fun selectModel(provider: AiProvider, model: AiModel) = setup.update { it.copy(models = it.models + (provider to model)) }
     override suspend fun saveKey(provider: AiProvider, key: String) = setup.update { it.copy(keys = it.keys + provider) }

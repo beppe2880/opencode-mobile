@@ -5,6 +5,7 @@ import io.github.beppe2880.opencodemobile.core.domain.LocalRuntime
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeThemeIds
 import io.github.beppe2880.opencodemobile.core.domain.ServerRepository
 import io.github.beppe2880.opencodemobile.core.domain.SessionEventObserver
+import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
 import io.github.beppe2880.opencodemobile.core.domain.ThisDeviceServer
 import io.github.beppe2880.opencodemobile.core.ui.theme.OpenCodeThemes
 import io.github.beppe2880.opencodemobile.feature.chat.BtwMemory
@@ -94,12 +95,12 @@ fun sharedModule(appInfo: AppInfo): Module = module {
     }
     viewModel { VoiceInputViewModel(get(), get(), get()) }
     viewModel { params -> WorktreePickerViewModel(get(), get(), get(), params.get()) }
-    viewModel { params -> SessionMediaViewModel(params.get(), get(), get()) }
+    viewModel { params -> SessionMediaViewModel(params.get(), get(), get(), get()) }
     viewModel { ProviderConnectionViewModel(get(), get(), get()) }
     viewModel { params ->
         SettingsViewModel(
             get(), get(), get(), get(), get(), params.getOrNull(), wifi = get(),
-            connection = get<EventRepository>().connection, connected = get(), links = get<EventRepository>().links,
+            connection = get<EventRepository>().connection, links = get<EventRepository>().links,
             reconnect = get<EventRepository>()::reconnect,
             fonts = get(),
             nerdFonts = get(),
@@ -108,7 +109,7 @@ fun sharedModule(appInfo: AppInfo): Module = module {
     // Shared by the review and the cards of the chats.
     single { AppliedProposals(get()) }
     viewModel { params -> AssistantViewModel(get(), get(), get(), params.get(), ServerAgentChats(get(), get(), get(), get(), get(), get()), get()) }
-    viewModel { UsageViewModel(get(), get()) }
+    viewModel { UsageViewModel(get(), get(), get()) }
     // The update sheet is offered once per app run; an update found by "Check for updates" is
     // shared with the session list.
     single { UpdateSheetSession() }
@@ -124,5 +125,8 @@ fun sharedModule(appInfo: AppInfo): Module = module {
     viewModel { params -> FileViewerViewModel(params.get(), get(), get(), get()) }
     viewModel { params -> FileBrowserViewModel(params.get(), get(), get(), get(), get()) }
     // Home screen widget: Glance on Android, WidgetKit on iOS.
-    single { WidgetLoader(get(), get(), mutes = get(), live = get()) }
+    single {
+        val settings = get<SettingsRepository>()
+        WidgetLoader(get(), get(), mutes = get(), live = get(), limit = { settings.settings.value.widgetSessions })
+    }
 }

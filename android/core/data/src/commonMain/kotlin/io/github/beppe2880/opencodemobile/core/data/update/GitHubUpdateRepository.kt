@@ -19,7 +19,7 @@ import kotlin.time.Clock
 
 /**
  * Checks [fetchReleases] (the GitHub API, one request for the recent releases) at most once
- * every [CHECK_INTERVAL_MS] and keeps the releases found in [prefs], with the version dismissed
+ * every [intervalMs] and keeps the releases found in [prefs], with the version dismissed
  * by the user. A check that fails is not counted, so an offline launch is retried at the next one.
  * [checkNow] asks at once and counts as a check when it succeeds. While GitHub's rate
  * limit lasts, neither asks it again. Releases saved by an older version of the app lack what
@@ -32,6 +32,8 @@ import kotlin.time.Clock
 internal class GitHubUpdateRepository(
     private val fetchReleases: suspend (UpdateChannel) -> List<AppRelease>,
     private val prefs: Settings,
+    /** How long to wait between two checks, as chosen now. */
+    private val intervalMs: () -> Long = { CHECK_INTERVAL_MS },
     private val now: () -> Long = { Clock.System.now().toEpochMilliseconds() },
 ) : UpdateRepository {
 
@@ -78,7 +80,7 @@ internal class GitHubUpdateRepository(
         if (prefs.getInt(KEY_FORMAT, 0) < FORMAT) return true
         val elapsed = now() - last
         // A clock moved back counts as due rather than postponing checks indefinitely.
-        return elapsed !in 0 until CHECK_INTERVAL_MS
+        return elapsed !in 0 until intervalMs()
     }
 
     /** GitHub refused the last request and asked not to be asked again before [KEY_RETRY_AT]. */
@@ -175,7 +177,7 @@ internal class GitHubUpdateRepository(
 
     internal companion object {
         /**
-         * Every 3 hours: a release or a nightly is offered the same day. GitHub allows 60
+         * By default every 3 hours: a release or a nightly is offered the same day. GitHub allows 60
          * unauthenticated requests an hour per address, so even many phones behind one network
          * stay far below it.
          */

@@ -10,7 +10,6 @@ import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderLine
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderStyle
 import io.github.beppe2880.opencodemobile.core.domain.ChatSwipe
 import io.github.beppe2880.opencodemobile.core.domain.CloudflareAccess
-import io.github.beppe2880.opencodemobile.core.domain.ConnectedServersRepository
 import io.github.beppe2880.opencodemobile.core.domain.ConnectionState
 import io.github.beppe2880.opencodemobile.core.domain.CredentialKind
 import io.github.beppe2880.opencodemobile.core.domain.DEFAULT_CONNECTED_SERVERS
@@ -211,18 +210,35 @@ class SettingsViewModelTest {
 
     @Test
     fun `how many servers stay connected is chosen here and connected servers show their version`() = runTest(main.testDispatcher) {
-        val connected = ConnectedServersRepository.InMemory()
         val links = MutableStateFlow(mapOf("b" to ServerLink(ConnectionState.Connected, "1.14.0")))
-        val vm = SettingsViewModel(servers, settings, AppInfo("1.0", "2.0.27", UpdateTarget.Android), stt, star, connected = connected, links = links)
+        val vm = SettingsViewModel(servers, settings, AppInfo("1.0", "2.0.27", UpdateTarget.Android), stt, star, links = links)
         advanceUntilIdle()
-        assertEquals(DEFAULT_CONNECTED_SERVERS, vm.state.value.connectedServers)
+        assertEquals(DEFAULT_CONNECTED_SERVERS, vm.state.value.settings.connectedServers)
         assertEquals("1.14.0", vm.state.value.serverLinks.getValue("b").version)
 
         vm.onEvent(SettingsEvent.ConnectedServersChanged(1))
         advanceUntilIdle()
 
-        assertEquals(1, connected.limit.value)
-        assertEquals(1, vm.state.value.connectedServers)
+        assertEquals(1, settings.settings.value.connectedServers)
+        assertEquals(1, vm.state.value.settings.connectedServers)
+    }
+
+    @Test
+    fun `a value picked from those of an option is kept and resetting its category leaves Developer mode on`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        vm.onEvent(SettingsEvent.DeveloperModeChanged(true))
+        vm.onEvent(SettingsEvent.ValueChanged(SettingOption.PreviewHeight, "Small"))
+        vm.onEvent(SettingsEvent.ValueChanged(SettingOption.UndoTime, "10"))
+        vm.onEvent(SettingsEvent.ValueChanged(SettingOption.UndoTime, "11"))
+        advanceUntilIdle()
+        assertEquals(0.25f, settings.settings.value.settingsPreviewFraction)
+        assertEquals(10, settings.settings.value.undoSeconds)
+
+        vm.onEvent(SettingsEvent.RequestResetArea(SettingsArea.Appearance))
+        vm.onEvent(SettingsEvent.ConfirmResetArea)
+        advanceUntilIdle()
+        assertNull(settings.settings.value.settingsPreviewFraction)
+        assertTrue(settings.settings.value.developerMode)
     }
 
     @Test

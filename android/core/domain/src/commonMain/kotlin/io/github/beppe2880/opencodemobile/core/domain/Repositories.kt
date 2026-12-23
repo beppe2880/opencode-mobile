@@ -124,20 +124,14 @@ const val DEFAULT_CONNECTED_SERVERS = 3
 interface ConnectedServersRepository {
     /** One of [CONNECTED_SERVER_CHOICES]; 1 keeps only the active server connected. */
     val limit: StateFlow<Int>
-    fun setLimit(limit: Int)
 
     /** Saved server ids, the most recently active first. */
     val recent: StateFlow<List<String>>
 
     /** Kept in memory only: previews, the demo and tests. */
     class InMemory(limit: Int = DEFAULT_CONNECTED_SERVERS) : ConnectedServersRepository {
-        private val _limit = MutableStateFlow(limit)
-        override val limit: StateFlow<Int> = _limit
+        override val limit: StateFlow<Int> = MutableStateFlow(limit)
         override val recent: StateFlow<List<String>> = MutableStateFlow(emptyList())
-
-        override fun setLimit(limit: Int) {
-            if (limit in CONNECTED_SERVER_CHOICES) _limit.value = limit
-        }
     }
 }
 
@@ -425,13 +419,10 @@ interface FolderPreferences {
 
     /** [path] moves to the front; duplicates removed; list capped at [RECENT_FOLDERS]. */
     fun folderPicked(serverId: String, path: String)
-
-    /** How the New session sheet lists the projects of [serverId]; the defaults when never set. */
-    fun projectListOptions(serverId: String): ProjectListOptions
-    fun setProjectListOptions(serverId: String, options: ProjectListOptions)
 }
 
-const val RECENT_FOLDERS = 5
+/** Folders kept; [AppSettings.recentFolders] says how many are shown. */
+const val RECENT_FOLDERS = 20
 
 enum class PromptDelivery { Steer, Queue }
 
@@ -1024,7 +1015,7 @@ data class AppSettings(
     val listPaneHandle: Boolean = true,
     /**
      * How a newer release of the app is announced; the app looks for one on GitHub at launch, at
-     * most every 3 hours, unless [UpdateNoticeStyle.Off].
+     * most every [updateCheckHours], unless [UpdateNoticeStyle.Off].
      */
     val updateNotice: UpdateNoticeStyle = UpdateNoticeStyle.Window,
     /** The "Tips & new features" button above the session list; off hides it for good. */
@@ -1069,7 +1060,52 @@ data class AppSettings(
      * phone's Wi-Fi (same subnet, with its credentials).
      */
     val appLockTrustLocalServer: Boolean = false,
+    /** Saved servers connected at once, the active one included; one of [CONNECTED_SERVER_CHOICES]. */
+    val connectedServers: Int = DEFAULT_CONNECTED_SERVERS,
+    /** How the New session sheet lists the projects, on every server; with the two below, [projectListOptions]. */
+    val projectSort: ProjectSort = ProjectSort.MostUsed,
+    val showTemporaryProjects: Boolean = false,
+    val showWorktreeProjects: Boolean = false,
+    /** Who answers "Ask AI" while a server is connected; without one only the API key can. */
+    val assistantSource: AssistantSource = AssistantSource.Agent,
+    /** The "Personalize with your AI" button above the session list; its X turns it off. */
+    val assistantButton: Boolean = true,
+    /** What a message sent while the agent works does, until another choice is made in the chat. */
+    val sendWhileBusy: PromptDelivery = PromptDelivery.Steer,
+    /** The quality picked images start with, where they have it. */
+    val imageQuality: ImageQuality = ImageQuality.Optimized,
+    /** Files open with their long lines wrapped. */
+    val wrapFileLines: Boolean = true,
+    /** The period the usage statistics open on. */
+    val usagePeriod: UsagePeriod = UsagePeriod.Week,
+    /** With the two below: the filters the session list starts with. */
+    val sessionDates: SessionDates = SessionDates.AnyTime,
+    val onlyUnreadSessions: Boolean = false,
+    val archivedSessionsToo: Boolean = false,
+    /** What the media gallery of a chat opens on. */
+    val mediaFilter: MediaFilter = MediaFilter.All,
+    /** Lines of a diff before "Show more"; one of [DIFF_LINE_CHOICES]. */
+    val diffPreviewLines: Int = 60,
+    /** With [projectCards]: at most this many; one of [PROJECT_CARD_CHOICES]. */
+    val maxProjectCards: Int = 10,
+    /** How long archiving and discarding a recording can be undone; one of [UNDO_SECONDS_CHOICES]. */
+    val undoSeconds: Int = 5,
+    /** With [chatFastScroll]: how long the handle stays after the scroll; one of [FAST_SCROLL_HIDE_CHOICES]. */
+    val fastScrollHideMs: Long = 1_500,
+    /** With [VoiceEngine.Cloud]: a recording stops by itself after this; one of [VOICE_MINUTE_CHOICES]. */
+    val voiceMaxMinutes: Int = 5,
+    /** Recent models a picker lists; one of [RECENT_COUNT_CHOICES]. */
+    val recentModels: Int = 5,
+    /** Recent folders the folder browser lists; one of [RECENT_COUNT_CHOICES]. */
+    val recentFolders: Int = 5,
+    /** Sessions of the home screen widget, at most; one of [WIDGET_SESSION_CHOICES]. */
+    val widgetSessions: Int = 12,
+    /** Unless [updateNotice] is off: hours between two checks for a newer version; one of [UPDATE_HOUR_CHOICES]. */
+    val updateCheckHours: Int = 3,
 )
+
+val AppSettings.projectListOptions: ProjectListOptions
+    get() = ProjectListOptions(projectSort, showTemporaryProjects, showWorktreeProjects)
 
 /** The name of the Wi-Fi network the phone is connected to, for [AppSettings.appLockTrustedWifi]. */
 fun interface WifiNetworks {

@@ -1,43 +1,63 @@
 package io.github.beppe2880.opencodemobile.feature.settings.assistant
 
 import io.github.beppe2880.opencodemobile.core.domain.AppSettings
+import io.github.beppe2880.opencodemobile.core.domain.AssistantSource
 import io.github.beppe2880.opencodemobile.core.domain.AttachedImageSize
+import io.github.beppe2880.opencodemobile.core.domain.CONNECTED_SERVER_CHOICES
 import io.github.beppe2880.opencodemobile.core.domain.ChangedFileView
 import io.github.beppe2880.opencodemobile.core.domain.ChangesScope
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderLine
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderStyle
 import io.github.beppe2880.opencodemobile.core.domain.ChatSwipe
+import io.github.beppe2880.opencodemobile.core.domain.DIFF_LINE_CHOICES
+import io.github.beppe2880.opencodemobile.core.domain.FAST_SCROLL_HIDE_CHOICES
 import io.github.beppe2880.opencodemobile.core.domain.FoldChat
 import io.github.beppe2880.opencodemobile.core.domain.HEADER_OPENS_CHOICES
+import io.github.beppe2880.opencodemobile.core.domain.ImageQuality
 import io.github.beppe2880.opencodemobile.core.domain.LIST_PANE_FRACTION_RANGE
 import io.github.beppe2880.opencodemobile.core.domain.LIVE_INTERVAL_CHOICES
+import io.github.beppe2880.opencodemobile.core.domain.MediaFilter
 import io.github.beppe2880.opencodemobile.core.domain.MonoFont
 import io.github.beppe2880.opencodemobile.core.domain.NewChatModel
 import io.github.beppe2880.opencodemobile.core.domain.OUTPUT_LINE_CHOICES
+import io.github.beppe2880.opencodemobile.core.domain.PROJECT_CARD_CHOICES
 import io.github.beppe2880.opencodemobile.core.domain.PROMPT_HIDE_IDLE_RANGE_MS
 import io.github.beppe2880.opencodemobile.core.domain.PROMPT_HIDE_IDLE_STEP_MS
+import io.github.beppe2880.opencodemobile.core.domain.ProjectSort
+import io.github.beppe2880.opencodemobile.core.domain.PromptDelivery
+import io.github.beppe2880.opencodemobile.core.domain.RECENT_COUNT_CHOICES
 import io.github.beppe2880.opencodemobile.core.domain.SelectionApply
+import io.github.beppe2880.opencodemobile.core.domain.SessionDates
 import io.github.beppe2880.opencodemobile.core.domain.SessionListView
 import io.github.beppe2880.opencodemobile.core.domain.SessionShortcut
+import io.github.beppe2880.opencodemobile.core.domain.SettingsStyle
 import io.github.beppe2880.opencodemobile.core.domain.ShareOpens
 import io.github.beppe2880.opencodemobile.core.domain.SwipeSensitivity
 import io.github.beppe2880.opencodemobile.core.domain.TextRole
 import io.github.beppe2880.opencodemobile.core.domain.ThemeMode
 import io.github.beppe2880.opencodemobile.core.domain.ToolMediaSize
+import io.github.beppe2880.opencodemobile.core.domain.UNDO_SECONDS_CHOICES
+import io.github.beppe2880.opencodemobile.core.domain.UPDATE_HOUR_CHOICES
 import io.github.beppe2880.opencodemobile.core.domain.UnfoldChat
 import io.github.beppe2880.opencodemobile.core.domain.UnfoldedLayout
 import io.github.beppe2880.opencodemobile.core.domain.UnreadSessions
 import io.github.beppe2880.opencodemobile.core.domain.UpdateNoticeStyle
+import io.github.beppe2880.opencodemobile.core.domain.UsagePeriod
+import io.github.beppe2880.opencodemobile.core.domain.VOICE_MINUTE_CHOICES
 import io.github.beppe2880.opencodemobile.core.domain.VoiceRecordingStyle
+import io.github.beppe2880.opencodemobile.core.domain.WIDGET_SESSION_CHOICES
 import io.github.beppe2880.opencodemobile.core.domain.commonTextScale
 import io.github.beppe2880.opencodemobile.core.domain.textScale
 import io.github.beppe2880.opencodemobile.core.domain.withTextScale
 import io.github.beppe2880.opencodemobile.core.ui.platform.sessionNotificationsSupported
 import io.github.beppe2880.opencodemobile.core.ui.text.UiText
 import io.github.beppe2880.opencodemobile.core.ui.theme.OpenCodeThemes
+import io.github.beppe2880.opencodemobile.feature.settings.customize.PreviewSize
 import io.github.beppe2880.opencodemobile.feature.settings.customize.SettingOption
 import io.github.beppe2880.opencodemobile.feature.settings.customize.labelRes
 import io.github.beppe2880.opencodemobile.feature.settings.resources.Res
+import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_source_agent
+import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_source_key
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_attached_image_size_thumbnails
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_changed_files_diff
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_changed_files_full
@@ -52,9 +72,21 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_he
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_header_style_full
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_header_style_icons
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_header_style_short
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_image_quality_compressed
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_image_quality_optimized
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_image_quality_original
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_media_all
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_media_audio
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_media_documents
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_media_images
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_media_links
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_media_videos
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_new_chat_model_last
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_new_chat_model_server
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_opencode_theme_none
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_project_order_name
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_project_order_recent
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_project_order_used
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_prompt_hide_idle_delay_value
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_refresh_fast
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_refresh_fastest
@@ -62,6 +94,9 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_re
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_refresh_slow
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_selection_apply_next
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_selection_apply_now
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_send_queue
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_send_steer
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_session_dates_any
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_session_list_view_all
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_session_list_view_attention
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_share_opens_choose
@@ -72,6 +107,8 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_sh
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_shortcut_pin
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_shortcut_read
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_shortcut_rename
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_style_list
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_style_preview
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_summary_off
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_summary_on
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_summary_text_custom
@@ -96,6 +133,9 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_un
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_unread_sessions_off
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_voice_style_compact
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_voice_style_waveform
+import io.github.beppe2880.opencodemobile.feature.settings.resources.usage_month
+import io.github.beppe2880.opencodemobile.feature.settings.resources.usage_today
+import io.github.beppe2880.opencodemobile.feature.settings.resources.usage_week
 import org.jetbrains.compose.resources.StringResource
 import kotlin.math.roundToInt
 
@@ -419,6 +459,116 @@ val SettingOption.access: SettingAccess
         SettingOption.NotifyFinished -> toggle({ it.notifyFinished }) { copy(notifyFinished = it) }
         SettingOption.UpdateNotice -> choice(UpdateNoticeStyle.entries, { it.labelRes }, { it.updateNotice }) { copy(updateNotice = it) }
         SettingOption.WhatsNewButton -> toggle({ it.whatsNewButton }) { copy(whatsNewButton = it) }
+        SettingOption.SettingsStyle -> choice(
+            SettingsStyle.entries,
+            {
+                when (it) {
+                    SettingsStyle.List -> Res.string.settings_style_list
+                    SettingsStyle.Preview -> Res.string.settings_style_preview
+                }
+            },
+            { it.settingsStyle },
+        ) { copy(settingsStyle = it) }
+        SettingOption.DeveloperMode -> toggle({ it.developerMode }) { copy(developerMode = it) }
+        SettingOption.EditMarks -> toggle({ it.showEditMarks }) { copy(showEditMarks = it) }
+        SettingOption.PreviewHeight -> previewHeight
+        SettingOption.DiffLines -> number(DIFF_LINE_CHOICES, { it.diffPreviewLines }) { copy(diffPreviewLines = it) }
+        SettingOption.MediaFilter -> choice(
+            MediaFilter.entries,
+            {
+                when (it) {
+                    MediaFilter.All -> Res.string.settings_media_all
+                    MediaFilter.Images -> Res.string.settings_media_images
+                    MediaFilter.Videos -> Res.string.settings_media_videos
+                    MediaFilter.Audio -> Res.string.settings_media_audio
+                    MediaFilter.Documents -> Res.string.settings_media_documents
+                    MediaFilter.Links -> Res.string.settings_media_links
+                }
+            },
+            { it.mediaFilter },
+        ) { copy(mediaFilter = it) }
+        SettingOption.WrapFileLines -> toggle({ it.wrapFileLines }) { copy(wrapFileLines = it) }
+        SettingOption.FastScrollHide -> choice(FAST_SCROLL_HIDE_CHOICES, { it.toString() }, ::secondsText, { it.fastScrollHideMs }) {
+            copy(fastScrollHideMs = it)
+        }
+        SettingOption.SendWhileBusy -> choice(
+            PromptDelivery.entries,
+            {
+                when (it) {
+                    PromptDelivery.Steer -> Res.string.settings_send_steer
+                    PromptDelivery.Queue -> Res.string.settings_send_queue
+                }
+            },
+            { it.sendWhileBusy },
+        ) { copy(sendWhileBusy = it) }
+        SettingOption.ImageQuality -> choice(
+            ImageQuality.entries,
+            {
+                when (it) {
+                    ImageQuality.Original -> Res.string.settings_image_quality_original
+                    ImageQuality.Optimized -> Res.string.settings_image_quality_optimized
+                    ImageQuality.Compressed -> Res.string.settings_image_quality_compressed
+                }
+            },
+            { it.imageQuality },
+        ) { copy(imageQuality = it) }
+        SettingOption.RecentModels -> number(RECENT_COUNT_CHOICES, { it.recentModels }) { copy(recentModels = it) }
+        SettingOption.ProjectOrder -> choice(
+            ProjectSort.entries,
+            {
+                when (it) {
+                    ProjectSort.MostUsed -> Res.string.settings_project_order_used
+                    ProjectSort.Recent -> Res.string.settings_project_order_recent
+                    ProjectSort.Name -> Res.string.settings_project_order_name
+                }
+            },
+            { it.projectSort },
+        ) { copy(projectSort = it) }
+        SettingOption.TemporaryProjects -> toggle({ it.showTemporaryProjects }) { copy(showTemporaryProjects = it) }
+        SettingOption.WorktreeProjects -> toggle({ it.showWorktreeProjects }) { copy(showWorktreeProjects = it) }
+        SettingOption.RecentFolders -> number(RECENT_COUNT_CHOICES, { it.recentFolders }) { copy(recentFolders = it) }
+        SettingOption.VoiceLength -> number(VOICE_MINUTE_CHOICES, { it.voiceMaxMinutes }) { copy(voiceMaxMinutes = it) }
+        SettingOption.ProjectCardCount -> number(PROJECT_CARD_CHOICES, { it.maxProjectCards }) { copy(maxProjectCards = it) }
+        SettingOption.SessionDates -> choice(
+            SessionDates.entries,
+            {
+                when (it) {
+                    SessionDates.AnyTime -> Res.string.settings_session_dates_any
+                    SessionDates.Today -> Res.string.usage_today
+                    SessionDates.Last7Days -> Res.string.usage_week
+                    SessionDates.Last30Days -> Res.string.usage_month
+                }
+            },
+            { it.sessionDates },
+        ) { copy(sessionDates = it) }
+        SettingOption.OnlyUnread -> toggle({ it.onlyUnreadSessions }) { copy(onlyUnreadSessions = it) }
+        SettingOption.ArchivedToo -> toggle({ it.archivedSessionsToo }) { copy(archivedSessionsToo = it) }
+        SettingOption.AssistantSource -> choice(
+            AssistantSource.entries,
+            {
+                when (it) {
+                    AssistantSource.Agent -> Res.string.assistant_source_agent
+                    AssistantSource.ApiKey -> Res.string.assistant_source_key
+                }
+            },
+            { it.assistantSource },
+        ) { copy(assistantSource = it) }
+        SettingOption.AssistantButton -> toggle({ it.assistantButton }) { copy(assistantButton = it) }
+        SettingOption.ConnectedServers -> number(CONNECTED_SERVER_CHOICES, { it.connectedServers }) { copy(connectedServers = it) }
+        SettingOption.UndoTime -> number(UNDO_SECONDS_CHOICES, { it.undoSeconds }) { copy(undoSeconds = it) }
+        SettingOption.WidgetSessions -> number(WIDGET_SESSION_CHOICES, { it.widgetSessions }) { copy(widgetSessions = it) }
+        SettingOption.UsagePeriod -> choice(
+            UsagePeriod.entries,
+            {
+                when (it) {
+                    UsagePeriod.Today -> Res.string.usage_today
+                    UsagePeriod.Week -> Res.string.usage_week
+                    UsagePeriod.Month -> Res.string.usage_month
+                }
+            },
+            { it.usagePeriod },
+        ) { copy(usagePeriod = it) }
+        SettingOption.UpdateInterval -> number(UPDATE_HOUR_CHOICES, { it.updateCheckHours }) { copy(updateCheckHours = it) }
         SettingOption.AppLock, SettingOption.AppLockOnLeave, SettingOption.AppLockOnScreenOff, SettingOption.AppLockTrustedWifi,
         SettingOption.AppLockTrustLocalServer,
         -> SettingAccess.Excluded(Exclusion.Security)
@@ -454,6 +604,9 @@ private fun <T> choice(
     label = { value -> listOf(entries.firstOrNull { id(it) == value }?.let(label) ?: UiText.Raw(value)) },
     restore = { settings, from -> settings.set(get(from)) },
 )
+
+private fun number(choices: List<Int>, get: (AppSettings) -> Int, set: AppSettings.(Int) -> AppSettings): SettingAccess =
+    choice(choices, { it.toString() }, { UiText.Raw(it.toString()) }, get, set)
 
 private const val PERCENT_STEP = 5
 private const val PERCENT_UNIT = "percent"
@@ -524,6 +677,29 @@ private val openCodeTheme = SettingAccess.Editable(
     restore = { settings, from -> settings.copy(openCodeTheme = from.openCodeTheme) },
 )
 
+private fun secondsText(ms: Long): UiText {
+    val tenths = (ms + 50) / 100
+    return UiText.Resource(Res.string.settings_prompt_hide_idle_delay_value, listOf((tenths / 10).toString(), (tenths % 10).toString()))
+}
+
+/** The quick sizes of the preview; its divider, dragged by hand, can leave it at any other. */
+private val previewHeight = SettingAccess.Editable(
+    values = SettingValues.OneOf(listOf(DEFAULT) + PreviewSize.entries.map { it.name }),
+    read = { settings ->
+        val fraction = settings.settingsPreviewFraction
+        if (fraction == null) DEFAULT else PreviewSize.entries.firstOrNull { it.fraction == fraction }?.name ?: CUSTOM
+    },
+    write = { settings, id ->
+        if (id == DEFAULT) settings.copy(settingsPreviewFraction = null)
+        else PreviewSize.entries.firstOrNull { it.name == id }?.let { settings.copy(settingsPreviewFraction = it.fraction) }
+    },
+    label = { id ->
+        val size = PreviewSize.entries.firstOrNull { it.name == id }
+        listOf(UiText.Resource(size?.label ?: if (id == DEFAULT) Res.string.settings_text_default else Res.string.settings_summary_text_custom))
+    },
+    restore = { settings, from -> settings.copy(settingsPreviewFraction = from.settingsPreviewFraction) },
+)
+
 private val hideIdleValues = SettingValues.Range(
     PROMPT_HIDE_IDLE_RANGE_MS.first.toInt(),
     PROMPT_HIDE_IDLE_RANGE_MS.last.toInt(),
@@ -535,10 +711,7 @@ private val hideIdleDelay = SettingAccess.Editable(
     values = hideIdleValues,
     read = { it.chatPromptHideIdleMs.toString() },
     write = { settings, id -> id.toIntOrNull()?.takeIf { it in hideIdleValues }?.let { settings.copy(chatPromptHideIdleMs = it.toLong()) } },
-    label = { id ->
-        val tenths = ((id.toLongOrNull() ?: 0) + 50) / 100
-        listOf(UiText.Resource(Res.string.settings_prompt_hide_idle_delay_value, listOf((tenths / 10).toString(), (tenths % 10).toString())))
-    },
+    label = { id -> listOf(secondsText(id.toLongOrNull() ?: 0)) },
     restore = { settings, from -> settings.copy(chatPromptHideIdleMs = from.chatPromptHideIdleMs) },
 )
 

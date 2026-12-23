@@ -15,12 +15,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowForward
 import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -29,10 +31,14 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.github.beppe2880.opencodemobile.core.domain.ImageQuality
 import io.github.beppe2880.opencodemobile.core.domain.MonoFont
+import io.github.beppe2880.opencodemobile.core.domain.PromptDelivery
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcCard
 import io.github.beppe2880.opencodemobile.core.ui.components.OcDivider
+import io.github.beppe2880.opencodemobile.core.ui.components.OcSegment
+import io.github.beppe2880.opencodemobile.core.ui.components.OcSegmentedControl
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
@@ -41,12 +47,22 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.Res
 import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_apply
 import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_example_code
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_code_text_size
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_image_quality
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_image_quality_compressed
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_image_quality_optimized
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_image_quality_original
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_send_queue
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_send_steer
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_send_while_busy
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_show_cost
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_summary_off
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_summary_on
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_assistant_body
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_assistant_demo
 import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_assistant_title
+import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_more_settings_body
+import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_more_settings_demo
+import io.github.beppe2880.opencodemobile.feature.settings.resources.tips_more_settings_title
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.DemoFinger
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.DemoLoop
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.DemoTargets
@@ -55,7 +71,7 @@ import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
-/** The card of "Ask AI"; see the toolkit in ../DemoKit.kt. */
+/** The cards of "Ask AI" and of the settings it brought; see the toolkit in ../DemoKit.kt. */
 internal val tipsCardsAssistant: List<FeatureCard> = listOf(
     FeatureCard(
         id = "ask-ai-settings",
@@ -67,6 +83,17 @@ internal val tipsCardsAssistant: List<FeatureCard> = listOf(
         author = "beppe2880",
         pullRequest = 532,
         demo = { AssistantDemo(it) },
+    ),
+    FeatureCard(
+        id = "more-settings",
+        version = "0.28.0",
+        icon = Icons.Outlined.Tune,
+        title = Res.string.tips_more_settings_title,
+        body = Res.string.tips_more_settings_body,
+        demoDescription = Res.string.tips_more_settings_demo,
+        author = "beppe2880",
+        pullRequest = 535,
+        demo = { MoreSettingsDemo(it) },
     ),
 )
 
@@ -143,6 +170,70 @@ private fun AssistantDemo(active: Boolean) {
             }
         }
         finger.Draw()
+    }
+}
+
+/** Two of the new settings, each picked with a tap. */
+@Composable
+private fun MoreSettingsDemo(active: Boolean) {
+    val c = OcTheme.colors
+    var delivery by remember { mutableStateOf(PromptDelivery.Queue) }
+    var quality by remember { mutableStateOf(ImageQuality.Original) }
+    val finger = remember { DemoFinger() }
+    val targets = remember { DemoTargets() }
+    val finish = { delivery = PromptDelivery.Queue; quality = ImageQuality.Original }
+    DemoLoop(active, finalFrame = { finish(); finger.hide() }) {
+        delivery = PromptDelivery.Steer
+        quality = ImageQuality.Optimized
+        delay(1000)
+        // Queue is the second half of its row, Original the first third.
+        val send = targets.center("send")
+        finger.show(send + Offset(0f, 160f))
+        finger.moveTo(send + Offset(120f, 0f))
+        finger.tap()
+        delivery = PromptDelivery.Queue
+        delay(700)
+        finger.moveTo(targets.center("quality") - Offset(240f, 0f))
+        finger.tap()
+        quality = ImageQuality.Original
+        finger.hide()
+        delay(3000)
+    }
+    Box(targets.root().fillMaxSize().background(c.bgDeep)) {
+        Column(Modifier.padding(OcSpacing.md), verticalArrangement = Arrangement.spacedBy(OcSpacing.md)) {
+            Picked(stringResource(Res.string.settings_send_while_busy)) {
+                OcSegmentedControl(
+                    segments = listOf(
+                        OcSegment(PromptDelivery.Steer, stringResource(Res.string.settings_send_steer), "demo_steer"),
+                        OcSegment(PromptDelivery.Queue, stringResource(Res.string.settings_send_queue), "demo_queue"),
+                    ),
+                    selected = delivery,
+                    onSelect = {},
+                    modifier = targets.target("send"),
+                )
+            }
+            Picked(stringResource(Res.string.settings_image_quality)) {
+                OcSegmentedControl(
+                    segments = listOf(
+                        OcSegment(ImageQuality.Original, stringResource(Res.string.settings_image_quality_original), "demo_original"),
+                        OcSegment(ImageQuality.Optimized, stringResource(Res.string.settings_image_quality_optimized), "demo_optimized"),
+                        OcSegment(ImageQuality.Compressed, stringResource(Res.string.settings_image_quality_compressed), "demo_compressed"),
+                    ),
+                    selected = quality,
+                    onSelect = {},
+                    modifier = targets.target("quality"),
+                )
+            }
+        }
+        finger.Draw()
+    }
+}
+
+@Composable
+private fun Picked(title: String, choice: @Composable () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(OcSpacing.xs)) {
+        Text(title, style = MaterialTheme.typography.bodySmall, color = OcTheme.colors.textBase, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        choice()
     }
 }
 

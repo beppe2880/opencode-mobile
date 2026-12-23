@@ -7,6 +7,7 @@ import io.github.beppe2880.opencodemobile.core.domain.SessionMediaIndex
 import io.github.beppe2880.opencodemobile.core.domain.SessionMediaItem
 import io.github.beppe2880.opencodemobile.core.domain.SessionMediaRepository
 import io.github.beppe2880.opencodemobile.core.domain.SessionMediaType
+import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
 import io.github.beppe2880.opencodemobile.core.mvi.BaseViewModel
 import io.github.beppe2880.opencodemobile.core.ui.text.UiText
 import io.github.beppe2880.opencodemobile.core.ui.text.toUiText
@@ -28,7 +29,8 @@ class SessionMediaViewModel(
     private val sessionId: String,
     private val media: SessionMediaRepository,
     private val chat: ChatRepository,
-) : BaseViewModel<SessionMediaState, SessionMediaEvent, SessionMediaEffect>(SessionMediaState()) {
+    settings: SettingsRepository,
+) : BaseViewModel<SessionMediaState, SessionMediaEvent, SessionMediaEffect>(SessionMediaState(filter = settings.settings.value.mediaFilter)) {
 
     private var directory: String = ""
     private var loadJob: Job? = null

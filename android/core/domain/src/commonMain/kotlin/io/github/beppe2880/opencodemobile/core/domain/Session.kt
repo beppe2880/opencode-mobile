@@ -14,7 +14,8 @@ data class ModelRef(
 fun List<Session>.recentModels(limit: Int = RECENT_MODELS): List<ModelRef> =
     sortedByDescending { it.updatedAt }.mapNotNull { it.model }.distinctBy { it.key }.take(limit)
 
-const val RECENT_MODELS = 5
+/** Models kept; [AppSettings.recentModels] says how many are shown. */
+const val RECENT_MODELS = 20
 
 /**
  * The model a new chat starts with when none was picked, in OpenCode Desktop's order: the

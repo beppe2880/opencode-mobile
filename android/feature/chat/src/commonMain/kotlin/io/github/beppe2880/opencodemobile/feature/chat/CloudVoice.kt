@@ -51,6 +51,10 @@ data class VoiceInputState(
     val provider: SttProvider = SttProvider.OpenRouter,
     val style: VoiceRecordingStyle = VoiceRecordingStyle.Waveform,
     val holdToRecord: Boolean = false,
+    /** How long a cancelled recording can be brought back (setting). */
+    val undoMs: Long = 5_000,
+    /** A recording stops by itself after this (setting). */
+    val maxMs: Long = 5 * 60_000L,
     val phase: CloudVoicePhase = CloudVoicePhase.Idle,
     val transcript: PendingTranscript? = null,
 )
@@ -67,7 +71,7 @@ sealed interface VoiceInputEvent {
 
     /**
      * Drops the recording, the transcription in progress or the failed clip at once; [Undo]
-     * brings it back for [VOICE_UNDO_MS].
+     * brings it back for [VoiceInputState.undoMs].
      */
     data object Cancel : VoiceInputEvent
 
@@ -84,17 +88,14 @@ sealed interface VoiceInputEffect {
     /** Nothing was said, or the clip was too short to send. */
     data object NoSpeech : VoiceInputEffect
 
-    /** A recording was dropped: offer [VoiceInputEvent.Undo] for [VOICE_UNDO_MS]. */
+    /** A recording was dropped: offer [VoiceInputEvent.Undo] for [VoiceInputState.undoMs]. */
     data object Discarded : VoiceInputEffect
 }
-
-/** How long a cancelled recording can be brought back. */
-const val VOICE_UNDO_MS = 5_000L
 
 /**
  * Voice input through a cloud provider: tap to record, tap to stop, the transcript goes to the
  * message box and is never sent by itself. A failed clip is kept in memory until it is retried,
- * cancelled or replaced, a cancelled one for [VOICE_UNDO_MS]; both are dropped with the chat.
+ * cancelled or replaced, a cancelled one for [VoiceInputState.undoMs]; both are dropped with the chat.
  */
 class VoiceInputViewModel(
     settings: SettingsRepository,
@@ -134,6 +135,8 @@ class VoiceInputViewModel(
                         provider = s.sttProvider,
                         style = s.voiceRecordingStyle,
                         holdToRecord = s.voiceHoldToRecord,
+                        undoMs = s.undoSeconds * 1_000L,
+                        maxMs = s.voiceMaxMinutes * 60_000L,
                     )
                 }
             }
@@ -187,7 +190,7 @@ class VoiceInputViewModel(
         discarded = recorded
         discardExpiry?.cancel()
         discardExpiry = viewModelScope.launch {
-            delay(VOICE_UNDO_MS)
+            delay(currentState.undoMs)
             discarded = null
         }
         sendEffect(VoiceInputEffect.Discarded)
@@ -227,7 +230,7 @@ class VoiceInputViewModel(
                             }
                         }
                     }
-                    recorder.record(stop) { ms -> elapsed.value = ms }.also { shown.cancel() }
+                    recorder.record(stop, currentState.maxMs) { ms -> elapsed.value = ms }.also { shown.cancel() }
                 }
             } catch (e: CancellationException) {
                 throw e

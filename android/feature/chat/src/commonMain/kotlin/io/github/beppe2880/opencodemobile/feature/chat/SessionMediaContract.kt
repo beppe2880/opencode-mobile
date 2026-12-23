@@ -2,19 +2,10 @@ package io.github.beppe2880.opencodemobile.feature.chat
 
 import androidx.compose.runtime.Immutable
 import io.github.beppe2880.opencodemobile.core.domain.CachedMedia
+import io.github.beppe2880.opencodemobile.core.domain.MediaFilter
 import io.github.beppe2880.opencodemobile.core.domain.SessionMediaItem
 import io.github.beppe2880.opencodemobile.core.domain.SessionMediaType
 import io.github.beppe2880.opencodemobile.core.ui.text.UiText
-
-/** The filter chips of the gallery; [All] shows every kind, grouped. */
-enum class MediaFilter(val type: SessionMediaType?) {
-    All(null),
-    Images(SessionMediaType.Image),
-    Videos(SessionMediaType.Video),
-    Audio(SessionMediaType.Audio),
-    Documents(SessionMediaType.Document),
-    Links(SessionMediaType.Link),
-}
 
 /** What can be done with one item; each is offered only where it applies ([availableActions]). */
 enum class MediaAction { View, Open, Share, Save, Copy, CopyLink, ShowInChat }

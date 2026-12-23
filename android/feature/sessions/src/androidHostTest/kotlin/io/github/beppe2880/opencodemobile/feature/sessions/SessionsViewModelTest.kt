@@ -40,6 +40,7 @@ import io.github.beppe2880.opencodemobile.core.domain.ServerProfile
 import io.github.beppe2880.opencodemobile.core.domain.ServerRepository
 import io.github.beppe2880.opencodemobile.core.domain.ServerSessionState
 import io.github.beppe2880.opencodemobile.core.domain.Session
+import io.github.beppe2880.opencodemobile.core.domain.SessionDates
 import io.github.beppe2880.opencodemobile.core.domain.SessionExportProgress
 import io.github.beppe2880.opencodemobile.core.domain.SessionListView
 import io.github.beppe2880.opencodemobile.core.domain.SessionOutcome
@@ -53,6 +54,7 @@ import io.github.beppe2880.opencodemobile.core.domain.ThisDevice
 import io.github.beppe2880.opencodemobile.core.domain.TokenUsage
 import io.github.beppe2880.opencodemobile.core.domain.Tracked
 import io.github.beppe2880.opencodemobile.core.domain.UnreadSessions
+import io.github.beppe2880.opencodemobile.core.domain.projectListOptions
 import io.github.beppe2880.opencodemobile.core.testing.MainDispatcherRule
 import io.github.beppe2880.opencodemobile.core.ui.text.toUiText
 import kotlinx.coroutines.CancellationException
@@ -1535,25 +1537,40 @@ class SessionsViewModelTest {
     }
 
     @Test
-    fun `project list options are saved per server and restored`() = runTest(main.testDispatcher) {
+    fun `project list options are one setting for every server`() = runTest(main.testDispatcher) {
         val vm = vm()
         advanceUntilIdle()
         assertEquals(ProjectListOptions(), vm.state.value.projectListOptions)
 
         val chosen = ProjectListOptions(sort = ProjectSort.Name, showTemporary = true)
         vm.onEvent(SessionsEvent.SetProjectListOptions(chosen))
+        advanceUntilIdle()
         assertEquals(chosen, vm.state.value.projectListOptions)
-        assertEquals(chosen, folders.projectListOptions("s1"))
-        assertEquals(chosen, vm().also { advanceUntilIdle() }.state.value.projectListOptions)
+        assertEquals(chosen, settings.settings.value.projectListOptions)
 
         servers.activate("s2")
         advanceUntilIdle()
-        assertEquals(ProjectListOptions(), vm.state.value.projectListOptions)
-        vm.onEvent(SessionsEvent.SetProjectListOptions(ProjectListOptions(showWorktrees = true)))
-        servers.activate("s1")
-        advanceUntilIdle()
         assertEquals(chosen, vm.state.value.projectListOptions)
-        assertEquals(ProjectListOptions(showWorktrees = true), folders.projectListOptions("s2"))
+    }
+
+    @Test
+    fun `the list starts with the filters of the settings and follows them`() = runTest(main.testDispatcher) {
+        settings.update { it.copy(sessionDates = SessionDates.Last7Days, archivedSessionsToo = true, onlyUnreadSessions = true) }
+        val vm = vm()
+        advanceUntilIdle()
+        val started = SessionFilters(SessionStatus.entries.toSet(), SessionDateFilter.Last7Days, readState = SessionRead.Unread)
+        assertEquals(started, vm.state.value.filters)
+
+        vm.onEvent(SessionsEvent.ResetFilters)
+        advanceUntilIdle()
+        assertEquals(SessionFilters(), vm.state.value.filters)
+        servers.activate("s2")
+        advanceUntilIdle()
+        assertEquals(started, vm.state.value.filters)
+
+        settings.update { it.copy(sessionDates = SessionDates.AnyTime, archivedSessionsToo = false, onlyUnreadSessions = false) }
+        advanceUntilIdle()
+        assertEquals(SessionFilters(), vm.state.value.filters)
     }
 
     @Test
@@ -5021,11 +5038,6 @@ private class FakeFolderPreferences : FolderPreferences {
     override fun recentFolders(serverId: String): List<String> = recent[serverId].orEmpty()
     override fun folderPicked(serverId: String, path: String) {
         recent[serverId] = (listOf(path) + recentFolders(serverId)).distinct().take(RECENT_FOLDERS)
-    }
-    private val listOptions = mutableMapOf<String, ProjectListOptions>()
-    override fun projectListOptions(serverId: String): ProjectListOptions = listOptions[serverId] ?: ProjectListOptions()
-    override fun setProjectListOptions(serverId: String, options: ProjectListOptions) {
-        listOptions[serverId] = options
     }
 }
 

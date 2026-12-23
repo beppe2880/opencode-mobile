@@ -218,7 +218,7 @@ val dataModule = module {
             },
         )
     } binds arrayOf(ServerRepository::class, ServerRoutes::class)
-    single<ConnectedServersRepository> { PreferencesConnectedServers(get(SettingsStore), get(), get(AppScope)) }
+    single<ConnectedServersRepository> { PreferencesConnectedServers(get(SettingsStore), get(), get(), get(AppScope)) }
     single<EventRepository> {
         val connected = get<ConnectedServersRepository>()
         // The app's modules may bind an observer; the data layer works without one.
@@ -279,6 +279,7 @@ val dataModule = module {
     }
     single<UpdateRepository> {
         val releases = GitHubReleases()
+        val settings = get<SettingsRepository>()
         GitHubUpdateRepository(
             fetchReleases = { channel ->
                 when (channel) {
@@ -287,6 +288,7 @@ val dataModule = module {
                 }
             },
             prefs = get(SettingsStore),
+            intervalMs = { settings.settings.value.updateCheckHours * 60L * 60 * 1000 },
         )
     }
     single<WhatsNewRepository> {

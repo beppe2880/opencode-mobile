@@ -72,7 +72,8 @@ class EditModeTest {
             SettingOption.NotifyQuestions,
             SettingOption.NotifyFinished,
             // Only while the app is locked.
-        ) + APP_LOCK_OPTIONS
+            // Settings itself is not on those screens.
+        ) + APP_LOCK_OPTIONS + SETTINGS_PAGE_OPTIONS
         assertEquals(SettingOption.entries.toSet() - withoutElement, reachable)
     }
 }

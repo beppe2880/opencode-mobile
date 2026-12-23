@@ -8,6 +8,7 @@ import io.github.beppe2880.opencodemobile.core.data.draft.PreferencesDraftReposi
 import io.github.beppe2880.opencodemobile.core.data.server.StoredServers
 import io.github.beppe2880.opencodemobile.core.data.settings.PreferencesSettingsRepository
 import io.github.beppe2880.opencodemobile.core.domain.AppSettings
+import io.github.beppe2880.opencodemobile.core.domain.AssistantSource
 import io.github.beppe2880.opencodemobile.core.domain.AttachedImageSize
 import io.github.beppe2880.opencodemobile.core.domain.ChangedFileView
 import io.github.beppe2880.opencodemobile.core.domain.ChangesScope
@@ -15,13 +16,18 @@ import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderLine
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderStyle
 import io.github.beppe2880.opencodemobile.core.domain.ChatSwipe
 import io.github.beppe2880.opencodemobile.core.domain.FoldChat
+import io.github.beppe2880.opencodemobile.core.domain.ImageQuality
+import io.github.beppe2880.opencodemobile.core.domain.MediaFilter
 import io.github.beppe2880.opencodemobile.core.domain.ModelRef
 import io.github.beppe2880.opencodemobile.core.domain.MonoFont
 import io.github.beppe2880.opencodemobile.core.domain.NewChatModel
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeThemeIds
 import io.github.beppe2880.opencodemobile.core.domain.ProjectListOptions
 import io.github.beppe2880.opencodemobile.core.domain.ProjectSort
+import io.github.beppe2880.opencodemobile.core.domain.PromptDelivery
+import io.github.beppe2880.opencodemobile.core.domain.RECENT_FOLDERS
 import io.github.beppe2880.opencodemobile.core.domain.SelectionApply
+import io.github.beppe2880.opencodemobile.core.domain.SessionDates
 import io.github.beppe2880.opencodemobile.core.domain.SessionListView
 import io.github.beppe2880.opencodemobile.core.domain.SessionShortcut
 import io.github.beppe2880.opencodemobile.core.domain.SettingsStyle
@@ -34,8 +40,10 @@ import io.github.beppe2880.opencodemobile.core.domain.UnfoldChat
 import io.github.beppe2880.opencodemobile.core.domain.UnfoldedLayout
 import io.github.beppe2880.opencodemobile.core.domain.UnreadSessions
 import io.github.beppe2880.opencodemobile.core.domain.UpdateNoticeStyle
+import io.github.beppe2880.opencodemobile.core.domain.UsagePeriod
 import io.github.beppe2880.opencodemobile.core.domain.VoiceEngine
 import io.github.beppe2880.opencodemobile.core.domain.VoiceRecordingStyle
+import io.github.beppe2880.opencodemobile.core.domain.projectListOptions
 import io.github.beppe2880.opencodemobile.core.domain.sttModel
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -183,6 +191,29 @@ class PreferencesRepositoriesTest {
             attachedImageSize = AttachedImageSize.Thumbnails,
             chatSwipe = ChatSwipe.SessionDrawer,
             swipeSensitivity = SwipeSensitivity.High,
+            connectedServers = 1,
+            projectSort = ProjectSort.Recent,
+            showTemporaryProjects = true,
+            showWorktreeProjects = true,
+            assistantSource = AssistantSource.ApiKey,
+            assistantButton = false,
+            sendWhileBusy = PromptDelivery.Queue,
+            imageQuality = ImageQuality.Original,
+            wrapFileLines = false,
+            usagePeriod = UsagePeriod.Month,
+            sessionDates = SessionDates.Last7Days,
+            onlyUnreadSessions = true,
+            archivedSessionsToo = true,
+            mediaFilter = MediaFilter.Links,
+            diffPreviewLines = 150,
+            maxProjectCards = 3,
+            undoSeconds = 10,
+            fastScrollHideMs = 3_000,
+            voiceMaxMinutes = 10,
+            recentModels = 10,
+            recentFolders = 3,
+            widgetSessions = 4,
+            updateCheckHours = 24,
         )
         PreferencesSettingsRepository(SharedPreferencesSettings(prefs)).update { changed }
 
@@ -593,16 +624,17 @@ class PreferencesRepositoriesTest {
     }
 
     @Test
-    fun `picked folders persist per server with deduplication and a limit of five`() {
+    fun `picked folders persist per server with deduplication and a limit of twenty`() {
         val prefs = SharedPreferencesSettings(InMemoryPreferences())
         val folders = PreferencesFolderPreferences(prefs)
         assertEquals(emptyList<String>(), folders.recentFolders("s1"))
-        (1..6).forEach { folders.folderPicked("s1", "/folder/$it") }
+        (1..RECENT_FOLDERS + 1).forEach { folders.folderPicked("s1", "/folder/$it") }
         folders.folderPicked("s1", "/folder/3")
         folders.folderPicked("s2", "/other")
 
         val restored = PreferencesFolderPreferences(prefs)
-        assertEquals(listOf("/folder/3", "/folder/6", "/folder/5", "/folder/4", "/folder/2"), restored.recentFolders("s1"))
+        val kept = listOf("/folder/3") + (RECENT_FOLDERS + 1 downTo 2).filter { it != 3 }.map { "/folder/$it" }
+        assertEquals(kept, restored.recentFolders("s1"))
         assertEquals(listOf("/other"), restored.recentFolders("s2"))
     }
 
@@ -620,22 +652,35 @@ class PreferencesRepositoriesTest {
         assertEquals(listOf("/work"), folders.recentFolders("s1"))
 
         prefs.putString("recent_folders/s1", """["/a","/b","/a","/c","/d","/e","/f"]""")
-        assertEquals(listOf("/a", "/b", "/c", "/d", "/e"), folders.recentFolders("s1"))
+        assertEquals(listOf("/a", "/b", "/c", "/d", "/e", "/f"), folders.recentFolders("s1"))
     }
 
     @Test
-    fun `project list options persist per server and unknown sorts read as the default`() {
+    fun `the project list of the server used last becomes the one of every server`() = runBlocking {
         val prefs = SharedPreferencesSettings(InMemoryPreferences())
-        val folders = PreferencesFolderPreferences(prefs)
-        assertEquals(ProjectListOptions(), folders.projectListOptions("s1"))
+        listOf("s1" to ProjectSort.Recent, "s2" to ProjectSort.Name).forEach { (server, sort) ->
+            prefs.putString("project_sort/$server", sort.name)
+            prefs.putBoolean("project_show_temporary/$server", server == "s2")
+            prefs.putBoolean("project_show_worktrees/$server", false)
+        }
+        prefs.putString("recent_servers", "gone\ns2\ns1")
+        val repository = PreferencesSettingsRepository(prefs)
+        assertEquals(ProjectListOptions(ProjectSort.Name, showTemporary = true), repository.settings.value.projectListOptions)
 
-        val chosen = ProjectListOptions(sort = ProjectSort.Name, showTemporary = true, showWorktrees = false)
-        folders.setProjectListOptions("s1", chosen)
-        assertEquals(chosen, PreferencesFolderPreferences(prefs).projectListOptions("s1"))
-        assertEquals(ProjectListOptions(), folders.projectListOptions("s2"))
+        // Once: a later choice is not taken back.
+        repository.update { it.copy(projectSort = ProjectSort.MostUsed, showTemporaryProjects = false) }
+        assertEquals(ProjectListOptions(), PreferencesSettingsRepository(prefs).settings.value.projectListOptions)
+    }
 
-        prefs.putString("project_sort/s1", "Removed")
-        assertEquals(chosen.copy(sort = ProjectSort.MostUsed), folders.projectListOptions("s1"))
+    @Test
+    fun `choices once kept outside the settings carry over`() {
+        val prefs = SharedPreferencesSettings(InMemoryPreferences())
+        assertTrue(PreferencesSettingsRepository(prefs).settings.value.assistantButton)
+        prefs.putInt("connected_servers", 5)
+        prefs.putString("assistant_source", "ApiKey")
+        prefs.putBoolean("assistant_shortcut_hidden", true)
+        val settings = PreferencesSettingsRepository(prefs).settings.value
+        assertEquals(Triple(5, AssistantSource.ApiKey, false), Triple(settings.connectedServers, settings.assistantSource, settings.assistantButton))
     }
 
     @Test
@@ -645,17 +690,14 @@ class PreferencesRepositoriesTest {
         listOf("s1", "s2").forEach {
             folders.setDirectoryHidden(it, "/p", true)
             folders.folderPicked(it, "/work")
-            folders.setProjectListOptions(it, ProjectListOptions(sort = ProjectSort.Recent, showWorktrees = true))
         }
 
         PreferencesFolderPreferences.clearServer(prefs, "s1")
 
         assertEquals(emptySet<String>(), folders.hiddenDirectories("s1"))
         assertEquals(emptyList<String>(), folders.recentFolders("s1"))
-        assertEquals(ProjectListOptions(), folders.projectListOptions("s1"))
         assertEquals(setOf("/p"), folders.hiddenDirectories("s2"))
         assertEquals(listOf("/work"), folders.recentFolders("s2"))
-        assertEquals(ProjectListOptions(sort = ProjectSort.Recent, showWorktrees = true), folders.projectListOptions("s2"))
     }
 
     @Test

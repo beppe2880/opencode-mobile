@@ -3,6 +3,7 @@ package io.github.beppe2880.opencodemobile.feature.settings.usage
 import androidx.lifecycle.viewModelScope
 import io.github.beppe2880.opencodemobile.core.domain.CatalogRepository
 import io.github.beppe2880.opencodemobile.core.domain.SessionRepository
+import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
 import io.github.beppe2880.opencodemobile.core.mvi.BaseViewModel
 import io.github.beppe2880.opencodemobile.core.ui.text.toUiText
 import kotlinx.coroutines.Job
@@ -18,9 +19,10 @@ import kotlin.time.Instant
 class UsageViewModel(
     private val sessions: SessionRepository,
     private val catalog: CatalogRepository,
+    settings: SettingsRepository,
     private val clock: () -> Long = { Clock.System.now().toEpochMilliseconds() },
     private val zone: () -> TimeZone = { TimeZone.currentSystemDefault() },
-) : BaseViewModel<UsageState, UsageEvent, UsageEffect>(UsageState()) {
+) : BaseViewModel<UsageState, UsageEvent, UsageEffect>(UsageState(period = settings.settings.value.usagePeriod)) {
 
     private var loadJob: Job? = null
 

@@ -15,8 +15,6 @@ import io.github.beppe2880.opencodemobile.core.domain.PendingShare
 import io.github.beppe2880.opencodemobile.core.domain.PermissionRequest
 import io.github.beppe2880.opencodemobile.core.domain.PinnedSessionRepository
 import io.github.beppe2880.opencodemobile.core.domain.Project
-import io.github.beppe2880.opencodemobile.core.domain.ProjectListOptions
-import io.github.beppe2880.opencodemobile.core.domain.RECENT_MODELS
 import io.github.beppe2880.opencodemobile.core.domain.ReadClaim
 import io.github.beppe2880.opencodemobile.core.domain.RecentModelRepository
 import io.github.beppe2880.opencodemobile.core.domain.RunningWork
@@ -42,6 +40,7 @@ import io.github.beppe2880.opencodemobile.core.domain.UnreadSessions
 import io.github.beppe2880.opencodemobile.core.domain.isFresh
 import io.github.beppe2880.opencodemobile.core.domain.newChatAgent
 import io.github.beppe2880.opencodemobile.core.domain.newChatModel
+import io.github.beppe2880.opencodemobile.core.domain.projectListOptions
 import io.github.beppe2880.opencodemobile.core.domain.recentModels
 import io.github.beppe2880.opencodemobile.core.domain.valueOrNull
 import io.github.beppe2880.opencodemobile.core.mvi.BaseViewModel
@@ -67,6 +66,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
@@ -287,8 +287,21 @@ class SessionsViewModel(
             }
         }
         viewModelScope.launch {
-            settings.settings.map { it.projectCards }.distinctUntilChanged().collect { enabled ->
-                updateState { it.copy(showProjectCards = enabled) }
+            settings.settings.collect { s ->
+                updateState {
+                    it.copy(
+                        showProjectCards = s.projectCards,
+                        maxProjectCards = s.maxProjectCards,
+                        undoSeconds = s.undoSeconds,
+                        projectListOptions = s.projectListOptions,
+                    )
+                }
+            }
+        }
+        viewModelScope.launch {
+            // Changed in Settings while the list is open: it starts over with them.
+            settings.settings.map { startFilters(it.copy(unreadSessions = UnreadSessions.DotAndGroup)) }.distinctUntilChanged().drop(1).collect {
+                setFilters(startFilters(settings.settings.value))
             }
         }
         viewModelScope.launch {
@@ -380,12 +393,16 @@ class SessionsViewModel(
             is SessionsEvent.ToggleRead -> if (currentState.unreadSessions != UnreadSessions.Off) updateFilters { it.toggleRead(event.state) }
             SessionsEvent.MarkAllRead -> markRead(currentState.unreadShown)
             SessionsEvent.MarkUnreadGroupRead -> markRead(currentState.unreadGroup)
-            SessionsEvent.ResetFilters -> resetFilters()
+            SessionsEvent.ResetFilters -> setFilters(SessionFilters())
             is SessionsEvent.HideProject -> setProjectHidden(event.directory, hidden = true)
             is SessionsEvent.UnhideProject -> setProjectHidden(event.directory, hidden = false)
             is SessionsEvent.SetProjectListOptions -> {
-                serverId?.let { folderPreferences.setProjectListOptions(it, event.options) }
-                updateState { it.copy(projectListOptions = event.options) }
+                val options = event.options
+                viewModelScope.launch {
+                    settings.update {
+                        it.copy(projectSort = options.sort, showTemporaryProjects = options.showTemporary, showWorktreeProjects = options.showWorktrees)
+                    }
+                }
             }
             is SessionsEvent.Open -> if (currentState.sharing != null) {
                 shareTo(event.sessionId)
@@ -535,10 +552,9 @@ class SessionsViewModel(
                 projectActivity = emptyMap(),
                 sessionDirectories = emptyMap(),
                 hiddenDirectories = id?.let(folderPreferences::hiddenDirectories).orEmpty(),
-                projectListOptions = id?.let(folderPreferences::projectListOptions) ?: ProjectListOptions(),
                 temporaryDirectory = null,
                 directoryFilter = id?.let(filters::get),
-                filters = SessionFilters(),
+                filters = startFilters(settings.settings.value),
                 filterSheetOpen = false,
                 projectPicker = null,
                 review = null,
@@ -1832,12 +1848,11 @@ class SessionsViewModel(
         updateState { it.copy(filters = filters, groups = group(sessionList, filters), selection = emptySet(), bulkDeleteCount = null) }
     }
 
-    private fun resetFilters() {
+    /** Replaces every filter; the server is asked again when they need other sessions. */
+    private fun setFilters(wanted: SessionFilters) {
         val current = currentState.filters
-        val wasFiltered = current.effectiveStatuses != SessionFilters().effectiveStatuses ||
-            current.date != SessionDateFilter.AnyTime
-        val filters = SessionFilters()
-        if (wasFiltered) {
+        val filters = if (currentState.archiveSupported) wanted else wanted.copy(statuses = setOf(SessionStatus.Active))
+        if (current.effectiveStatuses != filters.effectiveStatuses || current.date != filters.date) {
             sessionList = emptyList()
             listView = null
             rowsView = null
@@ -2129,7 +2144,7 @@ class SessionsViewModel(
         val state = currentState
         val directory = defaultDirectory(state)
             ?: ""
-        val recent = (recents.recent() + sessionList.recentModels()).distinctBy { it.key }.take(RECENT_MODELS)
+        val recent = (recents.recent() + sessionList.recentModels()).distinctBy { it.key }.take(settings.settings.value.recentModels)
         val favorites = recents.favorites()
         updateState { it.copy(newSession = NewSessionState(directory = directory, recentModels = recent, favoriteModels = favorites, shared = shared)) }
         if (directory.isBlank()) fillServerDirectory()
@@ -2196,7 +2211,7 @@ class SessionsViewModel(
     private fun browseFolders() {
         val new = currentState.newSession ?: return
         val start = browseStart(new.directory.trim(), currentState)
-        val recent = serverId?.let(folderPreferences::recentFolders).orEmpty()
+        val recent = serverId?.let(folderPreferences::recentFolders).orEmpty().take(settings.settings.value.recentFolders)
         updateNew { it.copy(browser = FolderBrowserState(path = start.orEmpty(), recent = recent)) }
         loadFolders(start)
     }
@@ -2216,7 +2231,7 @@ class SessionsViewModel(
     private fun chooseFilterFolder() {
         if (currentState.projectPicker == null) return
         val start = browseStart(currentState.directoryFilter.orEmpty(), currentState)
-        val recent = serverId?.let(folderPreferences::recentFolders).orEmpty()
+        val recent = serverId?.let(folderPreferences::recentFolders).orEmpty().take(settings.settings.value.recentFolders)
         updatePicker { it.copy(browser = FolderBrowserState(path = start.orEmpty(), recent = recent)) }
         loadFolders(start)
     }

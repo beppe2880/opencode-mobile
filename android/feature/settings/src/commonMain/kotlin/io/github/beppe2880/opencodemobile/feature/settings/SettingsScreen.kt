@@ -667,7 +667,7 @@ internal fun ServersSection(
                     title = stringResource(Res.string.settings_connected_servers),
                     subtitle = stringResource(Res.string.settings_connected_servers_sub),
                     choices = CONNECTED_SERVER_CHOICES.map { OcSegment(it, formatInteger(it.toLong()), "settings_connected_servers_$it") },
-                    selected = state.connectedServers,
+                    selected = state.settings.connectedServers,
                     onSelect = { onEvent(SettingsEvent.ConnectedServersChanged(it)) },
                 )
             }
