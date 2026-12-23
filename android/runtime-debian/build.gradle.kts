@@ -61,7 +61,7 @@ android {
 
     defaultConfig {
         applicationId = "io.github.beppe2880.opencodemobile.runtime.debian"
-        minSdk = 28
+        minSdk = 29
         targetSdk = 36
         versionCode = appVersionCode
         versionName = appVersionName

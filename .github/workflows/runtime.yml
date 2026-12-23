@@ -320,11 +320,11 @@ jobs:
         run: |
           set -euo pipefail
           cat > notes.md <<'NOTES'
-          Run OpenCode on your Android phone, without a computer (beta). Needs the OpenCode Mobile app from this repository's releases, not from Google Play.
+          Run OpenCode on your Android phone, without a computer (beta). Needs Android 10 or later and the OpenCode Mobile app from this repository's releases, not from Google Play.
 
           1. Install **OpenCode-Runtime-v…-arm64-v8a.apk** (x86_64 is for emulators and a few tablets).
-          2. Install **OpenCode-Runtime-Debian-v…-arm64-v8a.apk**: the Linux system with apt and Git.
-          3. In OpenCode Mobile, open the connect screen and start **This device**.
+          2. Install **OpenCode-Runtime-Debian-v…-arm64-v8a.apk**: the Linux system with apt, Git and GitHub's gh.
+          3. In OpenCode Mobile, open the connect screen, turn on the beta under **No computer? Use this phone** and start **This device**.
 
           OpenCode-Runtime-sources.tar holds the source code of the GPL and LGPL components; you do not need it to use the app. This is an unofficial project, not made by or affiliated with the OpenCode team.
 

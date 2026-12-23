@@ -200,6 +200,12 @@ service to Debian, including copying, verifying and extracting the archive, reac
 about 7 s, and a first start from the stopped state in about 6 s; the copied archive was deleted
 afterwards (463 MB left on disk), and switching back and stopping left no guest process.
 
+Android versions (x86_64 emulators, 2026-12-23, `start.sh` as here): Android 10 (kernel 4.14), 12 and
+14 start the service from a clean install, with `git clone` and `apt-get update` working. Android
+8 (kernel 3.18) and 9 (4.4) extract the root file system but OpenCode exits there: the app sandbox
+answers `ENOSYS` to calls such as `readlink`. The companion and the add-on therefore need Android 10.
+Kernels before 4.8 use `PROOT_NO_SECCOMP`; no Android 10 phone with one was tested.
+
 Signal handling (adb shell): `SIGTERM` to `opencode` exits everything in ~20 ms; `SIGTERM`
 to `libproot.so` is ignored; `SIGKILL` to `libproot.so` takes ~11 s until the guest exits. A
 supervisor should stop by closing stdin, then signal the guest service, then kill PRoot.
