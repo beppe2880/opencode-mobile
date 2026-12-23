@@ -5,6 +5,7 @@ import io.github.beppe2880.opencodemobile.core.domain.AiMessage
 import io.github.beppe2880.opencodemobile.core.domain.AiProvider
 import io.github.beppe2880.opencodemobile.core.domain.AiRequest
 import io.github.beppe2880.opencodemobile.core.domain.AiRole
+import io.github.beppe2880.opencodemobile.core.domain.AppSettings
 import io.github.beppe2880.opencodemobile.core.domain.AssistantError
 import io.github.beppe2880.opencodemobile.core.domain.AssistantRepository
 import io.github.beppe2880.opencodemobile.core.domain.AssistantSource
@@ -36,12 +37,10 @@ class AssistantViewModel(
         updateTarget = appInfo.updateTarget,
         input = start.request.orEmpty(),
         fromChat = start.proposal != null,
+        stage = start.review(settings.settings.value) ?: AssistantStage.Idle,
     ),
 ) {
-    private var device: SettingsDevice? = null
-
-    /** The answer of a chat, checked once the device is known. */
-    private var received: ProposalDraft? = start.proposal?.let(::parseDraft)
+    private var device: SettingsDevice? = start.device
 
     /** The messages so far, ending with the last answer; empty at the start of a conversation. */
     private var history: List<AiMessage> = emptyList()
@@ -63,14 +62,7 @@ class AssistantViewModel(
     override fun onEvent(event: AssistantEvent) {
         when (event) {
             AssistantEvent.Back -> sendEffect(AssistantEffect.NavigateBack)
-            is AssistantEvent.DeviceChanged -> {
-                device = event.device
-                received?.let { draft ->
-                    received = null
-                    val proposal = draft.validated(settings.settings.value, event.device)
-                    updateState { it.copy(stage = AssistantStage.Review(proposal, proposal.changes.firstOrNull()?.option)) }
-                }
-            }
+            is AssistantEvent.DeviceChanged -> device = event.device
             is AssistantEvent.SourceSelected -> {
                 updateState { it.copy(agentError = null) }
                 change { selectSource(event.source) }
@@ -262,4 +254,10 @@ class AssistantViewModel(
     private companion object {
         const val MAX_REQUEST = 2_000
     }
+}
+
+/** The answer of a chat, checked and ready to review; null when there is none that can be read. */
+private fun AssistantStart.review(settings: AppSettings): AssistantStage? {
+    val proposal = parseDraft(proposal ?: return null)?.validated(settings, device ?: return null) ?: return null
+    return AssistantStage.Review(proposal, proposal.changes.firstOrNull()?.option)
 }

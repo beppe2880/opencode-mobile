@@ -74,6 +74,7 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.Res
 import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_applied
 import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_apply
 import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_asking
+import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_card_title
 import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_chat_hint
 import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_discard
 import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_done
@@ -110,7 +111,7 @@ fun AssistantScreen(state: AssistantState, onEvent: (AssistantEvent) -> Unit, pr
         contentWindowInsets = WindowInsets(0),
         topBar = {
             OcTopBar(
-                title = stringResource(Res.string.assistant_title),
+                title = stringResource(if (state.fromChat) Res.string.assistant_card_title else Res.string.assistant_title),
                 subtitle = when {
                     state.fromChat -> null
                     state.source == AssistantSource.Agent -> state.server
@@ -150,7 +151,7 @@ fun AssistantScreen(state: AssistantState, onEvent: (AssistantEvent) -> Unit, pr
                 state.agentError?.let { error -> item(key = "agent_error") { AgentErrorCard(error.resolve(), onEvent) } }
                 state.error?.let { error -> item(key = "error") { ErrorCard(error, state, onEvent) } }
                 when (val stage = state.stage) {
-                    AssistantStage.Idle -> if (state.error == null) idle(state, onEvent)
+                    AssistantStage.Idle -> if (state.error == null && !state.fromChat) idle(state, onEvent)
                     AssistantStage.Asking -> item(key = "asking") {
                         Asking(stringResource(if (state.source == AssistantSource.Agent) Res.string.assistant_starting else Res.string.assistant_asking))
                     }

@@ -127,8 +127,8 @@ class AssistantViewModelTest {
     @Test
     fun `the answer of an agent is checked and changes nothing until applied`() = runTest(main.testDispatcher) {
         val block = """{"summary":"S","changes":[{"setting":"ShowCost","value":"false","reason":"r"},{"setting":"AppLock","value":"false","reason":"r"}]}"""
-        val vm = vm(start = AssistantStart(proposal = block))
-        advanceUntilIdle()
+        val vm = vm(start = AssistantStart(proposal = block, device = phone))
+        // From the first frame: the page to ask never shows before it.
         assertEquals(listOf(SettingOption.ShowCost), vm.review.proposal.changes.map { it.option })
         assertEquals(DiscardReason.Protected, vm.review.proposal.discarded.single().reason)
         assertEquals(AppSettings(), settings.settings.value)

@@ -122,6 +122,7 @@ internal fun LazyListScope.review(stage: AssistantStage.Review, state: Assistant
                 onFocus = { onEvent(AssistantEvent.Focus(it)) },
                 onAccept = { option, accepted -> onEvent(AssistantEvent.Accept(option, accepted)) },
                 onAcceptAll = { onEvent(AssistantEvent.AcceptAll(it)) },
+                animate = !state.fromChat,
             )
         }
     }
@@ -224,6 +225,8 @@ internal fun ProposedChanges(
     onAccept: (SettingOption, Boolean) -> Unit,
     onAcceptAll: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
+    /** The rows enter one after the other; not when a chat already showed them. */
+    animate: Boolean = true,
 ) {
     val c = OcTheme.colors
     val count = proposal.changes.size
@@ -247,10 +250,10 @@ internal fun ProposedChanges(
             }
         }
         OcCard {
-            val shown = rememberReveal(proposal.changes.size, animate = true)
+            val shown = rememberReveal(proposal.changes.size, animate)
             proposal.changes.forEachIndexed { i, change ->
                 key(change.option) {
-                    Revealed(i < shown) {
+                    Revealed(i < shown, animate) {
                         if (i > 0) OcDivider()
                         ChangeRow(change, settings, focused = change.option == focus, { onFocus(change.option) }) { onAccept(change.option, it) }
                     }

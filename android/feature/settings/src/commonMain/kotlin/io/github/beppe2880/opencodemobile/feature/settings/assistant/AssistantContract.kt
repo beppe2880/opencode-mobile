@@ -48,6 +48,8 @@ data class AssistantStart(
     val proposal: String? = null,
     /** The offline demo has no agents to ask. */
     val demo: Boolean = false,
+    /** What this device offers when it opens: a [proposal] is reviewed from the first frame. */
+    val device: SettingsDevice? = null,
 )
 
 @Immutable

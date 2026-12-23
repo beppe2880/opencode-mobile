@@ -7,9 +7,11 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.beppe2880.opencodemobile.core.mvi.CollectEffect
 import io.github.beppe2880.opencodemobile.core.ui.platform.rememberScreenCapabilities
+import io.github.beppe2880.opencodemobile.feature.settings.AppInfo
 import io.github.beppe2880.opencodemobile.feature.settings.customize.AreaPreviewContent
 import io.github.beppe2880.opencodemobile.feature.settings.notificationsSupported
 import io.github.beppe2880.opencodemobile.feature.settings.rememberNotificationAccess
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -23,14 +25,15 @@ fun AssistantRoute(
     /** Draws the previews of the groups that show other screens. */
     preview: AreaPreviewContent = { _, _, _ -> },
 ) {
-    val viewModel: AssistantViewModel = koinViewModel { parametersOf(start) }
-    val state by viewModel.state.collectAsStateWithLifecycle()
     val screen = rememberScreenCapabilities()
     val notifications = rememberNotificationAccess { }
+    val updatedByStore = koinInject<AppInfo>().updateTarget.updatedByStore
+    val device = { SettingsDevice(screen, notificationsSupported, start.demo || notifications.allowed(), updatedByStore) }
+    val viewModel: AssistantViewModel = koinViewModel { parametersOf(start.copy(device = device())) }
+    val state by viewModel.state.collectAsStateWithLifecycle()
     // Notification access can change in the system settings at any time.
-    LifecycleResumeEffect(screen, state.updateTarget) {
-        val device = SettingsDevice(screen, notificationsSupported, start.demo || notifications.allowed(), state.updateTarget.updatedByStore)
-        viewModel.onEvent(AssistantEvent.DeviceChanged(device))
+    LifecycleResumeEffect(screen) {
+        viewModel.onEvent(AssistantEvent.DeviceChanged(device()))
         onPauseOrDispose { }
     }
     CollectEffect(viewModel.effect) { effect ->
