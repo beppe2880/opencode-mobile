@@ -67,6 +67,23 @@ install -m 644 "$src/LICENSE" "$licenses/opencode-LICENSE"
 install -m 644 "$build/THIRD_PARTY_NOTICES.txt" "$licenses/THIRD_PARTY_NOTICES.txt"
 install -m 644 "$cache/bun-LICENSE.md" "$licenses/bun-LICENSE.md"
 install -m 644 "$build/dist-arm64/LICENSE" "$licenses/parcel-watcher-LICENSE"
+cat >"$licenses/NOTICE.md" <<'EOF'
+# Native engine notices
+
+| Component | License | Corresponding source |
+|---|---|---|
+| Git 2.56.1, patched for Android | GPL-2.0 (git-COPYING) | https://www.kernel.org/pub/software/scm/git/git-2.56.1.tar.xz |
+| Bun 1.4.5, with JavaScriptCore (LGPL-2) and other libraries | MIT and others (bun-LICENSE.md, with how to relink it) | https://github.com/oven-sh/bun/tree/bun-v1.4.5 |
+| OpenCode 2.5.1, patched, without the Claude Agent SDK | MIT (opencode-LICENSE), npm packages in THIRD_PARTY_NOTICES.txt | https://github.com/anomalyco/opencode/tree/v2.5.1 |
+| ripgrep 16.0.0 | MIT or Unlicense | https://github.com/BurntSushi/ripgrep/tree/16.0.0 |
+| bun-pty 0.4.11, patched | MIT (bun-pty-LICENSE) | https://github.com/sursaone/bun-pty/tree/v0.4.11 |
+| @parcel/watcher 2.5.1 | MIT (parcel-watcher-LICENSE) | https://github.com/parcel-bundler/watcher |
+
+Patches and build scripts: https://github.com/beppe2880/opencode-mobile/tree/main/tools/runtime-bionic
+The sources of Git are also published next to the APKs, in
+https://github.com/beppe2880/opencode-mobile/releases/tag/runtime-beta
+OpenCode Runtime is unofficial: it is not made by or affiliated with the OpenCode team.
+EOF
 if [[ -d "$natives/licenses" ]]; then install -m 644 "$natives/licenses/"* "$licenses/"; fi
 
 (cd "$staging" && find jniLibs assets -type f ! -name MANIFEST.sha256 -print0 | sort -z | xargs -0 sha256sum) \

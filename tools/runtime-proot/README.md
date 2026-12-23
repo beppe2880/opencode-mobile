@@ -261,4 +261,5 @@ PRoot is GPL-2.0-or-later, talloc LGPL-3.0-or-later, libandroid-shmem BSD-3-Clau
 MIT, Debian packages per `/usr/share/doc/*/copyright` in the guest. `stage.sh` writes
 `assets/runtime/licenses/NOTICE.md` with exact source URLs and checksums for the binaries;
 Debian sources for the listed versions are on the pinned snapshot. Distributing the APK
-requires offering these sources.
+requires offering these sources: `fetch-sources.py` collects them, with the native engine's Git, and
+`runtime.yml` publishes them next to the APKs.

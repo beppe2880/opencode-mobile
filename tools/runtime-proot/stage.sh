@@ -78,7 +78,7 @@ for abi in "${abis[@]}"; do
   cp "$rootfs.sha256" "$assets/rootfs-$abi.sha256"
   cp "$WORK_DIR/packages-$abi.txt" "$assets/packages-$abi.txt"
   if [[ ! -f $assets/licenses/GPL-2 ]]; then
-    for license in GPL-2 GPL-3 LGPL-3; do
+    for license in GPL-2 GPL-3 LGPL-2.1 LGPL-3; do
       cp "$WORK_DIR/rootfs-$abi/usr/share/common-licenses/$license" "$assets/licenses/$license"
     done
     cp "$prefix/share/doc/libandroid-shmem/copyright" "$assets/licenses/libandroid-shmem.BSD-3-Clause"
@@ -115,7 +115,12 @@ search path is removed. The PRoot loader is unmodified.
 | Debian root file system | $(pin .rootfs.snapshot) | Per package: /usr/share/doc/*/copyright inside the root file system | Debian snapshot archive $(pin .rootfs.mirror), image builder $(pin .rootfs.builder) |
 
 Package versions in the root file system are listed in packages-<abi>.txt. Debian source
-packages for those versions are available from the snapshot archive above.
+packages for those versions are available from the snapshot archive above and, with the sources of
+PRoot, talloc and libandroid-shmem, next to the APKs in
+https://github.com/beppe2880/opencode-mobile/releases/tag/runtime-beta
+The OpenCode executable contains Bun (MIT, with JavaScriptCore under LGPL-2; how to relink it:
+https://github.com/oven-sh/bun/blob/bun-v1.4.5/LICENSE.md) and OpenTUI (MIT and LGPL-2.1).
+OpenCode Runtime is unofficial: it is not made by or affiliated with the OpenCode team.
 EOF
 
 (cd "$staging" && find . -type f ! -name SHA256SUMS -printf '%P\n' | LC_ALL=C sort |

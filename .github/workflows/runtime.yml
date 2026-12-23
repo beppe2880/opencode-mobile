@@ -146,6 +146,21 @@ jobs:
           # The root file system is already gzip.
           compression-level: 0
           retention-days: 1
+      # GPL and LGPL: their sources are published with the APKs. Both ABIs use the same versions.
+      - name: Collect the sources
+        if: ${{ matrix.abi == 'arm64-v8a' }}
+        run: |
+          python3 tools/runtime-proot/fetch-sources.py \
+            "$RUNNER_TEMP/runtime-proot/work/rootfs-$ABI/var/lib/dpkg/status" "$RUNNER_TEMP/sources"
+          mkdir -p "$RUNNER_TEMP/sources-out"
+          tar -C "$RUNNER_TEMP/sources" -cf "$RUNNER_TEMP/sources-out/OpenCode-Runtime-sources.tar" .
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ matrix.abi == 'arm64-v8a' }}
+        with:
+          name: runtime-apks-sources
+          path: ${{ runner.temp }}/sources-out/
+          compression-level: 0
+          retention-days: 1
 
   apks:
     name: APKs (${{ matrix.abi }})
@@ -275,7 +290,7 @@ jobs:
       - name: Write SHA256SUMS-runtime
         working-directory: dist
         run: |
-          sha256sum -- *.apk > SHA256SUMS-runtime
+          sha256sum -- *.apk *.tar > SHA256SUMS-runtime
           cat SHA256SUMS-runtime
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -310,6 +325,8 @@ jobs:
           1. Install **OpenCode-Runtime-v…-arm64-v8a.apk** (x86_64 is for emulators and a few tablets).
           2. Install **OpenCode-Runtime-Debian-v…-arm64-v8a.apk**: the Linux system with apt and Git.
           3. In OpenCode Mobile, open the connect screen and start **This device**.
+
+          OpenCode-Runtime-sources.tar holds the source code of the GPL and LGPL components; you do not need it to use the app. This is an unofficial project, not made by or affiliated with the OpenCode team.
 
           Keep about 1 GB free. Projects live inside OpenCode Runtime: uninstalling it deletes them, so push your work. Updating the Debian add-on removes packages installed with apt.
           NOTES
