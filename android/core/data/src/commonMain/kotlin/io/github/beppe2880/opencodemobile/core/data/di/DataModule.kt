@@ -24,6 +24,7 @@ import io.github.beppe2880.opencodemobile.core.data.draft.PreferencesDraftReposi
 import io.github.beppe2880.opencodemobile.core.data.events.AppVisibility
 import io.github.beppe2880.opencodemobile.core.data.events.SseEventRepository
 import io.github.beppe2880.opencodemobile.core.data.files.RemoteFileRepository
+import io.github.beppe2880.opencodemobile.core.data.github.RemoteGitHubRepository
 import io.github.beppe2880.opencodemobile.core.data.integration.BrowserOAuth
 import io.github.beppe2880.opencodemobile.core.data.integration.RemoteIntegrationRepository
 import io.github.beppe2880.opencodemobile.core.data.lock.LockNetworks
@@ -67,6 +68,7 @@ import io.github.beppe2880.opencodemobile.core.domain.DraftRepository
 import io.github.beppe2880.opencodemobile.core.domain.EventRepository
 import io.github.beppe2880.opencodemobile.core.domain.FileRepository
 import io.github.beppe2880.opencodemobile.core.domain.FolderPreferences
+import io.github.beppe2880.opencodemobile.core.domain.GitHubRepository
 import io.github.beppe2880.opencodemobile.core.domain.GitHubStarRepository
 import io.github.beppe2880.opencodemobile.core.domain.IntegrationRepository
 import io.github.beppe2880.opencodemobile.core.domain.McpRepository
@@ -254,6 +256,7 @@ val dataModule = module {
     single<SessionMediaRepository> { RemoteSessionMediaRepository(get(), get(), get()) }
     single<McpRepository> { RemoteMcpRepository(get()) }
     single { BrowserOAuth(get(), get(SettingsStore), get<AppVisibility>().isVisible) }
+    single<GitHubRepository> { RemoteGitHubRepository(get()) }
     single<IntegrationRepository> { RemoteIntegrationRepository(get(), get(), get()) }
     single<VcsRepository> { RemoteVcsRepository(get()) }
     // The theme catalog is in core:ui; the app's modules provide it.

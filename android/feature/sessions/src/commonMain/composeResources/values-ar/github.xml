@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="github_row">استنساخ من GitHub</string>
+    <string name="github_title">GitHub</string>
+    <string name="github_subtitle">اربط حسابك لاستنساخ مستودعاتك ودفع عملك. يبقى تسجيل الدخول على الخادم: هذا التطبيق لا يرى كلمة المرور أو الرمز أبدًا.</string>
+    <string name="github_connect">ربط GitHub</string>
+    <string name="github_missing">يحتاج الخادم إلى أداة سطر الأوامر الخاصة بـGitHub، وهي gh. ثبّتها هناك ثم ارجع.</string>
+    <string name="github_step">الصق هذا الرمز على GitHub وأكِّده، ثم ارجع إلى هنا.</string>
+    <string name="github_code_label">رمز لمرة واحدة</string>
+    <string name="github_open">انسخ وافتح GitHub</string>
+    <string name="github_waiting">في انتظار تأكيدك…</string>
+    <string name="github_cancel">إلغاء</string>
+    <string name="github_connected_as">متصل باسم %1$s</string>
+    <string name="github_sign_out">قطع الاتصال</string>
+    <string name="github_search">ابحث أو الصق owner/name</string>
+    <string name="github_clone_typed">استنساخ %1$s</string>
+    <string name="github_private">خاص</string>
+    <string name="github_empty">لم يتم العثور على مستودع.</string>
+    <string name="github_cloning">جارٍ استنساخ %1$s…</string>
+    <string name="github_cloned_into">الوجهة: %1$s</string>
+    <string name="github_folder_exists">يوجد مجلد بالفعل في %1$s.</string>
+    <string name="github_retry">أعد المحاولة</string>
+</resources>

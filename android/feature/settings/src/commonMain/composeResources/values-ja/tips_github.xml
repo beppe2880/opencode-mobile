@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_github_title">GitHubからクローン</string>
+    <string name="tips_github_body">新しいセッションで「GitHubからクローン」をタップします。コードを確認して一度接続すると、リポジトリを選べます。リポジトリはサーバーにクローンされ、チャットですぐ使え、エージェントがプッシュできます。コンピューターでは、サーバーにGitHubのツール gh が必要です。</string>
+    <string name="tips_github_demo">ワンタイムコードがコピーされ、GitHubで確認されます。リポジトリの一覧が表示され、1つをタップするとクローンされ、そのセッションが開きます。</string>
+    <string name="tips_github_code">ワンタイムコード</string>
+    <string name="tips_github_open">コピーしてGitHubを開く</string>
+    <string name="tips_github_connected">%1$s として接続済み</string>
+    <string name="tips_github_cloning">%1$s をクローン中…</string>
+</resources>

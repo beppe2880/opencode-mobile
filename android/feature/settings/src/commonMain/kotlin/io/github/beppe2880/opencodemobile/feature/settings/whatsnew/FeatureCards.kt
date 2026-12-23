@@ -111,6 +111,7 @@ import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCa
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsFileDiffs
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsFilesOffline
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsG
+import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsGitHub
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsH
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsI
 import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsImageEditor
@@ -182,7 +183,7 @@ internal val featureCards: List<FeatureCard> by lazy {
     baseCards + tipsCardsNightly + tipsCardsA + tipsCardsB + tipsCardsC + tipsCardsD + tipsCardsE + tipsCardsF + tipsCardsG + tipsCardsH + tipsCardsI +
         tipsCardsJ + tipsCardsK + tipsCardsL + tipsCardsM + tipsCardsN + tipsCardsServerSwitcher + tipsCardsO +
         tipsCardsMedia + tipsCardsPicker + tipsCardsAttachments + tipsCardsNavigation + tipsCardsImageEditor +
-        tipsCardsThisDevice + tipsCardsRuntimeEngines + tipsCardsReviewQueue + tipsCardsDiffReview +
+        tipsCardsThisDevice + tipsCardsGitHub + tipsCardsRuntimeEngines + tipsCardsReviewQueue + tipsCardsDiffReview +
         tipsCardsQueuedActions + tipsCardsFilesOffline + tipsCardsConnectedServers +
         tipsCardsCloudflareAccess +
         tipsCardsCompactComposer + tipsCardsTextSizes + tipsCardsIosTextSize + tipsCardsIosMotion + tipsCardsDeveloperMode +

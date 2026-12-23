@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_github_title">GitHub에서 복제</string>
+    <string name="tips_github_body">새 세션에서 GitHub에서 복제를 탭하세요. 코드를 확인해 계정을 한 번 연결한 뒤 저장소를 고르면, 서버에 복제되어 바로 채팅에서 쓸 수 있고 에이전트가 푸시할 수 있습니다. 컴퓨터에서는 서버에 GitHub 도구인 gh가 필요합니다.</string>
+    <string name="tips_github_demo">일회용 코드가 복사되어 GitHub에서 확인되면 저장소 목록이 나타납니다. 하나를 탭하면 복제되고 그 세션이 열립니다.</string>
+    <string name="tips_github_code">일회용 코드</string>
+    <string name="tips_github_open">복사하고 GitHub 열기</string>
+    <string name="tips_github_connected">%1$s 계정으로 연결됨</string>
+    <string name="tips_github_cloning">%1$s 복제 중…</string>
+</resources>

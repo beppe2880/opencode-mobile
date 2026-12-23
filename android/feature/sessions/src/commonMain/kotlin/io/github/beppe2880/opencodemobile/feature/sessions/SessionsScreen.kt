@@ -352,7 +352,7 @@ fun SessionsScreen(
     if (review != null) {
         ReviewQueueScreen(review, state, onEvent, now, snackbarHostState, modifier.onSizeChanged { screenWidthPx = it.width })
         // The new session sheet of a shortcut, or a share, can open meanwhile.
-        SessionsOverlays(state, onEvent)
+        SessionsOverlays(state, onEvent, demo)
         return
     }
     Scaffold(
@@ -548,7 +548,7 @@ fun SessionsScreen(
             }
         }
     }
-    SessionsOverlays(state, onEvent)
+    SessionsOverlays(state, onEvent, demo)
 }
 
 /** Position of [sessionId]'s row in the list: after the header item, each group has its header and rows; null when absent. */
@@ -1235,7 +1235,7 @@ private fun DayBucket.label(): StringResource = when (this) {
 }
 
 @Composable
-private fun SessionsOverlays(state: SessionsState, onEvent: (SessionsEvent) -> Unit) {
+private fun SessionsOverlays(state: SessionsState, onEvent: (SessionsEvent) -> Unit, demo: Boolean) {
     state.renaming?.let { session ->
         OcTextInputDialog(
             title = stringResource(Res.string.sessions_rename_title),
@@ -1281,6 +1281,7 @@ private fun SessionsOverlays(state: SessionsState, onEvent: (SessionsEvent) -> U
         )
     }
     state.newSession?.let { new ->
+        var gitHubOpen by rememberSaveable { mutableStateOf(false) }
         NewSessionSheet(
             state = new,
             projects = state.projects,
@@ -1288,7 +1289,18 @@ private fun SessionsOverlays(state: SessionsState, onEvent: (SessionsEvent) -> U
             hidden = state.hiddenDirectories,
             options = state.projectListOptions,
             temporaryDirectory = state.temporaryDirectory,
+            onGitHub = { gitHubOpen = true }.takeUnless { demo },
         )
+        if (gitHubOpen) {
+            GitHubSheet(
+                directory = new.directory,
+                onDismiss = { gitHubOpen = false },
+                onCloned = { path ->
+                    gitHubOpen = false
+                    onEvent(SessionsEvent.NewSessionDirectory(path, custom = true))
+                },
+            )
+        }
     }
     if (state.filterSheetOpen) SessionsFilterSheet(state, onEvent)
     state.projectPicker?.let { ProjectPickerSheet(state, it, onEvent) }

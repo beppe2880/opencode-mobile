@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="github_row">从 GitHub 克隆</string>
+    <string name="github_title">GitHub</string>
+    <string name="github_subtitle">连接你的账户，即可克隆仓库并推送你的工作。登录在服务器上完成：本应用永远看不到你的密码或令牌。</string>
+    <string name="github_connect">连接 GitHub</string>
+    <string name="github_missing">服务器需要 GitHub 的命令行工具 gh。请先在服务器上安装，然后再回来。</string>
+    <string name="github_step">在 GitHub 上粘贴此代码并确认，然后回到这里。</string>
+    <string name="github_code_label">一次性代码</string>
+    <string name="github_open">复制并打开 GitHub</string>
+    <string name="github_waiting">正在等待你的确认…</string>
+    <string name="github_cancel">取消</string>
+    <string name="github_connected_as">已连接为 %1$s</string>
+    <string name="github_sign_out">断开连接</string>
+    <string name="github_search">搜索，或粘贴 owner/name</string>
+    <string name="github_clone_typed">克隆 %1$s</string>
+    <string name="github_private">私有</string>
+    <string name="github_empty">未找到仓库。</string>
+    <string name="github_cloning">正在克隆 %1$s…</string>
+    <string name="github_cloned_into">目标：%1$s</string>
+    <string name="github_folder_exists">%1$s 处已存在文件夹。</string>
+    <string name="github_retry">重试</string>
+</resources>
