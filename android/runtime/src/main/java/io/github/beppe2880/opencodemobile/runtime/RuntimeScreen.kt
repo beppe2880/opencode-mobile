@@ -7,11 +7,14 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -19,6 +22,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -80,8 +84,17 @@ data class RuntimeScreenState(
     val debianBytes: Long = 0,
     val claude: ClaudeAgentState = ClaudeAgentState.Missing,
     val claudeCopied: Boolean = false,
+    val claudeSkipped: Boolean = false,
     val clientInstalled: Boolean = true,
-)
+    /** The Debian files are unpacked and match the add-on. */
+    val debianInstalled: Boolean = false,
+    val nativeChosen: Boolean = false,
+) {
+    /** The guided setup: Debian first, then Claude Agent unless the user passes. Never against a choice of the native engine. */
+    val setup: Boolean
+        get() = !nativeChosen && status != RuntimeStatus.Unavailable &&
+            (!debianInstalled || (claude != ClaudeAgentState.Installed && !claudeSkipped))
+}
 
 class RuntimeActions(
     val start: () -> Unit = {},
@@ -89,6 +102,9 @@ class RuntimeActions(
     val openClient: () -> Unit = {},
     val selectEngine: (RuntimeEngine) -> Unit = {},
     val removeDebian: () -> Unit = {},
+    val downloadDebian: () -> Unit = {},
+    val installDebian: () -> Unit = {},
+    val skipClaude: () -> Unit = {},
     val installClaude: () -> Unit = {},
     val cancelClaude: () -> Unit = {},
     val removeClaude: () -> Unit = {},
@@ -108,9 +124,10 @@ fun RuntimeScreen(state: RuntimeScreenState, actions: RuntimeActions) {
         OcContentWidth {
             Column(Modifier.padding(OcSpacing.gutter), verticalArrangement = Arrangement.spacedBy(OcSpacing.lg)) {
                 Header()
+                if (state.setup) SetupCard(state, actions)
                 StatusCard(state, actions)
                 EngineCard(state, actions)
-                ClaudeCard(state, actions)
+                if (!state.setup) ClaudeCard(state, actions)
                 NotesCard()
             }
         }
@@ -137,10 +154,110 @@ private fun Header() {
     }
 }
 
+/** What to do first, one step at a time: Debian, then Claude Agent as an option. */
+@Composable
+private fun SetupCard(state: RuntimeScreenState, actions: RuntimeActions) {
+    OcCard(Modifier.fillMaxWidth().testTag("runtime_setup"), borderColor = OcTheme.colors.bgAccent) {
+        Column(Modifier.padding(OcSpacing.lg).animateContentSize(), verticalArrangement = Arrangement.spacedBy(OcSpacing.lg)) {
+            CardTitle(stringResource(R.string.runtime_setup_title))
+            SetupStep(
+                number = 1,
+                title = stringResource(if (state.debianInstalled) R.string.runtime_setup_debian_done else R.string.runtime_setup_debian),
+                done = state.debianInstalled,
+                active = !state.debianInstalled,
+            ) {
+                val installing = state.engine == RuntimeEngine.DEBIAN && state.status == RuntimeStatus.Starting
+                val subtitle = when {
+                    state.debianInstalled -> null
+                    state.debianUsable -> R.string.runtime_setup_debian_sub
+                    state.debianNote == R.string.runtime_debian_not_installed -> R.string.runtime_setup_debian_get
+                    else -> state.debianNote
+                }
+                subtitle?.let { StepText(stringResource(it)) }
+                Preparation(state.phase)
+                if (state.debianInstalled || installing) return@SetupStep
+                if (state.debianUsable) {
+                    OcButton(
+                        stringResource(R.string.runtime_setup_debian),
+                        actions.installDebian,
+                        Modifier.fillMaxWidth().testTag("runtime_setup_debian"),
+                        leadingIcon = Icons.Outlined.Download,
+                    )
+                } else {
+                    OcButton(
+                        stringResource(R.string.runtime_setup_download),
+                        actions.downloadDebian,
+                        Modifier.fillMaxWidth().testTag("runtime_setup_download"),
+                        leadingIcon = Icons.AutoMirrored.Outlined.OpenInNew,
+                    )
+                }
+            }
+            SetupStep(
+                number = 2,
+                title = stringResource(R.string.runtime_setup_claude),
+                done = false,
+                active = state.debianInstalled,
+                badge = { OcBadge(stringResource(R.string.runtime_optional), OcTheme.colors.info) },
+            ) {
+                if (state.debianInstalled) {
+                    ClaudeInstall(state, actions, onSkip = actions.skipClaude)
+                } else {
+                    StepText(stringResource(R.string.runtime_setup_claude_wait))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun StepText(text: String) = Text(text, style = MaterialTheme.typography.bodySmall, color = OcTheme.colors.textMuted)
+
+@Composable
+private fun SetupStep(
+    number: Int,
+    title: String,
+    done: Boolean,
+    active: Boolean,
+    badge: @Composable () -> Unit = {},
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val c = OcTheme.colors
+    Row(horizontalArrangement = Arrangement.spacedBy(OcSpacing.md)) {
+        if (done) {
+            Icon(Icons.Outlined.CheckCircle, contentDescription = null, tint = c.success.fg, modifier = Modifier.size(26.dp))
+        } else {
+            Box(
+                Modifier.size(26.dp).clip(CircleShape).background(if (active) c.bgAccent else c.layer03),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text("$number", style = MaterialTheme.typography.labelMedium, color = if (active) c.onAccent else c.textMuted)
+            }
+        }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(OcSpacing.sm)) {
+            Row(
+                Modifier.heightIn(min = 26.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm),
+            ) {
+                Text(
+                    title,
+                    style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
+                    color = if (active || done) c.textBase else c.textMuted,
+                    modifier = Modifier.weight(1f),
+                )
+                badge()
+            }
+            content()
+        }
+    }
+}
+
 @Composable
 private fun StatusCard(state: RuntimeScreenState, actions: RuntimeActions) {
     val c = OcTheme.colors
     val status = state.status
+    // During the setup its next step is the main action.
+    val mainAction = if (state.setup) OcButtonVariant.Secondary else OcButtonVariant.Primary
     val busy = status == RuntimeStatus.Starting || status == RuntimeStatus.Stopping
     val dot = when (status) {
         is RuntimeStatus.Running -> c.success.fg
@@ -170,7 +287,7 @@ private fun StatusCard(state: RuntimeScreenState, actions: RuntimeActions) {
                     }?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = c.textMuted) }
                 }
             }
-            Preparation(state.phase)
+            if (!state.setup) Preparation(state.phase)
             when (status) {
                 is RuntimeStatus.Running -> {
                     if (state.clientInstalled) {
@@ -178,6 +295,7 @@ private fun StatusCard(state: RuntimeScreenState, actions: RuntimeActions) {
                             stringResource(R.string.runtime_open_client),
                             actions.openClient,
                             Modifier.fillMaxWidth().testTag("runtime_open_client"),
+                            variant = mainAction,
                             leadingIcon = Icons.AutoMirrored.Outlined.OpenInNew,
                         )
                     }
@@ -188,6 +306,7 @@ private fun StatusCard(state: RuntimeScreenState, actions: RuntimeActions) {
                     stringResource(R.string.runtime_start),
                     actions.start,
                     Modifier.fillMaxWidth().testTag("runtime_start"),
+                    variant = mainAction,
                     leadingIcon = Icons.Outlined.PlayArrow,
                 )
                 RuntimeStatus.Stopping, RuntimeStatus.Unavailable -> Unit
@@ -355,35 +474,50 @@ private fun ClaudeCard(state: RuntimeScreenState, actions: RuntimeActions) {
                     OcBadge(stringResource(R.string.runtime_optional), c.info)
                 }
             }
-            when (claude) {
-                ClaudeAgentState.Missing, ClaudeAgentState.Failed, ClaudeAgentState.NoSpace -> {
-                    Text(stringResource(R.string.runtime_claude_missing), style = MaterialTheme.typography.bodySmall, color = c.textMuted)
-                    if (claude != ClaudeAgentState.Missing) {
-                        Text(
-                            stringResource(if (claude == ClaudeAgentState.Failed) R.string.runtime_claude_failed else R.string.runtime_claude_no_space),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = c.danger.fg,
-                            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("runtime_claude_error"),
-                        )
-                    }
-                    OcButton(
-                        stringResource(R.string.runtime_claude_install),
-                        actions.installClaude,
-                        Modifier.fillMaxWidth().testTag("runtime_claude_install"),
-                        variant = OcButtonVariant.Secondary,
-                        // Claude Code is a glibc program: it runs only in Debian.
-                        enabled = state.engine == RuntimeEngine.DEBIAN,
-                        leadingIcon = Icons.Outlined.Download,
-                    )
-                }
-                is ClaudeAgentState.Downloading -> ClaudeProgress(claude, actions)
-                ClaudeAgentState.Installing -> {
-                    Progress(null)
-                    ClaudeStep(stringResource(R.string.runtime_claude_finishing))
-                }
-                ClaudeAgentState.Installed -> ClaudeInstalled(state, actions)
+            if (claude == ClaudeAgentState.Installed) ClaudeInstalled(state, actions) else ClaudeInstall(state, actions)
+        }
+    }
+}
+
+/** Offers the download and follows it; [onSkip] lets the guided setup end without it. */
+@Composable
+private fun ColumnScope.ClaudeInstall(state: RuntimeScreenState, actions: RuntimeActions, onSkip: (() -> Unit)? = null) {
+    val c = OcTheme.colors
+    when (val claude = state.claude) {
+        ClaudeAgentState.Missing, ClaudeAgentState.Failed, ClaudeAgentState.NoSpace -> {
+            Text(stringResource(R.string.runtime_claude_missing), style = MaterialTheme.typography.bodySmall, color = c.textMuted)
+            if (claude != ClaudeAgentState.Missing) {
+                Text(
+                    stringResource(if (claude == ClaudeAgentState.Failed) R.string.runtime_claude_failed else R.string.runtime_claude_no_space),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = c.danger.fg,
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("runtime_claude_error"),
+                )
+            }
+            OcButton(
+                stringResource(R.string.runtime_claude_install),
+                actions.installClaude,
+                Modifier.fillMaxWidth().testTag("runtime_claude_install"),
+                variant = if (onSkip != null) OcButtonVariant.Primary else OcButtonVariant.Secondary,
+                // Claude Code is a glibc program: it runs only in Debian.
+                enabled = state.engine == RuntimeEngine.DEBIAN,
+                leadingIcon = Icons.Outlined.Download,
+            )
+            if (onSkip != null) {
+                OcButton(
+                    stringResource(R.string.runtime_setup_skip),
+                    onSkip,
+                    Modifier.fillMaxWidth().testTag("runtime_setup_skip"),
+                    variant = OcButtonVariant.Ghost,
+                )
             }
         }
+        is ClaudeAgentState.Downloading -> ClaudeProgress(claude, actions)
+        ClaudeAgentState.Installing -> {
+            Progress(null)
+            ClaudeStep(stringResource(R.string.runtime_claude_finishing))
+        }
+        ClaudeAgentState.Installed -> Unit
     }
 }
 

@@ -55,10 +55,11 @@ class ClaudeAgent(
     private val _state = MutableStateFlow(if (installed()) ClaudeAgentState.Installed else ClaudeAgentState.Missing)
     val state: StateFlow<ClaudeAgentState> = _state.asStateFlow()
     private var job: Job? = null
+    private val busy: Boolean get() = _state.value.let { it is ClaudeAgentState.Downloading || it == ClaudeAgentState.Installing }
 
     @Synchronized
     fun install() {
-        if (packages.isEmpty() || job?.isActive == true || _state.value == ClaudeAgentState.Installed) return
+        if (packages.isEmpty() || busy || _state.value == ClaudeAgentState.Installed) return
         _state.value = ClaudeAgentState.Downloading()
         job = scope.launch {
             try {
@@ -100,7 +101,7 @@ class ClaudeAgent(
     /** Stops a download, or deletes what was installed; the sign-in, kept by Claude Code in the home, stays. */
     @Synchronized
     fun remove() {
-        if (job?.isActive == true) {
+        if (busy) {
             job?.cancel()
             return
         }

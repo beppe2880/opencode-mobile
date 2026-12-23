@@ -64,4 +64,13 @@
     <string name="runtime_claude_ready">Claude Agent est prêt. Connectez-vous pour l\'utiliser :</string>
     <string name="runtime_claude_step_login">Ouvrez le terminal dans OpenCode Mobile et exécutez cette commande :</string>
     <string name="runtime_claude_step_connect">Connectez ensuite Claude Agent dans la liste des fournisseurs.</string>
+    <string name="runtime_setup_title">Commencer</string>
+    <string name="runtime_setup_debian">Installer Debian</string>
+    <string name="runtime_setup_debian_done">Debian est installé</string>
+    <string name="runtime_setup_debian_sub">Le petit Linux dans lequel OpenCode fonctionne. Il occupe environ 450 Mo sur ce téléphone.</string>
+    <string name="runtime_setup_debian_get">Téléchargez le module complémentaire Debian depuis GitHub, installez-le, puis revenez ici.</string>
+    <string name="runtime_setup_download">Télécharger le module</string>
+    <string name="runtime_setup_claude">Installer Claude Agent</string>
+    <string name="runtime_setup_claude_wait">Étape suivante, une fois Debian installé.</string>
+    <string name="runtime_setup_skip">Pas maintenant</string>
 </resources>

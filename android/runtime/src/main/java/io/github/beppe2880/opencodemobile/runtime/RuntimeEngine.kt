@@ -19,6 +19,9 @@ class EnginePreference(
     private val _engine = MutableStateFlow(chosen ?: recommended())
     val engine: StateFlow<RuntimeEngine> = _engine.asStateFlow()
 
+    /** The user picked the native engine, so nothing should lead them to Debian. */
+    val nativeChosen: Boolean get() = chosen == RuntimeEngine.NATIVE
+
     /** Stores [engine]; false when it was already selected. */
     @Synchronized
     fun select(engine: RuntimeEngine): Boolean {

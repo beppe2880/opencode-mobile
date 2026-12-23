@@ -22,6 +22,7 @@ import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import io.github.beppe2880.opencodemobile.core.domain.ThisDevice
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -40,14 +41,16 @@ class RuntimeActivity : ComponentActivity() {
     private val controller by lazy { runtimeController }
 
     /** The add-on and the Debian files on disk, refreshed on start and after changes. */
-    private val debianInfo = MutableStateFlow(DebianInfo(DebianAddon.NotInstalled, 0))
+    private val debianInfo = MutableStateFlow(DebianInfo(DebianAddon.NotInstalled, 0, extracted = false))
+    private var claudeSkipped by mutableStateOf(false)
     private var claudeCopied by mutableStateOf(false)
 
-    private class DebianInfo(val addon: DebianAddon, val usage: Long)
+    private class DebianInfo(val addon: DebianAddon, val usage: Long, val extracted: Boolean)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        claudeSkipped = app.claudeSkipped
         // Files appear while Debian prepares and leave when its archive is cleaned up.
         lifecycleScope.launch { controller.status.distinctUntilChangedBy { it::class }.collect { refreshDebian() } }
         val base = combine(controller.status, app.engines.engine, app.debian.phase, debianInfo, app.claudeAgent.state, ::screenState)
@@ -58,14 +61,25 @@ class RuntimeActivity : ComponentActivity() {
             // A running service follows the choice at once; a stopped one uses it on the next start.
             selectEngine = { if (app.engines.select(it)) controller.restart() },
             removeDebian = ::confirmRemove,
+            downloadDebian = { runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(ThisDevice.DOWNLOAD_URL))) } },
+            // Its first start copies and unpacks the files.
+            installDebian = {
+                app.engines.select(RuntimeEngine.DEBIAN)
+                if (!controller.restart()) onStartClicked()
+            },
+            skipClaude = {
+                app.claudeSkipped = true
+                claudeSkipped = true
+            },
             installClaude = ::confirmClaude,
             cancelClaude = app.claudeAgent::remove,
             removeClaude = { lifecycleScope.launch(Dispatchers.IO) { app.claudeAgent.remove() } },
             copyLogin = ::copyLogin,
         )
+        val initial = RuntimeScreenState(engine = app.engines.engine.value)
         setContent {
-            val state by remember { base }.collectAsStateWithLifecycle(RuntimeScreenState(engine = app.engines.engine.value))
-            OcTheme { RuntimeScreen(state.copy(claudeCopied = claudeCopied), actions) }
+            val state by remember { base }.collectAsStateWithLifecycle(initial)
+            OcTheme { RuntimeScreen(state.copy(claudeCopied = claudeCopied, claudeSkipped = claudeSkipped), actions) }
         }
     }
 
@@ -84,6 +98,8 @@ class RuntimeActivity : ComponentActivity() {
                 else -> null
             },
             debianBytes = debian.usage,
+            debianInstalled = debian.extracted,
+            nativeChosen = app.engines.nativeChosen,
             claude = claude,
             clientInstalled = clientIntent() != null,
         )
@@ -156,7 +172,12 @@ class RuntimeActivity : ComponentActivity() {
         lifecycleScope.launch {
             debianInfo.value = withContext(Dispatchers.IO) {
                 app.engines.refresh()
-                DebianInfo(app.debianAddon.check(), runCatching { app.debianFiles?.usage() ?: 0L }.getOrDefault(0L))
+                val addon = app.debianAddon.check()
+                DebianInfo(
+                    addon = addon,
+                    usage = runCatching { app.debianFiles?.usage() ?: 0L }.getOrDefault(0L),
+                    extracted = addon is DebianAddon.Available && app.debianFiles?.extracted(addon.sha256) == true,
+                )
             }
         }
     }
