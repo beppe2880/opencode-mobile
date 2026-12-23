@@ -25,8 +25,11 @@ class ClaudePackage(val url: String, val sha512: String, val files: Set<String>)
 sealed interface ClaudeAgentState {
     data object Missing : ClaudeAgentState
 
-    /** [percent] of both downloads together, or null while their size is unknown. */
-    data class Downloading(val percent: Int?) : ClaudeAgentState
+    /** Bytes of the large package; [total] is 0 while connecting. */
+    data class Downloading(val received: Long = 0, val total: Long = 0) : ClaudeAgentState
+
+    /** Everything is downloaded and checked: putting it in place. */
+    data object Installing : ClaudeAgentState
     data object Installed : ClaudeAgentState
     data object Failed : ClaudeAgentState
     data object NoSpace : ClaudeAgentState
@@ -56,7 +59,7 @@ class ClaudeAgent(
     @Synchronized
     fun install() {
         if (packages.isEmpty() || job?.isActive == true || _state.value == ClaudeAgentState.Installed) return
-        _state.value = ClaudeAgentState.Downloading(null)
+        _state.value = ClaudeAgentState.Downloading()
         job = scope.launch {
             try {
                 // The free space of a missing directory reads as zero.
@@ -68,13 +71,17 @@ class ClaudeAgent(
                 staging.deleteRecursively()
                 staging.mkdirs()
                 packages.forEachIndexed { index, item ->
-                    fetch(item) { fraction ->
+                    var shown = 0L
+                    fetch(item) { received, total ->
                         ensureActive()
                         // The last package holds nearly all the bytes.
-                        val percent = if (index == packages.lastIndex) (fraction * 100).toInt() else 0
-                        if (_state.value != ClaudeAgentState.Downloading(percent)) _state.value = ClaudeAgentState.Downloading(percent)
+                        if (index == packages.lastIndex && total > 0 && (received - shown >= PROGRESS_STEP || received == total)) {
+                            shown = received
+                            _state.value = ClaudeAgentState.Downloading(received, total)
+                        }
                     }
                 }
+                _state.value = ClaudeAgentState.Installing
                 directory.deleteRecursively()
                 if (!staging.renameTo(directory) || !installed()) throw IOException("Cannot install Claude Agent")
                 _state.value = ClaudeAgentState.Installed
@@ -105,7 +112,7 @@ class ClaudeAgent(
 
     private fun installed() = directory.resolve(BINARY).isFile && directory.resolve(SDK).isFile
 
-    private fun fetch(item: ClaudePackage, progress: (Double) -> Unit) {
+    private fun fetch(item: ClaudePackage, progress: (received: Long, total: Long) -> Unit) {
         val download = open(item.url)
         download.stream.use { raw ->
             val digest = MessageDigest.getInstance("SHA-512")
@@ -117,7 +124,7 @@ class ClaudeAgent(
                     if (read <= 0) return@also
                     digest.update(buffer, offset, read)
                     count += read
-                    if (download.length > 0) progress((count.toDouble() / download.length).coerceAtMost(1.0))
+                    progress(count, download.length)
                 }
             }
             val found = extractPackage(GZIPInputStream(counted, BLOCK), item.files, staging)
@@ -134,6 +141,7 @@ class ClaudeAgent(
         const val SDK = "sdk.mjs"
         const val TERMS_URL = "https://code.claude.com/docs/en/legal-and-compliance"
         private const val BLOCK = 64 * 1024
+        private const val PROGRESS_STEP = 512L * 1024
 
         /** Both packages unpacked, about 270 MB, with some room left. */
         private const val REQUIRED_SPACE = 400L * 1024 * 1024

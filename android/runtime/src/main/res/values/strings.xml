@@ -14,8 +14,8 @@
     <string name="runtime_channel_name">Local service</string>
     <string name="runtime_notification_title">OpenCode service</string>
     <string name="runtime_engine_title">Engine</string>
-    <string name="runtime_engine_native">Native (Bun)</string>
-    <string name="runtime_engine_debian">Debian (PRoot), recommended</string>
+    <string name="runtime_engine_native">Native</string>
+    <string name="runtime_engine_debian">Debian</string>
     <string name="runtime_engine_switch_note">Switching engine while the service runs restarts it. Both engines share the workspace and sessions.</string>
     <string name="runtime_debian_not_bundled">This build does not include the Debian engine.</string>
     <string name="runtime_debian_not_installed">Debian needs the OpenCode Runtime Debian add-on. Install it, then come back here.</string>
@@ -23,7 +23,6 @@
     <string name="runtime_debian_other_abi">The installed Debian add-on is built for another processor.</string>
     <string name="runtime_debian_dns_note">Debian resolves names with the public DNS servers 1.1.1.1 and 8.8.8.8, not with Android\'s network settings or Private DNS.</string>
     <string name="runtime_debian_usage">Debian files on this device: %1$s</string>
-    <string name="runtime_debian_usage_none">No Debian files on this device.</string>
     <string name="runtime_debian_remove">Remove Debian files</string>
     <string name="runtime_debian_remove_confirm">Remove the extracted Debian files? The workspace and sessions stay. The next Debian start prepares them again from the add-on.</string>
     <string name="runtime_debian_copying">Preparing Debian: copying files (%1$d%%)…</string>
@@ -36,11 +35,9 @@
     <string name="runtime_data_note">Projects and sessions live inside this app: uninstalling it or clearing its data deletes them. Push your work to a remote repository. Updating or removing the Debian files also removes the packages you installed with apt.</string>
     <string name="runtime_limits_note">Android allows 32 background child processes for all apps together. Large parallel builds can exceed it, and Android then stops the service: start it again, your files stay.</string>
     <!-- Claude Agent is a provider in OpenCode; "Claude Agent", "Claude Code" and "Anthropic" are names. -->
-    <string name="runtime_claude_title">Claude Agent (optional)</string>
+    <string name="runtime_claude_title">Claude Agent</string>
     <string name="runtime_claude_missing">Uses Claude through your own Claude account, only with Debian. Not included in this app: it is downloaded from Anthropic.</string>
-    <string name="runtime_claude_downloading">Downloading from Anthropic (%1$d%%)… Keep this app open.</string>
-    <!-- "claude auth login" is a command: keep it as is. -->
-    <string name="runtime_claude_installed">Installed. To sign in, open the terminal in OpenCode Mobile and run: claude auth login. Then connect Claude Agent in the list of providers.</string>
+    <string name="runtime_claude_downloading">Downloading from Anthropic…</string>
     <string name="runtime_claude_failed">The download failed. Check the connection and try again.</string>
     <string name="runtime_claude_no_space">Not enough free storage: about 400 MB are needed.</string>
     <string name="runtime_claude_install">Install from Anthropic</string>
@@ -48,4 +45,28 @@
     <string name="runtime_claude_confirm">This downloads Claude Code and the Claude Agent SDK (about 120 MB) from Anthropic to this phone. They are proprietary software: by installing them you accept Anthropic\'s terms. The service restarts when it is done.</string>
     <string name="runtime_claude_accept">Accept and install</string>
     <string name="runtime_claude_terms">Read the terms</string>
+    <string name="runtime_subtitle">OpenCode, on this phone</string>
+    <!-- "OpenCode Mobile" is an app name. -->
+    <string name="runtime_open_client">Open OpenCode Mobile</string>
+    <string name="runtime_state_running_short">Running</string>
+    <!-- %1$d is the local port number. -->
+    <string name="runtime_running_detail">Reachable only from this phone, port %1$d</string>
+    <string name="runtime_stopped_detail">Start it here or from OpenCode Mobile.</string>
+    <string name="runtime_recommended">Recommended</string>
+    <string name="runtime_optional">Optional</string>
+    <string name="runtime_installed">Installed</string>
+    <string name="runtime_engine_debian_sub">A full Linux: apt, Git and any language</string>
+    <string name="runtime_engine_native_sub">Light, with basic tools only</string>
+    <string name="runtime_notes_title">Good to know</string>
+    <string name="runtime_copy">Copy</string>
+    <string name="runtime_copied">Copied</string>
+    <string name="runtime_claude_connecting">Connecting to Anthropic…</string>
+    <!-- Downloaded and total size and the percentage, such as "62 MB of 120 MB · 51%". -->
+    <string name="runtime_claude_amount">%1$s of %2$s · %3$d%%</string>
+    <string name="runtime_claude_keep_open">Keep this app open until it finishes.</string>
+    <string name="runtime_claude_finishing">Installing…</string>
+    <string name="runtime_claude_restarting">Restarting the service with Claude Agent…</string>
+    <string name="runtime_claude_ready">Claude Agent is ready. Sign in to use it:</string>
+    <string name="runtime_claude_step_login">Open the terminal in OpenCode Mobile and run this command:</string>
+    <string name="runtime_claude_step_connect">Then connect Claude Agent in the list of providers.</string>
 </resources>

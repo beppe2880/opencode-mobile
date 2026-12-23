@@ -53,7 +53,7 @@ class ClaudeAgentTest {
 
     private fun ClaudeAgent.finish(): ClaudeAgentState = runBlocking {
         install()
-        withTimeout(10.seconds) { state.first { it !is ClaudeAgentState.Downloading } }
+        withTimeout(10.seconds) { state.first { it !is ClaudeAgentState.Downloading && it != ClaudeAgentState.Installing } }
     }
 
     @Test
