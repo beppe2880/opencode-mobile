@@ -1,3 +1,5 @@
+import java.time.Duration
+
 plugins {
     alias(libs.plugins.android.application) apply false
     alias(libs.plugins.android.library) apply false
@@ -32,5 +34,11 @@ spotless {
 subprojects {
     plugins.withId("com.android.kotlin.multiplatform.library") {
         tasks.register("testDebugUnitTest") { dependsOn(tasks.matching { it.name == "testAndroidHostTest" }) }
+    }
+    // A test that hangs fails soon instead of holding everyone up: `runTest` gives up after 15 s
+    // (60 s by default) and a module's tests after 5 minutes.
+    tasks.withType<Test>().configureEach {
+        timeout.set(Duration.ofMinutes(5))
+        systemProperty("kotlinx.coroutines.test.default_timeout", "15s")
     }
 }
