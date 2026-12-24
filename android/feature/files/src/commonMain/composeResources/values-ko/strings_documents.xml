@@ -1,0 +1,14 @@
+<resources>
+    <string name="file_open_with">다른 앱으로 열기…</string>
+    <string name="file_no_preview_message">다른 앱에서 열거나, 공유하거나, 이 기기에 저장하세요.</string>
+    <string name="file_damaged_title">이 파일을 표시할 수 없습니다</string>
+    <string name="file_damaged_message">파일이 손상되었거나, 암호로 보호되어 있거나, 이 기기에서 표시할 수 없는 형식입니다.</string>
+    <string name="file_view_table">표</string>
+    <string name="file_view_text">텍스트</string>
+    <plurals name="file_archive_count">
+        <item quantity="other">이 압축 파일에 파일 %1$s개가 있습니다</item>
+    </plurals>
+    <string name="file_archive_empty">이 압축 파일은 비어 있습니다</string>
+    <string name="file_archive_cut">%2$s개 항목 중 처음 %1$s개를 표시합니다.</string>
+    <string name="file_archive_locked">암호로 보호됨</string>
+</resources>

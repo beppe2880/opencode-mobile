@@ -1,6 +1,7 @@
 package io.github.beppe2880.opencodemobile.core.data.files
 
 import io.github.beppe2880.opencodemobile.core.data.TestGraph
+import io.github.beppe2880.opencodemobile.core.data.cache.testMediaCache
 import io.github.beppe2880.opencodemobile.core.domain.IgnoredPaths
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonPrimitive
@@ -43,7 +44,7 @@ class IgnoredPathsTest {
 
     @Test
     fun `a failure keeps what was known from the folder above, and nothing outside a repository`() = runBlocking {
-        val files = RemoteFileRepository(TestGraph.activeOn(server).clients, pollMillis = 1)
+        val files = RemoteFileRepository(TestGraph.activeOn(server).clients, testMediaCache(), pollMillis = 1)
         answer("node_modules/\u0000", exit = 0)
         assertEquals(setOf("node_modules"), files.ignored("/w", "").getOrThrow().paths)
         assertTrue("node_modules/react" in files.knownIgnored("/w", "node_modules"))

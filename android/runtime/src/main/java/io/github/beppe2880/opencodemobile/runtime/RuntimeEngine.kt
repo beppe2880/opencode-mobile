@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-/** What runs the service: the bundled Bun build, or Debian under PRoot from the add-on. */
+/** What runs the service: the bundled Bun build, or Debian under PRoot. */
 enum class RuntimeEngine { NATIVE, DEBIAN }
 
 /** The engine the next start uses: the user's choice, kept across restarts, or [recommended] until they make one. */
@@ -32,7 +32,7 @@ class EnginePreference(
         return true
     }
 
-    /** Follows [recommended] again, after the add-on came or went; a choice of the user stays. */
+    /** Follows [recommended] again, after an app update; a choice of the user stays. */
     @Synchronized
     fun refresh() {
         if (chosen == null) _engine.value = recommended()

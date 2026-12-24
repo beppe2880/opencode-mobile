@@ -16,7 +16,7 @@ class RuntimeEngineTest {
     }
 
     @Test
-    fun `the recommended engine follows the add-on until the user chooses`() {
+    fun `the recommended engine follows the app until the user chooses`() {
         var recommended = RuntimeEngine.NATIVE
         var stored: String? = null
         val preference = EnginePreference(load = { stored }, save = { stored = it }, recommended = { recommended })
@@ -45,29 +45,18 @@ class RuntimeEngineTest {
     }
 
     @Test
-    fun `the add-on is used only when installed, signed alike and built for this cpu`() {
-        val sha = "a".repeat(64)
-
-        assertEquals(DebianAddon.NotInstalled, DebianAddon.decide(installed = false, sameKey = false, abi = "arm64-v8a", checksum = null))
-        assertEquals(DebianAddon.Untrusted, DebianAddon.decide(installed = true, sameKey = false, abi = "arm64-v8a", checksum = sha))
-        assertEquals(DebianAddon.OtherAbi, DebianAddon.decide(installed = true, sameKey = true, abi = null, checksum = sha))
-        assertEquals(DebianAddon.OtherAbi, DebianAddon.decide(installed = true, sameKey = true, abi = "arm64-v8a", checksum = null))
-        assertEquals(DebianAddon.Available(sha), DebianAddon.decide(installed = true, sameKey = true, abi = "arm64-v8a", checksum = "$sha\n"))
-    }
-
-    @Test
     fun `only a lowercase hex sha-256 is accepted`() {
-        assertEquals("0".repeat(64), DebianAddon.parseSha256(" ${"0".repeat(64)}\n"))
-        assertNull(DebianAddon.parseSha256("A".repeat(64)))
-        assertNull(DebianAddon.parseSha256("0".repeat(63)))
-        assertNull(DebianAddon.parseSha256("${"0".repeat(64)}  rootfs.bin"))
+        assertEquals("0".repeat(64), DebianArchive.parseSha256(" ${"0".repeat(64)}\n"))
+        assertNull(DebianArchive.parseSha256("A".repeat(64)))
+        assertNull(DebianArchive.parseSha256("0".repeat(63)))
+        assertNull(DebianArchive.parseSha256("${"0".repeat(64)}  rootfs.bin"))
     }
 
     @Test
     fun `cpu architectures map to payload abis like start_sh`() {
-        assertEquals("arm64-v8a", DebianAddon.abiOf("aarch64"))
-        assertEquals("x86_64", DebianAddon.abiOf("x86_64"))
-        assertNull(DebianAddon.abiOf("armv7l"))
-        assertNull(DebianAddon.abiOf(null))
+        assertEquals("arm64-v8a", DebianArchive.abiOf("aarch64"))
+        assertEquals("x86_64", DebianArchive.abiOf("x86_64"))
+        assertNull(DebianArchive.abiOf("armv7l"))
+        assertNull(DebianArchive.abiOf(null))
     }
 }

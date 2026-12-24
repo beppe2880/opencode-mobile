@@ -24,6 +24,7 @@ import io.github.beppe2880.opencodemobile.core.domain.FileChange
 import io.github.beppe2880.opencodemobile.core.domain.FileChangeKind
 import io.github.beppe2880.opencodemobile.core.domain.FileContent
 import io.github.beppe2880.opencodemobile.core.domain.FileDiff
+import io.github.beppe2880.opencodemobile.core.domain.FileProgress
 import io.github.beppe2880.opencodemobile.core.domain.FileRepository
 import io.github.beppe2880.opencodemobile.core.domain.FolderListing
 import io.github.beppe2880.opencodemobile.core.domain.FolderPreferences
@@ -276,6 +277,14 @@ val fakeDataModule = module {
                 val text = "// Demo file: $path\n\nfun main() = println(\"Hello from the demo\")\n"
                 return Result.success(FileContent.Text(text, text.encodeToByteArray().size.toLong(), false))
             }
+
+            override suspend fun localCopy(
+                directory: String,
+                path: String,
+                content: String?,
+                maxBytes: Long,
+                onProgress: (FileProgress) -> Unit,
+            ): Result<String> = read(directory, path).map { "data:text/plain," + (it as FileContent.Text).text }
         }
     }
     // No media index in the demo: the gallery reads the demo transcript.

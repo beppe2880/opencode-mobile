@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_pdf_title">Vista previa de PDF</string>
+    <string name="tips_pdf_body">Toca un PDF en un chat, en su pantalla Multimedia o en Explorar archivos para leerlo dentro de la app. Desplázate por las páginas, pellizca o toca dos veces para ampliar, y compártelo o guárdalo en el dispositivo desde la barra superior. Atrás te devuelve a donde estabas.</string>
+    <string name="tips_pdf_demo">Se toca un PDF entre los archivos de un proyecto. Se abre a pantalla completa, sus páginas se desplazan y un doble toque amplía un gráfico.</string>
+</resources>

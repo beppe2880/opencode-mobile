@@ -3,7 +3,7 @@ name: Release
 # After every push to main, release-please keeps a "chore(release): Release x.y.z" pull request
 # up to date with the next version (from the Conventional Commit titles), CHANGELOG.md and
 # version.txt. Merging that pull request tags the release, publishes the GitHub Release and
-# builds the signed APK attached to it. The runtime companion and Debian add-on APKs are
+# builds the signed APK attached to it. The runtime companion APKs are
 # published apart, by hand, in the `runtime-beta` pre-release (runtime.yml).
 #
 # Repository secrets for signing:

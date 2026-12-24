@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="tips_runtime_engines_title">Natives oder Debian-Engine (Beta)</string>
-    <string name="tips_runtime_engines_body">Mit installiertem Add-on OpenCode Runtime Debian läuft Dieses Gerät in Debian: eine vollständige Linux-Shell mit apt, Git und Sprach-Toolchains. Ohne das Add-on oder wenn du es in der Runtime-App so wählst, läuft stattdessen eine schlankere native Engine mit nur grundlegenden Werkzeugen. Beim Wechsel startet der Server neu; Sitzungen und Arbeitsbereich bleiben erhalten. Die Runtime-App zeigt an, wie viel Speicher Debian belegt, und kann die Dateien entfernen.</string>
+    <string name="tips_runtime_engines_body">Dieses Gerät läuft in Debian: eine vollständige Linux-Shell mit apt, Git und Sprach-Toolchains. Wenn du es in der Runtime-App so wählst, läuft stattdessen eine schlankere native Engine mit nur grundlegenden Werkzeugen. Beim Wechsel startet der Server neu; Sitzungen und Arbeitsbereich bleiben erhalten. Die Runtime-App zeigt an, wie viel Speicher Debian belegt, und kann die Dateien entfernen.</string>
     <string name="tips_runtime_engines_demo">Die Runtime-App betreibt den Server mit der nativen Engine. Ein Tippen auf Debian bereitet die Debian-Dateien vor, danach läuft der Server wieder auf einem lokalen Port und der von Debian belegte Speicher wird angezeigt.</string>
     <string name="tips_runtime_engines_engine">Engine</string>
     <string name="tips_runtime_engines_native">Nativ (Bun)</string>

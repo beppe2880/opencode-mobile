@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_documents_title">Aperçu des documents et des archives</string>
+    <string name="tips_documents_body">Les fichiers CSV s'ouvrent sous forme de tableau, et les archives ZIP listent leur contenu sans les extraire. Sur iPhone, Word, Excel, PowerPoint et les autres documents s'ouvrent dans l'appli ; sur Android, Ouvrir avec… les transmet à une appli installée. Les fichiers ne circulent qu'entre votre serveur et cet appareil.</string>
+    <string name="tips_documents_demo">Un fichier CSV s'ouvre en tableau puis bascule sur son texte ; ensuite une archive ZIP liste ses fichiers avec leur taille.</string>
+</resources>

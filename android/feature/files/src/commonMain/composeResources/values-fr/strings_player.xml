@@ -1,0 +1,4 @@
+<resources>
+    <string name="file_unplayable_title">Impossible de lire ce fichier</string>
+    <string name="file_unplayable_message">Cet appareil ne prend pas en charge son format, ou le fichier est endommagé. Vous pouvez tout de même l'ouvrir dans une autre appli.</string>
+</resources>

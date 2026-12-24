@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_pdf_title">Aperçu PDF</string>
+    <string name="tips_pdf_body">Touchez un PDF dans un chat, dans son écran Médias ou dans Parcourir les fichiers pour le lire dans l'application. Faites défiler les pages, pincez ou touchez deux fois pour zoomer, et partagez-le ou enregistrez-le sur l'appareil depuis la barre du haut. Retour vous ramène là où vous étiez.</string>
+    <string name="tips_pdf_demo">Un PDF est touché parmi les fichiers d'un projet. Il s'ouvre en plein écran, ses pages défilent, et un double toucher zoome sur un graphique.</string>
+</resources>

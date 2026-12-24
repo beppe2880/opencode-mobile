@@ -1,0 +1,10 @@
+<resources>
+    <!-- The page on screen and how many the PDF has; also read by screen readers. -->
+    <string name="pdf_page">الصفحة %1$d من %2$d</string>
+    <!-- In place of one page that could not be drawn. -->
+    <string name="pdf_page_failed">لا يمكن عرض هذه الصفحة</string>
+    <string name="pdf_damaged_title">تعذّر فتح ملف PDF هذا</string>
+    <string name="pdf_damaged_message">الملف تالف أو ليس ملف PDF. يمكنك مع ذلك مشاركته أو حفظه على الجهاز.</string>
+    <string name="pdf_protected_title">ملف PDF هذا محمي بكلمة مرور</string>
+    <string name="pdf_protected_message">شاركه لفتحه في تطبيق يطلب كلمة المرور.</string>
+</resources>

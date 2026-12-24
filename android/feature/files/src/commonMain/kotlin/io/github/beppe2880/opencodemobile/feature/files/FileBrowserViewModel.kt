@@ -16,8 +16,8 @@ import io.github.beppe2880.opencodemobile.core.domain.WorkspaceEntry
 import io.github.beppe2880.opencodemobile.core.mvi.BaseViewModel
 import io.github.beppe2880.opencodemobile.core.ui.text.UiText
 import io.github.beppe2880.opencodemobile.core.ui.text.toUiText
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
@@ -117,12 +117,18 @@ class FileBrowserViewModel(
     private var delayedRetry: Job? = null
     private var changesJob: Job? = null
     private var ignoredJob: Job? = null
+
+    /** Something changed while Git was looking for ignored entries. */
+    private var ignoredAgain = false
     private var joinJob: Job? = null
     private var searchJob: Job? = null
 
-    /** The [children] of the folders looked into for chains, and how many requests that took: at most [MAX_PEEKS]. */
+    /**
+     * The folders looked into for chains, and how many requests that took: at most [MAX_PEEKS]. A
+     * request on its way is waited for by whoever needs it next, never sent again.
+     */
     private class Peeks {
-        val children = HashMap<String, List<WorkspaceEntry>>()
+        val children = HashMap<String, Deferred<List<WorkspaceEntry>?>>()
         var asked = 0
     }
 
@@ -149,7 +155,9 @@ class FileBrowserViewModel(
                         val folder = changedListing(event, target.directory)
                         when {
                             folder == target.folder -> if (visible && !currentState.loading) load(lookAgain = false) else changedWhileHidden = true
-                            folder != null && peeks.children.remove(folder) != null -> {
+                            folder != null -> peeks.children.remove(folder)?.let { outdated ->
+                                joinJob?.cancel()
+                                outdated.cancel()
                                 peeks.asked--
                                 rejoinWhenVisible()
                             }
@@ -303,7 +311,10 @@ class FileBrowserViewModel(
         retryWithStreamConnected = false
         changedWhileHidden = false
         joinJob?.cancel()
-        if (lookAgain) peeks = Peeks()
+        if (lookAgain) {
+            peeks.children.values.forEach { it.cancel() }
+            peeks = Peeks()
+        }
         updateState { it.copy(loading = true, error = null) }
         loadChanges()
         loadIgnored()
@@ -323,6 +334,8 @@ class FileBrowserViewModel(
                         it.copy(entries = entries, loading = false, refreshFailed = false, offline = false, savedAt = null).arranged()
                     }
                     rejoin()
+                    // A file came or went while the listing was on its way.
+                    if (visible && changedWhileHidden) load(lookAgain = false)
                     if (changed) currentState.search?.query?.takeIf { it.isNotBlank() }?.let { runSearch(it) }
                 },
                 onFailure = { error ->
@@ -387,11 +400,18 @@ class FileBrowserViewModel(
         }
     }
 
-    /** What Git ignores loads beside the listing too; when the request fails, the last answer stays. */
+    /**
+     * What Git ignores loads beside the listing too; when the request fails, the last answer stays.
+     * Many files created at once refresh the folder many times: Git runs once at a time, and once more at the end.
+     */
     private fun loadIgnored() {
-        ignoredJob?.cancel()
+        ignoredAgain = true
+        if (ignoredJob?.isActive == true) return
         ignoredJob = viewModelScope.launch {
-            files.ignored(target.directory, target.folder).onSuccess { ignored -> updateState { it.copy(ignored = ignored).arranged() } }
+            while (ignoredAgain) {
+                ignoredAgain = false
+                files.ignored(target.directory, target.folder).onSuccess { ignored -> updateState { it.copy(ignored = ignored).arranged() } }
+            }
         }
     }
 
@@ -434,16 +454,12 @@ class FileBrowserViewModel(
 
     /** Null when the folder could not be read, or too many were. */
     private suspend fun children(folder: String): List<WorkspaceEntry>? {
-        val peeks = peeks
-        peeks.children[folder]?.let { return it }
-        if (peeks.asked >= MAX_PEEKS) return null
-        peeks.asked++
-        return try {
-            files.peek(target.directory, folder).getOrNull()?.also { peeks.children[folder] = it }
-        } catch (e: CancellationException) {
-            peeks.asked--
-            throw e
+        val asked = peeks.children[folder] ?: run {
+            if (peeks.asked >= MAX_PEEKS) return null
+            peeks.asked++
+            viewModelScope.async { files.peek(target.directory, folder).getOrNull() }.also { peeks.children[folder] = it }
         }
+        return asked.await()
     }
 }
 

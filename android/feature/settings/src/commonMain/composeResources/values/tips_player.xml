@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_player_title">Play videos and audio</string>
+    <string name="tips_player_body">Tap a video or an audio file in a chat, in its Media screen or in Browse files to play it in the app, with full screen for videos. Long files start at once: only the part being played is read from your server. From the player you can also share the file or save it to this device, and Back returns to where you were.</string>
+    <string name="tips_player_demo">A screen recording in the media of a chat is tapped and plays in the app; then it fills the screen.</string>
+</resources>

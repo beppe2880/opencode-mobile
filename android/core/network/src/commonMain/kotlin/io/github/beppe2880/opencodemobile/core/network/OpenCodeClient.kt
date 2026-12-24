@@ -40,8 +40,10 @@ import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsChannel
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
 import io.ktor.http.URLBuilder
 import io.ktor.http.URLProtocol
+import io.ktor.http.Url
 import io.ktor.http.appendPathSegments
 import io.ktor.http.contentLength
 import io.ktor.http.isSuccess
@@ -215,71 +217,99 @@ class OpenCodeClient internal constructor(
      * address `/api/fs/read/{path}` (its path is a wildcard), so the request is built here.
      * Fails with [OpenCodeError.NotFound] when the file does not exist.
      */
-    suspend fun readFile(directory: String, path: String, maxBytes: Int): FileBytes {
-        val url = URLBuilder(baseUrl).apply {
-            appendPathSegments(listOf("api", "fs", "read") + path.split('/').filter { it.isNotEmpty() })
-            parameters.append("location[directory]", directory)
-        }.build()
-        return try {
-            http.prepareGet(url) {
-                header(HttpHeaders.Range, "bytes=0-${maxBytes - 1}")
-                exclude(ContentType.Application.Json)
-            }.execute { response -> response.toFileBytes(maxBytes) }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: OpenCodeError) {
-            throw e
-        } catch (e: IOException) {
-            throw e.toOpenCodeError()
+    suspend fun readFile(directory: String, path: String, maxBytes: Int): FileBytes = readRange(fileUrl(directory, path), 0, maxBytes)
+
+    /**
+     * Up to [maxBytes] of [path] from [position], see [readFile]. The server answers any single
+     * range, so a file can be read in pieces; a server or proxy that ignores the range fails.
+     */
+    suspend fun readFileRange(directory: String, path: String, position: Long, maxBytes: Int): FileBytes =
+        readRange(fileUrl(directory, path), position, maxBytes)
+
+    private suspend fun readRange(url: Url, position: Long, maxBytes: Int): FileBytes = try {
+        http.prepareGet(url) {
+            header(HttpHeaders.Range, "bytes=$position-${position + maxBytes - 1}")
+            exclude(ContentType.Application.Json)
+        }.execute { response ->
+            if (position > 0 && response.status == HttpStatusCode.OK) {
+                throw OpenCodeError.Server(RANGE_NOT_SATISFIABLE, null, "The server cannot read part of a file")
+            }
+            response.toFileBytes(maxBytes)
         }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: OpenCodeError) {
+        throw e
+    } catch (e: IOException) {
+        throw e.toOpenCodeError()
     }
 
     /**
      * Streams the bytes of blob [blobId] (`/api/experimental/blob/{blobID}/content`) into [spool]
      * and returns the name it was kept under, with the media type the server sent. A binary
      * body has no generated model, so the request is built here. Fails with
-     * [OpenCodeError.NotFound] when the blob is gone and with [OpenCodeError.Server] (413) above
+     * [OpenCodeError.NotFound] when the blob is gone and with [OpenCodeError.TooLarge] above
      * [maxBytes].
      */
-    suspend fun downloadBlob(blobId: String, spool: MediaSpool, maxBytes: Long): Pair<String, String?> {
-        val url = URLBuilder(baseUrl).apply { appendPathSegments("api", "experimental", "blob", blobId, "content") }.build()
-        return try {
-            http.prepareGet(url) {
-                exclude(ContentType.Application.Json)
-                timeout { requestTimeoutMillis = HttpTimeoutConfig.INFINITE_TIMEOUT_MS }
-            }.execute { response ->
-                if (!response.status.isSuccess()) throw httpError(response.status.value, response.readBounded())
-                val length = response.contentLength()
-                if (length != null && length > maxBytes) throw OpenCodeError.Server(PAYLOAD_TOO_LARGE, null, "The file is too large")
-                val channel = response.bodyAsChannel()
-                // The spool writes files: blocking IO.
-                val name = withContext(Dispatchers.IO) {
-                    val sink = spool.begin()
-                    try {
-                        val buffer = ByteArray(64 * 1024)
-                        var total = 0L
-                        while (true) {
-                            val read = channel.readAvailable(buffer, 0, buffer.size)
-                            if (read < 0) break
-                            total += read
-                            if (total > maxBytes) throw OpenCodeError.Server(PAYLOAD_TOO_LARGE, null, "The file is too large")
-                            if (read > 0) sink.write(buffer, 0, read)
+    suspend fun downloadBlob(blobId: String, spool: MediaSpool, maxBytes: Long): Pair<String, String?> =
+        download(URLBuilder(baseUrl).apply { appendPathSegments("api", "experimental", "blob", blobId, "content") }.build(), spool, maxBytes) { _, _ -> }
+
+    /**
+     * Streams the whole of [path], relative to [directory], into [spool] like [downloadBlob], telling
+     * [onProgress] the bytes received and the size of the file, when known.
+     */
+    suspend fun downloadFile(
+        directory: String,
+        path: String,
+        spool: MediaSpool,
+        maxBytes: Long,
+        onProgress: (Long, Long?) -> Unit = { _, _ -> },
+    ): Pair<String, String?> = download(fileUrl(directory, path), spool, maxBytes, onProgress)
+
+    private fun fileUrl(directory: String, path: String): Url = URLBuilder(baseUrl).apply {
+        appendPathSegments(listOf("api", "fs", "read") + path.split('/').filter { it.isNotEmpty() })
+        parameters.append("location[directory]", directory)
+    }.build()
+
+    private suspend fun download(url: Url, spool: MediaSpool, maxBytes: Long, onProgress: (Long, Long?) -> Unit): Pair<String, String?> = try {
+        http.prepareGet(url) {
+            exclude(ContentType.Application.Json)
+            timeout { requestTimeoutMillis = HttpTimeoutConfig.INFINITE_TIMEOUT_MS }
+        }.execute { response ->
+            if (!response.status.isSuccess()) throw httpError(response.status.value, response.readBounded())
+            val length = response.contentLength()?.takeIf { it >= 0 }
+            if (length != null && length > maxBytes) throw OpenCodeError.TooLarge(length)
+            val channel = response.bodyAsChannel()
+            // The spool writes files: blocking IO.
+            val name = withContext(Dispatchers.IO) {
+                val sink = spool.begin()
+                try {
+                    val buffer = ByteArray(64 * 1024)
+                    var total = 0L
+                    while (true) {
+                        val read = channel.readAvailable(buffer, 0, buffer.size)
+                        if (read < 0) break
+                        total += read
+                        if (total > maxBytes) throw OpenCodeError.TooLarge()
+                        if (read > 0) {
+                            sink.write(buffer, 0, read)
+                            onProgress(total, length)
                         }
-                        sink.commit()
-                    } catch (e: Throwable) {
-                        sink.discard()
-                        throw e
                     }
+                    sink.commit()
+                } catch (e: Throwable) {
+                    sink.discard()
+                    throw e
                 }
-                name to response.headers[HttpHeaders.ContentType]?.substringBefore(';')?.trim()
             }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: OpenCodeError) {
-            throw e
-        } catch (e: Exception) {
-            throw e.toOpenCodeError()
+            name to response.headers[HttpHeaders.ContentType]?.substringBefore(';')?.trim()
         }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: OpenCodeError) {
+        throw e
+    } catch (e: Exception) {
+        throw e.toOpenCodeError()
     }
 
     /**
@@ -325,7 +355,7 @@ class OpenCodeClient internal constructor(
             val size = headers[HttpHeaders.ContentRange]?.substringAfterLast('/')?.toLongOrNull()
                 ?: contentLength()?.takeIf { it >= 0 }
                 ?: bytes.size.toLong()
-            FileBytes(bytes, headers[HttpHeaders.ContentType]?.substringBefore(';')?.trim(), size)
+            FileBytes(bytes, headers[HttpHeaders.ContentType]?.substringBefore(';')?.trim(), size, headers[HttpHeaders.ETag])
         }
     }
 
@@ -393,15 +423,14 @@ class OpenCodeClient internal constructor(
 
         private const val NORMAL_CLOSURE = 1000
         private const val RANGE_NOT_SATISFIABLE = 416
-        private const val PAYLOAD_TOO_LARGE = 413
 
         /** Close code the server uses when the PTY does not exist or has exited. */
         private const val PTY_GONE = 4404
     }
 }
 
-/** Bytes read from a file of the server; [size] is the whole file, [bytes] may be only its start. */
-class FileBytes(val bytes: ByteArray, val mime: String?, val size: Long)
+/** Bytes read from a file of the server; [size] is the whole file, [bytes] may be only a part; [etag] names its version. */
+class FileBytes(val bytes: ByteArray, val mime: String?, val size: Long, val etag: String? = null)
 
 /** One message of the PTY WebSocket. */
 sealed interface PtyFrame {

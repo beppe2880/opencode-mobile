@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_pdf_title">Visualização de PDF</string>
+    <string name="tips_pdf_body">Toque em um PDF em um chat, na tela Mídia dele ou em Navegar pelos arquivos para lê-lo no app. Role pelas páginas, aproxime com dois dedos ou toque duas vezes para ampliar, e compartilhe-o ou salve-o no dispositivo pela barra superior. Voltar retorna para onde você estava.</string>
+    <string name="tips_pdf_demo">Um PDF é tocado nos arquivos de um projeto. Ele abre em tela cheia, as páginas rolam, e um toque duplo amplia um gráfico.</string>
+</resources>

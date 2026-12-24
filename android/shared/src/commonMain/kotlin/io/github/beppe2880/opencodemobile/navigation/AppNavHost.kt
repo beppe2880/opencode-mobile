@@ -90,6 +90,7 @@ import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.feature.chat.ChatRoute
 import io.github.beppe2880.opencodemobile.feature.chat.SessionDrawerPull
+import io.github.beppe2880.opencodemobile.feature.chat.ViewedFile
 import io.github.beppe2880.opencodemobile.feature.chat.drawerSettlesOpen
 import io.github.beppe2880.opencodemobile.feature.chat.drawerTuning
 import io.github.beppe2880.opencodemobile.feature.connect.ConnectRoute
@@ -186,7 +187,12 @@ data class FileDestination(
     val path: String,
     /** The name of the file's [FileChangeKind] when it was opened as a changed file. */
     val change: String? = null,
-)
+    /** The file on this device, when it was read already: a [io.github.beppe2880.opencodemobile.core.domain.CachedMedia] URI. */
+    val content: String? = null,
+    val name: String? = null,
+) {
+    constructor(file: ViewedFile) : this(file.directory, file.path, content = file.content, name = file.name)
+}
 
 @Serializable
 data class FileBrowserDestination(val directory: String, val folder: String = "")
@@ -380,7 +386,7 @@ fun AppNavHost(
                     onSessionSelected = { pendingSelection = null },
                     onOpenTerminal = { navController.navigate(TerminalDestination(it)) },
                     onOpenTerminalLogin = { navController.navigate(TerminalDestination(it, login = true)) },
-                    onOpenFile = { directory, path -> navController.navigate(FileDestination(directory, path)) },
+                    onOpenFile = { navController.navigate(FileDestination(it)) { launchSingleTop = true } },
                     onBrowseFiles = { navController.navigate(FileBrowserDestination(it)) { launchSingleTop = true } },
                     onSignInAgain = signInToActive,
                 )
@@ -418,7 +424,7 @@ fun AppNavHost(
                         onOpenSession = navController::openChat,
                         onOpenTerminal = { navController.navigate(TerminalDestination(it)) },
                         onOpenTerminalLogin = { navController.navigate(TerminalDestination(it, login = true)) },
-                        onOpenFile = { directory, path -> navController.navigate(FileDestination(directory, path)) },
+                        onOpenFile = { navController.navigate(FileDestination(it)) { launchSingleTop = true } },
                         onBrowseFiles = { navController.navigate(FileBrowserDestination(it)) { launchSingleTop = true } },
                         onSwitchSession = switchSession,
                         sessionDrawer = drawer,
@@ -496,7 +502,13 @@ fun AppNavHost(
             composable<FileDestination> { entry ->
                 val args = entry.toRoute<FileDestination>()
                 FileViewerRoute(
-                    target = FileTarget(args.directory, args.path, FileChangeKind.entries.firstOrNull { it.name == args.change }),
+                    target = FileTarget(
+                        args.directory,
+                        args.path,
+                        FileChangeKind.entries.firstOrNull { it.name == args.change },
+                        args.content,
+                        args.name,
+                    ),
                     onBack = { navController.popBackStack() },
                 )
             }
@@ -574,7 +586,7 @@ private fun SessionsListDetail(
     onOpenAssistant: () -> Unit,
     onOpenTerminal: (String) -> Unit,
     onOpenTerminalLogin: (String) -> Unit,
-    onOpenFile: (String, String) -> Unit,
+    onOpenFile: (ViewedFile) -> Unit,
     onBrowseFiles: (String) -> Unit,
     openNewSession: Boolean,
     onNewSessionOpened: () -> Unit,

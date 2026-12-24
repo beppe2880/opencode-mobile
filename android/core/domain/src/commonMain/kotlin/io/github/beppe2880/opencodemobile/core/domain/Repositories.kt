@@ -29,6 +29,9 @@ sealed class OpenCodeError(message: String, cause: Throwable? = null) : Exceptio
     /** The server refused to remove a worktree without forcing it. */
     class WorktreeRemovalBlocked : OpenCodeError("Git refused to remove the worktree without force")
 
+    /** A file above the size the app reads; [size] in bytes when the server told it. */
+    class TooLarge(val size: Long? = null) : OpenCodeError("The file is too large")
+
     /** Any other HTTP or decoding failure. [tag] is the server `_tag` when present. */
     class Server(val status: Int, val tag: String?, message: String) : OpenCodeError(message)
 

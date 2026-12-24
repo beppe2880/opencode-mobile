@@ -49,12 +49,12 @@
     <string name="connect_this_device_title">Cet appareil</string>
     <string name="connect_this_device_beta">Bêta</string>
     <string name="connect_this_device_checking">Vérification de l'app OpenCode Runtime…</string>
-    <string name="connect_this_device_missing">Installez OpenCode Runtime et son module complémentaire Debian depuis GitHub, puis revenez. Sur la plupart des téléphones, choisissez les fichiers se terminant par arm64-v8a.</string>
+    <string name="connect_this_device_missing">Installez OpenCode Runtime depuis GitHub, puis revenez. Sur la plupart des téléphones, choisissez le fichier se terminant par arm64-v8a.apk.</string>
     <string name="connect_this_device_download">Télécharger</string>
     <string name="connect_this_device_offer_title">Pas d'ordinateur ? Utilisez ce téléphone</string>
-    <string name="connect_this_device_offer_body">Exécutez OpenCode dans un petit Linux sur ce téléphone, sans ordinateur. C'est une bêta : elle nécessite deux applications supplémentaires depuis GitHub et environ 1 Go d'espace libre.</string>
+    <string name="connect_this_device_offer_body">Exécutez OpenCode dans un petit Linux sur ce téléphone, sans ordinateur. C'est une bêta : elle nécessite une application supplémentaire depuis GitHub et environ 1 Go d'espace libre.</string>
     <string name="connect_this_device_offer_enable">Essayer la bêta</string>
-    <string name="connect_this_device_unsupported">L'app OpenCode Runtime installée ne fonctionne pas avec cette version ou provient d'une autre source. Installez les deux apps depuis la même version.</string>
+    <string name="connect_this_device_unsupported">L'app OpenCode Runtime installée ne fonctionne pas avec cette version ou provient d'une autre source. Mettez à jour les deux apps.</string>
     <string name="connect_this_device_no_answer">L'app OpenCode Runtime n'a pas répondu. Ouvrez-la une fois, puis vérifiez à nouveau.</string>
     <string name="connect_this_device_unavailable">L'app OpenCode Runtime ne peut pas exécuter de serveur sur ce téléphone.</string>
     <string name="connect_this_device_stopped">Le serveur de ce téléphone est arrêté.</string>

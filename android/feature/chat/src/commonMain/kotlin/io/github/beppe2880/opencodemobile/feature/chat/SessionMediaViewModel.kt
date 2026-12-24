@@ -1,23 +1,28 @@
 package io.github.beppe2880.opencodemobile.feature.chat
 
 import androidx.lifecycle.viewModelScope
+import io.github.beppe2880.opencodemobile.core.domain.CachedMedia
 import io.github.beppe2880.opencodemobile.core.domain.ChatRepository
 import io.github.beppe2880.opencodemobile.core.domain.Message
 import io.github.beppe2880.opencodemobile.core.domain.SessionMediaIndex
 import io.github.beppe2880.opencodemobile.core.domain.SessionMediaItem
+import io.github.beppe2880.opencodemobile.core.domain.SessionMediaRef
 import io.github.beppe2880.opencodemobile.core.domain.SessionMediaRepository
 import io.github.beppe2880.opencodemobile.core.domain.SessionMediaType
 import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
 import io.github.beppe2880.opencodemobile.core.mvi.BaseViewModel
+import io.github.beppe2880.opencodemobile.core.ui.platform.MediaFile
+import io.github.beppe2880.opencodemobile.core.ui.platform.MediaFileAction
+import io.github.beppe2880.opencodemobile.core.ui.resources.oc_file_failed
+import io.github.beppe2880.opencodemobile.core.ui.resources.oc_file_unavailable
 import io.github.beppe2880.opencodemobile.core.ui.text.UiText
 import io.github.beppe2880.opencodemobile.core.ui.text.toUiText
 import io.github.beppe2880.opencodemobile.feature.chat.resources.Res
-import io.github.beppe2880.opencodemobile.feature.chat.resources.media_action_failed
-import io.github.beppe2880.opencodemobile.feature.chat.resources.media_unavailable
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
+import io.github.beppe2880.opencodemobile.core.ui.resources.Res as UiRes
 
 /**
  * The media gallery of one session. Images, videos, audio files and documents come from the
@@ -57,7 +62,7 @@ class SessionMediaViewModel(
             is SessionMediaEvent.Act -> act(event.id, event.action)
             is SessionMediaEvent.ViewerPage -> viewerPage(event.index)
             SessionMediaEvent.CloseViewer -> updateState { it.copy(viewer = null) }
-            is SessionMediaEvent.Handed -> if (!event.ok) sendEffect(SessionMediaEffect.ShowMessage(UiText.Resource(Res.string.media_action_failed)))
+            is SessionMediaEvent.Handed -> if (!event.ok) sendEffect(SessionMediaEffect.ShowMessage(UiText.Resource(UiRes.string.oc_file_failed)))
         }
     }
 
@@ -113,8 +118,22 @@ class SessionMediaViewModel(
         when {
             item.type == SessionMediaType.Link -> item.uri?.let { sendEffect(SessionMediaEffect.OpenUrl(it)) }
             isViewableImage(item) && (item.ref != null || item.isLocal) -> view(item)
+            hasFilePreview(item) && (item.ref != null || item.isLocal) -> preview(item)
             else -> updateState { it.copy(actions = id) }
         }
+    }
+
+    /** Opens [item] in the file viewer, which downloads a file of the server itself and shows its progress. */
+    private fun preview(item: SessionMediaItem) {
+        val content = currentState.contentOf(item)?.takeIf(CachedMedia::isCached)
+        val path = (item.ref as? SessionMediaRef.ServerFile)?.path
+        if (content == null && path == null) {
+            pendingAction = item.id to MediaAction.View
+            read(item.id, thumbnail = false)
+            return
+        }
+        updateState { it.copy(actions = null) }
+        sendEffect(SessionMediaEffect.OpenFile(ViewedFile(directory, path ?: item.path.orEmpty(), content, item.name)))
     }
 
     /** Every image the current filter shows, full screen, opened at [item]. */
@@ -145,7 +164,7 @@ class SessionMediaViewModel(
                 updateState { it.copy(actions = null) }
                 sendEffect(SessionMediaEffect.CopyText(item.uri ?: item.name))
             }
-            MediaAction.View -> view(item)
+            MediaAction.View -> if (hasFilePreview(item)) preview(item) else view(item)
             else -> if (item.type == SessionMediaType.Link) {
                 updateState { it.copy(actions = null) }
                 val url = item.uri ?: return
@@ -185,7 +204,7 @@ class SessionMediaViewModel(
         if (id in state.failed) {
             if (pendingAction?.first == id) {
                 pendingAction = null
-                sendEffect(SessionMediaEffect.ShowMessage(UiText.Resource(Res.string.media_unavailable)))
+                sendEffect(SessionMediaEffect.ShowMessage(UiText.Resource(UiRes.string.oc_file_unavailable)))
             }
             return
         }
@@ -210,7 +229,7 @@ class SessionMediaViewModel(
                 runPending(id)
             } else if (pendingAction?.first == id) {
                 pendingAction = null
-                val message = result.exceptionOrNull()?.toUiText() ?: UiText.Resource(Res.string.media_unavailable)
+                val message = result.exceptionOrNull()?.toUiText() ?: UiText.Resource(UiRes.string.oc_file_unavailable)
                 sendEffect(SessionMediaEffect.ShowMessage(message))
             }
         }
@@ -222,6 +241,10 @@ class SessionMediaViewModel(
         pendingAction = null
         val item = currentState.item(id) ?: return
         val content = currentState.contentOf(item) ?: return
+        if (action == MediaAction.View && CachedMedia.isCached(content)) {
+            preview(item)
+            return
+        }
         hand(item, content, action)
     }
 

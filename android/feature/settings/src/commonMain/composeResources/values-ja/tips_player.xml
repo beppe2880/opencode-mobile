@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_player_title">動画と音声を再生</string>
+    <string name="tips_player_body">チャット内、そのメディア画面、またはファイルを閲覧で動画や音声ファイルをタップすると、アプリ内で再生されます（動画は全画面）。長いファイルもすぐに始まり、再生中の部分だけがサーバーから読み込まれます。プレーヤーからファイルの共有やこのデバイスへの保存もでき、戻るで元の画面に戻ります。</string>
+    <string name="tips_player_demo">チャットのメディアにある画面録画をタップすると、アプリ内で再生され、そのまま全画面になります。</string>
+</resources>

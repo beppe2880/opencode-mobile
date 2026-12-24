@@ -1,0 +1,4 @@
+<resources>
+    <string name="file_unplayable_title">Не удаётся воспроизвести этот файл</string>
+    <string name="file_unplayable_message">Это устройство не поддерживает его формат, или файл повреждён. Вы всё равно можете открыть его в другом приложении.</string>
+</resources>

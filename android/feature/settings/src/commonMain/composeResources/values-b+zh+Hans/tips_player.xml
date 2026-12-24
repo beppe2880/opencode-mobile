@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_player_title">播放视频和音频</string>
+    <string name="tips_player_body">在聊天中、在其“媒体”页面或在“浏览文件”中点按视频或音频文件，即可在应用内播放；视频可全屏播放。长文件会立即开始播放：只从服务器读取正在播放的部分。在播放器中，你还可以分享文件或保存到此设备，按“返回”即可回到原来的位置。</string>
+    <string name="tips_player_demo">点按聊天媒体中的一段屏幕录制，它在应用内播放，然后全屏显示。</string>
+</resources>

@@ -57,6 +57,8 @@
     <string name="chat_diff_deleted">gelöscht</string>
     <string name="chat_diff_written">geschrieben</string>
     <string name="chat_diff_stats">%1$d Zeilen hinzugefügt, %2$d entfernt</string>
+    <string name="chat_diff_lines_cut">Lange Zeilen werden gekürzt angezeigt.</string>
+    <string name="chat_diff_copy_full">Vollständige Änderungen kopieren</string>
     <plurals name="chat_diff_more_lines">
         <item quantity="one">%1$d weitere Zeile</item>
         <item quantity="other">%1$d weitere Zeilen</item>

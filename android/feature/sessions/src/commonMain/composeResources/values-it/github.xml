@@ -4,7 +4,7 @@
     <string name="github_title">GitHub</string>
     <string name="github_subtitle">Collega il tuo account per clonare i tuoi repository e inviare il tuo lavoro. L'accesso resta sul server: questa app non vede mai la tua password o il tuo token.</string>
     <string name="github_connect">Collega GitHub</string>
-    <string name="github_missing">Il server ha bisogno dello strumento da riga di comando di GitHub, gh. Installalo lì, poi torna qui.</string>
+    <string name="github_missing">GitHub richiede il motore Debian dell'ultimo OpenCode Runtime. Aggiorna quell'app, scegli Debian in Motore, poi torna qui. I tuoi progetti e le tue sessioni restano.</string>
     <string name="github_step">Incolla questo codice su GitHub e confermalo, poi torna qui.</string>
     <string name="github_code_label">Codice monouso</string>
     <string name="github_open">Copia e apri GitHub</string>
@@ -20,4 +20,7 @@
     <string name="github_cloned_into">Destinazione: %1$s</string>
     <string name="github_folder_exists">C'è già una cartella in %1$s.</string>
     <string name="github_retry">Riprova</string>
+    <string name="github_notice_body">Clona i tuoi repository e invia il tuo lavoro.</string>
+    <string name="github_notice_connect">Collega</string>
+    <string name="github_notice_hide">Non mostrare più</string>
 </resources>

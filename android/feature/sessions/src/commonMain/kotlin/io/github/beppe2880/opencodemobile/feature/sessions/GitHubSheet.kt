@@ -81,11 +81,11 @@ import org.koin.compose.viewmodel.koinViewModel
 
 /** Connects GitHub and clones a repository; [onCloned] gets the folder of the clone. */
 @Composable
-internal fun GitHubSheet(directory: String, onDismiss: () -> Unit, onCloned: (String) -> Unit) {
+internal fun GitHubSheet(onDismiss: () -> Unit, onCloned: (String) -> Unit) {
     val viewModel: GitHubViewModel = koinViewModel()
     val state by viewModel.state.collectAsStateWithLifecycle()
     DisposableEffect(viewModel) {
-        viewModel.onEvent(GitHubEvent.Open(directory))
+        viewModel.onEvent(GitHubEvent.Open)
         onDispose { viewModel.onEvent(GitHubEvent.Close) }
     }
     CollectEffect(viewModel.effect) { effect ->

@@ -7,12 +7,18 @@ import io.github.beppe2880.opencodemobile.core.domain.FileChange
 import io.github.beppe2880.opencodemobile.core.domain.FileChangeKind
 import io.github.beppe2880.opencodemobile.core.domain.FileContent
 import io.github.beppe2880.opencodemobile.core.domain.FileDiff
+import io.github.beppe2880.opencodemobile.core.domain.FilePreview
+import io.github.beppe2880.opencodemobile.core.domain.FileProgress
+import io.github.beppe2880.opencodemobile.core.domain.FileReader
 import io.github.beppe2880.opencodemobile.core.domain.FileRepository
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
 import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
 import io.github.beppe2880.opencodemobile.core.domain.VcsBranch
 import io.github.beppe2880.opencodemobile.core.domain.VcsRepository
 import io.github.beppe2880.opencodemobile.core.testing.MainDispatcherRule
+import io.github.beppe2880.opencodemobile.core.ui.platform.MediaFile
+import io.github.beppe2880.opencodemobile.core.ui.platform.MediaFileAction
+import io.github.beppe2880.opencodemobile.feature.files.player.PlayerStatus
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
@@ -247,10 +253,197 @@ class FileViewerViewModelTest {
     }
 
     @Test
+    fun `a PDF is downloaded whole and shared without a second download`() = runTest(main.testDispatcher) {
+        files.copy = Result.success("ocmedia:application/pdf,/cache/1-8")
+        val vm = vm(FileTarget("/home/me/app", "docs/menu.pdf"))
+        advanceUntilIdle()
+
+        assertEquals(LocalFile("menu.pdf", "application/pdf", "ocmedia:application/pdf,/cache/1-8"), vm.state.value.local)
+        assertFalse(vm.state.value.loading)
+        assertTrue(files.reads.isEmpty())
+        vm.onEvent(FileViewerEvent.Export(MediaFileAction.Share))
+        assertTrue(vm.effect.first() is FileViewerEffect.HandFile)
+        assertEquals(1, files.copies.size)
+    }
+
+    @Test
+    fun `a changed PDF opens on its pages, without a diff of its bytes`() = runTest(main.testDispatcher) {
+        val vm = vm(FileTarget("/home/me/app", "docs/menu.pdf", FileChangeKind.Modified))
+        advanceUntilIdle()
+
+        assertEquals(listOf(FileView.Full), vm.state.value.views)
+        assertNotNull(vm.state.value.local)
+        assertTrue(vcs.asked.isEmpty())
+        assertEquals(listOf(FileView.Diff), vm(FileTarget("/home/me/app", "docs/menu.pdf", FileChangeKind.Deleted)).state.value.views)
+    }
+
+    @Test
+    fun `a file whose name hides that it is a PDF is previewed once the server tells its type`() = runTest(main.testDispatcher) {
+        files.result = Result.success(FileContent.Binary("application/pdf", 8))
+        files.copy = Result.success("ocmedia:application/pdf,/cache/1-8")
+        val vm = vm(FileTarget("/home/me/app", "export"))
+        advanceUntilIdle()
+
+        assertEquals(FilePreview.Pdf, vm.state.value.preview)
+        assertNotNull(vm.state.value.local)
+    }
+
+    @Test
+    fun `a file of the chat opens from this device, and reload reads the server`() = runTest(main.testDispatcher) {
+        val cached = "ocmedia:application/pdf,/cache/1-8"
+        val vm = vm(FileTarget("/home/me/app", "docs/menu.pdf", content = cached, name = "menu.pdf"))
+        advanceUntilIdle()
+        vm.onEvent(FileViewerEvent.Reload)
+        advanceUntilIdle()
+
+        assertEquals(listOf(cached, null), files.copies.map { it.second })
+    }
+
+    @Test
+    fun `a PDF above the limit says its size and can still be shared`() = runTest(main.testDispatcher) {
+        files.copy = Result.failure(OpenCodeError.TooLarge(300_000_000))
+        val vm = vm(FileTarget("/home/me/app", "docs/menu.pdf"))
+        advanceUntilIdle()
+        assertEquals(300_000_000L, vm.state.value.tooLarge)
+        assertNull(vm.state.value.error)
+
+        files.copy = Result.success("ocmedia:application/pdf,/cache/1-8")
+        vm.onEvent(FileViewerEvent.Export(MediaFileAction.Share))
+        advanceUntilIdle()
+        assertTrue(vm.effect.first() is FileViewerEffect.HandFile)
+        assertEquals(FileRepository.MAX_SHARE_BYTES, files.copies.last().third)
+    }
+
+    @Test
+    fun `sharing downloads the file once and hands it over`() = runTest(main.testDispatcher) {
+        files.result = Result.success(text)
+        val vm = vm()
+        advanceUntilIdle()
+
+        vm.onEvent(FileViewerEvent.Export(MediaFileAction.Share))
+        assertEquals(MediaFileAction.Share, vm.state.value.export?.action)
+        vm.onEvent(FileViewerEvent.Export(MediaFileAction.Save))
+        advanceUntilIdle()
+
+        assertNull(vm.state.value.export)
+        assertEquals(FileViewerEffect.HandFile(MediaFile("Main.kt", "text/plain", "ocmedia:text/plain,/cache/1-8"), MediaFileAction.Share), vm.effect.first())
+        assertEquals(listOf(Triple("/home/me/app/src/Main.kt", null, FileRepository.MAX_SHARE_BYTES)), files.copies)
+    }
+
+    @Test
+    fun `a file that cannot be downloaded says so and stays on screen`() = runTest(main.testDispatcher) {
+        files.result = Result.success(text)
+        files.copy = Result.failure(OpenCodeError.TooLarge(900_000_000))
+        val vm = vm()
+        advanceUntilIdle()
+
+        vm.onEvent(FileViewerEvent.Export(MediaFileAction.Save))
+        advanceUntilIdle()
+
+        assertTrue(vm.effect.first() is FileViewerEffect.ShowMessage)
+        assertNull(vm.state.value.export)
+        assertEquals(text, vm.state.value.content)
+    }
+
+    @Test
     fun `lines are split without their breaks and a final newline adds none`() {
         assertEquals(listOf("a", "b"), splitLines(AnnotatedString("a\r\nb\n")).map { it.text })
         assertEquals(listOf("a", "", "b"), splitLines(AnnotatedString("a\n\nb")).map { it.text })
         assertEquals(listOf("only"), splitLines(AnnotatedString("only")).map { it.text })
+    }
+
+    private fun media(path: String, content: String? = null) = vm(FileTarget("/repo", path, content = content))
+
+    @Test
+    fun `a video is opened in pieces, without reading or copying it`() = runTest(main.testDispatcher) {
+        val vm = media("out/demo.mp4")
+        advanceUntilIdle()
+        assertEquals(FilePreview.Video, vm.state.value.preview)
+        assertEquals(files.reader, vm.state.value.reader)
+        assertEquals(listOf<Any>("out/demo.mp4" to null), files.opened)
+        assertTrue(files.reads.isEmpty() && files.copies.isEmpty())
+    }
+
+    @Test
+    fun `audio read earlier by the chat plays from this device until it is reloaded`() = runTest(main.testDispatcher) {
+        val vm = media("out/voice.mp3", content = "ocmedia:audio/mpeg,/cache/1-8")
+        advanceUntilIdle()
+        vm.onEvent(FileViewerEvent.Reload)
+        advanceUntilIdle()
+        assertEquals(FilePreview.Audio, vm.state.value.preview)
+        assertEquals(listOf<Any>("out/voice.mp3" to "ocmedia:audio/mpeg,/cache/1-8", "out/voice.mp3" to null), files.opened)
+    }
+
+    @Test
+    fun `a file only the server knows to be a video is played too`() = runTest(main.testDispatcher) {
+        files.result = Result.success(FileContent.Binary("video/x-ms-wmv", 9))
+        val vm = media("out/old.wmv")
+        advanceUntilIdle()
+        assertEquals(FilePreview.Video, vm.state.value.preview)
+        assertEquals(files.reader, vm.state.value.reader)
+    }
+
+    @Test
+    fun `an unplayable file can still be shared`() = runTest(main.testDispatcher) {
+        val vm = media("out/demo.mp4")
+        advanceUntilIdle()
+        vm.onEvent(FileViewerEvent.PlayerChanged(PlayerStatus.Unplayable))
+        assertEquals(PlayerStatus.Unplayable, vm.state.value.player)
+        vm.onEvent(FileViewerEvent.Export(MediaFileAction.Share))
+        advanceUntilIdle()
+        assertTrue(vm.effect.first() is FileViewerEffect.HandFile)
+    }
+
+    @Test
+    fun `a connection lost while playing shows the error and reloading opens the file again`() = runTest(main.testDispatcher) {
+        val vm = media("out/demo.mp4")
+        advanceUntilIdle()
+        vm.onEvent(FileViewerEvent.PlayerChanged(PlayerStatus.ReadFailed))
+        assertNull(vm.state.value.reader)
+        assertTrue(vm.state.value.error != null)
+        vm.onEvent(FileViewerEvent.Reload)
+        advanceUntilIdle()
+        assertEquals(files.reader, vm.state.value.reader)
+        assertNull(vm.state.value.error)
+    }
+
+    @Test
+    fun `a CSV file shows as a table and as text`() = runTest(main.testDispatcher) {
+        files.bytes = "a,b\n1,2".encodeToByteArray()
+        val vm = media("out/data.csv")
+        advanceUntilIdle()
+        assertEquals(listOf(listOf("a", "b"), listOf("1", "2")), vm.state.value.table?.rows)
+        assertEquals("a,b\n1,2", (vm.state.value.content as FileContent.Text).text)
+        vm.onEvent(FileViewerEvent.ShowTable(false))
+        assertFalse(vm.state.value.asTable)
+    }
+
+    @Test
+    fun `a changed CSV file keeps its diff`() = runTest(main.testDispatcher) {
+        vcs.result = Result.success(changed)
+        val vm = vm(FileTarget("/repo", "data.csv", FileChangeKind.Modified))
+        advanceUntilIdle()
+        assertEquals(listOf(FileView.Diff, FileView.Full), vm.state.value.views)
+    }
+
+    @Test
+    fun `a damaged archive says so and can be opened in another app`() = runTest(main.testDispatcher) {
+        files.bytes = ByteArray(500) { 3 }
+        val vm = media("out/build.zip")
+        advanceUntilIdle()
+        assertTrue(vm.state.value.damaged)
+        vm.onEvent(FileViewerEvent.Export(MediaFileAction.Open))
+        advanceUntilIdle()
+        assertEquals(MediaFileAction.Open, (vm.effect.first() as FileViewerEffect.HandFile).action)
+    }
+
+    @Test
+    fun `without a system viewer a document is not downloaded until it is opened`() = runTest(main.testDispatcher) {
+        val vm = media("out/report.docx")
+        advanceUntilIdle()
+        assertEquals(FilePreview.Document, vm.state.value.preview)
+        assertNotNull(vm.state.value.reader)
+        assertTrue(files.copies.isEmpty() && files.reads.isEmpty())
     }
 }
 
@@ -281,5 +474,33 @@ private class FakeFiles : FileRepository {
     override suspend fun read(directory: String, path: String): Result<FileContent> {
         reads += directory to path
         return result
+    }
+
+    var copy: Result<String> = Result.success("ocmedia:text/plain,/cache/1-8")
+    val copies = mutableListOf<Triple<String, String?, Long>>()
+
+    override suspend fun localCopy(
+        directory: String,
+        path: String,
+        content: String?,
+        maxBytes: Long,
+        onProgress: (FileProgress) -> Unit,
+    ): Result<String> {
+        copies += Triple(path, content, maxBytes)
+        return copy
+    }
+
+    var bytes = ByteArray(9)
+    val reader = object : FileReader {
+        override val size get() = bytes.size.toLong()
+        override val mime = ""
+        override suspend fun read(position: Long, maxBytes: Int) =
+            bytes.copyOfRange(position.toInt(), minOf(bytes.size.toLong(), position + maxBytes).toInt())
+    }
+    val opened = mutableListOf<Pair<String, String?>>()
+
+    override suspend fun open(directory: String, path: String, content: String?): Result<FileReader> {
+        opened += path to content
+        return Result.success(reader)
     }
 }

@@ -4,7 +4,7 @@
     <string name="github_title">GitHub</string>
     <string name="github_subtitle">连接你的账户，即可克隆仓库并推送你的工作。登录在服务器上完成：本应用永远看不到你的密码或令牌。</string>
     <string name="github_connect">连接 GitHub</string>
-    <string name="github_missing">服务器需要 GitHub 的命令行工具 gh。请先在服务器上安装，然后再回来。</string>
+    <string name="github_missing">GitHub 需要最新版 OpenCode Runtime 的 Debian 引擎。请更新该应用，在引擎中选择 Debian，然后返回。你的项目和会话会保留。</string>
     <string name="github_step">在 GitHub 上粘贴此代码并确认，然后回到这里。</string>
     <string name="github_code_label">一次性代码</string>
     <string name="github_open">复制并打开 GitHub</string>
@@ -20,4 +20,7 @@
     <string name="github_cloned_into">目标：%1$s</string>
     <string name="github_folder_exists">%1$s 处已存在文件夹。</string>
     <string name="github_retry">重试</string>
+    <string name="github_notice_body">克隆你的仓库并推送你的工作。</string>
+    <string name="github_notice_connect">连接</string>
+    <string name="github_notice_hide">不再显示</string>
 </resources>

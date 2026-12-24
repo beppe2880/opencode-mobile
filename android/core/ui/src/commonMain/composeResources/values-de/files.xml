@@ -1,0 +1,10 @@
+<resources>
+    <!-- Actions of a file, in the file viewer and in the media of a chat, and their outcomes. -->
+    <string name="oc_file_share">Teilen</string>
+    <string name="oc_file_save">Auf Gerät speichern</string>
+    <string name="oc_file_saved">Gespeichert</string>
+    <string name="oc_file_failed">Keine App kann diese Datei öffnen</string>
+    <string name="oc_file_unavailable">Diese Datei kann nicht heruntergeladen werden</string>
+    <string name="oc_file_more">Weitere Aktionen</string>
+    <string name="oc_error_too_large">Diese Datei ist zu groß, um sie auf das Gerät herunterzuladen.</string>
+</resources>

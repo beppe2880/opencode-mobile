@@ -61,6 +61,7 @@ internal val tipsCardsGitHub: List<FeatureCard> = listOf(
         author = "beppe2880",
         pullRequest = 536,
         demo = { GitHubDemo(it) },
+        needsThisDevice = true,
     ),
 )
 

@@ -18,21 +18,18 @@
     <string name="runtime_engine_debian">Debian</string>
     <string name="runtime_engine_switch_note">Switching engine while the service runs restarts it. Both engines share the workspace and sessions.</string>
     <string name="runtime_debian_not_bundled">This build does not include the Debian engine.</string>
-    <string name="runtime_debian_not_installed">Debian needs the OpenCode Runtime Debian add-on. Install it, then come back here.</string>
-    <string name="runtime_debian_untrusted">The installed Debian add-on is not signed with this app\'s key, so it is not used.</string>
-    <string name="runtime_debian_other_abi">The installed Debian add-on is built for another processor.</string>
     <string name="runtime_debian_dns_note">Debian resolves names with the public DNS servers 1.1.1.1 and 8.8.8.8, not with Android\'s network settings or Private DNS.</string>
     <string name="runtime_debian_usage">Debian files on this device: %1$s</string>
     <string name="runtime_debian_remove">Remove Debian files</string>
-    <string name="runtime_debian_remove_confirm">Remove the extracted Debian files? The workspace and sessions stay. The next Debian start prepares them again from the add-on.</string>
+    <string name="runtime_debian_remove_confirm">Remove the extracted Debian files? The workspace and sessions stay. The next Debian start prepares them again.</string>
     <string name="runtime_debian_copying">Preparing Debian: copying files (%1$d%%)…</string>
     <string name="runtime_debian_copying_unknown">Preparing Debian: copying files…</string>
     <string name="runtime_debian_extracting">Preparing Debian: unpacking files. The first start can take a few minutes…</string>
-    <string name="runtime_debian_unavailable">The Debian add-on is not available. Install it or switch to the native engine.</string>
+    <string name="runtime_debian_unavailable">Debian is not available for this phone. Switch to the native engine.</string>
     <string name="runtime_debian_no_space">Not enough free storage to prepare Debian.</string>
-    <string name="runtime_debian_damaged">The Debian add-on\'s files are damaged. Reinstall the add-on.</string>
+    <string name="runtime_debian_damaged">The Debian files are damaged. Reinstall OpenCode Runtime.</string>
     <!-- Shown under the engine choice: what the user can lose. "apt" is a command: keep it as is. -->
-    <string name="runtime_data_note">Projects and sessions live inside this app: uninstalling it or clearing its data deletes them. Push your work to a remote repository. Updating or removing the Debian files also removes the packages you installed with apt.</string>
+    <string name="runtime_data_note">Projects and sessions live inside this app: uninstalling it or clearing its data deletes them. Push your work to a remote repository. An update of Debian, or removing its files, also removes the packages you installed with apt.</string>
     <string name="runtime_limits_note">Android allows 32 background child processes for all apps together. Large parallel builds can exceed it, and Android then stops the service: start it again, your files stay.</string>
     <!-- Claude Agent is a provider in OpenCode; "Claude Agent", "Claude Code" and "Anthropic" are names. -->
     <string name="runtime_claude_title">Claude Agent</string>
@@ -65,13 +62,11 @@
     <string name="runtime_claude_finishing">Installing…</string>
     <string name="runtime_claude_restarting">Restarting the service with Claude Agent…</string>
     <string name="runtime_claude_ready">Claude Agent is ready.</string>
-    <!-- Guided setup of the companion app, one step after the other. "add-on" is the separate OpenCode Runtime Debian app. -->
+    <!-- Guided setup of the companion app, one step after the other. -->
     <string name="runtime_setup_title">Get started</string>
     <string name="runtime_setup_debian">Install Debian</string>
     <string name="runtime_setup_debian_done">Debian is installed</string>
     <string name="runtime_setup_debian_sub">The small Linux OpenCode works in. It takes about 450 MB on this phone.</string>
-    <string name="runtime_setup_debian_get">Download the Debian add-on from GitHub and install it, then come back here.</string>
-    <string name="runtime_setup_download">Download the add-on</string>
     <string name="runtime_setup_claude">Install Claude Agent</string>
     <string name="runtime_setup_claude_wait">Next step, once Debian is installed.</string>
     <string name="runtime_setup_skip">Not now</string>

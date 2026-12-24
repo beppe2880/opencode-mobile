@@ -1,0 +1,15 @@
+<resources>
+    <string name="file_open_with">Ouvrir avec…</string>
+    <string name="file_no_preview_message">Ouvrez-le dans une autre appli, partagez-le ou enregistrez-le sur cet appareil.</string>
+    <string name="file_damaged_title">Impossible d'afficher ce fichier</string>
+    <string name="file_damaged_message">Le fichier est endommagé, protégé par un mot de passe ou dans un format que cet appareil ne peut pas afficher.</string>
+    <string name="file_view_table">Tableau</string>
+    <string name="file_view_text">Texte</string>
+    <plurals name="file_archive_count">
+        <item quantity="one">%1$s fichier dans cette archive</item>
+        <item quantity="other">%1$s fichiers dans cette archive</item>
+    </plurals>
+    <string name="file_archive_empty">Cette archive est vide</string>
+    <string name="file_archive_cut">Affichage des %1$s premiers éléments sur %2$s.</string>
+    <string name="file_archive_locked">Protégé par un mot de passe</string>
+</resources>

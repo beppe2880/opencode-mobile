@@ -9,6 +9,7 @@ import io.github.beppe2880.opencodemobile.core.domain.FileChangeKind
 import io.github.beppe2880.opencodemobile.core.domain.FileContent
 import io.github.beppe2880.opencodemobile.core.domain.FileDiff
 import io.github.beppe2880.opencodemobile.core.domain.FileMatches
+import io.github.beppe2880.opencodemobile.core.domain.FileProgress
 import io.github.beppe2880.opencodemobile.core.domain.FileRepository
 import io.github.beppe2880.opencodemobile.core.domain.IgnoredPaths
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
@@ -664,6 +665,95 @@ class FileBrowserViewModelTest {
     }
 
     @Test
+    fun `many files created at once ask Git one at a time and once more at the end`() = runTest(main.testDispatcher) {
+        var asked = 0
+        val first = CompletableDeferred<Unit>()
+        files.ignored = {
+            asked++
+            first.await()
+            Result.success(IgnoredPaths(setOf("docs/file_$asked.txt")))
+        }
+        val browser = browser()
+        browser.onEvent(FileBrowserEvent.VisibilityChanged(true))
+        runCurrent()
+        repeat(30) {
+            events.events.emit(ServerEvent.FileChanged("/project/worktree", "/project/worktree/docs/n$it", ServerEvent.FileChanged.Kind.Added))
+            runCurrent()
+        }
+        assertEquals(1, asked)
+        first.complete(Unit)
+        runCurrent()
+        assertEquals(2, asked)
+        assertEquals(IgnoredPaths(setOf("docs/file_2.txt")), browser.state.value.ignored)
+    }
+
+    @Test
+    fun `a file created while the listing is on its way lists the folder once more`() = runTest(main.testDispatcher) {
+        val pending = CompletableDeferred<Result<List<WorkspaceEntry>>>()
+        files.listing = { if (files.requests.size == 1) pending.await() else Result.success(updated) }
+        val browser = browser()
+        browser.onEvent(FileBrowserEvent.VisibilityChanged(true))
+        runCurrent()
+        repeat(3) {
+            events.events.emit(ServerEvent.FileChanged("/project/worktree", "/project/worktree/docs/file_2.txt", ServerEvent.FileChanged.Kind.Added))
+        }
+        pending.complete(Result.success(original))
+        runCurrent()
+        assertEquals(updated, browser.state.value.entries)
+        assertEquals(2, files.requests.size)
+    }
+
+    @Test
+    fun `opening a folder, showing it again and toggling ask nothing twice`() = runTest(main.testDispatcher) {
+        files.listing = { Result.success(listOf(folder("src"), folder(".github"), folder("docs"))) }
+        files.folders += mapOf("src" to listOf(folder("src/main")), ".github" to listOf(folder(".github/workflows")))
+        var asked = 0
+        files.ignored = { Result.success(IgnoredPaths()).also { asked++ } }
+        val browser = browser("")
+        browser.onEvent(FileBrowserEvent.VisibilityChanged(true))
+        events.events.emit(ServerEvent.Connected)
+        runCurrent()
+        assertEquals(listOf("docs", "src", "src/main"), files.peeks.sorted())
+
+        browser.onEvent(FileBrowserEvent.VisibilityChanged(false))
+        browser.onEvent(FileBrowserEvent.VisibilityChanged(true))
+        runCurrent()
+        repeat(4) {
+            browser.onEvent(FileBrowserEvent.ToggleHidden)
+            runCurrent()
+        }
+        // Only what the toggle brought in is looked into, once.
+        assertEquals(listOf(".github", ".github/workflows", "docs", "src", "src/main"), files.peeks.sorted())
+        assertEquals(1, asked)
+        assertEquals(1, files.requests.size)
+        assertEquals(1, vcs.asked)
+    }
+
+    @Test
+    fun `toggling fast waits for the requests on their way, and a change meanwhile asks again`() = runTest(main.testDispatcher) {
+        files.listing = { Result.success(listOf(folder("src"), folder(".github"))) }
+        files.folders += mapOf("src" to listOf(folder("src/main")), ".github" to listOf(folder(".github/workflows")))
+        val slow = CompletableDeferred<Unit>()
+        files.peeking = { slow.await() }
+        val browser = browser("")
+        browser.onEvent(FileBrowserEvent.VisibilityChanged(true))
+        runCurrent()
+        repeat(5) {
+            browser.onEvent(FileBrowserEvent.ToggleHidden)
+            runCurrent()
+        }
+        assertEquals(listOf("src", ".github"), files.peeks)
+
+        events.events.emit(ServerEvent.FileChanged("/project/worktree", "/project/worktree/src/a.kt", ServerEvent.FileChanged.Kind.Added))
+        runCurrent()
+        assertEquals(listOf("src", ".github", "src"), files.peeks)
+        slow.complete(Unit)
+        runCurrent()
+        assertEquals(listOf("src/main", ".github/workflows"), browser.labels())
+        assertEquals(files.peeks.distinct().size + 1, files.peeks.size)
+    }
+
+    @Test
     fun `a joined row passes every folder on the way`() {
         assertEquals(listOf("src", "src/main", "src/main/kotlin"), foldersBetween("", "src/main/kotlin"))
         assertEquals(listOf("src/main", "src/main/kotlin"), foldersBetween("src", "src/main/kotlin"))
@@ -685,16 +775,26 @@ private class BrowserFiles(entries: List<WorkspaceEntry>) : FileRepository {
 
     val folders = mutableMapOf<String, List<WorkspaceEntry>>()
     val peeks = mutableListOf<String>()
+    var peeking: suspend () -> Unit = {}
     var ignored: suspend () -> Result<IgnoredPaths> = { Result.success(IgnoredPaths()) }
 
     override suspend fun peek(directory: String, folder: String): Result<List<WorkspaceEntry>> {
         peeks += folder
+        peeking()
         return Result.success(folders[folder].orEmpty())
     }
 
     override suspend fun ignored(directory: String, folder: String): Result<IgnoredPaths> = ignored()
 
     override suspend fun read(directory: String, path: String): Result<FileContent> = error("Not used by the browser")
+
+    override suspend fun localCopy(
+        directory: String,
+        path: String,
+        content: String?,
+        maxBytes: Long,
+        onProgress: (FileProgress) -> Unit,
+    ): Result<String> = error("Not used by the browser")
 }
 
 private class BrowserSettings : SettingsRepository {

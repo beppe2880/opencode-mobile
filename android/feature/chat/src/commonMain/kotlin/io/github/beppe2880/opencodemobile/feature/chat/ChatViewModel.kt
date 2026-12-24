@@ -154,6 +154,12 @@ class ChatViewModel(
     /** [messages] as the server last confirmed them, while nothing changed them since. */
     private var confirmed: List<Message>? = null
 
+    /**
+     * Prompts delivered by event since this chat opened, oldest first. A transcript asked for before
+     * one arrived may lack it, or be the stored one when the fetch is skipped: see [deliveredSince].
+     */
+    private val delivered = mutableListOf<String>()
+
     /** Reloads asked for ([scheduleReload]) and the last of them the server answered. */
     private var reloadsAsked = 0
     private var reloadsAnswered = 0
@@ -564,7 +570,7 @@ class ChatViewModel(
                 updateState { it.copy(workOpen = false, runningPanel = null) }
                 sendEffect(ChatEffect.OpenSession(event.sessionId))
             }
-            is ChatEvent.OpenFile -> sendEffect(ChatEffect.OpenFile(currentState.directory, event.path))
+            is ChatEvent.OpenFile -> sendEffect(ChatEffect.OpenFile(ViewedFile(currentState.directory, event.path, event.content, event.name)))
             ChatEvent.BrowseFiles -> currentState.directory.takeIf { it.isNotBlank() }?.let { sendEffect(ChatEffect.BrowseFiles(it)) }
             is ChatEvent.SwitchSession -> if (currentState.swipe == ChatSwipe.SwitchChats) sendEffect(ChatEffect.SwitchSession(event.sessionId))
             ChatEvent.LoadOlder -> loadOlder()
@@ -1100,6 +1106,7 @@ class ChatViewModel(
 
     private fun loadAll() {
         val revision = locationRevision
+        val deliveredBefore = delivered.size
         updateState { it.copy(loading = messages.isEmpty() && preview == null, error = null) }
         viewModelScope.launch {
             // The server is asked while the stored transcript is read: neither waits for the other.
@@ -1112,7 +1119,7 @@ class ChatViewModel(
                     tryDiskPreview = false
                     showDiskPreview()
                 }
-                showCached()
+                showCached(deliveredBefore)
             }
             val asked = reloadsAsked
             // The session and its running state decide whether the transcript is read at all.
@@ -1154,9 +1161,7 @@ class ChatViewModel(
             }
             val server = transcriptResult.getOrThrow()
             keepSentImages(server)
-            messages = olderThan(server) + TranscriptReducer.merge(server, localPending(server))
-            transcriptLoaded = true
-            confirmed = messages
+            showServer(server, deliveredBefore)
             reloadsAnswered = maxOf(reloadsAnswered, asked)
             val lastAssistant = messages.lastOrNull { it is Message.Assistant } as? Message.Assistant
             val activeIds = currentOf(shared?.running, activeRead)
@@ -2071,11 +2076,11 @@ class ChatViewModel(
     }
 
     /** Shows the locally stored transcript right away; the server sync then brings it up to date. */
-    private suspend fun showCached() {
+    private suspend fun showCached(deliveredBefore: Int) {
         val cached = chat.cachedMessages(sessionId)
         if (cached.isEmpty() || transcriptLoaded) return
         // What live events brought while it was read (a step that started, a prompt sent) stays after it.
-        messages = if (messages.isEmpty()) cached else TranscriptReducer.merge(cached, messages)
+        messages = if (messages.isEmpty()) cached else TranscriptReducer.merge(cached, messages, deliveredSince(deliveredBefore))
         transcriptLoaded = true
         val lastAssistant = cached.lastOrNull { it is Message.Assistant } as? Message.Assistant
         sessionSelection(sessionAgent ?: lastAssistant?.agent, sessionModel ?: lastAssistant?.model)
@@ -2099,14 +2104,25 @@ class ChatViewModel(
         }
     }
 
+    /** Replaces the transcript with [server], asked for when [delivered] had [deliveredBefore] prompts. */
+    private fun showServer(server: List<Message>, deliveredBefore: Int) {
+        val since = deliveredSince(deliveredBefore)
+        messages = olderThan(server) + TranscriptReducer.merge(server, localPending(server), since)
+        transcriptLoaded = true
+        // With a prompt the server's answer lacks, this is not the transcript it confirmed.
+        val known = if (since.isEmpty()) emptySet() else server.mapTo(HashSet()) { it.id }
+        confirmed = messages.takeIf { known.containsAll(since) }
+    }
+
+    private fun deliveredSince(count: Int): Set<String> = delivered.drop(count).toSet()
+
     private fun reloadMessages() {
         val asked = reloadsAsked
+        val deliveredBefore = delivered.size
         viewModelScope.launch {
             chat.messages(sessionId).onSuccess { server ->
                 keepSentImages(server)
-                messages = olderThan(server) + TranscriptReducer.merge(server, localPending(server))
-                transcriptLoaded = true
-                confirmed = messages
+                showServer(server, deliveredBefore)
                 reloadsAnswered = maxOf(reloadsAnswered, asked)
                 updateState { it.copy(recentModels = recentModels()) }
                 rebuild()
@@ -2449,6 +2465,7 @@ class ChatViewModel(
                 refreshQueue()
             }
             is ServerEvent.InboxDelivered, is ServerEvent.InboxCancelled, is ServerEvent.InboxDeliveryChanged -> {
+                if (event is ServerEvent.InboxDelivered) delivered += event.inboxId
                 applyEvent(event)
                 refreshQueue()
             }

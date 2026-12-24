@@ -4,7 +4,7 @@
     <string name="github_title">GitHub</string>
     <string name="github_subtitle">Verbinde dein Konto, um deine Repositories zu klonen und deine Arbeit hochzuladen. Die Anmeldung bleibt auf dem Server: Diese App sieht nie dein Passwort oder deinen Token.</string>
     <string name="github_connect">GitHub verbinden</string>
-    <string name="github_missing">Der Server braucht das Kommandozeilenwerkzeug von GitHub, gh. Installiere es dort und komm dann zurück.</string>
+    <string name="github_missing">GitHub benötigt die Debian-Engine der neuesten OpenCode Runtime. Aktualisiere diese App, wähle unter Engine Debian aus und komm dann zurück. Deine Projekte und Sitzungen bleiben erhalten.</string>
     <string name="github_step">Füge diesen Code auf GitHub ein und bestätige ihn, dann komm hierher zurück.</string>
     <string name="github_code_label">Einmaliger Code</string>
     <string name="github_open">Code kopieren und GitHub öffnen</string>
@@ -20,4 +20,7 @@
     <string name="github_cloned_into">Ziel: %1$s</string>
     <string name="github_folder_exists">Unter %1$s gibt es bereits einen Ordner.</string>
     <string name="github_retry">Erneut versuchen</string>
+    <string name="github_notice_body">Klone deine Repositories und lade deine Arbeit hoch.</string>
+    <string name="github_notice_connect">Verbinden</string>
+    <string name="github_notice_hide">Nicht mehr anzeigen</string>
 </resources>

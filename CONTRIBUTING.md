@@ -118,7 +118,7 @@ Releases are automated with [release-please](https://github.com/googleapis/relea
    signed APK, the signed App Bundle for Google Play, the R8 mapping file and SHA-256
    checksums are attached.
 
-The runtime companion and Debian add-on APKs of This device (beta) are published apart: a manual
+The runtime companion APKs of This device (beta) are published apart: a manual
 run of `runtime.yml` on `main` with `publish` replaces the `runtime-beta` pre-release, which the
 app links to. Without `publish` it only produces workflow artifacts.
 

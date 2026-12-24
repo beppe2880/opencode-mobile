@@ -1,0 +1,10 @@
+<resources>
+    <!-- Actions of a file, in the file viewer and in the media of a chat, and their outcomes. -->
+    <string name="oc_file_share">공유</string>
+    <string name="oc_file_save">기기에 저장</string>
+    <string name="oc_file_saved">저장됨</string>
+    <string name="oc_file_failed">이 파일을 열 수 있는 앱이 없습니다</string>
+    <string name="oc_file_unavailable">이 파일은 다운로드할 수 없습니다</string>
+    <string name="oc_file_more">추가 작업</string>
+    <string name="oc_error_too_large">이 파일은 너무 커서 기기에 다운로드할 수 없습니다.</string>
+</resources>

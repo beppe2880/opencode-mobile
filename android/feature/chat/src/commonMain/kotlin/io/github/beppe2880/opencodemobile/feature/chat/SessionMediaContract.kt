@@ -2,19 +2,16 @@ package io.github.beppe2880.opencodemobile.feature.chat
 
 import androidx.compose.runtime.Immutable
 import io.github.beppe2880.opencodemobile.core.domain.CachedMedia
+import io.github.beppe2880.opencodemobile.core.domain.FilePreview
 import io.github.beppe2880.opencodemobile.core.domain.MediaFilter
 import io.github.beppe2880.opencodemobile.core.domain.SessionMediaItem
 import io.github.beppe2880.opencodemobile.core.domain.SessionMediaType
+import io.github.beppe2880.opencodemobile.core.ui.platform.MediaFile
+import io.github.beppe2880.opencodemobile.core.ui.platform.MediaFileAction
 import io.github.beppe2880.opencodemobile.core.ui.text.UiText
 
 /** What can be done with one item; each is offered only where it applies ([availableActions]). */
 enum class MediaAction { View, Open, Share, Save, Copy, CopyLink, ShowInChat }
-
-/** How a file is handed to the system. */
-enum class MediaFileAction { Open, Share, Save }
-
-/** A file read onto the device ([uri]: a `data:` or cached media URI), ready to give to another app. */
-data class MediaFile(val name: String, val mime: String, val uri: String)
 
 @Immutable
 data class SessionMediaState(
@@ -80,9 +77,14 @@ sealed interface SessionMediaEffect {
     data class CopyText(val text: String) : SessionMediaEffect
     data class ShareText(val text: String) : SessionMediaEffect
     data class ExportImage(val image: PreviewImage, val mode: ImageExportMode) : SessionMediaEffect
+    data class OpenFile(val file: ViewedFile) : SessionMediaEffect
     data class HandFile(val file: MediaFile, val action: MediaFileAction) : SessionMediaEffect
     data class ShowMessage(val message: UiText) : SessionMediaEffect
 }
+
+/** Shown by the file viewer: its type has a preview of the whole file. */
+internal fun hasFilePreview(item: SessionMediaItem): Boolean =
+    item.type != SessionMediaType.Link && FilePreview.of(item.name, item.mime.ifBlank { item.uri?.let(::uriMime).orEmpty() }) != FilePreview.Content
 
 /** The actions [item] offers, in the order the sheet lists them. */
 internal fun availableActions(item: SessionMediaItem, canCopyImage: Boolean): List<MediaAction> = when (item.type) {
@@ -94,7 +96,7 @@ internal fun availableActions(item: SessionMediaItem, canCopyImage: Boolean): Li
         if (canCopyImage && isViewableImage(item)) add(MediaAction.Copy)
         add(MediaAction.ShowInChat)
     }
-    else -> listOf(MediaAction.Open, MediaAction.Share, MediaAction.Save, MediaAction.ShowInChat)
+    else -> listOfNotNull(MediaAction.View.takeIf { hasFilePreview(item) }, MediaAction.Open, MediaAction.Share, MediaAction.Save, MediaAction.ShowInChat)
 }.let { actions -> if (item.ref == null && !item.isLocal) actions.filter { it == MediaAction.ShowInChat || it == MediaAction.CopyLink } else actions }
 
 /** Raster images the viewer decodes; others (SVG, HEIC, ...) are opened by another app. */

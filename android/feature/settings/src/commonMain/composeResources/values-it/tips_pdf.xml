@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_pdf_title">Anteprima PDF</string>
+    <string name="tips_pdf_body">Tocca un PDF in una chat, nella sua schermata Media o in Sfoglia file per leggerlo nell'app. Scorri le pagine, pizzica o tocca due volte per ingrandire, e condividilo o salvalo sul dispositivo dalla barra in alto. Indietro ti riporta dove eri.</string>
+    <string name="tips_pdf_demo">Si tocca un PDF tra i file di un progetto. Si apre a schermo intero, le pagine scorrono e un doppio tocco ingrandisce un grafico.</string>
+</resources>

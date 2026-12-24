@@ -36,7 +36,7 @@ repository boundaries.
 | `:feature:chat` | Live transcript, composer, agent/model pickers, permissions, interrupt |
 | `:feature:settings` | Servers, theme, display preferences, about; "Ask AI" (`assistant/`): settings changed in words, with a new `SettingOption` offered or excluded in `SettingAccess.kt` |
 | `:feature:terminal` | Server shell over the PTY WebSocket (xterm.js from `composeResources/files/terminal` in a WebView on Android, a WKWebView on iOS), configurable key bar |
-| `:feature:files` | Browse files (listing, search, Git marks) and the read-only file viewer: highlighted text with line numbers (`/api/fs/read`), images, and the diff of changed files; the views of a file are `FileView` |
+| `:feature:files` | Browse files (listing, search, Git marks) and the read-only file viewer: highlighted text with line numbers (`/api/fs/read`), images, PDFs (`PdfRenderer` on Android, PDFKit on iOS), videos and audio (`player/`: Media3 on Android, AVKit on iOS, reading the file in pieces), documents (Quick Look on iOS, "Open with…" on Android), CSV tables and ZIP listings (`preview/`), and the diff of changed files; `FilePreview` in `core:domain` picks the preview from the file type; the views of a file are `FileView` |
 | `:core:ui` | `OcTheme` tokens, typography (Inter, IBM Plex Mono, JetBrains Mono; text sizes and fonts per role), `Oc*` components, Markdown (Mermaid fences drawn by mermaid.js from `composeResources/files/mermaid` in one offscreen web view) |
 | `:core:mvi` | `BaseViewModel`, `CollectEffect`, `OptimisticState` |
 | `:core:domain` | UI-facing models, repository interfaces, `TranscriptReducer`, the shared session state contract (`SessionStateRepository`) |
@@ -45,7 +45,6 @@ repository boundaries.
 | `:core:api` | Generated OpenCode client. Never edit; run `bun run generate` in `../tools/api-gen` |
 | `:core:testing` | `MainDispatcherRule` and shared test support |
 | `:runtime` | Android only, `github` builds: the companion app running the OpenCode service on the phone under its own UID (signature-protected Messenger service, `RuntimeController`), with two engines: native Bun (`-PruntimePayload`, `tools/runtime-bionic`) and Debian under PRoot (`-PdebianPayload`, `tools/runtime-proot`); `-PruntimeAbi=<abi>` builds one APK per ABI, as `.github/workflows/runtime.yml` does for the `runtime-beta` pre-release |
-| `:runtime-debian` | Android only: code-less add-on APK with the Debian root file system for one ABI (`-PdebianPayload`, `-PdebianAbi`), read by `:runtime` when signed with the same key |
 | `:benchmark` | Android only, test module: Macrobenchmark performance tests run against the app's `benchmark` build type |
 
 Dependency direction: `app -> shared -> feature -> core:{ui,mvi,domain}`; `app -> core:data
