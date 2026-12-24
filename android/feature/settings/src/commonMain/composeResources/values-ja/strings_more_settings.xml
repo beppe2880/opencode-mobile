@@ -72,4 +72,8 @@
     <string name="tips_more_settings_title">調整できる設定がさらに</string>
     <string name="tips_more_settings_body">これまでアプリが記憶しなかった、または提供していなかった選択肢が設定になりました。既定でメッセージをキューに入れる、画像を元の画質で添付する、フィルター付きでチャット一覧を開始する、最近のモデル数、プロジェクトカード数、元に戻す秒数を選べます。開発者モードで見つけるか、AIに聞いてみてください。</string>
     <string name="tips_more_settings_demo">エージェント作業中のメッセージが「今すぐ方向修正」から「キューに追加」に変わり、次に画像の品質が「最適化」から「元の画質」に変わります</string>
+    <string name="settings_composer_reading">閲覧中の入力欄</string>
+    <string name="settings_composer_reading_sub">キーボードを閉じているとき、空の入力欄は1行になり、読む場所を広く取ります。または、エージェントとモデルを2行で表示し続けます</string>
+    <string name="settings_composer_reading_one_line">1行</string>
+    <string name="settings_composer_reading_two_rows">2行</string>
 </resources>

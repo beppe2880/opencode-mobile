@@ -69,18 +69,32 @@ class PromptNavigationTest {
     }
 
     @Test
-    fun withArrowsAtTheBottomTheToolbarStaysThereExceptBeyondASearchMatch() {
-        assertTrue(toolbarShown(following = true, searching = false, belowMatch = false, always = true))
-        assertFalse(toolbarShown(following = false, searching = true, belowMatch = false, always = true))
+    fun atTheLatestContentNoButtonShowsUnlessTheArrowsStayThere() {
+        val away = ChatState().toolbarLook(idle = false, atLatest = true)
+        assertFalse(railButtons(away, toolbar = true, reading = false, searching = false, hasNew = false).any)
+        val kept = ChatState(promptArrowsAtBottom = true).toolbarLook(idle = false, atLatest = true)
+        assertEquals(
+            RailButtons(index = true, arrows = true, jump = false),
+            railButtons(kept, toolbar = true, reading = false, searching = false, hasNew = false),
+        )
     }
 
     @Test
-    fun restingButtonsLeaveTheRowOnlyWhenNothingElseIsInIt() {
+    fun restingButtonsStillPointOutNewMessages() {
         val resting = ToolbarLook(idle = true)
-        assertFalse(toolbarHasContent(resting, searching = false, chips = false, hasNew = false))
-        assertTrue(toolbarHasContent(resting, searching = false, chips = true, hasNew = false))
-        assertTrue(toolbarHasContent(resting, searching = false, chips = false, hasNew = true))
-        assertTrue(toolbarHasContent(ToolbarLook(), searching = false, chips = false, hasNew = false))
+        assertFalse(railButtons(resting, toolbar = true, reading = true, searching = false, hasNew = false).any)
+        assertEquals(
+            RailButtons(index = false, arrows = false, jump = true),
+            railButtons(resting, toolbar = true, reading = true, searching = false, hasNew = true),
+        )
+    }
+
+    @Test
+    fun aSearchOrTheToolbarTurnedOffKeepOnlyTheWayBackDown() {
+        val jump = RailButtons(index = false, arrows = false, jump = true)
+        assertEquals(jump, railButtons(ToolbarLook(), toolbar = true, reading = true, searching = true, hasNew = false))
+        assertEquals(jump, railButtons(ToolbarLook(), toolbar = false, reading = true, searching = false, hasNew = false))
+        assertFalse(railButtons(ToolbarLook(), toolbar = false, reading = false, searching = false, hasNew = false).any)
     }
 
     @Test

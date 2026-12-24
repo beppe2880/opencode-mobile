@@ -194,7 +194,7 @@ val SettingsArea.groups: List<OptionGroup>
                     SettingOption.AgentOutline,
                     SettingOption.HideKeyboardAfterSend,
                     SettingOption.OpenKeyboardAfterUndo,
-                    SettingOption.CompactComposerOnScroll,
+                    SettingOption.ComposerReading,
                     SettingOption.FullScreenOnScroll,
                     SettingOption.SendWhileBusy,
                     SettingOption.ImageQuality,

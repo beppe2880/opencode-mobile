@@ -24,6 +24,7 @@ import io.github.beppe2880.opencodemobile.core.domain.ChangesScope
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderLine
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderStyle
 import io.github.beppe2880.opencodemobile.core.domain.ChatSwipe
+import io.github.beppe2880.opencodemobile.core.domain.ComposerReading
 import io.github.beppe2880.opencodemobile.core.domain.DEFAULT_LIST_PANE_FRACTION
 import io.github.beppe2880.opencodemobile.core.domain.FoldChat
 import io.github.beppe2880.opencodemobile.core.domain.LIST_PANE_FRACTION_RANGE
@@ -88,8 +89,6 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_at
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_attached_image_size_thumbnails
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_back_shows_list
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_back_shows_list_sub
-import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_background_in_toolbar
-import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_background_in_toolbar_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_changed_files
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_changed_files_diff
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_changed_files_full
@@ -106,10 +105,12 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_co
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_code_font_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_code_text_size
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_code_text_size_sub
-import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_compact_composer_on_scroll
-import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_compact_composer_on_scroll_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_compact_running_chips
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_compact_running_chips_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_composer_reading
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_composer_reading_one_line
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_composer_reading_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_composer_reading_two_rows
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_confirm_stop
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_confirm_stop_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_connected_servers
@@ -441,7 +442,7 @@ internal val SettingOption.titleRes: StringResource
         SettingOption.LiveOther -> Res.string.settings_live_other
         SettingOption.AgentOutline -> Res.string.settings_agent_outline
         SettingOption.HideKeyboardAfterSend -> Res.string.settings_hide_keyboard_after_send
-        SettingOption.CompactComposerOnScroll -> Res.string.settings_compact_composer_on_scroll
+        SettingOption.ComposerReading -> Res.string.settings_composer_reading
         SettingOption.FullScreenOnScroll -> Res.string.settings_full_screen_on_scroll
         SettingOption.OpenKeyboardAfterUndo -> Res.string.settings_open_keyboard_after_undo
         SettingOption.Dictation -> Res.string.settings_dictation
@@ -472,7 +473,6 @@ internal val SettingOption.titleRes: StringResource
         SettingOption.PromptPosition -> Res.string.settings_prompt_position
         SettingOption.PromptIndexEnd -> Res.string.settings_prompt_index_end
         SettingOption.PromptJumpLatest -> Res.string.settings_prompt_jump_latest
-        SettingOption.BackgroundInToolbar -> Res.string.settings_background_in_toolbar
         SettingOption.PromptHideIdle -> Res.string.settings_prompt_hide_idle
         SettingOption.PromptHideIdleDelay -> Res.string.settings_prompt_hide_idle_delay
         SettingOption.SplitView -> Res.string.settings_split_view
@@ -571,7 +571,7 @@ internal val SettingOption.descriptionRes: StringResource
         SettingOption.LiveOther -> Res.string.settings_live_other_sub
         SettingOption.AgentOutline -> Res.string.settings_agent_outline_sub
         SettingOption.HideKeyboardAfterSend -> Res.string.settings_hide_keyboard_after_send_sub
-        SettingOption.CompactComposerOnScroll -> Res.string.settings_compact_composer_on_scroll_sub
+        SettingOption.ComposerReading -> Res.string.settings_composer_reading_sub
         SettingOption.FullScreenOnScroll -> Res.string.settings_full_screen_on_scroll_sub
         SettingOption.OpenKeyboardAfterUndo -> Res.string.settings_open_keyboard_after_undo_sub
         SettingOption.Dictation -> Res.string.settings_dictation_sub
@@ -602,7 +602,6 @@ internal val SettingOption.descriptionRes: StringResource
         SettingOption.PromptPosition -> Res.string.settings_prompt_position_sub
         SettingOption.PromptIndexEnd -> Res.string.settings_prompt_index_end_sub
         SettingOption.PromptJumpLatest -> Res.string.settings_prompt_jump_latest_sub
-        SettingOption.BackgroundInToolbar -> Res.string.settings_background_in_toolbar_sub
         SettingOption.PromptHideIdle -> Res.string.settings_prompt_hide_idle_sub
         SettingOption.PromptHideIdleDelay -> Res.string.settings_prompt_hide_idle_delay_sub
         SettingOption.SplitView -> Res.string.settings_split_view_sub
@@ -833,7 +832,16 @@ internal fun SettingOptionControl(option: SettingOption, state: SettingsState, o
         SettingOption.LiveOther -> switch(settings.liveOther, SettingsEvent::LiveOtherChanged)()
         SettingOption.AgentOutline -> switch(settings.agentColorOutline, SettingsEvent::AgentColorOutlineChanged)()
         SettingOption.HideKeyboardAfterSend -> switch(settings.hideKeyboardAfterSend, SettingsEvent::HideKeyboardAfterSendChanged)()
-        SettingOption.CompactComposerOnScroll -> switch(settings.compactComposerOnScroll, SettingsEvent::CompactComposerOnScrollChanged)()
+        SettingOption.ComposerReading -> ChoiceRow(
+            title = title,
+            subtitle = subtitle,
+            choices = listOf(
+                OcSegment(ComposerReading.OneLine, stringResource(Res.string.settings_composer_reading_one_line), "settings_composer_reading_one_line"),
+                OcSegment(ComposerReading.TwoRows, stringResource(Res.string.settings_composer_reading_two_rows), "settings_composer_reading_two_rows"),
+            ),
+            selected = settings.composerReading,
+            onSelect = { onEvent(SettingsEvent.ComposerReadingChanged(it)) },
+        )
         SettingOption.FullScreenOnScroll -> switch(settings.fullScreenOnScroll, SettingsEvent::FullScreenOnScrollChanged)()
         SettingOption.OpenKeyboardAfterUndo -> switch(settings.openKeyboardAfterUndo, SettingsEvent::OpenKeyboardAfterUndoChanged)()
         SettingOption.Dictation -> switch(
@@ -986,7 +994,6 @@ internal fun SettingOptionControl(option: SettingOption, state: SettingsState, o
         SettingOption.PromptPosition -> switch(settings.chatPromptPosition, SettingsEvent::PromptPositionChanged)()
         SettingOption.PromptIndexEnd -> switch(settings.chatPromptIndexEnd, SettingsEvent::PromptIndexEndChanged)()
         SettingOption.PromptJumpLatest -> switch(settings.chatPromptJumpLatest, SettingsEvent::PromptJumpLatestChanged)()
-        SettingOption.BackgroundInToolbar -> switch(settings.chatBackgroundInToolbar, SettingsEvent::BackgroundInToolbarChanged)()
         SettingOption.PromptHideIdle -> switch(settings.chatPromptHideIdle, SettingsEvent::PromptHideIdleChanged)()
         SettingOption.PromptHideIdleDelay -> {
             val ms = promptHideIdleMs(settings.chatPromptHideIdleMs)
@@ -1252,7 +1259,7 @@ private val SettingOption.tag: String
         SettingOption.LiveOther -> "live_other"
         SettingOption.AgentOutline -> "agent_outline"
         SettingOption.HideKeyboardAfterSend -> "hide_keyboard_after_send"
-        SettingOption.CompactComposerOnScroll -> "compact_composer_on_scroll"
+        SettingOption.ComposerReading -> "composer_reading"
         SettingOption.FullScreenOnScroll -> "full_screen_on_scroll"
         SettingOption.OpenKeyboardAfterUndo -> "open_keyboard_after_undo"
         SettingOption.Dictation -> "dictation"
@@ -1279,7 +1286,6 @@ private val SettingOption.tag: String
         SettingOption.PromptPosition -> "chat_prompt_position_option"
         SettingOption.PromptIndexEnd -> "chat_prompt_index_end"
         SettingOption.PromptJumpLatest -> "chat_prompt_jump_latest"
-        SettingOption.BackgroundInToolbar -> "chat_background_in_toolbar"
         SettingOption.PromptHideIdle -> "chat_prompt_hide_idle"
         SettingOption.PromptHideIdleDelay -> "chat_prompt_hide_idle_delay"
         SettingOption.SplitView -> "split_view"

@@ -5,7 +5,7 @@
     <string name="settings_chat_prompt_toolbar_sub">消息框上方的工具栏可在你的提示之间切换、打开提示列表并返回最新消息</string>
     <string name="settings_group_navigation">导航</string>
     <string name="settings_prompt_arrows_bottom">在最新消息处显示箭头</string>
-    <string name="settings_prompt_arrows_bottom_sub">在聊天底部也保留消息框上方的工具栏及其箭头；关闭后，仅在阅读较早的消息时显示</string>
+    <string name="settings_prompt_arrows_bottom_sub">在聊天底部也保留消息框上方的箭头；关闭后，仅在阅读较早的消息时显示</string>
     <string name="settings_prompt_index">提示列表按钮</string>
     <string name="settings_prompt_index_sub">打开聊天中所有提示列表的按钮</string>
     <string name="settings_prompt_position">提示编号</string>
@@ -14,8 +14,6 @@
     <string name="settings_prompt_index_end_sub">将列表按钮放在箭头旁边，使 Shell 和代理计数保持在左侧</string>
     <string name="settings_prompt_jump_latest">跳到最新按钮</string>
     <string name="settings_prompt_jump_latest_sub">直接跳到最新消息的按钮，并在有新消息时提示</string>
-    <string name="settings_background_in_toolbar">在工具栏中转到后台</string>
-    <string name="settings_background_in_toolbar_sub">命令运行较久时，在箭头旁边提供一个按钮以将其转到后台，而不是在消息框上方显示一行</string>
     <string name="settings_prompt_hide_idle">空闲时隐藏按钮</string>
     <string name="settings_prompt_hide_idle_sub">停止滚动后不久，工具栏按钮会隐藏，再次滚动时重新出现；计数和新消息提醒始终显示</string>
     <string name="settings_prompt_hide_idle_delay">隐藏延迟</string>

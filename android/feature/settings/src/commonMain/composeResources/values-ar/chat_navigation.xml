@@ -5,7 +5,7 @@
     <string name="settings_chat_prompt_toolbar_sub">ينتقل شريط فوق مربع الرسالة بين مطالباتك ويفتح قائمتها ويعود إلى أحدث رسالة</string>
     <string name="settings_group_navigation">التنقل</string>
     <string name="settings_prompt_arrows_bottom">الأسهم عند أحدث رسالة</string>
-    <string name="settings_prompt_arrows_bottom_sub">أبقِ الشريط وأسهمه فوق مربع الرسالة في أسفل المحادثة أيضًا؛ وعند الإيقاف، لا يظهر إلا أثناء قراءة الرسائل السابقة</string>
+    <string name="settings_prompt_arrows_bottom_sub">أبقِ الأسهم فوق مربع الرسالة في أسفل المحادثة أيضًا؛ وعند الإيقاف، لا تظهر إلا أثناء قراءة الرسائل السابقة</string>
     <string name="settings_prompt_index">زر قائمة المطالبات</string>
     <string name="settings_prompt_index_sub">زر يفتح قائمة كل مطالبات المحادثة</string>
     <string name="settings_prompt_position">رقم المطالبة</string>
@@ -14,8 +14,6 @@
     <string name="settings_prompt_index_end_sub">ضع زر القائمة بجوار الأسهم، لتبقى عدادات الصدفات والوكلاء في مكانها على اليمين</string>
     <string name="settings_prompt_jump_latest">زر الانتقال إلى الأحدث</string>
     <string name="settings_prompt_jump_latest_sub">زر ينقلك مباشرة إلى أحدث رسالة ويُظهر وصول رسائل جديدة</string>
-    <string name="settings_background_in_toolbar">نقل إلى الخلفية في شريط الأدوات</string>
-    <string name="settings_background_in_toolbar_sub">عندما يطول تشغيل أمر، يُعرض زر بجانب الأسهم لنقله إلى الخلفية، بدلًا من صف فوق مربع الرسالة</string>
     <string name="settings_prompt_hide_idle">إخفاء الأزرار عند التوقف</string>
     <string name="settings_prompt_hide_idle_sub">تختفي أزرار الشريط بعد وقت قصير من توقفك عن التمرير وتعود عند التمرير مرة أخرى؛ وتبقى العدادات وتنبيهات الرسائل الجديدة ظاهرة</string>
     <string name="settings_prompt_hide_idle_delay">الإخفاء بعد</string>

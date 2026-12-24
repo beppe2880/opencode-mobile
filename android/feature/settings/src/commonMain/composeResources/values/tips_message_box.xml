@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_message_box_title">A message box that makes room</string>
+    <string name="tips_message_box_body">While you write, the message box is as wide as the screen. When the keyboard closes it becomes one line floating over the chat: its text names the model, its outline has the color of the agent, and a tap brings everything back. The arrows show only while you read earlier messages. To keep the agent and the model always in view, choose Two rows in Settings → Message box → Message box while reading.</string>
+    <string name="tips_message_box_demo">A message box on one line is tapped: the keyboard opens and the box widens, showing the agent and the model. When the keyboard closes the box goes back to one line.</string>
+</resources>

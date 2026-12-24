@@ -72,4 +72,8 @@
     <string name="tips_more_settings_title">More of the app to adjust</string>
     <string name="tips_more_settings_body">Choices the app used to forget or never offered are now settings: queue messages by default, attach images in full quality, start the chat list with your filters, and set how many recent models, project cards and seconds to undo you want. Find them in Developer mode, or ask the AI.</string>
     <string name="tips_more_settings_demo">Messages while the agent works change from Steer now to Queue, then image quality changes from Optimized to Original</string>
+    <string name="settings_composer_reading">Message box while reading</string>
+    <string name="settings_composer_reading_sub">With the keyboard closed, an empty message box takes one line and leaves more room to read, or keeps the agent and the model in view on two rows</string>
+    <string name="settings_composer_reading_one_line">One line</string>
+    <string name="settings_composer_reading_two_rows">Two rows</string>
 </resources>

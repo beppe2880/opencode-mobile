@@ -152,8 +152,6 @@
     <string name="settings_agent_outline_sub">Outline the message box in the color of the selected agent</string>
     <string name="settings_hide_keyboard_after_send">Hide keyboard after sending</string>
     <string name="settings_hide_keyboard_after_send_sub">Close the keyboard once a message is sent, so the answer gets the whole screen; tap the message box to type again</string>
-    <string name="settings_compact_composer_on_scroll">Shrink the message box while scrolling</string>
-    <string name="settings_compact_composer_on_scroll_sub">Scrolling the chat turns an empty message box into a small pill, leaving more room to read; tap it to bring the full box back</string>
     <string name="settings_full_screen_on_scroll">Full screen while scrolling</string>
     <string name="settings_full_screen_on_scroll_sub">The chat header slides away while you keep scrolling one way and comes back as soon as you scroll the other way</string>
     <string name="settings_open_keyboard_after_undo">Open the keyboard after Undo</string>

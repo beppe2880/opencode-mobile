@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_message_box_title">Un riquadro di scrittura che fa spazio</string>
+    <string name="tips_message_box_body">Mentre scrivi, il riquadro di scrittura è largo quanto lo schermo. Quando la tastiera si chiude diventa una riga sospesa sopra la chat: il testo dice il modello, il bordo ha il colore dell'agente e basta un tocco per riavere tutto. Le frecce compaiono solo mentre leggi i messaggi precedenti. Per tenere sempre in vista agente e modello, scegli Due righe in Impostazioni → Riquadro di scrittura → Riquadro di scrittura durante la lettura.</string>
+    <string name="tips_message_box_demo">Si tocca un riquadro di scrittura su una riga: la tastiera si apre e il riquadro si allarga, mostrando agente e modello. Quando la tastiera si chiude il riquadro torna su una riga.</string>
+</resources>

@@ -130,6 +130,26 @@ internal data class ToolbarLook(
     val arrows: Boolean = true,
 )
 
+/** The buttons at the end of the row above the message box. */
+@Immutable
+internal data class RailButtons(val index: Boolean, val arrows: Boolean, val jump: Boolean) {
+    val any: Boolean get() = arrows || jump
+}
+
+/**
+ * Which buttons show: the arrows and the list as the settings ask, the way back down while the user
+ * is [reading] above the latest content. New messages are always pointed out, whatever the settings
+ * and while the buttons rest; a search, or the prompt toolbar turned off, keep the way back alone.
+ */
+internal fun railButtons(look: ToolbarLook, toolbar: Boolean, reading: Boolean, searching: Boolean, hasNew: Boolean): RailButtons {
+    val arrows = toolbar && !searching && !look.idle && look.arrows
+    return RailButtons(
+        index = arrows && look.index,
+        arrows = arrows,
+        jump = hasNew || (reading && (searching || !toolbar || (look.jump && !look.idle))),
+    )
+}
+
 /** The look the [state]'s settings ask for; [idle] and [atLatest] come from the transcript. */
 internal fun ChatState.toolbarLook(idle: Boolean, atLatest: Boolean): ToolbarLook = ToolbarLook(
     index = promptIndexButton,
@@ -142,125 +162,12 @@ internal fun ChatState.toolbarLook(idle: Boolean, atLatest: Boolean): ToolbarLoo
 )
 
 /**
- * The toolbar between the transcript and the message box. It takes its own space, so it never
- * covers what is read, and it is the only row there: the running chips of the bottom area move
- * into it ([showRunning]), compact, so it adds no row above the message box.
- *
- * The chips sit on the start side, where they keep their place while their counts change, with,
- * for a moment, the prompt just reached; then the prompt index (its icon and "12 / 38", when known
- * and there is room; on the start side without [ToolbarLook.indexEnd]), the previous and next
- * prompt, and the way back to the latest content, marked when new messages arrived. While
- * [searching], the chips and the way back only. The buttons a [ToolbarLook] leaves out take no room.
- */
-@Composable
-internal fun TranscriptToolbar(
-    nav: PromptNav,
-    hasNew: Boolean,
-    searching: Boolean,
-    reached: ChatItem.User?,
-    state: ChatState,
-    showRunning: Boolean,
-    onEvent: (ChatEvent) -> Unit,
-    onPrevious: () -> Unit,
-    onNext: (String) -> Unit,
-    onLatest: () -> Unit,
-    onIndex: () -> Unit,
-    modifier: Modifier = Modifier,
-    look: ToolbarLook = ToolbarLook(),
-) {
-    val c = OcTheme.colors
-    val chips = if (showRunning) state.runningChipList else emptyList()
-    val offerBackground = state.backgroundInToolbar && rememberBackgroundOffer(state.backgroundable) && !searching
-    val index = stringResource(Res.string.chat_nav_index)
-    val count = if (nav.position != null && nav.total != null) "${formatInteger(nav.position.toLong())} / ${formatInteger(nav.total.toLong())}" else null
-    val controls = !searching && !look.idle && look.arrows
-    val showIndex = controls && look.index
-    // New messages are always pointed out, whatever the settings and while the buttons rest; a
-    // search keeps its way back down as before.
-    val showJump = hasNew || searching || (look.jump && !look.idle && look.arrows)
-    val buttons = (if (controls) 2 else 0) + (if (showJump) 1 else 0)
-    // What may show in another state (both arrows, the jump that new messages bring, the index) takes
-    // its room from the chips already, so they never change look while scrolling.
-    val reserve = TOOLBAR_HEIGHT * (3 - buttons) + (if (look.index && !showIndex) TOOLBAR_HEIGHT else 0.dp) +
-        if (state.backgroundInToolbar && state.backgroundable != null && !offerBackground) TOOLBAR_HEIGHT else 0.dp
-    val rowAnnouncement = reached?.takeIf { !showIndex && !searching }?.let {
-        stringResource(Res.string.chat_nav_reached, promptLabel(it.text, it.attachments))
-    }
-    var anchorWidth by remember { mutableIntStateOf(0) }
-    Column(modifier.fillMaxWidth().background(c.bgBase).testTag("chat_prompt_nav")) {
-        OcDivider()
-        BoxWithConstraints(
-            Modifier
-                .align(Alignment.CenterHorizontally)
-                .widthIn(max = OcSpacing.contentMaxWidth)
-                .fillMaxWidth()
-                .height(TOOLBAR_HEIGHT)
-                .padding(horizontal = OcSpacing.xs)
-                .onSizeChanged { anchorWidth = it.width }
-                // The prompt a move reached is announced by the index button; without it, by the row,
-                // whatever it shows (the chips leave no room for the prompt's text).
-                .semantics {
-                    if (rowAnnouncement != null) {
-                        contentDescription = rowAnnouncement
-                        liveRegion = LiveRegionMode.Polite
-                    }
-                },
-        ) {
-            // Only a known count is written: the icon alone names the list (and its description says it).
-            val showLabel = showIndex && look.position && count != null && labelFits(count, chips, maxWidth, buttons)
-            val indexButton: @Composable () -> Unit = { PromptPosition(index, count, showLabel, reached, onIndex) }
-            val rowWidth = maxWidth
-            Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
-                if (showIndex && !look.indexEnd) indexButton()
-                Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.CenterStart) {
-                    if (chips.isNotEmpty()) {
-                        // Worded when the setting asks and they fit in the room left, otherwise all compact.
-                        RunningChipsInToolbar(state, onEvent, reserve = reserve, rowWidth = rowWidth)
-                    } else if (!searching) {
-                        // Kept while it fades out.
-                        val shown = remember { arrayOfNulls<ChatItem.User>(1) }
-                        reached?.let { shown[0] = it }
-                        androidx.compose.animation.AnimatedVisibility(reached != null, enter = OcTheme.motion.fadeIn, exit = OcTheme.motion.fadeOut) {
-                            shown[0]?.let { ReachedPrompt(it) }
-                        }
-                    }
-                }
-                if (offerBackground) BackgroundButton(onClick = { onEvent(ChatEvent.MoveToBackground) })
-                if (showIndex && look.indexEnd) indexButton()
-                if (controls) {
-                    ToolbarButton(
-                        Icons.Outlined.KeyboardArrowUp,
-                        stringResource(Res.string.chat_nav_previous),
-                        "chat_previous_prompt_button",
-                        enabled = nav.canPrevious,
-                        onClick = onPrevious,
-                    )
-                    ToolbarButton(
-                        Icons.Outlined.KeyboardArrowDown,
-                        stringResource(Res.string.chat_nav_next),
-                        "chat_next_prompt_button",
-                        enabled = nav.next != null,
-                    ) { nav.next?.let(onNext) }
-                }
-                if (showJump) LatestButton(hasNew, enabled = hasNew || !look.atLatest, onClick = onLatest)
-            }
-            // Above the whole toolbar, as wide as the chips' row it replaces, not as one chip.
-            if (chips.isNotEmpty()) RunningListPopup(state, onEvent, anchorWidth)
-        }
-    }
-}
-
-/** Whether the toolbar has anything to show with [look]: buttons, chips, or the new messages to point out. */
-internal fun toolbarHasContent(look: ToolbarLook, searching: Boolean, chips: Boolean, hasNew: Boolean): Boolean =
-    chips || hasNew || searching || !look.idle
-
-/**
  * Whether the prompt index button has room for its [label] beside the [chips] and [buttons]
  * toolbar buttons within [width]; measured with the text styles and size in use, so large text
  * drops the label first and keeps the counts.
  */
 @Composable
-private fun labelFits(label: String, chips: List<RunningChip>, width: Dp, buttons: Int): Boolean {
+internal fun labelFits(label: String, chips: List<RunningChip>, width: Dp, buttons: Int): Boolean {
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
     val labelStyle = MaterialTheme.typography.labelLarge
@@ -281,7 +188,7 @@ private fun labelFits(label: String, chips: List<RunningChip>, width: Dp, button
  * [showLabel]); screen readers hear its name and the count. It also announces the prompt a move reached.
  */
 @Composable
-private fun PromptPosition(index: String, count: String?, showLabel: Boolean, reached: ChatItem.User?, onIndex: () -> Unit) {
+internal fun PromptPosition(index: String, count: String?, showLabel: Boolean, reached: ChatItem.User?, onIndex: () -> Unit) {
     val c = OcTheme.colors
     val announcement = reached?.let { stringResource(Res.string.chat_nav_reached, promptLabel(it.text, it.attachments)) }
     Row(
@@ -317,69 +224,8 @@ private fun PromptPosition(index: String, count: String?, showLabel: Boolean, re
 
 private val INDEX_ICON = 20.dp
 
-/**
- * The toolbar's buttons while the transcript is pinned to the latest content with resting buttons
- * and no counters to hold: a small pill at the bottom end, over the transcript rather than in a
- * row of its own, so their fading never moves a line. Only what does something there: the list
- * (as the settings ask) and the previous prompt; the next prompt and the jump to the latest content
- * have nothing to do at the latest content.
- */
 @Composable
-internal fun FloatingPromptControls(nav: PromptNav, look: ToolbarLook, onPrevious: () -> Unit, onIndex: () -> Unit, modifier: Modifier = Modifier) {
-    val c = OcTheme.colors
-    val shape = RoundedCornerShape(percent = 50)
-    Row(
-        modifier
-            .shadow(2.dp, shape)
-            .background(c.layer02, shape)
-            .border(1.dp, c.borderBase, shape)
-            .testTag("chat_prompt_nav_floating"),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (look.index) PromptPosition(stringResource(Res.string.chat_nav_index), count = null, showLabel = false, reached = null, onIndex = onIndex)
-        ToolbarButton(
-            Icons.Outlined.KeyboardArrowUp,
-            stringResource(Res.string.chat_nav_previous),
-            "chat_previous_prompt_button",
-            enabled = nav.canPrevious,
-            onClick = onPrevious,
-        )
-    }
-}
-
-/**
- * The way back to the latest content alone, when the prompt toolbar is turned off: a small round
- * button, or the chip of new messages when some arrived, floating at the bottom end of the transcript.
- */
-@Composable
-internal fun JumpToLatest(hasNew: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val c = OcTheme.colors
-    if (hasNew) {
-        OcChip(
-            text = stringResource(Res.string.chat_new_messages),
-            onClick = onClick,
-            selected = true,
-            leadingIcon = Icons.Outlined.ArrowDownward,
-            modifier = modifier
-                .shadow(2.dp, RoundedCornerShape(OcRadius.md))
-                .testTag("chat_new_messages_button"),
-        )
-    } else {
-        OcRoundIconButton(
-            icon = Icons.Outlined.ArrowDownward,
-            contentDescription = stringResource(Res.string.chat_jump_latest),
-            onClick = onClick,
-            container = c.layer02,
-            content = c.iconBase,
-            modifier = modifier
-                .shadow(2.dp, CircleShape)
-                .testTag("chat_jump_latest_button"),
-        )
-    }
-}
-
-@Composable
-private fun ToolbarButton(icon: ImageVector, description: String, tag: String, enabled: Boolean = true, onClick: () -> Unit) {
+internal fun ToolbarButton(icon: ImageVector, description: String, tag: String, enabled: Boolean = true, onClick: () -> Unit) {
     val c = OcTheme.colors
     IconButton(
         onClick = onClick,
@@ -392,45 +238,11 @@ private fun ToolbarButton(icon: ImageVector, description: String, tag: String, e
 }
 
 /**
- * Moves the long running shell or subagent to the background, like the TUI's ctrl+b: a tinted
- * button by the chips instead of a row of its own above the message box. It names the command
- * still running for screen readers and fades in, as the row it replaces did.
- */
-@Composable
-private fun BackgroundButton(onClick: () -> Unit) {
-    val c = OcTheme.colors
-    val hint = stringResource(Res.string.chat_background_hint)
-    val action = stringResource(Res.string.chat_background_action)
-    val shown = remember { MutableTransitionState(false).apply { targetState = true } }
-    AnimatedVisibility(shown, enter = OcTheme.motion.popIn(initialScale = 0.8f)) {
-        Box(
-            Modifier
-                .size(TOOLBAR_HEIGHT)
-                .clip(CircleShape)
-                .clickable(role = Role.Button, onClickLabel = action, onClick = onClick)
-                .semantics {
-                    contentDescription = action
-                    stateDescription = hint
-                }
-                .testTag("chat_background_button"),
-            contentAlignment = Alignment.Center,
-        ) {
-            Box(
-                Modifier.size(34.dp).clip(CircleShape).background(c.warning.bg),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(Icons.Outlined.MoveDown, contentDescription = null, tint = c.warning.fg, modifier = Modifier.size(20.dp))
-            }
-        }
-    }
-}
-
-/**
  * Straight to the latest content; a dot and the accent color say new messages arrived meanwhile.
  * Disabled at the latest content, where it has nothing to do, so the row keeps its layout.
  */
 @Composable
-private fun LatestButton(hasNew: Boolean, enabled: Boolean, onClick: () -> Unit) {
+internal fun LatestButton(hasNew: Boolean, enabled: Boolean, onClick: () -> Unit) {
     val c = OcTheme.colors
     IconButton(
         onClick = onClick,
@@ -459,7 +271,7 @@ private fun LatestButton(hasNew: Boolean, enabled: Boolean, onClick: () -> Unit)
     }
 }
 
-private val TOOLBAR_HEIGHT = 48.dp
+internal val TOOLBAR_HEIGHT = 48.dp
 
 /** The start of a prompt's [text] on one line; for a prompt with only [attachments], words saying so. */
 @Composable
@@ -468,7 +280,7 @@ internal fun promptLabel(text: String, attachments: Int): String =
 
 /** The prompt the transcript just moved to, in the toolbar for a moment; announced by the index button or the row. */
 @Composable
-private fun ReachedPrompt(item: ChatItem.User, modifier: Modifier = Modifier) {
+internal fun ReachedPrompt(item: ChatItem.User, modifier: Modifier = Modifier) {
     Text(
         promptLabel(item.text, item.attachments),
         style = MaterialTheme.typography.bodySmall,

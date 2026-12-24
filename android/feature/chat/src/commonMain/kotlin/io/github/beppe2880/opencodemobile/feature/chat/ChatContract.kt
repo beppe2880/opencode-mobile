@@ -9,6 +9,7 @@ import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderLine
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderStyle
 import io.github.beppe2880.opencodemobile.core.domain.ChatSwipe
 import io.github.beppe2880.opencodemobile.core.domain.Command
+import io.github.beppe2880.opencodemobile.core.domain.ComposerReading
 import io.github.beppe2880.opencodemobile.core.domain.ConnectionState
 import io.github.beppe2880.opencodemobile.core.domain.FileDiff
 import io.github.beppe2880.opencodemobile.core.domain.Form
@@ -114,12 +115,10 @@ data class ChatState(
     val agentColorOutline: Boolean = true,
     /** A sent message closes the keyboard (setting). */
     val hideKeyboardAfterSend: Boolean = false,
-    /** Scrolling the transcript shrinks an empty message box into a pill until it is tapped (setting). */
-    val compactComposerOnScroll: Boolean = false,
+    /** How the empty message box stands while the keyboard is closed (setting). */
+    val composerReading: ComposerReading = ComposerReading.OneLine,
     /** Scrolling the transcript hides the header while the scroll keeps one way (setting). */
     val fullScreenOnScroll: Boolean = false,
-    /** Moving long running work to the background is a button in the transcript toolbar (setting). */
-    val backgroundInToolbar: Boolean = false,
     /** Undo focuses the message box with its prompt; off it lets go of the keyboard (setting). */
     val openKeyboardAfterUndo: Boolean = true,
     /** The microphone button of the composer (setting). */
@@ -264,7 +263,7 @@ data class ChatState(
     /** The prompt toolbar while the transcript is scrolled up; off, only the small jump to the latest content (setting). */
     val promptToolbar: Boolean = true,
     /** With [promptToolbar]: the toolbar stays at the latest message too, with its arrows; off it shows only while reading earlier messages. (setting) */
-    val promptArrowsAtBottom: Boolean = true,
+    val promptArrowsAtBottom: Boolean = false,
     /** With [promptToolbar]: the button of the list of prompts. (setting) */
     val promptIndexButton: Boolean = true,
     /** With [promptIndexButton]: the number of the prompt being read beside it ("12 / 38"), when known and it fits. (setting) */
@@ -384,9 +383,8 @@ internal fun ChatState.withSettings(s: AppSettings): ChatState = copy(
     promptHideIdleMs = s.chatPromptHideIdleMs,
     agentColorOutline = s.agentColorOutline,
     hideKeyboardAfterSend = s.hideKeyboardAfterSend,
-    compactComposerOnScroll = s.compactComposerOnScroll,
+    composerReading = s.composerReading,
     fullScreenOnScroll = s.fullScreenOnScroll,
-    backgroundInToolbar = s.chatBackgroundInToolbar,
     openKeyboardAfterUndo = s.openKeyboardAfterUndo,
     closeModelPickerOnSelect = s.closeModelPickerOnSelect,
     dictation = s.dictation,

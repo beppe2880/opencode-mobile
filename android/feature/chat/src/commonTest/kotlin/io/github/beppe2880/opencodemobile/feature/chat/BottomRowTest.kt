@@ -9,24 +9,20 @@ import kotlin.test.assertTrue
 /** The row of running chips and prompt buttons above the message box keeps one look while scrolling. */
 class BottomRowTest {
     @Test
-    fun byDefaultTheChipsAreIconsAndTheButtonsStayAtTheLatestContent() {
+    fun byDefaultTheChipsAreIconsAndTheArrowsShowOnlyWhileReading() {
         val chat = ChatState()
         assertTrue(chat.compactRunningChips)
-        assertTrue(chat.promptArrowsAtBottom)
-        assertFalse(chat.promptHideIdle)
+        assertFalse(chat.promptArrowsAtBottom || chat.promptHideIdle)
         val settings = AppSettings()
-        assertTrue(settings.compactRunningChips && settings.chatPromptArrowsAtBottom)
-        assertFalse(settings.chatPromptHideIdle)
-        // Same look at the latest content and while reading above it.
-        assertTrue(chat.toolbarLook(idle = false, atLatest = true).arrows)
+        assertTrue(settings.compactRunningChips)
+        assertFalse(settings.chatPromptArrowsAtBottom || settings.chatPromptHideIdle)
+        assertFalse(chat.toolbarLook(idle = false, atLatest = true).arrows)
         assertTrue(chat.toolbarLook(idle = false, atLatest = false).arrows)
     }
 
     @Test
-    fun withoutArrowsAtTheBottomTheLatestContentKeepsOnlyTheChips() {
-        val chat = ChatState(promptArrowsAtBottom = false)
-        assertFalse(chat.toolbarLook(idle = false, atLatest = true).arrows)
-        assertTrue(chat.toolbarLook(idle = false, atLatest = false).arrows)
+    fun theSettingKeepsTheArrowsAtTheLatestContentToo() {
+        assertTrue(ChatState(promptArrowsAtBottom = true).toolbarLook(idle = false, atLatest = true).arrows)
     }
 
     @Test

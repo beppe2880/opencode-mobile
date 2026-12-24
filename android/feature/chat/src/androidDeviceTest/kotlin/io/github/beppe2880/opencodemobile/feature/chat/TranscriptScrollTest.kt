@@ -11,6 +11,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.TouchInjectionScope
 import androidx.compose.ui.test.assertContentDescriptionContains
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -56,43 +57,38 @@ class TranscriptScrollTest {
         assertAtBottom()
         repeat(3) { update { state = chat(65 + it * 5) }; assertAtBottom() }
         compose.onNodeWithTag("chat_new_messages_button").assertDoesNotExist()
-        // The toolbar stays at the latest content (default), where its jump has nothing to do.
-        compose.onNodeWithTag("chat_jump_latest_button").assertIsNotEnabled()
+        compose.onNodeWithTag("chat_prompt_nav").assertDoesNotExist()
     }
 
     @Test
-    fun theToolbarTakesItsOwnSpaceUnderTheTranscript() {
+    fun theArrowsFloatOverTheTranscriptOnlyWhileReading() {
         showTranscript()
-        // At the latest content too by default, so nothing moves when reading starts.
-        compose.onNodeWithTag("chat_prompt_nav").assertExists()
-        compose.onNodeWithTag("chat_previous_prompt_button").assertExists()
+        compose.onNodeWithTag("chat_prompt_nav").assertDoesNotExist()
+        val height = transcriptHeight()
         readEarlier()
-        compose.waitForIdle()
-        val transcript = compose.onNodeWithTag("chat_transcript").fetchSemanticsNode().boundsInRoot
-        val toolbar = compose.onNodeWithTag("chat_prompt_nav").fetchSemanticsNode().boundsInRoot
-        assertTrue("The toolbar covers the transcript", toolbar.top >= transcript.bottom - 1f)
+        compose.onNodeWithTag("chat_prompt_nav").assertExists()
+        assertEquals("The arrows took room from the transcript", height, transcriptHeight(), 1f)
         compose.onNodeWithTag("chat_jump_latest_button").assertIsEnabled().performClick()
         compose.waitForIdle()
         assertAtBottom()
-        compose.onNodeWithTag("chat_jump_latest_button").assertIsNotEnabled()
+        compose.onNodeWithTag("chat_prompt_nav").assertDoesNotExist()
     }
 
     @Test
-    fun withoutArrowsAtTheBottomTheToolbarShowsOnlyWhileReading() {
-        state = chat(60).copy(promptArrowsAtBottom = false)
+    fun theSettingKeepsTheArrowsAtTheLatestContentClearOfTheLastRow() {
+        state = chat(60).copy(promptArrowsAtBottom = true)
         showTranscript()
-        compose.onNodeWithTag("chat_prompt_nav").assertDoesNotExist()
-        readEarlier()
-        compose.onNodeWithTag("chat_prompt_nav").assertExists()
-        compose.onNodeWithTag("chat_jump_latest_button").performClick()
-        compose.waitForIdle()
         assertAtBottom()
-        compose.onNodeWithTag("chat_prompt_nav").assertDoesNotExist()
+        compose.onNodeWithTag("chat_previous_prompt_button").assertExists()
+        // The way back down has nowhere to go from here.
+        compose.onNodeWithTag("chat_jump_latest_button").assertDoesNotExist()
+        val nav = compose.onNodeWithTag("chat_prompt_nav").fetchSemanticsNode().boundsInRoot
+        assertTrue("The arrows cover the last row", nav.top >= lastRowEnd() - 1f)
     }
 
     @Test
     fun theListButtonSitsByTheArrowsOrBeforeTheCounters() {
-        state = chat(60).copy(initialCounts = RunningCounts(commands = 10, agents = 2))
+        state = chat(60).copy(initialCounts = RunningCounts(commands = 10, agents = 2), promptArrowsAtBottom = true)
         showTranscript()
         fun left(tag: String) = compose.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot.left
         // On the end side by default: the counters keep their place on the start side.
@@ -107,7 +103,12 @@ class TranscriptScrollTest {
 
     @Test
     fun wordedCountersShowInTheToolbarWhenThereIsRoomAndTurnCompactTogetherWhenNot() {
-        state = chat(60).copy(initialCounts = RunningCounts(commands = 10, agents = 2), compactRunningChips = true)
+        state = chat(60).copy(
+            initialCounts = RunningCounts(commands = 10, agents = 2),
+            compactRunningChips = true,
+            promptArrowsAtBottom = true,
+            promptIndexButton = false,
+        )
         showTranscript()
         fun width(tag: String) = compose.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot.width
         val compactShells = width("running_chip_shells")
@@ -169,7 +170,7 @@ class TranscriptScrollTest {
     fun runningChipsJoinThePromptButtonsInOneToolbarRow() {
         state = chat(60).copy(initialCounts = RunningCounts(commands = 10, agents = 2))
         showTranscript()
-        // The toolbar holds the chips at the latest content too (default).
+        // The row holds the chips at the latest content too.
         compose.onNodeWithTag("running_chip_shells").assertExists()
         readEarlier()
         val toolbar = compose.onNodeWithTag("chat_prompt_nav").fetchSemanticsNode().boundsInRoot
@@ -199,14 +200,12 @@ class TranscriptScrollTest {
     }
 
     @Test
-    fun withTheToolbarOffOnlyTheSmallJumpToLatestShows() {
+    fun withTheToolbarOffOnlyTheChipsAndTheWayBackDownShow() {
         state = chat(60).copy(promptToolbar = false, initialCounts = RunningCounts(commands = 10, agents = 2))
         showTranscript()
+        compose.onNodeWithTag("running_chip_shells").assertExists()
         readEarlier()
-        compose.onNodeWithTag("chat_prompt_nav").assertDoesNotExist()
         compose.onNodeWithTag("chat_previous_prompt_button").assertDoesNotExist()
-        // The chips stay in the bottom area.
-        compose.onNodeWithTag("running_chip_shells").assertDoesNotExist()
         compose.onNodeWithTag("chat_jump_latest_button").performClick()
         compose.waitForIdle()
         assertAtBottom()
@@ -219,19 +218,16 @@ class TranscriptScrollTest {
     @Test
     fun restingAtTheLatestOfAShortChatMovesNothing() = assertRestingAtTheLatestMovesNothing(chat(1))
 
-    /** Pinned to the latest content with hiding on and no counters: the buttons float and fade, nothing moves. */
+    /** Pinned to the latest content with hiding on and no counters: the buttons fade, nothing moves. */
     private fun assertRestingAtTheLatestMovesNothing(chat: ChatState) {
-        state = chat.copy(promptHideIdle = true)
+        state = chat.copy(promptHideIdle = true, promptArrowsAtBottom = true)
         showTranscript()
         assertAtBottom()
-        // No row is taken from the transcript: the buttons float at the bottom end.
-        compose.onNodeWithTag("chat_prompt_nav").assertDoesNotExist()
-        compose.onNodeWithTag("chat_prompt_nav_floating").assertExists()
+        compose.onNodeWithTag("chat_prompt_nav").assertExists()
         val height = transcriptHeight()
         val end = lastRowEnd()
         compose.mainClock.autoAdvance = false
         compose.mainClock.advanceTimeBy(1_500)
-        compose.onNodeWithTag("chat_prompt_nav_floating").assertDoesNotExist()
         compose.onNodeWithTag("chat_prompt_nav").assertDoesNotExist()
         compose.onNodeWithTag("chat_new_messages_button").assertDoesNotExist()
         assertEquals("The transcript changed height", height, transcriptHeight(), 1f)
@@ -239,7 +235,7 @@ class TranscriptScrollTest {
         // The list following new content is not the user: the buttons keep resting.
         compose.runOnUiThread { state = state.copy(items = chat(70).items) }
         compose.mainClock.advanceTimeBy(500)
-        compose.onNodeWithTag("chat_prompt_nav_floating").assertDoesNotExist()
+        compose.onNodeWithTag("chat_prompt_nav").assertDoesNotExist()
         compose.onNodeWithTag("chat_new_messages_button").assertDoesNotExist()
         assertEquals(height, transcriptHeight(), 1f)
         compose.mainClock.autoAdvance = true
@@ -253,7 +249,7 @@ class TranscriptScrollTest {
         val fullHeight = transcriptHeight()
         readEarlier()
         compose.onNodeWithTag("chat_prompt_nav").assertExists()
-        repeat(4) { compose.onNodeWithTag("chat_transcript").performTouchInput { swipeUp() } }
+        repeat(8) { compose.onNodeWithTag("chat_transcript").performTouchInput { swipeUp(startY = aboveTheArrows()) } }
         compose.waitForIdle()
         assertAtBottom()
         val height = transcriptHeight()
@@ -267,14 +263,6 @@ class TranscriptScrollTest {
         assertEquals("The transcript changed height", height, transcriptHeight(), 1f)
         assertEquals("The last row moved", end, lastRowEnd())
         compose.mainClock.autoAdvance = true
-    }
-
-    @Test
-    fun withHidingOffTheRowStaysAtTheLatest() {
-        state = chat(60)
-        showTranscript()
-        compose.onNodeWithTag("chat_prompt_nav").assertExists()
-        compose.onNodeWithTag("chat_prompt_nav_floating").assertDoesNotExist()
     }
 
     @Test
@@ -296,7 +284,10 @@ class TranscriptScrollTest {
         // Previous goes to the prompt above what is on screen, and earlier messages count as before.
         compose.onNodeWithTag("chat_previous_prompt_button").performClick()
         compose.runOnIdle {
-            assertEquals(ChatEvent.PreviousPrompt(state.items[list.firstVisibleItemIndex].key), events.last { it is ChatEvent.PreviousPrompt })
+            // A prompt already scrolled up is itself the previous one.
+            val slack = (24 * compose.density.density).toInt()
+            val before = state.items[promptBoundary(state.items, list.firstVisibleItemIndex, list.firstVisibleItemScrollOffset, slack)].key
+            assertEquals(ChatEvent.PreviousPrompt(before), events.last { it is ChatEvent.PreviousPrompt })
         }
         compose.onNodeWithTag("chat_transcript").performTouchInput { swipeDown() }
         compose.waitForIdle()
@@ -306,6 +297,9 @@ class TranscriptScrollTest {
 
     private fun assertPosition(text: String) =
         compose.onNodeWithTag("chat_prompt_index_button").assertContentDescriptionContains(text, substring = true)
+
+    /** The arrows float over the end of the transcript: a scroll starts above them. */
+    private fun TouchInjectionScope.aboveTheArrows() = bottom - 64.dp.toPx()
 
     private fun transcriptHeight() = compose.onNodeWithTag("chat_transcript").fetchSemanticsNode().boundsInRoot.height
 
@@ -361,7 +355,7 @@ class TranscriptScrollTest {
         showTranscript()
         readEarlier()
         update { state = chat(62) }
-        repeat(4) { compose.onNodeWithTag("chat_transcript").performTouchInput { swipeUp() } }
+        repeat(8) { compose.onNodeWithTag("chat_transcript").performTouchInput { swipeUp(startY = aboveTheArrows()) } }
         compose.waitForIdle()
         assertAtBottom()
         update { state = chat(70) }
@@ -512,7 +506,7 @@ class TranscriptScrollTest {
             OcTheme {
                 list = key(state.sessionId) { rememberLazyListState() }
                 Box(Modifier.height(viewportHeight).width(viewportWidth)) {
-                    Transcript(state, events::add, {}, list, rememberMarkdownCache())
+                    Transcript(state, events::add, {}, list, rememberMarkdownCache(), rememberChatComposerMotion(state, voiceBusy = false))
                 }
             }
         }
@@ -528,6 +522,7 @@ class TranscriptScrollTest {
         /** [count] prompts, each with a reply taller than half the viewport but the last, which is short. */
         fun prompts(count: Int) = chat(1).copy(
             running = false,
+            promptArrowsAtBottom = true,
             items = (1..count).flatMap { n ->
                 val reply = (1..if (n == count) 2 else 12).joinToString("\n\n") { "Reply $n, paragraph $it." }
                 listOf(ChatItem.User("p$n", "Prompt $n", pending = false, attachments = 0), ChatItem.Text("r$n", reply, false))

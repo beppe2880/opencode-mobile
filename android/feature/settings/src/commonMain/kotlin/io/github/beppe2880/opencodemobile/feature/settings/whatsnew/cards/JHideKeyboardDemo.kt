@@ -109,7 +109,7 @@ internal fun HideKeyboardDemo(active: Boolean) {
 
 /** The on-screen keyboard, as rows of blank keys. */
 @Composable
-private fun DemoKeyboard() {
+internal fun DemoKeyboard() {
     val c = OcTheme.colors
     Column(
         Modifier.fillMaxWidth().background(c.layer02).padding(OcSpacing.xs),

@@ -72,4 +72,8 @@
     <string name="tips_more_settings_title">مزيد من الإعدادات لضبطها</string>
     <string name="tips_more_settings_body">الخيارات التي كان التطبيق ينساها أو لم يعرضها أصبحت الآن إعدادات: إضافة الرسائل إلى الطابور افتراضيًا، وإرفاق الصور بجودة كاملة، وبدء قائمة المحادثات بمرشحاتك، وتحديد عدد النماذج الأخيرة وبطاقات المشاريع والثواني للتراجع الذي تريده. اعثر عليها في وضع المطوّر، أو اسأل الذكاء الاصطناعي.</string>
     <string name="tips_more_settings_demo">الرسائل أثناء عمل الوكيل تنتقل من توجيه الآن إلى إضافة إلى الطابور، ثم تنتقل جودة الصور من محسّنة إلى الأصلية</string>
+    <string name="settings_composer_reading">مربع الرسالة أثناء القراءة</string>
+    <string name="settings_composer_reading_sub">مع إغلاق لوحة المفاتيح، يأخذ المربع الفارغ سطرًا واحدًا ويترك مساحة أكبر للقراءة، أو يُبقي الوكيل والنموذج ظاهرين في سطرين</string>
+    <string name="settings_composer_reading_one_line">سطر واحد</string>
+    <string name="settings_composer_reading_two_rows">سطران</string>
 </resources>

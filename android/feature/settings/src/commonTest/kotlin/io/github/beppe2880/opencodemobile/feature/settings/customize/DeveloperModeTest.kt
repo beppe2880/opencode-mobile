@@ -39,7 +39,7 @@ class DeveloperModeTest {
             listOf(SettingOption.FollowRunning, SettingOption.LiveThinking, SettingOption.LiveEdits, SettingOption.LiveReads),
             essentials[SettingsArea.LiveActivity],
         )
-        assertEquals(listOf(SettingOption.NewChatModel), essentials[SettingsArea.Composer])
+        assertEquals(listOf(SettingOption.ComposerReading, SettingOption.NewChatModel), essentials[SettingsArea.Composer])
         assertEquals(listOf(SettingOption.RunningInList, SettingOption.ProjectCards), essentials[SettingsArea.Sessions])
         assertEquals(listOf(SettingOption.SplitView), essentials[SettingsArea.LargeScreens])
         assertEquals(listOf(SettingOption.ShareMenu), essentials[SettingsArea.Sharing])

@@ -72,4 +72,8 @@
     <string name="tips_more_settings_title">Weitere Einstellungen zum Anpassen</string>
     <string name="tips_more_settings_body">Was die App bisher vergessen hat oder nie anbot, ist jetzt eine Einstellung: Nachrichten standardmäßig einreihen, Bilder in voller Qualität anhängen, die Chatliste mit Ihren Filtern starten und festlegen, wie viele zuletzt verwendete Modelle, Projektkarten und Sekunden zum Rückgängigmachen Sie möchten. Finden Sie sie im Entwicklermodus oder fragen Sie die KI.</string>
     <string name="tips_more_settings_demo">Nachrichten, während der Agent arbeitet, wechseln von Jetzt umsteuern zu Einreihen, dann wechselt die Bildqualität von Optimiert zu Original</string>
+    <string name="settings_composer_reading">Nachrichtenfeld beim Lesen</string>
+    <string name="settings_composer_reading_sub">Bei geschlossener Tastatur nimmt das leere Feld eine Zeile ein und lässt mehr Platz zum Lesen, oder es zeigt Agent und Modell in zwei Zeilen an</string>
+    <string name="settings_composer_reading_one_line">Eine Zeile</string>
+    <string name="settings_composer_reading_two_rows">Zwei Zeilen</string>
 </resources>

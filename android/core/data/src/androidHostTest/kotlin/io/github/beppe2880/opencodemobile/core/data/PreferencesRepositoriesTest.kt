@@ -15,6 +15,7 @@ import io.github.beppe2880.opencodemobile.core.domain.ChangesScope
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderLine
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderStyle
 import io.github.beppe2880.opencodemobile.core.domain.ChatSwipe
+import io.github.beppe2880.opencodemobile.core.domain.ComposerReading
 import io.github.beppe2880.opencodemobile.core.domain.FoldChat
 import io.github.beppe2880.opencodemobile.core.domain.ImageQuality
 import io.github.beppe2880.opencodemobile.core.domain.MediaFilter
@@ -130,9 +131,8 @@ class PreferencesRepositoriesTest {
             sessionAttention = true,
             runningChips = false,
             hideKeyboardAfterSend = true,
-            compactComposerOnScroll = true,
+            composerReading = ComposerReading.TwoRows,
             fullScreenOnScroll = true,
-            chatBackgroundInToolbar = true,
             openKeyboardAfterUndo = false,
             questionsCollapsed = true,
             permissionsCollapsed = true,
@@ -142,7 +142,7 @@ class PreferencesRepositoriesTest {
             keepLiveStepsOpen = true,
             chatFastScroll = false,
             chatPromptToolbar = false,
-            chatPromptArrowsAtBottom = false,
+            chatPromptArrowsAtBottom = true,
             chatPromptIndex = false,
             chatPromptPosition = false,
             chatPromptIndexEnd = false,
@@ -227,12 +227,10 @@ class PreferencesRepositoriesTest {
         assertTrue(AppSettings().closeModelPickerOnSelect)
         assertEquals(true, prefs.values["hide_keyboard_after_send"])
         assertFalse(AppSettings().hideKeyboardAfterSend)
-        assertEquals(true, prefs.values["compact_composer_on_scroll"])
-        assertFalse(AppSettings().compactComposerOnScroll)
+        assertEquals("TwoRows", prefs.values["composer_reading"])
+        assertEquals(ComposerReading.OneLine, AppSettings().composerReading)
         assertEquals(true, prefs.values["full_screen_on_scroll"])
         assertFalse(AppSettings().fullScreenOnScroll)
-        assertEquals(true, prefs.values["chat_background_in_toolbar"])
-        assertFalse(AppSettings().chatBackgroundInToolbar)
         assertEquals(false, prefs.values["open_keyboard_after_undo"])
         assertTrue(AppSettings().openKeyboardAfterUndo)
         assertEquals(AppSettings(), PreferencesSettingsRepository(SharedPreferencesSettings(InMemoryPreferences())).settings.value)
@@ -336,6 +334,23 @@ class PreferencesRepositoriesTest {
             assertFalse(it.compactRunningChips)
             assertTrue(it.chatPromptHideIdle)
         }
+    }
+
+    @Test
+    fun `the arrows leave the latest message once also for who had the earlier defaults migrated`() = runBlocking {
+        fun open(prefs: InMemoryPreferences) = PreferencesSettingsRepository(SharedPreferencesSettings(prefs)).settings.value
+
+        val prefs = InMemoryPreferences()
+        prefs.edit().putInt("bottom_row_defaults", 1).putBoolean("chat_prompt_arrows_bottom", true)
+            .putBoolean("compact_running_chips", false).commit()
+        open(prefs).let {
+            assertFalse(it.chatPromptArrowsAtBottom)
+            // Chosen after the first migration: kept.
+            assertFalse(it.compactRunningChips)
+        }
+
+        PreferencesSettingsRepository(SharedPreferencesSettings(prefs)).update { it.copy(chatPromptArrowsAtBottom = true) }
+        assertTrue(open(prefs).chatPromptArrowsAtBottom)
     }
 
     @Test

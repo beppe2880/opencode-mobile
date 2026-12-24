@@ -88,15 +88,18 @@ fun AskComposer(
         if (agentOutline && agents.isNotEmpty()) c.agents.forAgent(agent ?: agents.first().id) else c.borderStrong,
         label = "composer_outline",
     )
-    MorphingComposerFrame(compact = false, reducedMotion = reducedMotion, outline = outline, pill = {}, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(start = OcSpacing.md, end = OcSpacing.xs, top = OcSpacing.sm, bottom = OcSpacing.xs)) {
+    val motion = remember { ComposerMotion() }
+    ComposerMorphBox(
+        motion = motion,
+        outline = outline.value.takeIf { agentOutline },
+        extras = {},
+        field = {
             BasicTextField(
                 value = text,
                 onValueChange = onTextChange,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(end = OcSpacing.sm, top = OcSpacing.xs, bottom = OcSpacing.xs)
-                    .heightIn(min = 40.dp)
+                    .minHeight { motion.fieldHeight.roundToPx() }
                     .semantics { contentDescription = label }
                     .testTag("${testTagPrefix}_field"),
                 textStyle = MaterialTheme.typography.bodyMedium.copy(color = c.textBase),
@@ -110,43 +113,50 @@ fun AskComposer(
                     }
                 },
             )
+        },
+        strip = {},
+        controlsShown = true,
+        selectors = {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs)) {
-                Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs)) {
-                    if (agents.isNotEmpty()) AgentSelector(agents, agent, onSelectAgent)
-                    ModelButton(
-                        model = model,
-                        label = modelLabel,
-                        onClick = onPickModel,
-                        modifier = Modifier.weight(1f, fill = false).widthIn(max = 280.dp).testTag("${testTagPrefix}_model_selector"),
-                    )
-                }
-                if (busy) {
-                    OcRoundIconButton(
-                        icon = Icons.Filled.Stop,
-                        contentDescription = stringResource(Res.string.chat_stop),
-                        onClick = {
-                            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                            onStop()
-                        },
-                        container = c.danger.bg,
-                        content = c.danger.fg,
-                        modifier = Modifier.testTag("${testTagPrefix}_stop_button"),
-                    )
-                } else {
-                    OcRoundIconButton(
-                        icon = Icons.Outlined.ArrowUpward,
-                        contentDescription = stringResource(Res.string.chat_send),
-                        onClick = {
-                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                            onSend()
-                        },
-                        enabled = canSend,
-                        modifier = Modifier.testTag("${testTagPrefix}_send_button"),
-                    )
-                }
+                if (agents.isNotEmpty()) AgentSelector(agents, agent, onSelectAgent, motion)
+                ModelButton(
+                    model = model,
+                    label = modelLabel,
+                    onClick = onPickModel,
+                    modifier = Modifier.weight(1f, fill = false).widthIn(max = 280.dp).testTag("${testTagPrefix}_model_selector"),
+                )
             }
-        }
-    }
+        },
+        actions = {
+            if (busy) {
+                ComposerMainButton(
+                    motion = motion,
+                    icon = Icons.Filled.Stop,
+                    contentDescription = stringResource(Res.string.chat_stop),
+                    onClick = {
+                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                        onStop()
+                    },
+                    container = c.danger.bg,
+                    content = c.danger.fg,
+                    modifier = Modifier.testTag("${testTagPrefix}_stop_button"),
+                )
+            } else {
+                ComposerMainButton(
+                    motion = motion,
+                    icon = Icons.Outlined.ArrowUpward,
+                    contentDescription = stringResource(Res.string.chat_send),
+                    onClick = {
+                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        onSend()
+                    },
+                    enabled = canSend,
+                    modifier = Modifier.testTag("${testTagPrefix}_send_button"),
+                )
+            }
+        },
+        modifier = modifier.fillMaxWidth(),
+    )
 }
 
 /** One of [texts] at a time, fading into the next; only the first when [still]. Not read: the field has a label. */

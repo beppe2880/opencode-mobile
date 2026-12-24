@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_message_box_title">Uma caixa de mensagem que abre espaço</string>
+    <string name="tips_message_box_body">Enquanto você escreve, a caixa de mensagem tem a largura da tela. Quando o teclado fecha, ela vira uma linha flutuando sobre o chat: o texto mostra o modelo, a borda tem a cor do agente, e um toque traz tudo de volta. As setas aparecem só enquanto você lê mensagens anteriores. Para manter o agente e o modelo sempre à vista, escolha Duas linhas em Configurações → Caixa de mensagem → Caixa de mensagem durante a leitura.</string>
+    <string name="tips_message_box_demo">Toca-se numa caixa de mensagem de uma linha: o teclado abre e a caixa se alarga, mostrando o agente e o modelo. Quando o teclado fecha, a caixa volta a uma linha.</string>
+</resources>

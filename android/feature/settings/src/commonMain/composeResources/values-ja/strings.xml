@@ -139,8 +139,6 @@
     <string name="settings_agent_outline_sub">選択したエージェントの色で入力欄を囲む</string>
     <string name="settings_hide_keyboard_after_send">送信後にキーボードを隠す</string>
     <string name="settings_hide_keyboard_after_send_sub">メッセージを送信するとキーボードを閉じ、回答を画面全体で読めるようにします。入力欄をタップすると再び入力できます</string>
-    <string name="settings_compact_composer_on_scroll">スクロール中に入力欄を縮小</string>
-    <string name="settings_compact_composer_on_scroll_sub">チャットをスクロールすると、空の入力欄が小さなピルに縮小し、読むスペースが広がります。タップすると入力欄が元に戻ります</string>
     <string name="settings_full_screen_on_scroll">スクロール中は全画面</string>
     <string name="settings_full_screen_on_scroll_sub">一方向にスクロールし続けるとチャットのヘッダーが消え、逆方向にスクロールするとすぐに戻ります</string>
     <string name="settings_open_keyboard_after_undo">取り消し後にキーボードを開く</string>

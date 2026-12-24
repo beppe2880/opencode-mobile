@@ -5,7 +5,7 @@
     <string name="settings_chat_prompt_toolbar_sub">A toolbar above the message box steps between your prompts, opens their list and goes back to the latest message</string>
     <string name="settings_group_navigation">Navigation</string>
     <string name="settings_prompt_arrows_bottom">Arrows at the latest message</string>
-    <string name="settings_prompt_arrows_bottom_sub">Keep the toolbar and its arrows above the message box at the bottom of the chat too; off, it shows only while you read earlier messages</string>
+    <string name="settings_prompt_arrows_bottom_sub">Keep the arrows above the message box at the bottom of the chat too; off, they show only while you read earlier messages</string>
     <string name="settings_prompt_index">Prompt list button</string>
     <string name="settings_prompt_index_sub">A button that opens the list of every prompt of the chat</string>
     <string name="settings_prompt_position">Prompt number</string>
@@ -14,8 +14,6 @@
     <string name="settings_prompt_index_end_sub">Place the list button next to the arrows, so the shell and agent counters keep their place on the left</string>
     <string name="settings_prompt_jump_latest">Jump to latest button</string>
     <string name="settings_prompt_jump_latest_sub">A button that goes straight to the latest message and shows when new messages arrived</string>
-    <string name="settings_background_in_toolbar">Move to background in the toolbar</string>
-    <string name="settings_background_in_toolbar_sub">When a command runs long, offer to move it to the background with a button by the arrows instead of a row above the message box</string>
     <string name="settings_prompt_hide_idle">Hide buttons when idle</string>
     <string name="settings_prompt_hide_idle_sub">The toolbar buttons hide shortly after you stop scrolling and come back when you scroll again; the counters and new message alerts stay</string>
     <string name="settings_prompt_hide_idle_delay">Hide after</string>

@@ -3,6 +3,7 @@ package io.github.beppe2880.opencodemobile.feature.settings.customize
 import io.github.beppe2880.opencodemobile.core.domain.AppSettings
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderLine
 import io.github.beppe2880.opencodemobile.core.domain.ChatSwipe
+import io.github.beppe2880.opencodemobile.core.domain.ComposerReading
 import io.github.beppe2880.opencodemobile.core.domain.SettingsArea
 import io.github.beppe2880.opencodemobile.core.domain.SettingsPart
 import io.github.beppe2880.opencodemobile.core.domain.UnfoldedLayout
@@ -67,7 +68,7 @@ class SettingOptionsTest {
                 SettingOption.AgentOutline,
                 SettingOption.HideKeyboardAfterSend,
                 SettingOption.OpenKeyboardAfterUndo,
-                SettingOption.CompactComposerOnScroll,
+                SettingOption.ComposerReading,
                 SettingOption.FullScreenOnScroll,
                 SettingOption.SendWhileBusy,
                 SettingOption.ImageQuality,
@@ -177,19 +178,17 @@ class SettingOptionsTest {
     @Test
     fun theToolbarOptionsDefaultAsApprovedAndFollowTheirSwitches() {
         val defaults = AppSettings()
-        assertTrue(defaults.chatPromptArrowsAtBottom && defaults.chatPromptIndex && defaults.chatPromptPosition)
+        assertFalse(defaults.chatPromptArrowsAtBottom)
+        assertTrue(defaults.chatPromptIndex && defaults.chatPromptPosition)
         assertTrue(defaults.chatPromptIndexEnd && defaults.chatPromptJumpLatest)
         // The buttons stay by default; turned on, hiding waits 0.8 seconds.
         assertFalse(defaults.chatPromptHideIdle)
         assertEquals(800L, defaults.chatPromptHideIdleMs)
-        // The background offer keeps its own row above the message box unless turned on.
-        assertFalse(defaults.chatBackgroundInToolbar)
         listOf(
             SettingOption.PromptArrowsAtBottom,
             SettingOption.PromptIndex,
             SettingOption.PromptJumpLatest,
             SettingOption.PromptHideIdle,
-            SettingOption.BackgroundInToolbar,
         ).forEach {
             assertEquals(SettingOption.ChatPromptToolbar, it.requires, "$it")
             assertTrue(it.appliesTo(defaults), "$it")
@@ -209,7 +208,7 @@ class SettingOptionsTest {
     @Test
     fun theFullScreenAndTheCompactBoxAreSeparateAndOff() {
         assertFalse(AppSettings().fullScreenOnScroll)
-        assertFalse(AppSettings().compactComposerOnScroll)
+        assertEquals(ComposerReading.OneLine, AppSettings().composerReading)
         assertEquals(SettingsPart.ComposerBox, SettingOption.FullScreenOnScroll.part)
         assertTrue(SettingOption.FullScreenOnScroll.appliesTo(AppSettings()))
     }

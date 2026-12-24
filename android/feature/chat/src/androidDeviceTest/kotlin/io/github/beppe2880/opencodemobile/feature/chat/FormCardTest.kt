@@ -105,11 +105,13 @@ class FormCardTest {
         compose.setContent {
             OcTheme {
                 Box(Modifier.fillMaxWidth().height(260.dp)) {
+                    val state = ChatState(sessionId = "s1", forms = listOf(longForm), formAnswers = mapOf("choice" to FormAnswer.Text("room")))
                     BottomArea(
-                        state = ChatState(sessionId = "s1", forms = listOf(longForm), formAnswers = mapOf("choice" to FormAnswer.Text("room"))),
+                        state = state,
                         onEvent = { events.add(it) },
                         onAttachPhoto = {},
                         onAttachFile = {},
+                        motion = rememberChatComposerMotion(state, voiceBusy = false),
                     )
                 }
             }

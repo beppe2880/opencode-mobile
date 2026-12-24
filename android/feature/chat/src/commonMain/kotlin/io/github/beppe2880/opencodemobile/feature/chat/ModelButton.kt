@@ -2,9 +2,11 @@ package io.github.beppe2880.opencodemobile.feature.chat
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -50,7 +52,7 @@ internal fun modelDescription(model: ModelRef?, label: ModelLabel?): ModelDescri
 
 /**
  * The model of the message box, without border or background like the attach and microphone
- * buttons: the provider mark, the short model name and the variant in the muted color. Tapping
+ * buttons: the provider mark, the short model name, the variant in the muted color and a chevron. Tapping
  * it opens the model picker. When space is short the variant is ellipsized first, then the name
  * ([OcModelName]); the mark keeps its size.
  */
@@ -65,9 +67,10 @@ internal fun ModelButton(model: ModelRef?, label: ModelLabel?, onClick: () -> Un
             // Replaces the visible short texts for screen readers, which hear the full name.
             .semantics { contentDescription = description }
             .heightIn(min = 48.dp)
+            .widthIn(min = 48.dp)
             .padding(horizontal = OcSpacing.xs),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs),
+        horizontalArrangement = Arrangement.Center,
     ) {
         if (model != null && label != null) {
             ProviderMark(model.providerId, label.provider, Modifier.testTag("composer_model_mark"))
@@ -75,10 +78,11 @@ internal fun ModelButton(model: ModelRef?, label: ModelLabel?, onClick: () -> Un
         OcModelName(
             name = text?.name ?: stringResource(Res.string.chat_model),
             variant = text?.variant,
-            modifier = Modifier.weight(1f, fill = false),
+            modifier = Modifier.weight(1f, fill = false).padding(start = 6.dp),
             nameModifier = Modifier.testTag("composer_model_name"),
             variantModifier = Modifier.testTag("composer_model_variant"),
             variantStyle = MaterialTheme.typography.bodySmall,
         )
+        ComposerChevron()
     }
 }

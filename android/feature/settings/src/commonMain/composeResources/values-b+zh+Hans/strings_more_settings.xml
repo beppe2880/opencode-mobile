@@ -72,4 +72,8 @@
     <string name="tips_more_settings_title">更多可调整的设置</string>
     <string name="tips_more_settings_body">应用以前遗漏或从未提供的选项，现在都成了设置：默认将消息加入队列，以原始质量附加图片，用你的筛选条件启动聊天列表，并设定要显示多少个最近使用的模型、项目卡片以及撤销的秒数。在开发者模式中可以找到它们，也可以询问 AI。</string>
     <string name="tips_more_settings_demo">代理工作时的消息从立即引导变为加入队列，然后图片质量从优化变为原图</string>
+    <string name="settings_composer_reading">阅读时的消息框</string>
+    <string name="settings_composer_reading_sub">键盘收起时，空的消息框占一行，留出更多阅读空间；或者以两行形式始终显示代理和模型</string>
+    <string name="settings_composer_reading_one_line">一行</string>
+    <string name="settings_composer_reading_two_rows">两行</string>
 </resources>

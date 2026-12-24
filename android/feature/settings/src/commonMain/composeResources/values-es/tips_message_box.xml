@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_message_box_title">Un cuadro del mensaje que hace sitio</string>
+    <string name="tips_message_box_body">Mientras escribes, el cuadro del mensaje ocupa todo el ancho de la pantalla. Al cerrarse el teclado se convierte en una línea flotando sobre el chat: su texto indica el modelo, su borde tiene el color del agente, y un toque lo devuelve todo. Las flechas aparecen solo mientras lees mensajes anteriores. Para tener siempre a la vista el agente y el modelo, elige Dos filas en Ajustes → Cuadro del mensaje → Cuadro del mensaje al leer.</string>
+    <string name="tips_message_box_demo">Se toca un cuadro del mensaje de una línea: se abre el teclado y el cuadro se ensancha, mostrando el agente y el modelo. Al cerrarse el teclado, el cuadro vuelve a una línea.</string>
+</resources>
