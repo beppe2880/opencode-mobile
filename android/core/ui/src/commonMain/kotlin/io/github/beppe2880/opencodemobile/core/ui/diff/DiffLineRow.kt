@@ -18,7 +18,9 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import io.github.beppe2880.opencodemobile.core.ui.text.MAX_UNWRAPPED_LINE_CHARS
+import io.github.beppe2880.opencodemobile.core.ui.text.cells
 import io.github.beppe2880.opencodemobile.core.ui.text.clipUnwrapped
+import io.github.beppe2880.opencodemobile.core.ui.text.isClippedUnwrapped
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcColors
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
@@ -82,14 +84,16 @@ fun DiffLineRow(
  * lines are not wrapped and the diff column measures its widest line (minified code or an inline
  * SVG can hold hundreds of thousands of characters on one line).
  */
-fun diffLineContent(line: DiffLine): String =
-    if (line.kind == DiffLineKind.Hunk) line.text.clipUnwrapped() else line.text.replace("\t", "    ").clipUnwrapped()
+fun diffLineContent(line: DiffLine): String = wholeContent(line).clipUnwrapped()
+
+/** Whether [line] is drawn without its end: see [diffLineContent]. */
+fun isDiffLineCut(line: DiffLine): Boolean = wholeContent(line).isClippedUnwrapped()
+
+private fun wholeContent(line: DiffLine): String = if (line.kind == DiffLineKind.Hunk) line.text else line.text.replace("\t", "    ")
 
 /** Monospace cells [line] takes when drawn with [numberWidth], to size a list that scrolls sideways without measuring every line. */
 fun diffLineColumns(line: DiffLine, numberWidth: Int): Int {
-    // Beyond the Latin, Greek, Cyrillic and Arabic blocks a character can be two cells wide.
-    val text = diffLineContent(line)
-    val content = text.length + text.count { it.code >= 0x1100 }
+    val content = diffLineContent(line).sumOf { it.cells() }
     // Both numbers, the space between them, the gap after them and the marker.
     return if (line.kind == DiffLineKind.Hunk) content else 2 * numberWidth + 5 + content
 }

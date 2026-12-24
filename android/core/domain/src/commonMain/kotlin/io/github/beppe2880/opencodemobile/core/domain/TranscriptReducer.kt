@@ -125,11 +125,14 @@ object TranscriptReducer {
 
     /**
      * Merges a freshly loaded transcript with local state, keeping queued prompts and any
-     * live assistant message that the server has not persisted yet.
+     * live assistant message that the server has not persisted yet. [delivered] are the prompts
+     * that arrived after [server] was asked for: they stay too, although no longer pending.
      */
-    fun merge(server: List<Message>, local: List<Message>): List<Message> {
+    fun merge(server: List<Message>, local: List<Message>, delivered: Set<String> = emptySet()): List<Message> {
         val serverIds = server.mapTo(HashSet()) { it.id }
-        val pending = local.filter { it.id !in serverIds && ((it is Message.User && it.pending) || (it is Message.Assistant && it.isStreaming)) }
+        val pending = local.filter {
+            it.id !in serverIds && ((it is Message.User && (it.pending || it.id in delivered)) || (it is Message.Assistant && it.isStreaming))
+        }
         return server + pending
     }
 

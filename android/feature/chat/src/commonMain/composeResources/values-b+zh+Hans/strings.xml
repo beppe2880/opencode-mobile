@@ -53,6 +53,8 @@
     <string name="chat_diff_deleted">已删除</string>
     <string name="chat_diff_written">已写入</string>
     <string name="chat_diff_stats">添加 %1$d 行，删除 %2$d 行</string>
+    <string name="chat_diff_lines_cut">过长的行已被截断。</string>
+    <string name="chat_diff_copy_full">复制完整变更</string>
     <plurals name="chat_diff_more_lines">
         <item quantity="other">还有 %1$d 行</item>
     </plurals>

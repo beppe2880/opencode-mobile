@@ -57,6 +57,8 @@
     <string name="chat_diff_deleted">eliminato</string>
     <string name="chat_diff_written">scritto</string>
     <string name="chat_diff_stats">%1$d righe aggiunte, %2$d righe rimosse</string>
+    <string name="chat_diff_lines_cut">Le righe lunghe sono troncate.</string>
+    <string name="chat_diff_copy_full">Copia le modifiche complete</string>
     <plurals name="chat_diff_more_lines">
         <item quantity="one">ancora %1$d riga</item>
         <item quantity="other">ancora %1$d righe</item>
