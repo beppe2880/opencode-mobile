@@ -36,6 +36,7 @@ while cloud voice is on; the kinds of notification only while notifications are 
 |---|---|
 | `betaFeatures` (About, in the builds that have any) | Unfinished features are turned on by hand |
 | `notificationsIntroShown` | An explanation already seen |
+| The invitation to connect GitHub, closed (`GitHubNoticePreferences`) | An invitation already answered |
 | Ask AI: provider, model, key and consent (`AssistantRepository`) | Credentials, and what the user agreed to |
 | Favorite models, hidden projects; pinned, muted and unread sessions (per server) | Content of one server |
 | Status and outcome picked in the filter sheet, a custom range of dates | For one visit; the filters the list starts with are settings |

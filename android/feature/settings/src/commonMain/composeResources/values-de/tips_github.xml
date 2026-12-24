@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="tips_github_title">Von GitHub klonen</string>
-    <string name="tips_github_body">Tippe unter Neue Sitzung auf Von GitHub klonen. Verbinde dein Konto einmal, indem du einen Code bestätigst, und wähle dann ein Repository: Es wird auf dem Server geklont und ist für einen Chat bereit, und dein Agent kann pushen. Auf einem Computer braucht der Server das Werkzeug von GitHub, gh.</string>
+    <string name="tips_github_body">Wenn der Server auf diesem Telefon läuft, tippe unter Neue Sitzung auf Von GitHub klonen. Verbinde dein Konto einmal, indem du einen Code bestätigst, und wähle dann ein Repository: Es wird auf dem Server geklont und ist für einen Chat bereit, und dein Agent kann pushen.</string>
     <string name="tips_github_demo">Ein einmaliger Code wird kopiert und auf GitHub bestätigt; die Liste der Repositories erscheint, eins wird angetippt und geklont, und seine Sitzung öffnet sich.</string>
     <string name="tips_github_code">Einmaliger Code</string>
     <string name="tips_github_open">Code kopieren und GitHub öffnen</string>

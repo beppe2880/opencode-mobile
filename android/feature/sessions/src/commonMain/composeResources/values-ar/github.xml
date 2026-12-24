@@ -4,7 +4,7 @@
     <string name="github_title">GitHub</string>
     <string name="github_subtitle">اربط حسابك لاستنساخ مستودعاتك ودفع عملك. يبقى تسجيل الدخول على الخادم: هذا التطبيق لا يرى كلمة المرور أو الرمز أبدًا.</string>
     <string name="github_connect">ربط GitHub</string>
-    <string name="github_missing">يحتاج الخادم إلى أداة سطر الأوامر الخاصة بـGitHub، وهي gh. ثبّتها هناك ثم ارجع.</string>
+    <string name="github_missing">يحتاج GitHub إلى محرك Debian في أحدث إصدار من OpenCode Runtime. حدّث ذلك التطبيق، واختر Debian في المحرك، ثم ارجع. تبقى مشاريعك وجلساتك كما هي.</string>
     <string name="github_step">الصق هذا الرمز على GitHub وأكِّده، ثم ارجع إلى هنا.</string>
     <string name="github_code_label">رمز لمرة واحدة</string>
     <string name="github_open">انسخ وافتح GitHub</string>
@@ -20,4 +20,7 @@
     <string name="github_cloned_into">الوجهة: %1$s</string>
     <string name="github_folder_exists">يوجد مجلد بالفعل في %1$s.</string>
     <string name="github_retry">أعد المحاولة</string>
+    <string name="github_notice_body">استنساخ مستودعاتك ودفع عملك.</string>
+    <string name="github_notice_connect">ربط</string>
+    <string name="github_notice_hide">عدم الإظهار مرة أخرى</string>
 </resources>

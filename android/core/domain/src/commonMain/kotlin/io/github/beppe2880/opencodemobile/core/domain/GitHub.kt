@@ -1,6 +1,7 @@
 package io.github.beppe2880.opencodemobile.core.domain
 
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
 
 /** A repository on GitHub, named `owner/name`. */
 data class GitHubProject(val fullName: String, val description: String?, val private: Boolean)
@@ -20,6 +21,11 @@ sealed interface GitHubSignIn {
     data object Done : GitHubSignIn
 }
 
+/** Whether the user closed the invitation to connect GitHub above the sessions; kept on the device. */
+interface GitHubNoticePreferences {
+    var dismissed: Boolean
+}
+
 /** The end of a clone: its folder, which an earlier one may already have taken. */
 data class GitHubClone(val path: String, val alreadyThere: Boolean = false)
 
@@ -28,6 +34,9 @@ data class GitHubClone(val path: String, val alreadyThere: Boolean = false)
  * keeps the token there: this app never sees it.
  */
 interface GitHubRepository {
+    /** What [status] last answered on each server, by server id; nothing before it is asked. */
+    val known: StateFlow<Map<String, GitHubStatus>>
+
     suspend fun status(): Result<GitHubStatus>
 
     /** Emits the code to confirm, then [GitHubSignIn.Done]; fails when it expires or is refused. Cancelling ends the attempt. */

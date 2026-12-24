@@ -8,7 +8,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class BetaFeatureCardsTest {
-    private val beta = setOf("this-device", "runtime-engines")
+    private val beta = setOf("this-device", "runtime-engines", "github-clone")
     private val gitHub = AppInfo("0.27.0", "2.0.27", UpdateTarget.Android, thisDevice = true, betaAvailable = true)
 
     private fun ids(app: AppInfo, on: Boolean) = featureCardsFor(app.offered(AppSettings(betaFeatures = on))).map { it.id }.toSet()

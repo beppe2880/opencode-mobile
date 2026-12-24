@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="tips_github_title">استنساخ من GitHub</string>
-    <string name="tips_github_body">في «جلسة جديدة»، اضغط على «استنساخ من GitHub». اربط حسابك مرة واحدة بتأكيد رمز، ثم اختر مستودعًا: يُستنسخ على الخادم ويصبح جاهزًا للمحادثة، ويمكن لوكيلك الدفع. على الحاسوب يحتاج الخادم إلى أداة GitHub، وهي gh.</string>
+    <string name="tips_github_body">مع تشغيل الخادم على هذا الهاتف، اضغط على «استنساخ من GitHub» في «جلسة جديدة». اربط حسابك مرة واحدة بتأكيد رمز، ثم اختر مستودعًا: يُستنسخ على الخادم ويصبح جاهزًا للمحادثة، ويمكن لوكيلك الدفع.</string>
     <string name="tips_github_demo">يُنسخ رمز لمرة واحدة ويُؤكَّد على GitHub؛ تظهر قائمة المستودعات، فتضغط على أحدها، فيُستنسخ وتُفتح جلسته.</string>
     <string name="tips_github_code">رمز لمرة واحدة</string>
     <string name="tips_github_open">انسخ وافتح GitHub</string>

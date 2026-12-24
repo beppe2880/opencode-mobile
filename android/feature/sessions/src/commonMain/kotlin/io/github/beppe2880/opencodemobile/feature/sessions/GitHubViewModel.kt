@@ -9,9 +9,6 @@ import io.github.beppe2880.opencodemobile.core.domain.GitHubRepository
 import io.github.beppe2880.opencodemobile.core.domain.GitHubSignIn
 import io.github.beppe2880.opencodemobile.core.domain.GitHubStatus
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
-import io.github.beppe2880.opencodemobile.core.domain.ServerPaths
-import io.github.beppe2880.opencodemobile.core.domain.ServerRepository
-import io.github.beppe2880.opencodemobile.core.domain.isThisDevice
 import io.github.beppe2880.opencodemobile.core.mvi.BaseViewModel
 import io.github.beppe2880.opencodemobile.core.ui.text.UiText
 import io.github.beppe2880.opencodemobile.core.ui.text.toUiText
@@ -44,8 +41,7 @@ data class GitHubState(
 }
 
 sealed interface GitHubEvent {
-    /** The sheet opened; [directory] is the one picked for the new session. */
-    data class Open(val directory: String) : GitHubEvent
+    data object Open : GitHubEvent
     data object Close : GitHubEvent
     data object Retry : GitHubEvent
     data object SignIn : GitHubEvent
@@ -59,22 +55,17 @@ sealed interface GitHubEffect {
     data class Cloned(val path: String) : GitHubEffect
 }
 
-/** Connects GitHub on the active server and clones a repository there, see [GitHubRepository]. */
+/** Connects GitHub on the server of this device and clones a repository there, see [GitHubRepository]. */
 class GitHubViewModel(
     private val gitHub: GitHubRepository,
     private val catalog: CatalogRepository,
-    private val servers: ServerRepository,
 ) : BaseViewModel<GitHubState, GitHubEvent, GitHubEffect>(GitHubState()) {
 
     private var job: Job? = null
-    private var directory = ""
 
     override fun onEvent(event: GitHubEvent) {
         when (event) {
-            is GitHubEvent.Open -> {
-                directory = event.directory
-                load()
-            }
+            GitHubEvent.Open -> load()
             GitHubEvent.Close -> job?.cancel()
             GitHubEvent.Retry -> load()
             GitHubEvent.SignIn -> signIn()
@@ -89,7 +80,8 @@ class GitHubViewModel(
         job?.cancel()
         updateState { GitHubState(parent = it.parent) }
         job = viewModelScope.launch {
-            val parent = cloneFolder()
+            // The folder the server runs in, which it makes for projects.
+            val parent = catalog.serverDirectory().getOrNull()
             updateState { it.copy(parent = parent) }
             gitHub.status().fold(
                 onSuccess = { status ->
@@ -106,12 +98,6 @@ class GitHubViewModel(
         // Any repository can still be typed.
         onFailure = { error -> updateState { it.copy(projects = emptyList(), error = error.gitHubText()) } },
     )
-
-    /** Next to the picked project; on this device, and with nothing picked, in the folder the server runs in. */
-    private suspend fun cloneFolder(): String? {
-        val near = directory.trim().takeIf { ServerPaths.isAbsolute(it) && servers.activeServer.value?.isThisDevice != true }
-        return near?.let(ServerPaths::parent) ?: catalog.serverDirectory().getOrNull()
-    }
 
     private fun signIn() {
         job?.cancel()
