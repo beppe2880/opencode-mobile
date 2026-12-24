@@ -38,8 +38,8 @@ Before opening a pull request, run the checks your changes need:
 tools/verify.sh             # compares with origin/main; --dry-run shows the checks, --all runs every one
 ```
 
-It needs Bun for translations, the terminal and the generated code. CI runs every check on pull
-requests from contributors.
+It needs Bun for translations, the terminal and the generated code. CI then runs every check on
+your pull request, and all of them must pass before it can be merged.
 
 After changing the Android widget strings (`widget_*` in `android/app/src/main/res`), run
 `bun tools/ios-widget-strings.ts` to update the iOS widget's String Catalog.

@@ -97,10 +97,10 @@ from the Ktor-based `multiplatform` library) -> `android/core/api/src/commonMain
 - Before declaring work complete, run `tools/verify.sh` once, on the final code. It picks the
   checks the changes need: do not run the full suite after every edit, and do not package an APK
   only to check that Kotlin compiles. While working, run the test of the module you touch.
-- **Do not wait for CI.** On the owner's pull requests the Android and iOS jobs are skipped, because
-  `tools/verify.sh` already ran them; they run on `main` after the merge and on everyone else's
-  pull requests. Say in the pull request that it passed. Kotlin changes, `iosMain` included, are
-  compiled for iOS on Linux: build on a Mac only when `iosApp/` or what you see on iOS changed.
+- `tools/verify.sh` does not replace CI: a pull request is ready when its CI checks pass. Fix what
+  fails, and never skip, disable or weaken a check to get there.
+- Kotlin changes, `iosMain` included, are compiled for iOS on Linux: build on a Mac only when
+  `iosApp/` or what you see on iOS changed.
 - **A flaky test gets one retry.** Tests have short timeouts. If one that your change does not
   touch fails twice, check it once on `origin/main`, write it in the pull request or open an
   issue, and go on: no loops of dozens of runs.
