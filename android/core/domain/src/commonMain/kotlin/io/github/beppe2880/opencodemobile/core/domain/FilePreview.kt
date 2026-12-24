@@ -14,13 +14,27 @@ enum class FilePreview(
 
     /** The pages, drawn by the system. */
     Pdf(wholeFile = true),
+
+    /** The system player, which reads the file in pieces ([FileRepository.open]). */
+    Video(wholeFile = false),
+    Audio(wholeFile = false),
     ;
+
+    /** Played while it is read, however large it is. */
+    val streamed: Boolean get() = this == Video || this == Audio
 
     companion object {
         /** The preview of a file called [name]; [mime] wins over the extension unless it says nothing. */
-        fun of(name: String, mime: String = ""): FilePreview = when (typeOf(name, mime)) {
-            "application/pdf", "application/x-pdf" -> Pdf
-            else -> Content
+        fun of(name: String, mime: String = ""): FilePreview {
+            val type = typeOf(name, mime)
+            return when {
+                type == "application/pdf" || type == "application/x-pdf" -> Pdf
+                // The type servers give to TypeScript files, from their extension.
+                type == "video/mp2t" -> Content
+                type.startsWith("video/") -> Video
+                type.startsWith("audio/") -> Audio
+                else -> Content
+            }
         }
 
         /** The media type of a file without parameters, lower case; empty when unknown. */

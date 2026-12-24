@@ -18,6 +18,7 @@ import io.github.beppe2880.opencodemobile.core.ui.diff.UnifiedDiff
 import io.github.beppe2880.opencodemobile.core.ui.platform.MediaFile
 import io.github.beppe2880.opencodemobile.core.ui.platform.MediaFileAction
 import io.github.beppe2880.opencodemobile.core.ui.text.toUiText
+import io.github.beppe2880.opencodemobile.feature.files.player.PlayerStatus
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -63,6 +64,7 @@ class FileViewerViewModel(
                 loadShown()
             }
             FileViewerEvent.Back -> sendEffect(FileViewerEffect.NavigateBack)
+            is FileViewerEvent.PlayerChanged -> playerChanged(event.status)
             is FileViewerEvent.Export -> export(event.action)
             FileViewerEvent.CancelExport -> {
                 exportJob?.cancel()
@@ -86,7 +88,7 @@ class FileViewerViewModel(
             FileView.Diff -> {
                 // The file may have changed too: it is read again when it is shown.
                 contentJob?.cancel()
-                updateState { it.copy(content = null, local = null, tooLarge = null, contentLoading = false, error = null) }
+                updateState { it.copy(content = null, local = null, reader = null, tooLarge = null, contentLoading = false, error = null) }
                 loadDiff()
             }
             FileView.Full -> {
@@ -105,24 +107,45 @@ class FileViewerViewModel(
         // A reload keeps the file on screen until the new copy arrives.
         updateState { it.copy(contentLoading = true, progress = null, error = null) }
         contentJob = viewModelScope.launch {
-            if (currentState.preview.wholeFile) {
-                loadLocal(refresh)
-                return@launch
-            }
+            if (loadPreview(refresh)) return@launch
             val state = currentState
             files.read(state.directory, state.path).fold(
                 onSuccess = { content ->
                     // The server may know the type of a file whose name does not tell it.
                     val preview = if (content is FileContent.Binary) FilePreview.of(state.name, content.mime) else state.preview
-                    if (preview.wholeFile) {
-                        updateState { it.copy(preview = preview) }
-                        loadLocal(refresh)
-                    } else {
-                        updateState { it.copy(contentLoading = false, content = content, error = null) }
-                    }
+                    updateState { it.copy(preview = preview) }
+                    if (!loadPreview(refresh)) updateState { it.copy(contentLoading = false, content = content, error = null) }
                 },
                 onFailure = ::contentFailed,
             )
+        }
+    }
+
+    /** False for a preview shown from what [FileRepository.read] returns. */
+    private suspend fun loadPreview(refresh: Boolean): Boolean {
+        val preview = currentState.preview
+        when {
+            preview.wholeFile -> loadLocal(refresh)
+            preview.streamed -> loadReader(refresh)
+            else -> return false
+        }
+        return true
+    }
+
+    private suspend fun loadReader(refresh: Boolean) {
+        val state = currentState
+        files.open(state.directory, state.path, state.cached.takeUnless { refresh && state.path.isNotBlank() }).fold(
+            onSuccess = { reader -> updateState { it.copy(contentLoading = false, reader = reader, player = PlayerStatus.Loading, error = null) } },
+            onFailure = ::contentFailed,
+        )
+    }
+
+    private fun playerChanged(status: PlayerStatus) {
+        if (status == PlayerStatus.ReadFailed) {
+            // Reading again asks the server what is wrong, and goes on from the same point.
+            updateState { it.copy(reader = null, error = OpenCodeError.Unreachable("The file could not be read").toUiText()) }
+        } else {
+            updateState { it.copy(player = status) }
         }
     }
 

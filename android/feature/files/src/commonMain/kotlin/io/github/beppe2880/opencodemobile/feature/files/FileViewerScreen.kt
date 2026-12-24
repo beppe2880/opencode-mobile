@@ -40,6 +40,16 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material.icons.outlined.PlayDisabled
+import androidx.compose.runtime.saveable.rememberSaveable
+import io.github.beppe2880.opencodemobile.core.domain.FilePreview
+import io.github.beppe2880.opencodemobile.core.domain.FileReader
+import io.github.beppe2880.opencodemobile.core.ui.platform.OcBackHandler
+import io.github.beppe2880.opencodemobile.feature.files.player.PlayerPane
+import io.github.beppe2880.opencodemobile.feature.files.player.PlayerPosition
+import io.github.beppe2880.opencodemobile.feature.files.player.PlayerStatus
+import io.github.beppe2880.opencodemobile.feature.files.resources.file_unplayable_message
+import io.github.beppe2880.opencodemobile.feature.files.resources.file_unplayable_title
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -132,15 +142,21 @@ fun FileViewerScreen(
     val content = state.content.takeIf { state.view == FileView.Full }
     // Each view keeps its scroll position while the other one shows.
     val positions = rememberSaveableStateHolder()
+    val playerPosition = rememberSaveable(saver = PlayerPosition.Saver) { PlayerPosition() }
+    var fullscreenPicked by rememberSaveable { mutableStateOf(false) }
+    val playing = state.view == FileView.Full && state.reader != null && state.player != PlayerStatus.Unplayable
+    val fullscreen = fullscreenPicked && playing
+    OcBackHandler(enabled = fullscreen) { fullscreenPicked = false }
     Scaffold(
         modifier = modifier,
         containerColor = c.bgBase,
         contentWindowInsets = WindowInsets(0),
         topBar = {
-            Column {
+            if (!fullscreen) Column {
                 OcTopBar(
                     title = state.name,
-                    subtitle = state.displayPath.takeIf { it != state.name },
+                    subtitle = listOfNotNull(state.displayPath.takeIf { it != state.name }, state.reader?.let { fileSize(it.size) })
+                        .joinToString(" · ").ifEmpty { null },
                     leading = {
                         OcIconButton(
                             icon = Icons.AutoMirrored.Outlined.ArrowBack,
@@ -210,6 +226,20 @@ fun FileViewerScreen(
                     )
                 } else if (state.local != null) {
                     LocalFilePreview(state.preview, state.local, bottom)
+                } else if (state.reader != null && !playing) {
+                    UnplayableFile(state.reader, state, onEvent, Modifier.align(Alignment.Center))
+                } else if (state.reader != null) {
+                    PlayerPane(
+                        reader = state.reader,
+                        name = state.name,
+                        audioOnly = state.preview == FilePreview.Audio,
+                        status = state.player,
+                        position = playerPosition,
+                        fullscreen = fullscreen,
+                        onFullscreen = { fullscreenPicked = it },
+                        onStatus = { onEvent(FileViewerEvent.PlayerChanged(it)) },
+                        bottomPadding = bottom,
+                    )
                 } else when (content) {
                     null -> if (state.error != null) {
                         OcErrorState(
@@ -244,6 +274,47 @@ fun FileViewerScreen(
                 }
             }
         }
+    }
+}
+
+/** A video or an audio file the system cannot play: what is left is another app. */
+@Composable
+private fun UnplayableFile(reader: FileReader, state: FileViewerState, onEvent: (FileViewerEvent) -> Unit, modifier: Modifier = Modifier) {
+    OcEmptyState(
+        icon = Icons.Outlined.PlayDisabled,
+        title = stringResource(Res.string.file_unplayable_title),
+        message = stringResource(Res.string.file_unplayable_message),
+        modifier = modifier.testTag("file_unplayable"),
+        action = {
+            val type = FilePreview.typeOf(state.name, reader.mime)
+            Text(listOf(type, fileSize(reader.size)).filter { it.isNotEmpty() }.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = OcTheme.colors.textFaint)
+            ExportButtons(enabled = state.export == null, onExport = { onEvent(FileViewerEvent.Export(it)) })
+        },
+    )
+}
+
+/** Share and Save as buttons, where there is nothing else to do with the file. */
+@Composable
+private fun ExportButtons(enabled: Boolean, onExport: (MediaFileAction) -> Unit) {
+    Row(horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm)) {
+        OcButton(
+            stringResource(UiRes.string.oc_file_share),
+            { onExport(MediaFileAction.Share) },
+            Modifier.testTag("file_share_action"),
+            OcButtonVariant.Secondary,
+            enabled = enabled,
+            leadingIcon = Icons.Outlined.Share,
+            compact = true,
+        )
+        OcButton(
+            stringResource(UiRes.string.oc_file_save),
+            { onExport(MediaFileAction.Save) },
+            Modifier.testTag("file_save_action"),
+            OcButtonVariant.Secondary,
+            enabled = enabled,
+            leadingIcon = Icons.Outlined.Download,
+            compact = true,
+        )
     }
 }
 

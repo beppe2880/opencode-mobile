@@ -37,6 +37,8 @@ kotlin {
         }
         androidMain.dependencies {
             implementation(libs.androidx.activity.compose)
+            implementation(libs.androidx.media3.exoplayer)
+            implementation(libs.androidx.media3.ui)
         }
         getByName("androidHostTest").dependencies {
             implementation(project(":core:testing"))

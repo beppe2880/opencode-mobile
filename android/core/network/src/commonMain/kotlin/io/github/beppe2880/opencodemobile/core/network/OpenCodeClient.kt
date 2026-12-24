@@ -40,6 +40,7 @@ import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsChannel
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
 import io.ktor.http.URLBuilder
 import io.ktor.http.URLProtocol
 import io.ktor.http.Url
@@ -216,11 +217,25 @@ class OpenCodeClient internal constructor(
      * address `/api/fs/read/{path}` (its path is a wildcard), so the request is built here.
      * Fails with [OpenCodeError.NotFound] when the file does not exist.
      */
-    suspend fun readFile(directory: String, path: String, maxBytes: Int): FileBytes = try {
-        http.prepareGet(fileUrl(directory, path)) {
-            header(HttpHeaders.Range, "bytes=0-${maxBytes - 1}")
+    suspend fun readFile(directory: String, path: String, maxBytes: Int): FileBytes = readRange(fileUrl(directory, path), 0, maxBytes)
+
+    /**
+     * Up to [maxBytes] of [path] from [position], see [readFile]. The server answers any single
+     * range, so a file can be read in pieces; a server or proxy that ignores the range fails.
+     */
+    suspend fun readFileRange(directory: String, path: String, position: Long, maxBytes: Int): FileBytes =
+        readRange(fileUrl(directory, path), position, maxBytes)
+
+    private suspend fun readRange(url: Url, position: Long, maxBytes: Int): FileBytes = try {
+        http.prepareGet(url) {
+            header(HttpHeaders.Range, "bytes=$position-${position + maxBytes - 1}")
             exclude(ContentType.Application.Json)
-        }.execute { response -> response.toFileBytes(maxBytes) }
+        }.execute { response ->
+            if (position > 0 && response.status == HttpStatusCode.OK) {
+                throw OpenCodeError.Server(RANGE_NOT_SATISFIABLE, null, "The server cannot read part of a file")
+            }
+            response.toFileBytes(maxBytes)
+        }
     } catch (e: CancellationException) {
         throw e
     } catch (e: OpenCodeError) {
@@ -340,7 +355,7 @@ class OpenCodeClient internal constructor(
             val size = headers[HttpHeaders.ContentRange]?.substringAfterLast('/')?.toLongOrNull()
                 ?: contentLength()?.takeIf { it >= 0 }
                 ?: bytes.size.toLong()
-            FileBytes(bytes, headers[HttpHeaders.ContentType]?.substringBefore(';')?.trim(), size)
+            FileBytes(bytes, headers[HttpHeaders.ContentType]?.substringBefore(';')?.trim(), size, headers[HttpHeaders.ETag])
         }
     }
 
@@ -414,8 +429,8 @@ class OpenCodeClient internal constructor(
     }
 }
 
-/** Bytes read from a file of the server; [size] is the whole file, [bytes] may be only its start. */
-class FileBytes(val bytes: ByteArray, val mime: String?, val size: Long)
+/** Bytes read from a file of the server; [size] is the whole file, [bytes] may be only a part; [etag] names its version. */
+class FileBytes(val bytes: ByteArray, val mime: String?, val size: Long, val etag: String? = null)
 
 /** One message of the PTY WebSocket. */
 sealed interface PtyFrame {

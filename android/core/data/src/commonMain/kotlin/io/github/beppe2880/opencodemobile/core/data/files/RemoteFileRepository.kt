@@ -10,6 +10,7 @@ import io.github.beppe2880.opencodemobile.core.data.resultOf
 import io.github.beppe2880.opencodemobile.core.domain.CachedMedia
 import io.github.beppe2880.opencodemobile.core.domain.FileContent
 import io.github.beppe2880.opencodemobile.core.domain.FileProgress
+import io.github.beppe2880.opencodemobile.core.domain.FileReader
 import io.github.beppe2880.opencodemobile.core.domain.FileRepository
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
 import io.github.beppe2880.opencodemobile.core.domain.SavedListing
@@ -17,6 +18,7 @@ import io.github.beppe2880.opencodemobile.core.domain.ServerPaths
 import io.github.beppe2880.opencodemobile.core.domain.WorkspaceEntry
 import io.github.beppe2880.opencodemobile.core.network.FileBytes
 import io.github.beppe2880.opencodemobile.core.network.awaitBody
+import kotlinx.io.files.Path
 
 internal class RemoteFileRepository(
     private val clients: OpenCodeClients,
@@ -66,13 +68,26 @@ internal class RemoteFileRepository(
         maxBytes: Long,
         onProgress: (FileProgress) -> Unit,
     ): Result<String> = resultOf {
-        // Found by name: the cache folder can move between runs, as an iOS app's container does.
-        val cached = content?.takeIf(CachedMedia::isCached)
-            ?.let { media.uriOf(CachedMedia.location(it).substringAfterLast('/'), CachedMedia.mime(it)) }
-        cached
+        cachedCopy(content)
             ?: path.takeIf { it.isNotBlank() }?.let { media.download(clients.active(), directory, it, mime = "", maxBytes, onProgress) }
             ?: throw OpenCodeError.NotFound("The file is no longer on this device")
     }
+
+    override suspend fun open(directory: String, path: String, content: String?): Result<FileReader> = resultOf {
+        val cached = cachedCopy(content)
+        when {
+            cached != null -> LocalFileReader(Path(CachedMedia.location(cached)), CachedMedia.mime(cached))
+            path.isBlank() -> throw OpenCodeError.NotFound("The file is no longer on this device")
+            else -> {
+                val (location, relative) = fileLocation(directory, path)
+                RemoteFileReader.open { position, maxBytes -> clients.active().readFileRange(location, relative, position, maxBytes) }
+            }
+        }
+    }
+
+    /** The cached file [content] names, by its name: the cache folder can move between runs, as an iOS app's container does. */
+    private suspend fun cachedCopy(content: String?): String? = content?.takeIf(CachedMedia::isCached)
+        ?.let { media.uriOf(CachedMedia.location(it).substringAfterLast('/'), CachedMedia.mime(it)) }
 
     internal companion object {
         const val MAX_TEXT_BYTES = 512 * 1024

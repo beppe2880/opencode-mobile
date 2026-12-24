@@ -64,6 +64,14 @@ interface FileRepository {
         onProgress: (FileProgress) -> Unit = {},
     ): Result<String>
 
+    /**
+     * Opens [path] to be read in pieces, without downloading it: for a video or an audio file.
+     * [content] is a [CachedMedia] URI of the file read earlier: used while it is still cached, and
+     * the only source when [path] is blank.
+     */
+    suspend fun open(directory: String, path: String, content: String? = null): Result<FileReader> =
+        Result.failure(OpenCodeError.NotFound("The file cannot be read in pieces"))
+
     companion object {
         /** Files up to this size are downloaded to be previewed. */
         const val MAX_PREVIEW_BYTES = 200L * 1024 * 1024
