@@ -39,7 +39,8 @@ class SettingsCategoriesTest {
     fun navigationGathersTheToolbarTheCountersAndFastScrollInChatOnce() {
         val navigation = SettingsArea.Chat.groups.first { it.title == Res.string.settings_group_navigation }
         assertEquals(
-            NAVIGATION_TOOLBAR_OPTIONS + listOf(SettingOption.RunningChips, SettingOption.CompactRunningChips, SettingOption.ChatFastScroll),
+            NAVIGATION_TOOLBAR_OPTIONS + listOf(SettingOption.RunningChips, SettingOption.CompactRunningChips, SettingOption.ChatFastScroll) +
+                SettingOption.FastScrollHide,
             navigation.options,
         )
         // Nested under the switches they need.
@@ -72,7 +73,7 @@ class SettingsCategoriesTest {
             SettingsArea.Appearance.groups.first().options,
         )
         // The size and font of each kind of text stay together, apart from the quick size.
-        assertEquals(TEXT_OPTIONS, SettingsArea.Appearance.groups.last().options)
+        assertEquals(TEXT_OPTIONS, SettingsArea.Appearance.groups[1].options)
         // The list beside the chat moved from Appearance to its own category, in three groups.
         assertEquals(LARGE_SCREEN_OPTIONS, SettingsArea.LargeScreens.options)
         assertEquals(
@@ -101,10 +102,13 @@ class SettingsCategoriesTest {
                 SettingOption.OpenKeyboardAfterUndo,
                 SettingOption.CompactComposerOnScroll,
                 SettingOption.FullScreenOnScroll,
+                SettingOption.SendWhileBusy,
+                SettingOption.ImageQuality,
                 SettingOption.SelectionApply,
                 SettingOption.CloseModelPickerOnSelect,
+                SettingOption.RecentModels,
                 SettingOption.NewChatModel,
-            ),
+            ) + NEW_SESSION_OPTIONS,
             SettingsArea.Composer.options,
         )
         assertEquals(VOICE_OPTIONS, SettingsArea.VoiceInput.options)
@@ -112,15 +116,16 @@ class SettingsCategoriesTest {
             listOf(
                 SettingOption.RunningInList,
                 SettingOption.ProjectCards,
+                SettingOption.ProjectCardCount,
                 SettingOption.UnreadSessions,
                 SettingOption.SessionAttention,
                 SettingOption.SessionListView,
                 SettingOption.SessionShortcuts,
                 SettingOption.ConfirmStop,
-            ),
+            ) + LIST_START_OPTIONS + SESSION_LIMIT_OPTIONS + ASSISTANT_OPTIONS,
             SettingsArea.Sessions.options,
         )
-        assertEquals(listOf(SettingOption.UpdateNotice, SettingOption.WhatsNewButton), SettingsArea.Updates.options)
+        assertEquals(listOf(SettingOption.UpdateNotice, SettingOption.UpdateInterval, SettingOption.WhatsNewButton), SettingsArea.Updates.options)
         assertTrue(SettingsArea.Servers.groups.isEmpty() && SettingsArea.About.groups.isEmpty())
     }
 

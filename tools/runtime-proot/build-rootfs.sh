@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds the guest root file system for one ABI from the pinned Debian image, installs the
 # pinned tool packages from the Debian snapshot archive with a host PRoot (no root, apt
-# verifies the archive signatures), adds the upstream OpenCode binary and packs a normalized
+# verifies the archive signatures), adds the OpenCode executable from $OPENCODE_DIR and packs a normalized
 # tarball: sorted, numeric owner 0, mtimes clamped to the image epoch, no hard links, no
 # device nodes. Output: $WORK_DIR/rootfs-<abi>.tar.gz plus a package list.
 # arm64-v8a runs the guest under a statically linked qemu-aarch64 (user mode, for example
@@ -19,10 +19,10 @@ epoch=$(pin .rootfs.epoch)
 mirror=$(pin .rootfs.mirror)
 security=$(pin .rootfs.securityMirror)
 packages=$(jq -r '.rootfs.packages | join(" ")' "$SOURCES")
-oc_version=$(pin .opencode.version)
 base="$CACHE_DIR/debian/$(pin ".rootfs.artifacts[\"$abi\"].file")"
-oc_archive="$CACHE_DIR/opencode-$oc_version/$(basename "$(pin ".opencode.artifacts[\"$abi\"].url")")"
-[[ -f $base && -f $oc_archive ]] || die "run fetch.sh $abi first"
+opencode="$OPENCODE_DIR/$abi/opencode"
+[[ -f $base ]] || die "run fetch.sh $abi first"
+[[ -f $opencode ]] || die "missing $opencode: run tools/runtime-bionic/build-bundle.sh and set RUNTIME_PROOT_OPENCODE to its guest/ directory"
 
 qemu=()
 if [[ $abi == arm64-v8a && $(uname -m) != aarch64 ]]; then
@@ -83,9 +83,10 @@ rm -rf -- "$rootfs"/var/lib/apt/lists/* "$rootfs"/var/cache/apt/* "$rootfs"/var/
 printf 'nameserver 1.1.1.1\nnameserver 8.8.8.8\n' >"$rootfs/etc/resolv.conf"
 printf '127.0.0.1 localhost\n::1 localhost ip6-localhost ip6-loopback\n' >"$rootfs/etc/hosts"
 
-mkdir -p "$rootfs/opt/opencode/bin"
-tar -xzf "$oc_archive" -C "$rootfs/opt/opencode/bin" --no-same-owner opencode
-chmod 0755 "$rootfs/opt/opencode/bin/opencode"
+# Commits work out of the box; the user's own identity (global or per repository) overrides it.
+printf '[user]\n\tname = OpenCode\n\temail = opencode@localhost\n' >"$rootfs/etc/gitconfig"
+
+install -D -m 0755 "$opencode" "$rootfs/opt/opencode/bin/opencode"
 ln -sf /opt/opencode/bin/opencode "$rootfs/usr/local/bin/opencode"
 
 # Leave everything owner-writable so the app can replace or delete the tree.

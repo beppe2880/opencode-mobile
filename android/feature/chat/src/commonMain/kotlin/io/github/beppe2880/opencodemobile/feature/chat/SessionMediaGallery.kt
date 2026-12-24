@@ -73,6 +73,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.beppe2880.opencodemobile.core.domain.MediaFilter
 import io.github.beppe2880.opencodemobile.core.domain.SessionMediaItem
 import io.github.beppe2880.opencodemobile.core.domain.SessionMediaOrigin
 import io.github.beppe2880.opencodemobile.core.domain.SessionMediaType

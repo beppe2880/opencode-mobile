@@ -23,7 +23,14 @@ private val MERMAID_LANGUAGES = setOf("mermaid", "mmd")
  * The Mermaid diagram of a fenced code block, from its text as written in the markdown; null when
  * the fence is in another language. A fence still streaming has no closing line yet.
  */
-internal fun mermaidFenceOf(fence: String): MermaidFence? {
+internal fun mermaidFenceOf(fence: String): MermaidFence? =
+    fencedBlockOf(fence)?.takeIf { it.language in MERMAID_LANGUAGES }?.let { MermaidFence(it.source, it.closed) }
+
+/** A fenced code block: its [language] in lower case, its [source] without the fences, [closed] once its closing fence has arrived. */
+internal data class FencedBlock(val language: String, val source: String, val closed: Boolean)
+
+/** The parts of a fenced code block, from its text as written in the markdown; null when it is not one. */
+internal fun fencedBlockOf(fence: String): FencedBlock? {
     val lines = fence.trimEnd('\n', '\r').lines()
     val first = lines.firstOrNull() ?: return null
     val indent = first.length - first.trimStart(' ').length
@@ -33,13 +40,12 @@ internal fun mermaidFenceOf(fence: String): MermaidFence? {
     val length = opening.takeWhile { it == marker }.length
     if (length < 3) return null
     val language = opening.substring(length).trim().substringBefore(' ').substringBefore('{').lowercase()
-    if (language !in MERMAID_LANGUAGES) return null
     val body = lines.drop(1)
     val last = body.lastOrNull()?.trim()
     val closed = last != null && last.length >= length && last.all { it == marker }
     val content = if (closed) body.dropLast(1) else body
     val source = content.joinToString("\n") { line -> line.drop(minOf(indent, line.length - line.trimStart(' ').length)) }
-    return MermaidFence(source.trimEnd(), closed)
+    return FencedBlock(language, source.trimEnd(), closed)
 }
 
 /** What a Mermaid block shows. */

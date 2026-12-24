@@ -48,19 +48,43 @@ internal class RemoteVcsRepository(
     }
 
     override suspend fun fileChanges(directory: String): Result<List<FileChange>> = resultOf {
-        val api = clients.active()
-        val key = "${api.baseUrl}\u0000$directory"
-        val inside = insideRoots[key] ?: run {
-            // The server reports no changes until it watches the repository, and the branch waits for that.
-            if (branch(directory).getOrThrow() == null) return@resultOf emptyList()
-            val root = awaitBody { api.locations.locationGet(locationDirectory = directory) }.project.directory
-            pathInside(root, directory).also { insideRoots[key] = it }
-        }
-        awaitBody { api.vcs.vcsStatus(locationDirectory = directory) }.data.mapNotNull { status ->
+        val inside = insideRepository(directory) ?: return@resultOf emptyList()
+        awaitBody { clients.active().vcs.vcsStatus(locationDirectory = directory) }.data.mapNotNull { status ->
             val file = status.file.replace('\\', '/')
             val path = if (inside.isEmpty()) file else file.removePrefix("$inside/").takeIf { it != file } ?: return@mapNotNull null
             FileChange(path, status.status.toKind(), status.additions.toInt(), status.deletions.toInt())
         }
+    }
+
+    override suspend fun fileDiff(directory: String, path: String): Result<FileDiff?> = resultOf {
+        val inside = insideRepository(directory) ?: return@resultOf null
+        val file = if (inside.isEmpty()) path else "$inside/$path"
+        val diff = workingDiff(directory, file)
+        val folder = path.substringBeforeLast('/', "")
+        val leftOut = diff != null && !diff.hasLines && diff.additions + diff.deletions > 0
+        // The server stops adding patches past a total size, so one huge file leaves out the small ones
+        // after it: the file's own folder has fewer. A deleted file's folder may be gone too.
+        val narrower = if (leftOut && folder.isNotEmpty()) diffInFolder("${directory.trimEnd('/', '\\')}/$folder", file) else null
+        (narrower?.takeIf { it.hasLines } ?: diff)?.copy(path = path)
+    }
+
+    private suspend fun diffInFolder(folder: String, file: String): FileDiff? = resultOf {
+        if (branch(folder).getOrThrow() == null) null else workingDiff(folder, file)
+    }.getOrNull()
+
+    /** The change of [file], a path from the repository root, among those of [directory]. */
+    private suspend fun workingDiff(directory: String, file: String): FileDiff? =
+        workingChanges(directory).getOrThrow().firstOrNull { it.path.replace('\\', '/') == file }
+
+    /** Where [directory] is inside its repository ([pathInside]); null outside one. */
+    private suspend fun insideRepository(directory: String): String? {
+        val api = clients.active()
+        val key = "${api.baseUrl}\u0000$directory"
+        insideRoots[key]?.let { return it }
+        // The server reports no changes until it watches the repository, and the branch waits for that.
+        if (branch(directory).getOrThrow() == null) return null
+        val root = awaitBody { api.locations.locationGet(locationDirectory = directory) }.project.directory
+        return pathInside(root, directory).also { insideRoots[key] = it }
     }
 
     private companion object {

@@ -1,4 +1,4 @@
-package io.github.beppe2880.opencodemobile.feature.chat
+package io.github.beppe2880.opencodemobile.core.ui.diff
 
 import org.junit.Assert.assertEquals
 import org.junit.Test

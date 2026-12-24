@@ -142,8 +142,16 @@ Patches in `patches/` are the only source changes:
 - `bun-pty-0.4.11-android.patch`: portable-pty 0.9, whose 0.8 release does not build for Android,
   with the resulting `Cargo.lock`.
 
-The two Android bundle builds are byte-identical, so the JavaScript ships once. A third-party notice
-for the npm packages inside the bundle still has to be generated before any release.
+The OpenCode patch also leaves out `@anthropic-ai/claude-agent-sdk`, which is proprietary, through the
+stub upstream uses on workerd: the Claude Agent provider reports that it is not installed. With
+`OPENCODE_CLAUDE_SDK_PATH` it is imported from that file instead. In the Debian engine the companion's
+"Install from Anthropic" button (`ClaudeAgent.kt`) downloads the SDK and Claude Code from Anthropic's npm
+packages, checksums pinned; its version must follow the one in OpenCode's `packages/core/package.json`.
+`build-bundle.sh` builds the Debian engine's glibc executables (`$RUNTIME_BIONIC_BUILD/guest/`) from
+the same patched sources.
+
+The two Android bundle builds are byte-identical, so the JavaScript ships once. `third-party-notices.ts`
+collects the licenses of the npm packages in `THIRD_PARTY_NOTICES.txt`.
 
 ## Rebuilding
 
@@ -168,9 +176,9 @@ pinned to the nixpkgs revision in the workflow (for `gnupg` and `rustup`), NDK 2
 `sdkmanager` and the cache directory kept by `actions/cache`, keyed on `sources.lock`. It deletes
 `node_modules` after `build-bundle.sh` and the Rust toolchain after `build-natives.sh` to stay
 within the runner's disk. The payload then goes into one runtime APK per ABI
-(`-PruntimeAbi=<abi>`). Each release attaches `OpenCode-Runtime-<tag>-<abi>.apk`; a manual run of
-the workflow (`gh workflow run runtime.yml --ref <branch>`) only produces the `runtime-release`
-artifact.
+(`-PruntimeAbi=<abi>`). A manual run of the workflow (`gh workflow run runtime.yml --ref <branch>`)
+produces the `runtime-release` artifact; with `publish` on `main` it replaces the `runtime-beta`
+pre-release.
 
 Smoke test under a real app UID on an emulator or a device (installs a throwaway debuggable app,
 `io.github.beppe2880.opencodemobile.runtimesmoke`, signed with a key generated in the build directory):

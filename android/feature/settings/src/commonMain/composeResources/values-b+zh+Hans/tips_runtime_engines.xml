@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="tips_runtime_engines_title">原生或 Debian 引擎（测试版）</string>
-    <string name="tips_runtime_engines_body">OpenCode Runtime 使用轻量级原生引擎运行本设备。如需包含 apt、Git 和语言工具链的完整 Linux 终端，请安装 OpenCode Runtime Debian 附加组件，并在运行时应用中选择 Debian。切换时服务器会重启；会话和工作区保留。运行时应用会显示 Debian 占用的空间，并可删除其文件。</string>
+    <string name="tips_runtime_engines_body">安装 OpenCode Runtime Debian 附加组件后，此设备在 Debian 中运行：完整的 Linux 终端，带有 apt、Git 和语言工具链。未安装时，或在运行时应用中选择如此时，则改用较轻量的原生引擎，仅提供基本工具。切换时服务器会重启；会话和工作区保留。运行时应用会显示 Debian 占用的空间，并可删除其文件。</string>
     <string name="tips_runtime_engines_demo">运行时应用使用原生引擎运行服务器。点按 Debian 会准备 Debian 文件，然后服务器在本地端口上重新运行，并显示 Debian 占用的空间。</string>
     <string name="tips_runtime_engines_engine">引擎</string>
     <string name="tips_runtime_engines_native">原生（Bun）</string>

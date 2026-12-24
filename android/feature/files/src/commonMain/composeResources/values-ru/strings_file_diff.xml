@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="file_view_diff">Diff</string>
+    <string name="file_view_full">Весь файл</string>
+    <string name="file_diff_no_lines">Нет изменённых строк для показа: файл двоичный или пустой, либо изменились только права доступа.</string>
+    <string name="file_diff_too_large">Изменений слишком много, и сервер не может отправить этот diff.</string>
+    <string name="file_diff_no_change">В этом файле больше нет незакоммиченных изменений.</string>
+    <string name="file_diff_failed">Не удалось загрузить diff. %1$s</string>
+    <string name="file_diff_error_title">Не удалось загрузить diff</string>
+</resources>

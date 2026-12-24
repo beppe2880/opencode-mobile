@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_font_import">استيراد خط</string>
+    <string name="settings_font_import_sub">ملف .ttf أو .otf من هذا الجهاز</string>
+    <!-- Under a font whose characters have different widths. -->
+    <string name="settings_font_not_mono">ليس أحادي المسافة</string>
+    <string name="settings_font_not_mono_warning">هذا الخط ليس أحادي المسافة: عرض أحرفه مختلف، لذا قد يبدو نص الطرفية غير منتظم.</string>
+    <string name="settings_font_missing">ملف الخط المختار مفقود أو تالف. تستخدم الطرفية أحد خطوط التطبيق بدلًا منه.</string>
+    <string name="settings_font_use">استخدام في الطرفية</string>
+    <string name="settings_font_problem_title">تعذّر استخدام هذا الملف</string>
+    <string name="settings_font_problem_unsupported">ليس خط .ttf أو .otf صالحًا.</string>
+    <string name="settings_font_problem_letters">هذا الخط لا يحتوي على أحرف، بل رموز فقط. للحصول على الأيقونات، نزّل Nerd Fonts واحتفظ بالخط الذي تفضّله.</string>
+    <string name="settings_font_problem_size">الملف كبير جدًا: يمكن أن تصل الخطوط إلى %1$d ميغابايت.</string>
+    <string name="settings_font_problem_unreadable">تعذّر قراءة الملف أو حفظه. حاول مرة أخرى.</string>
+    <string name="settings_font_problem_ok">حسنًا</string>
+    <string name="settings_font_rename_title">إعادة تسمية الخط</string>
+    <!-- Read by screen readers; %1$s is the name of a font. -->
+    <string name="settings_font_rename_named">إعادة تسمية %1$s</string>
+    <string name="settings_font_remove_named">إزالة %1$s</string>
+    <string name="settings_font_remove_title">إزالة الخط؟</string>
+    <string name="settings_font_remove_message">سيُحذف “%1$s” من التطبيق. إذا كانت الطرفية تستخدمه، فستعود إلى الخط الافتراضي.</string>
+    <string name="settings_font_remove">إزالة</string>
+    <string name="settings_nerd_fonts">أيقونات Nerd Fonts</string>
+    <string name="settings_nerd_fonts_sub">أيقونات وأشرطة powerline لـ Neovim وStarship وeza وأدوات أخرى، مع كل الخطوط</string>
+    <string name="settings_nerd_fonts_ready">تم التنزيل. تعمل مع كل الخطوط</string>
+    <string name="settings_nerd_fonts_failed">فشل التنزيل. تحقّق من اتصال هذا الجهاز بالإنترنت، ثم حاول مرة أخرى</string>
+    <string name="settings_nerd_fonts_download">تنزيل</string>
+    <string name="tips_nerd_fonts_title">أيقونات في الطرفية، وخطك الخاص</string>
+    <string name="tips_nerd_fonts_body">عند فتح الطرفية لأول مرة، اضغط «تنزيل» للحصول على Nerd Fonts: ستعرض أدوات مثل Neovim وStarship وeza وlazygit أيقوناتها وأشرطة powerline مع أي خط للطرفية. لاستخدام خط آخر، فعّل وضع المطوّر، وافتح الإعدادات › المظهر › خط الطرفية، ثم استورد ملف ‎.ttf‎ أو ‎.otf‎.</string>
+    <string name="tips_nerd_fonts_demo">تعرض الطرفية الملفات بمربعات فارغة بدلًا من الأيقونات. بعد النقر على «تنزيل»، تظهر الأيقونات وشريط powerline.</string>
+</resources>

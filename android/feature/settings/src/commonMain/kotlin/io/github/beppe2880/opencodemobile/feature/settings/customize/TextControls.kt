@@ -141,7 +141,7 @@ internal fun MonoFontControl(title: String, subtitle: String, selected: MonoFont
 
 /** Short names, to fit three beside each other. */
 @Composable
-private fun MonoFont.label(): String = when (this) {
+internal fun MonoFont.label(): String = when (this) {
     MonoFont.PlexMono -> "IBM Plex"
     MonoFont.JetBrainsMono -> "JetBrains"
     MonoFont.System -> stringResource(Res.string.settings_font_system)

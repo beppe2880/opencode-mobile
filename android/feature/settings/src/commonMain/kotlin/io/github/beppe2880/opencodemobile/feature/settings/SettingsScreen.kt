@@ -28,6 +28,7 @@ import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Key
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Palette
@@ -98,6 +99,7 @@ import io.github.beppe2880.opencodemobile.core.ui.components.exposeTestTags
 import io.github.beppe2880.opencodemobile.core.ui.platform.OcBackHandler
 import io.github.beppe2880.opencodemobile.core.ui.platform.ScreenCapabilities
 import io.github.beppe2880.opencodemobile.core.ui.platform.rememberScreenCapabilities
+import io.github.beppe2880.opencodemobile.core.ui.resources.oc_access_enter_token
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_back
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_sign_in_again
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_sign_in_expired_title
@@ -113,9 +115,11 @@ import io.github.beppe2880.opencodemobile.feature.settings.customize.AreaPreview
 import io.github.beppe2880.opencodemobile.feature.settings.customize.AreaScreen
 import io.github.beppe2880.opencodemobile.feature.settings.customize.DeveloperModeCard
 import io.github.beppe2880.opencodemobile.feature.settings.customize.DeveloperModeDialog
+import io.github.beppe2880.opencodemobile.feature.settings.customize.ProvideTerminalFont
 import io.github.beppe2880.opencodemobile.feature.settings.customize.ResetAreaDialog
 import io.github.beppe2880.opencodemobile.feature.settings.customize.SettingOption
 import io.github.beppe2880.opencodemobile.feature.settings.customize.SettingOptionControl
+import io.github.beppe2880.opencodemobile.feature.settings.customize.TerminalFontDialogs
 import io.github.beppe2880.opencodemobile.feature.settings.customize.area
 import io.github.beppe2880.opencodemobile.feature.settings.customize.areaDescription
 import io.github.beppe2880.opencodemobile.feature.settings.customize.descriptionRes
@@ -129,6 +133,9 @@ import io.github.beppe2880.opencodemobile.feature.settings.customize.searchOptio
 import io.github.beppe2880.opencodemobile.feature.settings.customize.titleRes
 import io.github.beppe2880.opencodemobile.feature.settings.customize.visibleAreas
 import io.github.beppe2880.opencodemobile.feature.settings.resources.Res
+import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_entry_search
+import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_entry_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_title
 import io.github.beppe2880.opencodemobile.feature.settings.resources.github_star_button
 import io.github.beppe2880.opencodemobile.feature.settings.resources.github_star_thanks
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_about
@@ -202,6 +209,24 @@ fun SettingsScreen(
     onOpenLiveDemo: (() -> Unit)? = null,
     /** Whether this device folds or can give the app a wide window: phones have no large screen options. */
     screen: ScreenCapabilities = rememberScreenCapabilities(),
+) {
+    // The samples and previews of the terminal are drawn with its imported font too.
+    ProvideTerminalFont(state.terminalFont) {
+        SettingsPages(state, onEvent, preview, modifier, showNotifications, demo, onOpenLiveDemo, screen)
+    }
+    TerminalFontDialogs(state, onEvent)
+}
+
+@Composable
+private fun SettingsPages(
+    state: SettingsState,
+    onEvent: (SettingsEvent) -> Unit,
+    preview: AreaPreviewContent,
+    modifier: Modifier,
+    showNotifications: Boolean,
+    demo: Boolean,
+    onOpenLiveDemo: (() -> Unit)?,
+    screen: ScreenCapabilities,
 ) {
     val areas = visibleAreas(showNotifications, screen)
     val list = state.settings.settingsStyle == SettingsStyle.List
@@ -368,6 +393,7 @@ private fun SettingsHome(
                         modifier = Modifier.padding(bottom = OcSpacing.sm).testTag("settings_search_field"),
                     )
                 }
+                if (results == null || results.isEmpty()) item(key = "assistant") { AssistantEntry(state.query.trim(), onEvent) }
                 if (results != null) {
                     if (results.isEmpty()) {
                         item(key = "no_results") {
@@ -408,6 +434,24 @@ private fun SettingsHome(
 }
 
 private val AreaCardMinWidth = 168.dp
+
+/** "Ask AI", carrying along a search that found nothing. */
+@Composable
+private fun AssistantEntry(query: String, onEvent: (SettingsEvent) -> Unit) {
+    val c = OcTheme.colors
+    OcCard(Modifier.padding(bottom = OcSpacing.sm)) {
+        OcListRow(
+            title = if (query.isEmpty()) stringResource(Res.string.assistant_title) else stringResource(Res.string.assistant_entry_search, query),
+            subtitle = stringResource(Res.string.assistant_entry_sub),
+            titleMaxLines = 2,
+            subtitleMaxLines = 2,
+            onClick = { onEvent(SettingsEvent.OpenAssistant(query.ifEmpty { null })) },
+            leading = { Icon(Icons.Outlined.AutoAwesome, contentDescription = null, tint = c.textAccent) },
+            trailing = { Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, tint = c.iconMuted) },
+            modifier = Modifier.testTag("settings_assistant_row"),
+        )
+    }
+}
 
 /**
  * How Settings looks: the list or the previews, kept for next time, and the live demo where the
@@ -602,6 +646,7 @@ internal fun ServersSection(
                         selectActiveServer,
                         onEvent,
                         signInExpired = active && state.signInExpired,
+                        accessBlocked = active && state.accessBlocked,
                         link = state.serverLinks[server.id],
                     )
                     OcDivider()
@@ -622,7 +667,7 @@ internal fun ServersSection(
                     title = stringResource(Res.string.settings_connected_servers),
                     subtitle = stringResource(Res.string.settings_connected_servers_sub),
                     choices = CONNECTED_SERVER_CHOICES.map { OcSegment(it, formatInteger(it.toLong()), "settings_connected_servers_$it") },
-                    selected = state.connectedServers,
+                    selected = state.settings.connectedServers,
                     onSelect = { onEvent(SettingsEvent.ConnectedServersChanged(it)) },
                 )
             }
@@ -638,6 +683,8 @@ private fun ServerRow(
     onEvent: (SettingsEvent) -> Unit,
     /** Selected but no longer signed in: shown as such, with the way to sign in again. */
     signInExpired: Boolean = false,
+    /** With [signInExpired]: Cloudflare Access refuses it, so its service token is what to renew. */
+    accessBlocked: Boolean = false,
     /** Its live connection, when it has one: connected servers are marked, with their version. */
     link: ServerLink? = null,
 ) {
@@ -664,7 +711,8 @@ private fun ServerRow(
                 if (local) {
                     OcBadge(stringResource(UiRes.string.oc_this_device_not_running), c.warning, Modifier.testTag("settings_server_expired_${server.id}"))
                 } else {
-                    OcBadge(stringResource(UiRes.string.oc_sign_in_expired_title), c.danger, Modifier.testTag("settings_server_expired_${server.id}"))
+                    val refusal = if (accessBlocked) Res.string.settings_access_title else UiRes.string.oc_sign_in_expired_title
+                    OcBadge(stringResource(refusal), c.danger, Modifier.testTag("settings_server_expired_${server.id}"))
                 }
             } else if (active) {
                 OcBadge(stringResource(Res.string.settings_active), c.success)
@@ -715,8 +763,8 @@ private fun ServerRow(
     )
     if (signInExpired) {
         OcButton(
-            text = renew,
-            onClick = { onEvent(SettingsEvent.SignInAgain(server.id)) },
+            text = if (accessBlocked) stringResource(UiRes.string.oc_access_enter_token) else renew,
+            onClick = { onEvent(if (accessBlocked) SettingsEvent.RequestAccess(server) else SettingsEvent.SignInAgain(server.id)) },
             leadingIcon = if (local) Icons.Outlined.PhoneAndroid else Icons.Outlined.Key,
             compact = true,
             modifier = Modifier

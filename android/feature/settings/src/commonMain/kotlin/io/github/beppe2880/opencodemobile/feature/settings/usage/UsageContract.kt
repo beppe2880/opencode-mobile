@@ -1,11 +1,9 @@
 package io.github.beppe2880.opencodemobile.feature.settings.usage
 
 import androidx.compose.runtime.Immutable
+import io.github.beppe2880.opencodemobile.core.domain.UsagePeriod
 import io.github.beppe2880.opencodemobile.core.domain.UsageStats
 import io.github.beppe2880.opencodemobile.core.ui.text.UiText
-
-/** Calendar days counted, today included. */
-enum class UsagePeriod(val days: Int) { Today(1), Week(7), Month(30) }
 
 /** Display names of a model of the usage list; raw ids when the model is not in the catalog. */
 data class ModelName(val name: String, val provider: String)

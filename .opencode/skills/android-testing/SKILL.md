@@ -66,7 +66,10 @@ initial State -> onEvent -> fake response or failure -> State transition -> Effe
 ## Verification
 
 Run the focused module test first (`./gradlew :<module>:testDebugUnitTest`, an alias of
-`testAndroidHostTest`, which also runs `commonTest` on the JVM), then `./gradlew
-spotlessCheck testDebugUnitTest :app:lintDebug :app:assembleDebug compileKotlinIosArm64
-compileKotlinIosSimulatorArm64` from `android/`. See
+`testAndroidHostTest`, which also runs `commonTest` on the JVM), then
+`tools/verify.sh` from the repository root, once, before finishing.
+
+Tests have short limits: 15 s for `runTest`, 5 minutes for a module. Classes that use real sockets
+also declare `Timeout.seconds(20)`. Raise a limit only for a test that needs it, never to hide a
+race. See
 `references/test-matrix.md` for risk-based evidence.

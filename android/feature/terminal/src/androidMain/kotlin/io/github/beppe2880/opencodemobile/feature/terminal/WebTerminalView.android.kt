@@ -65,7 +65,7 @@ internal actual fun PlatformTerminalView(
                     }
                 }
                 addJavascriptInterface(
-                    Bridge(surface, bridgePage, this, page.fontBase64, { active, top -> selectionChanged(active, top) }, { copy(it) }),
+                    Bridge(surface, bridgePage, this, page, { active, top -> selectionChanged(active, top) }, { copy(it) }),
                     "OcTerminal",
                 )
                 webViewClient = object : WebViewClient() {
@@ -132,7 +132,7 @@ private class Bridge(
     private val surface: WebSurface,
     private val page: WebTerminalPage,
     private val view: WebView,
-    private val fontBase64: String,
+    private val content: TerminalPage,
     private val onSelectionChanged: (Boolean, Boolean) -> Unit,
     private val onCopy: (String) -> Unit,
 ) {
@@ -151,6 +151,9 @@ private class Bridge(
     fun resize(columns: Int, rows: Int) {
         if (columns > 0 && rows > 0) surface.onPageResize(columns, rows)
     }
+
+    @JavascriptInterface
+    fun openLink(address: String) = surface.onPageLink(address)
 
     @JavascriptInterface
     fun modifiersUsed() = surface.onPageModifiersUsed()
@@ -173,5 +176,9 @@ private class Bridge(
 
     /** The chosen font for the page to load; empty for the system one. */
     @JavascriptInterface
-    fun font(): String = fontBase64
+    fun font(): String = content.fontBase64
+
+    /** The icons for the characters the font does not have. */
+    @JavascriptInterface
+    fun symbols(): String = content.symbolsBase64
 }

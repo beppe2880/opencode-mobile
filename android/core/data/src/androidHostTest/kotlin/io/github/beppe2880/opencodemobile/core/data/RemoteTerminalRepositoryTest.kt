@@ -1,10 +1,12 @@
 package io.github.beppe2880.opencodemobile.core.data
 
 import io.github.beppe2880.opencodemobile.core.data.events.NetworkMonitor
+import io.github.beppe2880.opencodemobile.core.data.server.StoredServers
 import io.github.beppe2880.opencodemobile.core.data.terminal.RemoteTerminalRepository
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
 import io.github.beppe2880.opencodemobile.core.domain.TerminalLink
 import io.github.beppe2880.opencodemobile.core.domain.TerminalUpdate
+import io.github.beppe2880.opencodemobile.core.domain.ThisDevice
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -209,6 +211,30 @@ class RemoteTerminalRepositoryTest {
         assertEquals("out:xyz", describeOne(updates.receive()))
         collector.cancel()
         assertEquals(1, server.requestCount)
+    }
+
+    @Test
+    fun `a terminal on this device waits for its password instead of failing`() = runBlocking {
+        val local = profile("s1", server.url("/").toString().trimEnd('/')).copy(id = ThisDevice.SERVER_ID, secret = "")
+        val graph = TestGraph(FakeServerStore(StoredServers(listOf(local), activeId = local.id)))
+        terminals = RemoteTerminalRepository(graph.clients, retryDelaysMillis = listOf(0), network = network)
+        server.enqueue(MockResponse().setBody("""{"version":"2.5.1","pid":1,"urls":[],"paths":{"tmp":"/tmp"}}"""))
+        server.enqueue(
+            socket({ ws ->
+                ws.send(cursorFrame(0))
+                ws.close(1000, null)
+            }),
+        )
+        val updates = Channel<TerminalUpdate>(Channel.UNLIMITED)
+        val collector = launch { terminals.attach("/work", "pty_1", emptyFlow()).collect { updates.send(it) } }
+        assertEquals("Connecting", describeOne(updates.receive()))
+        assertEquals("Reconnecting", describeOne(withTimeout(5_000) { updates.receive() }))
+        assertEquals(0, server.requestCount)
+
+        graph.servers.connectThisDevice(server.port, "fresh", activate = false).getOrThrow()
+
+        assertEquals("Connected", describeOne(withTimeout(5_000) { updates.receive() }))
+        collector.cancel()
     }
 
     @Test

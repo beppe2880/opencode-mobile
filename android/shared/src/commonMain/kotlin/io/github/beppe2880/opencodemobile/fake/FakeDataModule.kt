@@ -9,6 +9,7 @@ import io.github.beppe2880.opencodemobile.core.domain.Agent
 import io.github.beppe2880.opencodemobile.core.domain.AppRelease
 import io.github.beppe2880.opencodemobile.core.domain.AppSettings
 import io.github.beppe2880.opencodemobile.core.domain.AppUpdate
+import io.github.beppe2880.opencodemobile.core.domain.AssistantRepository
 import io.github.beppe2880.opencodemobile.core.domain.CatalogRepository
 import io.github.beppe2880.opencodemobile.core.domain.ChangesScope
 import io.github.beppe2880.opencodemobile.core.domain.ChatRepository
@@ -44,12 +45,12 @@ import io.github.beppe2880.opencodemobile.core.domain.ModelInfo
 import io.github.beppe2880.opencodemobile.core.domain.ModelRef
 import io.github.beppe2880.opencodemobile.core.domain.ModelUsage
 import io.github.beppe2880.opencodemobile.core.domain.MutedSessionRepository
+import io.github.beppe2880.opencodemobile.core.domain.NerdFontsRepository
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
 import io.github.beppe2880.opencodemobile.core.domain.PermissionDecision
 import io.github.beppe2880.opencodemobile.core.domain.PermissionRequest
 import io.github.beppe2880.opencodemobile.core.domain.PinnedSessionRepository
 import io.github.beppe2880.opencodemobile.core.domain.Project
-import io.github.beppe2880.opencodemobile.core.domain.ProjectListOptions
 import io.github.beppe2880.opencodemobile.core.domain.ProjectWorktrees
 import io.github.beppe2880.opencodemobile.core.domain.PromptAttachment
 import io.github.beppe2880.opencodemobile.core.domain.PromptDelivery
@@ -75,6 +76,7 @@ import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
 import io.github.beppe2880.opencodemobile.core.domain.ShareRepository
 import io.github.beppe2880.opencodemobile.core.domain.Skill
 import io.github.beppe2880.opencodemobile.core.domain.SpeechToTextRepository
+import io.github.beppe2880.opencodemobile.core.domain.TerminalFontRepository
 import io.github.beppe2880.opencodemobile.core.domain.TerminalInfo
 import io.github.beppe2880.opencodemobile.core.domain.TerminalLink
 import io.github.beppe2880.opencodemobile.core.domain.TerminalRepository
@@ -212,6 +214,10 @@ val fakeDataModule = module {
             }
         }
     }
+    // The demo stays offline.
+    single<NerdFontsRepository> { NerdFontsRepository.None }
+    // Fonts imported in the demo go away with it.
+    single<TerminalFontRepository> { TerminalFontRepository.InMemory() }
     // The demo never shows the banner; the star buttons still answer.
     single<GitHubStarRepository> {
         object : GitHubStarRepository {
@@ -287,6 +293,7 @@ val fakeDataModule = module {
                 Result.success(VcsBranch(if ("-worktrees/" in directory) directory.substringAfterLast('/') else "main", "main"))
             override suspend fun changedFiles(directory: String) = Result.success(FakeSamples.diffs(directory).map { it.path })
             override suspend fun workingChanges(directory: String) = Result.success(FakeSamples.diffs(directory))
+            override suspend fun fileDiff(directory: String, path: String) = Result.success(FakeSamples.diffs(directory).firstOrNull { it.path == path })
             override suspend fun fileChanges(directory: String) = Result.success(
                 FakeSamples.diffs(directory).map { diff ->
                     val kind = when (diff.status) {
@@ -302,6 +309,7 @@ val fakeDataModule = module {
     // Voice input never reaches a provider in the demo.
     single<VoiceRecorder> { FakeVoiceRecorder() }
     single<SpeechToTextRepository> { FakeSpeechToText() }
+    single<AssistantRepository> { FakeAssistant() }
     // The app lock's trusted networks are not offered from the demo's sample server.
     single<WifiNetworks> { WifiNetworks { null } }
 }
@@ -787,11 +795,6 @@ internal class FakeFolderPreferences : FolderPreferences {
     override fun recentFolders(serverId: String): List<String> = recent[serverId].orEmpty()
     override fun folderPicked(serverId: String, path: String) {
         recent[serverId] = (listOf(path) + recentFolders(serverId)).distinct().take(RECENT_FOLDERS)
-    }
-    private val listOptions = mutableMapOf<String, ProjectListOptions>()
-    override fun projectListOptions(serverId: String): ProjectListOptions = listOptions[serverId] ?: ProjectListOptions()
-    override fun setProjectListOptions(serverId: String, options: ProjectListOptions) {
-        listOptions[serverId] = options
     }
 }
 

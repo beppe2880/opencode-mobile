@@ -15,8 +15,6 @@ import io.github.beppe2880.opencodemobile.core.domain.PendingShare
 import io.github.beppe2880.opencodemobile.core.domain.PermissionRequest
 import io.github.beppe2880.opencodemobile.core.domain.PinnedSessionRepository
 import io.github.beppe2880.opencodemobile.core.domain.Project
-import io.github.beppe2880.opencodemobile.core.domain.ProjectListOptions
-import io.github.beppe2880.opencodemobile.core.domain.RECENT_MODELS
 import io.github.beppe2880.opencodemobile.core.domain.ReadClaim
 import io.github.beppe2880.opencodemobile.core.domain.RecentModelRepository
 import io.github.beppe2880.opencodemobile.core.domain.RunningWork
@@ -42,6 +40,7 @@ import io.github.beppe2880.opencodemobile.core.domain.UnreadSessions
 import io.github.beppe2880.opencodemobile.core.domain.isFresh
 import io.github.beppe2880.opencodemobile.core.domain.newChatAgent
 import io.github.beppe2880.opencodemobile.core.domain.newChatModel
+import io.github.beppe2880.opencodemobile.core.domain.projectListOptions
 import io.github.beppe2880.opencodemobile.core.domain.recentModels
 import io.github.beppe2880.opencodemobile.core.domain.valueOrNull
 import io.github.beppe2880.opencodemobile.core.mvi.BaseViewModel
@@ -67,6 +66,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
@@ -141,6 +141,9 @@ class SessionsViewModel(
 
     /** What [sessionList] was read from the server for; null while it shows stored rows or nothing. */
     private var listView: ListView? = null
+
+    /** The search and filters the rows shown answer, read from the server or on this device; null when they answer none. */
+    private var rowsView: ListView? = null
 
     /** Times the stream of the server shown was seen not connected. */
     private var connectionDrops = 0
@@ -287,8 +290,21 @@ class SessionsViewModel(
             }
         }
         viewModelScope.launch {
-            settings.settings.map { it.projectCards }.distinctUntilChanged().collect { enabled ->
-                updateState { it.copy(showProjectCards = enabled) }
+            settings.settings.collect { s ->
+                updateState {
+                    it.copy(
+                        showProjectCards = s.projectCards,
+                        maxProjectCards = s.maxProjectCards,
+                        undoSeconds = s.undoSeconds,
+                        projectListOptions = s.projectListOptions,
+                    )
+                }
+            }
+        }
+        viewModelScope.launch {
+            // Changed in Settings while the list is open: it starts over with them.
+            settings.settings.map { startFilters(it.copy(unreadSessions = UnreadSessions.DotAndGroup)) }.distinctUntilChanged().drop(1).collect {
+                setFilters(startFilters(settings.settings.value))
             }
         }
         viewModelScope.launch {
@@ -343,6 +359,8 @@ class SessionsViewModel(
             is SessionsEvent.SwitchServer -> switchServer(event)
             is SessionsEvent.QueryChanged -> {
                 updateState { it.copy(query = event.query, selection = emptySet(), bulkDeleteCount = null) }
+                // An answer to the previous query must not show under this one while it waits to be asked.
+                loadJob?.cancel()
                 scheduleReload(SEARCH_DEBOUNCE_MS)
             }
             is SessionsEvent.FilterChanged -> {
@@ -378,12 +396,16 @@ class SessionsViewModel(
             is SessionsEvent.ToggleRead -> if (currentState.unreadSessions != UnreadSessions.Off) updateFilters { it.toggleRead(event.state) }
             SessionsEvent.MarkAllRead -> markRead(currentState.unreadShown)
             SessionsEvent.MarkUnreadGroupRead -> markRead(currentState.unreadGroup)
-            SessionsEvent.ResetFilters -> resetFilters()
+            SessionsEvent.ResetFilters -> setFilters(SessionFilters())
             is SessionsEvent.HideProject -> setProjectHidden(event.directory, hidden = true)
             is SessionsEvent.UnhideProject -> setProjectHidden(event.directory, hidden = false)
             is SessionsEvent.SetProjectListOptions -> {
-                serverId?.let { folderPreferences.setProjectListOptions(it, event.options) }
-                updateState { it.copy(projectListOptions = event.options) }
+                val options = event.options
+                viewModelScope.launch {
+                    settings.update {
+                        it.copy(projectSort = options.sort, showTemporaryProjects = options.showTemporary, showWorktreeProjects = options.showWorktrees)
+                    }
+                }
             }
             is SessionsEvent.Open -> if (currentState.sharing != null) {
                 shareTo(event.sessionId)
@@ -516,6 +538,7 @@ class SessionsViewModel(
         pendingReads.clear()
         sessionList = emptyList()
         listView = null
+        rowsView = null
         listedForPin = emptySet()
         allSessions = null
         pinnedIds = pins.pinned()
@@ -528,14 +551,14 @@ class SessionsViewModel(
                 connection = if (id == null) ConnectionState.Disconnected else ConnectionState.Connecting,
                 pinned = pinnedIds,
                 query = "",
+                localSearch = false,
                 projects = emptyList(),
                 projectActivity = emptyMap(),
                 sessionDirectories = emptyMap(),
                 hiddenDirectories = id?.let(folderPreferences::hiddenDirectories).orEmpty(),
-                projectListOptions = id?.let(folderPreferences::projectListOptions) ?: ProjectListOptions(),
                 temporaryDirectory = null,
                 directoryFilter = id?.let(filters::get),
-                filters = SessionFilters(),
+                filters = startFilters(settings.settings.value),
                 filterSheetOpen = false,
                 projectPicker = null,
                 review = null,
@@ -596,6 +619,7 @@ class SessionsViewModel(
             if (dropped) {
                 sessionList = emptyList()
                 listView = null
+                rowsView = null
                 showCachedFirst = true
                 updateState { it.copy(groups = emptyList(), loading = true) }
                 load(initial = true)
@@ -1323,6 +1347,10 @@ class SessionsViewModel(
         if (awaitStream && currentState.connection != ConnectionState.Connected) {
             withTimeoutOrNull(STREAM_GRACE_MS) { this@SessionsViewModel.state.first { it.connection == ConnectionState.Connected } }
         }
+        // Without a stream the server may take long to be given up: meanwhile the rows answer what is asked now.
+        if (currentState.connection != ConnectionState.Connected && !rowsAnswer(search, state.directoryFilter)) {
+            showLocal(search, state.directoryFilter)
+        }
         // From here an event may be newer than the answer, and the answer newer than a session read one by one.
         run.reading = true
         run.live = currentState.connection == ConnectionState.Connected
@@ -1343,6 +1371,7 @@ class SessionsViewModel(
                 if (search == null && state.directoryFilter == null) allSessions = filters.effectiveStatuses to list
                 sessionList = list
                 listView = ListView(search, state.directoryFilter, filters.effectiveStatuses, filters.date)
+                rowsView = listView
                 noteListed(list, unfiltered = search == null && isUnfiltered(state.directoryFilter, filters), final = true)
                 val groups = group(list, filters)
                 val visible = groups.flatMapTo(HashSet()) { group -> group.sessions.map { it.id } }
@@ -1350,6 +1379,7 @@ class SessionsViewModel(
                     val selection = it.selection.intersect(visible)
                     it.copy(
                         groups = groups,
+                        localSearch = false,
                         selection = selection,
                         bulkDeleteCount = it.bulkDeleteCount.takeIf { count -> count == selection.size },
                         // The answer, with the sessions that started or ended since it arrived.
@@ -1369,7 +1399,12 @@ class SessionsViewModel(
                 true
             },
             onFailure = { error ->
-                updateState { it.copy(loading = false, refreshing = false, error = if (it.groups.isEmpty()) error.toUiText() else null) }
+                // The rows of another search or project are no answer to this one.
+                if (!rowsAnswer(search, state.directoryFilter)) showLocal(search, state.directoryFilter)
+                updateState {
+                    // No match among the sessions on this device is an answer, not a failure.
+                    it.copy(loading = false, refreshing = false, error = if (it.groups.isEmpty() && !it.localSearch) error.toUiText() else null)
+                }
                 // An unreachable server keeps its shown (possibly stored) list; the connection indicator tells.
                 val background = !pull && error is OpenCodeError.Unreachable
                 if (currentState.groups.isNotEmpty() && !background) sendEffect(SessionsEffect.ShowMessage(error.toUiText()))
@@ -1435,6 +1470,52 @@ class SessionsViewModel(
         }
     }
 
+    /**
+     * Whether the rows shown answer [search] in [directory]. Without a search other filters only
+     * narrow the rows; under one, rows read for other filters may miss some of its matches.
+     */
+    private fun rowsAnswer(search: String?, directory: String?): Boolean {
+        val rows = rowsView ?: return false
+        return if (search == null) rows.search == null && rows.directory == directory else rows == currentView()
+    }
+
+    /**
+     * Shows what this device knows of [search] in [directory] when the server does not answer it: the
+     * titles of every session known, never only the rows of the previous search, so a shorter query
+     * finds again what a longer one left out. Statuses none of whose sessions are known here are no
+     * answer: the list then says it could not be read instead of finding nothing.
+     */
+    private suspend fun showLocal(search: String?, directory: String?) {
+        if (search == null) return showCached(directory)
+        val id = serverId ?: return
+        val statuses = currentState.filters.effectiveStatuses
+        val inMemory = allSessions?.takeIf { (loadedWith, _) -> loadedWith.any(statuses::contains) }?.second?.inDirectory(directory)
+        // Only active sessions are stored.
+        val stored = if (SessionStatus.Active in statuses) {
+            listOfNotNull(directory?.let { sessions.cachedList(id, it) }, sessions.cachedList(id, null)?.inDirectory(directory))
+        } else {
+            emptyList()
+        }
+        currentCoroutineContext().ensureActive()
+        val known = listOfNotNull(inMemory) + stored
+        if (known.isEmpty()) return showLoading()
+        val matching = known.reduce(::mergeSessions).asKnownNow().filter { it.matches(search, directory = null) }
+        showKnown(matching, directory, search)
+    }
+
+    /** Stored rows with what the shared state learned since: renamed, archived or deleted sessions are not shown as they were. */
+    private fun List<Session>.asKnownNow(): List<Session> {
+        val shared = liveState() ?: return this
+        return mapNotNull { row ->
+            val known = shared.sessions[row.id]
+            when {
+                row.id in shared.deleted -> null
+                known == null || known.updatedAt < row.updatedAt -> row
+                else -> known.copy(viewedAt = listOfNotNull(row.viewedAt, known.viewedAt).maxOrNull())
+            }
+        }
+    }
+
     /** Both lists, each session once in its latest version, most recently updated first. */
     private fun mergeSessions(first: List<Session>, second: List<Session>): List<Session> =
         if (second.isEmpty()) {
@@ -1443,11 +1524,13 @@ class SessionsViewModel(
             (first + second).groupBy { it.id }.values.map { versions -> versions.maxBy { it.updatedAt } }.sortedByDescending { it.updatedAt }
         }
 
-    private fun showKnown(list: List<Session>, directory: String?) {
+    private fun showKnown(known: List<Session>, directory: String?, search: String? = null) {
+        val list = known.asKnownNow()
         sessionList = list
         listView = null
-        noteListed(list, unfiltered = isUnfiltered(directory, currentState.filters), final = false)
-        updateState { it.copy(groups = group(list, currentState.filters), loading = false, error = null) }
+        rowsView = currentState.filters.let { ListView(search, directory, it.effectiveStatuses, it.date) }
+        noteListed(list, unfiltered = search == null && isUnfiltered(directory, currentState.filters), final = false)
+        updateState { it.copy(groups = group(list, currentState.filters), localSearch = search != null, loading = false, error = null) }
         fillNewSessionDirectory()
         fillProjectUse()
     }
@@ -1456,7 +1539,8 @@ class SessionsViewModel(
     private fun showLoading() {
         sessionList = emptyList()
         listView = null
-        updateState { it.copy(groups = emptyList(), loading = true, error = null) }
+        rowsView = null
+        updateState { it.copy(groups = emptyList(), localSearch = false, loading = true, error = null) }
     }
 
     /** The sessions of [directory] as the server's filter lists them; all of them when null. */
@@ -1755,6 +1839,7 @@ class SessionsViewModel(
         if (filters.statuses == currentState.filters.statuses) return
         sessionList = emptyList()
         listView = null
+        rowsView = null
         showCachedFirst = SessionStatus.Active in filters.effectiveStatuses
         updateState { it.copy(filters = filters, groups = emptyList(), selection = emptySet(), bulkDeleteCount = null, loading = true, error = null) }
         load(initial = true)
@@ -1767,14 +1852,14 @@ class SessionsViewModel(
         updateState { it.copy(filters = filters, groups = group(sessionList, filters), selection = emptySet(), bulkDeleteCount = null) }
     }
 
-    private fun resetFilters() {
+    /** Replaces every filter; the server is asked again when they need other sessions. */
+    private fun setFilters(wanted: SessionFilters) {
         val current = currentState.filters
-        val wasFiltered = current.effectiveStatuses != SessionFilters().effectiveStatuses ||
-            current.date != SessionDateFilter.AnyTime
-        val filters = SessionFilters()
-        if (wasFiltered) {
+        val filters = if (currentState.archiveSupported) wanted else wanted.copy(statuses = setOf(SessionStatus.Active))
+        if (current.effectiveStatuses != filters.effectiveStatuses || current.date != filters.date) {
             sessionList = emptyList()
             listView = null
+            rowsView = null
             showCachedFirst = true
             updateState { it.copy(filters = filters, groups = emptyList(), selection = emptySet(), bulkDeleteCount = null, loading = true, error = null) }
             load(initial = true)
@@ -2063,7 +2148,7 @@ class SessionsViewModel(
         val state = currentState
         val directory = defaultDirectory(state)
             ?: ""
-        val recent = (recents.recent() + sessionList.recentModels()).distinctBy { it.key }.take(RECENT_MODELS)
+        val recent = (recents.recent() + sessionList.recentModels()).distinctBy { it.key }.take(settings.settings.value.recentModels)
         val favorites = recents.favorites()
         updateState { it.copy(newSession = NewSessionState(directory = directory, recentModels = recent, favoriteModels = favorites, shared = shared)) }
         if (directory.isBlank()) fillServerDirectory()
@@ -2131,7 +2216,7 @@ class SessionsViewModel(
     private fun browseFolders() {
         val new = currentState.newSession ?: return
         val start = browseStart(new.directory.trim(), currentState)
-        val recent = serverId?.let(folderPreferences::recentFolders).orEmpty()
+        val recent = serverId?.let(folderPreferences::recentFolders).orEmpty().take(settings.settings.value.recentFolders)
         updateNew { it.copy(browser = FolderBrowserState(path = start.orEmpty(), recent = recent)) }
         loadFolders(start)
     }
@@ -2151,7 +2236,7 @@ class SessionsViewModel(
     private fun chooseFilterFolder() {
         if (currentState.projectPicker == null) return
         val start = browseStart(currentState.directoryFilter.orEmpty(), currentState)
-        val recent = serverId?.let(folderPreferences::recentFolders).orEmpty()
+        val recent = serverId?.let(folderPreferences::recentFolders).orEmpty().take(settings.settings.value.recentFolders)
         updatePicker { it.copy(browser = FolderBrowserState(path = start.orEmpty(), recent = recent)) }
         loadFolders(start)
     }

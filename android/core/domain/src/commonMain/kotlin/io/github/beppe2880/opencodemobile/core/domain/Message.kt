@@ -130,6 +130,9 @@ data class FileDiff(
     val deletions: Int,
     val patch: String,
 ) {
+    /** Whether [patch] has lines to show: the server sends only a header for binary files and past its size limit. */
+    val hasLines: Boolean get() = patch.startsWith("@@ ") || "\n@@ " in patch
+
     companion object {
         const val WRITTEN = "written"
     }

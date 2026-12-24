@@ -11,4 +11,7 @@
     <string name="chat_providers_connected">Credenciales guardadas en el servidor.</string>
     <string name="chat_providers_error">No se pudo completar la solicitud. Comprueba la conexión y los campos obligatorios e inténtalo de nuevo.</string>
     <string name="chat_providers_empty">No hay integraciones que coincidan.</string>
+    <string name="chat_provider_claude_login_hint">Claude Agent usa Claude Code en este servidor. Inicias sesión dentro de Claude Code: esta app nunca ve tu contraseña ni tu token.</string>
+    <string name="chat_provider_claude_login">Iniciar sesión en Claude Code</string>
+    <string name="chat_provider_claude_key_hint">Para pagar por uso, vuelve atrás, elige Anthropic e introduce una clave API.</string>
 </resources>

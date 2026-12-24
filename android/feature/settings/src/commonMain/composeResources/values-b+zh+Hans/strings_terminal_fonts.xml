@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_font_import">导入字体</string>
+    <string name="settings_font_import_sub">来自此设备的 .ttf 或 .otf 文件</string>
+    <!-- Under a font whose characters have different widths. -->
+    <string name="settings_font_not_mono">非等宽</string>
+    <string name="settings_font_not_mono_warning">此字体不是等宽字体：字符宽度不一，终端文字可能看起来不整齐。</string>
+    <string name="settings_font_missing">所选字体的文件缺失或已损坏。终端将改用应用内置的字体之一。</string>
+    <string name="settings_font_use">在终端中使用</string>
+    <string name="settings_font_problem_title">无法使用此文件</string>
+    <string name="settings_font_problem_unsupported">这不是有效的 .ttf 或 .otf 字体。</string>
+    <string name="settings_font_problem_letters">此字体只有符号，没有字母。如需图标，请下载 Nerd Fonts，并保留您喜欢的字体。</string>
+    <string name="settings_font_problem_size">文件过大：字体最大可为 %1$d MB。</string>
+    <string name="settings_font_problem_unreadable">无法读取或保存该文件。请重试。</string>
+    <string name="settings_font_problem_ok">好</string>
+    <string name="settings_font_rename_title">重命名字体</string>
+    <!-- Read by screen readers; %1$s is the name of a font. -->
+    <string name="settings_font_rename_named">重命名 %1$s</string>
+    <string name="settings_font_remove_named">移除 %1$s</string>
+    <string name="settings_font_remove_title">移除字体？</string>
+    <string name="settings_font_remove_message">“%1$s”将从应用中删除。如果终端正在使用它，将恢复为默认字体。</string>
+    <string name="settings_font_remove">移除</string>
+    <string name="settings_nerd_fonts">Nerd Fonts 图标</string>
+    <string name="settings_nerd_fonts_sub">适用于 Neovim、Starship、eza 等工具的图标和 powerline 分隔条，适配任何字体</string>
+    <string name="settings_nerd_fonts_ready">已下载。适用于任何字体</string>
+    <string name="settings_nerd_fonts_failed">下载失败。请检查此设备能否连接互联网，然后重试</string>
+    <string name="settings_nerd_fonts_download">下载</string>
+    <string name="tips_nerd_fonts_title">终端中的图标，以及你自己的字体</string>
+    <string name="tips_nerd_fonts_body">首次打开终端时，点按“下载”以获取 Nerd Fonts：Neovim、Starship、eza、lazygit 等工具随后即可在任何终端字体下显示图标和 powerline 分隔条。要使用其他字体，请开启开发者模式，依次打开“设置 › 外观 › 终端字体”，然后导入 .ttf 或 .otf 文件。</string>
+    <string name="tips_nerd_fonts_demo">终端以空方框代替图标列出文件。点按“下载”后，图标和 powerline 分隔条出现。</string>
+</resources>

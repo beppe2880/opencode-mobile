@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_font_import">フォントを読み込む</string>
+    <string name="settings_font_import_sub">この端末の .ttf または .otf ファイル</string>
+    <!-- Under a font whose characters have different widths. -->
+    <string name="settings_font_not_mono">等幅ではない</string>
+    <string name="settings_font_not_mono_warning">このフォントは等幅ではありません。文字の幅が異なるため、ターミナルのテキストが不揃いに見えることがあります。</string>
+    <string name="settings_font_missing">選択したフォントのファイルが見つからないか、破損しています。ターミナルはアプリのフォントのいずれかを代わりに使用します。</string>
+    <string name="settings_font_use">ターミナルで使用</string>
+    <string name="settings_font_problem_title">このファイルは使用できません</string>
+    <string name="settings_font_problem_unsupported">有効な .ttf または .otf フォントではありません。</string>
+    <string name="settings_font_problem_letters">このフォントには文字がなく、記号のみです。アイコンには Nerd Fonts をダウンロードし、好みのフォントはそのまま使えます。</string>
+    <string name="settings_font_problem_size">サイズが大きすぎます。フォントは最大 %1$d MB までです。</string>
+    <string name="settings_font_problem_unreadable">ファイルを読み込めないか、保存できませんでした。もう一度お試しください。</string>
+    <string name="settings_font_problem_ok">OK</string>
+    <string name="settings_font_rename_title">フォント名を変更</string>
+    <!-- Read by screen readers; %1$s is the name of a font. -->
+    <string name="settings_font_rename_named">%1$s の名前を変更</string>
+    <string name="settings_font_remove_named">%1$s を削除</string>
+    <string name="settings_font_remove_title">フォントを削除しますか？</string>
+    <string name="settings_font_remove_message">「%1$s」はアプリから削除されます。ターミナルがこのフォントを使用中の場合、既定のフォントに戻ります。</string>
+    <string name="settings_font_remove">削除</string>
+    <string name="settings_nerd_fonts">Nerd Fonts のアイコン</string>
+    <string name="settings_nerd_fonts_sub">Neovim、Starship、eza などのツール向けのアイコンと powerline バー。どのフォントでも使えます</string>
+    <string name="settings_nerd_fonts_ready">ダウンロード済みです。どのフォントでも使えます</string>
+    <string name="settings_nerd_fonts_failed">ダウンロードに失敗しました。この端末がインターネットに接続できるか確認してから、もう一度お試しください</string>
+    <string name="settings_nerd_fonts_download">ダウンロード</string>
+    <string name="tips_nerd_fonts_title">ターミナルのアイコンと独自のフォント</string>
+    <string name="tips_nerd_fonts_body">ターミナルを初めて開いたら「ダウンロード」をタップして Nerd Fonts を入手してください。Neovim、Starship、eza、lazygit などのツールが、どのターミナルフォントでもアイコンと powerline バーを表示するようになります。別のフォントを使うには、開発者モードをオンにして「設定 › 外観 › ターミナルのフォント」を開き、.ttf または .otf ファイルを読み込んでください。</string>
+    <string name="tips_nerd_fonts_demo">ターミナルがアイコンの代わりに空の四角でファイルを一覧表示します。「ダウンロード」をタップすると、アイコンと powerline のバーが表示されます。</string>
+</resources>

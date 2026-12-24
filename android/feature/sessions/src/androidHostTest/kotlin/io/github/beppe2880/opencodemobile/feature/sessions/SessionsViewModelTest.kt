@@ -40,6 +40,7 @@ import io.github.beppe2880.opencodemobile.core.domain.ServerProfile
 import io.github.beppe2880.opencodemobile.core.domain.ServerRepository
 import io.github.beppe2880.opencodemobile.core.domain.ServerSessionState
 import io.github.beppe2880.opencodemobile.core.domain.Session
+import io.github.beppe2880.opencodemobile.core.domain.SessionDates
 import io.github.beppe2880.opencodemobile.core.domain.SessionExportProgress
 import io.github.beppe2880.opencodemobile.core.domain.SessionListView
 import io.github.beppe2880.opencodemobile.core.domain.SessionOutcome
@@ -53,6 +54,7 @@ import io.github.beppe2880.opencodemobile.core.domain.ThisDevice
 import io.github.beppe2880.opencodemobile.core.domain.TokenUsage
 import io.github.beppe2880.opencodemobile.core.domain.Tracked
 import io.github.beppe2880.opencodemobile.core.domain.UnreadSessions
+import io.github.beppe2880.opencodemobile.core.domain.projectListOptions
 import io.github.beppe2880.opencodemobile.core.testing.MainDispatcherRule
 import io.github.beppe2880.opencodemobile.core.ui.text.toUiText
 import kotlinx.coroutines.CancellationException
@@ -1075,6 +1077,212 @@ class SessionsViewModelTest {
         assertTrue(vm.effect.first() is SessionsEffect.ShowMessage)
     }
 
+    private fun goOffline(error: OpenCodeError = OpenCodeError.Unreachable("down")) {
+        sessions.listResult = Result.failure(error)
+        sessions.searchResults.clear()
+        events.state.value = ConnectionState.Reconnecting
+    }
+
+    private fun TestScope.search(vm: SessionsViewModel, query: String) {
+        vm.onEvent(SessionsEvent.QueryChanged(query))
+        advanceUntilIdle()
+    }
+
+    @Test
+    fun `the same search finds the same sessions before and after the server goes away`() = runTest(main.testDispatcher) {
+        val all = sessions.listResult
+        sessions.searchResults["TITLE y"] = Result.success(listOf(session("yesterday", now - 20 * hour)))
+        sessions.searchResults["nowhere"] = Result.success(emptyList())
+        val vm = vm()
+        advanceUntilIdle()
+
+        search(vm, "TITLE y")
+        assertEquals(listOf("yesterday"), vm.state.value.ids())
+        assertFalse(vm.state.value.localSearch)
+        search(vm, "nowhere")
+        assertTrue(vm.state.value.isEmpty)
+        assertFalse(vm.state.value.localSearch)
+        search(vm, "")
+
+        goOffline()
+        search(vm, "TITLE y")
+        assertEquals(listOf("yesterday"), vm.state.value.ids())
+        assertTrue(vm.state.value.localSearch)
+        search(vm, "nowhere")
+        assertTrue(vm.state.value.isEmpty)
+        assertTrue(vm.state.value.localSearch)
+        // No match is not a failure to load.
+        assertNull(vm.state.value.error)
+
+        // A shorter query and none bring back what the longer one left out.
+        search(vm, "TITLE")
+        assertEquals(listOf("today", "yesterday", "week", "old"), vm.state.value.ids())
+        search(vm, "")
+        assertEquals(listOf("today", "yesterday", "week", "old"), vm.state.value.ids())
+        assertFalse(vm.state.value.localSearch)
+        assertEquals(all.getOrThrow().map { it.id }.toSet(), vm.state.value.ids().toSet())
+    }
+
+    @Test
+    fun `going offline after a search answered by the server searches every known session`() = runTest(main.testDispatcher) {
+        sessions.searchResults["week"] = Result.success(listOf(session("week", now - 3 * 24 * hour)))
+        val vm = vm()
+        advanceUntilIdle()
+        search(vm, "week")
+        assertEquals(listOf("week"), vm.state.value.ids())
+
+        goOffline()
+        search(vm, "old")
+        assertEquals(listOf("old"), vm.state.value.ids())
+        search(vm, "")
+        assertEquals(4, vm.state.value.ids().size)
+    }
+
+    @Test
+    fun `while the stream is down the known matches show before the server is given up`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        goOffline()
+        val gate = CompletableDeferred<Unit>()
+        sessions.gate = gate
+
+        search(vm, "week")
+
+        assertEquals(listOf("week"), vm.state.value.ids())
+        assertTrue(vm.state.value.localSearch)
+        gate.complete(Unit)
+        advanceUntilIdle()
+        assertEquals(listOf("week"), vm.state.value.ids())
+    }
+
+    @Test
+    fun `an offline search keeps the project and the filters and never another server's sessions`() = runTest(main.testDispatcher) {
+        sessions.listResult = Result.success(
+            listOf(
+                session("a", now - hour, directory = "/p/one", outcome = SessionOutcome.Failed),
+                session("b", now - 2 * hour, directory = "/p/two", outcome = SessionOutcome.Failed),
+                session("c", now - 3 * hour, directory = "/p/one"),
+            ),
+        )
+        sessions.storedLists["s2" to null] = listOf(session("laptop", now - hour))
+        pins.setPinned("c", true)
+        val vm = vm()
+        advanceUntilIdle()
+        goOffline()
+
+        search(vm, "title")
+        assertEquals(listOf("c", "a", "b"), vm.state.value.ids())
+        assertEquals(DayBucket.Pinned, vm.state.value.groups.first().bucket)
+        vm.onEvent(SessionsEvent.FilterChanged("/p/one"))
+        advanceUntilIdle()
+        assertEquals(listOf("c", "a"), vm.state.value.ids())
+        vm.onEvent(SessionsEvent.ToggleOutcome(SessionOutcome.Failed))
+        advanceUntilIdle()
+        assertEquals(listOf("a"), vm.state.value.ids())
+
+        servers.activate("s2")
+        advanceUntilIdle()
+        search(vm, "title")
+        assertEquals(listOf("laptop"), vm.state.value.ids())
+    }
+
+    @Test
+    fun `an offline search with nothing stored says the list could not be read`() = runTest(main.testDispatcher) {
+        goOffline()
+        val vm = vm()
+        advanceUntilIdle()
+
+        search(vm, "today")
+
+        assertNotNull(vm.state.value.error)
+        assertFalse(vm.state.value.localSearch)
+        assertFalse(vm.state.value.loading)
+    }
+
+    @Test
+    fun `an offline search of archived sessions does not pass active ones off as the answer`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        sessions.storedLists["s1" to null] = listOf(session("today", now - hour))
+        goOffline()
+        vm.onEvent(SessionsEvent.ToggleStatus(SessionStatus.Archived))
+        vm.onEvent(SessionsEvent.ToggleStatus(SessionStatus.Active))
+        advanceUntilIdle()
+
+        search(vm, "today")
+
+        assertTrue(vm.state.value.isEmpty)
+        assertFalse(vm.state.value.localSearch)
+        assertNotNull(vm.state.value.error)
+    }
+
+    @Test
+    fun `a reconnect replaces the offline matches with the server's answer to the query in the field`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        goOffline()
+        search(vm, "week")
+        assertTrue(vm.state.value.localSearch)
+
+        val older = session("week-older", now - 90 * 24 * hour)
+        sessions.searchResults["week"] = Result.success(listOf(session("week", now - 3 * 24 * hour), older))
+        events.state.value = ConnectionState.Connected
+        events.flow.emit(ServerEvent.Connected)
+        advanceUntilIdle()
+
+        assertEquals("week", sessions.lastSearch)
+        assertEquals(listOf("week", "week-older"), vm.state.value.ids())
+        assertFalse(vm.state.value.localSearch)
+    }
+
+    @Test
+    fun `a late answer to an earlier query never shows under the query typed since`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        val late = CompletableDeferred<Unit>()
+        sessions.searchGates["old"] = late
+        sessions.searchResults["old"] = Result.success(listOf(session("old", now - 30 * 24 * hour)))
+        sessions.searchResults["week"] = Result.success(listOf(session("week", now - 3 * 24 * hour)))
+        search(vm, "old")
+
+        vm.onEvent(SessionsEvent.QueryChanged("week"))
+        // It arrives before the new query is even asked.
+        late.complete(Unit)
+        runCurrent()
+        assertFalse(vm.state.value.ids() == listOf("old"))
+
+        advanceUntilIdle()
+        assertEquals(listOf("week"), vm.state.value.ids())
+    }
+
+    @Test
+    fun `an offline search follows what was deleted, archived or renamed since the list was read`() = runTest(main.testDispatcher) {
+        val vm = sharedVm()
+        advanceUntilIdle()
+        listRead(vm)
+        runCurrent()
+        // Narrowed to one row: the others change while they are not listed.
+        sessions.searchResults["today"] = Result.success(listOf(session("today", now - hour)))
+        search(vm, "today")
+        liveState { state ->
+            val week = state.sessions.getValue("week").copy(archivedAt = now, updatedAt = now)
+            val old = state.sessions.getValue("old").copy(title = "Renamed", updatedAt = now)
+            state.copy(
+                sessions = state.sessions - "yesterday" + ("week" to week) + ("old" to old),
+                deleted = setOf("yesterday"),
+            )
+        }
+        runCurrent()
+
+        goOffline()
+        search(vm, "title")
+        assertEquals(listOf("today"), vm.state.value.ids())
+        search(vm, "renamed")
+        assertEquals(listOf("old"), vm.state.value.ids())
+        search(vm, "")
+        assertEquals(listOf("old", "today"), vm.state.value.ids())
+    }
+
     @Test
     fun `initial failure shows the error state`() = runTest(main.testDispatcher) {
         sessions.listResult = Result.failure(OpenCodeError.Unreachable("down"))
@@ -1329,25 +1537,40 @@ class SessionsViewModelTest {
     }
 
     @Test
-    fun `project list options are saved per server and restored`() = runTest(main.testDispatcher) {
+    fun `project list options are one setting for every server`() = runTest(main.testDispatcher) {
         val vm = vm()
         advanceUntilIdle()
         assertEquals(ProjectListOptions(), vm.state.value.projectListOptions)
 
         val chosen = ProjectListOptions(sort = ProjectSort.Name, showTemporary = true)
         vm.onEvent(SessionsEvent.SetProjectListOptions(chosen))
+        advanceUntilIdle()
         assertEquals(chosen, vm.state.value.projectListOptions)
-        assertEquals(chosen, folders.projectListOptions("s1"))
-        assertEquals(chosen, vm().also { advanceUntilIdle() }.state.value.projectListOptions)
+        assertEquals(chosen, settings.settings.value.projectListOptions)
 
         servers.activate("s2")
         advanceUntilIdle()
-        assertEquals(ProjectListOptions(), vm.state.value.projectListOptions)
-        vm.onEvent(SessionsEvent.SetProjectListOptions(ProjectListOptions(showWorktrees = true)))
-        servers.activate("s1")
-        advanceUntilIdle()
         assertEquals(chosen, vm.state.value.projectListOptions)
-        assertEquals(ProjectListOptions(showWorktrees = true), folders.projectListOptions("s2"))
+    }
+
+    @Test
+    fun `the list starts with the filters of the settings and follows them`() = runTest(main.testDispatcher) {
+        settings.update { it.copy(sessionDates = SessionDates.Last7Days, archivedSessionsToo = true, onlyUnreadSessions = true) }
+        val vm = vm()
+        advanceUntilIdle()
+        val started = SessionFilters(SessionStatus.entries.toSet(), SessionDateFilter.Last7Days, readState = SessionRead.Unread)
+        assertEquals(started, vm.state.value.filters)
+
+        vm.onEvent(SessionsEvent.ResetFilters)
+        advanceUntilIdle()
+        assertEquals(SessionFilters(), vm.state.value.filters)
+        servers.activate("s2")
+        advanceUntilIdle()
+        assertEquals(started, vm.state.value.filters)
+
+        settings.update { it.copy(sessionDates = SessionDates.AnyTime, archivedSessionsToo = false, onlyUnreadSessions = false) }
+        advanceUntilIdle()
+        assertEquals(SessionFilters(), vm.state.value.filters)
     }
 
     @Test
@@ -4559,17 +4782,24 @@ private class FakeSessionRepository(initial: List<Session>) : SessionRepository 
     /** Answers for a directory instead of [listResult]. */
     val directoryResults = mutableMapOf<String?, Result<List<Session>>>()
 
+    /** Answers for a search instead of [listResult]. */
+    val searchResults = mutableMapOf<String, Result<List<Session>>>()
+
+    /** Network loads of a search wait for its gate, after [gate]. */
+    val searchGates = mutableMapOf<String, CompletableDeferred<Unit>>()
+
     /** Stores each successful list like the real repository: unsearched, not archived only. */
     var storesLists = false
 
     override suspend fun list(search: String?, directory: String?, limit: Int, archived: Boolean?): Result<List<Session>> {
         gate?.await()
         directoryGates[directory]?.await()
+        search?.let { searchGates[it]?.await() }
         listCalls++
         lastSearch = search
         lastDirectory = directory
         lastArchived = archived
-        val result = if (archived == true) archivedResult ?: listResult else directoryResults[directory] ?: listResult
+        val result = if (archived == true) archivedResult ?: listResult else search?.let(searchResults::get) ?: directoryResults[directory] ?: listResult
         if (storesLists && search == null && archived != true) result.onSuccess { storedLists["s1" to directory] = it }
         return result
     }
@@ -4753,7 +4983,7 @@ private class FakeEventRepository : EventRepository {
     override val events = flow
 }
 
-private class FakeCatalog(
+internal class FakeCatalog(
     private val agents: List<Agent> = listOf(
         Agent("build", "build", null, AgentMode.Primary, hidden = false, color = null),
         Agent("explore", "explore", null, AgentMode.Subagent, hidden = false, color = null),
@@ -4846,11 +5076,6 @@ private class FakeFolderPreferences : FolderPreferences {
     override fun folderPicked(serverId: String, path: String) {
         recent[serverId] = (listOf(path) + recentFolders(serverId)).distinct().take(RECENT_FOLDERS)
     }
-    private val listOptions = mutableMapOf<String, ProjectListOptions>()
-    override fun projectListOptions(serverId: String): ProjectListOptions = listOptions[serverId] ?: ProjectListOptions()
-    override fun setProjectListOptions(serverId: String, options: ProjectListOptions) {
-        listOptions[serverId] = options
-    }
 }
 
 /** A server where nothing was done yet: no session, no project. */
@@ -4859,7 +5084,7 @@ private fun noProjects() = FakeSessionRepository(emptyList()).apply { serverProj
 private val thisPhone =
     ServerProfile(ThisDevice.SERVER_ID, "This device", ThisDevice.baseUrl(41873), secret = "x", credential = CredentialKind.Password, addedAt = 2)
 
-private class FakeServers : ServerRepository {
+internal class FakeServers : ServerRepository {
     private val profile = ServerProfile("s1", "Desk", "http://x", secret = "x", credential = CredentialKind.Password, addedAt = 0)
     private val other = ServerProfile("s2", "Laptop", "http://y", secret = "y", credential = CredentialKind.Password, addedAt = 1)
     override val servers = MutableStateFlow(listOf(profile, other))

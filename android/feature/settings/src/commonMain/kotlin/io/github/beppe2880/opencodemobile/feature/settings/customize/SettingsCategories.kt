@@ -17,12 +17,14 @@ import io.github.beppe2880.opencodemobile.core.domain.commonTextScale
 import io.github.beppe2880.opencodemobile.core.domain.sttModel
 import io.github.beppe2880.opencodemobile.core.ui.platform.ScreenCapabilities
 import io.github.beppe2880.opencodemobile.core.ui.platform.shareTargetSupported
+import io.github.beppe2880.opencodemobile.core.ui.resources.oc_browse_files
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_part_header
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_part_pending
 import io.github.beppe2880.opencodemobile.core.ui.text.UiText
 import io.github.beppe2880.opencodemobile.core.ui.theme.OpenCodeThemes
 import io.github.beppe2880.opencodemobile.feature.settings.SettingsState
 import io.github.beppe2880.opencodemobile.feature.settings.resources.Res
+import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_title
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_agent_outline
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_area_about_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_area_appearance_sub
@@ -47,8 +49,12 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_gr
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_group_folding
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_group_gestures
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_group_layout
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_group_limits
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_group_list_start
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_group_navigation
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_group_new_session
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_group_output
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_group_settings
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_group_text
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_group_transcript
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_live_edits
@@ -133,6 +139,7 @@ val SettingsArea.groups: List<OptionGroup>
         SettingsArea.Appearance -> listOf(
             OptionGroup(null, listOf(SettingOption.Theme, SettingOption.OpenCodeTheme, SettingOption.TextSize, SettingOption.Language)),
             OptionGroup(Res.string.settings_group_text, TEXT_OPTIONS),
+            OptionGroup(Res.string.settings_group_settings, SETTINGS_PAGE_OPTIONS),
         )
         SettingsArea.Chat -> listOf(
             OptionGroup(
@@ -146,15 +153,18 @@ val SettingsArea.groups: List<OptionGroup>
                     SettingOption.FullCommands,
                     SettingOption.ToolMediaSize,
                     SettingOption.AttachedImageSize,
+                    SettingOption.MediaFilter,
                     SettingOption.ShowCost,
                 ),
             ),
             // Moving through the chat and what runs, together with their live preview (NavigationPreview).
             OptionGroup(
                 Res.string.settings_group_navigation,
-                NAVIGATION_TOOLBAR_OPTIONS + listOf(SettingOption.RunningChips, SettingOption.CompactRunningChips, SettingOption.ChatFastScroll),
+                NAVIGATION_TOOLBAR_OPTIONS +
+                    listOf(SettingOption.RunningChips, SettingOption.CompactRunningChips, SettingOption.ChatFastScroll, SettingOption.FastScrollHide),
             ),
             OptionGroup(UiRes.string.oc_part_header, listOf(SettingOption.HeaderLine, SettingOption.HeaderStyle, SettingOption.HeaderOpens)),
+            OptionGroup(UiRes.string.oc_browse_files, listOf(SettingOption.ChangedFiles, SettingOption.WrapFileLines)),
             OptionGroup(UiRes.string.oc_part_pending, listOf(SettingOption.QuestionsCollapsed, SettingOption.PermissionsCollapsed)),
             OptionGroup(Res.string.settings_group_gestures, listOf(SettingOption.SwipeChats, SettingOption.SwipeSensitivity)),
         )
@@ -172,7 +182,7 @@ val SettingsArea.groups: List<OptionGroup>
                     SettingOption.KeepLiveOpen,
                 ),
             ),
-            OptionGroup(Res.string.settings_group_output, listOf(SettingOption.OutputLines)),
+            OptionGroup(Res.string.settings_group_output, listOf(SettingOption.OutputLines, SettingOption.DiffLines)),
         )
         SettingsArea.Composer -> listOf(
             OptionGroup(
@@ -183,12 +193,15 @@ val SettingsArea.groups: List<OptionGroup>
                     SettingOption.OpenKeyboardAfterUndo,
                     SettingOption.CompactComposerOnScroll,
                     SettingOption.FullScreenOnScroll,
+                    SettingOption.SendWhileBusy,
+                    SettingOption.ImageQuality,
                 ),
             ),
             OptionGroup(
                 Res.string.settings_group_agent_model,
-                listOf(SettingOption.SelectionApply, SettingOption.CloseModelPickerOnSelect, SettingOption.NewChatModel),
+                listOf(SettingOption.SelectionApply, SettingOption.CloseModelPickerOnSelect, SettingOption.RecentModels, SettingOption.NewChatModel),
             ),
+            OptionGroup(Res.string.settings_group_new_session, NEW_SESSION_OPTIONS),
         )
         SettingsArea.VoiceInput -> listOf(
             OptionGroup(null, listOf(SettingOption.Dictation, SettingOption.VoiceMode)),
@@ -201,6 +214,7 @@ val SettingsArea.groups: List<OptionGroup>
                     SettingOption.VoiceLanguage,
                     SettingOption.VoiceStyle,
                     SettingOption.VoiceHold,
+                    SettingOption.VoiceLength,
                 ),
             ),
         )
@@ -210,6 +224,7 @@ val SettingsArea.groups: List<OptionGroup>
                 listOf(
                     SettingOption.RunningInList,
                     SettingOption.ProjectCards,
+                    SettingOption.ProjectCardCount,
                     SettingOption.UnreadSessions,
                     SettingOption.SessionAttention,
                     SettingOption.SessionListView,
@@ -217,6 +232,9 @@ val SettingsArea.groups: List<OptionGroup>
                     SettingOption.ConfirmStop,
                 ),
             ),
+            OptionGroup(Res.string.settings_group_list_start, LIST_START_OPTIONS),
+            OptionGroup(Res.string.settings_group_limits, SESSION_LIMIT_OPTIONS),
+            OptionGroup(Res.string.assistant_title, ASSISTANT_OPTIONS),
         )
         SettingsArea.LargeScreens -> listOf(
             OptionGroup(Res.string.settings_group_layout, listOf(SettingOption.SplitView, SettingOption.UnfoldedLayout, SettingOption.ListWidth)),
@@ -241,7 +259,7 @@ val SettingsArea.groups: List<OptionGroup>
             ),
             OptionGroup(Res.string.settings_group_app_lock_trusted, listOf(SettingOption.AppLockTrustedWifi, SettingOption.AppLockTrustLocalServer)),
         )
-        SettingsArea.Updates -> listOf(OptionGroup(null, listOf(SettingOption.UpdateNotice, SettingOption.WhatsNewButton)))
+        SettingsArea.Updates -> listOf(OptionGroup(null, listOf(SettingOption.UpdateNotice, SettingOption.UpdateInterval, SettingOption.WhatsNewButton)))
     }
 
 /** Every option of this category, in page order. */
@@ -260,6 +278,7 @@ val SettingOption.group: OptionGroup get() = area.groups.first { this in it.opti
 val SettingOption.parent: SettingOption?
     get() = requires ?: when (this) {
         SettingOption.HeaderStyle -> SettingOption.HeaderLine
+        SettingOption.UpdateInterval -> SettingOption.UpdateNotice
         else -> null
     }
 

@@ -5,6 +5,7 @@ import io.github.beppe2880.opencodemobile.core.domain.LocalRuntime
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeThemeIds
 import io.github.beppe2880.opencodemobile.core.domain.ServerRepository
 import io.github.beppe2880.opencodemobile.core.domain.SessionEventObserver
+import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
 import io.github.beppe2880.opencodemobile.core.domain.ThisDeviceServer
 import io.github.beppe2880.opencodemobile.core.ui.theme.OpenCodeThemes
 import io.github.beppe2880.opencodemobile.feature.chat.BtwMemory
@@ -20,9 +21,13 @@ import io.github.beppe2880.opencodemobile.feature.chat.WorktreePickerViewModel
 import io.github.beppe2880.opencodemobile.feature.connect.ConnectViewModel
 import io.github.beppe2880.opencodemobile.feature.files.FileBrowserViewModel
 import io.github.beppe2880.opencodemobile.feature.files.FileViewerViewModel
+import io.github.beppe2880.opencodemobile.feature.sessions.GitHubViewModel
 import io.github.beppe2880.opencodemobile.feature.sessions.SessionsViewModel
 import io.github.beppe2880.opencodemobile.feature.settings.AppInfo
 import io.github.beppe2880.opencodemobile.feature.settings.SettingsViewModel
+import io.github.beppe2880.opencodemobile.feature.settings.assistant.AppliedProposals
+import io.github.beppe2880.opencodemobile.feature.settings.assistant.AssistantViewModel
+import io.github.beppe2880.opencodemobile.feature.settings.assistant.ServerAgentChats
 import io.github.beppe2880.opencodemobile.feature.settings.notice.RemoteAccessNoticeViewModel
 import io.github.beppe2880.opencodemobile.feature.settings.star.GitHubStarViewModel
 import io.github.beppe2880.opencodemobile.feature.settings.update.UpdateNoticeViewModel
@@ -69,6 +74,7 @@ fun sharedModule(appInfo: AppInfo): Module = module {
             mutes = get(), unreadStore = get(), drafts = get(), live = get(),
         )
     }
+    viewModel { GitHubViewModel(get(), get(), get()) }
     // Kept across chats for the whole app run.
     single { ImageMemory() }
     // These forget the chats of a server once it is removed.
@@ -91,15 +97,21 @@ fun sharedModule(appInfo: AppInfo): Module = module {
     }
     viewModel { VoiceInputViewModel(get(), get(), get()) }
     viewModel { params -> WorktreePickerViewModel(get(), get(), get(), get(), get(), get(), params.get()) }
-    viewModel { params -> SessionMediaViewModel(params.get(), get(), get()) }
+    viewModel { params -> SessionMediaViewModel(params.get(), get(), get(), get()) }
     viewModel { ProviderConnectionViewModel(get(), get(), get()) }
     viewModel { params ->
         SettingsViewModel(
             get(), get(), get(), get(), get(), params.getOrNull(), wifi = get(),
-            connection = get<EventRepository>().connection, connected = get(), links = get<EventRepository>().links,
+            connection = get<EventRepository>().connection, links = get<EventRepository>().links,
+            reconnect = get<EventRepository>()::reconnect,
+            fonts = get(),
+            nerdFonts = get(),
         )
     }
-    viewModel { UsageViewModel(get(), get()) }
+    // Shared by the review and the cards of the chats.
+    single { AppliedProposals(get()) }
+    viewModel { params -> AssistantViewModel(get(), get(), get(), params.get(), ServerAgentChats(get(), get(), get(), get(), get(), get()), get()) }
+    viewModel { UsageViewModel(get(), get(), get()) }
     // The update sheet is offered once per app run; an update found by "Check for updates" is
     // shared with the session list.
     single { UpdateSheetSession() }
@@ -111,9 +123,17 @@ fun sharedModule(appInfo: AppInfo): Module = module {
     viewModel { params -> GitHubStarViewModel(get(), countUse = params.getOrNull<Boolean>() ?: false) }
     viewModel { RemoteAccessNoticeViewModel(get(), get()) }
     single { TerminalTimelines() }
-    viewModel { params -> TerminalViewModel(params.get(), get(), get(), get()) }
-    viewModel { params -> FileViewerViewModel(params.get(), get()) }
+    viewModel { params ->
+        TerminalViewModel(
+            params.get(), get(), get(), get(), get(), get(),
+            login = params.getOrNull<Boolean>() ?: false, integrations = get(), catalog = get(), servers = get(),
+        )
+    }
+    viewModel { params -> FileViewerViewModel(params.get(), get(), get(), get()) }
     viewModel { params -> FileBrowserViewModel(params.get(), get(), get(), get(), get()) }
     // Home screen widget: Glance on Android, WidgetKit on iOS.
-    single { WidgetLoader(get(), get(), mutes = get(), live = get()) }
+    single {
+        val settings = get<SettingsRepository>()
+        WidgetLoader(get(), get(), mutes = get(), live = get(), limit = { settings.settings.value.widgetSessions })
+    }
 }

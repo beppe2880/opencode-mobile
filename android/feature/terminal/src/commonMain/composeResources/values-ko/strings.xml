@@ -56,4 +56,9 @@
     <string name="terminal_selection_unavailable">전체 화면 터미널 앱이나 마우스 모드에서는 텍스트를 선택할 수 없습니다.</string>
     <string name="terminal_selection_position">%1$d행, %2$d열</string>
     <string name="terminal_selection_tap_word">선택할 단어를 탭하세요</string>
+    <string name="terminal_link_title">이 링크를 여시겠습니까?</string>
+    <string name="terminal_link_open">열기</string>
+    <string name="terminal_login_steps">1. 파란색 링크를 누르고 Claude로 로그인하세요.\n2. 코드를 복사해 여기로 돌아와 붙여넣기를 누른 다음, 키보드에서 엔터를 누르세요.\n코드는 Claude Code에만 전송됩니다.</string>
+    <string name="terminal_login_checking">Claude Agent에 연결하는 중…</string>
+    <string name="terminal_login_failed">로그인되지 않았습니다. 아래에서 다시 시작하여 로그인을 완료하세요.</string>
 </resources>

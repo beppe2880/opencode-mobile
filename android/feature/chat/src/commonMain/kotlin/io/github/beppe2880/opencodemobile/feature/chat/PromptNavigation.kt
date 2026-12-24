@@ -85,6 +85,13 @@ internal fun promptRowAt(rows: IntArray, index: Int): Int? {
 /** How many prompts start at or above the row [index]: the number of the prompt it belongs to, 0 above the first. */
 internal fun promptsUpTo(rows: IntArray, index: Int): Int = lastAtOrBefore(rows, index) + 1
 
+/**
+ * The row whose prompt counts as the one being read: the [first] visible one or, at the latest
+ * content ([atLatest]), the last prompt even while the end of an earlier reply shows above it.
+ */
+internal fun promptAnchor(rows: IntArray, first: Int, atLatest: Boolean): Int =
+    if (atLatest && rows.isNotEmpty()) maxOf(first, rows.last()) else first
+
 /** Position in [rows] (sorted) of the last value not above [value]; -1 when every value is above it. */
 private fun lastAtOrBefore(rows: IntArray, value: Int): Int {
     var low = 0

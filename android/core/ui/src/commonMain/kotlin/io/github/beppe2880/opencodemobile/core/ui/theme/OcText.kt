@@ -9,6 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.sp
@@ -54,10 +55,13 @@ fun OcChatText(scale: Float, content: @Composable () -> Unit) {
     }
 }
 
+/** The imported font of the terminal where its text is previewed; null for the one of [OcTextSettings]. */
+val LocalTerminalFont = staticCompositionLocalOf<FontFamily?> { null }
+
 /** Text as the terminal draws it. */
 @Composable
 fun ocTerminalTextStyle(text: OcTextSettings = LocalOcText.current): TextStyle {
-    val family = monoFamily(text.terminalFont)
+    val family = LocalTerminalFont.current ?: monoFamily(text.terminalFont)
     return remember(family, text.terminalScale) {
         TextStyle(fontFamily = family, fontSize = TERMINAL_FONT_SIZE.sp, lineHeight = 17.sp).scaled(text.terminalScale)
     }

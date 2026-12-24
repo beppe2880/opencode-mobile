@@ -10,8 +10,10 @@ import io.github.beppe2880.opencodemobile.core.domain.Session
 import io.github.beppe2880.opencodemobile.core.domain.SessionExportProgress
 import io.github.beppe2880.opencodemobile.core.domain.SessionRepository
 import io.github.beppe2880.opencodemobile.core.domain.TokenUsage
+import io.github.beppe2880.opencodemobile.core.domain.UsagePeriod
 import io.github.beppe2880.opencodemobile.core.domain.UsageStats
 import io.github.beppe2880.opencodemobile.core.testing.MainDispatcherRule
+import io.github.beppe2880.opencodemobile.feature.settings.FakeSettings
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.TimeZone
@@ -35,7 +37,7 @@ class UsageViewModelTest {
 
     private val sessions = FakeSessions()
 
-    private fun vm() = UsageViewModel(sessions, FakeCatalog(), clock = { now }, zone = { TimeZone.of(rome.id) })
+    private fun vm() = UsageViewModel(sessions, FakeCatalog(), FakeSettings(), clock = { now }, zone = { TimeZone.of(rome.id) })
 
     @Test
     fun `periods start at local midnight of the first day and end now`() = runTest(main.testDispatcher) {

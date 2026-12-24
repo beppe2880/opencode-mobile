@@ -76,9 +76,6 @@ class VoiceClip(val pcm: ByteArray, val sampleRate: Int = SAMPLE_RATE) {
     }
 }
 
-/** Longest recording: it stops by itself after this time. */
-const val MAX_VOICE_CLIP_MS = 5 * 60 * 1000L
-
 /** Why a cloud transcription failed; the message is never shown, the UI maps the type. */
 sealed class TranscriptionError(message: String? = null, cause: Throwable? = null) : Exception(message, cause) {
     /** No API key saved for the chosen provider. */
@@ -153,7 +150,7 @@ interface VoiceRecorder {
      * [level] follows the voice, and returns the clip. Cancelling the call discards the
      * recording. Throws when the microphone cannot be opened.
      */
-    suspend fun record(stop: Deferred<Unit>, maxMs: Long = MAX_VOICE_CLIP_MS, onProgress: (elapsedMs: Long) -> Unit): VoiceClip
+    suspend fun record(stop: Deferred<Unit>, maxMs: Long, onProgress: (elapsedMs: Long) -> Unit): VoiceClip
 }
 
 /** Cloud speech-to-text with the provider and model chosen in [AppSettings]. */

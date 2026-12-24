@@ -131,7 +131,7 @@ fun FileBrowserRoute(
     onBack: () -> Unit,
     onClose: () -> Unit,
     onOpenFolder: (String) -> Unit,
-    onOpenFile: (String) -> Unit,
+    onOpenFile: (path: String, change: FileChangeKind?) -> Unit,
     onOpenAncestor: (String) -> Unit,
 ) {
     val viewModel: FileBrowserViewModel = koinViewModel { parametersOf(target) }
@@ -143,7 +143,7 @@ fun FileBrowserRoute(
     CollectEffect(viewModel.effect) { effect ->
         when (effect) {
             FileBrowserEffect.NavigateBack -> onBack()
-            is FileBrowserEffect.Open -> if (effect.entry.isDirectory) onOpenFolder(effect.entry.path) else onOpenFile(effect.entry.path)
+            is FileBrowserEffect.Open -> if (effect.entry.isDirectory) onOpenFolder(effect.entry.path) else onOpenFile(effect.entry.path, effect.change)
         }
     }
     FileBrowserScreen(target, state, viewModel::onEvent, onClose, onOpenAncestor)
@@ -304,9 +304,9 @@ private fun FileBrowserScreen(
                         )
                         OcDivider()
                     }
-                    // Deleted files are gone from the listing: shown last, struck through, and not opened.
+                    // Deleted files are gone from the listing: shown last, struck through, and opened on their diff.
                     items(state.deleted, key = { "deleted:${it.path}" }) { change ->
-                        DeletedFileRow(change)
+                        DeletedFileRow(change, onClick = { onEvent(FileBrowserEvent.Open(WorkspaceEntry(change.path, isDirectory = false))) })
                         OcDivider()
                     }
                 }
@@ -370,7 +370,7 @@ private fun FileSearchResults(
             }
             other.isEmpty() -> item { SearchLabel(stringResource(Res.string.browser_search_empty)) }
             else -> items(other, key = { it.path }) { entry ->
-                FileBrowserRow(entry, showPath = true, onClick = { onEvent(FileBrowserEvent.Open(entry)) })
+                FileBrowserRow(entry, change = changes.all[entry.path], showPath = true, onClick = { onEvent(FileBrowserEvent.Open(entry)) })
                 OcDivider()
             }
         }
@@ -522,11 +522,12 @@ private fun FileBrowserRow(
 }
 
 @Composable
-private fun DeletedFileRow(change: FileChange) {
+private fun DeletedFileRow(change: FileChange, onClick: () -> Unit) {
     val colors = OcTheme.colors
     Row(
         Modifier.fillMaxWidth()
             .testTag("file_browser_deleted_${change.path}")
+            .clickable(role = Role.Button, onClick = onClick)
             .heightIn(min = 48.dp)
             .padding(horizontal = OcSpacing.lg, vertical = OcSpacing.sm),
         verticalAlignment = Alignment.CenterVertically,
@@ -550,7 +551,7 @@ private fun DeletedFileRow(change: FileChange) {
 
 /** A file's uncommitted change, as the Changes sheet shows it: "new file" or "deleted", then +added −removed. */
 @Composable
-private fun ChangeMark(change: FileChange) {
+internal fun ChangeMark(change: FileChange) {
     val colors = OcTheme.colors
     val label = when (change.kind) {
         FileChangeKind.Added -> stringResource(Res.string.browser_change_added)

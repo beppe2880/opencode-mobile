@@ -56,7 +56,9 @@ fun AppSettings.withTextScale(scale: Float): AppSettings = TextRole.entries.fold
 val AppSettings.commonTextScale: Float? get() = TextRole.entries.map(::textScale).distinct().singleOrNull()
 
 /** Default sizes and fonts for every kind of text. */
-fun AppSettings.resetText(): AppSettings = AppSettings().let { withTextScale(1f).copy(codeFont = it.codeFont, terminalFont = it.terminalFont) }
+fun AppSettings.resetText(): AppSettings = AppSettings().let {
+    withTextScale(1f).copy(codeFont = it.codeFont, terminalFont = it.terminalFont, terminalFontFile = null)
+}
 
 /** Whether a text size or font was changed. */
 val AppSettings.textCustomized: Boolean get() = this != resetText()

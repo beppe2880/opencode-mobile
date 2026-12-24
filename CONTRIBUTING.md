@@ -32,14 +32,15 @@ a simulator, or build it from the command line as described in
 [`android/AGENTS.md`](android/AGENTS.md#ios). Most code is shared in `android/`, so iOS
 compile errors also show up on Linux with `./gradlew compileKotlinIosSimulatorArm64`.
 
-Before opening a pull request, run what CI runs:
+Before opening a pull request, run the checks your changes need:
 
 ```bash
-(cd android && ./gradlew spotlessCheck testDebugUnitTest :app:lintDebug :app:assembleDebug compileKotlinIosSimulatorArm64)
-(cd tools/api-gen && bun install && bun run check)   # only if you touched the API or the generator
+tools/verify.sh             # compares with origin/main; --dry-run shows the checks, --all runs every one
 ```
 
-For terminal WebView changes, also run `bun test tools/terminal-touch.test.ts` from the root.
+It needs Bun for translations, the terminal and the generated code. CI then runs every check on
+your pull request, and all of them must pass before it can be merged.
+
 After changing the Android widget strings (`widget_*` in `android/app/src/main/res`), run
 `bun tools/ios-widget-strings.ts` to update the iOS widget's String Catalog.
 
@@ -115,9 +116,11 @@ Releases are automated with [release-please](https://github.com/googleapis/relea
    version (minor while the version is below 1.0).
 2. When a maintainer merges it, the release is tagged, published on GitHub Releases, and the
    signed APK, the signed App Bundle for Google Play, the R8 mapping file and SHA-256
-   checksums are attached. While the repository variable `PUBLISH_RUNTIME` is `true` (off for
-   now), a separate job then attaches the runtime companion and Debian add-on
-   APKs for each ABI with `SHA256SUMS-runtime`; when it fails, the client release is unaffected.
+   checksums are attached.
+
+The runtime companion and Debian add-on APKs of This device (beta) are published apart: a manual
+run of `runtime.yml` on `main` with `publish` replaces the `runtime-beta` pre-release, which the
+app links to. Without `publish` it only produces workflow artifacts.
 
 Only `feat`, `fix`, `perf`, `revert` and `docs` appear in the changelog. The app's version
 name and code come from `version.txt` (1.2.3 becomes version code 1002003).
@@ -132,7 +135,7 @@ name and code come from `version.txt` (1.2.3 becomes version code 1002003).
 | `compliance-close.yml` | Closes them after 72 hours |
 | `stale.yml` | Marks and closes inactive issues and PRs |
 | `release.yml` | Release pull request, tag, GitHub Release and signed APK |
-| `runtime.yml` | Runtime payloads and APKs, called by `release.yml`; manual runs only produce artifacts |
+| `runtime.yml` | Runtime payloads and APKs, by hand; publishes the `runtime-beta` pre-release only when asked |
 | `labels.yml` | Syncs labels from `.github/labels.yml` |
 
 Dependabot (`.github/dependabot.yml`) updates Gradle dependencies and actions.

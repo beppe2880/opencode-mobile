@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="file_view_diff">Diff</string>
+    <string name="file_view_full">الملف كاملاً</string>
+    <string name="file_diff_no_lines">لا توجد أسطر معدّلة لعرضها: الملف ثنائي أو فارغ، أو تغيرت أذوناته فقط.</string>
+    <string name="file_diff_too_large">هناك تغييرات كثيرة جداً ولا يستطيع الخادم إرسال هذا الفرق (diff).</string>
+    <string name="file_diff_no_change">لم تعد لهذا الملف تغييرات غير مُثبَّتة.</string>
+    <string name="file_diff_failed">تعذّر تحميل الفرق (diff). %1$s</string>
+    <string name="file_diff_error_title">تعذّر تحميل الفرق (diff)</string>
+</resources>

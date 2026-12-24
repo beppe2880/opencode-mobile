@@ -20,6 +20,8 @@ fun SettingsRoute(
     modifier: Modifier = Modifier,
     onOpenUsage: () -> Unit = {},
     onOpenWhatsNew: () -> Unit = {},
+    /** Opens "Ask AI", with a request to start from. */
+    onOpenAssistant: (request: String?) -> Unit = {},
     /** Draws the previews of the groups that show other screens (chat, sessions, terminal). */
     preview: AreaPreviewContent = { _, _, _ -> },
     /** Opens the offline demo in edit mode; null where there is none. */
@@ -42,12 +44,16 @@ fun SettingsRoute(
         viewModel.onEvent(SettingsEvent.NotificationAccess(allowed = demo || notifications.allowed()))
         onPauseOrDispose { }
     }
+    val pickFont = rememberFontPicker { name, bytes -> viewModel.onEvent(SettingsEvent.FontPicked(name, bytes)) }
     CollectEffect(viewModel.effect) { effect ->
         when (effect) {
             SettingsEffect.NavigateBack -> onBack()
+            SettingsEffect.PickFont -> pickFont()
             SettingsEffect.OpenConnect -> onAddServer()
             is SettingsEffect.SignInAgain -> onSignInAgain(effect.serverId)
+            SettingsEffect.AccessClosed -> Unit
             SettingsEffect.OpenUsage -> onOpenUsage()
+            is SettingsEffect.OpenAssistant -> onOpenAssistant(effect.request)
             SettingsEffect.OpenWhatsNew -> onOpenWhatsNew()
             is SettingsEffect.OpenUrl -> runCatching { uriHandler.openUri(effect.url) }
             SettingsEffect.RequestNotificationPermission ->

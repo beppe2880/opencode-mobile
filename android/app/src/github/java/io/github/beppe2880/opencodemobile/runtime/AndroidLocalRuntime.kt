@@ -82,6 +82,8 @@ class AndroidLocalRuntime(
     override suspend fun start(): LocalRuntimeState =
         request(RuntimeProtocol.START).settle(LocalRuntimeState.Starting, START_POLL_MILLIS, START_POLLS, ::status)
 
+    override suspend fun resume(): LocalRuntimeState = request(RuntimeProtocol.RESUME)
+
     override suspend fun stop(): LocalRuntimeState =
         request(RuntimeProtocol.STOP).settle(LocalRuntimeState.Stopping, STOP_POLL_MILLIS, STOP_POLLS, ::status)
 

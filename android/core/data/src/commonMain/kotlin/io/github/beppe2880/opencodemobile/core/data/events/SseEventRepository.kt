@@ -62,7 +62,7 @@ import kotlin.time.TimeSource
  * exponential backoff, cut short when a network becomes available, and a 401 sets
  * [ConnectionState.Unauthorized] (Cloudflare Access refusing the service token
  * [ConnectionState.AccessBlocked]) and stops retrying until the server's address or credentials change
- * (or the stream restarts, for example when the app returns to the foreground). A server going
+ * (or the stream restarts, for example when the app returns to the foreground or at [reconnect]). A server going
  * offline or changing route never touches the others. Every successful (re)connect of the active
  * server emits [ServerEvent.Connected] on [events] so screens reload, and so does a switch to a
  * server whose stream was already connected.
@@ -219,9 +219,22 @@ internal class SseEventRepository(
         // Published before the old ones stop, so a stopping link can tell it was replaced.
         pool.value = next
         current.values.filter { next[it.server.id] !== it }.forEach { it.job?.cancel() }
-        started.forEach { link ->
-            link.job = scope.launch { reconnecting(link).collect { link.events.emit(it) } }
+        started.forEach(::start)
+    }
+
+    override fun reconnect(serverId: String) = synchronized(lock) {
+        val refused = states.value[serverId].let { it == ConnectionState.Unauthorized || it == ConnectionState.AccessBlocked }
+        val link = pool.value[serverId]
+        if (refused && link != null) {
+            val next = Link(link.server)
+            pool.value += serverId to next
+            link.job?.cancel()
+            start(next)
         }
+    }
+
+    private fun start(link: Link) {
+        link.job = scope.launch { reconnecting(link).collect { link.events.emit(it) } }
     }
 
     /** Ends every connection and closes the idle ones, so whatever starts next opens its own. */

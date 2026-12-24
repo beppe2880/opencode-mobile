@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="github_row">Clona da GitHub</string>
+    <string name="github_title">GitHub</string>
+    <string name="github_subtitle">Collega il tuo account per clonare i tuoi repository e inviare il tuo lavoro. L'accesso resta sul server: questa app non vede mai la tua password o il tuo token.</string>
+    <string name="github_connect">Collega GitHub</string>
+    <string name="github_missing">Il server ha bisogno dello strumento da riga di comando di GitHub, gh. Installalo lì, poi torna qui.</string>
+    <string name="github_step">Incolla questo codice su GitHub e confermalo, poi torna qui.</string>
+    <string name="github_code_label">Codice monouso</string>
+    <string name="github_open">Copia e apri GitHub</string>
+    <string name="github_waiting">In attesa della tua conferma…</string>
+    <string name="github_cancel">Annulla</string>
+    <string name="github_connected_as">Connesso come %1$s</string>
+    <string name="github_sign_out">Disconnetti</string>
+    <string name="github_search">Cerca o incolla owner/name</string>
+    <string name="github_clone_typed">Clona %1$s</string>
+    <string name="github_private">Privato</string>
+    <string name="github_empty">Nessun repository trovato.</string>
+    <string name="github_cloning">Clonazione di %1$s…</string>
+    <string name="github_cloned_into">Destinazione: %1$s</string>
+    <string name="github_folder_exists">C'è già una cartella in %1$s.</string>
+    <string name="github_retry">Riprova</string>
+</resources>

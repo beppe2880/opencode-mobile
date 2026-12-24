@@ -38,6 +38,7 @@ class RuntimeProtocolTest {
         assertEquals(1, RuntimeProtocol.STATUS)
         assertEquals(2, RuntimeProtocol.START)
         assertEquals(3, RuntimeProtocol.STOP)
+        assertEquals(4, RuntimeProtocol.RESUME)
         assertEquals(
             "io.github.beppe2880.opencodemobile.runtime.debug.permission.CONTROL",
             RuntimeProtocol.controlPermission("io.github.beppe2880.opencodemobile.runtime.debug"),

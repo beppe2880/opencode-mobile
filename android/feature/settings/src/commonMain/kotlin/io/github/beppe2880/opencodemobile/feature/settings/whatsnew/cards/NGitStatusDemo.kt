@@ -69,7 +69,7 @@ internal fun GitStatusDemo(active: Boolean) {
 }
 
 @Composable
-private fun DemoGitRow(
+internal fun DemoGitRow(
     icon: ImageVector,
     name: String,
     stats: Pair<Int, Int>? = null,

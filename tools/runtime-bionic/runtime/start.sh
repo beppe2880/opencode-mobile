@@ -42,9 +42,12 @@ export PATH="$bin:${PATH:-/system/bin}"
 [ -f "$RUNTIME_LIB_DIR/librust_pty.so" ] && export BUN_PTY_LIB="$RUNTIME_LIB_DIR/librust_pty.so"
 [ -f "$RUNTIME_LIB_DIR/libparcel_watcher.so" ] && export OPENCODE_PARCEL_WATCHER_PATH="$RUNTIME_LIB_DIR/libparcel_watcher.so"
 if [ -f "$RUNTIME_LIB_DIR/libgit.so" ]; then
-  # Git runs its builtins through "git" on PATH and has no system config or templates here.
+  # Git runs its builtins through "git" on PATH and has no templates here. Its system config only
+  # gives commits a default identity, which the user's own (global or per repository) overrides.
   export GIT_EXEC_PATH="$bin"
-  export GIT_CONFIG_NOSYSTEM=1
+  export GIT_CONFIG_SYSTEM="$XDG_DATA_HOME/opencode-runtime/gitconfig"
+  mkdir -p "$XDG_DATA_HOME/opencode-runtime"
+  printf '[user]\n\tname = OpenCode\n\temail = opencode@localhost\n' >"$GIT_CONFIG_SYSTEM"
   export GIT_TEMPLATE_DIR="$XDG_DATA_HOME/opencode-runtime/git-templates"
   mkdir -p "$GIT_TEMPLATE_DIR"
 fi

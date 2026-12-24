@@ -67,7 +67,7 @@ fun SessionsRoute(
                 // Its own coroutine: the snackbar must not make CollectEffect await it, or every
                 // later effect (opening a session, for one) waits until it disappears.
                 scope.launch {
-                    val result = withTimeoutOrNull(ARCHIVE_UNDO_MS) {
+                    val result = withTimeoutOrNull(viewModel.state.value.undoSeconds * 1_000L) {
                         snackbar.showSnackbar(
                             message = UiText.Resource(
                                 if (effect.archived) Res.string.sessions_archived_message else Res.string.sessions_restored_message,
@@ -98,6 +98,3 @@ fun SessionsRoute(
         onSignInAgain = onSignInAgain,
     )
 }
-
-/** How long the archive confirmation offers Undo; matches the voice discard window. */
-private const val ARCHIVE_UNDO_MS = 5_000L

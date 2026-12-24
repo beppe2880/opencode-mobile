@@ -24,6 +24,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.beppe2880.opencodemobile.core.domain.ServerRepository
 import io.github.beppe2880.opencodemobile.core.domain.SettingsArea
 import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
+import io.github.beppe2880.opencodemobile.core.domain.TerminalFontRepository
 import io.github.beppe2880.opencodemobile.core.ui.theme.isDark
 import io.github.beppe2880.opencodemobile.core.ui.theme.isDarkTheme
 import io.github.beppe2880.opencodemobile.fake.DemoData
@@ -37,6 +38,7 @@ class MainActivity : FragmentActivity() {
 
     private val servers: ServerRepository by inject()
     private val settings: SettingsRepository by inject()
+    private val fonts: TerminalFontRepository by inject()
     private val demoData: DemoData by viewModels()
 
     /** Session to open, from a tapped notification or widget; cleared once navigated. */
@@ -77,7 +79,7 @@ class MainActivity : FragmentActivity() {
             }
             if (demo) {
                 DemoHost(
-                    container = demoData.container(applicationContext, realSettings = settings.takeIf { liveDemo }),
+                    container = demoData.container(applicationContext, realSettings = settings.takeIf { liveDemo }, realFonts = fonts.takeIf { liveDemo }),
                     onExit = {
                         demoData.close()
                         demo = false

@@ -69,6 +69,9 @@
     <string name="sessions_empty_message">Starte eine Sitzung, um dem Agenten eine Aufgabe in einem deiner Projekte zu geben.</string>
     <string name="sessions_empty_search_title">Keine passenden Sitzungen</string>
     <string name="sessions_empty_search_message">Versuche eine andere Suche oder einen anderen Projektfilter.</string>
+    <string name="sessions_search_local">Der Server antwortet nicht. Angezeigt werden Treffer nur unter den auf diesem Gerät gespeicherten Sitzungen.</string>
+    <string name="sessions_empty_local_title">Keine Treffer auf diesem Gerät</string>
+    <string name="sessions_empty_local_message">Andere Sitzungen auf dem Server könnten passen. Die Suche wird erneut ausgeführt, sobald der Server antwortet.</string>
     <string name="sessions_error_title">Sitzungen konnten nicht geladen werden</string>
     <string name="sessions_connection_connected">Verbunden</string>
     <string name="sessions_connection_connecting">Verbindung wird hergestellt…</string>

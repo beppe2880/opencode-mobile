@@ -29,7 +29,8 @@ import kotlinx.coroutines.launch
 /**
  * Control endpoint for the OpenCode Mobile client (see [RuntimeContract]) and the foreground
  * service that keeps a started runtime alive, with a Stop action in its notification. Starting
- * always comes from an explicit user action: the client's button or this app's screen.
+ * comes from the user, with the client's button or this app's screen, or from the client on screen
+ * asking to resume a service the user had started and not stopped.
  */
 class RuntimeService : Service() {
 
@@ -75,6 +76,7 @@ class RuntimeService : Service() {
         val status = when (message.what) {
             RuntimeContract.MSG_STATUS -> controller.status.value
             RuntimeContract.MSG_START -> requestStart()
+            RuntimeContract.MSG_RESUME -> if (runtimeApplication.wanted) requestStart() else controller.status.value
             RuntimeContract.MSG_STOP -> controller.stop().let { controller.status.value }
             else -> return true
         }

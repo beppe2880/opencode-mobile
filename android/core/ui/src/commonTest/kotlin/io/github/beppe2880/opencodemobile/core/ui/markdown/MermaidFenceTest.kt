@@ -67,4 +67,11 @@ class MermaidFenceTest {
         assertEquals("\"a\\\"b\\\\c\\nd\\u0001\\u2028\"", jsonString("a\"b\\c\nd\u0001\u2028"))
         assertTrue(jsonString("</script>").contains("</script>"))
     }
+
+    @Test
+    fun fencesOfOtherLanguagesKeepTheirSource() {
+        assertEquals(FencedBlock("opencode-mobile-settings", "{\"a\": 1}", closed = true), fencedBlockOf("```opencode-mobile-settings\n{\"a\": 1}\n```"))
+        assertEquals(FencedBlock("opencode-mobile-settings", "{", closed = false), fencedBlockOf("```opencode-mobile-settings\n{"))
+        assertNull(mermaidFenceOf("```opencode-mobile-settings\n{}\n```"))
+    }
 }

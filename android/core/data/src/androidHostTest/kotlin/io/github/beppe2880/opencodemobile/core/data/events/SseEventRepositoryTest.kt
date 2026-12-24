@@ -46,11 +46,17 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.Timeout
 import java.util.concurrent.TimeUnit
 import kotlin.random.Random
 
 class SseEventRepositoryTest {
+
+    /** Real sockets: without it a lost request waits for ever. */
+    @get:Rule
+    val timeout: Timeout = Timeout.seconds(20)
 
     private val server = MockWebServer()
     private val scope = CoroutineScope(Job())
@@ -455,6 +461,25 @@ class SseEventRepositoryTest {
         assertNull(server.takeRequest(300, TimeUnit.MILLISECONDS))
         assertEquals(1, server.requestCount)
         assertEquals(ConnectionState.Unauthorized, repository.connection.value)
+        collecting.cancel()
+    }
+
+    @Test
+    fun `connects again on request once Access lets the same credentials through`() = runBlocking {
+        server.enqueue(MockResponse().setResponseCode(403).setHeader("Server", "cloudflare").setBody("Forbidden"))
+        server.enqueue(openStream())
+        val collecting = repository.events.launchIn(scope)
+        withTimeout(5_000) { repository.connection.first { it == ConnectionState.AccessBlocked } }
+
+        repository.reconnect("s1")
+        withTimeout(5_000) { repository.connection.first { it == ConnectionState.Connected } }
+
+        // A stream that works is left alone.
+        repository.reconnect("s1")
+        assertNotNull(server.takeRequest(1, TimeUnit.SECONDS))
+        assertNotNull(server.takeRequest(1, TimeUnit.SECONDS))
+        assertNull(server.takeRequest(300, TimeUnit.MILLISECONDS))
+        assertEquals(ConnectionState.Connected, repository.connection.value)
         collecting.cancel()
     }
 

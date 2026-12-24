@@ -1,15 +1,18 @@
 package io.github.beppe2880.opencodemobile.feature.settings
 
 import androidx.compose.runtime.Immutable
+import androidx.compose.ui.text.font.FontFamily
 import io.github.beppe2880.opencodemobile.core.domain.AppSettings
 import io.github.beppe2880.opencodemobile.core.domain.AttachedImageSize
+import io.github.beppe2880.opencodemobile.core.domain.ChangedFileView
 import io.github.beppe2880.opencodemobile.core.domain.ChangesScope
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderLine
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderStyle
 import io.github.beppe2880.opencodemobile.core.domain.ChatSwipe
-import io.github.beppe2880.opencodemobile.core.domain.DEFAULT_CONNECTED_SERVERS
 import io.github.beppe2880.opencodemobile.core.domain.FoldChat
+import io.github.beppe2880.opencodemobile.core.domain.ImportedFont
 import io.github.beppe2880.opencodemobile.core.domain.MonoFont
+import io.github.beppe2880.opencodemobile.core.domain.NerdFontsStatus
 import io.github.beppe2880.opencodemobile.core.domain.NewChatModel
 import io.github.beppe2880.opencodemobile.core.domain.SelectionApply
 import io.github.beppe2880.opencodemobile.core.domain.ServerLink
@@ -22,6 +25,7 @@ import io.github.beppe2880.opencodemobile.core.domain.SettingsStyle
 import io.github.beppe2880.opencodemobile.core.domain.ShareOpens
 import io.github.beppe2880.opencodemobile.core.domain.SttProvider
 import io.github.beppe2880.opencodemobile.core.domain.SwipeSensitivity
+import io.github.beppe2880.opencodemobile.core.domain.TerminalFont
 import io.github.beppe2880.opencodemobile.core.domain.TextRole
 import io.github.beppe2880.opencodemobile.core.domain.ThemeMode
 import io.github.beppe2880.opencodemobile.core.domain.ToolMediaSize
@@ -32,7 +36,9 @@ import io.github.beppe2880.opencodemobile.core.domain.UnreadSessions
 import io.github.beppe2880.opencodemobile.core.domain.UpdateNoticeStyle
 import io.github.beppe2880.opencodemobile.core.domain.VoiceEngine
 import io.github.beppe2880.opencodemobile.core.domain.VoiceRecordingStyle
+import io.github.beppe2880.opencodemobile.core.domain.fonts.FontProblem
 import io.github.beppe2880.opencodemobile.core.ui.text.UiText
+import io.github.beppe2880.opencodemobile.feature.settings.assistant.SettingAccess
 import io.github.beppe2880.opencodemobile.feature.settings.customize.SettingOption
 import io.github.beppe2880.opencodemobile.feature.settings.update.UpdateTarget
 
@@ -60,8 +66,8 @@ data class SettingsState(
     val activeServerId: String? = null,
     /** The active server rejected the saved credentials: it is selected but no longer signed in. */
     val signInExpired: Boolean = false,
-    /** How many saved servers stay connected at once, the active one included. */
-    val connectedServers: Int = DEFAULT_CONNECTED_SERVERS,
+    /** What refuses the active server is Cloudflare Access: its service token is to be renewed, not the sign-in. */
+    val accessBlocked: Boolean = false,
     /** The saved servers connected now, with the version each reported. */
     val serverLinks: Map<String, ServerLink> = emptyMap(),
     val settings: AppSettings = AppSettings(),
@@ -114,10 +120,29 @@ data class SettingsState(
     val sttModelsLoading: Boolean = false,
     /** "Star on GitHub" was opened in this run of the app: About thanks for it until a restart. */
     val starred: Boolean = false,
+    /** The fonts imported for the terminal. */
+    val importedFonts: List<ImportedFont> = emptyList(),
+    /** The font the terminal uses now, with the file of an imported one; null until it is read. */
+    val terminalFont: TerminalFont? = null,
+    val nerdFonts: NerdFontsStatus = NerdFontsStatus.Missing,
+    /** The file of the Nerd Fonts icons, to draw samples with; null until they are downloaded and read. */
+    val nerdFontsFile: ByteArray? = null,
+    /** A font picked from the phone, shown before it is imported. */
+    val fontPreview: FontPreview? = null,
+    val fontImporting: Boolean = false,
+    /** Why the last file picked cannot be used. */
+    val fontProblem: FontProblem? = null,
+    val renamingFont: ImportedFont? = null,
+    val removingFont: ImportedFont? = null,
+    /** Fonts can be imported, renamed and removed here, not only chosen. */
+    val managesFonts: Boolean = true,
 ) {
     /** Notifications are on and the system lets the app post them. */
     val notificationsOn: Boolean get() = settings.notifications && notificationsAllowed
 }
+
+/** A font about to be imported: its [bytes], and [family] to draw a sample with. */
+class FontPreview(val name: String, val monospaced: Boolean, val bytes: ByteArray, val family: FontFamily?)
 
 /** A Developer mode option found by search, or a [part] of a preview with only such options, tapped while Developer mode is off. */
 data class DeveloperPrompt(val area: SettingsArea, val part: SettingsPart?, val option: SettingOption? = null)
@@ -138,6 +163,9 @@ sealed interface SettingsEvent {
     data object Leave : SettingsEvent
     data object AddServer : SettingsEvent
     data object OpenUsage : SettingsEvent
+
+    /** "Ask AI", with a [request] to start from. */
+    data class OpenAssistant(val request: String? = null) : SettingsEvent
 
     /** The release history of the app, from About. */
     data object OpenWhatsNew : SettingsEvent
@@ -175,6 +203,9 @@ sealed interface SettingsEvent {
 
     /** Opens the Cloudflare Access service token of [server], to set, replace or remove it. */
     data class RequestAccess(val server: ServerProfile) : SettingsEvent
+
+    /** [RequestAccess] for the saved server [serverId], from outside Settings. */
+    data class EditAccess(val serverId: String) : SettingsEvent
     data class SaveAccess(val clientId: String, val clientSecret: String) : SettingsEvent
     data object RemoveAccess : SettingsEvent
 
@@ -182,6 +213,9 @@ sealed interface SettingsEvent {
     data class SignInAgain(val serverId: String) : SettingsEvent
     data object ConfirmRemove : SettingsEvent
     data object DismissDialog : SettingsEvent
+
+    /** An option without an event of its own took the value with this id (see [SettingAccess.Editable]). */
+    data class ValueChanged(val option: SettingOption, val value: String) : SettingsEvent
     data class ThemeChanged(val theme: ThemeMode) : SettingsEvent
     data class ShowReasoningChanged(val enabled: Boolean) : SettingsEvent
     data class ExpandToolsChanged(val enabled: Boolean) : SettingsEvent
@@ -216,6 +250,22 @@ sealed interface SettingsEvent {
     data class AllTextScaleChanged(val scale: Float) : SettingsEvent
     data class CodeFontChanged(val font: MonoFont) : SettingsEvent
     data class TerminalFontChanged(val font: MonoFont) : SettingsEvent
+
+    /** An imported font picked for the terminal by its id. */
+    data class ImportedFontSelected(val id: String) : SettingsEvent
+    data object PickFont : SettingsEvent
+
+    /** A file came back from the system's picker; without [bytes] it could not be read. */
+    data class FontPicked(val name: String, val bytes: ByteArray?) : SettingsEvent
+
+    /** Keeps the previewed font and uses it in the terminal. */
+    data object ConfirmFont : SettingsEvent
+    data class RequestRenameFont(val font: ImportedFont) : SettingsEvent
+    data class ConfirmRenameFont(val name: String) : SettingsEvent
+    data class RequestRemoveFont(val font: ImportedFont) : SettingsEvent
+    data object ConfirmRemoveFont : SettingsEvent
+    data object DownloadNerdFonts : SettingsEvent
+    data object RemoveNerdFonts : SettingsEvent
     data object ResetText : SettingsEvent
 
     /** The OpenCode theme picked by its id; null for none (the app's own colors). */
@@ -229,6 +279,7 @@ sealed interface SettingsEvent {
     data class ShowCostChanged(val enabled: Boolean) : SettingsEvent
     data class ChatHeaderLineChanged(val line: ChatHeaderLine) : SettingsEvent
     data class HeaderOpensChanged(val scope: ChangesScope) : SettingsEvent
+    data class ChangedFileViewChanged(val view: ChangedFileView) : SettingsEvent
     data class ChatHeaderStyleChanged(val style: ChatHeaderStyle) : SettingsEvent
     data class ChatSwipeChanged(val swipe: ChatSwipe) : SettingsEvent
     data class SwipeSensitivityChanged(val sensitivity: SwipeSensitivity) : SettingsEvent
@@ -310,10 +361,16 @@ sealed interface SettingsEvent {
 }
 
 sealed interface SettingsEffect {
+    /** Opens the system's file picker for a font. */
+    data object PickFont : SettingsEffect
     data object NavigateBack : SettingsEffect
     data object OpenConnect : SettingsEffect
     data class SignInAgain(val serverId: String) : SettingsEffect
+
+    /** The service token was saved, removed or left as it was. */
+    data object AccessClosed : SettingsEffect
     data object OpenUsage : SettingsEffect
+    data class OpenAssistant(val request: String?) : SettingsEffect
     data object OpenWhatsNew : SettingsEffect
     data class OpenUrl(val url: String) : SettingsEffect
     data object RequestNotificationPermission : SettingsEffect

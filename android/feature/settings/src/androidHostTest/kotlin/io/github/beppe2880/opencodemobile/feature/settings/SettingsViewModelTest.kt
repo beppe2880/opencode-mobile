@@ -1,13 +1,15 @@
 package io.github.beppe2880.opencodemobile.feature.settings
 
+import androidx.compose.ui.text.font.FontFamily
 import io.github.beppe2880.opencodemobile.core.domain.APP_REPOSITORY_URL
 import io.github.beppe2880.opencodemobile.core.domain.AppSettings
 import io.github.beppe2880.opencodemobile.core.domain.AttachedImageSize
+import io.github.beppe2880.opencodemobile.core.domain.ChangedFileView
 import io.github.beppe2880.opencodemobile.core.domain.ChangesScope
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderLine
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderStyle
 import io.github.beppe2880.opencodemobile.core.domain.ChatSwipe
-import io.github.beppe2880.opencodemobile.core.domain.ConnectedServersRepository
+import io.github.beppe2880.opencodemobile.core.domain.CloudflareAccess
 import io.github.beppe2880.opencodemobile.core.domain.ConnectionState
 import io.github.beppe2880.opencodemobile.core.domain.CredentialKind
 import io.github.beppe2880.opencodemobile.core.domain.DEFAULT_CONNECTED_SERVERS
@@ -17,6 +19,7 @@ import io.github.beppe2880.opencodemobile.core.domain.GitHubStarRepository
 import io.github.beppe2880.opencodemobile.core.domain.GitHubStarState
 import io.github.beppe2880.opencodemobile.core.domain.MonoFont
 import io.github.beppe2880.opencodemobile.core.domain.NewChatModel
+import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
 import io.github.beppe2880.opencodemobile.core.domain.SelectionApply
 import io.github.beppe2880.opencodemobile.core.domain.ServerInfo
 import io.github.beppe2880.opencodemobile.core.domain.ServerLink
@@ -30,6 +33,8 @@ import io.github.beppe2880.opencodemobile.core.domain.ShareOpens
 import io.github.beppe2880.opencodemobile.core.domain.SpeechToTextRepository
 import io.github.beppe2880.opencodemobile.core.domain.SttProvider
 import io.github.beppe2880.opencodemobile.core.domain.SwipeSensitivity
+import io.github.beppe2880.opencodemobile.core.domain.TerminalFont
+import io.github.beppe2880.opencodemobile.core.domain.TerminalFontRepository
 import io.github.beppe2880.opencodemobile.core.domain.TextRole
 import io.github.beppe2880.opencodemobile.core.domain.ThemeMode
 import io.github.beppe2880.opencodemobile.core.domain.ToolMediaSize
@@ -41,6 +46,7 @@ import io.github.beppe2880.opencodemobile.core.domain.UpdateNoticeStyle
 import io.github.beppe2880.opencodemobile.core.domain.VoiceClip
 import io.github.beppe2880.opencodemobile.core.domain.VoiceEngine
 import io.github.beppe2880.opencodemobile.core.domain.VoiceRecordingStyle
+import io.github.beppe2880.opencodemobile.core.domain.fonts.FontProblem
 import io.github.beppe2880.opencodemobile.core.domain.sttModel
 import io.github.beppe2880.opencodemobile.core.testing.MainDispatcherRule
 import io.github.beppe2880.opencodemobile.feature.settings.customize.SettingOption
@@ -53,10 +59,14 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import java.io.File
+
+private val PLEX = File("../../core/ui/src/commonMain/composeResources/font/plex_mono_regular.ttf").readBytes()
 
 class SettingsViewModelTest {
 
@@ -82,6 +92,52 @@ class SettingsViewModelTest {
     }
 
     @Test
+    fun `a picked font is previewed, imported, used and removed`() = runTest(main.testDispatcher) {
+        val fonts = TerminalFontRepository.InMemory()
+        val vm = fontsVm(fonts)
+        vm.onEvent(SettingsEvent.FontPicked("font.ttf", PLEX))
+        val preview = vm.state.first { it.fontPreview != null }.fontPreview!!
+        assertEquals("IBM Plex Mono", preview.name)
+        assertTrue(preview.monospaced)
+        assertTrue(fonts.fonts.value.isEmpty())
+
+        vm.onEvent(SettingsEvent.ConfirmFont)
+        advanceUntilIdle()
+        val font = fonts.fonts.value.single()
+        assertNull(vm.state.value.fontPreview)
+        assertEquals(font.id, settings.settings.value.terminalFontFile)
+        assertTrue(vm.state.value.terminalFont is TerminalFont.Imported)
+
+        vm.onEvent(SettingsEvent.RequestRenameFont(font))
+        vm.onEvent(SettingsEvent.ConfirmRenameFont(" Work "))
+        advanceUntilIdle()
+        assertEquals("Work", vm.state.value.importedFonts.single().name)
+
+        vm.onEvent(SettingsEvent.RequestRemoveFont(font))
+        vm.onEvent(SettingsEvent.ConfirmRemoveFont)
+        advanceUntilIdle()
+        assertTrue(vm.state.value.importedFonts.isEmpty())
+        assertNull(settings.settings.value.terminalFontFile)
+        assertEquals(TerminalFont.Bundled(MonoFont.PlexMono), vm.state.value.terminalFont)
+    }
+
+    @Test
+    fun `a file that cannot be a font says why`() = runTest(main.testDispatcher) {
+        suspend fun SettingsViewModel.problemOf(bytes: ByteArray?): FontProblem? {
+            onEvent(SettingsEvent.FontPicked("font.ttf", bytes))
+            return state.first { it.fontProblem != null }.fontProblem.also { onEvent(SettingsEvent.DismissDialog) }
+        }
+        val vm = fontsVm()
+        assertEquals(FontProblem.Unreadable, vm.problemOf(null))
+        assertEquals(FontProblem.Unsupported, vm.problemOf(ByteArray(10)))
+        assertEquals(FontProblem.Unsupported, fontsVm(family = { null }).problemOf(PLEX))
+        assertNull(vm.state.value.fontPreview)
+    }
+
+    private fun fontsVm(fonts: TerminalFontRepository = TerminalFontRepository.InMemory(), family: (ByteArray) -> FontFamily? = { FontFamily.Monospace }) =
+        SettingsViewModel(servers, settings, AppInfo("1.0", "2.0.27", UpdateTarget.Android), stt, star, fonts = fonts, fontFamily = family)
+
+    @Test
     fun `a rejected sign-in marks the active server and offers to sign in again`() = runTest(main.testDispatcher) {
         val connection = MutableStateFlow(ConnectionState.Connected)
         val vm = SettingsViewModel(servers, settings, AppInfo("1.0", "2.0.27", UpdateTarget.Android), stt, star, connection = connection)
@@ -101,19 +157,88 @@ class SettingsViewModelTest {
     }
 
     @Test
-    fun `how many servers stay connected is chosen here and connected servers show their version`() = runTest(main.testDispatcher) {
-        val connected = ConnectedServersRepository.InMemory()
-        val links = MutableStateFlow(mapOf("b" to ServerLink(ConnectionState.Connected, "1.14.0")))
-        val vm = SettingsViewModel(servers, settings, AppInfo("1.0", "2.0.27", UpdateTarget.Android), stt, star, connected = connected, links = links)
+    fun `a Cloudflare Access refusal asks for the service token and keeps the server and its sign-in`() = runTest(main.testDispatcher) {
+        val connection = MutableStateFlow(ConnectionState.AccessBlocked)
+        val reconnected = mutableListOf<String>()
+        val vm = SettingsViewModel(
+            servers, settings, AppInfo("1.0", "2.0.27", UpdateTarget.Android), stt, star,
+            connection = connection, reconnect = reconnected::add,
+        )
+        val before = servers.servers.value
         advanceUntilIdle()
-        assertEquals(DEFAULT_CONNECTED_SERVERS, vm.state.value.connectedServers)
+        assertTrue(vm.state.value.accessBlocked)
+
+        vm.onEvent(SettingsEvent.EditAccess("a"))
+        advanceUntilIdle()
+        assertEquals("a", vm.state.value.editingAccess?.id)
+
+        servers.headersResult = Result.failure(OpenCodeError.AccessBlocked())
+        vm.onEvent(SettingsEvent.SaveAccess("id.access", "wrong"))
+        advanceUntilIdle()
+        assertNotNull(vm.state.value.accessError)
+        assertEquals("a", vm.state.value.editingAccess?.id)
+        assertEquals(before, servers.servers.value)
+
+        servers.headersResult = Result.success(Unit)
+        vm.onEvent(SettingsEvent.SaveAccess("id.access", "right"))
+        advanceUntilIdle()
+        assertEquals(SettingsEffect.AccessClosed, vm.effect.first())
+        assertNull(vm.state.value.editingAccess)
+        assertEquals(listOf("a"), reconnected)
+        val token = CloudflareAccess.headers("id.access", "right")
+        assertEquals(before.map { if (it.id == "a") it.copy(headers = token) else it }, servers.servers.value)
+
+        // The server's own refusal is about the sign-in again.
+        connection.value = ConnectionState.Unauthorized
+        advanceUntilIdle()
+        assertTrue(vm.state.value.signInExpired)
+        assertFalse(vm.state.value.accessBlocked)
+    }
+
+    @Test
+    fun `leaving the service token as it was closes it without a change`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        vm.onEvent(SettingsEvent.EditAccess("a"))
+        advanceUntilIdle()
+
+        vm.onEvent(SettingsEvent.DismissDialog)
+
+        assertEquals(SettingsEffect.AccessClosed, vm.effect.first())
+        assertNull(vm.state.value.editingAccess)
+        assertTrue(servers.servers.value.none { it.usesCloudflareAccess })
+    }
+
+    @Test
+    fun `how many servers stay connected is chosen here and connected servers show their version`() = runTest(main.testDispatcher) {
+        val links = MutableStateFlow(mapOf("b" to ServerLink(ConnectionState.Connected, "1.14.0")))
+        val vm = SettingsViewModel(servers, settings, AppInfo("1.0", "2.0.27", UpdateTarget.Android), stt, star, links = links)
+        advanceUntilIdle()
+        assertEquals(DEFAULT_CONNECTED_SERVERS, vm.state.value.settings.connectedServers)
         assertEquals("1.14.0", vm.state.value.serverLinks.getValue("b").version)
 
         vm.onEvent(SettingsEvent.ConnectedServersChanged(1))
         advanceUntilIdle()
 
-        assertEquals(1, connected.limit.value)
-        assertEquals(1, vm.state.value.connectedServers)
+        assertEquals(1, settings.settings.value.connectedServers)
+        assertEquals(1, vm.state.value.settings.connectedServers)
+    }
+
+    @Test
+    fun `a value picked from those of an option is kept and resetting its category leaves Developer mode on`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        vm.onEvent(SettingsEvent.DeveloperModeChanged(true))
+        vm.onEvent(SettingsEvent.ValueChanged(SettingOption.PreviewHeight, "Small"))
+        vm.onEvent(SettingsEvent.ValueChanged(SettingOption.UndoTime, "10"))
+        vm.onEvent(SettingsEvent.ValueChanged(SettingOption.UndoTime, "11"))
+        advanceUntilIdle()
+        assertEquals(0.25f, settings.settings.value.settingsPreviewFraction)
+        assertEquals(10, settings.settings.value.undoSeconds)
+
+        vm.onEvent(SettingsEvent.RequestResetArea(SettingsArea.Appearance))
+        vm.onEvent(SettingsEvent.ConfirmResetArea)
+        advanceUntilIdle()
+        assertNull(settings.settings.value.settingsPreviewFraction)
+        assertTrue(settings.settings.value.developerMode)
     }
 
     @Test
@@ -125,6 +250,7 @@ class SettingsViewModelTest {
         vm.onEvent(SettingsEvent.ShowCostChanged(false))
         vm.onEvent(SettingsEvent.ChatHeaderLineChanged(ChatHeaderLine.BranchFiles))
         vm.onEvent(SettingsEvent.HeaderOpensChanged(ChangesScope.Session))
+        vm.onEvent(SettingsEvent.ChangedFileViewChanged(ChangedFileView.FullFile))
         vm.onEvent(SettingsEvent.ChatHeaderStyleChanged(ChatHeaderStyle.Short))
         vm.onEvent(SettingsEvent.ChatSwipeChanged(ChatSwipe.SessionDrawer))
         vm.onEvent(SettingsEvent.SwipeSensitivityChanged(SwipeSensitivity.Low))
@@ -209,6 +335,7 @@ class SettingsViewModelTest {
                 showCost = false,
                 chatHeaderLine = ChatHeaderLine.BranchFiles,
                 headerOpens = ChangesScope.Session,
+                changedFileView = ChangedFileView.FullFile,
                 chatHeaderStyle = ChatHeaderStyle.Short,
                 chatSwipe = ChatSwipe.SessionDrawer,
                 swipeSensitivity = SwipeSensitivity.Low,
@@ -673,6 +800,10 @@ private class FakeServers : ServerRepository {
     override suspend fun addWithPassword(baseUrl: String, password: String, name: String?) = Result.success(p("c"))
     override suspend fun activate(serverId: String) {
         activeServer.value = servers.value.first { it.id == serverId }
+    }
+    var headersResult: Result<Unit> = Result.success(Unit)
+    override suspend fun setHeaders(serverId: String, headers: Map<String, String>): Result<Unit> = headersResult.onSuccess {
+        servers.value = servers.value.map { if (it.id == serverId) it.copy(headers = headers) else it }
     }
     override suspend fun rename(serverId: String, name: String) {
         servers.value = servers.value.map { if (it.id == serverId) it.copy(name = name) else it }

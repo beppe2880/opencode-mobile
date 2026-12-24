@@ -1,10 +1,18 @@
 package io.github.beppe2880.opencodemobile.feature.terminal
 
 import androidx.lifecycle.viewModelScope
+import io.github.beppe2880.opencodemobile.core.domain.CatalogRepository
+import io.github.beppe2880.opencodemobile.core.domain.ClaudeCodeLogin
+import io.github.beppe2880.opencodemobile.core.domain.IntegrationRepository
+import io.github.beppe2880.opencodemobile.core.domain.NerdFontsRepository
+import io.github.beppe2880.opencodemobile.core.domain.NerdFontsStatus
+import io.github.beppe2880.opencodemobile.core.domain.ServerRepository
 import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
+import io.github.beppe2880.opencodemobile.core.domain.TerminalFontRepository
 import io.github.beppe2880.opencodemobile.core.domain.TerminalLink
 import io.github.beppe2880.opencodemobile.core.domain.TerminalRepository
 import io.github.beppe2880.opencodemobile.core.domain.TerminalUpdate
+import io.github.beppe2880.opencodemobile.core.domain.chosen
 import io.github.beppe2880.opencodemobile.core.mvi.BaseViewModel
 import io.github.beppe2880.opencodemobile.core.ui.text.toUiText
 import kotlinx.coroutines.CancellationException
@@ -13,8 +21,10 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
@@ -28,7 +38,14 @@ class TerminalViewModel(
     private val terminals: TerminalRepository,
     private val settings: SettingsRepository,
     private val timelines: TerminalTimelines = TerminalTimelines(),
-) : BaseViewModel<TerminalState, TerminalEvent, TerminalEffect>(TerminalState(directory)) {
+    private val fonts: TerminalFontRepository = TerminalFontRepository.InMemory(),
+    private val nerdFonts: NerdFontsRepository = NerdFontsRepository.None,
+    /** Runs Claude Code's sign-in instead of a shell, see [ClaudeCodeLogin]; [integrations] and [catalog] then finish it. */
+    login: Boolean = false,
+    private val integrations: IntegrationRepository? = null,
+    private val catalog: CatalogRepository? = null,
+    private val servers: ServerRepository? = null,
+) : BaseViewModel<TerminalState, TerminalEvent, TerminalEffect>(TerminalState(directory, login = login)) {
 
     private val input = Channel<ByteArray>(Channel.UNLIMITED)
     private val size = MutableStateFlow<Pair<Int, Int>?>(null)
@@ -51,6 +68,17 @@ class TerminalViewModel(
         viewModelScope.launch {
             settings.settings.map { BarKeys.fromSettings(it.terminalKeys) to it.terminalOpenKeyboard }.distinctUntilChanged()
                 .collect { (rows, openKeyboard) -> updateState { it.copy(keyRows = rows, openKeyboard = openKeyboard) } }
+        }
+        viewModelScope.launch {
+            combine(
+                settings.settings.distinctUntilChangedBy { it.terminalFont to it.terminalFontFile },
+                nerdFonts.status.map { it == NerdFontsStatus.Ready }.distinctUntilChanged(),
+            ) { chosen, icons -> TerminalFonts(fonts.chosen(chosen), if (icons) nerdFonts.read() else null) }
+                .collect { read -> updateState { it.copy(fonts = read) } }
+        }
+        viewModelScope.launch {
+            combine(nerdFonts.status, nerdFonts.offered) { status, offered -> status.takeIf { offered && !login && it != NerdFontsStatus.Ready } }
+                .collect { offer -> updateState { it.copy(nerdFontsOffer = offer) } }
         }
         viewModelScope.launch {
             state.map { modifierMask(it) }.distinctUntilChanged().collect(surface::setModifiers)
@@ -85,7 +113,10 @@ class TerminalViewModel(
             TerminalEvent.AskClose -> updateState { it.copy(confirmClose = true) }
             TerminalEvent.DismissClose -> updateState { it.copy(confirmClose = false) }
             TerminalEvent.ConfirmClose -> closeTerminal()
-            TerminalEvent.Back -> sendEffect(TerminalEffect.NavigateBack)
+            TerminalEvent.DownloadNerdFonts -> nerdFonts.download()
+            TerminalEvent.DismissNerdFonts -> nerdFonts.dismissOffer()
+            // An unfinished sign-in is not kept for later.
+            TerminalEvent.Back -> if (currentState.login) closeTerminal() else sendEffect(TerminalEffect.NavigateBack)
         }
     }
 
@@ -93,10 +124,11 @@ class TerminalViewModel(
     private fun open() {
         session?.cancel()
         surface.setLive(false)
-        updateState { it.copy(link = TerminalLink.Connecting, error = null) }
+        updateState { it.copy(link = TerminalLink.Connecting, error = null, loginFailed = false) }
         session = viewModelScope.launch {
             val directory = currentState.directory
-            val terminal = terminals.open(directory).getOrElse { error ->
+            val opened = if (currentState.login) terminals.run(directory, ClaudeCodeLogin.program) else terminals.open(directory)
+            val terminal = opened.getOrElse { error ->
                 updateState { it.copy(error = error.toUiText()) }
                 return@launch
             }
@@ -136,6 +168,19 @@ class TerminalViewModel(
         if (link == TerminalLink.Exited) terminalId?.let(timelines::remove)
         surface.setLive(link == TerminalLink.Connected)
         updateState { it.copy(link = link) }
+        if (link == TerminalLink.Exited && currentState.login) finishLogin()
+    }
+
+    private fun finishLogin() {
+        val integrations = integrations ?: return
+        if (currentState.checkingLogin) return
+        updateState { it.copy(checkingLogin = true) }
+        viewModelScope.launch {
+            val signedIn = integrations.finishClaudeCodeLogin(currentState.directory).getOrDefault(false)
+            servers?.activeServer?.value?.let { catalog?.invalidateModels(it.id) }
+            updateState { it.copy(checkingLogin = false, loginFailed = !signedIn) }
+            if (signedIn) sendEffect(TerminalEffect.SignedIn)
+        }
     }
 
     private fun closeTerminal() {

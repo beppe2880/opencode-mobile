@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_changed_files">Los archivos modificados se abren en</string>
+    <string name="settings_changed_files_sub">Lo que Explorar archivos muestra primero para un archivo con cambios sin confirmar; puedes cambiar mientras lo lees</string>
+    <string name="settings_changed_files_diff">Diff</string>
+    <string name="settings_changed_files_full">Archivo completo</string>
+    <string name="tips_file_diffs_title">Los archivos modificados se abren en su diff</string>
+    <string name="tips_file_diffs_body">En Explorar archivos, toca un archivo con cambios sin confirmar para ver su diff, desde una carpeta o desde los resultados de búsqueda. Cambia a Archivo completo arriba para leerlo entero. Los archivos eliminados también se abren, en las líneas que tenían. Para empezar por el archivo completo, activa el Modo desarrollador y cámbialo en Ajustes, Chat.</string>
+    <string name="tips_file_diffs_demo">Se toca un archivo modificado en Explorar archivos y se abre en su diff, con líneas añadidas y eliminadas; el selector de arriba muestra luego el archivo completo.</string>
+</resources>

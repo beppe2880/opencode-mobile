@@ -2,6 +2,8 @@
 <!--
   Web renderer of the terminal screen. Vendored from npm, see LICENSE-*:
   @xterm/xterm 6.0.0 (xterm.js, xterm.css) and @xterm/addon-fit 0.11.0 (addon-fit.js).
+  xterm.js is rewritten for WebViews from Chrome 80 on, the ones phones from Android 11 come with:
+  esbuild xterm.js --target=chrome80 --minify-whitespace
   The page only talks to the app through the OcTerminal bridge; the WebView blocks network loads.
 -->
 <html>
@@ -15,7 +17,7 @@
     #terminal, #terminal textarea { -webkit-touch-callout: none; }
     .xterm .xterm-viewport { overflow-y: auto; }
     .xterm { touch-action: pan-x; }
-    .oc-selection-layer { position: absolute; inset: 0; z-index: 20; pointer-events: none; }
+    .oc-selection-layer { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 20; pointer-events: none; }
     .oc-selection-handle { position: absolute; width: 48px; height: 48px; pointer-events: auto; touch-action: none; cursor: grab; }
     .oc-selection-handle[hidden] { display: none; }
     .oc-selection-handle span { position: absolute; left: 16px; top: 8px; width: 16px; height: 20px; background: currentColor; border-radius: 0 50% 50% 50%; }

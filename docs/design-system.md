@@ -107,6 +107,10 @@ Without a theme `diff` holds the colors the diff always had (state colors, `laye
 
 - UI: **Inter** (regular 400, medium 500, semibold 600), bundled in `core/ui/res/font`.
 - Code, tool names, paths, URLs: **IBM Plex Mono** via `OcTheme.mono`.
+- Terminal: the chosen font (IBM Plex Mono, JetBrains Mono, the system one or an imported `.ttf` /
+  `.otf`), then the symbols of **Nerd Fonts**, once downloaded, for the icons and powerline glyphs it does
+  not have, fitted to its character cell by `SymbolsFont` (version, checksum and licenses in
+  `docs/licenses/NerdFonts.md`).
 - Body is 14sp (`bodyMedium`) to match the web density; `bodySmall` 12sp for metadata,
   `labelSmall` 11sp for footers and badges, `titleSmall` 14sp/medium for top bars and section titles.
 - All sizes are `sp` and follow the system text size: the Android font scale, and Dynamic Type on
@@ -158,6 +162,7 @@ the Compose defaults (`AnimatedVisibility` without `enter`/`exit`, `animateConte
 | `OcModelPicker` | Searchable model list grouped by provider with a "Recently used" section; with a `providerMark` slot rows show the mark and the short name. |
 | `OcModelName`, `OcProviderInitial` | Short model name with its variant in the muted color (the variant ellipsizes first); initial of a provider without a logo. Short names come from `shortModelName` (`core/ui/text/ModelText.kt`). |
 | `OcTopBar` | 56dp bar with optional back button, title accessory (status dot), subtitle or custom subtitle content, and actions; owns the status bar inset. |
+| `DiffLineRow`, `UnifiedDiff` (`core/ui/diff`) | One line of a unified diff with its numbers, marker and tint, and the patch parser; shared by the Changes sheet, tool rows and the file viewer. Very long lines are cut before they are measured. |
 | `OcLogo` | Canvas-drawn OpenCode-style mark. |
 | `OcMarkdown` + `MarkdownCache` | mikepenz renderer with highlighted code fences (language header + copy button); parse cache keyed by item so only the streaming part re-parses. With an OpenCode theme the markdown takes its `markdown` tokens (`OcColors.markdown`) like the TUI: text, headings bold (h1 underlined), bold and italic text, inline code, link text underlined, quotes italic with their text and bar colored, bullets and numbers of lists, code block text, rules and table lines; styles nested in a quote keep their colors. Code is highlighted with the theme's `syntax` tokens. Without a theme it renders uncolored, with Atom One code. |
 | `Modifier.exposeTestTags()` | Applies `testTagsAsResourceId` inside popups, dialogs and sheets (separate composition roots). |
@@ -209,6 +214,17 @@ Text helpers live in `core/ui/text`: `UiText` (localizable text for State), `Thr
   On narrow windows a divider between preview and options can be dragged or set to Hide, Small,
   Half or Large, and stays where it was left. `SettingsCoverageTest` fails when an `AppSettings`
   property has no option.
+- **Ask AI** (`feature/settings/.../assistant`): the request as a prompt bubble, then the proposal: a
+  live preview of the focused change with Before / After, drawn in the theme and text sizes it
+  would have, and one row per change (section, name, current → new value, reason, checkbox).
+  Discard and Apply stay above the message box, which adjusts the proposal; after applying, Undo.
+  The box is the chat's own (`AskComposer`: same frame, agent selector, model button and send
+  button), handed over by `:shared`, with requests to take after fading in its placeholder.
+  Changes left out are folded under the list with their reason. The review (`ProposalReview.kt`)
+  only knows `SettingsProposal`, so a proposal from elsewhere looks and works the same. It opens
+  from Settings and from the "Personalize with your AI" button above the session list. With "OpenCode
+  agent" it starts a real chat: the agent answers with a fenced `opencode-mobile-settings` block,
+  which `LocalFenceContent` draws as a card whose button opens the same review.
 - **Live demo edit mode**: the offline demo on the user's real settings. Real composables mark
   their parts with `Modifier.editable(part, LocalEditMode.current)` (no-op outside it); a bottom
   bar switches Edit and Use and has Done; a tapped part's options dock above the bar, pushing

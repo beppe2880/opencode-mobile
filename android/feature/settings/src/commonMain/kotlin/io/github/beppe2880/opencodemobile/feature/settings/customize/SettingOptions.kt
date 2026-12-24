@@ -4,6 +4,8 @@ import io.github.beppe2880.opencodemobile.core.domain.AppSettings
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderLine
 import io.github.beppe2880.opencodemobile.core.domain.ChatSwipe
 import io.github.beppe2880.opencodemobile.core.domain.SettingsPart
+import io.github.beppe2880.opencodemobile.core.domain.UnreadSessions
+import io.github.beppe2880.opencodemobile.core.domain.UpdateNoticeStyle
 import io.github.beppe2880.opencodemobile.core.domain.VoiceEngine
 import io.github.beppe2880.opencodemobile.core.domain.listBesideChat
 import io.github.beppe2880.opencodemobile.core.ui.platform.ScreenCapabilities
@@ -25,7 +27,7 @@ enum class SettingOption(val fields: List<String>, val requires: SettingOption? 
     CodeTextSize(listOf("codeTextScale")),
     CodeFont(listOf("codeFont")),
     TerminalTextSize(listOf("terminalTextScale")),
-    TerminalFont(listOf("terminalFont")),
+    TerminalFont(listOf("terminalFont", "terminalFontFile")),
     InterfaceTextSize(listOf("interfaceTextScale")),
 
     /** Default sizes and fonts; changes the properties of the options above. */
@@ -36,6 +38,7 @@ enum class SettingOption(val fields: List<String>, val requires: SettingOption? 
     HeaderLine(listOf("chatHeaderLine")),
     HeaderStyle(listOf("chatHeaderStyle")),
     HeaderOpens(listOf("headerOpens")),
+    ChangedFiles(listOf("changedFileView")),
     ShowReasoning(listOf("showReasoning")),
     GroupThoughts(listOf("groupThoughts")),
     GroupActivity(listOf("groupActivity")),
@@ -118,6 +121,33 @@ enum class SettingOption(val fields: List<String>, val requires: SettingOption? 
     NotifyFinished(listOf("notifyFinished"), requires = Notifications),
     UpdateNotice(listOf("updateNotice")),
     WhatsNewButton(listOf("whatsNewButton")),
+    SettingsStyle(listOf("settingsStyle")),
+    DeveloperMode(listOf("developerMode")),
+    EditMarks(listOf("showEditMarks")),
+    PreviewHeight(listOf("settingsPreviewFraction")),
+    DiffLines(listOf("diffPreviewLines")),
+    MediaFilter(listOf("mediaFilter")),
+    WrapFileLines(listOf("wrapFileLines")),
+    FastScrollHide(listOf("fastScrollHideMs"), requires = ChatFastScroll),
+    SendWhileBusy(listOf("sendWhileBusy")),
+    ImageQuality(listOf("imageQuality")),
+    RecentModels(listOf("recentModels")),
+    ProjectOrder(listOf("projectSort")),
+    TemporaryProjects(listOf("showTemporaryProjects")),
+    WorktreeProjects(listOf("showWorktreeProjects")),
+    RecentFolders(listOf("recentFolders")),
+    VoiceLength(listOf("voiceMaxMinutes"), requires = VoiceMode),
+    ProjectCardCount(listOf("maxProjectCards"), requires = ProjectCards),
+    SessionDates(listOf("sessionDates")),
+    OnlyUnread(listOf("onlyUnreadSessions")),
+    ArchivedToo(listOf("archivedSessionsToo")),
+    AssistantSource(listOf("assistantSource")),
+    AssistantButton(listOf("assistantButton")),
+    ConnectedServers(listOf("connectedServers")),
+    UndoTime(listOf("undoSeconds")),
+    WidgetSessions(listOf("widgetSessions")),
+    UsagePeriod(listOf("usagePeriod")),
+    UpdateInterval(listOf("updateCheckHours")),
     AppLock(listOf("appLock")),
 
     /** One choice: never, right away, or after some minutes in other apps. */
@@ -133,21 +163,23 @@ enum class SettingOption(val fields: List<String>, val requires: SettingOption? 
     val part: SettingsPart get() = SettingsPart.of(area).first { this in it.options }
 }
 
-/**
- * Properties no option changes: the one-time notifications explanation, and how Settings itself
- * looks (the edit marks and the preview size of the previews, the style picked at its top, Developer mode).
- * The beta features have their switch in About.
- */
-internal val UNLISTED_FIELDS =
-    setOf("notificationsIntroShown", "showEditMarks", "settingsStyle", "settingsPreviewFraction", "developerMode", "betaFeatures")
+/** Properties no option changes: the one-time notifications explanation, and the beta features, which have their switch in About. */
+internal val UNLISTED_FIELDS = setOf("notificationsIntroShown", "betaFeatures")
 
 /** Every option of this part of a preview, applying or not. */
 val SettingsPart.options: List<SettingOption>
     get() = when (this) {
-        SettingsPart.Theme -> listOf(SettingOption.Theme, SettingOption.OpenCodeTheme, SettingOption.Language)
+        SettingsPart.Theme -> listOf(SettingOption.Theme, SettingOption.OpenCodeTheme, SettingOption.Language) + SETTINGS_PAGE_OPTIONS
         // The theme also colors the markdown of answers.
         SettingsPart.TextSize -> listOf(SettingOption.TextSize) + TEXT_OPTIONS + SettingOption.OpenCodeTheme
-        SettingsPart.Header -> listOf(SettingOption.HeaderLine, SettingOption.HeaderStyle, SettingOption.HeaderOpens)
+        // Browse files opens from the menu of the header.
+        SettingsPart.Header -> listOf(
+            SettingOption.HeaderLine,
+            SettingOption.HeaderStyle,
+            SettingOption.HeaderOpens,
+            SettingOption.ChangedFiles,
+            SettingOption.WrapFileLines,
+        )
         // The images attached to a prompt show above its bubble, on the scale of those the agent reads.
         // The handle that moves through the messages shows on the edge of the transcript.
         SettingsPart.Messages -> listOf(
@@ -156,7 +188,9 @@ val SettingsPart.options: List<SettingOption>
             SettingOption.CodeFont,
             SettingOption.OpenCodeTheme,
             SettingOption.AttachedImageSize,
+            SettingOption.MediaFilter,
             SettingOption.ChatFastScroll,
+            SettingOption.FastScrollHide,
         )
         SettingsPart.Thoughts -> listOf(SettingOption.ShowReasoning, SettingOption.GroupThoughts, SettingOption.GroupActivity)
         SettingsPart.Tools -> listOf(
@@ -165,6 +199,7 @@ val SettingsPart.options: List<SettingOption>
             SettingOption.FullCommands,
             SettingOption.ToolMediaSize,
             SettingOption.OutputLines,
+            SettingOption.DiffLines,
             SettingOption.GroupActivity,
         )
         SettingsPart.Activity -> listOf(
@@ -176,6 +211,7 @@ val SettingsPart.options: List<SettingOption>
             SettingOption.FullCommands,
             SettingOption.ToolMediaSize,
             SettingOption.OutputLines,
+            SettingOption.DiffLines,
         )
         SettingsPart.Footer -> listOf(SettingOption.ShowCost)
         // Everything above the composer: the pending cards and the running chips.
@@ -189,7 +225,7 @@ val SettingsPart.options: List<SettingOption>
         SettingsPart.LiveStep -> listOf(SettingOption.FollowRunning, SettingOption.KeepLiveOpen)
         SettingsPart.LiveThinking -> listOf(SettingOption.LiveThinking)
         SettingsPart.LiveShell -> listOf(SettingOption.LiveShell, SettingOption.LiveInterval, SettingOption.OutputLines)
-        SettingsPart.LiveEdits -> listOf(SettingOption.LiveEdits)
+        SettingsPart.LiveEdits -> listOf(SettingOption.LiveEdits, SettingOption.DiffLines)
         SettingsPart.LiveReads -> listOf(SettingOption.LiveReads)
         SettingsPart.LiveOther -> listOf(SettingOption.LiveOther)
         SettingsPart.ComposerBox -> listOf(
@@ -198,23 +234,31 @@ val SettingsPart.options: List<SettingOption>
             SettingOption.OpenKeyboardAfterUndo,
             SettingOption.CompactComposerOnScroll,
             SettingOption.FullScreenOnScroll,
+            SettingOption.SendWhileBusy,
+            SettingOption.ImageQuality,
             SettingOption.Dictation,
         )
         SettingsPart.VoiceInput -> VOICE_OPTIONS
-        SettingsPart.SelectionTiming -> listOf(SettingOption.SelectionApply, SettingOption.CloseModelPickerOnSelect, SettingOption.AgentOutline)
+        SettingsPart.SelectionTiming -> listOf(
+            SettingOption.SelectionApply,
+            SettingOption.CloseModelPickerOnSelect,
+            SettingOption.RecentModels,
+            SettingOption.AgentOutline,
+        )
         // Sharing from other apps opens the new chat sheet: the live demo reaches sharing there.
-        SettingsPart.NewChat -> listOf(SettingOption.NewChatModel, SettingOption.ShareMenu, SettingOption.ShareOpens)
+        SettingsPart.NewChat -> listOf(SettingOption.NewChatModel) + NEW_SESSION_OPTIONS + listOf(SettingOption.ShareMenu, SettingOption.ShareOpens)
         SettingsPart.ShareTarget -> listOf(SettingOption.ShareMenu, SettingOption.ShareOpens)
         // The running work the rows count, and stopping it.
         SettingsPart.SessionRows -> listOf(
             SettingOption.RunningInList,
             SettingOption.ProjectCards,
+            SettingOption.ProjectCardCount,
             SettingOption.UnreadSessions,
             SettingOption.SessionAttention,
             SettingOption.SessionListView,
             SettingOption.SessionShortcuts,
             SettingOption.ConfirmStop,
-        )
+        ) + LIST_START_OPTIONS + SESSION_LIMIT_OPTIONS + ASSISTANT_OPTIONS
         SettingsPart.SwipeChats -> listOf(SettingOption.SwipeChats, SettingOption.SwipeSensitivity)
         SettingsPart.SplitView -> LARGE_SCREEN_OPTIONS
         SettingsPart.KeyBar -> listOf(SettingOption.TerminalKeys, SettingOption.TerminalKeyboard)
@@ -224,7 +268,7 @@ val SettingsPart.options: List<SettingOption>
         SettingsPart.PermissionNotification -> listOf(SettingOption.NotifyPermissions)
         SettingsPart.QuestionNotification -> listOf(SettingOption.NotifyQuestions)
         SettingsPart.FinishedNotification -> listOf(SettingOption.NotifyFinished)
-        SettingsPart.UpdateNotice -> listOf(SettingOption.UpdateNotice, SettingOption.WhatsNewButton)
+        SettingsPart.UpdateNotice -> listOf(SettingOption.UpdateNotice, SettingOption.UpdateInterval, SettingOption.WhatsNewButton)
         SettingsPart.LockScreen -> APP_LOCK_OPTIONS
     }
 
@@ -271,7 +315,25 @@ val VOICE_OPTIONS: List<SettingOption> = listOf(
     SettingOption.VoiceLanguage,
     SettingOption.VoiceStyle,
     SettingOption.VoiceHold,
+    SettingOption.VoiceLength,
 )
+
+/** How Settings itself looks. */
+val SETTINGS_PAGE_OPTIONS: List<SettingOption> =
+    listOf(SettingOption.SettingsStyle, SettingOption.DeveloperMode, SettingOption.EditMarks, SettingOption.PreviewHeight)
+
+/** What the New session sheet lists. */
+val NEW_SESSION_OPTIONS: List<SettingOption> =
+    listOf(SettingOption.ProjectOrder, SettingOption.TemporaryProjects, SettingOption.WorktreeProjects, SettingOption.RecentFolders)
+
+/** The filters the session list starts with. */
+val LIST_START_OPTIONS: List<SettingOption> = listOf(SettingOption.SessionDates, SettingOption.OnlyUnread, SettingOption.ArchivedToo)
+
+/** How many sessions and servers are kept in sight, and for how long. */
+val SESSION_LIMIT_OPTIONS: List<SettingOption> =
+    listOf(SettingOption.ConnectedServers, SettingOption.UndoTime, SettingOption.WidgetSessions, SettingOption.UsagePeriod)
+
+val ASSISTANT_OPTIONS: List<SettingOption> = listOf(SettingOption.AssistantSource, SettingOption.AssistantButton)
 
 /** The list beside the chat, folding and unfolding, the divider and the swipe, in the order Settings lists them. */
 val LARGE_SCREEN_OPTIONS: List<SettingOption> = listOf(
@@ -297,6 +359,10 @@ fun SettingOption.appliesTo(settings: AppSettings, notificationsOn: Boolean = se
     -> settings.followRunningTools
     SettingOption.LiveInterval -> settings.followRunningTools && settings.liveShell
     SettingOption.CompactRunningChips -> settings.runningChips
+    SettingOption.ProjectCardCount -> settings.projectCards
+    SettingOption.FastScrollHide -> settings.chatFastScroll
+    SettingOption.OnlyUnread -> settings.unreadSessions != UnreadSessions.Off
+    SettingOption.UpdateInterval -> settings.updateNotice != UpdateNoticeStyle.Off
     SettingOption.SessionListView -> settings.sessionAttention
     SettingOption.PromptArrowsAtBottom, SettingOption.PromptIndex, SettingOption.PromptJumpLatest, SettingOption.PromptHideIdle,
     SettingOption.BackgroundInToolbar,
@@ -309,7 +375,7 @@ fun SettingOption.appliesTo(settings: AppSettings, notificationsOn: Boolean = se
     SettingOption.NotifyPermissions, SettingOption.NotifyQuestions, SettingOption.NotifyFinished -> notificationsOn
     SettingOption.VoiceMode -> settings.dictation
     SettingOption.VoiceProvider, SettingOption.VoiceModel, SettingOption.VoiceKey, SettingOption.VoiceLanguage,
-    SettingOption.VoiceStyle, SettingOption.VoiceHold,
+    SettingOption.VoiceStyle, SettingOption.VoiceHold, SettingOption.VoiceLength,
     ->
         settings.dictation && settings.voiceEngine == VoiceEngine.Cloud
     SettingOption.ShareMenu -> supported
@@ -325,6 +391,7 @@ fun SettingOption.appliesTo(settings: AppSettings, notificationsOn: Boolean = se
 internal val SettingOption.searchKeywords: List<String>
     get() = when (this) {
         SettingOption.Language -> listOf("language", "locale", "translation", "english")
+        SettingOption.ChangedFiles -> listOf("diff", "file", "browse", "git", "changes", "source", "full")
         SettingOption.LiveEdits -> listOf("diff", "edit", "write", "patch")
         SettingOption.LiveReads -> listOf("read", "grep", "glob", "list", "search")
         SettingOption.OpenCodeTheme -> listOf("theme", "colors", "opencode", "markdown")
@@ -334,7 +401,8 @@ internal val SettingOption.searchKeywords: List<String>
         SettingOption.TerminalTextSize -> listOf("font", "text", "size", "zoom", "scale", "shell", "monospace")
         SettingOption.InterfaceTextSize -> listOf("font", "text", "size", "zoom", "scale", "ui", "menu", "list")
         SettingOption.CodeFont -> listOf("font", "typeface", "monospace", "ibm plex mono", "jetbrains mono", "diff")
-        SettingOption.TerminalFont -> listOf("font", "typeface", "monospace", "ibm plex mono", "jetbrains mono", "shell")
+        SettingOption.TerminalFont ->
+            listOf("font", "typeface", "monospace", "ibm plex mono", "jetbrains mono", "shell", "import", "ttf", "otf", "nerd font", "icons", "powerline")
         SettingOption.ResetText -> listOf("font", "text", "size", "default", "reset")
         SettingOption.ToolMediaSize -> listOf("screenshot", "image", "picture", "preview")
         SettingOption.AttachedImageSize -> listOf("attachment", "image", "picture", "photo", "screenshot", "thumbnail", "size")
@@ -372,6 +440,33 @@ internal val SettingOption.searchKeywords: List<String>
         SettingOption.AppLockOnScreenOff -> listOf("lock", "screen", "off", "sleep", "minutes")
         SettingOption.AppLockTrustedWifi -> listOf("lock", "wifi", "wi-fi", "network", "trusted", "home", "ssid")
         SettingOption.AppLockTrustLocalServer -> listOf("lock", "lan", "local", "network", "server", "trusted", "home")
+        SettingOption.SettingsStyle -> listOf("settings", "list", "preview", "style")
+        SettingOption.DeveloperMode -> listOf("advanced", "developer", "expert")
+        SettingOption.EditMarks -> listOf("pencil", "edit", "preview", "outline")
+        SettingOption.PreviewHeight -> listOf("preview", "height", "size")
+        SettingOption.DiffLines -> listOf("diff", "lines", "show more", "patch")
+        SettingOption.MediaFilter -> listOf("gallery", "media", "images", "videos", "links")
+        SettingOption.WrapFileLines -> listOf("wrap", "long lines", "file", "viewer", "scroll")
+        SettingOption.FastScrollHide -> listOf("scroll", "handle", "hide", "delay", "seconds")
+        SettingOption.SendWhileBusy -> listOf("steer", "queue", "send", "busy", "running", "wait")
+        SettingOption.ImageQuality -> listOf("attachment", "photo", "original", "compressed", "optimized")
+        SettingOption.RecentModels -> listOf("recent", "model", "picker")
+        SettingOption.ProjectOrder -> listOf("project", "sort", "order", "new session")
+        SettingOption.TemporaryProjects -> listOf("project", "temporary", "tmp", "folder")
+        SettingOption.WorktreeProjects -> listOf("project", "worktree", "git")
+        SettingOption.RecentFolders -> listOf("recent", "folder", "browser")
+        SettingOption.VoiceLength -> listOf("recording", "minutes", "limit", "microphone")
+        SettingOption.ProjectCardCount -> listOf("project", "cards", "how many", "limit")
+        SettingOption.SessionDates -> listOf("filter", "date", "today", "days", "old")
+        SettingOption.OnlyUnread -> listOf("filter", "unread", "new")
+        SettingOption.ArchivedToo -> listOf("filter", "archive", "archived")
+        SettingOption.AssistantSource -> listOf("ai", "agent", "api key", "assistant")
+        SettingOption.AssistantButton -> listOf("ai", "personalize", "button", "assistant")
+        SettingOption.ConnectedServers -> listOf("server", "connection", "battery")
+        SettingOption.UndoTime -> listOf("undo", "archive", "seconds", "snackbar")
+        SettingOption.WidgetSessions -> listOf("widget", "home screen")
+        SettingOption.UsagePeriod -> listOf("usage", "statistics", "cost", "tokens", "days")
+        SettingOption.UpdateInterval -> listOf("update", "check", "hours")
         else -> emptyList()
     }
 

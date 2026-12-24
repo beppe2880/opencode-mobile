@@ -62,6 +62,8 @@ fun ChatRoute(
     drawerSwipe: Boolean = false,
     /** Opens a shell in the folder of the session. */
     onOpenTerminal: (String) -> Unit = {},
+    /** Opens the terminal of Claude Code's sign-in in a folder. */
+    onOpenTerminalLogin: (String) -> Unit = {},
     /** Opens a file read-only: the session folder and the path, absolute or relative to it. */
     onOpenFile: (directory: String, path: String) -> Unit = { _, _ -> },
     onBrowseFiles: (directory: String) -> Unit = {},
@@ -126,6 +128,12 @@ fun ChatRoute(
         onStopOrDispose { providerModel.onEvent(ProviderConnectionEvent.Visible(false)) }
     }
     var providersOpen by remember(sessionId) { mutableStateOf(false) }
+    var signingIn by rememberSaveable(sessionId) { mutableStateOf(false) }
+    LaunchedEffect(viewModel) {
+        // Back from the sign-in: its models may be there now.
+        if (signingIn) viewModel.onEvent(ChatEvent.ProvidersConnected)
+        signingIn = false
+    }
     val providerState by providerModel.state.collectAsStateWithLifecycle()
     DisposableEffect(providerModel) {
         onDispose { providerModel.onEvent(ProviderConnectionEvent.Close) }
@@ -134,6 +142,10 @@ fun ChatRoute(
         when (effect) {
             ProviderConnectionEffect.Connected -> viewModel.onEvent(ChatEvent.ProvidersConnected)
             ProviderConnectionEffect.Close -> providersOpen = false
+            is ProviderConnectionEffect.OpenTerminalLogin -> {
+                signingIn = true
+                onOpenTerminalLogin(effect.directory)
+            }
             is ProviderConnectionEffect.OpenBrowser -> {
                 if (runCatching { providerBrowser.openUri(effect.url) }.isFailure) {
                     snackbar.showSnackbar(getString(Res.string.chat_providers_error))
@@ -196,7 +208,7 @@ fun ChatRoute(
             VoiceInputEffect.Discarded -> scope.launch {
                 val message = getString(Res.string.chat_voice_discarded)
                 val undo = getString(Res.string.chat_voice_undo)
-                val result = withTimeoutOrNull(VOICE_UNDO_MS) {
+                val result = withTimeoutOrNull(voiceModel.state.value.undoMs) {
                     snackbar.showSnackbar(message, actionLabel = undo, duration = SnackbarDuration.Indefinite)
                 }
                 if (result == SnackbarResult.ActionPerformed) voiceModel.onEvent(VoiceInputEvent.Undo)
@@ -244,7 +256,7 @@ fun ChatRoute(
                     // alone, so a quick archive/restore cannot leave a stale Undo behind.
                     archiveUndoJob?.cancel()
                     archiveUndoJob = scope.launch {
-                        val result = withTimeoutOrNull(ARCHIVE_UNDO_MS) {
+                        val result = withTimeoutOrNull(viewModel.state.value.undoSeconds * 1_000L) {
                             snackbar.showSnackbar(
                                 message = getString(
                                     if (effect.archived) Res.string.chat_archived_message else Res.string.chat_restored_message,
@@ -353,5 +365,3 @@ fun ChatRoute(
         onShare = share,
     )
 }
-
-private const val ARCHIVE_UNDO_MS = 5_000L

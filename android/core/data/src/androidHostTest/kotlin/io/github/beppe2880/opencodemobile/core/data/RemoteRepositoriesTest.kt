@@ -41,11 +41,17 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.Timeout
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
 class RemoteRepositoriesTest {
+
+    /** Real sockets: without it a lost request waits for ever. */
+    @get:Rule
+    val timeout: Timeout = Timeout.seconds(20)
 
     private val server = MockWebServer()
     private lateinit var graph: TestGraph
@@ -1538,6 +1544,23 @@ class RemoteRepositoriesTest {
         catalog.models("/tmp/x").getOrThrow()
         catalog.models("/tmp/y").getOrThrow()
         assertEquals(8, server.requestCount)
+    }
+
+    @Test
+    fun `an empty model list is asked again`() = runBlocking {
+        val providers = json("""{"location":{"directory":"/tmp/x"},"data":[]}""")
+        val loaded = catalogDispatcher(providers)
+        var ready = false
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse =
+                if (!ready && request.requestUrl?.encodedPath == "/api/model") providers else loaded.dispatch(request)
+        }
+        val catalog = RemoteCatalogRepository(graph.clients)
+        assertTrue(catalog.models("/tmp/x").getOrThrow().isEmpty())
+
+        ready = true
+
+        assertTrue(catalog.models("/tmp/x").getOrThrow().isNotEmpty())
     }
 
     @Test

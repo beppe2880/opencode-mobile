@@ -11,4 +11,7 @@
     <string name="chat_providers_connected">تم حفظ بيانات الاعتماد على الخادم.</string>
     <string name="chat_providers_error">تعذّر إكمال الطلب. تحقّق من الاتصال والحقول المطلوبة ثم أعد المحاولة.</string>
     <string name="chat_providers_empty">لا توجد تكاملات مطابقة.</string>
+    <string name="chat_provider_claude_login_hint">يستخدم Claude Agent برنامج Claude Code على هذا الخادم. تسجّل الدخول داخل Claude Code: هذا التطبيق لا يرى كلمة المرور أو الرمز أبداً.</string>
+    <string name="chat_provider_claude_login">تسجيل الدخول إلى Claude Code</string>
+    <string name="chat_provider_claude_key_hint">للدفع حسب الاستخدام بدلاً من ذلك، ارجع واختر Anthropic وأدخل مفتاح API.</string>
 </resources>

@@ -106,11 +106,14 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
@@ -174,6 +177,8 @@ import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_em
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_empty_archived_title
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_empty_filter_message
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_empty_filter_title
+import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_empty_local_message
+import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_empty_local_title
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_empty_message
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_empty_search_message
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_empty_search_title
@@ -221,6 +226,7 @@ import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_ru
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_save
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_search
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_search_close
+import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_search_local
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_selected_count
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_selection_actions
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_selection_close
@@ -346,7 +352,7 @@ fun SessionsScreen(
     if (review != null) {
         ReviewQueueScreen(review, state, onEvent, now, snackbarHostState, modifier.onSizeChanged { screenWidthPx = it.width })
         // The new session sheet of a shortcut, or a share, can open meanwhile.
-        SessionsOverlays(state, onEvent)
+        SessionsOverlays(state, onEvent, demo)
         return
     }
     Scaffold(
@@ -383,6 +389,18 @@ fun SessionsScreen(
                             .onFocusChanged { searchFocused = it.isFocused },
                         enabled = !state.selectionMode,
                         keyboardActions = KeyboardActions(onSearch = { dismissSearchInput() }),
+                    )
+                }
+                if (state.localSearch && !state.selectionMode) {
+                    Text(
+                        text = stringResource(Res.string.sessions_search_local),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = c.textMuted,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = OcSpacing.gutter, vertical = OcSpacing.xs)
+                            .semantics { liveRegion = LiveRegionMode.Polite }
+                            .testTag("sessions_search_local"),
                     )
                 }
                 // Above the list, so it never scrolls away: the only way out of a rejected sign-in.
@@ -530,7 +548,7 @@ fun SessionsScreen(
             }
         }
     }
-    SessionsOverlays(state, onEvent)
+    SessionsOverlays(state, onEvent, demo)
 }
 
 /** Position of [sessionId]'s row in the list: after the header item, each group has its header and rows; null when absent. */
@@ -1101,12 +1119,14 @@ private fun EmptyContent(state: SessionsState, onEvent: (SessionsEvent) -> Unit)
         icon = when {
             unreadOnly -> Icons.Outlined.MarkEmailRead
             archivedOnly -> Icons.Outlined.Archive
+            state.localSearch -> Icons.Outlined.SearchOff
             state.filters.isActive -> Icons.Outlined.FilterAlt
             filtered -> Icons.Outlined.SearchOff
             else -> Icons.Outlined.ChatBubbleOutline
         },
         title = stringResource(
             when {
+                state.localSearch -> Res.string.sessions_empty_local_title
                 unreadOnly -> Res.string.sessions_empty_unread_title
                 archivedOnly -> Res.string.sessions_empty_archived_title
                 state.filters.isActive -> Res.string.sessions_empty_filter_title
@@ -1116,6 +1136,7 @@ private fun EmptyContent(state: SessionsState, onEvent: (SessionsEvent) -> Unit)
         ),
         message = stringResource(
             when {
+                state.localSearch -> Res.string.sessions_empty_local_message
                 unreadOnly -> Res.string.sessions_empty_unread_message
                 archivedOnly -> Res.string.sessions_empty_archived_message
                 state.filters.isActive -> Res.string.sessions_empty_filter_message
@@ -1214,7 +1235,7 @@ private fun DayBucket.label(): StringResource = when (this) {
 }
 
 @Composable
-private fun SessionsOverlays(state: SessionsState, onEvent: (SessionsEvent) -> Unit) {
+private fun SessionsOverlays(state: SessionsState, onEvent: (SessionsEvent) -> Unit, demo: Boolean) {
     state.renaming?.let { session ->
         OcTextInputDialog(
             title = stringResource(Res.string.sessions_rename_title),
@@ -1260,6 +1281,7 @@ private fun SessionsOverlays(state: SessionsState, onEvent: (SessionsEvent) -> U
         )
     }
     state.newSession?.let { new ->
+        var gitHubOpen by rememberSaveable { mutableStateOf(false) }
         NewSessionSheet(
             state = new,
             projects = state.projects,
@@ -1267,7 +1289,18 @@ private fun SessionsOverlays(state: SessionsState, onEvent: (SessionsEvent) -> U
             hidden = state.hiddenDirectories,
             options = state.projectListOptions,
             temporaryDirectory = state.temporaryDirectory,
+            onGitHub = { gitHubOpen = true }.takeUnless { demo },
         )
+        if (gitHubOpen) {
+            GitHubSheet(
+                directory = new.directory,
+                onDismiss = { gitHubOpen = false },
+                onCloned = { path ->
+                    gitHubOpen = false
+                    onEvent(SessionsEvent.NewSessionDirectory(path, custom = true))
+                },
+            )
+        }
     }
     if (state.filterSheetOpen) SessionsFilterSheet(state, onEvent)
     state.projectPicker?.let { ProjectPickerSheet(state, it, onEvent) }

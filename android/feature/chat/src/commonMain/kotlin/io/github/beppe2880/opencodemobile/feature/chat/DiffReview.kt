@@ -3,6 +3,9 @@ package io.github.beppe2880.opencodemobile.feature.chat
 import androidx.compose.runtime.Immutable
 import io.github.beppe2880.opencodemobile.core.domain.ChangesScope
 import io.github.beppe2880.opencodemobile.core.domain.FileDiff
+import io.github.beppe2880.opencodemobile.core.ui.diff.DiffLine
+import io.github.beppe2880.opencodemobile.core.ui.diff.DiffLineKind
+import io.github.beppe2880.opencodemobile.core.ui.diff.UnifiedDiff
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged

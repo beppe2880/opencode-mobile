@@ -71,6 +71,10 @@
     <string name="sessions_empty_message">Start a new session to give the agent a task in one of your projects.</string>
     <string name="sessions_empty_search_title">No matching sessions</string>
     <string name="sessions_empty_search_message">Try a different search or project filter.</string>
+    <!-- Under the search field when the server does not answer: only sessions already loaded on this phone or tablet are searched. -->
+    <string name="sessions_search_local">The server is not answering. Showing matches among the sessions saved on this device only.</string>
+    <string name="sessions_empty_local_title">No matches on this device</string>
+    <string name="sessions_empty_local_message">Other sessions on the server may match. The search runs again once the server answers.</string>
     <string name="sessions_error_title">Could not load sessions</string>
     <string name="sessions_connection_connected">Connected</string>
     <string name="sessions_connection_connecting">Connecting…</string>

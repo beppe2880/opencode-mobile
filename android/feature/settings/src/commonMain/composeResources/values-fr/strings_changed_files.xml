@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_changed_files">Les fichiers modifiés s'ouvrent sur</string>
+    <string name="settings_changed_files_sub">Ce que Parcourir les fichiers affiche en premier pour un fichier avec des modifications non commitées ; vous pouvez changer pendant la lecture</string>
+    <string name="settings_changed_files_diff">Diff</string>
+    <string name="settings_changed_files_full">Fichier complet</string>
+    <string name="tips_file_diffs_title">Les fichiers modifiés s'ouvrent sur leur diff</string>
+    <string name="tips_file_diffs_body">Dans Parcourir les fichiers, touchez un fichier avec des modifications non commitées pour voir son diff, depuis un dossier ou les résultats de recherche. Passez à Fichier complet en haut pour lire tout le fichier. Les fichiers supprimés s'ouvrent aussi, sur les lignes qu'ils avaient. Pour partir du fichier complet, activez le Mode développeur et changez-le dans Paramètres, Chat.</string>
+    <string name="tips_file_diffs_demo">Un fichier modifié est touché dans Parcourir les fichiers et s'ouvre sur son diff, avec les lignes ajoutées et supprimées ; le sélecteur en haut affiche ensuite le fichier complet.</string>
+</resources>

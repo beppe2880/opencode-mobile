@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Connecting GitHub on the server and cloning a repository from it. "GitHub", "Git" and "gh" are names. -->
+    <string name="github_row">Clone from GitHub</string>
+    <string name="github_title">GitHub</string>
+    <string name="github_subtitle">Connect your account to clone your repositories and push your work. The sign-in stays on the server: this app never sees your password or token.</string>
+    <string name="github_connect">Connect GitHub</string>
+    <string name="github_missing">The server needs GitHub’s command line tool, gh. Install it there, then come back.</string>
+    <!-- Above a one-time code; the button is github_open. -->
+    <string name="github_step">Paste this code on GitHub and confirm, then come back here.</string>
+    <string name="github_code_label">One-time code</string>
+    <string name="github_open">Copy and open GitHub</string>
+    <string name="github_waiting">Waiting for your confirmation…</string>
+    <string name="github_cancel">Cancel</string>
+    <!-- %1$s is a GitHub user name. -->
+    <string name="github_connected_as">Connected as %1$s</string>
+    <string name="github_sign_out">Disconnect</string>
+    <!-- Placeholder of a search field that also takes the full name or the address of any repository. -->
+    <string name="github_search">Search, or paste owner/name</string>
+    <!-- %1$s is a repository such as owner/name. -->
+    <string name="github_clone_typed">Clone %1$s</string>
+    <string name="github_private">Private</string>
+    <string name="github_empty">No repository found.</string>
+    <string name="github_cloning">Cloning %1$s…</string>
+    <!-- The folder the clone is made in; %1$s is its path. -->
+    <string name="github_cloned_into">Destination: %1$s</string>
+    <string name="github_folder_exists">There is already a folder at %1$s.</string>
+    <string name="github_retry">Try again</string>
+</resources>

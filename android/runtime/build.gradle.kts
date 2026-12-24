@@ -3,6 +3,7 @@ import javax.inject.Inject
 
 plugins {
     alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.compose)
 }
 
 /**
@@ -69,7 +70,7 @@ android {
 
     defaultConfig {
         applicationId = "io.github.beppe2880.opencodemobile.runtime"
-        minSdk = 28
+        minSdk = 29
         targetSdk = 36
         versionCode = appVersionCode
         versionName = appVersionName
@@ -106,7 +107,10 @@ android {
         release {
             // Never the public debug key: without release signing the APK stays unsigned.
             signingConfig = if (releaseSigning != null) signingConfigs.getByName("release") else null
-            isMinifyEnabled = false
+            // Keeps only what the screen uses of Compose and the icons.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
             buildConfigField("String", "CLIENT_PACKAGE", "\"io.github.beppe2880.opencodemobile\"")
             manifestPlaceholders["clientPackage"] = "io.github.beppe2880.opencodemobile"
             buildConfigField("String", "DEBIAN_PACKAGE", "\"io.github.beppe2880.opencodemobile.runtime.debian\"")
@@ -175,6 +179,18 @@ debianPayload?.let { payload ->
 }
 
 dependencies {
+    // The client's design system: the companion looks like the app it belongs to.
+    implementation(project(":core:ui"))
+    implementation(platform(libs.androidx.compose.bom))
+    implementation(libs.androidx.compose.ui)
+    implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.compose.material.icons.extended)
+    implementation(libs.androidx.compose.ui.tooling.preview)
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    debugImplementation(libs.androidx.compose.ui.tooling)
+
     implementation(libs.androidx.core.ktx)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.json)

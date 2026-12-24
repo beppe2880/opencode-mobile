@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
@@ -33,14 +34,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import io.github.beppe2880.opencodemobile.core.domain.NerdFontsRepository
+import io.github.beppe2880.opencodemobile.core.domain.NerdFontsStatus
 import io.github.beppe2880.opencodemobile.core.domain.SettingsPart
 import io.github.beppe2880.opencodemobile.core.domain.TerminalLink
 import io.github.beppe2880.opencodemobile.core.ui.components.LocalEditMode
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButton
+import io.github.beppe2880.opencodemobile.core.ui.components.OcButtonVariant
 import io.github.beppe2880.opencodemobile.core.ui.components.OcConfirmDialog
 import io.github.beppe2880.opencodemobile.core.ui.components.OcErrorState
 import io.github.beppe2880.opencodemobile.core.ui.components.OcIconButton
@@ -50,6 +56,7 @@ import io.github.beppe2880.opencodemobile.core.ui.components.editable
 import io.github.beppe2880.opencodemobile.core.ui.platform.OcBackHandler
 import io.github.beppe2880.opencodemobile.core.ui.platform.rememberTextClipboard
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_back
+import io.github.beppe2880.opencodemobile.core.ui.text.formatDecimal
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.feature.terminal.resources.Res
@@ -60,6 +67,17 @@ import io.github.beppe2880.opencodemobile.feature.terminal.resources.terminal_cl
 import io.github.beppe2880.opencodemobile.feature.terminal.resources.terminal_error_title
 import io.github.beppe2880.opencodemobile.feature.terminal.resources.terminal_exited
 import io.github.beppe2880.opencodemobile.feature.terminal.resources.terminal_fullscreen
+import io.github.beppe2880.opencodemobile.feature.terminal.resources.terminal_link_open
+import io.github.beppe2880.opencodemobile.feature.terminal.resources.terminal_link_title
+import io.github.beppe2880.opencodemobile.feature.terminal.resources.terminal_login_checking
+import io.github.beppe2880.opencodemobile.feature.terminal.resources.terminal_login_failed
+import io.github.beppe2880.opencodemobile.feature.terminal.resources.terminal_login_steps
+import io.github.beppe2880.opencodemobile.feature.terminal.resources.terminal_nerd_fonts_download
+import io.github.beppe2880.opencodemobile.feature.terminal.resources.terminal_nerd_fonts_failed
+import io.github.beppe2880.opencodemobile.feature.terminal.resources.terminal_nerd_fonts_later
+import io.github.beppe2880.opencodemobile.feature.terminal.resources.terminal_nerd_fonts_retry
+import io.github.beppe2880.opencodemobile.feature.terminal.resources.terminal_nerd_fonts_text
+import io.github.beppe2880.opencodemobile.feature.terminal.resources.terminal_nerd_fonts_title
 import io.github.beppe2880.opencodemobile.feature.terminal.resources.terminal_new
 import io.github.beppe2880.opencodemobile.feature.terminal.resources.terminal_reconnecting
 import io.github.beppe2880.opencodemobile.feature.terminal.resources.terminal_select_text
@@ -117,6 +135,8 @@ fun TerminalScreen(
                 .then(if (state.fullscreen) Modifier.windowInsetsPadding(WindowInsets.displayCutout.union(WindowInsets.statusBars)) else Modifier)
                 .imePadding(),
         ) {
+            if (state.login && state.error == null) LoginSteps(state)
+            if (state.error == null) state.nerdFontsOffer?.let { NerdFontsOffer(it, onEvent) }
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 if (state.error != null) {
                     OcErrorState(
@@ -127,13 +147,13 @@ fun TerminalScreen(
                         modifier = Modifier.align(Alignment.Center),
                     )
                 } else {
-                    WebTerminalView(surface, state.openKeyboard, snackbarHostState, Modifier.fillMaxSize().testTag("terminal_view"))
+                    WebTerminalView(surface, state.fonts, state.openKeyboard, snackbarHostState, Modifier.fillMaxSize().testTag("terminal_view"))
                 }
                 // Above the key bar and the keyboard: the Scaffold's slot would sit behind them.
                 SnackbarHost(snackbarHostState, Modifier.align(Alignment.BottomCenter))
             }
             // Keep connection feedback outside the selection overlay's bounds.
-            LinkBanner(state.link, onRestart = { onEvent(TerminalEvent.Restart) })
+            if (!state.checkingLogin) LinkBanner(state.link, onRestart = { onEvent(TerminalEvent.Restart) })
             KeyBar(
                 rows = state.keyRows,
                 modifierState = state::modifier,
@@ -161,6 +181,22 @@ fun TerminalScreen(
             onSave = { onEvent(TerminalEvent.SaveKeys(it)) },
             onReset = { onEvent(TerminalEvent.ResetKeys) },
             onDismiss = { onEvent(TerminalEvent.EditKeys(false)) },
+        )
+    }
+
+    val link by surface.tappedLink.collectAsState()
+    val uriHandler = LocalUriHandler.current
+    link?.let { address ->
+        OcConfirmDialog(
+            title = stringResource(Res.string.terminal_link_title),
+            text = address,
+            confirmLabel = stringResource(Res.string.terminal_link_open),
+            onConfirm = {
+                surface.linkHandled()
+                runCatching { uriHandler.openUri(address) }
+            },
+            onDismiss = surface::linkHandled,
+            testTagPrefix = "terminal_link",
         )
     }
 
@@ -217,6 +253,31 @@ private fun TopBar(state: TerminalState, onEvent: (TerminalEvent) -> Unit, selec
     )
 }
 
+/** What to do in the terminal of Claude Code's own sign-in, then how the check goes. */
+@Composable
+private fun LoginSteps(state: TerminalState) {
+    val c = OcTheme.colors
+    Row(
+        Modifier.fillMaxWidth().background(c.layer02).padding(horizontal = OcSpacing.gutter, vertical = OcSpacing.md)
+            .semantics { liveRegion = LiveRegionMode.Polite }.testTag("terminal_login_steps"),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm),
+    ) {
+        if (state.checkingLogin) OcSpinner()
+        Text(
+            stringResource(
+                when {
+                    state.checkingLogin -> Res.string.terminal_login_checking
+                    state.loginFailed -> Res.string.terminal_login_failed
+                    else -> Res.string.terminal_login_steps
+                },
+            ),
+            style = MaterialTheme.typography.bodyMedium,
+            color = if (state.loginFailed) c.danger.fg else c.textBase,
+        )
+    }
+}
+
 private val Waiting = setOf(TerminalLink.Connecting, TerminalLink.Reconnecting)
 
 /** Shown over the bottom of the terminal while it is not live. */
@@ -246,6 +307,47 @@ private fun LinkBanner(link: TerminalLink, onRestart: () -> Unit, modifier: Modi
                 onClick = onRestart,
                 compact = true,
                 modifier = Modifier.testTag("terminal_restart_button"),
+            )
+        }
+    }
+}
+
+/** Offers the icons that Neovim, Starship and other tools draw with; it stays until it is answered. */
+@Composable
+private fun NerdFontsOffer(status: NerdFontsStatus, onEvent: (TerminalEvent) -> Unit) {
+    val c = OcTheme.colors
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .background(c.layer02)
+            .padding(horizontal = OcSpacing.gutter, vertical = OcSpacing.sm)
+            .testTag("terminal_nerd_fonts"),
+    ) {
+        Text(stringResource(Res.string.terminal_nerd_fonts_title), style = MaterialTheme.typography.titleSmall, color = c.textBase)
+        Text(
+            if (status == NerdFontsStatus.Failed) {
+                stringResource(Res.string.terminal_nerd_fonts_failed)
+            } else {
+                stringResource(Res.string.terminal_nerd_fonts_text, formatDecimal(NerdFontsRepository.DOWNLOAD_BYTES / 1_000_000.0, 1))
+            },
+            style = MaterialTheme.typography.bodySmall,
+            color = if (status == NerdFontsStatus.Failed) c.danger.fg else c.textMuted,
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        )
+        Row(Modifier.align(Alignment.End), horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm)) {
+            OcButton(
+                text = stringResource(Res.string.terminal_nerd_fonts_later),
+                onClick = { onEvent(TerminalEvent.DismissNerdFonts) },
+                variant = OcButtonVariant.Ghost,
+                compact = true,
+                modifier = Modifier.heightIn(min = 48.dp).testTag("terminal_nerd_fonts_dismiss"),
+            )
+            OcButton(
+                text = stringResource(if (status == NerdFontsStatus.Failed) Res.string.terminal_nerd_fonts_retry else Res.string.terminal_nerd_fonts_download),
+                onClick = { onEvent(TerminalEvent.DownloadNerdFonts) },
+                loading = status == NerdFontsStatus.Downloading,
+                compact = true,
+                modifier = Modifier.heightIn(min = 48.dp).testTag("terminal_nerd_fonts_download"),
             )
         }
     }

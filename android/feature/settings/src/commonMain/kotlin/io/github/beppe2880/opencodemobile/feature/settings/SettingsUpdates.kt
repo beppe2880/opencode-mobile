@@ -5,9 +5,12 @@ import io.github.beppe2880.opencodemobile.core.domain.AppSettings
 import io.github.beppe2880.opencodemobile.core.domain.promptHideIdleMs
 import io.github.beppe2880.opencodemobile.core.domain.resetText
 import io.github.beppe2880.opencodemobile.core.domain.withTextScale
+import io.github.beppe2880.opencodemobile.feature.settings.assistant.editable
 
 /** [this] changed by a settings switch or choice; null for events that are not a setting. */
 internal fun AppSettings.updatedBy(event: SettingsEvent): AppSettings? = when (event) {
+    is SettingsEvent.ValueChanged -> event.option.editable?.write?.invoke(this, event.value)
+    is SettingsEvent.ConnectedServersChanged -> copy(connectedServers = event.count)
     is SettingsEvent.ThemeChanged -> copy(theme = event.theme)
     is SettingsEvent.ShowReasoningChanged -> copy(showReasoning = event.enabled)
     is SettingsEvent.ExpandToolsChanged -> copy(expandToolsByDefault = event.enabled)
@@ -37,12 +40,14 @@ internal fun AppSettings.updatedBy(event: SettingsEvent): AppSettings? = when (e
     is SettingsEvent.TextScaleChanged -> withTextScale(event.role, event.scale)
     is SettingsEvent.AllTextScaleChanged -> withTextScale(event.scale)
     is SettingsEvent.CodeFontChanged -> copy(codeFont = event.font)
-    is SettingsEvent.TerminalFontChanged -> copy(terminalFont = event.font)
+    is SettingsEvent.TerminalFontChanged -> copy(terminalFont = event.font, terminalFontFile = null)
+    is SettingsEvent.ImportedFontSelected -> copy(terminalFontFile = event.id)
     SettingsEvent.ResetText -> resetText()
     is SettingsEvent.OpenCodeThemeChanged -> copy(openCodeTheme = event.id)
     is SettingsEvent.ShowCostChanged -> copy(showCost = event.enabled)
     is SettingsEvent.ChatHeaderLineChanged -> copy(chatHeaderLine = event.line)
     is SettingsEvent.HeaderOpensChanged -> copy(headerOpens = event.scope)
+    is SettingsEvent.ChangedFileViewChanged -> copy(changedFileView = event.view)
     is SettingsEvent.ChatHeaderStyleChanged -> copy(chatHeaderStyle = event.style)
     is SettingsEvent.ChatSwipeChanged -> copy(chatSwipe = event.swipe)
     is SettingsEvent.SwipeSensitivityChanged -> copy(swipeSensitivity = event.sensitivity)

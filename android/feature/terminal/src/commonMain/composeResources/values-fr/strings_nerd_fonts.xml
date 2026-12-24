@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="terminal_nerd_fonts_title">Télécharger Nerd Fonts pour un meilleur rendu</string>
+    <!-- %1$s is a size in megabytes, e.g. 2.6 -->
+    <string name="terminal_nerd_fonts_text">Neovim, Starship, eza et d’autres outils en ont besoin pour afficher leurs icônes. %1$s Mo, depuis GitHub.</string>
+    <string name="terminal_nerd_fonts_failed">Échec du téléchargement. Vérifiez que cet appareil peut accéder à internet, puis réessayez.</string>
+    <string name="terminal_nerd_fonts_download">Télécharger</string>
+    <string name="terminal_nerd_fonts_retry">Réessayer</string>
+    <!-- Closes the offer; the download stays available in Settings. -->
+    <string name="terminal_nerd_fonts_later">Pas maintenant</string>
+</resources>

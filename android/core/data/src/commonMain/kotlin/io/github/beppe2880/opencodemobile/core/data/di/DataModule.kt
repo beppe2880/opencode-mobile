@@ -2,6 +2,7 @@ package io.github.beppe2880.opencodemobile.core.data.di
 
 import com.russhwolf.settings.Settings
 import io.github.beppe2880.opencodemobile.core.data.OpenCodeClients
+import io.github.beppe2880.opencodemobile.core.data.assistant.KeyedAssistantRepository
 import io.github.beppe2880.opencodemobile.core.data.cache.CacheDatabaseHolder
 import io.github.beppe2880.opencodemobile.core.data.cache.FileMediaCache
 import io.github.beppe2880.opencodemobile.core.data.cache.FolderListingCache
@@ -23,6 +24,7 @@ import io.github.beppe2880.opencodemobile.core.data.draft.PreferencesDraftReposi
 import io.github.beppe2880.opencodemobile.core.data.events.AppVisibility
 import io.github.beppe2880.opencodemobile.core.data.events.SseEventRepository
 import io.github.beppe2880.opencodemobile.core.data.files.RemoteFileRepository
+import io.github.beppe2880.opencodemobile.core.data.github.RemoteGitHubRepository
 import io.github.beppe2880.opencodemobile.core.data.integration.BrowserOAuth
 import io.github.beppe2880.opencodemobile.core.data.integration.RemoteIntegrationRepository
 import io.github.beppe2880.opencodemobile.core.data.lock.LockNetworks
@@ -51,11 +53,14 @@ import io.github.beppe2880.opencodemobile.core.data.state.SharedSessionState
 import io.github.beppe2880.opencodemobile.core.data.state.SingleFlight
 import io.github.beppe2880.opencodemobile.core.data.stt.CloudSpeechToTextRepository
 import io.github.beppe2880.opencodemobile.core.data.stt.appLanguage
+import io.github.beppe2880.opencodemobile.core.data.terminal.DownloadedNerdFonts
 import io.github.beppe2880.opencodemobile.core.data.terminal.RemoteTerminalRepository
+import io.github.beppe2880.opencodemobile.core.data.terminal.StoredTerminalFonts
 import io.github.beppe2880.opencodemobile.core.data.update.GitHubUpdateRepository
 import io.github.beppe2880.opencodemobile.core.data.update.GitHubWhatsNewRepository
 import io.github.beppe2880.opencodemobile.core.data.vcs.RemoteVcsRepository
 import io.github.beppe2880.opencodemobile.core.domain.AppLock
+import io.github.beppe2880.opencodemobile.core.domain.AssistantRepository
 import io.github.beppe2880.opencodemobile.core.domain.CatalogRepository
 import io.github.beppe2880.opencodemobile.core.domain.ChatRepository
 import io.github.beppe2880.opencodemobile.core.domain.ConnectedServersRepository
@@ -63,10 +68,12 @@ import io.github.beppe2880.opencodemobile.core.domain.DraftRepository
 import io.github.beppe2880.opencodemobile.core.domain.EventRepository
 import io.github.beppe2880.opencodemobile.core.domain.FileRepository
 import io.github.beppe2880.opencodemobile.core.domain.FolderPreferences
+import io.github.beppe2880.opencodemobile.core.domain.GitHubRepository
 import io.github.beppe2880.opencodemobile.core.domain.GitHubStarRepository
 import io.github.beppe2880.opencodemobile.core.domain.IntegrationRepository
 import io.github.beppe2880.opencodemobile.core.domain.McpRepository
 import io.github.beppe2880.opencodemobile.core.domain.MutedSessionRepository
+import io.github.beppe2880.opencodemobile.core.domain.NerdFontsRepository
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeThemeIds
 import io.github.beppe2880.opencodemobile.core.domain.PinnedSessionRepository
 import io.github.beppe2880.opencodemobile.core.domain.PublicImageLoader
@@ -81,6 +88,7 @@ import io.github.beppe2880.opencodemobile.core.domain.SessionStateRepository
 import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
 import io.github.beppe2880.opencodemobile.core.domain.ShareRepository
 import io.github.beppe2880.opencodemobile.core.domain.SpeechToTextRepository
+import io.github.beppe2880.opencodemobile.core.domain.TerminalFontRepository
 import io.github.beppe2880.opencodemobile.core.domain.TerminalRepository
 import io.github.beppe2880.opencodemobile.core.domain.UnreadSessionRepository
 import io.github.beppe2880.opencodemobile.core.domain.UpdateChannel
@@ -89,7 +97,10 @@ import io.github.beppe2880.opencodemobile.core.domain.VcsRepository
 import io.github.beppe2880.opencodemobile.core.domain.WhatsNewRepository
 import io.github.beppe2880.opencodemobile.core.domain.WifiNetworks
 import io.github.beppe2880.opencodemobile.core.domain.WorktreeRepository
+import io.github.beppe2880.opencodemobile.core.network.AssistantClient
+import io.github.beppe2880.opencodemobile.core.network.AssistantEndpoints
 import io.github.beppe2880.opencodemobile.core.network.GitHubReleases
+import io.github.beppe2880.opencodemobile.core.network.PublicFileClient
 import io.github.beppe2880.opencodemobile.core.network.PublicImageClient
 import io.github.beppe2880.opencodemobile.core.network.SpeechToTextClient
 import kotlinx.coroutines.CoroutineScope
@@ -111,16 +122,19 @@ val AppScope = named("AppScope")
 internal val SettingsStore = named("settings")
 internal val DraftsStore = named("drafts")
 
-/** Qualifier of the secure store of speech-to-text API keys (EncryptedSharedPreferences / Keychain), never backed up. */
+/** Qualifier of the secure store of API keys, for speech-to-text and the settings assistant (EncryptedSharedPreferences / Keychain), never backed up. */
 internal val SttKeysStore = named("stt_keys")
 
 /** Qualifier of the absolute path of the media cache folder, inside the platform cache folder. */
 internal val MediaCacheDir = named("media_cache_dir")
 
+/** Qualifier of the absolute path of the folder of imported terminal fonts, in the app's private storage. */
+internal val TerminalFontsDir = named("terminal_fonts_dir")
+
 /**
  * Platform bindings: `OpenCodeClientFactory`, `ServerStore`, `CacheDatabaseHolder`, `AppVisibility`, `ScreenState`, `LockNetworks`, `LocalNetworks`,
  * `ServerDiscovery`, `NetworkMonitor`, `ShareStore`, `VoiceRecorder`, the [SettingsStore] /
- * [DraftsStore] / [SttKeysStore] [Settings] and the [MediaCacheDir] path.
+ * [DraftsStore] / [SttKeysStore] [Settings] and the [MediaCacheDir] and [TerminalFontsDir] paths.
  */
 internal expect val platformDataModule: Module
 
@@ -206,7 +220,7 @@ val dataModule = module {
             },
         )
     } binds arrayOf(ServerRepository::class, ServerRoutes::class)
-    single<ConnectedServersRepository> { PreferencesConnectedServers(get(SettingsStore), get(), get(AppScope)) }
+    single<ConnectedServersRepository> { PreferencesConnectedServers(get(SettingsStore), get(), get(), get(AppScope)) }
     single<EventRepository> {
         val connected = get<ConnectedServersRepository>()
         // The app's modules may bind an observer; the data layer works without one.
@@ -227,6 +241,13 @@ val dataModule = module {
     single { RemoteChatRepository(get(), get(), get(), open = get(), projection = get(), flights = get()) } bind ChatRepository::class
     single<CatalogRepository> { RemoteCatalogRepository(get()) }
     single<TerminalRepository> { RemoteTerminalRepository(get(), network = get()) }
+    single<TerminalFontRepository> { StoredTerminalFonts(Path(get<String>(TerminalFontsDir)), get(SettingsStore)) }
+    single<NerdFontsRepository> {
+        val files = PublicFileClient()
+        DownloadedNerdFonts(Path(get<String>(TerminalFontsDir), DownloadedNerdFonts.DIRECTORY), get(SettingsStore), get(AppScope)) { url ->
+            files.download(url, maxBytes = NerdFontsRepository.DOWNLOAD_BYTES.toLong())
+        }
+    }
     single<FolderListingCache> {
         val database = get<CacheDatabaseHolder>()
         RoomFolderListingCache({ database.get().folders() })
@@ -235,6 +256,7 @@ val dataModule = module {
     single<SessionMediaRepository> { RemoteSessionMediaRepository(get(), get(), get()) }
     single<McpRepository> { RemoteMcpRepository(get()) }
     single { BrowserOAuth(get(), get(SettingsStore), get<AppVisibility>().isVisible) }
+    single<GitHubRepository> { RemoteGitHubRepository(get()) }
     single<IntegrationRepository> { RemoteIntegrationRepository(get(), get(), get()) }
     single<VcsRepository> { RemoteVcsRepository(get()) }
     // The theme catalog is in core:ui; the app's modules provide it.
@@ -248,8 +270,19 @@ val dataModule = module {
     single<UnreadSessionRepository> { PreferencesUnreadSessionRepository(get(SettingsStore), get()) }
     single<ShareRepository> { StoredShareRepository(get(), get(AppScope)) }
     single<SpeechToTextRepository> { CloudSpeechToTextRepository(get(SttKeysStore), get(), SpeechToTextClient(), ::appLanguage) }
+    // Debug builds may bind a stand-in of the providers (tools/fake-ai-providers).
+    single<AssistantRepository> {
+        KeyedAssistantRepository(
+            keys = get(SttKeysStore),
+            prefs = get(SettingsStore),
+            client = AssistantClient(getOrNull<AssistantEndpoints>() ?: AssistantEndpoints.Official),
+            dictation = get<SpeechToTextRepository>().savedKeys,
+            scope = get(AppScope),
+        )
+    }
     single<UpdateRepository> {
         val releases = GitHubReleases()
+        val settings = get<SettingsRepository>()
         GitHubUpdateRepository(
             fetchReleases = { channel ->
                 when (channel) {
@@ -258,6 +291,7 @@ val dataModule = module {
                 }
             },
             prefs = get(SettingsStore),
+            intervalMs = { settings.settings.value.updateCheckHours * 60L * 60 * 1000 },
         )
     }
     single<WhatsNewRepository> {

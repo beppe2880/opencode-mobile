@@ -4,14 +4,11 @@ import io.github.beppe2880.opencodemobile.core.domain.Project
 import io.github.beppe2880.opencodemobile.core.domain.ServerPaths
 import io.github.beppe2880.opencodemobile.core.domain.Session
 
-/** Project cards next to the project filter; the Projects picker lists every project. */
-internal const val MAX_PROJECT_CARDS = 10
-
 /**
  * The project cards, most recent activity first: the latest update of a listed session of the
  * project ([activity]), else the project's own update time. Ties keep the order of [projects].
  */
-internal fun projectCards(projects: List<Project>, activity: Map<String, Long>, limit: Int = MAX_PROJECT_CARDS): List<Project> =
+internal fun projectCards(projects: List<Project>, activity: Map<String, Long>, limit: Int): List<Project> =
     projects
         .sortedByDescending { activity[directoryKey(it.directory)] ?: it.updatedAt }
         .take(limit)

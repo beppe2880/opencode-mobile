@@ -1,17 +1,28 @@
 package io.github.beppe2880.opencodemobile.feature.files
 
 import androidx.compose.ui.text.AnnotatedString
+import io.github.beppe2880.opencodemobile.core.domain.AppSettings
+import io.github.beppe2880.opencodemobile.core.domain.ChangedFileView
+import io.github.beppe2880.opencodemobile.core.domain.FileChange
+import io.github.beppe2880.opencodemobile.core.domain.FileChangeKind
 import io.github.beppe2880.opencodemobile.core.domain.FileContent
+import io.github.beppe2880.opencodemobile.core.domain.FileDiff
 import io.github.beppe2880.opencodemobile.core.domain.FileRepository
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
+import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
+import io.github.beppe2880.opencodemobile.core.domain.VcsBranch
+import io.github.beppe2880.opencodemobile.core.domain.VcsRepository
 import io.github.beppe2880.opencodemobile.core.testing.MainDispatcherRule
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -22,7 +33,14 @@ class FileViewerViewModelTest {
     private val files = FakeFiles()
     private val text = FileContent.Text("one\ntwo\n", 8, truncated = false)
 
-    private fun vm() = FileViewerViewModel(FileTarget("/home/me/app", "/home/me/app/src/Main.kt"), files)
+    private val vcs = FakeVcs()
+    private val settings = FakeSettings()
+    private val changed = FileDiff("src/Main.kt", "modified", 1, 1, "@@ -1 +1 @@\n-a\n+b")
+
+    private fun vm(target: FileTarget = FileTarget("/home/me/app", "/home/me/app/src/Main.kt")) =
+        FileViewerViewModel(target, files, vcs, settings, main.testDispatcher)
+
+    private fun changedVm(change: FileChangeKind = FileChangeKind.Modified) = vm(FileTarget("/home/me/app", "src/Main.kt", change))
 
     @Test
     fun `opens the file and shows its path inside the session folder`() = runTest(main.testDispatcher) {
@@ -76,11 +94,182 @@ class FileViewerViewModelTest {
     }
 
     @Test
+    fun `an unchanged file has no switch and never asks for a diff`() = runTest(main.testDispatcher) {
+        files.result = Result.success(text)
+        val vm = vm()
+        advanceUntilIdle()
+
+        assertEquals(listOf(FileView.Full), vm.state.value.views)
+        assertEquals(FileView.Full, vm.state.value.view)
+        assertEquals(0, vcs.asked.size)
+    }
+
+    @Test
+    fun `a changed file opens on its diff and reads the file only when it is shown`() = runTest(main.testDispatcher) {
+        files.result = Result.success(text)
+        vcs.result = Result.success(changed)
+        val vm = changedVm()
+        advanceUntilIdle()
+
+        assertEquals(FileView.Diff, vm.state.value.view)
+        assertEquals(FileChange("src/Main.kt", FileChangeKind.Modified, 1, 1), vm.state.value.diff?.change)
+        assertEquals(3, vm.state.value.diff?.lines?.size)
+        assertEquals(listOf("/home/me/app" to "src/Main.kt"), vcs.asked)
+        assertTrue(files.reads.isEmpty())
+
+        vm.onEvent(FileViewerEvent.ViewSelected(FileView.Full))
+        advanceUntilIdle()
+        assertEquals(text, vm.state.value.content)
+        vm.onEvent(FileViewerEvent.ViewSelected(FileView.Diff))
+        vm.onEvent(FileViewerEvent.ViewSelected(FileView.Full))
+        advanceUntilIdle()
+        // Both stay loaded.
+        assertEquals(1, files.reads.size)
+        assertEquals(1, vcs.asked.size)
+    }
+
+    @Test
+    fun `the setting opens the full file first, with the diff one tap away`() = runTest(main.testDispatcher) {
+        files.result = Result.success(text)
+        vcs.result = Result.success(changed)
+        settings.settings.value = AppSettings(changedFileView = ChangedFileView.FullFile)
+        val vm = changedVm()
+        advanceUntilIdle()
+
+        assertEquals(FileView.Full, vm.state.value.view)
+        assertEquals(listOf(FileView.Diff, FileView.Full), vm.state.value.views)
+        assertTrue(vcs.asked.isEmpty())
+
+        vm.onEvent(FileViewerEvent.ViewSelected(FileView.Diff))
+        advanceUntilIdle()
+        assertNotNull(vm.state.value.diff)
+    }
+
+    @Test
+    fun `a deleted file only has its diff, whatever the setting`() = runTest(main.testDispatcher) {
+        vcs.result = Result.success(FileDiff("src/Main.kt", "deleted", 0, 1, "@@ -1 +0,0 @@\n-a"))
+        settings.settings.value = AppSettings(changedFileView = ChangedFileView.FullFile)
+        val vm = changedVm(FileChangeKind.Deleted)
+        advanceUntilIdle()
+
+        assertEquals(listOf(FileView.Diff), vm.state.value.views)
+        assertEquals(FileChangeKind.Deleted, vm.state.value.diff?.change?.kind)
+        assertTrue(files.reads.isEmpty())
+    }
+
+    @Test
+    fun `without lines to compare the full file shows, with the reason`() = runTest(main.testDispatcher) {
+        files.result = Result.success(text)
+        val header = "Index: src/Main.kt\n--- src/Main.kt\n+++ src/Main.kt\n"
+        val reasons = listOf(
+            FileDiff("src/Main.kt", "modified", 0, 0, header) to DiffProblem.NoLines,
+            FileDiff("src/Main.kt", "modified", 900_000, 900_000, header) to DiffProblem.TooLarge,
+            null to DiffProblem.NoChange,
+        )
+        for ((diff, reason) in reasons) {
+            vcs.result = Result.success(diff)
+            val vm = changedVm()
+            advanceUntilIdle()
+
+            assertEquals(reason, vm.state.value.diffProblem)
+            assertEquals(listOf(FileView.Full), vm.state.value.views)
+            assertEquals(text, vm.state.value.content)
+        }
+    }
+
+    @Test
+    fun `a deleted file without lines says why and reads nothing`() = runTest(main.testDispatcher) {
+        vcs.result = Result.success(FileDiff("src/Main.kt", "deleted", 0, 0, ""))
+        val vm = changedVm(FileChangeKind.Deleted)
+        advanceUntilIdle()
+
+        assertEquals(FileView.Diff, vm.state.value.view)
+        assertEquals(DiffProblem.NoLines, vm.state.value.diffProblem)
+        assertTrue(files.reads.isEmpty())
+    }
+
+    @Test
+    fun `a diff that fails to load falls back to the file and comes back with a reload`() = runTest(main.testDispatcher) {
+        files.result = Result.success(text)
+        vcs.result = Result.failure(OpenCodeError.Unreachable("down"))
+        val vm = changedVm()
+        advanceUntilIdle()
+        assertTrue(vm.state.value.diffProblem is DiffProblem.Failed)
+        assertEquals(text, vm.state.value.content)
+
+        vcs.result = Result.success(changed)
+        vm.onEvent(FileViewerEvent.Reload)
+        advanceUntilIdle()
+
+        assertNull(vm.state.value.diffProblem)
+        assertEquals(FileView.Diff, vm.state.value.view)
+    }
+
+    @Test
+    fun `offline neither the diff nor the file show, and retry reads both`() = runTest(main.testDispatcher) {
+        files.result = Result.failure(OpenCodeError.Unreachable("down"))
+        vcs.result = Result.failure(OpenCodeError.Unreachable("down"))
+        val vm = changedVm()
+        advanceUntilIdle()
+        assertNotNull(vm.state.value.error)
+        assertFalse(vm.state.value.loading)
+
+        files.result = Result.success(text)
+        vcs.result = Result.success(changed)
+        vm.onEvent(FileViewerEvent.Reload)
+        advanceUntilIdle()
+        assertNotNull(vm.state.value.diff)
+        assertNull(vm.state.value.error)
+    }
+
+    @Test
+    fun `reloading one view reads the other again when it is shown`() = runTest(main.testDispatcher) {
+        files.result = Result.success(text)
+        vcs.result = Result.success(changed)
+        val vm = changedVm()
+        vm.onEvent(FileViewerEvent.ViewSelected(FileView.Full))
+        advanceUntilIdle()
+
+        vm.onEvent(FileViewerEvent.Reload)
+        advanceUntilIdle()
+        assertNull(vm.state.value.diff)
+        val asked = vcs.asked.size
+        vm.onEvent(FileViewerEvent.ViewSelected(FileView.Diff))
+        advanceUntilIdle()
+        assertEquals(asked + 1, vcs.asked.size)
+
+        // A failed reload keeps the diff.
+        vcs.result = Result.failure(OpenCodeError.Unreachable("down"))
+        vm.onEvent(FileViewerEvent.Reload)
+        advanceUntilIdle()
+        assertNotNull(vm.state.value.diff)
+        assertTrue(vm.effect.first() is FileViewerEffect.ShowMessage)
+    }
+
+    @Test
     fun `lines are split without their breaks and a final newline adds none`() {
         assertEquals(listOf("a", "b"), splitLines(AnnotatedString("a\r\nb\n")).map { it.text })
         assertEquals(listOf("a", "", "b"), splitLines(AnnotatedString("a\n\nb")).map { it.text })
         assertEquals(listOf("only"), splitLines(AnnotatedString("only")).map { it.text })
     }
+}
+
+private class FakeVcs : VcsRepository {
+    var result: Result<FileDiff?> = Result.success(null)
+    val asked = mutableListOf<Pair<String, String>>()
+    override suspend fun branch(directory: String): Result<VcsBranch?> = Result.success(null)
+    override suspend fun changedFiles(directory: String): Result<List<String>> = Result.success(emptyList())
+    override suspend fun workingChanges(directory: String): Result<List<FileDiff>> = Result.success(emptyList())
+    override suspend fun fileChanges(directory: String): Result<List<FileChange>> = Result.success(emptyList())
+    override suspend fun fileDiff(directory: String, path: String): Result<FileDiff?> {
+        asked += directory to path
+        return result
+    }
+}
+
+private class FakeSettings : SettingsRepository {
+    override val settings = MutableStateFlow(AppSettings())
+    override suspend fun update(transform: (AppSettings) -> AppSettings) = settings.update(transform)
 }
 
 private class FakeFiles : FileRepository {

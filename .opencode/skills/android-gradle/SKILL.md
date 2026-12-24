@@ -65,8 +65,8 @@ Features never depend on `:app`, `:shared`, other features, `core:network` or `c
 
 - While iterating: `./gradlew :<module>:compileAndroidMain
   :<module>:compileKotlinIosSimulatorArm64 :<module>:testDebugUnitTest`.
-- Before finishing broad changes: `./gradlew spotlessCheck testDebugUnitTest
-  :app:lintDebug :app:assembleDebug compileKotlinIosArm64 compileKotlinIosSimulatorArm64`.
+- Before finishing, once: `tools/verify.sh` from the repository root. It runs only the checks the
+  changes need; a debug APK is built to install it, not to check that code compiles.
 - Release/R8 changes: `./gradlew :app:assembleRelease` and a smoke test of the release
   APK (pairing, chat, event stream). Libraries ship their own keep rules.
 - iOS framework linking and slow native builds: `kmp-ios`,

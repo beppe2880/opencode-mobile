@@ -12,6 +12,7 @@ import io.github.beppe2880.opencodemobile.core.domain.DraftRepository
 import io.github.beppe2880.opencodemobile.core.domain.EventRepository
 import io.github.beppe2880.opencodemobile.core.domain.Form
 import io.github.beppe2880.opencodemobile.core.domain.ImageAttachment
+import io.github.beppe2880.opencodemobile.core.domain.ImageQuality
 import io.github.beppe2880.opencodemobile.core.domain.McpRepository
 import io.github.beppe2880.opencodemobile.core.domain.Message
 import io.github.beppe2880.opencodemobile.core.domain.ModelRef
@@ -27,7 +28,6 @@ import io.github.beppe2880.opencodemobile.core.domain.PromptDelivery
 import io.github.beppe2880.opencodemobile.core.domain.PromptReference
 import io.github.beppe2880.opencodemobile.core.domain.PromptSummary
 import io.github.beppe2880.opencodemobile.core.domain.QueuedPrompt
-import io.github.beppe2880.opencodemobile.core.domain.RECENT_MODELS
 import io.github.beppe2880.opencodemobile.core.domain.RecentMentionRepository
 import io.github.beppe2880.opencodemobile.core.domain.RecentModelRepository
 import io.github.beppe2880.opencodemobile.core.domain.RunningCommand
@@ -322,11 +322,17 @@ class ChatViewModel(
     private var branch: VcsBranch? = null
     private var changedFiles: Int = 0
 
+    /** What a message sent while the agent works does until this chat chooses (setting). */
+    private var defaultDelivery = PromptDelivery.Steer
+
     /** Shell readers wait on it before every read, so a hidden chat makes no output requests. */
     private val chatVisible = MutableStateFlow(true)
 
     /** First message of a staged revert; it and everything after are hidden. */
     private var revertMessageId: String? = null
+
+    /** What the undo of [revertMessageId] did to the message box, taken back by [restoreRevert]. */
+    private var undoneComposer: UndoneComposer? = null
     private var localIds = 0
 
     /** The session's idle and viewed watermarks as last loaded; the viewed one is reported once. */
@@ -407,6 +413,11 @@ class ChatViewModel(
                 defaultDiffScope = s.headerOpens
                 if (vcsTurnedOn) refreshBranch()
                 updateState { it.withSettings(s) }
+                if (s.sendWhileBusy != defaultDelivery) {
+                    defaultDelivery = s.sendWhileBusy
+                    updateState { it.copy(delivery = s.sendWhileBusy) }
+                }
+                updateState { it.copy(recentModels = recentModels()) }
                 rebuild()
             }
         }
@@ -606,8 +617,11 @@ class ChatViewModel(
                         sendEffect(ChatEffect.ShowMessage(UiText.Resource(Res.string.chat_attachment_failed)))
                     }
                     addAttachments(result.attachments)
-                    // Picked images open full screen, optimized, before they join the composer.
-                    val images = result.images.map { it.attachment(ImageQuality.Optimized) to ComposerImage(it) }
+                    // Picked images open full screen, in the quality chosen in Settings, before they join the composer.
+                    val images = result.images.map { image ->
+                        val quality = settings.settings.value.imageQuality.takeIf { it in image.variants } ?: ImageQuality.Optimized
+                        image.attachment(quality) to ComposerImage(image, quality)
+                    }
                     pickImages(images.map { it.first }, images.associate { (attachment, image) -> attachment.uri to image })
                 }
                 AttachmentReadResult.CameraDenied -> sendEffect(ChatEffect.ShowMessage(UiText.Resource(Res.string.attach_camera_denied)))
@@ -2891,7 +2905,7 @@ class ChatViewModel(
         val fromTranscript = messages.asReversed().filterIsInstance<Message.Assistant>().map { it.model }
         return (listOfNotNull(sessionModel) + recents.recent() + recentFromSessions + fromTranscript)
             .distinctBy { it.key }
-            .take(RECENT_MODELS)
+            .take(settings.settings.value.recentModels)
     }
 
     private fun send() {
@@ -2915,7 +2929,8 @@ class ChatViewModel(
             val prompt = promptWithCaptions(ReferenceText.append(text, references, native), attachments)
             reviewText?.let { withReview(prompt, it) } ?: prompt
         }
-        val delivery = state.delivery
+        // Queueing by default is for a working agent: an idle one takes the message, and what was picked, at once.
+        val delivery = if (state.running || state.delivery != defaultDelivery) state.delivery else PromptDelivery.Steer
         val revert = revertMessageId
         val local = Message.User(
             "$LOCAL_PREFIX${localIds++}",
@@ -3163,6 +3178,8 @@ class ChatViewModel(
     private fun revert(message: Message.User) {
         val messageId = message.id
         if (currentState.reverting) return
+        // Undoing one more prompt: Restore brings them all back, so the message box of before the first counts.
+        val earlier = undoneComposer?.takeIf { it.messageId == revertMessageId }
         updateState { it.copy(reverting = true) }
         viewModelScope.launch {
             // The server refuses to revert a busy session: stop it first.
@@ -3175,6 +3192,13 @@ class ChatViewModel(
                     revertMessageId = messageId
                     val restored = restoredImages(message)
                     val openKeyboard = currentState.openKeyboardAfterUndo
+                    val before = currentState
+                    undoneComposer = UndoneComposer(
+                        messageId = messageId,
+                        text = message.text,
+                        draftBefore = if (earlier?.owns(before.draft) == true) earlier.draftBefore else before.draft,
+                        images = earlier?.images.orEmpty() + restored.filter { image -> before.attachments.none { it.uri == image.uri } },
+                    )
                     updateState { s ->
                         s.copy(
                             reverting = false,
@@ -3238,15 +3262,38 @@ class ChatViewModel(
             sendEffect(ChatEffect.ShowMessage(UiText.Resource(Res.string.chat_nothing_to_redo)))
             return
         }
+        // Opened again since the undo, the chat only knows the prompt it put in the kept draft.
+        val undone = undoneComposer?.takeIf { it.messageId == previous }
+            ?: (messages.firstOrNull { it.id == previous } as? Message.User)?.let { UndoneComposer(previous, it.text) }
         revertMessageId = null
         rebuild()
         viewModelScope.launch {
-            chat.clearRevert(sessionId).onFailure { error ->
+            chat.clearRevert(sessionId).onSuccess {
+                if (undone != null) takeBackUndone(undone)
+            }.onFailure { error ->
                 revertMessageId = previous
                 rebuild()
                 sendEffect(ChatEffect.ShowMessage(error.toUiText()))
             }
         }
+    }
+
+    /** The message box as it was before the undo; one written in since then is the user's and stays. */
+    private fun takeBackUndone(undone: UndoneComposer) = updateState { s ->
+        if (undone.owns(s.draft)) s.copy(draft = undone.draftBefore, attachments = s.attachments - undone.images.toSet()) else s
+    }
+
+    /**
+     * The undo of [messageId] put [text] and [images] in the message box, in place of [draftBefore].
+     */
+    private class UndoneComposer(
+        val messageId: String,
+        val text: String,
+        val draftBefore: String = "",
+        val images: List<PromptAttachment> = emptyList(),
+    ) {
+        /** [draft] is still what the undo left, or nothing: a command such as `/redo` empties the box. */
+        fun owns(draft: String): Boolean = draft == text || draft.isEmpty()
     }
 
     /** Offers `/` commands at the start of the draft and `@` files for the word being typed. */

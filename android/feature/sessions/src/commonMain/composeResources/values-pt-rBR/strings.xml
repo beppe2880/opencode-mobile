@@ -69,6 +69,9 @@
     <string name="sessions_empty_message">Inicie uma sessão para dar ao agente uma tarefa em um dos seus projetos.</string>
     <string name="sessions_empty_search_title">Nenhuma sessão encontrada</string>
     <string name="sessions_empty_search_message">Tente outra busca ou filtro de projeto.</string>
+    <string name="sessions_search_local">O servidor não está respondendo. Mostrando resultados apenas entre as sessões salvas neste dispositivo.</string>
+    <string name="sessions_empty_local_title">Nenhum resultado neste dispositivo</string>
+    <string name="sessions_empty_local_message">Outras sessões no servidor podem corresponder. A pesquisa será refeita quando o servidor responder.</string>
     <string name="sessions_error_title">Não foi possível carregar as sessões</string>
     <string name="sessions_connection_connected">Conectado</string>
     <string name="sessions_connection_connecting">Conectando…</string>

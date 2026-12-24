@@ -1,5 +1,5 @@
 // Glue between xterm.js and the app. The app calls window.oc.*; the page calls the
-// OcTerminal Java bridge: ready(), input(data), resize(cols, rows), modifiersUsed(), font().
+// OcTerminal Java bridge: ready(), input(data), resize(cols, rows), openLink(address), modifiersUsed(), font(), symbols().
 (function () {
   "use strict";
 
@@ -7,6 +7,8 @@
   const SHIFT = 1, ALT = 2, CTRL = 4;
   // OpenCode's PTY creation defaults (packages/opencode/src/pty/index.ts).
   const INITIAL_SIZE = { cols: 80, rows: 24 };
+  // The characters of the Nerd Fonts symbols: private use areas and a few signs prompts use.
+  const SYMBOLS = "U+23FB-23FE, U+2630, U+2665, U+26A1, U+276C-2771, U+2B58, U+E000-F8FF, U+F0000-FFFFD";
   let term = null;
   let fit = null;
   let selection = null;
@@ -325,17 +327,30 @@
   };
 
   async function start() {
-    // iOS maps the generic name to Courier.
-    let fontFamily = "Menlo, monospace";
-    try {
-      const bytes = Uint8Array.from(atob(bridge.font()), (c) => c.charCodeAt(0));
-      const face = new FontFace("App Mono", bytes.buffer);
-      await face.load();
-      document.fonts.add(face);
-      fontFamily = "'App Mono', monospace";
-    } catch (e) {
-      // The system monospace font is a fine fallback.
+    // The page opens whatever happens to its fonts: one that is missing or broken is left out.
+    const load = async (name, base64, descriptors) => {
+      if (!base64) return false;
+      try {
+        const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+        const face = new FontFace(name, bytes.buffer, descriptors);
+        await face.load();
+        document.fonts.add(face);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    };
+    const font = bridge.font(), symbols = bridge.symbols();
+    let mono = false;
+    if (font || symbols) {
+      [mono] = await Promise.all([
+        load("App Mono", font),
+        // The range keeps it out of the measures of a line, which come from the first font with a space.
+        load("App Symbols", symbols, { unicodeRange: SYMBOLS }),
+      ]);
     }
+    // iOS maps the generic name to Courier.
+    const fontFamily = mono ? "'App Mono', 'App Symbols', monospace" : "Menlo, monospace, 'App Symbols'";
     term = new Terminal({
       ...INITIAL_SIZE,
       fontFamily,
@@ -344,6 +359,8 @@
       // A blinking cursor repaints the WebView twice a second even when nothing happens.
       cursorBlink: false,
       allowProposedApi: false,
+      // Links programs mark as such (OSC 8). The app shows the address before opening it.
+      linkHandler: { activate: (event, address) => bridge.openLink(address) },
     });
     fit = new FitAddon.FitAddon();
     term.loadAddon(fit);

@@ -23,6 +23,7 @@ import io.github.beppe2880.opencodemobile.core.domain.FormField
 import io.github.beppe2880.opencodemobile.core.domain.FormOption
 import io.github.beppe2880.opencodemobile.core.domain.HistoryPage
 import io.github.beppe2880.opencodemobile.core.domain.ImageAttachment
+import io.github.beppe2880.opencodemobile.core.domain.ImageQuality
 import io.github.beppe2880.opencodemobile.core.domain.InMemoryPinnedSessions
 import io.github.beppe2880.opencodemobile.core.domain.InMemoryUnreadSessions
 import io.github.beppe2880.opencodemobile.core.domain.McpRepository
@@ -74,6 +75,9 @@ import io.github.beppe2880.opencodemobile.core.domain.VcsBranch
 import io.github.beppe2880.opencodemobile.core.domain.VcsRepository
 import io.github.beppe2880.opencodemobile.core.domain.shellOwners
 import io.github.beppe2880.opencodemobile.core.testing.MainDispatcherRule
+import io.github.beppe2880.opencodemobile.core.ui.diff.DiffLine
+import io.github.beppe2880.opencodemobile.core.ui.diff.DiffLineKind
+import io.github.beppe2880.opencodemobile.core.ui.diff.UnifiedDiff
 import io.github.beppe2880.opencodemobile.core.ui.text.UiText
 import io.github.beppe2880.opencodemobile.feature.chat.resources.Res
 import io.github.beppe2880.opencodemobile.feature.chat.resources.attach_camera_denied
@@ -3276,6 +3280,125 @@ class ChatViewModelTest {
     }
 
     @Test
+    fun `restore after undo empties the message box and the draft`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.Undo)
+        advanceUntilIdle()
+        assertEquals("hello", drafts.load("s1"))
+
+        vm.onEvent(ChatEvent.RestoreRevert)
+        advanceUntilIdle()
+        assertEquals("", vm.state.value.draft)
+        assertEquals("", drafts.load("s1"))
+    }
+
+    @Test
+    fun `restore brings back the text undo replaced`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.DraftChanged("half written"))
+        vm.onEvent(ChatEvent.Undo)
+        advanceUntilIdle()
+        assertEquals("hello", vm.state.value.draft)
+
+        vm.onEvent(ChatEvent.RestoreRevert)
+        advanceUntilIdle()
+        assertEquals("half written", vm.state.value.draft)
+    }
+
+    @Test
+    fun `restore keeps what was written after undo`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.Undo)
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.DraftChanged("hello, but shorter"))
+
+        vm.onEvent(ChatEvent.RestoreRevert)
+        advanceUntilIdle()
+        assertEquals("hello, but shorter", vm.state.value.draft)
+        assertEquals("hello, but shorter", drafts.load("s1"))
+    }
+
+    @Test
+    fun `restore after several undos goes back to before the first`() = runTest(main.testDispatcher) {
+        val photo = ImageAttachment("photo.png", "image/png", "data:image/png;base64,AA==")
+        chat.transcript = listOf(
+            Message.User("msg_01", 1, "first"),
+            Message.Assistant("msg_02", 2, "build", model, emptyList(), completedAt = 3),
+            Message.User("msg_03", 4, "second", images = listOf(photo)),
+            Message.Assistant("msg_04", 5, "build", model, emptyList(), completedAt = 6),
+        )
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.DraftChanged("half written"))
+        vm.onEvent(ChatEvent.Undo)
+        advanceUntilIdle()
+        assertEquals("second", vm.state.value.draft)
+        assertEquals(listOf("photo.png"), vm.state.value.attachments.map { it.name })
+        vm.onEvent(ChatEvent.Undo)
+        advanceUntilIdle()
+        assertEquals("first", vm.state.value.draft)
+
+        vm.onEvent(ChatEvent.RestoreRevert)
+        advanceUntilIdle()
+        assertEquals("half written", vm.state.value.draft)
+        assertTrue(vm.state.value.attachments.isEmpty())
+    }
+
+    @Test
+    fun `restore removes the images undo put back and keeps the others`() = runTest(main.testDispatcher) {
+        val photo = ImageAttachment("photo.png", "image/png", "data:image/png;base64,AA==")
+        chat.transcript = listOf(Message.User("u1", 1, "hello", images = listOf(photo)))
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.Undo)
+        advanceUntilIdle()
+        val mine = PromptAttachment("data:image/png;base64,BB==", "mine.png", "image/png")
+        vm.onEvent(ChatEvent.AddAttachments(listOf(mine)))
+        assertEquals(listOf("photo.png", "mine.png"), vm.state.value.attachments.map { it.name })
+
+        vm.onEvent(ChatEvent.RestoreRevert)
+        advanceUntilIdle()
+        assertEquals("", vm.state.value.draft)
+        assertEquals(listOf("mine.png"), vm.state.value.attachments.map { it.name })
+    }
+
+    @Test
+    fun `restore in a chat opened again removes the prompt kept as its draft`() = runTest(main.testDispatcher) {
+        val sessions = FakeSessions(model)
+        val first = vm(sessions)
+        advanceUntilIdle()
+        first.onEvent(ChatEvent.Undo)
+        advanceUntilIdle()
+        leave(first)
+        sessions.sessionInfo = sessions.sessionInfo.copy(revertMessageId = "u1")
+
+        val again = vm(sessions)
+        advanceUntilIdle()
+        assertEquals("hello", again.state.value.draft)
+        again.onEvent(ChatEvent.RestoreRevert)
+        advanceUntilIdle()
+        assertEquals("", again.state.value.draft)
+        assertEquals("", drafts.load("s1"))
+    }
+
+    @Test
+    fun `a restore the server refuses leaves the undone prompt in the message box`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.Undo)
+        advanceUntilIdle()
+        chat.clearRevertResult = Result.failure(OpenCodeError.Unreachable("offline"))
+
+        vm.onEvent(ChatEvent.RestoreRevert)
+        advanceUntilIdle()
+        assertEquals("hello", vm.state.value.draft)
+        assertEquals(1, vm.state.value.revertedCount)
+    }
+
+    @Test
     fun `by default undo focuses the message box with the restored prompt`() = runTest(main.testDispatcher) {
         val vm = vm()
         advanceUntilIdle()
@@ -5883,6 +6006,25 @@ class ChatViewModelTest {
     }
 
     @Test
+    fun `queueing by default waits for a working agent only and gives way to a choice in the chat`() = runTest(main.testDispatcher) {
+        settings.update { it.copy(sendWhileBusy = PromptDelivery.Queue) }
+        val vm = vm()
+        advanceUntilIdle()
+        assertEquals(PromptDelivery.Queue, vm.state.value.delivery)
+        // Idle: sent at once, with the agent just picked.
+        vm.onEvent(ChatEvent.SelectAgent("build"))
+        vm.onEvent(ChatEvent.DraftChanged("now"))
+        vm.onEvent(ChatEvent.Send)
+        advanceUntilIdle()
+        assertEquals(listOf("agent:build", "prompt:now"), chat.calls)
+
+        vm.onEvent(ChatEvent.DeliveryChanged(PromptDelivery.Steer))
+        settings.update { it.copy(showCost = false) }
+        advanceUntilIdle()
+        assertEquals(PromptDelivery.Steer, vm.state.value.delivery)
+    }
+
+    @Test
     fun `a queued prompt still commits a staged revert without applying the selection`() = runTest(main.testDispatcher) {
         val vm = vm()
         advanceUntilIdle()
@@ -6682,6 +6824,9 @@ private class FakeChat(var transcript: List<Message>) : ChatRepository {
         reverts += messageId
         return Result.success(Unit)
     }
+    var clearRevertResult: Result<Unit> = Result.success(Unit)
+    override suspend fun clearRevert(sessionId: String): Result<Unit> = clearRevertResult
+
     var backgrounds = 0
     override suspend fun background(sessionId: String): Result<Unit> {
         backgrounds++

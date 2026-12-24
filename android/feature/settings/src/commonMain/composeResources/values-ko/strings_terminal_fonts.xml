@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_font_import">글꼴 가져오기</string>
+    <string name="settings_font_import_sub">이 기기의 .ttf 또는 .otf 파일</string>
+    <!-- Under a font whose characters have different widths. -->
+    <string name="settings_font_not_mono">고정폭 아님</string>
+    <string name="settings_font_not_mono_warning">이 글꼴은 고정폭이 아닙니다. 글자마다 너비가 달라서 터미널 텍스트가 고르지 않게 보일 수 있습니다.</string>
+    <string name="settings_font_missing">선택한 글꼴 파일이 없거나 손상되었습니다. 터미널은 대신 앱의 글꼴 중 하나를 사용합니다.</string>
+    <string name="settings_font_use">터미널에서 사용</string>
+    <string name="settings_font_problem_title">이 파일을 사용할 수 없습니다</string>
+    <string name="settings_font_problem_unsupported">올바른 .ttf 또는 .otf 글꼴이 아닙니다.</string>
+    <string name="settings_font_problem_letters">이 글꼴에는 글자가 없고 기호만 있습니다. 아이콘을 쓰려면 Nerd Fonts를 다운로드하고 원하는 글꼴은 그대로 유지하세요.</string>
+    <string name="settings_font_problem_size">파일이 너무 큽니다. 글꼴은 최대 %1$d MB까지 가능합니다.</string>
+    <string name="settings_font_problem_unreadable">파일을 읽거나 저장할 수 없습니다. 다시 시도하세요.</string>
+    <string name="settings_font_problem_ok">확인</string>
+    <string name="settings_font_rename_title">글꼴 이름 변경</string>
+    <!-- Read by screen readers; %1$s is the name of a font. -->
+    <string name="settings_font_rename_named">%1$s 이름 변경</string>
+    <string name="settings_font_remove_named">%1$s 삭제</string>
+    <string name="settings_font_remove_title">글꼴을 삭제하시겠습니까?</string>
+    <string name="settings_font_remove_message">“%1$s”이(가) 앱에서 삭제됩니다. 터미널이 이 글꼴을 사용 중이면 기본 글꼴로 돌아갑니다.</string>
+    <string name="settings_font_remove">삭제</string>
+    <string name="settings_nerd_fonts">Nerd Fonts 아이콘</string>
+    <string name="settings_nerd_fonts_sub">Neovim, Starship, eza 등 도구용 아이콘과 powerline 막대. 모든 글꼴에서 작동합니다</string>
+    <string name="settings_nerd_fonts_ready">다운로드했습니다. 모든 글꼴에서 작동합니다</string>
+    <string name="settings_nerd_fonts_failed">다운로드에 실패했습니다. 이 기기가 인터넷에 연결되는지 확인한 뒤 다시 시도하세요</string>
+    <string name="settings_nerd_fonts_download">다운로드</string>
+    <string name="tips_nerd_fonts_title">터미널의 아이콘과 나만의 글꼴</string>
+    <string name="tips_nerd_fonts_body">터미널을 처음 열면 다운로드를 눌러 Nerd Fonts를 받으세요. 그러면 Neovim, Starship, eza, lazygit 등 다른 도구들이 어떤 터미널 글꼴에서든 아이콘과 powerline 막대를 표시합니다. 다른 글꼴을 쓰려면 개발자 모드를 켜고 설정 › 화면 › 터미널 글꼴을 연 다음 .ttf 또는 .otf 파일을 가져오세요.</string>
+    <string name="tips_nerd_fonts_demo">터미널이 아이콘 대신 빈 상자로 파일을 나열합니다. 다운로드를 누르면 아이콘과 powerline 막대가 나타납니다.</string>
+</resources>

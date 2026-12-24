@@ -31,6 +31,8 @@ class RuntimeController(
     private val listenTimeout: Duration = 90.seconds,
     private val readyTimeout: Duration = 60.seconds,
     private val stopTimeout: Duration = 5.seconds,
+    /** Told whether the user wants the service running: true on every start, false on every stop. */
+    private val onWanted: (Boolean) -> Unit = {},
 ) {
     private val lock = Any()
     private val _status = MutableStateFlow(if (isBundled()) RuntimeStatus.Stopped else RuntimeStatus.Unavailable)
@@ -48,6 +50,7 @@ class RuntimeController(
             RuntimeStatus.Starting, is RuntimeStatus.Running -> return true
             RuntimeStatus.Stopped, RuntimeStatus.Error -> Unit
         }
+        onWanted(true)
         _status.value = RuntimeStatus.Starting
         val launch = ++generation
         // A stopped launch may still be preparing or ending its process: wait for it first.
@@ -82,6 +85,7 @@ class RuntimeController(
     fun stop() {
         val running = synchronized(lock) {
             if (_status.value != RuntimeStatus.Starting && _status.value !is RuntimeStatus.Running) return
+            onWanted(false)
             _status.value = RuntimeStatus.Stopping
             generation++
             job?.cancel()

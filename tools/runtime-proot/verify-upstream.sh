@@ -3,7 +3,6 @@
 # - Debian: the pinned layer digest matches the OCI manifest at the pinned builder commit.
 #   Packages added later are verified by apt against the Debian archive keyring.
 # - Termux: InRelease signed by the Termux automatic builds key -> Packages -> .deb SHA-256.
-# - OpenCode: the release SHA256SUMS (GitHub release, not signed).
 # Termux keeps only the latest version of each package; once a pinned version rotates out,
 # this script reports it and the pin must be refreshed (see README.md).
 # Usage: verify-upstream.sh [x86_64] [arm64-v8a]
@@ -58,15 +57,6 @@ for abi in "${abis[@]}"; do
       status=2
     fi
   done
-done
-
-# OpenCode
-curl -fsSL -o "$tmp/opencode.SHA256SUMS" "$(pin .opencode.checksums)"
-for abi in "${abis[@]}"; do
-  name=$(basename "$(pin ".opencode.artifacts[\"$abi\"].url")")
-  sha=$(pin ".opencode.artifacts[\"$abi\"].sha256")
-  grep -q "^$sha  $name\$" "$tmp/opencode.SHA256SUMS" || die "OpenCode pin for $abi not in release SHA256SUMS"
-  echo "ok   opencode $abi"
 done
 
 exit $status
