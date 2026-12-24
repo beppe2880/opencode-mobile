@@ -44,8 +44,12 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
@@ -65,6 +69,8 @@ import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_nav_reache
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_queue_edit
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_queue_remove
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_queue_steer
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_queue_title
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -269,14 +275,27 @@ internal fun QueueTray(queued: List<QueuedPrompt>, onEvent: (ChatEvent) -> Unit)
                     modifier = Modifier.weight(1f).padding(start = OcSpacing.xs),
                 )
                 if (index == 0 && queued.size > 1) {
-                    Text(
-                        if (open) formatInteger(queued.size.toLong()) else "+${formatInteger(queued.size - 1L)}",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = c.textBase,
-                        modifier = Modifier.clip(RoundedCornerShape(percent = 50)).clickable {
-                            open = !open
-                        }.padding(horizontal = OcSpacing.md, vertical = OcSpacing.lg),
-                    )
+                    val title = pluralStringResource(Res.plurals.chat_queue_title, queued.size, queued.size)
+                    Box(
+                        Modifier
+                            .testTag("chat_queue_toggle")
+                            .size(TOOLBAR_HEIGHT)
+                            .clip(RoundedCornerShape(percent = 50))
+                            .clickable(role = Role.Button) { open = !open }
+                            .clearAndSetSemantics {
+                                contentDescription = title
+                                role = Role.Button
+                                if (open) collapse { open = false; true } else expand { open = true; true }
+                                onClick { open = !open; true }
+                            },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            if (open) formatInteger(queued.size.toLong()) else "+${formatInteger(queued.size - 1L)}",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = c.textBase,
+                        )
+                    }
                 }
                 OcIconButton(
                     Icons.AutoMirrored.Outlined.Send,
