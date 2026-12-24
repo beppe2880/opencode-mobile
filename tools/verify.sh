@@ -39,7 +39,7 @@ changed "$code" && gradle+=(spotlessCheck testDebugUnitTest)
 changed '^android/.*/src/(commonMain|commonTest|iosMain|iosTest)/.*\.kt$|^android/.*\.gradle\.kts$|^android/gradle' &&
   gradle+=(compileKotlinIosArm64 compileKotlinIosSimulatorArm64 compileTestKotlinIosSimulatorArm64)
 # Manifest, resources, dependencies and build setup: things only packaging and lint can break.
-changed '^android/(app|runtime|runtime-debian)/|^android/.*\.gradle\.kts$|^android/gradle|AndroidManifest\.xml$|\.pro$' &&
+changed '^android/(app|runtime)/|^android/.*\.gradle\.kts$|^android/gradle|AndroidManifest\.xml$|\.pro$' &&
   gradle+=(:app:lintDebug :app:assembleDebug)
 # R8, as in a release.
 changed '^android/app/build\.gradle\.kts$|^android/gradle/libs\.versions\.toml$|\.pro$|^android/app/src/main/java/.*/widget/' &&

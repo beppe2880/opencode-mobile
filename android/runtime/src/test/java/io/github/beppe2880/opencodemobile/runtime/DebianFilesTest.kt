@@ -98,7 +98,7 @@ class DebianFilesTest {
     }
 
     @Test
-    fun `a new add-on archive is copied and left to start_sh to extract`() {
+    fun `a new archive is copied and left to start_sh to extract`() {
         val files = files()
         extract(files, stamp = "f".repeat(64))
         val phases = mutableListOf<DebianPhase>()
@@ -119,8 +119,8 @@ class DebianFilesTest {
     }
 
     @Test
-    fun `missing add-on, full storage and a damaged archive stop the start`() {
-        val missing = DebianPreparation(files(), { DebianAddon.NotInstalled }, { ByteArrayInputStream(archive) }, { -1 }, { Long.MAX_VALUE })
+    fun `missing archive, full storage and a damaged archive stop the start`() {
+        val missing = DebianPreparation(files(), { null }, { ByteArrayInputStream(archive) }, { -1 }, { Long.MAX_VALUE })
         assertThrows(IOException::class.java) { missing.prepare() }
         assertEquals(DebianPhase.Unavailable, missing.phase.value)
 
@@ -151,5 +151,5 @@ class DebianFilesTest {
         files: DebianFiles,
         open: () -> java.io.InputStream = { ByteArrayInputStream(archive) },
         free: Long = Long.MAX_VALUE,
-    ) = DebianPreparation(files, { DebianAddon.Available(sha) }, open, { archive.size.toLong() }, { free })
+    ) = DebianPreparation(files, { sha }, open, { archive.size.toLong() }, { free })
 }

@@ -49,12 +49,12 @@
     <string name="connect_this_device_title">Это устройство</string>
     <string name="connect_this_device_beta">Бета</string>
     <string name="connect_this_device_checking">Проверка приложения OpenCode Runtime…</string>
-    <string name="connect_this_device_missing">Установите OpenCode Runtime и его дополнение Debian с GitHub, затем вернитесь. На большинстве телефонов выбирайте файлы, оканчивающиеся на arm64-v8a.</string>
+    <string name="connect_this_device_missing">Установите OpenCode Runtime с GitHub, затем вернитесь. На большинстве телефонов выбирайте файл, оканчивающийся на arm64-v8a.apk.</string>
     <string name="connect_this_device_download">Скачать</string>
     <string name="connect_this_device_offer_title">Нет компьютера? Используйте этот телефон</string>
-    <string name="connect_this_device_offer_body">Запускайте OpenCode в небольшом Linux прямо на этом телефоне, без компьютера. Это бета-версия: нужны два дополнительных приложения с GitHub и около 1 ГБ свободного места.</string>
+    <string name="connect_this_device_offer_body">Запускайте OpenCode в небольшом Linux прямо на этом телефоне, без компьютера. Это бета-версия: нужно одно дополнительное приложение с GitHub и около 1 ГБ свободного места.</string>
     <string name="connect_this_device_offer_enable">Попробовать бету</string>
-    <string name="connect_this_device_unsupported">Установленное приложение OpenCode Runtime не работает с этой версией или получено из другого источника. Установите оба приложения из одного релиза.</string>
+    <string name="connect_this_device_unsupported">Установленное приложение OpenCode Runtime не работает с этой версией или получено из другого источника. Обновите оба приложения.</string>
     <string name="connect_this_device_no_answer">Приложение OpenCode Runtime не ответило. Откройте его один раз, затем проверьте снова.</string>
     <string name="connect_this_device_unavailable">Приложение OpenCode Runtime не может запустить сервер на этом телефоне.</string>
     <string name="connect_this_device_stopped">Сервер на этом телефоне остановлен.</string>

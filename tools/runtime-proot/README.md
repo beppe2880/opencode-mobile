@@ -58,32 +58,26 @@ Assets are not split by ABI, so an APK per ABI should only carry its own `rootfs
 
 ## Android packaging
 
-The payload is split between two APKs signed with the same key:
+The runtime companion (`:runtime`, `-PdebianPayload=<payload> -PruntimeAbi=<abi>`) carries it all:
 
-- The runtime companion (`:runtime`, `-PdebianPayload=<payload>`) ships the PRoot libraries in
-  its `jniLibs` for every ABI of the payload (about 0.4 MB each), because Android only executes
-  files from an app's own `nativeLibraryDir`, and `start.sh`, `manifest.json` and `licenses/`
-  under `assets/runtime-debian/`.
-- The add-on (`:runtime-debian`, package `io.github.beppe2880.opencodemobile.runtime.debian`,
-  `-PdebianPayload=<payload> -PdebianAbi=<abi>`) carries `rootfs-<abi>.bin` (stored
-  uncompressed), `rootfs-<abi>.sha256`, `packages-<abi>.txt`, `manifest.json` and `licenses/` for
-  one ABI under `assets/runtime/`. It has no code, no components and no permissions; build one
-  APK per ABI. Without a payload it builds empty and the companion reports Debian as unavailable.
+- the PRoot libraries in `jniLibs` (about 0.4 MB), because Android only executes files from an app's
+  own `nativeLibraryDir`;
+- `start.sh`, `manifest.json` and `licenses/` under `assets/runtime-debian/`;
+- `rootfs-<abi>.bin` (stored uncompressed), `rootfs-<abi>.sha256` and `packages-<abi>.txt` under
+  `assets/debian-rootfs/`. Assets are not split by ABI: build one APK per ABI.
 
-The companion finds the add-on through `<queries>`, reads it only when
-`PackageManager.checkSignatures` reports the same key, and keeps the user's choice of engine
-(Debian while the add-on is usable, native otherwise, until they choose) in its preferences. Its screen shows the choice, why Debian is unavailable
-(add-on missing, signed with another key, or built for another CPU), the space used by the
-Debian files, an action to remove them while Debian does not run, and the guest DNS warning.
+It keeps the user's choice of engine (Debian when bundled, until they choose) in its preferences. Its
+screen shows the choice, the space used by the Debian files, an action to remove them while Debian
+does not run, and the guest DNS warning.
 Switching engine while the service runs restarts it with the other engine; the client sees a
 new port and password, as after any restart.
 
 The Debian engine's `RUNTIME_ASSETS` is `files/debian/` in the companion's private storage. On a
-start whose `rootfs/.payload-sha256` does not match the add-on's `rootfs-<abi>.sha256` (first
-start, or an add-on update with another archive), the companion streams the archive from the
-add-on into that directory while computing its SHA-256, keeps it only when it matches and
+start whose `rootfs/.payload-sha256` does not match the APK's `rootfs-<abi>.sha256` (first
+start, or an update with another archive), the companion streams the archive out of the
+APK into that directory while computing its SHA-256, keeps it only when it matches and
 writes the checksum file; `start.sh` then verifies and extracts it as described below. Once the
-service runs, the copied archive is deleted, so the add-on archive is stored once on the device
+service runs, the copied archive is deleted, so the archive is stored once, in the APK, on the device
 besides the extracted 470 MB. Both engines share `HOME`, the workspace and the XDG config, data
 and state directories, which is safe because they run the same OpenCode version; each keeps its
 own `XDG_CACHE_HOME`, since downloaded packages may contain Bionic or glibc native code.
@@ -194,7 +188,7 @@ Storage: APK payload ~182 MB (rootfs archive) + 0.4 MB libraries; on device the 
 root file system is 463 MB plus the copied archive (182 MB) unless the APK deletes or streams
 it, and about 18 MB of service state in `HOME`.
 
-With OpenCode 2.5.1 in the add-on (x86_64 emulator, API 36, 2026-12-18): the add-on APK is
+With OpenCode 2.5.1 in a separate add-on APK, as it was then (x86_64 emulator, API 36, 2026-12-18): the add-on APK is
 195 MB (archive 193 MB), the companion grows by 0.4 MB per ABI. Switching a running native
 service to Debian, including copying, verifying and extracting the archive, reached readiness in
 about 7 s, and a first start from the stopped state in about 6 s; the copied archive was deleted
@@ -203,7 +197,7 @@ afterwards (463 MB left on disk), and switching back and stopping left no guest 
 Android versions (x86_64 emulators, 2026-12-23, `start.sh` as here): Android 10 (kernel 4.14), 12 and
 14 start the service from a clean install, with `git clone` and `apt-get update` working. Android
 8 (kernel 3.18) and 9 (4.4) extract the root file system but OpenCode exits there: the app sandbox
-answers `ENOSYS` to calls such as `readlink`. The companion and the add-on therefore need Android 10.
+answers `ENOSYS` to calls such as `readlink`. The companion therefore needs Android 10.
 Kernels before 4.8 use `PROOT_NO_SECCOMP`; no Android 10 phone with one was tested.
 
 Signal handling (adb shell): `SIGTERM` to `opencode` exits everything in ~20 ms; `SIGTERM`
@@ -257,9 +251,8 @@ patching.
 with the Nix commands above, pinned to the nixpkgs revision in the workflow (job `debian`).
 `arm64-v8a` builds natively on an `ubuntu-24.04-arm` runner, so no QEMU is involved. The cache
 directory is kept by `actions/cache`, keyed on the ABI and `sources.json`. Each ABI's payload
-goes into its own add-on APK (`-PdebianAbi`) and into the runtime APK of that ABI
-(`-PruntimeAbi`); the `runtime-beta` pre-release holds `OpenCode-Runtime-Debian-<version>-<abi>.apk`,
-checksums in `SHA256SUMS-runtime`. A rotated Termux pin fails the `fetch.sh` step (see above).
+goes into the runtime APK of that ABI (`-PruntimeAbi`); the `runtime-beta` pre-release holds
+`OpenCode-Runtime-<version>-<abi>.apk`, checksums in `SHA256SUMS-runtime`. A rotated Termux pin fails the `fetch.sh` step (see above).
 
 ## Licensing
 

@@ -49,12 +49,12 @@
     <string name="connect_this_device_title">Questo dispositivo</string>
     <string name="connect_this_device_beta">Beta</string>
     <string name="connect_this_device_checking">Controllo dell'app OpenCode Runtime…</string>
-    <string name="connect_this_device_missing">Installa OpenCode Runtime e il suo componente aggiuntivo Debian da GitHub, poi torna qui. Sulla maggior parte dei telefoni scegli i file che terminano con arm64-v8a.</string>
+    <string name="connect_this_device_missing">Installa OpenCode Runtime da GitHub, poi torna qui. Sulla maggior parte dei telefoni scegli il file che termina con arm64-v8a.apk.</string>
     <string name="connect_this_device_download">Scarica</string>
     <string name="connect_this_device_offer_title">Non hai un computer? Usa questo telefono</string>
-    <string name="connect_this_device_offer_body">Esegui OpenCode in un piccolo Linux su questo telefono, senza computer. È una beta: richiede due app aggiuntive da GitHub e circa 1 GB di spazio libero.</string>
+    <string name="connect_this_device_offer_body">Esegui OpenCode in un piccolo Linux su questo telefono, senza computer. È una beta: richiede un'app aggiuntiva da GitHub e circa 1 GB di spazio libero.</string>
     <string name="connect_this_device_offer_enable">Prova la beta</string>
-    <string name="connect_this_device_unsupported">L'app OpenCode Runtime installata non funziona con questa versione o proviene da un'altra fonte. Installa entrambe le app dalla stessa release.</string>
+    <string name="connect_this_device_unsupported">L'app OpenCode Runtime installata non funziona con questa versione o proviene da un'altra fonte. Aggiorna entrambe le app.</string>
     <string name="connect_this_device_no_answer">L'app OpenCode Runtime non ha risposto. Aprila una volta, poi controlla di nuovo.</string>
     <string name="connect_this_device_unavailable">L'app OpenCode Runtime non può eseguire un server su questo telefono.</string>
     <string name="connect_this_device_stopped">Il server su questo telefono è fermo.</string>

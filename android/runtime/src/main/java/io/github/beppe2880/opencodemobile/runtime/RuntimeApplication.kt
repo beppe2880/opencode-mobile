@@ -30,38 +30,38 @@ class RuntimeApplication : Application() {
         get() = preferences.getBoolean(KEY_CLAUDE_SKIPPED, false)
         set(value) = preferences.edit { putBoolean(KEY_CLAUDE_SKIPPED, value) }
 
-    /** Debian, a full Linux with Git over HTTPS and apt, is recommended as soon as its add-on is there. */
+    /** Debian, a full Linux with Git over HTTPS and apt, is recommended wherever this APK carries it. */
     val engines: EnginePreference by lazy {
         EnginePreference.from(preferences) {
-            if (debianBundled && debianAddon.check() is DebianAddon.Available) RuntimeEngine.DEBIAN else RuntimeEngine.NATIVE
+            if (debianBundled) RuntimeEngine.DEBIAN else RuntimeEngine.NATIVE
         }
     }
 
-    val debianAddon by lazy { InstalledDebianAddon(this, BuildConfig.DEBIAN_PACKAGE, DebianAddon.abiOf(System.getProperty("os.arch"))) }
+    val debianArchive by lazy { DebianArchive(assets, DebianArchive.abiOf(System.getProperty("os.arch"))) }
 
     /** The Debian engine's private directory; null on a CPU it does not support. */
-    val debianFiles: DebianFiles? by lazy { debianAddon.abi?.let { DebianFiles(filesDir.resolve("debian"), it) } }
+    val debianFiles: DebianFiles? by lazy { debianArchive.abi?.let { DebianFiles(filesDir.resolve("debian"), it) } }
 
     val debian by lazy {
         DebianPreparation(
             files = debianFiles,
-            addon = debianAddon::check,
-            openArchive = debianAddon::openArchive,
-            archiveLength = debianAddon::archiveLength,
+            checksum = debianArchive::sha256,
+            openArchive = debianArchive::open,
+            archiveLength = debianArchive::length,
             freeSpace = { filesDir.usableSpace },
         )
     }
 
     val nativeBundled: Boolean by lazy { nativePayload.isBundled() && libraries.resolve("libbun.so").isFile }
 
-    /** This build carries the Debian engine; the add-on with the root file system may still be missing. */
-    val debianBundled: Boolean by lazy { debianScript.isBundled() && libraries.resolve("libproot.so").isFile }
+    /** This build carries the Debian engine for this CPU. */
+    val debianBundled: Boolean by lazy { debianArchive.sha256() != null && debianScript.isBundled() && libraries.resolve("libproot.so").isFile }
 
     /** Optional and proprietary: downloaded from Anthropic only when the user asks. A running Debian picks it up by restarting. */
     val claudeAgent: ClaudeAgent by lazy {
         ClaudeAgent(
             directory = filesDir.resolve("home/.local/share/opencode-runtime/claude-agent"),
-            packages = ClaudeAgent.packages(debianAddon.abi),
+            packages = ClaudeAgent.packages(debianArchive.abi),
             scope = scope,
             onChanged = { if (launchedEngine == RuntimeEngine.DEBIAN) controller.restart() },
         )

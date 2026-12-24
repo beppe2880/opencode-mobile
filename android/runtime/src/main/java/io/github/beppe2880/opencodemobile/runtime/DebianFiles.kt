@@ -15,9 +15,9 @@ import java.security.MessageDigest
 
 /**
  * The Debian engine's runtime directory [dir], the `RUNTIME_ASSETS` of its start.sh. The archive
- * copied from the add-on, `rootfs-<abi>.bin`, and its `rootfs-<abi>.sha256` are what start.sh
+ * copied from the APK, `rootfs-<abi>.bin`, and its `rootfs-<abi>.sha256` are what start.sh
  * verifies and extracts into `rootfs/`, stamped last with that checksum. Once the stamp matches,
- * the archive is deleted; a new checksum from an updated add-on copies and extracts again.
+ * the archive is deleted; a new checksum after an app update copies and extracts again.
  */
 class DebianFiles(val dir: File, private val abi: String) {
     private val archive get() = dir.resolve("rootfs-$abi.bin")
@@ -127,7 +127,7 @@ class DebianFiles(val dir: File, private val abi: String) {
 sealed interface DebianPhase {
     data object Idle : DebianPhase
 
-    /** Copying the archive from the add-on; [percent] is null while its size is unknown. */
+    /** Copying the archive out of the APK; [percent] is null while its size is unknown. */
     data class Copying(val percent: Int?) : DebianPhase
 
     /** start.sh verifies and extracts the archive before the service starts. */
@@ -139,12 +139,13 @@ sealed interface DebianPhase {
 }
 
 /**
- * Gets the Debian root file system ready for start.sh: checks the add-on, copies its archive when
+ * Gets the Debian root file system ready for start.sh: copies its archive out of the APK when
  * the extracted files do not match its checksum, and reports the progress in [phase].
  */
 class DebianPreparation(
     private val files: DebianFiles?,
-    private val addon: () -> DebianAddon,
+    /** The checksum of the bundled archive, null without one for this CPU. */
+    private val checksum: () -> String?,
     private val openArchive: () -> InputStream,
     private val archiveLength: () -> Long,
     private val freeSpace: () -> Long,
@@ -156,7 +157,7 @@ class DebianPreparation(
     @Synchronized
     fun prepare(): Boolean {
         val files = files ?: fail(DebianPhase.Unavailable)
-        val sha256 = (addon() as? DebianAddon.Available)?.sha256 ?: fail(DebianPhase.Unavailable)
+        val sha256 = checksum() ?: fail(DebianPhase.Unavailable)
         if (files.extracted(sha256)) {
             files.writeChecksum(sha256)
             files.cleanUp()

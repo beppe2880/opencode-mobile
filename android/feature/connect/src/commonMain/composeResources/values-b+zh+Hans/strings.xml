@@ -49,12 +49,12 @@
     <string name="connect_this_device_title">此设备</string>
     <string name="connect_this_device_beta">测试版</string>
     <string name="connect_this_device_checking">正在检查 OpenCode Runtime 应用…</string>
-    <string name="connect_this_device_missing">从 GitHub 安装 OpenCode Runtime 及其 Debian 附加组件，然后返回。大多数手机请选择以 arm64-v8a 结尾的文件。</string>
+    <string name="connect_this_device_missing">从 GitHub 安装 OpenCode Runtime，然后返回。大多数手机请选择以 arm64-v8a.apk 结尾的文件。</string>
     <string name="connect_this_device_download">下载</string>
     <string name="connect_this_device_offer_title">没有电脑？使用这部手机</string>
-    <string name="connect_this_device_offer_body">无需电脑，即可在这部手机上的一个小型 Linux 中运行 OpenCode。这是测试版：需要从 GitHub 再安装两个应用，并约需 1 GB 可用空间。</string>
+    <string name="connect_this_device_offer_body">无需电脑，即可在这部手机上的一个小型 Linux 中运行 OpenCode。这是测试版：需要从 GitHub 再安装一个应用，并约需 1 GB 可用空间。</string>
     <string name="connect_this_device_offer_enable">试用测试版</string>
-    <string name="connect_this_device_unsupported">已安装的 OpenCode Runtime 应用与此版本不兼容，或来自其他来源。请从同一发布版本安装这两个应用。</string>
+    <string name="connect_this_device_unsupported">已安装的 OpenCode Runtime 应用与此版本不兼容，或来自其他来源。请更新这两个应用。</string>
     <string name="connect_this_device_no_answer">OpenCode Runtime 应用没有响应。请打开它一次，然后再次检查。</string>
     <string name="connect_this_device_unavailable">OpenCode Runtime 应用无法在此手机上运行服务器。</string>
     <string name="connect_this_device_stopped">此手机上的服务器已停止。</string>

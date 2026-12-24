@@ -49,12 +49,12 @@
     <string name="connect_this_device_title">このデバイス</string>
     <string name="connect_this_device_beta">ベータ</string>
     <string name="connect_this_device_checking">OpenCode Runtime アプリを確認しています…</string>
-    <string name="connect_this_device_missing">GitHub から OpenCode Runtime と Debian アドオンをインストールしてから戻ってください。ほとんどのスマートフォンでは、arm64-v8a で終わるファイルを選んでください。</string>
+    <string name="connect_this_device_missing">GitHub から OpenCode Runtime をインストールしてから戻ってください。ほとんどのスマートフォンでは、arm64-v8a.apk で終わるファイルを選んでください。</string>
     <string name="connect_this_device_download">ダウンロード</string>
     <string name="connect_this_device_offer_title">パソコンがない？このスマートフォンを使う</string>
-    <string name="connect_this_device_offer_body">パソコンなしで、このスマートフォン上の小さな Linux で OpenCode を実行します。ベータ版です。GitHub から追加で 2 つのアプリが必要で、約 1 GB の空き容量が必要です。</string>
+    <string name="connect_this_device_offer_body">パソコンなしで、このスマートフォン上の小さな Linux で OpenCode を実行します。ベータ版です。GitHub から追加のアプリが 1 つ必要で、約 1 GB の空き容量が必要です。</string>
     <string name="connect_this_device_offer_enable">ベータ版を試す</string>
-    <string name="connect_this_device_unsupported">インストールされている OpenCode Runtime アプリはこのバージョンで動作しないか、別の提供元のものです。両方のアプリを同じリリースからインストールしてください。</string>
+    <string name="connect_this_device_unsupported">インストールされている OpenCode Runtime アプリはこのバージョンで動作しないか、別の提供元のものです。両方のアプリを更新してください。</string>
     <string name="connect_this_device_no_answer">OpenCode Runtime アプリが応答しませんでした。一度開いてから、もう一度確認してください。</string>
     <string name="connect_this_device_unavailable">OpenCode Runtime アプリはこのスマートフォンでサーバーを実行できません。</string>
     <string name="connect_this_device_stopped">このスマートフォンのサーバーは停止しています。</string>

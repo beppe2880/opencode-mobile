@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="tips_runtime_engines_title">Motor nativo ou Debian (beta)</string>
-    <string name="tips_runtime_engines_body">Com o complemento OpenCode Runtime Debian instalado, Este dispositivo roda no Debian: um shell Linux completo com apt, Git e ferramentas de linguagens. Sem ele, ou se você escolher isso no app de runtime, um motor nativo mais leve roda no lugar, apenas com ferramentas básicas. A troca reinicia o servidor; sessões e workspace permanecem. O app de runtime mostra quanto espaço o Debian usa e pode remover os arquivos dele.</string>
+    <string name="tips_runtime_engines_body">Este dispositivo roda no Debian: um shell Linux completo com apt, Git e ferramentas de linguagens. Se você escolher isso no app de runtime, um motor nativo mais leve roda no lugar, apenas com ferramentas básicas. A troca reinicia o servidor; sessões e workspace permanecem. O app de runtime mostra quanto espaço o Debian usa e pode remover os arquivos dele.</string>
     <string name="tips_runtime_engines_demo">O app de runtime executa o servidor com o motor nativo. Tocar em Debian prepara os arquivos do Debian; depois o servidor volta a executar em uma porta local e aparece o espaço usado pelo Debian.</string>
     <string name="tips_runtime_engines_engine">Motor</string>
     <string name="tips_runtime_engines_native">Nativo (Bun)</string>
