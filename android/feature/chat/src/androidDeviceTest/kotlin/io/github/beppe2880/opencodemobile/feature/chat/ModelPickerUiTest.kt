@@ -1,10 +1,17 @@
 package io.github.beppe2880.opencodemobile.feature.chat
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import io.github.beppe2880.opencodemobile.core.domain.ModelRef
+import io.github.beppe2880.opencodemobile.core.ui.components.OcAgentChips
 import io.github.beppe2880.opencodemobile.core.ui.components.selectablePrimary
 import io.github.beppe2880.opencodemobile.core.ui.sample.SampleData
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
@@ -78,5 +85,38 @@ class ModelPickerUiTest {
         val other = SampleData.agents.selectablePrimary()[1].id
         compose.onNodeWithTag("model_picker_agent_$other").performClick()
         assertEquals(listOf(ChatEvent.SelectAgent(other)), events)
+    }
+
+    private fun assertChoice(tag: String, selected: Boolean, role: Role) {
+        val chip = compose.onNodeWithTag(tag)
+        chip.assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, role))
+        if (selected) chip.assertIsSelected() else chip.assertIsNotSelected()
+    }
+
+    @Test
+    fun theChosenChipsAreAnnouncedAsSelected() {
+        showPicker(autoClose = false, favorites = listOf(SampleData.sonnet))
+        val (first, second) = SampleData.agents.selectablePrimary().map { it.id }
+        assertChoice("model_picker_agent_$first", selected = true, Role.RadioButton)
+        assertChoice("model_picker_agent_$second", selected = false, Role.RadioButton)
+        assertChoice("model_variant_${SampleData.gpt.variant ?: "default"}", selected = true, Role.RadioButton)
+        assertChoice("model_variant_medium", selected = false, Role.RadioButton)
+        assertChoice("model_filter_all", selected = true, Role.Tab)
+        assertChoice("model_filter_favorites", selected = false, Role.Tab)
+
+        compose.onNodeWithTag("model_filter_favorites").performClick()
+        assertChoice("model_filter_all", selected = false, Role.Tab)
+        assertChoice("model_filter_favorites", selected = true, Role.Tab)
+    }
+
+    /** The chips of the New session sheet. */
+    @Test
+    fun theChosenAgentOfANewSessionIsAnnouncedAsSelected() {
+        val agents = SampleData.agents.selectablePrimary()
+        compose.setContent {
+            OcTheme { OcAgentChips(agents, selected = agents[1].id, onSelect = {}, testTagPrefix = "sessions_new_agent") }
+        }
+        assertChoice("sessions_new_agent_${agents[0].id}", selected = false, Role.RadioButton)
+        assertChoice("sessions_new_agent_${agents[1].id}", selected = true, Role.RadioButton)
     }
 }

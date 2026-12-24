@@ -2619,6 +2619,39 @@ class SessionsViewModelTest {
     }
 
     @Test
+    fun `a chat created before the models are loaded still starts with the last used one`() = runTest(main.testDispatcher) {
+        withModels()
+        recents.models += sonnet
+        val gate = CompletableDeferred<Unit>()
+        catalog.modelsGate = gate
+        val vm = vm()
+        advanceUntilIdle()
+        newSession(vm)
+        vm.onEvent(SessionsEvent.CreateSession)
+        runCurrent()
+        assertTrue(vm.state.value.newSession!!.creating)
+        assertTrue(sessions.createdModels.isEmpty())
+
+        gate.complete(Unit)
+        advanceUntilIdle()
+        assertEquals(listOf<ModelRef?>(sonnet), sessions.createdModels)
+    }
+
+    @Test
+    fun `closing the sheet while the models load creates no chat`() = runTest(main.testDispatcher) {
+        withModels()
+        catalog.modelsGate = CompletableDeferred()
+        val vm = vm()
+        advanceUntilIdle()
+        newSession(vm)
+        vm.onEvent(SessionsEvent.CreateSession)
+        runCurrent()
+        vm.onEvent(SessionsEvent.DismissNewSession)
+        advanceUntilIdle()
+        assertTrue(sessions.createdModels.isEmpty())
+    }
+
+    @Test
     fun `the new chat picker lists this server's favorites and the star toggles them without picking`() = runTest(main.testDispatcher) {
         withModels()
         recents.starred += sonnet
@@ -4979,7 +5012,11 @@ internal class FakeCatalog(
     }
     override suspend fun configuredModel(directory: String?): Result<ModelRef?> = configured
     override suspend fun agents(directory: String?): Result<List<Agent>> = Result.success(agents)
-    override suspend fun models(directory: String?): Result<List<ModelInfo>> = Result.success(models)
+    var modelsGate: CompletableDeferred<Unit>? = null
+    override suspend fun models(directory: String?): Result<List<ModelInfo>> {
+        modelsGate?.await()
+        return Result.success(models)
+    }
 }
 
 private val serverFolder = FolderListing("/home/dev", "/home", listOf("projects"))

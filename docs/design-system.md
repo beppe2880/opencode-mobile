@@ -151,7 +151,7 @@ the Compose defaults (`AnimatedVisibility` without `enter`/`exit`, `animateConte
 | `OcIconButton`, `OcRoundIconButton` | 48dp targets; round variant for send/stop/jump-to-latest. |
 | `OcTextField`, `OcPasswordField`, `OcSearchField` | Outlined, token colors, `mono` option for URLs/codes/paths; error text replaces supporting text. |
 | `OcCard`, `OcDivider`, `OcSectionHeader`, `OcListRow`, `OcSwitchRow` | Hairline surfaces and settings-style rows. |
-| `OcChip`, `OcSegmentedControl`, `OcAgentChips` | Filters, selectors (agent dot color), theme / auth method switchers (`Role.Tab`). |
+| `OcChip`, `OcSegmentedControl`, `OcAgentChips` | Filters, selectors (agent dot color), theme / auth method switchers (`Role.Tab`). A chip that is one choice of a group sets `choiceRole` (`Role.RadioButton` for a value, `Role.Tab` for a filter) so screen readers announce the selected one. |
 | `OcBadge` | Small state pill (Failed, Interrupted, Active). |
 | `OcProjectAvatar` | Rounded-square initial, like the web session list. |
 | `OcProjectChip` | Selectable project (`Role.Tab`): avatar initial, name, optional status dot; the project cards of the session list. |

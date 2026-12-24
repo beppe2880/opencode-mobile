@@ -96,7 +96,7 @@ fun sharedModule(appInfo: AppInfo): Module = module {
         )
     }
     viewModel { VoiceInputViewModel(get(), get(), get()) }
-    viewModel { params -> WorktreePickerViewModel(get(), get(), get(), params.get()) }
+    viewModel { params -> WorktreePickerViewModel(get(), get(), get(), get(), get(), get(), params.get()) }
     viewModel { params -> SessionMediaViewModel(params.get(), get(), get(), get()) }
     viewModel { ProviderConnectionViewModel(get(), get(), get()) }
     viewModel { params ->
