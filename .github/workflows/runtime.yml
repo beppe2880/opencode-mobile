@@ -1,11 +1,11 @@
 name: Runtime
 
 # Builds the payloads of the on-device runtime from their pinned, checksum-verified sources and
-# packages them in the runtime companion and Debian add-on APKs, one per ABI:
+# packages them in the runtime companion APK, one per ABI:
 #   bun          tools/runtime-bionic: native Bun engine for arm64-v8a and x86_64
 #   debian       tools/runtime-proot: Debian root file system, natively on an arm64 runner for
 #                arm64-v8a (apt runs inside the guest under PRoot, no QEMU)
-#   apks         :runtime and :runtime-debian release builds with -PruntimeAbi and -PdebianAbi
+#   apks         :runtime release builds with -PruntimeAbi, both engines inside
 #   collect      SHA256SUMS-runtime and the `runtime-release` artifact
 #   publish      only with the `publish` input: the `runtime-beta` pre-release the app links to
 # It only runs by hand and by default produces just the workflow artifacts. The APKs are signed when the OCM_* release secrets are
@@ -215,7 +215,7 @@ jobs:
           echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
           echo "OCM_KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
 
-      - name: Build the runtime and Debian add-on APKs
+      - name: Build the runtime APK
         working-directory: android
         env:
           OCM_KEYSTORE_PASSWORD: ${{ secrets.OCM_KEYSTORE_PASSWORD }}
@@ -224,23 +224,20 @@ jobs:
         run: |
           set -euo pipefail
           # Version name and code come from version.txt, like the client's.
-          ./gradlew :runtime:assembleRelease :runtime-debian:assembleRelease \
+          ./gradlew :runtime:assembleRelease \
             "-PruntimePayload=$RUNNER_TEMP/payload-bun" "-PdebianPayload=$RUNNER_TEMP/payload-debian" \
-            "-PruntimeAbi=$ABI" "-PdebianAbi=$ABI" --console=plain
+            "-PruntimeAbi=$ABI" --console=plain
           label="v$(cat ../version.txt)-$(git rev-parse --short HEAD)"
           suffix=""
           [ -n "${OCM_KEYSTORE_FILE:-}" ] || suffix="-unsigned"
           mkdir -p ../dist
           cp "runtime/build/outputs/apk/release/runtime-release$suffix.apk" "../dist/OpenCode-Runtime-$label-$ABI$suffix.apk"
-          cp "runtime-debian/build/outputs/apk/release/runtime-debian-release$suffix.apk" \
-            "../dist/OpenCode-Runtime-Debian-$label-$ABI$suffix.apk"
           ls -l ../dist
 
       - name: Check the APK contents
         run: |
           set -euo pipefail
           runtime="$(ls dist/OpenCode-Runtime-v*.apk)"
-          addon="$(ls dist/OpenCode-Runtime-Debian-*.apk)"
           libs="$(unzip -Z1 "$runtime" 'lib/*')"
           for lib in libbun.so libgit.so librg.so librust_pty.so libproot.so libproot-loader.so; do
             grep -qx "lib/$ABI/$lib" <<<"$libs" || { echo "::error::$runtime has no lib/$ABI/$lib"; exit 1; }
@@ -251,7 +248,7 @@ jobs:
           fi
           unzip -Z1 "$runtime" | grep -qx assets/runtime/start.sh || { echo "::error::$runtime has no Bun engine"; exit 1; }
           unzip -Z1 "$runtime" | grep -qx assets/runtime-debian/start.sh || { echo "::error::$runtime has no Debian engine"; exit 1; }
-          unzip -Z1 "$addon" | grep -qx "assets/runtime/rootfs-$ABI.bin" || { echo "::error::$addon has no rootfs-$ABI.bin"; exit 1; }
+          unzip -Z1 "$runtime" | grep -qx "assets/debian-rootfs/rootfs-$ABI.bin" || { echo "::error::$runtime has no rootfs-$ABI.bin"; exit 1; }
 
       - name: Check the signing certificate
         if: ${{ env.OCM_KEYSTORE_FILE != '' }}
@@ -322,13 +319,14 @@ jobs:
           cat > notes.md <<'NOTES'
           Run OpenCode on your Android phone, without a computer (beta). Needs Android 10 or later and the OpenCode Mobile app from this repository's releases, not from Google Play.
 
-          1. Install **OpenCode-Runtime-v…-arm64-v8a.apk** (x86_64 is for emulators and a few tablets).
-          2. Install **OpenCode-Runtime-Debian-v…-arm64-v8a.apk**: the Linux system with apt, Git and GitHub's gh.
-          3. In OpenCode Mobile, open the connect screen, turn on the beta under **No computer? Use this phone** and start **This device**.
+          1. Install **OpenCode-Runtime-v…-arm64-v8a.apk** (x86_64 is for emulators and a few tablets). It holds everything: OpenCode and a Debian Linux with apt, Git and GitHub's gh.
+          2. In OpenCode Mobile, open the connect screen, turn on the beta under **No computer? Use this phone** and start **This device**.
+
+          If you installed the separate OpenCode Runtime Debian app of the first beta, uninstall that one: it is no longer used.
 
           OpenCode-Runtime-sources.tar holds the source code of the GPL and LGPL components; you do not need it to use the app. This is an unofficial project, not made by or affiliated with the OpenCode team.
 
-          Keep about 1 GB free. Projects live inside OpenCode Runtime: uninstalling it deletes them, so push your work. Updating the Debian add-on removes packages installed with apt.
+          Keep about 1 GB free. Projects live inside OpenCode Runtime: uninstalling it deletes them, so push your work. An update that brings a new Debian removes packages installed with apt.
           NOTES
           gh release delete runtime-beta --cleanup-tag --yes 2>/dev/null || true
           gh release create runtime-beta dist/* --prerelease --target "$GITHUB_SHA" --title "OpenCode Runtime (beta)" --notes-file notes.md

@@ -84,13 +84,13 @@ data class RuntimeScreenState(
     val claude: ClaudeAgentState = ClaudeAgentState.Missing,
     val claudeSkipped: Boolean = false,
     val clientInstalled: Boolean = true,
-    /** The Debian files are unpacked and match the add-on. */
+    /** The Debian files are unpacked and match this APK's. */
     val debianInstalled: Boolean = false,
     val nativeChosen: Boolean = false,
 ) {
     /** The guided setup: Debian first, then Claude Agent unless the user passes. Never against a choice of the native engine. */
     val setup: Boolean
-        get() = !nativeChosen && status != RuntimeStatus.Unavailable &&
+        get() = debianUsable && !nativeChosen && status != RuntimeStatus.Unavailable &&
             (!debianInstalled || (claude != ClaudeAgentState.Installed && !claudeSkipped))
 }
 
@@ -100,7 +100,6 @@ class RuntimeActions(
     val openClient: () -> Unit = {},
     val selectEngine: (RuntimeEngine) -> Unit = {},
     val removeDebian: () -> Unit = {},
-    val downloadDebian: () -> Unit = {},
     val installDebian: () -> Unit = {},
     val skipClaude: () -> Unit = {},
     val installClaude: () -> Unit = {},
@@ -164,30 +163,15 @@ private fun SetupCard(state: RuntimeScreenState, actions: RuntimeActions) {
                 active = !state.debianInstalled,
             ) {
                 val installing = state.engine == RuntimeEngine.DEBIAN && state.status == RuntimeStatus.Starting
-                val subtitle = when {
-                    state.debianInstalled -> null
-                    state.debianUsable -> R.string.runtime_setup_debian_sub
-                    state.debianNote == R.string.runtime_debian_not_installed -> R.string.runtime_setup_debian_get
-                    else -> state.debianNote
-                }
-                subtitle?.let { StepText(stringResource(it)) }
+                if (!state.debianInstalled) StepText(stringResource(state.debianNote ?: R.string.runtime_setup_debian_sub))
                 Preparation(state.phase)
                 if (state.debianInstalled || installing) return@SetupStep
-                if (state.debianUsable) {
-                    OcButton(
-                        stringResource(R.string.runtime_setup_debian),
-                        actions.installDebian,
-                        Modifier.fillMaxWidth().testTag("runtime_setup_debian"),
-                        leadingIcon = Icons.Outlined.Download,
-                    )
-                } else {
-                    OcButton(
-                        stringResource(R.string.runtime_setup_download),
-                        actions.downloadDebian,
-                        Modifier.fillMaxWidth().testTag("runtime_setup_download"),
-                        leadingIcon = Icons.AutoMirrored.Outlined.OpenInNew,
-                    )
-                }
+                OcButton(
+                    stringResource(R.string.runtime_setup_debian),
+                    actions.installDebian,
+                    Modifier.fillMaxWidth().testTag("runtime_setup_debian"),
+                    leadingIcon = Icons.Outlined.Download,
+                )
             }
             SetupStep(
                 number = 2,

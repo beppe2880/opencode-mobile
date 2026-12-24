@@ -49,12 +49,12 @@
     <string name="connect_this_device_title">هذا الجهاز</string>
     <string name="connect_this_device_beta">بيتا</string>
     <string name="connect_this_device_checking">جارٍ التحقق من تطبيق OpenCode Runtime…</string>
-    <string name="connect_this_device_missing">ثبّت OpenCode Runtime وإضافة Debian الخاصة به من GitHub، ثم ارجع. على معظم الهواتف اختر الملفات التي تنتهي بـ arm64-v8a.</string>
+    <string name="connect_this_device_missing">ثبّت OpenCode Runtime من GitHub، ثم ارجع. على معظم الهواتف اختر الملف الذي ينتهي بـ arm64-v8a.apk.</string>
     <string name="connect_this_device_download">تنزيل</string>
     <string name="connect_this_device_offer_title">لا يوجد كمبيوتر؟ استخدم هذا الهاتف</string>
-    <string name="connect_this_device_offer_body">شغّل OpenCode داخل نظام Linux صغير على هذا الهاتف، دون كمبيوتر. وهي نسخة تجريبية: تحتاج إلى تطبيقين إضافيين من GitHub وحوالي 1 غيغابايت من المساحة الحرة.</string>
+    <string name="connect_this_device_offer_body">شغّل OpenCode داخل نظام Linux صغير على هذا الهاتف، دون كمبيوتر. وهي نسخة تجريبية: تحتاج إلى تطبيق إضافي من GitHub وحوالي 1 غيغابايت من المساحة الحرة.</string>
     <string name="connect_this_device_offer_enable">جرّب النسخة التجريبية</string>
-    <string name="connect_this_device_unsupported">تطبيق OpenCode Runtime المثبّت لا يعمل مع هذا الإصدار أو مصدره مختلف. ثبّت التطبيقين من الإصدار نفسه.</string>
+    <string name="connect_this_device_unsupported">تطبيق OpenCode Runtime المثبّت لا يعمل مع هذا الإصدار أو مصدره مختلف. حدّث التطبيقين.</string>
     <string name="connect_this_device_no_answer">لم يستجب تطبيق OpenCode Runtime. افتحه مرة واحدة، ثم تحقّق مرة أخرى.</string>
     <string name="connect_this_device_unavailable">لا يستطيع تطبيق OpenCode Runtime تشغيل خادم على هذا الهاتف.</string>
     <string name="connect_this_device_stopped">الخادم على هذا الهاتف متوقف.</string>

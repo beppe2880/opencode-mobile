@@ -21,8 +21,8 @@ val runtimePayload: File? = (project.findProperty("runtimePayload") as String?)?
 
 /**
  * `-PdebianPayload=<dir>` (a `tools/runtime-proot` payload) adds the second engine: its PRoot
- * libraries go to jniLibs, where they can run under W^X, and its `start.sh`, manifest and licenses
- * to `assets/runtime-debian/`. The Debian root file system ships in the `:runtime-debian` add-on.
+ * libraries go to jniLibs, where they can run under W^X, its `start.sh`, manifest and licenses to
+ * `assets/runtime-debian/`, and its root file system to `assets/debian-rootfs/`.
  */
 val debianPayload: File? = (project.findProperty("debianPayload") as String?)?.takeIf { it.isNotBlank() }?.let { path ->
     file(path).also { dir ->
@@ -32,8 +32,8 @@ val debianPayload: File? = (project.findProperty("debianPayload") as String?)?.t
 }
 
 /**
- * `-PruntimeAbi=<abi>` keeps only that ABI's native libraries from both payloads, for one APK per
- * ABI as release CI builds them. Without it the APK carries every ABI the payloads hold.
+ * `-PruntimeAbi=<abi>` keeps only that ABI's files from both payloads, for one APK per ABI as
+ * release CI builds them. Without it the APK carries every ABI the payloads hold.
  */
 val runtimeAbi: String? = (project.findProperty("runtimeAbi") as String?)?.takeIf { it.isNotBlank() }?.also { abi ->
     require(abi in listOf("arm64-v8a", "x86_64")) { "runtimeAbi must be arm64-v8a or x86_64, not $abi" }
@@ -100,8 +100,6 @@ android {
             applicationIdSuffix = ".debug"
             buildConfigField("String", "CLIENT_PACKAGE", "\"io.github.beppe2880.opencodemobile.debug\"")
             manifestPlaceholders["clientPackage"] = "io.github.beppe2880.opencodemobile.debug"
-            buildConfigField("String", "DEBIAN_PACKAGE", "\"io.github.beppe2880.opencodemobile.runtime.debian.debug\"")
-            manifestPlaceholders["debianPackage"] = "io.github.beppe2880.opencodemobile.runtime.debian.debug"
             resValue("string", "app_name", "OpenCode Runtime Dev")
         }
         release {
@@ -113,8 +111,6 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
             buildConfigField("String", "CLIENT_PACKAGE", "\"io.github.beppe2880.opencodemobile\"")
             manifestPlaceholders["clientPackage"] = "io.github.beppe2880.opencodemobile"
-            buildConfigField("String", "DEBIAN_PACKAGE", "\"io.github.beppe2880.opencodemobile.runtime.debian\"")
-            manifestPlaceholders["debianPackage"] = "io.github.beppe2880.opencodemobile.runtime.debian"
             resValue("string", "app_name", "OpenCode Runtime")
         }
     }
@@ -130,6 +126,8 @@ android {
     // The default pattern drops dotfiles and `_*` directories, which service payloads contain.
     androidResources {
         ignoreAssetsPattern = "!.svn:!.git:!.ds_store:!*.scc:!CVS:!thumbs.db:!picasa.ini:!*~"
+        // The Debian archive is already gzip: stored as is, it streams without inflating.
+        noCompress += "bin"
     }
 
     packaging {
@@ -150,11 +148,15 @@ android {
     }
 }
 
-/** Copies the Debian engine's start script, manifest and licenses to `runtime-debian/`. */
+/** Copies the Debian engine's start script, manifest and licenses to `runtime-debian/`, its archives to `debian-rootfs/`. */
 abstract class StageDebianEngine @Inject constructor(private val files: FileSystemOperations) : DefaultTask() {
     @get:InputFiles
     @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val sources: ConfigurableFileCollection
+
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val rootfs: ConfigurableFileCollection
 
     @get:OutputDirectory
     abstract val outputDir: DirectoryProperty
@@ -163,6 +165,8 @@ abstract class StageDebianEngine @Inject constructor(private val files: FileSyst
     fun stage() {
         files.sync {
             from(sources) { into("runtime-debian") }
+            // Apart from the script, which is copied out of the APK as a whole.
+            from(rootfs) { into("debian-rootfs") }
             into(outputDir)
         }
     }
@@ -171,6 +175,8 @@ abstract class StageDebianEngine @Inject constructor(private val files: FileSyst
 debianPayload?.let { payload ->
     val stage = tasks.register<StageDebianEngine>("stageDebianEngine") {
         sources.from(fileTree(payload.resolve("assets/runtime")) { include("start.sh", "manifest.json", "licenses/**") })
+        val abi = runtimeAbi ?: "*"
+        rootfs.from(fileTree(payload.resolve("assets/runtime")) { include("rootfs-$abi.bin", "rootfs-$abi.sha256", "packages-$abi.txt") })
         outputDir.set(layout.buildDirectory.dir("generated/debianEngine"))
     }
     androidComponents.onVariants { variant ->

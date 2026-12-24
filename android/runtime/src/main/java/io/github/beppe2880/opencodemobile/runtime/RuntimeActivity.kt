@@ -2,10 +2,7 @@ package io.github.beppe2880.opencodemobile.runtime
 
 import android.Manifest
 import android.app.AlertDialog
-import android.content.BroadcastReceiver
-import android.content.Context
 import android.content.Intent
-import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
@@ -17,10 +14,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
-import io.github.beppe2880.opencodemobile.core.domain.ThisDevice
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -38,11 +33,11 @@ class RuntimeActivity : ComponentActivity() {
     private val app by lazy { runtimeApplication }
     private val controller by lazy { runtimeController }
 
-    /** The add-on and the Debian files on disk, refreshed on start and after changes. */
-    private val debianInfo = MutableStateFlow(DebianInfo(DebianAddon.NotInstalled, 0, extracted = false))
+    /** The Debian files on disk, refreshed on start and after changes. */
+    private val debianInfo = MutableStateFlow(DebianInfo(0, extracted = false))
     private var claudeSkipped by mutableStateOf(false)
 
-    private class DebianInfo(val addon: DebianAddon, val usage: Long, val extracted: Boolean)
+    private class DebianInfo(val usage: Long, val extracted: Boolean)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -58,7 +53,6 @@ class RuntimeActivity : ComponentActivity() {
             // A running service follows the choice at once; a stopped one uses it on the next start.
             selectEngine = { if (app.engines.select(it)) controller.restart() },
             removeDebian = ::confirmRemove,
-            downloadDebian = { runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(ThisDevice.DOWNLOAD_URL))) } },
             // Its first start copies and unpacks the files.
             installDebian = {
                 app.engines.select(RuntimeEngine.DEBIAN)
@@ -85,14 +79,8 @@ class RuntimeActivity : ComponentActivity() {
             engine = engine,
             phase = phase,
             nativeBundled = app.nativeBundled,
-            debianUsable = app.debianBundled && debian.addon is DebianAddon.Available,
-            debianNote = when {
-                !app.debianBundled -> R.string.runtime_debian_not_bundled
-                debian.addon == DebianAddon.NotInstalled -> R.string.runtime_debian_not_installed
-                debian.addon == DebianAddon.Untrusted -> R.string.runtime_debian_untrusted
-                debian.addon == DebianAddon.OtherAbi || app.debianFiles == null -> R.string.runtime_debian_other_abi
-                else -> null
-            },
+            debianUsable = app.debianBundled,
+            debianNote = if (app.debianBundled) null else R.string.runtime_debian_not_bundled,
             debianBytes = debian.usage,
             debianInstalled = debian.extracted,
             nativeChosen = app.engines.nativeChosen,
@@ -100,30 +88,9 @@ class RuntimeActivity : ComponentActivity() {
             clientInstalled = clientIntent() != null,
         )
 
-    /** Follows the add-on being installed, updated or removed while this screen shows. */
-    private val packageChanges = object : BroadcastReceiver() {
-        override fun onReceive(context: Context, intent: Intent) {
-            if (intent.data?.schemeSpecificPart == BuildConfig.DEBIAN_PACKAGE) refreshDebian()
-        }
-    }
-
     override fun onStart() {
         super.onStart()
-        val filter = IntentFilter().apply {
-            addAction(Intent.ACTION_PACKAGE_ADDED)
-            addAction(Intent.ACTION_PACKAGE_REPLACED)
-            addAction(Intent.ACTION_PACKAGE_REMOVED)
-            addDataScheme("package")
-        }
-        // Package broadcasts come from the system, which still reaches a receiver that is not exported.
-        ContextCompat.registerReceiver(this, packageChanges, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
-        // The add-on may have been installed, updated or removed meanwhile.
         refreshDebian()
-    }
-
-    override fun onStop() {
-        unregisterReceiver(packageChanges)
-        super.onStop()
     }
 
     private fun clientIntent(): Intent? = packageManager.getLaunchIntentForPackage(BuildConfig.CLIENT_PACKAGE)
@@ -163,11 +130,10 @@ class RuntimeActivity : ComponentActivity() {
         lifecycleScope.launch {
             debianInfo.value = withContext(Dispatchers.IO) {
                 app.engines.refresh()
-                val addon = app.debianAddon.check()
+                val sha256 = app.debianArchive.sha256()
                 DebianInfo(
-                    addon = addon,
                     usage = runCatching { app.debianFiles?.usage() ?: 0L }.getOrDefault(0L),
-                    extracted = addon is DebianAddon.Available && app.debianFiles?.extracted(addon.sha256) == true,
+                    extracted = sha256 != null && app.debianFiles?.extracted(sha256) == true,
                 )
             }
         }

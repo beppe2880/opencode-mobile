@@ -83,7 +83,7 @@ interface LocalRuntime {
 
 /** The saved server the companion runs on this device. */
 object ThisDevice {
-    /** Where the companion and its Debian add-on are published, apart from the app's own releases. */
+    /** Where the companion is published, apart from the app's own releases. */
     const val DOWNLOAD_URL = "https://github.com/beppe2880/opencode-mobile/releases/tag/runtime-beta"
 
     /** Its id stays the same whatever port the server gets, so it is saved only once. */

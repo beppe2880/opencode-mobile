@@ -27,7 +27,6 @@ rootProject.name = "OpenCodeMobile"
 include(":app")
 include(":benchmark")
 include(":runtime")
-include(":runtime-debian")
 include(":core:ui")
 include(":core:mvi")
 include(":core:domain")
