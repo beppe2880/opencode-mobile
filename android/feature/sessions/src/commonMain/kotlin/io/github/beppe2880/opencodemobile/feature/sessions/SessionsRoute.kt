@@ -1,19 +1,24 @@
 package io.github.beppe2880.opencodemobile.feature.sessions
 
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.beppe2880.opencodemobile.core.mvi.CollectEffect
 import io.github.beppe2880.opencodemobile.core.ui.text.UiText
 import io.github.beppe2880.opencodemobile.core.ui.text.asString
+import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.Res
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_archived_message
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.sessions_restored_message
@@ -58,6 +63,16 @@ fun SessionsRoute(
         }
     }
 
+    // Not in the drawer over a chat, nor in the demo, which has no server.
+    val notice: GitHubNoticeViewModel? = if (demo || inDrawer) null else koinViewModel()
+    val noticeVisible = notice?.state?.collectAsStateWithLifecycle()?.value?.visible == true
+    LifecycleStartEffect(notice) {
+        notice?.onEvent(GitHubNoticeEvent.Shown(true))
+        onStopOrDispose { notice?.onEvent(GitHubNoticeEvent.Shown(false)) }
+    }
+    // Outside the list, which may scroll the notice away.
+    var gitHubOpen by rememberSaveable { mutableStateOf(false) }
+
     CollectEffect(viewModel.effect) { effect ->
         when (effect) {
             is SessionsEffect.OpenChat -> onOpenChat(effect.sessionId)
@@ -90,11 +105,31 @@ fun SessionsRoute(
         modifier = modifier,
         selectedSessionId = selectedSessionId,
         snackbarHostState = snackbar,
-        banner = banner,
+        banner = {
+            if (noticeVisible) {
+                GitHubNotice(
+                    onConnect = { gitHubOpen = true },
+                    onDismiss = { notice?.onEvent(GitHubNoticeEvent.Dismiss) },
+                    modifier = Modifier.padding(start = OcSpacing.gutter, end = OcSpacing.gutter, bottom = OcSpacing.md),
+                )
+            }
+            banner()
+        },
         headerTop = headerTop,
         demo = demo,
         inDrawer = inDrawer,
         onOpenServers = onOpenServers,
         onSignInAgain = onSignInAgain,
     )
+    if (gitHubOpen) {
+        GitHubSheet(
+            directory = "",
+            onDismiss = { gitHubOpen = false },
+            onCloned = { path ->
+                gitHubOpen = false
+                viewModel.onEvent(SessionsEvent.StartNewSession)
+                viewModel.onEvent(SessionsEvent.NewSessionDirectory(path, custom = true))
+            },
+        )
+    }
 }

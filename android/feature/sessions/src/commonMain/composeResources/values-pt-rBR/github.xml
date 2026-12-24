@@ -20,4 +20,7 @@
     <string name="github_cloned_into">Destino: %1$s</string>
     <string name="github_folder_exists">Já existe uma pasta em %1$s.</string>
     <string name="github_retry">Tentar novamente</string>
+    <string name="github_notice_body">Clone seus repositórios e envie seu trabalho.</string>
+    <string name="github_notice_connect">Conectar</string>
+    <string name="github_notice_hide">Não mostrar novamente</string>
 </resources>

@@ -20,4 +20,7 @@
     <string name="github_cloned_into">Ziel: %1$s</string>
     <string name="github_folder_exists">Unter %1$s gibt es bereits einen Ordner.</string>
     <string name="github_retry">Erneut versuchen</string>
+    <string name="github_notice_body">Klone deine Repositories und lade deine Arbeit hoch.</string>
+    <string name="github_notice_connect">Verbinden</string>
+    <string name="github_notice_hide">Nicht mehr anzeigen</string>
 </resources>

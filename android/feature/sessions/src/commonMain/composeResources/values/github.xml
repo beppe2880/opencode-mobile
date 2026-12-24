@@ -26,4 +26,10 @@
     <string name="github_cloned_into">Destination: %1$s</string>
     <string name="github_folder_exists">There is already a folder at %1$s.</string>
     <string name="github_retry">Try again</string>
+    <!-- The invitation above the sessions, titled github_connect. -->
+    <string name="github_notice_body">Clone your repositories and push your work.</string>
+    <!-- Its short button: starts connecting GitHub. -->
+    <string name="github_notice_connect">Connect</string>
+    <!-- Its close button, for screen readers. -->
+    <string name="github_notice_hide">Don’t show again</string>
 </resources>

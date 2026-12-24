@@ -11,6 +11,7 @@ import io.github.beppe2880.opencodemobile.core.ui.text.UiText
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -29,6 +30,7 @@ class GitHubViewModelTest {
         val clones = mutableListOf<Pair<String, String>>()
         var clone: Result<GitHubClone> = Result.success(GitHubClone("/work/notes"))
 
+        override val known = MutableStateFlow(emptyMap<String, GitHubStatus>())
         override suspend fun status() = Result.success(if (signedIn) GitHubStatus.SignedIn("octocat") else GitHubStatus.SignedOut)
         override fun signIn(): Flow<GitHubSignIn> = flow {
             emit(GitHubSignIn.Code("AB12-CD34", "https://github.com/login/device"))

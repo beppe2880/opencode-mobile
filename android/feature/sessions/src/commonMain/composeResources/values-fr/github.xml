@@ -20,4 +20,7 @@
     <string name="github_cloned_into">Destination : %1$s</string>
     <string name="github_folder_exists">Un dossier existe déjà à %1$s.</string>
     <string name="github_retry">Réessayer</string>
+    <string name="github_notice_body">Clonez vos dépôts et envoyez votre travail.</string>
+    <string name="github_notice_connect">Connecter</string>
+    <string name="github_notice_hide">Ne plus afficher</string>
 </resources>

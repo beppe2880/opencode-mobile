@@ -20,4 +20,7 @@
     <string name="github_cloned_into">Destinazione: %1$s</string>
     <string name="github_folder_exists">C'è già una cartella in %1$s.</string>
     <string name="github_retry">Riprova</string>
+    <string name="github_notice_body">Clona i tuoi repository e invia il tuo lavoro.</string>
+    <string name="github_notice_connect">Collega</string>
+    <string name="github_notice_hide">Non mostrare più</string>
 </resources>

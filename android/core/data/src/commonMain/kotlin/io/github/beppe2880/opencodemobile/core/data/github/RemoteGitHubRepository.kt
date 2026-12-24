@@ -19,7 +19,11 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
@@ -42,10 +46,18 @@ internal class RemoteGitHubRepository(
 
     private class User(val login: String, val id: String, val name: String?)
 
+    private val _known = MutableStateFlow<Map<String, GitHubStatus>>(emptyMap())
+    override val known: StateFlow<Map<String, GitHubStatus>> = _known.asStateFlow()
+
     override suspend fun status(): Result<GitHubStatus> = resultOf {
+        val server = clients.activeIdOrNull()
+        readStatus().also { status -> if (server != null) _known.update { it + (server to status) } }
+    }
+
+    private suspend fun readStatus(): GitHubStatus {
         val done = run("gh api user", QUICK_MILLIS)
         val user = user(done)
-        when {
+        return when {
             user != null -> GitHubStatus.SignedIn(user.login)
             done.exit == EXIT_SIGNED_OUT || "HTTP 401" in done.output -> GitHubStatus.SignedOut
             done.exit == EXIT_NOT_FOUND || MISSING.any { it in done.output } -> GitHubStatus.Missing

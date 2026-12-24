@@ -20,4 +20,7 @@
     <string name="github_cloned_into">目标：%1$s</string>
     <string name="github_folder_exists">%1$s 处已存在文件夹。</string>
     <string name="github_retry">重试</string>
+    <string name="github_notice_body">克隆你的仓库并推送你的工作。</string>
+    <string name="github_notice_connect">连接</string>
+    <string name="github_notice_hide">不再显示</string>
 </resources>
