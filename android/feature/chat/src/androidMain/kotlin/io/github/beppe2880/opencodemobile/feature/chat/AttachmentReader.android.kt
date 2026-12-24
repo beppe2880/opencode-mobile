@@ -43,6 +43,9 @@ import java.util.Locale
 import kotlin.math.max
 import kotlin.math.roundToInt
 
+/** Serves attachment photos and copies of transcript files to other apps. */
+internal class ChatImageFileProvider : FileProvider()
+
 private const val CAMERA_CACHE = "chat-camera"
 
 @Composable

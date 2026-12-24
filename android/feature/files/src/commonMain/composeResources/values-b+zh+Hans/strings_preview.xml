@@ -1,0 +1,8 @@
+<resources>
+    <!-- Under the file name while a file is downloaded to be shown, shared or saved: bytes received and size of the file, as "1.2 MB". -->
+    <string name="file_downloading">正在下载文件</string>
+    <string name="file_download_progress">%1$s / %2$s</string>
+    <!-- The file is above the size the app downloads to show it: size of the file, then the limit. -->
+    <string name="file_too_large_title">文件太大，无法预览</string>
+    <string name="file_too_large_message">此文件为 %1$s，可预览的文件大小上限为 %2$s。你仍可以分享它或保存到设备。</string>
+</resources>

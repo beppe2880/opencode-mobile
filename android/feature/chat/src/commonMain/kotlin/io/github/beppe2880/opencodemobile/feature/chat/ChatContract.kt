@@ -668,7 +668,7 @@ sealed interface ChatEvent {
     data class OpenSession(val sessionId: String) : ChatEvent
 
     /** Opens a file of the server read-only; [path] is absolute or relative to the session folder. */
-    data class OpenFile(val path: String) : ChatEvent
+    data class OpenFile(val path: String, val content: String? = null, val name: String? = null) : ChatEvent
     data object BrowseFiles : ChatEvent
 
     /** Replaces this chat with a neighbor in the session list (swipe); only with [ChatSwipe.SwitchChats]. */
@@ -936,7 +936,7 @@ sealed interface ChatEffect {
     data class OpenSession(val sessionId: String) : ChatEffect
     data class SwitchSession(val sessionId: String) : ChatEffect
     data class OpenTerminal(val directory: String) : ChatEffect
-    data class OpenFile(val directory: String, val path: String) : ChatEffect
+    data class OpenFile(val file: ViewedFile) : ChatEffect
     data class BrowseFiles(val directory: String) : ChatEffect
 
     /** Opens the media gallery of the session. */

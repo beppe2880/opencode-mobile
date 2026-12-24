@@ -1,9 +1,15 @@
-package io.github.beppe2880.opencodemobile.feature.chat
+package io.github.beppe2880.opencodemobile.core.ui.platform
 
 import androidx.compose.runtime.Composable
 import io.github.beppe2880.opencodemobile.core.domain.CachedMedia
 import io.github.beppe2880.opencodemobile.core.domain.SessionMediaIndex
 import kotlin.io.encoding.Base64
+
+/** How a file is handed to the system. */
+enum class MediaFileAction { Open, Share, Save }
+
+/** A file read onto the device ([uri]: a `data:` or cached media URI), ready to give to another app. */
+data class MediaFile(val name: String, val mime: String, val uri: String)
 
 /**
  * Hands media files to other apps: [MediaFileAction.Open] in the app that shows the type,
@@ -11,14 +17,10 @@ import kotlin.io.encoding.Base64
  * picks. [onSaved] and [onFailed] report the outcome; a cancelled picker reports nothing.
  */
 @Composable
-internal expect fun rememberMediaFiles(onSaved: () -> Unit, onFailed: () -> Unit): (MediaFile, MediaFileAction) -> Unit
-
-/** System bar icons readable over the full-screen gallery: dark ones on a light theme. */
-@Composable
-internal expect fun MediaWindowBars(dark: Boolean)
+expect fun rememberMediaFiles(onSaved: () -> Unit, onFailed: () -> Unit): (MediaFile, MediaFileAction) -> Unit
 
 /** The file of the media cache [uri] refers to; null for inline content. */
-internal fun cachedMediaPath(uri: String): String? = if (CachedMedia.isCached(uri)) CachedMedia.location(uri) else null
+fun cachedMediaPath(uri: String): String? = if (CachedMedia.isCached(uri)) CachedMedia.location(uri) else null
 
 /** The bytes of an inline `data:` URI, base64 or not; fails when malformed or larger than [maxBytes]. */
 internal fun inlineMediaBytes(uri: String, maxBytes: Long = MAX_INLINE_FILE_BYTES): ByteArray {

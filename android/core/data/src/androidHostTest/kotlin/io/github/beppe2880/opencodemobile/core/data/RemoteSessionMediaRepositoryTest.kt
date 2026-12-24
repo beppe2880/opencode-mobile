@@ -2,9 +2,12 @@ package io.github.beppe2880.opencodemobile.core.data
 
 import io.github.beppe2880.opencodemobile.core.data.cache.FileMediaCache
 import io.github.beppe2880.opencodemobile.core.data.cache.InMemoryMediaIndex
+import io.github.beppe2880.opencodemobile.core.data.cache.testMediaCache
+import io.github.beppe2880.opencodemobile.core.data.files.RemoteFileRepository
 import io.github.beppe2880.opencodemobile.core.data.media.RemoteSessionMediaRepository
 import io.github.beppe2880.opencodemobile.core.domain.CachedMedia
 import io.github.beppe2880.opencodemobile.core.domain.ChatRepository
+import io.github.beppe2880.opencodemobile.core.domain.FileProgress
 import io.github.beppe2880.opencodemobile.core.domain.Message
 import io.github.beppe2880.opencodemobile.core.domain.ModelRef
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
@@ -132,6 +135,32 @@ class RemoteSessionMediaRepositoryTest {
         val request = server.takeRequest().requestUrl!!
         assertEquals("/api/fs/read/docs/report.pdf", request.encodedPath)
         assertEquals("/srv/app", request.queryParameter("location[directory]"))
+    }
+
+    @Test
+    fun `a local copy is streamed once, reused while cached and refused above the limit`() = runBlocking {
+        val media = testMediaCache()
+        val files = RemoteFileRepository(TestGraph.activeOn(server).clients, media)
+        val bytes = ByteArray(200_000) { (it * 7).toByte() }
+        server.enqueue(MockResponse().setBody(Buffer().write(bytes)).setHeader("Content-Type", "application/octet-stream"))
+        var last: FileProgress? = null
+
+        val uri = files.localCopy("/srv/app", "docs/report.pdf") { last = it }.getOrThrow()
+
+        assertEquals("application/pdf", CachedMedia.mime(uri))
+        assertArrayEquals(bytes, File(CachedMedia.location(uri)).readBytes())
+        assertEquals(FileProgress(200_000, 200_000), last)
+        assertEquals(uri, files.localCopy("/srv/app", "", content = uri).getOrThrow())
+        assertEquals(1, server.requestCount)
+
+        // Evicted meanwhile: read again.
+        File(CachedMedia.location(uri)).delete()
+        server.enqueue(MockResponse().setBody(Buffer().write(bytes)))
+        assertEquals(uri, files.localCopy("/srv/app", "docs/report.pdf", content = uri).getOrThrow())
+
+        server.enqueue(MockResponse().setBody(Buffer().write(bytes)))
+        val refused = files.localCopy("/srv/app", "docs/report.pdf", maxBytes = 1_000).exceptionOrNull() as OpenCodeError.TooLarge
+        assertEquals(200_000L, refused.size)
     }
 
     @Test

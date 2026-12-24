@@ -22,8 +22,6 @@
     <string name="media_action_view">보기</string>
     <string name="media_action_open">열기</string>
     <string name="media_action_open_link">브라우저에서 열기</string>
-    <string name="media_action_share">공유</string>
-    <string name="media_action_save">기기에 저장</string>
     <string name="media_action_copy">이미지 복사</string>
     <string name="media_action_copy_link">링크 복사</string>
     <string name="media_action_show_in_chat">채팅에서 보기</string>
@@ -36,8 +34,5 @@
     <plurals name="media_occurrences">
         <item quantity="other">%1$d회 나타남</item>
     </plurals>
-    <string name="media_saved">저장됨</string>
-    <string name="media_action_failed">이 파일을 열 수 있는 앱이 없습니다</string>
-    <string name="media_unavailable">이 파일은 다운로드할 수 없습니다</string>
     <string name="media_source_missing">해당 메시지가 더 이상 이 채팅에 없습니다</string>
 </resources>

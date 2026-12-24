@@ -17,6 +17,8 @@ import io.github.beppe2880.opencodemobile.core.domain.SessionMediaRef
 import io.github.beppe2880.opencodemobile.core.domain.SessionMediaRepository
 import io.github.beppe2880.opencodemobile.core.domain.SessionMediaType
 import io.github.beppe2880.opencodemobile.core.testing.MainDispatcherRule
+import io.github.beppe2880.opencodemobile.core.ui.platform.MediaFile
+import io.github.beppe2880.opencodemobile.core.ui.platform.MediaFileAction
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.advanceUntilIdle

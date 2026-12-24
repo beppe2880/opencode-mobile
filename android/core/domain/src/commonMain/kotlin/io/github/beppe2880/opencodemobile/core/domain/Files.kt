@@ -22,6 +22,9 @@ sealed interface FileContent {
     data class Binary(val mime: String, override val size: Long) : FileContent
 }
 
+/** Bytes [received] of a file being downloaded, out of [total] when the server told it. */
+data class FileProgress(val received: Long, val total: Long?)
+
 /** A folder listing saved on this device by an earlier [FileRepository.list], [savedAt] in epoch milliseconds. */
 data class SavedListing(val entries: List<WorkspaceEntry>, val savedAt: Long)
 
@@ -43,4 +46,29 @@ interface FileRepository {
      * kilobytes. Fails with [OpenCodeError.NotFound] when the file does not exist.
      */
     suspend fun read(directory: String, path: String): Result<FileContent>
+
+    /**
+     * The whole of [path] on this device, for a preview, a player or another app: a [CachedMedia] URI,
+     * or a `data:` one in the demo. It is streamed to the media cache, never held in memory, and
+     * [onProgress] follows it from a background thread; cancelling the call stops the download.
+     *
+     * [content] is a [CachedMedia] URI of the file read earlier: used without the server while it is
+     * still cached, and the only source when [path] is blank. Fails with [OpenCodeError.TooLarge]
+     * above [maxBytes].
+     */
+    suspend fun localCopy(
+        directory: String,
+        path: String,
+        content: String? = null,
+        maxBytes: Long = MAX_PREVIEW_BYTES,
+        onProgress: (FileProgress) -> Unit = {},
+    ): Result<String>
+
+    companion object {
+        /** Files up to this size are downloaded to be previewed. */
+        const val MAX_PREVIEW_BYTES = 200L * 1024 * 1024
+
+        /** Files up to this size are downloaded to be shared or saved; the media cache holds little more. */
+        const val MAX_SHARE_BYTES = 450L * 1024 * 1024
+    }
 }

@@ -1,0 +1,10 @@
+<resources>
+    <!-- Actions of a file, in the file viewer and in the media of a chat, and their outcomes. -->
+    <string name="oc_file_share">مشاركة</string>
+    <string name="oc_file_save">حفظ على الجهاز</string>
+    <string name="oc_file_saved">تم الحفظ</string>
+    <string name="oc_file_failed">لا يوجد تطبيق يمكنه فتح هذا الملف</string>
+    <string name="oc_file_unavailable">لا يمكن تنزيل هذا الملف</string>
+    <string name="oc_file_more">إجراءات أخرى</string>
+    <string name="oc_error_too_large">هذا الملف كبير جدًا ولا يمكن تنزيله على الجهاز.</string>
+</resources>

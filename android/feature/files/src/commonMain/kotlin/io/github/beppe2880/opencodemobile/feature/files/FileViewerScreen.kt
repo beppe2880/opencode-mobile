@@ -3,6 +3,7 @@ package io.github.beppe2880.opencodemobile.feature.files
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
@@ -25,8 +27,14 @@ import androidx.compose.material.icons.automirrored.outlined.WrapText
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Difference
+import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.InsertDriveFile
+import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -34,12 +42,15 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -54,6 +65,10 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.beppe2880.opencodemobile.core.domain.FileContent
+import io.github.beppe2880.opencodemobile.core.domain.FileProgress
+import io.github.beppe2880.opencodemobile.core.domain.FileRepository
+import io.github.beppe2880.opencodemobile.core.ui.components.OcButton
+import io.github.beppe2880.opencodemobile.core.ui.components.OcButtonVariant
 import io.github.beppe2880.opencodemobile.core.ui.components.OcDivider
 import io.github.beppe2880.opencodemobile.core.ui.components.OcEmptyState
 import io.github.beppe2880.opencodemobile.core.ui.components.OcErrorState
@@ -62,12 +77,18 @@ import io.github.beppe2880.opencodemobile.core.ui.components.OcSegment
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSegmentedControl
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSpinner
 import io.github.beppe2880.opencodemobile.core.ui.components.OcTopBar
+import io.github.beppe2880.opencodemobile.core.ui.components.exposeTestTags
 import io.github.beppe2880.opencodemobile.core.ui.diff.DiffLine
 import io.github.beppe2880.opencodemobile.core.ui.diff.DiffLineRow
 import io.github.beppe2880.opencodemobile.core.ui.diff.diffLineColumns
 import io.github.beppe2880.opencodemobile.core.ui.diff.numberWidth
 import io.github.beppe2880.opencodemobile.core.ui.markdown.highlightCode
+import io.github.beppe2880.opencodemobile.core.ui.platform.MediaFileAction
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_back
+import io.github.beppe2880.opencodemobile.core.ui.resources.oc_cancel
+import io.github.beppe2880.opencodemobile.core.ui.resources.oc_file_more
+import io.github.beppe2880.opencodemobile.core.ui.resources.oc_file_save
+import io.github.beppe2880.opencodemobile.core.ui.resources.oc_file_share
 import io.github.beppe2880.opencodemobile.core.ui.text.clipUnwrapped
 import io.github.beppe2880.opencodemobile.core.ui.text.formatFileSize
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
@@ -81,9 +102,13 @@ import io.github.beppe2880.opencodemobile.feature.files.resources.file_diff_fail
 import io.github.beppe2880.opencodemobile.feature.files.resources.file_diff_no_change
 import io.github.beppe2880.opencodemobile.feature.files.resources.file_diff_no_lines
 import io.github.beppe2880.opencodemobile.feature.files.resources.file_diff_too_large
+import io.github.beppe2880.opencodemobile.feature.files.resources.file_download_progress
+import io.github.beppe2880.opencodemobile.feature.files.resources.file_downloading
 import io.github.beppe2880.opencodemobile.feature.files.resources.file_empty
 import io.github.beppe2880.opencodemobile.feature.files.resources.file_error_title
 import io.github.beppe2880.opencodemobile.feature.files.resources.file_reload
+import io.github.beppe2880.opencodemobile.feature.files.resources.file_too_large_message
+import io.github.beppe2880.opencodemobile.feature.files.resources.file_too_large_title
 import io.github.beppe2880.opencodemobile.feature.files.resources.file_truncated
 import io.github.beppe2880.opencodemobile.feature.files.resources.file_view_diff
 import io.github.beppe2880.opencodemobile.feature.files.resources.file_view_full
@@ -126,7 +151,7 @@ fun FileViewerScreen(
                     },
                     titleAccessory = {
                         state.diff?.takeIf { state.view == FileView.Diff }?.let { ChangeMark(it.change) }
-                        if (state.loading && (content != null || state.diff != null)) OcSpinner(Modifier.testTag("file_reloading"))
+                        if (state.loading && (state.loaded || state.diff != null)) OcSpinner(Modifier.testTag("file_reloading"))
                     },
                     actions = {
                         if (content is FileContent.Text && content.text.isNotEmpty()) {
@@ -151,18 +176,22 @@ fun FileViewerScreen(
                                 modifier = Modifier.testTag("file_copy_button"),
                             )
                         }
-                        OcIconButton(
-                            icon = Icons.Outlined.Refresh,
-                            contentDescription = stringResource(Res.string.file_reload),
-                            onClick = { onEvent(FileViewerEvent.Reload) },
-                            enabled = !state.loading,
-                            modifier = Modifier.testTag("file_reload_button"),
-                        )
+                        if (state.canExport) {
+                            OcIconButton(
+                                icon = Icons.Outlined.Share,
+                                contentDescription = stringResource(UiRes.string.oc_file_share),
+                                onClick = { onEvent(FileViewerEvent.Export(MediaFileAction.Share)) },
+                                enabled = state.export == null,
+                                modifier = Modifier.testTag("file_share_button"),
+                            )
+                        }
+                        FileMenu(state, onEvent)
                     },
                 )
                 if (state.views.size > 1) FileViewSwitch(state.views, state.view, onSelect = { onEvent(FileViewerEvent.ViewSelected(it)) })
+                state.export?.let { ExportBar(it, onCancel = { onEvent(FileViewerEvent.CancelExport) }) }
                 // Why the file shows instead of its diff.
-                if (content != null) state.diffProblem?.let { DiffNotice(it.message()) }
+                if (state.view == FileView.Full && state.loaded) state.diffProblem?.let { DiffNotice(it.message()) }
             }
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -172,6 +201,15 @@ fun FileViewerScreen(
             positions.SaveableStateProvider(state.view) {
                 if (state.view == FileView.Diff) {
                     DiffPane(state, bottom, onRetry = { onEvent(FileViewerEvent.Reload) }, Modifier.align(Alignment.Center))
+                } else if (state.tooLarge != null) {
+                    OcEmptyState(
+                        icon = Icons.Outlined.InsertDriveFile,
+                        title = stringResource(Res.string.file_too_large_title),
+                        message = stringResource(Res.string.file_too_large_message, fileSize(state.tooLarge), fileSize(FileRepository.MAX_PREVIEW_BYTES)),
+                        modifier = Modifier.align(Alignment.Center).testTag("file_too_large"),
+                    )
+                } else if (state.local != null) {
+                    LocalFilePreview(state.preview, state.local, bottom)
                 } else when (content) {
                     null -> if (state.error != null) {
                         OcErrorState(
@@ -182,7 +220,7 @@ fun FileViewerScreen(
                             modifier = Modifier.align(Alignment.Center),
                         )
                     } else {
-                        OcSpinner(Modifier.align(Alignment.Center).testTag("file_loading"), size = 20.dp)
+                        FileLoading(state.progress, Modifier.align(Alignment.Center))
                     }
 
                     is FileContent.Text -> if (content.text.isEmpty()) {
@@ -207,6 +245,84 @@ fun FileViewerScreen(
             }
         }
     }
+}
+
+/** What is done less often with the file: saving a copy and reading it again. */
+@Composable
+private fun FileMenu(state: FileViewerState, onEvent: (FileViewerEvent) -> Unit) {
+    val c = OcTheme.colors
+    var open by remember { mutableStateOf(false) }
+    val item = @Composable { icon: ImageVector, label: String, tag: String, enabled: Boolean, event: FileViewerEvent ->
+        DropdownMenuItem(
+            text = { Text(label, style = MaterialTheme.typography.bodyMedium) },
+            leadingIcon = { Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp)) },
+            onClick = {
+                open = false
+                onEvent(event)
+            },
+            enabled = enabled,
+            modifier = Modifier.testTag(tag),
+        )
+    }
+    Box {
+        OcIconButton(
+            icon = Icons.Outlined.MoreVert,
+            contentDescription = stringResource(UiRes.string.oc_file_more),
+            onClick = { open = true },
+            modifier = Modifier.testTag("file_more_button"),
+        )
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = c.bgBase, modifier = Modifier.exposeTestTags()) {
+            if (state.canExport) {
+                item(
+                    Icons.Outlined.Download,
+                    stringResource(UiRes.string.oc_file_save),
+                    "file_save_button",
+                    state.export == null,
+                    FileViewerEvent.Export(MediaFileAction.Save),
+                )
+            }
+            item(Icons.Outlined.Refresh, stringResource(Res.string.file_reload), "file_reload_button", !state.loading, FileViewerEvent.Reload)
+        }
+    }
+}
+
+/** The download of a file being shared or saved, which can be stopped. */
+@Composable
+private fun ExportBar(export: FileExportProgress, onCancel: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().padding(start = OcSpacing.lg, end = OcSpacing.sm).testTag("file_export_progress"),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(OcSpacing.md),
+    ) {
+        OcSpinner(size = 16.dp)
+        Text(
+            downloadLabel(export.progress),
+            style = MaterialTheme.typography.bodySmall,
+            color = OcTheme.colors.textBase,
+            modifier = Modifier.weight(1f),
+        )
+        OcButton(stringResource(UiRes.string.oc_cancel), onCancel, Modifier.testTag("file_export_cancel"), OcButtonVariant.Ghost, compact = true)
+    }
+    OcDivider()
+}
+
+/** A spinner, with the bytes received once a download takes long enough to report them. */
+@Composable
+private fun FileLoading(progress: FileProgress?, modifier: Modifier = Modifier) {
+    Column(
+        modifier.testTag("file_loading"),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(OcSpacing.md),
+    ) {
+        OcSpinner(size = 20.dp)
+        if (progress != null) Text(downloadLabel(progress), style = MaterialTheme.typography.bodySmall, color = OcTheme.colors.textMuted)
+    }
+}
+
+@Composable
+private fun downloadLabel(progress: FileProgress?): String {
+    val total = progress?.total ?: return stringResource(Res.string.file_downloading)
+    return stringResource(Res.string.file_download_progress, fileSize(progress.received), fileSize(total))
 }
 
 /** Switches between the [views] of the file. */

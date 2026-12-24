@@ -64,8 +64,8 @@ fun ChatRoute(
     onOpenTerminal: (String) -> Unit = {},
     /** Opens the terminal of Claude Code's sign-in in a folder. */
     onOpenTerminalLogin: (String) -> Unit = {},
-    /** Opens a file read-only: the session folder and the path, absolute or relative to it. */
-    onOpenFile: (directory: String, path: String) -> Unit = { _, _ -> },
+    /** Opens a file read-only. */
+    onOpenFile: (ViewedFile) -> Unit = {},
     onBrowseFiles: (directory: String) -> Unit = {},
     /** Signs in to the active server again after it rejected the saved credentials. */
     onSignInAgain: () -> Unit = {},
@@ -167,6 +167,8 @@ fun ChatRoute(
             serverId = viewModel.serverId,
             directory = state.directory,
             onDismiss = { mediaOpen = false },
+            // The gallery stays open, so Back from the file returns to it.
+            onOpenFile = onOpenFile,
             onShowInChat = { messageId, callId ->
                 mediaOpen = false
                 viewModel.onEvent(ChatEvent.ShowSource(messageId, callId))
@@ -285,7 +287,7 @@ fun ChatRoute(
             is ChatEffect.OpenSession -> onOpenSession(effect.sessionId)
             is ChatEffect.SwitchSession -> onSwitchSession(effect.sessionId)
             is ChatEffect.OpenTerminal -> onOpenTerminal(effect.directory)
-            is ChatEffect.OpenFile -> onOpenFile(effect.directory, effect.path)
+            is ChatEffect.OpenFile -> onOpenFile(effect.file)
             is ChatEffect.BrowseFiles -> onBrowseFiles(effect.directory)
             ChatEffect.OpenMedia -> {
                 focusManager.clearFocus()

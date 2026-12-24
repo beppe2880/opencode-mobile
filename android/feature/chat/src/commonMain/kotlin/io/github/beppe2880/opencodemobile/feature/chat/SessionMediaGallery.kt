@@ -26,8 +26,10 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -89,8 +91,13 @@ import io.github.beppe2880.opencodemobile.core.ui.components.OcSpinner
 import io.github.beppe2880.opencodemobile.core.ui.components.OcTopBar
 import io.github.beppe2880.opencodemobile.core.ui.components.exposeTestTags
 import io.github.beppe2880.opencodemobile.core.ui.platform.FollowSystemTextSize
+import io.github.beppe2880.opencodemobile.core.ui.platform.rememberMediaFiles
 import io.github.beppe2880.opencodemobile.core.ui.platform.rememberTextClipboard
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_copied
+import io.github.beppe2880.opencodemobile.core.ui.resources.oc_file_failed
+import io.github.beppe2880.opencodemobile.core.ui.resources.oc_file_save
+import io.github.beppe2880.opencodemobile.core.ui.resources.oc_file_saved
+import io.github.beppe2880.opencodemobile.core.ui.resources.oc_file_share
 import io.github.beppe2880.opencodemobile.core.ui.text.asString
 import io.github.beppe2880.opencodemobile.core.ui.text.formatDuration
 import io.github.beppe2880.opencodemobile.core.ui.text.formatFileSize
@@ -101,11 +108,8 @@ import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.feature.chat.resources.Res
 import io.github.beppe2880.opencodemobile.feature.chat.resources.media_action_copy
 import io.github.beppe2880.opencodemobile.feature.chat.resources.media_action_copy_link
-import io.github.beppe2880.opencodemobile.feature.chat.resources.media_action_failed
 import io.github.beppe2880.opencodemobile.feature.chat.resources.media_action_open
 import io.github.beppe2880.opencodemobile.feature.chat.resources.media_action_open_link
-import io.github.beppe2880.opencodemobile.feature.chat.resources.media_action_save
-import io.github.beppe2880.opencodemobile.feature.chat.resources.media_action_share
 import io.github.beppe2880.opencodemobile.feature.chat.resources.media_action_show_in_chat
 import io.github.beppe2880.opencodemobile.feature.chat.resources.media_action_view
 import io.github.beppe2880.opencodemobile.feature.chat.resources.media_close
@@ -128,7 +132,6 @@ import io.github.beppe2880.opencodemobile.feature.chat.resources.media_origin_re
 import io.github.beppe2880.opencodemobile.feature.chat.resources.media_origin_text
 import io.github.beppe2880.opencodemobile.feature.chat.resources.media_origin_tool
 import io.github.beppe2880.opencodemobile.feature.chat.resources.media_origin_written
-import io.github.beppe2880.opencodemobile.feature.chat.resources.media_saved
 import io.github.beppe2880.opencodemobile.feature.chat.resources.media_scanning
 import io.github.beppe2880.opencodemobile.feature.chat.resources.media_see_all
 import io.github.beppe2880.opencodemobile.feature.chat.resources.media_tile_image
@@ -156,6 +159,7 @@ internal fun SessionMediaHost(
     serverId: String,
     directory: String,
     onDismiss: () -> Unit,
+    onOpenFile: (ViewedFile) -> Unit,
     onShowInChat: (messageId: String, callId: String?) -> Unit,
 ) {
     val viewModel: SessionMediaViewModel = koinViewModel(key = "media-$serverId-$sessionId") { parametersOf(sessionId) }
@@ -167,8 +171,10 @@ internal fun SessionMediaHost(
     val shareText = rememberTextShare()
     val imageExport = rememberImageExport()
     val uriHandler = LocalUriHandler.current
+    // Out of the dialog, whose saved state is not kept while a file is open.
+    val gridState = rememberLazyGridState()
     val files = rememberMediaFiles(
-        onSaved = { scope.launch { snackbar.showSnackbar(getString(Res.string.media_saved)) } },
+        onSaved = { scope.launch { snackbar.showSnackbar(getString(UiRes.string.oc_file_saved)) } },
         onFailed = { viewModel.onEvent(SessionMediaEvent.Handed(false)) },
     )
     CollectEffect(viewModel.effect) { effect ->
@@ -194,6 +200,7 @@ internal fun SessionMediaHost(
                 viewModel.onEvent(SessionMediaEvent.Handed(ok))
                 if (ok && effect.mode == ImageExportMode.Copy) snackbar.showSnackbar(getString(UiRes.string.oc_copied))
             }
+            is SessionMediaEffect.OpenFile -> onOpenFile(effect.file)
             is SessionMediaEffect.HandFile -> files(effect.file, effect.action)
             is SessionMediaEffect.ShowMessage -> scope.launch { snackbar.showSnackbar(effect.message.asString()) }
         }
@@ -201,7 +208,7 @@ internal fun SessionMediaHost(
     Dialog(onDismissRequest = onDismiss, properties = edgeToEdgeDialogProperties()) {
         MediaWindowBars(dark = OcTheme.colors.isDark)
         Box(Modifier.fillMaxSize().background(OcTheme.colors.bgBase).exposeTestTags().testTag("media_gallery")) {
-            FollowSystemTextSize { SessionMediaScreen(state, viewModel::onEvent, onClose = onDismiss) }
+            FollowSystemTextSize { SessionMediaScreen(state, viewModel::onEvent, onClose = onDismiss, gridState = gridState) }
             SnackbarHost(
                 snackbar,
                 Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)),
@@ -234,7 +241,12 @@ internal fun SessionMediaHost(
 
 /** The gallery: title, filter chips and the items of the filter, grouped by kind under [MediaFilter.All]. */
 @Composable
-internal fun SessionMediaScreen(state: SessionMediaState, onEvent: (SessionMediaEvent) -> Unit, onClose: () -> Unit) {
+internal fun SessionMediaScreen(
+    state: SessionMediaState,
+    onEvent: (SessionMediaEvent) -> Unit,
+    onClose: () -> Unit,
+    gridState: LazyGridState = rememberLazyGridState(),
+) {
     Column(Modifier.fillMaxSize()) {
         OcTopBar(
             title = stringResource(Res.string.media_title),
@@ -271,7 +283,7 @@ internal fun SessionMediaScreen(state: SessionMediaState, onEvent: (SessionMedia
                     message = stringResource(if (state.items.isEmpty()) Res.string.media_empty_message else Res.string.media_empty_filter),
                     modifier = Modifier.align(Alignment.Center).testTag("media_empty"),
                 )
-                else -> GalleryGrid(state, now, onEvent)
+                else -> GalleryGrid(state, gridState, now, onEvent)
             }
         }
     }
@@ -346,10 +358,11 @@ private fun galleryCells(state: SessionMediaState): List<GalleryCell> {
 private val SessionMediaType.isVisual: Boolean get() = this == SessionMediaType.Image || this == SessionMediaType.Video
 
 @Composable
-private fun GalleryGrid(state: SessionMediaState, now: Long, onEvent: (SessionMediaEvent) -> Unit) {
+private fun GalleryGrid(state: SessionMediaState, gridState: LazyGridState, now: Long, onEvent: (SessionMediaEvent) -> Unit) {
     val cells = remember(state.items, state.filter, state.scanning) { galleryCells(state) }
     LazyVerticalGrid(
         columns = GridCells.Adaptive(TILE_MIN),
+        state = gridState,
         modifier = Modifier.fillMaxSize().testTag("media_grid"),
         contentPadding = PaddingValues(
             start = OcSpacing.gutter,
@@ -370,7 +383,7 @@ private fun GalleryGrid(state: SessionMediaState, now: Long, onEvent: (SessionMe
             when (cell) {
                 is GalleryCell.Header -> SectionHeader(cell, onEvent)
                 is GalleryCell.Tile -> MediaTile(cell.item, state, onEvent)
-                is GalleryCell.Line -> MediaLine(cell.item, now, onEvent)
+                is GalleryCell.Line -> MediaLine(cell.item, cell.item.id in state.reading, now, onEvent)
                 GalleryCell.Scanning -> Row(
                     Modifier.fillMaxWidth().padding(vertical = OcSpacing.lg),
                     horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm, Alignment.CenterHorizontally),
@@ -491,7 +504,7 @@ private fun TileBadge(text: String, modifier: Modifier) {
 
 /** An audio file, document or link: icon, name, details, and its actions. */
 @Composable
-private fun MediaLine(item: SessionMediaItem, now: Long, onEvent: (SessionMediaEvent) -> Unit) {
+private fun MediaLine(item: SessionMediaItem, reading: Boolean, now: Long, onEvent: (SessionMediaEvent) -> Unit) {
     val c = OcTheme.colors
     val link = item.type == SessionMediaType.Link
     val title = if (link) item.title ?: linkHost(item.name) else item.name
@@ -525,6 +538,7 @@ private fun MediaLine(item: SessionMediaItem, now: Long, onEvent: (SessionMediaE
             Text(title, style = MaterialTheme.typography.bodyMedium, color = c.textBase, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(subtitle, style = MaterialTheme.typography.bodySmall, color = c.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
+        if (reading) OcSpinner(size = 16.dp)
         OcIconButton(
             icon = Icons.Outlined.MoreVert,
             contentDescription = stringResource(Res.string.media_more),
@@ -605,8 +619,8 @@ private fun ActionRow(action: MediaAction, item: SessionMediaItem, enabled: Bool
     val (icon, label) = when (action) {
         MediaAction.View -> Icons.Outlined.ZoomIn to Res.string.media_action_view
         MediaAction.Open -> Icons.AutoMirrored.Outlined.OpenInNew to if (link) Res.string.media_action_open_link else Res.string.media_action_open
-        MediaAction.Share -> Icons.Outlined.Share to Res.string.media_action_share
-        MediaAction.Save -> Icons.Outlined.Download to Res.string.media_action_save
+        MediaAction.Share -> Icons.Outlined.Share to UiRes.string.oc_file_share
+        MediaAction.Save -> Icons.Outlined.Download to UiRes.string.oc_file_save
         MediaAction.Copy -> Icons.Outlined.ContentCopy to Res.string.media_action_copy
         MediaAction.CopyLink -> Icons.Outlined.ContentCopy to Res.string.media_action_copy_link
         MediaAction.ShowInChat -> Icons.Outlined.Forum to Res.string.media_action_show_in_chat

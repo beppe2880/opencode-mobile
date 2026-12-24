@@ -28,8 +28,11 @@ internal sealed interface MediaOpen {
     /** The full-screen image viewer. */
     data object Viewer : MediaOpen
 
-    /** The read-only file viewer; [path] is absolute or relative to the session folder. */
-    data class ServerFile(val path: String) : MediaOpen
+    /**
+     * The read-only file viewer; [path] is absolute or relative to the session folder. [content] is the
+     * [CachedMedia] URI of a file already on the device; [path] is blank when only that is known.
+     */
+    data class ServerFile(val path: String, val content: String? = null) : MediaOpen
 
     /** The system browser or player. */
     data class Web(val url: String) : MediaOpen
@@ -71,6 +74,7 @@ internal val ToolFile.displayName: String
 internal fun openTarget(file: ToolFile, showsImage: Boolean): MediaOpen? = when {
     showsImage -> MediaOpen.Viewer
     file.isWebUrl -> MediaOpen.Web(file.uri)
+    file.isCached -> MediaOpen.ServerFile(file.serverPath.orEmpty(), file.uri)
     else -> file.serverPath?.let { MediaOpen.ServerFile(it) }
 }
 
