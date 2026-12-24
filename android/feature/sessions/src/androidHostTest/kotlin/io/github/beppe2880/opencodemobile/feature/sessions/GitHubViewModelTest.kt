@@ -46,13 +46,13 @@ class GitHubViewModelTest {
         }
     }
 
-    private fun viewModel(gitHub: FakeGitHub) = GitHubViewModel(gitHub, FakeCatalog(ownDirectory = "/srv"), FakeServers())
+    private fun viewModel(gitHub: FakeGitHub) = GitHubViewModel(gitHub, FakeCatalog(ownDirectory = "/srv"))
 
     @Test
     fun `the repositories show by themselves once the code is confirmed`() = runTest(main.testDispatcher) {
         val gitHub = FakeGitHub(signedIn = false)
         val viewModel = viewModel(gitHub)
-        viewModel.onEvent(GitHubEvent.Open("/work/other"))
+        viewModel.onEvent(GitHubEvent.Open)
         advanceUntilIdle()
         assertEquals(GitHubStatus.SignedOut, viewModel.state.value.status)
 
@@ -68,21 +68,21 @@ class GitHubViewModelTest {
     }
 
     @Test
-    fun `a clone lands next to the picked project`() = runTest(main.testDispatcher) {
+    fun `a clone lands in the server's folder`() = runTest(main.testDispatcher) {
         val gitHub = FakeGitHub(signedIn = true)
         val viewModel = viewModel(gitHub)
-        viewModel.onEvent(GitHubEvent.Open("/work/other"))
+        viewModel.onEvent(GitHubEvent.Open)
         advanceUntilIdle()
         viewModel.onEvent(GitHubEvent.Clone("octocat/notes"))
         assertEquals(GitHubEffect.Cloned("/work/notes"), viewModel.effect.first())
-        assertEquals(listOf("octocat/notes" to "/work"), gitHub.clones)
+        assertEquals(listOf("octocat/notes" to "/srv"), gitHub.clones)
     }
 
     @Test
-    fun `without a project the clone goes in the server's folder and a failure stays in the sheet`() = runTest(main.testDispatcher) {
+    fun `any repository can be typed and a failure stays in the sheet`() = runTest(main.testDispatcher) {
         val gitHub = FakeGitHub(signedIn = true).apply { clone = Result.failure(OpenCodeError.Server(0, null, "Could not resolve to a Repository")) }
         val viewModel = viewModel(gitHub)
-        viewModel.onEvent(GitHubEvent.Open(""))
+        viewModel.onEvent(GitHubEvent.Open)
         advanceUntilIdle()
         viewModel.onEvent(GitHubEvent.Query("https://github.com/acme/tool"))
         assertEquals("acme/tool", viewModel.state.value.typed)

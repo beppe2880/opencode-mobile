@@ -66,7 +66,6 @@ import io.github.beppe2880.opencodemobile.feature.sessions.resources.github_conn
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.github_connected_as
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.github_empty
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.github_missing
-import io.github.beppe2880.opencodemobile.feature.sessions.resources.github_missing_this_device
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.github_open
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.github_private
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.github_retry
@@ -82,11 +81,11 @@ import org.koin.compose.viewmodel.koinViewModel
 
 /** Connects GitHub and clones a repository; [onCloned] gets the folder of the clone. */
 @Composable
-internal fun GitHubSheet(directory: String, onDismiss: () -> Unit, onCloned: (String) -> Unit) {
+internal fun GitHubSheet(onDismiss: () -> Unit, onCloned: (String) -> Unit) {
     val viewModel: GitHubViewModel = koinViewModel()
     val state by viewModel.state.collectAsStateWithLifecycle()
     DisposableEffect(viewModel) {
-        viewModel.onEvent(GitHubEvent.Open(directory))
+        viewModel.onEvent(GitHubEvent.Open)
         onDispose { viewModel.onEvent(GitHubEvent.Close) }
     }
     CollectEffect(viewModel.effect) { effect ->
@@ -114,9 +113,7 @@ internal fun GitHubContent(state: GitHubState, onEvent: (GitHubEvent) -> Unit, m
         when {
             state.cloning != null -> Cloning(state.cloning, state.parent)
             state.signingIn -> SigningIn(state.code, onEvent)
-            status == GitHubStatus.Missing -> Muted(
-                stringResource(if (state.onThisDevice) Res.string.github_missing_this_device else Res.string.github_missing),
-            )
+            status == GitHubStatus.Missing -> Muted(stringResource(Res.string.github_missing))
             status == GitHubStatus.SignedOut -> {
                 Muted(stringResource(Res.string.github_subtitle))
                 OcButton(

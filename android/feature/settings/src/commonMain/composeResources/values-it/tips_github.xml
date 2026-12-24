@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="tips_github_title">Clona da GitHub</string>
-    <string name="tips_github_body">In Nuova sessione, tocca Clona da GitHub. Collega il tuo account una volta confermando un codice, poi scegli un repository: viene clonato sul server ed è pronto per una chat, e il tuo agente può fare push. Su un computer il server ha bisogno dello strumento di GitHub, gh.</string>
+    <string name="tips_github_body">Con il server su questo telefono, tocca Clona da GitHub in Nuova sessione. Collega il tuo account una volta confermando un codice, poi scegli un repository: viene clonato sul server ed è pronto per una chat, e il tuo agente può fare push.</string>
     <string name="tips_github_demo">Un codice monouso viene copiato e confermato su GitHub; appare la lista dei repository, ne tocchi uno, viene clonato e la sua sessione si apre.</string>
     <string name="tips_github_code">Codice monouso</string>
     <string name="tips_github_open">Copia e apri GitHub</string>

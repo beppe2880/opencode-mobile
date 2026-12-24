@@ -1289,11 +1289,11 @@ private fun SessionsOverlays(state: SessionsState, onEvent: (SessionsEvent) -> U
             hidden = state.hiddenDirectories,
             options = state.projectListOptions,
             temporaryDirectory = state.temporaryDirectory,
-            onGitHub = { gitHubOpen = true }.takeUnless { demo },
+            // Only the server on this phone: on others the projects are already there.
+            onGitHub = { gitHubOpen = true }.takeIf { !demo && state.serverId == ThisDevice.SERVER_ID },
         )
         if (gitHubOpen) {
             GitHubSheet(
-                directory = new.directory,
                 onDismiss = { gitHubOpen = false },
                 onCloned = { path ->
                     gitHubOpen = false

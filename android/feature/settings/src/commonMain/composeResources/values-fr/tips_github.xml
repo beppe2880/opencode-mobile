@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="tips_github_title">Cloner depuis GitHub</string>
-    <string name="tips_github_body">Dans Nouvelle session, touchez Cloner depuis GitHub. Connectez votre compte une fois en confirmant un code, puis choisissez un dépôt : il est cloné sur le serveur et prêt pour un chat, et votre agent peut envoyer ses modifications. Sur un ordinateur, le serveur a besoin de l'outil GitHub, gh.</string>
+    <string name="tips_github_body">Avec le serveur sur ce téléphone, touchez Cloner depuis GitHub dans Nouvelle session. Connectez votre compte une fois en confirmant un code, puis choisissez un dépôt : il est cloné sur le serveur et prêt pour un chat, et votre agent peut envoyer ses modifications.</string>
     <string name="tips_github_demo">Un code à usage unique est copié et confirmé sur GitHub ; la liste des dépôts apparaît, vous en touchez un, il est cloné et sa session s'ouvre.</string>
     <string name="tips_github_code">Code à usage unique</string>
     <string name="tips_github_open">Copier et ouvrir GitHub</string>

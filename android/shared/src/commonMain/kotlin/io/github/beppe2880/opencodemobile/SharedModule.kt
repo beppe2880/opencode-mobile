@@ -75,7 +75,7 @@ fun sharedModule(appInfo: AppInfo): Module = module {
             mutes = get(), unreadStore = get(), drafts = get(), live = get(),
         )
     }
-    viewModel { GitHubViewModel(get(), get(), get()) }
+    viewModel { GitHubViewModel(get(), get()) }
     viewModel { GitHubNoticeViewModel(get(), get(), get()) }
     // Kept across chats for the whole app run.
     single { ImageMemory() }

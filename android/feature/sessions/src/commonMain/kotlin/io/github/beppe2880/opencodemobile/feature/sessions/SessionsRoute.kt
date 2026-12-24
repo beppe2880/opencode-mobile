@@ -123,7 +123,6 @@ fun SessionsRoute(
     )
     if (gitHubOpen) {
         GitHubSheet(
-            directory = "",
             onDismiss = { gitHubOpen = false },
             onCloned = { path ->
                 gitHubOpen = false

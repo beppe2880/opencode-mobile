@@ -2,7 +2,7 @@
 <resources>
     <!-- Card of the Tips & new features page. "Clone from GitHub" is github_row and "Copy and open GitHub" github_open in feature/sessions. -->
     <string name="tips_github_title">Clone from GitHub</string>
-    <string name="tips_github_body">In New session, tap Clone from GitHub. Connect your account once by confirming a code, then pick a repository: it is cloned on the server and ready for a chat, and your agent can push. On a computer the server needs GitHub’s tool, gh.</string>
+    <string name="tips_github_body">With the server on this phone, tap Clone from GitHub in New session. Connect your account once by confirming a code, then pick a repository: it is cloned on the server and ready for a chat, and your agent can push.</string>
     <string name="tips_github_demo">A one-time code is copied and confirmed on GitHub; the list of repositories appears, one is tapped and cloned, and its session opens.</string>
     <string name="tips_github_code">One-time code</string>
     <string name="tips_github_open">Copy and open GitHub</string>

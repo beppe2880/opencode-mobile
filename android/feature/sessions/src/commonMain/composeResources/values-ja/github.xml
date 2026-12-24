@@ -4,8 +4,7 @@
     <string name="github_title">GitHub</string>
     <string name="github_subtitle">アカウントを接続すると、リポジトリをクローンして作業をプッシュできます。サインインはサーバーで行われ、このアプリがパスワードやトークンを見ることはありません。</string>
     <string name="github_connect">GitHubに接続</string>
-    <string name="github_missing">サーバーにGitHubのコマンドラインツール gh が必要です。そこにインストールしてから戻ってください。</string>
-    <string name="github_missing_this_device">GitHubにはDebianエンジンが必要です。OpenCode Runtimeアプリを開き、エンジンでDebianを選んでから戻ってください。プロジェクトとセッションはそのまま残ります。</string>
+    <string name="github_missing">GitHubには最新のOpenCode RuntimeのDebianエンジンが必要です。そのアプリを更新し、エンジンでDebianを選んでから戻ってください。プロジェクトとセッションはそのまま残ります。</string>
     <string name="github_step">このコードをGitHubに貼り付けて確認してから、ここに戻ってください。</string>
     <string name="github_code_label">ワンタイムコード</string>
     <string name="github_open">コピーしてGitHubを開く</string>

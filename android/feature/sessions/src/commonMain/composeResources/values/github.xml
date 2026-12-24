@@ -5,9 +5,8 @@
     <string name="github_title">GitHub</string>
     <string name="github_subtitle">Connect your account to clone your repositories and push your work. The sign-in stays on the server: this app never sees your password or token.</string>
     <string name="github_connect">Connect GitHub</string>
-    <string name="github_missing">The server needs GitHub’s command line tool, gh. Install it there, then come back.</string>
-    <!-- Instead of github_missing for the server on this phone. "Debian" is a choice under "Engine" in the app "OpenCode Runtime". -->
-    <string name="github_missing_this_device">GitHub needs the Debian engine. Open the OpenCode Runtime app, choose Debian under Engine, then come back. Your projects and sessions stay.</string>
+    <!-- "Debian" is a choice under "Engine" in the app "OpenCode Runtime". -->
+    <string name="github_missing">GitHub needs the Debian engine of the latest OpenCode Runtime. Update that app, choose Debian under Engine, then come back. Your projects and sessions stay.</string>
     <!-- Above a one-time code; the button is github_open. -->
     <string name="github_step">Paste this code on GitHub and confirm, then come back here.</string>
     <string name="github_code_label">One-time code</string>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="tips_github_title">从 GitHub 克隆</string>
-    <string name="tips_github_body">在「新建会话」中点按「从 GitHub 克隆」。确认一次代码即可连接账户，然后选择一个仓库：它会克隆到服务器上，可直接用于聊天，你的代理也能推送。在电脑上，服务器需要 GitHub 工具 gh。</string>
+    <string name="tips_github_body">使用本手机上的服务器时，在「新建会话」中点按「从 GitHub 克隆」。确认一次代码即可连接账户，然后选择一个仓库：它会克隆到服务器上，可直接用于聊天，你的代理也能推送。</string>
     <string name="tips_github_demo">一次性代码会被复制并在 GitHub 上确认；仓库列表出现，点按一个即可克隆，并打开其会话。</string>
     <string name="tips_github_code">一次性代码</string>
     <string name="tips_github_open">复制并打开 GitHub</string>

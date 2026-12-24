@@ -4,8 +4,7 @@
     <string name="github_title">GitHub</string>
     <string name="github_subtitle">Conecta tu cuenta para clonar tus repositorios y subir tu trabajo. El inicio de sesión se queda en el servidor: esta app nunca ve tu contraseña ni tu token.</string>
     <string name="github_connect">Conectar GitHub</string>
-    <string name="github_missing">El servidor necesita la herramienta de línea de comandos de GitHub, gh. Instálala allí y vuelve.</string>
-    <string name="github_missing_this_device">GitHub necesita el motor Debian. Abre la app OpenCode Runtime, elige Debian en Motor y vuelve. Tus proyectos y sesiones se mantienen.</string>
+    <string name="github_missing">GitHub necesita el motor Debian de la última versión de OpenCode Runtime. Actualiza esa app, elige Debian en Motor y vuelve. Tus proyectos y sesiones se mantienen.</string>
     <string name="github_step">Pega este código en GitHub y confírmalo, y luego vuelve aquí.</string>
     <string name="github_code_label">Código de un solo uso</string>
     <string name="github_open">Copiar y abrir GitHub</string>
