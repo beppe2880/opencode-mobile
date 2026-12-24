@@ -73,6 +73,8 @@
     <string name="chat_diff_deleted">محذوف</string>
     <string name="chat_diff_written">تمت الكتابة</string>
     <string name="chat_diff_stats">أُضيفت %1$d أسطر وحُذفت %2$d أسطر</string>
+    <string name="chat_diff_lines_cut">تُعرض الأسطر الطويلة مقتطعة.</string>
+    <string name="chat_diff_copy_full">نسخ التغييرات كاملةً</string>
     <plurals name="chat_diff_more_lines">
         <item quantity="zero">لا أسطر إضافية (%1$d)</item>
         <item quantity="one">سطر إضافي واحد (%1$d)</item>

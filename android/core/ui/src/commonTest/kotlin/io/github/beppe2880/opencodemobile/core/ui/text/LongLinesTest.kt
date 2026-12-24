@@ -24,8 +24,16 @@ class LongLinesTest {
     }
 
     @Test
+    fun wideCharactersTakeTwoCellsOfTheLimit() {
+        val clipped = "漢".repeat(35_000).clipUnwrapped()
+
+        assertEquals("漢".repeat(MAX_UNWRAPPED_LINE_CHARS / 2) + LINE_CUT_MARK, clipped)
+    }
+
+    @Test
     fun theCutNeverSplitsASurrogatePair() {
         assertEquals("ab$LINE_CUT_MARK", "ab\uD83D\uDE00cd".clipUnwrapped(max = 3))
+        assertEquals("ab$LINE_CUT_MARK", "ab\uD83D\uDE00cd".clipUnwrapped(max = 5))
     }
 
     @Test
