@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_player_title">Reproduce vídeos y audio</string>
+    <string name="tips_player_body">Toca un vídeo o un archivo de audio en un chat, en su pantalla Multimedia o en Explorar archivos para reproducirlo en la app, a pantalla completa en el caso de los vídeos. Los archivos largos empiezan de inmediato: solo se lee del servidor la parte que se está reproduciendo. Desde el reproductor también puedes compartir el archivo o guardarlo en este dispositivo, y Atrás te devuelve a donde estabas.</string>
+    <string name="tips_player_demo">Se toca una grabación de pantalla en los multimedia de un chat y se reproduce en la app; después ocupa toda la pantalla.</string>
+</resources>

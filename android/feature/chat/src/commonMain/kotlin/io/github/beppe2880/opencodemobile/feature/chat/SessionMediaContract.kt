@@ -84,7 +84,7 @@ sealed interface SessionMediaEffect {
 
 /** Shown by the file viewer: its type has a preview of the whole file. */
 internal fun hasFilePreview(item: SessionMediaItem): Boolean =
-    item.type != SessionMediaType.Link && FilePreview.of(item.name, item.mime.ifBlank { item.uri?.let(::uriMime).orEmpty() }).wholeFile
+    item.type != SessionMediaType.Link && FilePreview.of(item.name, item.mime.ifBlank { item.uri?.let(::uriMime).orEmpty() }) != FilePreview.Content
 
 /** The actions [item] offers, in the order the sheet lists them. */
 internal fun availableActions(item: SessionMediaItem, canCopyImage: Boolean): List<MediaAction> = when (item.type) {

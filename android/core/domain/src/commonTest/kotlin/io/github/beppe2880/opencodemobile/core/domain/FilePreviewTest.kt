@@ -14,4 +14,13 @@ class FilePreviewTest {
         assertEquals(FilePreview.Content, FilePreview.of("photo.png", "image/png"))
         assertEquals(FilePreview.Content, FilePreview.of(""))
     }
+
+    @Test
+    fun videosAndAudioArePlayed() {
+        assertEquals(FilePreview.Video, FilePreview.of("out/demo.MP4"))
+        assertEquals(FilePreview.Video, FilePreview.of("old.wmv", "video/x-ms-wmv"))
+        assertEquals(FilePreview.Audio, FilePreview.of("voice.m4a"))
+        // Servers take a TypeScript file for a video stream.
+        assertEquals(FilePreview.Content, FilePreview.of("index.ts", "video/mp2t"))
+    }
 }

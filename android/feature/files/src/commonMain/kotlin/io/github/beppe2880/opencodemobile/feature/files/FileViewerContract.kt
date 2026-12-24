@@ -6,10 +6,12 @@ import io.github.beppe2880.opencodemobile.core.domain.FileChangeKind
 import io.github.beppe2880.opencodemobile.core.domain.FileContent
 import io.github.beppe2880.opencodemobile.core.domain.FilePreview
 import io.github.beppe2880.opencodemobile.core.domain.FileProgress
+import io.github.beppe2880.opencodemobile.core.domain.FileReader
 import io.github.beppe2880.opencodemobile.core.ui.diff.DiffLine
 import io.github.beppe2880.opencodemobile.core.ui.platform.MediaFile
 import io.github.beppe2880.opencodemobile.core.ui.platform.MediaFileAction
 import io.github.beppe2880.opencodemobile.core.ui.text.UiText
+import io.github.beppe2880.opencodemobile.feature.files.player.PlayerStatus
 
 /** A way to show a file. The switch offers the ones in [FileViewerState.views] when there are several. */
 enum class FileView { Diff, Full }
@@ -60,6 +62,9 @@ data class FileViewerState(
     val preview: FilePreview = FilePreview.Content,
     /** The whole file, for a [preview] that needs it. */
     val local: LocalFile? = null,
+    /** The open file, for a [preview] that is played, and how far its player got. */
+    val reader: FileReader? = null,
+    val player: PlayerStatus = PlayerStatus.Loading,
     /** How much of [local] arrived while it is being downloaded. */
     val progress: FileProgress? = null,
     /** The size of a file above what is downloaded for a preview. */
@@ -88,14 +93,14 @@ data class FileViewerState(
     val views: List<FileView>
         get() = when {
             change == FileChangeKind.Deleted -> listOf(FileView.Diff)
-            change == null || diffProblem != null || preview.wholeFile -> listOf(FileView.Full)
+            change == null || diffProblem != null || preview != FilePreview.Content -> listOf(FileView.Full)
             else -> listOf(FileView.Diff, FileView.Full)
         }
 
     val view: FileView get() = picked.takeIf { it in views } ?: views.first()
 
     /** The file itself is on screen, or why it is not. */
-    val loaded: Boolean get() = content != null || local != null || tooLarge != null
+    val loaded: Boolean get() = content != null || local != null || reader != null || tooLarge != null
 
     /** A deleted file has nothing to share. */
     val canExport: Boolean get() = change != FileChangeKind.Deleted
@@ -109,6 +114,9 @@ sealed interface FileViewerEvent {
     data object ToggleWrap : FileViewerEvent
     data class ViewSelected(val view: FileView) : FileViewerEvent
     data object Back : FileViewerEvent
+
+    /** The player of the file got to [status]. */
+    data class PlayerChanged(val status: PlayerStatus) : FileViewerEvent
 
     /** Shares the file, or saves it where the user picks. */
     data class Export(val action: MediaFileAction) : FileViewerEvent

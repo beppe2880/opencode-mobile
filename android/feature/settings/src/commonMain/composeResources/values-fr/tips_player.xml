@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_player_title">Lire vidéos et audio</string>
+    <string name="tips_player_body">Touchez une vidéo ou un fichier audio dans une discussion, dans son écran Médias ou dans Parcourir les fichiers pour le lire dans l'appli, en plein écran pour les vidéos. Les longs fichiers démarrent tout de suite : seule la partie en cours de lecture est lue depuis votre serveur. Depuis le lecteur, vous pouvez aussi partager le fichier ou l'enregistrer sur cet appareil, et Retour vous ramène là où vous étiez.</string>
+    <string name="tips_player_demo">Un enregistrement d'écran dans les médias d'une discussion est touché et se lit dans l'appli ; il remplit ensuite l'écran.</string>
+</resources>

@@ -1,0 +1,4 @@
+<resources>
+    <string name="file_unplayable_title">このファイルは再生できません</string>
+    <string name="file_unplayable_message">このデバイスはこの形式に対応していないか、ファイルが破損しています。別のアプリで開くことはできます。</string>
+</resources>

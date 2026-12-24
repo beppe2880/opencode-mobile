@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_player_title">동영상과 오디오 재생</string>
+    <string name="tips_player_body">채팅, 미디어 화면 또는 파일 탐색에서 동영상이나 오디오 파일을 탭하면 앱 안에서 재생됩니다. 동영상은 전체 화면으로 재생됩니다. 긴 파일도 바로 시작되며, 재생 중인 부분만 서버에서 읽어옵니다. 플레이어에서 파일을 공유하거나 기기에 저장할 수도 있으며, 뒤로를 누르면 있던 곳으로 돌아갑니다.</string>
+    <string name="tips_player_demo">채팅 미디어의 화면 녹화를 탭하면 앱 안에서 재생되고, 이어서 화면을 가득 채웁니다.</string>
+</resources>
