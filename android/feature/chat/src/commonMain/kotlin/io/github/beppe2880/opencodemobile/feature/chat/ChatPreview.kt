@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import io.github.beppe2880.opencodemobile.core.domain.AgentMode
 import io.github.beppe2880.opencodemobile.core.domain.AppSettings
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderLine
+import io.github.beppe2880.opencodemobile.core.domain.ComposerReading
 import io.github.beppe2880.opencodemobile.core.domain.Message
 import io.github.beppe2880.opencodemobile.core.domain.SelectionApply
 import io.github.beppe2880.opencodemobile.core.domain.SettingsPart
@@ -253,6 +254,11 @@ private fun PreviewComposer(state: ChatState) {
         onAttachPhoto = {},
         onAttachFile = {},
         voice = if (state.dictation) VoiceInput(listening = false, level = 0f) else null,
+        // As it stands while reading, which is what the settings choose.
+        motion = remember(state.composerReading) {
+            val line = state.composerReading == ComposerReading.OneLine && state.composerEmpty(voiceBusy = false)
+            ComposerMotion(state.composerReading, writing = 0f, line = if (line) 1f else 0f)
+        },
     )
 }
 

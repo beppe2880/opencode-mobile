@@ -58,10 +58,7 @@ import kotlin.math.roundToInt
 
 private val DEMO_SPRING = spring<Float>(dampingRatio = 0.9f, stiffness = 500f)
 
-/**
- * A long answer is scrolled: the header slides away and the message box shrinks into a pill.
- * Scrolling the other way brings the header back while the pill stays; a tap brings the full box back.
- */
+/** A long answer is scrolled and the header slides away; scrolling the other way brings it back at once. */
 @Composable
 internal fun CompactComposerDemo(active: Boolean) {
     val cache = rememberMarkdownCache()
@@ -71,49 +68,33 @@ internal fun CompactComposerDemo(active: Boolean) {
     val targets = remember { DemoTargets() }
     val scope = rememberCoroutineScope()
     val scroll = remember { Animatable(0f) }
-    val progress = remember { Animatable(0f) }
     val headerAway = remember { Animatable(0f) }
-    var compact by remember { mutableStateOf(false) }
     fun header(hidden: Boolean) {
         scope.launch { headerAway.animateTo(if (hidden) 1f else 0f, DEMO_SPRING) }
-    }
-    fun shrink(to: Boolean) {
-        compact = to
-        scope.launch { progress.animateTo(if (to) 1f else 0f, DEMO_SPRING) }
     }
     DemoLoop(active, finalFrame = {
         finger.hide()
         scroll.snapTo(-120f)
-        compact = true
-        progress.snapTo(1f)
         headerAway.snapTo(1f)
     }) {
         finger.hide()
         scroll.snapTo(0f)
-        shrink(false)
         header(false)
         delay(700)
         val start = targets.center("chat")
         finger.show(start + Offset(0f, -60f))
-        // Scrolling up through the answer: the box gives its room to the chat.
+        // Scrolling up through the answer: the header gives its room to the chat.
         scope.launch { scroll.animateTo(-160f, spring(stiffness = 120f)) }
         delay(120)
-        shrink(true)
         header(true)
         finger.drag(start + Offset(0f, 90f), durationMillis = 650)
         finger.hide()
         delay(700)
-        // The other way: the header comes back at once, the box stays a pill.
+        // The other way: the header comes back at once.
         finger.show(start + Offset(0f, 60f))
         scope.launch { scroll.animateTo(-60f, spring(stiffness = 120f)) }
         header(false)
         finger.drag(start + Offset(0f, -40f), durationMillis = 500)
-        finger.hide()
-        delay(1100)
-        finger.show(targets.center("pill"))
-        delay(250)
-        finger.tap()
-        shrink(false)
         finger.hide()
         delay(2200)
     }
@@ -142,69 +123,8 @@ internal fun CompactComposerDemo(active: Boolean) {
                     }
                 }
             }
-            DemoMorph(
-                progress = { progress.value },
-                modifier = Modifier.padding(horizontal = OcSpacing.sm, vertical = OcSpacing.xs),
-                full = { FComposer("", targets) },
-                pill = { DemoPill(Modifier.then(if (compact) targets.target("pill") else Modifier)) },
-            )
+            Box(Modifier.padding(horizontal = OcSpacing.sm, vertical = OcSpacing.xs)) { FComposer("", targets) }
         }
         finger.Draw()
-    }
-}
-
-/** The chat's morph, drawn small: size and corners follow [progress], the full box fades as the pill grows. */
-@Composable
-private fun DemoMorph(progress: () -> Float, modifier: Modifier, full: @Composable () -> Unit, pill: @Composable () -> Unit) {
-    Layout(
-        contents = listOf(
-            { Box(Modifier.graphicsLayer { alpha = 1f - (progress() / 0.55f).coerceIn(0f, 1f) }) { full() } },
-            {
-                Box(
-                    Modifier.graphicsLayer {
-                        val p = progress().coerceIn(0f, 1f)
-                        alpha = ((p - 0.35f) / 0.65f).coerceIn(0f, 1f)
-                        scaleX = 0.9f + 0.1f * p
-                        scaleY = 0.9f + 0.1f * p
-                    },
-                ) { pill() }
-            },
-        ),
-        modifier = modifier.clipToBounds(),
-    ) { (fullMeasurables, pillMeasurables), constraints ->
-        val f = fullMeasurables.first().measure(constraints.copy(minWidth = constraints.maxWidth, minHeight = 0))
-        val pillWidth = (f.width * 0.72f).roundToInt()
-        val p = pillMeasurables.first().measure(Constraints.fixedWidth(pillWidth))
-        val h = (f.height + (p.height - f.height) * progress()).roundToInt().coerceAtLeast(0)
-        layout(f.width, h) {
-            f.place(0, (h - f.height) / 2)
-            p.place((f.width - p.width) / 2, (h - p.height) / 2)
-        }
-    }
-}
-
-@Composable
-private fun DemoPill(modifier: Modifier) {
-    val c = OcTheme.colors
-    Row(
-        modifier
-            .fillMaxWidth()
-            .clip(CircleShape)
-            .background(c.bgBase)
-            .border(1.dp, c.agents.build, CircleShape)
-            .padding(horizontal = OcSpacing.md, vertical = OcSpacing.sm),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm),
-    ) {
-        Box(Modifier.size(8.dp).clip(CircleShape).background(c.agents.build))
-        Text(
-            "Ask anything…",
-            style = MaterialTheme.typography.bodyMedium,
-            color = c.textFaint,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
-        Icon(Icons.Outlined.Mic, contentDescription = null, tint = c.iconBase, modifier = Modifier.size(18.dp))
     }
 }

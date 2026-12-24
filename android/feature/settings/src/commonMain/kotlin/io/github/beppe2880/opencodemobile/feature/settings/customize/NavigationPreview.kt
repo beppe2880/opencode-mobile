@@ -183,7 +183,7 @@ private fun PreviewTranscript() {
 /**
  * The prompt toolbar: the counters on the start side (worded when the setting asks and they fit,
  * otherwise compact), the list button with its [position] on the end side by the arrows or on the
- * start side, the arrows, and the jump to the latest message, which has nothing to do [atLatest].
+ * start side, the arrows, and the jump to the latest message, which is not there [atLatest].
  * [resting] fades the buttons as the idle setting does.
  */
 @Composable
@@ -205,7 +205,6 @@ private fun PreviewToolbar(settings: AppSettings, position: String, atLatest: Bo
         }
     }
     Column(modifier.fillMaxWidth()) {
-        Box(Modifier.fillMaxWidth().height(1.dp).background(c.borderMuted))
         Row(Modifier.fillMaxWidth().heightIn(min = 36.dp), verticalAlignment = Alignment.CenterVertically) {
             if (!settings.chatPromptIndexEnd) index()
             Box(Modifier.weight(1f)) { PreviewChips(settings) }
@@ -214,7 +213,7 @@ private fun PreviewToolbar(settings: AppSettings, position: String, atLatest: Bo
                 PreviewIcon(Icons.Outlined.KeyboardArrowUp)
                 // No later prompt at the latest message.
                 PreviewIcon(Icons.Outlined.KeyboardArrowDown, enabled = !atLatest)
-                if (settings.chatPromptJumpLatest) PreviewIcon(Icons.Outlined.KeyboardDoubleArrowDown, enabled = !atLatest)
+                if (settings.chatPromptJumpLatest && !atLatest) PreviewIcon(Icons.Outlined.KeyboardDoubleArrowDown)
             }
         }
     }

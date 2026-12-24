@@ -24,6 +24,7 @@ val ESSENTIAL_OPTIONS: Set<SettingOption> = setOf(
     SettingOption.Language,
     SettingOption.ShowReasoning,
     SettingOption.SwipeChats,
+    SettingOption.ComposerReading,
     SettingOption.FollowRunning,
     SettingOption.LiveThinking,
     SettingOption.LiveEdits,
@@ -117,7 +118,7 @@ fun AppSettings.withDefault(option: SettingOption): AppSettings = when (option) 
     SettingOption.LiveOther -> copy(liveOther = defaults.liveOther)
     SettingOption.AgentOutline -> copy(agentColorOutline = defaults.agentColorOutline)
     SettingOption.HideKeyboardAfterSend -> copy(hideKeyboardAfterSend = defaults.hideKeyboardAfterSend)
-    SettingOption.CompactComposerOnScroll -> copy(compactComposerOnScroll = defaults.compactComposerOnScroll)
+    SettingOption.ComposerReading -> copy(composerReading = defaults.composerReading)
     SettingOption.FullScreenOnScroll -> copy(fullScreenOnScroll = defaults.fullScreenOnScroll)
     SettingOption.OpenKeyboardAfterUndo -> copy(openKeyboardAfterUndo = defaults.openKeyboardAfterUndo)
     SettingOption.Dictation -> copy(dictation = defaults.dictation)
@@ -149,7 +150,6 @@ fun AppSettings.withDefault(option: SettingOption): AppSettings = when (option) 
     SettingOption.PromptJumpLatest -> copy(chatPromptJumpLatest = defaults.chatPromptJumpLatest)
     SettingOption.PromptHideIdle -> copy(chatPromptHideIdle = defaults.chatPromptHideIdle)
     SettingOption.PromptHideIdleDelay -> copy(chatPromptHideIdleMs = defaults.chatPromptHideIdleMs)
-    SettingOption.BackgroundInToolbar -> copy(chatBackgroundInToolbar = defaults.chatBackgroundInToolbar)
     SettingOption.SplitView -> copy(splitView = defaults.splitView)
     SettingOption.UnfoldedLayout -> copy(unfoldedLayout = defaults.unfoldedLayout)
     SettingOption.ListWidth -> copy(listPaneFraction = defaults.listPaneFraction)

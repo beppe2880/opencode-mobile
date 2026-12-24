@@ -46,18 +46,23 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalAccessibilityManager
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.offset
 import io.github.beppe2880.opencodemobile.core.domain.SettingsPart
 import io.github.beppe2880.opencodemobile.core.ui.components.LocalEditMode
 import io.github.beppe2880.opencodemobile.core.ui.components.OcBottomSheet
@@ -114,6 +119,8 @@ internal fun Transcript(
     onCopy: (String) -> Unit,
     listState: LazyListState,
     cache: MarkdownCache,
+    /** The message box over the transcript, which keeps that room at its end. */
+    motion: ChatComposerMotion,
     follow: TranscriptFollow = rememberTranscriptFollow(state),
     /** Room at the top taken by a header floating over the transcript; the rows scroll under it. */
     topInset: Dp = 0.dp,
@@ -268,7 +275,7 @@ internal fun Transcript(
                 val info = listState.layoutInfo
                 val last = info.visibleItemsInfo.lastOrNull()
                 // Observe measured growth too: tokens, tool output, Markdown reflow and IME.
-                Triple(info.totalItemsCount, last?.let { it.offset + it.size }, info.viewportEndOffset)
+                Triple(info.totalItemsCount, last?.let { it.offset + it.size }, info.viewportEndOffset - info.afterContentPadding)
             }
         }.collect { end -> if (end != null && end.first > 0) listState.scrollToLatest() }
     }
@@ -360,132 +367,127 @@ internal fun Transcript(
     }
     // With a match shown only the way back down is offered, and only while there is more below.
     val belowMatch by remember(listState) { derivedStateOf { listState.canScrollForward } }
-    // Reading above the latest content: the small way back down, with the toolbar turned off.
+    // Reading above the latest content: there is a way back down.
     val readingAbove = toolbarShown(stickToBottom, searching, belowMatch)
-    // Where the toolbar holds the row above the message box, with the chips: at the latest content too
-    // when its arrows stay there (setting). The same as the screen's, so the chips are in one place.
-    // Running chips keep it there too, so they stay in one place while scrolling.
-    val toolbarVisible = toolbarShown(stickToBottom, searching, belowMatch, always = state.promptArrowsAtBottom || state.holdsToolbarRow)
     // The wait before the buttons rest; unlimited while an accessibility service asks controls to stay.
     val restTimeout = LocalAccessibilityManager.current
         ?.calculateRecommendedTimeoutMillis(state.promptHideIdleMs, containsIcons = true, containsControls = true)
         ?: state.promptHideIdleMs
     val idle = rememberToolbarIdle(state, restTimeout, userActivity, fastDragging)
     val look = state.toolbarLook(idle = idle, atLatest = stickToBottom)
-    // The offer to move work to the background sits by the chips and holds the row like them.
-    val chipsInRow = state.holdsToolbarRow
-    // At the latest content with resting buttons and no counters to hold, the buttons float at the
-    // bottom end instead of taking a row from the transcript: resting, they fade without moving a line.
-    val floating = state.promptToolbar && state.promptHideIdle && restTimeout != Long.MAX_VALUE &&
-        stickToBottom && !chipsInRow && state.search == null
-    // Release the row as part of returning to the bottom, never on a later timer or token.
-    val toolbarShowing = !floating && state.promptToolbar && toolbarVisible &&
-        toolbarHasContent(look, searching = state.search != null, chips = chipsInRow, hasNew = hasNew)
+    // The bottom area floats over the transcript, which keeps its height free at the end; also the row
+    // above the box while that has to stay there. Read while measuring: the list follows the keyboard.
+    val density = LocalDensity.current
+    val railHeld = state.runningChipList.isNotEmpty() || state.backgroundable != null ||
+        (state.promptToolbar && state.promptArrowsAtBottom && !state.promptHideIdle)
+    val contentPadding = remember(motion, topInset, density, railHeld) {
+        object : PaddingValues {
+            override fun calculateLeftPadding(layoutDirection: LayoutDirection) = 0.dp
+
+            override fun calculateRightPadding(layoutDirection: LayoutDirection) = 0.dp
+
+            override fun calculateTopPadding() = OcSpacing.lg + topInset
+
+            override fun calculateBottomPadding(): Dp {
+                val rail = if (railHeld) TOOLBAR_HEIGHT + OcSpacing.xs else OcSpacing.sm
+                return with(density) { motion.overlayHeight.toDp() } + rail
+            }
+        }
+    }
     TranscriptLocals(state) {
         QuoteSelection(onQuote = { onEvent(ChatEvent.Quote(it)) }) {
-            // The toolbar takes its own space under the transcript, so it never covers what is read.
-            Column(Modifier.fillMaxSize()) {
-                Box(Modifier.weight(1f).fillMaxWidth()) {
-                    LazyColumn(
-                        state = listState,
-                        // Top anchoring keeps the paragraph being read still when this same row grows.
-                        modifier = Modifier.fillMaxSize().nestedScroll(readingScroll).testTag("chat_transcript"),
-                        contentPadding = PaddingValues(top = OcSpacing.lg + topInset, bottom = OcSpacing.lg),
-                        verticalArrangement = Arrangement.spacedBy(OcSpacing.md, Alignment.Bottom),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        items(state.items, key = { it.key }, contentType = { it::class }) { item ->
-                            val mark = marked?.takeIf { it.rowKey == item.key }?.let { jumpMark(it.seq, reducedMotion) } ?: Modifier
-                            TranscriptItem(
-                                item = item,
-                                state = state,
-                                onEvent = onEvent,
-                                onCopy = onCopy,
-                                cache = cache,
-                                modifier = Modifier.widthIn(max = OcSpacing.contentMaxWidth).fillMaxWidth().padding(horizontal = OcSpacing.gutter).then(mark),
-                                liveGroupKey = liveGroupKey,
-                                keptOpen = keptOpen,
-                                onUserActions = { actionsFor = it },
-                            )
-                        }
-                    }
-                    OlderHistoryStatus(state, onEvent, Modifier.align(Alignment.TopCenter).padding(top = OcSpacing.sm + topInset))
-                    state.search?.let { search ->
-                        ChatSearchTicks(search, state.items, Modifier.align(Alignment.CenterEnd).padding(top = OcSpacing.sm + topInset, bottom = OcSpacing.sm))
-                        ChatSearchNotice(search, Modifier.align(Alignment.TopCenter).padding(top = OcSpacing.sm + topInset))
-                    }
-                    if (state.fastScroll && state.search == null) {
-                        TranscriptFastScroller(
-                            hideMs = state.fastScrollHideMs,
-                            listState = listState,
-                            items = state.items,
-                            prompts = prompts,
-                            onDragging = { held ->
-                                if (held) stickToBottom = false
-                                fastDragging = held
-                            },
-                            modifier = Modifier.padding(top = OcSpacing.sm + topInset, bottom = OcSpacing.sm),
+            Box(Modifier.fillMaxSize()) {
+                LazyColumn(
+                    state = listState,
+                    // Top anchoring keeps the paragraph being read still when this same row grows.
+                    modifier = Modifier.fillMaxSize().nestedScroll(readingScroll).testTag("chat_transcript"),
+                    contentPadding = contentPadding,
+                    verticalArrangement = Arrangement.spacedBy(OcSpacing.md, Alignment.Bottom),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    items(state.items, key = { it.key }, contentType = { it::class }) { item ->
+                        val mark = marked?.takeIf { it.rowKey == item.key }?.let { jumpMark(it.seq, reducedMotion) } ?: Modifier
+                        TranscriptItem(
+                            item = item,
+                            state = state,
+                            onEvent = onEvent,
+                            onCopy = onCopy,
+                            cache = cache,
+                            modifier = Modifier.widthIn(max = OcSpacing.contentMaxWidth).fillMaxWidth().padding(horizontal = OcSpacing.gutter).then(mark),
+                            liveGroupKey = liveGroupKey,
+                            keptOpen = keptOpen,
+                            onUserActions = { actionsFor = it },
                         )
-                    }
-                    // Pinned to the latest content: the buttons float at the bottom end while they are awake.
-                    androidx.compose.animation.AnimatedVisibility(
-                        visible = floating && !idle && toolbarVisible,
-                        enter = OcTheme.motion.fadeIn,
-                        exit = OcTheme.motion.fadeOut,
-                        modifier = Modifier.align(Alignment.BottomEnd).padding(end = OcSpacing.xxl, bottom = OcSpacing.sm),
-                    ) {
-                        FloatingPromptControls(
-                            nav = promptNav,
-                            look = look,
-                            onPrevious = {
-                                userActivity.intValue++
-                                onEvent(ChatEvent.PreviousPrompt(promptNav.beforeRow))
-                            },
-                            onIndex = { onEvent(ChatEvent.PromptIndex(true)) },
-                        )
-                    }
-                    // The toolbar turned off: only the small way back down, at the end side, clear of the
-                    // fast scroll handle, taking no space of its own.
-                    if (!state.promptToolbar) {
-                        androidx.compose.animation.AnimatedVisibility(
-                            visible = readingAbove,
-                            enter = OcTheme.motion.popIn(),
-                            exit = OcTheme.motion.popOut(),
-                            modifier = Modifier.align(Alignment.BottomEnd).padding(end = OcSpacing.xxl, bottom = OcSpacing.sm),
-                        ) {
-                            JumpToLatest(hasNew, onClick = jumpToLatest)
-                        }
                     }
                 }
-                val searchOpen = state.search != null
-                AnimatedVisibility(
-                    visible = toolbarShowing,
-                    // Growing from the bottom edge, the rows keep their place: the toolbar only takes the space under them.
-                    enter = OcTheme.motion.expand(from = Alignment.Top),
-                    exit = if (floating) androidx.compose.animation.ExitTransition.None else OcTheme.motion.collapse(towards = Alignment.Top),
-                ) {
-                    TranscriptToolbar(
-                        nav = promptNav,
-                        hasNew = hasNew,
-                        searching = searchOpen,
-                        state = state,
-                        // While it goes the chips are back in the bottom area: not twice, nor their list.
-                        showRunning = state.promptToolbar && toolbarVisible,
-                        look = look,
-                        onEvent = onEvent,
-                        reached = reached?.let { key -> state.items.firstOrNull { it.key == key } as? ChatItem.User },
-                        onPrevious = {
-                            userActivity.intValue++
-                            onEvent(ChatEvent.PreviousPrompt(promptNav.beforeRow))
+                OlderHistoryStatus(state, onEvent, Modifier.align(Alignment.TopCenter).padding(top = OcSpacing.sm + topInset))
+                state.search?.let { search ->
+                    ChatSearchTicks(
+                        search, state.items,
+                        Modifier.align(Alignment.CenterEnd).aboveOverlay(motion)
+                            .padding(top = OcSpacing.sm + topInset, bottom = OcSpacing.sm),
+                    )
+                    ChatSearchNotice(search, Modifier.align(Alignment.TopCenter).padding(top = OcSpacing.sm + topInset))
+                }
+                if (state.fastScroll && state.search == null) {
+                    TranscriptFastScroller(
+                        hideMs = state.fastScrollHideMs,
+                        listState = listState,
+                        items = state.items,
+                        prompts = prompts,
+                        onDragging = { held ->
+                            if (held) stickToBottom = false
+                            fastDragging = held
                         },
-                        onNext = {
-                            userActivity.intValue++
-                            onEvent(ChatEvent.JumpToPrompt(it))
-                        },
-                        onLatest = jumpToLatest,
-                        onIndex = { onEvent(ChatEvent.PromptIndex(true)) },
+                        modifier = Modifier.aboveOverlay(motion).padding(top = OcSpacing.sm + topInset, bottom = OcSpacing.sm),
                     )
                 }
+                // What scrolls under the box fades into the page, so the box reads as floating over it.
+                val page = OcTheme.colors.bgBase
+                Box(
+                    Modifier.matchParentSize().drawBehind {
+                        val top = size.height - motion.overlayHeight - 24.dp.toPx()
+                        drawRect(
+                            Brush.verticalGradient(
+                                0f to page.copy(alpha = 0f),
+                                0.45f to page.copy(alpha = 0.85f),
+                                1f to page,
+                                startY = top,
+                                endY = size.height - motion.bottom(),
+                            ),
+                            topLeft = Offset(0f, top),
+                        )
+                    },
+                )
+                ComposerRail(
+                    state = state,
+                    nav = promptNav,
+                    look = look,
+                    reading = readingAbove,
+                    hasNew = hasNew,
+                    searching = state.search != null,
+                    reached = reached?.let { key -> state.items.firstOrNull { it.key == key } as? ChatItem.User },
+                    onEvent = onEvent,
+                    onPrevious = {
+                        userActivity.intValue++
+                        onEvent(ChatEvent.PreviousPrompt(promptNav.beforeRow))
+                    },
+                    onNext = {
+                        userActivity.intValue++
+                        onEvent(ChatEvent.JumpToPrompt(it))
+                    },
+                    onLatest = jumpToLatest,
+                    onIndex = { onEvent(ChatEvent.PromptIndex(true)) },
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .aboveOverlay(motion)
+                        .widthIn(max = OcSpacing.contentMaxWidth)
+                        .layout { measurable, constraints ->
+                            val side = motion.side(constraints.maxWidth)
+                            val placeable = measurable.measure(constraints.offset(horizontal = -side * 2))
+                            layout(placeable.width + side * 2, placeable.height) { placeable.place(side, 0) }
+                        },
+                )
             }
         }
         val selected = actionsFor?.let { key -> state.items.firstOrNull { it.key == key } as? ChatItem.User }
@@ -523,15 +525,11 @@ internal class TranscriptFollow(following: Boolean) {
 @Composable
 internal fun rememberTranscriptFollow(state: ChatState): TranscriptFollow = remember(state.sessionId) { TranscriptFollow(state.savedScroll == null) }
 
-/** Running chips or work that can move to the background keep the toolbar's row, also at the latest content. */
-internal val ChatState.holdsToolbarRow: Boolean get() = runningChipList.isNotEmpty() || (backgroundInToolbar && backgroundable != null)
-
 /**
- * Whether the transcript shows its toolbar: while the user reads above the latest content and, with
+ * Whether there is a way back down to offer: while the user reads above the latest content and, with
  * a search match shown, only while there is more below it ([belowMatch]).
  */
-internal fun toolbarShown(following: Boolean, searching: Boolean, belowMatch: Boolean, always: Boolean = false): Boolean =
-    if (searching) !following && belowMatch else always || !following
+internal fun toolbarShown(following: Boolean, searching: Boolean, belowMatch: Boolean): Boolean = !following && (!searching || belowMatch)
 
 /**
  * Whether the toolbar's buttons rest (setting): [ChatState.promptHideIdleMs] after the last thing the

@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -95,8 +96,10 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import io.github.beppe2880.opencodemobile.core.domain.Agent
+import io.github.beppe2880.opencodemobile.core.domain.ComposerReading
 import io.github.beppe2880.opencodemobile.core.domain.PromptAttachment
 import io.github.beppe2880.opencodemobile.core.domain.PromptDelivery
 import io.github.beppe2880.opencodemobile.core.domain.SettingsPart
@@ -122,6 +125,7 @@ import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_attach
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_btw_ask
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_close_preview
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_composer_placeholder
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_composer_placeholder_model
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_dictation_listening
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_dictation_start
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_dictation_stop
@@ -171,10 +175,8 @@ internal fun Composer(
     onHoldVoice: () -> Unit = {},
     /** Takes a photo for an attachment; null where there is no camera. */
     onTakePhoto: (() -> Unit)? = null,
-    /** Shows the compact pill instead of the full box (setting, while the transcript was scrolled). */
-    compact: Boolean = false,
-    /** The pill was tapped: the full box comes back, ready to type. */
-    onExpand: () -> Unit = {},
+    /** Where the box stands between writing and reading. */
+    motion: ComposerMotion = remember { ComposerMotion() },
 ) {
     val c = OcTheme.colors
     val haptics = LocalHapticFeedback.current
@@ -209,281 +211,308 @@ internal fun Composer(
     // A quote from the transcript or an undone prompt: the cursor waits after it with the keyboard open.
     val focus = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
-    MorphingComposerFrame(
-        compact = compact,
-        reducedMotion = reducedMotion,
-        outline = agentColor,
-        pill = {
-            CompactComposer(state, voice, onEvent, onDictate) {
-                onExpand()
-                runCatching { focus.requestFocus() }
-                keyboard?.show()
+    val oneLine = motion.reading == ComposerReading.OneLine
+    // On one line the selectors fold away: the text itself says which model is asked.
+    val asked = state.model?.takeIf { oneLine }?.let { model -> state.modelLabel?.let { modelButtonText(model, it).name } }
+    val agentName = (state.agent ?: state.agents.firstOrNull()?.id)?.replaceFirstChar { it.uppercase() }
+    // The outline's color says the agent, which screen readers hear with the field.
+    val fieldDescription: (String) -> String = { text -> listOfNotNull(text, agentName.takeIf { oneLine }).joinToString(", ") }
+    val placeholder = if (asked == null) {
+        stringResource(Res.string.chat_composer_placeholder)
+    } else {
+        stringResource(Res.string.chat_composer_placeholder_model, asked)
+    }
+    LaunchedEffect(state.composerFocus) {
+        if (state.composerFocus > 0) {
+            runCatching { focus.requestFocus() }
+            keyboard?.show()
+        }
+    }
+    val quoteStyle = remember(c) { QuoteOutputTransformation(SpanStyle(color = c.textMuted)) }
+    // Pasting a screenshot, or inserting a clipboard image from the keyboard, attaches it.
+    val contentReceiver = rememberComposerContentReceiver { read ->
+        clipboardImage?.dismiss()
+        onEvent(ChatEvent.ReadAttachments(read))
+    }
+    // On iOS the field's own edit menu also gets a "Paste image" item.
+    val pasteMenu = rememberComposerPasteMenu(onPaste)
+    // The field owns the text and its selection; the ViewModel follows what it reports.
+    val text = rememberTextFieldState(state.draft)
+    // Reported texts the draft has not come back with yet, oldest first. A draft among
+    // them is the field's own typing arriving late: replacing the text with it would drop
+    // what was typed since. Any other draft is a rewrite by the ViewModel (picked mention
+    // or command, reverted prompt, send) and replaces the text, cursor at the end.
+    val reported = remember { ArrayDeque<String>() }
+    LaunchedEffect(state.draft) {
+        val echo = reported.indexOf(state.draft)
+        if (echo >= 0) {
+            repeat(echo + 1) { reported.removeFirst() }
+            return@LaunchedEffect
+        }
+        reported.clear()
+        if (text.text.toString() != state.draft) {
+            text.edit {
+                replace(0, length, state.draft)
+                placeCursorAtEnd()
             }
-        },
-        modifier = modifier.fillMaxWidth(),
-    ) {
-        Column(Modifier.padding(start = OcSpacing.md, end = OcSpacing.xs, top = OcSpacing.sm, bottom = OcSpacing.xs)) {
-            AnimatedVisibility(
-                visible = (state.running || state.btwMode) && (state.draft.isNotBlank() || state.reviewDraft.isNotEmpty()) && (!state.isShell || state.isBtw),
-                enter = OcTheme.motion.expand(),
-                exit = OcTheme.motion.collapse(),
-            ) {
-                DeliveryToggle(state, onEvent)
-            }
-            AnimatedVisibility(visible = state.isShell, enter = OcTheme.motion.expand(), exit = OcTheme.motion.collapse()) { ShellHint(state.directory) }
-            if (state.reviewDraft.isNotEmpty()) ReviewDraftCard(state.reviewDraft, state.directory, onEvent)
-            if (state.uploads.isNotEmpty()) {
-                AttachmentChips(
-                    state.uploads,
-                    onRemove = { onEvent(ChatEvent.RemoveAttachment(it)) },
-                    onPreview = { onEvent(ChatEvent.PreviewAttachment(it)) },
-                )
-            }
-            AnimatedVisibility(visible = state.imagesUnsupported, enter = OcTheme.motion.expand(), exit = OcTheme.motion.collapse()) {
-                ImagesUnsupportedNotice(
-                    state.modelLabel?.name.orEmpty(),
-                    onChange = { onEvent(ChatEvent.ModelSheet(true)) },
-                    modifier = Modifier.padding(top = OcSpacing.xs, end = OcSpacing.sm),
-                )
-            }
-            state.attachMenu?.let { menu ->
-                AttachMenuSheet(
-                    menu,
-                    onDismiss = { onEvent(ChatEvent.AttachMenuOpen(false)) },
-                    onCamera = onTakePhoto,
-                    onPhotos = onAttachPhoto,
-                    onFiles = onAttachFile,
-                    onPaste = onPaste,
-                    onRecent = { onEvent(ChatEvent.AttachRecent(it.messageId, it.index)) },
-                )
-            }
-            val unsupportedModel = state.modelLabel?.name?.takeIf { state.imagesUnsupported }
-            if (state.pickedImages.isNotEmpty()) {
-                AttachmentPreviewDialog(
-                    state.pickedImages,
-                    state.composerImages,
-                    opened = null,
-                    unsupportedModel,
-                    onEvent,
-                    onClose = { onEvent(ChatEvent.DiscardPickedImages) },
-                    closeLabel = stringResource(Res.string.attach_cancel),
-                    onAdd = { onEvent(ChatEvent.AddPickedImages) },
-                )
-            } else {
-                state.attachmentPreview?.let { opened ->
-                    AttachmentPreviewDialog(
-                        state.uploads,
-                        state.composerImages,
-                        opened,
-                        unsupportedModel,
-                        onEvent,
-                        onClose = { onEvent(ChatEvent.CloseAttachmentPreview) },
-                        closeLabel = stringResource(Res.string.chat_close_preview),
-                    )
+        }
+    }
+    val draft by rememberUpdatedState(state.draft)
+    LaunchedEffect(text) {
+        snapshotFlow { text.text.toString() }
+            .distinctUntilChanged()
+            .collect {
+                if (it != draft) {
+                    reported.addLast(it)
+                    onEvent(ChatEvent.DraftChanged(it))
                 }
             }
-            AnimatedVisibility(
-                visible = clipboardImage?.available == true && !state.isBtw && box == BoxMode.Editor,
-                enter = OcTheme.motion.expand(),
-                exit = OcTheme.motion.collapse(),
-            ) {
-                CopiedImageChip(onPaste = { clipboardImage?.paste() }, onDismiss = { clipboardImage?.dismiss() })
+    }
+    // A cloud transcript goes where the cursor is, ready to edit; it is never sent by itself.
+    voice?.transcript?.let { pending ->
+        LaunchedEffect(pending.id) {
+            val (spoken, cursor) = insertSpoken(text.text.toString(), text.selection.min, text.selection.max, pending.text)
+            text.edit {
+                replace(0, length, spoken)
+                placeCursorBeforeCharAt(cursor)
             }
-            val placeholder = stringResource(Res.string.chat_composer_placeholder)
-            LaunchedEffect(state.composerFocus) {
-                if (state.composerFocus > 0) {
-                    runCatching { focus.requestFocus() }
-                    keyboard?.show()
-                }
-            }
-            val quoteStyle = remember(c) { QuoteOutputTransformation(SpanStyle(color = c.textMuted)) }
-            // Pasting a screenshot, or inserting a clipboard image from the keyboard, attaches it.
-            val contentReceiver = rememberComposerContentReceiver { read ->
-                clipboardImage?.dismiss()
-                onEvent(ChatEvent.ReadAttachments(read))
-            }
-            // On iOS the field's own edit menu also gets a "Paste image" item.
-            val pasteMenu = rememberComposerPasteMenu(onPaste)
-            // The field owns the text and its selection; the ViewModel follows what it reports.
-            val text = rememberTextFieldState(state.draft)
-            // Reported texts the draft has not come back with yet, oldest first. A draft among
-            // them is the field's own typing arriving late: replacing the text with it would drop
-            // what was typed since. Any other draft is a rewrite by the ViewModel (picked mention
-            // or command, reverted prompt, send) and replaces the text, cursor at the end.
-            val reported = remember { ArrayDeque<String>() }
-            LaunchedEffect(state.draft) {
-                val echo = reported.indexOf(state.draft)
-                if (echo >= 0) {
-                    repeat(echo + 1) { reported.removeFirst() }
-                    return@LaunchedEffect
-                }
-                reported.clear()
-                if (text.text.toString() != state.draft) {
-                    text.edit {
-                        replace(0, length, state.draft)
-                        placeCursorAtEnd()
-                    }
-                }
-            }
-            val draft by rememberUpdatedState(state.draft)
-            LaunchedEffect(text) {
-                snapshotFlow { text.text.toString() }
-                    .distinctUntilChanged()
-                    .collect {
-                        if (it != draft) {
-                            reported.addLast(it)
-                            onEvent(ChatEvent.DraftChanged(it))
-                        }
-                    }
-            }
-            // A cloud transcript goes where the cursor is, ready to edit; it is never sent by itself.
-            voice?.transcript?.let { pending ->
-                LaunchedEffect(pending.id) {
-                    val (spoken, cursor) = insertSpoken(text.text.toString(), text.selection.min, text.selection.max, pending.text)
-                    text.edit {
-                        replace(0, length, spoken)
-                        placeCursorBeforeCharAt(cursor)
-                    }
-                    onVoice(VoiceInputEvent.TranscriptInserted(pending.id))
-                }
-            }
-            // The placeholder is a decoration of the field, like the decoration box it replaces.
-            val decorator = remember(placeholder, c) {
-                object : TextFieldDecorator {
-                    @Composable
-                    override fun Decoration(innerTextField: @Composable () -> Unit) {
-                        Box(contentAlignment = Alignment.CenterStart) {
-                            if (text.text.isEmpty()) {
-                                Text(placeholder, style = MaterialTheme.typography.bodyMedium, color = c.textFaint)
-                            }
-                            innerTextField()
-                        }
-                    }
-                }
-            }
-            // With the waveform style the message box itself becomes the recorder, then a
-            // "Transcribing…" line, then the text again with the transcript at the cursor.
-            AnimatedContent(
-                targetState = box,
-                transitionSpec = { voiceBoxTransition(reducedMotion) },
-                label = "composer_box",
-            ) { mode ->
-                when (mode) {
-                    BoxMode.Editor -> {
-                        BasicTextField(
-                            state = text,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(end = OcSpacing.sm, top = OcSpacing.xs, bottom = OcSpacing.xs)
-                                .heightIn(min = 40.dp)
-                                .focusRequester(focus)
-                                .semantics { contentDescription = placeholder }
-                                .then(contentReceiver)
-                                .then(pasteMenu)
-                                .testTag("chat_composer_field"),
-                            textStyle = MaterialTheme.typography.bodyMedium.copy(color = c.textBase),
-                            cursorBrush = SolidColor(c.bgAccent),
-                            outputTransformation = quoteStyle,
-                            lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 1, maxHeightInLines = 6),
-                            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-                            decorator = decorator,
+            onVoice(VoiceInputEvent.TranscriptInserted(pending.id))
+        }
+    }
+    // The placeholder is a decoration of the field, like the decoration box it replaces.
+    val decorator = remember(placeholder, c, motion) {
+        object : TextFieldDecorator {
+            @Composable
+            override fun Decoration(innerTextField: @Composable () -> Unit) {
+                Box(
+                    Modifier.offset { IntOffset(motion.textShift, 0) },
+                    contentAlignment = Alignment.CenterStart,
+                ) {
+                    if (text.text.isEmpty()) {
+                        Text(
+                            placeholder,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = c.textFaint,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
-                    BoxMode.Held -> HeldRecorderBar(elapsedMs, level, reducedMotion, holdCancel)
-                    BoxMode.Recorder -> RecorderBar(
-                        elapsedMs = elapsedMs,
-                        level = level,
-                        reducedMotion = reducedMotion,
-                        onCancel = { onVoice(VoiceInputEvent.Cancel) },
-                        onConfirm = { onVoice(VoiceInputEvent.Stop) },
-                        modifier = Modifier.padding(end = OcSpacing.xs),
-                    )
-                    BoxMode.Transcribing -> TranscribingBar(onCancel = { onVoice(VoiceInputEvent.Cancel) }, modifier = Modifier.padding(end = OcSpacing.xs))
-                }
-            }
-            val strip = cloud != null && cloud != CloudVoicePhase.Idle && (voice.style == VoiceRecordingStyle.Compact || cloud is CloudVoicePhase.Failed)
-            AnimatedVisibility(visible = strip, enter = OcTheme.motion.expand(), exit = OcTheme.motion.collapse()) {
-                if (cloud != null && cloud != CloudVoicePhase.Idle) VoiceStrip(cloud, voice.provider, onVoice)
-            }
-            // Hidden while the box records with a tap; kept while the microphone is held, it is under the finger.
-            AnimatedVisibility(visible = box == BoxMode.Editor || box == BoxMode.Held, enter = OcTheme.motion.expand(), exit = OcTheme.motion.collapse()) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs)) {
-                    // Selectors take only the space the stop/send buttons leave; on narrow phones the
-                    // model button shrinks and ellipsizes instead of pushing the buttons off screen.
-                    Row(
-                        modifier = Modifier.weight(1f),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs),
-                    ) {
-                        if (!state.isBtw) AttachButton(onClick = { onEvent(ChatEvent.AttachMenuOpen(true)) })
-                        AgentSelector(state.agents, state.agent, onSelect = { onEvent(ChatEvent.SelectAgent(it)) })
-                        ModelButton(
-                            model = state.model,
-                            label = state.modelLabel,
-                            onClick = { onEvent(ChatEvent.ModelSheet(true)) },
-                            modifier = Modifier
-                                .weight(1f, fill = false)
-                                .widthIn(max = 280.dp)
-                                .editable(SettingsPart.SelectionTiming, LocalEditMode.current)
-                                .testTag("chat_model_selector"),
-                        )
-                    }
-                    if (voice != null) {
-                        Box(Modifier.editable(SettingsPart.VoiceInput, LocalEditMode.current)) {
-                            if (cloud != null && voice.holdToRecord) {
-                                HoldToRecordMic(
-                                    recording = recording,
-                                    transcribing = cloud == CloudVoicePhase.Transcribing,
-                                    levels = levels,
-                                    onTap = onDictate,
-                                    onHold = {
-                                        holdCancel = false
-                                        onHoldVoice()
-                                    },
-                                    onSlide = { cancel ->
-                                        holdCancel = cancel
-                                        if (cancel) haptics.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate)
-                                    },
-                                    onRelease = { cancel ->
-                                        holdCancel = false
-                                        onVoice(if (cancel) VoiceInputEvent.Cancel else VoiceInputEvent.Stop)
-                                    },
-                                )
-                            } else {
-                                MicButton(voice, onDictate)
-                            }
-                        }
-                    }
-                    if (state.running) {
-                        OcRoundIconButton(
-                            icon = Icons.Filled.Stop,
-                            contentDescription = stringResource(Res.string.chat_stop),
-                            onClick = {
-                                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                onEvent(ChatEvent.Stop)
-                            },
-                            enabled = !state.stopping,
-                            container = c.danger.bg,
-                            content = c.danger.fg,
-                            modifier = Modifier.testTag("chat_stop_button"),
-                        )
-                    }
-                    if (!state.running || state.draft.isNotBlank()) {
-                        OcRoundIconButton(
-                            icon = if (state.running) Icons.AutoMirrored.Outlined.Send else Icons.Outlined.ArrowUpward,
-                            contentDescription = stringResource(if (state.isBtw) Res.string.chat_btw_ask else Res.string.chat_send),
-                            onClick = {
-                                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                onEvent(ChatEvent.Send)
-                            },
-                            enabled = state.canSend,
-                            modifier = Modifier.testTag("chat_send_button"),
-                        )
-                    }
+                    innerTextField()
                 }
             }
         }
     }
+    val extras: @Composable () -> Unit = {
+        AnimatedVisibility(
+            visible = (state.running || state.btwMode) && (state.draft.isNotBlank() || state.reviewDraft.isNotEmpty()) && (!state.isShell || state.isBtw),
+            enter = OcTheme.motion.expand(),
+            exit = OcTheme.motion.collapse(),
+        ) {
+            DeliveryToggle(state, onEvent)
+        }
+        AnimatedVisibility(visible = state.isShell, enter = OcTheme.motion.expand(), exit = OcTheme.motion.collapse()) { ShellHint(state.directory) }
+        if (state.reviewDraft.isNotEmpty()) ReviewDraftCard(state.reviewDraft, state.directory, onEvent)
+        if (state.uploads.isNotEmpty()) {
+            AttachmentChips(
+                state.uploads,
+                onRemove = { onEvent(ChatEvent.RemoveAttachment(it)) },
+                onPreview = { onEvent(ChatEvent.PreviewAttachment(it)) },
+            )
+        }
+        AnimatedVisibility(visible = state.imagesUnsupported, enter = OcTheme.motion.expand(), exit = OcTheme.motion.collapse()) {
+            ImagesUnsupportedNotice(
+                state.modelLabel?.name.orEmpty(),
+                onChange = { onEvent(ChatEvent.ModelSheet(true)) },
+                modifier = Modifier.padding(top = OcSpacing.xs, end = OcSpacing.sm),
+            )
+        }
+        state.attachMenu?.let { menu ->
+            AttachMenuSheet(
+                menu,
+                onDismiss = { onEvent(ChatEvent.AttachMenuOpen(false)) },
+                onCamera = onTakePhoto,
+                onPhotos = onAttachPhoto,
+                onFiles = onAttachFile,
+                onPaste = onPaste,
+                onRecent = { onEvent(ChatEvent.AttachRecent(it.messageId, it.index)) },
+            )
+        }
+        val unsupportedModel = state.modelLabel?.name?.takeIf { state.imagesUnsupported }
+        if (state.pickedImages.isNotEmpty()) {
+            AttachmentPreviewDialog(
+                state.pickedImages,
+                state.composerImages,
+                opened = null,
+                unsupportedModel,
+                onEvent,
+                onClose = { onEvent(ChatEvent.DiscardPickedImages) },
+                closeLabel = stringResource(Res.string.attach_cancel),
+                onAdd = { onEvent(ChatEvent.AddPickedImages) },
+            )
+        } else {
+            state.attachmentPreview?.let { opened ->
+                AttachmentPreviewDialog(
+                    state.uploads,
+                    state.composerImages,
+                    opened,
+                    unsupportedModel,
+                    onEvent,
+                    onClose = { onEvent(ChatEvent.CloseAttachmentPreview) },
+                    closeLabel = stringResource(Res.string.chat_close_preview),
+                )
+            }
+        }
+        AnimatedVisibility(
+            visible = clipboardImage?.available == true && !state.isBtw && box == BoxMode.Editor,
+            enter = OcTheme.motion.expand(),
+            exit = OcTheme.motion.collapse(),
+        ) {
+            CopiedImageChip(onPaste = { clipboardImage?.paste() }, onDismiss = { clipboardImage?.dismiss() })
+        }
+    }
+    val field: @Composable () -> Unit = {
+        // With the waveform style the message box itself becomes the recorder, then a
+        // "Transcribing…" line, then the text again with the transcript at the cursor.
+        AnimatedContent(
+            targetState = box,
+            transitionSpec = { voiceBoxTransition(reducedMotion) },
+            label = "composer_box",
+        ) { mode ->
+            when (mode) {
+                BoxMode.Editor -> {
+                    BasicTextField(
+                        state = text,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .minHeight { motion.fieldHeight.roundToPx() }
+                            .focusRequester(focus)
+                            .semantics { contentDescription = fieldDescription(placeholder) }
+                            .then(contentReceiver)
+                            .then(pasteMenu)
+                            .testTag("chat_composer_field"),
+                        textStyle = MaterialTheme.typography.bodyMedium.copy(color = c.textBase),
+                        cursorBrush = SolidColor(c.bgAccent),
+                        outputTransformation = quoteStyle,
+                        lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 1, maxHeightInLines = 6),
+                        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                        decorator = decorator,
+                    )
+                }
+                BoxMode.Held -> HeldRecorderBar(elapsedMs, level, reducedMotion, holdCancel)
+                BoxMode.Recorder -> RecorderBar(
+                    elapsedMs = elapsedMs,
+                    level = level,
+                    reducedMotion = reducedMotion,
+                    onCancel = { onVoice(VoiceInputEvent.Cancel) },
+                    onConfirm = { onVoice(VoiceInputEvent.Stop) },
+                    modifier = Modifier.padding(end = OcSpacing.xs),
+                )
+                BoxMode.Transcribing -> TranscribingBar(onCancel = { onVoice(VoiceInputEvent.Cancel) }, modifier = Modifier.padding(end = OcSpacing.xs))
+            }
+        }
+    }
+    val voiceStrip: @Composable () -> Unit = {
+        val strip = cloud != null && cloud != CloudVoicePhase.Idle && (voice.style == VoiceRecordingStyle.Compact || cloud is CloudVoicePhase.Failed)
+        AnimatedVisibility(visible = strip, enter = OcTheme.motion.expand(), exit = OcTheme.motion.collapse()) {
+            if (cloud != null && cloud != CloudVoicePhase.Idle) VoiceStrip(cloud, voice.provider, onVoice)
+        }
+    }
+    val selectors: @Composable (Modifier) -> Unit = { selectorsModifier ->
+        // Selectors take only the space the stop/send buttons leave; on narrow phones the
+        // model button shrinks and ellipsizes instead of pushing the buttons off screen.
+        Row(
+            modifier = selectorsModifier,
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs),
+        ) {
+            if (!state.isBtw) AttachButton(onClick = { onEvent(ChatEvent.AttachMenuOpen(true)) })
+            AgentSelector(state.agents, state.agent, onSelect = { onEvent(ChatEvent.SelectAgent(it)) }, motion = motion, inOutline = state.agentColorOutline)
+            ModelButton(
+                model = state.model,
+                label = state.modelLabel,
+                onClick = { onEvent(ChatEvent.ModelSheet(true)) },
+                modifier = Modifier
+                    .weight(1f, fill = false)
+                    .folding(motion)
+                    .widthIn(max = 280.dp)
+                    .editable(SettingsPart.SelectionTiming, LocalEditMode.current)
+                    .testTag("chat_model_selector"),
+            )
+        }
+    }
+    val actions: @Composable () -> Unit = {
+        if (voice != null) {
+            Box(Modifier.editable(SettingsPart.VoiceInput, LocalEditMode.current)) {
+                if (cloud != null && voice.holdToRecord) {
+                    HoldToRecordMic(
+                        recording = recording,
+                        transcribing = cloud == CloudVoicePhase.Transcribing,
+                        levels = levels,
+                        onTap = onDictate,
+                        onHold = {
+                            holdCancel = false
+                            onHoldVoice()
+                        },
+                        onSlide = { cancel ->
+                            holdCancel = cancel
+                            if (cancel) haptics.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate)
+                        },
+                        onRelease = { cancel ->
+                            holdCancel = false
+                            onVoice(if (cancel) VoiceInputEvent.Cancel else VoiceInputEvent.Stop)
+                        },
+                    )
+                } else {
+                    MicButton(voice, onDictate)
+                }
+            }
+        }
+        if (state.running) {
+            ComposerMainButton(
+                motion = motion,
+                icon = Icons.Filled.Stop,
+                contentDescription = stringResource(Res.string.chat_stop),
+                onClick = {
+                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                    onEvent(ChatEvent.Stop)
+                },
+                enabled = !state.stopping,
+                container = c.danger.bg,
+                content = c.danger.fg,
+                modifier = Modifier.testTag("chat_stop_button"),
+            )
+        }
+        if (!state.running || state.draft.isNotBlank()) {
+            // On one line an empty box has nothing to send: the microphone stands alone at the end.
+            val rests = !state.running && voice != null
+            Box(if (rests) Modifier.folding(motion) else Modifier) {
+                ComposerMainButton(
+                    motion = motion,
+                    icon = if (state.running) Icons.AutoMirrored.Outlined.Send else Icons.Outlined.ArrowUpward,
+                    contentDescription = stringResource(if (state.isBtw) Res.string.chat_btw_ask else Res.string.chat_send),
+                    onClick = {
+                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        onEvent(ChatEvent.Send)
+                    },
+                    enabled = state.canSend,
+                    modifier = Modifier.testTag("chat_send_button"),
+                )
+            }
+        }
+    }
+    val controlsShown = box == BoxMode.Editor || box == BoxMode.Held
+    ComposerMorphBox(
+        motion = motion,
+        outline = agentColor.value.takeIf { state.agentColorOutline },
+        extras = extras,
+        field = field,
+        strip = voiceStrip,
+        controlsShown = controlsShown,
+        selectors = { selectors(Modifier) },
+        placeholder = placeholder,
+        actions = actions,
+        modifier = modifier.fillMaxWidth(),
+    )
 }
 
 /** What the text area of the message box shows. */
@@ -835,24 +864,31 @@ private fun DeliveryToggle(state: ChatState, onEvent: (ChatEvent) -> Unit) {
 }
 
 @Composable
-internal fun AgentSelector(agents: List<Agent>, selected: String?, onSelect: (String) -> Unit) {
+internal fun AgentSelector(
+    agents: List<Agent>,
+    selected: String?,
+    onSelect: (String) -> Unit,
+    motion: ComposerMotion,
+    /** The outline of the box has the agent's color: on one line the selector is not needed to tell it. */
+    inOutline: Boolean = false,
+) {
     val c = OcTheme.colors
     var open by rememberSaveable { mutableStateOf(false) }
     val label = selected ?: agents.firstOrNull()?.id ?: "build"
     Box {
-        OcChip(
-            text = label.replaceFirstChar { it.uppercase() },
-            onClick = {
-                // With two agents a menu is one tap too many: switch straight to the other one.
-                val other = agents.singleOrNull { it.id != label }
-                when {
-                    agents.size == 2 && other != null -> onSelect(other.id)
-                    agents.isNotEmpty() -> open = true
-                }
-            },
-            dotColor = c.agents.forAgent(label),
-            modifier = Modifier.editable(SettingsPart.SelectionTiming, LocalEditMode.current).testTag("chat_agent_selector"),
-        )
+        val pick = {
+            // With two agents a menu is one tap too many: switch straight to the other one.
+            val other = agents.singleOrNull { it.id != label }
+            when {
+                agents.size == 2 && other != null -> onSelect(other.id)
+                agents.isNotEmpty() -> open = true
+            }
+        }
+        val text = label.replaceFirstChar { it.uppercase() }
+        val tagged = Modifier.editable(SettingsPart.SelectionTiming, LocalEditMode.current).testTag("chat_agent_selector")
+        // It folds away whole and is back with the keyboard; without its color on the outline the dot stays.
+        val folds = if (inOutline) Modifier.folding(motion) else Modifier
+        ComposerAgentButton(text, c.agents.forAgent(label), motion, onClick = pick, modifier = folds.then(tagged))
         DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = c.bgBase, modifier = Modifier.exposeTestTags()) {
             agents.forEach { agent ->
                 DropdownMenuItem(

@@ -72,4 +72,8 @@
     <string name="tips_more_settings_title">Mais do app para ajustar</string>
     <string name="tips_more_settings_body">As escolhas que o app esquecia ou nunca oferecia agora são configurações: colocar mensagens na fila por padrão, anexar imagens em qualidade total, abrir a lista de chats com seus filtros e definir quantos modelos recentes, cartões de projeto e segundos para desfazer você quer. Encontre-as no Modo de desenvolvedor, ou pergunte à IA.</string>
     <string name="tips_more_settings_demo">Mensagens enquanto o agente trabalha passam de Redirecionar agora para Colocar na fila, depois a qualidade da imagem passa de Otimizada para Original</string>
+    <string name="settings_composer_reading">Caixa de mensagem durante a leitura</string>
+    <string name="settings_composer_reading_sub">Com o teclado fechado, a caixa vazia ocupa uma linha e deixa mais espaço para ler, ou mantém o agente e o modelo à vista em duas linhas</string>
+    <string name="settings_composer_reading_one_line">Uma linha</string>
+    <string name="settings_composer_reading_two_rows">Duas linhas</string>
 </resources>

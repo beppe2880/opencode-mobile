@@ -72,4 +72,8 @@
     <string name="tips_more_settings_title">D'autres réglages à ajuster</string>
     <string name="tips_more_settings_body">Les choix que l'app oubliait ou ne proposait jamais sont désormais des réglages : mettez les messages en attente par défaut, joignez les images en pleine qualité, ouvrez la liste des discussions avec vos filtres, et choisissez combien de modèles récents, de cartes de projet et de secondes pour annuler vous voulez. Retrouvez-les dans le Mode développeur, ou demandez à l'IA.</string>
     <string name="tips_more_settings_demo">Les messages pendant le travail de l'agent passent de Réorienter maintenant à Mettre en attente, puis la qualité des images passe de Optimisée à Originale</string>
+    <string name="settings_composer_reading">Champ de message pendant la lecture</string>
+    <string name="settings_composer_reading_sub">Clavier fermé, le champ vide occupe une ligne et laisse plus de place pour lire, ou garde l'agent et le modèle visibles sur deux lignes</string>
+    <string name="settings_composer_reading_one_line">Une ligne</string>
+    <string name="settings_composer_reading_two_rows">Deux lignes</string>
 </resources>

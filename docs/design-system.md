@@ -126,8 +126,8 @@ Without a theme `diff` holds the colors the diff always had (state colors, `laye
 | `OcRadius` | `xs` 4 | `sm` 6 | `md` 8 | `lg` 10 | `xl` 14 | `sheet` 16 |
 |---|---|---|---|---|---|---|
 
-Cards use `lg` radius with a 1dp `borderBase` hairline and no elevation; only the composer and FAB
-have a subtle 2dp shadow. Touch targets are at least 48dp (icon buttons, rows) even when the visual
+Cards use `lg` radius with a 1dp `borderBase` hairline and no elevation; only what floats
+(the composer, the capsules above it, the FAB) has a subtle shadow of 2 to 6dp. Touch targets are at least 48dp (icon buttons, rows) even when the visual
 control is smaller (chips 32dp, round send button 36dp inside a 48dp target).
 
 ## Motion
@@ -184,8 +184,17 @@ Text helpers live in `core/ui/text`: `UiText` (localizable text for State), `Thr
   "Thought for Xs" disclosure; "Used N Read, Shell" tool group expanding to per-tool rows (icon,
   mono name, primary argument, status) with truncated output; notices between hairlines; turn footer
   "Build · Model · 3s · $0.002" with copy; "Working…" row while running; permission card pinned above
-  the composer; composer card with agent chip, model chip, send / stop and Steer / Queue choice
-  while the agent runs.
+  the composer; composer with agent, model, send / stop and Steer / Queue choice while the agent runs.
+- **Message box** (`ComposerMotion.kt`, `ComposerRail.kt`): one object that floats over the
+  transcript, which scrolls under it and fades into the page. Its place between *writing* (keyboard
+  open: margins of 2% of the width, 20dp corners, text on its own row) and *reading* (keyboard closed:
+  6%, detached just above the navigation bar) follows the keyboard inset itself, read only while
+  laying out and drawing. While reading, an empty box is one line (52dp: attach, the text centered and
+  naming the model, microphone or Stop; the outline has the agent's color) or two rows, as
+  *Message box while reading* says; text, attachments or a recording always bring the rows back.
+  Corners stay concentric: the send button goes from a rounded square to a circle with the box. What
+  runs and the arrows float right above it on the same margins, only while they have something to
+  say; the queue is a tray that comes out from under the box. With reduced motion it changes in one step.
 - **Settings**: List or Preview (segmented control at the top, remembered), "Customize in the
   demo" (Android) and a search field for every category and option. Both styles share the
   categories of `SettingsArea` (Servers, Appearance, Chat, Live activity, Message box, Voice

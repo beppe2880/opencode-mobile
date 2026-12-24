@@ -52,12 +52,12 @@ internal class FakeAssistant : AssistantRepository {
         const val COMPACT = """{"summary":"A denser chat, with less text around each answer.","changes":[
             {"setting":"ChatTextSize","value":"90","reason":"More of each answer fits on the screen."},
             {"setting":"ToolMediaSize","value":"Small","reason":"Screenshots take less room."},
-            {"setting":"CompactComposerOnScroll","value":"true","reason":"The message box shrinks while you read."},
+            {"setting":"ComposerReading","value":"OneLine","reason":"The message box takes one line while you read."},
             {"setting":"ShowCost","value":"false","reason":"One less line under each answer."}]}"""
         const val SMALLER = """{"summary":"The same, with even smaller text.","changes":[
             {"setting":"ChatTextSize","value":"80","reason":"Noticeably smaller answers."},
             {"setting":"ToolMediaSize","value":"Small","reason":"Screenshots take less room."},
-            {"setting":"CompactComposerOnScroll","value":"true","reason":"The message box shrinks while you read."}]}"""
+            {"setting":"ComposerReading","value":"OneLine","reason":"The message box takes one line while you read."}]}"""
         const val CODE = """{"summary":"Larger code, and no costs under the answers.","changes":[
             {"setting":"CodeTextSize","value":"120","reason":"Code blocks and diffs are easier to read."},
             {"setting":"ShowCost","value":"false","reason":"The price of each turn is hidden."}]}"""

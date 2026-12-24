@@ -72,4 +72,8 @@
     <string name="tips_more_settings_title">더 조정할 수 있는 설정</string>
     <string name="tips_more_settings_body">앱이 기억하지 않았거나 제공하지 않았던 선택지가 이제 설정으로 바뀌었습니다. 기본으로 메시지를 대기열에 넣고, 이미지를 원본 품질로 첨부하고, 필터를 적용한 채팅 목록으로 시작하며, 최근 모델 수, 프로젝트 카드 수, 실행 취소 초를 정할 수 있습니다. 개발자 모드에서 찾거나 AI에게 물어보세요.</string>
     <string name="tips_more_settings_demo">에이전트 작업 중 메시지가 지금 방향 수정에서 대기열에 추가로 바뀌고, 그다음 이미지 품질이 최적화에서 원본으로 바뀝니다</string>
+    <string name="settings_composer_reading">읽는 동안의 메시지 상자</string>
+    <string name="settings_composer_reading_sub">키보드를 닫으면 빈 메시지 상자는 한 줄을 차지해 읽을 공간을 더 주거나, 에이전트와 모델을 두 줄로 계속 보여 줍니다</string>
+    <string name="settings_composer_reading_one_line">한 줄</string>
+    <string name="settings_composer_reading_two_rows">두 줄</string>
 </resources>

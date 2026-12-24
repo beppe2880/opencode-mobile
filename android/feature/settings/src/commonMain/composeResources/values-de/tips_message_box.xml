@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_message_box_title">Ein Nachrichtenfeld, das Platz macht</string>
+    <string name="tips_message_box_body">Beim Schreiben ist das Nachrichtenfeld so breit wie der Bildschirm. Wenn die Tastatur schließt, wird es zu einer Zeile über dem Chat: Der Text nennt das Modell, der Rand hat die Farbe des Agenten, und ein Tippen holt alles zurück. Die Pfeile erscheinen nur, während du frühere Nachrichten liest. Damit Agent und Modell immer sichtbar bleiben, wähle unter Einstellungen → Nachrichtenfeld → Nachrichtenfeld beim Lesen die Option Zwei Zeilen.</string>
+    <string name="tips_message_box_demo">Ein einzeiliges Nachrichtenfeld wird angetippt: Die Tastatur öffnet sich und das Feld wird breiter, sodass Agent und Modell erscheinen. Wenn die Tastatur schließt, kehrt das Feld zu einer Zeile zurück.</string>
+</resources>

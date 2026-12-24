@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_message_box_title">会腾出空间的消息框</string>
+    <string name="tips_message_box_body">写作时，消息框与屏幕等宽。键盘收起后，它会变成悬浮在聊天上方的一行：文字显示模型，边框颜色代表代理，轻点即可恢复全部。箭头仅在阅读较早消息时显示。若想始终看到代理和模型，请在 设置 → 消息框 → 阅读时的消息框 中选择“两行”。</string>
+    <string name="tips_message_box_demo">轻点单行消息框：键盘弹出，消息框展开，显示代理和模型。键盘收起后，消息框恢复为一行。</string>
+</resources>

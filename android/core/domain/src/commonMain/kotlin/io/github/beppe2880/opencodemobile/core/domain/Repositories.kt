@@ -760,6 +760,9 @@ enum class ChatHeaderStyle { Icons, Short, Full }
  */
 enum class ToolMediaSize { Hidden, Small, Medium, Large }
 
+/** How the empty message box stands while the keyboard is closed: [OneLine] leaves the most room to read, [TwoRows] keeps the agent and the model in view. */
+enum class ComposerReading { OneLine, TwoRows }
+
 /**
  * How big the images attached to a prompt show above its bubble: [Thumbnails] is a row of small
  * squares; [Small], [Medium] and [Large] are as big as the same [ToolMediaSize].
@@ -923,7 +926,7 @@ data class AppSettings(
     /** While the transcript is scrolled up, a toolbar above the message box steps between prompts and opens their list. */
     val chatPromptToolbar: Boolean = true,
     /** With [chatPromptToolbar]: the toolbar stays at the latest message too, with its arrows; off it shows only while reading earlier messages. */
-    val chatPromptArrowsAtBottom: Boolean = true,
+    val chatPromptArrowsAtBottom: Boolean = false,
     /** With [chatPromptToolbar]: the button of the list of prompts. */
     val chatPromptIndex: Boolean = true,
     /** With [chatPromptIndex]: the number of the prompt being read beside it ("12 / 38"), when known and it fits. */
@@ -932,8 +935,6 @@ data class AppSettings(
     val chatPromptIndexEnd: Boolean = true,
     /** With [chatPromptToolbar]: the button straight to the latest message. */
     val chatPromptJumpLatest: Boolean = true,
-    /** With [chatPromptToolbar]: moving long running work to the background is a button in the toolbar instead of a row above the message box. */
-    val chatBackgroundInToolbar: Boolean = false,
     /**
      * With [chatPromptToolbar]: its buttons hide [chatPromptHideIdleMs] after scrolling stops and come back with the next scroll;
      * the activity counters and new message alerts stay.
@@ -945,8 +946,8 @@ data class AppSettings(
     val agentColorOutline: Boolean = true,
     /** Once a message is sent, the keyboard closes and the message box loses the focus, leaving the transcript the whole screen. */
     val hideKeyboardAfterSend: Boolean = false,
-    /** Scrolling the transcript shrinks an empty message box into a compact pill until it is tapped or the keyboard opens. */
-    val compactComposerOnScroll: Boolean = false,
+    /** The message box while the keyboard is closed; a box that holds something is always on two rows. */
+    val composerReading: ComposerReading = ComposerReading.OneLine,
     /** Full screen while scrolling: the chat header slides away while the scroll keeps one way and comes back when it turns. */
     val fullScreenOnScroll: Boolean = false,
     /** After Undo the reverted prompt returns to the message box focused, with the keyboard open; off it waits there with the keyboard closed. */

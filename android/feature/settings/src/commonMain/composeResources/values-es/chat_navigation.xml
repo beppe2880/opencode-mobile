@@ -5,7 +5,7 @@
     <string name="settings_chat_prompt_toolbar_sub">Una barra sobre el cuadro de mensaje pasa de un prompt a otro, abre su lista y vuelve al último mensaje</string>
     <string name="settings_group_navigation">Navegación</string>
     <string name="settings_prompt_arrows_bottom">Flechas en el último mensaje</string>
-    <string name="settings_prompt_arrows_bottom_sub">Mantén la barra y sus flechas sobre el cuadro de mensaje también al final del chat; si se desactiva, solo aparece mientras lees mensajes anteriores</string>
+    <string name="settings_prompt_arrows_bottom_sub">Mantén las flechas sobre el cuadro del mensaje también al final del chat; si se desactiva, solo aparecen mientras lees mensajes anteriores</string>
     <string name="settings_prompt_index">Botón de lista de prompts</string>
     <string name="settings_prompt_index_sub">Un botón que abre la lista de todos los prompts del chat</string>
     <string name="settings_prompt_position">Número de prompt</string>
@@ -14,8 +14,6 @@
     <string name="settings_prompt_index_end_sub">Coloca el botón de lista junto a las flechas para que los contadores de shells y agentes se queden a la izquierda</string>
     <string name="settings_prompt_jump_latest">Botón Ir al último</string>
     <string name="settings_prompt_jump_latest_sub">Un botón que va directamente al último mensaje y avisa cuando llegan mensajes nuevos</string>
-    <string name="settings_background_in_toolbar">Mover a segundo plano en la barra de herramientas</string>
-    <string name="settings_background_in_toolbar_sub">Cuando un comando tarda mucho, ofrece moverlo a segundo plano con un botón junto a las flechas en lugar de una fila encima del cuadro del mensaje</string>
     <string name="settings_prompt_hide_idle">Ocultar botones en reposo</string>
     <string name="settings_prompt_hide_idle_sub">Los botones de la barra se ocultan poco después de dejar de desplazarte y vuelven cuando te desplazas de nuevo; los contadores y los avisos de mensajes nuevos se quedan</string>
     <string name="settings_prompt_hide_idle_delay">Ocultar después de</string>

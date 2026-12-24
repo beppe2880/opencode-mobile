@@ -72,4 +72,8 @@
     <string name="tips_more_settings_title">Altro da regolare nell'app</string>
     <string name="tips_more_settings_body">Le scelte che l'app prima dimenticava o non offriva ora sono impostazioni: metti in coda i messaggi come predefinito, allega le immagini a piena qualità, apri l'elenco delle chat con i tuoi filtri e scegli quanti modelli recenti, schede progetto e secondi per annullare vuoi. Trovale in Developer mode, oppure chiedilo all'IA.</string>
     <string name="tips_more_settings_demo">I messaggi mentre l'agente lavora passano da Guida ora a In coda, poi la qualità immagini passa da Ottimizzata a Originale</string>
+    <string name="settings_composer_reading">Riquadro di scrittura durante la lettura</string>
+    <string name="settings_composer_reading_sub">A tastiera chiusa, il riquadro vuoto occupa una riga e lascia più spazio per leggere, oppure tiene in vista agente e modello su due righe</string>
+    <string name="settings_composer_reading_one_line">Una riga</string>
+    <string name="settings_composer_reading_two_rows">Due righe</string>
 </resources>

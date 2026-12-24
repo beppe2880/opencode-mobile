@@ -5,7 +5,7 @@
     <string name="settings_chat_prompt_toolbar_sub">Eine Leiste über dem Nachrichtenfeld springt zwischen deinen Prompts, öffnet ihre Liste und kehrt zur neuesten Nachricht zurück</string>
     <string name="settings_group_navigation">Navigation</string>
     <string name="settings_prompt_arrows_bottom">Pfeile bei der neuesten Nachricht</string>
-    <string name="settings_prompt_arrows_bottom_sub">Die Leiste mit ihren Pfeilen über dem Nachrichtenfeld auch am Ende des Chats zeigen; aus erscheint sie nur, während du frühere Nachrichten liest</string>
+    <string name="settings_prompt_arrows_bottom_sub">Die Pfeile über dem Nachrichtenfeld auch am Ende des Chats zeigen; aus erscheinen sie nur, während du frühere Nachrichten liest</string>
     <string name="settings_prompt_index">Schaltfläche für Prompt-Liste</string>
     <string name="settings_prompt_index_sub">Eine Schaltfläche, die die Liste aller Prompts des Chats öffnet</string>
     <string name="settings_prompt_position">Prompt-Nummer</string>
@@ -14,8 +14,6 @@
     <string name="settings_prompt_index_end_sub">Die Listen-Schaltfläche neben die Pfeile setzen, damit die Shell- und Agentenzähler links bleiben</string>
     <string name="settings_prompt_jump_latest">Schaltfläche Zur neuesten</string>
     <string name="settings_prompt_jump_latest_sub">Eine Schaltfläche, die direkt zur neuesten Nachricht springt und anzeigt, wenn neue Nachrichten eingetroffen sind</string>
-    <string name="settings_background_in_toolbar">In den Hintergrund verschieben in der Symbolleiste</string>
-    <string name="settings_background_in_toolbar_sub">Wenn ein Befehl lange läuft, wird angeboten, ihn mit einer Schaltfläche neben den Pfeilen in den Hintergrund zu verschieben, statt mit einer Zeile über dem Nachrichtenfeld</string>
     <string name="settings_prompt_hide_idle">Schaltflächen im Ruhezustand ausblenden</string>
     <string name="settings_prompt_hide_idle_sub">Die Schaltflächen der Leiste verschwinden kurz nach dem Scrollen und kehren beim erneuten Scrollen zurück; die Zähler und Hinweise auf neue Nachrichten bleiben</string>
     <string name="settings_prompt_hide_idle_delay">Ausblenden nach</string>

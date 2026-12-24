@@ -9,6 +9,7 @@ import io.github.beppe2880.opencodemobile.core.domain.ChangesScope
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderLine
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderStyle
 import io.github.beppe2880.opencodemobile.core.domain.ChatSwipe
+import io.github.beppe2880.opencodemobile.core.domain.ComposerReading
 import io.github.beppe2880.opencodemobile.core.domain.FoldChat
 import io.github.beppe2880.opencodemobile.core.domain.ImportedFont
 import io.github.beppe2880.opencodemobile.core.domain.MonoFont
@@ -305,9 +306,8 @@ sealed interface SettingsEvent {
     data class RunningChipsChanged(val enabled: Boolean) : SettingsEvent
     data class AgentColorOutlineChanged(val enabled: Boolean) : SettingsEvent
     data class HideKeyboardAfterSendChanged(val enabled: Boolean) : SettingsEvent
-    data class CompactComposerOnScrollChanged(val enabled: Boolean) : SettingsEvent
+    data class ComposerReadingChanged(val reading: ComposerReading) : SettingsEvent
     data class FullScreenOnScrollChanged(val enabled: Boolean) : SettingsEvent
-    data class BackgroundInToolbarChanged(val enabled: Boolean) : SettingsEvent
     data class OpenKeyboardAfterUndoChanged(val enabled: Boolean) : SettingsEvent
     data class DictationChanged(val enabled: Boolean) : SettingsEvent
     data class VoiceEngineChanged(val engine: VoiceEngine) : SettingsEvent

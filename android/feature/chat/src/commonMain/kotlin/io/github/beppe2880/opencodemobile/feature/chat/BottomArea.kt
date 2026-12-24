@@ -36,10 +36,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.offset
 import io.github.beppe2880.opencodemobile.core.domain.ConnectionState
 import io.github.beppe2880.opencodemobile.core.domain.QueuedPrompt
 import io.github.beppe2880.opencodemobile.core.domain.SettingsPart
@@ -82,13 +84,9 @@ internal fun BottomArea(
     onVoice: (VoiceInputEvent) -> Unit = {},
     onHoldVoice: () -> Unit = {},
     onTakePhoto: (() -> Unit)? = null,
-    /** The transcript's toolbar shows the running chips (the user reads earlier messages): not here too. */
-    runningInToolbar: Boolean = false,
-    /** The message box shows as its compact pill (setting, while the transcript was scrolled); [onExpandComposer] brings it back. */
-    composerCompact: Boolean = false,
-    onExpandComposer: () -> Unit = {},
-    /** The transcript's toolbar offers to move long running work to the background: no row of its own here. */
-    backgroundInToolbar: Boolean = false,
+    motion: ChatComposerMotion,
+    /** The row above the box, over the transcript, shows the running chips: not here too. */
+    runningInRail: Boolean = false,
 ) {
     val c = OcTheme.colors
     val editMode = LocalEditMode.current
@@ -96,8 +94,12 @@ internal fun BottomArea(
         modifier = Modifier
             .widthIn(max = OcSpacing.contentMaxWidth)
             .fillMaxWidth()
-            .windowInsetsPadding(WindowInsets.navigationBars)
-            .padding(start = OcSpacing.md, end = OcSpacing.md, bottom = OcSpacing.md),
+            .layout { measurable, constraints ->
+                val side = motion.side(constraints.maxWidth)
+                val bottom = motion.bottom()
+                val placeable = measurable.measure(constraints.offset(-side * 2, -bottom))
+                layout(placeable.width + side * 2, placeable.height + bottom) { placeable.place(side, 0) }
+            },
         verticalArrangement = Arrangement.spacedBy(OcSpacing.sm),
     ) {
         if (state.connection == ConnectionState.Unauthorized || state.connection == ConnectionState.AccessBlocked) {
@@ -150,19 +152,10 @@ internal fun BottomArea(
                 )
             }
         }
-        if (!backgroundInToolbar) {
-            state.backgroundable?.let { work ->
-                BackgroundHint(work, onMove = { onEvent(ChatEvent.MoveToBackground) })
-            }
-        }
         if (state.revertedCount > 0) {
             RevertBanner(state.revertedCount, onRestore = { onEvent(ChatEvent.RestoreRevert) })
         }
-        if (state.queued.isNotEmpty()) {
-            QueuedPrompts(state.queued, onEvent)
-        }
-        // Part of this column, so the transcript above ends before them and is never covered.
-        if (!runningInToolbar) RunningChipsBar(state, onEvent)
+        if (!runningInRail) RunningChipsBar(state, onEvent)
         BtwStatus(state, onEvent)
         ReviewStatus(state, onEvent)
         // Right above the message box, so the list stays next to the text it completes.
@@ -185,28 +178,30 @@ internal fun BottomArea(
         )
         val clipboardImage = rememberClipboardImageOffer { read -> onEvent(ChatEvent.ReadAttachments(read)) }
         val paste = rememberPasteImageAction { read -> onEvent(ChatEvent.ReadAttachments(read)) }
-        Composer(
-            state,
-            onEvent,
-            onAttachPhoto,
-            onAttachFile,
-            // A paste from a menu uses the offered copy too.
-            onPaste = paste?.let { action ->
-                {
-                    clipboardImage.dismiss()
-                    action()
-                }
-            },
-            clipboardImage = clipboardImage,
-            modifier = Modifier.editable(SettingsPart.ComposerBox, editMode),
-            voice = voice,
-            onDictate = onDictate,
-            onVoice = onVoice,
-            onHoldVoice = onHoldVoice,
-            onTakePhoto = onTakePhoto,
-            compact = composerCompact,
-            onExpand = onExpandComposer,
-        )
+        Column {
+            if (state.queued.isNotEmpty()) QueueTray(state.queued, onEvent)
+            Composer(
+                state,
+                onEvent,
+                onAttachPhoto,
+                onAttachFile,
+                // A paste from a menu uses the offered copy too.
+                onPaste = paste?.let { action ->
+                    {
+                        clipboardImage.dismiss()
+                        action()
+                    }
+                },
+                clipboardImage = clipboardImage,
+                modifier = Modifier.editable(SettingsPart.ComposerBox, editMode),
+                voice = voice,
+                onDictate = onDictate,
+                onVoice = onVoice,
+                onHoldVoice = onHoldVoice,
+                onTakePhoto = onTakePhoto,
+                motion = motion,
+            )
+        }
     }
 }
 
@@ -221,36 +216,6 @@ internal fun rememberBackgroundOffer(work: BackgroundableWork?): Boolean {
         visible = true
     }
     return work != null && visible
-}
-
-/** The offer as a row of its own, where the transcript's toolbar does not hold it. */
-@Composable
-private fun BackgroundHint(work: BackgroundableWork, onMove: () -> Unit) {
-    if (!rememberBackgroundOffer(work)) return
-    val c = OcTheme.colors
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(c.layer01, RoundedCornerShape(OcRadius.lg))
-            .padding(start = OcSpacing.md, end = OcSpacing.xs)
-            .testTag("chat_background_hint"),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(Icons.Outlined.Terminal, null, tint = c.iconMuted, modifier = Modifier.size(16.dp))
-        Text(
-            stringResource(Res.string.chat_background_hint),
-            style = MaterialTheme.typography.bodySmall,
-            color = c.textMuted,
-            modifier = Modifier.weight(1f).padding(horizontal = OcSpacing.sm),
-        )
-        OcButton(
-            text = stringResource(Res.string.chat_background_action),
-            onClick = onMove,
-            variant = OcButtonVariant.Ghost,
-            compact = true,
-            modifier = Modifier.testTag("chat_background_button"),
-        )
-    }
 }
 
 @Composable
@@ -278,71 +243,6 @@ private fun RevertBanner(count: Int, onRestore: () -> Unit) {
             compact = true,
             modifier = Modifier.testTag("chat_revert_restore_button"),
         )
-    }
-}
-
-/** Prompts waiting for the agent to finish, each one can be sent now, edited or removed; a tap opens all its actions. */
-@Composable
-private fun QueuedPrompts(queued: List<QueuedPrompt>, onEvent: (ChatEvent) -> Unit) {
-    val c = OcTheme.colors
-    OcCard(modifier = Modifier.fillMaxWidth().testTag("chat_queue"), shape = RoundedCornerShape(OcRadius.lg)) {
-        Row(
-            modifier = Modifier.padding(start = OcSpacing.md, end = OcSpacing.md, top = OcSpacing.sm),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs),
-        ) {
-            Icon(Icons.Outlined.Schedule, null, tint = c.iconMuted, modifier = Modifier.size(14.dp))
-            Text(
-                pluralStringResource(Res.plurals.chat_queue_title, queued.size, queued.size),
-                style = MaterialTheme.typography.labelMedium,
-                color = c.textMuted,
-            )
-        }
-        LazyColumn(Modifier.heightIn(max = 200.dp)) {
-            items(queued, key = { it.id }) { prompt ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable(
-                            onClickLabel = stringResource(Res.string.chat_queued_actions),
-                            role = Role.Button,
-                        ) { onEvent(ChatEvent.QueuedActionsFor(prompt.id)) }
-                        .padding(start = OcSpacing.md, end = OcSpacing.xxs)
-                        .testTag("chat_queued_${prompt.id}"),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        prompt.text,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = c.textBase,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f),
-                    )
-                    OcIconButton(
-                        icon = Icons.AutoMirrored.Outlined.Send,
-                        contentDescription = stringResource(Res.string.chat_queue_steer),
-                        onClick = { onEvent(ChatEvent.SteerQueued(prompt.id)) },
-                        iconSize = 18.dp,
-                        modifier = Modifier.testTag("chat_queued_steer_${prompt.id}"),
-                    )
-                    OcIconButton(
-                        icon = Icons.Outlined.Edit,
-                        contentDescription = stringResource(Res.string.chat_queue_edit),
-                        onClick = { onEvent(ChatEvent.EditQueued(prompt.id)) },
-                        iconSize = 18.dp,
-                        modifier = Modifier.testTag("chat_queued_edit_${prompt.id}"),
-                    )
-                    OcIconButton(
-                        icon = Icons.Outlined.Close,
-                        contentDescription = stringResource(Res.string.chat_queue_remove),
-                        onClick = { onEvent(ChatEvent.RemoveQueued(prompt.id)) },
-                        iconSize = 18.dp,
-                        modifier = Modifier.testTag("chat_queued_remove_${prompt.id}"),
-                    )
-                }
-            }
-        }
     }
 }
 

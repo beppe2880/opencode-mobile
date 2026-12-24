@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_message_box_title">Un champ de message qui fait de la place</string>
+    <string name="tips_message_box_body">Pendant la rédaction, le champ de message occupe toute la largeur de l'écran. Quand le clavier se ferme, il devient une ligne flottant au-dessus de la discussion : son texte indique le modèle, son contour prend la couleur de l'agent, et un toucher remet tout en place. Les flèches n'apparaissent que pendant la lecture des messages précédents. Pour garder l'agent et le modèle toujours visibles, choisissez Deux lignes dans Paramètres → Champ de message → Champ de message pendant la lecture.</string>
+    <string name="tips_message_box_demo">On touche un champ de message sur une ligne : le clavier s'ouvre et le champ s'élargit, affichant l'agent et le modèle. Quand le clavier se ferme, le champ revient à une ligne.</string>
+</resources>

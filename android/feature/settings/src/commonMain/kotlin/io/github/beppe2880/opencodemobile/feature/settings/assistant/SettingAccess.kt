@@ -9,6 +9,7 @@ import io.github.beppe2880.opencodemobile.core.domain.ChangesScope
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderLine
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderStyle
 import io.github.beppe2880.opencodemobile.core.domain.ChatSwipe
+import io.github.beppe2880.opencodemobile.core.domain.ComposerReading
 import io.github.beppe2880.opencodemobile.core.domain.DIFF_LINE_CHOICES
 import io.github.beppe2880.opencodemobile.core.domain.FAST_SCROLL_HIDE_CHOICES
 import io.github.beppe2880.opencodemobile.core.domain.FoldChat
@@ -61,6 +62,8 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_s
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_attached_image_size_thumbnails
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_changed_files_diff
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_changed_files_full
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_composer_reading_one_line
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_composer_reading_two_rows
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_fold_open_chat_keep
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_fold_open_chat_list
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_font_system
@@ -306,7 +309,16 @@ val SettingOption.access: SettingAccess
         SettingOption.LiveOther -> toggle({ it.liveOther }) { copy(liveOther = it) }
         SettingOption.AgentOutline -> toggle({ it.agentColorOutline }) { copy(agentColorOutline = it) }
         SettingOption.HideKeyboardAfterSend -> toggle({ it.hideKeyboardAfterSend }) { copy(hideKeyboardAfterSend = it) }
-        SettingOption.CompactComposerOnScroll -> toggle({ it.compactComposerOnScroll }) { copy(compactComposerOnScroll = it) }
+        SettingOption.ComposerReading -> choice(
+            ComposerReading.entries,
+            {
+                when (it) {
+                    ComposerReading.OneLine -> Res.string.settings_composer_reading_one_line
+                    ComposerReading.TwoRows -> Res.string.settings_composer_reading_two_rows
+                }
+            },
+            { it.composerReading },
+        ) { copy(composerReading = it) }
         SettingOption.FullScreenOnScroll -> toggle({ it.fullScreenOnScroll }) { copy(fullScreenOnScroll = it) }
         SettingOption.OpenKeyboardAfterUndo -> toggle({ it.openKeyboardAfterUndo }) { copy(openKeyboardAfterUndo = it) }
         SettingOption.Dictation -> toggle({ it.dictation }) { copy(dictation = it) }
@@ -412,7 +424,6 @@ val SettingOption.access: SettingAccess
         SettingOption.PromptJumpLatest -> toggle({ it.chatPromptJumpLatest }) { copy(chatPromptJumpLatest = it) }
         SettingOption.PromptHideIdle -> toggle({ it.chatPromptHideIdle }) { copy(chatPromptHideIdle = it) }
         SettingOption.PromptHideIdleDelay -> hideIdleDelay
-        SettingOption.BackgroundInToolbar -> toggle({ it.chatBackgroundInToolbar }) { copy(chatBackgroundInToolbar = it) }
         SettingOption.SplitView -> toggle({ it.splitView }) { copy(splitView = it) }
         SettingOption.UnfoldedLayout -> choice(
             UnfoldedLayout.entries,

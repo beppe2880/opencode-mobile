@@ -5,7 +5,7 @@
     <string name="settings_chat_prompt_toolbar_sub">Панель над полем сообщения переходит между вашими промптами, открывает их список и возвращает к последнему сообщению</string>
     <string name="settings_group_navigation">Навигация</string>
     <string name="settings_prompt_arrows_bottom">Стрелки у последнего сообщения</string>
-    <string name="settings_prompt_arrows_bottom_sub">Показывать панель со стрелками над полем сообщения и в конце чата; если выключено, она видна только при чтении предыдущих сообщений</string>
+    <string name="settings_prompt_arrows_bottom_sub">Показывать стрелки над полем сообщения и в конце чата; если выключено, они видны только при чтении предыдущих сообщений</string>
     <string name="settings_prompt_index">Кнопка списка промптов</string>
     <string name="settings_prompt_index_sub">Кнопка, открывающая список всех промптов чата</string>
     <string name="settings_prompt_position">Номер промпта</string>
@@ -14,8 +14,6 @@
     <string name="settings_prompt_index_end_sub">Разместить кнопку списка рядом со стрелками, чтобы счётчики оболочек и агентов оставались слева</string>
     <string name="settings_prompt_jump_latest">Кнопка перехода к последнему</string>
     <string name="settings_prompt_jump_latest_sub">Кнопка, которая сразу переходит к последнему сообщению и показывает, что пришли новые сообщения</string>
-    <string name="settings_background_in_toolbar">Перевести в фон на панели инструментов</string>
-    <string name="settings_background_in_toolbar_sub">Если команда выполняется долго, предлагается перевести её в фон кнопкой рядом со стрелками, а не строкой над полем сообщения</string>
     <string name="settings_prompt_hide_idle">Скрывать кнопки в покое</string>
     <string name="settings_prompt_hide_idle_sub">Кнопки панели скрываются вскоре после остановки прокрутки и появляются снова при прокрутке; счётчики и уведомления о новых сообщениях остаются</string>
     <string name="settings_prompt_hide_idle_delay">Скрывать через</string>
