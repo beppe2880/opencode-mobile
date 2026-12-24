@@ -1,0 +1,10 @@
+<resources>
+    <!-- The page on screen and how many the PDF has; also read by screen readers. -->
+    <string name="pdf_page">%1$d / %2$d쪽</string>
+    <!-- In place of one page that could not be drawn. -->
+    <string name="pdf_page_failed">이 페이지는 표시할 수 없습니다</string>
+    <string name="pdf_damaged_title">이 PDF를 열 수 없습니다</string>
+    <string name="pdf_damaged_message">파일이 손상되었거나 PDF가 아닙니다. 그래도 공유하거나 기기에 저장할 수 있습니다.</string>
+    <string name="pdf_protected_title">이 PDF는 비밀번호로 보호되어 있습니다</string>
+    <string name="pdf_protected_message">공유해서 비밀번호를 요청하는 앱에서 여세요.</string>
+</resources>

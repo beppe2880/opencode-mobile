@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_pdf_title">PDF 미리보기</string>
+    <string name="tips_pdf_body">채팅, 미디어 화면 또는 파일 탐색에서 PDF를 탭하면 앱 안에서 읽을 수 있습니다. 페이지를 스크롤하고, 핀치하거나 두 번 탭해 확대하며, 상단 바에서 공유하거나 기기에 저장할 수 있습니다. 뒤로 가기를 누르면 이전 위치로 돌아갑니다.</string>
+    <string name="tips_pdf_demo">프로젝트 파일에서 PDF를 탭합니다. 전체 화면으로 열리고, 페이지가 스크롤되며, 두 번 탭하면 차트가 확대됩니다.</string>
+</resources>

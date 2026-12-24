@@ -11,11 +11,15 @@ enum class FilePreview(
 ) {
     /** Text, images and diffs, or a note that there is no preview. */
     Content(wholeFile = false),
+
+    /** The pages, drawn by the system. */
+    Pdf(wholeFile = true),
     ;
 
     companion object {
         /** The preview of a file called [name]; [mime] wins over the extension unless it says nothing. */
         fun of(name: String, mime: String = ""): FilePreview = when (typeOf(name, mime)) {
+            "application/pdf", "application/x-pdf" -> Pdf
             else -> Content
         }
 

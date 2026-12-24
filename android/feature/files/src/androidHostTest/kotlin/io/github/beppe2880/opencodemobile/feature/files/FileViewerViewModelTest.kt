@@ -7,6 +7,7 @@ import io.github.beppe2880.opencodemobile.core.domain.FileChange
 import io.github.beppe2880.opencodemobile.core.domain.FileChangeKind
 import io.github.beppe2880.opencodemobile.core.domain.FileContent
 import io.github.beppe2880.opencodemobile.core.domain.FileDiff
+import io.github.beppe2880.opencodemobile.core.domain.FilePreview
 import io.github.beppe2880.opencodemobile.core.domain.FileProgress
 import io.github.beppe2880.opencodemobile.core.domain.FileRepository
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
@@ -247,6 +248,68 @@ class FileViewerViewModelTest {
         advanceUntilIdle()
         assertNotNull(vm.state.value.diff)
         assertTrue(vm.effect.first() is FileViewerEffect.ShowMessage)
+    }
+
+    @Test
+    fun `a PDF is downloaded whole and shared without a second download`() = runTest(main.testDispatcher) {
+        files.copy = Result.success("ocmedia:application/pdf,/cache/1-8")
+        val vm = vm(FileTarget("/home/me/app", "docs/menu.pdf"))
+        advanceUntilIdle()
+
+        assertEquals(LocalFile("menu.pdf", "application/pdf", "ocmedia:application/pdf,/cache/1-8"), vm.state.value.local)
+        assertFalse(vm.state.value.loading)
+        assertTrue(files.reads.isEmpty())
+        vm.onEvent(FileViewerEvent.Export(MediaFileAction.Share))
+        assertTrue(vm.effect.first() is FileViewerEffect.HandFile)
+        assertEquals(1, files.copies.size)
+    }
+
+    @Test
+    fun `a changed PDF opens on its pages, without a diff of its bytes`() = runTest(main.testDispatcher) {
+        val vm = vm(FileTarget("/home/me/app", "docs/menu.pdf", FileChangeKind.Modified))
+        advanceUntilIdle()
+
+        assertEquals(listOf(FileView.Full), vm.state.value.views)
+        assertNotNull(vm.state.value.local)
+        assertTrue(vcs.asked.isEmpty())
+        assertEquals(listOf(FileView.Diff), vm(FileTarget("/home/me/app", "docs/menu.pdf", FileChangeKind.Deleted)).state.value.views)
+    }
+
+    @Test
+    fun `a file whose name hides that it is a PDF is previewed once the server tells its type`() = runTest(main.testDispatcher) {
+        files.result = Result.success(FileContent.Binary("application/pdf", 8))
+        files.copy = Result.success("ocmedia:application/pdf,/cache/1-8")
+        val vm = vm(FileTarget("/home/me/app", "export"))
+        advanceUntilIdle()
+
+        assertEquals(FilePreview.Pdf, vm.state.value.preview)
+        assertNotNull(vm.state.value.local)
+    }
+
+    @Test
+    fun `a file of the chat opens from this device, and reload reads the server`() = runTest(main.testDispatcher) {
+        val cached = "ocmedia:application/pdf,/cache/1-8"
+        val vm = vm(FileTarget("/home/me/app", "docs/menu.pdf", content = cached, name = "menu.pdf"))
+        advanceUntilIdle()
+        vm.onEvent(FileViewerEvent.Reload)
+        advanceUntilIdle()
+
+        assertEquals(listOf(cached, null), files.copies.map { it.second })
+    }
+
+    @Test
+    fun `a PDF above the limit says its size and can still be shared`() = runTest(main.testDispatcher) {
+        files.copy = Result.failure(OpenCodeError.TooLarge(300_000_000))
+        val vm = vm(FileTarget("/home/me/app", "docs/menu.pdf"))
+        advanceUntilIdle()
+        assertEquals(300_000_000L, vm.state.value.tooLarge)
+        assertNull(vm.state.value.error)
+
+        files.copy = Result.success("ocmedia:application/pdf,/cache/1-8")
+        vm.onEvent(FileViewerEvent.Export(MediaFileAction.Share))
+        advanceUntilIdle()
+        assertTrue(vm.effect.first() is FileViewerEffect.HandFile)
+        assertEquals(FileRepository.MAX_SHARE_BYTES, files.copies.last().third)
     }
 
     @Test

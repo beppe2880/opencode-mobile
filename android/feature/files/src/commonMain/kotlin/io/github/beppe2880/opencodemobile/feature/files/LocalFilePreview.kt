@@ -9,5 +9,6 @@ import io.github.beppe2880.opencodemobile.core.domain.FilePreview
 internal fun LocalFilePreview(preview: FilePreview, file: LocalFile, bottomPadding: Dp) {
     when (preview) {
         FilePreview.Content -> Unit
+        FilePreview.Pdf -> PdfPreview(file, bottomPadding)
     }
 }

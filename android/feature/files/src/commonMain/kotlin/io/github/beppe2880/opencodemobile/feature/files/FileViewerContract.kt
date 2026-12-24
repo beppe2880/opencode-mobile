@@ -81,11 +81,14 @@ data class FileViewerState(
             ?.let { path.removePrefix("$it/") }
             ?: path.ifBlank { name }
 
-    /** The views this file has: a deleted one has nothing else to read, and without a diff only the file is left. */
+    /**
+     * The views this file has: a deleted one has nothing else to read, and only the
+     * file is left without a diff or when a [preview] draws it: the lines of a PDF say nothing.
+     */
     val views: List<FileView>
         get() = when {
             change == FileChangeKind.Deleted -> listOf(FileView.Diff)
-            change == null || diffProblem != null -> listOf(FileView.Full)
+            change == null || diffProblem != null || preview.wholeFile -> listOf(FileView.Full)
             else -> listOf(FileView.Diff, FileView.Full)
         }
 
