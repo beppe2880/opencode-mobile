@@ -23,8 +23,6 @@
     <string name="media_action_view">Ansehen</string>
     <string name="media_action_open">Öffnen</string>
     <string name="media_action_open_link">Im Browser öffnen</string>
-    <string name="media_action_share">Teilen</string>
-    <string name="media_action_save">Auf Gerät speichern</string>
     <string name="media_action_copy">Bild kopieren</string>
     <string name="media_action_copy_link">Link kopieren</string>
     <string name="media_action_show_in_chat">Im Chat anzeigen</string>
@@ -38,8 +36,5 @@
         <item quantity="one">Kommt %1$d Mal vor</item>
         <item quantity="other">Kommt %1$d Mal vor</item>
     </plurals>
-    <string name="media_saved">Gespeichert</string>
-    <string name="media_action_failed">Keine App kann diese Datei öffnen</string>
-    <string name="media_unavailable">Diese Datei kann nicht heruntergeladen werden</string>
     <string name="media_source_missing">Diese Nachricht ist nicht mehr in diesem Chat</string>
 </resources>

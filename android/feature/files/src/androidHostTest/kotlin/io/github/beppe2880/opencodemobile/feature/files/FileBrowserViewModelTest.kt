@@ -8,6 +8,7 @@ import io.github.beppe2880.opencodemobile.core.domain.FileChangeKind
 import io.github.beppe2880.opencodemobile.core.domain.FileContent
 import io.github.beppe2880.opencodemobile.core.domain.FileDiff
 import io.github.beppe2880.opencodemobile.core.domain.FileMatches
+import io.github.beppe2880.opencodemobile.core.domain.FileProgress
 import io.github.beppe2880.opencodemobile.core.domain.FileRepository
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
 import io.github.beppe2880.opencodemobile.core.domain.SavedListing
@@ -568,6 +569,14 @@ private class BrowserFiles(entries: List<WorkspaceEntry>) : FileRepository {
     }
 
     override suspend fun read(directory: String, path: String): Result<FileContent> = error("Not used by the browser")
+
+    override suspend fun localCopy(
+        directory: String,
+        path: String,
+        content: String?,
+        maxBytes: Long,
+        onProgress: (FileProgress) -> Unit,
+    ): Result<String> = error("Not used by the browser")
 }
 
 private class BrowserEvents : EventRepository {

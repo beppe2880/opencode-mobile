@@ -2,9 +2,14 @@ package io.github.beppe2880.opencodemobile.core.data.files
 
 import io.github.beppe2880.opencodemobile.api.models.FileSystemEntry
 import io.github.beppe2880.opencodemobile.core.data.OpenCodeClients
+import io.github.beppe2880.opencodemobile.core.data.cache.FileMediaCache
 import io.github.beppe2880.opencodemobile.core.data.cache.FolderListingCache
+import io.github.beppe2880.opencodemobile.core.data.media.download
+import io.github.beppe2880.opencodemobile.core.data.media.uriOf
 import io.github.beppe2880.opencodemobile.core.data.resultOf
+import io.github.beppe2880.opencodemobile.core.domain.CachedMedia
 import io.github.beppe2880.opencodemobile.core.domain.FileContent
+import io.github.beppe2880.opencodemobile.core.domain.FileProgress
 import io.github.beppe2880.opencodemobile.core.domain.FileRepository
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
 import io.github.beppe2880.opencodemobile.core.domain.SavedListing
@@ -15,6 +20,7 @@ import io.github.beppe2880.opencodemobile.core.network.awaitBody
 
 internal class RemoteFileRepository(
     private val clients: OpenCodeClients,
+    private val media: FileMediaCache,
     private val saved: FolderListingCache = FolderListingCache.None,
 ) : FileRepository {
 
@@ -51,6 +57,21 @@ internal class RemoteFileRepository(
         } else {
             fileContent(read)
         }
+    }
+
+    override suspend fun localCopy(
+        directory: String,
+        path: String,
+        content: String?,
+        maxBytes: Long,
+        onProgress: (FileProgress) -> Unit,
+    ): Result<String> = resultOf {
+        // Found by name: the cache folder can move between runs, as an iOS app's container does.
+        val cached = content?.takeIf(CachedMedia::isCached)
+            ?.let { media.uriOf(CachedMedia.location(it).substringAfterLast('/'), CachedMedia.mime(it)) }
+        cached
+            ?: path.takeIf { it.isNotBlank() }?.let { media.download(clients.active(), directory, it, mime = "", maxBytes, onProgress) }
+            ?: throw OpenCodeError.NotFound("The file is no longer on this device")
     }
 
     internal companion object {

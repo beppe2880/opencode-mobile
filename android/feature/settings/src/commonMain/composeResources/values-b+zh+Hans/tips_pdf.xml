@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_pdf_title">PDF 预览</string>
+    <string name="tips_pdf_body">在聊天中、其“媒体”页面或“浏览文件”中点按 PDF，即可在应用内阅读。滑动翻页，捏合或双击即可缩放；可在顶部栏分享或保存到设备。按返回可回到之前的位置。</string>
+    <string name="tips_pdf_demo">在项目文件中点按一个 PDF。它会全屏打开，页面可滚动，双击即可放大图表。</string>
+</resources>

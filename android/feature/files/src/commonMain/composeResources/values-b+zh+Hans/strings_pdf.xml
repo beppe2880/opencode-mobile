@@ -1,0 +1,10 @@
+<resources>
+    <!-- The page on screen and how many the PDF has; also read by screen readers. -->
+    <string name="pdf_page">第 %1$d 页，共 %2$d 页</string>
+    <!-- In place of one page that could not be drawn. -->
+    <string name="pdf_page_failed">无法显示此页</string>
+    <string name="pdf_damaged_title">无法打开此 PDF</string>
+    <string name="pdf_damaged_message">文件已损坏或不是 PDF。你仍可以分享它或保存到设备。</string>
+    <string name="pdf_protected_title">此 PDF 受密码保护</string>
+    <string name="pdf_protected_message">分享它，以便在需要输入密码的应用中打开。</string>
+</resources>

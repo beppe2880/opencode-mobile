@@ -570,7 +570,7 @@ class ChatViewModel(
                 updateState { it.copy(workOpen = false, runningPanel = null) }
                 sendEffect(ChatEffect.OpenSession(event.sessionId))
             }
-            is ChatEvent.OpenFile -> sendEffect(ChatEffect.OpenFile(currentState.directory, event.path))
+            is ChatEvent.OpenFile -> sendEffect(ChatEffect.OpenFile(ViewedFile(currentState.directory, event.path, event.content, event.name)))
             ChatEvent.BrowseFiles -> currentState.directory.takeIf { it.isNotBlank() }?.let { sendEffect(ChatEffect.BrowseFiles(it)) }
             is ChatEvent.SwitchSession -> if (currentState.swipe == ChatSwipe.SwitchChats) sendEffect(ChatEffect.SwitchSession(event.sessionId))
             ChatEvent.LoadOlder -> loadOlder()

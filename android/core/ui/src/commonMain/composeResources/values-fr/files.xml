@@ -1,0 +1,10 @@
+<resources>
+    <!-- Actions of a file, in the file viewer and in the media of a chat, and their outcomes. -->
+    <string name="oc_file_share">Partager</string>
+    <string name="oc_file_save">Enregistrer sur l'appareil</string>
+    <string name="oc_file_saved">Enregistré</string>
+    <string name="oc_file_failed">Aucune application ne peut ouvrir ce fichier</string>
+    <string name="oc_file_unavailable">Impossible de télécharger ce fichier</string>
+    <string name="oc_file_more">Plus d'actions</string>
+    <string name="oc_error_too_large">Ce fichier est trop volumineux pour être téléchargé sur l'appareil.</string>
+</resources>

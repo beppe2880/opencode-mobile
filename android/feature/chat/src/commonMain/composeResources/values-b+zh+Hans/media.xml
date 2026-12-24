@@ -22,8 +22,6 @@
     <string name="media_action_view">查看</string>
     <string name="media_action_open">打开</string>
     <string name="media_action_open_link">在浏览器中打开</string>
-    <string name="media_action_share">分享</string>
-    <string name="media_action_save">保存到设备</string>
     <string name="media_action_copy">复制图片</string>
     <string name="media_action_copy_link">复制链接</string>
     <string name="media_action_show_in_chat">在聊天中显示</string>
@@ -36,8 +34,5 @@
     <plurals name="media_occurrences">
         <item quantity="other">出现 %1$d 次</item>
     </plurals>
-    <string name="media_saved">已保存</string>
-    <string name="media_action_failed">没有应用可以打开此文件</string>
-    <string name="media_unavailable">无法下载此文件</string>
     <string name="media_source_missing">该消息已不在此聊天中</string>
 </resources>

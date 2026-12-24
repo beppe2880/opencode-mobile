@@ -27,8 +27,6 @@
     <string name="media_action_view">عرض</string>
     <string name="media_action_open">فتح</string>
     <string name="media_action_open_link">فتح في المتصفح</string>
-    <string name="media_action_share">مشاركة</string>
-    <string name="media_action_save">حفظ على الجهاز</string>
     <string name="media_action_copy">نسخ الصورة</string>
     <string name="media_action_copy_link">نسخ الرابط</string>
     <string name="media_action_show_in_chat">عرض في الدردشة</string>
@@ -46,8 +44,5 @@
         <item quantity="many">يظهر %1$d مرة</item>
         <item quantity="other">يظهر %1$d مرة</item>
     </plurals>
-    <string name="media_saved">تم الحفظ</string>
-    <string name="media_action_failed">لا يوجد تطبيق يمكنه فتح هذا الملف</string>
-    <string name="media_unavailable">لا يمكن تنزيل هذا الملف</string>
     <string name="media_source_missing">لم تعد تلك الرسالة موجودة في هذه الدردشة</string>
 </resources>

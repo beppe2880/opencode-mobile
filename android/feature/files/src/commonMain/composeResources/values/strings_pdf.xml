@@ -1,0 +1,10 @@
+<resources>
+    <!-- The page on screen and how many the PDF has; also read by screen readers. -->
+    <string name="pdf_page">Page %1$d of %2$d</string>
+    <!-- In place of one page that could not be drawn. -->
+    <string name="pdf_page_failed">This page can't be shown</string>
+    <string name="pdf_damaged_title">Can't open this PDF</string>
+    <string name="pdf_damaged_message">The file is damaged or is not a PDF. You can still share it or save it to this device.</string>
+    <string name="pdf_protected_title">This PDF is protected by a password</string>
+    <string name="pdf_protected_message">Share it to open it in an app that asks for the password.</string>
+</resources>

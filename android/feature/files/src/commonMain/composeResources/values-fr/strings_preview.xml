@@ -1,0 +1,8 @@
+<resources>
+    <!-- Under the file name while a file is downloaded to be shown, shared or saved: bytes received and size of the file, as "1.2 MB". -->
+    <string name="file_downloading">Téléchargement du fichier</string>
+    <string name="file_download_progress">%1$s sur %2$s</string>
+    <!-- The file is above the size the app downloads to show it: size of the file, then the limit. -->
+    <string name="file_too_large_title">Trop volumineux pour l'aperçu</string>
+    <string name="file_too_large_message">Ce fichier fait %1$s, et les fichiers jusqu'à %2$s peuvent être prévisualisés. Vous pouvez quand même le partager ou l'enregistrer sur l'appareil.</string>
+</resources>

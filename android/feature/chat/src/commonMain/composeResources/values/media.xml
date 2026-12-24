@@ -30,8 +30,6 @@
     <string name="media_action_view">View</string>
     <string name="media_action_open">Open</string>
     <string name="media_action_open_link">Open in browser</string>
-    <string name="media_action_share">Share</string>
-    <string name="media_action_save">Save to device</string>
     <string name="media_action_copy">Copy image</string>
     <string name="media_action_copy_link">Copy link</string>
     <!-- Closes the gallery and scrolls the chat to the message the item came from. -->
@@ -48,8 +46,5 @@
         <item quantity="one">Appears %1$d time</item>
         <item quantity="other">Appears %1$d times</item>
     </plurals>
-    <string name="media_saved">Saved</string>
-    <string name="media_action_failed">No app could take this file</string>
-    <string name="media_unavailable">This file can't be downloaded</string>
     <string name="media_source_missing">That message is no longer in this chat</string>
 </resources>

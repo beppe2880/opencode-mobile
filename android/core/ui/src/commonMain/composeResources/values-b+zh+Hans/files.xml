@@ -1,0 +1,10 @@
+<resources>
+    <!-- Actions of a file, in the file viewer and in the media of a chat, and their outcomes. -->
+    <string name="oc_file_share">分享</string>
+    <string name="oc_file_save">保存到设备</string>
+    <string name="oc_file_saved">已保存</string>
+    <string name="oc_file_failed">没有应用可以打开此文件</string>
+    <string name="oc_file_unavailable">无法下载此文件</string>
+    <string name="oc_file_more">更多操作</string>
+    <string name="oc_error_too_large">此文件太大，无法下载到设备。</string>
+</resources>

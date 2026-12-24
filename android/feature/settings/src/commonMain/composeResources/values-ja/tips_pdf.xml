@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_pdf_title">PDFプレビュー</string>
+    <string name="tips_pdf_body">チャット内、そのメディア画面、またはファイルを閲覧からPDFをタップすると、アプリ内で読めます。ページをスクロールし、ピンチまたはダブルタップで拡大できます。上部バーから共有したり、デバイスに保存したりできます。戻るを押すと元の場所に戻ります。</string>
+    <string name="tips_pdf_demo">プロジェクトのファイルでPDFをタップします。全画面で開き、ページがスクロールし、ダブルタップでグラフが拡大されます。</string>
+</resources>
