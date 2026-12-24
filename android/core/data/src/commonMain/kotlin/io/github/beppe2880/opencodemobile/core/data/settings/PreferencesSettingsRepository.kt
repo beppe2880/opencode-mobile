@@ -209,6 +209,8 @@ internal class PreferencesSettingsRepository(
         prefs.putBoolean(KEY_TEMPORARY_PROJECTS, next.showTemporaryProjects)
         prefs.putBoolean(KEY_WORKTREE_PROJECTS, next.showWorktreeProjects)
         prefs.putBoolean(KEY_WRAP_FILE_LINES, next.wrapFileLines)
+        prefs.putBoolean(KEY_SHOW_HIDDEN_FILES, next.showHiddenFiles)
+        prefs.putBoolean(KEY_JOIN_SINGLE_FOLDERS, next.joinSingleFolders)
         prefs.putBoolean(KEY_ONLY_UNREAD, next.onlyUnreadSessions)
         prefs.putBoolean(KEY_ARCHIVED_TOO, next.archivedSessionsToo)
         prefs.putInt(KEY_CONNECTED_SERVERS, next.connectedServers)
@@ -410,6 +412,8 @@ internal class PreferencesSettingsRepository(
             showTemporaryProjects = prefs.getBoolean(KEY_TEMPORARY_PROJECTS, defaults.showTemporaryProjects),
             showWorktreeProjects = prefs.getBoolean(KEY_WORKTREE_PROJECTS, defaults.showWorktreeProjects),
             wrapFileLines = prefs.getBoolean(KEY_WRAP_FILE_LINES, defaults.wrapFileLines),
+            showHiddenFiles = prefs.getBoolean(KEY_SHOW_HIDDEN_FILES, defaults.showHiddenFiles),
+            joinSingleFolders = prefs.getBoolean(KEY_JOIN_SINGLE_FOLDERS, defaults.joinSingleFolders),
             onlyUnreadSessions = prefs.getBoolean(KEY_ONLY_UNREAD, defaults.onlyUnreadSessions),
             archivedSessionsToo = prefs.getBoolean(KEY_ARCHIVED_TOO, defaults.archivedSessionsToo),
             connectedServers = count(KEY_CONNECTED_SERVERS, CONNECTED_SERVER_CHOICES, defaults.connectedServers),
@@ -564,6 +568,8 @@ internal class PreferencesSettingsRepository(
         const val KEY_TEMPORARY_PROJECTS = "project_show_temporary"
         const val KEY_WORKTREE_PROJECTS = "project_show_worktrees"
         const val KEY_WRAP_FILE_LINES = "wrap_file_lines"
+        const val KEY_SHOW_HIDDEN_FILES = "show_hidden_files"
+        const val KEY_JOIN_SINGLE_FOLDERS = "join_single_folders"
         const val KEY_ONLY_UNREAD = "only_unread_sessions"
         const val KEY_ARCHIVED_TOO = "archived_sessions_too"
         const val KEY_CONNECTED_SERVERS = "connected_servers"

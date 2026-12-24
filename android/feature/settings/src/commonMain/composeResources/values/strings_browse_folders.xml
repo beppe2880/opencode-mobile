@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_show_hidden_files">Show hidden files</string>
+    <string name="settings_show_hidden_files_sub">Browse files also lists files starting with a dot and those Git ignores</string>
+    <string name="settings_join_folders">Join single folders</string>
+    <string name="settings_join_folders_sub">Folders that hold only one folder share a row, such as src/main/kotlin</string>
+    <string name="tips_hidden_files_title">Only your project's files</string>
+    <string name="tips_hidden_files_body">Browse files leaves out hidden files and what your project's Git rules ignore, such as installed packages and build folders. Tap Show hidden above the list to see them; the app remembers it. Files with uncommitted changes always show.</string>
+    <string name="tips_hidden_files_demo">A folder in Browse files lists only the project's files; Show hidden is tapped and the hidden and ignored entries appear, dimmed.</string>
+    <string name="tips_joined_folders_title">Deep folders in one tap</string>
+    <string name="tips_joined_folders_body">In Browse files, folders that hold only one folder share a row, such as src/main/kotlin: one tap opens the last one. Back and the path at the top still take you to each folder in between.</string>
+    <string name="tips_joined_folders_demo">The row src/main/kotlin is tapped in Browse files and opens the kotlin folder, with every folder of the path at the top.</string>
+</resources>

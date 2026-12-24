@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_show_hidden_files">Mostrar arquivos ocultos</string>
+    <string name="settings_show_hidden_files_sub">Navegar pelos arquivos também lista os que começam com ponto e os que o Git ignora</string>
+    <string name="settings_join_folders">Juntar pastas únicas</string>
+    <string name="settings_join_folders_sub">Pastas que contêm só uma pasta dividem uma linha, como src/main/kotlin</string>
+    <string name="tips_hidden_files_title">Só os arquivos do seu projeto</string>
+    <string name="tips_hidden_files_body">Navegar pelos arquivos deixa de fora os arquivos ocultos e o que as regras do Git do projeto ignoram, como pacotes instalados e pastas de build. Toque em Mostrar ocultos acima da lista para vê-los; o app lembra disso. Arquivos com alterações não commitadas sempre aparecem.</string>
+    <string name="tips_hidden_files_demo">Uma pasta em Navegar pelos arquivos lista só os arquivos do projeto; Mostrar ocultos é tocado e os itens ocultos e ignorados aparecem, esmaecidos.</string>
+    <string name="tips_joined_folders_title">Pastas profundas em um toque</string>
+    <string name="tips_joined_folders_body">Em Navegar pelos arquivos, pastas que contêm só uma pasta dividem uma linha, como src/main/kotlin: um toque abre a última. Voltar e o caminho no topo ainda levam a cada pasta intermediária.</string>
+    <string name="tips_joined_folders_demo">A linha src/main/kotlin é tocada em Navegar pelos arquivos e abre a pasta kotlin, com cada pasta do caminho no topo.</string>
+</resources>

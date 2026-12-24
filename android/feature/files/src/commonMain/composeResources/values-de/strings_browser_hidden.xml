@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="browser_show_hidden">Versteckte zeigen</string>
+    <string name="browser_hide_hidden">Wieder ausblenden</string>
+    <plurals name="browser_hidden_count">
+        <item quantity="one">%1$s versteckt</item>
+        <item quantity="other">%1$s versteckt</item>
+    </plurals>
+    <string name="browser_only_hidden">Hier gibt es nur versteckte Dateien</string>
+    <string name="browser_only_hidden_message">Alles in diesem Ordner ist versteckt oder wird von Git ignoriert.</string>
+</resources>

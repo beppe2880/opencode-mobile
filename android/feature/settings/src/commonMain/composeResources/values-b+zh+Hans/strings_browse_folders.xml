@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_show_hidden_files">显示隐藏文件</string>
+    <string name="settings_show_hidden_files_sub">“浏览文件”也会列出以点开头的文件以及 Git 忽略的文件</string>
+    <string name="settings_join_folders">合并单层文件夹</string>
+    <string name="settings_join_folders_sub">只包含一个文件夹的文件夹共享一行，例如 src/main/kotlin</string>
+    <string name="tips_hidden_files_title">仅显示项目文件</string>
+    <string name="tips_hidden_files_body">“浏览文件”会隐藏隐藏文件，以及项目 Git 规则忽略的内容，例如已安装的包和构建文件夹。点按列表上方的“显示隐藏项”即可查看；应用会记住该设置。有未提交更改的文件始终显示。</string>
+    <string name="tips_hidden_files_demo">“浏览文件”中的文件夹只列出项目文件；点按“显示隐藏项”后，隐藏和忽略的条目以淡色显示出来。</string>
+    <string name="tips_joined_folders_title">一键进入深层文件夹</string>
+    <string name="tips_joined_folders_body">在“浏览文件”中，只包含一个文件夹的文件夹共享一行，例如 src/main/kotlin：一次点按即可打开最后一个。返回以及顶部的路径仍可让你进入中间的每个文件夹。</string>
+    <string name="tips_joined_folders_demo">在“浏览文件”中点按 src/main/kotlin 一行，打开 kotlin 文件夹，顶部显示路径中的每个文件夹。</string>
+</resources>

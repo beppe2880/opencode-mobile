@@ -128,6 +128,8 @@ enum class SettingOption(val fields: List<String>, val requires: SettingOption? 
     DiffLines(listOf("diffPreviewLines")),
     MediaFilter(listOf("mediaFilter")),
     WrapFileLines(listOf("wrapFileLines")),
+    ShowHiddenFiles(listOf("showHiddenFiles")),
+    JoinFolders(listOf("joinSingleFolders")),
     FastScrollHide(listOf("fastScrollHideMs"), requires = ChatFastScroll),
     SendWhileBusy(listOf("sendWhileBusy")),
     ImageQuality(listOf("imageQuality")),
@@ -179,6 +181,8 @@ val SettingsPart.options: List<SettingOption>
             SettingOption.HeaderOpens,
             SettingOption.ChangedFiles,
             SettingOption.WrapFileLines,
+            SettingOption.ShowHiddenFiles,
+            SettingOption.JoinFolders,
         )
         // The images attached to a prompt show above its bubble, on the scale of those the agent reads.
         // The handle that moves through the messages shows on the edge of the transcript.
@@ -447,6 +451,8 @@ internal val SettingOption.searchKeywords: List<String>
         SettingOption.DiffLines -> listOf("diff", "lines", "show more", "patch")
         SettingOption.MediaFilter -> listOf("gallery", "media", "images", "videos", "links")
         SettingOption.WrapFileLines -> listOf("wrap", "long lines", "file", "viewer", "scroll")
+        SettingOption.ShowHiddenFiles -> listOf("hidden", "dotfiles", "gitignore", "ignored", "node_modules", "browse", "files")
+        SettingOption.JoinFolders -> listOf("compact", "folders", "join", "single", "package", "path", "browse", "files")
         SettingOption.FastScrollHide -> listOf("scroll", "handle", "hide", "delay", "seconds")
         SettingOption.SendWhileBusy -> listOf("steer", "queue", "send", "busy", "running", "wait")
         SettingOption.ImageQuality -> listOf("attachment", "photo", "original", "compressed", "optimized")

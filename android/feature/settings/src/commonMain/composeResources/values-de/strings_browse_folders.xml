@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_show_hidden_files">Versteckte Dateien anzeigen</string>
+    <string name="settings_show_hidden_files_sub">Dateien durchsuchen listet auch Dateien auf, die mit einem Punkt beginnen, und solche, die Git ignoriert</string>
+    <string name="settings_join_folders">Einzelne Ordner zusammenfassen</string>
+    <string name="settings_join_folders_sub">Ordner, die nur einen Ordner enthalten, teilen sich eine Zeile, z. B. src/main/kotlin</string>
+    <string name="tips_hidden_files_title">Nur die Dateien deines Projekts</string>
+    <string name="tips_hidden_files_body">Dateien durchsuchen lässt versteckte Dateien und alles weg, was die Git-Regeln deines Projekts ignorieren, etwa installierte Pakete und Build-Ordner. Tippe oben über der Liste auf Versteckte zeigen, um sie zu sehen; die App merkt sich das. Dateien mit nicht committeten Änderungen werden immer angezeigt.</string>
+    <string name="tips_hidden_files_demo">Ein Ordner in Dateien durchsuchen listet nur die Projektdateien; Versteckte zeigen wird getippt, und die versteckten und ignorierten Einträge erscheinen, abgeblendet.</string>
+    <string name="tips_joined_folders_title">Tiefe Ordner mit einem Tipp</string>
+    <string name="tips_joined_folders_body">In Dateien durchsuchen teilen sich Ordner, die nur einen Ordner enthalten, eine Zeile, z. B. src/main/kotlin: ein Tipp öffnet den letzten. Zurück und der Pfad oben führen dich trotzdem zu jedem Ordner dazwischen.</string>
+    <string name="tips_joined_folders_demo">Die Zeile src/main/kotlin wird in Dateien durchsuchen getippt und öffnet den Ordner kotlin, mit jedem Ordner des Pfads oben.</string>
+</resources>

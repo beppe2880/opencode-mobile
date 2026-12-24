@@ -7,20 +7,27 @@ import io.github.beppe2880.opencodemobile.core.domain.EventRepository
 import io.github.beppe2880.opencodemobile.core.domain.FileChange
 import io.github.beppe2880.opencodemobile.core.domain.FileChangeKind
 import io.github.beppe2880.opencodemobile.core.domain.FileRepository
+import io.github.beppe2880.opencodemobile.core.domain.IgnoredPaths
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
 import io.github.beppe2880.opencodemobile.core.domain.ServerEvent
+import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
 import io.github.beppe2880.opencodemobile.core.domain.VcsRepository
 import io.github.beppe2880.opencodemobile.core.domain.WorkspaceEntry
 import io.github.beppe2880.opencodemobile.core.mvi.BaseViewModel
 import io.github.beppe2880.opencodemobile.core.ui.text.UiText
 import io.github.beppe2880.opencodemobile.core.ui.text.toUiText
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import kotlin.time.Clock
 
@@ -55,11 +62,22 @@ data class FileBrowserState(
     /** Deleted files of this folder, which the listing no longer has: shown after it. */
     val deleted: List<FileChange> = emptyList(),
     val search: FileSearch? = null,
+    /** What Git ignores, as far as known. */
+    val ignored: IgnoredPaths = IgnoredPaths(),
+    /** Whether hidden and ignored entries are listed too, and folders with a single folder joined: from the settings. */
+    val showHidden: Boolean = false,
+    val joinFolders: Boolean = true,
+    /** Folders of the listing that start a chain, with the last folder of it. */
+    val chains: Map<String, String> = emptyMap(),
+    /** What the folder shows of [entries], and how many it leaves out. */
+    val rows: List<FolderRow> = emptyList(),
+    val hiddenCount: Int = 0,
 )
 
 sealed interface FileBrowserEvent {
     data object Reload : FileBrowserEvent
     data object Back : FileBrowserEvent
+    data object ToggleHidden : FileBrowserEvent
     data object StartSearch : FileBrowserEvent
     data class QueryChanged(val query: String) : FileBrowserEvent
     data object RetrySearch : FileBrowserEvent
@@ -80,10 +98,17 @@ class FileBrowserViewModel(
     private val events: EventRepository,
     private val catalog: CatalogRepository,
     private val vcs: VcsRepository,
+    private val settings: SettingsRepository,
     /** Where searches run and Git's changes are sorted into this folder's marks, off the main thread. */
     private val compute: CoroutineDispatcher = Dispatchers.Default,
     private val clock: () -> Long = { Clock.System.now().toEpochMilliseconds() },
-) : BaseViewModel<FileBrowserState, FileBrowserEvent, FileBrowserEffect>(FileBrowserState()) {
+) : BaseViewModel<FileBrowserState, FileBrowserEvent, FileBrowserEffect>(
+    FileBrowserState(
+        ignored = files.knownIgnored(target.directory, target.folder),
+        showHidden = settings.settings.value.showHiddenFiles,
+        joinFolders = settings.settings.value.joinSingleFolders,
+    ),
+) {
 
     private var visible = false
     private var connections = 0L
@@ -91,7 +116,20 @@ class FileBrowserViewModel(
     private var retryWithStreamConnected = false
     private var delayedRetry: Job? = null
     private var changesJob: Job? = null
+    private var ignoredJob: Job? = null
+    private var joinJob: Job? = null
     private var searchJob: Job? = null
+
+    /** The [children] of the folders looked into for chains, and how many requests that took: at most [MAX_PEEKS]. */
+    private class Peeks {
+        val children = HashMap<String, List<WorkspaceEntry>>()
+        var asked = 0
+    }
+
+    private var peeks = Peeks()
+
+    /** Something chains depend on changed while the browser was hidden. */
+    private var joinWhenVisible = false
 
     /** When the fresh listing shown was read, for the offline label after a refresh fails. */
     private var loadedAt: Long? = null
@@ -107,11 +145,24 @@ class FileBrowserViewModel(
                         connections++
                         recoverRefresh()
                     }
-                    event is ServerEvent.FileChanged && changesListing(event, target) -> when {
-                        visible && !currentState.loading -> load()
-                        else -> changedWhileHidden = true
+                    event is ServerEvent.FileChanged -> {
+                        val folder = changedListing(event, target.directory)
+                        when {
+                            folder == target.folder -> if (visible && !currentState.loading) load(lookAgain = false) else changedWhileHidden = true
+                            folder != null && peeks.children.remove(folder) != null -> {
+                                peeks.asked--
+                                rejoinWhenVisible()
+                            }
+                        }
                     }
                 }
+            }
+        }
+        viewModelScope.launch {
+            settings.settings.collect { next ->
+                if (next.showHiddenFiles == currentState.showHidden && next.joinSingleFolders == currentState.joinFolders) return@collect
+                updateState { it.copy(showHidden = next.showHiddenFiles, joinFolders = next.joinSingleFolders).arranged() }
+                rejoinWhenVisible()
             }
         }
         load()
@@ -120,6 +171,10 @@ class FileBrowserViewModel(
     override fun onEvent(event: FileBrowserEvent) {
         when (event) {
             FileBrowserEvent.Reload -> if (!currentState.loading) load()
+            FileBrowserEvent.ToggleHidden -> viewModelScope.launch {
+                val show = !currentState.showHidden
+                settings.update { it.copy(showHiddenFiles = show) }
+            }
             FileBrowserEvent.StartSearch -> updateState { it.copy(search = FileSearch()) }
             is FileBrowserEvent.QueryChanged -> search(event.query)
             FileBrowserEvent.RetrySearch -> currentState.search?.let { runSearch(it.query, retry = true) }
@@ -134,8 +189,11 @@ class FileBrowserViewModel(
                 visible = event.visible
                 when {
                     !visible -> cancelDelayedRetry()
-                    changedWhileHidden && !currentState.loading -> load()
-                    else -> recoverRefresh()
+                    changedWhileHidden && !currentState.loading -> load(lookAgain = false)
+                    else -> {
+                        if (joinWhenVisible) rejoin()
+                        recoverRefresh()
+                    }
                 }
             }
         }
@@ -236,14 +294,19 @@ class FileBrowserViewModel(
         delayedRetry = null
     }
 
-    private fun load(allowDelayedRetry: Boolean = true) {
+    /** [lookAgain]: also into the folders already looked into for chains; events report the changes in those. */
+    private fun load(allowDelayedRetry: Boolean = true, lookAgain: Boolean = true) {
         cancelDelayedRetry()
         // A reconnect may arrive while the HTTP request is still in flight.
         val connectionAtStart = connections
         retryAfterConnection = null
         retryWithStreamConnected = false
         changedWhileHidden = false
+        joinJob?.cancel()
+        if (lookAgain) peeks = Peeks()
         updateState { it.copy(loading = true, error = null) }
+        loadChanges()
+        loadIgnored()
         viewModelScope.launch {
             // The listing saved on this device shows while the server is asked, unless the server answers first.
             val saved = if (currentState.entries == null) launch { showSaved() } else null
@@ -257,8 +320,9 @@ class FileBrowserViewModel(
                     // even when the current folder's contents are unchanged.
                     val changed = currentState.entries !== entries
                     updateState {
-                        it.copy(entries = entries, loading = false, refreshFailed = false, offline = false, savedAt = null).withMarks(it.changes)
+                        it.copy(entries = entries, loading = false, refreshFailed = false, offline = false, savedAt = null).arranged()
                     }
+                    rejoin()
                     if (changed) currentState.search?.query?.takeIf { it.isNotBlank() }?.let { runSearch(it) }
                 },
                 onFailure = { error ->
@@ -277,13 +341,21 @@ class FileBrowserViewModel(
                     } else {
                         searchJob?.cancel()
                         loadedAt = null
-                        updateState { FileBrowserState(loading = false, error = error.toUiText(), search = it.search) }
+                        updateState {
+                            FileBrowserState(
+                                loading = false,
+                                error = error.toUiText(),
+                                search = it.search,
+                                ignored = it.ignored,
+                                showHidden = it.showHidden,
+                                joinFolders = it.joinFolders,
+                            )
+                        }
                     }
                 },
             )
             recoverRefresh()
         }
-        loadChanges()
     }
 
     private suspend fun showSaved() {
@@ -296,7 +368,7 @@ class FileBrowserViewModel(
                 savedAt = saved.savedAt,
                 // Labelled at once while the stream is known to be down; otherwise when the request fails.
                 offline = connection == ConnectionState.Disconnected || connection == ConnectionState.Reconnecting,
-            ).withMarks(state.changes)
+            ).arranged()
         }
     }
 
@@ -311,16 +383,76 @@ class FileBrowserViewModel(
                 onSuccess = { changes -> withContext(compute) { FolderChanges.of(target.folder, changes) } },
                 onFailure = { FolderChanges.None },
             )
-            updateState { it.withMarks(marks) }
+            updateState { it.copy(changes = marks).arranged() }
+        }
+    }
+
+    /** What Git ignores loads beside the listing too; when the request fails, the last answer stays. */
+    private fun loadIgnored() {
+        ignoredJob?.cancel()
+        ignoredJob = viewModelScope.launch {
+            files.ignored(target.directory, target.folder).onSuccess { ignored -> updateState { it.copy(ignored = ignored).arranged() } }
+        }
+    }
+
+    /**
+     * Looks for the chains of single folders after the folder is on screen, so it opens as fast as
+     * without them. The server lists one folder per request: [PARALLEL_PEEKS] at a time and at most
+     * [MAX_PEEKS] per folder shown, from the top; the rows after that stay single folders.
+     */
+    private fun rejoin() {
+        joinJob?.cancel()
+        joinWhenVisible = false
+        if (!currentState.joinFolders) return
+        joinJob = viewModelScope.launch {
+            // Which entries count depends on both.
+            changesJob?.join()
+            ignoredJob?.join()
+            val state = currentState
+            val gate = Semaphore(PARALLEL_PEEKS)
+            val ends = coroutineScope {
+                state.entries.orEmpty().filter { it.isDirectory && state.isListed(it) }
+                    .map { folder -> async { folder.path to gate.withPermit { endOfChain(folder.path, state) } } }
+                    .awaitAll()
+            }
+            updateState { it.copy(chains = ends.filter { (start, end) -> start != end }.toMap()).arranged() }
+        }
+    }
+
+    /** The folders above the one on screen keep their browser: they look again only when they show. */
+    private fun rejoinWhenVisible() {
+        if (visible) rejoin() else joinWhenVisible = true
+    }
+
+    private suspend fun endOfChain(start: String, state: FileBrowserState): String {
+        var end = start
+        repeat(MAX_CHAIN) {
+            end = state.onlyFolder(end, children(end) ?: return end) ?: return end
+        }
+        return end
+    }
+
+    /** Null when the folder could not be read, or too many were. */
+    private suspend fun children(folder: String): List<WorkspaceEntry>? {
+        val peeks = peeks
+        peeks.children[folder]?.let { return it }
+        if (peeks.asked >= MAX_PEEKS) return null
+        peeks.asked++
+        return try {
+            files.peek(target.directory, folder).getOrNull()?.also { peeks.children[folder] = it }
+        } catch (e: CancellationException) {
+            peeks.asked--
+            throw e
         }
     }
 }
-
-/** This state with [changes] as its marks, and the deleted files they add after the listing. */
-private fun FileBrowserState.withMarks(changes: FolderChanges): FileBrowserState =
-    copy(changes = changes, deleted = entries?.let(changes::deleted).orEmpty())
 
 private fun Throwable.isTemporaryRefreshFailure(): Boolean =
     this is OpenCodeError.Unreachable || (this is OpenCodeError.Server && status in 502..504)
 
 internal const val REFRESH_RETRY_DELAY_MS = 2_000L
+internal const val MAX_PEEKS = 40
+private const val PARALLEL_PEEKS = 4
+
+/** A link to a folder above itself would never end. */
+private const val MAX_CHAIN = 12

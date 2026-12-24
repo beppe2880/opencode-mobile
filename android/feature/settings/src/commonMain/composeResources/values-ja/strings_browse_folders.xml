@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_show_hidden_files">隠しファイルを表示</string>
+    <string name="settings_show_hidden_files_sub">ファイルを閲覧では、ドットで始まるファイルや Git で無視されるファイルも表示します</string>
+    <string name="settings_join_folders">単独のフォルダをまとめる</string>
+    <string name="settings_join_folders_sub">フォルダが 1 つだけ入っているフォルダは、src/main/kotlin のように 1 行にまとめます</string>
+    <string name="tips_hidden_files_title">プロジェクトのファイルだけ</string>
+    <string name="tips_hidden_files_body">ファイルを閲覧では、隠しファイルや、プロジェクトの Git ルールで無視されるもの（インストール済みのパッケージやビルドフォルダなど）を除外します。一覧の上の「隠しファイルを表示」をタップすると表示されます。この設定はアプリが覚えています。未コミットの変更があるファイルは常に表示されます。</string>
+    <string name="tips_hidden_files_demo">ファイルを閲覧でフォルダを開くと、プロジェクトのファイルだけが表示されます。「隠しファイルを表示」をタップすると、隠し項目と無視された項目が薄く表示されます。</string>
+    <string name="tips_joined_folders_title">深いフォルダをワンタップで</string>
+    <string name="tips_joined_folders_body">ファイルを閲覧では、フォルダが 1 つだけ入っているフォルダは src/main/kotlin のように 1 行にまとめられ、一度のタップで最後のフォルダを開きます。戻るや上部のパスで、途中の各フォルダにも移動できます。</string>
+    <string name="tips_joined_folders_demo">ファイルを閲覧で src/main/kotlin の行をタップすると kotlin フォルダが開き、上部にパスの各フォルダが表示されます。</string>
+</resources>

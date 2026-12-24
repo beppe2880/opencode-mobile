@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="browser_show_hidden">Afficher les masqués</string>
+    <string name="browser_hide_hidden">Masquer à nouveau</string>
+    <plurals name="browser_hidden_count">
+        <item quantity="one">%1$s masqué</item>
+        <item quantity="other">%1$s masqués</item>
+    </plurals>
+    <string name="browser_only_hidden">Seulement des fichiers masqués ici</string>
+    <string name="browser_only_hidden_message">Tout le contenu de ce dossier est masqué ou ignoré par Git.</string>
+</resources>

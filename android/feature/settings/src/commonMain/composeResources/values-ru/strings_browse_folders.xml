@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_show_hidden_files">Показывать скрытые файлы</string>
+    <string name="settings_show_hidden_files_sub">Просмотр файлов также показывает файлы, начинающиеся с точки, и те, что игнорирует Git</string>
+    <string name="settings_join_folders">Объединять одиночные папки</string>
+    <string name="settings_join_folders_sub">Папки, в которых только одна папка, занимают одну строку, например src/main/kotlin</string>
+    <string name="tips_hidden_files_title">Только файлы вашего проекта</string>
+    <string name="tips_hidden_files_body">Просмотр файлов скрывает скрытые файлы и то, что игнорируют правила Git проекта, например установленные пакеты и папки сборки. Нажмите «Показать скрытые» над списком, чтобы их увидеть; приложение запомнит выбор. Файлы с незафиксированными изменениями показываются всегда.</string>
+    <string name="tips_hidden_files_demo">Папка в «Просмотр файлов» показывает только файлы проекта; нажимается «Показать скрытые», и появляются скрытые и игнорируемые элементы, приглушённо.</string>
+    <string name="tips_joined_folders_title">Глубокие папки одним нажатием</string>
+    <string name="tips_joined_folders_body">В «Просмотр файлов» папки, в которых только одна папка, занимают одну строку, например src/main/kotlin: одно нажатие открывает последнюю. «Назад» и путь вверху всё равно ведут в каждую промежуточную папку.</string>
+    <string name="tips_joined_folders_demo">Строка src/main/kotlin нажимается в «Просмотр файлов», открывается папка kotlin, а вверху видна каждая папка пути.</string>
+</resources>

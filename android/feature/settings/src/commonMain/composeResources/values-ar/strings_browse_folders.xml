@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_show_hidden_files">إظهار الملفات المخفية</string>
+    <string name="settings_show_hidden_files_sub">يعرض تصفح الملفات أيضًا الملفات التي تبدأ بنقطة والملفات التي يتجاهلها Git</string>
+    <string name="settings_join_folders">دمج المجلدات المفردة</string>
+    <string name="settings_join_folders_sub">المجلدات التي تحتوي على مجلد واحد فقط تشترك في صف واحد، مثل src/main/kotlin</string>
+    <string name="tips_hidden_files_title">ملفات مشروعك فقط</string>
+    <string name="tips_hidden_files_body">يستثني تصفح الملفات الملفات المخفية وما تتجاهله قواعد Git في مشروعك، مثل الحزم المثبتة ومجلدات البناء. اضغط على “إظهار المخفية” أعلى القائمة لعرضها، ويتذكر التطبيق ذلك. تظهر الملفات التي بها تغييرات غير ملتزم بها دائمًا.</string>
+    <string name="tips_hidden_files_demo">مجلد في تصفح الملفات يعرض ملفات المشروع فقط؛ يُضغط على “إظهار المخفية” فتظهر العناصر المخفية والمتجاهلة باهتة.</string>
+    <string name="tips_joined_folders_title">مجلدات عميقة بنقرة واحدة</string>
+    <string name="tips_joined_folders_body">في تصفح الملفات، تشترك المجلدات التي تحتوي على مجلد واحد فقط في صف واحد، مثل src/main/kotlin: نقرة واحدة تفتح الأخير. ويظل زر الرجوع والمسار في الأعلى يوصلانك إلى كل مجلد بينهما.</string>
+    <string name="tips_joined_folders_demo">يُنقر الصف src/main/kotlin في تصفح الملفات فيُفتح مجلد kotlin، مع كل مجلد من المسار في الأعلى.</string>
+</resources>

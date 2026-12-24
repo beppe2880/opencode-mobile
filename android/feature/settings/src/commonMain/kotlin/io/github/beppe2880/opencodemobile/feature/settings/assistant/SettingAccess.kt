@@ -488,6 +488,8 @@ val SettingOption.access: SettingAccess
             { it.mediaFilter },
         ) { copy(mediaFilter = it) }
         SettingOption.WrapFileLines -> toggle({ it.wrapFileLines }) { copy(wrapFileLines = it) }
+        SettingOption.ShowHiddenFiles -> toggle({ it.showHiddenFiles }) { copy(showHiddenFiles = it) }
+        SettingOption.JoinFolders -> toggle({ it.joinSingleFolders }) { copy(joinSingleFolders = it) }
         SettingOption.FastScrollHide -> choice(FAST_SCROLL_HIDE_CHOICES, { it.toString() }, ::secondsText, { it.fastScrollHideMs }) {
             copy(fastScrollHideMs = it)
         }

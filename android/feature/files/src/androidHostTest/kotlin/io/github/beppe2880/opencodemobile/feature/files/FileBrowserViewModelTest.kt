@@ -1,5 +1,6 @@
 package io.github.beppe2880.opencodemobile.feature.files
 
+import io.github.beppe2880.opencodemobile.core.domain.AppSettings
 import io.github.beppe2880.opencodemobile.core.domain.CatalogRepository
 import io.github.beppe2880.opencodemobile.core.domain.ConnectionState
 import io.github.beppe2880.opencodemobile.core.domain.EventRepository
@@ -9,9 +10,11 @@ import io.github.beppe2880.opencodemobile.core.domain.FileContent
 import io.github.beppe2880.opencodemobile.core.domain.FileDiff
 import io.github.beppe2880.opencodemobile.core.domain.FileMatches
 import io.github.beppe2880.opencodemobile.core.domain.FileRepository
+import io.github.beppe2880.opencodemobile.core.domain.IgnoredPaths
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
 import io.github.beppe2880.opencodemobile.core.domain.SavedListing
 import io.github.beppe2880.opencodemobile.core.domain.ServerEvent
+import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
 import io.github.beppe2880.opencodemobile.core.domain.VcsBranch
 import io.github.beppe2880.opencodemobile.core.domain.VcsRepository
 import io.github.beppe2880.opencodemobile.core.domain.WorkspaceEntry
@@ -21,6 +24,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -42,6 +46,7 @@ class FileBrowserViewModelTest {
     private val events = BrowserEvents()
 
     private val vcs = BrowserVcs()
+    private val settings = BrowserSettings()
     private val queries = mutableListOf<Triple<String, String, Int>>()
     private var find: suspend (String) -> Result<List<String>> = { Result.success(listOf("src/$it.kt")) }
     private val catalog = object : CatalogRepository {
@@ -54,7 +59,7 @@ class FileBrowserViewModelTest {
     }
 
     private fun browser(folder: String = "docs") =
-        FileBrowserViewModel(FileBrowserTarget("/project/worktree", folder), files, events, catalog, vcs, main.testDispatcher, clock = { 1_000L })
+        FileBrowserViewModel(FileBrowserTarget("/project/worktree", folder), files, events, catalog, vcs, settings, main.testDispatcher, clock = { 1_000L })
 
     @Test
     fun `the saved listing shows while the server is asked, then the server's replaces it`() = runTest(main.testDispatcher) {
@@ -310,6 +315,8 @@ class FileBrowserViewModelTest {
         files.listing = { Result.success(entries) }
         browser = browser()
         runCurrent()
+        // Showing the folder reads it all; only the scan is counted.
+        reads = 0
         browser.onEvent(FileBrowserEvent.StartSearch)
         browser.onEvent(FileBrowserEvent.QueryChanged("file"))
         advanceTimeBy(301)
@@ -553,6 +560,115 @@ class FileBrowserViewModelTest {
         assertTrue(changes.deleted(listOf(WorkspaceEntry("a.kt", false))).isEmpty())
         assertEquals(listOf(gone), changes.deleted(emptyList()))
     }
+
+    private fun folder(path: String) = WorkspaceEntry(path, true)
+    private fun file(path: String) = WorkspaceEntry(path, false)
+    private fun FileBrowserViewModel.labels() = state.value.rows.map { it.label }
+
+    @Test
+    fun `hidden and ignored entries are left out unless they changed, and the toggle is remembered`() = runTest(main.testDispatcher) {
+        files.listing = { Result.success(listOf(folder("node_modules"), folder(".github"), folder("src"), file(".env"), file(".editorconfig"))) }
+        files.ignored = { Result.success(IgnoredPaths(setOf("node_modules", ".env"))) }
+        vcs.changes = Result.success(
+            listOf(FileChange(".editorconfig", FileChangeKind.Modified, 1, 0), FileChange(".github/workflows/ci.yml", FileChangeKind.Added, 3, 0)),
+        )
+        val browser = browser("")
+        browser.onEvent(FileBrowserEvent.VisibilityChanged(true))
+        runCurrent()
+        assertEquals(listOf(".github", "src", ".editorconfig"), browser.labels())
+        assertEquals(2, browser.state.value.hiddenCount)
+
+        browser.onEvent(FileBrowserEvent.ToggleHidden)
+        runCurrent()
+        assertTrue(settings.settings.value.showHiddenFiles)
+        assertEquals(5, browser.state.value.rows.size)
+        assertEquals(0, browser.state.value.hiddenCount)
+        assertEquals(listOf("node_modules", ".env"), browser.state.value.rows.filter { it.hidden }.map { it.label })
+    }
+
+    @Test
+    fun `the folder shows before Git answers what it ignores, and without an answer hides only dotfiles`() = runTest(main.testDispatcher) {
+        files.listing = { Result.success(listOf(folder("build"), file(".env"), file("a.kt"))) }
+        val answer = CompletableDeferred<Result<IgnoredPaths>>()
+        files.ignored = { answer.await() }
+        val browser = browser("")
+        runCurrent()
+        assertFalse(browser.state.value.loading)
+        assertEquals(listOf("build", "a.kt"), browser.labels())
+        answer.complete(Result.failure(OpenCodeError.Unreachable("offline")))
+        runCurrent()
+        assertEquals(listOf("build", "a.kt"), browser.labels())
+        assertNull(browser.state.value.error)
+    }
+
+    @Test
+    fun `chains of single folders share a row that opens the last one`() = runTest(main.testDispatcher) {
+        files.listing = { Result.success(listOf(folder("src"), folder("docs"), folder("old"))) }
+        files.folders += mapOf(
+            "src" to listOf(folder("src/main"), folder("src/.cache")),
+            "src/main" to listOf(folder("src/main/kotlin")),
+            "src/main/kotlin" to listOf(folder("src/main/kotlin/a"), folder("src/main/kotlin/b")),
+            "docs" to listOf(folder("docs/guides"), file("docs/index.md")),
+            "old" to listOf(folder("old/a")),
+        )
+        // A deleted file is part of the folder: joining would pass over it.
+        vcs.changes = Result.success(listOf(FileChange("old/gone.kt", FileChangeKind.Deleted, 0, 1)))
+        val browser = browser("")
+        browser.onEvent(FileBrowserEvent.VisibilityChanged(true))
+        runCurrent()
+        assertEquals(listOf("src/main/kotlin", "docs", "old"), browser.labels())
+        assertEquals(folder("src/main/kotlin"), browser.state.value.rows.first().target)
+
+        // The hidden folder counts once it is shown.
+        browser.onEvent(FileBrowserEvent.ToggleHidden)
+        runCurrent()
+        assertEquals("src", browser.labels().first())
+
+        settings.update { AppSettings(joinSingleFolders = false) }
+        runCurrent()
+        assertEquals(listOf("src", "docs", "old"), browser.labels())
+    }
+
+    @Test
+    fun `looking for chains never delays the folder and is limited`() = runTest(main.testDispatcher) {
+        val many = List(200) { folder("f$it") }
+        files.listing = { Result.success(many) }
+        many.forEach { files.folders[it.path] = listOf(folder("${it.path}/x"), file("${it.path}/y")) }
+        val answer = CompletableDeferred<Result<IgnoredPaths>>()
+        files.ignored = { answer.await() }
+        val browser = browser("")
+        runCurrent()
+        assertEquals(200, browser.state.value.rows.size)
+        assertEquals(0, files.peeks.size)
+        answer.complete(Result.success(IgnoredPaths()))
+        runCurrent()
+        assertEquals(MAX_PEEKS, files.peeks.size)
+        assertEquals("f0", files.peeks.first())
+    }
+
+    @Test
+    fun `a file added inside a chain splits it`() = runTest(main.testDispatcher) {
+        files.listing = { Result.success(listOf(folder("src"))) }
+        files.folders += mapOf("src" to listOf(folder("src/main")), "src/main" to listOf(file("src/main/a.kt")))
+        val browser = browser("")
+        browser.onEvent(FileBrowserEvent.VisibilityChanged(true))
+        runCurrent()
+        assertEquals(listOf("src/main"), browser.labels())
+        val peeks = files.peeks.size
+
+        files.folders["src"] = listOf(folder("src/main"), file("src/new.kt"))
+        events.events.emit(ServerEvent.FileChanged("/project/worktree", "/project/worktree/src/new.kt", ServerEvent.FileChanged.Kind.Added))
+        runCurrent()
+        assertEquals(listOf("src"), browser.labels())
+        assertEquals(peeks + 1, files.peeks.size)
+    }
+
+    @Test
+    fun `a joined row passes every folder on the way`() {
+        assertEquals(listOf("src", "src/main", "src/main/kotlin"), foldersBetween("", "src/main/kotlin"))
+        assertEquals(listOf("src/main", "src/main/kotlin"), foldersBetween("src", "src/main/kotlin"))
+        assertEquals(listOf("docs"), foldersBetween("", "docs"))
+    }
 }
 
 private class BrowserFiles(entries: List<WorkspaceEntry>) : FileRepository {
@@ -567,7 +683,23 @@ private class BrowserFiles(entries: List<WorkspaceEntry>) : FileRepository {
         return listing()
     }
 
+    val folders = mutableMapOf<String, List<WorkspaceEntry>>()
+    val peeks = mutableListOf<String>()
+    var ignored: suspend () -> Result<IgnoredPaths> = { Result.success(IgnoredPaths()) }
+
+    override suspend fun peek(directory: String, folder: String): Result<List<WorkspaceEntry>> {
+        peeks += folder
+        return Result.success(folders[folder].orEmpty())
+    }
+
+    override suspend fun ignored(directory: String, folder: String): Result<IgnoredPaths> = ignored()
+
     override suspend fun read(directory: String, path: String): Result<FileContent> = error("Not used by the browser")
+}
+
+private class BrowserSettings : SettingsRepository {
+    override val settings = MutableStateFlow(AppSettings())
+    override suspend fun update(transform: (AppSettings) -> AppSettings) = settings.update(transform)
 }
 
 private class BrowserEvents : EventRepository {

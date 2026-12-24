@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="browser_show_hidden">Показать скрытые</string>
+    <string name="browser_hide_hidden">Скрыть снова</string>
+    <plurals name="browser_hidden_count">
+        <item quantity="one">%1$s скрытый</item>
+        <item quantity="few">%1$s скрытых</item>
+        <item quantity="many">%1$s скрытых</item>
+        <item quantity="other">%1$s скрытых</item>
+    </plurals>
+    <string name="browser_only_hidden">Здесь только скрытые файлы</string>
+    <string name="browser_only_hidden_message">Всё в этой папке скрыто или игнорируется Git.</string>
+</resources>

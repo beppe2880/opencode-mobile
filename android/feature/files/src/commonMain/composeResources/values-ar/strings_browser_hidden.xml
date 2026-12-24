@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="browser_show_hidden">إظهار المخفية</string>
+    <string name="browser_hide_hidden">إخفاء مرة أخرى</string>
+    <plurals name="browser_hidden_count">
+        <item quantity="zero">%1$s مخفية</item>
+        <item quantity="one">%1$s مخفي</item>
+        <item quantity="two">%1$s مخفيان</item>
+        <item quantity="few">%1$s مخفية</item>
+        <item quantity="many">%1$s مخفية</item>
+        <item quantity="other">%1$s مخفية</item>
+    </plurals>
+    <string name="browser_only_hidden">هنا ملفات مخفية فقط</string>
+    <string name="browser_only_hidden_message">كل ما في هذا المجلد مخفي أو يتجاهله Git.</string>
+</resources>

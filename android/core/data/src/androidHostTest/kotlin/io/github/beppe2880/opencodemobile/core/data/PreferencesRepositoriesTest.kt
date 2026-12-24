@@ -200,6 +200,8 @@ class PreferencesRepositoriesTest {
             sendWhileBusy = PromptDelivery.Queue,
             imageQuality = ImageQuality.Original,
             wrapFileLines = false,
+            showHiddenFiles = true,
+            joinSingleFolders = false,
             usagePeriod = UsagePeriod.Month,
             sessionDates = SessionDates.Last7Days,
             onlyUnreadSessions = true,
