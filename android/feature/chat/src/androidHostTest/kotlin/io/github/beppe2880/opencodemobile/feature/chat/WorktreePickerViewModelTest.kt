@@ -1,8 +1,10 @@
 package io.github.beppe2880.opencodemobile.feature.chat
 
+import io.github.beppe2880.opencodemobile.core.domain.AppSettings
 import io.github.beppe2880.opencodemobile.core.domain.ConnectionState
 import io.github.beppe2880.opencodemobile.core.domain.EventRepository
 import io.github.beppe2880.opencodemobile.core.domain.ModelRef
+import io.github.beppe2880.opencodemobile.core.domain.NewChatModel
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
 import io.github.beppe2880.opencodemobile.core.domain.ProjectWorktrees
 import io.github.beppe2880.opencodemobile.core.domain.ServerEvent
@@ -13,6 +15,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -27,7 +30,12 @@ import kotlin.test.assertTrue
 @OptIn(ExperimentalCoroutinesApi::class)
 class WorktreePickerViewModelTest {
     @get:Rule val main = MainDispatcherRule()
-    private val sessions = FakeSessions(ModelRef("model", "provider"))
+    private val haiku = ModelRef("haiku", "anthropic")
+    private val sonnet = ModelRef("sonnet", "anthropic")
+    private val sessions = FakeSessions(haiku)
+    private val catalog = FakeCatalog(haiku)
+    private val settings = FakeSettings()
+    private val recents = FakeRecents()
 
     @Test
     fun `search matches visible worktree names ignoring case and whitespace`() {
@@ -43,7 +51,7 @@ class WorktreePickerViewModelTest {
         override val events = flow
     }
 
-    private fun model() = WorktreePickerViewModel(worktrees, sessions, events, "server")
+    private fun model() = WorktreePickerViewModel(worktrees, sessions, events, catalog, settings, recents, "server")
 
     @Test
     fun `read ahead lets the picker open with its list and no spinner`() = runTest(main.testDispatcher) {
@@ -165,6 +173,48 @@ class WorktreePickerViewModelTest {
         assertEquals("/trees/release", sessions.creates.single().first)
         assertEquals(WorktreePickerEffect.OpenSession("s-new"), model.effect.first())
         assertFalse(model.state.value.open)
+    }
+
+    /** Picks "New chat here" on the release worktree; returns the model the chat is created with. */
+    private fun TestScope.newChatHere(): ModelRef? {
+        val model = model()
+        model.onEvent(WorktreePickerEvent.Open("project", "/repo"))
+        advanceUntilIdle()
+        model.onEvent(WorktreePickerEvent.Choose("/trees/release"))
+        model.onEvent(WorktreePickerEvent.StartSession)
+        advanceUntilIdle()
+        // The agent stays the server's choice.
+        assertEquals("/trees/release" to null, sessions.creates.last().let { it.first to it.second })
+        return sessions.creates.last().third
+    }
+
+    @Test
+    fun `a new chat in a worktree starts with the last used model and its reasoning level`() = runTest(main.testDispatcher) {
+        recents.models += listOf(ModelRef("removed", "anthropic"), sonnet.copy(variant = "high"), haiku)
+        assertEquals(sonnet.copy(variant = "high"), newChatHere())
+    }
+
+    @Test
+    fun `a new chat in a worktree picks the model like the new session sheet`() = runTest(main.testDispatcher) {
+        // Nothing used on this device yet: the model of the latest session.
+        assertEquals(haiku, newChatHere())
+        // The model configured on the server comes before the last used one, when it is available.
+        recents.models += haiku
+        catalog.configured = Result.success(sonnet)
+        assertEquals(sonnet, newChatHere())
+        catalog.configured = Result.success(ModelRef("gone", "openai"))
+        assertEquals(haiku, newChatHere())
+        // A config that cannot be read only skips its step.
+        catalog.configured = Result.failure(OpenCodeError.Unreachable("down"))
+        assertEquals(haiku, newChatHere())
+    }
+
+    @Test
+    fun `a new chat in a worktree leaves the model to the server with the server default setting`() = runTest(main.testDispatcher) {
+        settings.settings.value = AppSettings(newChatModel = NewChatModel.ServerDefault)
+        recents.models += sonnet
+        catalog.configured = Result.success(sonnet)
+        assertNull(newChatHere())
     }
 
     @Test
