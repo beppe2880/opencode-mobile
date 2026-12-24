@@ -79,8 +79,8 @@ from the Ktor-based `multiplatform` library) -> `android/core/api/src/commonMain
   `type(scope): Description`, see `CONTRIBUTING.md`.
 - Every user-visible feature (`feat` PR) adds its card to the Tips & new features page in the
   same PR: a `FeatureCard` with a live demo in
-  `android/feature/settings/.../whatsnew/cards/` (`TipsCards*.kt`, demos built with
-  `whatsnew/DemoKit.kt`), `version` set to the next release, author and PR number, and its
+  `android/feature/settings/.../whatsnew/cards/` (its own `TipsCards<Feature>.kt`, found by the build
+  with no list to edit; demos built with `whatsnew/DemoKit.kt`), `version` set to the next release, author and PR number, and its
   strings in every locale. Before merging a release PR, check that each feature it lists has a
   card for that version; the page groups cards by version, so a release without cards shows
   nothing new.
@@ -94,6 +94,15 @@ from the Ktor-based `multiplatform` library) -> `android/core/api/src/commonMain
 - After UI or behavior changes, install the debug build on the emulator and inspect the
   changed screen before finishing (see `android/AGENTS.md`); for iOS-specific code also run
   the app on the iOS simulator (macOS with Xcode).
-- Before declaring Android work complete, run from `android/`
-  `./gradlew spotlessCheck testDebugUnitTest :app:lintDebug :app:assembleDebug`, and `bun run check` in
-  `tools/api-gen` when the API or the generator changed. CI runs both.
+- Before declaring work complete, run `tools/verify.sh` once, on the final code. It picks the
+  checks the changes need: do not run the full suite after every edit, and do not package an APK
+  only to check that Kotlin compiles. While working, run the test of the module you touch.
+- `tools/verify.sh` does not replace CI: a pull request is ready when its CI checks pass. Fix what
+  fails, and never skip, disable or weaken a check to get there.
+- Kotlin changes, `iosMain` included, are compiled for iOS on Linux: build on a Mac only when
+  `iosApp/` or what you see on iOS changed.
+- **A flaky test gets one retry.** Tests have short timeouts. If one that your change does not
+  touch fails twice, check it once on `origin/main`, write it in the pull request or open an
+  issue, and go on: no loops of dozens of runs.
+- **Ask product choices before writing the code** (visible or hidden, bundled or downloaded, on or
+  off by default): changing them later costs new translations, tests and screenshots.

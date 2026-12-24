@@ -91,8 +91,7 @@ and EncryptedSharedPreferences on Android, NSUserDefaults and Keychain on iOS).
 
 ## Completion
 
-Run module-qualified checks from `android/`, then `./gradlew spotlessCheck
-testDebugUnitTest :app:lintDebug :app:assembleDebug compileKotlinIosArm64
-compileKotlinIosSimulatorArm64` for broad changes. Load `android-runtime-verification`
+Run module-qualified checks from `android/` while working, then `tools/verify.sh` from the
+repository root once before finishing. Load `android-runtime-verification`
 when runtime behavior can change. Report checks run, device used, and anything
 that could not be verified.

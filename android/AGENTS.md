@@ -129,10 +129,11 @@ and list scrolling. It is not part of the checks before finishing; run it for th
 and after of a performance change (see the `android-benchmarks` skill). CI compiles the
 benchmark sources (`:benchmark:compileBenchmarkKotlin`) and does not run them.
 
-Before finishing: `./gradlew spotlessCheck testDebugUnitTest :app:lintDebug :app:assembleDebug`
-and `./gradlew compileKotlinIosArm64 compileKotlinIosSimulatorArm64 compileTestKotlinIosSimulatorArm64`
-(what CI runs; iOS klibs compile on Linux too, and the test compile rejects test names Kotlin/Native
-does not accept, such as names with commas), plus `bun run check` in `../tools/api-gen` when the API changed.
+Before finishing, run `../tools/verify.sh` once. It compares the branch with `origin/main` and runs
+only the checks the changes need: formatting and tests for code, the iOS compile for shared code
+(iOS klibs compile on Linux too, and the test compile rejects test names Kotlin/Native does not
+accept, such as names with commas), lint and packaging for the manifest, resources of `:app` and
+build files, R8 for dependencies and keep rules, `bun run check` for the API.
 
 ### iOS
 

@@ -32,14 +32,15 @@ a simulator, or build it from the command line as described in
 [`android/AGENTS.md`](android/AGENTS.md#ios). Most code is shared in `android/`, so iOS
 compile errors also show up on Linux with `./gradlew compileKotlinIosSimulatorArm64`.
 
-Before opening a pull request, run what CI runs:
+Before opening a pull request, run the checks your changes need:
 
 ```bash
-(cd android && ./gradlew spotlessCheck testDebugUnitTest :app:lintDebug :app:assembleDebug compileKotlinIosSimulatorArm64)
-(cd tools/api-gen && bun install && bun run check)   # only if you touched the API or the generator
+tools/verify.sh             # compares with origin/main; --dry-run shows the checks, --all runs every one
 ```
 
-For terminal WebView changes, also run `bun test tools/terminal-*.test.ts` from the root.
+It needs Bun for translations, the terminal and the generated code. CI then runs every check on
+your pull request, and all of them must pass before it can be merged.
+
 After changing the Android widget strings (`widget_*` in `android/app/src/main/res`), run
 `bun tools/ios-widget-strings.ts` to update the iOS widget's String Catalog.
 

@@ -46,11 +46,17 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.Timeout
 import java.util.concurrent.TimeUnit
 import kotlin.random.Random
 
 class SseEventRepositoryTest {
+
+    /** Real sockets: without it a lost request waits for ever. */
+    @get:Rule
+    val timeout: Timeout = Timeout.seconds(20)
 
     private val server = MockWebServer()
     private val scope = CoroutineScope(Job())

@@ -95,45 +95,6 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.feature_mat
 import io.github.beppe2880.opencodemobile.feature.settings.resources.feature_math_title
 import io.github.beppe2880.opencodemobile.feature.settings.resources.feature_new
 import io.github.beppe2880.opencodemobile.feature.settings.update.UpdateTarget
-import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsA
-import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsAssistant
-import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsAttachments
-import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsB
-import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsC
-import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsCloudflareAccess
-import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsCompactComposer
-import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsConnectedServers
-import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsD
-import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsDeveloperMode
-import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsDiffReview
-import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsE
-import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsF
-import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsFileDiffs
-import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsFilesOffline
-import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsG
-import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsGitHub
-import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsH
-import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsI
-import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsImageEditor
-import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsIosMotion
-import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsIosTextSize
-import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsJ
-import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsK
-import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsL
-import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsM
-import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsMedia
-import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsN
-import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsNavigation
-import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsNerdFonts
-import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsNightly
-import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsO
-import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsPicker
-import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsQueuedActions
-import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsReviewQueue
-import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsRuntimeEngines
-import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsServerSwitcher
-import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsTextSizes
-import io.github.beppe2880.opencodemobile.feature.settings.whatsnew.cards.tipsCardsThisDevice
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -178,17 +139,11 @@ internal class FeatureCard(
 
 private const val REPOSITORY = "https://github.com/beppe2880/opencode-mobile"
 
-/** Every card, newest version first within the page (the page groups and sorts them by version). */
-internal val featureCards: List<FeatureCard> by lazy {
-    baseCards + tipsCardsNightly + tipsCardsA + tipsCardsB + tipsCardsC + tipsCardsD + tipsCardsE + tipsCardsF + tipsCardsG + tipsCardsH + tipsCardsI +
-        tipsCardsJ + tipsCardsK + tipsCardsL + tipsCardsM + tipsCardsN + tipsCardsServerSwitcher + tipsCardsO +
-        tipsCardsMedia + tipsCardsPicker + tipsCardsAttachments + tipsCardsNavigation + tipsCardsImageEditor +
-        tipsCardsThisDevice + tipsCardsGitHub + tipsCardsRuntimeEngines + tipsCardsReviewQueue + tipsCardsDiffReview +
-        tipsCardsQueuedActions + tipsCardsFilesOffline + tipsCardsConnectedServers +
-        tipsCardsCloudflareAccess +
-        tipsCardsCompactComposer + tipsCardsTextSizes + tipsCardsIosTextSize + tipsCardsIosMotion + tipsCardsDeveloperMode +
-        tipsCardsFileDiffs + tipsCardsNerdFonts + tipsCardsAssistant
-}
+/**
+ * Every card; the page groups and sorts them by version. `tipsCards` is generated from the
+ * `cards/TipsCards*.kt` files: a new feature adds its file and changes nothing here.
+ */
+internal val featureCards: List<FeatureCard> by lazy { baseCards + tipsCards }
 
 /** The cards of what this build has: features only some builds ship are left out elsewhere. */
 internal fun featureCardsFor(app: AppInfo): List<FeatureCard> = featureCards.filter {

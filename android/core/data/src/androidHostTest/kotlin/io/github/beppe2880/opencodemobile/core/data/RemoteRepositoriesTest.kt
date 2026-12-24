@@ -41,11 +41,17 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.Timeout
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
 class RemoteRepositoriesTest {
+
+    /** Real sockets: without it a lost request waits for ever. */
+    @get:Rule
+    val timeout: Timeout = Timeout.seconds(20)
 
     private val server = MockWebServer()
     private lateinit var graph: TestGraph
