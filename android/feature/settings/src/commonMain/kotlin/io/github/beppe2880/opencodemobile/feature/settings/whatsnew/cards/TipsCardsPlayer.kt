@@ -18,7 +18,7 @@ internal val tipsCardsPlayer: List<FeatureCard> = listOf(
         body = Res.string.tips_player_body,
         demoDescription = Res.string.tips_player_demo,
         author = "beppe2880",
-        pullRequest = 530,
+        pullRequest = 545,
         demo = { MediaPlayerDemo(it) },
     ),
 )
