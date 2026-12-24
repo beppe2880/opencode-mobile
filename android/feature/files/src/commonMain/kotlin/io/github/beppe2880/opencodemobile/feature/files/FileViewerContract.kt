@@ -12,6 +12,8 @@ import io.github.beppe2880.opencodemobile.core.ui.platform.MediaFile
 import io.github.beppe2880.opencodemobile.core.ui.platform.MediaFileAction
 import io.github.beppe2880.opencodemobile.core.ui.text.UiText
 import io.github.beppe2880.opencodemobile.feature.files.player.PlayerStatus
+import io.github.beppe2880.opencodemobile.feature.files.preview.CsvTable
+import io.github.beppe2880.opencodemobile.feature.files.preview.ZipListing
 
 /** A way to show a file. The switch offers the ones in [FileViewerState.views] when there are several. */
 enum class FileView { Diff, Full }
@@ -65,6 +67,13 @@ data class FileViewerState(
     /** The open file, for a [preview] that is played, and how far its player got. */
     val reader: FileReader? = null,
     val player: PlayerStatus = PlayerStatus.Loading,
+    /** The rows of a CSV file, shown instead of its text while [asTable]. */
+    val table: CsvTable? = null,
+    val asTable: Boolean = true,
+    /** What a ZIP archive holds. */
+    val archive: ZipListing? = null,
+    /** The file arrived and cannot be shown: damaged, protected or in a format the system does not know. */
+    val damaged: Boolean = false,
     /** How much of [local] arrived while it is being downloaded. */
     val progress: FileProgress? = null,
     /** The size of a file above what is downloaded for a preview. */
@@ -93,7 +102,7 @@ data class FileViewerState(
     val views: List<FileView>
         get() = when {
             change == FileChangeKind.Deleted -> listOf(FileView.Diff)
-            change == null || diffProblem != null || preview != FilePreview.Content -> listOf(FileView.Full)
+            change == null || diffProblem != null || (preview != FilePreview.Content && preview != FilePreview.Table) -> listOf(FileView.Full)
             else -> listOf(FileView.Diff, FileView.Full)
         }
 
@@ -112,6 +121,10 @@ data class FileViewerState(
 sealed interface FileViewerEvent {
     data object Reload : FileViewerEvent
     data object ToggleWrap : FileViewerEvent
+    data class ShowTable(val table: Boolean) : FileViewerEvent
+
+    /** The system's viewer could not show the document. */
+    data object PreviewFailed : FileViewerEvent
     data class ViewSelected(val view: FileView) : FileViewerEvent
     data object Back : FileViewerEvent
 

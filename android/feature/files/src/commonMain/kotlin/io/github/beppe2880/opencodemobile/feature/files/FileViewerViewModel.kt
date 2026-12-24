@@ -9,6 +9,7 @@ import io.github.beppe2880.opencodemobile.core.domain.FileContent
 import io.github.beppe2880.opencodemobile.core.domain.FileDiff
 import io.github.beppe2880.opencodemobile.core.domain.FilePreview
 import io.github.beppe2880.opencodemobile.core.domain.FileProgress
+import io.github.beppe2880.opencodemobile.core.domain.FileReader
 import io.github.beppe2880.opencodemobile.core.domain.FileRepository
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
 import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
@@ -19,6 +20,9 @@ import io.github.beppe2880.opencodemobile.core.ui.platform.MediaFile
 import io.github.beppe2880.opencodemobile.core.ui.platform.MediaFileAction
 import io.github.beppe2880.opencodemobile.core.ui.text.toUiText
 import io.github.beppe2880.opencodemobile.feature.files.player.PlayerStatus
+import io.github.beppe2880.opencodemobile.feature.files.preview.DamagedZipException
+import io.github.beppe2880.opencodemobile.feature.files.preview.parseCsv
+import io.github.beppe2880.opencodemobile.feature.files.preview.readZipListing
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -58,6 +62,8 @@ class FileViewerViewModel(
     override fun onEvent(event: FileViewerEvent) {
         when (event) {
             FileViewerEvent.Reload -> reload()
+            is FileViewerEvent.ShowTable -> updateState { it.copy(asTable = event.table) }
+            FileViewerEvent.PreviewFailed -> updateState { it.copy(damaged = true) }
             FileViewerEvent.ToggleWrap -> updateState { it.copy(wrap = !it.wrap) }
             is FileViewerEvent.ViewSelected -> {
                 updateState { it.copy(picked = event.view) }
@@ -88,7 +94,19 @@ class FileViewerViewModel(
             FileView.Diff -> {
                 // The file may have changed too: it is read again when it is shown.
                 contentJob?.cancel()
-                updateState { it.copy(content = null, local = null, reader = null, tooLarge = null, contentLoading = false, error = null) }
+                updateState {
+                    it.copy(
+                        content = null,
+                        local = null,
+                        reader = null,
+                        table = null,
+                        archive = null,
+                        damaged = false,
+                        tooLarge = null,
+                        contentLoading = false,
+                        error = null,
+                    )
+                }
                 loadDiff()
             }
             FileView.Full -> {
@@ -135,9 +153,41 @@ class FileViewerViewModel(
     private suspend fun loadReader(refresh: Boolean) {
         val state = currentState
         files.open(state.directory, state.path, state.cached.takeUnless { refresh && state.path.isNotBlank() }).fold(
-            onSuccess = { reader -> updateState { it.copy(contentLoading = false, reader = reader, player = PlayerStatus.Loading, error = null) } },
+            onSuccess = { reader -> readerOpened(reader) },
             onFailure = ::contentFailed,
         )
+    }
+
+    private suspend fun readerOpened(reader: FileReader) {
+        try {
+            when (currentState.preview) {
+                FilePreview.Table -> {
+                    val text = readText(reader)
+                    val tabs = FilePreview.typeOf(currentState.name, reader.mime) == "text/tab-separated-values"
+                    val table = withContext(compute) { parseCsv(text.text, tabs, text.truncated) }
+                    updateState { it.copy(contentLoading = false, content = text, table = table, error = null) }
+                }
+                FilePreview.Archive -> {
+                    val listing = try {
+                        readZipListing(reader)
+                    } catch (_: DamagedZipException) {
+                        null
+                    }
+                    updateState { it.copy(contentLoading = false, reader = reader, archive = listing, damaged = listing == null, error = null) }
+                }
+                else -> updateState { it.copy(contentLoading = false, reader = reader, player = PlayerStatus.Loading, error = null) }
+            }
+        } catch (e: OpenCodeError) {
+            contentFailed(e)
+        }
+    }
+
+    private suspend fun readText(reader: FileReader): FileContent.Text {
+        val read = reader.read(0, MAX_TABLE_BYTES)
+        val truncated = read.size < reader.size
+        // A cut read can end inside a multi-byte character.
+        val text = read.decodeToString().let { if (truncated) it.removeSuffix("\uFFFD") else it }
+        return FileContent.Text(text, reader.size, truncated)
     }
 
     private fun playerChanged(status: PlayerStatus) {
@@ -151,7 +201,9 @@ class FileViewerViewModel(
 
     private suspend fun loadLocal(refresh: Boolean) {
         localCopy(refresh, FileRepository.MAX_PREVIEW_BYTES) { progress -> updateState { it.copy(progress = progress) } }.fold(
-            onSuccess = { file -> updateState { it.copy(contentLoading = false, progress = null, local = file, tooLarge = null, error = null) } },
+            onSuccess = { file ->
+                updateState { it.copy(contentLoading = false, progress = null, local = file, damaged = false, tooLarge = null, error = null) }
+            },
             onFailure = { error ->
                 val size = (error as? OpenCodeError.TooLarge)?.size
                 if (size == null) contentFailed(error) else updateState { it.copy(contentLoading = false, local = null, tooLarge = size) }
@@ -240,6 +292,9 @@ class FileViewerViewModel(
     private companion object {
         /** Bytes between two updates of a download on screen. */
         const val PROGRESS_STEP = 256 * 1024L
+
+        /** A larger CSV file shows its first rows, like the text of any other file. */
+        const val MAX_TABLE_BYTES = 512 * 1024
     }
 }
 

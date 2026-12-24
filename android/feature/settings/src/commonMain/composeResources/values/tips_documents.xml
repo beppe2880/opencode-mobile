@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_documents_title">Preview documents and archives</string>
+    <string name="tips_documents_body">CSV files open as a table and ZIP archives list what they hold, without extracting it. On iPhone, Word, Excel, PowerPoint and other documents open in the app; on Android, Open with… hands them to an app you have installed. Files only travel between your server and this device.</string>
+    <string name="tips_documents_demo">A CSV file opens as a table and switches to its text; then a ZIP archive lists its files with their sizes.</string>
+</resources>

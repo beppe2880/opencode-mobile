@@ -406,6 +406,45 @@ class FileViewerViewModelTest {
         assertEquals(files.reader, vm.state.value.reader)
         assertNull(vm.state.value.error)
     }
+
+    @Test
+    fun `a CSV file shows as a table and as text`() = runTest(main.testDispatcher) {
+        files.bytes = "a,b\n1,2".encodeToByteArray()
+        val vm = media("out/data.csv")
+        advanceUntilIdle()
+        assertEquals(listOf(listOf("a", "b"), listOf("1", "2")), vm.state.value.table?.rows)
+        assertEquals("a,b\n1,2", (vm.state.value.content as FileContent.Text).text)
+        vm.onEvent(FileViewerEvent.ShowTable(false))
+        assertFalse(vm.state.value.asTable)
+    }
+
+    @Test
+    fun `a changed CSV file keeps its diff`() = runTest(main.testDispatcher) {
+        vcs.result = Result.success(changed)
+        val vm = vm(FileTarget("/repo", "data.csv", FileChangeKind.Modified))
+        advanceUntilIdle()
+        assertEquals(listOf(FileView.Diff, FileView.Full), vm.state.value.views)
+    }
+
+    @Test
+    fun `a damaged archive says so and can be opened in another app`() = runTest(main.testDispatcher) {
+        files.bytes = ByteArray(500) { 3 }
+        val vm = media("out/build.zip")
+        advanceUntilIdle()
+        assertTrue(vm.state.value.damaged)
+        vm.onEvent(FileViewerEvent.Export(MediaFileAction.Open))
+        advanceUntilIdle()
+        assertEquals(MediaFileAction.Open, (vm.effect.first() as FileViewerEffect.HandFile).action)
+    }
+
+    @Test
+    fun `without a system viewer a document is not downloaded until it is opened`() = runTest(main.testDispatcher) {
+        val vm = media("out/report.docx")
+        advanceUntilIdle()
+        assertEquals(FilePreview.Document, vm.state.value.preview)
+        assertNotNull(vm.state.value.reader)
+        assertTrue(files.copies.isEmpty() && files.reads.isEmpty())
+    }
 }
 
 private class FakeVcs : VcsRepository {
@@ -451,10 +490,12 @@ private class FakeFiles : FileRepository {
         return copy
     }
 
+    var bytes = ByteArray(9)
     val reader = object : FileReader {
-        override val size = 9L
-        override val mime = "video/mp4"
-        override suspend fun read(position: Long, maxBytes: Int) = ByteArray(0)
+        override val size get() = bytes.size.toLong()
+        override val mime = ""
+        override suspend fun read(position: Long, maxBytes: Int) =
+            bytes.copyOfRange(position.toInt(), minOf(bytes.size.toLong(), position + maxBytes).toInt())
     }
     val opened = mutableListOf<Pair<String, String?>>()
 

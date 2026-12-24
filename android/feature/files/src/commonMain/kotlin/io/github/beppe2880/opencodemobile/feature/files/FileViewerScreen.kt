@@ -24,6 +24,7 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.WrapText
+import androidx.compose.material.icons.outlined.BrokenImage
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Difference
@@ -69,7 +70,6 @@ import androidx.compose.ui.unit.dp
 import io.github.beppe2880.opencodemobile.core.domain.FileContent
 import io.github.beppe2880.opencodemobile.core.domain.FilePreview
 import io.github.beppe2880.opencodemobile.core.domain.FileProgress
-import io.github.beppe2880.opencodemobile.core.domain.FileReader
 import io.github.beppe2880.opencodemobile.core.domain.FileRepository
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButtonVariant
@@ -101,10 +101,14 @@ import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.feature.files.player.PlayerPane
 import io.github.beppe2880.opencodemobile.feature.files.player.PlayerPosition
 import io.github.beppe2880.opencodemobile.feature.files.player.PlayerStatus
+import io.github.beppe2880.opencodemobile.feature.files.preview.ArchivePane
+import io.github.beppe2880.opencodemobile.feature.files.preview.FileActionsPane
+import io.github.beppe2880.opencodemobile.feature.files.preview.TablePane
 import io.github.beppe2880.opencodemobile.feature.files.resources.Res
-import io.github.beppe2880.opencodemobile.feature.files.resources.file_binary_message
 import io.github.beppe2880.opencodemobile.feature.files.resources.file_binary_title
 import io.github.beppe2880.opencodemobile.feature.files.resources.file_copy
+import io.github.beppe2880.opencodemobile.feature.files.resources.file_damaged_message
+import io.github.beppe2880.opencodemobile.feature.files.resources.file_damaged_title
 import io.github.beppe2880.opencodemobile.feature.files.resources.file_diff_error_title
 import io.github.beppe2880.opencodemobile.feature.files.resources.file_diff_failed
 import io.github.beppe2880.opencodemobile.feature.files.resources.file_diff_no_change
@@ -114,6 +118,7 @@ import io.github.beppe2880.opencodemobile.feature.files.resources.file_download_
 import io.github.beppe2880.opencodemobile.feature.files.resources.file_downloading
 import io.github.beppe2880.opencodemobile.feature.files.resources.file_empty
 import io.github.beppe2880.opencodemobile.feature.files.resources.file_error_title
+import io.github.beppe2880.opencodemobile.feature.files.resources.file_no_preview_message
 import io.github.beppe2880.opencodemobile.feature.files.resources.file_reload
 import io.github.beppe2880.opencodemobile.feature.files.resources.file_too_large_message
 import io.github.beppe2880.opencodemobile.feature.files.resources.file_too_large_title
@@ -122,6 +127,8 @@ import io.github.beppe2880.opencodemobile.feature.files.resources.file_unplayabl
 import io.github.beppe2880.opencodemobile.feature.files.resources.file_unplayable_title
 import io.github.beppe2880.opencodemobile.feature.files.resources.file_view_diff
 import io.github.beppe2880.opencodemobile.feature.files.resources.file_view_full
+import io.github.beppe2880.opencodemobile.feature.files.resources.file_view_table
+import io.github.beppe2880.opencodemobile.feature.files.resources.file_view_text
 import io.github.beppe2880.opencodemobile.feature.files.resources.file_wrap_lines
 import io.github.beppe2880.opencodemobile.feature.files.resources.file_wrap_off
 import io.github.beppe2880.opencodemobile.feature.files.resources.file_wrap_on
@@ -129,6 +136,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
 import io.github.beppe2880.opencodemobile.core.ui.resources.Res as UiRes
+
+/** The previews that the system player shows. */
+private val PLAYED = setOf(FilePreview.Video, FilePreview.Audio)
 
 @Composable
 fun FileViewerScreen(
@@ -144,7 +154,7 @@ fun FileViewerScreen(
     val positions = rememberSaveableStateHolder()
     val playerPosition = rememberSaveable(saver = PlayerPosition.Saver) { PlayerPosition() }
     var fullscreenPicked by rememberSaveable { mutableStateOf(false) }
-    val playing = state.view == FileView.Full && state.reader != null && state.player != PlayerStatus.Unplayable
+    val playing = state.view == FileView.Full && state.reader != null && state.preview in PLAYED && state.player != PlayerStatus.Unplayable
     val fullscreen = fullscreenPicked && playing
     OcBackHandler(enabled = fullscreen) { fullscreenPicked = false }
     Scaffold(
@@ -173,18 +183,20 @@ fun FileViewerScreen(
                         if (content is FileContent.Text && content.text.isNotEmpty()) {
                             val wrapLabel = stringResource(Res.string.file_wrap_lines)
                             val stateLabel = stringResource(if (state.wrap) Res.string.file_wrap_on else Res.string.file_wrap_off)
-                            OcIconButton(
-                                icon = Icons.AutoMirrored.Outlined.WrapText,
-                                contentDescription = wrapLabel,
-                                onClick = { onEvent(FileViewerEvent.ToggleWrap) },
-                                tint = if (state.wrap) c.textAccent else c.iconBase,
-                                modifier = Modifier
-                                    .semantics {
-                                        role = Role.Switch
-                                        stateDescription = stateLabel
-                                    }
-                                    .testTag("file_wrap_button"),
-                            )
+                            if (state.table == null || !state.asTable) {
+                                OcIconButton(
+                                    icon = Icons.AutoMirrored.Outlined.WrapText,
+                                    contentDescription = wrapLabel,
+                                    onClick = { onEvent(FileViewerEvent.ToggleWrap) },
+                                    tint = if (state.wrap) c.textAccent else c.iconBase,
+                                    modifier = Modifier
+                                        .semantics {
+                                            role = Role.Switch
+                                            stateDescription = stateLabel
+                                        }
+                                        .testTag("file_wrap_button"),
+                                )
+                            }
                             OcIconButton(
                                 icon = Icons.Outlined.ContentCopy,
                                 contentDescription = stringResource(Res.string.file_copy),
@@ -205,6 +217,18 @@ fun FileViewerScreen(
                     },
                 )
                 if (state.views.size > 1) FileViewSwitch(state.views, state.view, onSelect = { onEvent(FileViewerEvent.ViewSelected(it)) })
+                if (state.view == FileView.Full && state.table != null) {
+                    OcSegmentedControl(
+                        segments = listOf(
+                            OcSegment(true, stringResource(Res.string.file_view_table), "file_view_table"),
+                            OcSegment(false, stringResource(Res.string.file_view_text), "file_view_text"),
+                        ),
+                        selected = state.asTable,
+                        onSelect = { onEvent(FileViewerEvent.ShowTable(it)) },
+                        modifier = Modifier.padding(horizontal = OcSpacing.md, vertical = OcSpacing.sm),
+                    )
+                    OcDivider()
+                }
                 state.export?.let { ExportBar(it, onCancel = { onEvent(FileViewerEvent.CancelExport) }) }
                 // Why the file shows instead of its diff.
                 if (state.view == FileView.Full && state.loaded) state.diffProblem?.let { DiffNotice(it.message()) }
@@ -224,10 +248,30 @@ fun FileViewerScreen(
                         message = stringResource(Res.string.file_too_large_message, fileSize(state.tooLarge), fileSize(FileRepository.MAX_PREVIEW_BYTES)),
                         modifier = Modifier.align(Alignment.Center).testTag("file_too_large"),
                     )
+                } else if (state.damaged) {
+                    NothingToShow(
+                        state,
+                        onEvent,
+                        Icons.Outlined.BrokenImage,
+                        stringResource(Res.string.file_damaged_title),
+                        stringResource(Res.string.file_damaged_message),
+                        Modifier.align(Alignment.Center).testTag("file_damaged"),
+                    )
                 } else if (state.local != null) {
-                    LocalFilePreview(state.preview, state.local, bottom)
+                    LocalFilePreview(state.preview, state.local, bottom, onFailed = { onEvent(FileViewerEvent.PreviewFailed) })
+                } else if (state.archive != null) {
+                    ArchivePane(state.archive, bottom, Modifier.align(Alignment.Center))
+                } else if (state.reader != null && state.preview == FilePreview.Document) {
+                    NoPreview(state, onEvent, Modifier.align(Alignment.Center))
                 } else if (state.reader != null && !playing) {
-                    UnplayableFile(state.reader, state, onEvent, Modifier.align(Alignment.Center))
+                    NothingToShow(
+                        state,
+                        onEvent,
+                        Icons.Outlined.PlayDisabled,
+                        stringResource(Res.string.file_unplayable_title),
+                        stringResource(Res.string.file_unplayable_message),
+                        Modifier.align(Alignment.Center).testTag("file_unplayable"),
+                    )
                 } else if (state.reader != null) {
                     PlayerPane(
                         reader = state.reader,
@@ -259,69 +303,51 @@ fun FileViewerScreen(
                             title = stringResource(Res.string.file_empty),
                             modifier = Modifier.align(Alignment.Center).testTag("file_empty"),
                         )
+                    } else if (state.table != null && state.asTable) {
+                        val shown = remember(content) { content.text.encodeToByteArray().size.toLong() }
+                        val cut = if (content.truncated) stringResource(Res.string.file_truncated, fileSize(shown), fileSize(content.size)) else null
+                        TablePane(state.table, bottom, cut)
                     } else {
                         CodeView(content, state.name, state.wrap, bottom)
                     }
 
-                    is FileContent.Image -> ImageView(content, state.name, Modifier.padding(bottom = bottom))
+                    is FileContent.Image -> ImageView(content, state.name, Modifier.padding(bottom = bottom)) { NoPreview(state, onEvent, Modifier) }
 
-                    is FileContent.Binary -> OcEmptyState(
-                        icon = Icons.Outlined.InsertDriveFile,
-                        title = stringResource(Res.string.file_binary_title),
-                        message = stringResource(Res.string.file_binary_message, content.mime, fileSize(content.size)),
-                        modifier = Modifier.align(Alignment.Center).testTag("file_binary"),
-                    )
+                    is FileContent.Binary -> NoPreview(state, onEvent, Modifier.align(Alignment.Center))
                 }
             }
         }
     }
 }
 
-/** A video or an audio file the system cannot play: what is left is another app. */
+/** Why the file has nothing to show here, with what can be done with it instead. */
 @Composable
-private fun UnplayableFile(reader: FileReader, state: FileViewerState, onEvent: (FileViewerEvent) -> Unit, modifier: Modifier = Modifier) {
-    OcEmptyState(
-        icon = Icons.Outlined.PlayDisabled,
-        title = stringResource(Res.string.file_unplayable_title),
-        message = stringResource(Res.string.file_unplayable_message),
-        modifier = modifier.testTag("file_unplayable"),
-        action = {
-            val type = FilePreview.typeOf(state.name, reader.mime)
-            Text(
-                listOf(type, fileSize(reader.size)).filter {
-                    it.isNotEmpty()
-                }.joinToString(" · "),
-                style = MaterialTheme.typography.bodySmall, color = OcTheme.colors.textFaint,
-            )
-            ExportButtons(enabled = state.export == null, onExport = { onEvent(FileViewerEvent.Export(it)) })
-        },
+private fun NothingToShow(state: FileViewerState, onEvent: (FileViewerEvent) -> Unit, icon: ImageVector, title: String, message: String, modifier: Modifier) {
+    val binary = state.content as? FileContent.Binary
+    val size = state.reader?.size ?: state.content?.size
+    // "DOCX" says more than its media type, which is left for names without an extension.
+    val type = state.name.substringAfterLast('.', "").takeIf { it.length in 1..5 }?.uppercase()
+        ?: FilePreview.typeOf(state.name, binary?.mime ?: state.local?.mime ?: state.reader?.mime.orEmpty())
+    FileActionsPane(
+        icon = icon,
+        title = title,
+        message = message,
+        details = listOfNotNull(type.takeIf { it.isNotEmpty() }, size?.let { fileSize(it) }).joinToString(" · "),
+        actionsEnabled = state.export == null,
+        onAction = { onEvent(FileViewerEvent.Export(it)) },
+        modifier = modifier,
     )
 }
 
-/** Share and Save as buttons, where there is nothing else to do with the file. */
 @Composable
-private fun ExportButtons(enabled: Boolean, onExport: (MediaFileAction) -> Unit) {
-    Row(horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm)) {
-        OcButton(
-            stringResource(UiRes.string.oc_file_share),
-            { onExport(MediaFileAction.Share) },
-            Modifier.testTag("file_share_action"),
-            OcButtonVariant.Secondary,
-            enabled = enabled,
-            leadingIcon = Icons.Outlined.Share,
-            compact = true,
-        )
-        OcButton(
-            stringResource(UiRes.string.oc_file_save),
-            { onExport(MediaFileAction.Save) },
-            Modifier.testTag("file_save_action"),
-            OcButtonVariant.Secondary,
-            enabled = enabled,
-            leadingIcon = Icons.Outlined.Download,
-            compact = true,
-        )
-    }
-}
+private fun NoPreview(state: FileViewerState, onEvent: (FileViewerEvent) -> Unit, modifier: Modifier) = NothingToShow(
+    state,
+    onEvent,
+    Icons.Outlined.InsertDriveFile,
+    stringResource(Res.string.file_binary_title),
+    stringResource(Res.string.file_no_preview_message),
+    modifier.testTag("file_binary"),
+)
 
 /** What is done less often with the file: saving a copy and reading it again. */
 @Composable
@@ -558,7 +584,7 @@ private fun CodeView(content: FileContent.Text, name: String, wrap: Boolean, bot
 }
 
 @Composable
-private fun ImageView(content: FileContent.Image, name: String, modifier: Modifier = Modifier) {
+private fun ImageView(content: FileContent.Image, name: String, modifier: Modifier = Modifier, noPreview: @Composable () -> Unit) {
     val decoded by produceState<DecodedPreview?>(null, content) {
         value = withContext(Dispatchers.Default) {
             val image = try {
@@ -572,12 +598,7 @@ private fun ImageView(content: FileContent.Image, name: String, modifier: Modifi
     Box(modifier.fillMaxSize().background(OcTheme.colors.bgDeep), contentAlignment = Alignment.Center) {
         val image = decoded?.bitmap
         if (decoded != null && image == null) {
-            OcEmptyState(
-                icon = Icons.Outlined.InsertDriveFile,
-                title = stringResource(Res.string.file_binary_title),
-                message = stringResource(Res.string.file_binary_message, content.mime, fileSize(content.size)),
-                modifier = Modifier.testTag("file_binary"),
-            )
+            noPreview()
         } else if (image != null) {
             Image(
                 bitmap = image,

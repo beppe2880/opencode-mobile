@@ -18,10 +18,19 @@ enum class FilePreview(
     /** The system player, which reads the file in pieces ([FileRepository.open]). */
     Video(wholeFile = false),
     Audio(wholeFile = false),
+
+    /** Office and similar documents: in the system's viewer where there is one, otherwise in another app. */
+    Document(wholeFile = systemShowsDocuments),
+
+    /** Comma or tab separated text, as a table. */
+    Table(wholeFile = false),
+
+    /** What a ZIP archive holds, read from its index. */
+    Archive(wholeFile = false),
     ;
 
-    /** Played while it is read, however large it is. */
-    val streamed: Boolean get() = this == Video || this == Audio
+    /** Read in pieces, only as much as it shows ([FileRepository.open]), however large it is. */
+    val streamed: Boolean get() = !wholeFile && this != Content
 
     companion object {
         /** The preview of a file called [name]; [mime] wins over the extension unless it says nothing. */
@@ -33,6 +42,9 @@ enum class FilePreview(
                 type == "video/mp2t" -> Content
                 type.startsWith("video/") -> Video
                 type.startsWith("audio/") -> Audio
+                type in SessionMediaIndex.TABLE_MIMES -> Table
+                type == "application/zip" || type == "application/x-zip-compressed" -> Archive
+                SessionMediaIndex.isDocument(type) -> Document
                 else -> Content
             }
         }

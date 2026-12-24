@@ -168,7 +168,7 @@ object SessionMediaIndex {
             base.startsWith("image/") -> return SessionMediaType.Image
             base.startsWith("video/") -> return SessionMediaType.Video
             base.startsWith("audio/") -> return SessionMediaType.Audio
-            base in DOCUMENT_MIMES || DOCUMENT_MIME_PREFIXES.any(base::startsWith) -> return SessionMediaType.Document
+            isDocument(base) -> return SessionMediaType.Document
         }
         val extension = name?.substringAfterLast('/')?.substringAfterLast('\\')?.substringAfterLast('.', "")?.lowercase().orEmpty()
         return when (extension) {
@@ -179,6 +179,9 @@ object SessionMediaIndex {
             else -> null
         }
     }
+
+    /** Whether [type], a lower case media type without parameters, is a document rather than text or code. */
+    internal fun isDocument(type: String): Boolean = type in DOCUMENT_MIMES || type in TABLE_MIMES || DOCUMENT_MIME_PREFIXES.any(type::startsWith)
 
     /** The media type of a file named [name], from its extension; empty when not known. */
     fun mimeOf(name: String): String = EXTENSION_MIMES[name.substringAfterLast('.', "").lowercase()].orEmpty()
@@ -350,12 +353,14 @@ object SessionMediaIndex {
     private val AUDIO_EXTENSIONS = setOf("mp3", "wav", "m4a", "aac", "ogg", "oga", "opus", "flac", "aiff", "aif", "weba")
     private val DOCUMENT_EXTENSIONS = setOf(
         "pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "odt", "ods", "odp", "epub", "rtf", "zip", "pages", "numbers", "key",
+        "csv", "tsv",
     )
     private val DOCUMENT_MIMES = setOf(
         "application/pdf", "application/msword", "application/rtf", "text/rtf", "application/zip", "application/epub+zip",
         "application/x-iwork-pages-sffpages", "application/x-iwork-numbers-sffnumbers", "application/x-iwork-keynote-sffkey",
         "application/vnd.apple.pages", "application/vnd.apple.numbers", "application/vnd.apple.keynote",
     )
+    internal val TABLE_MIMES = setOf("text/csv", "application/csv", "text/tab-separated-values")
     private val DOCUMENT_MIME_PREFIXES = listOf(
         "application/vnd.openxmlformats-officedocument.", "application/vnd.ms-", "application/vnd.oasis.opendocument.",
     )
@@ -374,6 +379,7 @@ object SessionMediaIndex {
         "ppt" to "application/vnd.ms-powerpoint", "pptx" to "application/vnd.openxmlformats-officedocument.presentationml.presentation",
         "odt" to "application/vnd.oasis.opendocument.text", "ods" to "application/vnd.oasis.opendocument.spreadsheet",
         "odp" to "application/vnd.oasis.opendocument.presentation", "epub" to "application/epub+zip", "rtf" to "application/rtf",
+        "csv" to "text/csv", "tsv" to "text/tab-separated-values",
         "zip" to "application/zip", "pages" to "application/vnd.apple.pages", "numbers" to "application/vnd.apple.numbers",
         "key" to "application/vnd.apple.keynote",
     )

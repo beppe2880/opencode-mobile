@@ -1,0 +1,22 @@
+<resources>
+    <!-- Button: opens the file in an installed app that the user picks. -->
+    <string name="file_open_with">Open with…</string>
+    <!-- Under "No preview for this file", above the "Open with…", Share and "Save to device" buttons. -->
+    <string name="file_no_preview_message">Open it in another app, share it or save it to this device.</string>
+    <!-- A document or an archive the app cannot show. -->
+    <string name="file_damaged_title">Can't show this file</string>
+    <string name="file_damaged_message">The file is damaged, protected by a password or in a format this device can't show.</string>
+    <!-- The two ways to show a CSV file, on a switch: as a table of cells, or as its text. -->
+    <string name="file_view_table">Table</string>
+    <string name="file_view_text">Text</string>
+    <!-- The list of what a ZIP archive holds. The placeholder is a number. -->
+    <plurals name="file_archive_count">
+        <item quantity="one">%1$s file in this archive</item>
+        <item quantity="other">%1$s files in this archive</item>
+    </plurals>
+    <string name="file_archive_empty">This archive is empty</string>
+    <!-- Under the list, when the archive holds more than is listed. Both placeholders are numbers. -->
+    <string name="file_archive_cut">Showing the first %1$s of %2$s items.</string>
+    <!-- Read by screen readers on a lock icon next to a file of the archive. -->
+    <string name="file_archive_locked">Protected by a password</string>
+</resources>
