@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_show_hidden_files">Mostra file nascosti</string>
+    <string name="settings_show_hidden_files_sub">Sfoglia file elenca anche i file che iniziano con un punto e quelli che Git ignora</string>
+    <string name="settings_join_folders">Unisci cartelle singole</string>
+    <string name="settings_join_folders_sub">Le cartelle che contengono una sola cartella condividono una riga, come src/main/kotlin</string>
+    <string name="tips_hidden_files_title">Solo i file del progetto</string>
+    <string name="tips_hidden_files_body">Sfoglia file esclude i file nascosti e quelli che le regole Git del progetto ignorano, come pacchetti installati e cartelle di build. Tocca Mostra nascosti sopra la lista per vederli; l'app lo ricorda. I file con modifiche non committate sono sempre visibili.</string>
+    <string name="tips_hidden_files_demo">Una cartella in Sfoglia file elenca solo i file del progetto; si tocca Mostra nascosti e compaiono le voci nascoste e ignorate, attenuate.</string>
+    <string name="tips_joined_folders_title">Cartelle profonde con un tocco</string>
+    <string name="tips_joined_folders_body">In Sfoglia file, le cartelle che contengono una sola cartella condividono una riga, come src/main/kotlin: un tocco apre l'ultima. Indietro e il percorso in alto ti portano comunque a ciascuna cartella intermedia.</string>
+    <string name="tips_joined_folders_demo">Si tocca la riga src/main/kotlin in Sfoglia file e si apre la cartella kotlin, con ogni cartella del percorso in alto.</string>
+</resources>

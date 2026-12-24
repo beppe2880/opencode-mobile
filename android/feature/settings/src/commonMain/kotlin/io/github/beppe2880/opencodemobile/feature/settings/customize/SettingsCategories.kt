@@ -164,7 +164,10 @@ val SettingsArea.groups: List<OptionGroup>
                     listOf(SettingOption.RunningChips, SettingOption.CompactRunningChips, SettingOption.ChatFastScroll, SettingOption.FastScrollHide),
             ),
             OptionGroup(UiRes.string.oc_part_header, listOf(SettingOption.HeaderLine, SettingOption.HeaderStyle, SettingOption.HeaderOpens)),
-            OptionGroup(UiRes.string.oc_browse_files, listOf(SettingOption.ChangedFiles, SettingOption.WrapFileLines)),
+            OptionGroup(
+                UiRes.string.oc_browse_files,
+                listOf(SettingOption.ChangedFiles, SettingOption.WrapFileLines, SettingOption.ShowHiddenFiles, SettingOption.JoinFolders),
+            ),
             OptionGroup(UiRes.string.oc_part_pending, listOf(SettingOption.QuestionsCollapsed, SettingOption.PermissionsCollapsed)),
             OptionGroup(Res.string.settings_group_gestures, listOf(SettingOption.SwipeChats, SettingOption.SwipeSensitivity)),
         )

@@ -7,26 +7,42 @@ import io.github.beppe2880.opencodemobile.core.data.cache.FolderListingCache
 import io.github.beppe2880.opencodemobile.core.data.media.download
 import io.github.beppe2880.opencodemobile.core.data.media.uriOf
 import io.github.beppe2880.opencodemobile.core.data.resultOf
+import io.github.beppe2880.opencodemobile.core.data.shell.ShellCommands
 import io.github.beppe2880.opencodemobile.core.domain.CachedMedia
 import io.github.beppe2880.opencodemobile.core.domain.FileContent
 import io.github.beppe2880.opencodemobile.core.domain.FileProgress
 import io.github.beppe2880.opencodemobile.core.domain.FileReader
 import io.github.beppe2880.opencodemobile.core.domain.FileRepository
+import io.github.beppe2880.opencodemobile.core.domain.IgnoredPaths
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
 import io.github.beppe2880.opencodemobile.core.domain.SavedListing
 import io.github.beppe2880.opencodemobile.core.domain.ServerPaths
 import io.github.beppe2880.opencodemobile.core.domain.WorkspaceEntry
 import io.github.beppe2880.opencodemobile.core.network.FileBytes
 import io.github.beppe2880.opencodemobile.core.network.awaitBody
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.io.files.Path
 
 internal class RemoteFileRepository(
     private val clients: OpenCodeClients,
     private val media: FileMediaCache,
     private val saved: FolderListingCache = FolderListingCache.None,
+    pollMillis: Long = 40,
 ) : FileRepository {
 
-    override suspend fun list(directory: String, folder: String): Result<List<WorkspaceEntry>> = resultOf {
+    private data class Place(val serverId: String, val directory: String, val folder: String)
+
+    private val commands = ShellCommands(clients, pollMillis)
+
+    /** The answers of [ignored], for as long as the app runs. */
+    private val ignoredPaths = MutableStateFlow<Map<Place, IgnoredPaths>>(emptyMap())
+
+    override suspend fun list(directory: String, folder: String): Result<List<WorkspaceEntry>> = children(directory, folder, save = true)
+
+    override suspend fun peek(directory: String, folder: String): Result<List<WorkspaceEntry>> = children(directory, folder, save = false)
+
+    private suspend fun children(directory: String, folder: String, save: Boolean): Result<List<WorkspaceEntry>> = resultOf {
         require(directory.isNotBlank())
         require(folder.isEmpty() || workspacePath(folder, windows = false) == folder)
         val call = clients.activeCall()
@@ -39,13 +55,42 @@ internal class RemoteFileRepository(
         }
         workspaceChildren(folder, response.data, ServerPaths.isWindows(directory)).also { entries ->
             // A server removed or paired again meanwhile keeps nothing of this answer.
-            if (clients.isCurrent(call)) saved.write(call.serverId, directory, folder, entries)
+            if (save && clients.isCurrent(call)) saved.write(call.serverId, directory, folder, entries)
         }
     }
 
     override suspend fun savedList(directory: String, folder: String): SavedListing? {
         val serverId = clients.activeIdOrNull() ?: return null
         return saved.read(serverId, directory, folder)
+    }
+
+    override suspend fun ignored(directory: String, folder: String): Result<IgnoredPaths> = resultOf {
+        require(folder.isEmpty() || workspacePath(folder, windows = false) == folder)
+        val call = clients.activeCall()
+        val done = commands.run(LIST_IGNORED, IGNORED_MILLIS, directory = if (folder.isEmpty()) directory else "${directory.trimEnd('/')}/$folder")
+        val answer = when {
+            done.exit == 0 -> ignoredPaths(folder, done.output)
+            // Git fails deep inside an ignored folder: what was found from above it still holds.
+            folder.isNotEmpty() -> known(call.serverId, directory, folder.substringBeforeLast('/', ""))
+            else -> IgnoredPaths()
+        }
+        if (clients.isCurrent(call)) {
+            ignoredPaths.update { all -> (if (all.size < MAX_IGNORED_ANSWERS) all else emptyMap()) + (Place(call.serverId, directory, folder) to answer) }
+        }
+        answer
+    }
+
+    override fun knownIgnored(directory: String, folder: String): IgnoredPaths =
+        clients.activeIdOrNull()?.let { known(it, directory, folder) } ?: IgnoredPaths()
+
+    private fun known(serverId: String, directory: String, folder: String): IgnoredPaths {
+        val all = ignoredPaths.value
+        var current = folder
+        while (true) {
+            all[Place(serverId, directory, current)]?.let { return it }
+            if (current.isEmpty()) return IgnoredPaths()
+            current = current.substringBeforeLast('/', "")
+        }
     }
 
     override suspend fun read(directory: String, path: String): Result<FileContent> = resultOf {
@@ -92,6 +137,11 @@ internal class RemoteFileRepository(
     internal companion object {
         const val MAX_TEXT_BYTES = 512 * 1024
         const val MAX_IMAGE_BYTES = 8L * 1024 * 1024
+
+        /** Read-only. The file API does not tell ignored entries; Git names an ignored folder once, not what it holds. */
+        const val LIST_IGNORED = "git ls-files --others --ignored --exclude-standard --directory -z"
+        const val IGNORED_MILLIS = 10_000L
+        const val MAX_IGNORED_ANSWERS = 64
     }
 }
 
@@ -109,6 +159,20 @@ internal fun fileLocation(directory: String, path: String): Pair<String, String>
         else -> path.substringBeforeLast('/').ifEmpty { "/" } to path.substringAfterLast('/')
     }
 }
+
+/** The NUL-separated [output] of Git run in [folder], where "./" is the folder itself. */
+internal fun ignoredPaths(folder: String, output: String): IgnoredPaths = IgnoredPaths(
+    output.split('\u0000').mapNotNullTo(HashSet()) { line ->
+        // Whatever the shell printed before Git is on lines of its own.
+        val path = line.substringAfterLast('\n').trimEnd('/')
+        when {
+            path.isEmpty() -> null
+            path == "." -> folder.ifEmpty { null }
+            folder.isEmpty() -> path
+            else -> "$folder/$path"
+        }
+    },
+)
 
 internal fun workspaceChildren(folder: String, entries: List<FileSystemEntry>, windows: Boolean): List<WorkspaceEntry> =
     entries.mapNotNull { entry ->

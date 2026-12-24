@@ -28,6 +28,19 @@ data class FileProgress(val received: Long, val total: Long?)
 /** A folder listing saved on this device by an earlier [FileRepository.list], [savedAt] in epoch milliseconds. */
 data class SavedListing(val entries: List<WorkspaceEntry>, val savedAt: Long)
 
+/** What Git ignores, relative to the workspace root; an ignored folder stands for all it holds. */
+data class IgnoredPaths(val paths: Set<String> = emptySet()) {
+    operator fun contains(path: String): Boolean {
+        if (paths.isEmpty()) return false
+        var current = path
+        while (current.isNotEmpty()) {
+            if (current in paths) return true
+            current = current.substringBeforeLast('/', "")
+        }
+        return false
+    }
+}
+
 interface FileRepository {
     /**
      * Lists a workspace folder identified by its root-relative [folder], or an empty string for the root.
@@ -40,6 +53,18 @@ interface FileRepository {
      * at once and while the server is unreachable; null when none was saved.
      */
     suspend fun savedList(directory: String, folder: String): SavedListing? = null
+
+    /** The children of [folder] like [list], without saving them: for looking into a folder that is not opened. */
+    suspend fun peek(directory: String, folder: String): Result<List<WorkspaceEntry>> = list(directory, folder)
+
+    /**
+     * What the project's own Git rules ignore in [folder] and below; nothing outside a repository or
+     * on a server without Git.
+     */
+    suspend fun ignored(directory: String, folder: String): Result<IgnoredPaths> = Result.success(IgnoredPaths())
+
+    /** The last answer of [ignored] for [folder] or the closest folder above it, known without asking. */
+    fun knownIgnored(directory: String, folder: String): IgnoredPaths = IgnoredPaths()
 
     /**
      * Reads [path] (absolute, or relative to [directory]) from the server, up to a few hundred

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_show_hidden_files">Mostrar archivos ocultos</string>
+    <string name="settings_show_hidden_files_sub">Explorar archivos también muestra los que empiezan por punto y los que Git ignora</string>
+    <string name="settings_join_folders">Unir carpetas únicas</string>
+    <string name="settings_join_folders_sub">Las carpetas que solo contienen una carpeta comparten una fila, como src/main/kotlin</string>
+    <string name="tips_hidden_files_title">Solo los archivos de tu proyecto</string>
+    <string name="tips_hidden_files_body">Explorar archivos deja fuera los archivos ocultos y lo que las reglas de Git del proyecto ignoran, como paquetes instalados y carpetas de compilación. Toca Mostrar ocultos encima de la lista para verlos; la app lo recuerda. Los archivos con cambios sin confirmar siempre se muestran.</string>
+    <string name="tips_hidden_files_demo">Una carpeta en Explorar archivos muestra solo los archivos del proyecto; se toca Mostrar ocultos y aparecen las entradas ocultas e ignoradas, atenuadas.</string>
+    <string name="tips_joined_folders_title">Carpetas profundas de un toque</string>
+    <string name="tips_joined_folders_body">En Explorar archivos, las carpetas que solo contienen una carpeta comparten una fila, como src/main/kotlin: un toque abre la última. Atrás y la ruta de arriba siguen llevándote a cada carpeta intermedia.</string>
+    <string name="tips_joined_folders_demo">Se toca la fila src/main/kotlin en Explorar archivos y se abre la carpeta kotlin, con cada carpeta de la ruta arriba.</string>
+</resources>

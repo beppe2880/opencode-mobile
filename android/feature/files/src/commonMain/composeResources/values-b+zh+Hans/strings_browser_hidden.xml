@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="browser_show_hidden">显示隐藏项</string>
+    <string name="browser_hide_hidden">再次隐藏</string>
+    <plurals name="browser_hidden_count">
+        <item quantity="other">%1$s 个隐藏项</item>
+    </plurals>
+    <string name="browser_only_hidden">这里只有隐藏文件</string>
+    <string name="browser_only_hidden_message">此文件夹中的所有内容都被隐藏或被 Git 忽略。</string>
+</resources>

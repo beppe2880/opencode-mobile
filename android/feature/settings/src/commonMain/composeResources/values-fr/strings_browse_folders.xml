@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_show_hidden_files">Afficher les fichiers masqués</string>
+    <string name="settings_show_hidden_files_sub">Parcourir les fichiers affiche aussi ceux qui commencent par un point et ceux ignorés par Git</string>
+    <string name="settings_join_folders">Regrouper les dossiers uniques</string>
+    <string name="settings_join_folders_sub">Les dossiers qui ne contiennent qu'un dossier partagent une ligne, comme src/main/kotlin</string>
+    <string name="tips_hidden_files_title">Seulement les fichiers de votre projet</string>
+    <string name="tips_hidden_files_body">Parcourir les fichiers exclut les fichiers masqués et ce que les règles Git du projet ignorent, comme les paquets installés et les dossiers de build. Touchez Afficher les masqués au-dessus de la liste pour les voir ; l'app s'en souvient. Les fichiers avec des modifications non commitées apparaissent toujours.</string>
+    <string name="tips_hidden_files_demo">Un dossier dans Parcourir les fichiers ne liste que les fichiers du projet ; Afficher les masqués est touché et les entrées masquées et ignorées apparaissent, estompées.</string>
+    <string name="tips_joined_folders_title">Dossiers profonds en un geste</string>
+    <string name="tips_joined_folders_body">Dans Parcourir les fichiers, les dossiers qui ne contiennent qu'un dossier partagent une ligne, comme src/main/kotlin : un geste ouvre le dernier. Retour et le chemin en haut vous mènent quand même à chaque dossier intermédiaire.</string>
+    <string name="tips_joined_folders_demo">La ligne src/main/kotlin est touchée dans Parcourir les fichiers et ouvre le dossier kotlin, avec chaque dossier du chemin en haut.</string>
+</resources>

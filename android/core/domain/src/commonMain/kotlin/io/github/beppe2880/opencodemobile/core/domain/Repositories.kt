@@ -1079,6 +1079,10 @@ data class AppSettings(
     val imageQuality: ImageQuality = ImageQuality.Optimized,
     /** Files open with their long lines wrapped. */
     val wrapFileLines: Boolean = true,
+    /** Browse files lists hidden entries and those Git ignores too. */
+    val showHiddenFiles: Boolean = false,
+    /** Browse files shows folders that hold only one folder as one row, such as `src/main/kotlin`. */
+    val joinSingleFolders: Boolean = true,
     /** The period the usage statistics open on. */
     val usagePeriod: UsagePeriod = UsagePeriod.Week,
     /** With the two below: the filters the session list starts with. */

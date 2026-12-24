@@ -98,6 +98,7 @@ import io.github.beppe2880.opencodemobile.feature.files.FileBrowserRoute
 import io.github.beppe2880.opencodemobile.feature.files.FileBrowserTarget
 import io.github.beppe2880.opencodemobile.feature.files.FileTarget
 import io.github.beppe2880.opencodemobile.feature.files.FileViewerRoute
+import io.github.beppe2880.opencodemobile.feature.files.foldersBetween
 import io.github.beppe2880.opencodemobile.feature.sessions.SessionsRoute
 import io.github.beppe2880.opencodemobile.feature.settings.AppInfo
 import io.github.beppe2880.opencodemobile.feature.settings.ServersRoute
@@ -518,7 +519,10 @@ fun AppNavHost(
                     onBack = { navController.popBackStack() },
                     onClose = { navController.popBackStack(FileBrowserDestination(args.directory), inclusive = true) },
                     onOpenFolder = { folder ->
-                        if (navController.currentBackStackEntry == entry) navController.navigate(FileBrowserDestination(args.directory, folder))
+                        if (navController.currentBackStackEntry == entry) {
+                            // A joined row passes several folders: each goes on the back stack, for Back and the breadcrumbs.
+                            foldersBetween(args.folder, folder).forEach { navController.navigate(FileBrowserDestination(args.directory, it)) }
+                        }
                     },
                     onOpenFile = { path, change ->
                         navController.navigate(FileDestination(args.directory, path, change?.name)) { launchSingleTop = true }

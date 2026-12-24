@@ -132,7 +132,7 @@ fun sharedModule(appInfo: AppInfo): Module = module {
         )
     }
     viewModel { params -> FileViewerViewModel(params.get(), get(), get(), get()) }
-    viewModel { params -> FileBrowserViewModel(params.get(), get(), get(), get(), get()) }
+    viewModel { params -> FileBrowserViewModel(params.get(), get(), get(), get(), get(), get()) }
     // Home screen widget: Glance on Android, WidgetKit on iOS.
     single {
         val settings = get<SettingsRepository>()

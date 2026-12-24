@@ -165,6 +165,8 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_im
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_image_quality_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_interface_text_size
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_interface_text_size_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_join_folders
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_join_folders_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_keep_live_open
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_keep_live_open_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_language
@@ -282,6 +284,8 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_sh
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_share_opens_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_show_cost
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_show_cost_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_show_hidden_files
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_show_hidden_files_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_show_reasoning
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_show_reasoning_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_split_view
@@ -494,6 +498,8 @@ internal val SettingOption.titleRes: StringResource
         SettingOption.DiffLines -> Res.string.settings_diff_lines
         SettingOption.MediaFilter -> Res.string.settings_media_filter
         SettingOption.WrapFileLines -> Res.string.settings_wrap_file_lines
+        SettingOption.ShowHiddenFiles -> Res.string.settings_show_hidden_files
+        SettingOption.JoinFolders -> Res.string.settings_join_folders
         SettingOption.FastScrollHide -> Res.string.settings_fast_scroll_hide
         SettingOption.SendWhileBusy -> Res.string.settings_send_while_busy
         SettingOption.ImageQuality -> Res.string.settings_image_quality
@@ -622,6 +628,8 @@ internal val SettingOption.descriptionRes: StringResource
         SettingOption.DiffLines -> Res.string.settings_diff_lines_sub
         SettingOption.MediaFilter -> Res.string.settings_media_filter_sub
         SettingOption.WrapFileLines -> Res.string.settings_wrap_file_lines_sub
+        SettingOption.ShowHiddenFiles -> Res.string.settings_show_hidden_files_sub
+        SettingOption.JoinFolders -> Res.string.settings_join_folders_sub
         SettingOption.FastScrollHide -> Res.string.settings_fast_scroll_hide_sub
         SettingOption.SendWhileBusy -> Res.string.settings_send_while_busy_sub
         SettingOption.ImageQuality -> Res.string.settings_image_quality_sub
@@ -1131,6 +1139,7 @@ internal fun SettingOptionControl(option: SettingOption, state: SettingsState, o
         SettingOption.WhatsNewButton -> switch(settings.whatsNewButton, SettingsEvent::WhatsNewButtonChanged)()
         SettingOption.SettingsStyle, SettingOption.DeveloperMode, SettingOption.EditMarks, SettingOption.PreviewHeight,
         SettingOption.DiffLines, SettingOption.MediaFilter, SettingOption.WrapFileLines, SettingOption.FastScrollHide,
+        SettingOption.ShowHiddenFiles, SettingOption.JoinFolders,
         SettingOption.SendWhileBusy, SettingOption.ImageQuality, SettingOption.RecentModels, SettingOption.ProjectOrder,
         SettingOption.TemporaryProjects, SettingOption.WorktreeProjects, SettingOption.RecentFolders, SettingOption.VoiceLength,
         SettingOption.ProjectCardCount, SettingOption.SessionDates, SettingOption.OnlyUnread, SettingOption.ArchivedToo,
@@ -1293,6 +1302,8 @@ private val SettingOption.tag: String
         SettingOption.DiffLines -> "diff_lines"
         SettingOption.MediaFilter -> "media_filter"
         SettingOption.WrapFileLines -> "wrap_file_lines"
+        SettingOption.ShowHiddenFiles -> "show_hidden_files"
+        SettingOption.JoinFolders -> "join_folders"
         SettingOption.FastScrollHide -> "fast_scroll_hide"
         SettingOption.SendWhileBusy -> "send_while_busy"
         SettingOption.ImageQuality -> "image_quality"

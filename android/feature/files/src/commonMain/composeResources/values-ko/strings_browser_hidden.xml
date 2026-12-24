@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="browser_show_hidden">숨김 표시</string>
+    <string name="browser_hide_hidden">다시 숨기기</string>
+    <plurals name="browser_hidden_count">
+        <item quantity="other">숨김 항목 %1$s개</item>
+    </plurals>
+    <string name="browser_only_hidden">여기에는 숨김 파일만 있습니다</string>
+    <string name="browser_only_hidden_message">이 폴더의 모든 항목이 숨겨져 있거나 Git에서 무시됩니다.</string>
+</resources>

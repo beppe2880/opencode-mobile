@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="browser_show_hidden">隠しファイルを表示</string>
+    <string name="browser_hide_hidden">再び非表示</string>
+    <plurals name="browser_hidden_count">
+        <item quantity="other">%1$s 件の非表示</item>
+    </plurals>
+    <string name="browser_only_hidden">ここには非表示のファイルしかありません</string>
+    <string name="browser_only_hidden_message">このフォルダの内容はすべて非表示か、Git で無視されています。</string>
+</resources>

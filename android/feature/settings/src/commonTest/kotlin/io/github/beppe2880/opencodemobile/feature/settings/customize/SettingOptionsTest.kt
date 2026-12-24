@@ -47,7 +47,7 @@ class SettingOptionsTest {
     fun eachPartOffersOnlyItsOwnOptions() {
         assertEquals(
             listOf(SettingOption.HeaderLine, SettingOption.HeaderStyle, SettingOption.HeaderOpens, SettingOption.ChangedFiles) +
-                SettingOption.WrapFileLines,
+                listOf(SettingOption.WrapFileLines, SettingOption.ShowHiddenFiles, SettingOption.JoinFolders),
             SettingsPart.Header.options,
         )
         assertEquals(

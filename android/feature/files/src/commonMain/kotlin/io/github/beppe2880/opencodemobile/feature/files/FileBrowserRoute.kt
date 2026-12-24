@@ -39,6 +39,8 @@ import androidx.compose.material.icons.outlined.PictureAsPdf
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Terminal
+import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -104,10 +106,14 @@ import io.github.beppe2880.opencodemobile.feature.files.resources.browser_error
 import io.github.beppe2880.opencodemobile.feature.files.resources.browser_file_count
 import io.github.beppe2880.opencodemobile.feature.files.resources.browser_folder_changes
 import io.github.beppe2880.opencodemobile.feature.files.resources.browser_folder_count
+import io.github.beppe2880.opencodemobile.feature.files.resources.browser_hidden_count
+import io.github.beppe2880.opencodemobile.feature.files.resources.browser_hide_hidden
 import io.github.beppe2880.opencodemobile.feature.files.resources.browser_offline
 import io.github.beppe2880.opencodemobile.feature.files.resources.browser_offline_message
 import io.github.beppe2880.opencodemobile.feature.files.resources.browser_offline_saved
 import io.github.beppe2880.opencodemobile.feature.files.resources.browser_offline_title
+import io.github.beppe2880.opencodemobile.feature.files.resources.browser_only_hidden
+import io.github.beppe2880.opencodemobile.feature.files.resources.browser_only_hidden_message
 import io.github.beppe2880.opencodemobile.feature.files.resources.browser_refresh_failed
 import io.github.beppe2880.opencodemobile.feature.files.resources.browser_search
 import io.github.beppe2880.opencodemobile.feature.files.resources.browser_search_empty
@@ -116,6 +122,7 @@ import io.github.beppe2880.opencodemobile.feature.files.resources.browser_search
 import io.github.beppe2880.opencodemobile.feature.files.resources.browser_search_loading_folder
 import io.github.beppe2880.opencodemobile.feature.files.resources.browser_search_loading_worktree
 import io.github.beppe2880.opencodemobile.feature.files.resources.browser_search_worktree
+import io.github.beppe2880.opencodemobile.feature.files.resources.browser_show_hidden
 import io.github.beppe2880.opencodemobile.feature.files.resources.file_reload
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.pluralStringResource
@@ -237,8 +244,8 @@ private fun FileBrowserScreen(
                     FileBreadcrumbs(rootName, target.folder, onOpenAncestor)
                     OcDivider()
                 }
-                if (!entries.isNullOrEmpty() && state.error == null && search == null) {
-                    FileBrowserCounts(entries)
+                if ((state.rows.isNotEmpty() || state.deleted.isNotEmpty()) && state.error == null && search == null) {
+                    FileBrowserCounts(state, onToggleHidden = { onEvent(FileBrowserEvent.ToggleHidden) })
                     OcDivider()
                 }
                 if (state.offline && entries != null) {
@@ -285,7 +292,21 @@ private fun FileBrowserScreen(
                 entries == null -> OcSpinner(Modifier.align(Alignment.Center).testTag("file_browser_loading"))
                 search != null && resultsState != null ->
                     FileSearchResults(search, resultsState, state.changes, PaddingValues(bottom = bottom), onEvent)
-                entries.isEmpty() && state.deleted.isEmpty() -> OcEmptyState(
+                state.rows.isEmpty() && state.deleted.isEmpty() && state.hiddenCount > 0 -> OcEmptyState(
+                    icon = Icons.Outlined.VisibilityOff,
+                    title = stringResource(Res.string.browser_only_hidden),
+                    message = stringResource(Res.string.browser_only_hidden_message),
+                    modifier = Modifier.align(Alignment.Center).testTag("file_browser_only_hidden"),
+                    action = {
+                        OcButton(
+                            text = stringResource(Res.string.browser_show_hidden),
+                            onClick = { onEvent(FileBrowserEvent.ToggleHidden) },
+                            variant = OcButtonVariant.Secondary,
+                            modifier = Modifier.testTag("file_browser_show_hidden"),
+                        )
+                    },
+                )
+                state.rows.isEmpty() && state.deleted.isEmpty() -> OcEmptyState(
                     icon = Icons.Outlined.FolderOpen,
                     title = stringResource(Res.string.browser_empty),
                     modifier = Modifier.align(Alignment.Center),
@@ -295,12 +316,15 @@ private fun FileBrowserScreen(
                     contentPadding = PaddingValues(bottom = bottom),
                 ) {
                     // Both kinds of row are prefixed: a file may be named "deleted:a.txt".
-                    items(entries, key = { "entry:${it.path}" }) { entry ->
+                    items(state.rows, key = { "entry:${it.entry.path}" }) { row ->
+                        val entry = row.entry
                         FileBrowserRow(
-                            entry = entry,
+                            entry = row.target,
+                            label = row.label,
+                            dimmed = row.hidden,
                             change = state.changes.files[entry.path],
                             hasChanges = entry.isDirectory && entry.path in state.changes.folders,
-                            onClick = { onEvent(FileBrowserEvent.Open(entry)) },
+                            onClick = { onEvent(FileBrowserEvent.Open(row.target)) },
                         )
                         OcDivider()
                     }
@@ -400,21 +424,33 @@ private fun SearchLabel(text: String, heading: Boolean = false) {
 }
 
 @Composable
-private fun FileBrowserCounts(entries: List<WorkspaceEntry>) {
-    val folders = entries.count { it.isDirectory }
-    val files = entries.size - folders
+private fun FileBrowserCounts(state: FileBrowserState, onToggleHidden: () -> Unit) {
+    val folders = state.rows.count { it.entry.isDirectory }
+    val files = state.rows.size - folders
+    val hidden = state.hiddenCount
     val folderCount = if (folders == 0) null else pluralStringResource(Res.plurals.browser_folder_count, folders, formatInteger(folders.toLong()))
     val fileCount = if (files == 0) null else pluralStringResource(Res.plurals.browser_file_count, files, formatInteger(files.toLong()))
-    Text(
-        text = when {
-            folderCount == null -> fileCount.orEmpty()
-            fileCount == null -> folderCount
-            else -> stringResource(Res.string.browser_counts, folderCount, fileCount)
-        },
-        modifier = Modifier.testTag("file_browser_counts").padding(horizontal = OcSpacing.lg, vertical = OcSpacing.sm),
-        style = MaterialTheme.typography.labelMedium,
-        color = OcTheme.colors.textMuted,
-    )
+    val hiddenCount = if (hidden == 0) null else pluralStringResource(Res.plurals.browser_hidden_count, hidden, formatInteger(hidden.toLong()))
+    var counts = ""
+    for (count in listOfNotNull(folderCount, fileCount, hiddenCount)) {
+        counts = if (counts.isEmpty()) count else stringResource(Res.string.browser_counts, counts, count)
+    }
+    Row(Modifier.fillMaxWidth().padding(start = OcSpacing.lg, end = OcSpacing.xs), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            text = counts,
+            modifier = Modifier.weight(1f).testTag("file_browser_counts"),
+            style = MaterialTheme.typography.labelMedium,
+            color = OcTheme.colors.textMuted,
+        )
+        OcButton(
+            text = stringResource(if (state.showHidden) Res.string.browser_hide_hidden else Res.string.browser_show_hidden),
+            onClick = onToggleHidden,
+            variant = OcButtonVariant.Ghost,
+            compact = true,
+            leadingIcon = if (state.showHidden) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+            modifier = Modifier.testTag("file_browser_toggle_hidden"),
+        )
+    }
 }
 
 @Composable
@@ -478,6 +514,8 @@ private fun FileBreadcrumbs(rootName: String, folder: String, onOpenAncestor: (S
 @Composable
 private fun FileBrowserRow(
     entry: WorkspaceEntry,
+    label: String = entry.name,
+    dimmed: Boolean = false,
     change: FileChange? = null,
     hasChanges: Boolean = false,
     showPath: Boolean = false,
@@ -495,13 +533,13 @@ private fun FileBrowserRow(
         Icon(
             imageVector = fileBrowserIcon(entry),
             contentDescription = null,
-            tint = if (entry.isDirectory) colors.iconBase else colors.iconMuted,
+            tint = if (entry.isDirectory && !dimmed) colors.iconBase else colors.iconMuted,
         )
         Column(Modifier.weight(1f).padding(horizontal = OcSpacing.md)) {
             Text(
-                text = entry.name,
+                text = label,
                 style = MaterialTheme.typography.bodyMedium,
-                color = colors.textBase,
+                color = if (dimmed) colors.textMuted else colors.textBase,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
