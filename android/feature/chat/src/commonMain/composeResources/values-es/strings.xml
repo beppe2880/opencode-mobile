@@ -57,6 +57,8 @@
     <string name="chat_diff_deleted">eliminado</string>
     <string name="chat_diff_written">escrito</string>
     <string name="chat_diff_stats">%1$d líneas añadidas, %2$d eliminadas</string>
+    <string name="chat_diff_lines_cut">Las líneas largas se muestran recortadas.</string>
+    <string name="chat_diff_copy_full">Copiar cambios completos</string>
     <plurals name="chat_diff_more_lines">
         <item quantity="one">%1$d línea más</item>
         <item quantity="other">%1$d líneas más</item>

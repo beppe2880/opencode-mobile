@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_player_title">Reproduza vídeos e áudios</string>
+    <string name="tips_player_body">Toque em um vídeo ou arquivo de áudio em um chat, na tela Mídia dele ou em Navegar pelos arquivos para reproduzi-lo no app, em tela cheia no caso de vídeos. Arquivos longos começam logo: só a parte em reprodução é lida do seu servidor. No player você também pode compartilhar o arquivo ou salvá-lo neste dispositivo, e Voltar leva você de volta para onde estava.</string>
+    <string name="tips_player_demo">Uma gravação de tela na mídia de um chat é tocada e reproduzida no app; em seguida ela ocupa a tela inteira.</string>
+</resources>

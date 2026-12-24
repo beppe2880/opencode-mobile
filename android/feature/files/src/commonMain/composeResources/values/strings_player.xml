@@ -1,0 +1,5 @@
+<resources>
+    <!-- A video or an audio file the system player refuses, above its type, its size and the Share and Save buttons. -->
+    <string name="file_unplayable_title">Can't play this file</string>
+    <string name="file_unplayable_message">This device doesn't support its format, or the file is damaged. You can still open it in another app.</string>
+</resources>

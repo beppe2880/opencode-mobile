@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_player_title">Riproduci video e audio</string>
+    <string name="tips_player_body">Tocca un video o un file audio in una chat, nella sua schermata Media o in Sfoglia file per riprodurlo nell'app, a schermo intero per i video. I file lunghi partono subito: dal server viene letta solo la parte in riproduzione. Dal lettore puoi anche condividere il file o salvarlo su questo dispositivo, e Indietro ti riporta dove eri.</string>
+    <string name="tips_player_demo">Una registrazione dello schermo nei media di una chat viene toccata e si riproduce nell'app; poi riempie lo schermo.</string>
+</resources>

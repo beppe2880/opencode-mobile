@@ -1,6 +1,6 @@
 @file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class, kotlinx.cinterop.BetaInteropApi::class)
 
-package io.github.beppe2880.opencodemobile.feature.chat
+package io.github.beppe2880.opencodemobile.core.ui.platform
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -33,7 +33,7 @@ import platform.darwin.NSObject
  * whose "Open in" and app entries open the file where it belongs.
  */
 @Composable
-internal actual fun rememberMediaFiles(onSaved: () -> Unit, onFailed: () -> Unit): (MediaFile, MediaFileAction) -> Unit {
+actual fun rememberMediaFiles(onSaved: () -> Unit, onFailed: () -> Unit): (MediaFile, MediaFileAction) -> Unit {
     val saved = rememberUpdatedState(onSaved)
     val failed = rememberUpdatedState(onFailed)
     val scope = rememberCoroutineScope()
@@ -77,12 +77,8 @@ internal actual fun rememberMediaFiles(onSaved: () -> Unit, onFailed: () -> Unit
     }
 }
 
-/** The gallery is presented in the app's own view controller, whose status bar follows the theme. */
-@Composable
-internal actual fun MediaWindowBars(dark: Boolean) = Unit
-
-/** A copy of [file] named for other apps, in an OS-managed temporary folder of its own. */
-private fun exportCopy(file: MediaFile): String {
+/** A copy of [file] named for other apps, in an OS-managed temporary folder of its own; its path. */
+fun exportCopy(file: MediaFile): String {
     val manager = NSFileManager.defaultManager
     val folder = NSTemporaryDirectory() + "media-exports/" + NSUUID().UUIDString + "/"
     check(manager.createDirectoryAtPath(folder, withIntermediateDirectories = true, attributes = null, error = null))

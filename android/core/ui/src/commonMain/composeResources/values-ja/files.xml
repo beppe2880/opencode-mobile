@@ -1,0 +1,10 @@
+<resources>
+    <!-- Actions of a file, in the file viewer and in the media of a chat, and their outcomes. -->
+    <string name="oc_file_share">共有</string>
+    <string name="oc_file_save">デバイスに保存</string>
+    <string name="oc_file_saved">保存しました</string>
+    <string name="oc_file_failed">このファイルを開けるアプリがありません</string>
+    <string name="oc_file_unavailable">このファイルはダウンロードできません</string>
+    <string name="oc_file_more">その他の操作</string>
+    <string name="oc_error_too_large">このファイルはサイズが大きすぎて、デバイスにダウンロードできません。</string>
+</resources>

@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_documents_title">预览文档和压缩包</string>
+    <string name="tips_documents_body">CSV 文件以表格形式打开，ZIP 压缩包无需解压即可列出其中的内容。在 iPhone 上，Word、Excel、PowerPoint 及其他文档会在应用内打开；在 Android 上，“打开方式…”会将它们交给你已安装的应用。文件仅在你的服务器与此设备之间传输。</string>
+    <string name="tips_documents_demo">CSV 文件以表格打开，并可切换为文本；随后 ZIP 压缩包列出其文件及大小。</string>
+</resources>

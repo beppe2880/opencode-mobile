@@ -27,11 +27,11 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.UUID
 
-/** Serves the files of [FileExport] to the apps they are handed to. */
+/** Serves the files of [FileExport] and [rememberMediaFiles] to the apps they are handed to. */
 internal class OcExportFileProvider : FileProvider()
 
-private const val EXPORT_CACHE = "oc-exports"
-private const val EXPORT_LIFETIME_MS = 24 * 60 * 60 * 1000L
+internal const val EXPORT_CACHE = "oc-exports"
+internal const val EXPORT_LIFETIME_MS = 24 * 60 * 60 * 1000L
 
 /** The gallery folder of saved images, under Pictures. */
 private const val GALLERY_FOLDER = "OpenCode"

@@ -17,6 +17,8 @@ import io.github.beppe2880.opencodemobile.core.domain.SessionMediaRef
 import io.github.beppe2880.opencodemobile.core.domain.SessionMediaRepository
 import io.github.beppe2880.opencodemobile.core.domain.SessionMediaType
 import io.github.beppe2880.opencodemobile.core.testing.MainDispatcherRule
+import io.github.beppe2880.opencodemobile.core.ui.platform.MediaFile
+import io.github.beppe2880.opencodemobile.core.ui.platform.MediaFileAction
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -122,6 +124,24 @@ class SessionMediaViewModelTest {
             model.effect.first(),
         )
         assertEquals(listOf("doc"), media.reads)
+    }
+
+    @Test
+    fun `a tapped PDF opens in the file viewer, read first when it is not a file of the server`() = runTest(main.testDispatcher) {
+        val onServer = item("doc", SessionMediaType.Document, SessionMediaRef.ServerFile("/srv/a.pdf"), mime = "application/pdf")
+        val returned = item("tool", SessionMediaType.Document, SessionMediaRef.Tool("call_1", 0), mime = "application/pdf")
+        val media = FakeMedia(server = listOf(onServer, returned), content = mapOf("tool" to "ocmedia:application/pdf,/cache/x-1"))
+        val model = SessionMediaViewModel("ses_1", media, PagedChat(listOf(emptyList())), FakeSettings())
+        model.onEvent(SessionMediaEvent.Open("/srv"))
+        advanceUntilIdle()
+
+        model.onEvent(SessionMediaEvent.Tap("doc"))
+        assertEquals(SessionMediaEffect.OpenFile(ViewedFile("/srv", "/srv/a.pdf", null, "doc.bin")), model.effect.first())
+        assertTrue(media.reads.isEmpty())
+
+        model.onEvent(SessionMediaEvent.Tap("tool"))
+        advanceUntilIdle()
+        assertEquals(SessionMediaEffect.OpenFile(ViewedFile("/srv", "", "ocmedia:application/pdf,/cache/x-1", "tool.bin")), model.effect.first())
     }
 
     @Test

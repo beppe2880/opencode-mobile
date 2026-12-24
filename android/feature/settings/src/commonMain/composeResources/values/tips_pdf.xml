@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_pdf_title">PDF preview</string>
+    <string name="tips_pdf_body">Tap a PDF in a chat, in its Media screen or in Browse files to read it inside the app. Scroll through the pages, pinch or double-tap to zoom, and share it or save it to this device from the top bar. Back returns to where you were.</string>
+    <string name="tips_pdf_demo">A PDF is tapped in the files of a project. It opens full screen, its pages scroll, and a double tap zooms in on a chart.</string>
+</resources>

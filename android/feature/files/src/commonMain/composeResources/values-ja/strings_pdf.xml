@@ -1,0 +1,10 @@
+<resources>
+    <!-- The page on screen and how many the PDF has; also read by screen readers. -->
+    <string name="pdf_page">%1$d / %2$d ページ</string>
+    <!-- In place of one page that could not be drawn. -->
+    <string name="pdf_page_failed">このページは表示できません</string>
+    <string name="pdf_damaged_title">このPDFを開けません</string>
+    <string name="pdf_damaged_message">ファイルが破損しているか、PDFではありません。共有したり、デバイスに保存したりできます。</string>
+    <string name="pdf_protected_title">このPDFはパスワードで保護されています</string>
+    <string name="pdf_protected_message">共有して、パスワードを求めるアプリで開いてください。</string>
+</resources>

@@ -74,8 +74,8 @@ private object IosFileExport : FileExport {
 
 private fun ByteArray.nativeData(): NSData = usePinned { NSData.create(bytes = it.addressOf(0), length = size.toULong()) }
 
-/** The view controller on top of the key window, to present the share sheet from. */
-private fun topViewController(): UIViewController? {
+/** The view controller on top of the key window, to present system screens from. */
+internal fun topViewController(): UIViewController? {
     val window = UIApplication.sharedApplication.connectedScenes
         .filterIsInstance<UIWindowScene>()
         .flatMap { scene -> scene.windows.filterIsInstance<UIWindow>() }

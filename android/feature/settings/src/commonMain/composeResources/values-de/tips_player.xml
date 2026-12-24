@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_player_title">Videos und Audio abspielen</string>
+    <string name="tips_player_body">Tippe in einem Chat, auf dessen Medien-Bildschirm oder in Dateien durchsuchen auf eine Video- oder Audiodatei, um sie in der App abzuspielen; Videos im Vollbild. Lange Dateien starten sofort: Vom Server wird nur der gerade abgespielte Teil geladen. Im Player kannst du die Datei auch teilen oder auf diesem Gerät speichern, und Zurück bringt dich dorthin, wo du warst.</string>
+    <string name="tips_player_demo">Eine Bildschirmaufnahme in den Medien eines Chats wird angetippt und in der App abgespielt; danach füllt sie den Bildschirm.</string>
+</resources>

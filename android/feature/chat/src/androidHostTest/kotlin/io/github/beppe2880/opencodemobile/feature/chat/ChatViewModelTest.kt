@@ -3032,6 +3032,50 @@ class ChatViewModelTest {
     }
 
     @Test
+    fun `a prompt delivered from another client while the chat opens stays when the fetch is skipped`() = runTest(main.testDispatcher) {
+        // The session and what runs were read before the prompt: the sync answers with the stored transcript.
+        chat.cached = chat.transcript
+        chat.gate = CompletableDeferred()
+        val vm = vm()
+        runCurrent()
+
+        events.flow.emit(ServerEvent.InboxEnqueued("s1", "u2", "from the laptop", 50))
+        events.flow.emit(ServerEvent.InboxDelivered("s1", "u2"))
+        runCurrent()
+        assertEquals(listOf("u1", "u2"), vm.users().map { it.key })
+
+        chat.gate!!.complete(Unit)
+        advanceUntilIdle()
+        assertTrue(vm.state.value.synced)
+        assertEquals(listOf("u1", "u2"), vm.users().map { it.key })
+        assertFalse(vm.users().last().pending)
+
+        // The next reload has the prompt: it shows once, and a transcript without it is believed again.
+        chat.transcript += Message.User("u2", 50, "from the laptop")
+        events.flow.emit(ServerEvent.StepEnded("s1", "a9", "stop", 0.0, TokenUsage(), 60))
+        advanceUntilIdle()
+        assertEquals(listOf("u1", "u2"), vm.users().map { it.key })
+        chat.transcript = chat.transcript.dropLast(1)
+        events.flow.emit(ServerEvent.StepEnded("s1", "a9", "stop", 0.0, TokenUsage(), 70))
+        advanceUntilIdle()
+        assertEquals(listOf("u1"), vm.users().map { it.key })
+    }
+
+    @Test
+    fun `a prompt delivered while the stored transcript is read stays`() = runTest(main.testDispatcher) {
+        chat.cached = chat.transcript
+        chat.cachedGate = CompletableDeferred()
+        val vm = vm()
+        runCurrent()
+
+        events.flow.emit(ServerEvent.InboxEnqueued("s1", "u2", "from the laptop", 50))
+        events.flow.emit(ServerEvent.InboxDelivered("s1", "u2"))
+        chat.cachedGate!!.complete(Unit)
+        advanceUntilIdle()
+        assertEquals(listOf("u1", "u2"), vm.users().map { it.key })
+    }
+
+    @Test
     fun `the header comes from the cached session before anything loads`() = runTest(main.testDispatcher) {
         chat.gate = CompletableDeferred()
         val vm = vm()

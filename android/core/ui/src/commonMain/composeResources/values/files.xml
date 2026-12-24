@@ -1,0 +1,11 @@
+<resources>
+    <!-- Actions of a file, in the file viewer and in the media of a chat, and their outcomes. -->
+    <string name="oc_file_share">Share</string>
+    <string name="oc_file_save">Save to device</string>
+    <string name="oc_file_saved">Saved</string>
+    <string name="oc_file_failed">No app could take this file</string>
+    <string name="oc_file_unavailable">This file can't be downloaded</string>
+    <string name="oc_file_more">More actions</string>
+    <!-- The file is above the largest size the app downloads. -->
+    <string name="oc_error_too_large">This file is too large to download to this device.</string>
+</resources>

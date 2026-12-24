@@ -1,0 +1,14 @@
+<resources>
+    <string name="file_open_with">アプリで開く…</string>
+    <string name="file_no_preview_message">別のアプリで開くか、共有するか、このデバイスに保存してください。</string>
+    <string name="file_damaged_title">このファイルを表示できません</string>
+    <string name="file_damaged_message">ファイルが破損しているか、パスワードで保護されているか、このデバイスで表示できない形式です。</string>
+    <string name="file_view_table">表</string>
+    <string name="file_view_text">テキスト</string>
+    <plurals name="file_archive_count">
+        <item quantity="other">このアーカイブには %1$s 個のファイルがあります</item>
+    </plurals>
+    <string name="file_archive_empty">このアーカイブは空です</string>
+    <string name="file_archive_cut">%2$s 項目のうち最初の %1$s 項目を表示しています。</string>
+    <string name="file_archive_locked">パスワードで保護されています</string>
+</resources>

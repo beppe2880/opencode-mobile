@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_documents_title">ドキュメントと圧縮ファイルのプレビュー</string>
+    <string name="tips_documents_body">CSVファイルは表として開き、ZIPアーカイブは展開せずに中身を一覧表示します。iPhoneではWord、Excel、PowerPointなどのドキュメントがアプリ内で開きます。Androidでは「アプリで開く…」でインストール済みのアプリに渡します。ファイルはサーバーとこのデバイスの間でのみやり取りされます。</string>
+    <string name="tips_documents_demo">CSVファイルが表として開き、テキスト表示に切り替わります。次にZIPアーカイブがファイルをサイズとともに一覧表示します。</string>
+</resources>

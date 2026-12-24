@@ -1,0 +1,10 @@
+<resources>
+    <!-- The page on screen and how many the PDF has; also read by screen readers. -->
+    <string name="pdf_page">Страница %1$d из %2$d</string>
+    <!-- In place of one page that could not be drawn. -->
+    <string name="pdf_page_failed">Эту страницу не удаётся показать</string>
+    <string name="pdf_damaged_title">Не удаётся открыть этот PDF</string>
+    <string name="pdf_damaged_message">Файл повреждён или не является PDF. Его всё равно можно поделиться или сохранить на устройство.</string>
+    <string name="pdf_protected_title">Этот PDF защищён паролем</string>
+    <string name="pdf_protected_message">Поделитесь им, чтобы открыть в приложении, которое запрашивает пароль.</string>
+</resources>

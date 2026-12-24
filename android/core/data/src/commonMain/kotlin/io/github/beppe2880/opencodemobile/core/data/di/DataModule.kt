@@ -254,7 +254,7 @@ val dataModule = module {
         val database = get<CacheDatabaseHolder>()
         RoomFolderListingCache({ database.get().folders() })
     }
-    single<FileRepository> { RemoteFileRepository(get(), get()) }
+    single<FileRepository> { RemoteFileRepository(get(), get(), get()) }
     single<SessionMediaRepository> { RemoteSessionMediaRepository(get(), get(), get()) }
     single<McpRepository> { RemoteMcpRepository(get()) }
     single { BrowserOAuth(get(), get(SettingsStore), get<AppVisibility>().isVisible) }

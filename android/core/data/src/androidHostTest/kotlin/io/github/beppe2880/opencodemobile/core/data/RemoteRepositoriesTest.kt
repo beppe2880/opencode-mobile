@@ -427,7 +427,7 @@ class RemoteRepositoriesTest {
             }
             override suspend fun clearServer(serverId: String) = Unit
         }
-        val files = RemoteFileRepository(graph.clients, saved)
+        val files = RemoteFileRepository(graph.clients, testMediaCache(), saved)
         server.enqueue(json("""{"location":{"directory":"/repo"},"data":[{"path":"src/a.kt","type":"file"},{"path":"src/b/","type":"directory"}]}"""))
 
         val entries = files.list("/repo", "src").getOrThrow()

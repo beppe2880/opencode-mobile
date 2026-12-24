@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_documents_title">معاينة المستندات والأرشيفات</string>
+    <string name="tips_documents_body">تُفتح ملفات CSV كجدول، وتعرض أرشيفات ZIP محتوياتها دون استخراجها. على iPhone تُفتح مستندات Word وExcel وPowerPoint وغيرها داخل التطبيق؛ وعلى Android يُرسلها «فتح باستخدام…» إلى تطبيق مثبّت لديك. تنتقل الملفات بين خادمك وهذا الجهاز فقط.</string>
+    <string name="tips_documents_demo">يُفتح ملف CSV كجدول ثم ينتقل إلى نصه؛ ثم يعرض أرشيف ZIP ملفاته مع أحجامها.</string>
+</resources>

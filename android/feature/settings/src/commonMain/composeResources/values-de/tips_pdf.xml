@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_pdf_title">PDF-Vorschau</string>
+    <string name="tips_pdf_body">Tippe in einem Chat, auf dem Medien-Bildschirm oder unter Dateien durchsuchen auf ein PDF, um es in der App zu lesen. Blättere durch die Seiten, zieh mit zwei Fingern auseinander oder tippe doppelt zum Vergrößern, und teile es oder speichere es über die obere Leiste auf dem Gerät. Zurück bringt dich dorthin, wo du warst.</string>
+    <string name="tips_pdf_demo">Ein PDF wird in den Dateien eines Projekts angetippt. Es öffnet sich im Vollbild, die Seiten scrollen, und ein Doppeltipp vergrößert ein Diagramm.</string>
+</resources>

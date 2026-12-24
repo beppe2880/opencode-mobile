@@ -22,8 +22,6 @@
     <string name="media_action_view">表示</string>
     <string name="media_action_open">開く</string>
     <string name="media_action_open_link">ブラウザで開く</string>
-    <string name="media_action_share">共有</string>
-    <string name="media_action_save">デバイスに保存</string>
     <string name="media_action_copy">画像をコピー</string>
     <string name="media_action_copy_link">リンクをコピー</string>
     <string name="media_action_show_in_chat">チャットで表示</string>
@@ -36,8 +34,5 @@
     <plurals name="media_occurrences">
         <item quantity="other">%1$d 回出現</item>
     </plurals>
-    <string name="media_saved">保存しました</string>
-    <string name="media_action_failed">このファイルを開けるアプリがありません</string>
-    <string name="media_unavailable">このファイルはダウンロードできません</string>
     <string name="media_source_missing">そのメッセージはこのチャットにもうありません</string>
 </resources>

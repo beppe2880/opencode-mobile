@@ -767,7 +767,7 @@ private fun WithToolMedia(
             onOpen = { item, target ->
                 when (target) {
                     MediaOpen.Viewer -> onEvent(ChatEvent.OpenToolImage(item.messageId, item.callId, item.index))
-                    is MediaOpen.ServerFile -> onEvent(ChatEvent.OpenFile(target.path))
+                    is MediaOpen.ServerFile -> onEvent(ChatEvent.OpenFile(target.path, target.content, item.file.displayName))
                     // A malformed link or no app to open it: nothing happens, as for links in text.
                     is MediaOpen.Web -> runCatching { uriHandler.openUri(target.url) }
                 }
