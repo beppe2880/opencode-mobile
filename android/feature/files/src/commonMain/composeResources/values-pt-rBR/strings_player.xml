@@ -1,0 +1,4 @@
+<resources>
+    <string name="file_unplayable_title">Não é possível reproduzir este arquivo</string>
+    <string name="file_unplayable_message">Este dispositivo não é compatível com o formato dele, ou o arquivo está danificado. Você ainda pode abri-lo em outro app.</string>
+</resources>

@@ -93,7 +93,7 @@ data class FileViewerState(
     val views: List<FileView>
         get() = when {
             change == FileChangeKind.Deleted -> listOf(FileView.Diff)
-            change == null || diffProblem != null || preview.wholeFile -> listOf(FileView.Full)
+            change == null || diffProblem != null || preview != FilePreview.Content -> listOf(FileView.Full)
             else -> listOf(FileView.Diff, FileView.Full)
         }
 

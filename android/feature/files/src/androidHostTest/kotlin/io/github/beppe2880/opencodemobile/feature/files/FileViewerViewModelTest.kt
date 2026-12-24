@@ -9,6 +9,7 @@ import io.github.beppe2880.opencodemobile.core.domain.FileContent
 import io.github.beppe2880.opencodemobile.core.domain.FileDiff
 import io.github.beppe2880.opencodemobile.core.domain.FilePreview
 import io.github.beppe2880.opencodemobile.core.domain.FileProgress
+import io.github.beppe2880.opencodemobile.core.domain.FileReader
 import io.github.beppe2880.opencodemobile.core.domain.FileRepository
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
 import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
@@ -17,6 +18,7 @@ import io.github.beppe2880.opencodemobile.core.domain.VcsRepository
 import io.github.beppe2880.opencodemobile.core.testing.MainDispatcherRule
 import io.github.beppe2880.opencodemobile.core.ui.platform.MediaFile
 import io.github.beppe2880.opencodemobile.core.ui.platform.MediaFileAction
+import io.github.beppe2880.opencodemobile.feature.files.player.PlayerStatus
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
@@ -349,6 +351,61 @@ class FileViewerViewModelTest {
         assertEquals(listOf("a", "", "b"), splitLines(AnnotatedString("a\n\nb")).map { it.text })
         assertEquals(listOf("only"), splitLines(AnnotatedString("only")).map { it.text })
     }
+
+    private fun media(path: String, content: String? = null) = vm(FileTarget("/repo", path, content = content))
+
+    @Test
+    fun `a video is opened in pieces, without reading or copying it`() = runTest(main.testDispatcher) {
+        val vm = media("out/demo.mp4")
+        advanceUntilIdle()
+        assertEquals(FilePreview.Video, vm.state.value.preview)
+        assertEquals(files.reader, vm.state.value.reader)
+        assertEquals(listOf<Any>("out/demo.mp4" to null), files.opened)
+        assertTrue(files.reads.isEmpty() && files.copies.isEmpty())
+    }
+
+    @Test
+    fun `audio read earlier by the chat plays from this device until it is reloaded`() = runTest(main.testDispatcher) {
+        val vm = media("out/voice.mp3", content = "ocmedia:audio/mpeg,/cache/1-8")
+        advanceUntilIdle()
+        vm.onEvent(FileViewerEvent.Reload)
+        advanceUntilIdle()
+        assertEquals(FilePreview.Audio, vm.state.value.preview)
+        assertEquals(listOf<Any>("out/voice.mp3" to "ocmedia:audio/mpeg,/cache/1-8", "out/voice.mp3" to null), files.opened)
+    }
+
+    @Test
+    fun `a file only the server knows to be a video is played too`() = runTest(main.testDispatcher) {
+        files.result = Result.success(FileContent.Binary("video/x-ms-wmv", 9))
+        val vm = media("out/old.wmv")
+        advanceUntilIdle()
+        assertEquals(FilePreview.Video, vm.state.value.preview)
+        assertEquals(files.reader, vm.state.value.reader)
+    }
+
+    @Test
+    fun `an unplayable file can still be shared`() = runTest(main.testDispatcher) {
+        val vm = media("out/demo.mp4")
+        advanceUntilIdle()
+        vm.onEvent(FileViewerEvent.PlayerChanged(PlayerStatus.Unplayable))
+        assertEquals(PlayerStatus.Unplayable, vm.state.value.player)
+        vm.onEvent(FileViewerEvent.Export(MediaFileAction.Share))
+        advanceUntilIdle()
+        assertTrue(vm.effect.first() is FileViewerEffect.HandFile)
+    }
+
+    @Test
+    fun `a connection lost while playing shows the error and reloading opens the file again`() = runTest(main.testDispatcher) {
+        val vm = media("out/demo.mp4")
+        advanceUntilIdle()
+        vm.onEvent(FileViewerEvent.PlayerChanged(PlayerStatus.ReadFailed))
+        assertNull(vm.state.value.reader)
+        assertTrue(vm.state.value.error != null)
+        vm.onEvent(FileViewerEvent.Reload)
+        advanceUntilIdle()
+        assertEquals(files.reader, vm.state.value.reader)
+        assertNull(vm.state.value.error)
+    }
 }
 
 private class FakeVcs : VcsRepository {
@@ -392,5 +449,17 @@ private class FakeFiles : FileRepository {
     ): Result<String> {
         copies += Triple(path, content, maxBytes)
         return copy
+    }
+
+    val reader = object : FileReader {
+        override val size = 9L
+        override val mime = "video/mp4"
+        override suspend fun read(position: Long, maxBytes: Int) = ByteArray(0)
+    }
+    val opened = mutableListOf<Pair<String, String?>>()
+
+    override suspend fun open(directory: String, path: String, content: String?): Result<FileReader> {
+        opened += path to content
+        return Result.success(reader)
     }
 }

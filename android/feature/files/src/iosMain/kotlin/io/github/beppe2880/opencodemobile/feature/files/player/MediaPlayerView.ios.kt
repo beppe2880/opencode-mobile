@@ -9,6 +9,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.viewinterop.UIKitInteropInteractionMode
+import androidx.compose.ui.viewinterop.UIKitInteropProperties
 import androidx.compose.ui.viewinterop.UIKitViewController
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -24,13 +26,13 @@ import platform.AVFoundation.AVPlayerItem
 import platform.AVFoundation.AVPlayerItemStatusFailed
 import platform.AVFoundation.AVPlayerItemStatusReadyToPlay
 import platform.AVFoundation.AVURLAsset
-import platform.AVFoundation.pause
 import platform.AVFoundation.currentTime
+import platform.AVFoundation.pause
 import platform.AVFoundation.play
 import platform.AVFoundation.rate
-import platform.AVFoundation.seekToTime
 import platform.AVFoundation.replaceCurrentItemWithPlayerItem
 import platform.AVFoundation.resourceLoader
+import platform.AVFoundation.seekToTime
 import platform.AVKit.AVPlayerViewController
 import platform.CoreMedia.CMTimeGetSeconds
 import platform.CoreMedia.CMTimeMake
@@ -66,7 +68,15 @@ internal actual fun MediaPlayerView(
         }
     }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { playback.player.pause() }
-    UIKitViewController(factory = { playback.controller }, modifier = modifier)
+    UIKitViewController(
+        factory = { playback.controller },
+        modifier = modifier,
+        properties = UIKitInteropProperties(
+            // Touches and VoiceOver go straight to AVKit's own controls.
+            interactionMode = UIKitInteropInteractionMode.NonCooperative,
+            isNativeAccessibilityEnabled = true,
+        ),
+    )
 }
 
 /** The player of one file with its audio session; the asset keeps its loader only weakly. */

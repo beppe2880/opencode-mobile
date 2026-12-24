@@ -8,7 +8,8 @@ import io.github.beppe2880.opencodemobile.core.domain.FilePreview
 @Composable
 internal fun LocalFilePreview(preview: FilePreview, file: LocalFile, bottomPadding: Dp) {
     when (preview) {
-        FilePreview.Content -> Unit
         FilePreview.Pdf -> PdfPreview(file, bottomPadding)
+        // Shown without the whole file.
+        FilePreview.Content, FilePreview.Video, FilePreview.Audio -> Unit
     }
 }

@@ -1,0 +1,4 @@
+<resources>
+    <string name="file_unplayable_title">无法播放此文件</string>
+    <string name="file_unplayable_message">此设备不支持该文件格式，或文件已损坏。你仍可在其他应用中打开它。</string>
+</resources>

@@ -30,6 +30,7 @@ import androidx.compose.material.icons.outlined.Difference
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.InsertDriveFile
 import androidx.compose.material.icons.outlined.MoreVert
+import androidx.compose.material.icons.outlined.PlayDisabled
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.DropdownMenu
@@ -40,21 +41,12 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material.icons.outlined.PlayDisabled
-import androidx.compose.runtime.saveable.rememberSaveable
-import io.github.beppe2880.opencodemobile.core.domain.FilePreview
-import io.github.beppe2880.opencodemobile.core.domain.FileReader
-import io.github.beppe2880.opencodemobile.core.ui.platform.OcBackHandler
-import io.github.beppe2880.opencodemobile.feature.files.player.PlayerPane
-import io.github.beppe2880.opencodemobile.feature.files.player.PlayerPosition
-import io.github.beppe2880.opencodemobile.feature.files.player.PlayerStatus
-import io.github.beppe2880.opencodemobile.feature.files.resources.file_unplayable_message
-import io.github.beppe2880.opencodemobile.feature.files.resources.file_unplayable_title
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -75,7 +67,9 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.beppe2880.opencodemobile.core.domain.FileContent
+import io.github.beppe2880.opencodemobile.core.domain.FilePreview
 import io.github.beppe2880.opencodemobile.core.domain.FileProgress
+import io.github.beppe2880.opencodemobile.core.domain.FileReader
 import io.github.beppe2880.opencodemobile.core.domain.FileRepository
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButtonVariant
@@ -94,6 +88,7 @@ import io.github.beppe2880.opencodemobile.core.ui.diff.diffLineColumns
 import io.github.beppe2880.opencodemobile.core.ui.diff.numberWidth
 import io.github.beppe2880.opencodemobile.core.ui.markdown.highlightCode
 import io.github.beppe2880.opencodemobile.core.ui.platform.MediaFileAction
+import io.github.beppe2880.opencodemobile.core.ui.platform.OcBackHandler
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_back
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_cancel
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_file_more
@@ -103,6 +98,9 @@ import io.github.beppe2880.opencodemobile.core.ui.text.clipUnwrapped
 import io.github.beppe2880.opencodemobile.core.ui.text.formatFileSize
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
+import io.github.beppe2880.opencodemobile.feature.files.player.PlayerPane
+import io.github.beppe2880.opencodemobile.feature.files.player.PlayerPosition
+import io.github.beppe2880.opencodemobile.feature.files.player.PlayerStatus
 import io.github.beppe2880.opencodemobile.feature.files.resources.Res
 import io.github.beppe2880.opencodemobile.feature.files.resources.file_binary_message
 import io.github.beppe2880.opencodemobile.feature.files.resources.file_binary_title
@@ -120,6 +118,8 @@ import io.github.beppe2880.opencodemobile.feature.files.resources.file_reload
 import io.github.beppe2880.opencodemobile.feature.files.resources.file_too_large_message
 import io.github.beppe2880.opencodemobile.feature.files.resources.file_too_large_title
 import io.github.beppe2880.opencodemobile.feature.files.resources.file_truncated
+import io.github.beppe2880.opencodemobile.feature.files.resources.file_unplayable_message
+import io.github.beppe2880.opencodemobile.feature.files.resources.file_unplayable_title
 import io.github.beppe2880.opencodemobile.feature.files.resources.file_view_diff
 import io.github.beppe2880.opencodemobile.feature.files.resources.file_view_full
 import io.github.beppe2880.opencodemobile.feature.files.resources.file_wrap_lines
@@ -287,7 +287,12 @@ private fun UnplayableFile(reader: FileReader, state: FileViewerState, onEvent: 
         modifier = modifier.testTag("file_unplayable"),
         action = {
             val type = FilePreview.typeOf(state.name, reader.mime)
-            Text(listOf(type, fileSize(reader.size)).filter { it.isNotEmpty() }.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = OcTheme.colors.textFaint)
+            Text(
+                listOf(type, fileSize(reader.size)).filter {
+                    it.isNotEmpty()
+                }.joinToString(" · "),
+                style = MaterialTheme.typography.bodySmall, color = OcTheme.colors.textFaint,
+            )
             ExportButtons(enabled = state.export == null, onExport = { onEvent(FileViewerEvent.Export(it)) })
         },
     )

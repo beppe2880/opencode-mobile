@@ -1,0 +1,4 @@
+<resources>
+    <string name="file_unplayable_title">لا يمكن تشغيل هذا الملف</string>
+    <string name="file_unplayable_message">هذا الجهاز لا يدعم صيغته، أو أن الملف تالف. يمكنك مع ذلك فتحه في تطبيق آخر.</string>
+</resources>

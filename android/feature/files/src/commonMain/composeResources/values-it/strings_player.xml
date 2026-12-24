@@ -1,0 +1,4 @@
+<resources>
+    <string name="file_unplayable_title">Impossibile riprodurre questo file</string>
+    <string name="file_unplayable_message">Questo dispositivo non supporta il suo formato, oppure il file è danneggiato. Puoi comunque aprirlo in un'altra app.</string>
+</resources>
