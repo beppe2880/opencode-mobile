@@ -80,10 +80,10 @@ actual fun rememberMediaFiles(onSaved: () -> Unit, onFailed: () -> Unit): (Media
                         }
                         intent.clipData = ClipData.newRawUri(local.name, uri)
                         intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                        val chooser = Intent.createChooser(intent, null).apply {
-                            if (context !is Activity) addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                        }
-                        context.startActivity(chooser)
+                        // The system asks which app when there are several, and fails when there is none; a chooser would open empty.
+                        val start = if (action == MediaFileAction.Open) intent else Intent.createChooser(intent, null)
+                        if (context !is Activity) start.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        context.startActivity(start)
                     }
                 }
             } catch (e: CancellationException) {

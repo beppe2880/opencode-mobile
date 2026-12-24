@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_documents_title">Anteprima di documenti e archivi</string>
+    <string name="tips_documents_body">I file CSV si aprono come tabella e gli archivi ZIP elencano il loro contenuto, senza estrarlo. Su iPhone, Word, Excel, PowerPoint e gli altri documenti si aprono nell'app; su Android, Apri con… li passa a un'app installata sul dispositivo. I file viaggiano solo tra il tuo server e questo dispositivo.</string>
+    <string name="tips_documents_demo">Un file CSV si apre come tabella e passa al suo testo; poi un archivio ZIP elenca i suoi file con le dimensioni.</string>
+</resources>

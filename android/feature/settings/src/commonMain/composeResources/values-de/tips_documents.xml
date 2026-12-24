@@ -1,0 +1,5 @@
+<resources>
+    <string name="tips_documents_title">Dokumente und Archive ansehen</string>
+    <string name="tips_documents_body">CSV-Dateien öffnen sich als Tabelle, und ZIP-Archive listen ihren Inhalt auf, ohne ihn zu entpacken. Auf dem iPhone öffnen sich Word, Excel, PowerPoint und andere Dokumente in der App; auf Android übergibt Öffnen mit… sie an eine installierte App. Dateien werden nur zwischen deinem Server und diesem Gerät übertragen.</string>
+    <string name="tips_documents_demo">Eine CSV-Datei öffnet sich als Tabelle und wechselt zu ihrem Text; danach listet ein ZIP-Archiv seine Dateien mit ihren Größen auf.</string>
+</resources>

@@ -1,0 +1,19 @@
+<resources>
+    <string name="file_open_with">فتح باستخدام…</string>
+    <string name="file_no_preview_message">افتحه في تطبيق آخر، أو شاركه، أو احفظه على هذا الجهاز.</string>
+    <string name="file_damaged_title">لا يمكن عرض هذا الملف</string>
+    <string name="file_damaged_message">الملف تالف، أو محمي بكلمة مرور، أو بتنسيق لا يستطيع هذا الجهاز عرضه.</string>
+    <string name="file_view_table">جدول</string>
+    <string name="file_view_text">نص</string>
+    <plurals name="file_archive_count">
+        <item quantity="zero">%1$s ملف في هذا الأرشيف</item>
+        <item quantity="one">%1$s ملف في هذا الأرشيف</item>
+        <item quantity="two">%1$s ملفان في هذا الأرشيف</item>
+        <item quantity="few">%1$s ملفات في هذا الأرشيف</item>
+        <item quantity="many">%1$s ملفًا في هذا الأرشيف</item>
+        <item quantity="other">%1$s ملف في هذا الأرشيف</item>
+    </plurals>
+    <string name="file_archive_empty">هذا الأرشيف فارغ</string>
+    <string name="file_archive_cut">عرض أول %1$s من أصل %2$s عنصر.</string>
+    <string name="file_archive_locked">محمي بكلمة مرور</string>
+</resources>

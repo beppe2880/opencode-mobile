@@ -1,0 +1,17 @@
+<resources>
+    <string name="file_open_with">Открыть в…</string>
+    <string name="file_no_preview_message">Откройте его в другом приложении, поделитесь им или сохраните на устройство.</string>
+    <string name="file_damaged_title">Не удаётся показать этот файл</string>
+    <string name="file_damaged_message">Файл повреждён, защищён паролем или в формате, который это устройство не может показать.</string>
+    <string name="file_view_table">Таблица</string>
+    <string name="file_view_text">Текст</string>
+    <plurals name="file_archive_count">
+        <item quantity="one">%1$s файл в этом архиве</item>
+        <item quantity="few">%1$s файла в этом архиве</item>
+        <item quantity="many">%1$s файлов в этом архиве</item>
+        <item quantity="other">%1$s файла в этом архиве</item>
+    </plurals>
+    <string name="file_archive_empty">Этот архив пуст</string>
+    <string name="file_archive_cut">Показаны первые %1$s из %2$s элементов.</string>
+    <string name="file_archive_locked">Защищено паролем</string>
+</resources>
