@@ -65,7 +65,7 @@ internal val tipsCardsPdf: List<FeatureCard> = listOf(
         body = Res.string.tips_pdf_body,
         demoDescription = Res.string.tips_pdf_demo,
         author = "beppe2880",
-        pullRequest = 543,
+        pullRequest = 544,
         demo = { PdfPreviewDemo(it) },
     ),
 )
