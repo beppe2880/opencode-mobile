@@ -5,6 +5,7 @@
     <string name="github_subtitle">계정을 연결하면 저장소를 복제하고 작업을 푸시할 수 있습니다. 로그인은 서버에서 이루어지며, 이 앱은 비밀번호나 토큰을 보지 않습니다.</string>
     <string name="github_connect">GitHub 연결</string>
     <string name="github_missing">서버에 GitHub 명령줄 도구인 gh가 필요합니다. 서버에 설치한 뒤 다시 돌아오세요.</string>
+    <string name="github_missing_this_device">GitHub를 사용하려면 Debian 엔진이 필요합니다. OpenCode Runtime 앱을 열고 엔진에서 Debian을 선택한 뒤 다시 돌아오세요. 프로젝트와 세션은 그대로 유지됩니다.</string>
     <string name="github_step">이 코드를 GitHub에 붙여넣고 확인한 다음 여기로 돌아오세요.</string>
     <string name="github_code_label">일회용 코드</string>
     <string name="github_open">복사하고 GitHub 열기</string>

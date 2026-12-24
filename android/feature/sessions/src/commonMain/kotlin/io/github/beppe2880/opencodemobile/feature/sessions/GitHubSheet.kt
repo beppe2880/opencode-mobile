@@ -66,6 +66,7 @@ import io.github.beppe2880.opencodemobile.feature.sessions.resources.github_conn
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.github_connected_as
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.github_empty
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.github_missing
+import io.github.beppe2880.opencodemobile.feature.sessions.resources.github_missing_this_device
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.github_open
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.github_private
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.github_retry
@@ -113,7 +114,9 @@ internal fun GitHubContent(state: GitHubState, onEvent: (GitHubEvent) -> Unit, m
         when {
             state.cloning != null -> Cloning(state.cloning, state.parent)
             state.signingIn -> SigningIn(state.code, onEvent)
-            status == GitHubStatus.Missing -> Muted(stringResource(Res.string.github_missing))
+            status == GitHubStatus.Missing -> Muted(
+                stringResource(if (state.onThisDevice) Res.string.github_missing_this_device else Res.string.github_missing),
+            )
             status == GitHubStatus.SignedOut -> {
                 Muted(stringResource(Res.string.github_subtitle))
                 OcButton(

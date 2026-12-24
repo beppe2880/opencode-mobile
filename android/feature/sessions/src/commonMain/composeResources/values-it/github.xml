@@ -5,6 +5,7 @@
     <string name="github_subtitle">Collega il tuo account per clonare i tuoi repository e inviare il tuo lavoro. L'accesso resta sul server: questa app non vede mai la tua password o il tuo token.</string>
     <string name="github_connect">Collega GitHub</string>
     <string name="github_missing">Il server ha bisogno dello strumento da riga di comando di GitHub, gh. Installalo lì, poi torna qui.</string>
+    <string name="github_missing_this_device">GitHub richiede il motore Debian. Apri l'app OpenCode Runtime, scegli Debian in Motore, poi torna qui. I tuoi progetti e le sessioni restano.</string>
     <string name="github_step">Incolla questo codice su GitHub e confermalo, poi torna qui.</string>
     <string name="github_code_label">Codice monouso</string>
     <string name="github_open">Copia e apri GitHub</string>

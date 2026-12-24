@@ -68,7 +68,7 @@ class GitHubNoticeViewModelTest {
     }
 
     @Test
-    fun `it never asks other servers, a stopped one or without gh`() = runTest(main.testDispatcher) {
+    fun `it never asks other servers, or a stopped one`() = runTest(main.testDispatcher) {
         val gitHub = FakeGitHub(GitHubStatus.SignedOut, servers)
         val viewModel = GitHubNoticeViewModel(gitHub, servers, Preferences())
         viewModel.onEvent(GitHubNoticeEvent.Shown(true))
@@ -80,7 +80,8 @@ class GitHubNoticeViewModelTest {
         servers.activeServer.value = thisDevice()
         advanceUntilIdle()
         assertEquals(1, gitHub.asked)
-        assertFalse(viewModel.state.value.visible)
+        // The native engine: the sheet tells to switch to Debian.
+        assertTrue(viewModel.state.value.visible)
     }
 
     @Test

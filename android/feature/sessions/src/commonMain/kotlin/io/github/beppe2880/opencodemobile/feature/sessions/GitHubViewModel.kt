@@ -36,6 +36,8 @@ data class GitHubState(
     /** The repository being cloned. */
     val cloning: String? = null,
     val error: UiText? = null,
+    /** The server is the one on this device, where only the Debian engine has `gh`. */
+    val onThisDevice: Boolean = false,
 ) {
     val shown: List<GitHubProject> get() = projects.orEmpty().filter { it.fullName.contains(query.trim(), ignoreCase = true) }
 
@@ -87,7 +89,7 @@ class GitHubViewModel(
 
     private fun load() {
         job?.cancel()
-        updateState { GitHubState(parent = it.parent) }
+        updateState { GitHubState(parent = it.parent, onThisDevice = servers.activeServer.value?.isThisDevice == true) }
         job = viewModelScope.launch {
             val parent = cloneFolder()
             updateState { it.copy(parent = parent) }

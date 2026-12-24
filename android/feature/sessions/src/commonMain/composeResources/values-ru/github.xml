@@ -5,6 +5,7 @@
     <string name="github_subtitle">Подключите аккаунт, чтобы клонировать репозитории и отправлять свою работу. Вход остаётся на сервере: это приложение никогда не видит ваш пароль или токен.</string>
     <string name="github_connect">Подключить GitHub</string>
     <string name="github_missing">Серверу нужен инструмент командной строки GitHub, gh. Установите его там и вернитесь.</string>
+    <string name="github_missing_this_device">Для GitHub нужен движок Debian. Откройте приложение OpenCode Runtime, выберите Debian в разделе «Движок» и вернитесь. Ваши проекты и сессии сохранятся.</string>
     <string name="github_step">Вставьте этот код на GitHub и подтвердите, затем вернитесь сюда.</string>
     <string name="github_code_label">Одноразовый код</string>
     <string name="github_open">Скопировать и открыть GitHub</string>

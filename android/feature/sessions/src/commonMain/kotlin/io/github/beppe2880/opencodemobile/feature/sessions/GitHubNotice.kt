@@ -61,7 +61,8 @@ sealed interface GitHubNoticeEvent {
 
 /**
  * Invites to connect GitHub above the sessions of the server on this device, whose projects have to
- * come from somewhere: only while it runs, has `gh` and nobody is signed in, until the user closes it.
+ * come from somewhere: only while it runs and nobody is signed in, until the user closes it. Its native
+ * engine has no `gh`: the sheet then says to switch to Debian.
  */
 class GitHubNoticeViewModel(
     private val gitHub: GitHubRepository,
@@ -76,7 +77,9 @@ class GitHubNoticeViewModel(
         // Without its password that server is not running.
         val running = servers.activeServer.map { server -> server?.takeIf { it.isThisDevice && it.secret.isNotEmpty() }?.let(ServerProfile::id) }
         viewModelScope.launch {
-            combine(running, gitHub.known, dismissed) { id, known, closed -> !closed && id != null && known[id] == GitHubStatus.SignedOut }
+            combine(running, gitHub.known, dismissed) { id, known, closed ->
+                !closed && id != null && (known[id] == GitHubStatus.SignedOut || known[id] == GitHubStatus.Missing)
+            }
                 .collect { visible -> updateState { it.copy(visible = visible) } }
         }
         viewModelScope.launch {
