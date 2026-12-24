@@ -65,6 +65,8 @@
     <string name="chat_diff_deleted">удалён</string>
     <string name="chat_diff_written">записан</string>
     <string name="chat_diff_stats">Добавлено строк: %1$d, удалено: %2$d</string>
+    <string name="chat_diff_lines_cut">Длинные строки обрезаны.</string>
+    <string name="chat_diff_copy_full">Копировать все изменения</string>
     <plurals name="chat_diff_more_lines">
         <item quantity="one">Ещё %1$d строка</item>
         <item quantity="few">Ещё %1$d строки</item>

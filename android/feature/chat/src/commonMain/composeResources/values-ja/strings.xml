@@ -53,6 +53,8 @@
     <string name="chat_diff_deleted">削除済み</string>
     <string name="chat_diff_written">書き込み済み</string>
     <string name="chat_diff_stats">%1$d 行追加、%2$d 行削除</string>
+    <string name="chat_diff_lines_cut">長い行は省略して表示されます。</string>
+    <string name="chat_diff_copy_full">変更の全文をコピー</string>
     <plurals name="chat_diff_more_lines">
         <item quantity="other">他 %1$d 行</item>
     </plurals>

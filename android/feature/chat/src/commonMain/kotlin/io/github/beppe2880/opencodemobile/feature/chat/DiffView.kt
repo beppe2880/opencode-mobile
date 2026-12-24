@@ -7,6 +7,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
@@ -24,14 +26,20 @@ import androidx.compose.material.icons.outlined.FileOpen
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -47,13 +55,19 @@ import io.github.beppe2880.opencodemobile.core.ui.diff.DiffLineKind
 import io.github.beppe2880.opencodemobile.core.ui.diff.DiffLineLabels
 import io.github.beppe2880.opencodemobile.core.ui.diff.DiffLineRow
 import io.github.beppe2880.opencodemobile.core.ui.diff.UnifiedDiff
+import io.github.beppe2880.opencodemobile.core.ui.diff.isDiffLineCut
 import io.github.beppe2880.opencodemobile.core.ui.diff.numberWidth
+import io.github.beppe2880.opencodemobile.core.ui.platform.TextClipboard
+import io.github.beppe2880.opencodemobile.core.ui.platform.rememberTextClipboard
+import io.github.beppe2880.opencodemobile.core.ui.resources.oc_copied
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.feature.chat.resources.Res
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_diff_added
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_diff_copy_full
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_diff_deleted
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_diff_lines_cut
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_diff_more_lines
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_diff_stats
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_diff_written
@@ -62,10 +76,15 @@ import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_show_less
 import io.github.beppe2880.opencodemobile.feature.chat.resources.diff_review_line_commented
 import io.github.beppe2880.opencodemobile.feature.chat.resources.diff_review_line_selected
 import io.github.beppe2880.opencodemobile.feature.chat.resources.diff_review_select_line
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import io.github.beppe2880.opencodemobile.core.ui.resources.Res as UiRes
 
 private const val DIFF_MAX_LINES = 2_000
+
+/** Android refuses a clip of about 1 MB (two bytes per character) by throwing. */
+private const val MAX_COPIED_CHARS = 400_000
 
 /** "+12 −3" in success/danger colors, announced as a sentence. */
 @Composable
@@ -98,6 +117,7 @@ internal fun FileDiffView(
     onOpenFile: (() -> Unit)? = null,
     /** Lines can be tapped to comment on them; null for a read-only diff. */
     marks: DiffLineMarks? = null,
+    clipboard: TextClipboard = rememberTextClipboard(),
 ) {
     val c = OcTheme.colors
     val lines = remember(diff.patch) { UnifiedDiff.parse(diff.patch) }
@@ -172,6 +192,7 @@ internal fun FileDiffView(
             }
             if (end in breaks) marks?.notesAfter?.get(end)?.forEach { note -> key(note.id) { marks.noteContent(note) } }
         }
+        if (remember(lines, shown.size) { shown.any(::isDiffLineCut) }) CutLinesRow(diff, clipboard)
         if (hidden > 0 || (full && lines.size > previewLines)) {
             Text(
                 text = if (hidden > 0) pluralStringResource(Res.plurals.chat_diff_more_lines, hidden, hidden) else stringResource(Res.string.chat_show_less),
@@ -182,6 +203,44 @@ internal fun FileDiffView(
                     .heightIn(min = 40.dp)
                     .padding(horizontal = OcSpacing.sm, vertical = OcSpacing.sm)
                     .testTag("chat_diff_more_${diff.path}"),
+            )
+        }
+    }
+}
+
+/** Says that lines of [diff] are shown without their end, and copies it whole. */
+@Composable
+private fun CutLinesRow(diff: FileDiff, clipboard: TextClipboard) {
+    val c = OcTheme.colors
+    val scope = rememberCoroutineScope()
+    var copied by remember(diff.patch) { mutableStateOf(false) }
+    FlowRow(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = OcSpacing.sm),
+        horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = stringResource(Res.string.chat_diff_lines_cut),
+            style = MaterialTheme.typography.labelMedium,
+            color = c.textMuted,
+            modifier = Modifier.padding(vertical = OcSpacing.sm),
+        )
+        if (diff.patch.length <= MAX_COPIED_CHARS) {
+            Text(
+                text = stringResource(if (copied) UiRes.string.oc_copied else Res.string.chat_diff_copy_full),
+                style = MaterialTheme.typography.labelMedium,
+                color = c.textAccent,
+                modifier = Modifier
+                    .clickable(role = Role.Button) {
+                        scope.launch {
+                            clipboard.setText(diff.patch)
+                            copied = true
+                        }
+                    }
+                    .heightIn(min = 40.dp)
+                    .wrapContentHeight()
+                    .semantics { liveRegion = LiveRegionMode.Polite }
+                    .testTag("chat_diff_copy_${diff.path}"),
             )
         }
     }

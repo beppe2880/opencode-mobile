@@ -57,6 +57,8 @@
     <string name="chat_diff_deleted">excluído</string>
     <string name="chat_diff_written">gravado</string>
     <string name="chat_diff_stats">%1$d linhas adicionadas, %2$d removidas</string>
+    <string name="chat_diff_lines_cut">Linhas longas são cortadas.</string>
+    <string name="chat_diff_copy_full">Copiar alterações completas</string>
     <plurals name="chat_diff_more_lines">
         <item quantity="one">Mais %1$d linha</item>
         <item quantity="other">Mais %1$d linhas</item>
