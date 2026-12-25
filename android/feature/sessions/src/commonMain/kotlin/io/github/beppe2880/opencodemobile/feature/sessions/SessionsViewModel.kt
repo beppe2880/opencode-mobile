@@ -109,6 +109,9 @@ class SessionsViewModel(
 
     private var loadJob: Job? = null
     private var projectsJob: Job? = null
+
+    /** The stream reconnected while the list was away: changes of the projects may be missing. */
+    private var projectsStale = false
     private var debounceJob: Job? = null
     private var browseJob: Job? = null
     private var archiveJob: Job? = null
@@ -295,6 +298,7 @@ class SessionsViewModel(
                     it.copy(
                         showProjectCards = s.projectCards,
                         maxProjectCards = s.maxProjectCards,
+                        showProjectIcons = s.projectIcons,
                         undoSeconds = s.undoSeconds,
                         projectListOptions = s.projectListOptions,
                     )
@@ -553,6 +557,7 @@ class SessionsViewModel(
                 query = "",
                 localSearch = false,
                 projects = emptyList(),
+                projectsById = emptyMap(),
                 projectActivity = emptyMap(),
                 sessionDirectories = emptyMap(),
                 hiddenDirectories = id?.let(folderPreferences::hiddenDirectories).orEmpty(),
@@ -710,6 +715,7 @@ class SessionsViewModel(
                 // The user is not touching the cards yet: the fresh list orders them.
                 reorderProjects = true
                 load(initial = currentState.groups.isEmpty(), awaitStream = true)
+                if (projectsStale) loadProjects()
             }
             // A load in flight scans the work and the requests itself when it ends.
             loadJob?.isActive != true -> {
@@ -744,6 +750,7 @@ class SessionsViewModel(
             is ServerEvent.FormsChanged -> if (!event.complete || !waitingConfirmed(event.sessionId)) requestWaiting(rootOf(event.sessionId)?.let(::setOf))
             is ServerEvent.ShellsChanged -> onShellsChanged(event.directory)
             is ServerEvent.SessionChanged -> onListEvent(event)
+            is ServerEvent.ProjectChanged -> onProjectChanged(event.project)
             // Another client (or this one, from the chat) reported the idle transition as viewed.
             is ServerEvent.Viewed -> onListEvent(event)
             else -> Unit
@@ -758,10 +765,21 @@ class SessionsViewModel(
     private fun onStreamConnected() {
         missing.retryAll()
         listRetries = 0
-        if (hidden) return
+        if (hidden) {
+            projectsStale = true
+            return
+        }
         val run = loadRun?.takeIf { loadJob?.isActive == true }
         if (run != null && (!run.reading || (run.live && run.drops == connectionDrops))) return
         load(initial = currentState.loading)
+        loadProjects()
+    }
+
+    /** A project's name or icon changed, or it is new. The event also comes each time one is used, which changes nothing here. */
+    private fun onProjectChanged(project: Project) {
+        if (project.id == GLOBAL_PROJECT_ID) return
+        val known = currentState.projectsById[project.id]
+        if (known?.copy(updatedAt = project.updatedAt) != project) loadProjects()
     }
 
     /**
@@ -1575,21 +1593,27 @@ class SessionsViewModel(
     }
 
     private fun loadProjects(cachedFirst: Boolean = false) {
+        projectsStale = false
         projectsJob?.cancel()
         projectsJob = viewModelScope.launch {
             val id = serverId
             if (cachedFirst && id != null) {
                 sessions.cachedProjects(id)?.let { projects ->
-                    updateState { it.copy(projects = listed(projects)) }
+                    updateState { it.withProjects(projects) }
                     fillNewSessionDirectory()
                 }
             }
             sessions.projects().onSuccess { projects ->
-                updateState { it.copy(projects = listed(projects)) }
+                updateState { it.withProjects(projects) }
                 fillNewSessionDirectory()
             }
         }
     }
+
+    private fun SessionsState.withProjects(projects: List<Project>) = copy(
+        projects = listed(projects),
+        projectsById = projects.filter { it.id != GLOBAL_PROJECT_ID }.associateBy { it.id },
+    )
 
     /**
      * Most recent first, each folder once. OpenCode makes a project for every folder a session runs

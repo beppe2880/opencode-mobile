@@ -2,6 +2,7 @@ package io.github.beppe2880.opencodemobile.core.data.cache
 
 import io.github.beppe2880.opencodemobile.core.domain.ModelRef
 import io.github.beppe2880.opencodemobile.core.domain.Project
+import io.github.beppe2880.opencodemobile.core.domain.ProjectIcon
 import io.github.beppe2880.opencodemobile.core.domain.Session
 import io.github.beppe2880.opencodemobile.core.domain.SessionOutcome
 import io.github.beppe2880.opencodemobile.core.domain.TokenUsage
@@ -54,6 +55,8 @@ internal object SessionListCodec {
         val name: String? = null,
         val vcs: String? = null,
         val updatedAt: Long,
+        val icon: String? = null,
+        val color: String? = null,
     )
 
     private val json = Json { ignoreUnknownKeys = true }
@@ -65,10 +68,12 @@ internal object SessionListCodec {
     fun decodeSessions(raw: String?): List<Session>? = decode(raw) { json.decodeFromString(sessions, it).map { s -> s.toDomain() } }
 
     fun encodeProjects(list: List<Project>): String =
-        json.encodeToString(projects, list.map { StoredProject(it.id, it.directory, it.name, it.vcs, it.updatedAt) })
+        json.encodeToString(projects, list.map { StoredProject(it.id, it.directory, it.name, it.vcs, it.updatedAt, it.icon?.image, it.icon?.color) })
 
     fun decodeProjects(raw: String?): List<Project>? =
-        decode(raw) { json.decodeFromString(projects, it).map { p -> Project(p.id, p.directory, p.name, p.vcs, p.updatedAt) } }
+        decode(raw) {
+            json.decodeFromString(projects, it).map { p -> Project(p.id, p.directory, p.name, p.vcs, p.updatedAt, ProjectIcon.of(p.icon, null, p.color)) }
+        }
 
     private fun <T> decode(raw: String?, block: (String) -> T): T? {
         if (raw.isNullOrBlank()) return null

@@ -32,6 +32,7 @@ val ESSENTIAL_OPTIONS: Set<SettingOption> = setOf(
     SettingOption.NewChatModel,
     SettingOption.RunningInList,
     SettingOption.ProjectCards,
+    SettingOption.ProjectIcons,
     SettingOption.SplitView,
     SettingOption.ShareMenu,
     SettingOption.TerminalKeys,
@@ -174,6 +175,7 @@ fun AppSettings.withDefault(option: SettingOption): AppSettings = when (option) 
     SettingOption.DiffLines -> copy(diffPreviewLines = defaults.diffPreviewLines)
     SettingOption.MediaFilter -> copy(mediaFilter = defaults.mediaFilter)
     SettingOption.WrapFileLines -> copy(wrapFileLines = defaults.wrapFileLines)
+    SettingOption.ProjectIcons -> copy(projectIcons = defaults.projectIcons)
     SettingOption.ShowHiddenFiles -> copy(showHiddenFiles = defaults.showHiddenFiles)
     SettingOption.JoinFolders -> copy(joinSingleFolders = defaults.joinSingleFolders)
     SettingOption.FastScrollHide -> copy(fastScrollHideMs = defaults.fastScrollHideMs)

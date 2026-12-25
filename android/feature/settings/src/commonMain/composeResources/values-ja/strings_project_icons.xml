@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_project_icons">プロジェクトのアイコン</string>
+    <string name="settings_project_icons_sub">各チャットの横に、プロジェクト自身のアイコンを表示します。オフにすると、すべてのプロジェクトが頭文字を表示します</string>
+    <string name="tips_project_icons_title">アイコンでプロジェクトを見分ける</string>
+    <string name="tips_project_icons_body">各チャットには、ロゴやファビコンなど、そのプロジェクトのアイコンが表示されます。プロジェクトカードや選択画面も同様です。アイコンがないプロジェクトは頭文字を表示します。OpenCode はプロジェクト内のアイコンを探します。設定のセッションの下で非表示にできます。</string>
+    <string name="tips_project_icons_demo">セッション一覧では、チャットの横にあった文字がプロジェクトのアイコンに変わります。</string>
+</resources>

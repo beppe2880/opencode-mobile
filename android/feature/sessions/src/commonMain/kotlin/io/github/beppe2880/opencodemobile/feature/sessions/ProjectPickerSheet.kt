@@ -130,6 +130,7 @@ private fun ProjectPickerList(state: SessionsState, picker: ProjectPickerState, 
                 DirectoryOption(
                     title = row.name,
                     path = row.directory,
+                    projectIcon = state.iconOf(project),
                     selected = directoryKey(row.directory) == selected,
                     onClick = { onEvent(SessionsEvent.FilterChanged(row.directory)) },
                     onHide = project?.let { { onEvent(SessionsEvent.HideProject(it.directory)) } },

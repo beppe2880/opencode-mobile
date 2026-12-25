@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_project_icons">Значки проектов</string>
+    <string name="settings_project_icons_sub">Показывает рядом с каждым чатом собственный значок проекта. Если выключено, каждый проект показывает первую букву</string>
+    <string name="tips_project_icons_title">Узнавайте проект по значку</string>
+    <string name="tips_project_icons_body">Каждый чат показывает значок своего проекта, например логотип или favicon, так же как карточки и выбор проектов. Проекты без значка показывают первую букву. OpenCode находит значки в ваших проектах. Скрыть их можно в Настройках, в разделе Сессии.</string>
+    <string name="tips_project_icons_demo">В списке сессий буквы рядом с чатами превращаются в значки их проектов.</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_project_icons">Icônes de projet</string>
+    <string name="settings_project_icons_sub">Affiche à côté de chaque discussion l’icône propre à son projet. Désactivé, chaque projet affiche sa première lettre</string>
+    <string name="tips_project_icons_title">Repérer un projet à son icône</string>
+    <string name="tips_project_icons_body">Chaque discussion affiche l’icône de son projet, comme son logo ou sa favicon, de même que les cartes et les sélecteurs de projets. Les projets sans icône affichent leur première lettre. OpenCode trouve les icônes dans vos projets. Vous pouvez les masquer dans Réglages, sous Sessions.</string>
+    <string name="tips_project_icons_demo">Dans la liste des sessions, les lettres à côté des discussions deviennent les icônes de leurs projets.</string>
+</resources>

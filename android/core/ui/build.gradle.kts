@@ -39,6 +39,8 @@ kotlin {
         androidMain.dependencies {
             implementation(libs.androidx.activity.compose)
             implementation(libs.androidx.biometric)
+            // Android has no SVG renderer of its own; on iOS Skia draws them.
+            implementation(libs.androidsvg)
         }
         iosMain.dependencies {
             implementation(libs.jb.navigationevent.compose)
@@ -50,6 +52,7 @@ kotlin {
         getByName("androidHostTest").dependencies {
             implementation(project(":core:testing"))
             implementation(libs.junit)
+            implementation(libs.robolectric)
         }
     }
 }

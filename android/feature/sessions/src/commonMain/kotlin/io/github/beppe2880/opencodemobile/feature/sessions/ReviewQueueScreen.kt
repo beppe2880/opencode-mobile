@@ -512,7 +512,8 @@ private fun ReviewCard(
             overflow = TextOverflow.Ellipsis,
         )
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm)) {
-            OcProjectAvatar(session.directoryName)
+            val project = state.projectsById[session.projectId]
+            OcProjectAvatar(project?.displayName ?: session.directoryName, icon = state.iconOf(project))
             Text(
                 session.directoryName,
                 style = MaterialTheme.typography.bodySmall,

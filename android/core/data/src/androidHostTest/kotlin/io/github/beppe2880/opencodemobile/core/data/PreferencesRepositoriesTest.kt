@@ -125,6 +125,7 @@ class PreferencesRepositoriesTest {
             groupThoughts = false,
             showRunningWorkInList = false,
             projectCards = false,
+            projectIcons = false,
             confirmStopCommand = false,
             unreadSessions = UnreadSessions.Off,
             sessionListView = SessionListView.All,

@@ -7,6 +7,7 @@ import io.github.beppe2880.opencodemobile.core.domain.ModelInfo
 import io.github.beppe2880.opencodemobile.core.domain.ModelRef
 import io.github.beppe2880.opencodemobile.core.domain.Project
 import io.github.beppe2880.opencodemobile.core.domain.ProjectFolders
+import io.github.beppe2880.opencodemobile.core.domain.ProjectIcon
 import io.github.beppe2880.opencodemobile.core.domain.ProjectListOptions
 import io.github.beppe2880.opencodemobile.core.domain.RunningWork
 import io.github.beppe2880.opencodemobile.core.domain.ServerRoute
@@ -112,6 +113,10 @@ data class SessionsState(
      */
     val localSearch: Boolean = false,
     val projects: List<Project> = emptyList(),
+    /** Every project the server lists, by id, those left out of [projects] included: the rows take name and icon from it. */
+    val projectsById: Map<String, Project> = emptyMap(),
+    /** Projects show their icon and color (setting). */
+    val showProjectIcons: Boolean = true,
     val hiddenDirectories: Set<String> = emptySet(),
     /**
      * Order of the New session sheet's projects and the folder kinds listed there, on the project
@@ -238,6 +243,9 @@ data class SessionsState(
      */
     val listedProjects: List<Project>
         get() = visibleProjects.filter { projectListOptions.shows(ProjectFolders.kind(it.directory, temporaryDirectory)) }
+
+    /** The icon of [project], unless Settings hide them. */
+    fun iconOf(project: Project?): ProjectIcon? = project?.icon?.takeIf { showProjectIcons }
 
     /** The listed projects shown as cards, most recent activity first. */
     val projectCards: List<Project> get() = if (showProjectCards) projectCards(listedProjects, projectActivity, maxProjectCards) else emptyList()

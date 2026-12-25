@@ -53,6 +53,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import io.github.beppe2880.opencodemobile.core.domain.ProjectIcon
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
@@ -136,7 +137,7 @@ fun OcChip(
 }
 
 /**
- * A project as a selectable chip (`Role.Tab`): the [OcProjectAvatar] initial of [avatar] and [name].
+ * A project as a selectable chip (`Role.Tab`): the [OcProjectAvatar] with [icon], or the initial of [avatar], and [name].
  * [dotColor] adds a trailing status dot that [dotDescription] names for accessibility services.
  */
 @Composable
@@ -146,6 +147,7 @@ fun OcProjectChip(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     avatar: String = name,
+    icon: ProjectIcon? = null,
     enabled: Boolean = true,
     dotColor: Color? = null,
     dotDescription: String? = null,
@@ -172,7 +174,7 @@ fun OcProjectChip(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        OcProjectAvatar(avatar)
+        OcProjectAvatar(avatar, icon = icon)
         Text(
             text = name,
             style = MaterialTheme.typography.labelMedium,

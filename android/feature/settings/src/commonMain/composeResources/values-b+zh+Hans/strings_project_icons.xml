@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_project_icons">项目图标</string>
+    <string name="settings_project_icons_sub">在每个聊天旁显示其项目自己的图标。关闭后，每个项目显示其首字母</string>
+    <string name="tips_project_icons_title">通过图标识别项目</string>
+    <string name="tips_project_icons_body">每个聊天都会显示其项目的图标，例如徽标或 favicon，项目卡片和选择器也一样。没有图标的项目显示其首字母。OpenCode 会在你的项目中查找图标。你可以在设置的会话下将其隐藏。</string>
+    <string name="tips_project_icons_demo">在会话列表中，聊天旁边的字母会变成其项目的图标。</string>
+</resources>
