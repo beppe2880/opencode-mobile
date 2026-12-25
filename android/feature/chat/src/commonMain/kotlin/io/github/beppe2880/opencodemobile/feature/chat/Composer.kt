@@ -85,9 +85,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
@@ -393,36 +391,26 @@ internal fun Composer(
     val field: @Composable () -> Unit = {
         // The text stays under the recorder, so its focus and the keyboard do too.
         val hidden = box != BoxMode.Editor
-        ComposerField(
-            held = box == BoxMode.Held,
-            text = {
-                BasicTextField(
-                    state = text,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .minHeight { motion.fieldHeight.roundToPx() }
-                        .focusRequester(focus)
-                        .semantics { contentDescription = fieldDescription(placeholder) }
-                        .then(contentReceiver)
-                        .then(pasteMenu)
-                        .testTag("chat_composer_field"),
-                    inputTransformation = if (hidden) IgnoreTyping else null,
-                    textStyle = MaterialTheme.typography.bodyMedium.copy(color = c.textBase),
-                    cursorBrush = SolidColor(c.bgAccent),
-                    outputTransformation = quoteStyle,
-                    lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 1, maxHeightInLines = 6),
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-                    decorator = decorator,
-                )
-            },
-            textModifier = Modifier.coveredBy(motion.held).then(if (hidden) Modifier.clearAndSetSemantics { } else Modifier),
-            recorder = {
-                if (box == BoxMode.Held || heldShown) {
-                    HeldRecorderBar(elapsedMs, level, reducedMotion, holdCancel, Modifier.covering(motion.held).pointerInput(Unit) {})
-                }
-            },
+        BasicTextField(
+            state = text,
+            modifier = (if (hidden) Modifier.clearAndSetSemantics { } else Modifier)
+                .fillMaxWidth()
+                .minHeight { motion.fieldHeight.roundToPx() }
+                .focusRequester(focus)
+                .semantics { contentDescription = fieldDescription(placeholder) }
+                .then(contentReceiver)
+                .then(pasteMenu)
+                .testTag("chat_composer_field"),
+            inputTransformation = if (hidden) IgnoreTyping else null,
+            textStyle = MaterialTheme.typography.bodyMedium.copy(color = c.textBase),
+            cursorBrush = SolidColor(c.bgAccent),
+            outputTransformation = quoteStyle,
+            lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 1, maxHeightInLines = 6),
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+            decorator = decorator,
         )
     }
+    val heldRecorder: @Composable () -> Unit = { HeldRecorderBar(elapsedMs, level, reducedMotion, holdCancel) }
     // With the waveform style the message box itself becomes the recorder, then a
     // "Transcribing…" line, then the text again with the transcript at the cursor.
     val recorder: @Composable () -> Unit = {
@@ -446,8 +434,9 @@ internal fun Composer(
         }
     }
     val voiceStrip: @Composable () -> Unit = {
-        // The box opens and closes its room (ComposerSettle).
-        AnimatedVisibility(visible = stripShown, enter = OcTheme.motion.fadeIn, exit = ExitTransition.None) {
+        // The box opens and closes its room (ComposerSettle); it shows once the text has moved out of there.
+        val enter = if (reducedMotion) OcTheme.motion.fadeIn else fadeIn(tween(160, delayMillis = 120))
+        AnimatedVisibility(visible = stripShown, enter = enter, exit = ExitTransition.None) {
             if (cloud != null && cloud != CloudVoicePhase.Idle) VoiceStrip(cloud, voice.provider, onVoice)
         }
     }
@@ -479,7 +468,7 @@ internal fun Composer(
             Box(Modifier.editable(SettingsPart.VoiceInput, LocalEditMode.current)) {
                 if (cloud != null && voice.holdToRecord) {
                     HoldToRecordMic(
-                        recording = recording,
+                        recording = recording && !covered,
                         transcribing = cloud == CloudVoicePhase.Transcribing,
                         levels = levels,
                         onTap = onDictate,
@@ -497,7 +486,8 @@ internal fun Composer(
                         },
                     )
                 } else {
-                    MicButton(voice, onDictate)
+                    // Under the recorder it fades out as it was, without turning into a stop button first.
+                    MicButton(if (covered) voice.copy(listening = false, cloud = CloudVoicePhase.Idle) else voice, onDictate)
                 }
             }
         }
@@ -546,25 +536,14 @@ internal fun Composer(
         modifier = modifier.fillMaxWidth(),
         recorder = recorder.takeIf { covered || recorderShown },
         recording = covered,
+        heldRecorder = heldRecorder.takeIf { box == BoxMode.Held || heldShown },
+        holding = box == BoxMode.Held,
         settle = settle,
     )
 }
 
 /** The keyboard stays open under the recorder, but nothing is typed where it can't be seen. */
 private val IgnoreTyping = InputTransformation { revertAllChanges() }
-
-/** The text, or while [held] the recorder over it: the height is that of the one shown. */
-@Composable
-private fun ComposerField(held: Boolean, text: @Composable () -> Unit, textModifier: Modifier, recorder: @Composable () -> Unit) {
-    Layout(contents = listOf({ Box(textModifier) { text() } }, recorder)) { (texts, recorders), constraints ->
-        val field = texts.first().measure(constraints)
-        val over = recorders.firstOrNull()?.measure(constraints)
-        layout(field.width, if (held && over != null) over.height else field.height) {
-            field.placeRelative(0, 0)
-            over?.placeRelative(0, 0)
-        }
-    }
-}
 
 /** What the message box shows. */
 private enum class BoxMode { Editor, Recorder, Held, Transcribing }

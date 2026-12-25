@@ -1,7 +1,8 @@
 package io.github.beppe2880.opencodemobile.feature.chat
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -13,7 +14,10 @@ import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.dp
 import io.github.beppe2880.opencodemobile.core.domain.ComposerReading
+import io.github.beppe2880.opencodemobile.core.domain.ModelInfo
+import io.github.beppe2880.opencodemobile.core.domain.ModelRef
 import io.github.beppe2880.opencodemobile.core.domain.VoiceRecordingStyle
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import org.junit.Assert.assertTrue
@@ -106,7 +110,7 @@ class ComposerVoiceHeightTest {
                 key(case) {
                     val chat = rememberChatComposerMotion(state, voice)
                     motion = if (case.writing) remember { ComposerMotion(case.reading) } else chat
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+                    Box(Modifier.width(360.dp).fillMaxHeight(), contentAlignment = Alignment.BottomCenter) {
                         Composer(
                             state = state,
                             onEvent = { if (it is ChatEvent.DraftChanged) state = state.copy(draft = it.text) },
@@ -124,7 +128,12 @@ class ComposerVoiceHeightTest {
 
     private fun start(next: Case) {
         compose.runOnUiThread {
-            state = ChatState(draft = next.draft, composerReading = next.reading)
+            state = ChatState(
+                draft = next.draft,
+                composerReading = next.reading,
+                model = MODEL.ref,
+                models = listOf(MODEL),
+            )
             voice = VoiceInput(listening = false, level = 0f, cloud = CloudVoicePhase.Idle, style = next.style)
             case = next
         }
@@ -150,6 +159,9 @@ class ComposerVoiceHeightTest {
     }
 
     private companion object {
+        /** Its selector leaves little room beside it, as on a phone. */
+        val MODEL = ModelInfo(ModelRef("haiku", "anthropic"), "Claude Haiku 5.5", "anthropic", null, 200_000, true, emptyList(), 0, true, "active")
+
         /** Frames after which every animation of the box has ended. */
         const val SETTLED = 40
         const val LONG_TRANSCRIPT = "Add a dark mode toggle to the settings page and remember the choice, " +
