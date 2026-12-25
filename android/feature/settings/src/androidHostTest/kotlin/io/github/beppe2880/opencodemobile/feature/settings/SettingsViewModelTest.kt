@@ -585,6 +585,9 @@ class SettingsViewModelTest {
         val vm = linked()
         assertEquals(SettingsArea.Chat, vm.state.value.area)
         assertEquals(SettingOption.SelectionMenu, vm.state.value.focus)
+        // Without asking for Developer mode, which hides it.
+        assertEquals(SettingOption.SelectionMenu, vm.state.value.linked)
+        assertNull(vm.state.value.developerPrompt)
         vm.onEvent(SettingsEvent.CloseArea)
         assertEquals(SettingsEffect.NavigateBack, vm.effect.first())
 

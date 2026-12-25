@@ -32,6 +32,8 @@ import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Dns
 import androidx.compose.material.icons.outlined.EditNote
+import androidx.compose.material.icons.outlined.ExpandLess
+import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Mic
@@ -51,6 +53,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -62,6 +65,8 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.collapse
+import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -82,16 +87,21 @@ import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.feature.settings.customize.AreaDeveloperMode
 import io.github.beppe2880.opencodemobile.feature.settings.customize.DeveloperMark
 import io.github.beppe2880.opencodemobile.feature.settings.customize.NavigationPreview
+import io.github.beppe2880.opencodemobile.feature.settings.customize.OptionGroup
 import io.github.beppe2880.opencodemobile.feature.settings.customize.ResetAreaButton
 import io.github.beppe2880.opencodemobile.feature.settings.customize.SettingOptionControl
 import io.github.beppe2880.opencodemobile.feature.settings.customize.addedByDeveloperMode
+import io.github.beppe2880.opencodemobile.feature.settings.customize.advancedGroups
 import io.github.beppe2880.opencodemobile.feature.settings.customize.advancedOptions
 import io.github.beppe2880.opencodemobile.feature.settings.customize.anchor
 import io.github.beppe2880.opencodemobile.feature.settings.customize.area
 import io.github.beppe2880.opencodemobile.feature.settings.customize.areaDescription
 import io.github.beppe2880.opencodemobile.feature.settings.customize.depthIn
 import io.github.beppe2880.opencodemobile.feature.settings.customize.essential
+import io.github.beppe2880.opencodemobile.feature.settings.customize.essentialGroups
+import io.github.beppe2880.opencodemobile.feature.settings.customize.keeping
 import io.github.beppe2880.opencodemobile.feature.settings.customize.summary
+import io.github.beppe2880.opencodemobile.feature.settings.customize.titleRes
 import io.github.beppe2880.opencodemobile.feature.settings.customize.visibleGroups
 import io.github.beppe2880.opencodemobile.feature.settings.resources.Res
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_group_navigation
@@ -270,72 +280,63 @@ private fun CategoryOptions(
         delay(HIGHLIGHT_HOLD_MS)
         highlight.animateTo(0f, tween(HIGHLIGHT_FADE_MS))
     }
-    // Turned on from this page: the advanced options unfold one after the other, tinted for a moment.
-    var revealing by remember(area) { mutableStateOf(false) }
-    val glow = remember(area) { Animatable(0f) }
-    LaunchedEffect(revealing) {
-        if (!revealing) return@LaunchedEffect
-        glow.snapTo(1f)
-        delay(HIGHLIGHT_HOLD_MS)
-        glow.animateTo(0f, tween(HIGHLIGHT_FADE_MS))
+    val options: @Composable (OptionGroup) -> Unit = { group ->
+        // The navigation's live preview, above the switches it follows.
+        val navigation = group.title == Res.string.settings_group_navigation
+        if (navigation) NavigationPreview(state.settings)
+        group.options.forEachIndexed { i, option ->
+            key(option) {
+                val indent = NestIndent * option.depthIn(group)
+                val focused = option == target
+                // A nested option's divider starts at its indent, so it reads as part of its parent.
+                if (i > 0 || navigation) OcDivider(Modifier.padding(start = indent))
+                Box(
+                    Modifier
+                        .then(if (focused) Modifier.onGloballyPositioned { placed = it } else Modifier)
+                        .background(if (focused) c.info.bg.copy(alpha = c.info.bg.alpha * highlight.value) else Color.Transparent)
+                        .padding(start = indent)
+                        .testTag("settings_option_${option.name.lowercase()}"),
+                ) {
+                    SettingOptionControl(option, state, onEvent)
+                }
+            }
+        }
     }
-    val still = rememberReducedMotion()
-    val advanced = advancedOptions(area, state.settings, state.notificationsOn, screen)
+    val developer = state.settings.developerMode
+    val advanced = advancedGroups(area, state.settings, state.notificationsOn, screen)
     Column(Modifier.onGloballyPositioned { page = it }) {
-        AreaDeveloperMode(
-            area,
-            state,
-            screen,
-            onEvent = {
-                if (it is SettingsEvent.DeveloperModeChanged) revealing = it.enabled
-                onEvent(it)
-            },
-            modifier = Modifier.padding(bottom = OcSpacing.lg),
-        )
-        if (area == SettingsArea.LargeScreens) LargeScreensNotice(screen, wide, Modifier.padding(bottom = OcSpacing.lg))
-        visibleGroups(area, state.settings, state.notificationsOn, screen).forEach { group ->
-            key(group.title) {
-                val content: @Composable () -> Unit = {
-                    OcCard {
-                        // The navigation's live preview, above the switches it follows.
-                        val navigation = group.title == Res.string.settings_group_navigation
-                        if (navigation) NavigationPreview(state.settings)
-                        group.options.forEachIndexed { i, option ->
-                            key(option) {
-                                val indent = NestIndent * option.depthIn(group)
-                                val focused = option == target
-                                val tint = when {
-                                    focused -> highlight.value
-                                    revealing && !option.essential -> glow.value
-                                    else -> 0f
-                                }
-                                Unfolding(revealing && !still && !option.essential, order = advanced.indexOf(option)) {
-                                    // A nested option's divider starts at its indent, so it reads as part of its parent.
-                                    if (i > 0 || navigation) OcDivider(Modifier.padding(start = indent))
-                                    val added = option.addedByDeveloperMode(state.settings)
-                                    DeveloperMark(added, first = i == 0 || !group.options[i - 1].addedByDeveloperMode(state.settings)) {
-                                        Box(
-                                            Modifier
-                                                .then(
-                                                    if (focused) {
-                                                        Modifier.onGloballyPositioned { placed = it }
-                                                    } else {
-                                                        Modifier
-                                                    },
-                                                )
-                                                .background(if (tint > 0f) c.info.bg.copy(alpha = c.info.bg.alpha * tint) else Color.Transparent)
-                                                .padding(start = indent)
-                                                .testTag("settings_option_${option.name.lowercase()}"),
-                                        ) {
-                                            SettingOptionControl(option, state, onEvent)
-                                        }
-                                    }
-                                }
-                            }
+        AreaDeveloperMode(area, state, screen, onEvent, modifier = Modifier.padding(bottom = OcSpacing.lg)) {
+            AnimatedVisibility(visible = developer, enter = OcTheme.motion.expand(), exit = OcTheme.motion.collapse()) {
+                Column(Modifier.background(c.bgBase)) {
+                    advanced.forEach { group ->
+                        key(group.title) {
+                            OcDivider()
+                            // A page with a single group has nothing to choose from.
+                            if (advanced.size == 1) options(group) else AdvancedGroup(
+                                group,
+                                group.title?.let {
+                                    stringResource(it)
+                                } ?: area.label(),
+                                open = target in group.options,
+                            ) { options(group) }
                         }
                     }
                 }
+            }
+            // A link shows its option even while Developer mode is off, alone.
+            val linked = advanced.keeping { it == state.linked }
+            if (!developer) Column(Modifier.background(c.bgBase)) {
+                linked.forEach { group ->
+                    OcDivider()
+                    options(group)
+                }
+            }
+        }
+        if (area == SettingsArea.LargeScreens) LargeScreensNotice(screen, wide, Modifier.padding(bottom = OcSpacing.lg))
+        essentialGroups(area, state.settings, state.notificationsOn, screen).forEach { group ->
+            key(group.title) {
                 val title = group.title
+                val content: @Composable () -> Unit = { OcCard { options(group) } }
                 if (title != null) Section(stringResource(title), content) else Column(Modifier.padding(bottom = OcSpacing.lg)) { content() }
             }
         }
@@ -343,16 +344,29 @@ private fun CategoryOptions(
     }
 }
 
-/** Unfolds [content] when it appears with [animate], later the higher its [order]; else it is just there. */
+/** A part of what Developer mode opens: its name and what is in it; a tap shows the options. */
 @Composable
-private fun Unfolding(animate: Boolean, order: Int, content: @Composable () -> Unit) {
-    val shown = remember { MutableTransitionState(!animate).apply { targetState = true } }
-    val wait = order.coerceIn(0, UNFOLD_STEPS) * UNFOLD_STEP_MS
-    AnimatedVisibility(
-        visibleState = shown,
-        enter = expandVertically(tween(UNFOLD_MS, delayMillis = wait)) + fadeIn(tween(UNFOLD_MS, delayMillis = wait)),
-    ) {
-        Column { content() }
+private fun AdvancedGroup(group: OptionGroup, title: String, open: Boolean, content: @Composable () -> Unit) {
+    var expanded by rememberSaveable(open) { mutableStateOf(open) }
+    OcListRow(
+        title = title,
+        subtitle = group.options.map { stringResource(it.titleRes) }.joinToString(" · "),
+        modifier = Modifier
+            .semantics { if (expanded) collapse { expanded = false; true } else expand { expanded = true; true } }
+            .testTag("settings_developer_${group.options.first().name.lowercase()}"),
+        onClick = { expanded = !expanded },
+        trailing = {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs)) {
+                Text(group.options.size.toString(), style = MaterialTheme.typography.labelMedium, color = OcTheme.colors.textMuted)
+                Icon(if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore, contentDescription = null)
+            }
+        },
+    )
+    AnimatedVisibility(visible = expanded, enter = OcTheme.motion.expand(), exit = OcTheme.motion.collapse()) {
+        Column {
+            OcDivider()
+            content()
+        }
     }
 }
 
@@ -377,8 +391,5 @@ internal fun NarrowWindowNote(modifier: Modifier = Modifier) {
 /** Indent of an option under the one it depends on, per level. */
 private val NestIndent = OcSpacing.lg
 
-private const val UNFOLD_MS = 220
-private const val UNFOLD_STEP_MS = 35
-private const val UNFOLD_STEPS = 16
 private const val HIGHLIGHT_HOLD_MS = 1200L
 private const val HIGHLIGHT_FADE_MS = 1200

@@ -8,7 +8,7 @@
     <plurals name="settings_developer_mode_more">
         <item quantity="other">ここにあと %1$d 件のオプション。タップして表示</item>
     </plurals>
-    <string name="settings_developer_mode_on">すべてのセクションでオン。追加される項目には横に色付きの線が付きます。タップしてオフにします</string>
+    <string name="settings_developer_mode_on">すべてのセクションでオン。タップしてオフにします</string>
     <string name="settings_developer_mode_ask_title">開発者モードをオンにしますか？</string>
     <string name="settings_developer_mode_ask_text">「%1$s」は詳細オプションです。詳細オプションを再び隠すには、セクションの先頭または設定の一番下で開発者モードをオフにしてください。</string>
     <string name="settings_developer_mode_ask_confirm">オンにして開く</string>

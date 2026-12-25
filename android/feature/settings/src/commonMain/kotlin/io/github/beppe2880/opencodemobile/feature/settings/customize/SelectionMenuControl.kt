@@ -79,10 +79,12 @@ internal fun SelectionMenuControl(
     items: List<SelectionMenuItem>,
     /** Shows the actions at once: the page was opened for them. */
     open: Boolean,
+    collapsible: Boolean,
     onChange: (List<SelectionMenuItem>) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var expanded by rememberSaveable { mutableStateOf(open) }
+    var opened by rememberSaveable { mutableStateOf(open) }
+    val expanded = opened || !collapsible
     Column {
         OcListRow(
             title = title,
@@ -90,8 +92,8 @@ internal fun SelectionMenuControl(
             titleMaxLines = Int.MAX_VALUE,
             subtitleMaxLines = Int.MAX_VALUE,
             modifier = modifier,
-            onClick = { expanded = !expanded },
-            trailing = { Icon(if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore, contentDescription = null) },
+            onClick = if (collapsible) ({ opened = !opened }) else null,
+            trailing = { if (collapsible) Icon(if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore, contentDescription = null) },
         )
         val menu = LocalSelectionMenu.current ?: return@Column
         val apps = menu.apps.map { it.action }

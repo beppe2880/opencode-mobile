@@ -216,8 +216,9 @@ Text helpers live in `core/ui/text`: `UiText` (localizable text for State), `Thr
 - **Developer mode**: a switch at the bottom of Settings, off by default. Off, Settings lists only
   `ESSENTIAL_OPTIONS` (`DeveloperMode.kt`) and hides the style choice and the demo; a new option is
   advanced until it is added there. Every category with advanced options starts with the same
-  switch as a typed prompt (`DeveloperModeStrip`): a tap unfolds them under it, one after the other
-  and tinted for a moment, and another tap hides them. Hidden options keep their values and their
+  switch as a typed prompt (`DeveloperModeStrip`): a tap opens them all inside it, one row per group
+  that opens in turn, and another tap hides them. In the Preview style they stay with their part,
+  marked with a line on their side. Hidden options keep their values and their
   effect, and the switch says how many were changed. Search finds them with a "Developer mode" badge
   and asks to turn it on before opening them. A category with changed options has "Reset this section".
 - **Setting group**: a live preview drawn by the real components of each screen from sample data

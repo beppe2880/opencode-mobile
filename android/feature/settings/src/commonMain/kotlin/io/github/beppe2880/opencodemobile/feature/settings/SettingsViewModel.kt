@@ -71,10 +71,9 @@ class SettingsViewModel(
         area = initialOption?.area ?: initialArea,
         selected = initialOption?.part ?: initialArea?.let { listedParts(it, settings.settings.value).firstOrNull() },
         focus = initialOption,
+        linked = initialOption,
     ),
 ) {
-    /** Still on the page a link opened. */
-    private var linked = initialOption != null
     private var probeJob: Job? = null
     private var sttJob: Job? = null
     private var accessJob: Job? = null
@@ -129,12 +128,11 @@ class SettingsViewModel(
                 viewModelScope.launch { star.starred() }
             }
             is SettingsEvent.OpenArea -> {
-                linked = false
                 val part = event.part ?: event.option?.part ?: listedParts(event.area, currentState.settings).firstOrNull()
                 if (event.option?.listedWith(currentState.settings) == false) {
                     updateState { it.copy(developerPrompt = DeveloperPrompt(event.area, part, event.option)) }
                 } else {
-                    updateState { it.copy(area = event.area, selected = part, focus = event.option) }
+                    updateState { it.copy(area = event.area, selected = part, focus = event.option, linked = null) }
                 }
             }
             SettingsEvent.ConfirmDeveloperMode -> {
@@ -369,7 +367,7 @@ class SettingsViewModel(
     }
 
     private fun closeArea() {
-        if (linked) sendEffect(SettingsEffect.NavigateBack)
+        if (currentState.linked != null) sendEffect(SettingsEffect.NavigateBack)
         else updateState { it.copy(area = null, selected = null, focus = null) }
     }
 

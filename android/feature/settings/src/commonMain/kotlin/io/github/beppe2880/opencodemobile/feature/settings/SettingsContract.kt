@@ -109,6 +109,8 @@ data class SettingsState(
     val selected: SettingsPart? = null,
     /** The option a search result opened: highlighted on the page, or until another part is picked. */
     val focus: SettingOption? = null,
+    /** The option a link opened: on its page even while Developer mode hides it, and Back returns to where the link was. */
+    val linked: SettingOption? = null,
     /** Chat previews show the agent at work instead of a finished answer. */
     val running: Boolean = false,
     /** Text of the search field; categories and options matching it replace the categories. */

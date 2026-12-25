@@ -35,6 +35,7 @@ import io.github.beppe2880.opencodemobile.core.domain.PROMPT_HIDE_IDLE_RANGE_MS
 import io.github.beppe2880.opencodemobile.core.domain.PROMPT_HIDE_IDLE_STEP_MS
 import io.github.beppe2880.opencodemobile.core.domain.SelectionApply
 import io.github.beppe2880.opencodemobile.core.domain.SessionListView
+import io.github.beppe2880.opencodemobile.core.domain.SettingsStyle
 import io.github.beppe2880.opencodemobile.core.domain.ShareOpens
 import io.github.beppe2880.opencodemobile.core.domain.SwipeSensitivity
 import io.github.beppe2880.opencodemobile.core.domain.TEXT_SCALE_CHOICES
@@ -938,6 +939,8 @@ internal fun SettingOptionControl(option: SettingOption, state: SettingsState, o
             subtitle = subtitle,
             items = settings.selectionMenu,
             open = state.focus == option,
+            // In the list its group is what opens and closes.
+            collapsible = settings.settingsStyle != SettingsStyle.List,
             onChange = { onEvent(SettingsEvent.SelectionMenuChanged(it)) },
             modifier = modifier.testTag(tag),
         )

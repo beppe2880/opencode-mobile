@@ -10,7 +10,7 @@
         <item quantity="one">%1$d weitere Option hier. Tippen, um sie anzuzeigen</item>
         <item quantity="other">%1$d weitere Optionen hier. Tippen, um sie anzuzeigen</item>
     </plurals>
-    <string name="settings_developer_mode_on">In jedem Bereich eingeschaltet. Die zusätzlichen Optionen haben eine farbige Linie am Rand. Tippen, um ihn auszuschalten</string>
+    <string name="settings_developer_mode_on">In jedem Bereich eingeschaltet. Tippen, um ihn auszuschalten</string>
     <string name="settings_developer_mode_ask_title">Entwicklermodus einschalten?</string>
     <string name="settings_developer_mode_ask_text">„%1$s“ ist eine erweiterte Option. Du kannst den Entwicklermodus oben in einem Bereich oder unten in den Einstellungen wieder ausschalten.</string>
     <string name="settings_developer_mode_ask_confirm">Einschalten und öffnen</string>

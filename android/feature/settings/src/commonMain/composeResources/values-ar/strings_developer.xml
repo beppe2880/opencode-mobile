@@ -18,7 +18,7 @@
         <item quantity="many">يوجد %1$d خيارًا إضافيًا هنا. اضغط لعرضه</item>
         <item quantity="other">يوجد %1$d خيار إضافي هنا. اضغط لعرضه</item>
     </plurals>
-    <string name="settings_developer_mode_on">مُفعَّل في كل قسم. الخيارات التي يضيفها مميزة بخط ملوّن على جانبها. اضغط لإيقافه</string>
+    <string name="settings_developer_mode_on">مُفعَّل في كل قسم. اضغط لإيقافه</string>
     <string name="settings_developer_mode_ask_title">تشغيل وضع المطوّر؟</string>
     <string name="settings_developer_mode_ask_text">“%1$s” خيار متقدم. يمكنك إيقاف وضع المطوّر مجددًا في أعلى أي قسم أو في أسفل «الإعدادات».</string>
     <string name="settings_developer_mode_ask_confirm">تشغيل وفتح</string>
