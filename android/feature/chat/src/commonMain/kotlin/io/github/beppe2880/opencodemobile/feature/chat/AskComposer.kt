@@ -115,7 +115,6 @@ fun AskComposer(
             )
         },
         strip = {},
-        controlsShown = true,
         selectors = {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs)) {
                 if (agents.isNotEmpty()) AgentSelector(agents, agent, onSelectAgent, motion)

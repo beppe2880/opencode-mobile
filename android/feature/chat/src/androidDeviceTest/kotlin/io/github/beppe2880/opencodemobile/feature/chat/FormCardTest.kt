@@ -111,7 +111,7 @@ class FormCardTest {
                         onEvent = { events.add(it) },
                         onAttachPhoto = {},
                         onAttachFile = {},
-                        motion = rememberChatComposerMotion(state, voiceBusy = false),
+                        motion = rememberChatComposerMotion(state, voice = null),
                     )
                 }
             }

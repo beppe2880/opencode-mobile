@@ -506,7 +506,7 @@ class TranscriptScrollTest {
             OcTheme {
                 list = key(state.sessionId) { rememberLazyListState() }
                 Box(Modifier.height(viewportHeight).width(viewportWidth)) {
-                    Transcript(state, events::add, {}, list, rememberMarkdownCache(), rememberChatComposerMotion(state, voiceBusy = false))
+                    Transcript(state, events::add, {}, list, rememberMarkdownCache(), rememberChatComposerMotion(state, voice = null))
                 }
             }
         }
