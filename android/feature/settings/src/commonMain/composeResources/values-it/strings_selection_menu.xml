@@ -18,6 +18,6 @@
     <string name="settings_selection_menu_more">Dietro i tre puntini: %1$s</string>
     <string name="settings_selection_menu_empty">Nessun menu: selezionando il testo non compare alcuna azione</string>
     <string name="tips_selection_menu_title">Scegli cosa può fare il testo selezionato</string>
-    <string name="tips_selection_menu_body">Tieni premuta una parola per copiarla o fare una domanda. Tocca Altro, i tre puntini su Android, per condividerla, farla leggere ad alta voce, cercarla su iPhone e iPad o inviarla alle altre app su Android, come un traduttore. La prima voce lì apre le impostazioni del menu, dove scegli le azioni, il loro ordine e quante sono visibili.</string>
+    <string name="tips_selection_menu_body">Tieni premuta una parola per copiarla o fare una domanda. Tocca Altro, i tre puntini su Android, per condividerla, farla leggere ad alta voce, cercarla o tradurla su iPhone e iPad o inviarla alle altre app su Android, come un traduttore. La prima voce lì apre le impostazioni del menu, dove scegli le azioni, il loro ordine e quante sono visibili.</string>
     <string name="tips_selection_menu_demo">Una parola è selezionata in una risposta e compare un menu con Copia, Chiedi e Pronuncia. Dopo aver spostato Pronuncia per prima, il menu la mostra per prima.</string>
 </resources>

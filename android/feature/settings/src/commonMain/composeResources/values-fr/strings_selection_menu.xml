@@ -18,6 +18,6 @@
     <string name="settings_selection_menu_more">Derrière les trois points : %1$s</string>
     <string name="settings_selection_menu_empty">Aucun menu : sélectionner du texte n’affiche aucune action</string>
     <string name="tips_selection_menu_title">Choisissez ce que le texte sélectionné peut faire</string>
-    <string name="tips_selection_menu_body">Appuyez longuement sur un mot pour le copier ou poser une question à son sujet. Touchez Plus, les trois points sur Android, pour le partager, le faire lire à voix haute, le chercher sur iPhone et iPad ou l’envoyer à vos autres applis sur Android, comme un traducteur. La première entrée ouvre les réglages du menu, où vous choisissez les actions, leur ordre et combien sont visibles.</string>
+    <string name="tips_selection_menu_body">Appuyez longuement sur un mot pour le copier ou poser une question à son sujet. Touchez Plus, les trois points sur Android, pour le partager, le faire lire à voix haute, le chercher ou le traduire sur iPhone et iPad ou l’envoyer à vos autres applis sur Android, comme un traducteur. La première entrée ouvre les réglages du menu, où vous choisissez les actions, leur ordre et combien sont visibles.</string>
     <string name="tips_selection_menu_demo">Un mot est sélectionné dans une réponse et un menu avec Copier, Demander et Énoncer apparaît. Après avoir placé Énoncer en premier, le menu l’affiche en premier.</string>
 </resources>

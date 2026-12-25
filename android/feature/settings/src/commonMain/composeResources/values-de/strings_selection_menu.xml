@@ -18,6 +18,6 @@
     <string name="settings_selection_menu_more">Hinter den drei Punkten: %1$s</string>
     <string name="settings_selection_menu_empty">Kein Menü: Beim Markieren von Text erscheinen keine Aktionen</string>
     <string name="tips_selection_menu_title">Lege fest, was markierter Text tun kann</string>
-    <string name="tips_selection_menu_body">Halte ein Wort gedrückt, um es zu kopieren oder dazu eine Frage zu stellen. Tippe auf Mehr, die drei Punkte auf Android, um es zu teilen, vorlesen zu lassen, auf iPhone und iPad nachzuschlagen oder an deine anderen Apps auf Android zu senden, etwa an einen Übersetzer. Der erste Eintrag dort öffnet die Einstellungen des Menüs, wo du die Aktionen, ihre Reihenfolge und wie viele sichtbar sind, wählst.</string>
+    <string name="tips_selection_menu_body">Halte ein Wort gedrückt, um es zu kopieren oder dazu eine Frage zu stellen. Tippe auf Mehr, die drei Punkte auf Android, um es zu teilen, vorlesen zu lassen, auf iPhone und iPad nachzuschlagen oder zu übersetzen oder an deine anderen Apps auf Android zu senden, etwa an einen Übersetzer. Der erste Eintrag dort öffnet die Einstellungen des Menüs, wo du die Aktionen, ihre Reihenfolge und wie viele sichtbar sind, wählst.</string>
     <string name="tips_selection_menu_demo">Ein Wort ist in einer Antwort markiert, und ein Menü mit Kopieren, Fragen und Sprechen erscheint. Nachdem Sprechen nach vorn verschoben wurde, zeigt das Menü es zuerst.</string>
 </resources>

@@ -18,6 +18,6 @@
     <string name="settings_selection_menu_more">Tras los tres puntos: %1$s</string>
     <string name="settings_selection_menu_empty">Sin menú: al seleccionar texto no aparece ninguna acción</string>
     <string name="tips_selection_menu_title">Elige qué puede hacer el texto seleccionado</string>
-    <string name="tips_selection_menu_body">Mantén pulsada una palabra para copiarla o preguntar por ella. Toca Más, los tres puntos en Android, para compartirla, escucharla en voz alta, buscarla en iPhone y iPad o enviarla a tus otras apps en Android, como un traductor. La primera entrada abre los ajustes del menú, donde eliges las acciones, su orden y cuántas se ven.</string>
+    <string name="tips_selection_menu_body">Mantén pulsada una palabra para copiarla o preguntar por ella. Toca Más, los tres puntos en Android, para compartirla, escucharla en voz alta, buscarla o traducirla en iPhone y iPad o enviarla a tus otras apps en Android, como un traductor. La primera entrada abre los ajustes del menú, donde eliges las acciones, su orden y cuántas se ven.</string>
     <string name="tips_selection_menu_demo">Se selecciona una palabra en una respuesta y aparece un menú con Copiar, Preguntar y Pronunciar. Tras mover Pronunciar al principio, el menú la muestra primero.</string>
 </resources>

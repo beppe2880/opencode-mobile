@@ -18,6 +18,6 @@
     <string name="settings_selection_menu_more">三つの点の中: %1$s</string>
     <string name="settings_selection_menu_empty">メニューなし：テキストを選択しても操作は表示されません</string>
     <string name="tips_selection_menu_title">選択したテキストでできることを選びましょう</string>
-    <string name="tips_selection_menu_body">単語を長押しするとコピーや質問ができます。「その他」（Androidでは三つの点）をタップすると、共有、読み上げ、iPhoneとiPadでの「調べる」、またはAndroidで翻訳アプリなど他のアプリへの送信ができます。その先頭の項目でメニューの設定を開き、操作、その順番、表示する数を選べます。</string>
+    <string name="tips_selection_menu_body">単語を長押しするとコピーや質問ができます。「その他」（Androidでは三つの点）をタップすると、共有、読み上げ、iPhoneとiPadでの「調べる」や「翻訳」、またはAndroidで翻訳アプリなど他のアプリへの送信ができます。その先頭の項目でメニューの設定を開き、操作、その順番、表示する数を選べます。</string>
     <string name="tips_selection_menu_demo">回答内で単語を選択すると、「コピー」「質問」「読み上げ」のあるメニューが表示されます。「読み上げ」を先頭に移すと、メニューでも先頭に表示されます。</string>
 </resources>
