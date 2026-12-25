@@ -19,6 +19,7 @@ import androidx.compose.material.icons.outlined.DriveFileRenameOutline
 import androidx.compose.material.icons.outlined.FolderCopy
 import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.Hub
+import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.NotificationsOff
 import androidx.compose.material.icons.outlined.PhotoLibrary
@@ -71,6 +72,8 @@ import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_providers
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_redo
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_rename
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_search
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_sources_hide_here
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_sources_show_here
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_unarchive
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_undo
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_unmute
@@ -148,6 +151,12 @@ internal fun ChatActionsMenu(
             stringResource(Res.string.media_title), Icons.Outlined.PhotoLibrary,
             "chat_menu_media", state.directory.isNotBlank() && !state.loading,
         ) { act(ChatEvent.OpenMedia) }
+        state.sourcesListed?.let { listed ->
+            MenuAction(
+                stringResource(if (listed) Res.string.chat_sources_hide_here else Res.string.chat_sources_show_here),
+                Icons.Outlined.Language, "chat_menu_sources", true,
+            ) { act(ChatEvent.ShowSources(!listed)) }
+        }
         MenuAction(
             stringResource(Res.string.chat_nav_index), Icons.AutoMirrored.Outlined.List,
             "chat_menu_prompts", !state.loading && state.items.any { it is ChatItem.User },

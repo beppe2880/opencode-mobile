@@ -381,7 +381,8 @@ internal fun Transcript(
     val density = LocalDensity.current
     val railHeld = state.runningChipList.isNotEmpty() || state.backgroundable != null ||
         (state.promptToolbar && state.promptArrowsAtBottom && !state.promptHideIdle)
-    val contentPadding = remember(motion, topInset, density, railHeld) {
+    val sourcesRoom = sourcesRoom(state)
+    val contentPadding = remember(motion, topInset, density, railHeld, sourcesRoom) {
         object : PaddingValues {
             override fun calculateLeftPadding(layoutDirection: LayoutDirection) = 0.dp
 
@@ -391,7 +392,7 @@ internal fun Transcript(
 
             override fun calculateBottomPadding(): Dp {
                 val rail = if (railHeld) TOOLBAR_HEIGHT + OcSpacing.xs else OcSpacing.sm
-                return with(density) { motion.overlayHeight.toDp() } + rail
+                return with(density) { motion.overlayHeight.toDp() } + rail + sourcesRoom
             }
         }
     }
@@ -648,7 +649,7 @@ internal fun TranscriptItem(
             directory = state.directory,
             onOpenFile = { onEvent(ChatEvent.OpenFile(it)) },
         )
-        is ChatItem.Text -> AssistantText(item, cache, modifier, onCopy = onCopy)
+        is ChatItem.Text -> AssistantText(item, cache, modifier, onCopy = onCopy, siteIcons = state.siteIcons)
         is ChatItem.Reasoning -> ReasoningBlock(
             item = item,
             expanded = isExpanded("r:${item.key}"),
@@ -717,7 +718,10 @@ internal fun TranscriptItem(
             onCopy = onCopy,
         )
         is ChatItem.Shell -> ShellBlock(item, modifier)
-        is ChatItem.Footer -> TurnFooter(item, onCopy, modifier.padding(bottom = OcSpacing.md), showCost = state.showCost)
+        is ChatItem.Footer -> Column(modifier.padding(bottom = OcSpacing.md)) {
+            if (item.sources.isNotEmpty()) ReplySourcesSection(item, state, onEvent, onCopy)
+            TurnFooter(item, onCopy, showCost = state.showCost)
+        }
         is ChatItem.Working -> WorkingRow(modifier)
     }
 }

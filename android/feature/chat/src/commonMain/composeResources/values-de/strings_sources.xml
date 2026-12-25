@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chat_sources">Quellen</string>
+    <string name="chat_sources_hide">Alle ausblenden</string>
+    <string name="chat_sources_hidden_here">In diesem Chat ausgeblendet. Das ⋮-Menü holt sie zurück</string>
+    <string name="chat_sources_hide_everywhere">In allen anderen Chats alle ausblenden</string>
+    <string name="chat_sources_hidden_everywhere">In allen Chats ausgeblendet. Einstellungen holt sie zurück</string>
+    <string name="chat_sources_undo">Rückgängig</string>
+    <string name="chat_sources_open">Link öffnen</string>
+    <string name="chat_sources_actions">Aktionen für Link</string>
+    <string name="chat_sources_copy">Link kopieren</string>
+    <string name="chat_sources_share">Link teilen</string>
+    <string name="chat_sources_hide_here">Quellen ausblenden</string>
+    <string name="chat_sources_show_here">Quellen anzeigen</string>
+    <string name="chat_source_open">Offen</string>
+    <string name="chat_source_draft">Entwurf</string>
+    <string name="chat_source_merged">Zusammengeführt</string>
+    <string name="chat_source_closed">Geschlossen</string>
+    <string name="chat_source_done">Abgeschlossen</string>
+    <string name="chat_sources_hide_github">Nur GitHub-Links ausblenden</string>
+    <string name="chat_sources_hidden_github">Listen mit nur GitHub-Links sind ausgeblendet. Einstellungen holt sie zurück</string>
+</resources>

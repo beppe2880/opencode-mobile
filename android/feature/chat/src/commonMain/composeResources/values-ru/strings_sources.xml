@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chat_sources">Источники</string>
+    <string name="chat_sources_hide">Скрыть все</string>
+    <string name="chat_sources_hidden_here">Скрыто в этом чате. Вернуть можно через меню ⋮</string>
+    <string name="chat_sources_hide_everywhere">Скрыть все во всех остальных чатах</string>
+    <string name="chat_sources_hidden_everywhere">Скрыто во всех чатах. Вернуть можно в Настройках</string>
+    <string name="chat_sources_undo">Отменить</string>
+    <string name="chat_sources_open">Открыть ссылку</string>
+    <string name="chat_sources_actions">Действия со ссылкой</string>
+    <string name="chat_sources_copy">Копировать ссылку</string>
+    <string name="chat_sources_share">Поделиться ссылкой</string>
+    <string name="chat_sources_hide_here">Скрыть источники</string>
+    <string name="chat_sources_show_here">Показать источники</string>
+    <string name="chat_source_open">Открыт</string>
+    <string name="chat_source_draft">Черновик</string>
+    <string name="chat_source_merged">Слит</string>
+    <string name="chat_source_closed">Закрыт</string>
+    <string name="chat_source_done">Завершён</string>
+    <string name="chat_sources_hide_github">Скрыть только ссылки GitHub</string>
+    <string name="chat_sources_hidden_github">Списки только со ссылками GitHub скрыты. Вернуть можно в Настройках</string>
+</resources>

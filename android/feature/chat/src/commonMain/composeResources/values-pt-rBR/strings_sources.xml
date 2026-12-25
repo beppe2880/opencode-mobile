@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chat_sources">Fontes</string>
+    <string name="chat_sources_hide">Ocultar todas</string>
+    <string name="chat_sources_hidden_here">Ocultas neste chat. O menu ⋮ as traz de volta</string>
+    <string name="chat_sources_hide_everywhere">Ocultar todas em todos os outros chats</string>
+    <string name="chat_sources_hidden_everywhere">Ocultas em todos os chats. Configurações as traz de volta</string>
+    <string name="chat_sources_undo">Desfazer</string>
+    <string name="chat_sources_open">Abrir link</string>
+    <string name="chat_sources_actions">Ações do link</string>
+    <string name="chat_sources_copy">Copiar link</string>
+    <string name="chat_sources_share">Compartilhar link</string>
+    <string name="chat_sources_hide_here">Ocultar fontes</string>
+    <string name="chat_sources_show_here">Mostrar fontes</string>
+    <string name="chat_source_open">Aberta</string>
+    <string name="chat_source_draft">Rascunho</string>
+    <string name="chat_source_merged">Mesclada</string>
+    <string name="chat_source_closed">Fechada</string>
+    <string name="chat_source_done">Concluída</string>
+    <string name="chat_sources_hide_github">Ocultar só os links do GitHub</string>
+    <string name="chat_sources_hidden_github">Listas só com links do GitHub estão ocultas. Configurações as traz de volta</string>
+</resources>

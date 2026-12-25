@@ -60,6 +60,7 @@ import io.github.beppe2880.opencodemobile.core.ui.components.OcChip
 import io.github.beppe2880.opencodemobile.core.ui.components.OcIconButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcPulsingDot
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSpinner
+import io.github.beppe2880.opencodemobile.core.ui.markdown.LinkIcons
 import io.github.beppe2880.opencodemobile.core.ui.markdown.MarkdownCache
 import io.github.beppe2880.opencodemobile.core.ui.markdown.OcMarkdown
 import io.github.beppe2880.opencodemobile.core.ui.selection.OcSelectionContainer
@@ -319,6 +320,7 @@ internal fun AssistantText(
     modifier: Modifier = Modifier,
     /** Copies a long-pressed link. */
     onCopy: ((String) -> Unit)? = null,
+    siteIcons: Boolean = false,
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         if (item.text.isNotEmpty()) {
@@ -331,6 +333,7 @@ internal fun AssistantText(
                     highlight = highlight,
                     modifier = Modifier.revealMatch(highlight, item.text),
                     onLinkLongPress = onCopy,
+                    linkIcons = if (!siteIcons) LinkIcons.Off else if (item.streaming) LinkIcons.Reserved else LinkIcons.Shown,
                 )
             }
         }

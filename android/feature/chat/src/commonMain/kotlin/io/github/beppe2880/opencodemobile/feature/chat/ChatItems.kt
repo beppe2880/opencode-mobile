@@ -6,6 +6,8 @@ import io.github.beppe2880.opencodemobile.core.domain.Message
 import io.github.beppe2880.opencodemobile.core.domain.ModelRef
 import io.github.beppe2880.opencodemobile.core.domain.NoticeKind
 import io.github.beppe2880.opencodemobile.core.domain.Part
+import io.github.beppe2880.opencodemobile.core.domain.ReplySource
+import io.github.beppe2880.opencodemobile.core.domain.ReplySources
 import io.github.beppe2880.opencodemobile.core.domain.SessionOutcome
 import io.github.beppe2880.opencodemobile.core.domain.ToolStatus
 
@@ -92,6 +94,8 @@ sealed interface ChatItem {
          * TUI's per-step "new" count (`total - cache.read`).
          */
         val totalTokens: Long = 0,
+        /** The public web pages the turn's text links to, listed above the footer. */
+        val sources: List<ReplySource> = emptyList(),
     ) : ChatItem
     data class Working(override val key: String = "working") : ChatItem
 
@@ -260,6 +264,7 @@ object ChatItemsBuilder {
                 val end = last.completedAt
                 val start = turnStart ?: turn.first().createdAt
                 val label = modelLabel(last.model)
+                val text = turn.flatMap { it.parts }.filterIsInstance<Part.Text>().joinToString("\n\n") { it.text.trim() }.trim()
                 out.add(
                     turnEnd,
                     ChatItem.Footer(
@@ -270,9 +275,10 @@ object ChatItemsBuilder {
                         durationMs = end?.let { (it - start).coerceAtLeast(0) },
                         tokensPerSecond = tokensPerSecond(turn),
                         cost = turn.sumOf { it.cost },
-                        copyText = turn.flatMap { it.parts }.filterIsInstance<Part.Text>().joinToString("\n\n") { it.text.trim() }.trim(),
+                        copyText = text,
                         interrupted = last.error != null || idle?.outcome == SessionOutcome.Interrupted,
                         totalTokens = turn.sumOf { it.tokens.total - it.tokens.cacheRead },
+                        sources = ReplySources.of(text),
                     ),
                 )
             }

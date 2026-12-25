@@ -24,6 +24,25 @@ enum class MediaFilter(val type: SessionMediaType?) {
 /** How far back the session list goes when it opens. */
 enum class SessionDates { AnyTime, Today, Last7Days, Last30Days }
 
+/** How long the choices that follow "Hide all" on the sources of a reply stay in their place. */
+enum class SourcesOfferTime(private val ms: kotlin.Long?) {
+    /** Shorter the more often they were left unused, until they no longer show. */
+    Automatic(null),
+    Never(0),
+    Short(2_000),
+    Normal(5_000),
+    Long(10_000),
+    ;
+
+    /** Milliseconds, after the choices were left unused [ignored] times; 0 shows nothing. */
+    fun millis(ignored: Int): kotlin.Long = ms ?: when {
+        ignored < 10 -> 5_000
+        ignored < 15 -> 3_000
+        ignored < 20 -> 2_000
+        else -> 0
+    }
+}
+
 /** Lines of a diff before "Show more". */
 val DIFF_LINE_CHOICES = listOf(20, 60, 150, 400)
 val PROJECT_CARD_CHOICES = listOf(3, 5, 10, 20)

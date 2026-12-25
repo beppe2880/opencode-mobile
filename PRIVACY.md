@@ -15,8 +15,8 @@ developers run no server that receives your data.
 - **Credentials.** Server addresses, passwords, pairing tokens and optional
   speech-to-text API keys are stored only on your device (Android encrypted storage,
   iOS Keychain).
-- **Local cache and settings.** Conversations may be cached on the device to load
-  faster; settings and drafts are stored on the device. Uninstalling the app deletes them.
+- **Local cache and settings.** Conversations, site icons and link titles may be cached on
+  the device to load faster; settings and drafts are stored on the device. Uninstalling the app deletes them.
 - **Camera.** Used only to scan the pairing QR code; images are not stored or sent.
 - **Microphone and speech recognition.** Used only when you dictate a prompt. Speech is
   converted to text by the speech recognition service of your operating system (Apple or
@@ -31,7 +31,16 @@ developers run no server that receives your data.
 The app sells or shares nothing for advertising or tracking. Besides your server, it
 contacts only:
 
-- GitHub (`api.github.com`), to check for new app releases and show release notes;
+- GitHub (`api.github.com`), to check for new app releases and show release notes, and, when
+  a reply links to an issue, a pull request or a commit on GitHub, to show its title and
+  state. It receives the address of that page, without any account;
+- DuckDuckGo (`icons.duckduckgo.com`) and, when it has no good icon, Google
+  (`t3.gstatic.com`), to show the icon of the sites a conversation links to. They receive
+  the site's domain (`example.com`) and, like any web service, your IP address: never the
+  page, the subdomain, the conversation or an account. Common sites have their icon in the
+  app and are not asked for. Nothing is sent for local or private addresses, for your own
+  servers, or while data saver is on. **Settings > Chat > Site icons and link titles** turns
+  this and the GitHub titles off;
 - services you choose to sign in to or configure, such as AI provider logins started
   from the app or a speech-to-text provider.
 
@@ -47,4 +56,4 @@ The app is not directed to children under 13.
 Changes to this policy are published in this repository. For questions, open an issue at
 https://github.com/beppe2880/opencode-mobile/issues or write to beppenucara28@gmail.com.
 
-Last updated: November 16, 2026.
+Last updated: December 25, 2026.

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_reply_sources">Источники ответа</string>
+    <string name="settings_reply_sources_sub">Показывает под каждым завершённым ответом веб-страницы, на которые он ссылается. Чат может скрыть свои из своего меню</string>
+    <string name="settings_site_icons">Значки сайтов и заголовки ссылок</string>
+    <string name="settings_site_icons_sub">Показывает значок каждого сайта рядом с его ссылками. Значки, которых нет в приложении, берутся у DuckDuckGo или Google, которые получают только домен сайта; заголовки страниц GitHub берутся с GitHub</string>
+    <string name="tips_reply_sources_title">Узнайте, на чём основан ответ</string>
+    <string name="tips_reply_sources_body">Завершённый ответ перечисляет веб-страницы, на которые ссылается, со значком каждого сайта. Листайте их, нажмите на одну, чтобы открыть, или удерживайте, чтобы скопировать или поделиться ссылкой. Issues и pull requests GitHub показывают настоящий заголовок и статус. «Скрыть все» убирает список из одного чата или из всех; Настройки, раздел Чат, возвращают его.</string>
+    <string name="tips_reply_sources_demo">Ответ заканчивается, и под ним появляются маленькие плитки со значком, сайтом и заголовком ссылок, которые затем листаются в сторону.</string>
+    <string name="settings_github_only_sources">Источники, которые только ссылки GitHub</string>
+    <string name="settings_github_only_sources_sub">Показывать и их. Выключено: ответ показывает источники, только если хотя бы один находится на другом сайте</string>
+    <string name="settings_sources_offer">Варианты после «Скрыть все»</string>
+    <string name="settings_sources_offer_sub">Как долго остаются «Отменить» и другие варианты после скрытия источников. «Автоматически» начинается с 5 секунд и постепенно сокращается, чем чаще их не используют, пока они не перестанут показываться</string>
+    <string name="settings_sources_offer_automatic">Автоматически</string>
+    <string name="settings_sources_offer_never">Никогда</string>
+    <string name="settings_sources_offer_seconds">%1$d с</string>
+</resources>

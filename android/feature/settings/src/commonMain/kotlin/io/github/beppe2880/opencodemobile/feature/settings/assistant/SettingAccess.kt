@@ -35,6 +35,7 @@ import io.github.beppe2880.opencodemobile.core.domain.SessionListView
 import io.github.beppe2880.opencodemobile.core.domain.SessionShortcut
 import io.github.beppe2880.opencodemobile.core.domain.SettingsStyle
 import io.github.beppe2880.opencodemobile.core.domain.ShareOpens
+import io.github.beppe2880.opencodemobile.core.domain.SourcesOfferTime
 import io.github.beppe2880.opencodemobile.core.domain.SwipeSensitivity
 import io.github.beppe2880.opencodemobile.core.domain.TextRole
 import io.github.beppe2880.opencodemobile.core.domain.ThemeMode
@@ -114,6 +115,9 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_sh
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_shortcut_pin
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_shortcut_read
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_shortcut_rename
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_sources_offer_automatic
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_sources_offer_never
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_sources_offer_seconds
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_style_list
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_style_preview
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_summary_off
@@ -504,6 +508,21 @@ val SettingOption.access: SettingAccess
             { it.mediaFilter },
         ) { copy(mediaFilter = it) }
         SettingOption.WrapFileLines -> toggle({ it.wrapFileLines }) { copy(wrapFileLines = it) }
+        SettingOption.ReplySources -> toggle({ it.replySources }) { copy(replySources = it) }
+        SettingOption.GitHubOnlySources -> toggle({ it.gitHubOnlySources }) { copy(gitHubOnlySources = it) }
+        SettingOption.SourcesOfferTime -> choice(
+            SourcesOfferTime.entries,
+            { it.name },
+            {
+                when (it) {
+                    SourcesOfferTime.Automatic -> UiText.Resource(Res.string.settings_sources_offer_automatic)
+                    SourcesOfferTime.Never -> UiText.Resource(Res.string.settings_sources_offer_never)
+                    else -> UiText.Resource(Res.string.settings_sources_offer_seconds, listOf((it.millis(0) / 1000).toInt()))
+                }
+            },
+            { it.sourcesOfferTime },
+        ) { copy(sourcesOfferTime = it) }
+        SettingOption.SiteIcons -> toggle({ it.siteIcons }) { copy(siteIcons = it) }
         SettingOption.ProjectIcons -> toggle({ it.projectIcons }) { copy(projectIcons = it) }
         SettingOption.ShowHiddenFiles -> toggle({ it.showHiddenFiles }) { copy(showHiddenFiles = it) }
         SettingOption.JoinFolders -> toggle({ it.joinSingleFolders }) { copy(joinSingleFolders = it) }
