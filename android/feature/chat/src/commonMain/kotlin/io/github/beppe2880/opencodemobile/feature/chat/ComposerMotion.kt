@@ -1,6 +1,5 @@
 package io.github.beppe2880.opencodemobile.feature.chat
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
@@ -28,6 +27,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
@@ -49,6 +49,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
@@ -76,6 +77,7 @@ import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.first
 import kotlin.math.roundToInt
 
 private val CONTROL = 48.dp
@@ -110,8 +112,46 @@ internal open class ComposerMotion(
     var textShift by mutableIntStateOf(0)
 
     val fieldHeight: Dp get() = lerp(lerp(34.dp, 40.dp, writing), CONTROL, line)
-    val radius: Dp get() = lerp(lerp(24.dp, 20.dp, writing), (CONTROL + LINE_PAD * 2) / 2, line)
+    val radius: Dp get() = lerp(lerp(24.dp, 20.dp, writing), (CONTROL + LINE_PAD * 2) / 2, line * (1f - recorder.value.coerceIn(0f, 1f)))
+
+    /** 1 while the recorder covers the whole box, which stands still underneath. */
+    val recorder = Animatable(0f)
+
+    /** 1 while the held recorder covers the text. */
+    val held = Animatable(0f)
+
+    /** The height of the box as last laid out, 0 before. */
+    var height = 0
 }
+
+/**
+ * One change of what the box is doing with the voice: its height goes from where it was straight
+ * to that of the new content, whatever moves inside. [progress] is 1 from the start when there is
+ * nothing to move: the box just appeared, or motion is reduced.
+ */
+@Stable
+internal class ComposerSettle(private val from: Int, reduced: Boolean) {
+    val instant = reduced || from == 0
+    private val progress = Animatable(if (instant) 1f else 0f)
+    val running by derivedStateOf { progress.value < 1f }
+
+    suspend fun run() {
+        if (!instant) progress.animateTo(1f, COLLAPSE_SPRING)
+    }
+
+    fun height(target: Int): Int = (from + (target - from) * progress.value.coerceIn(0f, 1f)).roundToInt()
+}
+
+/** Moves to 1 when [on], else to 0; at once when [instant]. */
+internal suspend fun Animatable<Float, *>.follow(on: Boolean, instant: Boolean) {
+    val target = if (on) 1f else 0f
+    if (instant) snapTo(target) else animateTo(target, COLLAPSE_SPRING)
+}
+
+/** What goes away is gone before what covers it shows: the two are never read one over the other. */
+internal fun Modifier.coveredBy(cover: Animatable<Float, *>): Modifier = graphicsLayer { alpha = (1f - cover.value * 2.5f).coerceIn(0f, 1f) }
+
+internal fun Modifier.covering(cover: Animatable<Float, *>): Modifier = graphicsLayer { alpha = ((cover.value - 0.4f) / 0.6f).coerceIn(0f, 1f) }
 
 /** The box of a chat, moved by the keyboard ([ime]) and by what it holds ([empty]). */
 @Stable
@@ -158,15 +198,19 @@ internal fun writingFraction(ime: Int, keyboard: Int, reduced: Boolean): Float =
 internal fun ChatState.composerEmpty(voiceBusy: Boolean): Boolean =
     !voiceBusy && draft.isEmpty() && attachments.isEmpty() && references.isEmpty() && reviewDraft.isEmpty()
 
-/** Dictation listens, or a cloud recording records, transcribes or shows its failure. */
+/** Dictation listens, or a cloud recording records, transcribes, shows its failure or has text to insert. */
 internal val VoiceInput?.busy: Boolean
-    get() = this != null && (listening || (cloud != null && cloud != CloudVoicePhase.Idle))
+    get() = this != null && (listening || transcript != null || (cloud != null && cloud != CloudVoicePhase.Idle))
+
+/** The recorder or "Transcribing…" takes the place of the whole box; a held recording only that of the text. */
+internal val VoiceInput?.coversBox: Boolean
+    get() = this != null && inBox && (cloud as? CloudVoicePhase.Recording)?.held != true
 
 /** The heights of the keyboard once settled, by window height: portrait and landscape differ. */
 private val settledKeyboards = mutableStateMapOf<Int, Int>()
 
 @Composable
-internal fun rememberChatComposerMotion(state: ChatState, voiceBusy: Boolean): ChatComposerMotion {
+internal fun rememberChatComposerMotion(state: ChatState, voice: VoiceInput?): ChatComposerMotion {
     val density = LocalDensity.current
     val ime = WindowInsets.ime
     val nav = WindowInsets.navigationBars
@@ -192,10 +236,12 @@ internal fun rememberChatComposerMotion(state: ChatState, voiceBusy: Boolean): C
             }
         }
     }
-    val empty = state.composerEmpty(voiceBusy)
-    LaunchedEffect(motion, empty) {
-        val target = if (empty) 1f else 0f
-        if (reduced) motion.empty.snapTo(target) else motion.empty.animateTo(target, COLLAPSE_SPRING)
+    // Under the recorder the box keeps its shape, and takes the one it comes back with out of sight.
+    val covered = voice.coversBox
+    val empty = state.composerEmpty(voiceBusy = voice.busy && !covered)
+    LaunchedEffect(motion, empty, covered) {
+        if (covered) snapshotFlow { motion.recorder.value }.first { it >= 1f }
+        motion.empty.follow(empty, instant = reduced || motion.recorder.value >= 1f)
     }
     return motion
 }
@@ -239,30 +285,37 @@ internal fun ComposerMorphBox(
     extras: @Composable () -> Unit,
     field: @Composable () -> Unit,
     strip: @Composable () -> Unit,
-    controlsShown: Boolean,
     selectors: @Composable () -> Unit,
     actions: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     placeholder: String = "",
+    /** What replaces the text and the controls as [ComposerMotion.recorder] grows; null when nothing does. */
+    recorder: (@Composable () -> Unit)? = null,
+    /** The box is, or is becoming, the recorder. */
+    recording: Boolean = false,
+    settle: ComposerSettle? = null,
 ) {
     val c = OcTheme.colors
     val container = floatingContainer
     val oneLine = motion.reading == ComposerReading.OneLine
+    // They leave once out of sight and are back, in their place, as soon as the box returns.
+    val covered by remember(motion) { derivedStateOf { motion.recorder.value >= 1f } }
+    val controlsShown = !recording || !covered
     val measurer = rememberTextMeasurer()
     val placeholderStyle = MaterialTheme.typography.bodyMedium
     Layout(
         contents = listOf(
             { Column(Modifier.padding(start = OcSpacing.xs)) { extras() } },
-            { Box { field() } },
+            { Box(Modifier.coveredBy(motion.recorder)) { field() } },
             { Box { strip() } },
+            { if (controlsShown) Box(Modifier.coveredBy(motion.recorder)) { selectors() } },
             {
-                AnimatedVisibility(controlsShown, enter = OcTheme.motion.expand(), exit = OcTheme.motion.collapse()) { selectors() }
-            },
-            {
-                AnimatedVisibility(controlsShown, enter = OcTheme.motion.expand(), exit = OcTheme.motion.collapse()) {
-                    Row(verticalAlignment = Alignment.CenterVertically) { actions() }
+                if (controlsShown) {
+                    Row(Modifier.coveredBy(motion.recorder), verticalAlignment = Alignment.CenterVertically) { actions() }
                 }
             },
+            // Takes every touch: nothing under it can be pressed.
+            { recorder?.let { Box(Modifier.covering(motion.recorder).pointerInput(Unit) {}) { it() } } },
         ),
         modifier = modifier
             .semantics { isTraversalGroup = true }
@@ -288,6 +341,7 @@ internal fun ComposerMorphBox(
             },
     ) { slots, constraints ->
         val (extrasM, fieldM, stripM, selectorsM, actionsM) = slots
+        val recorderM = slots[5]
         val width = constraints.maxWidth
         val loose = Constraints(maxWidth = width)
         val line = motion.line
@@ -318,7 +372,15 @@ internal fun ComposerMorphBox(
         val extraTop = if (extra.height > 0) pad else 0
         val twoRows = top + extraTop + extra.height + text.height + stripP.height + controls + 4.dp.roundToPx()
         val single = LINE_PAD.roundToPx() * 2 + extraTop + extra.height + stripP.height + maxOf(controls, text.height)
-        val height = (twoRows + (single - twoRows) * line).roundToInt()
+        val cover = recorderM.firstOrNull()?.measure(Constraints(minWidth = full, maxWidth = full))
+        val coverBottom = 4.dp.roundToPx()
+        val target = if (recording && cover != null) {
+            top + extraTop + extra.height + cover.height + coverBottom
+        } else {
+            (twoRows + (single - twoRows) * line).roundToInt()
+        }
+        val height = settle?.height(target) ?: target
+        motion.height = height
         layout(width, height) {
             val controlsY = height - bottomPad - controls
             extra.placeRelative(pad, extraTop + LINE_PAD.roundToPx())
@@ -329,6 +391,7 @@ internal fun ComposerMorphBox(
             stripP.placeRelative(pad + 8.dp.roundToPx(), controlsY - stripP.height)
             selector?.placeRelative(pad, controlsY)
             action?.placeRelative(width - pad - actionWidth, controlsY)
+            cover?.placeRelative(inset, height - coverBottom - cover.height)
         }
     }
 }

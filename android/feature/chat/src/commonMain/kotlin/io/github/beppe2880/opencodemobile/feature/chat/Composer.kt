@@ -39,6 +39,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldDecorator
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.placeCursorAtEnd
@@ -65,6 +66,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableLongStateOf
@@ -83,12 +85,15 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -155,6 +160,7 @@ import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_voice_retr
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_voice_stop
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_voice_transcribing
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
 /** Bottom composer card: attachments, text input, agent + model selectors, send / stop. */
@@ -203,6 +209,19 @@ internal fun Composer(
         cloud is CloudVoicePhase.Recording -> if (cloud.held) BoxMode.Held else BoxMode.Recorder
         else -> BoxMode.Transcribing
     }
+    val covered = voice.coversBox
+    val stripShown = cloud != null && cloud != CloudVoicePhase.Idle && (voice.style == VoiceRecordingStyle.Compact || cloud is CloudVoicePhase.Failed)
+    val settle = remember(motion, box, stripShown, cloud is CloudVoicePhase.Failed) { ComposerSettle(motion.height, reducedMotion) }
+    LaunchedEffect(settle) {
+        launch { motion.recorder.follow(covered, settle.instant) }
+        launch { motion.held.follow(box == BoxMode.Held, settle.instant) }
+        settle.run()
+    }
+    // The recorder fades out as it was.
+    var lastCover by remember { mutableStateOf(BoxMode.Recorder) }
+    if (covered && lastCover != box) lastCover = box
+    val recorderShown by remember(motion) { derivedStateOf { motion.recorder.value > 0f } }
+    val heldShown by remember(motion) { derivedStateOf { motion.held.value > 0f } }
     // The outline takes the selected agent's color, like the agent dot in the selector.
     val agentColor = animateColorAsState(
         if (state.agentColorOutline) c.agents.forAgent(state.agent ?: state.agents.firstOrNull()?.id ?: "build") else c.borderStrong,
@@ -364,42 +383,58 @@ internal fun Composer(
         }
         AnimatedVisibility(
             visible = clipboardImage?.available == true && !state.isBtw && box == BoxMode.Editor,
-            enter = OcTheme.motion.expand(),
-            exit = OcTheme.motion.collapse(),
+            // With the voice the whole box moves at once, and the chip takes or leaves its room in it.
+            enter = if (settle.running) OcTheme.motion.fadeIn else OcTheme.motion.expand(),
+            exit = if (settle.running) ExitTransition.None else OcTheme.motion.collapse(),
         ) {
             CopiedImageChip(onPaste = { clipboardImage?.paste() }, onDismiss = { clipboardImage?.dismiss() })
         }
     }
     val field: @Composable () -> Unit = {
-        // With the waveform style the message box itself becomes the recorder, then a
-        // "Transcribing…" line, then the text again with the transcript at the cursor.
+        // The text stays under the recorder, so its focus and the keyboard do too.
+        val hidden = box != BoxMode.Editor
+        ComposerField(
+            held = box == BoxMode.Held,
+            text = {
+                BasicTextField(
+                    state = text,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .minHeight { motion.fieldHeight.roundToPx() }
+                        .focusRequester(focus)
+                        .semantics { contentDescription = fieldDescription(placeholder) }
+                        .then(contentReceiver)
+                        .then(pasteMenu)
+                        .testTag("chat_composer_field"),
+                    inputTransformation = if (hidden) IgnoreTyping else null,
+                    textStyle = MaterialTheme.typography.bodyMedium.copy(color = c.textBase),
+                    cursorBrush = SolidColor(c.bgAccent),
+                    outputTransformation = quoteStyle,
+                    lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 1, maxHeightInLines = 6),
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                    decorator = decorator,
+                )
+            },
+            textModifier = Modifier.coveredBy(motion.held).then(if (hidden) Modifier.clearAndSetSemantics { } else Modifier),
+            recorder = {
+                if (box == BoxMode.Held || heldShown) {
+                    HeldRecorderBar(elapsedMs, level, reducedMotion, holdCancel, Modifier.covering(motion.held).pointerInput(Unit) {})
+                }
+            },
+        )
+    }
+    // With the waveform style the message box itself becomes the recorder, then a
+    // "Transcribing…" line, then the text again with the transcript at the cursor.
+    val recorder: @Composable () -> Unit = {
         AnimatedContent(
-            targetState = box,
+            targetState = lastCover,
             transitionSpec = { voiceBoxTransition(reducedMotion) },
             label = "composer_box",
         ) { mode ->
-            when (mode) {
-                BoxMode.Editor -> {
-                    BasicTextField(
-                        state = text,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .minHeight { motion.fieldHeight.roundToPx() }
-                            .focusRequester(focus)
-                            .semantics { contentDescription = fieldDescription(placeholder) }
-                            .then(contentReceiver)
-                            .then(pasteMenu)
-                            .testTag("chat_composer_field"),
-                        textStyle = MaterialTheme.typography.bodyMedium.copy(color = c.textBase),
-                        cursorBrush = SolidColor(c.bgAccent),
-                        outputTransformation = quoteStyle,
-                        lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 1, maxHeightInLines = 6),
-                        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-                        decorator = decorator,
-                    )
-                }
-                BoxMode.Held -> HeldRecorderBar(elapsedMs, level, reducedMotion, holdCancel)
-                BoxMode.Recorder -> RecorderBar(
+            if (mode == BoxMode.Transcribing) {
+                TranscribingBar(onCancel = { onVoice(VoiceInputEvent.Cancel) }, modifier = Modifier.padding(end = OcSpacing.xs))
+            } else {
+                RecorderBar(
                     elapsedMs = elapsedMs,
                     level = level,
                     reducedMotion = reducedMotion,
@@ -407,13 +442,12 @@ internal fun Composer(
                     onConfirm = { onVoice(VoiceInputEvent.Stop) },
                     modifier = Modifier.padding(end = OcSpacing.xs),
                 )
-                BoxMode.Transcribing -> TranscribingBar(onCancel = { onVoice(VoiceInputEvent.Cancel) }, modifier = Modifier.padding(end = OcSpacing.xs))
             }
         }
     }
     val voiceStrip: @Composable () -> Unit = {
-        val strip = cloud != null && cloud != CloudVoicePhase.Idle && (voice.style == VoiceRecordingStyle.Compact || cloud is CloudVoicePhase.Failed)
-        AnimatedVisibility(visible = strip, enter = OcTheme.motion.expand(), exit = OcTheme.motion.collapse()) {
+        // The box opens and closes its room (ComposerSettle).
+        AnimatedVisibility(visible = stripShown, enter = OcTheme.motion.fadeIn, exit = ExitTransition.None) {
             if (cloud != null && cloud != CloudVoicePhase.Idle) VoiceStrip(cloud, voice.provider, onVoice)
         }
     }
@@ -500,28 +534,42 @@ internal fun Composer(
             }
         }
     }
-    val controlsShown = box == BoxMode.Editor || box == BoxMode.Held
     ComposerMorphBox(
         motion = motion,
         outline = agentColor.value.takeIf { state.agentColorOutline },
         extras = extras,
         field = field,
         strip = voiceStrip,
-        controlsShown = controlsShown,
         selectors = { selectors(Modifier) },
         placeholder = placeholder,
         actions = actions,
         modifier = modifier.fillMaxWidth(),
+        recorder = recorder.takeIf { covered || recorderShown },
+        recording = covered,
+        settle = settle,
     )
 }
 
-/** What the text area of the message box shows. */
+/** The keyboard stays open under the recorder, but nothing is typed where it can't be seen. */
+private val IgnoreTyping = InputTransformation { revertAllChanges() }
+
+/** The text, or while [held] the recorder over it: the height is that of the one shown. */
+@Composable
+private fun ComposerField(held: Boolean, text: @Composable () -> Unit, textModifier: Modifier, recorder: @Composable () -> Unit) {
+    Layout(contents = listOf({ Box(textModifier) { text() } }, recorder)) { (texts, recorders), constraints ->
+        val field = texts.first().measure(constraints)
+        val over = recorders.firstOrNull()?.measure(constraints)
+        layout(field.width, if (held && over != null) over.height else field.height) {
+            field.placeRelative(0, 0)
+            over?.placeRelative(0, 0)
+        }
+    }
+}
+
+/** What the message box shows. */
 private enum class BoxMode { Editor, Recorder, Held, Transcribing }
 
-/**
- * The text and the recorder replace each other with a short fade and scale; going from the
- * recorder to "Transcribing…" the waveform shrinks into the line. Instant with reduced motion.
- */
+/** From the recorder to "Transcribing…" the waveform shrinks into the line. Instant with reduced motion. */
 private fun AnimatedContentTransitionScope<BoxMode>.voiceBoxTransition(reducedMotion: Boolean): ContentTransform {
     if (reducedMotion) return (EnterTransition.None togetherWith ExitTransition.None).using(SizeTransform(clip = false) { _, _ -> snap() })
     val enter = fadeIn(tween(220, delayMillis = 80)) + scaleIn(tween(220, delayMillis = 80), initialScale = 0.94f)
