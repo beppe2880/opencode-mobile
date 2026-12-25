@@ -53,7 +53,7 @@ internal val tipsCardsSelectionMenu: List<FeatureCard> = listOf(
         body = Res.string.tips_selection_menu_body,
         demoDescription = Res.string.tips_selection_menu_demo,
         author = "beppe2880",
-        pullRequest = 0,
+        pullRequest = 557,
         demo = { SelectionMenuDemo(it) },
     ),
 )

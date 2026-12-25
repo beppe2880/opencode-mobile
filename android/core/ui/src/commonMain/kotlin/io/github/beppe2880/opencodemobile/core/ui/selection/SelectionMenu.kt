@@ -210,7 +210,7 @@ fun OcSelectionContainer(modifier: Modifier = Modifier, content: @Composable () 
     if (menu != null) {
         val speaking by remember(menu, state) { derivedStateOf { menu.speaking === state } }
         if (speaking) {
-            // Tapping away from the selection stops the voice, and so does leaving the screen.
+            // Dropping the selection stops the voice, and so does leaving the screen.
             LaunchedEffect(menu, state) {
                 snapshotFlow { state.selectedTexts.isEmpty() }.first { it }
                 menu.stopSpeaking(state)
