@@ -204,7 +204,7 @@ internal fun ChatScreen(
         }
     }
     val headerAway = rememberCollapseProgress(mayHideHeader && collapse.hidden, rememberReducedMotion())
-    val motion = rememberChatComposerMotion(state, voice.busy)
+    val motion = rememberChatComposerMotion(state, voice)
     val header: @Composable () -> Unit = {
         val search = state.search
         if (selectingImages) {
