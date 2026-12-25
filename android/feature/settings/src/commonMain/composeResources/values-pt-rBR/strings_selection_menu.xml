@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_group_selection">Seleção de texto</string>
+    <string name="settings_selection_menu">Menu de seleção de texto</string>
+    <string name="settings_selection_menu_sub">O que você pode fazer com o texto selecionado: as ações visíveis e as que abrem pelos três pontos</string>
+    <string name="settings_selection_menu_ask">Somente em chats: cita o texto na sua mensagem</string>
+    <!-- As partes da configuração: as ações visíveis, com botões para quantas, as outras e as desativadas. -->
+    <string name="settings_selection_menu_visible">Visíveis</string>
+    <string name="settings_selection_menu_visible_sub">Assim que você seleciona texto</string>
+    <string name="settings_selection_menu_fewer">Mostrar uma ação a menos</string>
+    <string name="settings_selection_menu_add">Mostrar uma ação a mais</string>
+    <string name="settings_selection_menu_behind">Atrás dos três pontos</string>
+    <string name="settings_selection_menu_behind_sub">Ao tocar nos três pontos</string>
+    <string name="settings_selection_menu_off">Desativadas</string>
+    <string name="settings_selection_menu_off_sub">Fora do menu</string>
+    <string name="settings_selection_menu_settings">Abre esta página</string>
+    <!-- Abaixo da prévia do menu: %1$s lista as ações atrás dos três pontos, separadas por vírgulas. -->
+    <string name="settings_selection_menu_more">Atrás dos três pontos: %1$s</string>
+    <string name="settings_selection_menu_empty">Sem menu: selecionar texto não mostra nenhuma ação</string>
+    <string name="tips_selection_menu_title">Escolha o que o texto selecionado pode fazer</string>
+    <string name="tips_selection_menu_body">Toque e segure uma palavra para copiá-la ou perguntar sobre ela. Toque em Mais, os três pontos no Android, para compartilhá-la, ouvi-la em voz alta, consultá-la ou traduzi-la no iPhone e no iPad ou enviá-la aos seus outros apps no Android, como um tradutor. A primeira opção ali abre as configurações do menu, onde você escolhe as ações, a ordem delas e quantas ficam visíveis.</string>
+    <string name="tips_selection_menu_demo">Uma palavra é selecionada em uma resposta e aparece um menu com Copiar, Perguntar e Falar. Depois que Falar é movido para o início, o menu o mostra primeiro.</string>
+</resources>

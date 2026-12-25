@@ -16,6 +16,7 @@ import io.github.beppe2880.opencodemobile.core.domain.MonoFont
 import io.github.beppe2880.opencodemobile.core.domain.NerdFontsStatus
 import io.github.beppe2880.opencodemobile.core.domain.NewChatModel
 import io.github.beppe2880.opencodemobile.core.domain.SelectionApply
+import io.github.beppe2880.opencodemobile.core.domain.SelectionMenuItem
 import io.github.beppe2880.opencodemobile.core.domain.ServerLink
 import io.github.beppe2880.opencodemobile.core.domain.ServerProfile
 import io.github.beppe2880.opencodemobile.core.domain.SessionListView
@@ -108,6 +109,8 @@ data class SettingsState(
     val selected: SettingsPart? = null,
     /** The option a search result opened: highlighted on the page, or until another part is picked. */
     val focus: SettingOption? = null,
+    /** The option a link opened: on its page even while Developer mode hides it, and Back returns to where the link was. */
+    val linked: SettingOption? = null,
     /** Chat previews show the agent at work instead of a finished answer. */
     val running: Boolean = false,
     /** Text of the search field; categories and options matching it replace the categories. */
@@ -303,6 +306,7 @@ sealed interface SettingsEvent {
     data class SessionListViewChanged(val view: SessionListView) : SettingsEvent
     data class SessionAttentionChanged(val enabled: Boolean) : SettingsEvent
     data class SessionShortcutsChanged(val shortcuts: List<SessionShortcut>) : SettingsEvent
+    data class SelectionMenuChanged(val items: List<SelectionMenuItem>) : SettingsEvent
     data class RunningChipsChanged(val enabled: Boolean) : SettingsEvent
     data class AgentColorOutlineChanged(val enabled: Boolean) : SettingsEvent
     data class HideKeyboardAfterSendChanged(val enabled: Boolean) : SettingsEvent

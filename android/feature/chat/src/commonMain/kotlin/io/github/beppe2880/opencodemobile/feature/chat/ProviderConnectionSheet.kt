@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,6 +25,7 @@ import io.github.beppe2880.opencodemobile.core.ui.components.OcTextField
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_back
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_close
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_retry
+import io.github.beppe2880.opencodemobile.core.ui.selection.OcSelectionContainer
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.feature.chat.resources.Res
@@ -96,7 +96,7 @@ internal fun ProviderConnectionSheet(state: ProviderConnectionState, onEvent: (P
                 val oauth = state.oauth
                 if (state.attempt != null || state.browserUrl != null) {
                     item("oauth_waiting") {
-                        SelectionContainer {
+                        OcSelectionContainer {
                             Text(
                                 state.attempt?.instructions ?: stringResource(Res.string.chat_provider_browser_waiting),
                                 modifier = Modifier.testTag("provider_oauth_instructions"),

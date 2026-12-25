@@ -61,6 +61,14 @@ class DeveloperModeTest {
     }
 
     @Test
+    fun onlyTheOptionsDeveloperModeAddsAreMarked() {
+        val on = AppSettings(developerMode = true)
+        assertTrue(SettingOption.ShowCost.addedByDeveloperMode(on))
+        assertFalse(SettingOption.ShowReasoning.addedByDeveloperMode(on))
+        assertTrue(SettingOption.entries.none { it.addedByDeveloperMode(AppSettings()) })
+    }
+
+    @Test
     fun anEssentialOptionNeverNeedsAHiddenOne() {
         ESSENTIAL_OPTIONS.forEach { option -> option.parent?.let { assertTrue(it.essential, "$option needs $it") } }
     }
@@ -73,6 +81,16 @@ class DeveloperModeTest {
         }
         assertTrue(SettingOption.FullScreenOnScroll in listed(SettingsArea.Composer, developer))
         assertTrue(SettingOption.ShowCost in listed(SettingsArea.Chat, developer))
+    }
+
+    @Test
+    fun developerModeOpensTheAdvancedOptionsInTheirGroups() {
+        val groups = advancedGroups(SettingsArea.Chat, AppSettings(), notificationsOn = true, ScreenCapabilities.Phone)
+        assertTrue(groups.size > 1)
+        assertEquals(listOf(listOf(SettingOption.SelectionMenu)), groups.map { it.options }.filter { SettingOption.SelectionMenu in it })
+        val essentials = essentialGroups(SettingsArea.Chat, developer, notificationsOn = true, ScreenCapabilities.Phone).flatMap { it.options }
+        assertTrue(essentials.all { it.essential })
+        assertEquals(listed(SettingsArea.Chat, AppSettings()), essentials)
     }
 
     /** What the end of each page counts while Developer mode is off. */

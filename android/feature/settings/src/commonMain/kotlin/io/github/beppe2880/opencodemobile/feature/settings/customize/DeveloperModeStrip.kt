@@ -54,7 +54,7 @@ import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
-/** Developer mode at the top of the page of [area]; nothing when the page has no advanced option. */
+/** Developer mode at the top of the page of [area], with what it opens in [content]; nothing when the page has no advanced option. */
 @Composable
 internal fun AreaDeveloperMode(
     area: SettingsArea,
@@ -62,6 +62,7 @@ internal fun AreaDeveloperMode(
     screen: ScreenCapabilities,
     onEvent: (SettingsEvent) -> Unit,
     modifier: Modifier = Modifier,
+    content: @Composable () -> Unit = {},
 ) {
     val advanced = advancedOptions(area, state.settings, state.notificationsOn, screen)
     if (advanced.isEmpty()) return
@@ -69,7 +70,8 @@ internal fun AreaDeveloperMode(
         on = state.settings.developerMode,
         options = advanced,
         onChange = { onEvent(SettingsEvent.DeveloperModeChanged(it)) },
-        modifier = modifier.testTag("settings_area_developer_mode"),
+        modifier = modifier,
+        content = content,
     )
 }
 
@@ -78,13 +80,20 @@ internal fun AreaDeveloperMode(
  * anywhere turns it on, and off again.
  */
 @Composable
-internal fun DeveloperModeStrip(on: Boolean, options: List<SettingOption>, onChange: (Boolean) -> Unit, modifier: Modifier = Modifier) {
+internal fun DeveloperModeStrip(
+    on: Boolean,
+    options: List<SettingOption>,
+    onChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit = {},
+) {
     val c = OcTheme.colors
     val name = stringResource(Res.string.settings_developer_mode)
     OcCard(modifier, color = c.layer01) {
         Column(
             Modifier
                 .fillMaxWidth()
+                .testTag("settings_area_developer_mode")
                 .toggleable(value = on, role = Role.Switch, onValueChange = onChange)
                 .padding(horizontal = OcSpacing.lg, vertical = OcSpacing.md),
         ) {
@@ -109,6 +118,7 @@ internal fun DeveloperModeStrip(on: Boolean, options: List<SettingOption>, onCha
             }
             if (!on) Glimpse(options)
         }
+        content()
     }
 }
 

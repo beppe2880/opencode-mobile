@@ -578,6 +578,27 @@ class SettingsViewModelTest {
     }
 
     @Test
+    fun `a link to an option points at it and Back returns to where the link was`() = runTest(main.testDispatcher) {
+        fun linked() = SettingsViewModel(
+            servers, settings, AppInfo("1.0", "2.0.27", UpdateTarget.Android), stt, star, initialOption = SettingOption.SelectionMenu,
+        )
+        val vm = linked()
+        assertEquals(SettingsArea.Chat, vm.state.value.area)
+        assertEquals(SettingOption.SelectionMenu, vm.state.value.focus)
+        // Without asking for Developer mode, which hides it.
+        assertEquals(SettingOption.SelectionMenu, vm.state.value.linked)
+        assertNull(vm.state.value.developerPrompt)
+        vm.onEvent(SettingsEvent.CloseArea)
+        assertEquals(SettingsEffect.NavigateBack, vm.effect.first())
+
+        // Moving on to another category makes it a visit like any other.
+        val moved = linked()
+        moved.onEvent(SettingsEvent.OpenArea(SettingsArea.Composer))
+        moved.onEvent(SettingsEvent.CloseArea)
+        assertNull(moved.state.value.area)
+    }
+
+    @Test
     fun `a hidden search result offers Developer mode and opens once accepted`() = runTest(main.testDispatcher) {
         settings.settings.value = AppSettings(showCost = false)
         val vm = vm()

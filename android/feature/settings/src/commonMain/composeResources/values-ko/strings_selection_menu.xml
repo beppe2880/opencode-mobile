@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_group_selection">텍스트 선택</string>
+    <string name="settings_selection_menu">텍스트 선택 메뉴</string>
+    <string name="settings_selection_menu_sub">선택한 텍스트로 할 수 있는 것: 바로 보이는 작업과 점 세 개에서 여는 작업</string>
+    <string name="settings_selection_menu_ask">채팅에서만: 메시지에 텍스트를 인용합니다</string>
+    <!-- 설정의 부분들: 바로 보이는 작업(개수 버튼 포함), 나머지 작업, 꺼진 작업. -->
+    <string name="settings_selection_menu_visible">바로 보임</string>
+    <string name="settings_selection_menu_visible_sub">텍스트를 선택하면 바로</string>
+    <string name="settings_selection_menu_fewer">작업 하나 덜 보이기</string>
+    <string name="settings_selection_menu_add">작업 하나 더 보이기</string>
+    <string name="settings_selection_menu_behind">점 세 개 뒤</string>
+    <string name="settings_selection_menu_behind_sub">점 세 개를 탭하면</string>
+    <string name="settings_selection_menu_off">꺼짐</string>
+    <string name="settings_selection_menu_off_sub">메뉴에 없음</string>
+    <string name="settings_selection_menu_settings">이 페이지를 엽니다</string>
+    <!-- 메뉴 미리보기 아래: %1$s는 점 세 개 뒤의 작업을 쉼표로 구분해 나열합니다. -->
+    <string name="settings_selection_menu_more">점 세 개 뒤: %1$s</string>
+    <string name="settings_selection_menu_empty">메뉴 없음: 텍스트를 선택해도 작업이 표시되지 않습니다</string>
+    <string name="tips_selection_menu_title">선택한 텍스트로 할 수 있는 작업을 고르세요</string>
+    <string name="tips_selection_menu_body">단어를 길게 누르면 복사하거나 질문할 수 있습니다. ‘더보기’(Android에서는 점 세 개)를 누르면 공유, 소리 내어 읽기, iPhone과 iPad에서는 찾아보기 또는 번역, Android에서는 번역기 같은 다른 앱으로 보내기를 할 수 있습니다. 그 첫 항목은 메뉴 설정을 열며, 거기서 작업, 순서, 바로 보이는 개수를 고릅니다.</string>
+    <string name="tips_selection_menu_demo">답변에서 단어를 선택하면 ‘복사’, ‘질문’, ‘말하기’가 있는 메뉴가 나타납니다. ‘말하기’를 맨 앞으로 옮기면 메뉴에서도 맨 앞에 표시됩니다.</string>
+</resources>

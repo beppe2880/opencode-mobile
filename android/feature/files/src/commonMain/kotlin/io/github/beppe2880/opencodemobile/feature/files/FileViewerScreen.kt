@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.WrapText
@@ -94,6 +93,7 @@ import io.github.beppe2880.opencodemobile.core.ui.resources.oc_cancel
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_file_more
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_file_save
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_file_share
+import io.github.beppe2880.opencodemobile.core.ui.selection.OcSelectionContainer
 import io.github.beppe2880.opencodemobile.core.ui.text.clipUnwrapped
 import io.github.beppe2880.opencodemobile.core.ui.text.formatFileSize
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
@@ -502,7 +502,7 @@ private fun DiffLines(lines: List<DiffLine>, bottomPadding: Dp) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val width = maxOf(maxWidth, charWidth * (columns + 1) + OcSpacing.sm * 2)
         Box(Modifier.fillMaxSize().horizontalScroll(rememberScrollState())) {
-            SelectionContainer {
+            OcSelectionContainer {
                 LazyColumn(
                     modifier = Modifier.width(width).fillMaxHeight().testTag("file_diff_lines"),
                     contentPadding = PaddingValues(bottom = OcSpacing.lg + bottomPadding),
@@ -540,7 +540,7 @@ private fun CodeView(content: FileContent.Text, name: String, wrap: Boolean, bot
     val readBytes = remember(content) { content.text.encodeToByteArray().size.toLong() }
     val padding = PaddingValues(start = OcSpacing.sm, end = OcSpacing.md, top = OcSpacing.sm, bottom = OcSpacing.lg + bottomPadding)
     val list = @Composable { listModifier: Modifier ->
-        SelectionContainer {
+        OcSelectionContainer {
             LazyColumn(modifier = listModifier.testTag("file_lines"), contentPadding = padding) {
                 items(shown.size, key = { it }) { index ->
                     Row {

@@ -166,6 +166,7 @@ the Compose defaults (`AnimatedVisibility` without `enter`/`exit`, `animateConte
 | `DiffLineRow`, `UnifiedDiff` (`core/ui/diff`) | One line of a unified diff with its numbers, marker and tint, and the patch parser; shared by the Changes sheet, tool rows and the file viewer. Very long lines are cut before they are measured. |
 | `OcLogo` | Canvas-drawn OpenCode-style mark. |
 | `OcMarkdown` + `MarkdownCache` | mikepenz renderer with highlighted code fences (language header + copy button); parse cache keyed by item so only the streaming part re-parses. With an OpenCode theme the markdown takes its `markdown` tokens (`OcColors.markdown`) like the TUI: text, headings bold (h1 underlined), bold and italic text, inline code, link text underlined, quotes italic with their text and bar colored, bullets and numbers of lists, code block text, rules and table lines; styles nested in a quote keep their colors. Code is highlighted with the theme's `syntax` tokens. Without a theme it renders uncolored, with Atom One code. |
+| `OcSelectionContainer` (`core/ui/selection`) | Selectable text with the menu chosen in Settings; use it instead of `SelectionContainer`. "Ask" shows only under a `LocalAskAboutSelection`. |
 | `Modifier.exposeTestTags()` | Applies `testTagsAsResourceId` inside popups, dialogs and sheets (separate composition roots). |
 
 Text helpers live in `core/ui/text`: `UiText` (localizable text for State), `Throwable.toUiText()`
@@ -215,8 +216,9 @@ Text helpers live in `core/ui/text`: `UiText` (localizable text for State), `Thr
 - **Developer mode**: a switch at the bottom of Settings, off by default. Off, Settings lists only
   `ESSENTIAL_OPTIONS` (`DeveloperMode.kt`) and hides the style choice and the demo; a new option is
   advanced until it is added there. Every category with advanced options starts with the same
-  switch as a typed prompt (`DeveloperModeStrip`): a tap unfolds them under it, one after the other
-  and tinted for a moment, and another tap hides them. Hidden options keep their values and their
+  switch as a typed prompt (`DeveloperModeStrip`): a tap opens them all inside it, one row per group
+  that opens in turn, and another tap hides them. In the Preview style they stay with their part,
+  marked with a line on their side. Hidden options keep their values and their
   effect, and the switch says how many were changed. Search finds them with a "Developer mode" badge
   and asks to turn it on before opening them. A category with changed options has "Reset this section".
 - **Setting group**: a live preview drawn by the real components of each screen from sample data

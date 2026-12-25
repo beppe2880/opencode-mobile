@@ -31,7 +31,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
@@ -98,6 +97,7 @@ import io.github.beppe2880.opencodemobile.core.ui.components.editable
 import io.github.beppe2880.opencodemobile.core.ui.components.exposeTestTags
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_close
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_running
+import io.github.beppe2880.opencodemobile.core.ui.selection.OcSelectionContainer
 import io.github.beppe2880.opencodemobile.core.ui.text.formatInteger
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
@@ -827,7 +827,7 @@ private fun ShellOutput(output: String?, error: String?) {
         if (text == null) {
             Text(stringResource(Res.string.chat_running_no_output), style = OcTheme.code.codeSmall, color = c.textMuted)
         } else {
-            SelectionContainer { Text(text, style = OcTheme.code.codeSmall, color = c.textBase) }
+            OcSelectionContainer { Text(text, style = OcTheme.code.codeSmall, color = c.textBase) }
         }
     }
 }

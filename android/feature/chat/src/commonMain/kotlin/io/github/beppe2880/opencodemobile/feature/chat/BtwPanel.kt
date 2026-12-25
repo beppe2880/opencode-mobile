@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
@@ -50,6 +49,7 @@ import io.github.beppe2880.opencodemobile.core.ui.platform.FollowSystemTextSize
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_close
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_copy
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_retry
+import io.github.beppe2880.opencodemobile.core.ui.selection.OcSelectionContainer
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
@@ -149,12 +149,12 @@ private fun BtwContent(state: BtwState, onEvent: (ChatEvent) -> Unit, onCopy: (S
                     modifier = Modifier.testTag("chat_btw_question"),
                 )
             } else {
-                SelectionContainer { Text(state.question, style = MaterialTheme.typography.bodyMedium, color = c.textMuted) }
+                OcSelectionContainer { Text(state.question, style = MaterialTheme.typography.bodyMedium, color = c.textMuted) }
             }
             if (state.loading) Text(stringResource(Res.string.chat_btw_loading), color = c.textMuted)
             state.error?.let { Text(it.resolve(), color = c.danger.fg, modifier = Modifier.testTag("chat_btw_error")) }
             state.answer?.let { answer ->
-                SelectionContainer {
+                OcSelectionContainer {
                     OcMarkdown(
                         "btw",
                         answer.ifBlank { stringResource(Res.string.chat_btw_empty) },

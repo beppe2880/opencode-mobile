@@ -85,6 +85,7 @@ import io.github.beppe2880.opencodemobile.core.ui.markdown.FenceContent
 import io.github.beppe2880.opencodemobile.core.ui.markdown.LocalFenceContent
 import io.github.beppe2880.opencodemobile.core.ui.platform.OcBackHandler
 import io.github.beppe2880.opencodemobile.core.ui.platform.rememberReducedMotion
+import io.github.beppe2880.opencodemobile.core.ui.selection.LocalOpenSelectionSettings
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
@@ -108,6 +109,7 @@ import io.github.beppe2880.opencodemobile.feature.settings.assistant.AssistantSh
 import io.github.beppe2880.opencodemobile.feature.settings.assistant.AssistantStart
 import io.github.beppe2880.opencodemobile.feature.settings.assistant.SETTINGS_FENCE
 import io.github.beppe2880.opencodemobile.feature.settings.assistant.SettingsProposalCard
+import io.github.beppe2880.opencodemobile.feature.settings.customize.SettingOption
 import io.github.beppe2880.opencodemobile.feature.settings.notice.RemoteAccessBannerRoute
 import io.github.beppe2880.opencodemobile.feature.settings.star.GitHubStarBannerRoute
 import io.github.beppe2880.opencodemobile.feature.settings.update.UpdateNoticeRoute
@@ -143,9 +145,9 @@ data object SessionsDestination
 @Serializable
 data class ChatDestination(val sessionId: String)
 
-/** Settings, on the first page or at the category named [area] (a [SettingsArea] name). */
+/** Settings, on the first page, at the category named [area] (a [SettingsArea] name) or at [option] (a [SettingOption] name). */
 @Serializable
-data class SettingsDestination(val area: String? = null)
+data class SettingsDestination(val area: String? = null, val option: String? = null)
 
 /** The saved servers, asking at once for the Cloudflare Access service token of [accessServerId] when set. */
 @Serializable
@@ -332,7 +334,10 @@ fun AppNavHost(
             },
         )
     }
-    CompositionLocalProvider(LocalFenceContent provides fences) {
+    val openSelectionSettings = remember(navController) {
+        { navController.navigate(SettingsDestination(option = SettingOption.SelectionMenu.name)) { launchSingleTop = true } }
+    }
+    CompositionLocalProvider(LocalFenceContent provides fences, LocalOpenSelectionSettings provides openSelectionSettings) {
         NavHost(
             navController = navController,
             startDestination = start,
@@ -435,9 +440,10 @@ fun AppNavHost(
                 }
             }
             composable<SettingsDestination> { entry ->
-                val area = entry.toRoute<SettingsDestination>().area
+                val args = entry.toRoute<SettingsDestination>()
                 SettingsRoute(
-                    initialArea = SettingsArea.entries.firstOrNull { it.name == area },
+                    initialArea = SettingsArea.entries.firstOrNull { it.name == args.area },
+                    initialOption = SettingOption.entries.firstOrNull { it.name == args.option },
                     demo = isDemo,
                     onBack = { navController.popBackStack() },
                     onAddServer = onConnectServer ?: { navController.navigate(ConnectDestination(addServer = true)) },

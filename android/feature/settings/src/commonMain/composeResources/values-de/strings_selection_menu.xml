@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_group_selection">Textauswahl</string>
+    <string name="settings_selection_menu">Textauswahl-Menü</string>
+    <string name="settings_selection_menu_sub">Was du mit markiertem Text tun kannst: die Aktionen, die sofort sichtbar sind, und die, die sich über die drei Punkte öffnen</string>
+    <string name="settings_selection_menu_ask">Nur in Chats: zitiert den Text in deiner Nachricht</string>
+    <!-- Die Teile der Einstellung: die sofort sichtbaren Aktionen, mit Schaltflächen für die Anzahl, die anderen und die ausgeschalteten. -->
+    <string name="settings_selection_menu_visible">Sofort sichtbar</string>
+    <string name="settings_selection_menu_visible_sub">Sobald du Text markierst</string>
+    <string name="settings_selection_menu_fewer">Eine Aktion weniger anzeigen</string>
+    <string name="settings_selection_menu_add">Eine Aktion mehr anzeigen</string>
+    <string name="settings_selection_menu_behind">Hinter den drei Punkten</string>
+    <string name="settings_selection_menu_behind_sub">Wenn du auf die drei Punkte tippst</string>
+    <string name="settings_selection_menu_off">Ausgeschaltet</string>
+    <string name="settings_selection_menu_off_sub">Nicht im Menü</string>
+    <string name="settings_selection_menu_settings">Öffnet diese Seite</string>
+    <!-- Unter der Vorschau des Menüs: %1$s listet die Aktionen hinter den drei Punkten, durch Kommas getrennt. -->
+    <string name="settings_selection_menu_more">Hinter den drei Punkten: %1$s</string>
+    <string name="settings_selection_menu_empty">Kein Menü: Beim Markieren von Text erscheinen keine Aktionen</string>
+    <string name="tips_selection_menu_title">Lege fest, was markierter Text tun kann</string>
+    <string name="tips_selection_menu_body">Halte ein Wort gedrückt, um es zu kopieren oder dazu eine Frage zu stellen. Tippe auf Mehr, die drei Punkte auf Android, um es zu teilen, vorlesen zu lassen, auf iPhone und iPad nachzuschlagen oder zu übersetzen oder an deine anderen Apps auf Android zu senden, etwa an einen Übersetzer. Der erste Eintrag dort öffnet die Einstellungen des Menüs, wo du die Aktionen, ihre Reihenfolge und wie viele sichtbar sind, wählst.</string>
+    <string name="tips_selection_menu_demo">Ein Wort ist in einer Antwort markiert, und ein Menü mit Kopieren, Fragen und Sprechen erscheint. Nachdem Sprechen nach vorn verschoben wurde, zeigt das Menü es zuerst.</string>
+</resources>

@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Description
@@ -64,6 +63,7 @@ import io.github.beppe2880.opencodemobile.core.ui.components.OcSpinner
 import io.github.beppe2880.opencodemobile.core.ui.markdown.LinkIcons
 import io.github.beppe2880.opencodemobile.core.ui.markdown.MarkdownCache
 import io.github.beppe2880.opencodemobile.core.ui.markdown.OcMarkdown
+import io.github.beppe2880.opencodemobile.core.ui.selection.OcSelectionContainer
 import io.github.beppe2880.opencodemobile.core.ui.text.TextHighlight
 import io.github.beppe2880.opencodemobile.core.ui.text.formatCost
 import io.github.beppe2880.opencodemobile.core.ui.text.formatDuration
@@ -216,7 +216,7 @@ internal fun UserBubble(
                     .testTag("chat_user_message_${item.key}"),
             )
         } else {
-            SelectionContainer {
+            OcSelectionContainer {
                 Text(
                     text = quoted,
                     style = MaterialTheme.typography.bodyMedium,
@@ -324,7 +324,7 @@ internal fun AssistantText(
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         if (item.text.isNotEmpty()) {
-            SelectionContainer {
+            OcSelectionContainer {
                 val highlight = searchHighlight(SearchTarget(item.key, SearchField.Text))
                 OcMarkdown(
                     id = item.key,
@@ -540,7 +540,7 @@ internal fun NoticeRow(
                         .padding(OcSpacing.md)
                         .testTag("chat_compaction_summary_${item.key}"),
                 ) {
-                    SelectionContainer {
+                    OcSelectionContainer {
                         val highlight = searchHighlight(SearchTarget(item.key, SearchField.Notice))
                         OcMarkdown(
                             id = "${item.key}/summary",
@@ -570,7 +570,7 @@ internal fun ErrorRow(item: ChatItem.Error, modifier: Modifier = Modifier) {
     ) {
         Icon(Icons.Outlined.ErrorOutline, null, tint = c.danger.fg, modifier = Modifier.size(16.dp))
         val highlight = searchHighlight(SearchTarget(item.key, SearchField.Error))
-        SelectionContainer {
+        OcSelectionContainer {
             Text(
                 remember(item.text, highlight) { highlighted(item.text, highlight) },
                 style = MaterialTheme.typography.bodySmall,

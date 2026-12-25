@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_group_selection">テキストの選択</string>
+    <string name="settings_selection_menu">テキスト選択メニュー</string>
+    <string name="settings_selection_menu_sub">選択したテキストでできること：すぐ表示される操作と、三つの点から開く操作</string>
+    <string name="settings_selection_menu_ask">チャットのみ：メッセージ内でテキストを引用します</string>
+    <!-- 設定の各部分：すぐ表示される操作（数のボタン付き）、その他の操作、オフの操作。 -->
+    <string name="settings_selection_menu_visible">すぐ表示</string>
+    <string name="settings_selection_menu_visible_sub">テキストを選択するとすぐ</string>
+    <string name="settings_selection_menu_fewer">表示する操作を1つ減らす</string>
+    <string name="settings_selection_menu_add">表示する操作を1つ増やす</string>
+    <string name="settings_selection_menu_behind">三つの点の中</string>
+    <string name="settings_selection_menu_behind_sub">三つの点をタップしたとき</string>
+    <string name="settings_selection_menu_off">オフ</string>
+    <string name="settings_selection_menu_off_sub">メニューに表示しない</string>
+    <string name="settings_selection_menu_settings">このページを開きます</string>
+    <!-- メニューのプレビューの下：%1$s は三つの点の中の操作を、カンマで区切って並べたものです。 -->
+    <string name="settings_selection_menu_more">三つの点の中: %1$s</string>
+    <string name="settings_selection_menu_empty">メニューなし：テキストを選択しても操作は表示されません</string>
+    <string name="tips_selection_menu_title">選択したテキストでできることを選びましょう</string>
+    <string name="tips_selection_menu_body">単語を長押しするとコピーや質問ができます。「その他」（Androidでは三つの点）をタップすると、共有、読み上げ、iPhoneとiPadでの「調べる」や「翻訳」、またはAndroidで翻訳アプリなど他のアプリへの送信ができます。その先頭の項目でメニューの設定を開き、操作、その順番、表示する数を選べます。</string>
+    <string name="tips_selection_menu_demo">回答内で単語を選択すると、「コピー」「質問」「読み上げ」のあるメニューが表示されます。「読み上げ」を先頭に移すと、メニューでも先頭に表示されます。</string>
+</resources>

@@ -47,6 +47,7 @@ enum class SettingOption(val fields: List<String>, val requires: SettingOption? 
     FullCommands(listOf("showFullCommands")),
     ToolMediaSize(listOf("toolMediaSize")),
     AttachedImageSize(listOf("attachedImageSize")),
+    SelectionMenu(listOf("selectionMenu")),
     OutputLines(listOf("outputPreviewLines")),
     ShowCost(listOf("showCost")),
     PermissionsCollapsed(listOf("permissionsCollapsed")),
@@ -191,6 +192,7 @@ val SettingsPart.options: List<SettingOption>
         // The images attached to a prompt show above its bubble, on the scale of those the agent reads.
         // The handle that moves through the messages shows on the edge of the transcript.
         SettingsPart.Messages -> listOf(
+            SettingOption.SelectionMenu,
             SettingOption.ChatTextSize,
             SettingOption.CodeTextSize,
             SettingOption.CodeFont,
@@ -419,6 +421,8 @@ internal val SettingOption.searchKeywords: List<String>
         SettingOption.ResetText -> listOf("font", "text", "size", "default", "reset")
         SettingOption.ToolMediaSize -> listOf("screenshot", "image", "picture", "preview")
         SettingOption.AttachedImageSize -> listOf("attachment", "image", "picture", "photo", "screenshot", "thumbnail", "size")
+        SettingOption.SelectionMenu ->
+            listOf("select", "text", "copy", "ask", "share", "speak", "read aloud", "translate", "look up", "dictionary", "long press", "menu")
         SettingOption.CloseModelPickerOnSelect -> listOf("model", "picker", "reasoning", "default", "close")
         SettingOption.HideKeyboardAfterSend -> listOf("keyboard", "send", "hide", "close", "focus")
         SettingOption.ComposerReading -> listOf("compact", "shrink", "one line", "two rows", "keyboard", "message box", "composer", "space")

@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.CheckCircle
@@ -44,6 +43,7 @@ import io.github.beppe2880.opencodemobile.core.domain.Part
 import io.github.beppe2880.opencodemobile.core.domain.ToolStatus
 import io.github.beppe2880.opencodemobile.core.ui.components.OcIconButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSpinner
+import io.github.beppe2880.opencodemobile.core.ui.selection.OcSelectionContainer
 import io.github.beppe2880.opencodemobile.core.ui.text.formatDuration
 import io.github.beppe2880.opencodemobile.core.ui.text.highlighted
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
@@ -456,7 +456,7 @@ private fun ToolOutput(tool: Part.Tool, full: Boolean, onToggleFull: () -> Unit,
             .padding(start = OcSpacing.md, end = OcSpacing.md, bottom = OcSpacing.sm)
             .background(if (tool.error != null) c.danger.bg else c.layer01, RoundedCornerShape(OcRadius.md)),
     ) {
-        SelectionContainer {
+        OcSelectionContainer {
             Text(
                 text = if (shown.isEmpty()) {
                     AnnotatedString(stringResource(Res.string.chat_no_output))

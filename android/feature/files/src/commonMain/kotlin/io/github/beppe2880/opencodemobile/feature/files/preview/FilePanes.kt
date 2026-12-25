@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.Download
@@ -51,6 +50,7 @@ import io.github.beppe2880.opencodemobile.core.ui.platform.MediaFileAction
 import io.github.beppe2880.opencodemobile.core.ui.platform.openWithSupported
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_file_save
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_file_share
+import io.github.beppe2880.opencodemobile.core.ui.selection.OcSelectionContainer
 import io.github.beppe2880.opencodemobile.core.ui.text.formatFileSize
 import io.github.beppe2880.opencodemobile.core.ui.text.formatInteger
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
@@ -190,7 +190,7 @@ internal fun TablePane(table: CsvTable, bottomPadding: Dp, footer: String?) {
             }
         }
         Box(Modifier.fillMaxSize().horizontalScroll(rememberScrollState())) {
-            SelectionContainer {
+            OcSelectionContainer {
                 LazyColumn(Modifier.width(width).fillMaxHeight().testTag("file_table"), contentPadding = PaddingValues(bottom = OcSpacing.lg + bottomPadding)) {
                     stickyHeader(key = "header") { row(table.rows.first(), true) }
                     items(table.rows.size - 1, key = { it }) { row(table.rows[it + 1], false) }

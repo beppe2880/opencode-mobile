@@ -54,6 +54,7 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_gr
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_group_navigation
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_group_new_session
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_group_output
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_group_selection
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_group_settings
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_group_text
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_group_transcript
@@ -161,6 +162,7 @@ val SettingsArea.groups: List<OptionGroup>
                     SettingOption.ShowCost,
                 ),
             ),
+            OptionGroup(Res.string.settings_group_selection, listOf(SettingOption.SelectionMenu)),
             // Moving through the chat and what runs, together with their live preview (NavigationPreview).
             OptionGroup(
                 Res.string.settings_group_navigation,

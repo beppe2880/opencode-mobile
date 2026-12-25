@@ -23,6 +23,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.beppe2880.opencodemobile.core.domain.VoiceEngine
 import io.github.beppe2880.opencodemobile.core.mvi.CollectEffect
 import io.github.beppe2880.opencodemobile.core.ui.platform.rememberTextClipboard
+import io.github.beppe2880.opencodemobile.core.ui.platform.rememberTextShare
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_copied
 import io.github.beppe2880.opencodemobile.core.ui.text.asString
 import io.github.beppe2880.opencodemobile.feature.chat.resources.Res

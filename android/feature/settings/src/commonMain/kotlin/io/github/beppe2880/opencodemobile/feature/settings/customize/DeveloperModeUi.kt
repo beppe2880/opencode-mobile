@@ -1,10 +1,19 @@
 package io.github.beppe2880.opencodemobile.feature.settings.customize
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import io.github.beppe2880.opencodemobile.core.domain.AppSettings
 import io.github.beppe2880.opencodemobile.core.domain.SettingsArea
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButton
@@ -15,6 +24,7 @@ import io.github.beppe2880.opencodemobile.core.ui.components.OcSwitchRow
 import io.github.beppe2880.opencodemobile.core.ui.platform.ScreenCapabilities
 import io.github.beppe2880.opencodemobile.core.ui.text.label
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
+import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.feature.settings.DeveloperPrompt
 import io.github.beppe2880.opencodemobile.feature.settings.SettingsEvent
 import io.github.beppe2880.opencodemobile.feature.settings.SettingsState
@@ -97,3 +107,36 @@ internal fun ResetAreaDialog(area: SettingsArea, state: SettingsState, screen: S
         testTagPrefix = "settings_reset_area",
     )
 }
+
+/**
+ * Marks [content], one option of a page, when Developer mode [added] it: a line on its side, and
+ * the name of the mode over the [first] of the marked options in a row.
+ */
+@Composable
+internal fun DeveloperMark(added: Boolean, first: Boolean, content: @Composable () -> Unit) {
+    if (!added) return content()
+    val accent = OcTheme.colors.textAccent
+    Column(
+        Modifier.drawWithContent {
+            drawContent()
+            val width = MarkWidth.toPx()
+            drawRect(accent, Offset(if (layoutDirection == LayoutDirection.Ltr) 0f else size.width - width, 0f), Size(width, size.height))
+        },
+    ) {
+        if (first) {
+            val name = stringResource(Res.string.settings_developer_mode)
+            Text(
+                "› $name",
+                style = OcTheme.mono.label,
+                color = accent,
+                modifier = Modifier
+                    .padding(start = OcSpacing.lg, end = OcSpacing.lg, top = OcSpacing.sm)
+                    .semantics { contentDescription = name }
+                    .testTag("settings_developer_mark"),
+            )
+        }
+        content()
+    }
+}
+
+private val MarkWidth = 3.dp

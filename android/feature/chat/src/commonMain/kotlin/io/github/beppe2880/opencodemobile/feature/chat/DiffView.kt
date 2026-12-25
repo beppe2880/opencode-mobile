@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.FileOpen
@@ -60,6 +59,7 @@ import io.github.beppe2880.opencodemobile.core.ui.diff.numberWidth
 import io.github.beppe2880.opencodemobile.core.ui.platform.TextClipboard
 import io.github.beppe2880.opencodemobile.core.ui.platform.rememberTextClipboard
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_copied
+import io.github.beppe2880.opencodemobile.core.ui.selection.OcSelectionContainer
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
@@ -161,7 +161,7 @@ internal fun FileDiffView(
                 key(range.first) {
                     BoxWithConstraints(Modifier.fillMaxWidth()) {
                         val viewport = maxWidth
-                        SelectionContainer {
+                        OcSelectionContainer {
                             Column(
                                 modifier = Modifier
                                     .horizontalScroll(rememberScrollState())

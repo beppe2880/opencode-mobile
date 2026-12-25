@@ -67,6 +67,7 @@ internal fun AppSettings.updatedBy(event: SettingsEvent): AppSettings? = when (e
     is SettingsEvent.SessionListViewChanged -> copy(sessionListView = event.view)
     is SettingsEvent.SessionAttentionChanged -> copy(sessionAttention = event.enabled)
     is SettingsEvent.SessionShortcutsChanged -> copy(sessionShortcuts = event.shortcuts.distinct())
+    is SettingsEvent.SelectionMenuChanged -> copy(selectionMenu = event.items.distinct())
     is SettingsEvent.RunningChipsChanged -> copy(runningChips = event.enabled)
     is SettingsEvent.CompactRunningChipsChanged -> copy(compactRunningChips = event.enabled)
     is SettingsEvent.AgentColorOutlineChanged -> copy(agentColorOutline = event.enabled)

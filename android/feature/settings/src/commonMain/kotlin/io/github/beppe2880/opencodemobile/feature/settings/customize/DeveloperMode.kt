@@ -54,18 +54,33 @@ val SettingOption.essential: Boolean get() = this in ESSENTIAL_OPTIONS
 /** Whether Settings lists the option: always when [essential], else only in Developer mode. */
 fun SettingOption.listedWith(settings: AppSettings): Boolean = settings.developerMode || essential
 
+/** Whether the option is on the page only because Developer mode is on. */
+fun SettingOption.addedByDeveloperMode(settings: AppSettings): Boolean = settings.developerMode && !essential
+
 /** Whether any option of this part of a preview is listed. */
 fun SettingsPart.listedWith(settings: AppSettings): Boolean = options.any { it.listedWith(settings) }
 
 /** The parts of the preview of [area] with options to show. */
-fun listedParts(area: SettingsArea, settings: AppSettings): List<SettingsPart> = SettingsPart.of(area).filter { it.listedWith(settings) }
+fun listedParts(area: SettingsArea, settings: AppSettings, linked: SettingOption? = null): List<SettingsPart> =
+    SettingsPart.of(area).filter { it.listedWith(settings) || it == linked?.part }
 
 /** Whether the option has another value than its default. */
 fun SettingOption.changedIn(settings: AppSettings): Boolean = settings.withDefault(this) != settings
 
+/** The groups of the page of [area] with only the options most people need. */
+fun essentialGroups(area: SettingsArea, settings: AppSettings, notificationsOn: Boolean, screen: ScreenCapabilities): List<OptionGroup> =
+    visibleGroups(area, settings, notificationsOn, screen).keeping { it.essential }
+
+/** What Developer mode opens on the page of [area], in the same groups. */
+fun advancedGroups(area: SettingsArea, settings: AppSettings, notificationsOn: Boolean, screen: ScreenCapabilities): List<OptionGroup> =
+    visibleGroups(area, settings.copy(developerMode = true), notificationsOn, screen).keeping { !it.essential }
+
+internal fun List<OptionGroup>.keeping(keep: (SettingOption) -> Boolean): List<OptionGroup> =
+    map { OptionGroup(it.title, it.options.filter(keep)) }.filter { it.options.isNotEmpty() }
+
 /** The options the page of [area] shows only with Developer mode on, in its order. */
 fun advancedOptions(area: SettingsArea, settings: AppSettings, notificationsOn: Boolean, screen: ScreenCapabilities): List<SettingOption> =
-    visibleGroups(area, settings.copy(developerMode = true), notificationsOn, screen).flatMap { it.options }.filter { !it.essential }
+    advancedGroups(area, settings, notificationsOn, screen).flatMap { it.options }
 
 /** The Developer mode options that differ from their defaults and have an effect on this device. */
 fun changedAdvancedOptions(settings: AppSettings, screen: ScreenCapabilities): List<SettingOption> =
@@ -106,6 +121,7 @@ fun AppSettings.withDefault(option: SettingOption): AppSettings = when (option) 
     SettingOption.FullCommands -> copy(showFullCommands = defaults.showFullCommands)
     SettingOption.ToolMediaSize -> copy(toolMediaSize = defaults.toolMediaSize)
     SettingOption.AttachedImageSize -> copy(attachedImageSize = defaults.attachedImageSize)
+    SettingOption.SelectionMenu -> copy(selectionMenu = defaults.selectionMenu)
     SettingOption.OutputLines -> copy(outputPreviewLines = defaults.outputPreviewLines)
     SettingOption.ShowCost -> copy(showCost = defaults.showCost)
     SettingOption.PermissionsCollapsed -> copy(permissionsCollapsed = defaults.permissionsCollapsed)

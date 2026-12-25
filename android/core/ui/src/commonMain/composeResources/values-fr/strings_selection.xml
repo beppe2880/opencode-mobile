@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The menu over selected text: short verbs, as the system menus of the platform say them. -->
+    <string name="oc_selection_ask">Demander</string>
+    <string name="oc_selection_select_all">Tout sélectionner</string>
+    <string name="oc_selection_look_up">Définition</string>
+    <string name="oc_selection_translate">Traduire</string>
+    <string name="oc_selection_speak">Énoncer</string>
+    <string name="oc_selection_stop">Arrêter</string>
+    <!-- Les trois points du menu, et l’entrée qui ouvre les réglages de ce menu. -->
+    <string name="oc_selection_more">Plus</string>
+    <string name="oc_selection_settings">Réglages du menu</string>
+    <string name="oc_selection_other_apps">Autres apps</string>
+</resources>

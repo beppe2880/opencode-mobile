@@ -28,6 +28,7 @@ import io.github.beppe2880.opencodemobile.core.domain.ProjectSort
 import io.github.beppe2880.opencodemobile.core.domain.PromptDelivery
 import io.github.beppe2880.opencodemobile.core.domain.RECENT_COUNT_CHOICES
 import io.github.beppe2880.opencodemobile.core.domain.SelectionApply
+import io.github.beppe2880.opencodemobile.core.domain.SelectionMenuItem
 import io.github.beppe2880.opencodemobile.core.domain.SessionDates
 import io.github.beppe2880.opencodemobile.core.domain.SessionListView
 import io.github.beppe2880.opencodemobile.core.domain.SessionShortcut
@@ -143,6 +144,7 @@ internal class PreferencesSettingsRepository(
         prefs.putString(KEY_SESSION_LIST_VIEW, next.sessionListView.name)
         prefs.putBoolean(KEY_SESSION_ATTENTION, next.sessionAttention)
         prefs.putString(KEY_SESSION_SHORTCUTS, next.sessionShortcuts.joinToString(",") { it.name })
+        prefs.putString(KEY_SELECTION_MENU, next.selectionMenu.joinToString(",") { it.id })
         prefs.putBoolean(KEY_RUNNING_CHIPS, next.runningChips)
         prefs.putBoolean(KEY_COMPACT_RUNNING_CHIPS, next.compactRunningChips)
         prefs.putBoolean(KEY_AGENT_OUTLINE, next.agentColorOutline)
@@ -350,6 +352,9 @@ internal class PreferencesSettingsRepository(
             sessionShortcuts = prefs.getStringOrNull(KEY_SESSION_SHORTCUTS)?.split(',')
                 ?.mapNotNull { name -> SessionShortcut.entries.firstOrNull { it.name == name } }
                 ?.distinct() ?: defaults.sessionShortcuts,
+            selectionMenu = prefs.getStringOrNull(KEY_SELECTION_MENU)?.split(',')
+                ?.mapNotNull(SelectionMenuItem::of)
+                ?.distinct() ?: defaults.selectionMenu,
             runningChips = prefs.getBoolean(KEY_RUNNING_CHIPS, defaults.runningChips),
             compactRunningChips = prefs.getBoolean(KEY_COMPACT_RUNNING_CHIPS, defaults.compactRunningChips),
             agentColorOutline = prefs.getBoolean(KEY_AGENT_OUTLINE, defaults.agentColorOutline),
@@ -522,6 +527,7 @@ internal class PreferencesSettingsRepository(
         const val KEY_SESSION_ATTENTION_RESET = "session_attention_reset"
         const val SESSION_ATTENTION_RESET_VERSION = 1
         const val KEY_SESSION_SHORTCUTS = "session_shortcuts"
+        const val KEY_SELECTION_MENU = "selection_menu"
         const val KEY_RUNNING_CHIPS = "running_chips"
         const val KEY_AGENT_OUTLINE = "agent_color_outline"
         const val KEY_HIDE_KEYBOARD_AFTER_SEND = "hide_keyboard_after_send"

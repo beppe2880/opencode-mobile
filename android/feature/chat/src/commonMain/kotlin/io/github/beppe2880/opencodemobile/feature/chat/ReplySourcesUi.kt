@@ -66,6 +66,7 @@ import io.github.beppe2880.opencodemobile.core.domain.ReplySources
 import io.github.beppe2880.opencodemobile.core.ui.components.LocalLinkInfo
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSiteIcon
 import io.github.beppe2880.opencodemobile.core.ui.components.exposeTestTags
+import io.github.beppe2880.opencodemobile.core.ui.platform.rememberTextShare
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme

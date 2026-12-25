@@ -109,6 +109,7 @@ fun sharedModule(appInfo: AppInfo): Module = module {
             reconnect = get<EventRepository>()::reconnect,
             fonts = get(),
             nerdFonts = get(),
+            initialOption = params.getOrNull(),
         )
     }
     // Shared by the review and the cards of the chats.

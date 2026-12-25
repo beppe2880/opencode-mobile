@@ -93,6 +93,7 @@ import io.github.beppe2880.opencodemobile.core.ui.components.exposeTestTags
 import io.github.beppe2880.opencodemobile.core.ui.platform.FollowSystemTextSize
 import io.github.beppe2880.opencodemobile.core.ui.platform.rememberMediaFiles
 import io.github.beppe2880.opencodemobile.core.ui.platform.rememberTextClipboard
+import io.github.beppe2880.opencodemobile.core.ui.platform.rememberTextShare
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_copied
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_file_failed
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_file_save

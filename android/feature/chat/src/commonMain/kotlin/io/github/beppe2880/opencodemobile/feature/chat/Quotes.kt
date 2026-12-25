@@ -3,7 +3,6 @@ package io.github.beppe2880.opencodemobile.feature.chat
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.text.input.OutputTransformation
 import androidx.compose.foundation.text.input.TextFieldBuffer
-import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -14,14 +13,6 @@ internal const val QUOTE_MARK = "↳"
 
 /** Longer selections are cut, so quoting a whole answer does not fill the composer. */
 internal const val MAX_QUOTE_LENGTH = 1000
-
-/**
- * Wraps the transcript so its text selection menu offers "Ask", which hands the selected text
- * to [onQuote] without touching the clipboard. Where the platform menu cannot be extended, the
- * content is shown as it is.
- */
-@Composable
-internal expect fun QuoteSelection(onQuote: (String) -> Unit, content: @Composable () -> Unit)
 
 /** The quote line for [selection]: spaces and line breaks folded, cut to [MAX_QUOTE_LENGTH]. */
 internal fun quoteLine(selection: String): String? {

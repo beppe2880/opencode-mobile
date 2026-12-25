@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The menu over selected text: short verbs, as the system menus of the platform say them. -->
+    <string name="oc_selection_ask">提问</string>
+    <string name="oc_selection_select_all">全选</string>
+    <string name="oc_selection_look_up">查询</string>
+    <string name="oc_selection_translate">翻译</string>
+    <string name="oc_selection_speak">朗读</string>
+    <string name="oc_selection_stop">停止</string>
+    <!-- 菜单的三个点，以及打开此菜单设置的条目。 -->
+    <string name="oc_selection_more">更多</string>
+    <string name="oc_selection_settings">菜单设置</string>
+    <string name="oc_selection_other_apps">其他 App</string>
+</resources>

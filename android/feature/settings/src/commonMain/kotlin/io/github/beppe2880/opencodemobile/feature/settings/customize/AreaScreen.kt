@@ -166,7 +166,7 @@ internal fun AreaScreen(
                 .padding(padding)
                 .windowInsetsPadding(WindowInsets.navigationBars),
         ) {
-            val parts = remember(area, state.settings.developerMode) { listedParts(area, state.settings) }
+            val parts = remember(area, state.settings.developerMode, state.linked) { listedParts(area, state.settings, state.linked) }
             val listState = rememberLazyListState()
             OptionsFollowPreview(parts, state.selected, listState, onSelect = { onEvent(SettingsEvent.SelectPart(it)) })
             val frame: @Composable (Modifier) -> Unit = { frameModifier ->
@@ -386,7 +386,7 @@ internal fun PartOptionsCard(
     inPreview: Boolean = true,
 ) {
     val c = OcTheme.colors
-    val options = part.options.filter { it.listedWith(state.settings) && it.availableOn(screen) }
+    val options = part.options.filter { (it.listedWith(state.settings) || it == state.linked) && it.availableOn(screen) }
     val shown = options.filter { it.appliesTo(state.settings, state.notificationsOn) }
     // The switch to turn on first: past the ones that do not apply themselves (live kinds before the interval).
     val needs = options.filterNot { it in shown }.mapNotNull { hidden ->
@@ -408,8 +408,11 @@ internal fun PartOptionsCard(
         if (navigation) NavigationPreview(state.settings)
         shown.forEachIndexed { i, option ->
             if (i > 0 || navigation) OcDivider()
-            Box(Modifier.background(if (state.focus == option) c.info.bg else Color.Transparent)) {
-                SettingOptionControl(option, state, onEvent)
+            val added = option.addedByDeveloperMode(state.settings)
+            DeveloperMark(added, first = i == 0 || !shown[i - 1].addedByDeveloperMode(state.settings)) {
+                Box(Modifier.background(if (state.focus == option) c.info.bg else Color.Transparent)) {
+                    SettingOptionControl(option, state, onEvent)
+                }
             }
         }
         needs.forEach { parent ->

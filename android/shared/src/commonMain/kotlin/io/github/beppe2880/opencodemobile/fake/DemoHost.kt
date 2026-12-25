@@ -24,6 +24,7 @@ import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButtonVariant
 import io.github.beppe2880.opencodemobile.core.ui.platform.OcBackHandler
+import io.github.beppe2880.opencodemobile.core.ui.selection.ProvideSelectionMenu
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.core.ui.theme.isDark
@@ -63,41 +64,43 @@ fun DemoHost(
     }
     KoinIsolatedContext(container) {
         OcTheme(darkTheme = dark, openCodeTheme = preferences.openCodeTheme, text = preferences.ocText()) {
-            // Destination back handlers take precedence; back from the demo root exits it.
-            OcBackHandler(onBack = onExit)
-            Column(
-                modifier.fillMaxSize().background(OcTheme.colors.bgBase).dismissKeyboardOnTap()
-                    .statusBarsPadding().consumeWindowInsets(WindowInsets.statusBars),
-            ) {
-                if (edit) {
-                    LiveEditHost(onDone = onExit, modifier = Modifier.weight(1f), onOpenArea = onOpenSettingsArea) {
-                        AppNavHost(isDemo = true, hasActiveServer = true, onConnectServer = onExit)
-                    }
-                    return@Column
-                }
-                Row(
-                    Modifier.background(OcTheme.colors.bgDeep).padding(horizontal = OcSpacing.md),
-                    verticalAlignment = Alignment.CenterVertically,
+            ProvideSelectionMenu(preferences.selectionMenu) {
+                // Destination back handlers take precedence; back from the demo root exits it.
+                OcBackHandler(onBack = onExit)
+                Column(
+                    modifier.fillMaxSize().background(OcTheme.colors.bgBase).dismissKeyboardOnTap()
+                        .statusBarsPadding().consumeWindowInsets(WindowInsets.statusBars),
                 ) {
-                    Text(
-                        stringResource(Res.string.app_demo_label),
+                    if (edit) {
+                        LiveEditHost(onDone = onExit, modifier = Modifier.weight(1f), onOpenArea = onOpenSettingsArea) {
+                            AppNavHost(isDemo = true, hasActiveServer = true, onConnectServer = onExit)
+                        }
+                        return@Column
+                    }
+                    Row(
+                        Modifier.background(OcTheme.colors.bgDeep).padding(horizontal = OcSpacing.md),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            stringResource(Res.string.app_demo_label),
+                            modifier = Modifier.weight(1f),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = OcTheme.colors.textMuted,
+                        )
+                        OcButton(
+                            text = stringResource(Res.string.app_demo_exit),
+                            onClick = onExit,
+                            variant = OcButtonVariant.Ghost,
+                            modifier = Modifier.testTag("demo_exit"),
+                        )
+                    }
+                    AppNavHost(
+                        isDemo = true,
+                        hasActiveServer = true,
                         modifier = Modifier.weight(1f),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = OcTheme.colors.textMuted,
-                    )
-                    OcButton(
-                        text = stringResource(Res.string.app_demo_exit),
-                        onClick = onExit,
-                        variant = OcButtonVariant.Ghost,
-                        modifier = Modifier.testTag("demo_exit"),
+                        onConnectServer = onExit,
                     )
                 }
-                AppNavHost(
-                    isDemo = true,
-                    hasActiveServer = true,
-                    modifier = Modifier.weight(1f),
-                    onConnectServer = onExit,
-                )
             }
         }
     }

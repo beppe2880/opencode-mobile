@@ -1,6 +1,7 @@
 package io.github.beppe2880.opencodemobile.feature.settings.assistant
 
 import io.github.beppe2880.opencodemobile.core.domain.AppSettings
+import io.github.beppe2880.opencodemobile.core.domain.AppTextAction
 import io.github.beppe2880.opencodemobile.core.domain.AssistantSource
 import io.github.beppe2880.opencodemobile.core.domain.AttachedImageSize
 import io.github.beppe2880.opencodemobile.core.domain.CONNECTED_SERVER_CHOICES
@@ -27,6 +28,7 @@ import io.github.beppe2880.opencodemobile.core.domain.PROMPT_HIDE_IDLE_STEP_MS
 import io.github.beppe2880.opencodemobile.core.domain.ProjectSort
 import io.github.beppe2880.opencodemobile.core.domain.PromptDelivery
 import io.github.beppe2880.opencodemobile.core.domain.RECENT_COUNT_CHOICES
+import io.github.beppe2880.opencodemobile.core.domain.SelectionAction
 import io.github.beppe2880.opencodemobile.core.domain.SelectionApply
 import io.github.beppe2880.opencodemobile.core.domain.SessionDates
 import io.github.beppe2880.opencodemobile.core.domain.SessionListView
@@ -52,6 +54,8 @@ import io.github.beppe2880.opencodemobile.core.domain.commonTextScale
 import io.github.beppe2880.opencodemobile.core.domain.textScale
 import io.github.beppe2880.opencodemobile.core.domain.withTextScale
 import io.github.beppe2880.opencodemobile.core.ui.platform.sessionNotificationsSupported
+import io.github.beppe2880.opencodemobile.core.ui.selection.labelRes
+import io.github.beppe2880.opencodemobile.core.ui.selection.supported
 import io.github.beppe2880.opencodemobile.core.ui.text.UiText
 import io.github.beppe2880.opencodemobile.core.ui.theme.OpenCodeThemes
 import io.github.beppe2880.opencodemobile.feature.settings.customize.PreviewSize
@@ -397,6 +401,7 @@ val SettingOption.access: SettingAccess
             { it.sessionListView },
         ) { copy(sessionListView = it) }
         SettingOption.SessionShortcuts -> sessionShortcuts
+        SettingOption.SelectionMenu -> selectionMenu
         SettingOption.SwipeChats -> choice(
             ChatSwipe.entries,
             {
@@ -782,6 +787,30 @@ private val sessionShortcuts = SettingAccess.Editable(
     write = { settings, id -> shortcutsOf(id)?.let { settings.copy(sessionShortcuts = it) } },
     label = { id -> shortcutsOf(id).orEmpty().map { UiText.Resource(it.labelRes) }.ifEmpty { listOf(UiText.Resource(Res.string.settings_summary_off)) } },
     restore = { settings, from -> settings.copy(sessionShortcuts = from.sessionShortcuts) },
+)
+
+/** What the device cannot do is not offered: Look Up is on iOS, the actions of other apps on Android. */
+private val selectionActions = SelectionAction.entries.filter { it.supported }
+
+private fun selectionMenuOf(id: String): List<SelectionAction>? {
+    if (id == NONE) return emptyList()
+    val picked = id.split(',').map { name -> selectionActions.firstOrNull { it.id == name.trim() } ?: return null }
+    return picked.takeIf { it.distinct().size == it.size }
+}
+
+/** Apps picked one by one read as [CUSTOM]: which ones are installed stays on the device. */
+private val selectionMenu = SettingAccess.Editable(
+    values = SettingValues.Several(selectionActions.map { it.id }),
+    read = { settings ->
+        val items = settings.selectionMenu
+        if (items.any { it is AppTextAction }) CUSTOM else items.filter { it in selectionActions }.joinToString(",") { it.id }.ifEmpty { NONE }
+    },
+    write = { settings, id -> selectionMenuOf(id)?.let { settings.copy(selectionMenu = it) } },
+    label = { id ->
+        if (id == CUSTOM) listOf(UiText.Resource(Res.string.settings_summary_text_custom))
+        else selectionMenuOf(id).orEmpty().map { UiText.Resource(it.labelRes) }.ifEmpty { listOf(UiText.Resource(Res.string.settings_summary_off)) }
+    },
+    restore = { settings, from -> settings.copy(selectionMenu = from.selectionMenu) },
 )
 
 private val SessionShortcut.labelRes: StringResource
