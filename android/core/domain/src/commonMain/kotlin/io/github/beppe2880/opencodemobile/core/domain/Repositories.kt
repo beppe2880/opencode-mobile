@@ -891,6 +891,14 @@ data class AppSettings(
     val attachedImageSize: AttachedImageSize = AttachedImageSize.Medium,
     /** Cost of each turn in the turn footer. */
     val showCost: Boolean = true,
+    /** The links of a finished reply listed under it. A chat can differ, see [SourcesVisibilityRepository]. */
+    val replySources: Boolean = true,
+    /** With [replySources]: a reply whose sources are all on GitHub lists them too. */
+    val gitHubOnlySources: Boolean = true,
+    /** With [replySources]: how long hiding more, or taking it back, is offered after "Hide all". */
+    val sourcesOfferTime: SourcesOfferTime = SourcesOfferTime.Automatic,
+    /** Site icons and GitHub titles of links are downloaded. */
+    val siteIcons: Boolean = true,
     /** What the line under the chat title shows. */
     val chatHeaderLine: ChatHeaderLine = ChatHeaderLine.FolderBranchFiles,
     /** How the header line is written: icons, short or full words. */

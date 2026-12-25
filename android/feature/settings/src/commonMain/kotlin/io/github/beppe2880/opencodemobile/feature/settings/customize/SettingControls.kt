@@ -138,6 +138,8 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_fu
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_full_commands_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_full_screen_on_scroll
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_full_screen_on_scroll_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_github_only_sources
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_github_only_sources_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_group_activity
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_group_activity_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_group_thoughts
@@ -252,6 +254,8 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_re
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_refresh_fastest
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_refresh_normal
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_refresh_slow
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_reply_sources
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_reply_sources_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_reset_text
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_reset_text_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_running_chips
@@ -291,6 +295,10 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_sh
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_show_hidden_files_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_show_reasoning
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_show_reasoning_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_site_icons
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_site_icons_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_sources_offer
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_sources_offer_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_split_view
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_split_view_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_swipe_chats
@@ -500,6 +508,10 @@ internal val SettingOption.titleRes: StringResource
         SettingOption.DiffLines -> Res.string.settings_diff_lines
         SettingOption.MediaFilter -> Res.string.settings_media_filter
         SettingOption.WrapFileLines -> Res.string.settings_wrap_file_lines
+        SettingOption.ReplySources -> Res.string.settings_reply_sources
+        SettingOption.GitHubOnlySources -> Res.string.settings_github_only_sources
+        SettingOption.SourcesOfferTime -> Res.string.settings_sources_offer
+        SettingOption.SiteIcons -> Res.string.settings_site_icons
         SettingOption.ProjectIcons -> Res.string.settings_project_icons
         SettingOption.ShowHiddenFiles -> Res.string.settings_show_hidden_files
         SettingOption.JoinFolders -> Res.string.settings_join_folders
@@ -630,6 +642,10 @@ internal val SettingOption.descriptionRes: StringResource
         SettingOption.DiffLines -> Res.string.settings_diff_lines_sub
         SettingOption.MediaFilter -> Res.string.settings_media_filter_sub
         SettingOption.WrapFileLines -> Res.string.settings_wrap_file_lines_sub
+        SettingOption.ReplySources -> Res.string.settings_reply_sources_sub
+        SettingOption.GitHubOnlySources -> Res.string.settings_github_only_sources_sub
+        SettingOption.SourcesOfferTime -> Res.string.settings_sources_offer_sub
+        SettingOption.SiteIcons -> Res.string.settings_site_icons_sub
         SettingOption.ProjectIcons -> Res.string.settings_project_icons_sub
         SettingOption.ShowHiddenFiles -> Res.string.settings_show_hidden_files_sub
         SettingOption.JoinFolders -> Res.string.settings_join_folders_sub
@@ -1151,6 +1167,7 @@ internal fun SettingOptionControl(option: SettingOption, state: SettingsState, o
         SettingOption.SettingsStyle, SettingOption.DeveloperMode, SettingOption.EditMarks, SettingOption.PreviewHeight,
         SettingOption.DiffLines, SettingOption.MediaFilter, SettingOption.WrapFileLines, SettingOption.FastScrollHide,
         SettingOption.ShowHiddenFiles, SettingOption.JoinFolders, SettingOption.ProjectIcons,
+        SettingOption.ReplySources, SettingOption.GitHubOnlySources, SettingOption.SourcesOfferTime, SettingOption.SiteIcons,
         SettingOption.SendWhileBusy, SettingOption.ImageQuality, SettingOption.RecentModels, SettingOption.ProjectOrder,
         SettingOption.TemporaryProjects, SettingOption.WorktreeProjects, SettingOption.RecentFolders, SettingOption.VoiceLength,
         SettingOption.ProjectCardCount, SettingOption.SessionDates, SettingOption.OnlyUnread, SettingOption.ArchivedToo,
@@ -1312,6 +1329,10 @@ private val SettingOption.tag: String
         SettingOption.DiffLines -> "diff_lines"
         SettingOption.MediaFilter -> "media_filter"
         SettingOption.WrapFileLines -> "wrap_file_lines"
+        SettingOption.ReplySources -> "reply_sources"
+        SettingOption.GitHubOnlySources -> "github_only_sources"
+        SettingOption.SourcesOfferTime -> "sources_offer"
+        SettingOption.SiteIcons -> "site_icons"
         SettingOption.ProjectIcons -> "project_icons"
         SettingOption.ShowHiddenFiles -> "show_hidden_files"
         SettingOption.JoinFolders -> "join_folders"

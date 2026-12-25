@@ -93,6 +93,7 @@ Screenshots and recordings may show earlier versions of the app.
 - **Subagents and background commands** appear as chips above the message box: open any of them, or stop one or all from the Running sheet.
 - **Answer from your phone:** approve or reject permission requests and fill in the agent's questions; the cards can collapse to a bar.
 - **Images and files read by tools** show inline, with a full-screen viewer you can swipe through; GitHub links in tool rows open directly.
+- **Sources of a reply:** the web pages it links to, with the icon of each site and the real title of GitHub pages.
 - **Rich answers:** syntax-highlighted code, typeset math and Mermaid diagrams, drawn offline in your theme's colors.
 
 ### Steer and prompt

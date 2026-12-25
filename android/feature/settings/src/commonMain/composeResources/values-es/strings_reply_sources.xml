@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_reply_sources">Fuentes de una respuesta</string>
+    <string name="settings_reply_sources_sub">Lista debajo de cada respuesta terminada las páginas web a las que enlaza. Un chat puede ocultar las suyas desde su menú</string>
+    <string name="settings_site_icons">Iconos de sitios y títulos de enlaces</string>
+    <string name="settings_site_icons_sub">Muestra el icono de cada sitio junto a sus enlaces. Los iconos que la app no tiene llegan de DuckDuckGo o Google, que solo reciben el dominio del sitio; los títulos de las páginas de GitHub llegan de GitHub</string>
+    <string name="tips_reply_sources_title">Descubre en qué se basa una respuesta</string>
+    <string name="tips_reply_sources_body">Una respuesta terminada enumera las páginas web a las que enlaza, con el icono de cada sitio. Desplázate por ellas, toca una para abrirla o mantén pulsado para copiar o compartir el enlace. Las issues y pull requests de GitHub muestran su título y estado reales. Ocultar todas quita la lista de un chat o de todos; Ajustes, en Chat, la devuelve.</string>
+    <string name="tips_reply_sources_demo">Una respuesta termina y debajo aparecen pequeñas tarjetas con el icono, el sitio y el título de sus enlaces, que luego se desplazan a los lados.</string>
+    <string name="settings_github_only_sources">Fuentes que son solo enlaces de GitHub</string>
+    <string name="settings_github_only_sources_sub">Las muestra también. Desactivado, una respuesta solo lista sus fuentes cuando al menos una está en otro sitio</string>
+    <string name="settings_sources_offer">Opciones tras Ocultar todas</string>
+    <string name="settings_sources_offer_sub">Cuánto tiempo permanecen Deshacer y las demás opciones tras ocultar las fuentes. Automático empieza en 5 segundos y se acorta poco a poco cuantas más veces se dejan sin usar, hasta que dejan de mostrarse</string>
+    <string name="settings_sources_offer_automatic">Automático</string>
+    <string name="settings_sources_offer_never">Nunca</string>
+    <string name="settings_sources_offer_seconds">%1$d s</string>
+</resources>

@@ -1,6 +1,7 @@
 package io.github.beppe2880.opencodemobile.feature.chat
 
 import androidx.lifecycle.viewModelScope
+import io.github.beppe2880.opencodemobile.core.domain.AppSettings
 import io.github.beppe2880.opencodemobile.core.domain.CachedMedia
 import io.github.beppe2880.opencodemobile.core.domain.CatalogRepository
 import io.github.beppe2880.opencodemobile.core.domain.ChangesScope
@@ -13,6 +14,7 @@ import io.github.beppe2880.opencodemobile.core.domain.EventRepository
 import io.github.beppe2880.opencodemobile.core.domain.Form
 import io.github.beppe2880.opencodemobile.core.domain.ImageAttachment
 import io.github.beppe2880.opencodemobile.core.domain.ImageQuality
+import io.github.beppe2880.opencodemobile.core.domain.InMemorySourcesVisibility
 import io.github.beppe2880.opencodemobile.core.domain.McpRepository
 import io.github.beppe2880.opencodemobile.core.domain.Message
 import io.github.beppe2880.opencodemobile.core.domain.ModelRef
@@ -44,6 +46,8 @@ import io.github.beppe2880.opencodemobile.core.domain.SessionRepository
 import io.github.beppe2880.opencodemobile.core.domain.SessionStateRepository
 import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
 import io.github.beppe2880.opencodemobile.core.domain.ShareRepository
+import io.github.beppe2880.opencodemobile.core.domain.SourcesOfferTime
+import io.github.beppe2880.opencodemobile.core.domain.SourcesVisibilityRepository
 import io.github.beppe2880.opencodemobile.core.domain.ThisDevice
 import io.github.beppe2880.opencodemobile.core.domain.ToolStatus
 import io.github.beppe2880.opencodemobile.core.domain.Tracked
@@ -134,6 +138,7 @@ class ChatViewModel(
     mentionRecents: RecentMentionRepository = RecentMentionRepository.InMemory(),
     /** The review comments of each chat, kept for the whole app run. */
     private val reviews: DiffReviewMemory = DiffReviewMemory(),
+    private val sourcesVisibility: SourcesVisibilityRepository = InMemorySourcesVisibility(),
 ) : BaseViewModel<ChatState, ChatEvent, ChatEffect>(
     ChatState(
         sessionId = sessionId,
@@ -147,6 +152,10 @@ class ChatViewModel(
 ) {
 
     private var messages: List<Message> = emptyList()
+    private var sourcesOfferJob: Job? = null
+
+    /** What this chat had chosen before its sources were hidden, for Undo. */
+    private var sourcesBefore: Boolean? = null
 
     /** The stored transcript or the server's was shown: until then [messages] only holds what live events brought. */
     private var transcriptLoaded = false
@@ -372,6 +381,13 @@ class ChatViewModel(
 
     init {
         viewModelScope.launch {
+            combine(settings.settings, sourcesVisibility.ignoredOffers) { s, ignored -> s.sourcesOfferTime.millis(ignored) }
+                .collect { ms -> updateState { it.copy(sourcesOfferMs = ms) } }
+        }
+        viewModelScope.launch {
+            sourcesVisibility.chats.collect { chats -> updateState { it.copy(sourcesHere = chats[sessionId]) } }
+        }
+        viewModelScope.launch {
             mutes.muted.collect { ids -> updateState { it.copy(muted = sessionId in ids) } }
         }
         // Header from the session list, so the title shows before anything loads.
@@ -445,6 +461,31 @@ class ChatViewModel(
         loadAll()
     }
 
+    /** Hides sources through the settings, from the offer that followed hiding those of this chat. */
+    private fun hideSources(hidden: HiddenSources, offerMs: Long, change: (AppSettings) -> AppSettings) {
+        val offer = currentState.sourcesOffer ?: return
+        viewModelScope.launch {
+            settings.update(change)
+            // This chat follows the settings again, so turning them back on shows its sources too.
+            sourcesVisibility.set(sessionId, null)
+        }
+        offerSources(offer.copy(hidden = hidden), offerMs)
+    }
+
+    private fun offerSources(offer: SourcesOffer?, forMs: Long) {
+        sourcesOfferJob?.cancel()
+        val shown = offer?.takeIf { forMs > 0 }
+        updateState { it.copy(sourcesOffer = shown) }
+        if (shown == null) return
+        sourcesOfferJob = viewModelScope.launch {
+            delay(forMs)
+            updateState { it.copy(sourcesOffer = null) }
+            // Left unused: with the automatic time the next ones get shorter.
+            val automatic = settings.settings.value.sourcesOfferTime == SourcesOfferTime.Automatic
+            if (automatic && shown.hidden == HiddenSources.ThisChat) sourcesVisibility.offerIgnored()
+        }
+    }
+
     override fun onEvent(event: ChatEvent) {
         when (event) {
             is ChatEvent.ExportSheet -> updateState { it.copy(exportOpen = event.open) }
@@ -459,6 +500,30 @@ class ChatViewModel(
             ChatEvent.ExportFailed -> {
                 updateState { it.copy(exporting = false) }
                 sendEffect(ChatEffect.ShowMessage(UiText.Resource(Res.string.chat_export_failed)))
+            }
+            is ChatEvent.HideSources -> {
+                sourcesBefore = currentState.sourcesHere
+                sourcesVisibility.set(sessionId, false)
+                offerSources(SourcesOffer(event.row, HiddenSources.ThisChat), event.offerMs)
+            }
+            is ChatEvent.HideSourcesEverywhere -> hideSources(HiddenSources.Everywhere, event.offerMs) { it.copy(replySources = false) }
+            is ChatEvent.HideGitHubOnlySources -> hideSources(HiddenSources.GitHubOnly, event.offerMs) { it.copy(gitHubOnlySources = false) }
+            ChatEvent.UndoHideSources -> currentState.sourcesOffer?.let { offer ->
+                viewModelScope.launch {
+                    when (offer.hidden) {
+                        HiddenSources.ThisChat -> Unit
+                        HiddenSources.GitHubOnly -> settings.update { it.copy(gitHubOnlySources = true) }
+                        HiddenSources.Everywhere -> settings.update { it.copy(replySources = true) }
+                    }
+                    sourcesVisibility.set(sessionId, sourcesBefore)
+                }
+                offerSources(null, 0)
+            }
+            is ChatEvent.ShowSources -> {
+                // Follows the settings again when they already give what was asked.
+                val asSettings = with(currentState) { if (event.shown) sourcesByDefault && gitHubOnlySources else !sourcesByDefault }
+                sourcesVisibility.set(sessionId, event.shown.takeIf { !asSettings })
+                offerSources(null, 0)
             }
             is ChatEvent.SetMuted -> {
                 if (!event.untilFinished || (currentState.running && currentState.connection == ConnectionState.Connected)) {

@@ -35,6 +35,7 @@ import io.github.beppe2880.opencodemobile.core.domain.GitHubStarRepository
 import io.github.beppe2880.opencodemobile.core.domain.GitHubStarState
 import io.github.beppe2880.opencodemobile.core.domain.InMemoryMutedSessions
 import io.github.beppe2880.opencodemobile.core.domain.InMemoryPinnedSessions
+import io.github.beppe2880.opencodemobile.core.domain.InMemorySourcesVisibility
 import io.github.beppe2880.opencodemobile.core.domain.InMemoryUnreadSessions
 import io.github.beppe2880.opencodemobile.core.domain.IntegrationRepository
 import io.github.beppe2880.opencodemobile.core.domain.KeyIntegration
@@ -76,6 +77,7 @@ import io.github.beppe2880.opencodemobile.core.domain.SessionStateRepository
 import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
 import io.github.beppe2880.opencodemobile.core.domain.ShareRepository
 import io.github.beppe2880.opencodemobile.core.domain.Skill
+import io.github.beppe2880.opencodemobile.core.domain.SourcesVisibilityRepository
 import io.github.beppe2880.opencodemobile.core.domain.SpeechToTextRepository
 import io.github.beppe2880.opencodemobile.core.domain.TerminalFontRepository
 import io.github.beppe2880.opencodemobile.core.domain.TerminalInfo
@@ -191,6 +193,7 @@ val fakeDataModule = module {
     // Pins the newest and an old session, so the list shows Pinned above the days, with an unread and a read pin.
     single<PinnedSessionRepository> { InMemoryPinnedSessions(setOf("ses_1", "ses_8")) }
     single<MutedSessionRepository> { InMemoryMutedSessions() }
+    single<SourcesVisibilityRepository> { InMemorySourcesVisibility() }
     single<UnreadSessionRepository> { InMemoryUnreadSessions() }
     // Shares from other apps go to a real server, never to the demo: nothing is ever waiting.
     single<ShareRepository> { StoredShareRepository(MemoryShareStore(), get(AppScope)) }

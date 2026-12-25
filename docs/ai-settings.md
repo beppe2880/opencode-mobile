@@ -35,6 +35,7 @@ while cloud voice is on; the kinds of notification only while notifications are 
 | What | Why |
 |---|---|
 | `betaFeatures` (About, in the builds that have any) | Unfinished features are turned on by hand |
+| How often the choices after "Hide all" were left unused (`SourcesVisibilityRepository`), and the chats that show or hide their sources | Counted by the app for the automatic time, which is a setting; a choice of one chat |
 | `notificationsIntroShown` | An explanation already seen |
 | The invitation to connect GitHub, closed (`GitHubNoticePreferences`) | An invitation already answered |
 | Ask AI: provider, model, key and consent (`AssistantRepository`) | Credentials, and what the user agreed to |

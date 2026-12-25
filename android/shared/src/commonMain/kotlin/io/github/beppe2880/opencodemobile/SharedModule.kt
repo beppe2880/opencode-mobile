@@ -95,6 +95,7 @@ fun sharedModule(appInfo: AppInfo): Module = module {
             live = get(),
             mentionRecents = get(),
             reviews = get(),
+            sourcesVisibility = get(),
         )
     }
     viewModel { VoiceInputViewModel(get(), get(), get()) }

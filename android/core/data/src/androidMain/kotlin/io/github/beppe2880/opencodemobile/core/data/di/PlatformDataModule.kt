@@ -9,6 +9,8 @@ import io.github.beppe2880.opencodemobile.core.data.cache.FileMediaCache
 import io.github.beppe2880.opencodemobile.core.data.cache.cacheDatabase
 import io.github.beppe2880.opencodemobile.core.data.events.AppVisibility
 import io.github.beppe2880.opencodemobile.core.data.events.ConnectivityNetworkMonitor
+import io.github.beppe2880.opencodemobile.core.data.events.DataSaver
+import io.github.beppe2880.opencodemobile.core.data.events.MeteredDataSaver
 import io.github.beppe2880.opencodemobile.core.data.events.NetworkMonitor
 import io.github.beppe2880.opencodemobile.core.data.events.ProcessLifecycleVisibility
 import io.github.beppe2880.opencodemobile.core.data.integration.AndroidOAuthPlatform
@@ -48,6 +50,8 @@ internal actual val platformDataModule: Module = module {
     single { cacheDatabase(androidContext()) }
     // In the cache folder: "Clear cache" removes the images, not the servers.
     single(MediaCacheDir) { File(androidContext().cacheDir, FileMediaCache.DIRECTORY).absolutePath }
+    single(LinkInfoDir) { File(androidContext().cacheDir, "links").absolutePath }
+    single<DataSaver> { MeteredDataSaver(androidContext().getSystemService(ConnectivityManager::class.java)) }
     single(TerminalFontsDir) { File(androidContext().noBackupFilesDir, StoredTerminalFonts.DIRECTORY).absolutePath }
     single<LockNetworks> { AndroidLockNetworks(androidContext()) }
     single { LanServerDiscovery(androidContext().getSystemService(ConnectivityManager::class.java)) } binds

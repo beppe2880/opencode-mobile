@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_reply_sources">Quellen einer Antwort</string>
+    <string name="settings_reply_sources_sub">Listet unter jeder fertigen Antwort die Webseiten auf, auf die sie verweist. Ein Chat kann seine eigenen über sein Menü ausblenden</string>
+    <string name="settings_site_icons">Website-Symbole und Linktitel</string>
+    <string name="settings_site_icons_sub">Zeigt das Symbol jeder Website neben ihren Links. Symbole, die die App nicht hat, kommen von DuckDuckGo oder Google, die nur die Domain der Website erhalten; Titel von GitHub-Seiten kommen von GitHub</string>
+    <string name="tips_reply_sources_title">Erfahre, worauf eine Antwort beruht</string>
+    <string name="tips_reply_sources_body">Eine fertige Antwort listet die Webseiten auf, auf die sie verweist, mit dem Symbol jeder Website. Wische sie seitlich durch, tippe auf eine, um sie zu öffnen, oder halte sie gedrückt, um den Link zu kopieren oder zu teilen. GitHub-Issues und Pull Requests zeigen ihren echten Titel und Status. Alle ausblenden entfernt die Liste aus einem Chat oder aus allen; Einstellungen, unter Chat, holt sie zurück.</string>
+    <string name="tips_reply_sources_demo">Eine Antwort endet, und darunter erscheinen kleine Kacheln mit Symbol, Website und Titel ihrer Links, die dann seitlich scrollen.</string>
+    <string name="settings_github_only_sources">Quellen, die nur GitHub-Links sind</string>
+    <string name="settings_github_only_sources_sub">Listet auch diese auf. Aus: Eine Antwort listet ihre Quellen nur auf, wenn mindestens eine auf einer anderen Seite liegt</string>
+    <string name="settings_sources_offer">Auswahl nach Alle ausblenden</string>
+    <string name="settings_sources_offer_sub">Wie lange Rückgängig und die anderen Auswahlen nach dem Ausblenden der Quellen bleiben. Automatisch beginnt bei 5 Sekunden und wird nach und nach kürzer, je öfter sie ungenutzt bleiben, bis sie nicht mehr erscheinen</string>
+    <string name="settings_sources_offer_automatic">Automatisch</string>
+    <string name="settings_sources_offer_never">Nie</string>
+    <string name="settings_sources_offer_seconds">%1$d s</string>
+</resources>

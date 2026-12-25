@@ -13,11 +13,13 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.beppe2880.opencodemobile.core.domain.AppLock
 import io.github.beppe2880.opencodemobile.core.domain.AppSettings
+import io.github.beppe2880.opencodemobile.core.domain.LinkInfoRepository
 import io.github.beppe2880.opencodemobile.core.domain.PublicImageLoader
 import io.github.beppe2880.opencodemobile.core.domain.ServerRepository
 import io.github.beppe2880.opencodemobile.core.domain.SettingsArea
 import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
 import io.github.beppe2880.opencodemobile.core.domain.ThisDeviceServer
+import io.github.beppe2880.opencodemobile.core.ui.components.LocalLinkInfo
 import io.github.beppe2880.opencodemobile.core.ui.components.LocalThisDeviceStarting
 import io.github.beppe2880.opencodemobile.core.ui.markdown.LocalPublicImageLoader
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
@@ -65,10 +67,11 @@ fun OpenCodeApp(
     // Markdown images download through it; the demo provides none and stays offline.
     val koin = getKoin()
     val images = remember(koin) { koin.getOrNull<PublicImageLoader>() }
+    val links = remember(koin) { koin.getOrNull<LinkInfoRepository>() }
     val thisDeviceStarting by (remember(koin) { koin.getOrNull<ThisDeviceServer>()?.starting } ?: remember { MutableStateFlow(false) })
         .collectAsStateWithLifecycle()
     OcTheme(darkTheme = dark, openCodeTheme = appSettings.openCodeTheme, text = appSettings.ocText()) {
-        CompositionLocalProvider(LocalPublicImageLoader provides images, LocalThisDeviceStarting provides thisDeviceStarting) {
+        CompositionLocalProvider(LocalPublicImageLoader provides images, LocalLinkInfo provides links, LocalThisDeviceStarting provides thisDeviceStarting) {
             Box(modifier.fillMaxSize().background(OcTheme.colors.bgBase).dismissKeyboardOnTap()) {
                 // Choosing the start screen needs the saved servers, read off the main thread.
                 // Hidden from accessibility services too while the lock screen covers it.

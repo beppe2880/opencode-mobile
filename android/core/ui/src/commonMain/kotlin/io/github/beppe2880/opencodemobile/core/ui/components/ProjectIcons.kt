@@ -53,6 +53,10 @@ internal fun decodeProjectIcon(data: String, side: Int): ProjectIconImage? {
     return measured(bitmap)
 }
 
+/** Draws the PNG, JPEG, WebP or ICO image in [bytes] to fit [side] pixels; null when it is damaged, too large or blank. */
+internal fun decodeIcon(bytes: ByteArray, side: Int): ProjectIconImage? =
+    bytes.takeIf(::isWholeImage)?.let { decodeRasterIcon(it, side) }?.let(::measured)
+
 /** The lower case type and the content of a `data:` URL, Base64 or percent-encoded. */
 internal fun dataUrl(url: String): Pair<String, ByteArray>? {
     if (!url.startsWith("data:", ignoreCase = true)) return null

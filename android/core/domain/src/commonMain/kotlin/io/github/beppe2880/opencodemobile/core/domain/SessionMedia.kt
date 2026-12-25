@@ -186,20 +186,28 @@ object SessionMediaIndex {
     /** The media type of a file named [name], from its extension; empty when not known. */
     fun mimeOf(name: String): String = EXTENSION_MIMES[name.substringAfterLast('.', "").lowercase()].orEmpty()
 
-    /** The web addresses in [text] with their Markdown labels, in order; each once. */
+    /** The web addresses in [text] with their Markdown labels, in reading order; each once. */
     fun linksIn(text: String): List<Pair<String, String?>> {
         if ("://" !in text) return emptyList()
         val found = LinkedHashMap<String, String?>()
-        for (match in MARKDOWN_LINK.findAll(text)) {
+        val positions = HashMap<String, Int>()
+        fun add(url: String, label: String?, at: Int) {
+            if (found[url] == null) found[url] = label
+            positions[url] = minOf(at, positions[url] ?: at)
+        }
+        val labelled = MARKDOWN_LINK.findAll(text).toList()
+        for (match in labelled) {
             val url = cleanUrl(match.groupValues[2]) ?: continue
-            val label = match.groupValues[1].trim().takeIf { it.isNotEmpty() && it != url }
-            if (url !in found || found[url] == null) found[url] = label
+            add(url, match.groupValues[1].trim().takeIf { it.isNotEmpty() && it != url }, match.range.first)
         }
+        var next = 0
         for (match in BARE_URL.findAll(text)) {
-            val url = cleanUrl(match.value) ?: continue
-            if (url !in found) found[url] = null
+            while (next < labelled.size && labelled[next].range.last < match.range.first) next++
+            // The address of a link with a label is already in.
+            if (next < labelled.size && match.range.first in labelled[next].range) continue
+            add(cleanUrl(match.value) ?: continue, null, match.range.first)
         }
-        return found.map { it.key to it.value }
+        return found.entries.sortedBy { positions.getValue(it.key) }.map { it.key to it.value }
     }
 
     private fun toolMedia(message: Message.Assistant, tool: Part.Tool, directory: String, out: MutableList<SessionMediaItem>) {
