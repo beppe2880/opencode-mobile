@@ -39,6 +39,7 @@ import io.github.beppe2880.opencodemobile.core.domain.atHand
 import io.github.beppe2880.opencodemobile.core.domain.onDevice
 import io.github.beppe2880.opencodemobile.core.domain.swapped
 import io.github.beppe2880.opencodemobile.core.domain.underMore
+import io.github.beppe2880.opencodemobile.core.domain.withOneAtHand
 import io.github.beppe2880.opencodemobile.core.domain.without
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButtonVariant
@@ -82,8 +83,8 @@ internal fun SelectionMenuControl(
         if (expanded && menu != null) {
             val apps = menu.apps.map { it.action }
             // Without the three dots every action is in sight: they can always be put before some.
-            val chosen = if (SelectionAction.More in items) items else items + SelectionAction.More
-            val shown = chosen.onDevice(menu.actions, apps)
+            val chosen = (if (SelectionAction.More in items) items else items + SelectionAction.More).withOneAtHand()
+            val shown = chosen.onDevice(menu.actions, apps).withOneAtHand()
             val hidden = menu.actions - SelectionAction.OtherApps + apps - shown.toSet()
             SelectionMenuPreview(
                 labels = shown.atHand().map(menu::label),
@@ -93,6 +94,8 @@ internal fun SelectionMenuControl(
             (shown + hidden).forEach { item ->
                 key(item.id) {
                     val index = shown.indexOf(item)
+                    // The first entry and the three dots under it stay in their order.
+                    val fixed = shown.getOrNull(1) == SelectionAction.More
                     OrderedSwitchRow(
                         title = menu.label(item),
                         checked = if (item == SelectionAction.More) null else index >= 0,
@@ -106,8 +109,10 @@ internal fun SelectionMenuControl(
                             else -> null
                         },
                         ordered = index >= 0 && shown.size > 1,
-                        onUp = shown.getOrNull(index - 1)?.let { above -> { onChange(chosen.swapped(item, above, apps)) } },
-                        onDown = shown.getOrNull(index + 1)?.let { below -> { onChange(chosen.swapped(item, below, apps)) } },
+                        onUp = shown.getOrNull(index - 1)?.takeUnless { fixed && index == 1 }?.let { above -> { onChange(chosen.swapped(item, above, apps)) } },
+                        onDown = shown.getOrNull(index + 1)?.takeUnless {
+                            fixed && index == 0
+                        }?.let { below -> { onChange(chosen.swapped(item, below, apps)) } },
                         modifier = if (item == SelectionAction.More) Modifier.background(OcTheme.colors.layer02) else Modifier,
                     )
                 }

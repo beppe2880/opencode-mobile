@@ -34,6 +34,10 @@ class SelectionMenuTest {
         assertEquals(listOf(SelectionAction.Settings, Share, SelectionAction.Speak, translate), menu.underMore())
         assertEquals(listOf(Copy, Ask), listOf(Copy, Ask).atHand())
         assertEquals(emptyList(), listOf(Copy, Ask).underMore())
+        // One stays in sight whatever is turned off before the dots.
+        val dotsFirst = listOf(SelectionAction.More, Share, Copy)
+        assertEquals(listOf(Share), dotsFirst.atHand())
+        assertEquals(listOf(Copy), dotsFirst.underMore())
     }
 
     @Test

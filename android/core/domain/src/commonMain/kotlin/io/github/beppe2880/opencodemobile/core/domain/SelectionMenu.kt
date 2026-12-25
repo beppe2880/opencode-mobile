@@ -64,10 +64,14 @@ fun List<SelectionMenuItem>.onDevice(actions: List<SelectionAction>, apps: List<
     }
 }.distinct()
 
-/** What of this menu is in sight, and what opens from the three dots. */
-fun List<SelectionMenuItem>.atHand(): List<SelectionMenuItem> = takeWhile { it != SelectionAction.More }
+/** This menu with an entry before the three dots: Android always keeps one in sight. */
+fun List<SelectionMenuItem>.withOneAtHand(): List<SelectionMenuItem> =
+    if (size > 1 && first() == SelectionAction.More) listOf(this[1], this[0]) + drop(2) else this
 
-fun List<SelectionMenuItem>.underMore(): List<SelectionMenuItem> = dropWhile { it != SelectionAction.More }.drop(1)
+/** What of this menu is in sight, and what opens from the three dots. */
+fun List<SelectionMenuItem>.atHand(): List<SelectionMenuItem> = withOneAtHand().takeWhile { it != SelectionAction.More }
+
+fun List<SelectionMenuItem>.underMore(): List<SelectionMenuItem> = withOneAtHand().dropWhile { it != SelectionAction.More }.drop(1)
 
 /** This menu without [item]; turning off one of the [apps] names the others, so they stay. */
 fun List<SelectionMenuItem>.without(item: SelectionMenuItem, apps: List<AppTextAction>): List<SelectionMenuItem> = naming(item, apps) - item
