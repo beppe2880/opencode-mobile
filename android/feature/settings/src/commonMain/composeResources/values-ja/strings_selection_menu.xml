@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_selection_menu">テキスト選択メニュー</string>
+    <string name="settings_selection_menu_sub">チャットやファイルで選択したテキストでできることと、その並び順</string>
+    <string name="settings_selection_menu_ask">チャットのみ：メッセージ内でテキストを引用します</string>
+    <!-- The menu does not fit all its actions: %1$s lists the others, separated by commas. -->
+    <string name="settings_selection_menu_more">「その他」内: %1$s</string>
+    <string name="settings_selection_menu_empty">メニューなし：テキストを選択しても操作は表示されません</string>
+    <string name="tips_selection_menu_title">選択したテキストでできることを選びましょう</string>
+    <string name="tips_selection_menu_body">単語を長押しすると、コピー、質問、共有、読み上げができます。Androidでは、翻訳アプリなど他のアプリのテキスト操作も表示されます。iPhoneとiPadでは「調べる」で辞書が開きます。操作とその順番は、設定の「チャット」で選べます。</string>
+    <string name="tips_selection_menu_demo">回答内で単語を選択すると、「コピー」「質問」「読み上げ」のあるメニューが表示されます。「読み上げ」を先頭に移すと、メニューでも先頭に表示されます。</string>
+</resources>

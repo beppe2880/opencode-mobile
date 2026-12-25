@@ -72,6 +72,7 @@ import io.github.beppe2880.opencodemobile.core.ui.components.OcSkeleton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSpinner
 import io.github.beppe2880.opencodemobile.core.ui.components.editable
 import io.github.beppe2880.opencodemobile.core.ui.markdown.MarkdownCache
+import io.github.beppe2880.opencodemobile.core.ui.selection.LocalAskAboutSelection
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcChatText
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
@@ -395,7 +396,7 @@ internal fun Transcript(
         }
     }
     TranscriptLocals(state) {
-        QuoteSelection(onQuote = { onEvent(ChatEvent.Quote(it)) }) {
+        CompositionLocalProvider(LocalAskAboutSelection provides { onEvent(ChatEvent.Quote(it)) }) {
             Box(Modifier.fillMaxSize()) {
                 LazyColumn(
                     state = listState,

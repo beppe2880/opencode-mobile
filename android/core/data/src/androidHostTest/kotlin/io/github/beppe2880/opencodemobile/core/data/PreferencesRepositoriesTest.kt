@@ -8,6 +8,7 @@ import io.github.beppe2880.opencodemobile.core.data.draft.PreferencesDraftReposi
 import io.github.beppe2880.opencodemobile.core.data.server.StoredServers
 import io.github.beppe2880.opencodemobile.core.data.settings.PreferencesSettingsRepository
 import io.github.beppe2880.opencodemobile.core.domain.AppSettings
+import io.github.beppe2880.opencodemobile.core.domain.AppTextAction
 import io.github.beppe2880.opencodemobile.core.domain.AssistantSource
 import io.github.beppe2880.opencodemobile.core.domain.AttachedImageSize
 import io.github.beppe2880.opencodemobile.core.domain.ChangedFileView
@@ -27,6 +28,7 @@ import io.github.beppe2880.opencodemobile.core.domain.ProjectListOptions
 import io.github.beppe2880.opencodemobile.core.domain.ProjectSort
 import io.github.beppe2880.opencodemobile.core.domain.PromptDelivery
 import io.github.beppe2880.opencodemobile.core.domain.RECENT_FOLDERS
+import io.github.beppe2880.opencodemobile.core.domain.SelectionAction
 import io.github.beppe2880.opencodemobile.core.domain.SelectionApply
 import io.github.beppe2880.opencodemobile.core.domain.SessionDates
 import io.github.beppe2880.opencodemobile.core.domain.SessionListView
@@ -73,6 +75,17 @@ class PreferencesRepositoriesTest {
 
         repository().update { it.copy(sessionShortcuts = emptyList()) }
         assertEquals(emptyList<SessionShortcut>(), repository().settings.value.sessionShortcuts)
+    }
+
+    @Test
+    fun `the selection menu keeps its order and the apps named in it`() = runBlocking {
+        val prefs = SharedPreferencesSettings(InMemoryPreferences())
+        fun repository() = PreferencesSettingsRepository(prefs)
+        assertEquals(SelectionAction.defaults, repository().settings.value.selectionMenu)
+        listOf(listOf(SelectionAction.Speak, AppTextAction("com.translate", ".Tap"), SelectionAction.Copy), emptyList()).forEach { menu ->
+            repository().update { it.copy(selectionMenu = menu) }
+            assertEquals(menu, repository().settings.value.selectionMenu)
+        }
     }
 
     @Test

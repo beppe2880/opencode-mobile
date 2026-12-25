@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_selection_menu">Textauswahl-Menü</string>
+    <string name="settings_selection_menu_sub">Was du mit markiertem Text in einem Chat oder einer Datei tun kannst, und in welcher Reihenfolge</string>
+    <string name="settings_selection_menu_ask">Nur in Chats: zitiert den Text in deiner Nachricht</string>
+    <!-- The menu does not fit all its actions: %1$s lists the others, separated by commas. -->
+    <string name="settings_selection_menu_more">Unter „Mehr“: %1$s</string>
+    <string name="settings_selection_menu_empty">Kein Menü: Beim Markieren von Text erscheinen keine Aktionen</string>
+    <string name="tips_selection_menu_title">Lege fest, was markierter Text tun kann</string>
+    <string name="tips_selection_menu_body">Halte ein Wort gedrückt, um es zu kopieren, danach zu fragen, zu teilen oder vorlesen zu lassen. Auf Android sind auch die Textaktionen deiner anderen Apps dabei, etwa die eines Übersetzers. Auf iPhone und iPad öffnet Nachschlagen das Wörterbuch. Die Aktionen und ihre Reihenfolge wählst du in den Einstellungen unter Chat.</string>
+    <string name="tips_selection_menu_demo">Ein Wort ist in einer Antwort markiert, und ein Menü mit Kopieren, Fragen und Sprechen erscheint. Nachdem Sprechen nach vorn verschoben wurde, zeigt das Menü es zuerst.</string>
+</resources>

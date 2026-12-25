@@ -23,6 +23,7 @@ val ESSENTIAL_OPTIONS: Set<SettingOption> = setOf(
     SettingOption.TextSize,
     SettingOption.Language,
     SettingOption.ShowReasoning,
+    SettingOption.SelectionMenu,
     SettingOption.SwipeChats,
     SettingOption.ComposerReading,
     SettingOption.FollowRunning,
@@ -102,6 +103,7 @@ fun AppSettings.withDefault(option: SettingOption): AppSettings = when (option) 
     SettingOption.FullCommands -> copy(showFullCommands = defaults.showFullCommands)
     SettingOption.ToolMediaSize -> copy(toolMediaSize = defaults.toolMediaSize)
     SettingOption.AttachedImageSize -> copy(attachedImageSize = defaults.attachedImageSize)
+    SettingOption.SelectionMenu -> copy(selectionMenu = defaults.selectionMenu)
     SettingOption.OutputLines -> copy(outputPreviewLines = defaults.outputPreviewLines)
     SettingOption.ShowCost -> copy(showCost = defaults.showCost)
     SettingOption.PermissionsCollapsed -> copy(permissionsCollapsed = defaults.permissionsCollapsed)

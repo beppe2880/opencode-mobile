@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The menu over selected text: short verbs, as the system menus of the platform say them. -->
+    <string name="oc_selection_ask">Chiedi</string>
+    <string name="oc_selection_select_all">Seleziona tutto</string>
+    <string name="oc_selection_look_up">Cerca</string>
+    <string name="oc_selection_speak">Pronuncia</string>
+    <string name="oc_selection_stop">Stop</string>
+    <string name="oc_selection_other_apps">Altre app</string>
+</resources>

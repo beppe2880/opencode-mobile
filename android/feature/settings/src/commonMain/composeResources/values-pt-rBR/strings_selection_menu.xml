@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_selection_menu">Menu de seleção de texto</string>
+    <string name="settings_selection_menu_sub">O que você pode fazer com o texto selecionado em um chat ou arquivo, e em que ordem</string>
+    <string name="settings_selection_menu_ask">Somente em chats: cita o texto na sua mensagem</string>
+    <!-- The menu does not fit all its actions: %1$s lists the others, separated by commas. -->
+    <string name="settings_selection_menu_more">Em “mais”: %1$s</string>
+    <string name="settings_selection_menu_empty">Sem menu: selecionar texto não mostra nenhuma ação</string>
+    <string name="tips_selection_menu_title">Escolha o que o texto selecionado pode fazer</string>
+    <string name="tips_selection_menu_body">Toque e segure uma palavra para copiá-la, perguntar sobre ela, compartilhá-la ou ouvi-la em voz alta. No Android, as ações de texto dos seus outros apps, como um tradutor, também aparecem. No iPhone e no iPad, Consultar abre o dicionário. Escolha as ações e a ordem delas em Configurações, em Chat.</string>
+    <string name="tips_selection_menu_demo">Uma palavra é selecionada em uma resposta e aparece um menu com Copiar, Perguntar e Falar. Depois que Falar é movido para o início, o menu o mostra primeiro.</string>
+</resources>

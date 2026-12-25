@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The menu over selected text: short verbs, as the system menus of the platform say them. -->
+    <string name="oc_selection_ask">اسأل</string>
+    <string name="oc_selection_select_all">تحديد الكل</string>
+    <string name="oc_selection_look_up">بحث</string>
+    <string name="oc_selection_speak">نطق</string>
+    <string name="oc_selection_stop">إيقاف</string>
+    <string name="oc_selection_other_apps">تطبيقات أخرى</string>
+</resources>

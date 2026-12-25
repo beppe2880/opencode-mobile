@@ -69,37 +69,63 @@ internal fun SessionShortcutsControl(
                     val available = shortcut != SessionShortcut.Read || unreadEnabled
                     val index = reorderable.indexOf(shortcut)
                     val tag = "settings_session_shortcut_${shortcut.name.lowercase()}"
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        OcSwitchRow(
-                            title = label,
-                            checked = shortcut in enabled,
-                            onCheckedChange = { onChange(if (it) shortcuts + shortcut else shortcuts - shortcut) },
-                            modifier = Modifier.weight(1f).testTag(tag),
-                            subtitle = if (available) null else stringResource(Res.string.settings_shortcut_read_disabled),
-                            enabled = available,
-                        )
-                        if (index >= 0 && reorderable.size > 1) {
-                            OcIconButton(
-                                icon = Icons.Outlined.ArrowUpward,
-                                contentDescription = stringResource(Res.string.settings_shortcut_up, label),
-                                enabled = index > 0,
-                                onClick = { onChange(shortcuts.swap(shortcut, reorderable[index - 1])) },
-                                modifier = Modifier.width(ReorderButtonWidth).testTag("${tag}_up"),
-                            )
-                            OcIconButton(
-                                icon = Icons.Outlined.ArrowDownward,
-                                contentDescription = stringResource(Res.string.settings_shortcut_down, label),
-                                enabled = index < reorderable.lastIndex,
-                                onClick = { onChange(shortcuts.swap(shortcut, reorderable[index + 1])) },
-                                modifier = Modifier.width(ReorderButtonWidth).testTag("${tag}_down"),
-                            )
-                        } else {
-                            // Keep the switches in one column without adding inactive accessibility controls.
-                            repeat(2) { Spacer(Modifier.width(ReorderButtonWidth)) }
-                        }
-                    }
+                    OrderedSwitchRow(
+                        title = label,
+                        checked = shortcut in enabled,
+                        onCheckedChange = { onChange(if (it) shortcuts + shortcut else shortcuts - shortcut) },
+                        tag = tag,
+                        subtitle = if (available) null else stringResource(Res.string.settings_shortcut_read_disabled),
+                        enabled = available,
+                        ordered = index >= 0 && reorderable.size > 1,
+                        onUp = reorderable.getOrNull(index - 1)?.let { above -> { onChange(shortcuts.swap(shortcut, above)) } },
+                        onDown = reorderable.getOrNull(index + 1)?.let { below -> { onChange(shortcuts.swap(shortcut, below)) } },
+                    )
                 }
             }
+        }
+    }
+}
+
+/** A switch of a list the user orders: the arrows show while it is [ordered], one is null at the end it cannot pass. */
+@Composable
+internal fun OrderedSwitchRow(
+    title: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    tag: String,
+    ordered: Boolean,
+    onUp: (() -> Unit)?,
+    onDown: (() -> Unit)?,
+    subtitle: String? = null,
+    enabled: Boolean = true,
+) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        OcSwitchRow(
+            title = title,
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            modifier = Modifier.weight(1f).testTag(tag),
+            subtitle = subtitle,
+            enabled = enabled,
+        )
+        if (ordered) {
+            OcIconButton(
+                icon = Icons.Outlined.ArrowUpward,
+                contentDescription = stringResource(Res.string.settings_shortcut_up, title),
+                enabled = onUp != null,
+                onClick = { onUp?.invoke() },
+                modifier = Modifier.width(ReorderButtonWidth).testTag("${tag}_up"),
+            )
+            OcIconButton(
+                icon = Icons.Outlined.ArrowDownward,
+                contentDescription = stringResource(Res.string.settings_shortcut_down, title),
+                enabled = onDown != null,
+                onClick = { onDown?.invoke() },
+                modifier = Modifier.width(ReorderButtonWidth).testTag("${tag}_down"),
+            )
+        } else {
+            // Keep the switches in one column without adding inactive accessibility controls.
+            repeat(2) { Spacer(Modifier.width(ReorderButtonWidth)) }
         }
     }
 }

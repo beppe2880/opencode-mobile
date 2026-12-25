@@ -262,6 +262,8 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_se
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_selection_apply_next
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_selection_apply_now
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_selection_apply_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_selection_menu
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_selection_menu_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_send_while_busy
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_send_while_busy_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_session_attention
@@ -427,6 +429,7 @@ internal val SettingOption.titleRes: StringResource
         SettingOption.FullCommands -> Res.string.settings_full_commands
         SettingOption.ToolMediaSize -> Res.string.settings_tool_media_size
         SettingOption.AttachedImageSize -> Res.string.settings_attached_image_size
+        SettingOption.SelectionMenu -> Res.string.settings_selection_menu
         SettingOption.OutputLines -> Res.string.settings_output_lines
         SettingOption.ShowCost -> Res.string.settings_show_cost
         SettingOption.PermissionsCollapsed -> Res.string.settings_permissions_collapsed
@@ -557,6 +560,7 @@ internal val SettingOption.descriptionRes: StringResource
         SettingOption.FullCommands -> Res.string.settings_full_commands_sub
         SettingOption.ToolMediaSize -> Res.string.settings_tool_media_size_sub
         SettingOption.AttachedImageSize -> Res.string.settings_attached_image_size_sub
+        SettingOption.SelectionMenu -> Res.string.settings_selection_menu_sub
         SettingOption.OutputLines -> Res.string.settings_output_lines_sub
         SettingOption.ShowCost -> Res.string.settings_show_cost_sub
         SettingOption.PermissionsCollapsed -> Res.string.settings_permissions_collapsed_sub
@@ -913,6 +917,13 @@ internal fun SettingOptionControl(option: SettingOption, state: SettingsState, o
         )
         SettingOption.RunningInList -> switch(settings.showRunningWorkInList, SettingsEvent::RunningInListChanged)()
         SettingOption.ProjectCards -> switch(settings.projectCards, SettingsEvent::ProjectCardsChanged)()
+        SettingOption.SelectionMenu -> SelectionMenuControl(
+            title = title,
+            subtitle = subtitle,
+            items = settings.selectionMenu,
+            onChange = { onEvent(SettingsEvent.SelectionMenuChanged(it)) },
+            modifier = modifier.testTag(tag),
+        )
         SettingOption.SessionShortcuts -> SessionShortcutsControl(
             title = title,
             subtitle = subtitle,
@@ -1247,6 +1258,7 @@ private val SettingOption.tag: String
         SettingOption.FullCommands -> "full_commands"
         SettingOption.ToolMediaSize -> "tool_media_size"
         SettingOption.AttachedImageSize -> "attached_image_size"
+        SettingOption.SelectionMenu -> "selection_menu"
         SettingOption.ShowCost -> "show_cost"
         SettingOption.WhatsNewButton -> "whats_new_button"
         SettingOption.PermissionsCollapsed -> "permissions_collapsed"

@@ -1,6 +1,8 @@
 package io.github.beppe2880.opencodemobile.feature.settings.assistant
 
 import io.github.beppe2880.opencodemobile.core.domain.AppSettings
+import io.github.beppe2880.opencodemobile.core.domain.AppTextAction
+import io.github.beppe2880.opencodemobile.core.domain.SelectionAction
 import io.github.beppe2880.opencodemobile.core.domain.SttProvider
 import io.github.beppe2880.opencodemobile.core.domain.VoiceEngine
 import io.github.beppe2880.opencodemobile.core.ui.platform.ScreenCapabilities
@@ -112,7 +114,10 @@ class SettingAccessTest {
         listOf("SECRET", "192.168", "http", "sk-").forEach { assertFalse(it, it in sent) }
         // Every text field of the settings holds a secret above: a new one has to be added there.
         val textual = fields.filter { f -> f.get(secret).let { it is String || it is Collection<*> || it is Map<*, *> } }.map { it.name }.toSet()
-        assertEquals(setOf("terminalFontFile", "openCodeTheme", "sttModels", "sttBaseUrl", "terminalKeys", "appLockTrustedWifi", "sessionShortcuts"), textual)
+        assertEquals(
+            setOf("terminalFontFile", "openCodeTheme", "sttModels", "sttBaseUrl", "terminalKeys", "appLockTrustedWifi", "sessionShortcuts", "selectionMenu"),
+            textual,
+        )
 
         val ids = catalog.lines().map { it.substringAfter("\"setting\":\"").substringBefore('"') }
         assertEquals(SettingOption.entries.filter { it.editable != null }.map { it.name }, ids)
@@ -121,6 +126,7 @@ class SettingAccessTest {
             assertFalse("$it", "\"${it.name}\"" in schema)
         }
         assertTrue("\"current\":\"custom\"" in catalog.lines().first { "\"TerminalFont\"" in it })
+        assertTrue("\"current\":\"custom\"" in catalog.lines().first { "\"SelectionMenu\"" in it })
     }
 
     private val everything = SettingsDevice(ScreenCapabilities.Foldable, notifications = true, notificationsAllowed = true, updatedByStore = false)
@@ -136,5 +142,6 @@ class SettingAccessTest {
         openCodeTheme = "dracula",
         appLock = true,
         appLockTrustedWifi = listOf("SECRET-wifi"),
+        selectionMenu = listOf(SelectionAction.Copy, AppTextAction("SECRET.app", "Translate")),
     )
 }

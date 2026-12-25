@@ -155,6 +155,7 @@ val SettingsArea.groups: List<OptionGroup>
                     SettingOption.AttachedImageSize,
                     SettingOption.MediaFilter,
                     SettingOption.ShowCost,
+                    SettingOption.SelectionMenu,
                 ),
             ),
             // Moving through the chat and what runs, together with their live preview (NavigationPreview).

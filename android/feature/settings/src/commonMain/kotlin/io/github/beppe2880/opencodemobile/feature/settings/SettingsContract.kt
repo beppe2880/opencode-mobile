@@ -16,6 +16,7 @@ import io.github.beppe2880.opencodemobile.core.domain.MonoFont
 import io.github.beppe2880.opencodemobile.core.domain.NerdFontsStatus
 import io.github.beppe2880.opencodemobile.core.domain.NewChatModel
 import io.github.beppe2880.opencodemobile.core.domain.SelectionApply
+import io.github.beppe2880.opencodemobile.core.domain.SelectionMenuItem
 import io.github.beppe2880.opencodemobile.core.domain.ServerLink
 import io.github.beppe2880.opencodemobile.core.domain.ServerProfile
 import io.github.beppe2880.opencodemobile.core.domain.SessionListView
@@ -303,6 +304,7 @@ sealed interface SettingsEvent {
     data class SessionListViewChanged(val view: SessionListView) : SettingsEvent
     data class SessionAttentionChanged(val enabled: Boolean) : SettingsEvent
     data class SessionShortcutsChanged(val shortcuts: List<SessionShortcut>) : SettingsEvent
+    data class SelectionMenuChanged(val items: List<SelectionMenuItem>) : SettingsEvent
     data class RunningChipsChanged(val enabled: Boolean) : SettingsEvent
     data class AgentColorOutlineChanged(val enabled: Boolean) : SettingsEvent
     data class HideKeyboardAfterSendChanged(val enabled: Boolean) : SettingsEvent

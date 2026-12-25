@@ -20,6 +20,7 @@ import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
 import io.github.beppe2880.opencodemobile.core.domain.ThisDeviceServer
 import io.github.beppe2880.opencodemobile.core.ui.components.LocalThisDeviceStarting
 import io.github.beppe2880.opencodemobile.core.ui.markdown.LocalPublicImageLoader
+import io.github.beppe2880.opencodemobile.core.ui.selection.ProvideSelectionMenu
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.core.ui.theme.isDark
 import io.github.beppe2880.opencodemobile.core.ui.theme.isDarkTheme
@@ -69,26 +70,28 @@ fun OpenCodeApp(
         .collectAsStateWithLifecycle()
     OcTheme(darkTheme = dark, openCodeTheme = appSettings.openCodeTheme, text = appSettings.ocText()) {
         CompositionLocalProvider(LocalPublicImageLoader provides images, LocalThisDeviceStarting provides thisDeviceStarting) {
-            Box(modifier.fillMaxSize().background(OcTheme.colors.bgBase).dismissKeyboardOnTap()) {
-                // Choosing the start screen needs the saved servers, read off the main thread.
-                // Hidden from accessibility services too while the lock screen covers it.
-                if (loaded) Box(if (locked) Modifier.clearAndSetSemantics {} else Modifier) {
-                    AppNavHost(
-                        onTryDemo = onTryDemo,
-                        hasActiveServer = activeServer != null,
-                        // Links from notifications and widgets wait for the unlock.
-                        openSessionId = openSessionId.takeUnless { locked },
-                        onSessionOpened = onSessionOpened,
-                        openNewSession = openNewSession && !locked,
-                        onNewSessionOpened = onNewSessionOpened,
-                        onCustomizeInDemo = onCustomizeInDemo,
-                        openSettings = openSettings,
-                        openSettingsArea = openSettingsArea,
-                        onSettingsOpened = onSettingsOpened,
-                    )
-                    if (activeServer != null && !locked) overlay(appSettings)
+            ProvideSelectionMenu(appSettings.selectionMenu) {
+                Box(modifier.fillMaxSize().background(OcTheme.colors.bgBase).dismissKeyboardOnTap()) {
+                    // Choosing the start screen needs the saved servers, read off the main thread.
+                    // Hidden from accessibility services too while the lock screen covers it.
+                    if (loaded) Box(if (locked) Modifier.clearAndSetSemantics {} else Modifier) {
+                        AppNavHost(
+                            onTryDemo = onTryDemo,
+                            hasActiveServer = activeServer != null,
+                            // Links from notifications and widgets wait for the unlock.
+                            openSessionId = openSessionId.takeUnless { locked },
+                            onSessionOpened = onSessionOpened,
+                            openNewSession = openNewSession && !locked,
+                            onNewSessionOpened = onNewSessionOpened,
+                            onCustomizeInDemo = onCustomizeInDemo,
+                            openSettings = openSettings,
+                            openSettingsArea = openSettingsArea,
+                            onSettingsOpened = onSettingsOpened,
+                        )
+                        if (activeServer != null && !locked) overlay(appSettings)
+                    }
+                    if (locked) AppLockScreen(appLock, darkBars = barsDark)
                 }
-                if (locked) AppLockScreen(appLock, darkBars = barsDark)
             }
         }
     }

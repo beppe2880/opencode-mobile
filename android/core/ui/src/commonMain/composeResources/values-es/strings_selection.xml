@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The menu over selected text: short verbs, as the system menus of the platform say them. -->
+    <string name="oc_selection_ask">Preguntar</string>
+    <string name="oc_selection_select_all">Seleccionar todo</string>
+    <string name="oc_selection_look_up">Buscar</string>
+    <string name="oc_selection_speak">Pronunciar</string>
+    <string name="oc_selection_stop">Detener</string>
+    <string name="oc_selection_other_apps">Otras apps</string>
+</resources>

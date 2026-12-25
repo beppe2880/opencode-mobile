@@ -1,4 +1,4 @@
-package io.github.beppe2880.opencodemobile.feature.chat
+package io.github.beppe2880.opencodemobile.core.ui.platform
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -11,7 +11,7 @@ import platform.UIKit.popoverPresentationController
 /** The activity sheet over the top view controller; on iPad it points at the middle of the screen. */
 @OptIn(ExperimentalForeignApi::class)
 @Composable
-internal actual fun rememberTextShare(): (String) -> Unit = remember {
+actual fun rememberTextShare(): (String) -> Unit = remember {
     { text: String ->
         val controller = topViewController()
         if (controller != null) {

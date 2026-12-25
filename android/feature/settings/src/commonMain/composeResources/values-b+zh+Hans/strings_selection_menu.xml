@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_selection_menu">文本选择菜单</string>
+    <string name="settings_selection_menu_sub">在聊天或文件中选中文本后可以执行的操作，以及它们的顺序</string>
+    <string name="settings_selection_menu_ask">仅在聊天中：在你的消息中引用文本</string>
+    <!-- The menu does not fit all its actions: %1$s lists the others, separated by commas. -->
+    <string name="settings_selection_menu_more">在“更多”下：%1$s</string>
+    <string name="settings_selection_menu_empty">无菜单：选中文本时不显示任何操作</string>
+    <string name="tips_selection_menu_title">选择选中文本可以执行的操作</string>
+    <string name="tips_selection_menu_body">长按一个词即可复制、提问、分享或朗读。在 Android 上，其他应用的文本操作（例如翻译应用）也会出现。在 iPhone 和 iPad 上，“查询”会打开词典。在“设置”的“聊天”中选择操作及其顺序。</string>
+    <string name="tips_selection_menu_demo">在回复中选中一个词，会出现包含“复制”“提问”和“朗读”的菜单。将“朗读”移到最前后，菜单会优先显示它。</string>
+</resources>

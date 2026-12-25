@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_selection_menu">قائمة تحديد النص</string>
+    <string name="settings_selection_menu_sub">ما يمكنك فعله بالنص المحدد في محادثة أو ملف، وبأي ترتيب</string>
+    <string name="settings_selection_menu_ask">في المحادثات فقط: يقتبس النص في رسالتك</string>
+    <!-- The menu does not fit all its actions: %1$s lists the others, separated by commas. -->
+    <string name="settings_selection_menu_more">ضمن «المزيد»: %1$s</string>
+    <string name="settings_selection_menu_empty">لا توجد قائمة: تحديد النص لا يعرض أي إجراء</string>
+    <string name="tips_selection_menu_title">اختر ما يمكن للنص المحدد أن يفعله</string>
+    <string name="tips_selection_menu_body">اضغط مطولًا على كلمة لنسخها أو السؤال عنها أو مشاركتها أو سماعها بصوت عالٍ. على Android تظهر أيضًا إجراءات النص في تطبيقاتك الأخرى، مثل المترجم. على iPhone وiPad، يفتح «بحث» القاموس. اختر الإجراءات وترتيبها في الإعدادات، ضمن المحادثة.</string>
+    <string name="tips_selection_menu_demo">تُحدَّد كلمة في ردّ فيظهر قائمة فيها «نسخ» و«اسأل» و«نطق». بعد نقل «نطق» إلى الأول، تعرضه القائمة أولًا.</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_selection_menu">Text selection menu</string>
+    <string name="settings_selection_menu_sub">What you can do with the text you select in a chat or a file, and in which order</string>
+    <string name="settings_selection_menu_ask">Only in chats: quotes the text in your message</string>
+    <!-- The menu does not fit all its actions: %1$s lists the others, separated by commas. -->
+    <string name="settings_selection_menu_more">Under “more”: %1$s</string>
+    <string name="settings_selection_menu_empty">No menu: selecting text shows no actions</string>
+    <string name="tips_selection_menu_title">Choose what selected text can do</string>
+    <string name="tips_selection_menu_body">Touch and hold a word to copy it, ask about it, share it or hear it read aloud. On Android, the text actions of your other apps, such as a translator, are there too. On iPhone and iPad, Look Up opens the dictionary. Choose the actions and their order in Settings, under Chat.</string>
+    <string name="tips_selection_menu_demo">A word is selected in a reply and a menu with Copy, Ask and Speak appears. After Speak is moved first, the menu shows it first.</string>
+</resources>

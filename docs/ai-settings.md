@@ -27,6 +27,9 @@ The list sent to the model, the validation, the preview and Undo follow from it.
 | Terminal key bar | A layout made by hand, not a value to pick |
 | Default text sizes and fonts | A button; each size and font can be changed |
 
+In the text selection menu it can choose and order every action, with those of other apps as one; which apps
+are installed is not sent, so picking them one by one stays by hand.
+
 Depends on these: how the recording looks, hold to record and the language hint are offered only
 while cloud voice is on; the kinds of notification only while notifications are on and allowed.
 

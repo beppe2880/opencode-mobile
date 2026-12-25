@@ -1,4 +1,4 @@
-package io.github.beppe2880.opencodemobile.feature.chat
+package io.github.beppe2880.opencodemobile.core.ui.platform
 
 import android.app.Activity
 import android.content.ActivityNotFoundException
@@ -8,7 +8,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 
 @Composable
-internal actual fun rememberTextShare(): (String) -> Unit {
+actual fun rememberTextShare(): (String) -> Unit {
     val context = LocalContext.current
     return remember(context) {
         { text: String ->

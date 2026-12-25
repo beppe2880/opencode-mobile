@@ -35,6 +35,7 @@ kotlin {
             implementation(libs.latex.renderer)
             implementation(libs.latex.fonts.katex)
             implementation(libs.kotlinx.coroutines.core)
+            implementation(libs.jb.lifecycle.runtime.compose)
         }
         androidMain.dependencies {
             implementation(libs.androidx.activity.compose)

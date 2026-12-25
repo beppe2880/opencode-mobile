@@ -915,6 +915,8 @@ data class AppSettings(
     val sessionAttention: Boolean = false,
     /** Preferred selection toolbar slots in priority order; empty keeps all actions in the menu. */
     val sessionShortcuts: List<SessionShortcut> = SessionShortcut.defaults,
+    /** The menu over selected text: what it shows, in order; empty for no menu. */
+    val selectionMenu: List<SelectionMenuItem> = SelectionAction.defaults,
     /** Chips above the composer count the running shells and subagents, and open them. */
     val runningChips: Boolean = true,
     /** With [runningChips]: each chip shows an icon and its count instead of words, all of the same size. */

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The menu over selected text: short verbs, as the system menus of the platform say them. -->
+    <string name="oc_selection_ask">질문</string>
+    <string name="oc_selection_select_all">전체 선택</string>
+    <string name="oc_selection_look_up">찾아보기</string>
+    <string name="oc_selection_speak">말하기</string>
+    <string name="oc_selection_stop">중지</string>
+    <string name="oc_selection_other_apps">다른 앱</string>
+</resources>

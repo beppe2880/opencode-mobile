@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The menu over selected text: short verbs, as the system menus of the platform say them. -->
+    <string name="oc_selection_ask">質問</string>
+    <string name="oc_selection_select_all">すべて選択</string>
+    <string name="oc_selection_look_up">調べる</string>
+    <string name="oc_selection_speak">読み上げ</string>
+    <string name="oc_selection_stop">停止</string>
+    <string name="oc_selection_other_apps">他のApp</string>
+</resources>
