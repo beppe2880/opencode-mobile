@@ -500,6 +500,7 @@ val SettingOption.access: SettingAccess
         ) { copy(mediaFilter = it) }
         SettingOption.WrapFileLines -> toggle({ it.wrapFileLines }) { copy(wrapFileLines = it) }
         SettingOption.ReplySources -> toggle({ it.replySources }) { copy(replySources = it) }
+        SettingOption.GitHubOnlySources -> toggle({ it.gitHubOnlySources }) { copy(gitHubOnlySources = it) }
         SettingOption.SiteIcons -> toggle({ it.siteIcons }) { copy(siteIcons = it) }
         SettingOption.ProjectIcons -> toggle({ it.projectIcons }) { copy(projectIcons = it) }
         SettingOption.ShowHiddenFiles -> toggle({ it.showHiddenFiles }) { copy(showHiddenFiles = it) }

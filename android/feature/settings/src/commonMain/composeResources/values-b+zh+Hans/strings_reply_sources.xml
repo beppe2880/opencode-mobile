@@ -7,4 +7,6 @@
     <string name="tips_reply_sources_title">了解回复的依据</string>
     <string name="tips_reply_sources_body">已完成的回复会列出其链接的网页，并附上每个网站的图标。左右滑动浏览，点按一个即可打开，长按可复制或分享链接。GitHub 议题和拉取请求会显示其真实标题和状态。全部隐藏会从一个聊天或所有聊天中移除该列表；设置中的聊天部分可将其恢复。</string>
     <string name="tips_reply_sources_demo">回复结束后，链接的图标、网站和标题小方块会出现在其下方，然后可横向滚动。</string>
+    <string name="settings_github_only_sources">仅为 GitHub 链接的来源</string>
+    <string name="settings_github_only_sources_sub">同样列出这些来源。关闭时，只有至少一个来源位于其他网站，回复才会列出来源</string>
 </resources>

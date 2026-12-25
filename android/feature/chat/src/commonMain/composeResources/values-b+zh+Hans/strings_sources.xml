@@ -17,4 +17,6 @@
     <string name="chat_source_merged">已合并</string>
     <string name="chat_source_closed">已关闭</string>
     <string name="chat_source_done">已完成</string>
+    <string name="chat_sources_hide_github">仅隐藏 GitHub 链接</string>
+    <string name="chat_sources_hidden_github">仅含 GitHub 链接的列表已隐藏。设置可恢复</string>
 </resources>

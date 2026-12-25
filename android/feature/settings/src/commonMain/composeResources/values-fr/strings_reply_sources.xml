@@ -7,4 +7,6 @@
     <string name="tips_reply_sources_title">Découvrez sur quoi se base une réponse</string>
     <string name="tips_reply_sources_body">Une réponse terminée affiche les pages web auxquelles elle renvoie, avec l'icône de chaque site. Faites-les défiler latéralement, touchez-en une pour l'ouvrir, ou appuyez longuement pour copier ou partager le lien. Les tickets et pull requests GitHub affichent leur vrai titre et leur état. Tout masquer retire la liste d'un chat ou de tous ; Paramètres, sous Chat, la rétablit.</string>
     <string name="tips_reply_sources_demo">Une réponse se termine et de petites vignettes avec l'icône, le site et le titre de ses liens apparaissent dessous, puis défilent latéralement.</string>
+    <string name="settings_github_only_sources">Sources qui ne sont que des liens GitHub</string>
+    <string name="settings_github_only_sources_sub">Les affiche aussi. Désactivé, une réponse n'affiche ses sources que si au moins une est sur un autre site</string>
 </resources>

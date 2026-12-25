@@ -17,4 +17,6 @@
     <string name="chat_source_merged">Unita</string>
     <string name="chat_source_closed">Chiusa</string>
     <string name="chat_source_done">Completata</string>
+    <string name="chat_sources_hide_github">Nascondi solo i link GitHub</string>
+    <string name="chat_sources_hidden_github">Gli elenchi con solo link GitHub sono nascosti. Tornano dalle Impostazioni</string>
 </resources>

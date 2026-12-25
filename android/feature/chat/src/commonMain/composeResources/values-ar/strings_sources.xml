@@ -17,4 +17,6 @@
     <string name="chat_source_merged">مدمج</string>
     <string name="chat_source_closed">مغلق</string>
     <string name="chat_source_done">مكتمل</string>
+    <string name="chat_sources_hide_github">إخفاء روابط GitHub فقط</string>
+    <string name="chat_sources_hidden_github">القوائم التي تضم روابط GitHub فقط مخفاة. الإعدادات تعيدها</string>
 </resources>

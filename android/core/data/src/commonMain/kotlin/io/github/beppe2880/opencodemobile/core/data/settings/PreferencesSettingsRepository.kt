@@ -114,6 +114,7 @@ internal class PreferencesSettingsRepository(
         prefs.remove(KEY_COLORED_MARKDOWN)
         prefs.putBoolean(KEY_SHOW_COST, next.showCost)
         prefs.putBoolean(KEY_REPLY_SOURCES, next.replySources)
+        prefs.putBoolean(KEY_GITHUB_ONLY_SOURCES, next.gitHubOnlySources)
         prefs.putBoolean(KEY_SITE_ICONS, next.siteIcons)
         prefs.putString(KEY_HEADER_LINE, next.chatHeaderLine.name)
         prefs.putString(KEY_HEADER_OPENS, next.headerOpens.name)
@@ -313,6 +314,7 @@ internal class PreferencesSettingsRepository(
                 ?.takeIf { it in themes },
             showCost = prefs.getBoolean(KEY_SHOW_COST, defaults.showCost),
             replySources = prefs.getBoolean(KEY_REPLY_SOURCES, defaults.replySources),
+            gitHubOnlySources = prefs.getBoolean(KEY_GITHUB_ONLY_SOURCES, defaults.gitHubOnlySources),
             siteIcons = prefs.getBoolean(KEY_SITE_ICONS, defaults.siteIcons),
             chatHeaderLine = ChatHeaderLine.entries.firstOrNull { it.name == prefs.getStringOrNull(KEY_HEADER_LINE) } ?: defaults.chatHeaderLine,
             chatHeaderStyle = ChatHeaderStyle.entries.firstOrNull { it.name == prefs.getStringOrNull(KEY_HEADER_STYLE) } ?: defaults.chatHeaderStyle,
@@ -483,6 +485,7 @@ internal class PreferencesSettingsRepository(
         const val OPENCODE_THEME = "opencode"
         const val KEY_SHOW_COST = "show_cost"
         const val KEY_REPLY_SOURCES = "reply_sources"
+        const val KEY_GITHUB_ONLY_SOURCES = "github_only_sources"
         const val KEY_SITE_ICONS = "site_icons"
         const val KEY_HEADER_LINE = "chat_header_line"
         const val KEY_HEADER_OPENS = "chat_header_opens"

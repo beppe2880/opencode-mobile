@@ -17,4 +17,6 @@
     <string name="chat_source_merged">Merged</string>
     <string name="chat_source_closed">Closed</string>
     <string name="chat_source_done">Completed</string>
+    <string name="chat_sources_hide_github">Hide only GitHub links</string>
+    <string name="chat_sources_hidden_github">Lists with only GitHub links are hidden. Settings brings them back</string>
 </resources>

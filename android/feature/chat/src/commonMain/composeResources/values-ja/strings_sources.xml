@@ -17,4 +17,6 @@
     <string name="chat_source_merged">マージ済み</string>
     <string name="chat_source_closed">クローズ</string>
     <string name="chat_source_done">完了</string>
+    <string name="chat_sources_hide_github">GitHub のリンクのみ非表示</string>
+    <string name="chat_sources_hidden_github">GitHub のリンクだけのリストは非表示です。設定から戻せます</string>
 </resources>

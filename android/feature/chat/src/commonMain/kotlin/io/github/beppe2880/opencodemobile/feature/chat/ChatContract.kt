@@ -25,6 +25,7 @@ import io.github.beppe2880.opencodemobile.core.domain.PromptAttachment
 import io.github.beppe2880.opencodemobile.core.domain.PromptDelivery
 import io.github.beppe2880.opencodemobile.core.domain.PromptReference
 import io.github.beppe2880.opencodemobile.core.domain.QueuedPrompt
+import io.github.beppe2880.opencodemobile.core.domain.ReplySource
 import io.github.beppe2880.opencodemobile.core.domain.RunningCommand
 import io.github.beppe2880.opencodemobile.core.domain.RunningCounts
 import io.github.beppe2880.opencodemobile.core.domain.RunningWork
@@ -115,6 +116,8 @@ data class ChatState(
     /** Every chat lists the sources of its replies (setting), and what this chat chose instead. */
     val sourcesByDefault: Boolean = true,
     val sourcesHere: Boolean? = null,
+    /** Replies whose sources are all on GitHub list them too (setting). */
+    val gitHubOnlySources: Boolean = true,
     /** Right after hiding the sources: what stands in the place of the list, for a moment. */
     val sourcesOffer: SourcesOffer? = null,
     /** Links show the icon of their site (setting). */
@@ -377,6 +380,7 @@ internal fun ChatState.withSettings(s: AppSettings): ChatState = copy(
     chatTextScale = s.chatTextScale,
     showCost = s.showCost,
     sourcesByDefault = s.replySources,
+    gitHubOnlySources = s.gitHubOnlySources,
     siteIcons = s.siteIcons,
     swipe = s.chatSwipe,
     swipeSensitivity = s.swipeSensitivity,
@@ -410,11 +414,25 @@ internal fun ChatState.withSettings(s: AppSettings): ChatState = copy(
 internal fun headerFolder(line: ChatHeaderLine, directory: String): String? =
     folderName(directory).takeIf { line == ChatHeaderLine.FolderBranchFiles }
 
-/** Whether this chat lists the sources of its replies. */
-internal val ChatState.sourcesShown: Boolean get() = sourcesHere ?: sourcesByDefault
+/** Whether a reply with [sources] lists them: as this chat chose, else as the settings say. */
+internal fun ChatState.lists(sources: List<ReplySource>): Boolean =
+    sources.isNotEmpty() && (sourcesHere ?: (sourcesByDefault && (gitHubOnlySources || !sources.all { it.onGitHub })))
 
-/** The sources were just hidden from the list at [row]: [everywhere], or in this chat with all chats on offer. */
-data class SourcesOffer(val row: String, val everywhere: Boolean)
+/** Whether any reply on screen lists its sources; null when none has any. */
+internal val ChatState.sourcesListed: Boolean?
+    get() = items.filterIsInstance<ChatItem.Footer>().filter { it.sources.isNotEmpty() }.takeIf { it.isNotEmpty() }?.any { lists(it.sources) }
+
+/** The sources were just hidden from the list at [row], as far as [hidden] says. */
+data class SourcesOffer(val row: String, val hidden: HiddenSources)
+
+enum class HiddenSources {
+    /** Those of this chat; the other two are on offer. */
+    ThisChat,
+
+    /** In every chat, the lists with only GitHub links. */
+    GitHubOnly,
+    Everywhere,
+}
 
 data class SessionPeek(val id: String, val title: String)
 
@@ -625,7 +643,10 @@ sealed interface ChatEvent {
     data class HideSources(val row: String, val offerMs: Long) : ChatEvent
     data class HideSourcesEverywhere(val offerMs: Long) : ChatEvent
 
-    /** Takes back the last of the two. */
+    /** Instead of hiding this chat's: hides, in every chat, the lists with only GitHub links. */
+    data class HideGitHubOnlySources(val offerMs: Long) : ChatEvent
+
+    /** Takes back the last of the three. */
     data object UndoHideSources : ChatEvent
 
     /** From the chat menu, for this chat only. */

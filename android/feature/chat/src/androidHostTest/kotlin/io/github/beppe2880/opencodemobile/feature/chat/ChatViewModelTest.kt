@@ -47,6 +47,7 @@ import io.github.beppe2880.opencodemobile.core.domain.PromptReference
 import io.github.beppe2880.opencodemobile.core.domain.PromptSummary
 import io.github.beppe2880.opencodemobile.core.domain.QueuedPrompt
 import io.github.beppe2880.opencodemobile.core.domain.RecentModelRepository
+import io.github.beppe2880.opencodemobile.core.domain.ReplySource
 import io.github.beppe2880.opencodemobile.core.domain.RunningAgent
 import io.github.beppe2880.opencodemobile.core.domain.RunningCommand
 import io.github.beppe2880.opencodemobile.core.domain.RunningWork
@@ -1948,24 +1949,26 @@ class ChatViewModelTest {
             sourcesVisibility = sources,
         ).also { opened += it }
 
+    private val web = ReplySource("https://a.dev/x", "X", "a.dev")
+    private val gitHub = ReplySource("https://github.com/o/r", "o/r", "github.com")
     private val sources = io.github.beppe2880.opencodemobile.core.domain.InMemorySourcesVisibility()
 
     @Test
     fun `hiding the sources offers all chats for a moment and both can be undone`() = runTest(main.testDispatcher) {
         val vm = vm(FakeSessions(model))
         runCurrent()
-        assertTrue(vm.state.value.sourcesShown)
+        assertTrue(vm.state.value.lists(listOf(web)))
         vm.onEvent(ChatEvent.HideSources("row", offerMs = 1_000))
         runCurrent()
-        assertFalse(vm.state.value.sourcesShown)
-        assertEquals(SourcesOffer("row", everywhere = false), vm.state.value.sourcesOffer)
+        assertFalse(vm.state.value.lists(listOf(web)))
+        assertEquals(SourcesOffer("row", HiddenSources.ThisChat), vm.state.value.sourcesOffer)
         assertTrue(settings.settings.value.replySources)
         advanceTimeBy(1_100)
         assertNull(vm.state.value.sourcesOffer)
         assertEquals(mapOf("s1" to false), sources.chats.value)
         vm.onEvent(ChatEvent.ShowSources(true))
         runCurrent()
-        assertTrue(vm.state.value.sourcesShown)
+        assertTrue(vm.state.value.lists(listOf(web)))
         assertEquals(emptyMap<String, Boolean>(), sources.chats.value)
 
         vm.onEvent(ChatEvent.HideSources("row", offerMs = 1_000))
@@ -1974,11 +1977,41 @@ class ChatViewModelTest {
         assertFalse(settings.settings.value.replySources)
         // The setting alone brings them back, here too.
         assertEquals(emptyMap<String, Boolean>(), sources.chats.value)
-        assertFalse(vm.state.value.sourcesShown)
+        assertFalse(vm.state.value.lists(listOf(web)))
         vm.onEvent(ChatEvent.UndoHideSources)
         runCurrent()
         assertTrue(settings.settings.value.replySources)
-        assertTrue(vm.state.value.sourcesShown)
+        assertTrue(vm.state.value.lists(listOf(web)))
+    }
+
+    @Test
+    fun `hiding only GitHub links keeps the lists with other sites`() = runTest(main.testDispatcher) {
+        val vm = vm(FakeSessions(model))
+        runCurrent()
+        vm.onEvent(ChatEvent.HideSources("row", offerMs = 1_000))
+        vm.onEvent(ChatEvent.HideGitHubOnlySources(offerMs = 1_000))
+        runCurrent()
+        assertEquals(SourcesOffer("row", HiddenSources.GitHubOnly), vm.state.value.sourcesOffer)
+        assertFalse(vm.state.value.lists(listOf(gitHub)))
+        assertTrue(vm.state.value.lists(listOf(gitHub, web)))
+        assertTrue(settings.settings.value.replySources)
+        assertEquals(emptyMap<String, Boolean>(), sources.chats.value)
+        vm.onEvent(ChatEvent.UndoHideSources)
+        runCurrent()
+        assertTrue(vm.state.value.lists(listOf(gitHub)))
+
+        // The chat menu brings them back in one chat, whatever the setting.
+        settings.update { it.copy(gitHubOnlySources = false) }
+        runCurrent()
+        vm.onEvent(ChatEvent.ShowSources(true))
+        runCurrent()
+        assertTrue(vm.state.value.lists(listOf(gitHub)))
+        assertFalse(settings.settings.value.gitHubOnlySources)
+        // Undo gives back what the chat had chosen.
+        vm.onEvent(ChatEvent.HideSources("row", offerMs = 1_000))
+        vm.onEvent(ChatEvent.UndoHideSources)
+        runCurrent()
+        assertTrue(vm.state.value.lists(listOf(gitHub)))
     }
 
     @Test
@@ -1988,7 +2021,7 @@ class ChatViewModelTest {
         runCurrent()
         vm.onEvent(ChatEvent.ShowSources(true))
         runCurrent()
-        assertTrue(vm.state.value.sourcesShown)
+        assertTrue(vm.state.value.lists(listOf(web)))
         assertFalse(settings.settings.value.replySources)
     }
 

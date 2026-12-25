@@ -1,6 +1,7 @@
 package io.github.beppe2880.opencodemobile.feature.chat
 
 import androidx.lifecycle.viewModelScope
+import io.github.beppe2880.opencodemobile.core.domain.AppSettings
 import io.github.beppe2880.opencodemobile.core.domain.CachedMedia
 import io.github.beppe2880.opencodemobile.core.domain.CatalogRepository
 import io.github.beppe2880.opencodemobile.core.domain.ChangesScope
@@ -151,6 +152,9 @@ class ChatViewModel(
 
     private var messages: List<Message> = emptyList()
     private var sourcesOfferJob: Job? = null
+
+    /** What this chat had chosen before its sources were hidden, for Undo. */
+    private var sourcesBefore: Boolean? = null
 
     /** The stored transcript or the server's was shown: until then [messages] only holds what live events brought. */
     private var transcriptLoaded = false
@@ -452,6 +456,17 @@ class ChatViewModel(
         loadAll()
     }
 
+    /** Hides sources through the settings, from the offer that followed hiding those of this chat. */
+    private fun hideSources(hidden: HiddenSources, offerMs: Long, change: (AppSettings) -> AppSettings) {
+        val offer = currentState.sourcesOffer ?: return
+        viewModelScope.launch {
+            settings.update(change)
+            // This chat follows the settings again, so turning them back on shows its sources too.
+            sourcesVisibility.set(sessionId, null)
+        }
+        offerSources(offer.copy(hidden = hidden), offerMs)
+    }
+
     private fun offerSources(offer: SourcesOffer?, forMs: Long) {
         sourcesOfferJob?.cancel()
         updateState { it.copy(sourcesOffer = offer) }
@@ -478,24 +493,27 @@ class ChatViewModel(
                 sendEffect(ChatEffect.ShowMessage(UiText.Resource(Res.string.chat_export_failed)))
             }
             is ChatEvent.HideSources -> {
+                sourcesBefore = currentState.sourcesHere
                 sourcesVisibility.set(sessionId, false)
-                offerSources(SourcesOffer(event.row, everywhere = false), event.offerMs)
+                offerSources(SourcesOffer(event.row, HiddenSources.ThisChat), event.offerMs)
             }
-            is ChatEvent.HideSourcesEverywhere -> currentState.sourcesOffer?.let { offer ->
-                viewModelScope.launch {
-                    settings.update { it.copy(replySources = false) }
-                    // This chat follows the setting again, so turning it back on shows them here too.
-                    sourcesVisibility.set(sessionId, null)
-                }
-                offerSources(offer.copy(everywhere = true), event.offerMs)
-            }
+            is ChatEvent.HideSourcesEverywhere -> hideSources(HiddenSources.Everywhere, event.offerMs) { it.copy(replySources = false) }
+            is ChatEvent.HideGitHubOnlySources -> hideSources(HiddenSources.GitHubOnly, event.offerMs) { it.copy(gitHubOnlySources = false) }
             ChatEvent.UndoHideSources -> currentState.sourcesOffer?.let { offer ->
-                viewModelScope.launch { if (offer.everywhere) settings.update { it.copy(replySources = true) } }
-                sourcesVisibility.set(sessionId, null)
+                viewModelScope.launch {
+                    when (offer.hidden) {
+                        HiddenSources.ThisChat -> Unit
+                        HiddenSources.GitHubOnly -> settings.update { it.copy(gitHubOnlySources = true) }
+                        HiddenSources.Everywhere -> settings.update { it.copy(replySources = true) }
+                    }
+                    sourcesVisibility.set(sessionId, sourcesBefore)
+                }
                 offerSources(null, 0)
             }
             is ChatEvent.ShowSources -> {
-                sourcesVisibility.set(sessionId, event.shown.takeIf { it != currentState.sourcesByDefault })
+                // Follows the settings again when they already give what was asked.
+                val asSettings = with(currentState) { if (event.shown) sourcesByDefault && gitHubOnlySources else !sourcesByDefault }
+                sourcesVisibility.set(sessionId, event.shown.takeIf { !asSettings })
                 offerSources(null, 0)
             }
             is ChatEvent.SetMuted -> {

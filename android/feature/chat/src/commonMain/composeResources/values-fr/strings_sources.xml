@@ -17,4 +17,6 @@
     <string name="chat_source_merged">Fusionnée</string>
     <string name="chat_source_closed">Fermée</string>
     <string name="chat_source_done">Terminée</string>
+    <string name="chat_sources_hide_github">Masquer seulement les liens GitHub</string>
+    <string name="chat_sources_hidden_github">Les listes avec seulement des liens GitHub sont masquées. Paramètres les rétablit</string>
 </resources>

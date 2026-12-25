@@ -118,6 +118,7 @@ class PreferencesRepositoriesTest {
             theme = ThemeMode.Dark,
             showCost = false,
             replySources = false,
+            gitHubOnlySources = false,
             siteIcons = false,
             chatHeaderLine = ChatHeaderLine.BranchFiles,
             chatHeaderStyle = ChatHeaderStyle.Full,

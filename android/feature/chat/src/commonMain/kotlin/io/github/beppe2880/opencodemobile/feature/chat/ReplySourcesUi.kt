@@ -79,9 +79,11 @@ import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_sources
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_sources_actions
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_sources_copy
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_sources_hidden_everywhere
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_sources_hidden_github
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_sources_hidden_here
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_sources_hide
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_sources_hide_everywhere
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_sources_hide_github
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_sources_open
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_sources_share
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_sources_undo
@@ -106,8 +108,8 @@ internal fun ReplySourcesSection(item: ChatItem.Footer, state: ChatState, onEven
     val offerMs = LocalAccessibilityManager.current
         ?.calculateRecommendedTimeoutMillis(OFFER_MS, containsText = true, containsControls = true) ?: OFFER_MS
     val stage = when {
-        offer != null -> if (offer.everywhere) Stage.HiddenEverywhere else Stage.HiddenHere
-        state.sourcesShown -> Stage.List
+        offer != null -> Stage.Offer(offer.hidden)
+        state.lists(item.sources) -> Stage.List
         else -> Stage.None
     }
     val motion = OcTheme.motion
@@ -123,16 +125,21 @@ internal fun ReplySourcesSection(item: ChatItem.Footer, state: ChatState, onEven
                 SourcesHeader(item.sources.size, onHide = { onEvent(ChatEvent.HideSources(item.key, offerMs)) })
                 SourceTiles(item.sources, onCopy)
             }
-            Stage.HiddenHere, Stage.HiddenEverywhere -> SourcesOfferBar(
-                everywhere = shown == Stage.HiddenEverywhere,
+            is Stage.Offer -> SourcesOfferBar(
+                hidden = shown.hidden,
                 onHideEverywhere = { onEvent(ChatEvent.HideSourcesEverywhere(offerMs)) },
+                onHideGitHubOnly = if (item.sources.all { it.onGitHub }) ({ onEvent(ChatEvent.HideGitHubOnlySources(offerMs)) }) else null,
                 onUndo = { onEvent(ChatEvent.UndoHideSources) },
             )
         }
     }
 }
 
-private enum class Stage { None, List, HiddenHere, HiddenEverywhere }
+private sealed interface Stage {
+    data object None : Stage
+    data object List : Stage
+    data class Offer(val hidden: HiddenSources) : Stage
+}
 
 /** The height of the list, known before it is there: see [sourcesRoom]. */
 @Composable
@@ -154,9 +161,9 @@ private fun lineHeight(style: TextStyle): Dp = with(LocalDensity.current) { styl
  */
 @Composable
 internal fun sourcesRoom(state: ChatState): Dp {
-    val expected = remember(state.items, state.running, state.sourcesShown) {
-        state.running && state.sourcesShown &&
-            state.items.asReversed().asSequence().takeWhile { it !is ChatItem.Footer }.any { it is ChatItem.Text && ReplySources.of(it.text).isNotEmpty() }
+    val expected = remember(state.items, state.running, state.sourcesHere, state.sourcesByDefault, state.gitHubOnlySources) {
+        state.running &&
+            state.items.asReversed().asSequence().takeWhile { it !is ChatItem.Footer }.any { it is ChatItem.Text && state.lists(ReplySources.of(it.text)) }
     }
     if (!expected) return 0.dp
     // The row of the footer, its margin and the one between two rows, less the dot that leaves.
@@ -331,7 +338,13 @@ private fun SourceTarget(source: ReplySource, onCopy: (String) -> Unit, modifier
 }
 
 @Composable
-private fun SourcesOfferBar(everywhere: Boolean, onHideEverywhere: () -> Unit, onUndo: () -> Unit) {
+private fun SourcesOfferBar(
+    hidden: HiddenSources,
+    onHideEverywhere: () -> Unit,
+    /** Null unless the reply only has GitHub links. */
+    onHideGitHubOnly: (() -> Unit)?,
+    onUndo: () -> Unit,
+) {
     val c = OcTheme.colors
     val shape = RoundedCornerShape(OcRadius.lg)
     Column(
@@ -339,13 +352,24 @@ private fun SourcesOfferBar(everywhere: Boolean, onHideEverywhere: () -> Unit, o
             .testTag("chat_sources_offer"),
     ) {
         Text(
-            stringResource(if (everywhere) Res.string.chat_sources_hidden_everywhere else Res.string.chat_sources_hidden_here),
+            stringResource(
+                when (hidden) {
+                    HiddenSources.ThisChat -> Res.string.chat_sources_hidden_here
+                    HiddenSources.GitHubOnly -> Res.string.chat_sources_hidden_github
+                    HiddenSources.Everywhere -> Res.string.chat_sources_hidden_everywhere
+                },
+            ),
             style = MaterialTheme.typography.bodySmall,
             color = c.textMuted,
             modifier = Modifier.padding(start = OcSpacing.md, end = OcSpacing.md, top = OcSpacing.md).semantics { liveRegion = LiveRegionMode.Polite },
         )
         FlowRow {
-            if (!everywhere) OfferButton(stringResource(Res.string.chat_sources_hide_everywhere), c.textBase, "chat_sources_hide_everywhere", onHideEverywhere)
+            if (hidden == HiddenSources.ThisChat) {
+                if (onHideGitHubOnly != null) {
+                    OfferButton(stringResource(Res.string.chat_sources_hide_github), c.textBase, "chat_sources_hide_github", onHideGitHubOnly)
+                }
+                OfferButton(stringResource(Res.string.chat_sources_hide_everywhere), c.textBase, "chat_sources_hide_everywhere", onHideEverywhere)
+            }
             OfferButton(stringResource(Res.string.chat_sources_undo), c.textAccent, "chat_sources_undo", onUndo)
         }
     }

@@ -7,4 +7,6 @@
     <string name="tips_reply_sources_title">Scopri su cosa si basa una risposta</string>
     <string name="tips_reply_sources_body">Una risposta finita elenca le pagine web a cui rimanda, con l'icona di ogni sito. Scorrile di lato, toccane una per aprirla o tienila premuta per copiare o condividere il link. Issue e pull request di GitHub mostrano titolo e stato reali. Nascondi tutte toglie l'elenco da una chat, o da tutte; torna dalle Impostazioni, sotto Chat.</string>
     <string name="tips_reply_sources_demo">Una risposta finisce e sotto compaiono piccoli riquadri con icona, sito e titolo dei suoi link, che poi scorrono di lato.</string>
+    <string name="settings_github_only_sources">Fonti con solo link GitHub</string>
+    <string name="settings_github_only_sources_sub">Elenca anche queste. Disattivata, una risposta elenca le fonti solo quando almeno una è su un altro sito</string>
 </resources>

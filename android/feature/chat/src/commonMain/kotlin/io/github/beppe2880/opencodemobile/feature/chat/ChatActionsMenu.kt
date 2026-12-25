@@ -151,11 +151,11 @@ internal fun ChatActionsMenu(
             stringResource(Res.string.media_title), Icons.Outlined.PhotoLibrary,
             "chat_menu_media", state.directory.isNotBlank() && !state.loading,
         ) { act(ChatEvent.OpenMedia) }
-        if (state.items.any { it is ChatItem.Footer && it.sources.isNotEmpty() }) {
+        state.sourcesListed?.let { listed ->
             MenuAction(
-                stringResource(if (state.sourcesShown) Res.string.chat_sources_hide_here else Res.string.chat_sources_show_here),
+                stringResource(if (listed) Res.string.chat_sources_hide_here else Res.string.chat_sources_show_here),
                 Icons.Outlined.Language, "chat_menu_sources", true,
-            ) { act(ChatEvent.ShowSources(!state.sourcesShown)) }
+            ) { act(ChatEvent.ShowSources(!listed)) }
         }
         MenuAction(
             stringResource(Res.string.chat_nav_index), Icons.AutoMirrored.Outlined.List,

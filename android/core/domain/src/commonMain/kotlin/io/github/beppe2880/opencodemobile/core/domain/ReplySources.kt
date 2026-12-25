@@ -1,7 +1,9 @@
 package io.github.beppe2880.opencodemobile.core.domain
 
 /** A web page a reply links to: [title] from the link itself, [site] the host as people read it. */
-data class ReplySource(val url: String, val title: String, val site: String)
+data class ReplySource(val url: String, val title: String, val site: String) {
+    val onGitHub: Boolean get() = site == "github.com" || site.endsWith(".github.com")
+}
 
 /** Finds the pages a finished reply relies on. */
 object ReplySources {

@@ -155,6 +155,7 @@ val SettingsArea.groups: List<OptionGroup>
                     SettingOption.AttachedImageSize,
                     SettingOption.MediaFilter,
                     SettingOption.ReplySources,
+                    SettingOption.GitHubOnlySources,
                     SettingOption.SiteIcons,
                     SettingOption.ShowCost,
                 ),

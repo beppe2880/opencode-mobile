@@ -17,4 +17,6 @@
     <string name="chat_source_merged">Слит</string>
     <string name="chat_source_closed">Закрыт</string>
     <string name="chat_source_done">Завершён</string>
+    <string name="chat_sources_hide_github">Скрыть только ссылки GitHub</string>
+    <string name="chat_sources_hidden_github">Списки только со ссылками GitHub скрыты. Вернуть можно в Настройках</string>
 </resources>

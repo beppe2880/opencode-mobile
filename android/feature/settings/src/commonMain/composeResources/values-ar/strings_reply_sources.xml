@@ -7,4 +7,6 @@
     <string name="tips_reply_sources_title">اكتشف ما يستند إليه الرد</string>
     <string name="tips_reply_sources_body">يسرد الرد المكتمل صفحات الويب التي يشير إليها، مع أيقونة كل موقع. مرّر بينها، واضغط على واحدة لفتحها، أو اضغط مطولاً لنسخ الرابط أو مشاركته. تعرض مسائل GitHub وطلبات السحب عنوانها وحالتها الحقيقيين. «إخفاء الكل» يزيل القائمة من محادثة أو من كل المحادثات؛ الإعدادات، ضمن المحادثة، تعيدها.</string>
     <string name="tips_reply_sources_demo">ينتهي الرد وتظهر تحته بطاقات صغيرة بالأيقونة والموقع وعنوان روابطه، ثم تُمرَّر جانباً.</string>
+    <string name="settings_github_only_sources">المصادر التي هي روابط GitHub فقط</string>
+    <string name="settings_github_only_sources_sub">تُدرج هذه أيضاً. عند الإيقاف، يسرد الرد مصادره فقط عندما يكون مصدر واحد على الأقل في موقع آخر</string>
 </resources>

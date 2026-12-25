@@ -17,4 +17,6 @@
     <string name="chat_source_merged">병합됨</string>
     <string name="chat_source_closed">닫힘</string>
     <string name="chat_source_done">완료됨</string>
+    <string name="chat_sources_hide_github">GitHub 링크만 숨기기</string>
+    <string name="chat_sources_hidden_github">GitHub 링크만 있는 목록은 숨김. 설정에서 다시 표시</string>
 </resources>
