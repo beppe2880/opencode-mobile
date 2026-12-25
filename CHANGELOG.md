@@ -1,5 +1,38 @@
 # Changelog
 
+## [0.28.0](https://github.com/beppe2880/opencode-mobile/compare/v0.27.0...v0.28.0) (2026-12-25)
+
+
+### Features
+
+* **chat:** Choose the actions of the text selection menu ([#557](https://github.com/beppe2880/opencode-mobile/issues/557)) ([e271694](https://github.com/beppe2880/opencode-mobile/commit/e2716949f70085aab75f7544ade2e238ed6f281d))
+* **chat:** Preview PDFs in the app ([#544](https://github.com/beppe2880/opencode-mobile/issues/544)) ([6dd4e5d](https://github.com/beppe2880/opencode-mobile/commit/6dd4e5dac8afa23f9d933ea8d271788b38ab3802))
+* **chat:** Redesign the message box to leave more room for reading ([#548](https://github.com/beppe2880/opencode-mobile/issues/548)) ([e9d5076](https://github.com/beppe2880/opencode-mobile/commit/e9d5076ad3c9171832627f550cf289adaabe3553))
+* **chat:** Show the sources of a reply, with site icons ([#555](https://github.com/beppe2880/opencode-mobile/issues/555)) ([781ac0d](https://github.com/beppe2880/opencode-mobile/commit/781ac0db7fbbbc797be08e744464a6dad2a3590b))
+* **connect:** Guide the on-device setup and sign in to Claude Agent ([#529](https://github.com/beppe2880/opencode-mobile/issues/529)) ([430b9c7](https://github.com/beppe2880/opencode-mobile/commit/430b9c78c60df2ec146579120b7f794e70f20ffa))
+* **connect:** Ship Debian inside OpenCode Runtime, one app to install ([#541](https://github.com/beppe2880/opencode-mobile/issues/541)) ([1f77682](https://github.com/beppe2880/opencode-mobile/commit/1f776821f4add8daedee1faf0aadfaba84327427))
+* **sessions:** Connect GitHub and clone a repository from New session ([#536](https://github.com/beppe2880/opencode-mobile/issues/536)) ([291c07d](https://github.com/beppe2880/opencode-mobile/commit/291c07d5add1a8de210095bf4d0d86d886a2fb08))
+* **sessions:** Invite to connect GitHub on the server of this device only ([#540](https://github.com/beppe2880/opencode-mobile/issues/540)) ([c837418](https://github.com/beppe2880/opencode-mobile/commit/c837418887f7f4c4abe54889eb1bd331cb8adf86))
+* **sessions:** Show project icons in the session list and pickers ([#551](https://github.com/beppe2880/opencode-mobile/issues/551)) ([30177fd](https://github.com/beppe2880/opencode-mobile/commit/30177fdc6a545c72627fb59cb940a1335facf46a))
+* **settings:** Change the settings in your own words with Ask AI ([#532](https://github.com/beppe2880/opencode-mobile/issues/532)) ([b8b8c48](https://github.com/beppe2880/opencode-mobile/commit/b8b8c4888757e8e17d10d2ea664cf80191b4cd78))
+* **settings:** Download Nerd Fonts icons for the terminal and import fonts ([#525](https://github.com/beppe2880/opencode-mobile/issues/525)) ([b9907dc](https://github.com/beppe2880/opencode-mobile/commit/b9907dc63af601948f5d1fb1b4e30f7774ca411c))
+* **settings:** Let Ask AI change every remaining setting ([#535](https://github.com/beppe2880/opencode-mobile/issues/535)) ([158b8ef](https://github.com/beppe2880/opencode-mobile/commit/158b8ef01286963fc05638462e8cce0f6645f457))
+* **ui:** Hide ignored files and join single folders in Browse files ([#547](https://github.com/beppe2880/opencode-mobile/issues/547)) ([d5634cc](https://github.com/beppe2880/opencode-mobile/commit/d5634cc4ff31619168aee2d2a907e64e0f79b4b0))
+* **ui:** Open changed files on their diff in Browse files ([#523](https://github.com/beppe2880/opencode-mobile/issues/523)) ([a050972](https://github.com/beppe2880/opencode-mobile/commit/a0509720beaa9aab46f723bbb7d07dedd4e43841))
+* **ui:** Play videos and audio in the app ([#545](https://github.com/beppe2880/opencode-mobile/issues/545)) ([2474b7c](https://github.com/beppe2880/opencode-mobile/commit/2474b7cd3ac13ac37e715637de44a23c854cc603))
+* **ui:** Preview documents, tables and archives ([#546](https://github.com/beppe2880/opencode-mobile/issues/546)) ([bbc902b](https://github.com/beppe2880/opencode-mobile/commit/bbc902b0f5f0bc47d5dfe4d20a99071db054dfe6))
+
+
+### Bug fixes
+
+* **chat:** Ask for models again when the server had none yet ([c17dddc](https://github.com/beppe2880/opencode-mobile/commit/c17dddc7c056326200a2b7b84ec4b607779ffe4e))
+* **chat:** Correct the prompt counter, Restore after Undo and the Question row ([#521](https://github.com/beppe2880/opencode-mobile/issues/521)) ([440e91d](https://github.com/beppe2880/opencode-mobile/commit/440e91db5033e73b82ad6962faee71bebe9e3c6c))
+* **chat:** Shorten very long diff lines safely and keep prompts sent while a chat opens ([#543](https://github.com/beppe2880/opencode-mobile/issues/543)) ([024ca75](https://github.com/beppe2880/opencode-mobile/commit/024ca75b018fd134a6ee842ca16ad71977b0e3d9))
+* **chat:** Turn the message box into the recorder in one movement ([#554](https://github.com/beppe2880/opencode-mobile/issues/554)) ([f0c1815](https://github.com/beppe2880/opencode-mobile/commit/f0c18152fe153785c8cd44ed2654775d662f696f))
+* **chat:** Use the new chat model in worktrees and announce selected chips ([#522](https://github.com/beppe2880/opencode-mobile/issues/522)) ([ccf62e5](https://github.com/beppe2880/opencode-mobile/commit/ccf62e535b78c76081daa636c6e49a16412c7381))
+* **connect:** Fix the Cloudflare token without pairing again and search saved sessions offline ([#520](https://github.com/beppe2880/opencode-mobile/issues/520)) ([9ad0f21](https://github.com/beppe2880/opencode-mobile/commit/9ad0f212f0a1bb8b86a9b799186da4be86266a61))
+* **connect:** Run the on-device server on older Android versions and offer the beta ([#537](https://github.com/beppe2880/opencode-mobile/issues/537)) ([59f1f0e](https://github.com/beppe2880/opencode-mobile/commit/59f1f0ecb7a3fde77323dbd14c6cd3d365ffb767))
+
 ## [0.27.0](https://github.com/beppe2880/opencode-mobile/compare/v0.26.0...v0.27.0) (2026-12-22)
 
 
