@@ -88,7 +88,7 @@ import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_sources_un
 import org.jetbrains.compose.resources.stringResource
 
 /** How long hiding everywhere, or taking it back, stays on offer. */
-private const val OFFER_MS = 8_000L
+private const val OFFER_MS = 2_000L
 
 private val TileWidth = 152.dp
 private val LoneTileWidth = 280.dp
