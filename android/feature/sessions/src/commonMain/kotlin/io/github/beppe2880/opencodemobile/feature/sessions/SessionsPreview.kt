@@ -66,7 +66,7 @@ fun SessionsPreview(preview: PartPreview, modifier: Modifier = Modifier) {
     val s = preview.settings
     Column(modifier.fillMaxWidth().padding(vertical = OcSpacing.xs).testTag("sessions_preview")) {
         OcCustomizable(SettingsPart.SessionRows, preview, Modifier.padding(horizontal = OcSpacing.sm)) {
-            SampleRows(work = s.showRunningWorkInList)
+            SampleRows(work = s.showRunningWorkInList, icons = s.projectIcons)
         }
     }
 }
@@ -118,7 +118,7 @@ fun SharingPreview(preview: PartPreview, modifier: Modifier = Modifier) {
             )
             when {
                 !s.showInShareMenu -> Unit
-                s.shareOpens == ShareOpens.ChooseChat -> SampleRows(work = false)
+                s.shareOpens == ShareOpens.ChooseChat -> SampleRows(work = false, icons = s.projectIcons)
                 else -> SampleNewSessionForm(lastUsed = s.newChatModel == NewChatModel.LastUsed)
             }
         }
@@ -126,7 +126,7 @@ fun SharingPreview(preview: PartPreview, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun SampleRows(work: Boolean) {
+private fun SampleRows(work: Boolean, icons: Boolean) {
     Column {
         SampleData.sessions.take(3).forEachIndexed { i, session ->
             if (i > 0) OcDivider()
@@ -139,6 +139,8 @@ private fun SampleRows(work: Boolean) {
                 onLongClick = {},
                 onSwipeDelete = {},
                 work = if (!work) null else if (i == 0) SampleData.runningWork else RunningWork(),
+                project = SampleData.projects.firstOrNull { it.id == session.projectId },
+                showIcon = icons,
             )
         }
     }

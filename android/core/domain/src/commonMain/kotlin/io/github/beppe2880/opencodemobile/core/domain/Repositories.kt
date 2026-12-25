@@ -903,6 +903,8 @@ data class AppSettings(
     val showRunningWorkInList: Boolean = true,
     /** Cards of the most recently active projects next to the project filter, filtering with one tap. */
     val projectCards: Boolean = true,
+    /** Projects show the icon and color the server has for them; off, a plain initial. */
+    val projectIcons: Boolean = true,
     /** Stopping a running shell or subagent asks first. */
     val confirmStopCommand: Boolean = true,
     /** How the session list marks and groups unread sessions. */

@@ -229,9 +229,11 @@ class EventMappingTest {
         // The commands the tools ran name their project; everything else is about the session.
         assertEquals(setOf("/home/user/project"), events.filterIsInstance<ServerEvent.ShellsChanged>().mapTo(HashSet()) { it.directory })
         assertTrue(
-            events.drop(1).filterNot { it == ServerEvent.McpsChanged || it is ServerEvent.ShellsChanged }
+            events.drop(1).filterNot { it == ServerEvent.McpsChanged || it is ServerEvent.ShellsChanged || it is ServerEvent.ProjectChanged }
                 .all { it is ServerEvent.SessionScoped && it.sessionId == sessionId },
         )
+
+        assertEquals(setOf("/home/user/project"), events.filterIsInstance<ServerEvent.ProjectChanged>().mapTo(HashSet()) { it.project.directory })
 
         val enqueued = events.filterIsInstance<ServerEvent.InboxEnqueued>().single()
         assertEquals("msg_13634b644001FZJ7cqjGjVVWUe", enqueued.inboxId)

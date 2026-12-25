@@ -117,6 +117,7 @@ class SettingsCategoriesTest {
                 SettingOption.RunningInList,
                 SettingOption.ProjectCards,
                 SettingOption.ProjectCardCount,
+                SettingOption.ProjectIcons,
                 SettingOption.UnreadSessions,
                 SettingOption.SessionAttention,
                 SettingOption.SessionListView,

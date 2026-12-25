@@ -153,8 +153,8 @@ the Compose defaults (`AnimatedVisibility` without `enter`/`exit`, `animateConte
 | `OcCard`, `OcDivider`, `OcSectionHeader`, `OcListRow`, `OcSwitchRow` | Hairline surfaces and settings-style rows. |
 | `OcChip`, `OcSegmentedControl`, `OcAgentChips` | Filters, selectors (agent dot color), theme / auth method switchers (`Role.Tab`). A chip that is one choice of a group sets `choiceRole` (`Role.RadioButton` for a value, `Role.Tab` for a filter) so screen readers announce the selected one. |
 | `OcBadge` | Small state pill (Failed, Interrupted, Active). |
-| `OcProjectAvatar` | Rounded-square initial, like the web session list. |
-| `OcProjectChip` | Selectable project (`Role.Tab`): avatar initial, name, optional status dot; the project cards of the session list. |
+| `OcProjectAvatar` | The project's icon from the server (`ProjectIcon`: PNG, JPEG, WebP, ICO or SVG), else its initial on a tile, in OpenCode's avatar color when one was chosen. 20dp and `xs` corners everywhere; an undrawable icon falls back to the initial, and a see-through logo as dark or light as the page gets a contrasting tile. Decorative: the name is always next to it. |
+| `OcProjectChip` | Selectable project (`Role.Tab`): avatar, name, optional status dot; the project cards of the session list. |
 | `OcPulsingDot`, `OcStatusDot`, `OcSpinner`, `OcSkeleton` | Running / connection indicators and loading placeholders. |
 | `OcEmptyState`, `OcErrorState` | Centered icon + title + message + action (retry). |
 | `OcConfirmDialog`, `OcTextInputDialog`, `OcInfoDialog` | Destructive confirmations, rename flows and acknowledged messages. |

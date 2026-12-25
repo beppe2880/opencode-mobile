@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_project_icons">프로젝트 아이콘</string>
+    <string name="settings_project_icons_sub">각 채팅 옆에 프로젝트 고유의 아이콘을 표시합니다. 끄면 모든 프로젝트가 첫 글자를 표시합니다</string>
+    <string name="tips_project_icons_title">아이콘으로 프로젝트 구분하기</string>
+    <string name="tips_project_icons_body">각 채팅은 로고나 파비콘 같은 프로젝트의 아이콘을 표시하며, 프로젝트 카드와 선택기에도 같은 아이콘이 나타납니다. 아이콘이 없는 프로젝트는 첫 글자를 표시합니다. OpenCode가 프로젝트에서 아이콘을 찾습니다. 설정의 세션에서 숨길 수 있습니다.</string>
+    <string name="tips_project_icons_demo">세션 목록에서 채팅 옆의 글자가 해당 프로젝트의 아이콘으로 바뀝니다.</string>
+</resources>

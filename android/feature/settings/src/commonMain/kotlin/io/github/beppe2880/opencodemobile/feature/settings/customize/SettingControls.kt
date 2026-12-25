@@ -223,6 +223,8 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_pr
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_project_card_count_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_project_cards
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_project_cards_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_project_icons
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_project_icons_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_project_order
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_project_order_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_prompt_arrows_bottom
@@ -498,6 +500,7 @@ internal val SettingOption.titleRes: StringResource
         SettingOption.DiffLines -> Res.string.settings_diff_lines
         SettingOption.MediaFilter -> Res.string.settings_media_filter
         SettingOption.WrapFileLines -> Res.string.settings_wrap_file_lines
+        SettingOption.ProjectIcons -> Res.string.settings_project_icons
         SettingOption.ShowHiddenFiles -> Res.string.settings_show_hidden_files
         SettingOption.JoinFolders -> Res.string.settings_join_folders
         SettingOption.FastScrollHide -> Res.string.settings_fast_scroll_hide
@@ -627,6 +630,7 @@ internal val SettingOption.descriptionRes: StringResource
         SettingOption.DiffLines -> Res.string.settings_diff_lines_sub
         SettingOption.MediaFilter -> Res.string.settings_media_filter_sub
         SettingOption.WrapFileLines -> Res.string.settings_wrap_file_lines_sub
+        SettingOption.ProjectIcons -> Res.string.settings_project_icons_sub
         SettingOption.ShowHiddenFiles -> Res.string.settings_show_hidden_files_sub
         SettingOption.JoinFolders -> Res.string.settings_join_folders_sub
         SettingOption.FastScrollHide -> Res.string.settings_fast_scroll_hide_sub
@@ -1146,7 +1150,7 @@ internal fun SettingOptionControl(option: SettingOption, state: SettingsState, o
         SettingOption.WhatsNewButton -> switch(settings.whatsNewButton, SettingsEvent::WhatsNewButtonChanged)()
         SettingOption.SettingsStyle, SettingOption.DeveloperMode, SettingOption.EditMarks, SettingOption.PreviewHeight,
         SettingOption.DiffLines, SettingOption.MediaFilter, SettingOption.WrapFileLines, SettingOption.FastScrollHide,
-        SettingOption.ShowHiddenFiles, SettingOption.JoinFolders,
+        SettingOption.ShowHiddenFiles, SettingOption.JoinFolders, SettingOption.ProjectIcons,
         SettingOption.SendWhileBusy, SettingOption.ImageQuality, SettingOption.RecentModels, SettingOption.ProjectOrder,
         SettingOption.TemporaryProjects, SettingOption.WorktreeProjects, SettingOption.RecentFolders, SettingOption.VoiceLength,
         SettingOption.ProjectCardCount, SettingOption.SessionDates, SettingOption.OnlyUnread, SettingOption.ArchivedToo,
@@ -1308,6 +1312,7 @@ private val SettingOption.tag: String
         SettingOption.DiffLines -> "diff_lines"
         SettingOption.MediaFilter -> "media_filter"
         SettingOption.WrapFileLines -> "wrap_file_lines"
+        SettingOption.ProjectIcons -> "project_icons"
         SettingOption.ShowHiddenFiles -> "show_hidden_files"
         SettingOption.JoinFolders -> "join_folders"
         SettingOption.FastScrollHide -> "fast_scroll_hide"

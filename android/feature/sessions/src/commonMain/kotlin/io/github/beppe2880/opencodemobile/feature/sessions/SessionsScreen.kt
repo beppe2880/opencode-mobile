@@ -541,6 +541,8 @@ fun SessionsScreen(
                                 markedUnread = session.id in state.manualUnread,
                                 draft = state.drafts[session.id],
                                 provisional = state.provisional,
+                                project = state.projectsById[session.projectId],
+                                showIcon = state.showProjectIcons,
                             )
                         }
                     }
@@ -1054,7 +1056,7 @@ private fun ProjectBar(state: SessionsState, onEvent: (SessionsEvent) -> Unit, e
             val activity = busy[key]
             OcProjectChip(
                 name = project.displayName,
-                avatar = key.substringAfterLast('/').ifEmpty { "/" },
+                icon = state.iconOf(project),
                 selected = isSelected,
                 onClick = { onEvent(SessionsEvent.FilterChanged(if (isSelected) null else project.directory)) },
                 enabled = enabled,
@@ -1286,6 +1288,7 @@ private fun SessionsOverlays(state: SessionsState, onEvent: (SessionsEvent) -> U
             state = new,
             projects = state.projects,
             onEvent = onEvent,
+            showIcons = state.showProjectIcons,
             hidden = state.hiddenDirectories,
             options = state.projectListOptions,
             temporaryDirectory = state.temporaryDirectory,
