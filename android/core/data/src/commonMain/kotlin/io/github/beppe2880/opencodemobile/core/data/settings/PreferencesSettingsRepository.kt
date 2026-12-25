@@ -239,6 +239,7 @@ internal class PreferencesSettingsRepository(
      * a default changes it is taken as never touched and goes back to the new one, once; any other
      * stored value is kept. Version 1: the running chips became icons and the prompt buttons stopped
      * resting. Version 2: the arrows leave the latest message, where the row above the box took room.
+     * Version 3: a sent message closes the keyboard.
      */
     private fun migrateBottomRowDefaults() {
         val from = prefs.getInt(KEY_BOTTOM_ROW_DEFAULTS, 0)
@@ -247,7 +248,8 @@ internal class PreferencesSettingsRepository(
             if (prefs.getBooleanOrNull(KEY_COMPACT_RUNNING_CHIPS) == false) prefs.remove(KEY_COMPACT_RUNNING_CHIPS)
             if (prefs.getBooleanOrNull(KEY_CHAT_PROMPT_HIDE_IDLE) == true) prefs.remove(KEY_CHAT_PROMPT_HIDE_IDLE)
         }
-        if (prefs.getBooleanOrNull(KEY_CHAT_PROMPT_ARROWS_BOTTOM) == true) prefs.remove(KEY_CHAT_PROMPT_ARROWS_BOTTOM)
+        if (from < 2 && prefs.getBooleanOrNull(KEY_CHAT_PROMPT_ARROWS_BOTTOM) == true) prefs.remove(KEY_CHAT_PROMPT_ARROWS_BOTTOM)
+        if (prefs.getBooleanOrNull(KEY_HIDE_KEYBOARD_AFTER_SEND) == false) prefs.remove(KEY_HIDE_KEYBOARD_AFTER_SEND)
         prefs.putInt(KEY_BOTTOM_ROW_DEFAULTS, BOTTOM_ROW_DEFAULTS_VERSION)
     }
 
@@ -516,7 +518,7 @@ internal class PreferencesSettingsRepository(
         const val KEY_CHAT_PROMPT_HIDE_IDLE_MS = "chat_prompt_hide_idle_ms"
         const val KEY_COMPACT_RUNNING_CHIPS = "compact_running_chips"
         const val KEY_BOTTOM_ROW_DEFAULTS = "bottom_row_defaults"
-        const val BOTTOM_ROW_DEFAULTS_VERSION = 2
+        const val BOTTOM_ROW_DEFAULTS_VERSION = 3
         const val KEY_RUNNING_IN_LIST = "show_running_work_in_list"
         const val KEY_PROJECT_CARDS = "project_cards"
         const val KEY_PROJECT_ICONS = "project_icons"

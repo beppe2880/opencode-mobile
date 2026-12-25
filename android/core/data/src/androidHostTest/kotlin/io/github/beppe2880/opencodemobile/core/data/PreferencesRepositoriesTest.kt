@@ -149,7 +149,7 @@ class PreferencesRepositoriesTest {
             sessionListView = SessionListView.All,
             sessionAttention = true,
             runningChips = false,
-            hideKeyboardAfterSend = true,
+            hideKeyboardAfterSend = false,
             composerReading = ComposerReading.TwoRows,
             fullScreenOnScroll = true,
             openKeyboardAfterUndo = false,
@@ -244,8 +244,8 @@ class PreferencesRepositoriesTest {
         assertEquals(false, prefs.values["running_chips"])
         assertEquals(false, prefs.values["close_model_picker_on_select"])
         assertTrue(AppSettings().closeModelPickerOnSelect)
-        assertEquals(true, prefs.values["hide_keyboard_after_send"])
-        assertFalse(AppSettings().hideKeyboardAfterSend)
+        assertEquals(false, prefs.values["hide_keyboard_after_send"])
+        assertTrue(AppSettings().hideKeyboardAfterSend)
         assertEquals("TwoRows", prefs.values["composer_reading"])
         assertEquals(ComposerReading.OneLine, AppSettings().composerReading)
         assertEquals(true, prefs.values["full_screen_on_scroll"])
@@ -370,6 +370,21 @@ class PreferencesRepositoriesTest {
 
         PreferencesSettingsRepository(SharedPreferencesSettings(prefs)).update { it.copy(chatPromptArrowsAtBottom = true) }
         assertTrue(open(prefs).chatPromptArrowsAtBottom)
+    }
+
+    @Test
+    fun `the keyboard closes after sending once also for who had the earlier defaults migrated`() = runBlocking {
+        val prefs = InMemoryPreferences()
+        // Arrows at the bottom were chosen after their own migration: kept.
+        prefs.edit().putInt("bottom_row_defaults", 2).putBoolean("hide_keyboard_after_send", false)
+            .putBoolean("chat_prompt_arrows_bottom", true).commit()
+
+        val repository = PreferencesSettingsRepository(SharedPreferencesSettings(prefs))
+        assertTrue(repository.settings.value.hideKeyboardAfterSend)
+        assertTrue(repository.settings.value.chatPromptArrowsAtBottom)
+
+        repository.update { it.copy(hideKeyboardAfterSend = false) }
+        assertFalse(PreferencesSettingsRepository(SharedPreferencesSettings(prefs)).settings.value.hideKeyboardAfterSend)
     }
 
     @Test
