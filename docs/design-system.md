@@ -154,6 +154,7 @@ the Compose defaults (`AnimatedVisibility` without `enter`/`exit`, `animateConte
 | `OcChip`, `OcSegmentedControl`, `OcAgentChips` | Filters, selectors (agent dot color), theme / auth method switchers (`Role.Tab`). A chip that is one choice of a group sets `choiceRole` (`Role.RadioButton` for a value, `Role.Tab` for a filter) so screen readers announce the selected one. |
 | `OcBadge` | Small state pill (Failed, Interrupted, Active). |
 | `OcProjectAvatar` | The project's icon from the server (`ProjectIcon`: PNG, JPEG, WebP, ICO or SVG), else its initial on a tile, in OpenCode's avatar color when one was chosen. 20dp and `xs` corners everywhere; an undrawable icon falls back to the initial, and a see-through logo as dark or light as the page gets a contrasting tile. Decorative: the name is always next to it. |
+| `OcSiteIcon` | The icon of the site a link belongs to: bundled (`files/site_icons`), else from `LocalLinkInfo`, else a globe that it replaces with a fade in the same room. A see-through mark as dark or light as the page gets a contrasting tile. Decorative: the site is named next to it. |
 | `OcProjectChip` | Selectable project (`Role.Tab`): avatar, name, optional status dot; the project cards of the session list. |
 | `OcPulsingDot`, `OcStatusDot`, `OcSpinner`, `OcSkeleton` | Running / connection indicators and loading placeholders. |
 | `OcEmptyState`, `OcErrorState` | Centered icon + title + message + action (retry). |
@@ -185,6 +186,11 @@ Text helpers live in `core/ui/text`: `UiText` (localizable text for State), `Thr
   mono name, primary argument, status) with truncated output; notices between hairlines; turn footer
   "Build · Model · 3s · $0.002" with copy; "Working…" row while running; permission card pinned above
   the composer; composer with agent, model, send / stop and Steer / Queue choice while the agent runs.
+- **Sources of a reply** (`ReplySourcesUi.kt`): under a finished reply, one line of small tiles (site
+  icon and site, two lines of title) that scrolls sideways up to the edges of the screen. While the
+  reply is written its room is kept free from the first link on (`sourcesRoom`), so the text does not
+  move when the tiles come; icons in the text keep their room the same way. "Hide all" is replaced by
+  an offer that leaves by itself.
 - **Message box** (`ComposerMotion.kt`, `ComposerRail.kt`): one object that floats over the
   transcript, which scrolls under it and fades into the page. Its place between *writing* (keyboard
   open: margins of 2% of the width, 20dp corners, text on its own row) and *reading* (keyboard closed:

@@ -99,7 +99,7 @@ class SessionMediaIndexTest {
         ).map { it.first }
 
         assertEquals(
-            listOf("https://c.example.com/q?a=1", "https://a.example.com/path", "https://en.wikipedia.org/wiki/Kotlin_(language)", "https://b.example.com/x"),
+            listOf("https://a.example.com/path", "https://en.wikipedia.org/wiki/Kotlin_(language)", "https://b.example.com/x", "https://c.example.com/q?a=1"),
             links,
         )
     }

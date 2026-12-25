@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chat_sources">出典</string>
+    <string name="chat_sources_hide">すべて非表示</string>
+    <string name="chat_sources_hidden_here">このチャットでは非表示です。⋮メニューから戻せます</string>
+    <string name="chat_sources_hide_everywhere">他のすべてのチャットで非表示</string>
+    <string name="chat_sources_hidden_everywhere">すべてのチャットで非表示です。設定から戻せます</string>
+    <string name="chat_sources_undo">元に戻す</string>
+    <string name="chat_sources_open">リンクを開く</string>
+    <string name="chat_sources_actions">リンクの操作</string>
+    <string name="chat_sources_copy">リンクをコピー</string>
+    <string name="chat_sources_share">リンクを共有</string>
+    <string name="chat_sources_hide_here">出典を非表示</string>
+    <string name="chat_sources_show_here">出典を表示</string>
+    <string name="chat_source_open">オープン</string>
+    <string name="chat_source_draft">下書き</string>
+    <string name="chat_source_merged">マージ済み</string>
+    <string name="chat_source_closed">クローズ</string>
+    <string name="chat_source_done">完了</string>
+</resources>

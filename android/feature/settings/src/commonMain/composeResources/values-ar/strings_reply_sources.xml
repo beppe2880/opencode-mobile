@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_reply_sources">مصادر الرد</string>
+    <string name="settings_reply_sources_sub">تعرض تحت كل رد مكتمل صفحات الويب التي يشير إليها. يمكن لكل محادثة إخفاء مصادرها من قائمتها</string>
+    <string name="settings_site_icons">أيقونات المواقع وعناوين الروابط</string>
+    <string name="settings_site_icons_sub">تعرض أيقونة كل موقع بجانب روابطه. الأيقونات غير الموجودة في التطبيق تأتي من DuckDuckGo أو Google، اللذين يتلقيان نطاق الموقع فقط؛ عناوين صفحات GitHub تأتي من GitHub</string>
+    <string name="tips_reply_sources_title">اكتشف ما يستند إليه الرد</string>
+    <string name="tips_reply_sources_body">يسرد الرد المكتمل صفحات الويب التي يشير إليها، مع أيقونة كل موقع. مرّر بينها، واضغط على واحدة لفتحها، أو اضغط مطولاً لنسخ الرابط أو مشاركته. تعرض مسائل GitHub وطلبات السحب عنوانها وحالتها الحقيقيين. «إخفاء الكل» يزيل القائمة من محادثة أو من كل المحادثات؛ الإعدادات، ضمن المحادثة، تعيدها.</string>
+    <string name="tips_reply_sources_demo">ينتهي الرد وتظهر تحته بطاقات صغيرة بالأيقونة والموقع وعنوان روابطه، ثم تُمرَّر جانباً.</string>
+</resources>

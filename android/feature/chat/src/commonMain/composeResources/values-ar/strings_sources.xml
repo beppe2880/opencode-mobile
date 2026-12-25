@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chat_sources">المصادر</string>
+    <string name="chat_sources_hide">إخفاء الكل</string>
+    <string name="chat_sources_hidden_here">مخفاة في هذه المحادثة. قائمة ⋮ تعيدها</string>
+    <string name="chat_sources_hide_everywhere">إخفاء الكل في كل المحادثات الأخرى</string>
+    <string name="chat_sources_hidden_everywhere">مخفاة في كل المحادثات. الإعدادات تعيدها</string>
+    <string name="chat_sources_undo">تراجع</string>
+    <string name="chat_sources_open">فتح الرابط</string>
+    <string name="chat_sources_actions">إجراءات الرابط</string>
+    <string name="chat_sources_copy">نسخ الرابط</string>
+    <string name="chat_sources_share">مشاركة الرابط</string>
+    <string name="chat_sources_hide_here">إخفاء المصادر</string>
+    <string name="chat_sources_show_here">إظهار المصادر</string>
+    <string name="chat_source_open">مفتوح</string>
+    <string name="chat_source_draft">مسودة</string>
+    <string name="chat_source_merged">مدمج</string>
+    <string name="chat_source_closed">مغلق</string>
+    <string name="chat_source_done">مكتمل</string>
+</resources>

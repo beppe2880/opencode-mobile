@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_reply_sources">답변의 출처</string>
+    <string name="settings_reply_sources_sub">완료된 답변 아래에 답변이 연결한 웹 페이지 목록을 표시합니다. 채팅은 메뉴에서 자체 출처를 숨길 수 있습니다</string>
+    <string name="settings_site_icons">사이트 아이콘과 링크 제목</string>
+    <string name="settings_site_icons_sub">각 사이트의 아이콘을 링크 옆에 표시합니다. 앱에 없는 아이콘은 DuckDuckGo 또는 Google에서 가져오며, 이들은 사이트의 도메인만 받습니다. GitHub 페이지 제목은 GitHub에서 가져옵니다</string>
+    <string name="tips_reply_sources_title">답변의 근거 알아보기</string>
+    <string name="tips_reply_sources_body">완료된 답변은 연결한 웹 페이지를 각 사이트 아이콘과 함께 나열합니다. 좌우로 넘기고, 하나를 탭해 열거나 길게 눌러 링크를 복사하거나 공유하세요. GitHub 이슈와 풀 리퀘스트는 실제 제목과 상태를 보여 줍니다. 모두 숨기기는 한 채팅 또는 모든 채팅에서 목록을 제거합니다. 설정의 채팅에서 다시 표시할 수 있습니다.</string>
+    <string name="tips_reply_sources_demo">답변이 끝나면 링크의 아이콘, 사이트, 제목이 담긴 작은 타일이 아래에 나타나고, 옆으로 스크롤할 수 있습니다.</string>
+</resources>

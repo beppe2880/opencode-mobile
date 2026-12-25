@@ -22,12 +22,14 @@ import io.github.beppe2880.opencodemobile.core.data.chat.OpenTranscript
 import io.github.beppe2880.opencodemobile.core.data.chat.RemoteChatRepository
 import io.github.beppe2880.opencodemobile.core.data.draft.PreferencesDraftRepository
 import io.github.beppe2880.opencodemobile.core.data.events.AppVisibility
+import io.github.beppe2880.opencodemobile.core.data.events.DataSaver
 import io.github.beppe2880.opencodemobile.core.data.events.SseEventRepository
 import io.github.beppe2880.opencodemobile.core.data.files.RemoteFileRepository
 import io.github.beppe2880.opencodemobile.core.data.github.RemoteGitHubRepository
 import io.github.beppe2880.opencodemobile.core.data.github.StoredGitHubNoticePreferences
 import io.github.beppe2880.opencodemobile.core.data.integration.BrowserOAuth
 import io.github.beppe2880.opencodemobile.core.data.integration.RemoteIntegrationRepository
+import io.github.beppe2880.opencodemobile.core.data.links.PublicLinkInfoRepository
 import io.github.beppe2880.opencodemobile.core.data.lock.LockNetworks
 import io.github.beppe2880.opencodemobile.core.data.lock.LockTrust
 import io.github.beppe2880.opencodemobile.core.data.lock.ScreenState
@@ -41,6 +43,7 @@ import io.github.beppe2880.opencodemobile.core.data.server.ServerRoutes
 import io.github.beppe2880.opencodemobile.core.data.server.StoredServerRepository
 import io.github.beppe2880.opencodemobile.core.data.session.PreferencesMutedSessionRepository
 import io.github.beppe2880.opencodemobile.core.data.session.PreferencesPinnedSessionRepository
+import io.github.beppe2880.opencodemobile.core.data.session.PreferencesSourcesVisibilityRepository
 import io.github.beppe2880.opencodemobile.core.data.session.PreferencesUnreadSessionRepository
 import io.github.beppe2880.opencodemobile.core.data.session.RemoteSessionRepository
 import io.github.beppe2880.opencodemobile.core.data.session.RemoteWorktreeRepository
@@ -73,6 +76,7 @@ import io.github.beppe2880.opencodemobile.core.domain.GitHubNoticePreferences
 import io.github.beppe2880.opencodemobile.core.domain.GitHubRepository
 import io.github.beppe2880.opencodemobile.core.domain.GitHubStarRepository
 import io.github.beppe2880.opencodemobile.core.domain.IntegrationRepository
+import io.github.beppe2880.opencodemobile.core.domain.LinkInfoRepository
 import io.github.beppe2880.opencodemobile.core.domain.McpRepository
 import io.github.beppe2880.opencodemobile.core.domain.MutedSessionRepository
 import io.github.beppe2880.opencodemobile.core.domain.NerdFontsRepository
@@ -89,6 +93,7 @@ import io.github.beppe2880.opencodemobile.core.domain.SessionRepository
 import io.github.beppe2880.opencodemobile.core.domain.SessionStateRepository
 import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
 import io.github.beppe2880.opencodemobile.core.domain.ShareRepository
+import io.github.beppe2880.opencodemobile.core.domain.SourcesVisibilityRepository
 import io.github.beppe2880.opencodemobile.core.domain.SpeechToTextRepository
 import io.github.beppe2880.opencodemobile.core.domain.TerminalFontRepository
 import io.github.beppe2880.opencodemobile.core.domain.TerminalRepository
@@ -104,6 +109,7 @@ import io.github.beppe2880.opencodemobile.core.network.AssistantEndpoints
 import io.github.beppe2880.opencodemobile.core.network.GitHubReleases
 import io.github.beppe2880.opencodemobile.core.network.PublicFileClient
 import io.github.beppe2880.opencodemobile.core.network.PublicImageClient
+import io.github.beppe2880.opencodemobile.core.network.PublicLinkClient
 import io.github.beppe2880.opencodemobile.core.network.SpeechToTextClient
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -129,6 +135,9 @@ internal val SttKeysStore = named("stt_keys")
 
 /** Qualifier of the absolute path of the media cache folder, inside the platform cache folder. */
 internal val MediaCacheDir = named("media_cache_dir")
+
+/** Qualifier of the absolute path of the folder of site icons and link titles, inside the platform cache folder. */
+internal val LinkInfoDir = named("link_info_dir")
 
 /** Qualifier of the absolute path of the folder of imported terminal fonts, in the app's private storage. */
 internal val TerminalFontsDir = named("terminal_fonts_dir")
@@ -218,6 +227,7 @@ val dataModule = module {
                     PreferencesPinnedSessionRepository.clearServer(settings, serverId)
                     PreferencesMutedSessionRepository.clearServer(settings, serverId)
                     PreferencesUnreadSessionRepository.clearServer(settings, serverId)
+                    PreferencesSourcesVisibilityRepository.clearServer(settings, serverId)
                 }
             },
         )
@@ -270,6 +280,19 @@ val dataModule = module {
     single<FolderPreferences> { PreferencesFolderPreferences(get(SettingsStore)) }
     single<PinnedSessionRepository> { PreferencesPinnedSessionRepository(get(SettingsStore), get()) }
     single<MutedSessionRepository> { PreferencesMutedSessionRepository(get(SettingsStore), get(), get(AppScope)) }
+    single<SourcesVisibilityRepository> { PreferencesSourcesVisibilityRepository(get(SettingsStore), get(), get(AppScope)) }
+    single<LinkInfoRepository> {
+        val settings = get<SettingsRepository>()
+        val servers = get<ServerRepository>()
+        val dataSaver = get<DataSaver>()
+        PublicLinkInfoRepository(
+            directory = Path(get<String>(LinkInfoDir)),
+            get = PublicLinkClient()::get,
+            allowed = { settings.settings.value.siteIcons && servers.loaded.value && !dataSaver.isOn() },
+            ownServers = { servers.servers.value.flatMap { listOf(it.baseUrl) + it.addresses + it.networkRoutes.values } },
+            scope = get(AppScope),
+        )
+    }
     single<UnreadSessionRepository> { PreferencesUnreadSessionRepository(get(SettingsStore), get()) }
     single<ShareRepository> { StoredShareRepository(get(), get(AppScope)) }
     single<SpeechToTextRepository> { CloudSpeechToTextRepository(get(SttKeysStore), get(), SpeechToTextClient(), ::appLanguage) }

@@ -154,6 +154,8 @@ val SettingsArea.groups: List<OptionGroup>
                     SettingOption.ToolMediaSize,
                     SettingOption.AttachedImageSize,
                     SettingOption.MediaFilter,
+                    SettingOption.ReplySources,
+                    SettingOption.SiteIcons,
                     SettingOption.ShowCost,
                 ),
             ),

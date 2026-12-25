@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_reply_sources">回答の出典</string>
+    <string name="settings_reply_sources_sub">完了した回答の下に、回答がリンクしているウェブページを一覧表示します。チャットごとに、メニューから自分の出典だけを非表示にできます</string>
+    <string name="settings_site_icons">サイトのアイコンとリンクのタイトル</string>
+    <string name="settings_site_icons_sub">各サイトのリンクの横にそのサイトのアイコンを表示します。アプリにないアイコンは DuckDuckGo または Google から取得され、これらはサイトのドメインだけを受け取ります。GitHub ページのタイトルは GitHub から取得します</string>
+    <string name="tips_reply_sources_title">回答の根拠を見る</string>
+    <string name="tips_reply_sources_body">完了した回答には、リンクしているウェブページが各サイトのアイコン付きで並びます。横にスワイプしてスクロールし、タップで開き、長押しでリンクをコピーまたは共有できます。GitHub の issue と pull request は実際のタイトルと状態を表示します。すべて非表示は、チャットから、または全チャットから一覧を消します。設定のチャットで戻せます。</string>
+    <string name="tips_reply_sources_demo">回答が終わると、リンクのアイコン、サイト名、タイトルが入った小さなタイルが下に現れ、横にスクロールできます。</string>
+</resources>

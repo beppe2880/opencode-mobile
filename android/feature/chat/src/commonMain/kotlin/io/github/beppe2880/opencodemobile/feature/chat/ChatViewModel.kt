@@ -13,6 +13,7 @@ import io.github.beppe2880.opencodemobile.core.domain.EventRepository
 import io.github.beppe2880.opencodemobile.core.domain.Form
 import io.github.beppe2880.opencodemobile.core.domain.ImageAttachment
 import io.github.beppe2880.opencodemobile.core.domain.ImageQuality
+import io.github.beppe2880.opencodemobile.core.domain.InMemorySourcesVisibility
 import io.github.beppe2880.opencodemobile.core.domain.McpRepository
 import io.github.beppe2880.opencodemobile.core.domain.Message
 import io.github.beppe2880.opencodemobile.core.domain.ModelRef
@@ -44,6 +45,7 @@ import io.github.beppe2880.opencodemobile.core.domain.SessionRepository
 import io.github.beppe2880.opencodemobile.core.domain.SessionStateRepository
 import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
 import io.github.beppe2880.opencodemobile.core.domain.ShareRepository
+import io.github.beppe2880.opencodemobile.core.domain.SourcesVisibilityRepository
 import io.github.beppe2880.opencodemobile.core.domain.ThisDevice
 import io.github.beppe2880.opencodemobile.core.domain.ToolStatus
 import io.github.beppe2880.opencodemobile.core.domain.Tracked
@@ -134,6 +136,7 @@ class ChatViewModel(
     mentionRecents: RecentMentionRepository = RecentMentionRepository.InMemory(),
     /** The review comments of each chat, kept for the whole app run. */
     private val reviews: DiffReviewMemory = DiffReviewMemory(),
+    private val sourcesVisibility: SourcesVisibilityRepository = InMemorySourcesVisibility(),
 ) : BaseViewModel<ChatState, ChatEvent, ChatEffect>(
     ChatState(
         sessionId = sessionId,
@@ -147,6 +150,7 @@ class ChatViewModel(
 ) {
 
     private var messages: List<Message> = emptyList()
+    private var sourcesOfferJob: Job? = null
 
     /** The stored transcript or the server's was shown: until then [messages] only holds what live events brought. */
     private var transcriptLoaded = false
@@ -372,6 +376,9 @@ class ChatViewModel(
 
     init {
         viewModelScope.launch {
+            sourcesVisibility.chats.collect { chats -> updateState { it.copy(sourcesHere = chats[sessionId]) } }
+        }
+        viewModelScope.launch {
             mutes.muted.collect { ids -> updateState { it.copy(muted = sessionId in ids) } }
         }
         // Header from the session list, so the title shows before anything loads.
@@ -445,6 +452,16 @@ class ChatViewModel(
         loadAll()
     }
 
+    private fun offerSources(offer: SourcesOffer?, forMs: Long) {
+        sourcesOfferJob?.cancel()
+        updateState { it.copy(sourcesOffer = offer) }
+        if (offer == null) return
+        sourcesOfferJob = viewModelScope.launch {
+            delay(forMs)
+            updateState { it.copy(sourcesOffer = null) }
+        }
+    }
+
     override fun onEvent(event: ChatEvent) {
         when (event) {
             is ChatEvent.ExportSheet -> updateState { it.copy(exportOpen = event.open) }
@@ -459,6 +476,27 @@ class ChatViewModel(
             ChatEvent.ExportFailed -> {
                 updateState { it.copy(exporting = false) }
                 sendEffect(ChatEffect.ShowMessage(UiText.Resource(Res.string.chat_export_failed)))
+            }
+            is ChatEvent.HideSources -> {
+                sourcesVisibility.set(sessionId, false)
+                offerSources(SourcesOffer(event.row, everywhere = false), event.offerMs)
+            }
+            is ChatEvent.HideSourcesEverywhere -> currentState.sourcesOffer?.let { offer ->
+                viewModelScope.launch {
+                    settings.update { it.copy(replySources = false) }
+                    // This chat follows the setting again, so turning it back on shows them here too.
+                    sourcesVisibility.set(sessionId, null)
+                }
+                offerSources(offer.copy(everywhere = true), event.offerMs)
+            }
+            ChatEvent.UndoHideSources -> currentState.sourcesOffer?.let { offer ->
+                viewModelScope.launch { if (offer.everywhere) settings.update { it.copy(replySources = true) } }
+                sourcesVisibility.set(sessionId, null)
+                offerSources(null, 0)
+            }
+            is ChatEvent.ShowSources -> {
+                sourcesVisibility.set(sessionId, event.shown.takeIf { it != currentState.sourcesByDefault })
+                offerSources(null, 0)
             }
             is ChatEvent.SetMuted -> {
                 if (!event.untilFinished || (currentState.running && currentState.connection == ConnectionState.Connected)) {

@@ -62,6 +62,7 @@ fun OcMarkdown(
     highlight: TextHighlight? = null,
     /** Called with a link's address when it is long pressed, to copy it; null leaves long presses alone. */
     onLinkLongPress: ((String) -> Unit)? = null,
+    linkIcons: LinkIcons = LinkIcons.Off,
 ) {
     val colors = OcTheme.colors
     val typography = MaterialTheme.typography
@@ -83,15 +84,19 @@ fun OcMarkdown(
     }
     val ranges = remember(parsed, highlight?.needle) { highlight?.let { searchRanges(parsed.text, it.needle) }.orEmpty() }
     val imageText = stringResource(Res.string.oc_markdown_image)
-    val annotator = remember(palette, formulas, mdTypography, mdColors, ranges, highlight, imageText) {
+    val siteIcons = remember(parsed.text, linkIcons) {
+        if (linkIcons == LinkIcons.Off) emptyMap() else linkIconContent(parsed.text, load = linkIcons == LinkIcons.Shown)
+    }
+    val annotator = remember(palette, formulas, mdTypography, mdColors, ranges, highlight, imageText, siteIcons.keys) {
         val base = mathAnnotator(if (palette != null) coloredAnnotator(palette) else markdownAnnotator(), formulas, mdTypography.inlineCode.toSpanStyle())
         val highlighted = if (highlight == null) base else highlightAnnotator(base, ranges, highlight)
         val images = imageAnnotator(highlighted, mdTypography.textLink, imageText)
-        tableCodeAnnotator(images, mdTypography.inlineCode.copy(background = mdColors.inlineCodeBackground).toSpanStyle())
+        val links = if (siteIcons.isEmpty()) images else linkIconAnnotator(images, siteIcons)
+        tableCodeAnnotator(links, mdTypography.inlineCode.copy(background = mdColors.inlineCodeBackground).toSpanStyle())
     }
     val mathContent = rememberMathInlineContent(formulas, mdTypography.paragraph, colors.isDark)
     val imageIconColor = mdTypography.textLink.style?.color?.takeIf { it.isSpecified } ?: colors.textAccent
-    val inlineContent = markdownInlineContent(remember(mathContent, imageIconColor) { mathContent + imageIconContent(imageIconColor) })
+    val inlineContent = markdownInlineContent(remember(mathContent, imageIconColor, siteIcons) { mathContent + imageIconContent(imageIconColor) + siteIcons })
     val viewConfiguration = LocalViewConfiguration.current
     val components = remember(highlights, quoteTypography, formulas, mathContent, viewConfiguration) {
         val defaultBlockQuote = CurrentComponentsBridge.blockQuote

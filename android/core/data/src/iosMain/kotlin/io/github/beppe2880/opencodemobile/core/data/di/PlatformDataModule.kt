@@ -7,6 +7,8 @@ import io.github.beppe2880.opencodemobile.core.data.cache.FileMediaCache
 import io.github.beppe2880.opencodemobile.core.data.cache.cacheDatabase
 import io.github.beppe2880.opencodemobile.core.data.events.AppVisibility
 import io.github.beppe2880.opencodemobile.core.data.events.ApplicationStateVisibility
+import io.github.beppe2880.opencodemobile.core.data.events.DataSaver
+import io.github.beppe2880.opencodemobile.core.data.events.LowDataModeSaver
 import io.github.beppe2880.opencodemobile.core.data.events.NetworkMonitor
 import io.github.beppe2880.opencodemobile.core.data.events.PathNetworkMonitor
 import io.github.beppe2880.opencodemobile.core.data.integration.OAuthPlatform
@@ -49,6 +51,11 @@ internal actual val platformDataModule: Module = module {
         val caches = NSSearchPathForDirectoriesInDomains(NSCachesDirectory, NSUserDomainMask, true).first() as String
         "$caches/${FileMediaCache.DIRECTORY}"
     }
+    single(LinkInfoDir) {
+        val caches = NSSearchPathForDirectoriesInDomains(NSCachesDirectory, NSUserDomainMask, true).first() as String
+        "$caches/links"
+    }
+    single<DataSaver> { LowDataModeSaver() }
     // Application Support: kept until the app is deleted, unlike Caches.
     single(TerminalFontsDir) {
         val support = NSSearchPathForDirectoriesInDomains(NSApplicationSupportDirectory, NSUserDomainMask, true).first() as String

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chat_sources">Sources</string>
+    <string name="chat_sources_hide">Hide all</string>
+    <string name="chat_sources_hidden_here">Hidden in this chat. The ⋮ menu brings them back</string>
+    <string name="chat_sources_hide_everywhere">Hide all in all other chats</string>
+    <string name="chat_sources_hidden_everywhere">Hidden in all chats. Settings brings them back</string>
+    <string name="chat_sources_undo">Undo</string>
+    <string name="chat_sources_open">Open link</string>
+    <string name="chat_sources_actions">Link actions</string>
+    <string name="chat_sources_copy">Copy link</string>
+    <string name="chat_sources_share">Share link</string>
+    <string name="chat_sources_hide_here">Hide sources</string>
+    <string name="chat_sources_show_here">Show sources</string>
+    <string name="chat_source_open">Open</string>
+    <string name="chat_source_draft">Draft</string>
+    <string name="chat_source_merged">Merged</string>
+    <string name="chat_source_closed">Closed</string>
+    <string name="chat_source_done">Completed</string>
+</resources>

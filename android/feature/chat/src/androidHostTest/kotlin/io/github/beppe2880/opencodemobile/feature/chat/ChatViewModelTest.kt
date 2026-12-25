@@ -1945,7 +1945,52 @@ class ChatViewModelTest {
             exportDispatcher = main.testDispatcher,
             searchDispatcher = main.testDispatcher,
             reviews = reviews,
+            sourcesVisibility = sources,
         ).also { opened += it }
+
+    private val sources = io.github.beppe2880.opencodemobile.core.domain.InMemorySourcesVisibility()
+
+    @Test
+    fun `hiding the sources offers all chats for a moment and both can be undone`() = runTest(main.testDispatcher) {
+        val vm = vm(FakeSessions(model))
+        runCurrent()
+        assertTrue(vm.state.value.sourcesShown)
+        vm.onEvent(ChatEvent.HideSources("row", offerMs = 1_000))
+        runCurrent()
+        assertFalse(vm.state.value.sourcesShown)
+        assertEquals(SourcesOffer("row", everywhere = false), vm.state.value.sourcesOffer)
+        assertTrue(settings.settings.value.replySources)
+        advanceTimeBy(1_100)
+        assertNull(vm.state.value.sourcesOffer)
+        assertEquals(mapOf("s1" to false), sources.chats.value)
+        vm.onEvent(ChatEvent.ShowSources(true))
+        runCurrent()
+        assertTrue(vm.state.value.sourcesShown)
+        assertEquals(emptyMap<String, Boolean>(), sources.chats.value)
+
+        vm.onEvent(ChatEvent.HideSources("row", offerMs = 1_000))
+        vm.onEvent(ChatEvent.HideSourcesEverywhere(offerMs = 1_000))
+        runCurrent()
+        assertFalse(settings.settings.value.replySources)
+        // The setting alone brings them back, here too.
+        assertEquals(emptyMap<String, Boolean>(), sources.chats.value)
+        assertFalse(vm.state.value.sourcesShown)
+        vm.onEvent(ChatEvent.UndoHideSources)
+        runCurrent()
+        assertTrue(settings.settings.value.replySources)
+        assertTrue(vm.state.value.sourcesShown)
+    }
+
+    @Test
+    fun `with the setting off one chat can still show its sources`() = runTest(main.testDispatcher) {
+        settings.update { it.copy(replySources = false) }
+        val vm = vm(FakeSessions(model))
+        runCurrent()
+        vm.onEvent(ChatEvent.ShowSources(true))
+        runCurrent()
+        assertTrue(vm.state.value.sourcesShown)
+        assertFalse(settings.settings.value.replySources)
+    }
 
     /** The chat leaves the screen for good, as when navigation disposes it. */
     private fun leave(vm: ChatViewModel) = ViewModelStore().apply { put("chat", vm) }.clear()

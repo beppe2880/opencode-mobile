@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chat_sources">출처</string>
+    <string name="chat_sources_hide">모두 숨기기</string>
+    <string name="chat_sources_hidden_here">이 채팅에서 숨김. ⋮ 메뉴에서 다시 표시</string>
+    <string name="chat_sources_hide_everywhere">다른 모든 채팅에서 모두 숨기기</string>
+    <string name="chat_sources_hidden_everywhere">모든 채팅에서 숨김. 설정에서 다시 표시</string>
+    <string name="chat_sources_undo">실행 취소</string>
+    <string name="chat_sources_open">링크 열기</string>
+    <string name="chat_sources_actions">링크 작업</string>
+    <string name="chat_sources_copy">링크 복사</string>
+    <string name="chat_sources_share">링크 공유</string>
+    <string name="chat_sources_hide_here">출처 숨기기</string>
+    <string name="chat_sources_show_here">출처 표시</string>
+    <string name="chat_source_open">열림</string>
+    <string name="chat_source_draft">초안</string>
+    <string name="chat_source_merged">병합됨</string>
+    <string name="chat_source_closed">닫힘</string>
+    <string name="chat_source_done">완료됨</string>
+</resources>

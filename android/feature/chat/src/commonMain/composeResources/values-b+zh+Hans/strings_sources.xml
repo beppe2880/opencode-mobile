@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chat_sources">来源</string>
+    <string name="chat_sources_hide">全部隐藏</string>
+    <string name="chat_sources_hidden_here">在此聊天中已隐藏。⋮ 菜单可恢复</string>
+    <string name="chat_sources_hide_everywhere">在所有其他聊天中全部隐藏</string>
+    <string name="chat_sources_hidden_everywhere">在所有聊天中已隐藏。设置可恢复</string>
+    <string name="chat_sources_undo">撤销</string>
+    <string name="chat_sources_open">打开链接</string>
+    <string name="chat_sources_actions">链接操作</string>
+    <string name="chat_sources_copy">复制链接</string>
+    <string name="chat_sources_share">分享链接</string>
+    <string name="chat_sources_hide_here">隐藏来源</string>
+    <string name="chat_sources_show_here">显示来源</string>
+    <string name="chat_source_open">开启</string>
+    <string name="chat_source_draft">草稿</string>
+    <string name="chat_source_merged">已合并</string>
+    <string name="chat_source_closed">已关闭</string>
+    <string name="chat_source_done">已完成</string>
+</resources>

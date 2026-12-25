@@ -117,6 +117,8 @@ class PreferencesRepositoriesTest {
         val changed = AppSettings(
             theme = ThemeMode.Dark,
             showCost = false,
+            replySources = false,
+            siteIcons = false,
             chatHeaderLine = ChatHeaderLine.BranchFiles,
             chatHeaderStyle = ChatHeaderStyle.Full,
             headerOpens = ChangesScope.Session,

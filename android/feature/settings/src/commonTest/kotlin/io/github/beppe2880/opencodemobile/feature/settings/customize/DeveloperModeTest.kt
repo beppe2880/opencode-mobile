@@ -34,7 +34,10 @@ class DeveloperModeTest {
             listOf(SettingOption.Theme, SettingOption.OpenCodeTheme, SettingOption.TextSize, SettingOption.Language),
             essentials[SettingsArea.Appearance],
         )
-        assertEquals(listOf(SettingOption.ShowReasoning, SettingOption.SwipeChats), essentials[SettingsArea.Chat])
+        assertEquals(
+            listOf(SettingOption.ShowReasoning, SettingOption.ReplySources, SettingOption.SiteIcons, SettingOption.SwipeChats),
+            essentials[SettingsArea.Chat],
+        )
         assertEquals(
             listOf(SettingOption.FollowRunning, SettingOption.LiveThinking, SettingOption.LiveEdits, SettingOption.LiveReads),
             essentials[SettingsArea.LiveActivity],
