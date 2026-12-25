@@ -132,6 +132,7 @@ internal class PreferencesSettingsRepository(
         prefs.putLong(KEY_CHAT_PROMPT_HIDE_IDLE_MS, promptHideIdleMs(next.chatPromptHideIdleMs))
         prefs.putBoolean(KEY_RUNNING_IN_LIST, next.showRunningWorkInList)
         prefs.putBoolean(KEY_PROJECT_CARDS, next.projectCards)
+        prefs.putBoolean(KEY_PROJECT_ICONS, next.projectIcons)
         prefs.putBoolean(KEY_CONFIRM_STOP, next.confirmStopCommand)
         prefs.putString(KEY_UNREAD_SESSIONS, next.unreadSessions.name)
         prefs.putString(KEY_SESSION_LIST_VIEW, next.sessionListView.name)
@@ -330,6 +331,7 @@ internal class PreferencesSettingsRepository(
             chatPromptHideIdleMs = promptHideIdleMs(prefs.getLong(KEY_CHAT_PROMPT_HIDE_IDLE_MS, defaults.chatPromptHideIdleMs)),
             showRunningWorkInList = prefs.getBoolean(KEY_RUNNING_IN_LIST, defaults.showRunningWorkInList),
             projectCards = prefs.getBoolean(KEY_PROJECT_CARDS, defaults.projectCards),
+            projectIcons = prefs.getBoolean(KEY_PROJECT_ICONS, defaults.projectIcons),
             confirmStopCommand = prefs.getBoolean(KEY_CONFIRM_STOP, defaults.confirmStopCommand),
             unreadSessions = UnreadSessions.entries.firstOrNull { it.name == prefs.getStringOrNull(KEY_UNREAD_SESSIONS) }
                 ?: defaults.unreadSessions,
@@ -499,6 +501,7 @@ internal class PreferencesSettingsRepository(
         const val BOTTOM_ROW_DEFAULTS_VERSION = 2
         const val KEY_RUNNING_IN_LIST = "show_running_work_in_list"
         const val KEY_PROJECT_CARDS = "project_cards"
+        const val KEY_PROJECT_ICONS = "project_icons"
         const val KEY_CONFIRM_STOP = "confirm_stop_command"
         const val KEY_UNREAD_SESSIONS = "unread_sessions"
         const val KEY_SESSION_LIST_VIEW = "session_list_view"

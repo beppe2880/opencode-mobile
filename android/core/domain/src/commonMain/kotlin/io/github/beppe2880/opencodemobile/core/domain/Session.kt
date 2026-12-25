@@ -110,10 +110,30 @@ data class Project(
     val name: String?,
     val vcs: String?,
     val updatedAt: Long,
+    val icon: ProjectIcon? = null,
 ) {
     val displayName: String
         get() = name?.takeIf { it.isNotBlank() }
             ?: directory.trimEnd('/').substringAfterLast('/').ifEmpty { "/" }
+}
+
+/** How the server pictures a project: an [image] as a `data:` URL, and the [color] chosen for its initial. */
+data class ProjectIcon(val image: String? = null, val color: String? = null) {
+    companion object {
+        /**
+         * The icon chosen by the user ([override]) or else the one the server found ([url]). Only images
+         * that come with the answer count: nothing is downloaded, and beyond [MAX_LENGTH] they are left out.
+         */
+        fun of(url: String?, override: String?, color: String?): ProjectIcon? {
+            val image = (override?.takeIf { it.isNotBlank() } ?: url)
+                ?.takeIf { it.length <= MAX_LENGTH && it.startsWith("data:image/", ignoreCase = true) }
+            val tint = color?.takeIf { it.isNotBlank() }
+            return if (image == null && tint == null) null else ProjectIcon(image, tint)
+        }
+
+        /** Twice what OpenCode allows for the icons it finds. */
+        const val MAX_LENGTH = 128 * 1024
+    }
 }
 
 data class Agent(

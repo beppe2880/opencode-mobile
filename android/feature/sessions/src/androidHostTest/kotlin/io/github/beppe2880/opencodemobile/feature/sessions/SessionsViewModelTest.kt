@@ -24,6 +24,7 @@ import io.github.beppe2880.opencodemobile.core.domain.PendingShare
 import io.github.beppe2880.opencodemobile.core.domain.PermissionDecision
 import io.github.beppe2880.opencodemobile.core.domain.PermissionRequest
 import io.github.beppe2880.opencodemobile.core.domain.Project
+import io.github.beppe2880.opencodemobile.core.domain.ProjectIcon
 import io.github.beppe2880.opencodemobile.core.domain.ProjectListOptions
 import io.github.beppe2880.opencodemobile.core.domain.ProjectSort
 import io.github.beppe2880.opencodemobile.core.domain.PromptAttachment
@@ -1990,6 +1991,26 @@ class SessionsViewModelTest {
         newSession(vm)
 
         assertEquals("bin", vm.state.value.projects.first().id)
+    }
+
+    @Test
+    fun `an icon changed on the server is shown without a reload`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        val before = vm.state.value.projectsById.getValue("p")
+        assertNull(vm.state.value.iconOf(before))
+
+        val changed = before.copy(updatedAt = 9, icon = ProjectIcon("data:image/png,a"))
+        sessions.serverProjects = listOf(changed)
+        events.flow.emit(ServerEvent.ProjectChanged(changed))
+        advanceUntilIdle()
+        assertEquals(changed.icon, vm.state.value.iconOf(vm.state.value.projectsById["p"]))
+
+        // Only used again: nothing to read.
+        sessions.serverProjects = emptyList()
+        events.flow.emit(ServerEvent.ProjectChanged(changed.copy(updatedAt = 10)))
+        advanceUntilIdle()
+        assertEquals(setOf("p"), vm.state.value.projectsById.keys)
     }
 
     @Test

@@ -15,6 +15,7 @@ fun OpenCodeEvent.toDomain(): ServerEvent? = when (this) {
     is OpenCodeEvent.ServerconnectedWrapper -> ServerEvent.Connected
     is OpenCodeEvent.McpstatuschangedWrapper -> ServerEvent.McpsChanged
     is OpenCodeEvent.VcsbranchupdatedWrapper -> ServerEvent.BranchChanged(value.location?.directory, value.data.branch)
+    is OpenCodeEvent.ProjectupdatedWrapper -> ServerEvent.ProjectChanged(value.data.toDomain())
     is OpenCodeEvent.WorktreeupdatedWrapper -> ServerEvent.WorktreesChanged(value.data.projectID)
     is OpenCodeEvent.FilesystemchangedWrapper -> ServerEvent.FileChanged(
         value.location?.directory,

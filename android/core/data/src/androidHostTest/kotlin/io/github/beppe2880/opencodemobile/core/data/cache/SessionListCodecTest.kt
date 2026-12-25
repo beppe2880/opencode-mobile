@@ -2,6 +2,7 @@ package io.github.beppe2880.opencodemobile.core.data.cache
 
 import io.github.beppe2880.opencodemobile.core.domain.ModelRef
 import io.github.beppe2880.opencodemobile.core.domain.Project
+import io.github.beppe2880.opencodemobile.core.domain.ProjectIcon
 import io.github.beppe2880.opencodemobile.core.domain.Session
 import io.github.beppe2880.opencodemobile.core.domain.SessionOutcome
 import io.github.beppe2880.opencodemobile.core.domain.TokenUsage
@@ -29,7 +30,8 @@ class SessionListCodecTest {
         assertEquals(sessions, SessionListCodec.decodeSessions(SessionListCodec.encodeSessions(sessions)))
         assertEquals(emptyList<Session>(), SessionListCodec.decodeSessions(SessionListCodec.encodeSessions(emptyList())))
 
-        val projects = listOf(Project("p", "/home/user/project", "Project", "git", 5), Project("q", "/q", null, null, 0))
+        val projects =
+            listOf(Project("p", "/home/user/project", "Project", "git", 5, ProjectIcon("data:image/png,a", "red")), Project("q", "/q", null, null, 0))
         assertEquals(projects, SessionListCodec.decodeProjects(SessionListCodec.encodeProjects(projects)))
     }
 

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_project_icons">Projektsymbole</string>
+    <string name="settings_project_icons_sub">Zeigt neben jedem Chat das eigene Symbol des Projekts. Aus: Jedes Projekt zeigt seinen ersten Buchstaben</string>
+    <string name="tips_project_icons_title">Ein Projekt an seinem Symbol erkennen</string>
+    <string name="tips_project_icons_body">Jeder Chat zeigt das Symbol seines Projekts, etwa Logo oder Favicon, ebenso die Projektkarten und Auswahlen. Projekte ohne Symbol zeigen ihren ersten Buchstaben. OpenCode findet die Symbole in deinen Projekten. Du kannst sie in den Einstellungen unter Sitzungen ausblenden.</string>
+    <string name="tips_project_icons_demo">In der Sitzungsliste werden die einfachen Buchstaben neben den Chats zu den Symbolen ihrer Projekte.</string>
+</resources>

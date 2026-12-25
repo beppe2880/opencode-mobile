@@ -2,12 +2,14 @@ package io.github.beppe2880.opencodemobile.core.network.mapping
 
 import io.github.beppe2880.opencodemobile.api.models.AgentInfo
 import io.github.beppe2880.opencodemobile.api.models.ConfigModelEntry
+import io.github.beppe2880.opencodemobile.api.models.ProjectUpdatedEventData
 import io.github.beppe2880.opencodemobile.api.models.SessionInfo
 import io.github.beppe2880.opencodemobile.core.domain.Agent
 import io.github.beppe2880.opencodemobile.core.domain.AgentMode
 import io.github.beppe2880.opencodemobile.core.domain.ModelRef
 import io.github.beppe2880.opencodemobile.core.domain.PermissionRequest
 import io.github.beppe2880.opencodemobile.core.domain.Project
+import io.github.beppe2880.opencodemobile.core.domain.ProjectIcon
 import io.github.beppe2880.opencodemobile.core.domain.ServerInfo
 import io.github.beppe2880.opencodemobile.core.domain.Session
 import io.github.beppe2880.opencodemobile.core.domain.SessionOutcome
@@ -19,6 +21,7 @@ import io.github.beppe2880.opencodemobile.api.models.ModelInfo as ApiModelInfo
 import io.github.beppe2880.opencodemobile.api.models.ModelRef as ApiModelRef
 import io.github.beppe2880.opencodemobile.api.models.PermissionRequest as ApiPermissionRequest
 import io.github.beppe2880.opencodemobile.api.models.Project as ApiProject
+import io.github.beppe2880.opencodemobile.api.models.ProjectIcon as ApiProjectIcon
 import io.github.beppe2880.opencodemobile.api.models.ServerInfo as ApiServerInfo
 import io.github.beppe2880.opencodemobile.core.domain.ModelInfo as DomainModelInfo
 
@@ -52,7 +55,19 @@ fun ApiProject.toDomain(): Project = Project(
     name = name,
     vcs = vcs,
     updatedAt = time.updated,
+    icon = icon?.toDomain(),
 )
+
+internal fun ProjectUpdatedEventData.toDomain(): Project = Project(
+    id = id,
+    directory = canonical,
+    name = name,
+    vcs = vcs,
+    updatedAt = time.updated,
+    icon = icon?.toDomain(),
+)
+
+private fun ApiProjectIcon.toDomain(): ProjectIcon? = ProjectIcon.of(url, override, color)
 
 fun AgentInfo.toDomain(): Agent = Agent(
     id = id ?: name,

@@ -209,3 +209,19 @@ val OcDarkColors = OcColors(
         writer = Color(0xFF9E99F7),
     ),
 )
+
+/**
+ * The tile of a project's initial for the color chosen on the server, OpenCode's avatar palette (its
+ * older names included); null for no color, its gray and names this app does not know.
+ */
+internal fun OcColors.projectTile(name: String?): Color? = when (name) {
+    "orange" -> if (isDark) Color(0xFF723D22) else Color(0xFFEE7330)
+    "yellow" -> if (isDark) Color(0xFF68552B) else Color(0xFFCB9F34)
+    "cyan", "mint" -> if (isDark) Color(0xFF005A6E) else Color(0xFF0096B8)
+    "green", "lime" -> if (isDark) Color(0xFF196130) else Color(0xFF2EAF5A)
+    "red" -> if (isDark) Color(0xFF7A1F23) else Color(0xFFD92E3C)
+    "pink" -> if (isDark) Color(0xFF8C2D61) else Color(0xFFE4429E)
+    "blue" -> if (isDark) Color(0xFF263FA9) else Color(0xFF3250DF)
+    "purple" -> if (isDark) Color(0xFF361F83) else Color(0xFF623BE2)
+    else -> null
+}

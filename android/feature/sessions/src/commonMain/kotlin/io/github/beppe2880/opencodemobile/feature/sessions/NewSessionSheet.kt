@@ -61,6 +61,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.beppe2880.opencodemobile.core.domain.Project
 import io.github.beppe2880.opencodemobile.core.domain.ProjectFolderKind
+import io.github.beppe2880.opencodemobile.core.domain.ProjectIcon
 import io.github.beppe2880.opencodemobile.core.domain.ProjectListOptions
 import io.github.beppe2880.opencodemobile.core.domain.ProjectSort
 import io.github.beppe2880.opencodemobile.core.domain.SettingsPart
@@ -129,6 +130,8 @@ internal fun NewSessionSheet(
     temporaryDirectory: String? = null,
     /** Opens [GitHubSheet]; null hides its row. */
     onGitHub: (() -> Unit)? = null,
+    /** Off when the setting hides the project icons. */
+    showIcons: Boolean = true,
 ) {
     OcBottomSheet(onDismiss = { onEvent(SessionsEvent.DismissNewSession) }, testTag = "sessions_new_sheet") {
         if (state.pickingModel) {
@@ -149,7 +152,16 @@ internal fun NewSessionSheet(
                 modifier = Modifier.imePadding().windowInsetsPadding(WindowInsets.navigationBars),
             )
         } else {
-            NewSessionForm(state, projects, onEvent, hidden = hidden, options = options, temporaryDirectory = temporaryDirectory, onGitHub = onGitHub)
+            NewSessionForm(
+                state = state,
+                projects = projects,
+                onEvent = onEvent,
+                hidden = hidden,
+                options = options,
+                temporaryDirectory = temporaryDirectory,
+                onGitHub = onGitHub,
+                showIcons = showIcons,
+            )
         }
     }
 }
@@ -167,6 +179,8 @@ internal fun NewSessionForm(
     options: ProjectListOptions = ProjectListOptions(),
     temporaryDirectory: String? = null,
     onGitHub: (() -> Unit)? = null,
+    /** Off when the setting hides the project icons. */
+    showIcons: Boolean = true,
 ) {
     val c = OcTheme.colors
     val focusManager = LocalFocusManager.current
@@ -258,14 +272,15 @@ internal fun NewSessionForm(
                 DirectoryOption(
                     title = project.displayName,
                     path = project.directory,
+                    projectIcon = project.icon.takeIf { showIcons },
                     selected = !state.customDirectory && state.directory == project.directory,
                     onClick = { selectProject(project) },
                     onHide = { onEvent(SessionsEvent.HideProject(project.directory)) },
                     modifier = Modifier.testTag("sessions_new_project_${project.id}"),
                 )
             }
-            ruleMatches.forEach { project -> RuleHiddenOption(project, onClick = { selectProject(project) }, onEvent = onEvent) }
-            hiddenMatches.forEach { project -> HiddenProjectRow(project, onEvent) }
+            ruleMatches.forEach { project -> RuleHiddenOption(project, showIcons, onClick = { selectProject(project) }, onEvent = onEvent) }
+            hiddenMatches.forEach { project -> HiddenProjectRow(project, showIcons, onEvent) }
             // "Show all" while collapsed; once everything is listed, the temporary folders and worktrees, then the hidden projects.
             if (!searching && visible.size < shown.size) {
                 FooterLink(
@@ -282,7 +297,7 @@ internal fun NewSessionForm(
                         modifier = Modifier.testTag("sessions_new_rule_hidden_toggle"),
                     )
                     if (showRuleHidden) {
-                        ruleRows.forEach { project -> RuleHiddenOption(project, onClick = { selectProject(project) }, onEvent = onEvent) }
+                        ruleRows.forEach { project -> RuleHiddenOption(project, showIcons, onClick = { selectProject(project) }, onEvent = onEvent) }
                     }
                 }
                 if (hiddenRows.isNotEmpty()) {
@@ -292,7 +307,7 @@ internal fun NewSessionForm(
                         trailingIcon = if (showHidden) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
                         modifier = Modifier.testTag("sessions_new_hidden_toggle"),
                     )
-                    if (showHidden) hiddenRows.forEach { project -> HiddenProjectRow(project, onEvent) }
+                    if (showHidden) hiddenRows.forEach { project -> HiddenProjectRow(project, showIcons, onEvent) }
                 }
             }
             DirectoryOption(
@@ -463,6 +478,8 @@ internal fun DirectoryOption(
     modifier: Modifier = Modifier,
     /** Offered on long press; null for rows that cannot be hidden. */
     onHide: (() -> Unit)? = null,
+    /** The icon of the project avatar; null shows its initial. */
+    projectIcon: ProjectIcon? = null,
     /** Shown instead of the project avatar on rows without a [path]. */
     icon: ImageVector = Icons.Outlined.CreateNewFolder,
     /** A check mark on the selected row only, instead of a radio button on every row. */
@@ -490,7 +507,7 @@ internal fun DirectoryOption(
             horizontalArrangement = Arrangement.spacedBy(OcSpacing.md),
         ) {
             if (path != null) {
-                Box(Modifier.alpha(if (dimmed) 0.5f else 1f)) { OcProjectAvatar(title) }
+                Box(Modifier.alpha(if (dimmed) 0.5f else 1f)) { OcProjectAvatar(title, icon = projectIcon) }
             } else {
                 Icon(icon, contentDescription = null, tint = c.iconMuted, modifier = Modifier.size(20.dp))
             }
@@ -534,7 +551,7 @@ internal fun ProjectMenu(expanded: Boolean, onDismiss: () -> Unit, onHide: () ->
 
 /** A hidden project: dimmed, not selectable, with Unhide. */
 @Composable
-private fun HiddenProjectRow(project: Project, onEvent: (SessionsEvent) -> Unit) {
+private fun HiddenProjectRow(project: Project, showIcon: Boolean, onEvent: (SessionsEvent) -> Unit) {
     val c = OcTheme.colors
     val title = project.displayName
     Row(
@@ -546,7 +563,7 @@ private fun HiddenProjectRow(project: Project, onEvent: (SessionsEvent) -> Unit)
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(OcSpacing.md),
     ) {
-        Box(Modifier.alpha(0.5f)) { OcProjectAvatar(title) }
+        Box(Modifier.alpha(0.5f)) { OcProjectAvatar(title, icon = project.icon.takeIf { showIcon }) }
         Column(Modifier.weight(1f).alpha(0.6f)) {
             Text(title, style = MaterialTheme.typography.bodyMedium, color = c.textBase, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(project.directory, style = OcTheme.mono.codeSmall, color = c.textFaint, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -564,10 +581,11 @@ private fun HiddenProjectRow(project: Project, onEvent: (SessionsEvent) -> Unit)
 
 /** A temporary folder or worktree the project list options leave out: dimmed, still selectable. */
 @Composable
-private fun RuleHiddenOption(project: Project, onClick: () -> Unit, onEvent: (SessionsEvent) -> Unit) {
+private fun RuleHiddenOption(project: Project, showIcon: Boolean, onClick: () -> Unit, onEvent: (SessionsEvent) -> Unit) {
     DirectoryOption(
         title = project.displayName,
         path = project.directory,
+        projectIcon = project.icon.takeIf { showIcon },
         selected = false,
         onClick = onClick,
         onHide = { onEvent(SessionsEvent.HideProject(project.directory)) },

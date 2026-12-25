@@ -47,6 +47,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import io.github.beppe2880.opencodemobile.core.domain.Project
 import io.github.beppe2880.opencodemobile.core.domain.RunningWork
 import io.github.beppe2880.opencodemobile.core.domain.Session
 import io.github.beppe2880.opencodemobile.core.domain.SessionOutcome
@@ -114,6 +115,10 @@ internal fun SessionRow(
     draft: String? = null,
     /** What runs and waits is as last known, not confirmed: its markers are dimmed. */
     provisional: Boolean = false,
+    /** The session's project, also when it works in a worktree; null when it is not known. */
+    project: Project? = null,
+    /** Off when the setting hides the icons: the avatar is a plain initial. */
+    showIcon: Boolean = true,
 ) {
     // With large text the time and the badges leave the title and the project name no room beside them.
     val largeText = isLargeText()
@@ -201,7 +206,7 @@ internal fun SessionRow(
                     modifier = Modifier.size(20.dp).testTag("session_check_${session.id}"),
                 )
             } else {
-                OcProjectAvatar(session.directoryName)
+                OcProjectAvatar(project?.displayName ?: session.directoryName, icon = project?.icon?.takeIf { showIcon })
             }
             Column(modifier = Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs)) {
@@ -229,7 +234,7 @@ internal fun SessionRow(
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
-                val project = @Composable { nameModifier: Modifier ->
+                val projectName = @Composable { nameModifier: Modifier ->
                     Text(
                         text = if (compact && !largeText) session.directoryName + " · " + relativeTime(session.updatedAt, now) else session.directoryName,
                         style = MaterialTheme.typography.bodySmall,
@@ -247,7 +252,7 @@ internal fun SessionRow(
                 }
                 if (largeText) {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(OcSpacing.xxs)) {
-                        project(Modifier)
+                        projectName(Modifier)
                         Text(
                             text = relativeTime(session.updatedAt, now),
                             style = MaterialTheme.typography.bodySmall,
@@ -258,7 +263,7 @@ internal fun SessionRow(
                     }
                 } else {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        project(Modifier.weight(1f, fill = false))
+                        projectName(Modifier.weight(1f, fill = false))
                         badges()
                     }
                 }

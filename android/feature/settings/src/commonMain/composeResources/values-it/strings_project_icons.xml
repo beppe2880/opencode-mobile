@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_project_icons">Icone dei progetti</string>
+    <string name="settings_project_icons_sub">Mostra accanto alle chat l'icona propria di ogni progetto. Disattivata, ogni progetto mostra la sua prima lettera</string>
+    <string name="tips_project_icons_title">Riconosci un progetto dalla sua icona</string>
+    <string name="tips_project_icons_body">Ogni chat mostra l'icona del suo progetto, come il logo o la favicon, e così fanno le schede e i selettori dei progetti. I progetti senza icona mostrano la prima lettera. OpenCode trova le icone nei tuoi progetti. Puoi nasconderle in Impostazioni, sotto Sessioni.</string>
+    <string name="tips_project_icons_demo">Nell'elenco delle sessioni, le lettere accanto alle chat diventano le icone dei loro progetti.</string>
+</resources>

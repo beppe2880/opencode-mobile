@@ -7,6 +7,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -26,7 +27,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -35,15 +40,18 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.github.beppe2880.opencodemobile.core.domain.ProjectIcon
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcStateColors
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
+import io.github.beppe2880.opencodemobile.core.ui.theme.projectTile
 
 /** Hairline-bordered surface. Clickable when [onClick] is provided. */
 @Composable
@@ -98,26 +106,61 @@ fun OcBadge(text: String, colors: OcStateColors, modifier: Modifier = Modifier) 
     )
 }
 
-/** Rounded-square avatar with the project initial, as in the web session list. */
+/**
+ * Rounded-square avatar of a project: its [icon], else the initial of [name], as in the web session
+ * list, on the color chosen on the server. Decorative: the project's name is always next to it.
+ */
 @Composable
-fun OcProjectAvatar(name: String, modifier: Modifier = Modifier, size: Dp = 20.dp) {
+fun OcProjectAvatar(name: String, modifier: Modifier = Modifier, icon: ProjectIcon? = null, size: Dp = 20.dp) {
     val c = OcTheme.colors
+    val shape = RoundedCornerShape(OcRadius.xs)
+    val entry = icon?.image?.let { projectIconEntry(it, size) }
+    val image = entry?.image
+    if (image != null) {
+        // A see-through logo as dark, or as light, as the page behind it gets a tile it stands out on.
+        val backing = when {
+            !image.transparent -> Color.Transparent
+            c.isDark && image.brightness < DARK_LOGO -> c.bgInverse
+            !c.isDark && image.brightness > LIGHT_LOGO -> c.iconBase
+            else -> Color.Transparent
+        }
+        Image(
+            bitmap = image.bitmap,
+            contentDescription = null,
+            modifier = modifier.size(size).clip(shape).background(backing),
+        )
+        return
+    }
+    val chosen = c.projectTile(icon?.color)
+    val tile = chosen ?: if (c.isDark) c.layer03 else c.iconBase
     val initial = name.trim().trimStart('/', '.').firstOrNull()?.uppercaseChar()?.toString() ?: "/"
     Box(
-        modifier = modifier
-            .size(size)
-            .clip(RoundedCornerShape(OcRadius.xs))
-            .background(if (c.isDark) c.layer03 else c.iconBase)
-            .clearAndSetSemantics { },
+        modifier = modifier.size(size).clip(shape).background(tile).clearAndSetSemantics { },
         contentAlignment = Alignment.Center,
     ) {
-        Text(
-            text = initial,
-            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
-            color = if (c.isDark) c.textBase else c.bgBase,
-        )
+        // While the icon is read, for a moment after the first start, the tile stays empty: no letter flashes by.
+        if (icon?.image == null || entry != null) {
+            Text(
+                text = initial,
+                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                color = if (chosen != null) Color.White else if (c.isDark) c.textBase else c.bgBase,
+            )
+        }
     }
 }
+
+/** What is known of the icon in [data] at [size]; null until it is decoded. */
+@Composable
+private fun projectIconEntry(data: String, size: Dp): ProjectIcons.Entry? {
+    val side = with(LocalDensity.current) { size.roundToPx() }
+    val key = remember(data, side) { ProjectIcons.Key(data, side) }
+    var entry by remember(key) { mutableStateOf(ProjectIcons.known(key)) }
+    if (entry == null) LaunchedEffect(key) { entry = ProjectIcons.load(key) }
+    return entry
+}
+
+private const val DARK_LOGO = 0.12f
+private const val LIGHT_LOGO = 0.75f
 
 /**
  * Dot that pulses while something is running. A [ring] draws only the outline, a shape that tells

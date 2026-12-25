@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_project_icons">أيقونات المشاريع</string>
+    <string name="settings_project_icons_sub">يعرض أيقونة كل مشروع بجانب محادثاته. عند الإيقاف، يعرض كل مشروع حرفه الأول</string>
+    <string name="tips_project_icons_title">تعرّف على المشروع من أيقونته</string>
+    <string name="tips_project_icons_body">تعرض كل محادثة أيقونة مشروعها، مثل شعاره أو أيقونة الموقع المصغّرة، وكذلك بطاقات المشاريع وأدوات اختيارها. المشاريع بلا أيقونة تعرض حرفها الأول. يجد OpenCode الأيقونات في مشاريعك. يمكنك إخفاءها في الإعدادات، ضمن الجلسات.</string>
+    <string name="tips_project_icons_demo">في قائمة الجلسات، تتحول الحروف بجانب المحادثات إلى أيقونات مشاريعها.</string>
+</resources>

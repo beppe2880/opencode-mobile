@@ -128,6 +128,7 @@ enum class SettingOption(val fields: List<String>, val requires: SettingOption? 
     MediaFilter(listOf("mediaFilter")),
     WrapFileLines(listOf("wrapFileLines")),
     ShowHiddenFiles(listOf("showHiddenFiles")),
+    ProjectIcons(listOf("projectIcons")),
     JoinFolders(listOf("joinSingleFolders")),
     FastScrollHide(listOf("fastScrollHideMs"), requires = ChatFastScroll),
     SendWhileBusy(listOf("sendWhileBusy")),
@@ -256,6 +257,7 @@ val SettingsPart.options: List<SettingOption>
             SettingOption.RunningInList,
             SettingOption.ProjectCards,
             SettingOption.ProjectCardCount,
+            SettingOption.ProjectIcons,
             SettingOption.UnreadSessions,
             SettingOption.SessionAttention,
             SettingOption.SessionListView,
@@ -431,6 +433,7 @@ internal val SettingOption.searchKeywords: List<String>
         SettingOption.SessionAttention -> listOf("attention", "needs attention", "all", "review", "plain", "waiting", "filter")
         SettingOption.SessionListView -> listOf("attention", "waiting", "permission", "question", "unread", "all", "review", "filter")
         SettingOption.ProjectCards -> listOf("project", "filter", "cards", "chips", "folder")
+        SettingOption.ProjectIcons -> listOf("project", "icon", "logo", "favicon", "avatar", "letter", "picture")
         SettingOption.SessionShortcuts -> listOf("bulk", "selection", "toolbar", "overflow", "shortcuts", "pin", "rename", "delete")
         // "Check for updates" is under this choice.
         SettingOption.UpdateNotice -> listOf("check", "update", "version", "release", "changelog")
