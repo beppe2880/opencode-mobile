@@ -6,5 +6,8 @@
     <string name="oc_selection_look_up">調べる</string>
     <string name="oc_selection_speak">読み上げ</string>
     <string name="oc_selection_stop">停止</string>
+    <!-- メニューの三つの点と、このメニューの設定を開く項目。 -->
+    <string name="oc_selection_more">その他</string>
+    <string name="oc_selection_settings">メニューの設定</string>
     <string name="oc_selection_other_apps">他のApp</string>
 </resources>

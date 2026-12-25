@@ -1,12 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_selection_menu">Menú de selección de texto</string>
-    <string name="settings_selection_menu_sub">Lo que puedes hacer con el texto seleccionado en un chat o un archivo, y en qué orden</string>
+    <string name="settings_selection_menu_sub">Lo que puedes hacer con el texto seleccionado: las acciones visibles y las que se abren desde los tres puntos</string>
     <string name="settings_selection_menu_ask">Solo en chats: cita el texto en tu mensaje</string>
-    <!-- The menu does not fit all its actions: %1$s lists the others, separated by commas. -->
-    <string name="settings_selection_menu_more">En «más»: %1$s</string>
+    <string name="settings_selection_menu_dots">Las acciones de abajo se abren desde los tres puntos. Mueve esta fila para elegir cuántas se ven</string>
+    <string name="settings_selection_menu_settings">Abre esta página</string>
+    <!-- Bajo la vista previa del menú: %1$s enumera las acciones tras los tres puntos, separadas por comas. -->
+    <string name="settings_selection_menu_more">Tras los tres puntos: %1$s</string>
     <string name="settings_selection_menu_empty">Sin menú: al seleccionar texto no aparece ninguna acción</string>
     <string name="tips_selection_menu_title">Elige qué puede hacer el texto seleccionado</string>
-    <string name="tips_selection_menu_body">Mantén pulsada una palabra para copiarla, preguntar por ella, compartirla o escucharla en voz alta. En Android también aparecen las acciones de texto de tus otras apps, como un traductor. En iPhone y iPad, Buscar abre el diccionario. Elige las acciones y su orden en Ajustes, en Chat.</string>
+    <string name="tips_selection_menu_body">Mantén pulsada una palabra para copiarla o preguntar por ella. Toca Más, los tres puntos en Android, para compartirla, escucharla en voz alta, buscarla en iPhone y iPad o enviarla a tus otras apps en Android, como un traductor. La primera entrada abre los ajustes del menú, donde eliges las acciones, su orden y cuántas se ven.</string>
     <string name="tips_selection_menu_demo">Se selecciona una palabra en una respuesta y aparece un menú con Copiar, Preguntar y Pronunciar. Tras mover Pronunciar al principio, el menú la muestra primero.</string>
 </resources>

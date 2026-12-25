@@ -27,6 +27,7 @@ import io.github.beppe2880.opencodemobile.core.mvi.BaseViewModel
 import io.github.beppe2880.opencodemobile.core.ui.text.toUiText
 import io.github.beppe2880.opencodemobile.core.ui.theme.loadFontFamily
 import io.github.beppe2880.opencodemobile.feature.settings.customize.SettingOption
+import io.github.beppe2880.opencodemobile.feature.settings.customize.area
 import io.github.beppe2880.opencodemobile.feature.settings.customize.listedParts
 import io.github.beppe2880.opencodemobile.feature.settings.customize.listedWith
 import io.github.beppe2880.opencodemobile.feature.settings.customize.options
@@ -54,6 +55,8 @@ class SettingsViewModel(
     /** The saved servers connected now, to mark them in the list. */
     links: Flow<Map<String, ServerLink>> = emptyFlow(),
     private val fonts: TerminalFontRepository = TerminalFontRepository.InMemory(),
+    /** The option to open first, from a link to it: Back returns to where the link was. */
+    initialOption: SettingOption? = null,
     private val nerdFonts: NerdFontsRepository = NerdFontsRepository.None,
     /** Whether, and how, the system can draw a font file. */
     private val fontFamily: (ByteArray) -> FontFamily? = ::loadFontFamily,
@@ -65,10 +68,13 @@ class SettingsViewModel(
         apiVersion = appInfo.apiVersion,
         hasBetaFeatures = appInfo.hasBetaFeatures,
         updateTarget = appInfo.updateTarget,
-        area = initialArea,
-        selected = initialArea?.let { listedParts(it, settings.settings.value).firstOrNull() },
+        area = initialOption?.area ?: initialArea,
+        selected = initialOption?.part ?: initialArea?.let { listedParts(it, settings.settings.value).firstOrNull() },
+        focus = initialOption,
     ),
 ) {
+    /** Still on the page a link opened. */
+    private var linked = initialOption != null
     private var probeJob: Job? = null
     private var sttJob: Job? = null
     private var accessJob: Job? = null
@@ -123,6 +129,7 @@ class SettingsViewModel(
                 viewModelScope.launch { star.starred() }
             }
             is SettingsEvent.OpenArea -> {
+                linked = false
                 val part = event.part ?: event.option?.part ?: listedParts(event.area, currentState.settings).firstOrNull()
                 if (event.option?.listedWith(currentState.settings) == false) {
                     updateState { it.copy(developerPrompt = DeveloperPrompt(event.area, part, event.option)) }
@@ -361,7 +368,10 @@ class SettingsViewModel(
         updateState { it.copy(sttTest = null) }
     }
 
-    private fun closeArea() = updateState { it.copy(area = null, selected = null, focus = null) }
+    private fun closeArea() {
+        if (linked) sendEffect(SettingsEffect.NavigateBack)
+        else updateState { it.copy(area = null, selected = null, focus = null) }
+    }
 
     private fun probe(server: ServerProfile?) {
         probeJob?.cancel()

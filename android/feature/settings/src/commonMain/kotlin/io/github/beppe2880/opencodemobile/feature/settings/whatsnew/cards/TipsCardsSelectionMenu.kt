@@ -97,7 +97,7 @@ private fun SelectionMenuDemo(active: Boolean) {
     val c = OcTheme.colors
     Box(Modifier.fillMaxSize().then(targets.root())) {
         Column(Modifier.fillMaxWidth().padding(OcSpacing.md), verticalArrangement = Arrangement.spacedBy(OcSpacing.xs)) {
-            SelectionMenuPreview(order.map { stringResource(it.labelRes) }, Modifier.alpha(if (selected) 1f else 0f))
+            SelectionMenuPreview(order.map { stringResource(it.labelRes) }, more = emptyList(), Modifier.alpha(if (selected) 1f else 0f))
             Row {
                 Text("Are there any additional ", style = MaterialTheme.typography.bodyMedium, color = c.textBase)
                 Text(

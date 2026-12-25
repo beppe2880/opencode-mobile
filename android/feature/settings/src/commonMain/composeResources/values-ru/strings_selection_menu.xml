@@ -1,12 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_selection_menu">Меню выделенного текста</string>
-    <string name="settings_selection_menu_sub">Что можно сделать с выделенным текстом в чате или файле и в каком порядке</string>
+    <string name="settings_selection_menu_sub">Что можно сделать с выделенным текстом: действия на виду и те, что открываются из трёх точек</string>
     <string name="settings_selection_menu_ask">Только в чатах: цитирует текст в вашем сообщении</string>
-    <!-- The menu does not fit all its actions: %1$s lists the others, separated by commas. -->
-    <string name="settings_selection_menu_more">В меню «Ещё»: %1$s</string>
+    <string name="settings_selection_menu_dots">Действия ниже открываются из трёх точек. Переместите эту строку, чтобы выбрать, сколько их будет на виду</string>
+    <string name="settings_selection_menu_settings">Открывает эту страницу</string>
+    <!-- Под превью меню: %1$s перечисляет действия за тремя точками, через запятую. -->
+    <string name="settings_selection_menu_more">За тремя точками: %1$s</string>
     <string name="settings_selection_menu_empty">Меню нет: при выделении текста действия не показываются</string>
     <string name="tips_selection_menu_title">Выберите, что можно делать с выделенным текстом</string>
-    <string name="tips_selection_menu_body">Нажмите и удерживайте слово, чтобы скопировать его, спросить о нём, поделиться им или прослушать вслух. На Android здесь же появляются текстовые действия других приложений, например переводчика. На iPhone и iPad «Найти» открывает словарь. Действия и их порядок выбираются в Настройках, в разделе Чат.</string>
+    <string name="tips_selection_menu_body">Нажмите и удерживайте слово, чтобы скопировать его или спросить о нём. Нажмите «Ещё», то есть три точки на Android, чтобы поделиться им, прослушать вслух, найти в словаре на iPhone и iPad или отправить в другие приложения на Android, например в переводчик. Первый пункт там открывает настройки меню, где вы выбираете действия, их порядок и сколько их на виду.</string>
     <string name="tips_selection_menu_demo">Слово выделено в ответе, и появляется меню с «Копировать», «Спросить» и «Произнести». После того как «Произнести» перенесли первым, меню показывает его первым.</string>
 </resources>

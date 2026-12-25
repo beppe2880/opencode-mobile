@@ -6,5 +6,8 @@
     <string name="oc_selection_look_up">찾아보기</string>
     <string name="oc_selection_speak">말하기</string>
     <string name="oc_selection_stop">중지</string>
+    <!-- 메뉴의 점 세 개와 이 메뉴의 설정을 여는 항목. -->
+    <string name="oc_selection_more">더보기</string>
+    <string name="oc_selection_settings">메뉴 설정</string>
     <string name="oc_selection_other_apps">다른 앱</string>
 </resources>

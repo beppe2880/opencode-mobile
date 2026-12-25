@@ -9,6 +9,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.beppe2880.opencodemobile.core.domain.SettingsArea
 import io.github.beppe2880.opencodemobile.core.mvi.CollectEffect
 import io.github.beppe2880.opencodemobile.feature.settings.customize.AreaPreviewContent
+import io.github.beppe2880.opencodemobile.feature.settings.customize.SettingOption
 import io.github.beppe2880.opencodemobile.feature.settings.update.UpdateCheckHost
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -30,10 +31,12 @@ fun SettingsRoute(
     demo: Boolean = false,
     /** The category to open first, from a link; null for the first page. */
     initialArea: SettingsArea? = null,
+    /** The option to open first instead, from a link to it. */
+    initialOption: SettingOption? = null,
     /** Signs in to a saved server again, with its address filled in. */
     onSignInAgain: (serverId: String) -> Unit = {},
 ) {
-    val viewModel: SettingsViewModel = koinViewModel { if (initialArea != null) parametersOf(initialArea) else parametersOf() }
+    val viewModel: SettingsViewModel = koinViewModel { parametersOf(*listOfNotNull(initialArea, initialOption).toTypedArray()) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val uriHandler = LocalUriHandler.current
     val notifications = rememberNotificationAccess { granted ->

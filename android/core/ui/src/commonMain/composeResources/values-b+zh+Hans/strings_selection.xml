@@ -6,5 +6,8 @@
     <string name="oc_selection_look_up">查询</string>
     <string name="oc_selection_speak">朗读</string>
     <string name="oc_selection_stop">停止</string>
+    <!-- 菜单的三个点，以及打开此菜单设置的条目。 -->
+    <string name="oc_selection_more">更多</string>
+    <string name="oc_selection_settings">菜单设置</string>
     <string name="oc_selection_other_apps">其他 App</string>
 </resources>

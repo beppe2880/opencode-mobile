@@ -1,12 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_selection_menu">Menu de sélection du texte</string>
-    <string name="settings_selection_menu_sub">Ce que vous pouvez faire avec le texte sélectionné dans une discussion ou un fichier, et dans quel ordre</string>
+    <string name="settings_selection_menu_sub">Ce que vous pouvez faire avec le texte sélectionné : les actions visibles, et celles qui s’ouvrent depuis les trois points</string>
     <string name="settings_selection_menu_ask">Uniquement dans les discussions : cite le texte dans votre message</string>
-    <!-- The menu does not fit all its actions: %1$s lists the others, separated by commas. -->
-    <string name="settings_selection_menu_more">Sous « plus » : %1$s</string>
+    <string name="settings_selection_menu_dots">Les actions ci-dessous s’ouvrent depuis les trois points. Déplacez cette ligne pour choisir combien sont visibles</string>
+    <string name="settings_selection_menu_settings">Ouvre cette page</string>
+    <!-- Sous l’aperçu du menu : %1$s énumère les actions derrière les trois points, séparées par des virgules. -->
+    <string name="settings_selection_menu_more">Derrière les trois points : %1$s</string>
     <string name="settings_selection_menu_empty">Aucun menu : sélectionner du texte n’affiche aucune action</string>
     <string name="tips_selection_menu_title">Choisissez ce que le texte sélectionné peut faire</string>
-    <string name="tips_selection_menu_body">Appuyez longuement sur un mot pour le copier, poser une question à son sujet, le partager ou le faire lire à voix haute. Sur Android, les actions de texte de vos autres applis, comme un traducteur, sont aussi là. Sur iPhone et iPad, Définition ouvre le dictionnaire. Choisissez les actions et leur ordre dans Paramètres, sous Chat.</string>
+    <string name="tips_selection_menu_body">Appuyez longuement sur un mot pour le copier ou poser une question à son sujet. Touchez Plus, les trois points sur Android, pour le partager, le faire lire à voix haute, le chercher sur iPhone et iPad ou l’envoyer à vos autres applis sur Android, comme un traducteur. La première entrée ouvre les réglages du menu, où vous choisissez les actions, leur ordre et combien sont visibles.</string>
     <string name="tips_selection_menu_demo">Un mot est sélectionné dans une réponse et un menu avec Copier, Demander et Énoncer apparaît. Après avoir placé Énoncer en premier, le menu l’affiche en premier.</string>
 </resources>

@@ -6,5 +6,8 @@
     <string name="oc_selection_look_up">Buscar</string>
     <string name="oc_selection_speak">Pronunciar</string>
     <string name="oc_selection_stop">Detener</string>
+    <!-- Los tres puntos del menú y la entrada que abre los ajustes de este menú. -->
+    <string name="oc_selection_more">Más</string>
+    <string name="oc_selection_settings">Ajustes del menú</string>
     <string name="oc_selection_other_apps">Otras apps</string>
 </resources>

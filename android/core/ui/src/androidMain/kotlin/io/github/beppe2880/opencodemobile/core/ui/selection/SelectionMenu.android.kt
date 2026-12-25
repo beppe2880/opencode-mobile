@@ -9,57 +9,79 @@ import android.os.Handler
 import android.os.Looper
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
+import android.view.ActionMode
+import android.view.Menu
+import android.view.MenuItem
+import android.view.View
 import android.view.textclassifier.TextClassificationManager
 import android.view.textclassifier.TextLanguage
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.text.contextmenu.builder.item
 import androidx.compose.foundation.text.contextmenu.modifier.appendTextContextMenuComponents
 import androidx.compose.foundation.text.contextmenu.modifier.filterTextContextMenuComponents
+import androidx.compose.foundation.text.contextmenu.provider.LocalTextContextMenuToolbarProvider
+import androidx.compose.foundation.text.contextmenu.provider.TextContextMenuDataProvider
+import androidx.compose.foundation.text.contextmenu.provider.TextContextMenuProvider
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.text.selection.SelectionState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.neverEqualPolicy
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import io.github.beppe2880.opencodemobile.core.domain.AppTextAction
 import io.github.beppe2880.opencodemobile.core.domain.SelectionAction
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Locale
+import kotlin.math.roundToInt
 
 actual val SelectionAction.supported: Boolean get() = this != SelectionAction.LookUp
 
 private data class EntryKey(val id: String)
 
 /**
- * Compose's own items (Copy, Select all, every app's action, Android's suggestions) make room for
- * the chosen ones: Compose always puts them before the added items, whatever the order asked for.
+ * Compose shows this menu in Android's floating toolbar, but asks for every item in sight; the
+ * same toolbar shown from here keeps the others behind the three dots ([SelectionToolbar]). A mouse
+ * opens Compose's own list instead, where the chosen entries take the place of its items.
  */
 @Composable
 internal actual fun PlatformSelectionContainer(
     state: SelectionState,
-    entries: () -> List<SelectionEntry>,
+    entries: () -> SelectionEntries,
     modifier: Modifier,
     content: @Composable () -> Unit,
 ) {
-    val menu = remember(entries) {
+    val view = LocalView.current
+    val toolbar = remember(view, entries) { SelectionToolbar(view, entries) }
+    val menu = remember(toolbar) {
         Modifier
+            .onGloballyPositioned { toolbar.coordinates = it }
             .filterTextContextMenuComponents { it.key is EntryKey }
             .appendTextContextMenuComponents {
-                entries().forEach { entry ->
+                entries().all.forEach { entry ->
                     item(key = EntryKey(entry.item.id), label = entry.label) {
                         entry.run()
                         if (!entry.keepsMenu) close()
@@ -67,7 +89,70 @@ internal actual fun PlatformSelectionContainer(
                 }
             }
     }
-    SelectionContainer(state, modifier.then(menu), content)
+    CompositionLocalProvider(LocalTextContextMenuToolbarProvider provides toolbar) {
+        SelectionContainer(state, modifier.then(menu), content)
+    }
+}
+
+private class SelectionToolbar(private val view: View, private val entries: () -> SelectionEntries) : TextContextMenuProvider {
+    /** Set again, as the same object, whenever the container moves. */
+    var coordinates: LayoutCoordinates? by mutableStateOf(null, neverEqualPolicy())
+
+    override suspend fun showTextContextMenu(dataProvider: TextContextMenuDataProvider): Unit = coroutineScope {
+        val closed = CompletableDeferred<Unit>()
+        fun bounds(): Rect = coordinates?.takeIf { it.isAttached }?.let { dataProvider.contentBounds(it).translate(it.positionInRoot()) } ?: Rect.Zero
+        val callback = object : ActionMode.Callback2() {
+            private var shown: List<Pair<String, String>>? = null
+
+            override fun onCreateActionMode(mode: ActionMode, menu: Menu): Boolean {
+                fill(menu)
+                return menu.size() > 0
+            }
+
+            override fun onPrepareActionMode(mode: ActionMode, menu: Menu): Boolean = fill(menu)
+
+            override fun onActionItemClicked(mode: ActionMode, item: MenuItem): Boolean = false
+
+            override fun onDestroyActionMode(mode: ActionMode) {
+                closed.complete(Unit)
+            }
+
+            override fun onGetContentRect(mode: ActionMode, view: View?, outRect: android.graphics.Rect) {
+                val rect = bounds()
+                outRect.set(rect.left.roundToInt(), rect.top.roundToInt(), rect.right.roundToInt(), rect.bottom.roundToInt())
+            }
+
+            /** Whether the menu changed. */
+            private fun fill(menu: Menu): Boolean {
+                val current = entries()
+                if (current.look == shown) return false
+                shown = current.look
+                menu.clear()
+                current.all.forEachIndexed { index, entry ->
+                    menu.add(Menu.NONE, index + 1, index, entry.label).apply {
+                        setShowAsAction(if (index < current.atHand.size) MenuItem.SHOW_AS_ACTION_ALWAYS else MenuItem.SHOW_AS_ACTION_NEVER)
+                        setOnMenuItemClickListener {
+                            entries().run(entry.item)
+                            if (!entry.keepsMenu) closed.complete(Unit)
+                            true
+                        }
+                    }
+                }
+                return true
+            }
+        }
+        val mode = view.startActionMode(callback, ActionMode.TYPE_FLOATING) ?: return@coroutineScope
+        val updates = launch {
+            launch { snapshotFlow { entries().look }.collect { mode.invalidate() } }
+            snapshotFlow { bounds() }.collect { mode.invalidateContentRect() }
+        }
+        try {
+            closed.await()
+        } finally {
+            updates.cancel()
+            mode.finish()
+        }
+    }
 }
 
 @Composable

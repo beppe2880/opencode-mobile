@@ -921,6 +921,7 @@ internal fun SettingOptionControl(option: SettingOption, state: SettingsState, o
             title = title,
             subtitle = subtitle,
             items = settings.selectionMenu,
+            open = state.focus == option,
             onChange = { onEvent(SettingsEvent.SelectionMenuChanged(it)) },
             modifier = modifier.testTag(tag),
         )

@@ -28,6 +28,15 @@ class SelectionMenuTest {
     }
 
     @Test
+    fun threeActionsAreInSightAndTheSettingIsFirstBehindTheDots() {
+        val menu = SelectionAction.defaults.onDevice(android, listOf(translate))
+        assertEquals(listOf(Copy, Ask, SelectionAction.SelectAll), menu.atHand())
+        assertEquals(listOf(SelectionAction.Settings, Share, SelectionAction.Speak, translate), menu.underMore())
+        assertEquals(listOf(Copy, Ask), listOf(Copy, Ask).atHand())
+        assertEquals(emptyList(), listOf(Copy, Ask).underMore())
+    }
+
+    @Test
     fun turningOneAppOffKeepsTheOthers() {
         val menu = listOf(Copy, OtherApps, Share)
         assertEquals(listOf(Copy, search, Share), menu.without(translate, listOf(translate, search)))

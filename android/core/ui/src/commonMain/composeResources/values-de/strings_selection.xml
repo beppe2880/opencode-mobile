@@ -6,5 +6,8 @@
     <string name="oc_selection_look_up">Nachschlagen</string>
     <string name="oc_selection_speak">Sprechen</string>
     <string name="oc_selection_stop">Stopp</string>
+    <!-- Die drei Punkte des Menüs und der Eintrag, der die Einstellungen dieses Menüs öffnet. -->
+    <string name="oc_selection_more">Mehr</string>
+    <string name="oc_selection_settings">Menü-Einstellungen</string>
     <string name="oc_selection_other_apps">Andere Apps</string>
 </resources>

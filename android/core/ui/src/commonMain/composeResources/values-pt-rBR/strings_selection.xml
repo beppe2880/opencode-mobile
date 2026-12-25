@@ -6,5 +6,8 @@
     <string name="oc_selection_look_up">Consultar</string>
     <string name="oc_selection_speak">Falar</string>
     <string name="oc_selection_stop">Parar</string>
+    <!-- Os três pontos do menu, e a entrada que abre as configurações deste menu. -->
+    <string name="oc_selection_more">Mais</string>
+    <string name="oc_selection_settings">Configurações do menu</string>
     <string name="oc_selection_other_apps">Outros apps</string>
 </resources>

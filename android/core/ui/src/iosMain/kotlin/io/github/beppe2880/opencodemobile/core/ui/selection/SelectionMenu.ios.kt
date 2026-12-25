@@ -21,8 +21,11 @@ import androidx.compose.ui.uikit.utils.CMPEditMenuView
 import io.github.beppe2880.opencodemobile.core.domain.AppTextAction
 import io.github.beppe2880.opencodemobile.core.domain.SelectionAction
 import io.github.beppe2880.opencodemobile.core.ui.platform.topViewController
+import io.github.beppe2880.opencodemobile.core.ui.resources.Res
+import io.github.beppe2880.opencodemobile.core.ui.resources.oc_selection_more
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.ObjCSignatureOverride
+import org.jetbrains.compose.resources.stringResource
 import platform.AVFAudio.AVAudioSession
 import platform.AVFAudio.AVAudioSessionCategoryPlayback
 import platform.AVFAudio.AVAudioSessionSetActiveOptionNotifyOthersOnDeactivation
@@ -50,20 +53,22 @@ actual val SelectionAction.supported: Boolean get() = this != SelectionAction.Ot
 @Composable
 internal actual fun PlatformSelectionContainer(
     state: SelectionState,
-    entries: () -> List<SelectionEntry>,
+    entries: () -> SelectionEntries,
     modifier: Modifier,
     content: @Composable () -> Unit,
 ) {
     val view = LocalUIView.current
     val density = LocalDensity.current.density
+    val moreLabel = stringResource(Res.string.oc_selection_more)
     val toolbar = remember(view, state) { SelectionToolbar(view) }
     SideEffect {
         toolbar.entries = entries
         toolbar.density = density
+        toolbar.moreLabel = moreLabel
     }
     LaunchedEffect(toolbar, entries) {
         // "Speak" becomes "Stop" while the menu may be open.
-        snapshotFlow { entries().map { it.item to it.label } }.collect { toolbar.refresh() }
+        snapshotFlow { entries().look }.collect { toolbar.refresh() }
     }
     DisposableEffect(toolbar) { onDispose { toolbar.hide() } }
     CompositionLocalProvider(LocalTextToolbar provides toolbar) { SelectionContainer(state, modifier, content) }
@@ -71,11 +76,15 @@ internal actual fun PlatformSelectionContainer(
 
 @OptIn(ExperimentalForeignApi::class)
 private class SelectionToolbar(private val container: UIView) : TextToolbar {
-    var entries: () -> List<SelectionEntry> = { emptyList() }
+    var entries: () -> SelectionEntries = { SelectionEntries(emptyList()) }
     var density = 1f
+    var moreLabel = ""
 
     private val menu = CMPEditMenuView().apply { userInteractionEnabled = false }
     private var shown = emptyList<Pair<String, String>>()
+
+    /** "More" was tapped: iOS has no three dots here, so the same menu comes back with the other entries. */
+    private var more = false
 
     /** Kept while the menu is the same: iOS presents it again whenever they are other objects. */
     private var actions = emptyList<CMPEditMenuCustomAction>()
@@ -92,13 +101,16 @@ private class SelectionToolbar(private val container: UIView) : TextToolbar {
     ) {
         target = rect
         val current = entries()
-        if (current.isEmpty()) return menu.hideEditMenu()
-        val keys = current.map { it.item.id to it.label }
-        if (keys != shown) {
-            shown = keys
-            actions = current.map { entry ->
-                // The text may have changed since: the action runs on what is selected now.
-                CMPEditMenuCustomAction(entry.label) { entries().firstOrNull { it.item == entry.item }?.run?.invoke() }
+        if (current.all.isEmpty()) return menu.hideEditMenu()
+        val look = lookOf(current)
+        if (look != shown) {
+            shown = look
+            actions = page(current).map { entry -> CMPEditMenuCustomAction(entry.label) { entries().run(entry.item) } }
+            if (!more && current.more.isNotEmpty()) {
+                actions = actions + CMPEditMenuCustomAction(moreLabel) {
+                    more = true
+                    refresh()
+                }
             }
         }
         if (menu.superview != container) container.addSubview(menu)
@@ -122,11 +134,16 @@ private class SelectionToolbar(private val container: UIView) : TextToolbar {
     /** Shows the menu again when its entries changed while it was requested. */
     fun refresh() {
         val rect = target ?: return
-        if (entries().map { it.item.id to it.label } != shown) showMenu(rect, null, null, null, null)
+        if (lookOf(entries()) != shown) showMenu(rect, null, null, null, null)
     }
+
+    private fun page(entries: SelectionEntries) = if (more) entries.more else entries.atHand
+
+    private fun lookOf(entries: SelectionEntries) = listOf("page" to more.toString()) + entries.look
 
     override fun hide() {
         target = null
+        more = false
         menu.hideEditMenu()
         menu.removeFromSuperview()
     }

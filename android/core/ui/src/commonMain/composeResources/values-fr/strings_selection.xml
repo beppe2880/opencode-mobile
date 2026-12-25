@@ -6,5 +6,8 @@
     <string name="oc_selection_look_up">Définition</string>
     <string name="oc_selection_speak">Énoncer</string>
     <string name="oc_selection_stop">Arrêter</string>
+    <!-- Les trois points du menu, et l’entrée qui ouvre les réglages de ce menu. -->
+    <string name="oc_selection_more">Plus</string>
+    <string name="oc_selection_settings">Réglages du menu</string>
     <string name="oc_selection_other_apps">Autres apps</string>
 </resources>

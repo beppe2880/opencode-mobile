@@ -6,5 +6,8 @@
     <string name="oc_selection_look_up">Найти</string>
     <string name="oc_selection_speak">Произнести</string>
     <string name="oc_selection_stop">Стоп</string>
+    <!-- Три точки меню и пункт, который открывает настройки этого меню. -->
+    <string name="oc_selection_more">Ещё</string>
+    <string name="oc_selection_settings">Настройки меню</string>
     <string name="oc_selection_other_apps">Другие приложения</string>
 </resources>

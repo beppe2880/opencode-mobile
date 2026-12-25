@@ -22,7 +22,9 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import io.github.beppe2880.opencodemobile.core.domain.AppTextAction
 import io.github.beppe2880.opencodemobile.core.domain.SelectionAction
 import io.github.beppe2880.opencodemobile.core.domain.SelectionMenuItem
+import io.github.beppe2880.opencodemobile.core.domain.atHand
 import io.github.beppe2880.opencodemobile.core.domain.onDevice
+import io.github.beppe2880.opencodemobile.core.domain.underMore
 import io.github.beppe2880.opencodemobile.core.ui.platform.rememberTextClipboard
 import io.github.beppe2880.opencodemobile.core.ui.platform.rememberTextShare
 import io.github.beppe2880.opencodemobile.core.ui.resources.Res
@@ -30,8 +32,10 @@ import io.github.beppe2880.opencodemobile.core.ui.resources.oc_copy
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_file_share
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_selection_ask
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_selection_look_up
+import io.github.beppe2880.opencodemobile.core.ui.resources.oc_selection_more
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_selection_other_apps
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_selection_select_all
+import io.github.beppe2880.opencodemobile.core.ui.resources.oc_selection_settings
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_selection_speak
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_selection_stop
 import kotlinx.coroutines.flow.first
@@ -73,11 +77,24 @@ internal class SelectionEntry(
     val run: () -> Unit,
 )
 
+/** The entries in sight, and those that open from the three dots. */
+internal class SelectionEntries(val atHand: List<SelectionEntry>, val more: List<SelectionEntry> = emptyList()) {
+    val all: List<SelectionEntry> get() = atHand + more
+
+    /** What the menu looks like: it is drawn again only when this changes. */
+    val look: List<Pair<String, String>> get() = atHand.map { it.item.id to it.label } + (SelectionAction.More.id to "") + more.map { it.item.id to it.label }
+
+    /** Runs the entry of [item] on what is selected now: the text may have changed since the menu was built. */
+    fun run(item: SelectionMenuItem) {
+        all.firstOrNull { it.item == item }?.run?.invoke()
+    }
+}
+
 /** A [state] container whose menu shows exactly [entries], in order; reading them observes their state. */
 @Composable
 internal expect fun PlatformSelectionContainer(
     state: SelectionState,
-    entries: () -> List<SelectionEntry>,
+    entries: () -> SelectionEntries,
     modifier: Modifier,
     content: @Composable () -> Unit,
 )
@@ -128,6 +145,9 @@ val LocalSelectionMenu = staticCompositionLocalOf<SelectionMenu?> { null }
 /** Takes the text "Ask" was tapped on; null where there is no chat to ask in, and the menu has no Ask. */
 val LocalAskAboutSelection = staticCompositionLocalOf<((String) -> Unit)?> { null }
 
+/** Opens the setting of the menu; null where Settings cannot open, and the menu has no way to it. */
+val LocalOpenSelectionSettings = staticCompositionLocalOf<(() -> Unit)?> { null }
+
 /** Gives the [content] the menu with the [items] chosen in Settings. */
 @Composable
 fun ProvideSelectionMenu(items: List<SelectionMenuItem>, content: @Composable () -> Unit) {
@@ -148,6 +168,8 @@ val SelectionAction.labelRes: StringResource
         SelectionAction.Ask -> Res.string.oc_selection_ask
         SelectionAction.LookUp -> Res.string.oc_selection_look_up
         SelectionAction.SelectAll -> Res.string.oc_selection_select_all
+        SelectionAction.More -> Res.string.oc_selection_more
+        SelectionAction.Settings -> Res.string.oc_selection_settings
         SelectionAction.Share -> Res.string.oc_file_share
         SelectionAction.Speak -> Res.string.oc_selection_speak
         SelectionAction.OtherApps -> Res.string.oc_selection_other_apps
@@ -162,6 +184,7 @@ fun OcSelectionContainer(modifier: Modifier = Modifier, content: @Composable () 
     val state = rememberSelectionState()
     val menu = LocalSelectionMenu.current
     val ask by rememberUpdatedState(LocalAskAboutSelection.current)
+    val openSettings by rememberUpdatedState(LocalOpenSelectionSettings.current)
     val clipboard = rememberTextClipboard()
     val share = rememberTextShare()
     val scope = rememberCoroutineScope()
@@ -190,8 +213,9 @@ fun OcSelectionContainer(modifier: Modifier = Modifier, content: @Composable () 
                 if (menu.speaking === state) of(keepsMenu = true, label = stopLabel) { menu.stopSpeaking(state) }
                 else of(keepsMenu = true) { menu.speak(state, text) }
             is AppTextAction -> of { menu.open(item, text.take(MAX_SENT_LENGTH)) }
-            // Replaced by the apps themselves.
-            SelectionAction.OtherApps -> null
+            SelectionAction.Settings -> openSettings?.let { open -> of { open() } }
+            // Where the menu is cut in two, and the place of the apps themselves.
+            SelectionAction.More, SelectionAction.OtherApps -> null
         }
     }
 
@@ -199,9 +223,17 @@ fun OcSelectionContainer(modifier: Modifier = Modifier, content: @Composable () 
         {
             val text = state.selectedTexts.joinToString("\n") { it.text }
             when {
-                text.isEmpty() -> emptyList()
-                menu == null -> listOf(SelectionEntry(SelectionAction.Copy, copyLabel, keepsMenu = false) { copy(text) })
-                else -> menu.items.onDevice(menu.actions, menu.apps.map { it.action }).mapNotNull { entry(menu, it, text) }
+                text.isEmpty() -> SelectionEntries(emptyList())
+                menu == null -> SelectionEntries(listOf(SelectionEntry(SelectionAction.Copy, copyLabel, keepsMenu = false) { copy(text) }))
+                else -> {
+                    val items = menu.items.onDevice(menu.actions, menu.apps.map { it.action })
+                    // While it reads, Stop is at hand wherever Speak is.
+                    val first = listOf(SelectionAction.Speak).filter { menu.speaking === state && it in items.underMore() }
+                    SelectionEntries(
+                        atHand = (first + items.atHand()).mapNotNull { entry(menu, it, text) },
+                        more = (items.underMore() - first.toSet()).mapNotNull { entry(menu, it, text) },
+                    )
+                }
             }
         }
     }
