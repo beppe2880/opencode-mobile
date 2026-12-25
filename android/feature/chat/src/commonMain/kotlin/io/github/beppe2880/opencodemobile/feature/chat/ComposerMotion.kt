@@ -1,7 +1,11 @@
 package io.github.beppe2880.opencodemobile.feature.chat
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationSpec
+import androidx.compose.animation.core.AnimationVector1D
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -9,6 +13,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
@@ -45,9 +50,15 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -68,10 +79,12 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.unit.offset
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.util.lerp
 import io.github.beppe2880.opencodemobile.core.domain.ComposerReading
 import io.github.beppe2880.opencodemobile.core.ui.components.OcStatusDot
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
@@ -80,6 +93,7 @@ import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
+import kotlin.math.hypot
 import kotlin.math.roundToInt
 
 private val CONTROL = 48.dp
@@ -110,11 +124,14 @@ internal open class ComposerMotion(
     /** 0 with the text on a row of its own, 1 with everything on one line. */
     open val line: Float = 0f,
 ) {
+    /** [line] for the recorder: over a box on one line it takes that same height. */
+    open val recorderLine: Float get() = line
+
     /** How far the text stands from the start of its field: centered in the box on the one line. */
     var textShift by mutableIntStateOf(0)
 
     val fieldHeight: Dp get() = lerp(lerp(34.dp, 40.dp, writing), CONTROL, line)
-    val radius: Dp get() = lerp(lerp(24.dp, 20.dp, writing), (CONTROL + LINE_PAD * 2) / 2, line * (1f - recorder.value.coerceIn(0f, 1f)))
+    val radius: Dp get() = lerp(lerp(24.dp, 20.dp, writing), (CONTROL + LINE_PAD * 2) / 2, lerp(line, recorderLine, recorder.value.coerceIn(0f, 1f)))
 
     /** 1 while the recorder covers the whole box, which stands still underneath. */
     val recorder = Animatable(0f)
@@ -145,10 +162,60 @@ internal class ComposerSettle(private val from: Int, reduced: Boolean) {
 }
 
 /** Moves to 1 when [on], else to 0; at once when [instant]. */
-internal suspend fun Animatable<Float, *>.follow(on: Boolean, instant: Boolean) {
+internal suspend fun Animatable<Float, AnimationVector1D>.follow(on: Boolean, instant: Boolean, spec: AnimationSpec<Float> = COLLAPSE_SPRING) {
     val target = if (on) 1f else 0f
-    if (instant) snapTo(target) else animateTo(target, COLLAPSE_SPRING)
+    if (instant) snapTo(target) else animateTo(target, spec)
 }
+
+/**
+ * The wave that turns the box into the recorder: it leaves the microphone and crosses the box, with
+ * the recorder in its wake; on the way back it returns into the microphone. In pixels of the box.
+ */
+@Stable
+internal class RecorderWave(private val progress: () -> Float) {
+    /** The microphone, kept while it is away under the recorder. */
+    var origin by mutableStateOf(Offset.Zero)
+
+    /** Where the recorder is in the box, and how far the wave has to go. */
+    var recorderAt by mutableStateOf(Offset.Zero)
+    var reach by mutableFloatStateOf(0f)
+
+    val front: Float get() = reach * (progress() / WAVE_LEAD).coerceIn(0f, 1f)
+    val wake: Float get() = reach * ((progress() - (1f - WAVE_LEAD)) / WAVE_LEAD).coerceIn(0f, 1f)
+
+    /** Hides what the wave has passed under [container], with [color] brightest at its front. */
+    fun DrawScope.draw(top: Float, container: Color, color: Color) {
+        if (front <= 0f) return
+        val center = origin - Offset(0f, top)
+        drawCircle(container, front, center)
+        if (wake >= front) return
+        // A full disc as it leaves the microphone, hollow once the recorder shows.
+        val heart = color.copy(alpha = 1f - (progress() / (1f - WAVE_LEAD)).coerceIn(0f, 1f))
+        val glow = Brush.radialGradient(
+            0f to heart,
+            (wake / front) to heart,
+            1f to color,
+            center = center,
+            radius = front,
+        )
+        drawCircle(glow, front, center)
+    }
+
+    /** Shows the recorder only where the wave has passed. */
+    fun reveal(): Modifier = Modifier.drawWithContent {
+        if (wake >= reach) {
+            drawContent()
+        } else if (wake > 0f) {
+            val center = origin - recorderAt
+            clipPath(Path().apply { addOval(Rect(center, wake)) }) { this@drawWithContent.drawContent() }
+        }
+    }
+}
+
+/** The part of the time the front of the wave takes to cross the box; its wake starts later and takes as long. */
+private const val WAVE_LEAD = 0.72f
+internal val WAVE_OUT = tween<Float>(520, easing = FastOutSlowInEasing)
+internal val WAVE_BACK = tween<Float>(400, easing = FastOutSlowInEasing)
 
 /** What goes away is gone before what covers it shows: the two are never read one over the other. */
 internal fun Modifier.coveredBy(cover: Animatable<Float, *>): Modifier = graphicsLayer { alpha = (1f - cover.value * 2.5f).coerceIn(0f, 1f) }
@@ -169,7 +236,7 @@ internal class ChatComposerMotion(
     /** 1 while the box holds nothing, so it may become one line. */
     val empty = Animatable(1f)
 
-    /** Where [empty] is going: with reduced motion it is there in the same frame as what changed. */
+    /** Where [empty] is going: the recorder and reduced motion are there in the same frame as what changed. */
     var emptyTarget by mutableFloatStateOf(1f)
 
     /** Height of everything that floats over the transcript, keyboard included. */
@@ -179,6 +246,8 @@ internal class ChatComposerMotion(
 
     override val line: Float
         get() = if (reading == ComposerReading.OneLine) (1f - writing) * (if (reduced) emptyTarget else empty.value.coerceIn(0f, 1f)) else 0f
+
+    override val recorderLine: Float get() = if (reading == ComposerReading.OneLine) (1f - writing) * emptyTarget else 0f
 
     fun side(width: Int): Int {
         val fraction = READING_SIDE + (WRITING_SIDE - READING_SIDE) * writing
@@ -244,7 +313,7 @@ internal fun rememberChatComposerMotion(state: ChatState, voice: VoiceInput?): C
     // Under the recorder the box keeps its shape, and takes the one it comes back with out of sight.
     val covered = voice.coversBox
     val empty = state.composerEmpty(voiceBusy = voice.busy && !covered)
-    SideEffect { if (!covered) motion.emptyTarget = if (empty) 1f else 0f }
+    SideEffect { motion.emptyTarget = if (empty) 1f else 0f }
     LaunchedEffect(motion, empty, covered) {
         if (covered) snapshotFlow { motion.recorder.value }.first { it >= 1f }
         motion.empty.follow(empty, instant = reduced || motion.recorder.value >= 1f)
@@ -310,22 +379,29 @@ internal fun ComposerMorphBox(
     // They leave once out of sight and are back, in their place, as soon as the box returns.
     val covered by remember(motion) { derivedStateOf { motion.recorder.value >= 1f } }
     val controlsShown = !recording || !covered
+    val wave = remember(motion) { RecorderWave { motion.recorder.value } }
+    // The attachments over the text stay in view: the wave starts below them.
+    var recorderTop by remember { mutableFloatStateOf(0f) }
     val measurer = rememberTextMeasurer()
     val placeholderStyle = MaterialTheme.typography.bodyMedium
     Layout(
         contents = listOf(
             { Column(Modifier.padding(start = OcSpacing.xs)) { extras() } },
-            { Box(Modifier.coveredBy(motion.recorder).coveredBy(motion.held)) { field() } },
+            { Box(Modifier.coveredBy(motion.held)) { field() } },
             { Box { strip() } },
-            { if (controlsShown) Box(Modifier.coveredBy(motion.recorder)) { selectors() } },
+            { if (controlsShown) Box { selectors() } },
             {
-                if (controlsShown) {
-                    Row(Modifier.coveredBy(motion.recorder), verticalAlignment = Alignment.CenterVertically) { actions() }
+                if (controlsShown) Row(verticalAlignment = Alignment.CenterVertically) { actions() }
+            },
+            { recorder?.let { Box(wave.reveal()) { it() } } },
+            { heldRecorder?.let { Box(Modifier.covering(motion.held).pointerInput(Unit) {}) { it() } } },
+            {
+                if (recorder != null) {
+                    // Takes every touch while recording: nothing under it can be pressed.
+                    val touches = if (recording) Modifier.pointerInput(Unit) {} else Modifier
+                    Spacer(touches.drawBehind { with(wave) { draw(recorderTop, container, c.bgAccent) } })
                 }
             },
-            // Takes every touch: nothing under it can be pressed.
-            { recorder?.let { Box(Modifier.covering(motion.recorder).pointerInput(Unit) {}) { it() } } },
-            { heldRecorder?.let { Box(Modifier.coveredBy(motion.recorder).covering(motion.held).pointerInput(Unit) {}) { it() } } },
         ),
         modifier = modifier
             .semantics { isTraversalGroup = true }
@@ -351,7 +427,7 @@ internal fun ComposerMorphBox(
             },
     ) { slots, constraints ->
         val (extrasM, fieldM, stripM, selectorsM, actionsM) = slots
-        val (recorderM, heldM) = slots.drop(5)
+        val (recorderM, heldM, waveM) = slots.drop(5)
         val width = constraints.maxWidth
         val loose = Constraints(maxWidth = width)
         val line = motion.line
@@ -386,26 +462,43 @@ internal fun ComposerMorphBox(
         val twoRows = top + extraTop + extra.height + textHeight + stripP.height + controls + 4.dp.roundToPx()
         val single = LINE_PAD.roundToPx() * 2 + extraTop + extra.height + stripP.height + maxOf(controls, textHeight)
         val cover = recorderM.firstOrNull()?.measure(Constraints(minWidth = full, maxWidth = full))
-        val coverBottom = 4.dp.roundToPx()
+        val coverBottom = lerp(4.dp, LINE_PAD, motion.recorderLine).roundToPx()
+        val coverTop = lerp(6.dp, LINE_PAD, motion.recorderLine).roundToPx()
         val target = if (recording && cover != null) {
-            top + extraTop + extra.height + cover.height + coverBottom
+            coverTop + extraTop + extra.height + cover.height + coverBottom
         } else {
             (twoRows + (single - twoRows) * line).roundToInt()
         }
         val height = settle?.height(target) ?: target
         motion.height = height
+        val waveTop = if (extra.height > 0) extraTop + extra.height else 0
+        val waveP = waveM.firstOrNull()?.measure(Constraints.fixed(width, (height - waveTop).coerceAtLeast(0)))
+        val rtl = layoutDirection == LayoutDirection.Rtl
+        if (action != null) {
+            // The microphone comes first among the actions.
+            val x = width - pad - actionWidth + CONTROL.toPx() / 2
+            wave.origin = Offset(if (rtl) width - x else x, height - bottomPad - controls / 2f)
+        }
+        wave.reach = hypot(maxOf(wave.origin.x, width - wave.origin.x), maxOf(wave.origin.y - waveTop, height - wave.origin.y))
+        if (cover != null) wave.recorderAt = Offset(inset.toFloat(), (height - coverBottom - cover.height).toFloat())
+        recorderTop = waveTop.toFloat()
         layout(width, height) {
             val controlsY = height - bottomPad - controls
             extra.placeRelative(pad, extraTop + LINE_PAD.roundToPx())
             val rowY = top + extraTop + extra.height
             val foldedY = controlsY + (controls - text.height) / 2
             val down = ((line - 0.3f) / 0.7f).coerceAtLeast(0f)
-            text.placeRelative(textX, (rowY + (foldedY - rowY) * down).roundToInt())
+            // A long text is gone before the closing box pushes it over the controls.
+            val over = if (cover != null && line == 0f) rowY + text.height - (controlsY - stripP.height) else 0
+            text.placeRelativeWithLayer(textX, (rowY + (foldedY - rowY) * down).roundToInt()) {
+                alpha = (1f - over / 16.dp.toPx()).coerceIn(0f, 1f)
+            }
             stripP.placeRelative(pad + 8.dp.roundToPx(), controlsY - stripP.height)
             selector?.placeRelative(pad, controlsY)
             action?.placeRelative(width - pad - actionWidth, controlsY)
             // Over the controls from the start: the box opens on it.
             held?.placeRelative(inset, controlsY - stripP.height - held.height)
+            waveP?.place(0, waveTop)
             cover?.placeRelative(inset, height - coverBottom - cover.height)
         }
     }

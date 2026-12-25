@@ -78,6 +78,18 @@ class ComposerVoiceHeightTest {
     }
 
     @Test
+    fun anEmptyBoxOnOneLineKeepsItsHeight() {
+        show()
+        start(Case(ComposerReading.OneLine, "", VoiceRecordingStyle.Waveform, writing = false))
+        val rest = compose.runOnUiThread { motion.height }
+        listOf(CloudVoicePhase.Recording(0), CloudVoicePhase.Transcribing, CloudVoicePhase.Idle).forEach { phase ->
+            compose.runOnUiThread { cloud(phase) }
+            val heights = frames(SETTLED)
+            assertTrue("$phase: $rest, $heights", heights.all { it == rest })
+        }
+    }
+
+    @Test
     fun dictationMovesTheHeightOneWay() {
         show()
         cases.filter { it.style == VoiceRecordingStyle.Waveform }.forEach { next ->

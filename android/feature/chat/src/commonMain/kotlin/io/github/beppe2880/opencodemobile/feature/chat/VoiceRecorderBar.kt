@@ -1,6 +1,7 @@
 package io.github.beppe2880.opencodemobile.feature.chat
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
@@ -65,7 +66,7 @@ import org.jetbrains.compose.resources.stringResource
 
 /** The waveform with the elapsed time; announced once as "Recording" when it appears. */
 @Composable
-private fun WaveformWithTime(elapsedMs: Long, level: () -> Float, reducedMotion: Boolean, modifier: Modifier = Modifier) {
+private fun WaveformWithTime(elapsedMs: Long, level: () -> Float, reducedMotion: Boolean, modifier: Modifier = Modifier, grown: () -> Float = { 1f }) {
     val c = OcTheme.colors
     val recording = stringResource(Res.string.chat_voice_recording_now)
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm)) {
@@ -77,6 +78,7 @@ private fun WaveformWithTime(elapsedMs: Long, level: () -> Float, reducedMotion:
             modifier = Modifier
                 .weight(1f)
                 .height(32.dp)
+                .graphicsLayer { scaleY = grown() }
                 .semantics {
                     contentDescription = recording
                     liveRegion = LiveRegionMode.Polite
@@ -102,6 +104,8 @@ internal fun RecorderBar(
     onCancel: () -> Unit,
     onConfirm: () -> Unit,
     modifier: Modifier = Modifier,
+    /** From 0 to 1 as the recorder takes the place of the text, read while drawing: its parts grow into place. */
+    shown: () -> Float = { 1f },
 ) {
     val c = OcTheme.colors
     Row(
@@ -112,19 +116,39 @@ internal fun RecorderBar(
             icon = Icons.Outlined.Close,
             contentDescription = stringResource(Res.string.chat_voice_cancel),
             onClick = onCancel,
-            modifier = Modifier.testTag("chat_voice_cancel"),
+            modifier = Modifier
+                .graphicsLayer { rotationZ = -180f * (1f - part(shown(), 0.55f, 1f)) }
+                .testTag("chat_voice_cancel"),
         )
-        WaveformWithTime(elapsedMs, level, reducedMotion, Modifier.weight(1f).padding(horizontal = OcSpacing.xs))
+        WaveformWithTime(
+            elapsedMs,
+            level,
+            reducedMotion,
+            Modifier.weight(1f).padding(horizontal = OcSpacing.xs),
+            grown = { part(shown(), 0.35f, 0.9f) },
+        )
         OcRoundIconButton(
             icon = Icons.Filled.Check,
             contentDescription = stringResource(Res.string.chat_voice_stop),
             onClick = onConfirm,
             container = c.bgAccent,
             content = c.onAccent,
-            modifier = Modifier.testTag("chat_voice_confirm"),
+            modifier = Modifier
+                .graphicsLayer {
+                    val scale = POP.transform(part(shown(), 0.3f, 1f))
+                    scaleX = scale
+                    scaleY = scale
+                }
+                .testTag("chat_voice_confirm"),
         )
     }
 }
+
+/** How far [progress] is between [from] and [to]. */
+private fun part(progress: Float, from: Float, to: Float): Float = ((progress - from) / (to - from)).coerceIn(0f, 1f)
+
+/** Goes a little past its size before settling. */
+private val POP = CubicBezierEasing(0.34f, 1.56f, 0.64f, 1f)
 
 /**
  * The text area while the microphone is held: the waveform, the time and what releasing does.

@@ -211,7 +211,7 @@ internal fun Composer(
     val stripShown = cloud != null && cloud != CloudVoicePhase.Idle && (voice.style == VoiceRecordingStyle.Compact || cloud is CloudVoicePhase.Failed)
     val settle = remember(motion, box, stripShown, cloud is CloudVoicePhase.Failed) { ComposerSettle(motion.height, reducedMotion) }
     LaunchedEffect(settle) {
-        launch { motion.recorder.follow(covered, settle.instant) }
+        launch { motion.recorder.follow(covered, settle.instant, if (covered) WAVE_OUT else WAVE_BACK) }
         launch { motion.held.follow(box == BoxMode.Held, settle.instant) }
         settle.run()
     }
@@ -428,6 +428,7 @@ internal fun Composer(
                     reducedMotion = reducedMotion,
                     onCancel = { onVoice(VoiceInputEvent.Cancel) },
                     onConfirm = { onVoice(VoiceInputEvent.Stop) },
+                    shown = { motion.recorder.value },
                     modifier = Modifier.padding(end = OcSpacing.xs),
                 )
             }
