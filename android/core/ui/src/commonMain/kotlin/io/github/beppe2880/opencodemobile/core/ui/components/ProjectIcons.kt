@@ -48,7 +48,7 @@ internal fun decodeProjectIcon(data: String, side: Int): ProjectIconImage? {
     val bitmap = if (type == "image/svg+xml") {
         safeSvg(bytes.decodeToString())?.let { drawSvgIcon(it, side) }
     } else {
-        decodeRasterIcon(bytes, side)
+        bytes.takeIf(::isWholeImage)?.let { decodeRasterIcon(it, side) }
     } ?: return null
     return measured(bitmap)
 }
@@ -85,6 +85,30 @@ private fun percentDecoded(text: String): ByteArray? {
     return out.copyOf(to)
 }
 
+/**
+ * Whether [bytes] are a PNG, JPEG, WebP or ICO image that arrived to its end: the decoders draw the
+ * part they have of a cut one.
+ */
+internal fun isWholeImage(bytes: ByteArray): Boolean {
+    fun at(index: Int) = bytes[index].toInt() and 0xFF
+    fun int32(index: Int) = at(index).toLong() or (at(index + 1).toLong() shl 8) or (at(index + 2).toLong() shl 16) or (at(index + 3).toLong() shl 24)
+    fun has(text: String, index: Int) = index >= 0 && index + text.length <= bytes.size && text.indices.all { at(index + it) == text[it].code }
+    return when {
+        bytes.size < 22 -> false
+        has("PNG", 1) -> (bytes.size - 8 downTo 8).any { has("IEND", it) }
+        at(0) == 0xFF && at(1) == 0xD8 -> (bytes.size - 2 downTo 2).any { at(it) == 0xFF && at(it + 1) == 0xD9 }
+        has("RIFF", 0) && has("WEBP", 8) -> int32(4) + 8 <= bytes.size
+        int32(0) == ICO_SIGNATURE -> {
+            val images = at(4) or (at(5) shl 8)
+            images > 0 && ICO_HEADER + images * ICO_ENTRY <= bytes.size && (0 until images).all { image ->
+                val entry = ICO_HEADER + image * ICO_ENTRY
+                int32(entry + 8) + int32(entry + 12) <= bytes.size
+            }
+        }
+        else -> false
+    }
+}
+
 private fun measured(bitmap: ImageBitmap): ProjectIconImage? {
     val pixels = bitmap.toPixelMap()
     var clear = 0
@@ -113,6 +137,10 @@ internal expect fun drawSvgIcon(svg: String, side: Int): ImageBitmap?
 internal const val MAX_ICON_SIDE = 2048
 
 private val BASE64 = Base64.withPadding(Base64.PaddingOption.PRESENT_OPTIONAL)
+
+private const val ICO_SIGNATURE = 0x00010000L
+private const val ICO_HEADER = 6
+private const val ICO_ENTRY = 16
 
 /** The share of see-through pixels that rounded corners alone leave. */
 private const val ROUNDED_CORNERS = 0.22f

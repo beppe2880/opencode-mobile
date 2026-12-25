@@ -49,6 +49,9 @@ class ProjectIconDecodingTest {
         assertNull(decodeProjectIcon(png(MAX_ICON_SIDE + 1, 1), 60))
         assertNull(decodeProjectIcon("data:image/png;base64,iVBORw0KGgoAAAANSUhEUg==", 60))
         assertNull(decodeProjectIcon("data:image/x-icon;base64,AAABAAEAEBA=", 60))
+        val whole = dataUrl(png(200, 200))!!.second
+        assertTrue(isWholeImage(whole))
+        assertNull(decodeProjectIcon("data:image/png;base64," + Base64.getEncoder().encodeToString(whole.copyOf(whole.size - 20)), 60))
         assertNull(svg(""))
         assertNull(svg("<path d='M0 0h10v10z' fill='none'/>"))
         assertNotNull(svg("<path d='M0 0h10v10z'/>"))
