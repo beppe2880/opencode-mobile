@@ -40,6 +40,14 @@ internal class PreferencesSourcesVisibilityRepository(
         state.value = next
     }
 
+    private val ignored = MutableStateFlow(prefs.getInt(IGNORED_OFFERS, 0))
+    override val ignoredOffers = ignored.asStateFlow()
+
+    override fun offerIgnored() = synchronized(lock) {
+        ignored.value++
+        prefs.putInt(IGNORED_OFFERS, ignored.value)
+    }
+
     private fun read(serverId: String?): Map<String, Boolean> {
         val raw = serverId?.let { prefs.getStringOrNull(key(it)) } ?: return emptyMap()
         return try {
@@ -51,6 +59,7 @@ internal class PreferencesSourcesVisibilityRepository(
 
     companion object {
         private val Entries = MapSerializer(String.serializer(), Boolean.serializer())
+        private const val IGNORED_OFFERS = "sources_offers_ignored"
         private fun key(serverId: String) = "reply_sources/$serverId"
         fun clearServer(prefs: Settings, serverId: String) = prefs.remove(key(serverId))
     }

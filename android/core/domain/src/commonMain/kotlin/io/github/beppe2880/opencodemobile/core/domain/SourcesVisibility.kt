@@ -10,11 +10,20 @@ interface SourcesVisibilityRepository {
 
     /** Null follows the setting again. */
     fun set(sessionId: String, visible: Boolean?)
+
+    /** How often the choices after "Hide all" were left unused, on any server; see [SourcesOfferTime.Automatic]. */
+    val ignoredOffers: StateFlow<Int>
+    fun offerIgnored()
 }
 
 class InMemorySourcesVisibility : SourcesVisibilityRepository {
     override val chats = MutableStateFlow<Map<String, Boolean>>(emptyMap())
     override fun set(sessionId: String, visible: Boolean?) {
         chats.value = if (visible == null) chats.value - sessionId else chats.value + (sessionId to visible)
+    }
+
+    override val ignoredOffers = MutableStateFlow(0)
+    override fun offerIgnored() {
+        ignoredOffers.value++
     }
 }

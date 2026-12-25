@@ -9,4 +9,9 @@
     <string name="tips_reply_sources_demo">답변이 끝나면 링크의 아이콘, 사이트, 제목이 담긴 작은 타일이 아래에 나타나고, 옆으로 스크롤할 수 있습니다.</string>
     <string name="settings_github_only_sources">GitHub 링크로만 된 출처</string>
     <string name="settings_github_only_sources_sub">이것도 목록에 포함합니다. 끄면 다른 사이트의 출처가 하나 이상 있을 때만 답변이 출처를 나열합니다</string>
+    <string name="settings_sources_offer">모두 숨기기 후 선택</string>
+    <string name="settings_sources_offer_sub">출처를 숨긴 뒤 실행 취소와 다른 선택지가 유지되는 시간입니다. 자동은 5초에서 시작하며, 사용하지 않고 둘수록 점차 짧아져 더 이상 표시되지 않습니다</string>
+    <string name="settings_sources_offer_automatic">자동</string>
+    <string name="settings_sources_offer_never">안 함</string>
+    <string name="settings_sources_offer_seconds">%1$d초</string>
 </resources>

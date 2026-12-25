@@ -9,4 +9,9 @@
     <string name="tips_reply_sources_demo">Ответ заканчивается, и под ним появляются маленькие плитки со значком, сайтом и заголовком ссылок, которые затем листаются в сторону.</string>
     <string name="settings_github_only_sources">Источники, которые только ссылки GitHub</string>
     <string name="settings_github_only_sources_sub">Показывать и их. Выключено: ответ показывает источники, только если хотя бы один находится на другом сайте</string>
+    <string name="settings_sources_offer">Варианты после «Скрыть все»</string>
+    <string name="settings_sources_offer_sub">Как долго остаются «Отменить» и другие варианты после скрытия источников. «Автоматически» начинается с 5 секунд и постепенно сокращается, чем чаще их не используют, пока они не перестанут показываться</string>
+    <string name="settings_sources_offer_automatic">Автоматически</string>
+    <string name="settings_sources_offer_never">Никогда</string>
+    <string name="settings_sources_offer_seconds">%1$d с</string>
 </resources>

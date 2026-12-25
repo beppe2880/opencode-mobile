@@ -89,9 +89,6 @@ import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_sources_sh
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_sources_undo
 import org.jetbrains.compose.resources.stringResource
 
-/** How long hiding everywhere, or taking it back, stays on offer. */
-private const val OFFER_MS = 2_000L
-
 private val TileWidth = 152.dp
 private val LoneTileWidth = 280.dp
 private val TilePadding = OcSpacing.sm
@@ -105,8 +102,10 @@ private val SectionTop = OcSpacing.xs
 @Composable
 internal fun ReplySourcesSection(item: ChatItem.Footer, state: ChatState, onEvent: (ChatEvent) -> Unit, onCopy: (String) -> Unit) {
     val offer = state.sourcesOffer?.takeIf { it.row == item.key }
-    val offerMs = LocalAccessibilityManager.current
-        ?.calculateRecommendedTimeoutMillis(OFFER_MS, containsText = true, containsControls = true) ?: OFFER_MS
+    val accessibility = LocalAccessibilityManager.current
+    val offerMs = state.sourcesOfferMs.let { ms ->
+        if (ms == 0L) ms else accessibility?.calculateRecommendedTimeoutMillis(ms, containsText = true, containsControls = true) ?: ms
+    }
     val stage = when {
         offer != null -> Stage.Offer(offer.hidden)
         state.lists(item.sources) -> Stage.List

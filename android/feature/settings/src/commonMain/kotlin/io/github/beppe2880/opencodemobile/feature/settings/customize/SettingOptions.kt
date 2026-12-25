@@ -131,6 +131,7 @@ enum class SettingOption(val fields: List<String>, val requires: SettingOption? 
     ProjectIcons(listOf("projectIcons")),
     ReplySources(listOf("replySources")),
     GitHubOnlySources(listOf("gitHubOnlySources"), requires = ReplySources),
+    SourcesOfferTime(listOf("sourcesOfferTime"), requires = ReplySources),
     SiteIcons(listOf("siteIcons")),
     JoinFolders(listOf("joinSingleFolders")),
     FastScrollHide(listOf("fastScrollHideMs"), requires = ChatFastScroll),
@@ -220,7 +221,13 @@ val SettingsPart.options: List<SettingOption>
             SettingOption.OutputLines,
             SettingOption.DiffLines,
         )
-        SettingsPart.Footer -> listOf(SettingOption.ReplySources, SettingOption.GitHubOnlySources, SettingOption.SiteIcons, SettingOption.ShowCost)
+        SettingsPart.Footer -> listOf(
+            SettingOption.ReplySources,
+            SettingOption.GitHubOnlySources,
+            SettingOption.SourcesOfferTime,
+            SettingOption.SiteIcons,
+            SettingOption.ShowCost,
+        )
         // Everything above the composer: the pending cards and the running chips.
         SettingsPart.PendingCards -> listOf(
             SettingOption.PermissionsCollapsed,
@@ -438,6 +445,7 @@ internal val SettingOption.searchKeywords: List<String>
         SettingOption.ProjectCards -> listOf("project", "filter", "cards", "chips", "folder")
         SettingOption.ReplySources -> listOf("sources", "links", "references", "citations", "websites", "hide all")
         SettingOption.GitHubOnlySources -> listOf("sources", "links", "github", "issue", "pull request", "hide")
+        SettingOption.SourcesOfferTime -> listOf("sources", "hide all", "undo", "seconds", "time", "automatic", "delay")
         SettingOption.SiteIcons -> listOf("favicon", "website", "icon", "download", "privacy", "link", "github", "title")
         SettingOption.ProjectIcons -> listOf("project", "icon", "logo", "favicon", "avatar", "letter", "picture")
         SettingOption.SessionShortcuts -> listOf("bulk", "selection", "toolbar", "overflow", "shortcuts", "pin", "rename", "delete")

@@ -9,4 +9,9 @@
     <string name="tips_reply_sources_demo">ينتهي الرد وتظهر تحته بطاقات صغيرة بالأيقونة والموقع وعنوان روابطه، ثم تُمرَّر جانباً.</string>
     <string name="settings_github_only_sources">المصادر التي هي روابط GitHub فقط</string>
     <string name="settings_github_only_sources_sub">تُدرج هذه أيضاً. عند الإيقاف، يسرد الرد مصادره فقط عندما يكون مصدر واحد على الأقل في موقع آخر</string>
+    <string name="settings_sources_offer">الخيارات بعد إخفاء الكل</string>
+    <string name="settings_sources_offer_sub">مدة بقاء «تراجع» والخيارات الأخرى بعد إخفاء المصادر. تبدأ «تلقائي» من 5 ثوانٍ وتقصر تدريجياً كلما تُركت دون استخدام أكثر، حتى تختفي</string>
+    <string name="settings_sources_offer_automatic">تلقائي</string>
+    <string name="settings_sources_offer_never">أبداً</string>
+    <string name="settings_sources_offer_seconds">%1$d ث</string>
 </resources>

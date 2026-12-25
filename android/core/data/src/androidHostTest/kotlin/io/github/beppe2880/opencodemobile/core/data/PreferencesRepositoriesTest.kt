@@ -33,6 +33,7 @@ import io.github.beppe2880.opencodemobile.core.domain.SessionListView
 import io.github.beppe2880.opencodemobile.core.domain.SessionShortcut
 import io.github.beppe2880.opencodemobile.core.domain.SettingsStyle
 import io.github.beppe2880.opencodemobile.core.domain.ShareOpens
+import io.github.beppe2880.opencodemobile.core.domain.SourcesOfferTime
 import io.github.beppe2880.opencodemobile.core.domain.SttProvider
 import io.github.beppe2880.opencodemobile.core.domain.SwipeSensitivity
 import io.github.beppe2880.opencodemobile.core.domain.ThemeMode
@@ -119,6 +120,7 @@ class PreferencesRepositoriesTest {
             showCost = false,
             replySources = false,
             gitHubOnlySources = false,
+            sourcesOfferTime = SourcesOfferTime.Long,
             siteIcons = false,
             chatHeaderLine = ChatHeaderLine.BranchFiles,
             chatHeaderStyle = ChatHeaderStyle.Full,

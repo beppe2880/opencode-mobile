@@ -120,6 +120,8 @@ data class ChatState(
     val gitHubOnlySources: Boolean = true,
     /** Right after hiding the sources: what stands in the place of the list, for a moment. */
     val sourcesOffer: SourcesOffer? = null,
+    /** How long it stays (setting, and how often it was left unused); 0 offers nothing. */
+    val sourcesOfferMs: Long = 0,
     /** Links show the icon of their site (setting). */
     val siteIcons: Boolean = true,
     val agentColorOutline: Boolean = true,
@@ -639,7 +641,7 @@ sealed interface ChatEvent {
     data object ExportCancelled : ChatEvent
     data class ExportFileProgress(val completed: Long, val total: Long) : ChatEvent
 
-    /** "Hide all" on the list at [row]; what is offered in its place leaves after [offerMs]. */
+    /** "Hide all" on the list at [row]; what is offered in its place leaves after [offerMs], 0 offers nothing. */
     data class HideSources(val row: String, val offerMs: Long) : ChatEvent
     data class HideSourcesEverywhere(val offerMs: Long) : ChatEvent
 

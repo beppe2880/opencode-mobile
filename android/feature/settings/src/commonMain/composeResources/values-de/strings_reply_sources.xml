@@ -9,4 +9,9 @@
     <string name="tips_reply_sources_demo">Eine Antwort endet, und darunter erscheinen kleine Kacheln mit Symbol, Website und Titel ihrer Links, die dann seitlich scrollen.</string>
     <string name="settings_github_only_sources">Quellen, die nur GitHub-Links sind</string>
     <string name="settings_github_only_sources_sub">Listet auch diese auf. Aus: Eine Antwort listet ihre Quellen nur auf, wenn mindestens eine auf einer anderen Seite liegt</string>
+    <string name="settings_sources_offer">Auswahl nach Alle ausblenden</string>
+    <string name="settings_sources_offer_sub">Wie lange Rückgängig und die anderen Auswahlen nach dem Ausblenden der Quellen bleiben. Automatisch beginnt bei 5 Sekunden und wird nach und nach kürzer, je öfter sie ungenutzt bleiben, bis sie nicht mehr erscheinen</string>
+    <string name="settings_sources_offer_automatic">Automatisch</string>
+    <string name="settings_sources_offer_never">Nie</string>
+    <string name="settings_sources_offer_seconds">%1$d s</string>
 </resources>

@@ -156,6 +156,7 @@ val SettingsArea.groups: List<OptionGroup>
                     SettingOption.MediaFilter,
                     SettingOption.ReplySources,
                     SettingOption.GitHubOnlySources,
+                    SettingOption.SourcesOfferTime,
                     SettingOption.SiteIcons,
                     SettingOption.ShowCost,
                 ),

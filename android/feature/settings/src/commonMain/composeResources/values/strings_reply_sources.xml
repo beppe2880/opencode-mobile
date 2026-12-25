@@ -9,4 +9,9 @@
     <string name="tips_reply_sources_demo">A reply ends and small tiles with the icon, the site and the title of its links appear under it, then scroll sideways.</string>
     <string name="settings_github_only_sources">Sources that are only GitHub links</string>
     <string name="settings_github_only_sources_sub">Lists them too. Off, a reply lists its sources only when at least one is on another site</string>
+    <string name="settings_sources_offer">Choices after Hide all</string>
+    <string name="settings_sources_offer_sub">How long Undo and the other choices stay once you hide the sources. Automatic starts at 5 seconds and gets shorter as you keep leaving them unused, until they no longer show</string>
+    <string name="settings_sources_offer_automatic">Automatic</string>
+    <string name="settings_sources_offer_never">Never</string>
+    <string name="settings_sources_offer_seconds">%1$d s</string>
 </resources>

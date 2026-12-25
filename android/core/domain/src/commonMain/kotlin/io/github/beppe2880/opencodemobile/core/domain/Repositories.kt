@@ -895,6 +895,8 @@ data class AppSettings(
     val replySources: Boolean = true,
     /** With [replySources]: a reply whose sources are all on GitHub lists them too. */
     val gitHubOnlySources: Boolean = true,
+    /** With [replySources]: how long hiding more, or taking it back, is offered after "Hide all". */
+    val sourcesOfferTime: SourcesOfferTime = SourcesOfferTime.Automatic,
     /** Site icons and GitHub titles of links are downloaded. */
     val siteIcons: Boolean = true,
     /** What the line under the chat title shows. */

@@ -46,6 +46,7 @@ import io.github.beppe2880.opencodemobile.core.domain.SessionRepository
 import io.github.beppe2880.opencodemobile.core.domain.SessionStateRepository
 import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
 import io.github.beppe2880.opencodemobile.core.domain.ShareRepository
+import io.github.beppe2880.opencodemobile.core.domain.SourcesOfferTime
 import io.github.beppe2880.opencodemobile.core.domain.SourcesVisibilityRepository
 import io.github.beppe2880.opencodemobile.core.domain.ThisDevice
 import io.github.beppe2880.opencodemobile.core.domain.ToolStatus
@@ -380,6 +381,10 @@ class ChatViewModel(
 
     init {
         viewModelScope.launch {
+            combine(settings.settings, sourcesVisibility.ignoredOffers) { s, ignored -> s.sourcesOfferTime.millis(ignored) }
+                .collect { ms -> updateState { it.copy(sourcesOfferMs = ms) } }
+        }
+        viewModelScope.launch {
             sourcesVisibility.chats.collect { chats -> updateState { it.copy(sourcesHere = chats[sessionId]) } }
         }
         viewModelScope.launch {
@@ -469,11 +474,15 @@ class ChatViewModel(
 
     private fun offerSources(offer: SourcesOffer?, forMs: Long) {
         sourcesOfferJob?.cancel()
-        updateState { it.copy(sourcesOffer = offer) }
-        if (offer == null) return
+        val shown = offer?.takeIf { forMs > 0 }
+        updateState { it.copy(sourcesOffer = shown) }
+        if (shown == null) return
         sourcesOfferJob = viewModelScope.launch {
             delay(forMs)
             updateState { it.copy(sourcesOffer = null) }
+            // Left unused: with the automatic time the next ones get shorter.
+            val automatic = settings.settings.value.sourcesOfferTime == SourcesOfferTime.Automatic
+            if (automatic && shown.hidden == HiddenSources.ThisChat) sourcesVisibility.offerIgnored()
         }
     }
 

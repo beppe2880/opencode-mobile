@@ -35,7 +35,14 @@ class DeveloperModeTest {
             essentials[SettingsArea.Appearance],
         )
         assertEquals(
-            listOf(SettingOption.ShowReasoning, SettingOption.ReplySources, SettingOption.GitHubOnlySources, SettingOption.SiteIcons, SettingOption.SwipeChats),
+            listOf(
+                SettingOption.ShowReasoning,
+                SettingOption.ReplySources,
+                SettingOption.GitHubOnlySources,
+                SettingOption.SourcesOfferTime,
+                SettingOption.SiteIcons,
+                SettingOption.SwipeChats,
+            ),
             essentials[SettingsArea.Chat],
         )
         assertEquals(

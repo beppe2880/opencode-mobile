@@ -9,4 +9,9 @@
     <string name="tips_reply_sources_demo">Uma resposta termina e pequenos blocos com o ícone, o site e o título dos seus links aparecem abaixo, depois deslizam para o lado.</string>
     <string name="settings_github_only_sources">Fontes que são só links do GitHub</string>
     <string name="settings_github_only_sources_sub">Lista-as também. Desligado, uma resposta lista as fontes só quando pelo menos uma está em outro site</string>
+    <string name="settings_sources_offer">Opções após Ocultar todas</string>
+    <string name="settings_sources_offer_sub">Por quanto tempo Desfazer e as outras opções ficam após ocultar as fontes. Automático começa em 5 segundos e encurta aos poucos conforme são deixadas sem uso, até não aparecerem mais</string>
+    <string name="settings_sources_offer_automatic">Automático</string>
+    <string name="settings_sources_offer_never">Nunca</string>
+    <string name="settings_sources_offer_seconds">%1$d s</string>
 </resources>

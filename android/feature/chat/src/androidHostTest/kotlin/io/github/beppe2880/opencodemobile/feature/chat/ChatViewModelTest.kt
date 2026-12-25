@@ -66,6 +66,7 @@ import io.github.beppe2880.opencodemobile.core.domain.ShareRepository
 import io.github.beppe2880.opencodemobile.core.domain.SharedContent
 import io.github.beppe2880.opencodemobile.core.domain.ShellOutput
 import io.github.beppe2880.opencodemobile.core.domain.Skill
+import io.github.beppe2880.opencodemobile.core.domain.SourcesOfferTime
 import io.github.beppe2880.opencodemobile.core.domain.SwipeSensitivity
 import io.github.beppe2880.opencodemobile.core.domain.TokenUsage
 import io.github.beppe2880.opencodemobile.core.domain.ToolFile
@@ -1982,6 +1983,30 @@ class ChatViewModelTest {
         runCurrent()
         assertTrue(settings.settings.value.replySources)
         assertTrue(vm.state.value.lists(listOf(web)))
+    }
+
+    @Test
+    fun `choices left unused after hiding get shorter and then stop`() = runTest(main.testDispatcher) {
+        val vm = vm(FakeSessions(model))
+        runCurrent()
+        val times = List(22) {
+            val ms = vm.state.value.sourcesOfferMs
+            vm.onEvent(ChatEvent.HideSources("row", ms))
+            runCurrent()
+            assertEquals(ms > 0, vm.state.value.sourcesOffer != null)
+            advanceTimeBy(ms + 1)
+            ms
+        }
+        assertEquals(List(10) { 5_000L } + List(5) { 3_000L } + List(5) { 2_000L } + List(2) { 0L }, times)
+
+        // A time picked by hand stays, and what is used does not count.
+        settings.update { it.copy(sourcesOfferTime = SourcesOfferTime.Short) }
+        runCurrent()
+        assertEquals(2_000L, vm.state.value.sourcesOfferMs)
+        vm.onEvent(ChatEvent.HideSources("row", 2_000))
+        vm.onEvent(ChatEvent.UndoHideSources)
+        advanceTimeBy(3_000)
+        assertEquals(20, sources.ignoredOffers.value)
     }
 
     @Test

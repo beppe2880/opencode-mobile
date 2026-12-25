@@ -25,6 +25,7 @@ val ESSENTIAL_OPTIONS: Set<SettingOption> = setOf(
     SettingOption.ShowReasoning,
     SettingOption.ReplySources,
     SettingOption.GitHubOnlySources,
+    SettingOption.SourcesOfferTime,
     SettingOption.SiteIcons,
     SettingOption.SwipeChats,
     SettingOption.ComposerReading,
@@ -180,6 +181,7 @@ fun AppSettings.withDefault(option: SettingOption): AppSettings = when (option) 
     SettingOption.WrapFileLines -> copy(wrapFileLines = defaults.wrapFileLines)
     SettingOption.ReplySources -> copy(replySources = defaults.replySources)
     SettingOption.GitHubOnlySources -> copy(gitHubOnlySources = defaults.gitHubOnlySources)
+    SettingOption.SourcesOfferTime -> copy(sourcesOfferTime = defaults.sourcesOfferTime)
     SettingOption.SiteIcons -> copy(siteIcons = defaults.siteIcons)
     SettingOption.ProjectIcons -> copy(projectIcons = defaults.projectIcons)
     SettingOption.ShowHiddenFiles -> copy(showHiddenFiles = defaults.showHiddenFiles)

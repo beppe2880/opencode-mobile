@@ -19,6 +19,8 @@ class SourcesVisibilityTest {
         val visibility = PreferencesSourcesVisibilityRepository(prefs, servers, backgroundScope)
         runCurrent()
         visibility.set("chat", false)
+        repeat(2) { visibility.offerIgnored() }
+        assertEquals(2, PreferencesSourcesVisibilityRepository(prefs, servers, backgroundScope).ignoredOffers.value)
         assertEquals(mapOf("chat" to false), PreferencesSourcesVisibilityRepository(prefs, servers, backgroundScope).chats.value)
         servers.activate("s2")
         runCurrent()
