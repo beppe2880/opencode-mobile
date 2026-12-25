@@ -18,6 +18,6 @@
     <string name="settings_selection_menu_more">Behind the three dots: %1$s</string>
     <string name="settings_selection_menu_empty">No menu: selecting text shows no actions</string>
     <string name="tips_selection_menu_title">Choose what selected text can do</string>
-    <string name="tips_selection_menu_body">Touch and hold a word to copy it or ask about it. Tap More, the three dots on Android, to share it, hear it read aloud, look it up on iPhone and iPad, or send it to your other apps on Android, such as a translator. The first entry there opens the settings of the menu, where you choose the actions, their order and how many are in sight.</string>
+    <string name="tips_selection_menu_body">Touch and hold a word to copy it or ask about it. Tap More, the three dots on Android, to share it, hear it read aloud, look it up or translate it on iPhone and iPad, or send it to your other apps on Android, such as a translator. The first entry there opens the settings of the menu, where you choose the actions, their order and how many are in sight.</string>
     <string name="tips_selection_menu_demo">A word is selected in a reply and a menu with Copy, Ask and Speak appears. After Speak is moved first, the menu shows it first.</string>
 </resources>

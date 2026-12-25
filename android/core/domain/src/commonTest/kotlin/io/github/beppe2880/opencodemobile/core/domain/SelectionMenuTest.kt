@@ -12,7 +12,7 @@ import kotlin.test.assertNull
 class SelectionMenuTest {
     private val translate = AppTextAction("com.translate", "com.translate.Tap")
     private val search = AppTextAction("org.search", ".Search")
-    private val android = SelectionAction.entries - LookUp
+    private val android = SelectionAction.entries - LookUp - SelectionAction.Translate
 
     @Test
     fun entriesComeBackFromTheirIds() {

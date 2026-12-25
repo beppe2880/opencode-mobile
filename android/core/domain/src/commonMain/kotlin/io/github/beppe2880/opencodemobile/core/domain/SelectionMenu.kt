@@ -25,6 +25,9 @@ enum class SelectionAction : SelectionMenuItem {
 
     /** The system dictionary (iOS). */
     LookUp,
+
+    /** The system translation (iOS); on Android translators are among the apps. */
+    Translate,
     Share,
     Speak,
 

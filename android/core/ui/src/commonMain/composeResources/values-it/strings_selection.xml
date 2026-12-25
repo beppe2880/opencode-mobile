@@ -4,6 +4,7 @@
     <string name="oc_selection_ask">Chiedi</string>
     <string name="oc_selection_select_all">Seleziona tutto</string>
     <string name="oc_selection_look_up">Cerca</string>
+    <string name="oc_selection_translate">Traduci</string>
     <string name="oc_selection_speak">Pronuncia</string>
     <string name="oc_selection_stop">Stop</string>
     <!-- I tre puntini del menu, e la voce che apre le impostazioni di questo menu. -->

@@ -42,8 +42,18 @@ import platform.UIKit.UIReferenceLibraryViewController
 import platform.UIKit.UIView
 import platform.darwin.NSObject
 
-/** Translate has no entry yet: Apple only offers its sheet to SwiftUI. */
-actual val SelectionAction.supported: Boolean get() = this != SelectionAction.OtherApps
+/**
+ * Shows Apple's translation of a text. Only SwiftUI can open it (iOS 17.4 and later), so the app's
+ * Swift code sets this before the first screen; null where the system has none.
+ */
+var systemTranslation: ((String) -> Unit)? = null
+
+actual val SelectionAction.supported: Boolean
+    get() = when (this) {
+        SelectionAction.OtherApps -> false
+        SelectionAction.Translate -> systemTranslation != null
+        else -> true
+    }
 
 /**
  * Compose 1.12 gives a `SelectionContainer` on iOS a menu with Copy and Select all only, and its
@@ -74,13 +84,20 @@ internal actual fun PlatformSelectionContainer(
     CompositionLocalProvider(LocalTextToolbar provides toolbar) { SelectionContainer(state, modifier, content) }
 }
 
+/**
+ * One menu for every selectable text, as Compose has: its views share the menu they show, so one
+ * of them going away would close the menu of another. Only the toolbar in [menuOwner] closes it.
+ */
+@OptIn(ExperimentalForeignApi::class)
+private val menu by lazy { CMPEditMenuView().apply { userInteractionEnabled = false } }
+private var menuOwner: SelectionToolbar? = null
+
 @OptIn(ExperimentalForeignApi::class)
 private class SelectionToolbar(private val container: UIView) : TextToolbar {
     var entries: () -> SelectionEntries = { SelectionEntries(emptyList()) }
     var density = 1f
     var moreLabel = ""
 
-    private val menu = CMPEditMenuView().apply { userInteractionEnabled = false }
     private var shown = emptyList<Pair<String, String>>()
 
     /** "More" was tapped: iOS has no three dots here, so the same menu comes back with the other entries. */
@@ -101,11 +118,18 @@ private class SelectionToolbar(private val container: UIView) : TextToolbar {
     ) {
         target = rect
         val current = entries()
-        if (current.all.isEmpty()) return menu.hideEditMenu()
+        if (current.all.isEmpty()) return close()
+        menuOwner = this
         val look = lookOf(current)
         if (look != shown) {
             shown = look
-            actions = page(current).map { entry -> CMPEditMenuCustomAction(entry.label) { entries().run(entry.item) } }
+            actions = page(current).map { entry ->
+                CMPEditMenuCustomAction(entry.label) {
+                    // Back to the first actions for the next menu: Stop is there while it reads.
+                    more = false
+                    entries().run(entry.item)
+                }
+            }
             if (!more && current.more.isNotEmpty()) {
                 actions = actions + CMPEditMenuCustomAction(moreLabel) {
                     more = true
@@ -144,6 +168,12 @@ private class SelectionToolbar(private val container: UIView) : TextToolbar {
     override fun hide() {
         target = null
         more = false
+        close()
+    }
+
+    private fun close() {
+        if (menuOwner !== this) return
+        menuOwner = null
         menu.hideEditMenu()
         menu.removeFromSuperview()
     }
@@ -184,6 +214,10 @@ private class IosTextActions : PlatformTextActions {
 
     override fun lookUp(text: String) {
         topViewController()?.presentViewController(UIReferenceLibraryViewController(term = text.trim()), animated = true, completion = null)
+    }
+
+    override fun translate(text: String) {
+        systemTranslation?.invoke(text)
     }
 
     override fun speak(text: String, onDone: () -> Unit) {

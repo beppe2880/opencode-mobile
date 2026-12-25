@@ -38,6 +38,7 @@ import io.github.beppe2880.opencodemobile.core.ui.resources.oc_selection_select_
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_selection_settings
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_selection_speak
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_selection_stop
+import io.github.beppe2880.opencodemobile.core.ui.resources.oc_selection_translate
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
@@ -58,6 +59,8 @@ internal interface PlatformTextActions {
     fun open(app: AppTextAction, text: String)
 
     fun lookUp(text: String)
+
+    fun translate(text: String)
 
     /** Reads [text] aloud in its language, replacing what is being read; [onDone] when it ends on its own. */
     fun speak(text: String, onDone: () -> Unit)
@@ -137,6 +140,8 @@ class SelectionMenu internal constructor(private val platform: PlatformTextActio
     internal fun open(app: AppTextAction, text: String) = platform.open(app, text)
 
     internal fun lookUp(text: String) = platform.lookUp(text)
+
+    internal fun translate(text: String) = platform.translate(text)
 }
 
 /** Provided by the app shell; null in previews, where the menu only copies. */
@@ -167,6 +172,7 @@ val SelectionAction.labelRes: StringResource
         SelectionAction.Copy -> Res.string.oc_copy
         SelectionAction.Ask -> Res.string.oc_selection_ask
         SelectionAction.LookUp -> Res.string.oc_selection_look_up
+        SelectionAction.Translate -> Res.string.oc_selection_translate
         SelectionAction.SelectAll -> Res.string.oc_selection_select_all
         SelectionAction.More -> Res.string.oc_selection_more
         SelectionAction.Settings -> Res.string.oc_selection_settings
@@ -207,6 +213,7 @@ fun OcSelectionContainer(modifier: Modifier = Modifier, content: @Composable () 
                 }
             }
             SelectionAction.LookUp -> of { menu.lookUp(text) }
+            SelectionAction.Translate -> of { menu.translate(text) }
             SelectionAction.SelectAll -> if (state.allSelected()) null else of(keepsMenu = true) { state.selectAll() }
             SelectionAction.Share -> of { share(text.take(MAX_SENT_LENGTH)) }
             SelectionAction.Speak ->

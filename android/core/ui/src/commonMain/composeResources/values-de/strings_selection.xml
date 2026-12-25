@@ -4,6 +4,7 @@
     <string name="oc_selection_ask">Fragen</string>
     <string name="oc_selection_select_all">Alles auswählen</string>
     <string name="oc_selection_look_up">Nachschlagen</string>
+    <string name="oc_selection_translate">Übersetzen</string>
     <string name="oc_selection_speak">Sprechen</string>
     <string name="oc_selection_stop">Stopp</string>
     <!-- Die drei Punkte des Menüs und der Eintrag, der die Einstellungen dieses Menüs öffnet. -->

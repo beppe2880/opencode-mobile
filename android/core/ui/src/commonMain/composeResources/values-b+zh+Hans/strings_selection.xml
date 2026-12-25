@@ -4,6 +4,7 @@
     <string name="oc_selection_ask">提问</string>
     <string name="oc_selection_select_all">全选</string>
     <string name="oc_selection_look_up">查询</string>
+    <string name="oc_selection_translate">翻译</string>
     <string name="oc_selection_speak">朗读</string>
     <string name="oc_selection_stop">停止</string>
     <!-- 菜单的三个点，以及打开此菜单设置的条目。 -->

@@ -4,6 +4,7 @@
     <string name="oc_selection_ask">質問</string>
     <string name="oc_selection_select_all">すべて選択</string>
     <string name="oc_selection_look_up">調べる</string>
+    <string name="oc_selection_translate">翻訳</string>
     <string name="oc_selection_speak">読み上げ</string>
     <string name="oc_selection_stop">停止</string>
     <!-- メニューの三つの点と、このメニューの設定を開く項目。 -->

@@ -4,6 +4,7 @@
     <string name="oc_selection_ask">Спросить</string>
     <string name="oc_selection_select_all">Выбрать всё</string>
     <string name="oc_selection_look_up">Найти</string>
+    <string name="oc_selection_translate">Перевести</string>
     <string name="oc_selection_speak">Произнести</string>
     <string name="oc_selection_stop">Стоп</string>
     <!-- Три точки меню и пункт, который открывает настройки этого меню. -->

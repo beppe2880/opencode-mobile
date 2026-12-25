@@ -4,6 +4,7 @@
     <string name="oc_selection_ask">질문</string>
     <string name="oc_selection_select_all">전체 선택</string>
     <string name="oc_selection_look_up">찾아보기</string>
+    <string name="oc_selection_translate">번역</string>
     <string name="oc_selection_speak">말하기</string>
     <string name="oc_selection_stop">중지</string>
     <!-- 메뉴의 점 세 개와 이 메뉴의 설정을 여는 항목. -->

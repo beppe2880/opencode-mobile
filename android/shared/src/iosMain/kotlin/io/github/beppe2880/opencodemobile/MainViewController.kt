@@ -18,6 +18,7 @@ import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
 import io.github.beppe2880.opencodemobile.core.domain.TerminalFontRepository
 import io.github.beppe2880.opencodemobile.core.domain.UpdateInstaller
 import io.github.beppe2880.opencodemobile.core.ui.platform.FollowSystemTextSize
+import io.github.beppe2880.opencodemobile.core.ui.selection.systemTranslation
 import io.github.beppe2880.opencodemobile.core.ui.theme.isDark
 import io.github.beppe2880.opencodemobile.core.ui.theme.isDarkTheme
 import io.github.beppe2880.opencodemobile.fake.DemoContainer
@@ -43,10 +44,12 @@ private val iosUpdateModule = module { single<UpdateInstaller> { NoUpdateInstall
 
 /**
  * Entry point used by iosApp: starts Koin once and returns the Compose root controller.
- * [reloadWidgets] asks WidgetKit to redraw the home screen widget (a Swift-only API).
+ * [reloadWidgets] asks WidgetKit to redraw the home screen widget, and [translate] shows the system
+ * translation of a text, null before iOS 17.4 (both Swift-only APIs).
  */
 @Suppress("FunctionName", "unused")
-fun MainViewController(reloadWidgets: () -> Unit): UIViewController {
+fun MainViewController(reloadWidgets: () -> Unit, translate: ((String) -> Unit)?): UIViewController {
+    systemTranslation = translate
     val app = koin ?: run {
         val version = NSBundle.mainBundle.objectForInfoDictionaryKey("CFBundleShortVersionString") as? String ?: "dev"
         val appInfo = AppInfo(versionName = version, apiVersion = OpenCodeApiVersion.OPENCODE, updateTarget = UpdateTarget.Ios)

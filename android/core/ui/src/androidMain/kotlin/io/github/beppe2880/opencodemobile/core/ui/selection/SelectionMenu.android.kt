@@ -58,7 +58,7 @@ import kotlinx.coroutines.withContext
 import java.util.Locale
 import kotlin.math.roundToInt
 
-actual val SelectionAction.supported: Boolean get() = this != SelectionAction.LookUp
+actual val SelectionAction.supported: Boolean get() = this != SelectionAction.LookUp && this != SelectionAction.Translate
 
 private data class EntryKey(val id: String)
 
@@ -202,6 +202,8 @@ private class AndroidTextActions(private val context: Context) : PlatformTextAct
     }
 
     override fun lookUp(text: String) = Unit
+
+    override fun translate(text: String) = Unit
 
     override fun speak(text: String, onDone: () -> Unit) = voice.speak(text, onDone)
 
