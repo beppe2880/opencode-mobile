@@ -408,8 +408,11 @@ internal fun PartOptionsCard(
         if (navigation) NavigationPreview(state.settings)
         shown.forEachIndexed { i, option ->
             if (i > 0 || navigation) OcDivider()
-            Box(Modifier.background(if (state.focus == option) c.info.bg else Color.Transparent)) {
-                SettingOptionControl(option, state, onEvent)
+            val added = option.addedByDeveloperMode(state.settings)
+            DeveloperMark(added, first = i == 0 || !shown[i - 1].addedByDeveloperMode(state.settings)) {
+                Box(Modifier.background(if (state.focus == option) c.info.bg else Color.Transparent)) {
+                    SettingOptionControl(option, state, onEvent)
+                }
             }
         }
         needs.forEach { parent ->

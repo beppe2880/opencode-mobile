@@ -80,9 +80,11 @@ import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.feature.settings.customize.AreaDeveloperMode
+import io.github.beppe2880.opencodemobile.feature.settings.customize.DeveloperMark
 import io.github.beppe2880.opencodemobile.feature.settings.customize.NavigationPreview
 import io.github.beppe2880.opencodemobile.feature.settings.customize.ResetAreaButton
 import io.github.beppe2880.opencodemobile.feature.settings.customize.SettingOptionControl
+import io.github.beppe2880.opencodemobile.feature.settings.customize.addedByDeveloperMode
 import io.github.beppe2880.opencodemobile.feature.settings.customize.advancedOptions
 import io.github.beppe2880.opencodemobile.feature.settings.customize.anchor
 import io.github.beppe2880.opencodemobile.feature.settings.customize.area
@@ -310,20 +312,23 @@ private fun CategoryOptions(
                                 Unfolding(revealing && !still && !option.essential, order = advanced.indexOf(option)) {
                                     // A nested option's divider starts at its indent, so it reads as part of its parent.
                                     if (i > 0 || navigation) OcDivider(Modifier.padding(start = indent))
-                                    Box(
-                                        Modifier
-                                            .then(
-                                                if (focused) {
-                                                    Modifier.onGloballyPositioned { placed = it }
-                                                } else {
-                                                    Modifier
-                                                },
-                                            )
-                                            .background(if (tint > 0f) c.info.bg.copy(alpha = c.info.bg.alpha * tint) else Color.Transparent)
-                                            .padding(start = indent)
-                                            .testTag("settings_option_${option.name.lowercase()}"),
-                                    ) {
-                                        SettingOptionControl(option, state, onEvent)
+                                    val added = option.addedByDeveloperMode(state.settings)
+                                    DeveloperMark(added, first = i == 0 || !group.options[i - 1].addedByDeveloperMode(state.settings)) {
+                                        Box(
+                                            Modifier
+                                                .then(
+                                                    if (focused) {
+                                                        Modifier.onGloballyPositioned { placed = it }
+                                                    } else {
+                                                        Modifier
+                                                    },
+                                                )
+                                                .background(if (tint > 0f) c.info.bg.copy(alpha = c.info.bg.alpha * tint) else Color.Transparent)
+                                                .padding(start = indent)
+                                                .testTag("settings_option_${option.name.lowercase()}"),
+                                        ) {
+                                            SettingOptionControl(option, state, onEvent)
+                                        }
                                     }
                                 }
                             }

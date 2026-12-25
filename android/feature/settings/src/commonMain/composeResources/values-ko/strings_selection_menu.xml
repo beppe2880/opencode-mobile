@@ -1,9 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="settings_group_selection">텍스트 선택</string>
     <string name="settings_selection_menu">텍스트 선택 메뉴</string>
     <string name="settings_selection_menu_sub">선택한 텍스트로 할 수 있는 것: 바로 보이는 작업과 점 세 개에서 여는 작업</string>
     <string name="settings_selection_menu_ask">채팅에서만: 메시지에 텍스트를 인용합니다</string>
-    <string name="settings_selection_menu_dots">아래 작업은 점 세 개에서 열립니다. 이 줄을 옮겨 바로 보이는 개수를 고르세요</string>
+    <!-- 설정의 부분들: 바로 보이는 작업(개수 버튼 포함), 나머지 작업, 꺼진 작업. -->
+    <string name="settings_selection_menu_visible">바로 보임</string>
+    <string name="settings_selection_menu_visible_sub">텍스트를 선택하면 바로</string>
+    <string name="settings_selection_menu_fewer">작업 하나 덜 보이기</string>
+    <string name="settings_selection_menu_add">작업 하나 더 보이기</string>
+    <string name="settings_selection_menu_behind">점 세 개 뒤</string>
+    <string name="settings_selection_menu_behind_sub">점 세 개를 탭하면</string>
+    <string name="settings_selection_menu_off">꺼짐</string>
+    <string name="settings_selection_menu_off_sub">메뉴에 없음</string>
     <string name="settings_selection_menu_settings">이 페이지를 엽니다</string>
     <!-- 메뉴 미리보기 아래: %1$s는 점 세 개 뒤의 작업을 쉼표로 구분해 나열합니다. -->
     <string name="settings_selection_menu_more">점 세 개 뒤: %1$s</string>

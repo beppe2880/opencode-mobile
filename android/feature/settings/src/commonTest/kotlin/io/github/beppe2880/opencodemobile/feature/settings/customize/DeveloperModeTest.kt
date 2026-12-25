@@ -51,6 +51,14 @@ class DeveloperModeTest {
     }
 
     @Test
+    fun onlyTheOptionsDeveloperModeAddsAreMarked() {
+        val on = AppSettings(developerMode = true)
+        assertTrue(SettingOption.ShowCost.addedByDeveloperMode(on))
+        assertFalse(SettingOption.SelectionMenu.addedByDeveloperMode(on))
+        assertTrue(SettingOption.entries.none { it.addedByDeveloperMode(AppSettings()) })
+    }
+
+    @Test
     fun anEssentialOptionNeverNeedsAHiddenOne() {
         ESSENTIAL_OPTIONS.forEach { option -> option.parent?.let { assertTrue(it.essential, "$option needs $it") } }
     }

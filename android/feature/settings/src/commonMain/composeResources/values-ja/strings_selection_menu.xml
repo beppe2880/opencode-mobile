@@ -1,9 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="settings_group_selection">テキストの選択</string>
     <string name="settings_selection_menu">テキスト選択メニュー</string>
     <string name="settings_selection_menu_sub">選択したテキストでできること：すぐ表示される操作と、三つの点から開く操作</string>
     <string name="settings_selection_menu_ask">チャットのみ：メッセージ内でテキストを引用します</string>
-    <string name="settings_selection_menu_dots">下の操作は三つの点から開きます。この行を動かして、すぐ表示する数を選べます</string>
+    <!-- 設定の各部分：すぐ表示される操作（数のボタン付き）、その他の操作、オフの操作。 -->
+    <string name="settings_selection_menu_visible">すぐ表示</string>
+    <string name="settings_selection_menu_visible_sub">テキストを選択するとすぐ</string>
+    <string name="settings_selection_menu_fewer">表示する操作を1つ減らす</string>
+    <string name="settings_selection_menu_add">表示する操作を1つ増やす</string>
+    <string name="settings_selection_menu_behind">三つの点の中</string>
+    <string name="settings_selection_menu_behind_sub">三つの点をタップしたとき</string>
+    <string name="settings_selection_menu_off">オフ</string>
+    <string name="settings_selection_menu_off_sub">メニューに表示しない</string>
     <string name="settings_selection_menu_settings">このページを開きます</string>
     <!-- メニューのプレビューの下：%1$s は三つの点の中の操作を、カンマで区切って並べたものです。 -->
     <string name="settings_selection_menu_more">三つの点の中: %1$s</string>

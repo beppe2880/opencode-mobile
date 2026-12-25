@@ -10,7 +10,7 @@
         <item quantity="one">%1$d opción más aquí. Toca para mostrarla</item>
         <item quantity="other">%1$d opciones más aquí. Toca para mostrarlas</item>
     </plurals>
-    <string name="settings_developer_mode_on">Activado en todas las secciones. Toca para desactivarlo</string>
+    <string name="settings_developer_mode_on">Activado en todas las secciones. Las opciones que añade tienen una línea de color al lado. Toca para desactivarlo</string>
     <string name="settings_developer_mode_ask_title">¿Activar Modo desarrollador?</string>
     <string name="settings_developer_mode_ask_text">“%1$s” es una opción avanzada. Puedes volver a desactivar el Modo desarrollador en la parte superior de una sección o en la parte inferior de Ajustes.</string>
     <string name="settings_developer_mode_ask_confirm">Activar y abrir</string>

@@ -1,14 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="settings_group_selection">Selezione del testo</string>
     <string name="settings_selection_menu">Menu di selezione del testo</string>
     <string name="settings_selection_menu_sub">Cosa puoi fare con il testo selezionato: le azioni visibili nel menu e quelle che si aprono dai tre puntini</string>
     <string name="settings_selection_menu_ask">Solo nelle chat: cita il testo nel tuo messaggio</string>
-    <string name="settings_selection_menu_dots">Le azioni qui sotto si aprono dai tre puntini. Sposta questa riga per scegliere quante ne sono visibili</string>
+    <!-- Le parti dell’impostazione: le azioni in vista, con i pulsanti per quante, le altre e quelle disattivate. -->
+    <string name="settings_selection_menu_visible">In vista</string>
+    <string name="settings_selection_menu_visible_sub">Appena selezioni il testo</string>
+    <string name="settings_selection_menu_fewer">Mostra un’azione in meno</string>
+    <string name="settings_selection_menu_add">Mostra un’azione in più</string>
+    <string name="settings_selection_menu_behind">Dietro i tre puntini</string>
+    <string name="settings_selection_menu_behind_sub">Quando tocchi i tre puntini</string>
+    <string name="settings_selection_menu_off">Disattivate</string>
+    <string name="settings_selection_menu_off_sub">Non nel menu</string>
     <string name="settings_selection_menu_settings">Apre questa pagina</string>
     <!-- Sotto l’anteprima del menu: %1$s elenca le azioni dietro i tre puntini, separate da virgole. -->
     <string name="settings_selection_menu_more">Dietro i tre puntini: %1$s</string>
     <string name="settings_selection_menu_empty">Nessun menu: selezionando il testo non compare alcuna azione</string>
     <string name="tips_selection_menu_title">Scegli cosa può fare il testo selezionato</string>
-    <string name="tips_selection_menu_body">Tieni premuta una parola per copiarla o fare una domanda. Tocca Altro, i tre puntini su Android, per condividerla, farla leggere ad alta voce, cercarla su iPhone e iPad o inviarla alle altre app su Android, come un traduttore. La prima voce lì apre le impostazioni del menu, dove scegli le azioni, il loro ordine e quante sono visibili.</string>
+    <string name="tips_selection_menu_body">Tieni premuta una parola per copiarla o chiederne il significato. Tocca Altro, i tre puntini su Android, per condividerla, farla leggere ad alta voce, cercarla su iPhone e iPad o inviarla alle altre app su Android, come un traduttore. La prima voce lì apre le impostazioni del menu, dove scegli le azioni, il loro ordine e quante sono visibili.</string>
     <string name="tips_selection_menu_demo">Una parola è selezionata in una risposta e compare un menu con Copia, Chiedi e Pronuncia. Dopo aver spostato Pronuncia per prima, il menu la mostra per prima.</string>
 </resources>

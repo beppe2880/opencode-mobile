@@ -188,11 +188,11 @@ val SettingsPart.options: List<SettingOption>
         // The images attached to a prompt show above its bubble, on the scale of those the agent reads.
         // The handle that moves through the messages shows on the edge of the transcript.
         SettingsPart.Messages -> listOf(
+            SettingOption.SelectionMenu,
             SettingOption.ChatTextSize,
             SettingOption.CodeTextSize,
             SettingOption.CodeFont,
             SettingOption.OpenCodeTheme,
-            SettingOption.SelectionMenu,
             SettingOption.AttachedImageSize,
             SettingOption.MediaFilter,
             SettingOption.ChatFastScroll,

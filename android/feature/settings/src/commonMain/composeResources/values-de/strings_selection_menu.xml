@@ -1,9 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="settings_group_selection">Textauswahl</string>
     <string name="settings_selection_menu">Textauswahl-Menü</string>
     <string name="settings_selection_menu_sub">Was du mit markiertem Text tun kannst: die Aktionen, die sofort sichtbar sind, und die, die sich über die drei Punkte öffnen</string>
     <string name="settings_selection_menu_ask">Nur in Chats: zitiert den Text in deiner Nachricht</string>
-    <string name="settings_selection_menu_dots">Die Aktionen unten öffnen sich über die drei Punkte. Verschiebe diese Zeile, um zu wählen, wie viele sofort sichtbar sind</string>
+    <!-- Die Teile der Einstellung: die sofort sichtbaren Aktionen, mit Schaltflächen für die Anzahl, die anderen und die ausgeschalteten. -->
+    <string name="settings_selection_menu_visible">Sofort sichtbar</string>
+    <string name="settings_selection_menu_visible_sub">Sobald du Text markierst</string>
+    <string name="settings_selection_menu_fewer">Eine Aktion weniger anzeigen</string>
+    <string name="settings_selection_menu_add">Eine Aktion mehr anzeigen</string>
+    <string name="settings_selection_menu_behind">Hinter den drei Punkten</string>
+    <string name="settings_selection_menu_behind_sub">Wenn du auf die drei Punkte tippst</string>
+    <string name="settings_selection_menu_off">Ausgeschaltet</string>
+    <string name="settings_selection_menu_off_sub">Nicht im Menü</string>
     <string name="settings_selection_menu_settings">Öffnet diese Seite</string>
     <!-- Unter der Vorschau des Menüs: %1$s listet die Aktionen hinter den drei Punkten, durch Kommas getrennt. -->
     <string name="settings_selection_menu_more">Hinter den drei Punkten: %1$s</string>

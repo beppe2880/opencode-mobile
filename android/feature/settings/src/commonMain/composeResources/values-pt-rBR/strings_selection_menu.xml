@@ -1,9 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="settings_group_selection">Seleção de texto</string>
     <string name="settings_selection_menu">Menu de seleção de texto</string>
     <string name="settings_selection_menu_sub">O que você pode fazer com o texto selecionado: as ações visíveis e as que abrem pelos três pontos</string>
     <string name="settings_selection_menu_ask">Somente em chats: cita o texto na sua mensagem</string>
-    <string name="settings_selection_menu_dots">As ações abaixo abrem pelos três pontos. Mova esta linha para escolher quantas ficam visíveis</string>
+    <!-- As partes da configuração: as ações visíveis, com botões para quantas, as outras e as desativadas. -->
+    <string name="settings_selection_menu_visible">Visíveis</string>
+    <string name="settings_selection_menu_visible_sub">Assim que você seleciona texto</string>
+    <string name="settings_selection_menu_fewer">Mostrar uma ação a menos</string>
+    <string name="settings_selection_menu_add">Mostrar uma ação a mais</string>
+    <string name="settings_selection_menu_behind">Atrás dos três pontos</string>
+    <string name="settings_selection_menu_behind_sub">Ao tocar nos três pontos</string>
+    <string name="settings_selection_menu_off">Desativadas</string>
+    <string name="settings_selection_menu_off_sub">Fora do menu</string>
     <string name="settings_selection_menu_settings">Abre esta página</string>
     <!-- Abaixo da prévia do menu: %1$s lista as ações atrás dos três pontos, separadas por vírgulas. -->
     <string name="settings_selection_menu_more">Atrás dos três pontos: %1$s</string>

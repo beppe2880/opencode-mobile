@@ -14,7 +14,7 @@
         <item quantity="many">Здесь ещё %1$d настроек. Нажмите, чтобы показать их</item>
         <item quantity="other">Здесь ещё %1$d настройки. Нажмите, чтобы показать их</item>
     </plurals>
-    <string name="settings_developer_mode_on">Включён в каждом разделе. Нажмите, чтобы выключить</string>
+    <string name="settings_developer_mode_on">Включён в каждом разделе. Добавляемые им параметры отмечены цветной линией сбоку. Нажмите, чтобы выключить</string>
     <string name="settings_developer_mode_ask_title">Включить Режим разработчика?</string>
     <string name="settings_developer_mode_ask_text">“%1$s” — расширенная настройка. Режим разработчика можно снова выключить в начале раздела или внизу «Настроек».</string>
     <string name="settings_developer_mode_ask_confirm">Включить и открыть</string>

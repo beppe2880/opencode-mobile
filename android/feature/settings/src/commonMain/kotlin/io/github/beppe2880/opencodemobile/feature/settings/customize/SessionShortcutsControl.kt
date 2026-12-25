@@ -86,11 +86,11 @@ internal fun SessionShortcutsControl(
     }
 }
 
-/** A row of a list the user orders, with a switch unless [checked] is null: the arrows show while it is [ordered], one is null at the end it cannot pass. */
+/** A row of a list the user orders, with a switch: the arrows show while it is [ordered], one is null at the end it cannot pass. */
 @Composable
 internal fun OrderedSwitchRow(
     title: String,
-    checked: Boolean?,
+    checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
     tag: String,
     ordered: Boolean,
@@ -98,16 +98,9 @@ internal fun OrderedSwitchRow(
     onDown: (() -> Unit)?,
     subtitle: String? = null,
     enabled: Boolean = true,
-    modifier: Modifier = Modifier,
 ) {
-    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
-        if (checked == null) OcListRow(
-            title = title,
-            subtitle = subtitle,
-            titleMaxLines = Int.MAX_VALUE,
-            subtitleMaxLines = Int.MAX_VALUE,
-            modifier = Modifier.weight(1f).testTag(tag),
-        ) else OcSwitchRow(
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        OcSwitchRow(
             title = title,
             checked = checked,
             onCheckedChange = onCheckedChange,

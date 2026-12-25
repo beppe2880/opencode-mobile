@@ -8,7 +8,7 @@
     <plurals name="settings_developer_mode_more">
         <item quantity="other">此处还有 %1$d 个选项。点按显示</item>
     </plurals>
-    <string name="settings_developer_mode_on">所有部分均已开启。点按关闭</string>
+    <string name="settings_developer_mode_on">所有部分均已开启。它添加的选项侧边有一条彩色竖线。点按关闭</string>
     <string name="settings_developer_mode_ask_title">开启开发者模式？</string>
     <string name="settings_developer_mode_ask_text">“%1$s”是高级选项。要再次隐藏高级选项，请在某个部分顶部或设置底部关闭开发者模式。</string>
     <string name="settings_developer_mode_ask_confirm">开启并打开</string>

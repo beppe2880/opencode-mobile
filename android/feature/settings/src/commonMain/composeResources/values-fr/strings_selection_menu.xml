@@ -1,9 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="settings_group_selection">Sélection du texte</string>
     <string name="settings_selection_menu">Menu de sélection du texte</string>
     <string name="settings_selection_menu_sub">Ce que vous pouvez faire avec le texte sélectionné : les actions visibles, et celles qui s’ouvrent depuis les trois points</string>
     <string name="settings_selection_menu_ask">Uniquement dans les discussions : cite le texte dans votre message</string>
-    <string name="settings_selection_menu_dots">Les actions ci-dessous s’ouvrent depuis les trois points. Déplacez cette ligne pour choisir combien sont visibles</string>
+    <!-- Les parties du réglage : les actions visibles, avec des boutons pour leur nombre, les autres et celles désactivées. -->
+    <string name="settings_selection_menu_visible">Visibles</string>
+    <string name="settings_selection_menu_visible_sub">Dès que vous sélectionnez du texte</string>
+    <string name="settings_selection_menu_fewer">Afficher une action de moins</string>
+    <string name="settings_selection_menu_add">Afficher une action de plus</string>
+    <string name="settings_selection_menu_behind">Derrière les trois points</string>
+    <string name="settings_selection_menu_behind_sub">Quand vous touchez les trois points</string>
+    <string name="settings_selection_menu_off">Désactivées</string>
+    <string name="settings_selection_menu_off_sub">Absentes du menu</string>
     <string name="settings_selection_menu_settings">Ouvre cette page</string>
     <!-- Sous l’aperçu du menu : %1$s énumère les actions derrière les trois points, séparées par des virgules. -->
     <string name="settings_selection_menu_more">Derrière les trois points : %1$s</string>

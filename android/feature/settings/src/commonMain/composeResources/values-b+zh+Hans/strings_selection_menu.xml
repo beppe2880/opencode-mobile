@@ -1,9 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="settings_group_selection">文本选择</string>
     <string name="settings_selection_menu">文本选择菜单</string>
     <string name="settings_selection_menu_sub">选中文本后可以执行的操作：直接显示的操作，以及从三个点中打开的操作</string>
     <string name="settings_selection_menu_ask">仅在聊天中：在你的消息中引用文本</string>
-    <string name="settings_selection_menu_dots">下面的操作从三个点中打开。移动此行可选择直接显示多少个</string>
+    <!-- 设置的各部分：直接显示的操作（带数量按钮）、其他操作，以及已关闭的操作。 -->
+    <string name="settings_selection_menu_visible">直接显示</string>
+    <string name="settings_selection_menu_visible_sub">选中文本后立即显示</string>
+    <string name="settings_selection_menu_fewer">少显示一个操作</string>
+    <string name="settings_selection_menu_add">多显示一个操作</string>
+    <string name="settings_selection_menu_behind">在三个点后面</string>
+    <string name="settings_selection_menu_behind_sub">点按三个点时</string>
+    <string name="settings_selection_menu_off">已关闭</string>
+    <string name="settings_selection_menu_off_sub">不在菜单中</string>
     <string name="settings_selection_menu_settings">打开此页面</string>
     <!-- 菜单预览下方：%1$s 用逗号分隔，列出三个点后面的操作。 -->
     <string name="settings_selection_menu_more">在三个点后面：%1$s</string>

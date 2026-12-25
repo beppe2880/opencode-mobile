@@ -10,7 +10,7 @@
         <item quantity="one">%1$d altra opzione qui. Tocca per mostrarla</item>
         <item quantity="other">%1$d altre opzioni qui. Tocca per mostrarle</item>
     </plurals>
-    <string name="settings_developer_mode_on">Attiva in ogni sezione. Tocca per disattivarla</string>
+    <string name="settings_developer_mode_on">Attiva in ogni sezione. Le opzioni che aggiunge hanno una linea colorata sul lato. Tocca per disattivarla</string>
     <string name="settings_developer_mode_ask_title">Attivare Developer mode?</string>
     <string name="settings_developer_mode_ask_text">“%1$s” è un’opzione avanzata. Puoi disattivare di nuovo Developer mode in cima a una sezione o in fondo alle Impostazioni.</string>
     <string name="settings_developer_mode_ask_confirm">Attiva e apri</string>

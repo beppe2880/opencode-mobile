@@ -8,7 +8,7 @@
     <plurals name="settings_developer_mode_more">
         <item quantity="other">여기에 옵션 %1$d개 더 있음. 탭하여 표시</item>
     </plurals>
-    <string name="settings_developer_mode_on">모든 섹션에서 켜짐. 탭하여 끄기</string>
+    <string name="settings_developer_mode_on">모든 섹션에서 켜짐. 추가되는 옵션은 옆에 색 선이 표시됩니다. 탭하여 끄기</string>
     <string name="settings_developer_mode_ask_title">개발자 모드를 켜시겠습니까?</string>
     <string name="settings_developer_mode_ask_text">“%1$s”은(는) 고급 옵션입니다. 고급 옵션을 다시 숨기려면 섹션 상단이나 설정 하단에서 개발자 모드를 끄세요.</string>
     <string name="settings_developer_mode_ask_confirm">켜고 열기</string>

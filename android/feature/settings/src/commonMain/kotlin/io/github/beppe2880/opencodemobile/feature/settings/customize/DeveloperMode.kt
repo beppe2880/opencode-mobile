@@ -51,6 +51,9 @@ val SettingOption.essential: Boolean get() = this in ESSENTIAL_OPTIONS
 /** Whether Settings lists the option: always when [essential], else only in Developer mode. */
 fun SettingOption.listedWith(settings: AppSettings): Boolean = settings.developerMode || essential
 
+/** Whether the option is on the page only because Developer mode is on. */
+fun SettingOption.addedByDeveloperMode(settings: AppSettings): Boolean = settings.developerMode && !essential
+
 /** Whether any option of this part of a preview is listed. */
 fun SettingsPart.listedWith(settings: AppSettings): Boolean = options.any { it.listedWith(settings) }
 

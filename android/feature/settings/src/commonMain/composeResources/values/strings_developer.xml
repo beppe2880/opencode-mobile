@@ -11,7 +11,7 @@
         <item quantity="one">%1$d more option here. Tap to show it</item>
         <item quantity="other">%1$d more options here. Tap to show them</item>
     </plurals>
-    <string name="settings_developer_mode_on">On in every section. Tap to turn it off</string>
+    <string name="settings_developer_mode_on">On in every section. The options it adds have a colored line on their side. Tap to turn it off</string>
     <string name="settings_developer_mode_ask_title">Turn on Developer mode?</string>
     <string name="settings_developer_mode_ask_text">“%1$s” is an advanced option. You can turn Developer mode off again at the top of a section or at the bottom of Settings.</string>
     <string name="settings_developer_mode_ask_confirm">Turn on and open</string>

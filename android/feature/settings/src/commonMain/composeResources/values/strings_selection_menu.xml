@@ -1,9 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="settings_group_selection">Text selection</string>
     <string name="settings_selection_menu">Text selection menu</string>
     <string name="settings_selection_menu_sub">What you can do with the text you select: the actions in sight, and those that open from the three dots</string>
     <string name="settings_selection_menu_ask">Only in chats: quotes the text in your message</string>
-    <string name="settings_selection_menu_dots">The actions below open from the three dots. Move this row to choose how many are in sight</string>
+    <!-- The parts of the setting: the actions in sight, with buttons for how many, the others, and those turned off. -->
+    <string name="settings_selection_menu_visible">In sight</string>
+    <string name="settings_selection_menu_visible_sub">As soon as you select text</string>
+    <string name="settings_selection_menu_fewer">Show one action less</string>
+    <string name="settings_selection_menu_add">Show one action more</string>
+    <string name="settings_selection_menu_behind">Behind the three dots</string>
+    <string name="settings_selection_menu_behind_sub">When you tap the three dots</string>
+    <string name="settings_selection_menu_off">Turned off</string>
+    <string name="settings_selection_menu_off_sub">Not in the menu</string>
     <string name="settings_selection_menu_settings">Opens this page</string>
     <!-- Under the preview of the menu: %1$s lists the actions behind the three dots, separated by commas. -->
     <string name="settings_selection_menu_more">Behind the three dots: %1$s</string>

@@ -1,9 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="settings_group_selection">تحديد النص</string>
     <string name="settings_selection_menu">قائمة تحديد النص</string>
     <string name="settings_selection_menu_sub">ما يمكنك فعله بالنص المحدد: الإجراءات الظاهرة، وتلك التي تُفتح من النقاط الثلاث</string>
     <string name="settings_selection_menu_ask">في المحادثات فقط: يقتبس النص في رسالتك</string>
-    <string name="settings_selection_menu_dots">تُفتح الإجراءات أدناه من النقاط الثلاث. انقل هذا الصف لتختار كم إجراءً يظهر</string>
+    <!-- أجزاء الإعداد: الإجراءات الظاهرة مع أزرار لعددها، والإجراءات الأخرى، والمُوقَفة. -->
+    <string name="settings_selection_menu_visible">ظاهرة</string>
+    <string name="settings_selection_menu_visible_sub">فور تحديد النص</string>
+    <string name="settings_selection_menu_fewer">إظهار إجراء واحد أقل</string>
+    <string name="settings_selection_menu_add">إظهار إجراء واحد إضافي</string>
+    <string name="settings_selection_menu_behind">خلف النقاط الثلاث</string>
+    <string name="settings_selection_menu_behind_sub">عند الضغط على النقاط الثلاث</string>
+    <string name="settings_selection_menu_off">مُوقَفة</string>
+    <string name="settings_selection_menu_off_sub">ليست في القائمة</string>
     <string name="settings_selection_menu_settings">يفتح هذه الصفحة</string>
     <!-- أسفل معاينة القائمة: %1$s يسرد الإجراءات خلف النقاط الثلاث، مفصولة بفواصل. -->
     <string name="settings_selection_menu_more">خلف النقاط الثلاث: %1$s</string>
