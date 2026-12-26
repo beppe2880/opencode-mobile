@@ -38,7 +38,7 @@ internal val tipsCardsToolDuration: List<FeatureCard> = listOf(
         body = Res.string.tips_tool_duration_body,
         demoDescription = Res.string.tips_tool_duration_demo,
         author = "voida6",
-        pullRequest = 558,
+        pullRequest = 562,
         demo = { ToolDurationDemo(it) },
     ),
 )
