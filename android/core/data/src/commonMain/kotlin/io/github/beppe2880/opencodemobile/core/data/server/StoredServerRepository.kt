@@ -45,9 +45,11 @@ import kotlin.uuid.Uuid
  * when done and changes wait for it.
  *
  * Each server keeps every address it reports in `/api/info`. [reroute] probes them all at once
- * and moves the server to a direct address answering within [directGraceMillis], otherwise to its
- * OpenTunnel relay as soon as it answers. Addresses on networks the phone is not on (per
- * [localNetworks]) are skipped, and the route that worked is remembered for each network.
+ * and moves the server to the address the user chose when it answers, then to a direct address
+ * answering within [directGraceMillis], otherwise to its OpenTunnel relay as soon as it answers.
+ * A server on a direct HTTPS address is never moved to a plain HTTP one the user did not choose.
+ * Addresses on networks the phone is not on (per [localNetworks]) are skipped, and the route that
+ * worked is remembered for each network.
  */
 internal class StoredServerRepository(
     private val store: ServerStore,
@@ -154,7 +156,7 @@ internal class StoredServerRepository(
     private suspend fun headersFor(baseUrl: String, typed: Map<String, String>): Map<String, String> {
         if (typed.isNotEmpty()) return typed
         _loaded.first { it }
-        return stored.profiles.firstOrNull { it.baseUrl == baseUrl }?.headers.orEmpty()
+        return stored.profiles.savedAt(baseUrl)?.headers.orEmpty()
     }
 
     override suspend fun connectThisDevice(port: Int, password: String, name: String?, activate: Boolean): Result<ServerProfile> = resultOf {
@@ -241,12 +243,15 @@ internal class StoredServerRepository(
         val server = stored.profiles.firstOrNull { it.id == serverId }?.takeUnless { it.isThisDevice } ?: return false
         val subnets = localNetworks.subnets()
         val network = networkKey(subnets)
-        val candidates = (listOf(server.baseUrl) + server.addresses).distinct()
-            .filter { isRelay(it) || worthProbing(it, subnets, inUse = it == server.baseUrl) }
+        val httpsOnly = (server.chosenUrl ?: server.baseUrl).let { isHttps(it) && !isRelay(it) }
+        val candidates = (listOfNotNull(server.baseUrl, server.chosenUrl) + server.addresses).distinct()
+            .filter { !httpsOnly || isHttps(it) }
+            .filter { isRelay(it) || worthProbing(it, subnets, inUse = it == server.baseUrl || it == server.chosenUrl) }
         if (candidates.isEmpty() || candidates == listOf(server.baseUrl)) return false
         val remembered = network?.let { server.networkRoutes[it] }?.takeIf { it in candidates }
         val credentials = ServerCredentials(BasicCredentials(server.username, server.secret), server.headers)
-        val best = bestRoute(server.baseUrl, remembered ?: server.baseUrl, candidates, credentials) ?: return false
+        val chosen = server.chosenUrl?.takeIf { it in candidates }
+        val best = bestRoute(server.baseUrl, chosen, remembered ?: server.baseUrl, candidates, credentials) ?: return false
         var changed = false
         update { current ->
             current.copy(
@@ -276,7 +281,11 @@ internal class StoredServerRepository(
         if (info.urls.isNotEmpty()) {
             try {
                 update { current ->
-                    current.copy(profiles = current.profiles.map { if (it.id == serverId) it.copy(addresses = knownAddresses(it.baseUrl, info.urls)) else it })
+                    current.copy(
+                        profiles = current.profiles.map {
+                            if (it.id == serverId) it.copy(addresses = knownAddresses(it.baseUrl, it.chosenUrl, info.urls)) else it
+                        },
+                    )
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -288,32 +297,34 @@ internal class StoredServerRepository(
     }
 
     /**
-     * Probes every address at once. A [current] direct address that still answers within the
-     * full probe time is kept (unless another route is remembered for this network), so a slow
-     * but working route never flips back and forth. Otherwise
-     * a direct address answering within [directGraceMillis] wins, [preferred] (the route
+     * Probes every address at once. The address the user [chosen] wins whenever it answers within
+     * the full probe time; the rest is for when it does not. A [current] direct address that still
+     * answers within the full probe time is kept (unless another route is remembered for this
+     * network), so a slow but working route never flips back and forth. Otherwise a direct address answering within [directGraceMillis] wins, [preferred] (the route
      * remembered for this network) first; then the relay as soon as it answers, then a slower
      * direct address. Null when none answers: the current address stays.
      */
     private suspend fun bestRoute(
         current: String,
+        chosen: String?,
         preferred: String,
         candidates: List<String>,
         credentials: ServerCredentials,
     ): String? = coroutineScope {
-        val direct = candidates.filterNot(isRelay)
+        val direct = candidates.filterNot { isRelay(it) || it == chosen }
+        val first = async { chosen != null && answers(chosen, credentials) }
         val stay = async { preferred == current && current in direct && answers(current, credentials) }
         val usual = async { preferred != current && preferred in direct && answers(preferred, credentials) }
         val others = async { firstAnswering(direct - preferred - current, credentials) }
         val relay = async { firstAnswering(candidates.filter(isRelay), credentials) }
         val firstDirect: suspend () -> String? = { if (usual.await()) preferred else others.await() }
-        val chosen = if (stay.await()) {
-            current
-        } else {
-            withTimeoutOrNull(directGraceMillis) { firstDirect() } ?: relay.await() ?: firstDirect()
+        val best = when {
+            first.await() -> chosen
+            stay.await() -> current
+            else -> withTimeoutOrNull(directGraceMillis) { firstDirect() } ?: relay.await() ?: firstDirect()
         }
-        listOf(stay, usual, others, relay).forEach { it.cancel() }
-        chosen
+        listOf(first, stay, usual, others, relay).forEach { it.cancel() }
+        best
     }
 
     private suspend fun firstAnswering(urls: List<String>, credentials: ServerCredentials): String? = channelFlow {
@@ -346,12 +357,19 @@ internal class StoredServerRepository(
     }
 
     /**
-     * [baseUrl] first, then the [reported] addresses usable from a phone: HTTPS, or plain HTTP
-     * only towards a local or VPN host so the secret never crosses the internet unencrypted.
+     * [baseUrl] and the [chosen] address first, then the [reported] ones usable from a phone: HTTPS,
+     * or plain HTTP only towards a local or VPN host so the secret never crosses the internet
+     * unencrypted.
      */
-    private fun knownAddresses(baseUrl: String, reported: List<String>): List<String> =
-        (listOf(baseUrl) + reported.mapNotNull(ConnectLinkParser::normalizeBaseUrl).filterNot(ServerAddresses::isPublicCleartext))
+    private fun knownAddresses(baseUrl: String, chosen: String?, reported: List<String>): List<String> =
+        (listOfNotNull(baseUrl, chosen) + reported.mapNotNull(ConnectLinkParser::normalizeBaseUrl).filterNot(ServerAddresses::isPublicCleartext))
             .distinct()
+
+    /** The server using [url] now, otherwise the one the user saved with it. */
+    private fun List<ServerProfile>.savedAt(url: String): ServerProfile? =
+        firstOrNull { it.baseUrl == url } ?: firstOrNull { it.chosenUrl == url }
+
+    private fun isHttps(url: String): Boolean = url.startsWith("https://", ignoreCase = true)
 
     private suspend fun saveAndActivate(
         baseUrl: String,
@@ -362,13 +380,16 @@ internal class StoredServerRepository(
         headers: Map<String, String>,
     ): ServerProfile {
         lateinit var saved: ServerProfile
-        val addresses = knownAddresses(baseUrl, reported)
+        val reachable = knownAddresses(baseUrl, null, reported)
         update { current ->
             // The relay address is unique to a server: pairing again through another route finds it.
             // A server added by hand stays apart from the one on this device, even on the same port.
             val candidates = current.profiles.filterNot { it.isThisDevice }
-            val existing = candidates.firstOrNull { it.baseUrl == baseUrl }
-                ?: candidates.firstOrNull { profile -> profile.addresses.any { isRelay(it) && it in addresses } }
+            val existing = candidates.savedAt(baseUrl)
+                ?: candidates.firstOrNull { profile -> profile.addresses.any { isRelay(it) && it in reachable } }
+            // The relay only stands in for the chosen address: signing in through it keeps that one.
+            val chosen = if (isRelay(baseUrl)) existing?.chosenUrl else baseUrl
+            val addresses = knownAddresses(baseUrl, chosen, reported)
             val label = name?.trim()?.takeIf { it.isNotEmpty() }
             saved = existing?.copy(
                 name = label ?: existing.name,
@@ -377,6 +398,7 @@ internal class StoredServerRepository(
                 credential = credential,
                 addresses = addresses,
                 headers = headers.ifEmpty { existing.headers },
+                chosenUrl = chosen,
             )
                 ?: ServerProfile(
                     id = newId(),
@@ -387,6 +409,7 @@ internal class StoredServerRepository(
                     addedAt = clock(),
                     addresses = addresses,
                     headers = headers,
+                    chosenUrl = chosen,
                 )
             StoredServers(current.profiles.filterNot { it.id == saved.id } + saved, saved.id)
         }

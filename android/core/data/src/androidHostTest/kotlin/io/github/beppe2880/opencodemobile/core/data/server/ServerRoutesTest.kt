@@ -230,6 +230,95 @@ class ServerRoutesTest {
     }
 
     @Test
+    fun `a direct HTTPS address is never replaced by plain HTTP`() = runBlocking {
+        val https = "https://127.0.0.1:1"
+        // Saved before the chosen address was kept, then with it.
+        listOf(null, https).forEach { chosen ->
+            store.stored = StoredServers(
+                listOf(
+                    profile("s1", https).copy(
+                        addresses = listOf(https, directUrl),
+                        networkRoutes = mapOf("192.168.1.0/24" to directUrl),
+                        chosenUrl = chosen,
+                    ),
+                ),
+                activeId = "s1",
+            )
+            val repository = repository(networks = home)
+
+            assertFalse(repository.reroute("s1"))
+            assertEquals(https, repository.activeServer.value?.baseUrl)
+        }
+        assertEquals(0, direct.requestCount)
+    }
+
+    @Test
+    fun `leaves the relay for a plain HTTP address on the LAN`() = runBlocking {
+        val tunnel = "https://localhost:1"
+        store.stored = StoredServers(listOf(profile("s1", tunnel).copy(addresses = listOf(tunnel, directUrl))), activeId = "s1")
+        val onRelay = StoredServerRepository(store, OpenCodeClientFactory(), Dispatchers.Unconfined, isRelay = { it == tunnel })
+
+        assertTrue(onRelay.reroute("s1"))
+        assertEquals(directUrl, onRelay.activeServer.value?.baseUrl)
+    }
+
+    @Test
+    fun `returns to the chosen address over the route remembered for the network`() = runBlocking {
+        MockWebServer().use { other ->
+            other.dispatcher = InfoDispatcher
+            other.start()
+            val otherUrl = other.baseUrl()
+            store.stored = StoredServers(
+                listOf(
+                    profile("s1", otherUrl).copy(
+                        addresses = listOf(otherUrl, relayUrl),
+                        networkRoutes = mapOf("192.168.1.0/24" to otherUrl),
+                        chosenUrl = directUrl,
+                    ),
+                ),
+                activeId = "s1",
+            )
+            val repository = repository(networks = home)
+
+            assertTrue(repository.reroute("s1"))
+            assertEquals(directUrl, repository.activeServer.value?.baseUrl)
+        }
+    }
+
+    @Test
+    fun `falls back when the chosen address does not answer and keeps it as chosen`() = runBlocking {
+        relay.dispatcher = InfoDispatcher(listOf("http://10.0.0.5:4096", relayUrl))
+        store.stored = StoredServers(listOf(profile("s1", down).copy(addresses = listOf(down, relayUrl), chosenUrl = down)), activeId = "s1")
+        val repository = repository()
+
+        assertTrue(repository.reroute("s1"))
+        repository.refresh("s1")
+
+        val server = repository.activeServer.value
+        assertEquals(relayUrl, server?.baseUrl)
+        assertEquals(down, server?.chosenUrl)
+        assertEquals(listOf(relayUrl, down, "http://10.0.0.5:4096"), server?.addresses)
+    }
+
+    @Test
+    fun `signing in keeps the address it was done with unless it is the relay`() = runBlocking {
+        val repository = repository()
+
+        assertEquals(directUrl, repository.addWithPassword(directUrl, "pw").getOrThrow().chosenUrl)
+        relay.dispatcher = InfoDispatcher(listOf(relayUrl))
+        assertNull(repository.addWithPassword(relayUrl, "pw").getOrThrow().chosenUrl)
+
+        saved(relayUrl, relayUrl)
+        store.stored = store.stored.copy(profiles = store.stored.profiles.map { it.copy(chosenUrl = directUrl) })
+        val again = repository().addWithPassword(relayUrl, "new-pw").getOrThrow()
+        assertEquals("s1", again.id)
+        assertEquals(directUrl, again.chosenUrl)
+        // Signing in at the chosen address while on the relay finds the same server.
+        store.stored = store.stored.copy(profiles = store.stored.profiles.map { it.copy(addresses = emptyList()) })
+        assertEquals("s1", repository().addWithPassword(directUrl, "new-pw").getOrThrow().id)
+    }
+
+    @Test
     fun `addresses worth probing from the phone's networks`() {
         val subnets = home.subnets()
         assertTrue(worthProbing("http://192.168.1.7:4096", subnets))

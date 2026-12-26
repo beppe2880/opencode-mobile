@@ -4,6 +4,7 @@ import io.github.beppe2880.opencodemobile.core.domain.CloudflareAccess
 import io.github.beppe2880.opencodemobile.core.domain.CredentialKind
 import io.github.beppe2880.opencodemobile.core.domain.ServerProfile
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class ServerProfilesCodecTest {
@@ -15,7 +16,7 @@ class ServerProfilesCodecTest {
             ServerProfile("2", "Lap", "https://lap", secret = "tok", credential = CredentialKind.PairingToken, addedAt = 2),
             ServerProfile(
                 "3", "Cloud", "https://oc.example.com", secret = "tok", credential = CredentialKind.PairingToken, addedAt = 3,
-                headers = CloudflareAccess.headers("id.access", "client-secret"),
+                headers = CloudflareAccess.headers("id.access", "client-secret"), chosenUrl = "https://oc.example.com",
             ),
         )
         assertEquals(profiles, ServerProfilesCodec.decode(ServerProfilesCodec.encode(profiles)))
@@ -41,5 +42,6 @@ class ServerProfilesCodecTest {
         assertEquals(emptyList<String>(), profile.addresses)
         assertEquals(emptyMap<String, String>(), profile.networkRoutes)
         assertEquals(emptyMap<String, String>(), profile.headers)
+        assertNull(profile.chosenUrl)
     }
 }
