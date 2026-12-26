@@ -1188,7 +1188,10 @@ private fun LazyListScope.skeletonItems() {
     }
 }
 
-/** The Unread group's header, with its count and the action that marks them all as read. */
+/**
+ * The Unread group's header, with its count and the action that marks them all as read. The action
+ * is only its icon when both texts do not fit on one line, as in a narrow list pane.
+ */
 @Composable
 private fun UnreadGroupHeader(
     count: Int,
@@ -1196,35 +1199,39 @@ private fun UnreadGroupHeader(
     selectionMode: Boolean,
     onEvent: (SessionsEvent) -> Unit,
 ) {
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(top = OcSpacing.sm, end = OcSpacing.gutter - OcSpacing.sm),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        OcSectionHeader(
-            stringResource(Res.string.sessions_unread_count, count),
-            Modifier.weight(1f).testTag("sessions_group_unread"),
-        )
-        if (selectionMode) {
-            // Keep the row height stable while the action is unavailable.
-            Spacer(Modifier.height(48.dp))
-        } else {
-            TextButton(
-                onClick = { onEvent(SessionsEvent.MarkUnreadGroupRead) },
-                enabled = !marking,
-                modifier = Modifier.testTag("sessions_mark_all_read"),
-            ) {
-                val tint = if (marking) OcTheme.colors.textFaint else OcTheme.colors.textAccent
-                Icon(MarkReadIcon, contentDescription = null, tint = tint, modifier = Modifier.size(16.dp))
-                Spacer(Modifier.width(OcSpacing.xs))
-                Text(
-                    stringResource(Res.string.sessions_mark_all_read),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = tint,
-                )
+    val title = stringResource(Res.string.sessions_unread_count, count)
+    val action = stringResource(Res.string.sessions_mark_all_read)
+    val style = MaterialTheme.typography.labelMedium
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val textsWidth = remember(title, action, style, density, measurer) {
+        with(density) { listOf(title, action).sumOf { measurer.measure(it, style, maxLines = 1).size.width }.toDp() }
+    }
+    BoxWithConstraints(Modifier.fillMaxWidth().padding(top = OcSpacing.sm, end = OcSpacing.gutter - OcSpacing.sm)) {
+        val showText = textsWidth + UnreadHeaderSpacing <= maxWidth
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            OcSectionHeader(title, Modifier.weight(1f).testTag("sessions_group_unread"))
+            val onClick = { onEvent(SessionsEvent.MarkUnreadGroupRead) }
+            val buttonModifier = Modifier.testTag("sessions_mark_all_read")
+            val tint = if (marking) OcTheme.colors.textFaint else OcTheme.colors.textAccent
+            when {
+                // Keep the row height stable while the action is unavailable.
+                selectionMode -> Spacer(Modifier.height(48.dp))
+                showText -> TextButton(onClick = onClick, enabled = !marking, modifier = buttonModifier) {
+                    Icon(MarkReadIcon, contentDescription = null, tint = tint, modifier = Modifier.size(MarkReadIconSize))
+                    Spacer(Modifier.width(OcSpacing.xs))
+                    Text(action, style = style, color = tint)
+                }
+                else -> OcIconButton(MarkReadIcon, action, onClick, buttonModifier, enabled = !marking, tint = tint)
             }
         }
     }
 }
+
+private val MarkReadIconSize = 16.dp
+
+/** What the Unread header needs besides its two texts: the title's padding, the icon and the button's padding (12 dp a side). */
+private val UnreadHeaderSpacing = OcSpacing.gutter * 2 + 12.dp * 2 + MarkReadIconSize + OcSpacing.xs
 
 private fun DayBucket.label(): StringResource = when (this) {
     DayBucket.Waiting -> Res.string.review_queue_view_attention
