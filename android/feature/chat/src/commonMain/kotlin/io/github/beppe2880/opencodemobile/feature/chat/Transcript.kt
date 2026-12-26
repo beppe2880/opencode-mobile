@@ -582,13 +582,14 @@ internal suspend fun LazyListState.scrollToLatest() {
     if (last >= 0) scrollToItem(last, Int.MAX_VALUE)
 }
 
-/** The chat text size and the tool output length of the settings, for transcript rows. */
+/** The chat text size and the tool output length of the settings, and the server clock, for transcript rows. */
 @Composable
 internal fun TranscriptLocals(state: ChatState, content: @Composable () -> Unit) {
     CompositionLocalProvider(
         LocalOutputLines provides state.outputPreviewLines,
         LocalDiffLines provides state.diffPreviewLines,
         LocalChatSearch provides state.search,
+        LocalClockOffset provides state.clockOffsetMs,
     ) {
         OcChatText(state.chatTextScale, content)
     }

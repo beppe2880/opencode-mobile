@@ -69,6 +69,7 @@ import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_preview_vo
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Clock
 import kotlin.time.TimeSource
 
 // Previews of the chat for Settings: sample data drawn by the real chat components with the
@@ -158,7 +159,7 @@ fun AppearancePreview(preview: PartPreview, modifier: Modifier = Modifier) {
 fun LiveActivityPreview(preview: PartPreview, modifier: Modifier = Modifier) {
     val s = preview.settings
     val cache = rememberMarkdownCache()
-    val base = remember(s) { ChatState(directory = SHOP, models = SampleData.models, loading = false).withSettings(s) }
+    val base = remember(s) { ChatState(directory = SHOP, models = SampleData.models, loading = false, clockOffsetMs = sampleClockOffset()).withSettings(s) }
     var lines by remember { mutableIntStateOf(3) }
     val ticking = !preview.still && s.followRunningTools && s.liveShell
     LaunchedEffect(ticking, s.liveOutputIntervalMs) {
@@ -424,6 +425,9 @@ internal fun ChatState.liveGroupKey(): String? =
     if (!running || live == null) null
     else items.lastOrNull { it !is ChatItem.Working }?.takeIf { it is ChatItem.Tools || it is ChatItem.Activity }?.key
 
+/** The samples have a fixed date: the clock their running tools are timed with starts at it. */
+private fun sampleClockOffset(): Long = SampleData.NOW - Clock.System.now().toEpochMilliseconds()
+
 /** The sample chat of the previews, shown as [settings] would show a real one, finished or [running]. */
 internal fun previewChatState(settings: AppSettings, running: Boolean): ChatState {
     val models = SampleData.models
@@ -445,6 +449,7 @@ internal fun previewChatState(settings: AppSettings, running: Boolean): ChatStat
         ),
         loading = false,
         synced = true,
+        clockOffsetMs = sampleClockOffset(),
         hasOlder = false,
         running = running,
         permissions = listOf(SampleData.permission),

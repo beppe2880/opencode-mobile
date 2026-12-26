@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_tool_duration_title">查看每个工具用了多久</string>
+    <string name="tips_tool_duration_body">每个工具行都会显示用时。工具运行时持续计时，完成或失败后停住，慢命令一眼就能看出来。</string>
+    <string name="tips_tool_duration_demo">一个 Read 行显示 240ms。Shell 行中的秒数在测试运行时增加，测试结束后停住。</string>
+</resources>

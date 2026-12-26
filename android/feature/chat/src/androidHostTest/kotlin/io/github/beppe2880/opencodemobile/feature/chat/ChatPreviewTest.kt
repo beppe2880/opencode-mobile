@@ -4,8 +4,11 @@ import io.github.beppe2880.opencodemobile.core.domain.AppSettings
 import io.github.beppe2880.opencodemobile.core.domain.AttachedImageSize
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderLine
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderStyle
+import io.github.beppe2880.opencodemobile.core.domain.Message
+import io.github.beppe2880.opencodemobile.core.domain.Part
 import io.github.beppe2880.opencodemobile.core.domain.SettingsPart
 import io.github.beppe2880.opencodemobile.core.domain.ToolMediaSize
+import io.github.beppe2880.opencodemobile.core.ui.sample.SampleData
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -82,6 +85,15 @@ class ChatPreviewTest {
         assertFalse(state.work.isEmpty)
         assertNull(previewChatState(AppSettings(followRunningTools = false), running = true).liveGroupKey())
         assertNull(previewChatState(AppSettings(), running = false).liveGroupKey())
+    }
+
+    @Test
+    fun `the running sample tools are timed from the date of the samples`() {
+        val offset = previewChatState(AppSettings(), running = true).clockOffsetMs
+        val running = SampleData.liveStep(SampleData.LiveKind.Shell).filterIsInstance<Message.Assistant>()
+            .flatMap { it.parts }.filterIsInstance<Part.Tool>().single { it.completedAt == null }
+        val shown = toolDurationMs(running, System.currentTimeMillis(), offset)!!
+        assertTrue("$shown ms", shown in 0L..120_000L)
     }
 
     @Test

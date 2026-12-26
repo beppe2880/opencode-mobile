@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_tool_duration_title">See how long each tool took</string>
+    <string name="tips_tool_duration_body">Every tool row shows its time. It counts up while the tool runs and stays once it finishes or fails, so a slow command stands out at a glance.</string>
+    <string name="tips_tool_duration_demo">A Read row shows 240ms. In a Shell row the seconds count up while the tests run, then stay when they end.</string>
+</resources>

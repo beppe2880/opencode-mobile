@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_tool_duration_title">Смотрите, сколько времени занял каждый инструмент</string>
+    <string name="tips_tool_duration_body">В каждой строке инструмента показано его время. Оно идёт, пока инструмент работает, и останавливается, когда он завершается или выдаёт ошибку, поэтому медленная команда сразу заметна.</string>
+    <string name="tips_tool_duration_demo">Строка Read показывает 240ms. В строке Shell секунды идут во время тестов и останавливаются, когда они заканчиваются.</string>
+</resources>

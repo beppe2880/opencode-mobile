@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_tool_duration_title">Voyez le temps pris par chaque outil</string>
+    <string name="tips_tool_duration_body">Chaque ligne d'outil affiche sa durée. Elle défile pendant que l'outil s'exécute et reste figée une fois qu'il a terminé ou échoué : une commande lente se repère d'un coup d'œil.</string>
+    <string name="tips_tool_duration_demo">Une ligne Read affiche 240ms. Dans une ligne Shell, les secondes défilent pendant les tests, puis se figent à la fin.</string>
+</resources>

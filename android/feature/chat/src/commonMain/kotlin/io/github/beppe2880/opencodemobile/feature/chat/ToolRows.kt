@@ -379,6 +379,7 @@ private fun ToolRow(
                     )
                 }
                 if (github.isNotEmpty()) GitHubLinkActions(github, partId = tool.callId, onCopy = onCopy)
+                ToolDuration(tool)
                 ToolStatusIcon(tool.status)
             }
             if (wrapArgument) {
