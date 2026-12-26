@@ -284,6 +284,7 @@ class ChatViewModel(
     private var suggestJob: Job? = null
     private val mentions = MentionSource(catalog, sessions, mentionRecents, clock)
     private var changesJob: Job? = null
+    private var openChangesJob: Job? = null
     private var queueJob: Job? = null
     private var mcpJob: Job? = null
     private var branchJob: Job? = null
@@ -340,7 +341,7 @@ class ChatViewModel(
     /** What a message sent while the agent works does until this chat chooses (setting). */
     private var defaultDelivery = PromptDelivery.Steer
 
-    /** Shell readers wait on it before every read, so a hidden chat makes no output requests. */
+    /** Shell readers and the reads that follow a step wait on it, so a hidden chat makes no such requests. */
     private val chatVisible = MutableStateFlow(true)
 
     /** First message of a staged revert; it and everything after are hidden. */
@@ -2195,11 +2196,13 @@ class ChatViewModel(
         }
     }
 
+    /** Reads the transcript again once events settle; a hidden chat does it once, when it is shown. */
     private fun scheduleReload() {
         reloadsAsked++
         reloadJob?.cancel()
         reloadJob = viewModelScope.launch {
             delay(RELOAD_DEBOUNCE_MS)
+            chatVisible.first { it }
             reloadMessages()
         }
     }
@@ -2521,7 +2524,7 @@ class ChatViewModel(
                 applyEvent(event)
                 scheduleReload()
                 // A step may have edited files: the open sheet and the branch line follow along.
-                currentState.changes?.let { loadChanges(it.scope) }
+                refreshOpenChanges()
                 refreshChangedFiles()
             }
             is ServerEvent.InboxEnqueued -> {
@@ -3504,14 +3507,24 @@ class ChatViewModel(
         }
     }
 
-    /** Files change with every step: re-read once the step settles. Not needed outside a repository. */
+    /** Files change with every step: re-read once the step settles and the chat shows. Not needed outside a repository. */
     private fun refreshChangedFiles() {
         val directory = currentState.directory
         if (!vcsInHeader || inRepository != true || directory.isEmpty()) return
         changedJob?.cancel()
         changedJob = viewModelScope.launch {
             delay(RELOAD_DEBOUNCE_MS)
+            chatVisible.first { it }
             loadChangedFiles(directory)
+        }
+    }
+
+    /** Reads the open changes sheet again, when the chat shows. */
+    private fun refreshOpenChanges() {
+        openChangesJob?.cancel()
+        openChangesJob = viewModelScope.launch {
+            chatVisible.first { it }
+            currentState.changes?.let { loadChanges(it.scope) }
         }
     }
 
