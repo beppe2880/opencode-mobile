@@ -2196,13 +2196,17 @@ class ChatViewModel(
         }
     }
 
-    /** Reads the transcript again once events settle; a hidden chat does it once, when it is shown. */
-    private fun scheduleReload() {
+    /**
+     * Reads the transcript again once events settle; a hidden chat does it once, when it is shown.
+     * [whileHidden] reads at once even when hidden: a notification posted at that moment may open
+     * this chat, and the next visit starts from the transcript this read leaves stored.
+     */
+    private fun scheduleReload(whileHidden: Boolean = false) {
         reloadsAsked++
         reloadJob?.cancel()
         reloadJob = viewModelScope.launch {
             delay(RELOAD_DEBOUNCE_MS)
-            chatVisible.first { it }
+            if (!whileHidden) chatVisible.first { it }
             reloadMessages()
         }
     }
@@ -2485,7 +2489,8 @@ class ChatViewModel(
                 updateState { it.copy(running = false, stopping = false) }
                 // Inserts the idle marker that closes the turn, before the reload confirms it.
                 applyEvent(event)
-                scheduleReload()
+                // A finished notification may open this chat from its stored transcript.
+                scheduleReload(whileHidden = true)
                 refreshChangedFiles()
                 // The new idle watermark is read from the session: the reload only reads messages.
                 if (chatVisible.value) readIdle() else idleUnread = true
@@ -2503,8 +2508,15 @@ class ChatViewModel(
             }
             // An event that says all that changed already changed a list that was read and confirmed: the
             // shared state shows it without a request. Anything less is read.
-            is ServerEvent.PermissionChanged -> if (!event.complete || !requestsConfirmed { it.permissions[sessionId] }) refreshPermissions()
-            is ServerEvent.FormsChanged -> if (!event.complete || !requestsConfirmed { it.forms[sessionId] }) refreshForms()
+            is ServerEvent.PermissionChanged -> {
+                if (!event.complete || !requestsConfirmed { it.permissions[sessionId] }) refreshPermissions()
+                // A permission notification may bring the user here: the prompt it asks about is in the transcript.
+                if (event.asked != null) scheduleReload(whileHidden = true)
+            }
+            is ServerEvent.FormsChanged -> {
+                if (!event.complete || !requestsConfirmed { it.forms[sessionId] }) refreshForms()
+                if (event.created != null) scheduleReload(whileHidden = true)
+            }
             is ServerEvent.RevertChanged -> {
                 revertMessageId = event.messageId
                 rebuild()
