@@ -1130,6 +1130,13 @@ class ChatViewModelTest {
     }
 
     @Test
+    fun `a chat knows the server clock before it reads running work`() = runTest(main.testDispatcher) {
+        chat.clockOffsetMs = -300_000
+
+        assertEquals(-300_000, vm().state.value.clockOffsetMs)
+    }
+
+    @Test
     fun `stop asks for confirmation unless turned off`() = onScreenTest {
         chat.runningCommands = listOf(RunningCommand("shell", "build", "/repo", 1, "s1"))
         val vm = vm()
@@ -6747,6 +6754,9 @@ internal class FakeSessions(
 }
 
 private class FakeChat(var transcript: List<Message>) : ChatRepository {
+    var clockOffsetMs = 0L
+    override fun serverClockOffsetMs(): Long = clockOffsetMs
+
     val generations = mutableListOf<String>()
     var generateGate: CompletableDeferred<Unit>? = null
     var generateResult: Result<String> = Result.success("A short answer")

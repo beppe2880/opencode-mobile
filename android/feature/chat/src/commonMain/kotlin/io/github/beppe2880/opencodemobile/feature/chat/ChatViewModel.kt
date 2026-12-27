@@ -148,6 +148,8 @@ class ChatViewModel(
         review = reviews.get(serverId, sessionId),
         reviewDraft = reviews.attached(serverId, sessionId),
         initialCounts = live.observe(serverId).value.runningCounts(sessionId, clock()),
+        // Known from the connection: a running tool's time is right before running work is first read.
+        clockOffsetMs = chat.serverClockOffsetMs(),
     ),
 ) {
 

@@ -184,7 +184,8 @@ Text helpers live in `core/ui/text`: `UiText` (localizable text for State), `Thr
   inverse "New session" FAB, skeleton / empty / error states.
 - **Chat**: user prompts as accent-tinted bubbles on the right; assistant markdown full width;
   "Thought for Xs" disclosure; "Used N Read, Shell" tool group expanding to per-tool rows (icon,
-  mono name, primary argument, status) with truncated output; notices between hairlines; turn footer
+  mono name, primary argument, time, status) with truncated output, where the time counts up while the
+  tool runs (`ToolDuration.kt`); notices between hairlines; turn footer
   "Build · Model · 3s · $0.002" with copy; "Working…" row while running; permission card pinned above
   the composer; composer with agent, model, send / stop and Steer / Queue choice while the agent runs.
 - **Sources of a reply** (`ReplySourcesUi.kt`): under a finished reply, one line of small tiles (site
