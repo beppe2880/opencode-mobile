@@ -4682,6 +4682,72 @@ class ChatViewModelTest {
     }
 
     @Test
+    fun `a hidden chat reads what its steps changed once when it shows again`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.OpenChanges)
+        advanceUntilIdle()
+        fun reads() = Triple(chat.messageSyncs.size, vcs.statusRequests, vcs.diffRequests.size)
+        val (messages, status, diffs) = reads()
+
+        vm.setChatVisible(false)
+        repeat(3) {
+            events.flow.emit(ServerEvent.StepEnded("s1", "m1", "tool-calls", 0.0, TokenUsage(), 0))
+            advanceUntilIdle()
+        }
+        assertEquals(Triple(messages, status, diffs), reads())
+
+        vm.setChatVisible(true)
+        advanceUntilIdle()
+        assertEquals(Triple(messages + 1, status + 1, diffs + 1), reads())
+
+        events.flow.emit(ServerEvent.StepEnded("s1", "m1", "stop", 0.0, TokenUsage(), 0))
+        advanceUntilIdle()
+        assertEquals(Triple(messages + 2, status + 2, diffs + 2), reads())
+    }
+
+    @Test
+    fun `a hidden chat reads its messages once when a run ends`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        val reads = chat.messageSyncs.size
+
+        vm.setChatVisible(false)
+        events.flow.emit(ServerEvent.StepEnded("s1", "m1", "stop", 0.0, TokenUsage(), 0))
+        advanceUntilIdle()
+        assertEquals(reads, chat.messageSyncs.size)
+
+        events.flow.emit(ServerEvent.ExecutionEnded("s1", SessionOutcome.Succeeded, at = 84))
+        advanceUntilIdle()
+        assertEquals(reads + 1, chat.messageSyncs.size)
+
+        vm.setChatVisible(true)
+        advanceUntilIdle()
+        assertEquals(reads + 1, chat.messageSyncs.size)
+    }
+
+    @Test
+    fun `a hidden chat reads its messages once when a permission or a question is asked`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        val reads = chat.messageSyncs.size
+        vm.setChatVisible(false)
+
+        val asked = PermissionRequest("p9", "s1", "edit", listOf("a.kt"), null, canSave = false)
+        events.flow.emit(ServerEvent.PermissionChanged("s1", asked = asked))
+        advanceUntilIdle()
+        assertEquals(reads + 1, chat.messageSyncs.size)
+
+        events.flow.emit(ServerEvent.FormsChanged("s1", created = form("f9")))
+        advanceUntilIdle()
+        assertEquals(reads + 2, chat.messageSyncs.size)
+
+        events.flow.emit(ServerEvent.FormsChanged("s1", removedId = "f9"))
+        advanceUntilIdle()
+        assertEquals(reads + 2, chat.messageSyncs.size)
+    }
+
+    @Test
     fun `shell output pauses while the chat is hidden and resumes from the cursor`() = runTest(main.testDispatcher) {
         val bash = Part.Tool("c1", "bash", ToolStatus.Running, input = "{}", metadata = mapOf("shellID" to "sh_1"))
         chat.transcript = chat.transcript + Message.Assistant("a1", 5, "build", model, listOf(bash))
