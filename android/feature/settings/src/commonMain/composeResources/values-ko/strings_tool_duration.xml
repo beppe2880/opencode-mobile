@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_tool_duration_title">각 도구에 걸린 시간 보기</string>
+    <string name="tips_tool_duration_body">모든 도구 행에 시간이 표시됩니다. 도구가 실행되는 동안 계속 올라가고 완료되거나 실패하면 멈추므로 느린 명령이 한눈에 보입니다.</string>
+    <string name="tips_tool_duration_demo">Read 행에 240ms가 표시됩니다. Shell 행에서는 테스트가 실행되는 동안 초가 올라가고 끝나면 멈춥니다.</string>
+</resources>

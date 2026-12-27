@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_tool_duration_title">اعرف كم استغرقت كل أداة</string>
+    <string name="tips_tool_duration_body">يعرض كل صف أداة وقته. يستمر العدّ أثناء تشغيل الأداة ويتوقف عند اكتمالها أو فشلها، فيظهر الأمر البطيء من نظرة واحدة.</string>
+    <string name="tips_tool_duration_demo">يعرض صف Read القيمة 240ms. وفي صف Shell تزداد الثواني أثناء تشغيل الاختبارات ثم تتوقف عند انتهائها.</string>
+</resources>

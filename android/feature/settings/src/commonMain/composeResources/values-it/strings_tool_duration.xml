@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_tool_duration_title">Vedi quanto ha impiegato ogni strumento</string>
+    <string name="tips_tool_duration_body">Ogni riga di uno strumento mostra il suo tempo. Avanza mentre lo strumento è in esecuzione e resta fisso quando finisce o fallisce, così un comando lento si nota subito.</string>
+    <string name="tips_tool_duration_demo">Una riga Read mostra 240ms. In una riga Shell i secondi avanzano durante i test, poi restano fissi quando finiscono.</string>
+</resources>

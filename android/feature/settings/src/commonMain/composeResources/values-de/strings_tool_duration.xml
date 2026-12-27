@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_tool_duration_title">Sieh, wie lange jedes Werkzeug gebraucht hat</string>
+    <string name="tips_tool_duration_body">Jede Werkzeugzeile zeigt ihre Zeit. Sie läuft mit, solange das Werkzeug arbeitet, und bleibt stehen, wenn es fertig ist oder fehlschlägt. So fällt ein langsamer Befehl sofort auf.</string>
+    <string name="tips_tool_duration_demo">Eine Read-Zeile zeigt 240ms. In einer Shell-Zeile laufen die Sekunden während der Tests mit und bleiben am Ende stehen.</string>
+</resources>
