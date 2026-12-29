@@ -60,6 +60,8 @@ import io.github.beppe2880.opencodemobile.core.ui.text.formatInteger
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.feature.settings.ChoiceRow
+import io.github.beppe2880.opencodemobile.feature.settings.SettingInfo
+import io.github.beppe2880.opencodemobile.feature.settings.SettingTitle
 import io.github.beppe2880.opencodemobile.feature.settings.SettingsEvent
 import io.github.beppe2880.opencodemobile.feature.settings.SettingsState
 import io.github.beppe2880.opencodemobile.feature.settings.assistant.SettingValues
@@ -689,13 +691,29 @@ internal fun SettingOptionControl(option: SettingOption, state: SettingsState, o
     val title = stringResource(option.titleRes)
     val subtitle = stringResource(option.descriptionRes)
     val tag = "settings_${option.tag}"
-    fun switch(checked: Boolean, event: (Boolean) -> SettingsEvent, sub: String = subtitle): @Composable () -> Unit = {
-        OcSwitchRow(title = title, subtitle = sub, checked = checked, onCheckedChange = { onEvent(event(it)) }, modifier = modifier.testTag("${tag}_switch"))
+    fun switch(checked: Boolean, event: (Boolean) -> SettingsEvent, sub: String = subtitle, warning: String? = null): @Composable () -> Unit = {
+        val help = when (option) {
+            SettingOption.ShowReasoning, SettingOption.ShowCost, SettingOption.AgentOutline,
+            SettingOption.LiveThinking, SettingOption.LiveShell, SettingOption.LiveEdits, SettingOption.LiveReads,
+            SettingOption.TerminalKeyboard, SettingOption.TerminalFullscreen, SettingOption.CloseModelPickerOnSelect,
+            SettingOption.NotifyQuestions,
+            SettingOption.WhatsNewButton,
+            -> false
+            else -> warning == null
+        }
+        OcSwitchRow(
+            title = title,
+            subtitle = warning,
+            titleAction = if (help) { { SettingInfo(title, sub, tag) } } else null,
+            checked = checked,
+            onCheckedChange = { onEvent(event(it)) },
+            modifier = modifier.testTag("${tag}_switch"),
+        )
     }
     when (option) {
         SettingOption.Theme -> ChoiceRow(
             title = title,
-            subtitle = subtitle,
+            subtitle = null,
             choices = listOf(
                 OcSegment(ThemeMode.System, stringResource(Res.string.settings_theme_system), "settings_theme_system"),
                 OcSegment(ThemeMode.Light, stringResource(Res.string.settings_theme_light), "settings_theme_light"),
@@ -712,16 +730,15 @@ internal fun SettingOptionControl(option: SettingOption, state: SettingsState, o
             selected = settings.commonTextScale ?: Float.NaN,
             onSelect = { onEvent(SettingsEvent.AllTextScaleChanged(it)) },
         )
-        SettingOption.ChatTextSize -> TextSizeControl(TextRole.Chat, title, subtitle, settings, onEvent, tag, modifier)
-        SettingOption.CodeTextSize -> TextSizeControl(TextRole.Code, title, subtitle, settings, onEvent, tag, modifier)
-        SettingOption.TerminalTextSize -> TextSizeControl(TextRole.Terminal, title, subtitle, settings, onEvent, tag, modifier)
-        SettingOption.InterfaceTextSize -> TextSizeControl(TextRole.Interface, title, subtitle, settings, onEvent, tag, modifier)
+        SettingOption.ChatTextSize -> TextSizeControl(TextRole.Chat, title, settings, onEvent, tag, modifier)
+        SettingOption.CodeTextSize -> TextSizeControl(TextRole.Code, title, settings, onEvent, tag, modifier)
+        SettingOption.TerminalTextSize -> TextSizeControl(TextRole.Terminal, title, settings, onEvent, tag, modifier)
+        SettingOption.InterfaceTextSize -> TextSizeControl(TextRole.Interface, title, settings, onEvent, tag, modifier)
         SettingOption.CodeFont -> MonoFontControl(title, subtitle, settings.codeFont, { onEvent(SettingsEvent.CodeFontChanged(it)) }, tag)
         SettingOption.TerminalFont -> TerminalFontControl(title, subtitle, state, onEvent, tag)
         SettingOption.ResetText -> ResetTextControl(title, subtitle, settings, onEvent, tag)
         SettingOption.Language -> OcListRow(
             title = title,
-            subtitle = subtitle,
             onClick = rememberOpenAppLanguage(),
             trailing = {
                 Text(stringResource(Res.string.settings_language_name), style = MaterialTheme.typography.bodyMedium, color = OcTheme.colors.textMuted)
@@ -876,6 +893,7 @@ internal fun SettingOptionControl(option: SettingOption, state: SettingsState, o
         )()
         SettingOption.VoiceMode -> ChoiceRow(
             title = title,
+            showInline = settings.voiceEngine == VoiceEngine.Cloud,
             subtitle = stringResource(
                 when (settings.voiceEngine) {
                     VoiceEngine.System -> Res.string.settings_voice_mode_system_sub
@@ -908,7 +926,7 @@ internal fun SettingOptionControl(option: SettingOption, state: SettingsState, o
         )
         SettingOption.NewChatModel -> ChoiceRow(
             title = title,
-            subtitle = subtitle,
+            subtitle = null,
             choices = listOf(
                 OcSegment(NewChatModel.LastUsed, stringResource(Res.string.settings_new_chat_model_last), "settings_new_chat_model_last"),
                 OcSegment(NewChatModel.ServerDefault, stringResource(Res.string.settings_new_chat_model_server), "settings_new_chat_model_server"),
@@ -1034,7 +1052,6 @@ internal fun SettingOptionControl(option: SettingOption, state: SettingsState, o
             val ms = promptHideIdleMs(settings.chatPromptHideIdleMs)
             OcSliderRow(
                 title = title,
-                subtitle = subtitle,
                 // In seconds, a tenth at a time.
                 value = ms / 1_000f,
                 onValueChange = { onEvent(SettingsEvent.PromptHideIdleDelayChanged((it * 1_000).roundToLong())) },
@@ -1049,7 +1066,6 @@ internal fun SettingOptionControl(option: SettingOption, state: SettingsState, o
             val fraction = settings.listPaneFraction ?: DEFAULT_LIST_PANE_FRACTION
             OcSliderRow(
                 title = title,
-                subtitle = subtitle,
                 value = fraction.coerceIn(LIST_PANE_FRACTION_RANGE),
                 onValueChange = { onEvent(SettingsEvent.ListPaneFractionChanged(it)) },
                 valueRange = LIST_PANE_FRACTION_RANGE,
@@ -1117,10 +1133,8 @@ internal fun SettingOptionControl(option: SettingOption, state: SettingsState, o
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm),
         ) {
-            androidx.compose.foundation.layout.Column(Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.bodyMedium, color = OcTheme.colors.textBase)
-                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = OcTheme.colors.textMuted)
-            }
+            Text(title, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = OcTheme.colors.textBase)
+            SettingInfo(title, subtitle, tag)
             OcButton(
                 text = stringResource(Res.string.settings_terminal_keys_reset),
                 onClick = { onEvent(SettingsEvent.ResetTerminalKeys) },
@@ -1137,7 +1151,7 @@ internal fun SettingOptionControl(option: SettingOption, state: SettingsState, o
             switch(
                 settings.notifications && state.notificationsAllowed,
                 SettingsEvent::NotificationsChanged,
-                if (blocked) stringResource(Res.string.settings_session_notifications_blocked) else subtitle,
+                warning = if (blocked) stringResource(Res.string.settings_session_notifications_blocked) else null,
             )()
         }
         SettingOption.NotifyPermissions -> switch(settings.notifyPermissions, SettingsEvent::NotifyPermissionsChanged)()
@@ -1205,7 +1219,7 @@ internal fun SettingOptionControl(option: SettingOption, state: SettingsState, o
             modifier = modifier,
         ) { onEvent(SettingsEvent.AppLockOnScreenOffChanged(it)) }
         SettingOption.AppLockTrustedWifi -> TrustedWifiControl(title, subtitle, settings.appLockTrustedWifi, state.wifiNameMissing, onEvent)
-        SettingOption.AppLockTrustLocalServer -> switch(settings.appLockTrustLocalServer, SettingsEvent::AppLockTrustLocalServerChanged)()
+        SettingOption.AppLockTrustLocalServer -> switch(settings.appLockTrustLocalServer, SettingsEvent::AppLockTrustLocalServerChanged, warning = subtitle)()
     }
 }
 
@@ -1230,7 +1244,7 @@ private fun ValuesControl(
     if (ids == listOf(true.toString(), false.toString())) {
         OcSwitchRow(
             title = title,
-            subtitle = subtitle,
+            titleAction = { SettingInfo(title, subtitle, tag) },
             checked = selected.toBoolean(),
             onCheckedChange = { pick(it.toString()) },
             modifier = modifier.testTag("${tag}_switch"),
@@ -1247,10 +1261,7 @@ private fun ValuesControl(
         modifier.fillMaxWidth().padding(horizontal = OcSpacing.lg, vertical = OcSpacing.md),
         verticalArrangement = Arrangement.spacedBy(OcSpacing.sm),
     ) {
-        androidx.compose.foundation.layout.Column {
-            Text(title, style = MaterialTheme.typography.bodyMedium, color = OcTheme.colors.textBase)
-            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = OcTheme.colors.textMuted)
-        }
+        SettingTitle(title, subtitle, tag)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs), verticalArrangement = Arrangement.spacedBy(OcSpacing.xs)) {
             ids.forEachIndexed { i, id -> OcChip(names[i], selected = id == selected, onClick = { pick(id) }, modifier = Modifier.testTag(tagOf(id))) }
         }

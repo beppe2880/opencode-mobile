@@ -60,7 +60,6 @@ import kotlin.math.roundToInt
 internal fun TextSizeControl(
     role: TextRole,
     title: String,
-    subtitle: String,
     settings: AppSettings,
     onEvent: (SettingsEvent) -> Unit,
     tag: String,
@@ -71,7 +70,6 @@ internal fun TextSizeControl(
     Column(modifier) {
         OcSliderRow(
             title = title,
-            subtitle = subtitle,
             value = scale,
             onValueChange = { scale = role.scale(it) },
             onValueChangeFinished = { if (scale != saved) onEvent(SettingsEvent.TextScaleChanged(role, scale)) },

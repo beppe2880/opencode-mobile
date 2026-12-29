@@ -51,6 +51,7 @@ import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.core.ui.theme.OpenCodeThemePreview
 import io.github.beppe2880.opencodemobile.core.ui.theme.OpenCodeThemes
+import io.github.beppe2880.opencodemobile.feature.settings.SettingTitle
 import io.github.beppe2880.opencodemobile.feature.settings.SettingsEvent
 import io.github.beppe2880.opencodemobile.feature.settings.resources.Res
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_opencode_theme_none
@@ -86,10 +87,7 @@ internal fun OpenCodeThemeControl(title: String, subtitle: String, selected: Str
             .testTag("settings_opencode_theme"),
         verticalArrangement = Arrangement.spacedBy(OcSpacing.xs),
     ) {
-        Column {
-            Text(title, style = MaterialTheme.typography.bodyMedium, color = c.textBase)
-            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = c.textMuted)
-        }
+        SettingTitle(title, subtitle, "settings_opencode_theme")
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm)) {
             ThemeSwatch(current.preview)
             Text(

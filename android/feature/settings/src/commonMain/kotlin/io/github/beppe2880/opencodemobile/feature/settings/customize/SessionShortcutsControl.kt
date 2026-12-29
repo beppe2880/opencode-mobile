@@ -25,6 +25,7 @@ import io.github.beppe2880.opencodemobile.core.ui.components.OcIconButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcListRow
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSwitchRow
 import io.github.beppe2880.opencodemobile.core.ui.platform.sessionNotificationsSupported
+import io.github.beppe2880.opencodemobile.feature.settings.SettingInfo
 import io.github.beppe2880.opencodemobile.feature.settings.resources.Res
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_shortcut_archive
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_shortcut_delete
@@ -52,12 +53,13 @@ internal fun SessionShortcutsControl(
     Column {
         OcListRow(
             title = title,
-            subtitle = subtitle,
             titleMaxLines = Int.MAX_VALUE,
-            subtitleMaxLines = Int.MAX_VALUE,
             modifier = modifier,
             onClick = { expanded = !expanded },
-            trailing = { Icon(if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore, contentDescription = null) },
+            trailing = {
+                SettingInfo(title, subtitle, "settings_session_shortcuts")
+                Icon(if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore, contentDescription = null)
+            },
         )
         if (expanded) {
             val eligible = SessionShortcut.entries.filter { it != SessionShortcut.Mute || sessionNotificationsSupported }

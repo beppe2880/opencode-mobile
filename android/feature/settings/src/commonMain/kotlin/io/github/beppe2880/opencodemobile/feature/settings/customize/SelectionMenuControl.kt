@@ -55,6 +55,7 @@ import io.github.beppe2880.opencodemobile.core.ui.selection.LocalSelectionMenu
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
+import io.github.beppe2880.opencodemobile.feature.settings.SettingInfo
 import io.github.beppe2880.opencodemobile.feature.settings.resources.Res
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_selection_menu_add
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_selection_menu_ask
@@ -88,12 +89,13 @@ internal fun SelectionMenuControl(
     Column {
         OcListRow(
             title = title,
-            subtitle = subtitle,
             titleMaxLines = Int.MAX_VALUE,
-            subtitleMaxLines = Int.MAX_VALUE,
             modifier = modifier,
             onClick = if (collapsible) ({ opened = !opened }) else null,
-            trailing = { if (collapsible) Icon(if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore, contentDescription = null) },
+            trailing = {
+                SettingInfo(title, subtitle, "settings_selection_menu")
+                if (collapsible) Icon(if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore, contentDescription = null)
+            },
         )
         val menu = LocalSelectionMenu.current ?: return@Column
         val apps = menu.apps.map { it.action }
