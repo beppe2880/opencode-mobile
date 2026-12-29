@@ -116,6 +116,7 @@
     <string name="oc_mermaid_export_saved">ファイルを保存しました</string>
     <string name="oc_mermaid_export_failed">図をエクスポートできませんでした</string>
     <string name="oc_markdown_image">画像</string>
+    <string name="oc_markdown_copy_link">リンクをコピー</string>
     <string name="oc_markdown_image_tap_to_load">タップして読み込む</string>
     <string name="oc_markdown_image_loading">読み込み中…</string>
     <string name="oc_markdown_image_failed">読み込めませんでした。タップして再試行</string>

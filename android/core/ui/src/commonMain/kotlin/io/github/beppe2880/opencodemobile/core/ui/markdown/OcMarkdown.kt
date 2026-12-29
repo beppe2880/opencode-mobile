@@ -11,6 +11,9 @@ import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.platform.ViewConfiguration
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.TextStyle
@@ -38,6 +41,8 @@ import com.mikepenz.markdown.model.markdownAnnotator
 import com.mikepenz.markdown.model.markdownInlineContent
 import dev.snipme.highlights.Highlights
 import io.github.beppe2880.opencodemobile.core.ui.resources.Res
+import io.github.beppe2880.opencodemobile.core.domain.SessionMediaIndex
+import io.github.beppe2880.opencodemobile.core.ui.resources.oc_markdown_copy_link
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_markdown_image
 import io.github.beppe2880.opencodemobile.core.ui.text.TextHighlight
 import io.github.beppe2880.opencodemobile.core.ui.text.searchRanges
@@ -191,8 +196,17 @@ fun OcMarkdown(
             markdown(modifier)
         } else {
             val press = remember { LinkLongPress() }
+            // TalkBack cannot long press: the same copy is offered as a custom action per link.
+            val copyLink = stringResource(Res.string.oc_markdown_copy_link)
+            val links = remember(parsed.text) { SessionMediaIndex.linksIn(parsed.text) }
+            val copyActions = Modifier.semantics {
+                customActions = links.map { (url, label) ->
+                    val name = if (links.size == 1) copyLink else "$copyLink: ${label ?: url}"
+                    CustomAccessibilityAction(name) { onLinkLongPress(url); true }
+                }
+            }
             CompositionLocalProvider(LocalUriHandler provides rememberLinkUriHandler(press, onLinkLongPress)) {
-                markdown(modifier.watchLongPress(press))
+                markdown(modifier.watchLongPress(press).then(if (links.isEmpty()) Modifier else copyActions))
             }
         }
     }

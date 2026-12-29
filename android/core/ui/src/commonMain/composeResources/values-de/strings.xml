@@ -118,6 +118,7 @@
     <string name="oc_mermaid_export_saved">Datei gespeichert</string>
     <string name="oc_mermaid_export_failed">Diagramm konnte nicht exportiert werden</string>
     <string name="oc_markdown_image">Bild</string>
+    <string name="oc_markdown_copy_link">Link kopieren</string>
     <string name="oc_markdown_image_tap_to_load">Zum Laden tippen</string>
     <string name="oc_markdown_image_loading">Wird geladen…</string>
     <string name="oc_markdown_image_failed">Laden fehlgeschlagen. Zum Wiederholen tippen</string>

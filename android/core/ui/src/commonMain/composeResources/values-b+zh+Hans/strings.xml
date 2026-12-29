@@ -116,6 +116,7 @@
     <string name="oc_mermaid_export_saved">文件已保存</string>
     <string name="oc_mermaid_export_failed">无法导出图表</string>
     <string name="oc_markdown_image">图片</string>
+    <string name="oc_markdown_copy_link">复制链接</string>
     <string name="oc_markdown_image_tap_to_load">点按以加载</string>
     <string name="oc_markdown_image_loading">正在加载…</string>
     <string name="oc_markdown_image_failed">无法加载。点按重试</string>
