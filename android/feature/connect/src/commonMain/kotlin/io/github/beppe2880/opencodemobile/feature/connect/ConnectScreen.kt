@@ -179,6 +179,13 @@ fun ConnectScreen(
                     return@Column
                 }
                 Hero(addMode = showBack, signingInTo = state.signingInTo?.name)
+                // First, in the same place before and after turning on the beta: people without a computer have no other way in.
+                if (state.signingInTo == null) {
+                    if (state.thisDeviceOffered) {
+                        ThisDeviceOffer(onEnable = { onEvent(ConnectEvent.EnableThisDevice) }, enabled = !state.busy)
+                    }
+                    state.thisDevice?.let { ThisDeviceCard(it, enabled = !state.busy, onEvent = onEvent) }
+                }
                 if (state.signingInTo == null && (state.discovering || state.newDiscovered.isNotEmpty())) {
                     DiscoveredServers(
                         urls = state.newDiscovered,
@@ -189,18 +196,10 @@ fun ConnectScreen(
                     )
                 }
                 QuickActions(onScan = { onEvent(ConnectEvent.OpenScanner) }, onPaste = onPaste, busy = state.busy)
-                // Up here once a companion is installed; otherwise a quiet note further down.
-                val thisDevice = state.thisDevice?.takeIf { state.signingInTo == null }
-                val companionInstalled = thisDevice != null && thisDevice.status !in setOf(ThisDeviceStatus.Checking, ThisDeviceStatus.Missing)
-                if (thisDevice != null && companionInstalled) ThisDeviceCard(thisDevice, enabled = !state.busy, onEvent = onEvent)
                 PairHint()
                 ManualSection(state = state, onEvent = onEvent, secretFocusRequester = secretFocusRequester)
                 if (state.signingInTo == null && state.servers.isNotEmpty()) {
                     SavedServers(state.servers, state.activeServerId, onSelect = { onEvent(ConnectEvent.SelectServer(it)) })
-                }
-                if (thisDevice != null && !companionInstalled) ThisDeviceCard(thisDevice, enabled = !state.busy, onEvent = onEvent)
-                if (state.thisDeviceOffered && state.signingInTo == null) {
-                    ThisDeviceOffer(onEnable = { onEvent(ConnectEvent.EnableThisDevice) }, enabled = !state.busy)
                 }
                 if (onTryDemo != null) TryDemo(onClick = onTryDemo, enabled = !state.busy)
             }
