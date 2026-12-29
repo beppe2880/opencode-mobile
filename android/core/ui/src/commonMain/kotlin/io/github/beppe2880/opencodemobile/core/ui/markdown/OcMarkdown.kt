@@ -40,8 +40,8 @@ import com.mikepenz.markdown.model.MarkdownTypography
 import com.mikepenz.markdown.model.markdownAnnotator
 import com.mikepenz.markdown.model.markdownInlineContent
 import dev.snipme.highlights.Highlights
-import io.github.beppe2880.opencodemobile.core.ui.resources.Res
 import io.github.beppe2880.opencodemobile.core.domain.SessionMediaIndex
+import io.github.beppe2880.opencodemobile.core.ui.resources.Res
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_markdown_copy_link
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_markdown_image
 import io.github.beppe2880.opencodemobile.core.ui.text.TextHighlight
