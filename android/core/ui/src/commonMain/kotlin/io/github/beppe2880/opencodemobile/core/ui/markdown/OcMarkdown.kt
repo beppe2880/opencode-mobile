@@ -40,7 +40,6 @@ import com.mikepenz.markdown.model.MarkdownTypography
 import com.mikepenz.markdown.model.markdownAnnotator
 import com.mikepenz.markdown.model.markdownInlineContent
 import dev.snipme.highlights.Highlights
-import io.github.beppe2880.opencodemobile.core.domain.SessionMediaIndex
 import io.github.beppe2880.opencodemobile.core.ui.resources.Res
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_markdown_copy_link
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_markdown_image
@@ -198,10 +197,10 @@ fun OcMarkdown(
             val press = remember { LinkLongPress() }
             // TalkBack cannot long press: the same copy is offered as a custom action per link.
             val copyLink = stringResource(Res.string.oc_markdown_copy_link)
-            val links = remember(parsed.text) { SessionMediaIndex.linksIn(parsed.text) }
+            val links = remember(parsed) { copyableLinks(parsed) }
             val copyActions = Modifier.semantics {
                 customActions = links.map { (url, label) ->
-                    val name = if (links.size == 1) copyLink else "$copyLink: ${label ?: url}"
+                    val name = if (links.size == 1) copyLink else "$copyLink: $label"
                     CustomAccessibilityAction(name) { onLinkLongPress(url); true }
                 }
             }

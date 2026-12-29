@@ -13,6 +13,15 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
+import com.mikepenz.markdown.model.State
+import com.mikepenz.markdown.utils.getUnescapedTextInNode
+import com.mikepenz.markdown.utils.resolveImageAlt
+import com.mikepenz.markdown.utils.resolveImageLink
+import org.intellij.markdown.MarkdownElementTypes
+import org.intellij.markdown.MarkdownTokenTypes
+import org.intellij.markdown.ast.ASTNode
+import org.intellij.markdown.ast.findChildOfType
+import org.intellij.markdown.flavours.gfm.GFMTokenTypes
 
 /**
  * A long press on a link copies it. Compose gives a link a tap and nothing else: a long press
@@ -67,3 +76,41 @@ internal fun rememberLinkUriHandler(press: LinkLongPress, onLongPress: (String) 
         }
     }
 }
+
+/**
+ * The links a long press can copy in [parsed], as address and name, in reading order and each
+ * address once. They come from the parsed tree, like the links on screen: addresses in code blocks
+ * are not links, and an address is copied exactly as it is written.
+ */
+internal fun copyableLinks(parsed: ParsedMarkdown): List<Pair<String, String>> {
+    val root = (parsed.state as? State.Success)?.node ?: return emptyList()
+    val found = LinkedHashMap<String, String>()
+    fun add(url: String, label: String?) {
+        if (url.isEmpty()) return
+        val name = label?.filterNot { it in LABEL_MARKS }?.trim().orEmpty().ifEmpty { url }
+        if (url !in found || found[url] == url) found[url] = name
+    }
+    fun visit(node: ASTNode) {
+        when (node.type) {
+            MarkdownElementTypes.INLINE_LINK -> {
+                val url = node.findChildOfType(MarkdownElementTypes.LINK_DESTINATION)?.getUnescapedTextInNode(parsed.text) ?: return
+                val text = node.findChildOfType(MarkdownElementTypes.LINK_TEXT)
+                val image = text?.findChildOfType(MarkdownElementTypes.IMAGE)
+                add(url, if (image != null) image.resolveImageAlt(parsed.text) else text?.getUnescapedTextInNode(parsed.text)?.removeSurrounding("[", "]"))
+            }
+            MarkdownElementTypes.IMAGE -> {
+                val url = node.resolveImageLink(parsed.text, null) ?: return
+                if (imageHostOf(url) != null) add(url, imageLabelOf(node.resolveImageAlt(parsed.text), url))
+            }
+            MarkdownTokenTypes.EMAIL_AUTOLINK -> node.getUnescapedTextInNode(parsed.text).let { add("mailto:$it", it) }
+            MarkdownElementTypes.AUTOLINK -> add(node.getUnescapedTextInNode(parsed.text).removeSurrounding("<", ">"), null)
+            GFMTokenTypes.GFM_AUTOLINK -> add(node.getUnescapedTextInNode(parsed.text), null)
+            MarkdownElementTypes.LINK_DEFINITION -> Unit
+            else -> node.children.forEach(::visit)
+        }
+    }
+    visit(root)
+    return found.toList()
+}
+
+private const val LABEL_MARKS = "*`"
