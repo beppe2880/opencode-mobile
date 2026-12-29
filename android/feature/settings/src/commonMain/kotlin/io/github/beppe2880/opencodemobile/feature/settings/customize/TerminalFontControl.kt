@@ -98,13 +98,13 @@ import org.jetbrains.compose.resources.stringResource
 
 /** The app's fonts, the imported ones and the button to add another, with a sample of the one in use. */
 @Composable
-internal fun TerminalFontControl(title: String, subtitle: String, state: SettingsState, onEvent: (SettingsEvent) -> Unit, tag: String) {
+internal fun TerminalFontControl(title: String, state: SettingsState, onEvent: (SettingsEvent) -> Unit, tag: String) {
     val c = OcTheme.colors
     val chosen = state.settings.terminalFontFile
     Column(Modifier.padding(bottom = OcSpacing.md)) {
         ChoiceRow(
             title = title,
-            subtitle = subtitle,
+            subtitle = null,
             choices = MonoFont.entries.map { OcSegment<MonoFont?>(it, it.label(), "${tag}_${it.name.lowercase()}") },
             selected = state.settings.terminalFont.takeIf { chosen == null },
             onSelect = { font -> font?.let { onEvent(SettingsEvent.TerminalFontChanged(it)) } },

@@ -127,10 +127,10 @@ private fun TextSample(role: TextRole, settings: AppSettings, scale: Float, modi
 }
 
 @Composable
-internal fun MonoFontControl(title: String, subtitle: String, selected: MonoFont, onSelect: (MonoFont) -> Unit, tag: String) {
+internal fun MonoFontControl(title: String, selected: MonoFont, onSelect: (MonoFont) -> Unit, tag: String) {
     ChoiceRow(
         title = title,
-        subtitle = subtitle,
+        subtitle = null,
         choices = MonoFont.entries.map { OcSegment(it, it.label(), "${tag}_${it.name.lowercase()}") },
         selected = selected,
         onSelect = onSelect,

@@ -684,6 +684,25 @@ internal val SettingOption.descriptionRes: StringResource
         SettingOption.WhatsNewButton -> Res.string.settings_whats_new_button_sub
     }
 
+/** Keep descriptions searchable even when the title and available choices already explain the control. */
+private val SettingOption.needsHelp: Boolean
+    get() = when (this) {
+        SettingOption.ShowReasoning, SettingOption.ShowCost, SettingOption.AgentOutline,
+        SettingOption.LiveThinking, SettingOption.LiveShell, SettingOption.LiveEdits, SettingOption.LiveReads,
+        SettingOption.TerminalKeyboard, SettingOption.TerminalFullscreen, SettingOption.CloseModelPickerOnSelect,
+        SettingOption.NotifyQuestions, SettingOption.WhatsNewButton,
+        SettingOption.GroupThoughts, SettingOption.ExpandTools, SettingOption.ConfirmStop,
+        SettingOption.HideKeyboardAfterSend, SettingOption.OpenKeyboardAfterUndo, SettingOption.RunningInList,
+        SettingOption.PromptIndex, SettingOption.PromptPosition, SettingOption.PromptIndexEnd,
+        SettingOption.PromptArrowsAtBottom, SettingOption.SplitView, SettingOption.BackShowsList,
+        SettingOption.WrapFileLines, SettingOption.FastScrollHide, SettingOption.RecentModels,
+        SettingOption.ProjectOrder, SettingOption.TemporaryProjects, SettingOption.RecentFolders,
+        SettingOption.ProjectCardCount, SettingOption.OnlyUnread, SettingOption.ArchivedToo,
+        SettingOption.WidgetSessions, SettingOption.UpdateInterval, SettingOption.PreviewHeight,
+        -> false
+        else -> true
+    }
+
 /** The switch, choice or slider of [option]; [onEvent] receives the same events everywhere in Settings. */
 @Composable
 internal fun SettingOptionControl(option: SettingOption, state: SettingsState, onEvent: (SettingsEvent) -> Unit, modifier: Modifier = Modifier) {
@@ -692,16 +711,7 @@ internal fun SettingOptionControl(option: SettingOption, state: SettingsState, o
     val subtitle = stringResource(option.descriptionRes)
     val tag = "settings_${option.tag}"
     fun switch(checked: Boolean, event: (Boolean) -> SettingsEvent, sub: String = subtitle, warning: String? = null): @Composable () -> Unit = {
-        val help = when (option) {
-            SettingOption.ShowReasoning, SettingOption.ShowCost, SettingOption.AgentOutline,
-            SettingOption.LiveThinking, SettingOption.LiveShell, SettingOption.LiveEdits, SettingOption.LiveReads,
-            SettingOption.TerminalKeyboard, SettingOption.TerminalFullscreen, SettingOption.CloseModelPickerOnSelect,
-            SettingOption.NotifyQuestions,
-            SettingOption.WhatsNewButton,
-            -> false
-            else -> warning == null
-        }
-        SettingInfo(title, sub.takeIf { help }, tag) { info ->
+        SettingInfo(title, sub.takeIf { option.needsHelp && warning == null }, tag) { info ->
             OcSwitchRow(
                 title = title,
                 subtitle = warning,
@@ -736,8 +746,8 @@ internal fun SettingOptionControl(option: SettingOption, state: SettingsState, o
         SettingOption.CodeTextSize -> TextSizeControl(TextRole.Code, title, settings, onEvent, tag, modifier)
         SettingOption.TerminalTextSize -> TextSizeControl(TextRole.Terminal, title, settings, onEvent, tag, modifier)
         SettingOption.InterfaceTextSize -> TextSizeControl(TextRole.Interface, title, settings, onEvent, tag, modifier)
-        SettingOption.CodeFont -> MonoFontControl(title, subtitle, settings.codeFont, { onEvent(SettingsEvent.CodeFontChanged(it)) }, tag)
-        SettingOption.TerminalFont -> TerminalFontControl(title, subtitle, state, onEvent, tag)
+        SettingOption.CodeFont -> MonoFontControl(title, settings.codeFont, { onEvent(SettingsEvent.CodeFontChanged(it)) }, tag)
+        SettingOption.TerminalFont -> TerminalFontControl(title, state, onEvent, tag)
         SettingOption.ResetText -> ResetTextControl(title, subtitle, settings, onEvent, tag)
         SettingOption.Language -> OcListRow(
             title = title,
@@ -785,7 +795,7 @@ internal fun SettingOptionControl(option: SettingOption, state: SettingsState, o
         )
         SettingOption.HeaderOpens -> ChoiceRow(
             title = title,
-            subtitle = subtitle,
+            subtitle = null,
             choices = listOf(
                 OcSegment(ChangesScope.Folder, stringResource(Res.string.settings_header_opens_folder), "settings_header_opens_folder"),
                 OcSegment(ChangesScope.Session, stringResource(Res.string.settings_header_opens_session), "settings_header_opens_session"),
@@ -1106,7 +1116,7 @@ internal fun SettingOptionControl(option: SettingOption, state: SettingsState, o
         )
         SettingOption.UnfoldOpenChat -> ChoiceRow(
             title = title,
-            subtitle = subtitle,
+            subtitle = null,
             choices = listOf(
                 OcSegment(UnfoldChat.BesideList, stringResource(Res.string.settings_unfold_open_chat_beside), "settings_unfold_open_chat_beside"),
                 OcSegment(UnfoldChat.FullScreen, stringResource(Res.string.settings_unfold_open_chat_full), "settings_unfold_open_chat_full"),
@@ -1116,7 +1126,7 @@ internal fun SettingOptionControl(option: SettingOption, state: SettingsState, o
         )
         SettingOption.FoldOpenChat -> ChoiceRow(
             title = title,
-            subtitle = subtitle,
+            subtitle = null,
             choices = listOf(
                 OcSegment(FoldChat.KeepChat, stringResource(Res.string.settings_fold_open_chat_keep), "settings_fold_open_chat_keep"),
                 OcSegment(FoldChat.ShowList, stringResource(Res.string.settings_fold_open_chat_list), "settings_fold_open_chat_list"),
@@ -1206,7 +1216,7 @@ internal fun SettingOptionControl(option: SettingOption, state: SettingsState, o
         SettingOption.ProjectCardCount, SettingOption.SessionDates, SettingOption.OnlyUnread, SettingOption.ArchivedToo,
         SettingOption.AssistantSource, SettingOption.AssistantButton, SettingOption.ConnectedServers, SettingOption.UndoTime,
         SettingOption.WidgetSessions, SettingOption.UsagePeriod, SettingOption.UpdateInterval,
-        -> ValuesControl(option, title, subtitle, settings, onEvent, tag, modifier)
+        -> ValuesControl(option, title, subtitle.takeIf { option.needsHelp }, settings, onEvent, tag, modifier)
         SettingOption.AppLock -> AppLockControl(title, subtitle, settings.appLock, onEvent, modifier.testTag("${tag}_switch"))
         SettingOption.AppLockOnLeave -> AppLockAgainControl(
             title = title,
@@ -1235,7 +1245,7 @@ internal fun SettingOptionControl(option: SettingOption, state: SettingsState, o
 private fun ValuesControl(
     option: SettingOption,
     title: String,
-    subtitle: String,
+    subtitle: String?,
     settings: AppSettings,
     onEvent: (SettingsEvent) -> Unit,
     tag: String,
