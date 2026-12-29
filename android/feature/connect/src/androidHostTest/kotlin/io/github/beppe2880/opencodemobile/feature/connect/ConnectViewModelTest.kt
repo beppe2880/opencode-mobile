@@ -7,6 +7,7 @@ import io.github.beppe2880.opencodemobile.core.domain.CredentialKind
 import io.github.beppe2880.opencodemobile.core.domain.LocalRuntime
 import io.github.beppe2880.opencodemobile.core.domain.LocalRuntimeState
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
+import io.github.beppe2880.opencodemobile.core.domain.RuntimeInstaller
 import io.github.beppe2880.opencodemobile.core.domain.ServerDiscovery
 import io.github.beppe2880.opencodemobile.core.domain.ServerInfo
 import io.github.beppe2880.opencodemobile.core.domain.ServerProfile
@@ -14,6 +15,7 @@ import io.github.beppe2880.opencodemobile.core.domain.ServerRepository
 import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
 import io.github.beppe2880.opencodemobile.core.domain.ThisDevice
 import io.github.beppe2880.opencodemobile.core.domain.ThisDeviceServer
+import io.github.beppe2880.opencodemobile.core.domain.UpdateDownloadProgress
 import io.github.beppe2880.opencodemobile.core.testing.MainDispatcherRule
 import io.github.beppe2880.opencodemobile.core.ui.text.UiText
 import io.github.beppe2880.opencodemobile.feature.connect.resources.Res
@@ -336,6 +338,50 @@ class ConnectViewModelTest {
     }
 
     @Test
+    fun `the companion is downloaded once allowed, installed, and its file dropped after`() = runTest(main.testDispatcher) {
+        val runtime = FakeRuntime(status = LocalRuntimeState.Missing)
+        val installer = FakeRuntimeInstaller(allowed = false)
+        val vm = ConnectViewModel(repo, discovery, ThisDeviceServer(runtime, repo, settings, betaAvailable = true), installer)
+        advanceUntilIdle()
+
+        vm.onEvent(ConnectEvent.DownloadThisDevice)
+        advanceUntilIdle()
+        assertEquals(ThisDeviceDownload.NeedsPermission, vm.state.value.thisDevice?.download)
+
+        installer.allowed = true
+        vm.onEvent(ConnectEvent.Resumed)
+        advanceUntilIdle()
+        assertEquals(ThisDeviceDownload.Ready, vm.state.value.thisDevice?.download)
+        assertEquals(1, installer.installs)
+        assertEquals(0, installer.deletes)
+
+        runtime.status = LocalRuntimeState.Stopped
+        vm.onEvent(ConnectEvent.Resumed)
+        advanceUntilIdle()
+        assertEquals(ThisDeviceStatus.Stopped, vm.state.value.thisDevice?.status)
+        assertNull(vm.state.value.thisDevice?.download)
+        assertEquals(1, installer.deletes)
+    }
+
+    @Test
+    fun `a failed download of the companion is not installed and can be tried again`() = runTest(main.testDispatcher) {
+        val installer = FakeRuntimeInstaller(failure = IllegalStateException("offline"))
+        val server = ThisDeviceServer(FakeRuntime(status = LocalRuntimeState.Missing), repo, settings, betaAvailable = true)
+        val vm = ConnectViewModel(repo, discovery, server, installer)
+        advanceUntilIdle()
+
+        vm.onEvent(ConnectEvent.DownloadThisDevice)
+        advanceUntilIdle()
+        assertEquals(ThisDeviceDownload.Failed, vm.state.value.thisDevice?.download)
+        assertEquals(0, installer.installs)
+
+        installer.failure = null
+        vm.onEvent(ConnectEvent.DownloadThisDevice)
+        advanceUntilIdle()
+        assertEquals(ThisDeviceDownload.Ready, vm.state.value.thisDevice?.download)
+    }
+
+    @Test
     fun `the offer turns on the beta and leaves room for This device`() = runTest(main.testDispatcher) {
         settings.settings.value = AppSettings()
         val vm = ConnectViewModel(repo, discovery, ThisDeviceServer(FakeRuntime(status = LocalRuntimeState.Missing), repo, settings, betaAvailable = true))
@@ -575,6 +621,24 @@ private class FakeRuntime(
     override suspend fun stop(): LocalRuntimeState {
         stops++
         return stopped
+    }
+}
+
+private class FakeRuntimeInstaller(var allowed: Boolean = true, var failure: Exception? = null) : RuntimeInstaller {
+    var installs = 0
+    var deletes = 0
+    override fun canInstall(): Boolean = allowed
+    override fun openInstallSettings() = Unit
+    override fun download(): Flow<UpdateDownloadProgress> = flow {
+        emit(UpdateDownloadProgress.Progress(1, 2))
+        failure?.let { throw it }
+        emit(UpdateDownloadProgress.Done)
+    }
+    override fun install() {
+        installs++
+    }
+    override fun deleteDownloaded() {
+        deletes++
     }
 }
 

@@ -7,12 +7,15 @@ import androidx.lifecycle.ProcessLifecycleOwner
 import io.github.beppe2880.opencodemobile.core.domain.ConnectionState
 import io.github.beppe2880.opencodemobile.core.domain.EventRepository
 import io.github.beppe2880.opencodemobile.core.domain.LocalRuntime
+import io.github.beppe2880.opencodemobile.core.domain.RuntimeInstaller
 import io.github.beppe2880.opencodemobile.core.domain.ServerRepository
 import io.github.beppe2880.opencodemobile.core.domain.ThisDeviceServer
 import io.github.beppe2880.opencodemobile.core.domain.UpdateInstaller
 import io.github.beppe2880.opencodemobile.core.domain.isThisDevice
+import io.github.beppe2880.opencodemobile.core.network.GitHubReleases
 import io.github.beppe2880.opencodemobile.feature.settings.update.UpdateTarget
 import io.github.beppe2880.opencodemobile.runtime.AndroidLocalRuntime
+import io.github.beppe2880.opencodemobile.runtime.AndroidRuntimeInstaller
 import io.github.beppe2880.opencodemobile.update.AndroidUpdateInstaller
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.NonCancellable
@@ -47,6 +50,8 @@ internal val distributionModule = module {
     if (DISTRIBUTION_HAS_THIS_DEVICE) {
         single { AndroidLocalRuntime(androidContext(), BuildConfig.RUNTIME_APPLICATION_ID) }
         single<LocalRuntime> { get<AndroidLocalRuntime>() }
+        // Debug builds pair with a debug companion, which is not published.
+        if (!BuildConfig.DEBUG) single<RuntimeInstaller> { AndroidRuntimeInstaller(androidContext(), GitHubReleases()) }
     }
 }
 

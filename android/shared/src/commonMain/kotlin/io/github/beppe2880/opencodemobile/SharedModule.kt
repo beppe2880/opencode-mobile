@@ -30,6 +30,7 @@ import io.github.beppe2880.opencodemobile.feature.settings.assistant.AppliedProp
 import io.github.beppe2880.opencodemobile.feature.settings.assistant.AssistantViewModel
 import io.github.beppe2880.opencodemobile.feature.settings.assistant.ServerAgentChats
 import io.github.beppe2880.opencodemobile.feature.settings.notice.RemoteAccessNoticeViewModel
+import io.github.beppe2880.opencodemobile.feature.settings.notice.ThisDeviceNoticeViewModel
 import io.github.beppe2880.opencodemobile.feature.settings.star.GitHubStarViewModel
 import io.github.beppe2880.opencodemobile.feature.settings.update.UpdateNoticeViewModel
 import io.github.beppe2880.opencodemobile.feature.settings.update.UpdateSheetSession
@@ -68,7 +69,7 @@ fun sharedModule(appInfo: AppInfo): Module = module {
     // The runtime is bound only by the Android GitHub build, which controls the companion running a
     // server on the phone; one instance, so every request to it and its effect run one at a time.
     single { ThisDeviceServer(getOrNull<LocalRuntime>() ?: LocalRuntime.None, get(), get(), betaAvailable = appInfo.hasBetaFeatures) }
-    viewModel { ConnectViewModel(get(), get(), get<ThisDeviceServer>()) }
+    viewModel { ConnectViewModel(get(), get(), get<ThisDeviceServer>(), getOrNull()) }
     viewModel {
         SessionsViewModel(
             get(), get(), get(), get(), get(), get(), get(), get(), get(), get(),
@@ -126,6 +127,7 @@ fun sharedModule(appInfo: AppInfo): Module = module {
     // The banner above the sessions passes true: opening it counts a day of use.
     viewModel { params -> GitHubStarViewModel(get(), countUse = params.getOrNull<Boolean>() ?: false) }
     viewModel { RemoteAccessNoticeViewModel(get(), get()) }
+    viewModel { ThisDeviceNoticeViewModel(get(), get()) }
     single { TerminalTimelines() }
     viewModel { params ->
         TerminalViewModel(

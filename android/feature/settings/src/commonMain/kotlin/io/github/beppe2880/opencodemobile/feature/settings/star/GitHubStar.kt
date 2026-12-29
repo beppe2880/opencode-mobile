@@ -130,7 +130,13 @@ fun GitHubStarBanner(thanked: Boolean, onEvent: (GitHubStarEvent) -> Unit, modif
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(OcSpacing.md),
         ) {
-            StarBadge(thanked)
+            // The same size as the other notices above the sessions.
+            Icon(
+                if (thanked) Icons.Filled.Star else Icons.Outlined.StarOutline,
+                contentDescription = null,
+                tint = c.info.fg,
+                modifier = Modifier.size(24.dp),
+            )
             Column(Modifier.weight(1f)) {
                 Text(
                     stringResource(if (thanked) Res.string.github_star_thanks else Res.string.github_star_title),

@@ -34,6 +34,7 @@
     <string name="oc_models_variant">Reasoning</string>
     <string name="oc_models_variant_default">Default</string>
     <string name="oc_models_empty">No models match your search</string>
+    <string name="oc_models_none">No models yet. They appear here as soon as the server has loaded them.</string>
     <string name="oc_running">Running</string>
     <string name="oc_working">Working</string>
     <string name="oc_running_agents">Subagents: %1$d</string>

@@ -84,6 +84,7 @@ import io.github.beppe2880.opencodemobile.core.domain.TerminalInfo
 import io.github.beppe2880.opencodemobile.core.domain.TerminalLink
 import io.github.beppe2880.opencodemobile.core.domain.TerminalRepository
 import io.github.beppe2880.opencodemobile.core.domain.TerminalUpdate
+import io.github.beppe2880.opencodemobile.core.domain.ThisDeviceNoticePreferences
 import io.github.beppe2880.opencodemobile.core.domain.TokenUsage
 import io.github.beppe2880.opencodemobile.core.domain.TranscriptReducer
 import io.github.beppe2880.opencodemobile.core.domain.UnreadSessionRepository
@@ -235,6 +236,11 @@ val fakeDataModule = module {
         }
     }
     // The demo has no history before remote access: the notice never shows.
+    single<ThisDeviceNoticePreferences> {
+        object : ThisDeviceNoticePreferences {
+            override var dismissed: Boolean = true
+        }
+    }
     single<RemoteAccessNoticeRepository> {
         object : RemoteAccessNoticeRepository {
             override val visible: StateFlow<Boolean> = MutableStateFlow(false)

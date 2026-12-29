@@ -253,6 +253,32 @@ class GitHubReleasesTest {
     }
 
     @Test
+    fun `the companion is the build for the phone's first processor type`() = runBlocking {
+        fun asset(name: String) = """{"name":"$name","size":250,"browser_download_url":"${DOWNLOAD}runtime-beta/$name"}"""
+        val names = listOf(
+            "OpenCode-Runtime-Debian-v0.27.0-59f1f0e-arm64-v8a.apk",
+            "OpenCode-Runtime-sources.tar",
+            "OpenCode-Runtime-v0.27.0-6e6e27c-arm64-v8a.apk",
+            "OpenCode-Runtime-v0.27.0-6e6e27c-x86_64.apk",
+            "SHA256SUMS-runtime",
+        )
+        val body = """{"tag_name":"runtime-beta","html_url":"${PAGE}runtime-beta","prerelease":true,""" +
+            """"assets":[${names.joinToString(",", transform = ::asset)}]}"""
+
+        respond(body)
+        val phone = releases.runtime(listOf("arm64-v8a", "armeabi-v7a"))
+        assertEquals("0.27.0-6e6e27c", phone?.version)
+        assertEquals(
+            ReleaseApk("${DOWNLOAD}runtime-beta/OpenCode-Runtime-v0.27.0-6e6e27c-arm64-v8a.apk", 250, "${DOWNLOAD}runtime-beta/SHA256SUMS-runtime"),
+            phone?.apk,
+        )
+        respond(body)
+        assertEquals("${DOWNLOAD}runtime-beta/OpenCode-Runtime-v0.27.0-6e6e27c-x86_64.apk", releases.runtime(listOf("x86_64", "arm64-v8a"))?.apk?.url)
+        respond(body)
+        assertNull(releases.runtime(listOf("armeabi-v7a")))
+    }
+
+    @Test
     fun `no nightly yet is not an error`() = runBlocking {
         respond("""{"message":"Not Found"}""", code = 404)
         assertEquals(emptyList<AppRelease>(), releases.nightly())
