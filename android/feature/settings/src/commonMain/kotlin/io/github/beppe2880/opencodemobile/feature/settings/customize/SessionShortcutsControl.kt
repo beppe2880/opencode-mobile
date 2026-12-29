@@ -51,16 +51,18 @@ internal fun SessionShortcutsControl(
 ) {
     var expanded by rememberSaveable { mutableStateOf(false) }
     Column {
-        OcListRow(
-            title = title,
-            titleMaxLines = Int.MAX_VALUE,
-            modifier = modifier,
-            onClick = { expanded = !expanded },
-            trailing = {
-                SettingInfo(title, subtitle, "settings_session_shortcuts")
-                Icon(if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore, contentDescription = null)
-            },
-        )
+        SettingInfo(title, subtitle, "settings_session_shortcuts") { info ->
+            OcListRow(
+                title = title,
+                titleMaxLines = Int.MAX_VALUE,
+                modifier = modifier,
+                onClick = { expanded = !expanded },
+                trailing = {
+                    info?.invoke()
+                    Icon(if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore, contentDescription = null)
+                },
+            )
+        }
         if (expanded) {
             val eligible = SessionShortcut.entries.filter { it != SessionShortcut.Mute || sessionNotificationsSupported }
             val enabled = shortcuts.filter { it in eligible }

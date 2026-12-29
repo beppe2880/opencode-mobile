@@ -701,14 +701,16 @@ internal fun SettingOptionControl(option: SettingOption, state: SettingsState, o
             -> false
             else -> warning == null
         }
-        OcSwitchRow(
-            title = title,
-            subtitle = warning,
-            titleAction = if (help) { { SettingInfo(title, sub, tag) } } else null,
-            checked = checked,
-            onCheckedChange = { onEvent(event(it)) },
-            modifier = modifier.testTag("${tag}_switch"),
-        )
+        SettingInfo(title, sub.takeIf { help }, tag) { info ->
+            OcSwitchRow(
+                title = title,
+                subtitle = warning,
+                titleAction = info,
+                checked = checked,
+                onCheckedChange = { onEvent(event(it)) },
+                modifier = modifier.testTag("${tag}_switch"),
+            )
+        }
     }
     when (option) {
         SettingOption.Theme -> ChoiceRow(
@@ -1125,24 +1127,26 @@ internal fun SettingOptionControl(option: SettingOption, state: SettingsState, o
         SettingOption.ListHandle -> switch(settings.listPaneHandle, SettingsEvent::ListPaneHandleChanged)()
         SettingOption.BackShowsList -> switch(settings.backShowsList, SettingsEvent::BackShowsListChanged)()
         SettingOption.ListSwipe -> switch(settings.listSwipe, SettingsEvent::ListSwipeChanged)()
-        SettingOption.TerminalKeys -> Row(
-            modifier = modifier
-                .fillMaxWidth()
-                .heightIn(min = 56.dp)
-                .padding(start = OcSpacing.lg, end = OcSpacing.sm, top = OcSpacing.sm, bottom = OcSpacing.sm),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm),
-        ) {
-            Text(title, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = OcTheme.colors.textBase)
-            SettingInfo(title, subtitle, tag)
-            OcButton(
-                text = stringResource(Res.string.settings_terminal_keys_reset),
-                onClick = { onEvent(SettingsEvent.ResetTerminalKeys) },
-                variant = OcButtonVariant.Secondary,
-                compact = true,
-                enabled = settings.terminalKeys != null,
-                modifier = Modifier.testTag("settings_terminal_keys_reset"),
-            )
+        SettingOption.TerminalKeys -> SettingInfo(title, subtitle, tag) { info ->
+            Row(
+                modifier = modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 56.dp)
+                    .padding(start = OcSpacing.lg, end = OcSpacing.sm, top = OcSpacing.sm, bottom = OcSpacing.sm),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm),
+            ) {
+                Text(title, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = OcTheme.colors.textBase)
+                info?.invoke()
+                OcButton(
+                    text = stringResource(Res.string.settings_terminal_keys_reset),
+                    onClick = { onEvent(SettingsEvent.ResetTerminalKeys) },
+                    variant = OcButtonVariant.Secondary,
+                    compact = true,
+                    enabled = settings.terminalKeys != null,
+                    modifier = Modifier.testTag("settings_terminal_keys_reset"),
+                )
+            }
         }
         SettingOption.TerminalKeyboard -> switch(settings.terminalOpenKeyboard, SettingsEvent::TerminalOpenKeyboardChanged)()
         SettingOption.TerminalFullscreen -> switch(settings.terminalFullscreenByDefault, SettingsEvent::TerminalFullscreenByDefaultChanged)()
@@ -1242,13 +1246,15 @@ private fun ValuesControl(
     val selected = access.read(settings)
     fun pick(id: String) = onEvent(SettingsEvent.ValueChanged(option, id))
     if (ids == listOf(true.toString(), false.toString())) {
-        OcSwitchRow(
-            title = title,
-            titleAction = { SettingInfo(title, subtitle, tag) },
-            checked = selected.toBoolean(),
-            onCheckedChange = { pick(it.toString()) },
-            modifier = modifier.testTag("${tag}_switch"),
-        )
+        SettingInfo(title, subtitle, tag) { info ->
+            OcSwitchRow(
+                title = title,
+                titleAction = info,
+                checked = selected.toBoolean(),
+                onCheckedChange = { pick(it.toString()) },
+                modifier = modifier.testTag("${tag}_switch"),
+            )
+        }
         return
     }
     val names = ids.map { id -> access.label(id).map { it.text() }.joinToString(" ") }

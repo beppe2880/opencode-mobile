@@ -58,14 +58,16 @@ internal fun DeveloperModeCard(settings: AppSettings, screen: ScreenCapabilities
     val changed = if (settings.developerMode) 0 else changedAdvancedOptions(settings, screen).size
     val sub = stringResource(Res.string.settings_developer_mode_sub)
     OcCard(modifier) {
-        OcSwitchRow(
-            title = stringResource(Res.string.settings_developer_mode),
-            subtitle = if (changed == 0) null else pluralStringResource(Res.plurals.settings_developer_mode_changed, changed, changed),
-            titleAction = { SettingInfo(stringResource(Res.string.settings_developer_mode), sub, "settings_developer_mode") },
-            checked = settings.developerMode,
-            onCheckedChange = { onEvent(SettingsEvent.DeveloperModeChanged(it)) },
-            modifier = Modifier.testTag("settings_developer_mode_switch"),
-        )
+        SettingInfo(stringResource(Res.string.settings_developer_mode), sub, "settings_developer_mode") { info ->
+            OcSwitchRow(
+                title = stringResource(Res.string.settings_developer_mode),
+                subtitle = if (changed == 0) null else pluralStringResource(Res.plurals.settings_developer_mode_changed, changed, changed),
+                titleAction = info,
+                checked = settings.developerMode,
+                onCheckedChange = { onEvent(SettingsEvent.DeveloperModeChanged(it)) },
+                modifier = Modifier.testTag("settings_developer_mode_switch"),
+            )
+        }
     }
 }
 

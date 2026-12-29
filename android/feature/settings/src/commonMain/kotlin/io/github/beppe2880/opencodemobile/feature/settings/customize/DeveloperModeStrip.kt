@@ -97,20 +97,23 @@ internal fun DeveloperModeStrip(
                 .toggleable(value = on, role = Role.Switch, onValueChange = onChange)
                 .padding(horizontal = OcSpacing.lg, vertical = OcSpacing.xs),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(OcSpacing.md)) {
-                Box(Modifier.weight(1f)) { Prompt(name, on) }
-                SettingInfo(
-                    name,
-                    if (on) stringResource(Res.string.settings_developer_mode_on)
-                    else pluralStringResource(Res.plurals.settings_developer_mode_more, options.size, options.size),
-                    "settings_area_developer_mode",
-                )
-                Text(options.size.toString(), style = MaterialTheme.typography.labelMedium, color = c.textMuted)
-                Icon(
-                    if (on) Icons.Outlined.UnfoldLess else Icons.Outlined.UnfoldMore,
-                    contentDescription = null,
-                    tint = if (on) c.iconMuted else c.textAccent,
-                )
+            SettingInfo(
+                name,
+                if (on) stringResource(Res.string.settings_developer_mode_on)
+                else pluralStringResource(Res.plurals.settings_developer_mode_more, options.size, options.size),
+                "settings_area_developer_mode",
+                inset = false,
+            ) { info ->
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(OcSpacing.md)) {
+                    Box(Modifier.weight(1f)) { Prompt(name, on) }
+                    info?.invoke()
+                    Text(options.size.toString(), style = MaterialTheme.typography.labelMedium, color = c.textMuted)
+                    Icon(
+                        if (on) Icons.Outlined.UnfoldLess else Icons.Outlined.UnfoldMore,
+                        contentDescription = null,
+                        tint = if (on) c.iconMuted else c.textAccent,
+                    )
+                }
             }
         }
         content()

@@ -212,7 +212,9 @@ fun SettingsScreen(
 ) {
     // The samples and previews of the terminal are drawn with its imported font too.
     ProvideTerminalFont(state.terminalFont) {
-        SettingsPages(state, onEvent, preview, modifier, showNotifications, demo, onOpenLiveDemo, screen)
+        SettingsInfoScope(state.area) {
+            SettingsPages(state, onEvent, preview, modifier, showNotifications, demo, onOpenLiveDemo, screen)
+        }
     }
     TerminalFontDialogs(state, onEvent)
 }
@@ -468,16 +470,18 @@ private fun StylePicker(style: SettingsStyle, onEvent: (SettingsEvent) -> Unit, 
         )
         if (onOpenLiveDemo != null) {
             OcCard {
-                OcListRow(
-                    title = stringResource(Res.string.settings_live_demo),
-                    onClick = onOpenLiveDemo,
-                    leading = { Icon(Icons.Outlined.TouchApp, contentDescription = null, tint = OcTheme.colors.textAccent) },
-                    trailing = {
-                        SettingInfo(stringResource(Res.string.settings_live_demo), stringResource(Res.string.settings_live_demo_sub), "settings_live_demo")
-                        Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, tint = OcTheme.colors.iconMuted)
-                    },
-                    modifier = Modifier.testTag("settings_live_demo"),
-                )
+                SettingInfo(stringResource(Res.string.settings_live_demo), stringResource(Res.string.settings_live_demo_sub), "settings_live_demo") { info ->
+                    OcListRow(
+                        title = stringResource(Res.string.settings_live_demo),
+                        onClick = onOpenLiveDemo,
+                        leading = { Icon(Icons.Outlined.TouchApp, contentDescription = null, tint = OcTheme.colors.textAccent) },
+                        trailing = {
+                            info?.invoke()
+                            Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, tint = OcTheme.colors.iconMuted)
+                        },
+                        modifier = Modifier.testTag("settings_live_demo"),
+                    )
+                }
             }
         }
     }

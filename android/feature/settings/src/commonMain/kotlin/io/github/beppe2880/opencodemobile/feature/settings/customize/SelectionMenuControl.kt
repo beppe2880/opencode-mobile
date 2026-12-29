@@ -87,16 +87,18 @@ internal fun SelectionMenuControl(
     var opened by rememberSaveable { mutableStateOf(open) }
     val expanded = opened || !collapsible
     Column {
-        OcListRow(
-            title = title,
-            titleMaxLines = Int.MAX_VALUE,
-            modifier = modifier,
-            onClick = if (collapsible) ({ opened = !opened }) else null,
-            trailing = {
-                SettingInfo(title, subtitle, "settings_selection_menu")
-                if (collapsible) Icon(if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore, contentDescription = null)
-            },
-        )
+        SettingInfo(title, subtitle, "settings_selection_menu") { info ->
+            OcListRow(
+                title = title,
+                titleMaxLines = Int.MAX_VALUE,
+                modifier = modifier,
+                onClick = if (collapsible) ({ opened = !opened }) else null,
+                trailing = {
+                    info?.invoke()
+                    if (collapsible) Icon(if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore, contentDescription = null)
+                },
+            )
+        }
         val menu = LocalSelectionMenu.current ?: return@Column
         val apps = menu.apps.map { it.action }
         // Without the three dots every action is in sight: they can always be put before some.
