@@ -150,7 +150,8 @@
     <string name="settings_voice_mode_system">Telefon</string>
     <string name="settings_voice_mode_cloud">Cloud</string>
     <string name="settings_voice_mode_system_sub">Die Spracherkennung des Telefons: Wörter erscheinen, während du sprichst</string>
-    <string name="settings_voice_mode_cloud_sub">Nimmt einen Clip auf und sendet ihn beim Stoppen an den Anbieter unten; der Text landet zur Kontrolle im Nachrichtenfeld. Audio verlässt das Gerät: Es wird an den gewählten Anbieter gesendet.</string>
+    <string name="settings_voice_mode_cloud_sub">Nimmt einen Clip auf und sendet ihn beim Stoppen an den Anbieter unten; der Text landet zur Kontrolle im Nachrichtenfeld.</string>
+    <string name="settings_voice_cloud_notice">Die Aufnahme wird an den gewählten Anbieter gesendet.</string>
     <string name="settings_voice_provider">Anbieter</string>
     <string name="settings_voice_provider_sub">Wohin die Aufnahmen zur Transkription gesendet werden</string>
     <string name="settings_voice_custom">Benutzerdefiniert (OpenAI-kompatibel)</string>

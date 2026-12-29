@@ -150,7 +150,8 @@
     <string name="settings_voice_mode_system">الهاتف</string>
     <string name="settings_voice_mode_cloud">السحابة</string>
     <string name="settings_voice_mode_system_sub">التعرف على الكلام في الهاتف: تظهر الكلمات أثناء التحدث</string>
-    <string name="settings_voice_mode_cloud_sub">يسجّل مقطعًا ويرسله إلى المزود أدناه عند الإيقاف؛ يُدرج النص في مربع الرسالة لتراجعه. يغادر الصوت الجهاز: يُرسل إلى المزود المختار.</string>
+    <string name="settings_voice_mode_cloud_sub">يسجّل مقطعًا ويرسله إلى المزود أدناه عند الإيقاف؛ يُدرج النص في مربع الرسالة لتراجعه.</string>
+    <string name="settings_voice_cloud_notice">يُرسل الصوت إلى المزود المختار.</string>
     <string name="settings_voice_provider">المزود</string>
     <string name="settings_voice_provider_sub">إلى أين تُرسل التسجيلات لتحويلها إلى نص</string>
     <string name="settings_voice_custom">مخصص (متوافق مع OpenAI)</string>

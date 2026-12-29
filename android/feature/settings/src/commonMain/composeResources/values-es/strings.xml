@@ -150,7 +150,8 @@
     <string name="settings_voice_mode_system">Teléfono</string>
     <string name="settings_voice_mode_cloud">Nube</string>
     <string name="settings_voice_mode_system_sub">El reconocimiento de voz del teléfono: las palabras aparecen mientras hablas</string>
-    <string name="settings_voice_mode_cloud_sub">Graba un clip y lo envía al proveedor de abajo al detenerse; el texto va al cuadro del mensaje para que lo revises. El audio sale del dispositivo: se envía al proveedor elegido.</string>
+    <string name="settings_voice_mode_cloud_sub">Graba un clip y lo envía al proveedor de abajo al detenerse; el texto va al cuadro del mensaje para que lo revises.</string>
+    <string name="settings_voice_cloud_notice">El audio se envía al proveedor elegido.</string>
     <string name="settings_voice_provider">Proveedor</string>
     <string name="settings_voice_provider_sub">A dónde se envían las grabaciones para transcribirlas</string>
     <string name="settings_voice_custom">Personalizado (compatible con OpenAI)</string>

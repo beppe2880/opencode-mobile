@@ -150,7 +150,8 @@
     <string name="settings_voice_mode_system">端末</string>
     <string name="settings_voice_mode_cloud">クラウド</string>
     <string name="settings_voice_mode_system_sub">端末の音声認識：話している間に単語が表示されます</string>
-    <string name="settings_voice_mode_cloud_sub">録音して、停止時に下のプロバイダーへ送信します。テキストは入力欄に入るので確認できます。音声は端末から送信され、選択したプロバイダーに渡されます。</string>
+    <string name="settings_voice_mode_cloud_sub">録音して、停止時に下のプロバイダーへ送信します。テキストは入力欄に入るので確認できます。</string>
+    <string name="settings_voice_cloud_notice">音声は選択したプロバイダーに送信されます。</string>
     <string name="settings_voice_provider">プロバイダー</string>
     <string name="settings_voice_provider_sub">録音を文字起こしのために送信する先</string>
     <string name="settings_voice_custom">カスタム（OpenAI互換）</string>

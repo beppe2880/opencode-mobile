@@ -121,7 +121,6 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_co
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_developer_mode
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_developer_mode_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_dictation
-import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_dictation_cloud_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_dictation_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_diff_lines
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_diff_lines_sub
@@ -380,6 +379,7 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_up
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_update_notice_window_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_usage_period
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_usage_period_sub
+import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_voice_cloud_notice
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_voice_hold
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_voice_hold_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_voice_key
@@ -690,7 +690,7 @@ private val SettingOption.needsHelp: Boolean
         SettingOption.ShowReasoning, SettingOption.ShowCost, SettingOption.AgentOutline,
         SettingOption.LiveThinking, SettingOption.LiveShell, SettingOption.LiveEdits, SettingOption.LiveReads,
         SettingOption.TerminalKeyboard, SettingOption.TerminalFullscreen, SettingOption.CloseModelPickerOnSelect,
-        SettingOption.NotifyQuestions, SettingOption.WhatsNewButton,
+        SettingOption.NotifyQuestions, SettingOption.WhatsNewButton, SettingOption.Dictation,
         SettingOption.GroupThoughts, SettingOption.ExpandTools, SettingOption.ConfirmStop,
         SettingOption.HideKeyboardAfterSend, SettingOption.OpenKeyboardAfterUndo, SettingOption.RunningInList,
         SettingOption.PromptIndex, SettingOption.PromptPosition, SettingOption.PromptIndexEnd,
@@ -710,8 +710,8 @@ internal fun SettingOptionControl(option: SettingOption, state: SettingsState, o
     val title = stringResource(option.titleRes)
     val subtitle = stringResource(option.descriptionRes)
     val tag = "settings_${option.tag}"
-    fun switch(checked: Boolean, event: (Boolean) -> SettingsEvent, sub: String = subtitle, warning: String? = null): @Composable () -> Unit = {
-        SettingInfo(title, sub.takeIf { option.needsHelp && warning == null }, tag) { info ->
+    fun switch(checked: Boolean, event: (Boolean) -> SettingsEvent, warning: String? = null): @Composable () -> Unit = {
+        SettingInfo(title, subtitle.takeIf { option.needsHelp && warning == null }, tag) { info ->
             OcSwitchRow(
                 title = title,
                 subtitle = warning,
@@ -748,7 +748,7 @@ internal fun SettingOptionControl(option: SettingOption, state: SettingsState, o
         SettingOption.InterfaceTextSize -> TextSizeControl(TextRole.Interface, title, settings, onEvent, tag, modifier)
         SettingOption.CodeFont -> MonoFontControl(title, settings.codeFont, { onEvent(SettingsEvent.CodeFontChanged(it)) }, tag)
         SettingOption.TerminalFont -> TerminalFontControl(title, state, onEvent, tag)
-        SettingOption.ResetText -> ResetTextControl(title, subtitle, settings, onEvent, tag)
+        SettingOption.ResetText -> ResetTextControl(title, settings, onEvent, tag)
         SettingOption.Language -> OcListRow(
             title = title,
             onClick = rememberOpenAppLanguage(),
@@ -898,14 +898,10 @@ internal fun SettingOptionControl(option: SettingOption, state: SettingsState, o
         )
         SettingOption.FullScreenOnScroll -> switch(settings.fullScreenOnScroll, SettingsEvent::FullScreenOnScrollChanged)()
         SettingOption.OpenKeyboardAfterUndo -> switch(settings.openKeyboardAfterUndo, SettingsEvent::OpenKeyboardAfterUndoChanged)()
-        SettingOption.Dictation -> switch(
-            settings.dictation,
-            SettingsEvent::DictationChanged,
-            if (settings.voiceEngine == VoiceEngine.Cloud) stringResource(Res.string.settings_dictation_cloud_sub) else subtitle,
-        )()
+        SettingOption.Dictation -> switch(settings.dictation, SettingsEvent::DictationChanged)()
         SettingOption.VoiceMode -> ChoiceRow(
             title = title,
-            showInline = settings.voiceEngine == VoiceEngine.Cloud,
+            notice = if (settings.voiceEngine == VoiceEngine.Cloud) stringResource(Res.string.settings_voice_cloud_notice) else null,
             subtitle = stringResource(
                 when (settings.voiceEngine) {
                     VoiceEngine.System -> Res.string.settings_voice_mode_system_sub
@@ -919,8 +915,8 @@ internal fun SettingOptionControl(option: SettingOption, state: SettingsState, o
             selected = settings.voiceEngine,
             onSelect = { onEvent(SettingsEvent.VoiceEngineChanged(it)) },
         )
-        SettingOption.VoiceProvider -> VoiceProviderControl(title, subtitle, state, onEvent, modifier)
-        SettingOption.VoiceModel -> VoiceModelControl(title, subtitle, state, onEvent, modifier)
+        SettingOption.VoiceProvider -> VoiceProviderControl(title, state, onEvent, modifier)
+        SettingOption.VoiceModel -> VoiceModelControl(title, state, onEvent, modifier)
         SettingOption.VoiceKey -> VoiceKeyControl(title, state, onEvent, modifier)
         SettingOption.VoiceLanguage -> switch(settings.sttLanguageHint, SettingsEvent::SttLanguageHintChanged)()
         SettingOption.VoiceStyle -> VoiceStyleControl(title, settings, onEvent)
@@ -1220,20 +1216,18 @@ internal fun SettingOptionControl(option: SettingOption, state: SettingsState, o
         SettingOption.AppLock -> AppLockControl(title, subtitle, settings.appLock, onEvent, modifier.testTag("${tag}_switch"))
         SettingOption.AppLockOnLeave -> AppLockAgainControl(
             title = title,
-            subtitle = subtitle,
             minutes = settings.appLockAfterMinutes.takeIf { settings.appLockOnLeave },
             tag = tag,
             modifier = modifier,
         ) { onEvent(SettingsEvent.AppLockOnLeaveChanged(it)) }
         SettingOption.AppLockOnScreenOff -> AppLockAgainControl(
             title = title,
-            subtitle = subtitle,
             minutes = settings.appLockScreenOffMinutes.takeIf { settings.appLockOnScreenOff },
             tag = tag,
             modifier = modifier,
         ) { onEvent(SettingsEvent.AppLockOnScreenOffChanged(it)) }
         SettingOption.AppLockTrustedWifi -> TrustedWifiControl(title, subtitle, settings.appLockTrustedWifi, state.wifiNameMissing, onEvent)
-        SettingOption.AppLockTrustLocalServer -> switch(settings.appLockTrustLocalServer, SettingsEvent::AppLockTrustLocalServerChanged, warning = subtitle)()
+        SettingOption.AppLockTrustLocalServer -> switch(settings.appLockTrustLocalServer, SettingsEvent::AppLockTrustLocalServerChanged)()
     }
 }
 

@@ -789,15 +789,22 @@ internal fun UsageSection(onEvent: (SettingsEvent) -> Unit) {
 
 /** A segmented choice with optional help for the current selection. */
 @Composable
-internal fun <T> ChoiceRow(title: String, subtitle: String?, choices: List<OcSegment<T>>, selected: T, onSelect: (T) -> Unit, showInline: Boolean = false) {
+internal fun <T> ChoiceRow(
+    title: String,
+    subtitle: String?,
+    choices: List<OcSegment<T>>,
+    selected: T,
+    onSelect: (T) -> Unit,
+    notice: String? = null,
+) {
     Column(
         modifier = Modifier.fillMaxWidth().padding(horizontal = OcSpacing.lg)
-            .padding(top = if (subtitle == null || showInline) OcSpacing.md else OcSpacing.xs, bottom = OcSpacing.md),
+            .padding(top = if (subtitle == null) OcSpacing.md else OcSpacing.xs, bottom = OcSpacing.md),
         verticalArrangement = Arrangement.spacedBy(OcSpacing.xs),
     ) {
-        SettingTitle(title, subtitle.takeUnless { showInline }, choices.first().testTag)
-        if (showInline && subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = OcTheme.colors.textMuted)
+        SettingTitle(title, subtitle, choices.first().testTag)
         OcSegmentedControl(segments = choices, selected = selected, onSelect = onSelect)
+        if (notice != null) Text(notice, style = MaterialTheme.typography.bodySmall, color = OcTheme.colors.textMuted)
     }
 }
 
@@ -857,13 +864,17 @@ internal fun AboutSection(state: SettingsState, onEvent: (SettingsEvent) -> Unit
             if (state.hasBetaFeatures && !demo) {
                 OcDivider()
                 val on = state.settings.betaFeatures
-                OcSwitchRow(
-                    title = stringResource(Res.string.settings_beta_features),
-                    subtitle = stringResource(if (on) Res.string.settings_beta_features_on else Res.string.settings_beta_features_sub),
-                    checked = on,
-                    onCheckedChange = { onEvent(SettingsEvent.BetaFeaturesChanged(it)) },
-                    modifier = Modifier.testTag("settings_beta_features_switch"),
-                )
+                val title = stringResource(Res.string.settings_beta_features)
+                val description = stringResource(if (on) Res.string.settings_beta_features_on else Res.string.settings_beta_features_sub)
+                SettingInfo(title, description, "settings_beta_features") { info ->
+                    OcSwitchRow(
+                        title = title,
+                        titleAction = info,
+                        checked = on,
+                        onCheckedChange = { onEvent(SettingsEvent.BetaFeaturesChanged(it)) },
+                        modifier = Modifier.testTag("settings_beta_features_switch"),
+                    )
+                }
             }
         }
     }

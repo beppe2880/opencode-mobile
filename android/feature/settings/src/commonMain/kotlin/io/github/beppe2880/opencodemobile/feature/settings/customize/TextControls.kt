@@ -146,12 +146,10 @@ internal fun MonoFont.label(): String = when (this) {
 }
 
 @Composable
-internal fun ResetTextControl(title: String, subtitle: String, settings: AppSettings, onEvent: (SettingsEvent) -> Unit, tag: String) {
+internal fun ResetTextControl(title: String, settings: AppSettings, onEvent: (SettingsEvent) -> Unit, tag: String) {
     OcListRow(
         title = title,
-        subtitle = subtitle,
         titleMaxLines = Int.MAX_VALUE,
-        subtitleMaxLines = Int.MAX_VALUE,
         trailing = {
             OcButton(
                 text = stringResource(Res.string.settings_text_reset),

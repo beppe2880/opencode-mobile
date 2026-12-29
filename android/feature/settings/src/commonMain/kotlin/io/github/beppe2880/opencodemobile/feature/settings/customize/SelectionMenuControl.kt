@@ -125,8 +125,6 @@ internal fun SelectionMenuControl(
                     onCheckedChange = { onChange(if (it) chosen + item else chosen.without(item, apps)) },
                     tag = "settings_selection_menu_${item.id.lowercase()}",
                     subtitle = when (item) {
-                        SelectionAction.Ask -> stringResource(Res.string.settings_selection_menu_ask)
-                        SelectionAction.Settings -> stringResource(Res.string.settings_selection_menu_settings)
                         is AppTextAction -> menu.apps.firstOrNull { it.action == item }?.let { app -> app.appName.takeIf { it != app.label } }
                         else -> null
                     },
@@ -140,7 +138,7 @@ internal fun SelectionMenuControl(
         val atHand = shown.atHand()
         if (atHand.isNotEmpty()) {
             fun moveDots(by: Int) = onChange(chosen.swapped(SelectionAction.More, shown[dots + by], apps))
-            MenuSection(stringResource(Res.string.settings_selection_menu_visible), stringResource(Res.string.settings_selection_menu_visible_sub)) {
+            MenuSection(stringResource(Res.string.settings_selection_menu_visible)) {
                 OcIconButton(
                     icon = Icons.Outlined.Remove,
                     contentDescription = stringResource(Res.string.settings_selection_menu_fewer),
@@ -166,12 +164,12 @@ internal fun SelectionMenuControl(
         }
         val behind = shown.underMore()
         if (behind.isNotEmpty()) {
-            MenuSection(stringResource(Res.string.settings_selection_menu_behind), stringResource(Res.string.settings_selection_menu_behind_sub))
+            MenuSection(stringResource(Res.string.settings_selection_menu_behind))
             behind.forEach { row(it) }
         }
         val off = menu.actions - setOf(SelectionAction.OtherApps, SelectionAction.More) + apps - shown.toSet()
         if (off.isNotEmpty()) {
-            MenuSection(stringResource(Res.string.settings_selection_menu_off), stringResource(Res.string.settings_selection_menu_off_sub))
+            MenuSection(stringResource(Res.string.settings_selection_menu_off))
             off.forEach { row(it) }
         }
         if (items != SelectionAction.defaults) {
@@ -188,17 +186,19 @@ internal fun SelectionMenuControl(
 
 /** The name of a part of the menu, over its actions. */
 @Composable
-private fun MenuSection(title: String, subtitle: String, trailing: @Composable () -> Unit = {}) {
+private fun MenuSection(title: String, trailing: @Composable () -> Unit = {}) {
     val c = OcTheme.colors
     OcDivider()
     Row(
         Modifier.fillMaxWidth().background(c.layer01).heightIn(min = 48.dp).padding(start = OcSpacing.lg, end = OcSpacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(Modifier.weight(1f).padding(vertical = OcSpacing.sm).semantics(mergeDescendants = true) { heading() }) {
-            Text(title, style = MaterialTheme.typography.labelLarge, color = c.textBase)
-            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = c.textMuted)
-        }
+        Text(
+            title,
+            modifier = Modifier.weight(1f).padding(vertical = OcSpacing.sm).semantics { heading() },
+            style = MaterialTheme.typography.labelLarge,
+            color = c.textBase,
+        )
         trailing()
     }
     OcDivider()
