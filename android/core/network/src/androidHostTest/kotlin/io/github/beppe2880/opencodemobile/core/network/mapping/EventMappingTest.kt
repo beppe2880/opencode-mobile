@@ -229,7 +229,8 @@ class EventMappingTest {
         // The commands the tools ran name their project; everything else is about the session.
         assertEquals(setOf("/home/user/project"), events.filterIsInstance<ServerEvent.ShellsChanged>().mapTo(HashSet()) { it.directory })
         assertTrue(
-            events.drop(1).filterNot { it == ServerEvent.McpsChanged || it is ServerEvent.ShellsChanged || it is ServerEvent.ProjectChanged }
+            events.drop(1).filterNot { it == ServerEvent.McpsChanged || it == ServerEvent.ModelsChanged }
+                .filterNot { it is ServerEvent.ShellsChanged || it is ServerEvent.ProjectChanged }
                 .all { it is ServerEvent.SessionScoped && it.sessionId == sessionId },
         )
 

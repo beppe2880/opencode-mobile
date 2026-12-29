@@ -37,6 +37,7 @@ import io.github.beppe2880.opencodemobile.core.data.lock.VisibilityAppLock
 import io.github.beppe2880.opencodemobile.core.data.mcp.RemoteMcpRepository
 import io.github.beppe2880.opencodemobile.core.data.media.RemoteSessionMediaRepository
 import io.github.beppe2880.opencodemobile.core.data.notice.PreferencesRemoteAccessNoticeRepository
+import io.github.beppe2880.opencodemobile.core.data.notice.StoredThisDeviceNoticePreferences
 import io.github.beppe2880.opencodemobile.core.data.server.LocalNetworks
 import io.github.beppe2880.opencodemobile.core.data.server.PreferencesConnectedServers
 import io.github.beppe2880.opencodemobile.core.data.server.ServerRoutes
@@ -97,6 +98,7 @@ import io.github.beppe2880.opencodemobile.core.domain.SourcesVisibilityRepositor
 import io.github.beppe2880.opencodemobile.core.domain.SpeechToTextRepository
 import io.github.beppe2880.opencodemobile.core.domain.TerminalFontRepository
 import io.github.beppe2880.opencodemobile.core.domain.TerminalRepository
+import io.github.beppe2880.opencodemobile.core.domain.ThisDeviceNoticePreferences
 import io.github.beppe2880.opencodemobile.core.domain.UnreadSessionRepository
 import io.github.beppe2880.opencodemobile.core.domain.UpdateChannel
 import io.github.beppe2880.opencodemobile.core.domain.UpdateRepository
@@ -327,6 +329,7 @@ val dataModule = module {
     single<PublicImageLoader> { PublicImageClient() }
     single<GitHubStarRepository> { PreferencesGitHubStarRepository(get(SettingsStore)) }
     single<RemoteAccessNoticeRepository> { PreferencesRemoteAccessNoticeRepository(get(SettingsStore), get()) }
+    single<ThisDeviceNoticePreferences> { StoredThisDeviceNoticePreferences(get(SettingsStore)) }
     single<WifiNetworks> { get<LockNetworks>() }
     single<AppLock> {
         val trust = LockTrust(get(), get(), get(), get())

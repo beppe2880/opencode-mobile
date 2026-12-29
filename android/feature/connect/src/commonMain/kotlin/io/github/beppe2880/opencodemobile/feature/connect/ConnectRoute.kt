@@ -8,6 +8,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.beppe2880.opencodemobile.core.mvi.CollectEffect
 import io.github.beppe2880.opencodemobile.core.ui.platform.rememberTextClipboard
@@ -36,6 +37,11 @@ fun ConnectRoute(
 
     LaunchedEffect(signInServerId) {
         signInServerId?.let { viewModel.onEvent(ConnectEvent.SignInAgain(it)) }
+    }
+
+    LifecycleResumeEffect(viewModel) {
+        viewModel.onEvent(ConnectEvent.Resumed)
+        onPauseOrDispose { }
     }
 
     CollectEffect(viewModel.effect) { effect ->

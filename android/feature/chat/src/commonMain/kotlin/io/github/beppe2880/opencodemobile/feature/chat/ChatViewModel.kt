@@ -106,6 +106,10 @@ import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.PluralStringResource
 import kotlin.time.Clock
 
+/** Reads of the model list while a server that just started has none, and the wait before each. */
+private const val MODELS_ATTEMPTS = 10
+private const val MODELS_RETRY_MS = 1_500L
+
 class ChatViewModel(
     private val sessionId: String,
     private val sessions: SessionRepository,
@@ -292,6 +296,7 @@ class ChatViewModel(
     private var branchJob: Job? = null
     private var changedJob: Job? = null
     private var catalogJob: Job? = null
+    private var modelsJob: Job? = null
     private var locationRevision = 0
     private val changingMcps = mutableSetOf<String>()
 
@@ -2169,6 +2174,29 @@ class ChatViewModel(
             recentFromSessions = recent.await()
             updateState { it.copy(agents = agentList, models = modelList, commands = commandList, recentModels = recentModels()) }
             rebuild()
+            if (modelList.isEmpty()) reloadModels()
+        }
+    }
+
+    /**
+     * Reads the models again after the server said they changed. A server that just started has none
+     * until it loaded its providers: asked a few more times, in case that event was missed.
+     */
+    private fun reloadModels() {
+        val directory = currentState.directory
+        if (directory.isBlank()) return
+        modelsJob?.cancel()
+        modelsJob = viewModelScope.launch {
+            repeat(MODELS_ATTEMPTS) {
+                delay(MODELS_RETRY_MS)
+                catalog.invalidateModels(serverId)
+                val models = catalog.models(directory).getOrDefault(emptyList())
+                if (models.isNotEmpty()) {
+                    updateState { it.copy(models = models) }
+                    rebuild()
+                    return@launch
+                }
+            }
         }
     }
 
@@ -2294,6 +2322,7 @@ class ChatViewModel(
         locationRevision++
         catalogJob?.cancel()
         catalogJob = null
+        modelsJob?.cancel()
         branchJob?.cancel()
         changedJob?.cancel()
         changesJob?.cancel()
@@ -2470,6 +2499,10 @@ class ChatViewModel(
         if (event == ServerEvent.Connected) {
             loadAll()
             refreshMcps()
+            return
+        }
+        if (event == ServerEvent.ModelsChanged) {
+            reloadModels()
             return
         }
         if (event == ServerEvent.McpsChanged) {

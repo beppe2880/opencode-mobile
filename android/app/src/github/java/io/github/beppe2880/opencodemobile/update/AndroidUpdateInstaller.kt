@@ -22,9 +22,13 @@ import java.security.MessageDigest
 /**
  * Downloads a release's APK into the app's cache and hands it to the system installer. Only the
  * assets of this repository's GitHub releases are used, over HTTPS, and the APK is kept only when
- * it matches the release's SHA256SUMS.
+ * it matches the release's SHA256SUMS. Each [directoryName] of the cache keeps one APK: the update
+ * of this app, or the companion app ([AndroidRuntimeInstaller]).
  */
-class AndroidUpdateInstaller(private val context: Context) : UpdateInstaller {
+class AndroidUpdateInstaller(
+    private val context: Context,
+    private val directoryName: String = UPDATES_DIRECTORY,
+) : UpdateInstaller {
 
     override val supported: Boolean = true
 
@@ -43,9 +47,14 @@ class AndroidUpdateInstaller(private val context: Context) : UpdateInstaller {
         }
         val name = apk.url.substringAfterLast('/')
         val expected = checksumOf(checksums(checksumsUrl), name) ?: throw IOException("No checksum for $name")
-        val directory = File(context.cacheDir, DIRECTORY).apply { mkdirs() }
+        val directory = File(context.cacheDir, directoryName).apply { mkdirs() }
         val part = File(directory, "$name.part")
         val kept = File(directory, updateApkName(release.version))
+        // Downloaded before and not installed yet.
+        if (kept.exists() && sha256(kept).equals(expected, ignoreCase = true)) {
+            emit(UpdateDownloadProgress.Done)
+            return@flow
+        }
         try {
             val connection = open(apk.url)
             val total = apk.size.takeIf { it > 0 } ?: connection.contentLengthLong.coerceAtLeast(0)
@@ -89,7 +98,7 @@ class AndroidUpdateInstaller(private val context: Context) : UpdateInstaller {
     }.flowOn(Dispatchers.IO)
 
     override fun install(version: String) {
-        val file = File(File(context.cacheDir, DIRECTORY), updateApkName(version))
+        val file = File(File(context.cacheDir, directoryName), updateApkName(version))
         if (!file.exists()) return
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.updates", file)
         val intent = Intent(Intent.ACTION_VIEW)
@@ -99,7 +108,7 @@ class AndroidUpdateInstaller(private val context: Context) : UpdateInstaller {
     }
 
     override fun downloaded(): DownloadedUpdate? {
-        val directory = File(context.cacheDir, DIRECTORY)
+        val directory = File(context.cacheDir, directoryName)
         val file = directory.listFiles()
             ?.firstOrNull { versionOfUpdateApk(it.name) != null }
             ?: return null
@@ -108,7 +117,20 @@ class AndroidUpdateInstaller(private val context: Context) : UpdateInstaller {
     }
 
     override fun deleteDownloaded() {
-        File(context.cacheDir, DIRECTORY).listFiles()?.forEach { it.delete() }
+        File(context.cacheDir, directoryName).listFiles()?.forEach { it.delete() }
+    }
+
+    private fun sha256(file: File): String {
+        val digest = MessageDigest.getInstance("SHA-256")
+        file.inputStream().use { input ->
+            val buffer = ByteArray(BUFFER_SIZE)
+            while (true) {
+                val read = input.read(buffer)
+                if (read < 0) break
+                digest.update(buffer, 0, read)
+            }
+        }
+        return digest.digest().toHex()
     }
 
     private fun checksums(url: String): String {
@@ -170,7 +192,7 @@ internal fun versionOfUpdateApk(name: String): String? = name
     ?.takeIf { it.isNotEmpty() }
 
 /** Where the APK of the release being downloaded is kept, inside the app's cache. */
-private const val DIRECTORY = "updates"
+private const val UPDATES_DIRECTORY = "updates"
 private const val UPDATE_PREFIX = "update-"
 private const val DOWNLOAD_BASE = "https://github.com/beppe2880/opencode-mobile/releases/download/"
 private const val APK_MIME = "application/vnd.android.package-archive"

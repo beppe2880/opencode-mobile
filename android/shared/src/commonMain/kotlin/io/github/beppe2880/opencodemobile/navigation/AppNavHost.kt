@@ -111,6 +111,7 @@ import io.github.beppe2880.opencodemobile.feature.settings.assistant.SETTINGS_FE
 import io.github.beppe2880.opencodemobile.feature.settings.assistant.SettingsProposalCard
 import io.github.beppe2880.opencodemobile.feature.settings.customize.SettingOption
 import io.github.beppe2880.opencodemobile.feature.settings.notice.RemoteAccessBannerRoute
+import io.github.beppe2880.opencodemobile.feature.settings.notice.ThisDeviceBannerRoute
 import io.github.beppe2880.opencodemobile.feature.settings.star.GitHubStarBannerRoute
 import io.github.beppe2880.opencodemobile.feature.settings.update.UpdateNoticeRoute
 import io.github.beppe2880.opencodemobile.feature.settings.update.UpdateNoticeSample
@@ -383,6 +384,7 @@ fun AppNavHost(
                     onOpenSettings = { navController.navigate(SettingsDestination()) },
                     // Rapid taps should still leave one page to pop when returning to Sessions.
                     onOpenServers = { navController.navigate(ServersDestination()) { launchSingleTop = true } },
+                    onUseThisDevice = { navController.navigate(ConnectDestination(addServer = true)) { launchSingleTop = true } },
                     onOpenWhatsNew = navController::openWhatsNew,
                     onOpenAssistant = { navController.navigate(AssistantDestination()) { launchSingleTop = true } },
                     openNewSession = pendingNewSession,
@@ -588,6 +590,8 @@ private fun SessionsListDetail(
     onOpenChatFullScreen: (String) -> Unit,
     onOpenSettings: () -> Unit,
     onOpenServers: () -> Unit,
+    /** Opens the connect screen, to run a server on this phone. */
+    onUseThisDevice: () -> Unit,
     onOpenWhatsNew: () -> Unit,
     onOpenAssistant: () -> Unit,
     onOpenTerminal: (String) -> Unit,
@@ -642,7 +646,7 @@ private fun SessionsListDetail(
                 onOpenServers = onOpenServers,
                 openNewSession = openNewSession,
                 onNewSessionOpened = onNewSessionOpened,
-                banner = { UpdateBanner() },
+                banner = { UpdateBanner(onUseThisDevice) },
                 headerTop = { ListShortcuts(onOpenWhatsNew, onOpenAssistant) },
                 demo = demo,
                 onSignInAgain = onSignInAgain,
@@ -729,7 +733,7 @@ private fun SessionsListDetail(
                         onNewSessionOpened()
                     },
                     modifier = Modifier.width(listWidth).fillMaxHeight().clipToBounds(),
-                    banner = { UpdateBanner() },
+                    banner = { UpdateBanner(onUseThisDevice) },
                     headerTop = { ListShortcuts(onOpenWhatsNew, onOpenAssistant) },
                     demo = demo,
                     onSignInAgain = onSignInAgain,
@@ -870,7 +874,7 @@ private val HandleWidth = 24.dp
  * it shows a sample of the notice instead, to reach its options. Below it, the GitHub star invitation.
  */
 @Composable
-private fun UpdateBanner() {
+private fun UpdateBanner(onUseThisDevice: () -> Unit) {
     val editMode = LocalEditMode.current
     // The list header above already leaves a gap.
     val modifier = Modifier.padding(start = OcSpacing.gutter, end = OcSpacing.gutter, bottom = OcSpacing.md).editable(SettingsPart.UpdateNotice, editMode)
@@ -879,6 +883,8 @@ private fun UpdateBanner() {
         UpdateNoticeSample(style, koinInject<AppInfo>().updateTarget, modifier, compact = true)
     } else {
         UpdateNoticeRoute(modifier)
+        // Until it is set up or closed; only builds that can run a server on the phone.
+        ThisDeviceBannerRoute(onUseThisDevice, Modifier.padding(start = OcSpacing.gutter, end = OcSpacing.gutter, bottom = OcSpacing.md))
         // Once, for people who used the app before remote access; never in the demo's edit mode.
         RemoteAccessBannerRoute(Modifier.padding(start = OcSpacing.gutter, end = OcSpacing.gutter, bottom = OcSpacing.md))
         // Once, after a while of use; never in the demo's edit mode.

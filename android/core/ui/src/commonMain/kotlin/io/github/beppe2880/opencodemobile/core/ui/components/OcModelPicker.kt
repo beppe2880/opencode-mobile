@@ -53,6 +53,7 @@ import io.github.beppe2880.opencodemobile.core.ui.resources.Res
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_back
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_models_done
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_models_empty
+import io.github.beppe2880.opencodemobile.core.ui.resources.oc_models_none
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_models_recent
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_models_search
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_models_title
@@ -144,6 +145,7 @@ fun OcModelPicker(
             val list: @Composable (Modifier) -> Unit = { listModifier ->
                 ModelList(
                     sections = sections,
+                    noModels = models.isEmpty(),
                     filter = filter,
                     selected = selected,
                     favoriteKeys = favoriteKeys,
@@ -357,6 +359,7 @@ private fun RailRow(
 @Composable
 private fun ModelList(
     sections: List<ModelSection>,
+    noModels: Boolean,
     filter: ModelFilter,
     selected: ModelRef?,
     favoriteKeys: Set<String>,
@@ -391,7 +394,13 @@ private fun ModelList(
         if (sections.isEmpty()) {
             item("empty") {
                 Text(
-                    stringResource(if (filter == ModelFilter.Favorites) Res.string.oc_picker_favorites_empty else Res.string.oc_models_empty),
+                    stringResource(
+                        when {
+                            noModels -> Res.string.oc_models_none
+                            filter == ModelFilter.Favorites -> Res.string.oc_picker_favorites_empty
+                            else -> Res.string.oc_models_empty
+                        },
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = c.textMuted,
                     modifier = Modifier.padding(OcSpacing.lg).testTag("model_picker_empty"),

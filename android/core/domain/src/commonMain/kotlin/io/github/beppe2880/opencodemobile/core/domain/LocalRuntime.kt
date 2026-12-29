@@ -81,6 +81,32 @@ interface LocalRuntime {
     }
 }
 
+/** Downloads the companion app and hands it to the system installer; absent where this build cannot. */
+interface RuntimeInstaller {
+    /** The system lets this app install apps; false until the user allows it in the settings. */
+    fun canInstall(): Boolean
+
+    /** Opens the system setting where the user allows this app to install apps. */
+    fun openInstallSettings()
+
+    /**
+     * Downloads the build for this phone's processor, checked like an update; one already kept is
+     * not downloaded again. Throws when there is none, or when the download or its checks fail.
+     */
+    fun download(): Flow<UpdateDownloadProgress>
+
+    /** Opens the system installer for what [download] kept. */
+    fun install()
+
+    /** Deletes what [download] kept, once the companion is installed. */
+    fun deleteDownloaded()
+}
+
+/** Whether the user closed the notice about This device above the sessions; kept on the device. */
+interface ThisDeviceNoticePreferences {
+    var dismissed: Boolean
+}
+
 /** The saved server the companion runs on this device. */
 object ThisDevice {
     /** Where the companion is published, apart from the app's own releases. */
@@ -172,6 +198,16 @@ class ThisDeviceServer(
 
     /** Whether to offer turning on the beta features for This device: this build has it, but does not show it yet. */
     val offered: Flow<Boolean> = shown.map { !it && runtime.supported && betaAvailable }.distinctUntilChanged()
+
+    /** This build can run a server on this phone, and the user has only other servers so far. */
+    val unused: Flow<Boolean> = flow {
+        if (!runtime.supported || !betaAvailable) {
+            emit(false)
+            return@flow
+        }
+        servers.loaded.first { it }
+        emitAll(servers.servers.map { saved -> saved.isNotEmpty() && saved.none { it.isThisDevice } })
+    }.distinctUntilChanged()
 
     /** Turns on the beta features, which [shown] follows. */
     suspend fun enableBeta() = settings.update { it.copy(betaFeatures = true) }

@@ -751,6 +751,7 @@ class SessionsViewModel(
             is ServerEvent.ShellsChanged -> onShellsChanged(event.directory)
             is ServerEvent.SessionChanged -> onListEvent(event)
             is ServerEvent.ProjectChanged -> onProjectChanged(event.project)
+            ServerEvent.ModelsChanged -> onModelsChanged()
             // Another client (or this one, from the chat) reported the idle transition as viewed.
             is ServerEvent.Viewed -> onListEvent(event)
             else -> Unit
@@ -763,6 +764,8 @@ class SessionsViewModel(
      * this same connection was up) or the list is away, whose return reads it anyway.
      */
     private fun onStreamConnected() {
+        // The server on this phone has just started: asked now, its models are ready by the first chat.
+        if (serverId == ThisDevice.SERVER_ID) viewModelScope.launch { catalog.models(null) }
         missing.retryAll()
         listRetries = 0
         if (hidden) {
@@ -773,6 +776,16 @@ class SessionsViewModel(
         if (run != null && (!run.reading || (run.live && run.drops == connectionDrops))) return
         load(initial = currentState.loading)
         loadProjects()
+    }
+
+    /** Drops the kept models, and fills an open New session sheet with the new ones. */
+    private fun onModelsChanged() {
+        serverId?.let(catalog::invalidateModels)
+        val directory = currentState.newSession?.directory ?: return
+        viewModelScope.launch {
+            val models = catalog.models(directory.ifBlank { null }).getOrDefault(emptyList())
+            if (models.isNotEmpty()) updateNew { withDefaultModel(it.copy(models = models)) }
+        }
     }
 
     /** A project's name or icon changed, or it is new. The event also comes each time one is used, which changes nothing here. */

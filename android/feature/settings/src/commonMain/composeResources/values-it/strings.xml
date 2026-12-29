@@ -327,6 +327,10 @@
     <string name="github_star_banner_sub">Una stella su GitHub aiuta altre persone a trovarla.</string>
     <string name="github_star_star">Stella</string>
     <string name="github_star_banner_dismiss">Non mostrare più</string>
+    <string name="this_device_notice_title">Novità: non serve il computer</string>
+    <string name="this_device_notice_body">Esegui OpenCode in locale su questo telefono, senza un server online. Beta.</string>
+    <string name="this_device_notice_open">Prova</string>
+    <string name="this_device_notice_hide">Non mostrare più</string>
     <string name="remote_access_banner_title">Raggiungi il tuo server ovunque</string>
     <string name="remote_access_banner_body">Non serve più una VPN o Tailscale. Esegui %1$s una sola volta sul tuo computer: l'app impara da sola il nuovo indirizzo e passa tra la tua rete e un indirizzo OpenTunnel cifrato.</string>
     <string name="remote_access_banner_dismiss">Chiudi</string>
