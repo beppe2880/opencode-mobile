@@ -124,16 +124,16 @@ fun OcMarkdown(
             },
             // Code blocks keep the screen's touch targets for their copy buttons; see inlineLinkTargets.
             codeFence = {
+                val fence = remember(it.content, it.node) { it.content.substring(it.node.startOffset, it.node.endOffset) }
                 val code = @Composable {
                     MarkdownHighlightedCodeFence(
                         content = it.content,
                         node = it.node,
                         style = it.typography.code,
-                        highlightsBuilder = highlights,
+                        highlightsBuilder = rememberOwnHighlights(highlights, fence),
                         showHeader = true,
                     )
                 }
-                val fence = remember(it.content, it.node) { it.content.substring(it.node.startOffset, it.node.endOffset) }
                 val block = remember(fence) { fencedBlockOf(fence) }
                 val mermaid = remember(fence) { mermaidFenceOf(fence) }
                 val custom = block?.let { LocalFenceContent.current[block.language] }
@@ -146,12 +146,13 @@ fun OcMarkdown(
                 }
             },
             codeBlock = {
+                val block = remember(it.content, it.node) { it.content.substring(it.node.startOffset, it.node.endOffset) }
                 CompositionLocalProvider(LocalViewConfiguration provides viewConfiguration) {
                     MarkdownHighlightedCodeBlock(
                         content = it.content,
                         node = it.node,
                         style = it.typography.code,
-                        highlightsBuilder = highlights,
+                        highlightsBuilder = rememberOwnHighlights(highlights, block),
                         showHeader = true,
                     )
                 }
@@ -333,3 +334,11 @@ private fun coloredAnnotator(palette: OcMarkdownPalette): MarkdownAnnotator = ma
 }
 
 private val COLORED_SPANS = setOf(MarkdownElementTypes.STRONG, MarkdownElementTypes.EMPH)
+
+/**
+ * The renderer writes the code and its language into the builder and colors it on another thread: a
+ * builder shared by two blocks, or by two versions of one that streams, gives one the colors of the
+ * other, past the end of its text.
+ */
+@Composable
+private fun rememberOwnHighlights(shared: Highlights.Builder, code: String): Highlights.Builder = remember(shared, code) { shared.copy() }
