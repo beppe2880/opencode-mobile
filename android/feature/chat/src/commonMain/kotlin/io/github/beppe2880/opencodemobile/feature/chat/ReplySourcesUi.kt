@@ -26,8 +26,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -64,8 +62,9 @@ import io.github.beppe2880.opencodemobile.core.domain.GitHubPageRef
 import io.github.beppe2880.opencodemobile.core.domain.ReplySource
 import io.github.beppe2880.opencodemobile.core.domain.ReplySources
 import io.github.beppe2880.opencodemobile.core.ui.components.LocalLinkInfo
+import io.github.beppe2880.opencodemobile.core.ui.components.OcDropdownMenu
+import io.github.beppe2880.opencodemobile.core.ui.components.OcMenuItem
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSiteIcon
-import io.github.beppe2880.opencodemobile.core.ui.components.exposeTestTags
 import io.github.beppe2880.opencodemobile.core.ui.platform.rememberTextShare
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
@@ -307,7 +306,6 @@ private fun gitHubPageOf(source: ReplySource): GitHubPage? {
 /** Opens [source] on a tap; a long press offers to copy or share its address. */
 @Composable
 private fun SourceTarget(source: ReplySource, onCopy: (String) -> Unit, modifier: Modifier, content: @Composable () -> Unit) {
-    val c = OcTheme.colors
     val uriHandler = LocalUriHandler.current
     val share = rememberTextShare()
     var menu by remember { mutableStateOf(false) }
@@ -322,13 +320,13 @@ private fun SourceTarget(source: ReplySource, onCopy: (String) -> Unit, modifier
         ).testTag("chat_source"),
     ) {
         content()
-        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = c.bgBase, modifier = Modifier.exposeTestTags()) {
-            DropdownMenuItem(
+        OcDropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+            OcMenuItem(
                 text = { Text(stringResource(Res.string.chat_sources_copy)) },
                 onClick = { menu = false; onCopy(source.url) },
                 modifier = Modifier.testTag("chat_source_copy"),
             )
-            DropdownMenuItem(
+            OcMenuItem(
                 text = { Text(stringResource(Res.string.chat_sources_share)) },
                 onClick = { menu = false; share(source.url) },
                 modifier = Modifier.testTag("chat_source_share"),

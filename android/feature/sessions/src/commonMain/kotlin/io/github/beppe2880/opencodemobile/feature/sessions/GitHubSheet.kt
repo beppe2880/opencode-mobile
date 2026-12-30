@@ -52,6 +52,7 @@ import io.github.beppe2880.opencodemobile.core.ui.components.OcButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButtonVariant
 import io.github.beppe2880.opencodemobile.core.ui.components.OcCard
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSearchField
+import io.github.beppe2880.opencodemobile.core.ui.components.OcSheetHeader
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSpinner
 import io.github.beppe2880.opencodemobile.core.ui.platform.rememberTextClipboard
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
@@ -107,7 +108,7 @@ internal fun GitHubContent(state: GitHubState, onEvent: (GitHubEvent) -> Unit, m
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(OcSpacing.md)) {
             Icon(Icons.Outlined.Source, contentDescription = null, tint = c.iconBase, modifier = Modifier.size(24.dp))
-            Text(stringResource(Res.string.github_title), style = MaterialTheme.typography.titleMedium, color = c.textBase)
+            OcSheetHeader(stringResource(Res.string.github_title))
         }
         val status = state.status
         when {

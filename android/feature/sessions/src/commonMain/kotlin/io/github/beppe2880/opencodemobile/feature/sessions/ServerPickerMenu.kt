@@ -19,7 +19,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -38,10 +37,10 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.github.beppe2880.opencodemobile.core.ui.components.OcDivider
+import io.github.beppe2880.opencodemobile.core.ui.components.OcDropdownMenu
 import io.github.beppe2880.opencodemobile.core.ui.components.OcListRow
 import io.github.beppe2880.opencodemobile.core.ui.components.OcProjectAvatar
 import io.github.beppe2880.opencodemobile.core.ui.components.OcStatusDot
-import io.github.beppe2880.opencodemobile.core.ui.components.exposeTestTags
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_manage_servers
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
@@ -64,14 +63,13 @@ internal fun ServerPickerMenu(
     onManage: () -> Unit,
 ) {
     val c = OcTheme.colors
-    DropdownMenu(
+    OcDropdownMenu(
         expanded = expanded,
         onDismissRequest = onDismiss,
         offset = DpOffset(0.dp, OcSpacing.sm),
         shape = RoundedCornerShape(OcRadius.xl),
-        containerColor = c.bgBase,
         border = BorderStroke(1.dp, c.borderBase),
-        modifier = Modifier.width(304.dp).exposeTestTags().testTag("sessions_server_picker"),
+        modifier = Modifier.width(304.dp).testTag("sessions_server_picker"),
     ) {
         val serverScroll = rememberScrollState()
         val activeRow = remember { BringIntoViewRequester() }

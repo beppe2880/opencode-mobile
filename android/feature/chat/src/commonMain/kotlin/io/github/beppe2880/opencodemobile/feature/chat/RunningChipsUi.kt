@@ -92,6 +92,7 @@ import io.github.beppe2880.opencodemobile.core.ui.components.OcConfirmDialog
 import io.github.beppe2880.opencodemobile.core.ui.components.OcDivider
 import io.github.beppe2880.opencodemobile.core.ui.components.OcErrorState
 import io.github.beppe2880.opencodemobile.core.ui.components.OcIconButton
+import io.github.beppe2880.opencodemobile.core.ui.components.OcSheetHeader
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSpinner
 import io.github.beppe2880.opencodemobile.core.ui.components.editable
 import io.github.beppe2880.opencodemobile.core.ui.components.exposeTestTags
@@ -460,7 +461,7 @@ private fun RunningSections(
     LazyColumn(modifier.fillMaxWidth()) {
         if (showHeader) item(key = "header") {
             Row(Modifier.padding(horizontal = OcSpacing.lg), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(UiRes.string.oc_running), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                OcSheetHeader(stringResource(UiRes.string.oc_running), Modifier.weight(1f))
                 if (state.workLoading) OcSpinner()
                 OcIconButton(
                     Icons.Outlined.Refresh,

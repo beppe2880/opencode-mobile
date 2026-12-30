@@ -32,6 +32,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.beppe2880.opencodemobile.core.ui.components.OcBottomSheet
 import io.github.beppe2880.opencodemobile.core.ui.components.OcDivider
+import io.github.beppe2880.opencodemobile.core.ui.components.OcSheetHeader
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSpinner
 import io.github.beppe2880.opencodemobile.core.ui.text.formatInteger
 import io.github.beppe2880.opencodemobile.core.ui.text.formatMediumDate
@@ -80,7 +81,7 @@ internal fun ChatSearchListSheet(search: ChatSearchState, list: ChatSearchList, 
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm),
         ) {
-            Text(stringResource(Res.string.chat_search_list), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+            OcSheetHeader(stringResource(Res.string.chat_search_list), Modifier.weight(1f))
             if (search.searching) OcSpinner(size = 12.dp)
             Text(
                 formatInteger(matches.size.toLong()) + if (search.capped) "+" else "",

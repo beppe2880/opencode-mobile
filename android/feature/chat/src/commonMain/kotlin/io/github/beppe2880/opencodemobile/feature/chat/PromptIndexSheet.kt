@@ -39,6 +39,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.beppe2880.opencodemobile.core.ui.components.OcBottomSheet
 import io.github.beppe2880.opencodemobile.core.ui.components.OcDivider
+import io.github.beppe2880.opencodemobile.core.ui.components.OcSheetHeader
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSpinner
 import io.github.beppe2880.opencodemobile.core.ui.text.formatInteger
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
@@ -72,7 +73,7 @@ internal fun PromptIndexSheet(index: PromptIndexState, currentId: String?, onEve
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm),
         ) {
-            Text(stringResource(Res.string.chat_nav_index_title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+            OcSheetHeader(stringResource(Res.string.chat_nav_index_title), Modifier.weight(1f))
             if (index.loading) OcSpinner(size = 12.dp)
             Text(
                 formatInteger(entries.size.toLong()),

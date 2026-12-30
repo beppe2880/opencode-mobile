@@ -59,8 +59,6 @@ import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Unarchive
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DateRangePicker
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
@@ -135,13 +133,16 @@ import io.github.beppe2880.opencodemobile.core.ui.components.OcButtonVariant
 import io.github.beppe2880.opencodemobile.core.ui.components.OcChip
 import io.github.beppe2880.opencodemobile.core.ui.components.OcConfirmDialog
 import io.github.beppe2880.opencodemobile.core.ui.components.OcDivider
+import io.github.beppe2880.opencodemobile.core.ui.components.OcDropdownMenu
 import io.github.beppe2880.opencodemobile.core.ui.components.OcEmptyState
 import io.github.beppe2880.opencodemobile.core.ui.components.OcErrorState
 import io.github.beppe2880.opencodemobile.core.ui.components.OcIconButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcInfoDialog
+import io.github.beppe2880.opencodemobile.core.ui.components.OcMenuItem
 import io.github.beppe2880.opencodemobile.core.ui.components.OcProjectChip
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSearchField
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSectionHeader
+import io.github.beppe2880.opencodemobile.core.ui.components.OcSheetHeader
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSignInExpired
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSkeleton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcTextInputDialog
@@ -149,7 +150,6 @@ import io.github.beppe2880.opencodemobile.core.ui.components.OcThisDeviceStopped
 import io.github.beppe2880.opencodemobile.core.ui.components.OcTopBar
 import io.github.beppe2880.opencodemobile.core.ui.components.SessionMuteSheet
 import io.github.beppe2880.opencodemobile.core.ui.components.editable
-import io.github.beppe2880.opencodemobile.core.ui.components.exposeTestTags
 import io.github.beppe2880.opencodemobile.core.ui.platform.OcBackHandler
 import io.github.beppe2880.opencodemobile.core.ui.platform.sessionNotificationsSupported
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_cancel
@@ -647,7 +647,6 @@ private val MarkReadIcon get() = Icons.Outlined.Drafts
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SelectionTopBar(state: SessionsState, onEvent: (SessionsEvent) -> Unit) {
-    val c = OcTheme.colors
     var menuOpen by remember { mutableStateOf(false) }
     var choosingMute by remember { mutableStateOf(false) }
     val count = state.selectedSessions.size
@@ -714,21 +713,19 @@ private fun SelectionTopBar(state: SessionsState, onEvent: (SessionsEvent) -> Un
                                 onClick = { menuOpen = true },
                                 modifier = Modifier.testTag("sessions_selection_menu_button"),
                             )
-                            DropdownMenu(
+                            OcDropdownMenu(
                                 expanded = menuOpen,
                                 onDismissRequest = { menuOpen = false },
-                                containerColor = c.bgBase,
-                                modifier = Modifier.exposeTestTags(),
                             ) {
                                 overflow.forEach { action ->
                                     val delete = action == SelectionAction.Delete
                                     if (delete && overflow.size > 1) OcDivider(Modifier.padding(vertical = OcSpacing.xs))
-                                    val tint = if (delete) c.danger.fg else c.iconBase
-                                    DropdownMenuItem(
-                                        text = { Text(stringResource(action.label), color = if (delete) tint else Color.Unspecified) },
+                                    OcMenuItem(
+                                        text = { Text(stringResource(action.label)) },
+                                        destructive = delete,
                                         onClick = { runAction(action) },
                                         enabled = action != SelectionAction.MarkRead || !state.markingAllRead,
-                                        leadingIcon = { Icon(action.icon, contentDescription = null, tint = tint) },
+                                        leadingIcon = { Icon(action.icon, contentDescription = null) },
                                         modifier = Modifier.testTag("sessions_bulk_${action.id}"),
                                     )
                                 }
@@ -1350,7 +1347,7 @@ private fun ProjectFoldersFilter(options: ProjectListOptions, onEvent: (Sessions
     Text(
         text = stringResource(Res.string.sessions_filter_project_folders_hint),
         style = MaterialTheme.typography.bodySmall,
-        color = OcTheme.colors.textFaint,
+        color = OcTheme.colors.textMuted,
     )
 }
 
@@ -1367,11 +1364,7 @@ private fun SessionsFilterSheet(state: SessionsState, onEvent: (SessionsEvent) -
                 .padding(bottom = OcSpacing.lg),
             verticalArrangement = Arrangement.spacedBy(OcSpacing.sm),
         ) {
-            Text(
-                text = stringResource(Res.string.sessions_filters),
-                style = MaterialTheme.typography.titleSmall,
-                color = OcTheme.colors.textBase,
-            )
+            OcSheetHeader(stringResource(Res.string.sessions_filters))
             // Without archiving, active is the only status: the whole section would be a no-op.
             if (state.archiveSupported) {
                 Text(

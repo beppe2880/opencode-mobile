@@ -82,12 +82,12 @@ fun OcDivider(modifier: Modifier = Modifier) {
 
 /** Small uppercase-free section caption, like the "Today" headers of the web UI. */
 @Composable
-fun OcSectionHeader(text: String, modifier: Modifier = Modifier) {
+fun OcSectionHeader(text: String, modifier: Modifier = Modifier, inset: Boolean = true) {
     Text(
         text = text,
         style = MaterialTheme.typography.labelMedium,
         color = OcTheme.colors.textMuted,
-        modifier = modifier.padding(horizontal = OcSpacing.gutter, vertical = OcSpacing.sm),
+        modifier = modifier.padding(horizontal = if (inset) OcSpacing.gutter else 0.dp, vertical = OcSpacing.sm),
     )
 }
 

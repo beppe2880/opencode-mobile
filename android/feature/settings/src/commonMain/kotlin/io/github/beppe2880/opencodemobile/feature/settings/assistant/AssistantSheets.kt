@@ -56,6 +56,7 @@ import io.github.beppe2880.opencodemobile.core.ui.components.OcPasswordField
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSearchField
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSegment
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSegmentedControl
+import io.github.beppe2880.opencodemobile.core.ui.components.OcSheetHeader
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSkeleton
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
@@ -104,12 +105,7 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 private fun SheetTitle(text: String) {
-    Text(
-        text,
-        style = MaterialTheme.typography.titleSmall,
-        color = OcTheme.colors.textBase,
-        modifier = Modifier.padding(horizontal = OcSpacing.lg, vertical = OcSpacing.sm).semantics { heading() },
-    )
+    OcSheetHeader(text, Modifier.padding(horizontal = OcSpacing.gutter, vertical = OcSpacing.sm))
 }
 
 @Composable

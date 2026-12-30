@@ -37,8 +37,6 @@ import androidx.compose.material.icons.outlined.QueryStats
 import androidx.compose.material.icons.outlined.Science
 import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material.icons.outlined.TouchApp
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -82,8 +80,10 @@ import io.github.beppe2880.opencodemobile.core.ui.components.OcButtonVariant
 import io.github.beppe2880.opencodemobile.core.ui.components.OcCard
 import io.github.beppe2880.opencodemobile.core.ui.components.OcConfirmDialog
 import io.github.beppe2880.opencodemobile.core.ui.components.OcDivider
+import io.github.beppe2880.opencodemobile.core.ui.components.OcDropdownMenu
 import io.github.beppe2880.opencodemobile.core.ui.components.OcIconButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcListRow
+import io.github.beppe2880.opencodemobile.core.ui.components.OcMenuItem
 import io.github.beppe2880.opencodemobile.core.ui.components.OcProjectAvatar
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSearchField
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSegment
@@ -95,7 +95,6 @@ import io.github.beppe2880.opencodemobile.core.ui.components.OcTextInputDialog
 import io.github.beppe2880.opencodemobile.core.ui.components.OcThumbnail
 import io.github.beppe2880.opencodemobile.core.ui.components.OcTopBar
 import io.github.beppe2880.opencodemobile.core.ui.components.PartPreview
-import io.github.beppe2880.opencodemobile.core.ui.components.exposeTestTags
 import io.github.beppe2880.opencodemobile.core.ui.platform.OcBackHandler
 import io.github.beppe2880.opencodemobile.core.ui.platform.ScreenCapabilities
 import io.github.beppe2880.opencodemobile.core.ui.platform.rememberScreenCapabilities
@@ -727,32 +726,33 @@ private fun ServerRow(
                     tint = c.iconMuted,
                     modifier = Modifier.testTag("settings_server_menu_${server.id}"),
                 )
-                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = c.bgBase, modifier = Modifier.exposeTestTags()) {
+                OcDropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                     // First: renewing the credentials is the way out of a rejected sign-in.
-                    DropdownMenuItem(
+                    OcMenuItem(
                         text = { Text(renew) },
                         onClick = { menu = false; onEvent(SettingsEvent.SignInAgain(server.id)) },
                         modifier = Modifier.testTag("settings_server_sign_in_${server.id}"),
                     )
                     if (!active) {
-                        DropdownMenuItem(
+                        OcMenuItem(
                             text = { Text(stringResource(Res.string.settings_switch)) },
                             onClick = { menu = false; onEvent(SettingsEvent.SelectServer(server.id)) },
                             modifier = Modifier.testTag("settings_server_switch_${server.id}"),
                         )
                     }
-                    DropdownMenuItem(
+                    OcMenuItem(
                         text = { Text(stringResource(Res.string.settings_rename)) },
                         onClick = { menu = false; onEvent(SettingsEvent.RequestRename(server)) },
                         modifier = Modifier.testTag("settings_server_rename_${server.id}"),
                     )
-                    DropdownMenuItem(
+                    OcMenuItem(
                         text = { Text(stringResource(Res.string.settings_access_title)) },
                         onClick = { menu = false; onEvent(SettingsEvent.RequestAccess(server)) },
                         modifier = Modifier.testTag("settings_server_access_${server.id}"),
                     )
-                    DropdownMenuItem(
-                        text = { Text(stringResource(Res.string.settings_remove), color = c.danger.fg) },
+                    OcMenuItem(
+                        text = { Text(stringResource(Res.string.settings_remove)) },
+                        destructive = true,
                         onClick = { menu = false; onEvent(SettingsEvent.RequestRemove(server)) },
                         modifier = Modifier.testTag("settings_server_remove_${server.id}"),
                     )

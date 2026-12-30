@@ -30,8 +30,6 @@ import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
@@ -50,7 +48,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.toggleableState
@@ -73,11 +70,15 @@ import io.github.beppe2880.opencodemobile.core.ui.components.OcButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButtonVariant
 import io.github.beppe2880.opencodemobile.core.ui.components.OcChip
 import io.github.beppe2880.opencodemobile.core.ui.components.OcDivider
+import io.github.beppe2880.opencodemobile.core.ui.components.OcDropdownMenu
 import io.github.beppe2880.opencodemobile.core.ui.components.OcIconButton
+import io.github.beppe2880.opencodemobile.core.ui.components.OcMenuItem
+import io.github.beppe2880.opencodemobile.core.ui.components.OcMenuSection
 import io.github.beppe2880.opencodemobile.core.ui.components.OcModelPicker
 import io.github.beppe2880.opencodemobile.core.ui.components.OcProjectAvatar
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSearchField
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSharedContent
+import io.github.beppe2880.opencodemobile.core.ui.components.OcSheetHeader
 import io.github.beppe2880.opencodemobile.core.ui.components.OcTextField
 import io.github.beppe2880.opencodemobile.core.ui.components.editable
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
@@ -198,12 +199,7 @@ internal fun NewSessionForm(
             .padding(bottom = OcSpacing.lg),
         verticalArrangement = Arrangement.spacedBy(OcSpacing.sm),
     ) {
-        Text(
-            stringResource(Res.string.sessions_new_title),
-            style = MaterialTheme.typography.titleMedium,
-            color = c.textBase,
-            modifier = Modifier.padding(horizontal = OcSpacing.lg),
-        )
+        OcSheetHeader(stringResource(Res.string.sessions_new_title), Modifier.padding(horizontal = OcSpacing.gutter))
         if (state.shared != null && inSheet) {
             OcSharedContent(
                 content = state.shared,
@@ -542,8 +538,8 @@ internal fun DirectoryOption(
 /** The long-press menu of a project row. */
 @Composable
 internal fun ProjectMenu(expanded: Boolean, onDismiss: () -> Unit, onHide: () -> Unit) {
-    DropdownMenu(expanded = expanded, onDismissRequest = onDismiss, containerColor = OcTheme.colors.bgBase) {
-        DropdownMenuItem(
+    OcDropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
+        OcMenuItem(
             text = { Text(stringResource(Res.string.sessions_project_hide)) },
             leadingIcon = { Icon(Icons.Outlined.VisibilityOff, contentDescription = null, tint = OcTheme.colors.iconBase) },
             onClick = {
@@ -625,11 +621,11 @@ private fun ProjectListFilter(options: ProjectListOptions, onChange: (ProjectLis
             tint = if (options != ProjectListOptions()) c.textAccent else c.iconBase,
             modifier = Modifier.testTag("sessions_new_project_options"),
         )
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = c.bgBase) {
-            MenuHeader(stringResource(Res.string.sessions_new_sort))
+        OcDropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            OcMenuSection(stringResource(Res.string.sessions_new_sort))
             ProjectSort.entries.forEach { sort ->
                 val picked = options.sort == sort
-                DropdownMenuItem(
+                OcMenuItem(
                     text = { Text(sortLabel(sort)) },
                     leadingIcon = {
                         RadioButton(
@@ -643,7 +639,7 @@ private fun ProjectListFilter(options: ProjectListOptions, onChange: (ProjectLis
                 )
             }
             OcDivider(Modifier.padding(vertical = OcSpacing.xs))
-            MenuHeader(stringResource(Res.string.sessions_new_show))
+            OcMenuSection(stringResource(Res.string.sessions_new_show))
             MenuToggle(
                 text = stringResource(Res.string.sessions_new_show_temporary),
                 checked = options.showTemporary,
@@ -668,19 +664,9 @@ private fun sortLabel(sort: ProjectSort): String = when (sort) {
 }
 
 @Composable
-private fun MenuHeader(text: String) {
-    Text(
-        text,
-        style = MaterialTheme.typography.labelMedium,
-        color = OcTheme.colors.textMuted,
-        modifier = Modifier.padding(horizontal = OcSpacing.md, vertical = OcSpacing.xs).semantics { heading() },
-    )
-}
-
-@Composable
 private fun MenuToggle(text: String, checked: Boolean, onClick: () -> Unit, testTag: String) {
     val c = OcTheme.colors
-    DropdownMenuItem(
+    OcMenuItem(
         text = { Text(text) },
         leadingIcon = {
             Checkbox(
