@@ -28,6 +28,7 @@ import io.github.beppe2880.opencodemobile.core.ui.components.OcBottomSheet
 import io.github.beppe2880.opencodemobile.core.ui.components.OcEmptyState
 import io.github.beppe2880.opencodemobile.core.ui.components.OcErrorState
 import io.github.beppe2880.opencodemobile.core.ui.components.OcIconButton
+import io.github.beppe2880.opencodemobile.core.ui.components.OcSheetHeader
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSpinner
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
@@ -63,7 +64,7 @@ internal fun McpSheet(directory: String, panel: McpPanel, onEvent: (ChatEvent) -
             item(key = "header") {
                 Column(verticalArrangement = Arrangement.spacedBy(OcSpacing.xs)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(Res.string.chat_mcps), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                        OcSheetHeader(stringResource(Res.string.chat_mcps), Modifier.weight(1f))
                         if (panel.loading) OcSpinner()
                         OcIconButton(
                             icon = Icons.Outlined.Refresh,
@@ -75,6 +76,9 @@ internal fun McpSheet(directory: String, panel: McpPanel, onEvent: (ChatEvent) -
                     }
                     Text(directory, style = MaterialTheme.typography.bodySmall, color = c.textMuted)
                     Text(stringResource(Res.string.chat_mcps_runtime), style = MaterialTheme.typography.bodySmall, color = c.textMuted)
+                    if (panel.servers.orEmpty().any { it.status == McpStatus.NeedsAuth }) {
+                        Text(stringResource(Res.string.chat_mcps_auth_hint), style = MaterialTheme.typography.bodySmall, color = c.textMuted)
+                    }
                 }
             }
             panel.error?.let { error ->
@@ -116,9 +120,6 @@ internal fun McpSheet(directory: String, panel: McpPanel, onEvent: (ChatEvent) -
                             color = c.textMuted,
                             modifier = Modifier.testTag("chat_mcp_status_${server.name}"),
                         )
-                        if (server.status == McpStatus.NeedsAuth) {
-                            Text(stringResource(Res.string.chat_mcps_auth_hint), style = MaterialTheme.typography.bodySmall, color = c.textMuted)
-                        }
                     }
                     if (server.name in panel.changing) OcSpinner()
                     Switch(

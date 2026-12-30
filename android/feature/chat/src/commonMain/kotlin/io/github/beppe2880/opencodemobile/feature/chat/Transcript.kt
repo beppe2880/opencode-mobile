@@ -7,14 +7,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
@@ -24,7 +21,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.CallSplit
 import androidx.compose.material.icons.automirrored.outlined.Undo
 import androidx.compose.material.icons.outlined.ContentCopy
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -65,9 +61,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
 import io.github.beppe2880.opencodemobile.core.domain.SettingsPart
 import io.github.beppe2880.opencodemobile.core.ui.components.LocalEditMode
-import io.github.beppe2880.opencodemobile.core.ui.components.OcBottomSheet
+import io.github.beppe2880.opencodemobile.core.ui.components.OcActionRow
+import io.github.beppe2880.opencodemobile.core.ui.components.OcActionSheet
 import io.github.beppe2880.opencodemobile.core.ui.components.OcChip
-import io.github.beppe2880.opencodemobile.core.ui.components.OcListRow
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSkeleton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSpinner
 import io.github.beppe2880.opencodemobile.core.ui.components.editable
@@ -80,9 +76,7 @@ import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.feature.chat.resources.Res
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_action_copy
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_action_fork
-import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_action_fork_hint
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_action_revert
-import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_action_revert_hint
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_message_actions
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_older_failed
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_older_retry
@@ -819,36 +813,29 @@ private fun OlderHistoryStatus(state: ChatState, onEvent: (ChatEvent) -> Unit, m
 
 @Composable
 private fun MessageActionsSheet(onRevert: () -> Unit, onFork: () -> Unit, onCopy: () -> Unit, onDismiss: () -> Unit) {
-    val c = OcTheme.colors
-    OcBottomSheet(onDismiss = onDismiss, testTag = "chat_message_actions") {
-        Column(Modifier.windowInsetsPadding(WindowInsets.navigationBars).padding(bottom = OcSpacing.md)) {
-            Text(
-                stringResource(Res.string.chat_message_actions),
-                style = MaterialTheme.typography.titleSmall,
-                color = c.textBase,
-                modifier = Modifier.padding(horizontal = OcSpacing.lg, vertical = OcSpacing.sm),
-            )
-            OcListRow(
-                title = stringResource(Res.string.chat_action_revert),
-                subtitle = stringResource(Res.string.chat_action_revert_hint),
-                onClick = onRevert,
-                leading = { Icon(Icons.AutoMirrored.Outlined.Undo, null, tint = c.iconBase) },
-                modifier = Modifier.testTag("chat_action_revert"),
-            )
-            OcListRow(
-                title = stringResource(Res.string.chat_action_fork),
-                subtitle = stringResource(Res.string.chat_action_fork_hint),
-                onClick = onFork,
-                leading = { Icon(Icons.AutoMirrored.Outlined.CallSplit, null, tint = c.iconBase) },
-                modifier = Modifier.testTag("chat_action_fork"),
-            )
-            OcListRow(
-                title = stringResource(Res.string.chat_action_copy),
-                onClick = onCopy,
-                leading = { Icon(Icons.Outlined.ContentCopy, null, tint = c.iconBase) },
-                modifier = Modifier.testTag("chat_action_copy"),
-            )
-        }
+    OcActionSheet(
+        title = stringResource(Res.string.chat_message_actions),
+        onDismiss = onDismiss,
+        testTag = "chat_message_actions",
+    ) {
+        OcActionRow(
+            title = stringResource(Res.string.chat_action_revert),
+            onClick = onRevert,
+            icon = Icons.AutoMirrored.Outlined.Undo,
+            modifier = Modifier.testTag("chat_action_revert"),
+        )
+        OcActionRow(
+            title = stringResource(Res.string.chat_action_fork),
+            onClick = onFork,
+            icon = Icons.AutoMirrored.Outlined.CallSplit,
+            modifier = Modifier.testTag("chat_action_fork"),
+        )
+        OcActionRow(
+            title = stringResource(Res.string.chat_action_copy),
+            onClick = onCopy,
+            icon = Icons.Outlined.ContentCopy,
+            modifier = Modifier.testTag("chat_action_copy"),
+        )
     }
 }
 

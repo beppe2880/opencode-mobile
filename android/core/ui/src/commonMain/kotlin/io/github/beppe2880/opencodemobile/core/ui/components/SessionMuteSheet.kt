@@ -10,8 +10,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.NotificationsOff
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -36,12 +34,7 @@ fun SessionMuteSheet(running: Boolean, onDismiss: () -> Unit, onMute: (untilFini
 @Composable
 fun ColumnScope.SessionMuteChoices(running: Boolean, onMute: (untilFinished: Boolean) -> Unit) {
     val colors = OcTheme.colors
-    Text(
-        stringResource(Res.string.oc_mute_duration),
-        style = MaterialTheme.typography.titleSmall,
-        color = colors.textBase,
-        modifier = Modifier.padding(horizontal = OcSpacing.lg, vertical = OcSpacing.sm),
-    )
+    OcSheetHeader(stringResource(Res.string.oc_mute_duration), Modifier.padding(horizontal = OcSpacing.gutter, vertical = OcSpacing.sm))
     OcListRow(
         title = stringResource(Res.string.oc_mute_until_unmuted),
         leading = { Icon(Icons.Outlined.NotificationsOff, null, tint = colors.iconBase) },

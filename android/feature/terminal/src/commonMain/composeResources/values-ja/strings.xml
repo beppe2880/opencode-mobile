@@ -27,7 +27,7 @@
     <string name="terminal_modifier_locked">ロックオン</string>
     <string name="terminal_keys_edit">キーを編集</string>
     <string name="terminal_keys_title">キーバー</string>
-    <string name="terminal_keys_hint">キーをタップすると移動または削除できます。Ctrl、Alt、Shift は1回タップで次のキーに適用、2回タップでオンのまま維持します。</string>
+    <string name="terminal_keys_hint">キーをタップして編集します。Ctrl、Alt、Shift はダブルタップで固定できます。</string>
     <string name="terminal_keys_row">行 %1$d</string>
     <string name="terminal_keys_add_to_row">行 %1$d にキーを追加</string>
     <string name="terminal_keys_pick">追加するキーをタップ:</string>

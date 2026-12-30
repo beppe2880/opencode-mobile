@@ -27,7 +27,7 @@
     <string name="terminal_modifier_locked">Travado ligado</string>
     <string name="terminal_keys_edit">Editar teclas</string>
     <string name="terminal_keys_title">Barra de teclas</string>
-    <string name="terminal_keys_hint">Toque em uma tecla para movê-la ou removê-la. Ctrl, Alt e Shift: toque uma vez para a próxima tecla, duas vezes para mantê-las ligadas.</string>
+    <string name="terminal_keys_hint">Toque em uma tecla para editá-la. Toque duas vezes em Ctrl, Alt ou Shift para mantê-la ativa.</string>
     <string name="terminal_keys_row">Linha %1$d</string>
     <string name="terminal_keys_add_to_row">Adicionar uma tecla à linha %1$d</string>
     <string name="terminal_keys_pick">Toque nas teclas para adicionar:</string>

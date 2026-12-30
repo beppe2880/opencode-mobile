@@ -43,7 +43,6 @@
     <string name="image_editor_marker_edit">マーカー %1$d を編集</string>
     <string name="image_editor_marker_delete">マーカー %1$d を削除</string>
     <string name="image_editor_discard_title">編集内容を破棄しますか？</string>
-    <string name="image_editor_discard_text">画像は元のままになります。</string>
     <string name="image_editor_discard">破棄</string>
     <string name="image_editor_keep_editing">編集を続ける</string>
 </resources>

@@ -97,7 +97,6 @@ import io.github.beppe2880.opencodemobile.feature.chat.resources.image_editor_co
 import io.github.beppe2880.opencodemobile.feature.chat.resources.image_editor_color_yellow
 import io.github.beppe2880.opencodemobile.feature.chat.resources.image_editor_crop_reset
 import io.github.beppe2880.opencodemobile.feature.chat.resources.image_editor_discard
-import io.github.beppe2880.opencodemobile.feature.chat.resources.image_editor_discard_text
 import io.github.beppe2880.opencodemobile.feature.chat.resources.image_editor_discard_title
 import io.github.beppe2880.opencodemobile.feature.chat.resources.image_editor_hint_crop
 import io.github.beppe2880.opencodemobile.feature.chat.resources.image_editor_hint_draw
@@ -422,7 +421,6 @@ internal fun ImageEditorDialog(
         if (confirmDiscard) {
             OcConfirmDialog(
                 title = stringResource(Res.string.image_editor_discard_title),
-                text = stringResource(Res.string.image_editor_discard_text),
                 confirmLabel = stringResource(Res.string.image_editor_discard),
                 dismissLabel = stringResource(Res.string.image_editor_keep_editing),
                 onConfirm = {

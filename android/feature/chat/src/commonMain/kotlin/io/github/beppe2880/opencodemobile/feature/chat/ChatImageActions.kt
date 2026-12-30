@@ -59,6 +59,7 @@ import io.github.beppe2880.opencodemobile.core.ui.components.OcButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButtonVariant
 import io.github.beppe2880.opencodemobile.core.ui.components.OcDivider
 import io.github.beppe2880.opencodemobile.core.ui.components.OcIconButton
+import io.github.beppe2880.opencodemobile.core.ui.components.OcSheetHeader
 import io.github.beppe2880.opencodemobile.core.ui.components.OcTopBar
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_copied
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_copy
@@ -152,7 +153,7 @@ internal fun ChatImagePreview(
         val ready = !busy && !image.failed && image.dataUri != null
         OcBottomSheet(onDismiss = { if (!busy) dismissMenu() }, testTag = "chat_image_actions_sheet") {
             Column(Modifier.fillMaxWidth().padding(horizontal = OcSpacing.gutter, vertical = OcSpacing.md)) {
-                Text(stringResource(Res.string.chat_image_actions), style = MaterialTheme.typography.titleMedium)
+                OcSheetHeader(stringResource(Res.string.chat_image_actions))
                 val status = when {
                     exportFailed -> stringResource(Res.string.chat_image_export_failed)
                     image.failed -> stringResource(Res.string.chat_image_failed)

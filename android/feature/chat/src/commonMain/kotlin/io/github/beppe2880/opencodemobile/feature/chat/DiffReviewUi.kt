@@ -57,6 +57,7 @@ import io.github.beppe2880.opencodemobile.core.ui.components.OcButtonVariant
 import io.github.beppe2880.opencodemobile.core.ui.components.OcChip
 import io.github.beppe2880.opencodemobile.core.ui.components.OcEmptyState
 import io.github.beppe2880.opencodemobile.core.ui.components.OcIconButton
+import io.github.beppe2880.opencodemobile.core.ui.components.OcSheetHeader
 import io.github.beppe2880.opencodemobile.core.ui.components.OcTextField
 import io.github.beppe2880.opencodemobile.core.ui.components.exposeTestTags
 import io.github.beppe2880.opencodemobile.core.ui.diff.DiffLine
@@ -338,12 +339,7 @@ internal fun ReviewSheet(state: ChatState, onEvent: (ChatEvent) -> Unit) {
             item(key = "header") {
                 Column(verticalArrangement = Arrangement.spacedBy(OcSpacing.xs)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm)) {
-                        Text(
-                            stringResource(Res.string.diff_review_title),
-                            style = MaterialTheme.typography.titleSmall,
-                            color = c.textBase,
-                            modifier = Modifier.weight(1f),
-                        )
+                        OcSheetHeader(stringResource(Res.string.diff_review_title), Modifier.weight(1f))
                         if (notes.isNotEmpty()) {
                             Text(
                                 pluralStringResource(Res.plurals.diff_review_count, notes.size, notes.size),
@@ -436,12 +432,7 @@ private fun ReviewEditorContent(editor: ReviewEditor, directory: String, onEvent
         verticalArrangement = Arrangement.spacedBy(OcSpacing.sm),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                stringResource(Res.string.diff_review_editor_title),
-                style = MaterialTheme.typography.titleMedium,
-                color = c.textBase,
-                modifier = Modifier.weight(1f),
-            )
+            OcSheetHeader(stringResource(Res.string.diff_review_editor_title), Modifier.weight(1f))
             if (editor.noteId != null) {
                 OcIconButton(
                     icon = Icons.Outlined.DeleteOutline,

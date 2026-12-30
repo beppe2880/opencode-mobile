@@ -43,7 +43,6 @@
     <string name="image_editor_marker_edit">Изменить метку %1$d</string>
     <string name="image_editor_marker_delete">Удалить метку %1$d</string>
     <string name="image_editor_discard_title">Сбросить изменения?</string>
-    <string name="image_editor_discard_text">Изображение останется таким, каким было.</string>
     <string name="image_editor_discard">Сбросить</string>
     <string name="image_editor_keep_editing">Продолжить редактирование</string>
 </resources>

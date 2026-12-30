@@ -43,7 +43,6 @@
     <string name="image_editor_marker_edit">Modifier le repère %1$d</string>
     <string name="image_editor_marker_delete">Supprimer le repère %1$d</string>
     <string name="image_editor_discard_title">Abandonner vos modifications ?</string>
-    <string name="image_editor_discard_text">L’image reste telle qu’elle était.</string>
     <string name="image_editor_discard">Abandonner</string>
     <string name="image_editor_keep_editing">Continuer à modifier</string>
 </resources>

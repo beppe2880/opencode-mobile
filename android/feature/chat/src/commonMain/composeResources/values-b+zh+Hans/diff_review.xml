@@ -22,7 +22,7 @@
     <plurals name="diff_review_status">
         <item quantity="other">审查 · %1$d 条评论</item>
     </plurals>
-    <string name="diff_review_explain">评论会以卡片形式添加到消息框中，与你已输入的内容并列。在你点按“发送”之前，不会发送任何内容。</string>
+    <string name="diff_review_explain">点击发送前，评论会保留在草稿中。</string>
     <!-- Button on the review card in the message box; the comments go back to the review list. -->
     <string name="diff_review_remove_from_message">从消息中移除评审</string>
     <string name="diff_review_empty_title">暂无评论</string>

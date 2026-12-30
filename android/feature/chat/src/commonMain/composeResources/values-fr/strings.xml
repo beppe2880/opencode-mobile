@@ -19,16 +19,11 @@
     <string name="chat_sending">Envoi…</string>
     <string name="chat_queued_actions">Actions du message en attente</string>
     <string name="chat_queued_title">Message en attente</string>
-    <string name="chat_queued_waiting">Attend la fin du travail en cours.</string>
     <string name="chat_queued_steered">Part vers l'agent à sa prochaine étape.</string>
     <string name="chat_queued_action_steer">Envoyer maintenant</string>
-    <string name="chat_queued_action_steer_hint">L'envoyer à la prochaine étape au lieu d'attendre la fin du travail en cours</string>
     <string name="chat_queued_action_aside">Demander à part (/btw)</string>
-    <string name="chat_queued_action_aside_hint">L'envoyer comme question à part ; le travail en cours continue</string>
     <string name="chat_queued_action_edit">Modifier</string>
-    <string name="chat_queued_action_edit_hint">Le remettre dans la zone de saisie</string>
     <string name="chat_queued_action_remove">Supprimer</string>
-    <string name="chat_queued_action_remove_hint">Le retirer de la file</string>
     <string name="chat_queued_aside_busy">Une autre question à part est encore en cours de réponse. Réessayez quand elle sera terminée.</string>
     <plurals name="chat_attachments">
         <item quantity="one">%1$d pièce jointe</item>
@@ -140,7 +135,7 @@
     <string name="chat_context_tokens">%1$s jetons</string>
     <string name="chat_context_of">%1$d% de %2$s</string>
     <string name="chat_context_open">Contexte : %1$s</string>
-    <string name="chat_context_hint">Ce que le modèle lit à chaque étape. La compaction remplace l’historique par un résumé pour garder les longues sessions rapides et économiques.</string>
+    <string name="chat_context_hint">La compression remplace l’historique par un résumé.</string>
     <string name="chat_compact">Compacter</string>
     <string name="chat_compacting">Compaction du contexte…</string>
     <string name="chat_compacted">Contexte compacté</string>
@@ -201,9 +196,7 @@
     <string name="chat_restore">Rétablir</string>
     <string name="chat_message_actions">Actions du message</string>
     <string name="chat_action_revert">Annuler à partir d’ici</string>
-    <string name="chat_action_revert_hint">Masque ce message et les suivants et restaure les fichiers</string>
     <string name="chat_action_fork">Bifurquer d’ici</string>
-    <string name="chat_action_fork_hint">Ouvre une nouvelle session avec l’historique avant ce message ; celle-ci reste inchangée</string>
     <string name="chat_action_copy">Copier le texte</string>
     <string name="chat_form_title">Question de l’agent</string>
     <string name="chat_form_submit">Envoyer la réponse</string>
@@ -244,7 +237,6 @@
         <item quantity="one">%1$d commande non attribuée</item>
         <item quantity="other">%1$d commandes non attribuées</item>
     </plurals>
-    <string name="chat_running_unassigned_hint">Ces commandes n'ont pas de propriétaire de session connu.</string>
     <string name="chat_running_no_output">Aucune sortie pour le moment</string>
     <string name="chat_running_refresh">Actualiser les tâches en cours</string>
     <string name="chat_running_stop_title">Arrêter cette commande ?</string>

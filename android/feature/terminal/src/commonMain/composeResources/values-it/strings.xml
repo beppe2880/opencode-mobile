@@ -27,7 +27,7 @@
     <string name="terminal_modifier_locked">Bloccato attivo</string>
     <string name="terminal_keys_edit">Modifica tasti</string>
     <string name="terminal_keys_title">Barra dei tasti</string>
-    <string name="terminal_keys_hint">Tocca un tasto per spostarlo o rimuoverlo. Ctrl, Alt e Maiusc: tocca una volta per il tasto successivo, due volte per tenerli attivi.</string>
+    <string name="terminal_keys_hint">Tocca un tasto per modificarlo. Doppio tocco su Ctrl, Alt o Maiusc per tenerlo attivo.</string>
     <string name="terminal_keys_row">Riga %1$d</string>
     <string name="terminal_keys_add_to_row">Aggiungi un tasto alla riga %1$d</string>
     <string name="terminal_keys_pick">Tocca i tasti da aggiungere:</string>

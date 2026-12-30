@@ -27,7 +27,7 @@
     <string name="terminal_modifier_locked">已锁定开启</string>
     <string name="terminal_keys_edit">编辑按键</string>
     <string name="terminal_keys_title">按键栏</string>
-    <string name="terminal_keys_hint">点按按键可移动或移除。Ctrl、Alt 和 Shift：点按一次作用于下一个按键，点按两次保持开启。</string>
+    <string name="terminal_keys_hint">点按按键进行编辑。连按两次 Ctrl、Alt 或 Shift 可锁定该键。</string>
     <string name="terminal_keys_row">第 %1$d 行</string>
     <string name="terminal_keys_add_to_row">向第 %1$d 行添加按键</string>
     <string name="terminal_keys_pick">点按要添加的按键：</string>

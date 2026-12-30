@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
@@ -33,8 +32,6 @@ import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.PlayDisabled
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Share
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -73,14 +70,15 @@ import io.github.beppe2880.opencodemobile.core.domain.FileRepository
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButtonVariant
 import io.github.beppe2880.opencodemobile.core.ui.components.OcDivider
+import io.github.beppe2880.opencodemobile.core.ui.components.OcDropdownMenu
 import io.github.beppe2880.opencodemobile.core.ui.components.OcEmptyState
 import io.github.beppe2880.opencodemobile.core.ui.components.OcErrorState
 import io.github.beppe2880.opencodemobile.core.ui.components.OcIconButton
+import io.github.beppe2880.opencodemobile.core.ui.components.OcMenuItem
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSegment
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSegmentedControl
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSpinner
 import io.github.beppe2880.opencodemobile.core.ui.components.OcTopBar
-import io.github.beppe2880.opencodemobile.core.ui.components.exposeTestTags
 import io.github.beppe2880.opencodemobile.core.ui.diff.DiffLine
 import io.github.beppe2880.opencodemobile.core.ui.diff.DiffLineRow
 import io.github.beppe2880.opencodemobile.core.ui.diff.diffLineColumns
@@ -352,12 +350,11 @@ private fun NoPreview(state: FileViewerState, onEvent: (FileViewerEvent) -> Unit
 /** What is done less often with the file: saving a copy and reading it again. */
 @Composable
 private fun FileMenu(state: FileViewerState, onEvent: (FileViewerEvent) -> Unit) {
-    val c = OcTheme.colors
     var open by remember { mutableStateOf(false) }
     val item = @Composable { icon: ImageVector, label: String, tag: String, enabled: Boolean, event: FileViewerEvent ->
-        DropdownMenuItem(
-            text = { Text(label, style = MaterialTheme.typography.bodyMedium) },
-            leadingIcon = { Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp)) },
+        OcMenuItem(
+            text = { Text(label) },
+            leadingIcon = { Icon(icon, contentDescription = null) },
             onClick = {
                 open = false
                 onEvent(event)
@@ -373,7 +370,7 @@ private fun FileMenu(state: FileViewerState, onEvent: (FileViewerEvent) -> Unit)
             onClick = { open = true },
             modifier = Modifier.testTag("file_more_button"),
         )
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = c.bgBase, modifier = Modifier.exposeTestTags()) {
+        OcDropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             if (state.canExport) {
                 item(
                     Icons.Outlined.Download,

@@ -46,6 +46,7 @@ import io.github.beppe2880.opencodemobile.core.ui.components.OcChip
 import io.github.beppe2880.opencodemobile.core.ui.components.OcDivider
 import io.github.beppe2880.opencodemobile.core.ui.components.OcIconButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcListRow
+import io.github.beppe2880.opencodemobile.core.ui.components.OcSheetHeader
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSwitchRow
 import io.github.beppe2880.opencodemobile.core.ui.components.OcTextInputDialog
 import io.github.beppe2880.opencodemobile.core.ui.platform.DeviceAuthResult
@@ -129,7 +130,6 @@ internal fun AppLockAgainControl(
     modifier: Modifier = Modifier,
     onChange: (Int?) -> Unit,
 ) {
-    val c = OcTheme.colors
     var open by remember { mutableStateOf(false) }
     var custom by remember { mutableStateOf(false) }
     val value = lockAfterLabel(minutes, short = true)
@@ -153,12 +153,7 @@ internal fun AppLockAgainControl(
     if (open) {
         // A sheet, like the session mute choices: a menu this long has no good place on the page.
         OcBottomSheet(onDismiss = { open = false }, testTag = "${tag}_sheet") {
-            Text(
-                title,
-                style = MaterialTheme.typography.titleSmall,
-                color = c.textBase,
-                modifier = Modifier.padding(horizontal = OcSpacing.lg, vertical = OcSpacing.sm),
-            )
+            OcSheetHeader(title, Modifier.padding(horizontal = OcSpacing.gutter, vertical = OcSpacing.sm))
             val choices = (APP_LOCK_MINUTE_CHOICES + listOfNotNull(minutes)).distinct().sorted()
             choices.forEach { choice ->
                 LockChoice(lockAfterLabel(choice, short = false), checked = choice == minutes, tag = "${tag}_$choice") {

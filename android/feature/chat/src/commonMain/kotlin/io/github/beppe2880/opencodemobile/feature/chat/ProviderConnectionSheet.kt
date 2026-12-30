@@ -20,6 +20,7 @@ import io.github.beppe2880.opencodemobile.core.domain.FormField
 import io.github.beppe2880.opencodemobile.core.ui.components.OcBottomSheet
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButtonVariant
+import io.github.beppe2880.opencodemobile.core.ui.components.OcSheetHeader
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSpinner
 import io.github.beppe2880.opencodemobile.core.ui.components.OcTextField
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_back
@@ -67,7 +68,7 @@ internal fun ProviderConnectionSheet(state: ProviderConnectionState, onEvent: (P
         ) {
             item("header") {
                 Column(verticalArrangement = Arrangement.spacedBy(OcSpacing.xs)) {
-                    Text(state.selected?.name ?: stringResource(Res.string.chat_providers), style = MaterialTheme.typography.titleMedium)
+                    OcSheetHeader(state.selected?.name ?: stringResource(Res.string.chat_providers))
                     Text(state.serverName, style = MaterialTheme.typography.bodySmall, color = c.textMuted)
                     Text(
                         stringResource(Res.string.chat_providers_hint),

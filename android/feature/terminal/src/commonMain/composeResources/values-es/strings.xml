@@ -27,7 +27,7 @@
     <string name="terminal_modifier_locked">Bloqueado activado</string>
     <string name="terminal_keys_edit">Editar teclas</string>
     <string name="terminal_keys_title">Barra de teclas</string>
-    <string name="terminal_keys_hint">Toca una tecla para moverla o quitarla. Ctrl, Alt y Mayús: toca una vez para la siguiente tecla, dos veces para mantenerlas activas.</string>
+    <string name="terminal_keys_hint">Toca una tecla para editarla. Toca dos veces Ctrl, Alt o Mayús para mantenerla activa.</string>
     <string name="terminal_keys_row">Fila %1$d</string>
     <string name="terminal_keys_add_to_row">Añadir una tecla a la fila %1$d</string>
     <string name="terminal_keys_pick">Toca las teclas que quieras añadir:</string>

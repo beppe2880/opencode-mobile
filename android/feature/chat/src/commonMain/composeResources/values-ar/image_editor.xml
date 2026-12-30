@@ -43,7 +43,6 @@
     <string name="image_editor_marker_edit">تعديل العلامة %1$d</string>
     <string name="image_editor_marker_delete">حذف العلامة %1$d</string>
     <string name="image_editor_discard_title">هل تريد تجاهل تعديلاتك؟</string>
-    <string name="image_editor_discard_text">تبقى الصورة كما كانت.</string>
     <string name="image_editor_discard">تجاهل</string>
     <string name="image_editor_keep_editing">متابعة التعديل</string>
 </resources>

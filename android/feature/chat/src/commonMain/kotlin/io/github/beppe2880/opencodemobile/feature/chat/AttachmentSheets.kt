@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import io.github.beppe2880.opencodemobile.core.ui.components.OcBottomSheet
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButtonVariant
+import io.github.beppe2880.opencodemobile.core.ui.components.OcSheetHeader
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
@@ -82,7 +83,7 @@ internal fun AttachMenuSheet(
                 .padding(start = OcSpacing.lg, end = OcSpacing.lg, bottom = OcSpacing.lg),
             verticalArrangement = Arrangement.spacedBy(OcSpacing.md),
         ) {
-            Text(stringResource(Res.string.chat_attach), style = MaterialTheme.typography.titleMedium, color = c.textBase)
+            OcSheetHeader(stringResource(Res.string.chat_attach))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm)) {
                 fun then(action: () -> Unit): () -> Unit = {
                     onDismiss()

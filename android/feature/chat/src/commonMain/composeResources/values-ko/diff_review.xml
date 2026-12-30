@@ -22,7 +22,7 @@
     <plurals name="diff_review_status">
         <item quantity="other">리뷰 · 댓글 %1$d개</item>
     </plurals>
-    <string name="diff_review_explain">댓글은 카드로 메시지 상자에 추가되며, 이미 입력한 내용은 그대로 유지됩니다. 보내기를 탭하기 전까지는 아무것도 전송되지 않습니다.</string>
+    <string name="diff_review_explain">전송을 누를 때까지 댓글은 초안에 남습니다.</string>
     <!-- Button on the review card in the message box; the comments go back to the review list. -->
     <string name="diff_review_remove_from_message">메시지에서 리뷰 제거</string>
     <string name="diff_review_empty_title">아직 댓글이 없습니다</string>

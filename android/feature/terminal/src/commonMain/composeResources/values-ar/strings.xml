@@ -27,7 +27,7 @@
     <string name="terminal_modifier_locked">مفعّل ومقفل</string>
     <string name="terminal_keys_edit">تعديل المفاتيح</string>
     <string name="terminal_keys_title">شريط المفاتيح</string>
-    <string name="terminal_keys_hint">اضغط على مفتاح لنقله أو إزالته. Ctrl وAlt وShift: اضغط مرة للمفتاح التالي، ومرتين للإبقاء عليه مفعّلاً.</string>
+    <string name="terminal_keys_hint">اضغط على مفتاح لتعديله. اضغط مرتين على Ctrl أو Alt أو Shift لتثبيته.</string>
     <string name="terminal_keys_row">الصف %1$d</string>
     <string name="terminal_keys_add_to_row">إضافة مفتاح إلى الصف %1$d</string>
     <string name="terminal_keys_pick">اضغط على المفاتيح التي تريد إضافتها:</string>

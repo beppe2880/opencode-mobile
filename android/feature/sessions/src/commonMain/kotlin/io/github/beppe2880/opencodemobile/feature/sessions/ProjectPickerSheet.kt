@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import io.github.beppe2880.opencodemobile.core.ui.components.OcBottomSheet
 import io.github.beppe2880.opencodemobile.core.ui.components.OcDivider
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSearchField
+import io.github.beppe2880.opencodemobile.core.ui.components.OcSheetHeader
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.Res
@@ -73,12 +74,7 @@ private fun ProjectPickerList(state: SessionsState, picker: ProjectPickerState, 
     }
     val selected = state.directoryFilter?.let(::directoryKey)
     Column(modifier = modifier.fillMaxWidth()) {
-        Text(
-            stringResource(Res.string.sessions_projects_title),
-            style = MaterialTheme.typography.titleSmall,
-            color = c.textBase,
-            modifier = Modifier.padding(horizontal = OcSpacing.lg),
-        )
+        OcSheetHeader(stringResource(Res.string.sessions_projects_title), Modifier.padding(horizontal = OcSpacing.gutter))
         OcSearchField(
             value = picker.query,
             onValueChange = { onEvent(SessionsEvent.ProjectPickerQuery(it)) },

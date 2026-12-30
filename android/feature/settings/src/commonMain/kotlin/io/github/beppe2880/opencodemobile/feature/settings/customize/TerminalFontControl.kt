@@ -29,8 +29,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -52,6 +50,7 @@ import io.github.beppe2880.opencodemobile.core.ui.components.OcIconButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcInfoDialog
 import io.github.beppe2880.opencodemobile.core.ui.components.OcListRow
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSegment
+import io.github.beppe2880.opencodemobile.core.ui.components.OcSheetHeader
 import io.github.beppe2880.opencodemobile.core.ui.components.OcTextInputDialog
 import io.github.beppe2880.opencodemobile.core.ui.theme.LocalTerminalFont
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
@@ -220,7 +219,7 @@ internal fun TerminalFontDialogs(state: SettingsState, onEvent: (SettingsEvent) 
                 Modifier.verticalScroll(rememberScrollState()).padding(horizontal = OcSpacing.lg).padding(bottom = OcSpacing.lg),
                 verticalArrangement = Arrangement.spacedBy(OcSpacing.md),
             ) {
-                Text(preview.name, style = MaterialTheme.typography.titleMedium, color = c.textBase, modifier = Modifier.semantics { heading() })
+                OcSheetHeader(preview.name)
                 preview.family?.let { TerminalFontSample(it, rememberSymbols(TerminalFont.Imported("", preview.bytes), state.nerdFontsFile, key = preview)) }
                 if (!preview.monospaced) {
                     Text(
