@@ -184,12 +184,13 @@ internal fun NewSessionForm(
 ) {
     val c = OcTheme.colors
     val focusManager = LocalFocusManager.current
+    val scroll = rememberScrollState()
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .then(
                 if (inSheet) {
-                    Modifier.imePadding().verticalScroll(rememberScrollState()).windowInsetsPadding(WindowInsets.navigationBars)
+                    Modifier.imePadding().verticalScroll(scroll).windowInsetsPadding(WindowInsets.navigationBars)
                 } else {
                     Modifier
                 },
@@ -212,6 +213,7 @@ internal fun NewSessionForm(
         }
         // Creating waits while the search hides the selected project (see selectionHiddenBySearch).
         var selectionHidden = false
+        var selectedProjectListed = false
         // The preview in Settings shows only what its setting changes: the model.
         if (inSheet) {
             Label(stringResource(Res.string.sessions_new_directory))
@@ -230,6 +232,7 @@ internal fun NewSessionForm(
             val searchable = shown.size + ruleRows.size > COLLAPSED_PROJECTS
             val searching = searchable && query.isNotBlank()
             val visible = visibleProjects(shown, if (searchable) query else "", showAll, state.directory)
+            selectedProjectListed = !state.customDirectory && visible.any { it.directory == state.directory }
             // While searching, temporary folders, worktrees and hidden projects that match show inline (dimmed).
             val ruleMatches = if (searching) visibleProjects(ruleRows, query, showAll = true, selectedDirectory = "") else emptyList()
             val hiddenMatches = if (searching) visibleProjects(hiddenRows, query, showAll = true, selectedDirectory = "") else emptyList()
@@ -366,7 +369,10 @@ internal fun NewSessionForm(
                 modifier = Modifier.padding(horizontal = OcSpacing.lg),
             )
         }
-        if (inSheet) Destination(state.directory, selectionHidden)
+        // Keep the destination by Create when the selected row may have scrolled away.
+        if (inSheet && (selectionHidden || !selectedProjectListed || scroll.canScrollBackward)) {
+            Destination(state.directory, selectionHidden)
+        }
         OcButton(
             text = stringResource(Res.string.sessions_new_create),
             onClick = { onEvent(SessionsEvent.CreateSession) },

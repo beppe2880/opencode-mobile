@@ -24,7 +24,7 @@
         <item quantity="one">Revisão · %1$d comentário</item>
         <item quantity="other">Revisão · %1$d comentários</item>
     </plurals>
-    <string name="diff_review_explain">Os comentários são adicionados à caixa de mensagem como um cartão, ao lado do que você já digitou. Nada é enviado até você tocar em Enviar.</string>
+    <string name="diff_review_explain">Os comentários ficam no rascunho até você tocar em Enviar.</string>
     <!-- Button on the review card in the message box; the comments go back to the review list. -->
     <string name="diff_review_remove_from_message">Remover a revisão da mensagem</string>
     <string name="diff_review_empty_title">Nenhum comentário ainda</string>

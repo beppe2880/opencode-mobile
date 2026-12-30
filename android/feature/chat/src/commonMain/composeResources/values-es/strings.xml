@@ -19,16 +19,11 @@
     <string name="chat_sending">Enviando…</string>
     <string name="chat_queued_actions">Acciones del mensaje en cola</string>
     <string name="chat_queued_title">Mensaje en cola</string>
-    <string name="chat_queued_waiting">Espera a que termine el trabajo actual.</string>
     <string name="chat_queued_steered">Llega al agente en su siguiente paso.</string>
     <string name="chat_queued_action_steer">Enviar ahora</string>
-    <string name="chat_queued_action_steer_hint">Entregarlo en el siguiente paso en lugar de tras el trabajo actual</string>
     <string name="chat_queued_action_aside">Preguntar aparte (/btw)</string>
-    <string name="chat_queued_action_aside_hint">Hacerlo como pregunta aparte; el trabajo actual continúa</string>
     <string name="chat_queued_action_edit">Editar</string>
-    <string name="chat_queued_action_edit_hint">Devolverlo al cuadro de mensaje</string>
     <string name="chat_queued_action_remove">Quitar</string>
-    <string name="chat_queued_action_remove_hint">Eliminarlo de la cola</string>
     <string name="chat_queued_aside_busy">Otra pregunta aparte aún se está respondiendo. Inténtalo de nuevo cuando termine.</string>
     <plurals name="chat_attachments">
         <item quantity="one">%1$d archivo adjunto</item>
@@ -140,7 +135,7 @@
     <string name="chat_context_tokens">%1$s tokens</string>
     <string name="chat_context_of">%1$d% de %2$s</string>
     <string name="chat_context_open">Contexto: %1$s</string>
-    <string name="chat_context_hint">Lo que lee el modelo en cada paso. La compactación sustituye el historial por un resumen para mantener las sesiones largas rápidas y económicas.</string>
+    <string name="chat_context_hint">Compactar sustituye el historial por un resumen.</string>
     <string name="chat_compact">Compactar</string>
     <string name="chat_compacting">Compactando contexto…</string>
     <string name="chat_compacted">Contexto compactado</string>
@@ -201,9 +196,7 @@
     <string name="chat_restore">Restaurar</string>
     <string name="chat_message_actions">Acciones del mensaje</string>
     <string name="chat_action_revert">Deshacer desde aquí</string>
-    <string name="chat_action_revert_hint">Oculta este mensaje y los siguientes y restaura los archivos</string>
     <string name="chat_action_fork">Bifurcar desde aquí</string>
-    <string name="chat_action_fork_hint">Abre una nueva sesión con el historial anterior a este mensaje; esta queda igual</string>
     <string name="chat_action_copy">Copiar texto</string>
     <string name="chat_form_title">Pregunta del agente</string>
     <string name="chat_form_submit">Enviar respuesta</string>
@@ -244,7 +237,6 @@
         <item quantity="one">%1$d comando sin asignar</item>
         <item quantity="other">%1$d comandos sin asignar</item>
     </plurals>
-    <string name="chat_running_unassigned_hint">Estos comandos no tienen un propietario de sesión conocido.</string>
     <string name="chat_running_no_output">Aún no hay salida</string>
     <string name="chat_running_refresh">Actualizar trabajo en ejecución</string>
     <string name="chat_running_stop_title">¿Detener este comando?</string>

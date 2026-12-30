@@ -80,9 +80,7 @@ import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.feature.chat.resources.Res
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_action_copy
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_action_fork
-import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_action_fork_hint
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_action_revert
-import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_action_revert_hint
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_message_actions
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_older_failed
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_older_retry
@@ -830,14 +828,12 @@ private fun MessageActionsSheet(onRevert: () -> Unit, onFork: () -> Unit, onCopy
             )
             OcListRow(
                 title = stringResource(Res.string.chat_action_revert),
-                subtitle = stringResource(Res.string.chat_action_revert_hint),
                 onClick = onRevert,
                 leading = { Icon(Icons.AutoMirrored.Outlined.Undo, null, tint = c.iconBase) },
                 modifier = Modifier.testTag("chat_action_revert"),
             )
             OcListRow(
                 title = stringResource(Res.string.chat_action_fork),
-                subtitle = stringResource(Res.string.chat_action_fork_hint),
                 onClick = onFork,
                 leading = { Icon(Icons.AutoMirrored.Outlined.CallSplit, null, tint = c.iconBase) },
                 modifier = Modifier.testTag("chat_action_fork"),

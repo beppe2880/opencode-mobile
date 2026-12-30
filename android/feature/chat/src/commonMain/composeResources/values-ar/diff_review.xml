@@ -32,7 +32,7 @@
         <item quantity="many">المراجعة · %1$d تعليقًا</item>
         <item quantity="other">المراجعة · %1$d تعليق</item>
     </plurals>
-    <string name="diff_review_explain">تُضاف التعليقات إلى مربع الرسالة كبطاقة، بجانب ما كتبته بالفعل. لا يُرسل أي شيء حتى تنقر على إرسال.</string>
+    <string name="diff_review_explain">تبقى التعليقات في المسودة حتى تضغط على إرسال.</string>
     <!-- Button on the review card in the message box; the comments go back to the review list. -->
     <string name="diff_review_remove_from_message">إزالة المراجعة من الرسالة</string>
     <string name="diff_review_empty_title">لا توجد تعليقات بعد</string>

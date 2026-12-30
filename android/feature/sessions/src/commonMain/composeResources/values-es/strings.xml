@@ -40,7 +40,7 @@
     <!-- Section header in the session filters: which folders OpenCode creates by itself get a project card. -->
     <string name="sessions_filter_project_folders">Carpetas automáticas</string>
     <!-- Under the Automatic folders section of the session filters. -->
-    <string name="sessions_filter_project_folders_hint">Los proyectos en carpetas temporales y árboles de trabajo de OpenCode no reciben tarjeta y quedan fuera del selector de proyectos a menos que se seleccionen. Sus sesiones siguen en la lista.</string>
+    <string name="sessions_filter_project_folders_hint">Muestra estos proyectos en tarjetas y en el selector. Las sesiones siguen en la lista.</string>
     <string name="sessions_unread">Sin leer</string>
     <string name="sessions_draft">Borrador</string>
     <string name="sessions_draft_preview">Borrador: %1$s</string>

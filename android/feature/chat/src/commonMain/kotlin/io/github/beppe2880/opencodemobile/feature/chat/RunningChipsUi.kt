@@ -147,7 +147,6 @@ import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_running_st
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_running_stop_title
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_running_unassigned
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_running_unassigned_count
-import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_running_unassigned_hint
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_stop
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.StringResource
@@ -499,12 +498,6 @@ private fun RunningSections(
         if (state.unassignedCommands.isNotEmpty()) {
             item(key = "section:unassigned") {
                 RunningSectionTitle(Res.string.chat_running_unassigned, "unassigned", divider = groups.isNotEmpty())
-                Text(
-                    stringResource(Res.string.chat_running_unassigned_hint),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = c.textMuted,
-                    modifier = Modifier.padding(horizontal = OcSpacing.lg),
-                )
             }
             items(state.unassignedCommands.shellEntries(), key = { "unassigned:${it.id}" }) { entry ->
                 RunningListRow(entry, state, now, onEvent)

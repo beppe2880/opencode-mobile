@@ -43,7 +43,6 @@
     <string name="image_editor_marker_edit">마커 %1$d 편집</string>
     <string name="image_editor_marker_delete">마커 %1$d 삭제</string>
     <string name="image_editor_discard_title">편집 내용을 삭제할까요?</string>
-    <string name="image_editor_discard_text">이미지는 원래 상태로 유지됩니다.</string>
     <string name="image_editor_discard">삭제</string>
     <string name="image_editor_keep_editing">계속 편집</string>
 </resources>

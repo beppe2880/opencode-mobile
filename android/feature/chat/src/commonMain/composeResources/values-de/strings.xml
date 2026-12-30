@@ -19,16 +19,11 @@
     <string name="chat_sending">Wird gesendet…</string>
     <string name="chat_queued_actions">Aktionen für eingereihte Nachricht</string>
     <string name="chat_queued_title">Eingereihte Nachricht</string>
-    <string name="chat_queued_waiting">Wartet, bis die laufende Arbeit fertig ist.</string>
     <string name="chat_queued_steered">Geht an den Agenten bei seinem nächsten Schritt.</string>
     <string name="chat_queued_action_steer">Jetzt senden</string>
-    <string name="chat_queued_action_steer_hint">Sie beim nächsten Schritt zustellen statt nach der laufenden Arbeit</string>
     <string name="chat_queued_action_aside">Nebenfrage stellen (/btw)</string>
-    <string name="chat_queued_action_aside_hint">Als Nebenfrage stellen; die laufende Arbeit läuft weiter</string>
     <string name="chat_queued_action_edit">Bearbeiten</string>
-    <string name="chat_queued_action_edit_hint">Zurück in das Nachrichtenfeld holen</string>
     <string name="chat_queued_action_remove">Entfernen</string>
-    <string name="chat_queued_action_remove_hint">Aus der Warteschlange löschen</string>
     <string name="chat_queued_aside_busy">Eine andere Nebenfrage wird noch beantwortet. Versuche es erneut, wenn sie fertig ist.</string>
     <plurals name="chat_attachments">
         <item quantity="one">%1$d Anhang</item>
@@ -140,7 +135,7 @@
     <string name="chat_context_tokens">%1$s Token</string>
     <string name="chat_context_of">%1$d% von %2$s</string>
     <string name="chat_context_open">Kontext: %1$s</string>
-    <string name="chat_context_hint">Das liest das Modell bei jedem Schritt. Das Verdichten ersetzt den Verlauf durch eine Zusammenfassung, damit lange Sitzungen schnell und günstig bleiben.</string>
+    <string name="chat_context_hint">Beim Komprimieren ersetzt eine Zusammenfassung den Verlauf.</string>
     <string name="chat_compact">Verdichten</string>
     <string name="chat_compacting">Kontext wird verdichtet…</string>
     <string name="chat_compacted">Kontext verdichtet</string>
@@ -201,9 +196,7 @@
     <string name="chat_restore">Wiederherstellen</string>
     <string name="chat_message_actions">Nachrichtenaktionen</string>
     <string name="chat_action_revert">Ab hier rückgängig machen</string>
-    <string name="chat_action_revert_hint">Blendet diese und die folgenden Nachrichten aus und stellt die Dateien wieder her</string>
     <string name="chat_action_fork">Ab hier abzweigen</string>
-    <string name="chat_action_fork_hint">Öffnet eine neue Sitzung mit dem Verlauf vor dieser Nachricht; diese bleibt unverändert</string>
     <string name="chat_action_copy">Text kopieren</string>
     <string name="chat_form_title">Frage des Agenten</string>
     <string name="chat_form_submit">Antwort senden</string>
@@ -244,7 +237,6 @@
         <item quantity="one">%1$d nicht zugeordneter Befehl</item>
         <item quantity="other">%1$d nicht zugeordnete Befehle</item>
     </plurals>
-    <string name="chat_running_unassigned_hint">Für diese Befehle ist kein Sitzungsbesitzer bekannt.</string>
     <string name="chat_running_no_output">Noch keine Ausgabe</string>
     <string name="chat_running_refresh">Laufende Vorgänge aktualisieren</string>
     <string name="chat_running_stop_title">Diesen Befehl beenden?</string>

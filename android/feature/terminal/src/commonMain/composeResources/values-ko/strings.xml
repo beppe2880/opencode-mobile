@@ -27,7 +27,7 @@
     <string name="terminal_modifier_locked">고정하여 켜짐</string>
     <string name="terminal_keys_edit">키 편집</string>
     <string name="terminal_keys_title">키 바</string>
-    <string name="terminal_keys_hint">키를 탭하면 이동하거나 제거할 수 있습니다. Ctrl, Alt, Shift: 한 번 탭하면 다음 키에 적용, 두 번 탭하면 계속 켜 둡니다.</string>
+    <string name="terminal_keys_hint">키를 탭하여 편집하세요. Ctrl, Alt 또는 Shift를 두 번 탭하면 고정됩니다.</string>
     <string name="terminal_keys_row">%1$d번 줄</string>
     <string name="terminal_keys_add_to_row">%1$d번 줄에 키 추가</string>
     <string name="terminal_keys_pick">추가할 키를 탭하세요:</string>

@@ -43,7 +43,6 @@
     <string name="image_editor_marker_edit">Markierung %1$d bearbeiten</string>
     <string name="image_editor_marker_delete">Markierung %1$d löschen</string>
     <string name="image_editor_discard_title">Änderungen verwerfen?</string>
-    <string name="image_editor_discard_text">Das Bild bleibt, wie es war.</string>
     <string name="image_editor_discard">Verwerfen</string>
     <string name="image_editor_keep_editing">Weiter bearbeiten</string>
 </resources>

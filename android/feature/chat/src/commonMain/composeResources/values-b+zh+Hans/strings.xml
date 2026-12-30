@@ -18,16 +18,11 @@
     <string name="chat_sending">正在发送…</string>
     <string name="chat_queued_actions">排队消息操作</string>
     <string name="chat_queued_title">排队的消息</string>
-    <string name="chat_queued_waiting">等当前工作完成后才发送。</string>
     <string name="chat_queued_steered">在智能体的下一步送达。</string>
     <string name="chat_queued_action_steer">立即发送</string>
-    <string name="chat_queued_action_steer_hint">在下一步送达，而不是等当前工作完成后</string>
     <string name="chat_queued_action_aside">单独提问 (/btw)</string>
-    <string name="chat_queued_action_aside_hint">作为旁支问题提问；当前工作继续进行</string>
     <string name="chat_queued_action_edit">编辑</string>
-    <string name="chat_queued_action_edit_hint">放回消息输入框</string>
     <string name="chat_queued_action_remove">移除</string>
-    <string name="chat_queued_action_remove_hint">从队列中删除</string>
     <string name="chat_queued_aside_busy">另一个旁支问题仍在回答中。请等它完成后再试。</string>
     <plurals name="chat_attachments">
         <item quantity="other">%1$d 个附件</item>
@@ -131,7 +126,7 @@
     <string name="chat_context_tokens">%1$s 个 token</string>
     <string name="chat_context_of">%2$s 的 %1$d%</string>
     <string name="chat_context_open">上下文：%1$s</string>
-    <string name="chat_context_hint">模型在每一步读取的内容。压缩会将历史记录替换为摘要，让长会话保持快速并降低费用。</string>
+    <string name="chat_context_hint">压缩会用摘要替换历史记录。</string>
     <string name="chat_compact">压缩</string>
     <string name="chat_compacting">正在压缩上下文…</string>
     <string name="chat_compacted">上下文已压缩</string>
@@ -191,9 +186,7 @@
     <string name="chat_restore">恢复</string>
     <string name="chat_message_actions">消息操作</string>
     <string name="chat_action_revert">从此处撤销</string>
-    <string name="chat_action_revert_hint">隐藏此消息及后续消息，并恢复文件</string>
     <string name="chat_action_fork">从此处分叉</string>
-    <string name="chat_action_fork_hint">用此消息之前的历史打开一个新会话；当前会话保持不变</string>
     <string name="chat_action_copy">复制文本</string>
     <string name="chat_form_title">智能体提问</string>
     <string name="chat_form_submit">发送回答</string>
@@ -232,7 +225,6 @@
     <plurals name="chat_running_unassigned_count">
         <item quantity="other">%1$d 条未归属的命令</item>
     </plurals>
-    <string name="chat_running_unassigned_hint">这些命令没有已知的会话所有者。</string>
     <string name="chat_running_no_output">暂无输出</string>
     <string name="chat_running_refresh">刷新运行中的任务</string>
     <string name="chat_running_stop_title">停止此命令？</string>

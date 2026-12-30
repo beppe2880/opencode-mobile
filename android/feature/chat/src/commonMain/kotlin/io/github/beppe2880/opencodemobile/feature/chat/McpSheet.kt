@@ -75,6 +75,9 @@ internal fun McpSheet(directory: String, panel: McpPanel, onEvent: (ChatEvent) -
                     }
                     Text(directory, style = MaterialTheme.typography.bodySmall, color = c.textMuted)
                     Text(stringResource(Res.string.chat_mcps_runtime), style = MaterialTheme.typography.bodySmall, color = c.textMuted)
+                    if (panel.servers.orEmpty().any { it.status == McpStatus.NeedsAuth }) {
+                        Text(stringResource(Res.string.chat_mcps_auth_hint), style = MaterialTheme.typography.bodySmall, color = c.textMuted)
+                    }
                 }
             }
             panel.error?.let { error ->
@@ -116,9 +119,6 @@ internal fun McpSheet(directory: String, panel: McpPanel, onEvent: (ChatEvent) -
                             color = c.textMuted,
                             modifier = Modifier.testTag("chat_mcp_status_${server.name}"),
                         )
-                        if (server.status == McpStatus.NeedsAuth) {
-                            Text(stringResource(Res.string.chat_mcps_auth_hint), style = MaterialTheme.typography.bodySmall, color = c.textMuted)
-                        }
                     }
                     if (server.name in panel.changing) OcSpinner()
                     Switch(

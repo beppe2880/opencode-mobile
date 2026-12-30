@@ -332,6 +332,9 @@ private fun DiscoveredServers(
                 )
             }
         }
+        if (urls.isNotEmpty()) {
+            Text(stringResource(Res.string.connect_discovered_hint), style = MaterialTheme.typography.bodySmall, color = c.textMuted)
+        }
         OcCard {
             if (urls.isEmpty()) {
                 Text(
@@ -345,7 +348,6 @@ private fun DiscoveredServers(
                 if (index > 0) OcDivider()
                 OcListRow(
                     title = url.substringAfter("://"),
-                    subtitle = stringResource(Res.string.connect_discovered_hint),
                     onClick = if (enabled) {
                         { onSelect(url) }
                     } else {

@@ -27,7 +27,7 @@
     <string name="terminal_modifier_locked">Включено и закреплено</string>
     <string name="terminal_keys_edit">Изменить клавиши</string>
     <string name="terminal_keys_title">Панель клавиш</string>
-    <string name="terminal_keys_hint">Нажмите клавишу, чтобы переместить или удалить её. Ctrl, Alt и Shift: нажмите один раз для следующей клавиши, дважды — чтобы держать включённой.</string>
+    <string name="terminal_keys_hint">Коснитесь клавиши для правки. Двойное касание фиксирует Ctrl, Alt или Shift.</string>
     <string name="terminal_keys_row">Ряд %1$d</string>
     <string name="terminal_keys_add_to_row">Добавить клавишу в ряд %1$d</string>
     <string name="terminal_keys_pick">Нажмите клавиши, которые нужно добавить:</string>

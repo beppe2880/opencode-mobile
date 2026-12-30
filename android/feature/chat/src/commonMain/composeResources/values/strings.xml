@@ -19,16 +19,11 @@
     <string name="chat_sending">Sending…</string>
     <string name="chat_queued_actions">Queued message actions</string>
     <string name="chat_queued_title">Queued message</string>
-    <string name="chat_queued_waiting">Waits until the current work is done.</string>
     <string name="chat_queued_steered">Goes to the agent at its next step.</string>
     <string name="chat_queued_action_steer">Steer now</string>
-    <string name="chat_queued_action_steer_hint">Deliver it at the next step instead of after the current work</string>
     <string name="chat_queued_action_aside">Ask aside (/btw)</string>
-    <string name="chat_queued_action_aside_hint">Ask it as a side question; the current work goes on</string>
     <string name="chat_queued_action_edit">Edit</string>
-    <string name="chat_queued_action_edit_hint">Take it back into the message box</string>
     <string name="chat_queued_action_remove">Remove</string>
-    <string name="chat_queued_action_remove_hint">Delete it from the queue</string>
     <string name="chat_queued_aside_busy">Another side question is still being answered. Try again when it is done.</string>
     <plurals name="chat_attachments">
         <item quantity="one">%1$d attachment</item>
@@ -140,7 +135,7 @@
     <string name="chat_context_tokens">%1$s tokens</string>
     <string name="chat_context_of">%1$d% of %2$s</string>
     <string name="chat_context_open">Context: %1$s</string>
-    <string name="chat_context_hint">What the model reads at each step. Compacting replaces the history with a summary, so long sessions stay fast and cheap.</string>
+    <string name="chat_context_hint">Compacting replaces the history with a summary.</string>
     <string name="chat_compact">Compact</string>
     <string name="chat_compacting">Compacting context…</string>
     <string name="chat_compacted">Context compacted</string>
@@ -201,9 +196,7 @@
     <string name="chat_restore">Restore</string>
     <string name="chat_message_actions">Message actions</string>
     <string name="chat_action_revert">Undo from here</string>
-    <string name="chat_action_revert_hint">Hides this message and the following ones and restores the files</string>
     <string name="chat_action_fork">Fork from here</string>
-    <string name="chat_action_fork_hint">Opens a new session with the history before this message; this one stays as it is</string>
     <string name="chat_action_copy">Copy text</string>
     <string name="chat_form_title">Question from the agent</string>
     <string name="chat_form_submit">Send answer</string>
@@ -244,7 +237,6 @@
         <item quantity="one">%1$d unassigned command</item>
         <item quantity="other">%1$d unassigned commands</item>
     </plurals>
-    <string name="chat_running_unassigned_hint">These commands have no known session owner.</string>
     <string name="chat_running_no_output">No output yet</string>
     <string name="chat_running_refresh">Refresh running work</string>
     <string name="chat_running_stop_title">Stop this command?</string>

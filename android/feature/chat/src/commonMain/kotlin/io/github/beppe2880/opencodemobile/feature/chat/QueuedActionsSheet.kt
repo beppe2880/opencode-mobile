@@ -25,16 +25,11 @@ import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.feature.chat.resources.Res
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_queued_action_aside
-import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_queued_action_aside_hint
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_queued_action_edit
-import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_queued_action_edit_hint
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_queued_action_remove
-import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_queued_action_remove_hint
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_queued_action_steer
-import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_queued_action_steer_hint
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_queued_steered
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_queued_title
-import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_queued_waiting
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -54,12 +49,14 @@ internal fun QueuedActionsSheet(actions: QueuedActions, onEvent: (ChatEvent) -> 
                 color = c.textBase,
                 modifier = Modifier.padding(horizontal = OcSpacing.lg).padding(top = OcSpacing.sm).semantics { heading() },
             )
-            Text(
-                stringResource(if (actions.steerable) Res.string.chat_queued_waiting else Res.string.chat_queued_steered),
-                style = MaterialTheme.typography.bodySmall,
-                color = c.textMuted,
-                modifier = Modifier.padding(horizontal = OcSpacing.lg),
-            )
+            if (!actions.steerable) {
+                Text(
+                    stringResource(Res.string.chat_queued_steered),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = c.textMuted,
+                    modifier = Modifier.padding(horizontal = OcSpacing.lg),
+                )
+            }
             Text(
                 actions.text,
                 style = MaterialTheme.typography.bodyMedium,
@@ -71,8 +68,6 @@ internal fun QueuedActionsSheet(actions: QueuedActions, onEvent: (ChatEvent) -> 
             if (actions.steerable) {
                 OcListRow(
                     title = stringResource(Res.string.chat_queued_action_steer),
-                    subtitle = stringResource(Res.string.chat_queued_action_steer_hint),
-                    subtitleMaxLines = 2,
                     onClick = { onEvent(ChatEvent.SteerQueued(actions.id)) },
                     leading = { Icon(Icons.AutoMirrored.Outlined.Send, null, tint = iconTint) },
                     modifier = Modifier.testTag("chat_queued_action_steer"),
@@ -81,8 +76,6 @@ internal fun QueuedActionsSheet(actions: QueuedActions, onEvent: (ChatEvent) -> 
             if (actions.aside) {
                 OcListRow(
                     title = stringResource(Res.string.chat_queued_action_aside),
-                    subtitle = stringResource(Res.string.chat_queued_action_aside_hint),
-                    subtitleMaxLines = 2,
                     onClick = { onEvent(ChatEvent.AskQueuedAside(actions.id)) },
                     leading = { Icon(Icons.Outlined.QuestionAnswer, null, tint = iconTint) },
                     modifier = Modifier.testTag("chat_queued_action_aside"),
@@ -90,16 +83,12 @@ internal fun QueuedActionsSheet(actions: QueuedActions, onEvent: (ChatEvent) -> 
             }
             OcListRow(
                 title = stringResource(Res.string.chat_queued_action_edit),
-                subtitle = stringResource(Res.string.chat_queued_action_edit_hint),
-                subtitleMaxLines = 2,
                 onClick = { onEvent(ChatEvent.EditQueued(actions.id)) },
                 leading = { Icon(Icons.Outlined.Edit, null, tint = iconTint) },
                 modifier = Modifier.testTag("chat_queued_action_edit"),
             )
             OcListRow(
                 title = stringResource(Res.string.chat_queued_action_remove),
-                subtitle = stringResource(Res.string.chat_queued_action_remove_hint),
-                subtitleMaxLines = 2,
                 onClick = { onEvent(ChatEvent.RemoveQueued(actions.id)) },
                 leading = { Icon(Icons.Outlined.DeleteOutline, null, tint = c.danger.fg) },
                 titleColor = c.danger.fg,
