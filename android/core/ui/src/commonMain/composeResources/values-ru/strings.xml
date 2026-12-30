@@ -122,6 +122,7 @@
     <string name="oc_mermaid_export_saved">Файл сохранён</string>
     <string name="oc_mermaid_export_failed">Не удалось экспортировать диаграмму</string>
     <string name="oc_markdown_image">Изображение</string>
+    <string name="oc_markdown_copy_link">Копировать ссылку</string>
     <string name="oc_markdown_image_tap_to_load">Нажмите, чтобы загрузить</string>
     <string name="oc_markdown_image_loading">Загрузка…</string>
     <string name="oc_markdown_image_failed">Не удалось загрузить. Нажмите, чтобы повторить</string>

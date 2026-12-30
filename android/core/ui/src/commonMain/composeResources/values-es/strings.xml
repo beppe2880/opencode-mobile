@@ -118,6 +118,7 @@
     <string name="oc_mermaid_export_saved">Archivo guardado</string>
     <string name="oc_mermaid_export_failed">No se pudo exportar el diagrama</string>
     <string name="oc_markdown_image">Imagen</string>
+    <string name="oc_markdown_copy_link">Copiar enlace</string>
     <string name="oc_markdown_image_tap_to_load">Toca para cargar</string>
     <string name="oc_markdown_image_loading">Cargando…</string>
     <string name="oc_markdown_image_failed">No se pudo cargar. Toca para reintentar</string>
