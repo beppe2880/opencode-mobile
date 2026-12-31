@@ -26,6 +26,7 @@
     <string name="oc_models_variant_default">Predeterminado</string>
     <string name="oc_models_empty">No hay modelos que coincidan con tu búsqueda</string>
     <string name="oc_models_none">Aún no hay modelos. Aparecerán aquí en cuanto el servidor los haya cargado.</string>
+    <string name="oc_models_gone">El modelo elegido ya no está disponible. Elige otro.</string>
     <string name="oc_running">En ejecución</string>
     <string name="oc_working">Trabajando</string>
     <string name="oc_running_agents">Subagentes: %1$d</string>

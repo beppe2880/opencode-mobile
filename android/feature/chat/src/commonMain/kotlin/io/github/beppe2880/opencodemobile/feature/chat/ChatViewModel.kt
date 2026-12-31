@@ -17,6 +17,7 @@ import io.github.beppe2880.opencodemobile.core.domain.ImageQuality
 import io.github.beppe2880.opencodemobile.core.domain.InMemorySourcesVisibility
 import io.github.beppe2880.opencodemobile.core.domain.McpRepository
 import io.github.beppe2880.opencodemobile.core.domain.Message
+import io.github.beppe2880.opencodemobile.core.domain.ModelInfo
 import io.github.beppe2880.opencodemobile.core.domain.ModelRef
 import io.github.beppe2880.opencodemobile.core.domain.MutedSessionRepository
 import io.github.beppe2880.opencodemobile.core.domain.NoticeKind
@@ -65,6 +66,7 @@ import io.github.beppe2880.opencodemobile.core.domain.shellOwners
 import io.github.beppe2880.opencodemobile.core.domain.valueOrNull
 import io.github.beppe2880.opencodemobile.core.mvi.BaseViewModel
 import io.github.beppe2880.opencodemobile.core.ui.components.selectablePrimary
+import io.github.beppe2880.opencodemobile.core.ui.resources.oc_models_gone
 import io.github.beppe2880.opencodemobile.core.ui.text.UiText
 import io.github.beppe2880.opencodemobile.core.ui.text.toUiText
 import io.github.beppe2880.opencodemobile.feature.chat.resources.Res
@@ -105,6 +107,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.PluralStringResource
 import kotlin.time.Clock
+import io.github.beppe2880.opencodemobile.core.ui.resources.Res as UiRes
 
 /** Reads of the model list while a server that just started has none, and the wait before each. */
 private const val MODELS_ATTEMPTS = 10
@@ -297,6 +300,9 @@ class ChatViewModel(
     private var changedJob: Job? = null
     private var catalogJob: Job? = null
     private var modelsJob: Job? = null
+
+    /** The server answered with the models shown; false while they are the ones saved on this device. */
+    private var modelsConfirmed = false
     private var locationRevision = 0
     private val changingMcps = mutableSetOf<String>()
 
@@ -406,6 +412,7 @@ class ChatViewModel(
             sessionSelection(s.agent, s.model)
         }
         showPreview(recentChats.open(serverId, sessionId), known)
+        known?.let { s -> viewModelScope.launch { showSavedModels(s.directory) } }
         drafts.load(sessionId).takeIf { it.isNotEmpty() }?.let { text -> updateState { it.copy(draft = text) } }
         updateState { it.copy(previousSession = neighbor(-1), nextSession = neighbor(+1), pinned = sessionId in pins.pinned()) }
         viewModelScope.launch {
@@ -805,7 +812,8 @@ class ChatViewModel(
             ChatEvent.SignInAgain -> sendEffect(ChatEffect.SignInAgain)
             ChatEvent.ProvidersConnected -> {
                 viewModelScope.launch {
-                    catalog.models(currentState.directory).onSuccess { models -> updateState { it.copy(models = models) } }
+                    val directory = currentState.directory
+                    catalog.models(directory).onSuccess { models -> if (directory == currentState.directory) showModels(models) }
                 }
             }
             ChatEvent.OpenMcps -> {
@@ -2162,8 +2170,9 @@ class ChatViewModel(
     }
 
     private fun loadCatalog(directory: String) {
-        if (directory.isBlank() || currentState.models.isNotEmpty() || catalogJob?.isActive == true) return
+        if (directory.isBlank() || modelsConfirmed || catalogJob?.isActive == true) return
         catalogJob = viewModelScope.launch {
+            launch { showSavedModels(directory) }
             val agents = async { catalog.agents(directory) }
             val models = async { catalog.models(directory) }
             val commands = async { catalog.commands(directory) }
@@ -2172,10 +2181,36 @@ class ChatViewModel(
             val modelList = models.await().getOrDefault(emptyList())
             val commandList = commands.await().getOrDefault(emptyList())
             recentFromSessions = recent.await()
-            updateState { it.copy(agents = agentList, models = modelList, commands = commandList, recentModels = recentModels()) }
+            updateState { it.copy(agents = agentList, commands = commandList, recentModels = recentModels()) }
+            showModels(modelList)
             rebuild()
             if (modelList.isEmpty()) reloadModels()
         }
+    }
+
+    /** Fills the picker with the last known models of [directory] until the server answers. */
+    private suspend fun showSavedModels(directory: String) {
+        if (directory.isBlank() || currentState.models.isNotEmpty()) return
+        val saved = catalog.savedModels(directory)
+        if (saved.isEmpty() || currentState.models.isNotEmpty() || currentState.directory != directory) return
+        updateState { it.copy(models = saved) }
+        rebuild()
+    }
+
+    /**
+     * Shows the [models] the server answered with. An empty answer (a server still starting) keeps
+     * those shown. A model picked for the next message that is gone gives way to the session's.
+     */
+    private fun showModels(models: List<ModelInfo>) {
+        if (models.isEmpty()) return
+        modelsConfirmed = true
+        updateState { it.copy(models = models) }
+        val pending = pendingModel ?: return
+        if (models.any { it.ref.key == pending.key }) return
+        val picked = modelPicked
+        pendingModel = null
+        showSelection()
+        if (picked) sendEffect(ChatEffect.ShowMessage(UiText.Resource(UiRes.string.oc_models_gone)))
     }
 
     /**
@@ -2192,7 +2227,7 @@ class ChatViewModel(
                 catalog.invalidateModels(serverId)
                 val models = catalog.models(directory).getOrDefault(emptyList())
                 if (models.isNotEmpty()) {
-                    updateState { it.copy(models = models) }
+                    showModels(models)
                     rebuild()
                     return@launch
                 }
@@ -2320,6 +2355,7 @@ class ChatViewModel(
         val previous = currentState
         if (directory == previous.directory && projectId == previous.projectId) return
         locationRevision++
+        modelsConfirmed = false
         catalogJob?.cancel()
         catalogJob = null
         modelsJob?.cancel()

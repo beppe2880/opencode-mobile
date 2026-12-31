@@ -55,6 +55,8 @@ data class NewSessionState(
     val browser: FolderBrowserState? = null,
     val agents: List<Agent> = emptyList(),
     val models: List<ModelInfo> = emptyList(),
+    /** The server answered with [models]; false while they are the ones saved on this device. */
+    val modelsConfirmed: Boolean = false,
     /** Models last used on this device, then those of the most recently updated sessions; listed first in the picker. */
     val recentModels: List<ModelRef> = emptyList(),
     /** Models starred on this server; listed first in the picker. */

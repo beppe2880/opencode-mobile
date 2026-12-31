@@ -1,0 +1,10 @@
+<resources>
+    <!-- Card "Saved model list" of the Tips & new features page, and its small demo. -->
+    <string name="tips_saved_models_title">모델 목록이 바로 열립니다</string>
+    <string name="tips_saved_models_body">앱은 이 기기에 서버와 폴더별로 마지막 모델 목록을 저장합니다. 모델을 선택하면 앱을 다시 시작했거나 네트워크가 느리거나 오프라인이어도 목록이 바로 나타납니다. 이후 목록은 백그라운드에서 자동으로 업데이트되며, 목록이 닫히거나 검색어가 사라지지 않습니다. 이름과 기능만 저장되고 API 키는 저장되지 않으며, 서버를 삭제하면 그 서버의 목록도 함께 삭제됩니다.</string>
+    <!-- Read by screen readers in place of the animation. -->
+    <string name="tips_saved_models_demo">모델 목록은 저장된 모델이 이미 표시된 채로 열리고, 그다음 서버의 새 모델이 그 사이에 나타납니다.</string>
+    <!-- Labels under the list title in the demo, one after the other. Keep them short. -->
+    <string name="tips_saved_models_saved">이 기기에 저장됨</string>
+    <string name="tips_saved_models_updated">서버에서 업데이트됨</string>
+</resources>

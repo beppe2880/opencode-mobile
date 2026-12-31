@@ -26,6 +26,7 @@
     <string name="oc_models_variant_default">الافتراضي</string>
     <string name="oc_models_empty">لا توجد نماذج تطابق بحثك</string>
     <string name="oc_models_none">لا توجد نماذج بعد. ستظهر هنا فور أن يحمّلها الخادم.</string>
+    <string name="oc_models_gone">النموذج الذي اخترته لم يعد متاحًا. اختر نموذجًا آخر.</string>
     <string name="oc_running">قيد التشغيل</string>
     <string name="oc_working">قيد العمل</string>
     <string name="oc_running_agents">الوكلاء الفرعيون: %1$d</string>
