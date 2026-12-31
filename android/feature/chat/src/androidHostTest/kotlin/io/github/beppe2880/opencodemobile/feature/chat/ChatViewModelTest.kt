@@ -1903,6 +1903,114 @@ class ChatViewModelTest {
         assertFalse(vm.state.value.exporting)
     }
 
+    private val savedOnly = ModelInfo(ModelRef("gone", "anthropic"), "Gone", "anthropic", null, 1, false, emptyList(), 0, true, "active")
+
+    @Test
+    fun `the saved models show while the server is slow and the open picker is then updated`() = runTest(main.testDispatcher) {
+        catalog.saved["/repo"] = listOf(savedOnly)
+        catalog.modelsGate = CompletableDeferred()
+        val vm = vm()
+        vm.onEvent(ChatEvent.ModelSheet(true))
+        advanceUntilIdle()
+        assertEquals(listOf(savedOnly), vm.state.value.models)
+
+        catalog.modelsGate!!.complete(Unit)
+        advanceUntilIdle()
+        assertEquals(catalog.offered, vm.state.value.models)
+        assertTrue(vm.state.value.modelSheetOpen)
+    }
+
+    @Test
+    fun `offline the saved models show and the next connection refreshes them`() = runTest(main.testDispatcher) {
+        catalog.saved["/repo"] = listOf(savedOnly)
+        catalog.modelsResult = Result.failure(OpenCodeError.Unreachable("offline"))
+        val sessions = FakeSessions(model).apply { failing = setOf("s1") }
+        val vm = vm(sessions)
+        advanceUntilIdle()
+        assertEquals(listOf(savedOnly), vm.state.value.models)
+
+        sessions.failing = emptySet()
+        catalog.modelsResult = Result.success(catalog.offered)
+        events.flow.emit(ServerEvent.Connected)
+        advanceUntilIdle()
+        assertEquals(catalog.offered, vm.state.value.models)
+    }
+
+    @Test
+    fun `a failed or empty refresh keeps the saved models`() = runTest(main.testDispatcher) {
+        catalog.saved["/repo"] = listOf(savedOnly)
+        for (answer in listOf(Result.failure(OpenCodeError.Unreachable("offline")), Result.success(emptyList<ModelInfo>()))) {
+            catalog.modelsResult = answer
+            val vm = vm()
+            advanceUntilIdle()
+            vm.onEvent(ChatEvent.ProvidersConnected)
+            advanceUntilIdle()
+            assertEquals(listOf(savedOnly), vm.state.value.models)
+        }
+    }
+
+    @Test
+    fun `a provider connected or removed updates the models of an open chat`() = runTest(main.testDispatcher) {
+        catalog.saved["/repo"] = listOf(savedOnly)
+        val vm = vm()
+        advanceUntilIdle()
+
+        catalog.modelsResult = Result.success(catalog.offered.take(1))
+        events.flow.emit(ServerEvent.ModelsChanged)
+        advanceUntilIdle()
+        assertEquals(catalog.offered.take(1), vm.state.value.models)
+
+        catalog.modelsResult = Result.success(catalog.offered)
+        vm.onEvent(ChatEvent.ProvidersConnected)
+        advanceUntilIdle()
+        assertEquals(catalog.offered, vm.state.value.models)
+    }
+
+    @Test
+    fun `a chat moved to another folder shows the models saved for that one`() = runTest(main.testDispatcher) {
+        val other = savedOnly.copy(name = "Other")
+        catalog.saved["/repo"] = listOf(savedOnly)
+        catalog.saved["/other"] = listOf(other)
+        catalog.modelsResult = Result.failure(OpenCodeError.Unreachable("offline"))
+        val sessions = FakeSessions(model)
+        val vm = vm(sessions)
+        advanceUntilIdle()
+
+        sessions.sessionInfo = sessions.sessionInfo.copy(directory = "/other")
+        events.flow.emit(ServerEvent.Connected)
+        advanceUntilIdle()
+
+        assertEquals(listOf(other), vm.state.value.models)
+    }
+
+    @Test
+    fun `a saved model picked for the next message is dropped when the server no longer has it`() = runTest(main.testDispatcher) {
+        catalog.saved["/repo"] = listOf(savedOnly)
+        catalog.modelsGate = CompletableDeferred()
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.SelectModel(savedOnly.ref))
+        assertEquals(savedOnly.ref, vm.state.value.model)
+
+        catalog.modelsGate!!.complete(Unit)
+        advanceUntilIdle()
+
+        assertEquals(model, vm.state.value.model)
+        assertTrue(vm.effect.first() is ChatEffect.ShowMessage)
+    }
+
+    @Test
+    fun `a new chat never starts with a model that is only saved`() = runTest(main.testDispatcher) {
+        catalog.saved["/repo"] = listOf(savedOnly)
+        catalog.configured = Result.success(savedOnly.ref)
+        val sessions = FakeSessions(model)
+        val vm = vm(sessions)
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.NewSession)
+        advanceUntilIdle()
+        assertTrue(sessions.creates.single().third != savedOnly.ref)
+    }
+
     @Test
     fun `opening a chat passes the session timestamp and running state to the sync`() = runTest(main.testDispatcher) {
         val sessions = FakeSessions(model)
@@ -7173,12 +7281,18 @@ internal class FakeCatalog(private val model: ModelRef) : CatalogRepository {
             Agent("review", "review", null, AgentMode.Primary, false, null, model = ModelRef("sonnet", "anthropic", "high")),
         ),
     )
-    override suspend fun models(directory: String?) = Result.success(
-        listOf(
-            ModelInfo(model, "Claude Haiku", "anthropic", null, 200_000, true, emptyList(), 0, true, "active", "Anthropic"),
-            ModelInfo(ModelRef("sonnet", "anthropic"), "Claude Sonnet", "anthropic", null, 200_000, true, listOf("high"), 0, true, "active", "Anthropic"),
-        ),
+    val offered = listOf(
+        ModelInfo(model, "Claude Haiku", "anthropic", null, 200_000, true, emptyList(), 0, true, "active", "Anthropic"),
+        ModelInfo(ModelRef("sonnet", "anthropic"), "Claude Sonnet", "anthropic", null, 200_000, true, listOf("high"), 0, true, "active", "Anthropic"),
     )
+    var modelsResult: Result<List<ModelInfo>> = Result.success(offered)
+    var modelsGate: CompletableDeferred<Unit>? = null
+    override suspend fun models(directory: String?): Result<List<ModelInfo>> {
+        modelsGate?.await()
+        return modelsResult
+    }
+    val saved = mutableMapOf<String?, List<ModelInfo>>()
+    override suspend fun savedModels(directory: String?): List<ModelInfo> = saved[directory].orEmpty()
     var configured: Result<ModelRef?> = Result.success(null)
     override suspend fun configuredModel(directory: String?): Result<ModelRef?> = configured
     override suspend fun commands(directory: String?) = Result.success(listOf(Command("review", "Review changes")))

@@ -1,0 +1,10 @@
+<resources>
+    <!-- Card "Saved model list" of the Tips & new features page, and its small demo. -->
+    <string name="tips_saved_models_title">La lista dei modelli si apre subito</string>
+    <string name="tips_saved_models_body">L'app salva sul dispositivo l'ultima lista dei modelli di ogni server e cartella. Quando scegli un modello, la lista è subito disponibile, anche dopo un riavvio, con una rete lenta o offline. Poi si aggiorna da sola in background, senza chiudere la lista né perdere la ricerca. Vengono salvati solo nomi e funzionalità, mai le chiavi API, e rimuovere un server elimina le sue liste.</string>
+    <!-- Read by screen readers in place of the animation. -->
+    <string name="tips_saved_models_demo">La lista dei modelli si apre con i modelli salvati già presenti, poi tra questi compare un nuovo modello dal server.</string>
+    <!-- Labels under the list title in the demo, one after the other. Keep them short. -->
+    <string name="tips_saved_models_saved">Salvato su questo dispositivo</string>
+    <string name="tips_saved_models_updated">Aggiornato dal server</string>
+</resources>

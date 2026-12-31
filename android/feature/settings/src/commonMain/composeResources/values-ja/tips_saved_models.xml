@@ -1,0 +1,10 @@
+<resources>
+    <!-- Card "Saved model list" of the Tips & new features page, and its small demo. -->
+    <string name="tips_saved_models_title">モデル一覧がすぐに開く</string>
+    <string name="tips_saved_models_body">アプリはこの端末に、サーバーとフォルダーごとの最新のモデル一覧を保存します。モデルを選ぶと、再起動後や通信が遅いときやオフラインでも、一覧がすぐに表示されます。その後は裏で自動的に更新され、一覧が閉じたり検索内容が消えたりすることはありません。保存されるのは名前と機能だけで、APIキーは保存されません。サーバーを削除すると、その一覧も削除されます。</string>
+    <!-- Read by screen readers in place of the animation. -->
+    <string name="tips_saved_models_demo">モデル一覧は保存済みのモデルがすでに表示された状態で開き、その後サーバーの新しいモデルが加わります。</string>
+    <!-- Labels under the list title in the demo, one after the other. Keep them short. -->
+    <string name="tips_saved_models_saved">この端末に保存済み</string>
+    <string name="tips_saved_models_updated">サーバーから更新</string>
+</resources>

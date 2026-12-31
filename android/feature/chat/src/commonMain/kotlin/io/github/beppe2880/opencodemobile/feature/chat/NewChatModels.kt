@@ -19,7 +19,8 @@ private const val RECENT_SESSIONS = 30
 /**
  * The model the New session sheet would start a chat in [directory] with ([newChatModel], for
  * the agent a new chat starts with); null leaves it to the server. The catalog is read again
- * because a chat can be started before its catalog has loaded, or in another folder.
+ * because a chat can be started before its catalog has loaded, or in another folder; the models
+ * saved on this device are not used, as one of them may be gone from the server.
  */
 internal suspend fun modelForNewChat(
     directory: String,

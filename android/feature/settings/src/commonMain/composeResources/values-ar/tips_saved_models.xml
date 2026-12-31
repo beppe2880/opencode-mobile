@@ -1,0 +1,10 @@
+<resources>
+    <!-- Card "Saved model list" of the Tips & new features page, and its small demo. -->
+    <string name="tips_saved_models_title">تُفتح قائمة النماذج فورًا</string>
+    <string name="tips_saved_models_body">يحفظ التطبيق على هذا الجهاز آخر قائمة نماذج لكل خادم ولكل مجلد. عند اختيار نموذج تكون القائمة متاحة فورًا، حتى بعد إعادة التشغيل أو مع بطء الشبكة أو دون اتصال. ثم تتحدّث تلقائيًا في الخلفية دون أن تُغلق القائمة أو يضيع بحثك. يُحفظ فقط الاسم والإمكانات، ولا تُحفظ أبدًا مفاتيح API، وعند حذف خادم تُحذف قوائمه أيضًا.</string>
+    <!-- Read by screen readers in place of the animation. -->
+    <string name="tips_saved_models_demo">تُفتح قائمة النماذج وفيها النماذج المحفوظة معروضة بالفعل، ثم يظهر بينها نموذج جديد من الخادم.</string>
+    <!-- Labels under the list title in the demo, one after the other. Keep them short. -->
+    <string name="tips_saved_models_saved">محفوظ على هذا الجهاز</string>
+    <string name="tips_saved_models_updated">تم التحديث من الخادم</string>
+</resources>

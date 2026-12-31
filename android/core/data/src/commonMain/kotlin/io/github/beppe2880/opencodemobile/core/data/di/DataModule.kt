@@ -253,7 +253,7 @@ val dataModule = module {
     single<WorktreeRepository> { RemoteWorktreeRepository(get(), get()) }
     single { OpenTranscript() }
     single { RemoteChatRepository(get(), get(), get(), open = get(), projection = get(), flights = get()) } bind ChatRepository::class
-    single<CatalogRepository> { RemoteCatalogRepository(get()) }
+    single<CatalogRepository> { RemoteCatalogRepository(get(), saved = get()) }
     single<TerminalRepository> { RemoteTerminalRepository(get(), network = get()) }
     single<TerminalFontRepository> { StoredTerminalFonts(Path(get<String>(TerminalFontsDir)), get(SettingsStore)) }
     single<NerdFontsRepository> {

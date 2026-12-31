@@ -35,6 +35,8 @@
     <string name="oc_models_variant_default">Default</string>
     <string name="oc_models_empty">No models match your search</string>
     <string name="oc_models_none">No models yet. They appear here as soon as the server has loaded them.</string>
+    <!-- Shown when the model picked for the next message or a new chat is no longer offered by the server. -->
+    <string name="oc_models_gone">The model you picked is no longer available. Choose another one.</string>
     <string name="oc_running">Running</string>
     <string name="oc_working">Working</string>
     <string name="oc_running_agents">Subagents: %1$d</string>

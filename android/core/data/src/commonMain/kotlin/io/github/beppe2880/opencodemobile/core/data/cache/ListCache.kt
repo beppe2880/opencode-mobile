@@ -8,8 +8,8 @@ import androidx.room.Upsert
 import io.github.beppe2880.opencodemobile.core.data.nowMillis
 
 /**
- * Last loaded lists (sessions per directory filter, projects) per saved server, so switching
- * servers or starting offline shows them at once. Payloads are [SessionListCodec] JSON.
+ * Last loaded lists (projects, models per folder) per saved server, so switching servers or
+ * starting offline shows them at once. Payloads are [SessionListCodec] and [ModelListCodec] JSON.
  */
 internal interface ListCache {
     /** The stored payload of [key] on [serverId]; null when none. */
@@ -26,6 +26,7 @@ internal interface ListCache {
     companion object {
         fun sessionsKey(directory: String?): String = "sessions:${directory.orEmpty()}"
         const val PROJECTS_KEY = "projects"
+        fun modelsKey(directory: String?): String = "models:${directory.orEmpty()}"
 
         /** Keeps nothing; for repositories used without a device cache. */
         val None: ListCache = object : ListCache {
@@ -57,11 +58,12 @@ internal abstract class ListCacheDao {
     @Upsert
     abstract suspend fun upsert(entity: ListCacheEntity)
 
+    /** Trims the model lists or the other lists, each on its own: many folders must not drop the projects. */
     @Query(
-        "DELETE FROM list_cache WHERE serverId = :serverId AND `key` NOT IN " +
-            "(SELECT `key` FROM list_cache WHERE serverId = :serverId ORDER BY savedAt DESC LIMIT :keep)",
+        "DELETE FROM list_cache WHERE serverId = :serverId AND (`key` LIKE 'models:%') = :models AND `key` NOT IN " +
+            "(SELECT `key` FROM list_cache WHERE serverId = :serverId AND (`key` LIKE 'models:%') = :models ORDER BY savedAt DESC LIMIT :keep)",
     )
-    abstract suspend fun trim(serverId: String, keep: Int)
+    abstract suspend fun trim(serverId: String, models: Boolean, keep: Int)
 
     @Query("DELETE FROM list_cache WHERE serverId = :serverId AND `key` = :key")
     abstract suspend fun delete(serverId: String, key: String)
@@ -72,11 +74,11 @@ internal abstract class ListCacheDao {
     @Transaction
     open suspend fun write(entity: ListCacheEntity, keep: Int) {
         upsert(entity)
-        trim(entity.serverId, keep)
+        trim(entity.serverId, models = entity.key.startsWith("models:"), keep)
     }
 }
 
-/** [ListCache] in the Room cache database. Keeps the [keepLists] most recently saved lists per server. */
+/** [ListCache] in the Room cache database. Keeps the [keepLists] most recently saved model lists per server, and as many others. */
 internal class RoomListCache(
     private val dao: suspend () -> ListCacheDao,
     private val keepLists: Int = 20,
