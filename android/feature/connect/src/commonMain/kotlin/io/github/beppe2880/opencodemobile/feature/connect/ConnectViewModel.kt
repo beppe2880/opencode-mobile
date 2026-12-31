@@ -329,7 +329,12 @@ class ConnectViewModel(
                         probe = null,
                     )
                 }
-                if (target.otherUrls.isEmpty()) submit() else pairWithReachableUrl(target.urls)
+                // Plain HTTP towards a public host waits for the user, who reads the warning first.
+                if (target.otherUrls.isNotEmpty()) {
+                    pairWithReachableUrl(target.urls)
+                } else if (!isPublicCleartext(target.baseUrl)) {
+                    submit()
+                }
             }
             is ConnectTarget.Url -> {
                 updateState { it.copy(url = target.baseUrl, urlError = null, submitError = null, probe = null) }
@@ -347,6 +352,8 @@ class ConnectViewModel(
      * The `opencode pair` QR code lists every server address; most are unreachable from the
      * phone (Docker bridges, loopback, other networks). Probe them all at once and pair through
      * the first one in the server's order that answers, so the one-time code is spent only once.
+     * Over plain HTTP towards a public host it only fills the form: the user sees the warning
+     * and pairs from there.
      */
     private fun pairWithReachableUrl(urls: List<String>) {
         if (currentState.submitting) return
@@ -361,7 +368,7 @@ class ConnectViewModel(
                     submitError = if (reachable == null) UiText.Resource(Res.string.connect_error_no_reachable_url) else null,
                 )
             }
-            if (reachable != null) submit()
+            if (reachable != null && !isPublicCleartext(reachable)) submit()
         }
     }
 

@@ -179,6 +179,59 @@ class ConnectViewModelTest {
     }
 
     @Test
+    fun `scanned link over public HTTP waits for the user`() = runTest(main.testDispatcher) {
+        val vm = ConnectViewModel(repo, discovery)
+        vm.onEvent(ConnectEvent.QrScanned("http://203.0.113.10:4096/auth/connect/ABC123"))
+        advanceUntilIdle()
+
+        assertTrue(repo.paired.isEmpty())
+        assertEquals("http://203.0.113.10:4096", vm.state.value.url)
+        assertEquals("ABC123", vm.state.value.secret)
+    }
+
+    @Test
+    fun `pasted link over public HTTP waits for the user`() = runTest(main.testDispatcher) {
+        val vm = ConnectViewModel(repo, discovery)
+        vm.onEvent(ConnectEvent.LinkPasted("http://203.0.113.10:4096/auth/connect/ABC123"))
+        advanceUntilIdle()
+
+        assertTrue(repo.paired.isEmpty())
+        assertEquals("http://203.0.113.10:4096", vm.state.value.url)
+        assertEquals("ABC123", vm.state.value.secret)
+    }
+
+    @Test
+    fun `QR code reachable only over public HTTP waits for the user`() = runTest(main.testDispatcher) {
+        repo.probeByUrl = mapOf(
+            "http://192.168.1.5:4096" to Result.failure(OpenCodeError.Unreachable("refused")),
+            "http://203.0.113.10:4096" to Result.success(ServerInfo("2.0.27", emptyList())),
+        )
+        repo.qrTarget = ConnectTarget.Pairing("http://192.168.1.5:4096", "ABC123", listOf("http://203.0.113.10:4096"))
+        val vm = ConnectViewModel(repo, discovery)
+        vm.onEvent(ConnectEvent.QrScanned("qr"))
+        advanceUntilIdle()
+
+        assertTrue(repo.paired.isEmpty())
+        assertEquals("http://203.0.113.10:4096", vm.state.value.url)
+        assertEquals("ABC123", vm.state.value.secret)
+        assertEquals(false, vm.state.value.submitting)
+    }
+
+    @Test
+    fun `the user can still connect over public HTTP`() = runTest(main.testDispatcher) {
+        val vm = ConnectViewModel(repo, discovery)
+        vm.onEvent(ConnectEvent.QrScanned("http://203.0.113.10:4096/auth/connect/ABC123"))
+        advanceUntilIdle()
+        assertTrue(repo.paired.isEmpty())
+
+        vm.onEvent(ConnectEvent.Submit)
+        advanceUntilIdle()
+
+        assertEquals("http://203.0.113.10:4096" to "ABC123", repo.paired.single())
+        assertEquals(ConnectEffect.Connected, vm.effect.first())
+    }
+
+    @Test
     fun `invalid pasted text shows a message and keeps the form`() = runTest(main.testDispatcher) {
         val vm = ConnectViewModel(repo, discovery)
         vm.onEvent(ConnectEvent.LinkPasted("not a url at all"))
