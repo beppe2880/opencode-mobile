@@ -561,12 +561,13 @@ private fun RunningRow(entry: RunningEntry, state: ChatState, now: Long, onClick
                 overflow = TextOverflow.MiddleEllipsis,
             )
             val waiting = if (entry.waiting) stringResource(Res.string.chat_running_agent_waiting) else null
-            listOfNotNull(entry.agent, waiting).takeIf { it.isNotEmpty() }?.let {
+            entry.detail(state.models, waiting)?.let {
                 Text(
-                    it.joinToString(" · "),
+                    it,
                     style = MaterialTheme.typography.labelSmall,
                     color = c.textMuted,
-                    maxLines = 1,
+                    // The model and the waiting status together often need a second line.
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
             }

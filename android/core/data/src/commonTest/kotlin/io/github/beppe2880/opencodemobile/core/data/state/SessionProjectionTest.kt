@@ -1,5 +1,6 @@
 package io.github.beppe2880.opencodemobile.core.data.state
 
+import io.github.beppe2880.opencodemobile.core.domain.ModelRef
 import io.github.beppe2880.opencodemobile.core.domain.PermissionRequest
 import io.github.beppe2880.opencodemobile.core.domain.RunningCommand
 import io.github.beppe2880.opencodemobile.core.domain.RunningWork
@@ -373,6 +374,22 @@ class SessionProjectionTest {
         assertEquals("child", work.commands.single().subagentId)
         assertEquals("grandchild", work.commands.single().sessionId)
         assertEquals(1, state.runningCounts("root", now)?.agents)
+        // Known only by id: its parent's model says nothing about its own.
+        assertNull(work.agents.single().session.model)
+    }
+
+    @Test
+    fun aRunningSubagentCarriesTheModelItWasSwitchedTo() {
+        connect()
+        read(testSession("root"))
+        read(testSession("child").copy(parentId = "root"))
+        projection.activeRead(projection.begin(S), setOf("child"))
+        fun model() = state.work.getValue("root").agents.single().session.model
+        assertEquals(testSession("child").model, model())
+
+        val fable = ModelRef("fable", "anthropic")
+        event(ServerEvent.TranscriptChanged("child", "session.model.selected", model = fable))
+        assertEquals(fable, model())
     }
 
     @Test

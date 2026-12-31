@@ -1076,7 +1076,7 @@ private class ServerProjection(
     private fun placeholder(id: String, parent: String): Session? {
         var above: String = parent
         repeat(MAX_DEPTH) {
-            entries[above]?.let { return it.session.copy(id = id, parentId = parent, title = "", agent = null) }
+            entries[above]?.let { return it.session.copy(id = id, parentId = parent, title = "", agent = null, model = null) }
             above = parentOf(above) ?: return null
         }
         return null

@@ -1,6 +1,8 @@
 package io.github.beppe2880.opencodemobile.feature.chat
 
 import io.github.beppe2880.opencodemobile.core.domain.AppSettings
+import io.github.beppe2880.opencodemobile.core.domain.ModelInfo
+import io.github.beppe2880.opencodemobile.core.domain.ModelRef
 import io.github.beppe2880.opencodemobile.core.domain.RunningAgent
 import io.github.beppe2880.opencodemobile.core.domain.RunningCommand
 import io.github.beppe2880.opencodemobile.core.domain.RunningWork
@@ -8,6 +10,7 @@ import io.github.beppe2880.opencodemobile.core.domain.ServerSessionState
 import io.github.beppe2880.opencodemobile.core.domain.Session
 import io.github.beppe2880.opencodemobile.core.domain.TokenUsage
 import io.github.beppe2880.opencodemobile.core.domain.Tracked
+import io.github.beppe2880.opencodemobile.core.domain.following
 import io.github.beppe2880.opencodemobile.core.domain.runningCounts
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -112,6 +115,36 @@ class RunningChipsTest {
         assertEquals(RunningEntry("a1", RunningGroup.Agents, "Find the tests", "explore", 1_000), work.entries(RunningGroup.Agents).single())
         val waiting = RunningWork(agents = listOf(agent("a1", "Start the stack").copy(waiting = true)))
         assertTrue(waiting.entries(RunningGroup.Agents).single().waiting)
+    }
+
+    @Test
+    fun `a subagent row names its model between its agent and its status`() {
+        val fable = ModelRef("claude-fable", "anthropic", "high")
+        val models = listOf(
+            ModelInfo(ModelRef("claude-fable", "anthropic"), "Claude Fable 5.2", "anthropic", null, 200_000, true, emptyList(), 0, true, "active", "Anthropic"),
+        )
+        val entry = RunningEntry("a1", RunningGroup.Agents, "Opus · Find the tests", "general", model = fable)
+        assertEquals("general · Fable 5.2", entry.detail(models, waiting = null))
+        assertEquals("general · Fable 5.2 · Waiting", entry.detail(models, waiting = "Waiting"))
+        assertEquals("Fable 5.2", entry.copy(agent = null).detail(models, waiting = null))
+        // Not in the catalog: its id, as everywhere else in the chat.
+        assertEquals("general · tiny", entry.copy(model = ModelRef("tiny", "local")).detail(models, waiting = null))
+
+        val unknown = entry.copy(model = null)
+        assertEquals("general", unknown.detail(models, waiting = null))
+        assertEquals("general · Waiting", unknown.detail(models, waiting = "Waiting"))
+        assertNull(unknown.copy(agent = null).detail(models, waiting = null))
+    }
+
+    @Test
+    fun `a subagent follows the model the shared state knows and keeps its own when that knows none`() {
+        val opus = ModelRef("opus", "anthropic")
+        val fable = ModelRef("fable", "anthropic")
+        fun on(model: ModelRef?, startedAt: Long?) =
+            RunningWork(listOf(agent("a1", "Find the tests", startedAt = startedAt).let { it.copy(session = it.session.copy(model = model)) }))
+        val read = on(opus, 1_000)
+        assertEquals(on(fable, 1_000), read.following(on(fable, null)))
+        assertEquals(read, read.following(on(null, null)))
     }
 
     @Test

@@ -134,7 +134,7 @@ internal fun RunningPopoverDemo(active: Boolean) {
 }
 
 @Composable
-private fun PopoverCard(content: @Composable () -> Unit) {
+internal fun PopoverCard(content: @Composable () -> Unit) {
     val c = OcTheme.colors
     val shape = RoundedCornerShape(OcRadius.xl)
     Column(
@@ -148,7 +148,7 @@ private fun PopoverCard(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun PopoverHeading(text: String) {
+internal fun PopoverHeading(text: String) {
     Text(
         text,
         style = MaterialTheme.typography.titleSmall,
@@ -158,7 +158,7 @@ private fun PopoverHeading(text: String) {
 }
 
 @Composable
-private fun PopoverRow(label: String, time: String, mono: Boolean, openModifier: Modifier) {
+internal fun PopoverRow(label: String, time: String, mono: Boolean, openModifier: Modifier, detail: String? = null) {
     val c = OcTheme.colors
     Row(
         Modifier.fillMaxWidth().heightIn(min = 28.dp).padding(horizontal = OcSpacing.lg),
@@ -166,14 +166,18 @@ private fun PopoverRow(label: String, time: String, mono: Boolean, openModifier:
         horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm),
     ) {
         BRunningDots(c.textMuted)
-        Text(
-            label,
-            style = if (mono) OcTheme.mono.code else MaterialTheme.typography.bodyMedium,
-            color = c.textBase,
-            maxLines = 1,
-            overflow = TextOverflow.MiddleEllipsis,
-            modifier = Modifier.weight(1f),
-        )
+        Column(Modifier.weight(1f)) {
+            Text(
+                label,
+                style = if (mono) OcTheme.mono.code else MaterialTheme.typography.bodyMedium,
+                color = c.textBase,
+                maxLines = 1,
+                overflow = TextOverflow.MiddleEllipsis,
+            )
+            detail?.let {
+                Text(it, style = MaterialTheme.typography.labelSmall, color = c.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
         Text(time, style = OcTheme.mono.label, color = c.textMuted)
         Text(
             "Open",

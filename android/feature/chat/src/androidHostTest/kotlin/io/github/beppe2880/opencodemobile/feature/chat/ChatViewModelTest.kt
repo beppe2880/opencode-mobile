@@ -564,6 +564,36 @@ class ChatViewModelTest {
     }
 
     @Test
+    fun `switching the model of a subagent updates the open list without asking the server`() = onScreenTest {
+        val child = FakeSessions(model).sessionInfo.copy(id = "child", parentId = "s1", agent = "general", title = "Opus · Scout", model = model)
+        val sessions = FakeSessions(model, others = listOf(child)).apply { activeIds = setOf("child") }
+        val vm = vm(sessions, serverId = "server")
+        advanceUntilIdle()
+        fun shared(session: Session) = ServerSessionState(
+            serverId = "server",
+            sessions = mapOf("s1" to sessions.sessionInfo, "child" to session),
+            running = Tracked.Known(setOf("child")),
+            shells = mapOf("/repo" to Tracked.Known(emptyList())),
+            work = mapOf("s1" to RunningWork(listOf(RunningAgent(session, null)))),
+        )
+        liveState { shared(child) }
+        vm.onEvent(ChatEvent.Visible(true))
+        vm.onEvent(ChatEvent.ShowRunningList(RunningGroup.Agents))
+        runCurrent()
+        fun row() = vm.state.value.let { it.work.entries(RunningGroup.Agents).single().detail(it.models, waiting = null) }
+        assertEquals("general · Haiku", row())
+        val reads = sessions.gets.size to chat.messageReads
+
+        liveState { shared(child.copy(model = ModelRef("sonnet", "anthropic"))) }
+        runCurrent()
+
+        assertEquals("general · Sonnet", row())
+        assertEquals(RunningPanel(RunningGroup.Agents), vm.state.value.runningPanel)
+        assertEquals(reads, sessions.gets.size to chat.messageReads)
+        vm.onEvent(ChatEvent.Visible(false))
+    }
+
+    @Test
     fun `what runs as last known is counted but not offered to open or stop until it is read, and dimmed only if that takes long`() = onScreenTest {
         val command = RunningCommand("shell", "watch", "/repo", 1, "s1")
         chatRead(FakeSessions(model).sessionInfo, listOf(command))
