@@ -1,6 +1,7 @@
 package io.github.beppe2880.opencodemobile.feature.chat
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Arrangement
@@ -375,7 +376,7 @@ internal fun Transcript(
     val density = LocalDensity.current
     val railHeld = state.runningChipList.isNotEmpty() || state.backgroundable != null ||
         (state.promptToolbar && state.promptArrowsAtBottom && !state.promptHideIdle)
-    val sourcesRoom = sourcesRoom(state)
+    val sourcesRoom = rememberSourcesRoom(state)
     val contentPadding = remember(motion, topInset, density, railHeld, sourcesRoom) {
         object : PaddingValues {
             override fun calculateLeftPadding(layoutDirection: LayoutDirection) = 0.dp
@@ -386,7 +387,7 @@ internal fun Transcript(
 
             override fun calculateBottomPadding(): Dp {
                 val rail = if (railHeld) TOOLBAR_HEIGHT + OcSpacing.xs else OcSpacing.sm
-                return with(density) { motion.overlayHeight.toDp() } + rail + sourcesRoom
+                return with(density) { motion.overlayHeight.toDp() } + rail + sourcesRoom.height
             }
         }
     }
@@ -412,6 +413,7 @@ internal fun Transcript(
                             modifier = Modifier.widthIn(max = OcSpacing.contentMaxWidth).fillMaxWidth().padding(horizontal = OcSpacing.gutter).then(mark),
                             liveGroupKey = liveGroupKey,
                             keptOpen = keptOpen,
+                            unfoldSources = item.key == sourcesRoom.unfolding,
                             onUserActions = { actionsFor = it },
                         )
                     }
@@ -591,7 +593,8 @@ internal fun TranscriptLocals(state: ChatState, content: @Composable () -> Unit)
 
 /**
  * One transcript row as the settings in [state] show it. [liveGroupKey] is the group followed
- * live, [keptOpen] tells the groups kept open after it; [onUserActions] opens a prompt's actions.
+ * live, [keptOpen] tells the groups kept open after it; [unfoldSources] opens the sources of a
+ * footer smoothly the first time; [onUserActions] opens a prompt's actions.
  */
 @Composable
 internal fun TranscriptItem(
@@ -603,6 +606,7 @@ internal fun TranscriptItem(
     modifier: Modifier = Modifier,
     liveGroupKey: String? = null,
     keptOpen: (String) -> Boolean = { false },
+    unfoldSources: Boolean = false,
     onUserActions: ((String) -> Unit)? = null,
 ) {
     val defaultToolsExpanded = state.expandToolsByDefault
@@ -714,7 +718,13 @@ internal fun TranscriptItem(
         )
         is ChatItem.Shell -> ShellBlock(item, modifier)
         is ChatItem.Footer -> Column(modifier.padding(bottom = OcSpacing.md)) {
-            if (item.sources.isNotEmpty()) ReplySourcesSection(item, state, onEvent, onCopy)
+            if (item.sources.isNotEmpty()) {
+                val shown = remember(item.key) { MutableTransitionState(!unfoldSources) }
+                shown.targetState = true
+                AnimatedVisibility(shown, enter = OcTheme.motion.expand(from = Alignment.Top)) {
+                    ReplySourcesSection(item, state, onEvent, onCopy)
+                }
+            }
             TurnFooter(item, onCopy, showCost = state.showCost)
         }
         is ChatItem.Working -> WorkingRow(modifier)
