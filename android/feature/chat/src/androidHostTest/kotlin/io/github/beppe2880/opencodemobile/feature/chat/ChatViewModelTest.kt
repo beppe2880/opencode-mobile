@@ -3333,6 +3333,30 @@ class ChatViewModelTest {
     }
 
     @Test
+    fun `a confirmed first prompt reaches just its new session with both files`() = runTest(main.testDispatcher) {
+        val files = listOf(PromptAttachment("data:,example", "example.txt"), PromptAttachment("data:,settings", "settings.txt"))
+        val pending = FirstPrompt.Pending()
+        pending.put("home", "s1", FirstPrompt("change theme", files, emptyList(), emptyList()))
+        assertNull(pending.take("work", "s1"))
+        assertNull(pending.take("home", "other"))
+        vm().sendFirst(pending.take("home", "s1")!!)
+        advanceUntilIdle()
+        assertNull(pending.take("home", "s1"))
+        assertEquals(listOf("change theme" to PromptDelivery.Steer), chat.prompts)
+        assertEquals(files, chat.sentAttachments)
+    }
+
+    @Test
+    fun `a first slash command uses the command endpoint before the catalog loads`() = runTest(main.testDispatcher) {
+        val files = listOf(PromptAttachment("data:,settings", "settings.txt"))
+        vm().sendFirst(FirstPrompt("/review the diff", files, emptyList(), listOf(Command("review"))))
+        advanceUntilIdle()
+        assertEquals(listOf("review" to "the diff"), chat.commands)
+        assertEquals(files, chat.sentAttachments)
+        assertTrue(chat.prompts.isEmpty())
+    }
+
+    @Test
     fun `slash suggestions list builtins and server commands, and known commands run as commands`() = runTest(main.testDispatcher) {
         val vm = vm()
         advanceUntilIdle()
@@ -7157,6 +7181,7 @@ private class FakeChat(var transcript: List<Message>) : ChatRepository {
         attachments: List<PromptAttachment>,
     ): Result<Unit> {
         commands += name to arguments
+        sentAttachments += attachments
         calls += "command:$name"
         return Result.success(Unit)
     }

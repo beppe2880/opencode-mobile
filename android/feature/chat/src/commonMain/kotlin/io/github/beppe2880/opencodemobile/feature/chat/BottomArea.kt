@@ -87,6 +87,7 @@ internal fun BottomArea(
     motion: ChatComposerMotion,
     /** The row above the box, over the transcript, shows the running chips: not here too. */
     runningInRail: Boolean = false,
+    hint: ComposerHint? = null,
 ) {
     val c = OcTheme.colors
     val editMode = LocalEditMode.current
@@ -200,6 +201,7 @@ internal fun BottomArea(
                 onHoldVoice = onHoldVoice,
                 onTakePhoto = onTakePhoto,
                 motion = motion,
+                hint = hint,
             )
         }
     }

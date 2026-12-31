@@ -33,6 +33,20 @@ class KeyedAssistantRepositoryTest {
     fun tearDown() = server.shutdown()
 
     @Test
+    fun `upgrade deletes only assistant keys and keeps dictation and agent consent`() {
+        for (provider in AiProvider.entries) keys.putString(KeyedAssistantRepository.keyName(provider), "old")
+        keys.putString("key_openai", "voice")
+        keys.putString("key_openrouter", "voice")
+        prefs.putBoolean("assistant_agent_agreed", true)
+        prefs.putString("assistant_source", "ApiKey")
+        repeat(2) { removeAssistantKeys(keys, prefs) }
+        assertEquals(setOf("key_openai", "key_openrouter"), keys.keys)
+        assertEquals("voice", keys.getStringOrNull("key_openai"))
+        assertEquals("voice", keys.getStringOrNull("key_openrouter"))
+        assertEquals(setOf("assistant_agent_agreed"), prefs.keys)
+    }
+
+    @Test
     fun `the setup survives a restart and keys stay in the secure store`() = runBlocking {
         val repository = repository()
         assertEquals(AssistantSetup(), repository.setup.value)

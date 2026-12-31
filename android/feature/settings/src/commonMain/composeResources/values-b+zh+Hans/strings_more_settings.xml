@@ -56,8 +56,6 @@
     <string name="settings_only_unread_sub">排除你已读过的会话</string>
     <string name="settings_archived_too">同时显示已归档会话</string>
     <string name="settings_archived_too_sub">将已归档会话与其他会话一起列出</string>
-    <string name="settings_assistant_source">由谁回答</string>
-    <string name="settings_assistant_source_sub">你服务器上的代理，或使用你自己 API 密钥的服务商</string>
     <string name="settings_assistant_button">个性化按钮</string>
     <string name="settings_assistant_button_sub">在会话列表上方显示“用 AI 个性化”</string>
     <string name="settings_connected_servers_short">应用打开时保持连接的服务器数量，切换即时生效；1 只保留当前服务器</string>

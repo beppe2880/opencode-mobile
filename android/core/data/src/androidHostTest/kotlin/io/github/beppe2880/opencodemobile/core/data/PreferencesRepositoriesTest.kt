@@ -9,7 +9,6 @@ import io.github.beppe2880.opencodemobile.core.data.server.StoredServers
 import io.github.beppe2880.opencodemobile.core.data.settings.PreferencesSettingsRepository
 import io.github.beppe2880.opencodemobile.core.domain.AppSettings
 import io.github.beppe2880.opencodemobile.core.domain.AppTextAction
-import io.github.beppe2880.opencodemobile.core.domain.AssistantSource
 import io.github.beppe2880.opencodemobile.core.domain.AttachedImageSize
 import io.github.beppe2880.opencodemobile.core.domain.ChangedFileView
 import io.github.beppe2880.opencodemobile.core.domain.ChangesScope
@@ -214,7 +213,6 @@ class PreferencesRepositoriesTest {
             projectSort = ProjectSort.Recent,
             showTemporaryProjects = true,
             showWorktreeProjects = true,
-            assistantSource = AssistantSource.ApiKey,
             assistantButton = false,
             sendWhileBusy = PromptDelivery.Queue,
             imageQuality = ImageQuality.Original,
@@ -716,7 +714,8 @@ class PreferencesRepositoriesTest {
         prefs.putString("assistant_source", "ApiKey")
         prefs.putBoolean("assistant_shortcut_hidden", true)
         val settings = PreferencesSettingsRepository(prefs).settings.value
-        assertEquals(Triple(5, AssistantSource.ApiKey, false), Triple(settings.connectedServers, settings.assistantSource, settings.assistantButton))
+        assertEquals(5, settings.connectedServers)
+        assertFalse(settings.assistantButton)
     }
 
     @Test

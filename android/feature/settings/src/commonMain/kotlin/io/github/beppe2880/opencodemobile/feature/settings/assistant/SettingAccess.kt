@@ -2,7 +2,6 @@ package io.github.beppe2880.opencodemobile.feature.settings.assistant
 
 import io.github.beppe2880.opencodemobile.core.domain.AppSettings
 import io.github.beppe2880.opencodemobile.core.domain.AppTextAction
-import io.github.beppe2880.opencodemobile.core.domain.AssistantSource
 import io.github.beppe2880.opencodemobile.core.domain.AttachedImageSize
 import io.github.beppe2880.opencodemobile.core.domain.CONNECTED_SERVER_CHOICES
 import io.github.beppe2880.opencodemobile.core.domain.ChangedFileView
@@ -62,8 +61,6 @@ import io.github.beppe2880.opencodemobile.feature.settings.customize.PreviewSize
 import io.github.beppe2880.opencodemobile.feature.settings.customize.SettingOption
 import io.github.beppe2880.opencodemobile.feature.settings.customize.labelRes
 import io.github.beppe2880.opencodemobile.feature.settings.resources.Res
-import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_source_agent
-import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_source_key
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_attached_image_size_thumbnails
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_changed_files_diff
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_changed_files_full
@@ -581,16 +578,6 @@ val SettingOption.access: SettingAccess
         ) { copy(sessionDates = it) }
         SettingOption.OnlyUnread -> toggle({ it.onlyUnreadSessions }) { copy(onlyUnreadSessions = it) }
         SettingOption.ArchivedToo -> toggle({ it.archivedSessionsToo }) { copy(archivedSessionsToo = it) }
-        SettingOption.AssistantSource -> choice(
-            AssistantSource.entries,
-            {
-                when (it) {
-                    AssistantSource.Agent -> Res.string.assistant_source_agent
-                    AssistantSource.ApiKey -> Res.string.assistant_source_key
-                }
-            },
-            { it.assistantSource },
-        ) { copy(assistantSource = it) }
         SettingOption.AssistantButton -> toggle({ it.assistantButton }) { copy(assistantButton = it) }
         SettingOption.ConnectedServers -> number(CONNECTED_SERVER_CHOICES, { it.connectedServers }) { copy(connectedServers = it) }
         SettingOption.UndoTime -> number(UNDO_SECONDS_CHOICES, { it.undoSeconds }) { copy(undoSeconds = it) }

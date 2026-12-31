@@ -1,7 +1,9 @@
 # What Ask AI can and cannot configure
 
 Ask AI (Settings and "Personalize with your AI" above the session list) changes the app's settings
-from the user's words. It can only change what `SettingOption.access` offers, in
+from the user's words. Requests open a chat with an agent on the active OpenCode server.
+Without a server, including in the offline demo, requests cannot be sent.
+The agent can only change what `SettingOption.access` offers, in
 `android/feature/settings/.../assistant/SettingAccess.kt`. This page lists everything it cannot
 change, and why. Update it when a setting or a remembered choice is added, exposed or removed.
 
@@ -41,7 +43,7 @@ while cloud voice is on; the kinds of notification only while notifications are 
 | How often the choices after "Hide all" were left unused (`SourcesVisibilityRepository`), and the chats that show or hide their sources | Counted by the app for the automatic time, which is a setting; a choice of one chat |
 | `notificationsIntroShown` | An explanation already seen |
 | The invitation to connect GitHub, closed (`GitHubNoticePreferences`) | An invitation already answered |
-| Ask AI: provider, model, key and consent (`AssistantRepository`) | Credentials, and what the user agreed to |
+| Ask AI: consent to share settings with the server agent (`AssistantRepository`) | What the user agreed to |
 | Favorite models, hidden projects; pinned, muted and unread sessions (per server) | Content of one server |
 | Status and outcome picked in the filter sheet, a custom range of dates | For one visit; the filters the list starts with are settings |
 

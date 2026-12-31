@@ -56,8 +56,6 @@
     <string name="settings_only_unread_sub">استبعاد الجلسات التي قرأتها</string>
     <string name="settings_archived_too">الجلسات المؤرشفة أيضًا</string>
     <string name="settings_archived_too_sub">عرض الجلسات المؤرشفة بين الأخرى</string>
-    <string name="settings_assistant_source">من يجيب</string>
-    <string name="settings_assistant_source_sub">وكيل على خادمك، أو مزوّد بمفتاح API الخاص بك</string>
     <string name="settings_assistant_button">زر التخصيص</string>
     <string name="settings_assistant_button_sub">عرض «خصّصه بالذكاء الاصطناعي» أعلى قائمة الجلسات</string>
     <string name="settings_connected_servers_short">عدد الخوادم التي تبقى متصلة أثناء فتح التطبيق للتبديل فورًا؛ 1 يُبقي النشط فقط</string>

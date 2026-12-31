@@ -179,6 +179,136 @@ fun ChatRoute(
     // Per session: in list + detail the same route shows another session after a swipe.
     val listState = rememberSaveable(sessionId, saver = LazyListState.Saver) { LazyListState() }
 
+    val inputs = rememberComposerInputs(viewModel, state, sessionId, snackbar)
+
+    CollectEffect(viewModel.effect) { effect ->
+        when (effect) {
+            is ChatEffect.ExportTranscript -> export(effect.file, effect.save)
+            ChatEffect.OpenProviders -> {
+                providerModel.onEvent(ProviderConnectionEvent.Open(state.directory))
+                providersOpen = true
+            }
+            is ChatEffect.ShowMessage -> snackbar.showSnackbar(effect.message.asString())
+            is ChatEffect.ExportImages -> scope.launch {
+                val ok = try {
+                    imageExport(effect.images, effect.mode)
+                    true
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    false
+                }
+                viewModel.onEvent(ChatEvent.ImagesExported(ok))
+                if (ok && effect.mode == ImageExportMode.Copy) snackbar.showSnackbar(getString(UiRes.string.oc_copied))
+            }
+            is ChatEffect.ShowArchiveUndo -> {
+                // A stale effect (a slower toggle completing last) must not replace a newer
+                // snackbar with an outdated message.
+                if (viewModel.state.value.archived == effect.archived) {
+                    // Its own coroutine: the snackbar must not hold up later effects. Cancelling
+                    // it removes its own snackbar and leaves unrelated ones (errors, voice undo)
+                    // alone, so a quick archive/restore cannot leave a stale Undo behind.
+                    archiveUndoJob?.cancel()
+                    archiveUndoJob = scope.launch {
+                        val result = withTimeoutOrNull(viewModel.state.value.undoSeconds * 1_000L) {
+                            snackbar.showSnackbar(
+                                message = getString(
+                                    if (effect.archived) Res.string.chat_archived_message else Res.string.chat_restored_message,
+                                ),
+                                actionLabel = getString(Res.string.chat_archive_undo),
+                                duration = SnackbarDuration.Indefinite,
+                            )
+                        }
+                        if (result == SnackbarResult.ActionPerformed && viewModel.state.value.archived == effect.archived) {
+                            viewModel.onEvent(ChatEvent.SetArchived(!effect.archived))
+                        }
+                    }
+                }
+            }
+            ChatEffect.NavigateBack -> onBack()
+            ChatEffect.PromptSent -> {
+                inputs.cancelDictation()
+                listState.scrollToLatest()
+            }
+            ChatEffect.HideKeyboard -> {
+                // Without the focus the message box opens the keyboard again on the next tap.
+                focusManager.clearFocus()
+                keyboard?.hide()
+            }
+            ChatEffect.BtwSent -> inputs.cancelDictation()
+            is ChatEffect.OpenSession -> onOpenSession(effect.sessionId)
+            is ChatEffect.SwitchSession -> onSwitchSession(effect.sessionId)
+            is ChatEffect.OpenTerminal -> onOpenTerminal(effect.directory)
+            is ChatEffect.OpenFile -> onOpenFile(effect.file)
+            is ChatEffect.BrowseFiles -> onBrowseFiles(effect.directory)
+            ChatEffect.OpenMedia -> {
+                focusManager.clearFocus()
+                keyboard?.hide()
+                mediaOpen = true
+            }
+            ChatEffect.SignInAgain -> onSignInAgain()
+        }
+    }
+
+    ChatScreen(
+        externalOverlayOpen = providersOpen || worktreeState.open || mediaOpen,
+        // Worktrees exist only in a repository: known from the branch line or the read-ahead project.
+        onOpenWorktrees = if (
+            state.projectId.isNotBlank() &&
+            (state.folderChanges || (worktreeState.projectId == state.projectId && worktreeState.inventory?.vcs != null))
+        ) {
+            {
+                focusManager.clearFocus()
+                keyboard?.hide()
+                worktreePicker.onEvent(WorktreePickerEvent.Open(state.projectId, state.directory))
+            }
+        } else {
+            null
+        },
+        state = state,
+        onEvent = viewModel::onEvent,
+        onExportImages = imageExport,
+        onCopy = { text ->
+            scope.launch {
+                clipboard.setText(text)
+                snackbar.showSnackbar(getString(UiRes.string.oc_copied))
+            }
+        },
+        modifier = modifier,
+        onAttachPhoto = inputs.attachments::pickPhotos,
+        onAttachFile = inputs.attachments::pickFiles,
+        onTakePhoto = inputs.onTakePhoto,
+        voice = inputs.voice,
+        onDictate = inputs.onDictate,
+        onVoice = inputs.onVoice,
+        onHoldVoice = inputs.onHoldVoice,
+        showBack = showBack,
+        sessionDrawer = sessionDrawer,
+        drawerSwipe = drawerSwipe,
+        snackbarHostState = snackbar,
+        listState = listState,
+        onShare = share,
+    )
+}
+
+internal class ComposerInputs(
+    val attachments: AttachmentPicker,
+    val cancelDictation: () -> Unit,
+    val onTakePhoto: (() -> Unit)?,
+    val voice: VoiceInput?,
+    val onDictate: () -> Unit,
+    val onVoice: (VoiceInputEvent) -> Unit,
+    val onHoldVoice: () -> Unit,
+)
+
+@Composable
+internal fun rememberComposerInputs(
+    viewModel: ChatViewModel,
+    state: ChatState,
+    sessionId: String,
+    snackbar: SnackbarHostState,
+): ComposerInputs {
+    val scope = rememberCoroutineScope()
     val attachments = rememberAttachmentPicker { read -> viewModel.onEvent(ChatEvent.ReadAttachments(read)) }
     val dictation = rememberDictation()
     val startDictation = {
@@ -230,102 +360,9 @@ fun ChatRoute(
         if (!voiceModel.needsPermission || micPermission.granted()) voiceModel.onEvent(event) else micPermission.request()
     }
 
-    CollectEffect(viewModel.effect) { effect ->
-        when (effect) {
-            is ChatEffect.ExportTranscript -> export(effect.file, effect.save)
-            ChatEffect.OpenProviders -> {
-                providerModel.onEvent(ProviderConnectionEvent.Open(state.directory))
-                providersOpen = true
-            }
-            is ChatEffect.ShowMessage -> snackbar.showSnackbar(effect.message.asString())
-            is ChatEffect.ExportImages -> scope.launch {
-                val ok = try {
-                    imageExport(effect.images, effect.mode)
-                    true
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (_: Exception) {
-                    false
-                }
-                viewModel.onEvent(ChatEvent.ImagesExported(ok))
-                if (ok && effect.mode == ImageExportMode.Copy) snackbar.showSnackbar(getString(UiRes.string.oc_copied))
-            }
-            is ChatEffect.ShowArchiveUndo -> {
-                // A stale effect (a slower toggle completing last) must not replace a newer
-                // snackbar with an outdated message.
-                if (viewModel.state.value.archived == effect.archived) {
-                    // Its own coroutine: the snackbar must not hold up later effects. Cancelling
-                    // it removes its own snackbar and leaves unrelated ones (errors, voice undo)
-                    // alone, so a quick archive/restore cannot leave a stale Undo behind.
-                    archiveUndoJob?.cancel()
-                    archiveUndoJob = scope.launch {
-                        val result = withTimeoutOrNull(viewModel.state.value.undoSeconds * 1_000L) {
-                            snackbar.showSnackbar(
-                                message = getString(
-                                    if (effect.archived) Res.string.chat_archived_message else Res.string.chat_restored_message,
-                                ),
-                                actionLabel = getString(Res.string.chat_archive_undo),
-                                duration = SnackbarDuration.Indefinite,
-                            )
-                        }
-                        if (result == SnackbarResult.ActionPerformed && viewModel.state.value.archived == effect.archived) {
-                            viewModel.onEvent(ChatEvent.SetArchived(!effect.archived))
-                        }
-                    }
-                }
-            }
-            ChatEffect.NavigateBack -> onBack()
-            ChatEffect.PromptSent -> {
-                dictation.cancel()
-                listState.scrollToLatest()
-            }
-            ChatEffect.HideKeyboard -> {
-                // Without the focus the message box opens the keyboard again on the next tap.
-                focusManager.clearFocus()
-                keyboard?.hide()
-            }
-            ChatEffect.BtwSent -> dictation.cancel()
-            is ChatEffect.OpenSession -> onOpenSession(effect.sessionId)
-            is ChatEffect.SwitchSession -> onSwitchSession(effect.sessionId)
-            is ChatEffect.OpenTerminal -> onOpenTerminal(effect.directory)
-            is ChatEffect.OpenFile -> onOpenFile(effect.file)
-            is ChatEffect.BrowseFiles -> onBrowseFiles(effect.directory)
-            ChatEffect.OpenMedia -> {
-                focusManager.clearFocus()
-                keyboard?.hide()
-                mediaOpen = true
-            }
-            ChatEffect.SignInAgain -> onSignInAgain()
-        }
-    }
-
-    ChatScreen(
-        externalOverlayOpen = providersOpen || worktreeState.open || mediaOpen,
-        // Worktrees exist only in a repository: known from the branch line or the read-ahead project.
-        onOpenWorktrees = if (
-            state.projectId.isNotBlank() &&
-            (state.folderChanges || (worktreeState.projectId == state.projectId && worktreeState.inventory?.vcs != null))
-        ) {
-            {
-                focusManager.clearFocus()
-                keyboard?.hide()
-                worktreePicker.onEvent(WorktreePickerEvent.Open(state.projectId, state.directory))
-            }
-        } else {
-            null
-        },
-        state = state,
-        onEvent = viewModel::onEvent,
-        onExportImages = imageExport,
-        onCopy = { text ->
-            scope.launch {
-                clipboard.setText(text)
-                snackbar.showSnackbar(getString(UiRes.string.oc_copied))
-            }
-        },
-        modifier = modifier,
-        onAttachPhoto = attachments::pickPhotos,
-        onAttachFile = attachments::pickFiles,
+    return ComposerInputs(
+        attachments = attachments,
+        cancelDictation = { dictation.cancel() },
         onTakePhoto = if (attachments.canTakePhoto) attachments::takePhoto else null,
         voice = when {
             !state.dictation -> null
@@ -360,11 +397,5 @@ fun ChatRoute(
         onVoice = voiceModel::onEvent,
         // Without the permission yet, the dialog takes the press: after it a tap records.
         onHoldVoice = { startCloud(VoiceInputEvent.Hold) },
-        showBack = showBack,
-        sessionDrawer = sessionDrawer,
-        drawerSwipe = drawerSwipe,
-        snackbarHostState = snackbar,
-        listState = listState,
-        onShare = share,
     )
 }

@@ -148,7 +148,6 @@ enum class SettingOption(val fields: List<String>, val requires: SettingOption? 
     SessionDates(listOf("sessionDates")),
     OnlyUnread(listOf("onlyUnreadSessions")),
     ArchivedToo(listOf("archivedSessionsToo")),
-    AssistantSource(listOf("assistantSource")),
     AssistantButton(listOf("assistantButton")),
     ConnectedServers(listOf("connectedServers")),
     UndoTime(listOf("undoSeconds")),
@@ -349,7 +348,7 @@ val LIST_START_OPTIONS: List<SettingOption> = listOf(SettingOption.SessionDates,
 val SESSION_LIMIT_OPTIONS: List<SettingOption> =
     listOf(SettingOption.ConnectedServers, SettingOption.UndoTime, SettingOption.WidgetSessions, SettingOption.UsagePeriod)
 
-val ASSISTANT_OPTIONS: List<SettingOption> = listOf(SettingOption.AssistantSource, SettingOption.AssistantButton)
+val ASSISTANT_OPTIONS: List<SettingOption> = listOf(SettingOption.AssistantButton)
 
 /** The list beside the chat, folding and unfolding, the divider and the swipe, in the order Settings lists them. */
 val LARGE_SCREEN_OPTIONS: List<SettingOption> = listOf(
@@ -483,7 +482,6 @@ internal val SettingOption.searchKeywords: List<String>
         SettingOption.SessionDates -> listOf("filter", "date", "today", "days", "old")
         SettingOption.OnlyUnread -> listOf("filter", "unread", "new")
         SettingOption.ArchivedToo -> listOf("filter", "archive", "archived")
-        SettingOption.AssistantSource -> listOf("ai", "agent", "api key", "assistant")
         SettingOption.AssistantButton -> listOf("ai", "personalize", "button", "assistant")
         SettingOption.ConnectedServers -> listOf("server", "connection", "battery")
         SettingOption.UndoTime -> listOf("undo", "archive", "seconds", "snackbar")

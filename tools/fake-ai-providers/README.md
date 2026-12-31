@@ -1,15 +1,15 @@
 # Fake AI providers
 
-`server.ts` stands in for OpenRouter, OpenAI and Anthropic, so Settings → Ask AI can be tested
-without an account, a key or a cost. It checks each request against the provider's documented
+`server.ts` stands in for OpenRouter, OpenAI and Anthropic for testing the legacy direct-provider
+client. Settings → Ask AI now uses the active OpenCode server exclusively. The stand-in
+checks each request against the provider's documented
 format (structured output, authentication, version) and answers with canned changes.
 
 ```bash
 bun tools/fake-ai-providers/server.ts                       # PORT defaults to 4358
-cd android && ./gradlew :app:installGithubDebug -PassistantUrl=http://10.0.2.2:4358
 ```
 
-Only debug builds read `assistantUrl`. The API key typed in the app picks the outcome:
+The test API key sent by the client picks the outcome:
 
 | Key | Outcome |
 |---|---|

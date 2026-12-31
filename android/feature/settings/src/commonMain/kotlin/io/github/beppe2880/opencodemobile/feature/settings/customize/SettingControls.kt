@@ -83,8 +83,6 @@ import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_ar
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_archived_too_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_assistant_button
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_assistant_button_sub
-import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_assistant_source
-import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_assistant_source_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_attached_image_size
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_attached_image_size_sub
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_attached_image_size_thumbnails
@@ -532,7 +530,6 @@ internal val SettingOption.titleRes: StringResource
         SettingOption.SessionDates -> Res.string.settings_session_dates
         SettingOption.OnlyUnread -> Res.string.settings_only_unread
         SettingOption.ArchivedToo -> Res.string.settings_archived_too
-        SettingOption.AssistantSource -> Res.string.settings_assistant_source
         SettingOption.AssistantButton -> Res.string.settings_assistant_button
         SettingOption.ConnectedServers -> Res.string.settings_connected_servers
         SettingOption.UndoTime -> Res.string.settings_undo_time
@@ -667,7 +664,6 @@ internal val SettingOption.descriptionRes: StringResource
         SettingOption.SessionDates -> Res.string.settings_session_dates_sub
         SettingOption.OnlyUnread -> Res.string.settings_only_unread_sub
         SettingOption.ArchivedToo -> Res.string.settings_archived_too_sub
-        SettingOption.AssistantSource -> Res.string.settings_assistant_source_sub
         SettingOption.AssistantButton -> Res.string.settings_assistant_button_sub
         SettingOption.ConnectedServers -> Res.string.settings_connected_servers_short
         SettingOption.UndoTime -> Res.string.settings_undo_time_sub
@@ -1186,7 +1182,7 @@ internal fun SettingOptionControl(option: SettingOption, state: SettingsState, o
         SettingOption.SendWhileBusy, SettingOption.ImageQuality, SettingOption.RecentModels, SettingOption.ProjectOrder,
         SettingOption.TemporaryProjects, SettingOption.WorktreeProjects, SettingOption.RecentFolders, SettingOption.VoiceLength,
         SettingOption.ProjectCardCount, SettingOption.SessionDates, SettingOption.OnlyUnread, SettingOption.ArchivedToo,
-        SettingOption.AssistantSource, SettingOption.AssistantButton, SettingOption.ConnectedServers, SettingOption.UndoTime,
+        SettingOption.AssistantButton, SettingOption.ConnectedServers, SettingOption.UndoTime,
         SettingOption.WidgetSessions, SettingOption.UsagePeriod, SettingOption.UpdateInterval,
         -> ValuesControl(option, title, subtitle, settings, onEvent, tag, modifier)
         SettingOption.AppLock -> AppLockControl(title, subtitle, settings.appLock, onEvent, modifier.testTag("${tag}_switch"))
@@ -1365,7 +1361,6 @@ private val SettingOption.tag: String
         SettingOption.SessionDates -> "session_dates"
         SettingOption.OnlyUnread -> "only_unread"
         SettingOption.ArchivedToo -> "archived_too"
-        SettingOption.AssistantSource -> "assistant_source"
         SettingOption.AssistantButton -> "assistant_button"
         SettingOption.ConnectedServers -> "connected_servers_option"
         SettingOption.UndoTime -> "undo_time"

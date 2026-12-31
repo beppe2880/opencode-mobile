@@ -56,8 +56,6 @@
     <string name="settings_only_unread_sub">Deixa de fora as sessões que você já leu</string>
     <string name="settings_archived_too">Sessões arquivadas também</string>
     <string name="settings_archived_too_sub">Lista as sessões arquivadas junto com as outras</string>
-    <string name="settings_assistant_source">Quem responde</string>
-    <string name="settings_assistant_source_sub">Um agente no seu servidor, ou um provedor com sua própria chave de API</string>
     <string name="settings_assistant_button">Botão Personalizar</string>
     <string name="settings_assistant_button_sub">Mostra “Personalize com sua IA” acima da lista de sessões</string>
     <string name="settings_connected_servers_short">Quantos continuam conectados enquanto o app está aberto, para trocar na hora; 1 mantém só o ativo</string>

@@ -3,6 +3,7 @@ package io.github.beppe2880.opencodemobile.core.data.di
 import com.russhwolf.settings.Settings
 import io.github.beppe2880.opencodemobile.core.data.OpenCodeClients
 import io.github.beppe2880.opencodemobile.core.data.assistant.KeyedAssistantRepository
+import io.github.beppe2880.opencodemobile.core.data.assistant.removeAssistantKeys
 import io.github.beppe2880.opencodemobile.core.data.cache.CacheDatabaseHolder
 import io.github.beppe2880.opencodemobile.core.data.cache.FileMediaCache
 import io.github.beppe2880.opencodemobile.core.data.cache.FolderListingCache
@@ -275,7 +276,11 @@ val dataModule = module {
     single<IntegrationRepository> { RemoteIntegrationRepository(get(), get(), get()) }
     single<VcsRepository> { RemoteVcsRepository(get()) }
     // The theme catalog is in core:ui; the app's modules provide it.
-    single<SettingsRepository> { PreferencesSettingsRepository(get(SettingsStore), get<OpenCodeThemeIds>()) }
+    single<SettingsRepository> {
+        val prefs = get<Settings>(SettingsStore)
+        removeAssistantKeys(get(SttKeysStore), prefs)
+        PreferencesSettingsRepository(prefs, get<OpenCodeThemeIds>())
+    }
     single<DraftRepository> { PreferencesDraftRepository(get(DraftsStore), get()) }
     single<RecentModelRepository> { PreferencesRecentModelRepository(get(SettingsStore), get()) }
     single<RecentMentionRepository> { PreferencesRecentMentionRepository(get(SettingsStore)) }

@@ -4,7 +4,6 @@ import com.russhwolf.settings.Settings
 import io.github.beppe2880.opencodemobile.core.data.catalog.PreferencesFolderPreferences
 import io.github.beppe2880.opencodemobile.core.domain.APP_LOCK_MAX_MINUTES
 import io.github.beppe2880.opencodemobile.core.domain.AppSettings
-import io.github.beppe2880.opencodemobile.core.domain.AssistantSource
 import io.github.beppe2880.opencodemobile.core.domain.AttachedImageSize
 import io.github.beppe2880.opencodemobile.core.domain.CONNECTED_SERVER_CHOICES
 import io.github.beppe2880.opencodemobile.core.domain.ChangedFileView
@@ -208,7 +207,6 @@ internal class PreferencesSettingsRepository(
         prefs.putString(KEY_APP_LOCK_TRUSTED_WIFI, Json.encodeToString(ListSerializer(String.serializer()), next.appLockTrustedWifi))
         prefs.putBoolean(KEY_APP_LOCK_TRUST_LOCAL_SERVER, next.appLockTrustLocalServer)
         prefs.putString(KEY_PROJECT_SORT, next.projectSort.name)
-        prefs.putString(KEY_ASSISTANT_SOURCE, next.assistantSource.name)
         prefs.putString(KEY_SEND_WHILE_BUSY, next.sendWhileBusy.name)
         prefs.putString(KEY_IMAGE_QUALITY, next.imageQuality.name)
         prefs.putString(KEY_USAGE_PERIOD, next.usagePeriod.name)
@@ -424,7 +422,6 @@ internal class PreferencesSettingsRepository(
             } ?: defaults.appLockTrustedWifi,
             appLockTrustLocalServer = prefs.getBoolean(KEY_APP_LOCK_TRUST_LOCAL_SERVER, defaults.appLockTrustLocalServer),
             projectSort = choice(KEY_PROJECT_SORT, ProjectSort.entries, defaults.projectSort),
-            assistantSource = choice(KEY_ASSISTANT_SOURCE, AssistantSource.entries, defaults.assistantSource),
             sendWhileBusy = choice(KEY_SEND_WHILE_BUSY, PromptDelivery.entries, defaults.sendWhileBusy),
             imageQuality = choice(KEY_IMAGE_QUALITY, ImageQuality.entries, defaults.imageQuality),
             usagePeriod = choice(KEY_USAGE_PERIOD, UsagePeriod.entries, defaults.usagePeriod),
@@ -585,7 +582,6 @@ internal class PreferencesSettingsRepository(
         const val KEY_NERD_MODE = "settings_developer_mode"
         const val KEY_PREVIEW_FRACTION = "settings_preview_fraction"
         const val KEY_PROJECT_SORT = "project_sort"
-        const val KEY_ASSISTANT_SOURCE = "assistant_source"
         const val KEY_SEND_WHILE_BUSY = "send_while_busy"
         const val KEY_IMAGE_QUALITY = "image_quality"
         const val KEY_USAGE_PERIOD = "usage_period"

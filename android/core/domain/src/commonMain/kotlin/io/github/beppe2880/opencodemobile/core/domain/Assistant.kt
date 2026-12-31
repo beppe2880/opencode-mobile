@@ -28,15 +28,6 @@ data class AiRequest(
     val schema: String,
 )
 
-/** Who answers "Ask AI". */
-enum class AssistantSource {
-    /** A new chat with an agent of the active OpenCode server; no API key needed. */
-    Agent,
-
-    /** The app asks a provider by itself, with the user's API key and without a server. */
-    ApiKey,
-}
-
 /** What the user set up for the assistant; keys are only known to be there. */
 data class AssistantSetup(
     /** The user agreed to send the settings to their agents, after seeing what is sent. */

@@ -1089,8 +1089,6 @@ data class AppSettings(
     val projectSort: ProjectSort = ProjectSort.MostUsed,
     val showTemporaryProjects: Boolean = false,
     val showWorktreeProjects: Boolean = false,
-    /** Who answers "Ask AI" while a server is connected; without one only the API key can. */
-    val assistantSource: AssistantSource = AssistantSource.Agent,
     /** The "Personalize with your AI" button above the session list; its X turns it off. */
     val assistantButton: Boolean = true,
     /** What a message sent while the agent works does, until another choice is made in the chat. */

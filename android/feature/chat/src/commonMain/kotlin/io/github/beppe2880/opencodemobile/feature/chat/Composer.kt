@@ -180,6 +180,7 @@ internal fun Composer(
     onTakePhoto: (() -> Unit)? = null,
     /** Where the box stands between writing and reading. */
     motion: ComposerMotion = remember { ComposerMotion() },
+    hint: ComposerHint? = null,
 ) {
     val c = OcTheme.colors
     val haptics = LocalHapticFeedback.current
@@ -233,7 +234,7 @@ internal fun Composer(
     val agentName = (state.agent ?: state.agents.firstOrNull()?.id)?.replaceFirstChar { it.uppercase() }
     // The outline's color says the agent, which screen readers hear with the field.
     val fieldDescription: (String) -> String = { text -> listOfNotNull(text, agentName.takeIf { oneLine }).joinToString(", ") }
-    val placeholder = if (asked == null) {
+    val placeholder = hint?.example ?: if (asked == null) {
         stringResource(Res.string.chat_composer_placeholder)
     } else {
         stringResource(Res.string.chat_composer_placeholder_model, asked)
@@ -296,7 +297,7 @@ internal fun Composer(
         }
     }
     // The placeholder is a decoration of the field, like the decoration box it replaces.
-    val decorator = remember(placeholder, c, motion) {
+    val decorator = remember(placeholder, c, motion, hint != null) {
         object : TextFieldDecorator {
             @Composable
             override fun Decoration(innerTextField: @Composable () -> Unit) {
@@ -304,7 +305,9 @@ internal fun Composer(
                     Modifier.offset { IntOffset(motion.textShift, 0) },
                     contentAlignment = Alignment.CenterStart,
                 ) {
-                    if (text.text.isEmpty()) {
+                    if (text.text.isEmpty() && hint != null) {
+                        ChangingPlaceholder(placeholder)
+                    } else if (text.text.isEmpty()) {
                         Text(
                             placeholder,
                             style = MaterialTheme.typography.bodyMedium,
@@ -396,10 +399,10 @@ internal fun Composer(
                 .fillMaxWidth()
                 .minHeight { motion.fieldHeight.roundToPx() }
                 .focusRequester(focus)
-                .semantics { contentDescription = fieldDescription(placeholder) }
+                .semantics { contentDescription = hint?.label ?: fieldDescription(placeholder) }
                 .then(contentReceiver)
                 .then(pasteMenu)
-                .testTag("chat_composer_field"),
+                .testTag(if (hint == null) "chat_composer_field" else "assistant_field"),
             inputTransformation = if (hidden) IgnoreTyping else null,
             textStyle = MaterialTheme.typography.bodyMedium.copy(color = c.textBase),
             cursorBrush = SolidColor(c.bgAccent),
@@ -449,7 +452,15 @@ internal fun Composer(
             horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs),
         ) {
             if (!state.isBtw) AttachButton(onClick = { onEvent(ChatEvent.AttachMenuOpen(true)) })
-            AgentSelector(state.agents, state.agent, onSelect = { onEvent(ChatEvent.SelectAgent(it)) }, motion = motion, inOutline = state.agentColorOutline)
+            if (state.agents.isNotEmpty() || hint == null) {
+                AgentSelector(
+                    agents = state.agents,
+                    selected = state.agent,
+                    onSelect = { onEvent(ChatEvent.SelectAgent(it)) },
+                    motion = motion,
+                    inOutline = state.agentColorOutline,
+                )
+            }
             ModelButton(
                 model = state.model,
                 label = state.modelLabel,
@@ -459,7 +470,7 @@ internal fun Composer(
                     .folding(motion)
                     .widthIn(max = 280.dp)
                     .editable(SettingsPart.SelectionTiming, LocalEditMode.current)
-                    .testTag("chat_model_selector"),
+                    .testTag(if (hint == null) "chat_model_selector" else "assistant_model_selector"),
             )
         }
     }
@@ -503,7 +514,7 @@ internal fun Composer(
                 enabled = !state.stopping,
                 container = c.danger.bg,
                 content = c.danger.fg,
-                modifier = Modifier.testTag("chat_stop_button"),
+                modifier = Modifier.testTag(if (hint == null) "chat_stop_button" else "assistant_stop_button"),
             )
         }
         if (!state.running || state.draft.isNotBlank()) {
@@ -519,7 +530,7 @@ internal fun Composer(
                         onEvent(ChatEvent.Send)
                     },
                     enabled = state.canSend,
-                    modifier = Modifier.testTag("chat_send_button"),
+                    modifier = Modifier.testTag(if (hint == null) "chat_send_button" else "assistant_send_button"),
                 )
             }
         }

@@ -56,8 +56,6 @@
     <string name="settings_only_unread_sub">이미 읽은 세션은 제외</string>
     <string name="settings_archived_too">보관된 세션도 포함</string>
     <string name="settings_archived_too_sub">보관된 세션을 다른 세션과 함께 표시</string>
-    <string name="settings_assistant_source">답변하는 주체</string>
-    <string name="settings_assistant_source_sub">서버의 에이전트, 또는 자신의 API 키를 사용하는 제공업체</string>
     <string name="settings_assistant_button">맞춤 설정 버튼</string>
     <string name="settings_assistant_button_sub">세션 목록 위에 “AI로 맞춤 설정” 표시</string>
     <string name="settings_connected_servers_short">앱을 여는 동안 연결을 유지할 서버 수. 전환이 즉시 이루어집니다; 1이면 활성 서버만 유지</string>

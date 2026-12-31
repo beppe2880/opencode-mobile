@@ -8,6 +8,7 @@ import io.github.beppe2880.opencodemobile.core.domain.ChangesScope
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderLine
 import io.github.beppe2880.opencodemobile.core.domain.ChatRepository
 import io.github.beppe2880.opencodemobile.core.domain.ChatSwipe
+import io.github.beppe2880.opencodemobile.core.domain.Command
 import io.github.beppe2880.opencodemobile.core.domain.ConnectionState
 import io.github.beppe2880.opencodemobile.core.domain.DraftRepository
 import io.github.beppe2880.opencodemobile.core.domain.EventRepository
@@ -146,6 +147,8 @@ class ChatViewModel(
     /** The review comments of each chat, kept for the whole app run. */
     private val reviews: DiffReviewMemory = DiffReviewMemory(),
     private val sourcesVisibility: SourcesVisibilityRepository = InMemorySourcesVisibility(),
+    /** A draft before session creation uses the same composer events, without loading or storing a chat. */
+    private val draftOnly: Boolean = false,
 ) : BaseViewModel<ChatState, ChatEvent, ChatEffect>(
     ChatState(
         sessionId = sessionId,
@@ -394,6 +397,41 @@ class ChatViewModel(
     private var sessionDeleted = false
 
     init {
+        if (draftOnly) {
+            updateState { it.withSettings(settings.settings.value).copy(loading = false) }
+            viewModelScope.launch { settings.settings.collect { s -> updateState { it.withSettings(s) } } }
+        } else {
+            observeSession()
+        }
+    }
+
+    private var lastPrefill: String? = null
+
+    internal fun prepareDraft(directory: String, commands: List<Command>, prefill: String) {
+        check(draftOnly)
+        // Reopening the picker or recreating the screen must not replace typing with the original search.
+        val text = if (lastPrefill == prefill) currentState.draft else prefill
+        lastPrefill = prefill
+        val changed = currentState.directory != directory || currentState.commands != commands || currentState.draft != text
+        if (!changed) return
+        updateState { it.copy(directory = directory, commands = commands) }
+        onEvent(ChatEvent.DraftChanged(text))
+    }
+
+    /** The chat takes over the confirmed draft exactly once, including local and server commands. */
+    fun sendFirst(prompt: FirstPrompt) {
+        check(!draftOnly)
+        val builtin = Completions.Builtin.of(Completions.slash(prompt.text.trim())?.name)
+        // The new session already exists.
+        if (builtin == Completions.Builtin.New) return
+        val files = if (builtin != null || Completions.shell(prompt.text) != null) emptyList() else prompt.attachments
+        updateState {
+            it.copy(draft = prompt.text, attachments = files, references = prompt.references, commands = prompt.commands)
+        }
+        send()
+    }
+
+    private fun observeSession() {
         viewModelScope.launch {
             combine(settings.settings, sourcesVisibility.ignoredOffers) { s, ignored -> s.sourcesOfferTime.millis(ignored) }
                 .collect { ms -> updateState { it.copy(sourcesOfferMs = ms) } }
@@ -2140,7 +2178,9 @@ class ChatViewModel(
     }
 
     override fun onCleared() {
-        if (sessionDeleted) recentChats.forget(serverId, sessionId) else recentChats.keep(serverId, sessionId, leavePreview())
+        if (!draftOnly) {
+            if (sessionDeleted) recentChats.forget(serverId, sessionId) else recentChats.keep(serverId, sessionId, leavePreview())
+        }
         super.onCleared()
     }
 
