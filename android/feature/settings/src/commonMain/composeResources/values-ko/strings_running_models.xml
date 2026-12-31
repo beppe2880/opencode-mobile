@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_running_models_title">각 에이전트가 실행되는 모델 확인</string>
+    <string name="tips_running_models_body">실행 중인 에이전트 목록은 에이전트 유형 옆에 모델을 표시합니다. 에이전트의 모델을 다른 모델로 바꾸면 해당 행이 바로 바뀝니다.</string>
+    <string name="tips_running_models_demo">두 에이전트가 서로 다른 모델에서 실행됩니다. 첫 번째 에이전트는 Opus 5.5에서 Fable 5.2로 전환되었고, 해당 행에 새 이름이 표시됩니다.</string>
+</resources>

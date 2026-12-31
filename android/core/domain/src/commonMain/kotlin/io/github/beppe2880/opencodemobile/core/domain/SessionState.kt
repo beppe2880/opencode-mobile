@@ -171,14 +171,21 @@ fun interface ReadClaim {
 
 /**
  * [live] as the shared state has it, keeping from this what only a detailed read knows (a
- * subagent's title, agent and start). Entries [live] no longer has are gone; new ones are added.
+ * subagent's title, agent and start); its model is the one [live] knows, which follows every switch. Entries [live] no longer has are gone; new ones are added.
  */
 fun RunningWork.following(live: RunningWork): RunningWork {
     val known = agents.associateBy { it.session.id }
     return RunningWork(
         agents = live.agents.map { agent ->
             val detailed = known[agent.session.id]
-            if (detailed == null || agent.startedAt != null) agent else detailed.copy(waiting = agent.waiting)
+            if (detailed == null || agent.startedAt != null) {
+                agent
+            } else {
+                detailed.copy(
+                    session = detailed.session.copy(model = agent.session.model ?: detailed.session.model),
+                    waiting = agent.waiting,
+                )
+            }
         },
         commands = live.commands,
     )

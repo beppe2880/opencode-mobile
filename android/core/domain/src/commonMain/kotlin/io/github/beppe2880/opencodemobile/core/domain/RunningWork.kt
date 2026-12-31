@@ -48,7 +48,7 @@ data class RunningSnapshot(
  * session that is not a root and for each session on the parent chain of a command's owner. A session's parent never changes, so without [details] parents are
  * remembered and each of those session requests happens once while the session keeps running or
  * owning commands. Only with [details] (the chat sheet) are the subagents' sessions and
- * transcripts read, to show their task, when each started and which agent it runs.
+ * transcripts read, to show their task, when each started, which agent it runs and on which model.
  */
 class RunningWorkLoader(
     private val sessions: SessionRepository,
@@ -193,20 +193,20 @@ class RunningWorkLoader(
         return null
     }
 
-    /** The subagent's start and agent, from its transcript; a transcript that fails is reported on [parent]. */
+    /** The subagent's start, and its agent and model when the session does not say, from its transcript; a transcript that fails is reported on [parent]. */
     private suspend fun detailed(session: Session, parent: String, errors: MutableMap<String, Throwable>): RunningAgent {
         val messages = chat.messages(session.id).getOrElse {
             errors[parent] = it
             emptyList()
         }
         val start = messages.lastOrNull { it is Message.User || it is Message.Synthetic }?.createdAt
-        val agent = session.agent ?: messages.filterIsInstance<Message.Assistant>().lastOrNull()?.agent
-        return RunningAgent(session.copy(agent = agent), start)
+        val last = messages.lastOrNull { it is Message.Assistant } as? Message.Assistant
+        return RunningAgent(session.copy(agent = session.agent ?: last?.agent, model = session.model ?: last?.model), start)
     }
 
     /** A remembered child for counting: only its ID and parent matter. */
     private fun placeholder(id: String, parent: String, roots: List<Session>): Session =
-        roots.first { it.id == parent }.copy(id = id, parentId = parent, title = "", agent = null)
+        roots.first { it.id == parent }.copy(id = id, parentId = parent, title = "", agent = null, model = null)
 
     private companion object {
         /** Guards against a parent cycle in a broken server reply. */

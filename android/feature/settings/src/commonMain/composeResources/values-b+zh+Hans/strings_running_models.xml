@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_running_models_title">查看每个智能体使用的模型</string>
+    <string name="tips_running_models_body">运行中的智能体列表会在智能体类型旁显示模型。将某个智能体切换到其他模型后，其行会立即更新。</string>
+    <string name="tips_running_models_demo">两个智能体运行在不同的模型上。第一个从 Opus 5.5 切换到 Fable 5.2，其行显示新名称。</string>
+</resources>

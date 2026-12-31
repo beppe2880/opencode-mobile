@@ -2460,7 +2460,8 @@ class ChatViewModel(
         val state = currentState
         val work = state.work.following(known)
         val sameWork = work.commands.map { it.id } == state.work.commands.map { it.id } &&
-            work.agents.map { it.session.id to it.waiting } == state.work.agents.map { it.session.id to it.waiting }
+            work.agents.map { Triple(it.session.id, it.waiting, it.session.model) } ==
+            state.work.agents.map { Triple(it.session.id, it.waiting, it.session.model) }
         if (sameWork && unassigned.map { it.id } == state.unassignedCommands.map { it.id }) return
         val newShells = work.commands.map { it.id } != state.work.commands.map { it.id }
         val offset = state.clockOffsetMs

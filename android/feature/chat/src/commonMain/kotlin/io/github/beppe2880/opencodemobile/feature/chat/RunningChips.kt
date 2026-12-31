@@ -2,14 +2,17 @@ package io.github.beppe2880.opencodemobile.feature.chat
 
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.github.beppe2880.opencodemobile.core.domain.ModelInfo
+import io.github.beppe2880.opencodemobile.core.domain.ModelRef
 import io.github.beppe2880.opencodemobile.core.domain.RunningCommand
 import io.github.beppe2880.opencodemobile.core.domain.RunningCounts
 import io.github.beppe2880.opencodemobile.core.domain.RunningWork
+import io.github.beppe2880.opencodemobile.core.ui.text.shortModelName
 
 /**
  * One item the running chips list: a shell command ([RunningGroup.Commands]) or a subagent
  * ([RunningGroup.Agents]). [label] is the command line or the subagent's task; [agent] the
- * subagent's agent; [startedAt] is on the server clock, null when unknown; [waiting] marks a
+ * subagent's agent and [model] the one it uses now, null when unknown; [startedAt] is on the server clock, null when unknown; [waiting] marks a
  * subagent that only waits for its background commands. [subagent] is, for a shell a subagent
  * started, the session that started it, to open from its sheet; null for this chat's own shells.
  */
@@ -21,6 +24,7 @@ data class RunningEntry(
     val startedAt: Long? = null,
     val waiting: Boolean = false,
     val subagent: String? = null,
+    val model: ModelRef? = null,
 )
 
 /** A chip above the composer: how many items of [group] run. */
@@ -52,8 +56,20 @@ internal fun chipsWorded(compact: Boolean, rowWidth: Dp, room: Dp, needed: Dp, r
 /** The items of [group], oldest first; subagents keep the server's order. */
 internal fun RunningWork.entries(group: RunningGroup): List<RunningEntry> = when (group) {
     RunningGroup.Commands -> commands.shellEntries()
-    RunningGroup.Agents -> agents.map { RunningEntry(it.session.id, group, it.session.title, it.session.agent, it.startedAt, it.waiting) }
+    RunningGroup.Agents -> agents.map {
+        RunningEntry(it.session.id, group, it.session.title, it.session.agent, it.startedAt, it.waiting, model = it.session.model)
+    }
 }
+
+/**
+ * The line under a subagent's title: its agent, the short name of its model from [models] and
+ * [waiting], the localized status of one that waits. What is unknown is left out; null when all is.
+ */
+internal fun RunningEntry.detail(models: List<ModelInfo>, waiting: String?): String? =
+    listOfNotNull(agent, model?.let { shortModelName(models.labelFor(it).name, it.providerId) }, waiting)
+        .filter { it.isNotBlank() }
+        .joinToString(" · ")
+        .ifEmpty { null }
 
 /** A shell a subagent started links to that session, at any depth: its transcript holds the call. */
 internal fun List<RunningCommand>.shellEntries(): List<RunningEntry> = sortedBy { it.startedAt }.map {

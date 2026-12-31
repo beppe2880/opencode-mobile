@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_running_models_title">Vedi quale modello usa ogni agente</string>
+    <string name="tips_running_models_body">La lista degli agenti in esecuzione mostra il modello accanto al tipo di agente. Cambia modello a un agente e la sua riga si aggiorna subito.</string>
+    <string name="tips_running_models_demo">Due agenti girano su modelli diversi. Il primo passa da Opus 5.5 a Fable 5.2 e la sua riga mostra il nuovo nome.</string>
+</resources>
