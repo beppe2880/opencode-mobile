@@ -268,7 +268,7 @@ class ConnectViewModel(
             probeJob?.cancel()
             updateState {
                 it.copy(
-                    url = profile.baseUrl,
+                    url = profile.chosenUrl ?: profile.baseUrl,
                     method = if (profile.credential == CredentialKind.Password) AuthMethod.Password else AuthMethod.PairingCode,
                     secret = "",
                     urlError = null,
