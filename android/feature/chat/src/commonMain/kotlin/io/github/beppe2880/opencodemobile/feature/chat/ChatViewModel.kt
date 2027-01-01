@@ -72,6 +72,8 @@ import io.github.beppe2880.opencodemobile.core.ui.text.toUiText
 import io.github.beppe2880.opencodemobile.feature.chat.resources.Res
 import io.github.beppe2880.opencodemobile.feature.chat.resources.attach_camera_denied
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_attachment_failed
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_attachment_page_only
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_attachment_unsupported
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_attachments_limit
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_btw_text_only
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_export_failed
@@ -701,6 +703,12 @@ class ChatViewModel(
                 is AttachmentReadResult.Success -> {
                     if (result.skipped > 0) {
                         sendEffect(ChatEffect.ShowMessage(UiText.Resource(Res.string.chat_attachment_failed)))
+                    }
+                    if (result.unsupported.isNotEmpty()) {
+                        sendEffect(ChatEffect.ShowMessage(UiText.Resource(Res.string.chat_attachment_unsupported, listOf(result.unsupported.joinToString()))))
+                    }
+                    if (result.pagesOnly.isNotEmpty()) {
+                        sendEffect(ChatEffect.ShowMessage(UiText.Resource(Res.string.chat_attachment_page_only, listOf(result.pagesOnly.joinToString()))))
                     }
                     addAttachments(result.attachments)
                     // Picked images open full screen, in the quality chosen in Settings, before they join the composer.

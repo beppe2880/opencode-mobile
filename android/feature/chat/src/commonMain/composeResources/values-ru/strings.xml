@@ -175,6 +175,8 @@
     <string name="chat_tool_media_video">Видео: %1$s, %2$s</string>
     <string name="chat_tool_media_file">Файл от агента: %1$s, %2$s</string>
     <string name="chat_attachment_failed">Не удалось прикрепить файл (макс. 10 МБ)</string>
+    <string name="chat_attachment_unsupported">Не прикреплено: модель не может прочитать %1$s</string>
+    <string name="chat_attachment_page_only">Прикреплён только текст страницы %1$s, без изображений</string>
     <string name="chat_attachments_limit">До %1$d вложений за раз</string>
     <string name="chat_dictation_start">Диктовать</string>
     <string name="chat_dictation_stop">Остановить диктовку</string>

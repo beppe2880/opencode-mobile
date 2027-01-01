@@ -12,7 +12,6 @@ import android.media.ExifInterface
 import android.net.Uri
 import android.os.Build
 import android.provider.OpenableColumns
-import android.util.Base64
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -169,22 +168,16 @@ internal object AttachmentReader {
     fun encode(received: Received): PromptAttachment? = when (val picked = pick(received)) {
         is PickedFile.Ready -> picked.attachment
         is PickedFile.Image -> picked.image.attachment(ImageQuality.Optimized, caption = "")
-        null -> null
+        is PickedFile.Unsupported, null -> null
     }
 
-    /** [received] as a picked file: an image in every quality, any other file as it is. Blocking. */
+    /** [received] as a picked file: an image in every quality, any other file as the model can read it. Blocking. */
     fun pick(received: Received): PickedFile? = try {
         val image = if (AttachmentLimits.prepared(received.mime)) prepare(received) else null
         when {
             image != null -> PickedFile.Image(image)
             received.bytes.size > MAX_BYTES -> null
-            else -> PickedFile.Ready(
-                PromptAttachment(
-                    uri = "data:${received.mime};base64," + Base64.encodeToString(received.bytes, Base64.NO_WRAP),
-                    name = received.name,
-                    mime = received.mime,
-                ),
-            )
+            else -> readableFile(received.bytes, received.mime, received.name)
         }
     } catch (e: IOException) {
         null

@@ -148,6 +148,8 @@
     <string name="chat_tool_media_video">视频：%1$s，%2$s</string>
     <string name="chat_tool_media_file">来自智能体的文件：%1$s，%2$s</string>
     <string name="chat_attachment_failed">无法添加附件（最大 10 MB）</string>
+    <string name="chat_attachment_unsupported">未添加附件：模型无法读取 %1$s</string>
+    <string name="chat_attachment_page_only">仅添加了 %1$s 的网页文本，未包含其中的图片</string>
     <string name="chat_attachments_limit">一次最多 %1$d 个附件</string>
     <string name="chat_dictation_start">听写</string>
     <string name="chat_dictation_stop">停止听写</string>

@@ -157,6 +157,8 @@
     <string name="chat_tool_media_video">Video: %1$s, %2$s</string>
     <string name="chat_tool_media_file">Datei vom Agenten: %1$s, %2$s</string>
     <string name="chat_attachment_failed">Datei konnte nicht angehängt werden (max. 10 MB)</string>
+    <string name="chat_attachment_unsupported">Nicht angehängt: Das Modell kann %1$s nicht lesen</string>
+    <string name="chat_attachment_page_only">Nur der Seitentext von %1$s angehängt, ohne die Bilder</string>
     <string name="chat_attachments_limit">Bis zu %1$d Anhänge gleichzeitig</string>
     <string name="chat_dictation_start">Diktieren</string>
     <string name="chat_dictation_stop">Diktat beenden</string>
