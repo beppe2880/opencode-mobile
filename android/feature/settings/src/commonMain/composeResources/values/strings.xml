@@ -163,7 +163,8 @@
     <string name="settings_voice_mode_system">Phone</string>
     <string name="settings_voice_mode_cloud">Cloud</string>
     <string name="settings_voice_mode_system_sub">The phone's speech recognition: words appear while you speak</string>
-    <string name="settings_voice_mode_cloud_sub">Records a clip and sends it to the provider below when you stop; the text goes into the message box for you to check. Audio leaves the device: it is sent to the chosen provider.</string>
+    <string name="settings_voice_mode_cloud_sub">Records a clip and sends it to the provider below when you stop; the text goes into the message box for you to check.</string>
+    <string name="settings_voice_cloud_notice">Audio is sent to the selected provider.</string>
     <string name="settings_voice_provider">Provider</string>
     <string name="settings_voice_provider_sub">Where recordings are sent to be transcribed</string>
     <string name="settings_voice_custom">Custom (OpenAI-compatible)</string>

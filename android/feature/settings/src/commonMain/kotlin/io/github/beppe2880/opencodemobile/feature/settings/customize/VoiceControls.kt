@@ -48,6 +48,7 @@ import io.github.beppe2880.opencodemobile.core.ui.components.OcTextField
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.feature.settings.ChoiceRow
+import io.github.beppe2880.opencodemobile.feature.settings.SettingTitle
 import io.github.beppe2880.opencodemobile.feature.settings.SettingsEvent
 import io.github.beppe2880.opencodemobile.feature.settings.SettingsState
 import io.github.beppe2880.opencodemobile.feature.settings.SttTest
@@ -100,12 +101,11 @@ internal fun isUsableBaseUrl(url: String): Boolean {
 
 /** The provider, from a menu, and the address of a custom one. */
 @Composable
-internal fun VoiceProviderControl(title: String, subtitle: String, state: SettingsState, onEvent: (SettingsEvent) -> Unit, modifier: Modifier) {
+internal fun VoiceProviderControl(title: String, state: SettingsState, onEvent: (SettingsEvent) -> Unit, modifier: Modifier) {
     val settings = state.settings
     Column(modifier.fillMaxWidth()) {
         MenuRow(
             title = title,
-            subtitle = subtitle,
             value = settings.sttProvider.displayName(),
             tag = "settings_voice_provider",
             items = SttProvider.entries.map { provider ->
@@ -139,7 +139,7 @@ internal fun VoiceProviderControl(title: String, subtitle: String, state: Settin
 
 /** The model of the provider: its curated ones, those it listed, or any model ID typed in. */
 @Composable
-internal fun VoiceModelControl(title: String, subtitle: String, state: SettingsState, onEvent: (SettingsEvent) -> Unit, modifier: Modifier) {
+internal fun VoiceModelControl(title: String, state: SettingsState, onEvent: (SettingsEvent) -> Unit, modifier: Modifier) {
     val settings = state.settings
     val provider = settings.sttProvider
     val current = settings.sttModel(provider)
@@ -149,7 +149,6 @@ internal fun VoiceModelControl(title: String, subtitle: String, state: SettingsS
     Column(modifier.fillMaxWidth()) {
         MenuRow(
             title = title,
-            subtitle = subtitle,
             value = current,
             tag = "settings_voice_model",
             loading = state.sttModelsLoading,
@@ -216,13 +215,9 @@ internal fun VoiceKeyControl(title: String, state: SettingsState, onEvent: (Sett
         verticalArrangement = Arrangement.spacedBy(OcSpacing.sm),
     ) {
         Column {
-            Text(title, style = MaterialTheme.typography.bodyMedium, color = c.textBase)
-            Text(
-                when {
-                    saved -> stringResource(Res.string.settings_voice_key_saved, name)
-                    provider == SttProvider.Custom -> stringResource(Res.string.settings_voice_key_optional)
-                    else -> stringResource(Res.string.settings_voice_key_sub, name)
-                },
+            SettingTitle(title, stringResource(Res.string.settings_voice_key_sub, name), "settings_voice_key")
+            if (saved || provider == SttProvider.Custom) Text(
+                if (saved) stringResource(Res.string.settings_voice_key_saved, name) else stringResource(Res.string.settings_voice_key_optional),
                 style = MaterialTheme.typography.bodySmall,
                 color = c.textMuted,
                 modifier = Modifier.testTag("settings_voice_key_status"),
@@ -329,7 +324,7 @@ internal class MenuItem(val label: String, val tag: String, val onClick: () -> U
 
 /** A setting whose value is picked from a menu under it. */
 @Composable
-private fun MenuRow(title: String, subtitle: String, value: String, tag: String, items: List<MenuItem>, loading: Boolean = false) {
+private fun MenuRow(title: String, value: String, tag: String, items: List<MenuItem>, loading: Boolean = false) {
     val c = OcTheme.colors
     var open by remember { mutableStateOf(false) }
     Box(Modifier.fillMaxWidth()) {
@@ -342,10 +337,7 @@ private fun MenuRow(title: String, subtitle: String, value: String, tag: String,
                 .testTag(tag),
             verticalArrangement = Arrangement.spacedBy(OcSpacing.xs),
         ) {
-            Column {
-                Text(title, style = MaterialTheme.typography.bodyMedium, color = c.textBase)
-                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = c.textMuted)
-            }
+            Text(title, style = MaterialTheme.typography.bodyMedium, color = c.textBase)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs)) {
                 Text(
                     value,

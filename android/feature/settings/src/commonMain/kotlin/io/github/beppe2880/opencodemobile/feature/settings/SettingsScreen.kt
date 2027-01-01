@@ -211,7 +211,9 @@ fun SettingsScreen(
 ) {
     // The samples and previews of the terminal are drawn with its imported font too.
     ProvideTerminalFont(state.terminalFont) {
-        SettingsPages(state, onEvent, preview, modifier, showNotifications, demo, onOpenLiveDemo, screen)
+        SettingsInfoScope(state.area) {
+            SettingsPages(state, onEvent, preview, modifier, showNotifications, demo, onOpenLiveDemo, screen)
+        }
     }
     TerminalFontDialogs(state, onEvent)
 }
@@ -441,9 +443,7 @@ private fun AssistantEntry(query: String, onEvent: (SettingsEvent) -> Unit) {
     OcCard(Modifier.padding(bottom = OcSpacing.sm)) {
         OcListRow(
             title = if (query.isEmpty()) stringResource(Res.string.assistant_title) else stringResource(Res.string.assistant_entry_search, query),
-            subtitle = stringResource(Res.string.assistant_entry_sub),
             titleMaxLines = 2,
-            subtitleMaxLines = 2,
             onClick = { onEvent(SettingsEvent.OpenAssistant(query.ifEmpty { null })) },
             leading = { Icon(Icons.Outlined.AutoAwesome, contentDescription = null, tint = c.textAccent) },
             trailing = { Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, tint = c.iconMuted) },
@@ -469,14 +469,18 @@ private fun StylePicker(style: SettingsStyle, onEvent: (SettingsEvent) -> Unit, 
         )
         if (onOpenLiveDemo != null) {
             OcCard {
-                OcListRow(
-                    title = stringResource(Res.string.settings_live_demo),
-                    subtitle = stringResource(Res.string.settings_live_demo_sub),
-                    onClick = onOpenLiveDemo,
-                    leading = { Icon(Icons.Outlined.TouchApp, contentDescription = null, tint = OcTheme.colors.textAccent) },
-                    trailing = { Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, tint = OcTheme.colors.iconMuted) },
-                    modifier = Modifier.testTag("settings_live_demo"),
-                )
+                SettingInfo(stringResource(Res.string.settings_live_demo), stringResource(Res.string.settings_live_demo_sub), "settings_live_demo") { info ->
+                    OcListRow(
+                        title = stringResource(Res.string.settings_live_demo),
+                        onClick = onOpenLiveDemo,
+                        leading = { Icon(Icons.Outlined.TouchApp, contentDescription = null, tint = OcTheme.colors.textAccent) },
+                        trailing = {
+                            info?.invoke()
+                            Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, tint = OcTheme.colors.iconMuted)
+                        },
+                        modifier = Modifier.testTag("settings_live_demo"),
+                    )
+                }
             }
         }
     }
@@ -558,7 +562,7 @@ private fun SearchResults(results: SearchHits, settings: AppSettings, screen: Sc
     }
 }
 
-/** A group of settings: a live miniature of its preview, its name and what it covers. */
+/** A group of settings with a live miniature of its preview. */
 @Composable
 private fun AreaCard(area: SettingsArea, state: SettingsState, preview: AreaPreviewContent, onEvent: (SettingsEvent) -> Unit, modifier: Modifier) {
     val c = OcTheme.colors
@@ -578,13 +582,6 @@ private fun AreaCard(area: SettingsArea, state: SettingsState, preview: AreaPrev
         OcDivider()
         Column(Modifier.padding(horizontal = OcSpacing.md, vertical = OcSpacing.sm)) {
             Text(name, style = MaterialTheme.typography.titleSmall, color = c.textBase, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text(
-                areaDescription(area, state.settings),
-                style = MaterialTheme.typography.bodySmall,
-                color = c.textMuted,
-                maxLines = 3,
-                overflow = TextOverflow.Ellipsis,
-            )
         }
     }
 }
@@ -777,11 +774,10 @@ private fun ServerRow(
 
 @Composable
 internal fun UsageSection(onEvent: (SettingsEvent) -> Unit) {
-    Section(stringResource(Res.string.usage_title)) {
+    Section(null) {
         OcCard {
             OcListRow(
                 title = stringResource(Res.string.settings_usage),
-                subtitle = stringResource(Res.string.settings_usage_sub),
                 onClick = { onEvent(SettingsEvent.OpenUsage) },
                 leading = { Icon(Icons.Outlined.QueryStats, contentDescription = null, tint = OcTheme.colors.iconMuted) },
                 trailing = { Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, tint = OcTheme.colors.iconMuted) },
@@ -791,19 +787,24 @@ internal fun UsageSection(onEvent: (SettingsEvent) -> Unit) {
     }
 }
 
-/** A title and subtitle with a segmented choice under them, inside a card. */
+/** A segmented choice with optional help for the current selection. */
 @Composable
-internal fun <T> ChoiceRow(title: String, subtitle: String, choices: List<OcSegment<T>>, selected: T, onSelect: (T) -> Unit) {
-    val c = OcTheme.colors
+internal fun <T> ChoiceRow(
+    title: String,
+    subtitle: String?,
+    choices: List<OcSegment<T>>,
+    selected: T,
+    onSelect: (T) -> Unit,
+    notice: String? = null,
+) {
     Column(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = OcSpacing.lg, vertical = OcSpacing.md),
-        verticalArrangement = Arrangement.spacedBy(OcSpacing.sm),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = OcSpacing.lg)
+            .padding(top = if (subtitle == null) OcSpacing.md else OcSpacing.xs, bottom = OcSpacing.md),
+        verticalArrangement = Arrangement.spacedBy(OcSpacing.xs),
     ) {
-        Column {
-            Text(title, style = MaterialTheme.typography.bodyMedium, color = c.textBase)
-            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = c.textMuted)
-        }
+        SettingTitle(title, subtitle, choices.first().testTag)
         OcSegmentedControl(segments = choices, selected = selected, onSelect = onSelect)
+        if (notice != null) Text(notice, style = MaterialTheme.typography.bodySmall, color = OcTheme.colors.textMuted)
     }
 }
 
@@ -842,7 +843,6 @@ internal fun AboutSection(state: SettingsState, onEvent: (SettingsEvent) -> Unit
             OcDivider()
             OcListRow(
                 title = stringResource(Res.string.whats_new_title),
-                subtitle = stringResource(Res.string.whats_new_settings_sub),
                 onClick = { onEvent(SettingsEvent.OpenWhatsNew) },
                 trailing = { Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, tint = c.iconMuted) },
                 modifier = Modifier.testTag("settings_whats_new_row"),
@@ -850,7 +850,7 @@ internal fun AboutSection(state: SettingsState, onEvent: (SettingsEvent) -> Unit
             OcDivider()
             OcListRow(
                 title = stringResource(Res.string.github_star_button),
-                subtitle = stringResource(if (state.starred) Res.string.github_star_thanks else Res.string.settings_github_star_sub),
+                subtitle = if (state.starred) stringResource(Res.string.github_star_thanks) else null,
                 onClick = { onEvent(SettingsEvent.StarOnGitHub) },
                 leading = { Icon(Icons.Outlined.StarOutline, contentDescription = null, tint = c.textAccent) },
                 trailing = { Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null, tint = c.iconMuted, modifier = Modifier.size(18.dp)) },
@@ -864,13 +864,17 @@ internal fun AboutSection(state: SettingsState, onEvent: (SettingsEvent) -> Unit
             if (state.hasBetaFeatures && !demo) {
                 OcDivider()
                 val on = state.settings.betaFeatures
-                OcSwitchRow(
-                    title = stringResource(Res.string.settings_beta_features),
-                    subtitle = stringResource(if (on) Res.string.settings_beta_features_on else Res.string.settings_beta_features_sub),
-                    checked = on,
-                    onCheckedChange = { onEvent(SettingsEvent.BetaFeaturesChanged(it)) },
-                    modifier = Modifier.testTag("settings_beta_features_switch"),
-                )
+                val title = stringResource(Res.string.settings_beta_features)
+                val description = stringResource(if (on) Res.string.settings_beta_features_on else Res.string.settings_beta_features_sub)
+                SettingInfo(title, description, "settings_beta_features") { info ->
+                    OcSwitchRow(
+                        title = title,
+                        titleAction = info,
+                        checked = on,
+                        onCheckedChange = { onEvent(SettingsEvent.BetaFeaturesChanged(it)) },
+                        modifier = Modifier.testTag("settings_beta_features_switch"),
+                    )
+                }
             }
         }
     }

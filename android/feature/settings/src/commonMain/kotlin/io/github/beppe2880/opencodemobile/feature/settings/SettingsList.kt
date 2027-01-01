@@ -115,7 +115,7 @@ import kotlin.math.roundToInt
 import io.github.beppe2880.opencodemobile.core.ui.resources.Res as UiRes
 
 /*
- * The List style: a first page with one row per category and its current values, and a page per
+ * The List style: a first page with one row per category, and a page per
  * category with its options in groups, the dependent ones nested under the option they need.
  */
 
@@ -152,10 +152,14 @@ internal fun LazyListScope.categoryRows(
 @Composable
 private fun CategoryRow(area: SettingsArea, state: SettingsState, onEvent: (SettingsEvent) -> Unit, demo: Boolean, selected: Boolean) {
     val c = OcTheme.colors
-    val values = summary(area, state, demo).map { it.text() }
+    val status = when (area) {
+        SettingsArea.Servers, SettingsArea.Updates -> summary(area, state, demo).map { it.text() }.joinToString(" · ").ifEmpty { null }
+        else -> null
+    }
     OcListRow(
         title = area.label(),
-        subtitle = values.joinToString(" · ").ifEmpty { areaDescription(area, state.settings) },
+        subtitle = status,
+        titleMaxLines = 2,
         onClick = { onEvent(SettingsEvent.OpenArea(area)) },
         leading = { Icon(area.icon, contentDescription = null, tint = if (selected) c.textAccent else c.iconMuted) },
         trailing = { Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, tint = c.iconMuted) },
@@ -350,7 +354,7 @@ private fun AdvancedGroup(group: OptionGroup, title: String, open: Boolean, cont
     var expanded by rememberSaveable(open) { mutableStateOf(open) }
     OcListRow(
         title = title,
-        subtitle = group.options.map { stringResource(it.titleRes) }.joinToString(" · "),
+        titleMaxLines = 2,
         modifier = Modifier
             .semantics { if (expanded) collapse { expanded = false; true } else expand { expanded = true; true } }
             .testTag("settings_developer_${group.options.first().name.lowercase()}"),

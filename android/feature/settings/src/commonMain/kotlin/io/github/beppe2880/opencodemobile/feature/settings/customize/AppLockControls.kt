@@ -54,6 +54,8 @@ import io.github.beppe2880.opencodemobile.core.ui.platform.rememberDeviceAuthent
 import io.github.beppe2880.opencodemobile.core.ui.platform.rememberLocationPermission
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
+import io.github.beppe2880.opencodemobile.feature.settings.SettingInfo
+import io.github.beppe2880.opencodemobile.feature.settings.SettingTitle
 import io.github.beppe2880.opencodemobile.feature.settings.SettingsEvent
 import io.github.beppe2880.opencodemobile.feature.settings.resources.Res
 import io.github.beppe2880.opencodemobile.feature.settings.resources.settings_app_lock_after_hours
@@ -91,29 +93,32 @@ internal fun AppLockControl(title: String, subtitle: String, enabled: Boolean, o
     val confirmTitle = stringResource(Res.string.settings_app_lock_confirm_title)
     val confirmSubtitle = stringResource(Res.string.settings_app_lock_confirm_subtitle)
     var confirming by remember { mutableStateOf(false) }
-    OcSwitchRow(
-        title = title,
-        subtitle = if (available || enabled) subtitle else stringResource(Res.string.settings_app_lock_unavailable),
-        checked = enabled,
-        enabled = (available || enabled) && !confirming,
-        onCheckedChange = { on ->
-            if (!on) {
-                onEvent(SettingsEvent.AppLockChanged(false))
-            } else {
-                confirming = true
-                scope.launch {
-                    try {
-                        if (authenticator.authenticate(confirmTitle, confirmSubtitle) == DeviceAuthResult.Success) {
-                            onEvent(SettingsEvent.AppLockChanged(true))
+    SettingInfo(title, subtitle.takeIf { available || enabled }, "settings_app_lock") { info ->
+        OcSwitchRow(
+            title = title,
+            titleAction = info,
+            subtitle = if (available || enabled) null else stringResource(Res.string.settings_app_lock_unavailable),
+            checked = enabled,
+            enabled = (available || enabled) && !confirming,
+            onCheckedChange = { on ->
+                if (!on) {
+                    onEvent(SettingsEvent.AppLockChanged(false))
+                } else {
+                    confirming = true
+                    scope.launch {
+                        try {
+                            if (authenticator.authenticate(confirmTitle, confirmSubtitle) == DeviceAuthResult.Success) {
+                                onEvent(SettingsEvent.AppLockChanged(true))
+                            }
+                        } finally {
+                            confirming = false
                         }
-                    } finally {
-                        confirming = false
                     }
                 }
-            }
-        },
-        modifier = modifier,
-    )
+            },
+            modifier = modifier,
+        )
+    }
 }
 
 /**
@@ -124,7 +129,6 @@ internal fun AppLockControl(title: String, subtitle: String, enabled: Boolean, o
 @Composable
 internal fun AppLockAgainControl(
     title: String,
-    subtitle: String,
     minutes: Int?,
     tag: String,
     modifier: Modifier = Modifier,
@@ -135,8 +139,6 @@ internal fun AppLockAgainControl(
     val value = lockAfterLabel(minutes, short = true)
     OcListRow(
         title = title,
-        subtitle = subtitle,
-        subtitleMaxLines = Int.MAX_VALUE,
         titleMaxLines = Int.MAX_VALUE,
         onClick = { open = true },
         trailing = {
@@ -228,10 +230,7 @@ internal fun TrustedWifiControl(title: String, subtitle: String, networks: List<
     val permission = rememberLocationPermission()
     var denied by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().padding(horizontal = OcSpacing.lg, vertical = OcSpacing.md), verticalArrangement = Arrangement.spacedBy(OcSpacing.sm)) {
-        Column {
-            Text(title, style = MaterialTheme.typography.bodyMedium, color = c.textBase)
-            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = c.textMuted)
-        }
+        SettingTitle(title, subtitle, "settings_app_lock_wifi")
         networks.forEach { name ->
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Outlined.Wifi, contentDescription = null, tint = c.iconMuted, modifier = Modifier.size(18.dp))

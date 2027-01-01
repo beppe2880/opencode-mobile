@@ -44,6 +44,7 @@ import io.github.beppe2880.opencodemobile.core.ui.platform.ScreenCapabilities
 import io.github.beppe2880.opencodemobile.core.ui.platform.rememberReducedMotion
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
+import io.github.beppe2880.opencodemobile.feature.settings.SettingInfo
 import io.github.beppe2880.opencodemobile.feature.settings.SettingsEvent
 import io.github.beppe2880.opencodemobile.feature.settings.SettingsState
 import io.github.beppe2880.opencodemobile.feature.settings.resources.Res
@@ -76,8 +77,7 @@ internal fun AreaDeveloperMode(
 }
 
 /**
- * Developer mode as a prompt that types its name. Off, it hints at the hidden [options]; a tap
- * anywhere turns it on, and off again.
+ * Developer mode as a prompt with the number of advanced options and help on demand.
  */
 @Composable
 internal fun DeveloperModeStrip(
@@ -95,28 +95,26 @@ internal fun DeveloperModeStrip(
                 .fillMaxWidth()
                 .testTag("settings_area_developer_mode")
                 .toggleable(value = on, role = Role.Switch, onValueChange = onChange)
-                .padding(horizontal = OcSpacing.lg, vertical = OcSpacing.md),
+                .padding(horizontal = OcSpacing.lg, vertical = OcSpacing.xs),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(OcSpacing.md)) {
-                Column(Modifier.weight(1f)) {
-                    Prompt(name, on)
-                    Text(
-                        text = if (on) {
-                            stringResource(Res.string.settings_developer_mode_on)
-                        } else {
-                            pluralStringResource(Res.plurals.settings_developer_mode_more, options.size, options.size)
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = c.textMuted,
+            SettingInfo(
+                name,
+                if (on) stringResource(Res.string.settings_developer_mode_on)
+                else pluralStringResource(Res.plurals.settings_developer_mode_more, options.size, options.size),
+                "settings_area_developer_mode",
+                inset = false,
+            ) { info ->
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(OcSpacing.md)) {
+                    Box(Modifier.weight(1f)) { Prompt(name, on) }
+                    info?.invoke()
+                    Text(options.size.toString(), style = MaterialTheme.typography.labelMedium, color = c.textMuted)
+                    Icon(
+                        if (on) Icons.Outlined.UnfoldLess else Icons.Outlined.UnfoldMore,
+                        contentDescription = null,
+                        tint = if (on) c.iconMuted else c.textAccent,
                     )
                 }
-                Icon(
-                    if (on) Icons.Outlined.UnfoldLess else Icons.Outlined.UnfoldMore,
-                    contentDescription = null,
-                    tint = if (on) c.iconMuted else c.textAccent,
-                )
             }
-            if (!on) Glimpse(options)
         }
         content()
     }
@@ -155,30 +153,6 @@ private fun Prompt(name: String, on: Boolean) {
     }
 }
 
-/** The names of the first hidden options on one line, fading towards its end. The count above already says it to a screen reader. */
-@Composable
-private fun Glimpse(options: List<SettingOption>) {
-    val names = options.take(GLIMPSE_OPTIONS).map { stringResource(it.titleRes) }
-    Text(
-        text = names.joinToString("  ·  "),
-        style = MaterialTheme.typography.bodySmall,
-        color = OcTheme.colors.textMuted,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = OcSpacing.sm)
-            .clearAndSetSemantics {}
-            .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-            .drawWithContent {
-                drawContent()
-                val fade = listOf(Color.Black.copy(alpha = 0.7f), Color.Transparent)
-                drawRect(Brush.horizontalGradient(if (layoutDirection == LayoutDirection.Ltr) fade else fade.reversed()), blendMode = BlendMode.DstIn)
-            },
-    )
-}
-
-private const val GLIMPSE_OPTIONS = 4
 private const val TYPE_START_MS = 250L
 private const val TYPE_MS = 45L
 private const val BLINK_MS = 500L

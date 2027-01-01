@@ -26,6 +26,7 @@ import io.github.beppe2880.opencodemobile.core.ui.text.label
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.feature.settings.DeveloperPrompt
+import io.github.beppe2880.opencodemobile.feature.settings.SettingInfo
 import io.github.beppe2880.opencodemobile.feature.settings.SettingsEvent
 import io.github.beppe2880.opencodemobile.feature.settings.SettingsState
 import io.github.beppe2880.opencodemobile.feature.settings.resources.Res
@@ -57,13 +58,16 @@ internal fun DeveloperModeCard(settings: AppSettings, screen: ScreenCapabilities
     val changed = if (settings.developerMode) 0 else changedAdvancedOptions(settings, screen).size
     val sub = stringResource(Res.string.settings_developer_mode_sub)
     OcCard(modifier) {
-        OcSwitchRow(
-            title = stringResource(Res.string.settings_developer_mode),
-            subtitle = if (changed == 0) sub else sub + "\n" + pluralStringResource(Res.plurals.settings_developer_mode_changed, changed, changed),
-            checked = settings.developerMode,
-            onCheckedChange = { onEvent(SettingsEvent.DeveloperModeChanged(it)) },
-            modifier = Modifier.testTag("settings_developer_mode_switch"),
-        )
+        SettingInfo(stringResource(Res.string.settings_developer_mode), sub, "settings_developer_mode") { info ->
+            OcSwitchRow(
+                title = stringResource(Res.string.settings_developer_mode),
+                subtitle = if (changed == 0) null else pluralStringResource(Res.plurals.settings_developer_mode_changed, changed, changed),
+                titleAction = info,
+                checked = settings.developerMode,
+                onCheckedChange = { onEvent(SettingsEvent.DeveloperModeChanged(it)) },
+                modifier = Modifier.testTag("settings_developer_mode_switch"),
+            )
+        }
     }
 }
 

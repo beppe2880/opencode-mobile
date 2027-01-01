@@ -150,7 +150,8 @@
     <string name="settings_voice_mode_system">Téléphone</string>
     <string name="settings_voice_mode_cloud">Cloud</string>
     <string name="settings_voice_mode_system_sub">La reconnaissance vocale du téléphone : les mots apparaissent pendant que vous parlez</string>
-    <string name="settings_voice_mode_cloud_sub">Enregistre un extrait et l'envoie au fournisseur ci-dessous à l'arrêt ; le texte va dans le champ de message pour vérification. L'audio quitte l'appareil : il est envoyé au fournisseur choisi.</string>
+    <string name="settings_voice_mode_cloud_sub">Enregistre un extrait et l'envoie au fournisseur ci-dessous à l'arrêt ; le texte va dans le champ de message pour vérification.</string>
+    <string name="settings_voice_cloud_notice">L'audio est envoyé au fournisseur choisi.</string>
     <string name="settings_voice_provider">Fournisseur</string>
     <string name="settings_voice_provider_sub">Où les enregistrements sont envoyés pour être transcrits</string>
     <string name="settings_voice_custom">Personnalisé (compatible OpenAI)</string>

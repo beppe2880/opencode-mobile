@@ -150,7 +150,8 @@
     <string name="settings_voice_mode_system">휴대폰</string>
     <string name="settings_voice_mode_cloud">클라우드</string>
     <string name="settings_voice_mode_system_sub">휴대폰의 음성 인식: 말하는 동안 단어가 나타납니다</string>
-    <string name="settings_voice_mode_cloud_sub">짧은 녹음을 만들고 중지하면 아래 제공업체로 보냅니다. 텍스트는 메시지 상자에 들어가 확인할 수 있습니다. 오디오는 기기를 벗어나 선택한 제공업체로 전송됩니다.</string>
+    <string name="settings_voice_mode_cloud_sub">짧은 녹음을 만들고 중지하면 아래 제공업체로 보냅니다. 텍스트는 메시지 상자에 들어가 확인할 수 있습니다.</string>
+    <string name="settings_voice_cloud_notice">오디오가 선택한 제공업체로 전송됩니다.</string>
     <string name="settings_voice_provider">제공업체</string>
     <string name="settings_voice_provider_sub">녹음을 텍스트로 변환하기 위해 보낼 곳</string>
     <string name="settings_voice_custom">사용자 지정 (OpenAI 호환)</string>

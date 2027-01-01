@@ -60,7 +60,6 @@ import kotlin.math.roundToInt
 internal fun TextSizeControl(
     role: TextRole,
     title: String,
-    subtitle: String,
     settings: AppSettings,
     onEvent: (SettingsEvent) -> Unit,
     tag: String,
@@ -71,7 +70,6 @@ internal fun TextSizeControl(
     Column(modifier) {
         OcSliderRow(
             title = title,
-            subtitle = subtitle,
             value = scale,
             onValueChange = { scale = role.scale(it) },
             onValueChangeFinished = { if (scale != saved) onEvent(SettingsEvent.TextScaleChanged(role, scale)) },
@@ -129,10 +127,10 @@ private fun TextSample(role: TextRole, settings: AppSettings, scale: Float, modi
 }
 
 @Composable
-internal fun MonoFontControl(title: String, subtitle: String, selected: MonoFont, onSelect: (MonoFont) -> Unit, tag: String) {
+internal fun MonoFontControl(title: String, selected: MonoFont, onSelect: (MonoFont) -> Unit, tag: String) {
     ChoiceRow(
         title = title,
-        subtitle = subtitle,
+        subtitle = null,
         choices = MonoFont.entries.map { OcSegment(it, it.label(), "${tag}_${it.name.lowercase()}") },
         selected = selected,
         onSelect = onSelect,
@@ -148,12 +146,10 @@ internal fun MonoFont.label(): String = when (this) {
 }
 
 @Composable
-internal fun ResetTextControl(title: String, subtitle: String, settings: AppSettings, onEvent: (SettingsEvent) -> Unit, tag: String) {
+internal fun ResetTextControl(title: String, settings: AppSettings, onEvent: (SettingsEvent) -> Unit, tag: String) {
     OcListRow(
         title = title,
-        subtitle = subtitle,
         titleMaxLines = Int.MAX_VALUE,
-        subtitleMaxLines = Int.MAX_VALUE,
         trailing = {
             OcButton(
                 text = stringResource(Res.string.settings_text_reset),

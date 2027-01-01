@@ -61,6 +61,7 @@ import io.github.beppe2880.opencodemobile.core.ui.components.OcSkeleton
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
+import io.github.beppe2880.opencodemobile.feature.settings.SettingTitle
 import io.github.beppe2880.opencodemobile.feature.settings.resources.Res
 import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_cancel
 import io.github.beppe2880.opencodemobile.feature.settings.resources.assistant_consent_agent_title
@@ -183,9 +184,9 @@ private fun KeyForm(state: AssistantState, onEvent: (AssistantEvent) -> Unit) {
     Column(Modifier.padding(horizontal = OcSpacing.lg), verticalArrangement = Arrangement.spacedBy(OcSpacing.sm)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm)) {
             Column(Modifier.weight(1f)) {
-                Text(stringResource(Res.string.assistant_key), style = MaterialTheme.typography.bodyMedium, color = c.textBase)
-                Text(
-                    stringResource(if (setup.hasKey) Res.string.assistant_key_saved else Res.string.assistant_key_sub, provider.label),
+                SettingTitle(stringResource(Res.string.assistant_key), stringResource(Res.string.assistant_key_sub, provider.label), "assistant_key")
+                if (setup.hasKey) Text(
+                    stringResource(Res.string.assistant_key_saved, provider.label),
                     style = MaterialTheme.typography.bodySmall,
                     color = c.textMuted,
                     modifier = Modifier.testTag("assistant_key_status"),

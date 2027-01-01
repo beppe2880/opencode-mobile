@@ -371,6 +371,7 @@ fun OcSwitchRow(
     modifier: Modifier = Modifier,
     subtitle: String? = null,
     enabled: Boolean = true,
+    titleAction: (@Composable () -> Unit)? = null,
 ) {
     val c = OcTheme.colors
     Row(
@@ -387,7 +388,7 @@ fun OcSwitchRow(
                 Text(subtitle, style = MaterialTheme.typography.bodySmall, color = c.textMuted)
             }
         }
-        Box(Modifier.width(OcSpacing.md))
+        if (titleAction != null) titleAction() else Box(Modifier.width(OcSpacing.md))
         Switch(
             checked = checked,
             enabled = enabled,

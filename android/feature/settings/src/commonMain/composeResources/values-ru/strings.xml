@@ -150,7 +150,8 @@
     <string name="settings_voice_mode_system">Телефон</string>
     <string name="settings_voice_mode_cloud">Облако</string>
     <string name="settings_voice_mode_system_sub">Распознавание речи телефона: слова появляются, пока вы говорите</string>
-    <string name="settings_voice_mode_cloud_sub">Записывает фрагмент и при остановке отправляет его провайдеру ниже; текст попадает в поле сообщения для проверки. Аудио покидает устройство: оно отправляется выбранному провайдеру.</string>
+    <string name="settings_voice_mode_cloud_sub">Записывает фрагмент и при остановке отправляет его провайдеру ниже; текст попадает в поле сообщения для проверки.</string>
+    <string name="settings_voice_cloud_notice">Аудио отправляется выбранному провайдеру.</string>
     <string name="settings_voice_provider">Провайдер</string>
     <string name="settings_voice_provider_sub">Куда отправляются записи для расшифровки</string>
     <string name="settings_voice_custom">Свой (совместимый с OpenAI)</string>

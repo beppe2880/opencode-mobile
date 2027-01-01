@@ -62,6 +62,7 @@ import io.github.beppe2880.opencodemobile.core.ui.theme.monoFamily
 import io.github.beppe2880.opencodemobile.core.ui.theme.terminalAnsi
 import io.github.beppe2880.opencodemobile.core.ui.theme.terminalSymbols
 import io.github.beppe2880.opencodemobile.feature.settings.ChoiceRow
+import io.github.beppe2880.opencodemobile.feature.settings.SettingInfo
 import io.github.beppe2880.opencodemobile.feature.settings.SettingsEvent
 import io.github.beppe2880.opencodemobile.feature.settings.SettingsState
 import io.github.beppe2880.opencodemobile.feature.settings.resources.Res
@@ -97,13 +98,13 @@ import org.jetbrains.compose.resources.stringResource
 
 /** The app's fonts, the imported ones and the button to add another, with a sample of the one in use. */
 @Composable
-internal fun TerminalFontControl(title: String, subtitle: String, state: SettingsState, onEvent: (SettingsEvent) -> Unit, tag: String) {
+internal fun TerminalFontControl(title: String, state: SettingsState, onEvent: (SettingsEvent) -> Unit, tag: String) {
     val c = OcTheme.colors
     val chosen = state.settings.terminalFontFile
     Column(Modifier.padding(bottom = OcSpacing.md)) {
         ChoiceRow(
             title = title,
-            subtitle = subtitle,
+            subtitle = null,
             choices = MonoFont.entries.map { OcSegment<MonoFont?>(it, it.label(), "${tag}_${it.name.lowercase()}") },
             selected = state.settings.terminalFont.takeIf { chosen == null },
             onSelect = { font -> font?.let { onEvent(SettingsEvent.TerminalFontChanged(it)) } },
@@ -126,15 +127,18 @@ internal fun TerminalFontControl(title: String, subtitle: String, state: Setting
         }
         if (state.managesFonts) {
             NerdFontsRow(state.nerdFonts, onEvent, tag)
-            Column(Modifier.padding(horizontal = OcSpacing.lg), verticalArrangement = Arrangement.spacedBy(OcSpacing.xs)) {
-                OcButton(
-                    text = stringResource(Res.string.settings_font_import),
-                    onClick = { onEvent(SettingsEvent.PickFont) },
-                    variant = OcButtonVariant.Secondary,
-                    leadingIcon = Icons.Outlined.Add,
-                    modifier = Modifier.padding(top = OcSpacing.xs).fillMaxWidth().heightIn(min = 48.dp).testTag("${tag}_import"),
-                )
-                Text(stringResource(Res.string.settings_font_import_sub), style = MaterialTheme.typography.bodySmall, color = c.textMuted)
+            val label = stringResource(Res.string.settings_font_import)
+            SettingInfo(label, stringResource(Res.string.settings_font_import_sub), "${tag}_import") { info ->
+                Row(Modifier.padding(horizontal = OcSpacing.lg), verticalAlignment = Alignment.CenterVertically) {
+                    OcButton(
+                        text = label,
+                        onClick = { onEvent(SettingsEvent.PickFont) },
+                        variant = OcButtonVariant.Secondary,
+                        leadingIcon = Icons.Outlined.Add,
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("${tag}_import"),
+                    )
+                    info?.invoke()
+                }
             }
         }
     }
@@ -144,28 +148,30 @@ internal fun TerminalFontControl(title: String, subtitle: String, state: Setting
 @Composable
 private fun NerdFontsRow(status: NerdFontsStatus, onEvent: (SettingsEvent) -> Unit, tag: String) {
     val ready = status == NerdFontsStatus.Ready
-    OcListRow(
-        title = stringResource(Res.string.settings_nerd_fonts),
-        subtitle = stringResource(
-            when (status) {
-                NerdFontsStatus.Ready -> Res.string.settings_nerd_fonts_ready
-                NerdFontsStatus.Failed -> Res.string.settings_nerd_fonts_failed
-                NerdFontsStatus.Missing, NerdFontsStatus.Downloading -> Res.string.settings_nerd_fonts_sub
+    val title = stringResource(Res.string.settings_nerd_fonts)
+    SettingInfo(title, stringResource(Res.string.settings_nerd_fonts_sub), "${tag}_nerd_fonts") { info ->
+        OcListRow(
+            title = title,
+            subtitle = when (status) {
+                NerdFontsStatus.Ready -> stringResource(Res.string.settings_nerd_fonts_ready)
+                NerdFontsStatus.Failed -> stringResource(Res.string.settings_nerd_fonts_failed)
+                NerdFontsStatus.Missing, NerdFontsStatus.Downloading -> null
             },
-        ),
-        titleMaxLines = Int.MAX_VALUE,
-        subtitleMaxLines = Int.MAX_VALUE,
-        trailing = {
-            OcButton(
-                text = stringResource(if (ready) Res.string.settings_font_remove else Res.string.settings_nerd_fonts_download),
-                onClick = { onEvent(if (ready) SettingsEvent.RemoveNerdFonts else SettingsEvent.DownloadNerdFonts) },
-                variant = OcButtonVariant.Secondary,
-                loading = status == NerdFontsStatus.Downloading,
-                compact = true,
-                modifier = Modifier.heightIn(min = 48.dp).testTag("${tag}_nerd_fonts"),
-            )
-        },
-    )
+            titleMaxLines = Int.MAX_VALUE,
+            subtitleMaxLines = Int.MAX_VALUE,
+            trailing = {
+                info?.invoke()
+                OcButton(
+                    text = stringResource(if (ready) Res.string.settings_font_remove else Res.string.settings_nerd_fonts_download),
+                    onClick = { onEvent(if (ready) SettingsEvent.RemoveNerdFonts else SettingsEvent.DownloadNerdFonts) },
+                    variant = OcButtonVariant.Secondary,
+                    loading = status == NerdFontsStatus.Downloading,
+                    compact = true,
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("${tag}_nerd_fonts"),
+                )
+            },
+        )
+    }
 }
 
 @Composable
