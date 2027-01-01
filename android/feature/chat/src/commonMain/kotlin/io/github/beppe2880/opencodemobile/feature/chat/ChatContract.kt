@@ -607,12 +607,15 @@ fun List<ModelInfo>.labelFor(ref: ModelRef): ModelLabel =
 sealed interface AttachmentReadResult {
     /**
      * The files that could be read; [skipped] ones could not be read and were left out. [images]
-     * open full screen, optimized, before they join the composer.
+     * open full screen, optimized, before they join the composer. [unsupported] names the files left
+     * out because the model would not see them, [pagesOnly] the web archives reduced to their page.
      */
     data class Success(
         val attachments: List<PromptAttachment>,
         val skipped: Int = 0,
         val images: List<PickedImage> = emptyList(),
+        val unsupported: List<String> = emptyList(),
+        val pagesOnly: List<String> = emptyList(),
     ) : AttachmentReadResult
 
     /** Nothing could be read: the files were unsupported, unreadable or too large. */

@@ -193,6 +193,8 @@
     <string name="chat_tool_media_video">فيديو: %1$s، %2$s</string>
     <string name="chat_tool_media_file">ملف من الوكيل: %1$s، %2$s</string>
     <string name="chat_attachment_failed">تعذر إرفاق الملف (الحد الأقصى 10 MB)</string>
+    <string name="chat_attachment_unsupported">لم يُرفق: النموذج لا يستطيع قراءة %1$s</string>
+    <string name="chat_attachment_page_only">أُرفق نص صفحة %1$s فقط دون صورها</string>
     <string name="chat_attachments_limit">حتى %1$d مرفقات في المرة الواحدة</string>
     <string name="chat_dictation_start">الإملاء الصوتي</string>
     <string name="chat_dictation_stop">إيقاف الإملاء</string>

@@ -157,6 +157,8 @@
     <string name="chat_tool_media_video">Vidéo : %1$s, %2$s</string>
     <string name="chat_tool_media_file">Fichier de l’agent : %1$s, %2$s</string>
     <string name="chat_attachment_failed">Impossible de joindre le fichier (10 Mo max.)</string>
+    <string name="chat_attachment_unsupported">Non joint : le modèle ne peut pas lire %1$s</string>
+    <string name="chat_attachment_page_only">Seul le texte de la page de %1$s a été joint, sans ses images</string>
     <string name="chat_attachments_limit">Jusqu’à %1$d pièces jointes à la fois</string>
     <string name="chat_dictation_start">Dicter</string>
     <string name="chat_dictation_stop">Arrêter la dictée</string>

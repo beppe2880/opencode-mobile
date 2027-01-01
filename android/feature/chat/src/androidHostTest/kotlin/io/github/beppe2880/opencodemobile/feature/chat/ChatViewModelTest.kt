@@ -84,6 +84,8 @@ import io.github.beppe2880.opencodemobile.core.ui.text.UiText
 import io.github.beppe2880.opencodemobile.feature.chat.resources.Res
 import io.github.beppe2880.opencodemobile.feature.chat.resources.attach_camera_denied
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_attachment_failed
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_attachment_page_only
+import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_attachment_unsupported
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_attachments_limit
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_paste_no_image
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_running_stop_agents_failed
@@ -3535,6 +3537,35 @@ class ChatViewModelTest {
         assertEquals(listOf(photo), vm.state.value.uploads)
         assertEquals(
             ChatEffect.ShowMessage(UiText.Resource(Res.string.chat_attachment_failed)),
+            vm.effect.first(),
+        )
+    }
+
+    @Test
+    fun `a file the model cannot read is named and not attached`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+
+        vm.onEvent(ChatEvent.ReadAttachments(listOf<PickedFile?>(PickedFile.Unsupported("backup.zip")).toPickResult()))
+
+        assertTrue(vm.state.value.uploads.isEmpty())
+        assertEquals(
+            ChatEffect.ShowMessage(UiText.Resource(Res.string.chat_attachment_unsupported, listOf("backup.zip"))),
+            vm.effect.first(),
+        )
+    }
+
+    @Test
+    fun `a web archive is attached as its page and says so`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        val page = PromptAttachment("data:text/html;base64,QQ==", "trip.html", "text/html")
+
+        vm.onEvent(ChatEvent.ReadAttachments(listOf<PickedFile?>(PickedFile.Ready(page, pageOnlyOf = "trip.mht")).toPickResult()))
+
+        assertEquals(listOf(page), vm.state.value.uploads)
+        assertEquals(
+            ChatEffect.ShowMessage(UiText.Resource(Res.string.chat_attachment_page_only, listOf("trip.mht"))),
             vm.effect.first(),
         )
     }
