@@ -6,6 +6,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -16,6 +17,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -57,7 +59,7 @@ fun AskComposer(
 ) {
     val vm: ChatViewModel = koinViewModel(key = "assistant-draft") { parametersOf("") }
     val draft by vm.state.collectAsStateWithLifecycle()
-    LaunchedEffect(directory, commands, text) { vm.prepareDraft(directory, commands, text) }
+    LaunchedEffect(directory, commands, text, busy) { vm.prepareDraft(directory, commands, text, starting = busy) }
     val state = draft.copy(agents = agents, agent = agent, models = models, model = model, running = busy, sending = busy)
     val snackbar = remember { SnackbarHostState() }
     val inputs = rememberComposerInputs(vm, state, "assistant", snackbar)
@@ -85,7 +87,7 @@ fun AskComposer(
             else -> vm.onEvent(event)
         }
     }
-    Column {
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         SnackbarHost(snackbar)
         DraftArea(state, label, placeholders, handle, inputs)
     }

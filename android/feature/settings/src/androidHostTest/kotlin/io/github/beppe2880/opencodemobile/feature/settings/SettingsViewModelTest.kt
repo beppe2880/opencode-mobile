@@ -812,7 +812,7 @@ class SettingsViewModelTest {
     }
 }
 
-private class FakeServers : ServerRepository {
+internal class FakeServers : ServerRepository {
     private fun p(id: String) = ServerProfile(id, "Server $id", "http://$id", secret = "x", credential = CredentialKind.Password, addedAt = 0)
     override val servers = MutableStateFlow(listOf(p("a"), p("b")))
     override val activeServer = MutableStateFlow<ServerProfile?>(p("a"))

@@ -11,19 +11,14 @@ class FirstPrompt(
     val references: List<PromptReference>,
     val commands: List<Command>,
 ) {
-    /** Written and taken on the main thread. Retain at most the current navigation. */
+    /** What waits for its chat to open. Written and taken on the main thread. */
     class Pending {
-        private var entry: Triple<String, String, FirstPrompt>? = null
+        private val prompts = mutableMapOf<Pair<String, String>, FirstPrompt>()
 
         fun put(serverId: String, sessionId: String, prompt: FirstPrompt) {
-            entry = Triple(serverId, sessionId, prompt)
+            prompts[serverId to sessionId] = prompt
         }
 
-        fun take(serverId: String, sessionId: String): FirstPrompt? {
-            val (server, session, prompt) = entry ?: return null
-            if (server != serverId || session != sessionId) return null
-            entry = null
-            return prompt
-        }
+        fun take(serverId: String, sessionId: String): FirstPrompt? = prompts.remove(serverId to sessionId)
     }
 }

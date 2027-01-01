@@ -2,7 +2,7 @@ package io.github.beppe2880.opencodemobile.core.data.di
 
 import com.russhwolf.settings.Settings
 import io.github.beppe2880.opencodemobile.core.data.OpenCodeClients
-import io.github.beppe2880.opencodemobile.core.data.assistant.KeyedAssistantRepository
+import io.github.beppe2880.opencodemobile.core.data.assistant.PreferencesAssistantRepository
 import io.github.beppe2880.opencodemobile.core.data.assistant.removeAssistantKeys
 import io.github.beppe2880.opencodemobile.core.data.cache.CacheDatabaseHolder
 import io.github.beppe2880.opencodemobile.core.data.cache.FileMediaCache
@@ -107,8 +107,6 @@ import io.github.beppe2880.opencodemobile.core.domain.VcsRepository
 import io.github.beppe2880.opencodemobile.core.domain.WhatsNewRepository
 import io.github.beppe2880.opencodemobile.core.domain.WifiNetworks
 import io.github.beppe2880.opencodemobile.core.domain.WorktreeRepository
-import io.github.beppe2880.opencodemobile.core.network.AssistantClient
-import io.github.beppe2880.opencodemobile.core.network.AssistantEndpoints
 import io.github.beppe2880.opencodemobile.core.network.GitHubReleases
 import io.github.beppe2880.opencodemobile.core.network.PublicFileClient
 import io.github.beppe2880.opencodemobile.core.network.PublicImageClient
@@ -118,6 +116,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.io.files.Path
 import org.koin.core.module.Module
@@ -133,7 +132,7 @@ val AppScope = named("AppScope")
 internal val SettingsStore = named("settings")
 internal val DraftsStore = named("drafts")
 
-/** Qualifier of the secure store of API keys, for speech-to-text and the settings assistant (EncryptedSharedPreferences / Keychain), never backed up. */
+/** Qualifier of the secure store of the speech-to-text API keys (EncryptedSharedPreferences / Keychain), never backed up. */
 internal val SttKeysStore = named("stt_keys")
 
 /** Qualifier of the absolute path of the media cache folder, inside the platform cache folder. */
@@ -278,7 +277,8 @@ val dataModule = module {
     // The theme catalog is in core:ui; the app's modules provide it.
     single<SettingsRepository> {
         val prefs = get<Settings>(SettingsStore)
-        removeAssistantKeys(get(SttKeysStore), prefs)
+        // Away from the start of the app: opening the secure storage is slow, and may fail.
+        get<CoroutineScope>(AppScope).launch(Dispatchers.IO) { removeAssistantKeys(prefs) { get(SttKeysStore) } }
         PreferencesSettingsRepository(prefs, get<OpenCodeThemeIds>())
     }
     single<DraftRepository> { PreferencesDraftRepository(get(DraftsStore), get()) }
@@ -303,16 +303,7 @@ val dataModule = module {
     single<UnreadSessionRepository> { PreferencesUnreadSessionRepository(get(SettingsStore), get()) }
     single<ShareRepository> { StoredShareRepository(get(), get(AppScope)) }
     single<SpeechToTextRepository> { CloudSpeechToTextRepository(get(SttKeysStore), get(), SpeechToTextClient(), ::appLanguage) }
-    // Debug builds may bind a stand-in of the providers (tools/fake-ai-providers).
-    single<AssistantRepository> {
-        KeyedAssistantRepository(
-            keys = get(SttKeysStore),
-            prefs = get(SettingsStore),
-            client = AssistantClient(getOrNull<AssistantEndpoints>() ?: AssistantEndpoints.Official),
-            dictation = get<SpeechToTextRepository>().savedKeys,
-            scope = get(AppScope),
-        )
-    }
+    single<AssistantRepository> { PreferencesAssistantRepository(get(SettingsStore)) }
     single<UpdateRepository> {
         val releases = GitHubReleases()
         val settings = get<SettingsRepository>()

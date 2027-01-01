@@ -323,7 +323,9 @@ internal fun Composer(
     }
     val extras: @Composable () -> Unit = {
         AnimatedVisibility(
-            visible = (state.running || state.btwMode) && (state.draft.isNotBlank() || state.reviewDraft.isNotEmpty()) && (!state.isShell || state.isBtw),
+            // A chat still being created has no work to steer.
+            visible = hint == null &&
+                (state.running || state.btwMode) && (state.draft.isNotBlank() || state.reviewDraft.isNotEmpty()) && (!state.isShell || state.isBtw),
             enter = OcTheme.motion.expand(),
             exit = OcTheme.motion.collapse(),
         ) {

@@ -2,12 +2,8 @@ package io.github.beppe2880.opencodemobile.feature.settings.assistant
 
 import io.github.beppe2880.opencodemobile.core.domain.Agent
 import io.github.beppe2880.opencodemobile.core.domain.AgentMode
-import io.github.beppe2880.opencodemobile.core.domain.AiModel
-import io.github.beppe2880.opencodemobile.core.domain.AiProvider
-import io.github.beppe2880.opencodemobile.core.domain.AiRequest
 import io.github.beppe2880.opencodemobile.core.domain.AppSettings
 import io.github.beppe2880.opencodemobile.core.domain.AssistantRepository
-import io.github.beppe2880.opencodemobile.core.domain.AssistantSetup
 import io.github.beppe2880.opencodemobile.core.domain.ModelInfo
 import io.github.beppe2880.opencodemobile.core.domain.ModelRef
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
@@ -21,7 +17,6 @@ import io.github.beppe2880.opencodemobile.feature.settings.update.UpdateTarget
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -59,7 +54,6 @@ class AssistantViewModelTest {
         vm.onEvent(AssistantEvent.Send())
         advanceUntilIdle()
         assertEquals(shown, vm.state.value.consent)
-        assertTrue(assistant.requests.isEmpty())
     }
 
     @Test
@@ -80,8 +74,7 @@ class AssistantViewModelTest {
         assertEquals(consent, "$words\n\n$context")
         assertTrue("```$SETTINGS_FENCE" in context)
         assertEquals(AssistantEffect.OpenChat("ses_1"), vm.effect.first())
-        // Nothing goes to a provider, and nothing changed yet.
-        assertTrue(assistant.requests.isEmpty())
+        // Nothing changed yet.
         assertEquals(AppSettings(), settings.settings.value)
     }
 
@@ -135,7 +128,7 @@ class AssistantViewModelTest {
     }
 
     @Test
-    fun `saved provider credentials never enable sending without a server or in the demo`() = runTest(main.testDispatcher) {
+    fun `nothing is sent without a server or in the demo`() = runTest(main.testDispatcher) {
         val agents = FakeAgentChats(name = null)
         val demoAgents = FakeAgentChats()
         val none = vm(agents = agents)
@@ -147,7 +140,6 @@ class AssistantViewModelTest {
             assertEquals("bigger text", vm.state.value.input)
             assertNull(vm.state.value.consent)
         }
-        assertTrue(assistant.requests.isEmpty())
         assertTrue(agents.started.isEmpty())
         assertTrue(demoAgents.started.isEmpty())
         agents.server.value = "Home"
@@ -206,6 +198,24 @@ class AssistantViewModelTest {
     }
 
     @Test
+    fun `tapping send again never starts a second chat`() = runTest(main.testDispatcher) {
+        assistant.agreeAgent()
+        val gate = CompletableDeferred<Unit>()
+        val agents = FakeAgentChats().apply { waitForStart = gate }
+        val vm = vm(agents = agents)
+        advanceUntilIdle()
+        // Before the first tap did anything, while the server answers, and while the chat opens.
+        repeat(2) { vm.onEvent(AssistantEvent.Send("no costs")) }
+        advanceUntilIdle()
+        vm.onEvent(AssistantEvent.Send("no costs"))
+        gate.complete(Unit)
+        advanceUntilIdle()
+        vm.onEvent(AssistantEvent.Send("no costs"))
+        advanceUntilIdle()
+        assertEquals(listOf("no costs"), agents.started.map { it.first })
+    }
+
+    @Test
     fun `stopping returns the draft and cancels the server request`() = runTest(main.testDispatcher) {
         assistant.agreeAgent()
         val gate = CompletableDeferred<Unit>()
@@ -225,7 +235,7 @@ class AssistantViewModelTest {
     }
 
     @Test
-    fun `server models are used even with a provider key and model saved`() = runTest(main.testDispatcher) {
+    fun `the picker lists the models of the server`() = runTest(main.testDispatcher) {
         val vm = vm(agents = FakeAgentChats())
         advanceUntilIdle()
         vm.onEvent(AssistantEvent.PickModel(true))
@@ -268,21 +278,8 @@ private class FakeAgentChats(name: String? = "Home") : AgentChats {
 }
 
 private class FakeAssistantRepository : AssistantRepository {
-    private val model = AiModel("m", "Model")
-    override val setup = MutableStateFlow(
-        AssistantSetup(models = AiProvider.entries.associateWith { model }, keys = AiProvider.entries.toSet(), agreed = setOf(AiProvider.OpenRouter)),
-    )
-    val requests = mutableListOf<AiRequest>()
-    override suspend fun agreeAgent() = setup.update { it.copy(agentAgreed = true) }
-    override suspend fun selectProvider(provider: AiProvider) = setup.update { it.copy(provider = provider) }
-    override suspend fun selectModel(provider: AiProvider, model: AiModel) = setup.update { it.copy(models = it.models + (provider to model)) }
-    override suspend fun saveKey(provider: AiProvider, key: String) = setup.update { it.copy(keys = it.keys + provider) }
-    override suspend fun removeKey(provider: AiProvider) = setup.update { it.copy(keys = it.keys - provider) }
-    override suspend fun useDictationKey(provider: AiProvider) = saveKey(provider, "")
-    override suspend fun agree(provider: AiProvider) = setup.update { it.copy(agreed = it.agreed + provider) }
-    override suspend fun models(provider: AiProvider) = error("Unexpected provider lookup")
-    override suspend fun ask(provider: AiProvider, request: AiRequest): Result<String> {
-        requests += request
-        error("Unexpected provider request")
+    override val agentAgreed = MutableStateFlow(false)
+    override suspend fun agreeAgent() {
+        agentAgreed.value = true
     }
 }

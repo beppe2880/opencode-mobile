@@ -66,6 +66,8 @@ class AskComposerTest {
         send.assertIsEnabled().performClick()
         field.performTextInput("Next")
         send.assertIsNotEnabled()
+        // Nothing runs yet that a second message could steer.
+        compose.onNodeWithTag("chat_delivery_steer").assertDoesNotExist()
         compose.onNodeWithTag("assistant_stop_button").performClick()
         send.assertIsEnabled()
         compose.runOnIdle { assertEquals("Next", draft) }

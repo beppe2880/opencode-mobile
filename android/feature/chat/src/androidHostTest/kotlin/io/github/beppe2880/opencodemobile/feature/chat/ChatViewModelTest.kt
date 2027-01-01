@@ -2079,7 +2079,12 @@ class ChatViewModelTest {
         }
     }
 
-    private fun vm(sessions: FakeSessions = FakeSessions(model), sessionId: String = "s1", serverId: String = ""): ChatViewModel =
+    private fun vm(
+        sessions: FakeSessions = FakeSessions(model),
+        sessionId: String = "s1",
+        serverId: String = "",
+        draftOnly: Boolean = false,
+    ): ChatViewModel =
         ChatViewModel(
             sessionId, sessions, chat, catalog, events, settings, drafts, ImageMemory(), scroll, mcps, recents, vcs, shares, pins,
             mutes = mutes,
@@ -2093,6 +2098,7 @@ class ChatViewModelTest {
             searchDispatcher = main.testDispatcher,
             reviews = reviews,
             sourcesVisibility = sources,
+            draftOnly = draftOnly,
         ).also { opened += it }
 
     private val web = ReplySource("https://a.dev/x", "X", "a.dev")
@@ -3354,6 +3360,71 @@ class ChatViewModelTest {
         assertEquals(listOf("review" to "the diff"), chat.commands)
         assertEquals(files, chat.sentAttachments)
         assertTrue(chat.prompts.isEmpty())
+    }
+
+    @Test
+    fun `a first command sent before the transcript loads shows once`() = runTest(main.testDispatcher) {
+        chat.transcript = emptyList()
+        val sync = CompletableDeferred<Unit>().also { chat.gate = it }
+        val vm = vm()
+        vm.sendFirst(FirstPrompt("/review the diff", emptyList(), emptyList(), listOf(Command("review"))))
+        runCurrent()
+        // The server stores the command's own text, never what was typed.
+        events.flow.emit(ServerEvent.InboxEnqueued("s1", "msg_1", "You are a reviewer. Input: the diff", 50))
+        events.flow.emit(ServerEvent.InboxDelivered("s1", "msg_1"))
+        runCurrent()
+        chat.transcript = listOf(Message.User("msg_1", 50, "You are a reviewer. Input: the diff"))
+        sync.complete(Unit)
+        advanceUntilIdle()
+        assertEquals(listOf("msg_1"), vm.state.value.items.filterIsInstance<ChatItem.User>().map { it.key })
+    }
+
+    @Test
+    fun `a first prompt the server never got waits in the box of the new chat with its files`() = runTest(main.testDispatcher) {
+        val files = listOf(PromptAttachment("data:,settings", "settings.txt"))
+        chat.promptResult = Result.failure(OpenCodeError.Unreachable("slow"))
+        val vm = vm()
+        vm.sendFirst(FirstPrompt("change theme", files, emptyList(), emptyList()))
+        advanceUntilIdle()
+        assertEquals("change theme", vm.state.value.draft)
+        assertEquals(files, vm.state.value.attachments)
+        assertEquals("change theme", drafts.load("s1"))
+    }
+
+    @Test
+    fun `the box of a draft empties while its chat starts and gets everything back when it fails`() = runTest(main.testDispatcher) {
+        val vm = vm(sessionId = "", draftOnly = true)
+        val file = PromptAttachment("data:,a", "a.txt")
+        vm.prepareDraft("/srv", emptyList(), prefill = "", starting = false)
+        vm.onEvent(ChatEvent.DraftChanged("no costs"))
+        vm.onEvent(ChatEvent.AddAttachments(listOf(file)))
+
+        vm.prepareDraft("/srv", emptyList(), prefill = "", starting = true)
+        assertEquals("" to emptyList<PromptAttachment>(), vm.state.value.let { it.draft to it.attachments })
+        vm.onEvent(ChatEvent.DraftChanged("and bigger text"))
+
+        vm.prepareDraft("/srv", emptyList(), prefill = "no costs", starting = false)
+        assertEquals("no costs\n\nand bigger text" to listOf(file), vm.state.value.let { it.draft to it.attachments })
+        advanceUntilIdle()
+        assertEquals("", drafts.load(""))
+    }
+
+    @Test
+    fun `a prefill never replaces what was typed in a draft`() = runTest(main.testDispatcher) {
+        val vm = vm(sessionId = "", draftOnly = true)
+        vm.prepareDraft("/srv", emptyList(), prefill = "dark", starting = false)
+        assertEquals("dark", vm.state.value.draft)
+        vm.onEvent(ChatEvent.DraftChanged("darker"))
+        vm.prepareDraft("/srv", emptyList(), prefill = "", starting = false)
+        vm.prepareDraft("/srv", emptyList(), prefill = "Make the chat more compact", starting = false)
+        assertEquals("darker", vm.state.value.draft)
+    }
+
+    @Test
+    fun `two first prompts waiting for their chats are both kept`() {
+        val pending = FirstPrompt.Pending()
+        listOf("s1", "s2").forEach { pending.put("home", it, FirstPrompt(it, emptyList(), emptyList(), emptyList())) }
+        assertEquals(listOf("s1", "s2"), listOf("s1", "s2").map { pending.take("home", it)?.text })
     }
 
     @Test

@@ -367,6 +367,9 @@ class ChatViewModel(
     private var undoneComposer: UndoneComposer? = null
     private var localIds = 0
 
+    /** Commands the server took: it stores their own text, so the typed one is never found in the transcript. */
+    private val acceptedCommands = mutableSetOf<String>()
+
     /** The session's idle and viewed watermarks as last loaded; the viewed one is reported once. */
     private var sessionIdleAt: Long? = null
     private var sessionViewedAt: Long? = null
@@ -405,16 +408,36 @@ class ChatViewModel(
         }
     }
 
-    private var lastPrefill: String? = null
+    private var lastPrefill = ""
 
-    internal fun prepareDraft(directory: String, commands: List<Command>, prefill: String) {
+    /** The message on its way to a new chat, out of the box until the chat opens or the start fails. */
+    private var startingDraft: ChatState? = null
+
+    /** Keeps the box of a draft in step with its page; [starting] while its message becomes a chat. */
+    internal fun prepareDraft(directory: String, commands: List<Command>, prefill: String, starting: Boolean) {
         check(draftOnly)
-        // Reopening the picker or recreating the screen must not replace typing with the original search.
-        val text = if (lastPrefill == prefill) currentState.draft else prefill
-        lastPrefill = prefill
-        val changed = currentState.directory != directory || currentState.commands != commands || currentState.draft != text
-        if (!changed) return
         updateState { it.copy(directory = directory, commands = commands) }
+        if (starting) {
+            if (startingDraft != null) return
+            startingDraft = currentState
+            updateState { it.copy(attachments = emptyList(), references = emptyList()) }
+            onEvent(ChatEvent.DraftChanged(""))
+            return
+        }
+        startingDraft?.let { held ->
+            startingDraft = null
+            val text = listOf(held.draft, currentState.draft).filter { it.isNotBlank() }.joinToString("\n\n")
+            updateState {
+                it.copy(
+                    draft = text,
+                    attachments = (held.attachments + it.attachments).distinctBy { file -> file.uri },
+                    references = (held.references + it.references).distinctBy { reference -> reference.mention },
+                )
+            }
+        }
+        // Only into an empty box: what was typed is never replaced.
+        val text = if (prefill != lastPrefill) currentState.draft.ifBlank { prefill } else currentState.draft
+        lastPrefill = prefill
         onEvent(ChatEvent.DraftChanged(text))
     }
 
@@ -1824,7 +1847,8 @@ class ChatViewModel(
     private fun olderThan(server: List<Message>): List<Message> {
         val oldestId = server.firstOrNull()?.id ?: return emptyList()
         val index = messages.indexOfFirst { it.id == oldestId }
-        return if (index > 0) messages.subList(0, index).toList() else emptyList()
+        // Prompts not confirmed yet go after the transcript, see [localPending].
+        return if (index > 0) messages.subList(0, index).filterNot { it.id.startsWith(LOCAL_PREFIX) } else emptyList()
     }
 
     /**
@@ -3100,7 +3124,8 @@ class ChatViewModel(
         val serverTexts = server.takeLast(LOCAL_MATCH_WINDOW).filterIsInstance<Message.User>().mapTo(HashSet()) { it.text.trim() }
         return messages.filter { message ->
             when {
-                message is Message.User && message.id.startsWith(LOCAL_PREFIX) -> message.text !in serverTexts
+                message is Message.User && message.id.startsWith(LOCAL_PREFIX) ->
+                    message.text !in serverTexts && message.id !in acceptedCommands
                 else -> true
             }
         }
@@ -3185,6 +3210,7 @@ class ChatViewModel(
             )
             result.fold(
                 onSuccess = {
+                    if (command != null) acceptedCommands += local.id
                     sent()
                     updateState { s ->
                         // The sent images' other encodings are no longer needed; a failed send keeps them for the retry.

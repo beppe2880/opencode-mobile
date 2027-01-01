@@ -18,8 +18,12 @@ import io.github.beppe2880.opencodemobile.core.domain.SettingsRepository
 import io.github.beppe2880.opencodemobile.core.domain.newChatAgent
 import io.github.beppe2880.opencodemobile.core.domain.newChatModel
 import io.github.beppe2880.opencodemobile.core.domain.recentModels
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.withContext
 import kotlin.io.encoding.Base64
 
 /** Real chats of the active server where an agent proposes changes to the settings. */
@@ -90,10 +94,16 @@ class ServerAgentChats(
      * The settings travel as a text file, never in the navigation arguments.
      */
     override suspend fun start(choices: AgentChoices, request: AssistantRequest, context: String): Result<String> {
-        val session = sessions.create(choices.directory, choices.agent, choices.model).getOrElse { return Result.failure(it) }
+        val caller = currentCoroutineContext()
         val file = PromptAttachment("data:text/plain;base64," + Base64.encode(context.encodeToByteArray()), CONTEXT_FILE, "text/plain")
-        enqueue(session.id, request, file, choices.commands)
-        return Result.success(session.id)
+        // The server creates the chat even when nobody waits for the answer any more: a stopped one
+        // is waited for and deleted, or it would stay in the list empty.
+        return withContext(NonCancellable) {
+            sessions.create(choices.directory, choices.agent, choices.model).map { session ->
+                if (caller.isActive) enqueue(session.id, request, file, choices.commands) else sessions.delete(session.id)
+                session.id
+            }
+        }
     }
 
     private companion object {

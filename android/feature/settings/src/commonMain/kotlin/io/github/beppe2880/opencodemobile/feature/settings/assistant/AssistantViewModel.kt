@@ -10,6 +10,8 @@ import io.github.beppe2880.opencodemobile.core.ui.text.asString
 import io.github.beppe2880.opencodemobile.core.ui.text.toUiText
 import io.github.beppe2880.opencodemobile.feature.settings.AppInfo
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
@@ -34,6 +36,8 @@ class AssistantViewModel(
     private var device: SettingsDevice? = start.device
 
     private var pending: AssistantRequest? = null
+
+    /** From the tap on Send to the opened chat: while it runs, another tap does nothing. */
     private var askJob: Job? = null
 
     init {
@@ -61,9 +65,9 @@ class AssistantViewModel(
                 val request = pending ?: return
                 if (currentState.consent == null || currentState.server == null) return
                 updateState { it.copy(consent = null) }
-                viewModelScope.launch {
+                askJob = viewModelScope.launch {
                     assistant.agreeAgent()
-                    submit(request)
+                    ask(request)
                 }
             }
             AssistantEvent.DismissConsent -> {
@@ -104,7 +108,7 @@ class AssistantViewModel(
 
     private fun send(event: AssistantEvent.Send) {
         val words = (event.text ?: currentState.input).trim()
-        if ((words.isEmpty() && event.attachments.isEmpty()) || currentState.stage == AssistantStage.Asking) return
+        if (words.isEmpty() && event.attachments.isEmpty()) return
         if (currentState.server == null) {
             updateState { it.copy(input = words) }
             return
@@ -113,37 +117,43 @@ class AssistantViewModel(
     }
 
     private fun submit(request: AssistantRequest) {
-        val device = device ?: return
-        val chats = agents ?: return
         if (currentState.server == null || currentState.stage == AssistantStage.Asking) return
+        if (askJob?.isActive == true || currentState.consent != null) return
         pending = request
         updateState { it.copy(input = "", agentError = null) }
-        askJob = viewModelScope.launch {
-            val context = agentInstructions(settingsCatalog(settings.settings.value, device, text))
-            if (!assistant.setup.value.agentAgreed) {
-                val summary = listOf(request.words) + request.attachments.map { it.name }
-                updateState { it.copy(consent = summary.joinToString("\n") + "\n\n" + context) }
-                return@launch
-            }
-            updateState { it.copy(stage = AssistantStage.Asking, asked = request.words.takeIf(String::isNotBlank)) }
-            val choices = currentState.choices?.let { Result.success(it) } ?: chats.choices()
-            val result = choices.fold({ chats.start(it, request, context) }, { Result.failure(it) })
-            pending = if (result.isSuccess) null else request
-            updateState {
-                it.copy(
-                    stage = AssistantStage.Idle,
-                    asked = null,
-                    agentError = result.exceptionOrNull()?.toUiText(),
-                    input = if (result.isSuccess) "" else request.words,
-                )
-            }
-            result.onSuccess { sendEffect(AssistantEffect.OpenChat(it)) }
+        askJob = viewModelScope.launch { ask(request) }
+    }
+
+    private suspend fun ask(request: AssistantRequest) {
+        val device = device ?: return
+        val chats = agents ?: return
+        val context = agentInstructions(settingsCatalog(settings.settings.value, device, text))
+        if (!assistant.agentAgreed.value) {
+            val summary = listOf(request.words) + request.attachments.map { it.name }
+            updateState { it.copy(consent = summary.joinToString("\n") + "\n\n" + context) }
+            return
         }
+        updateState { it.copy(stage = AssistantStage.Asking, asked = request.words.takeIf(String::isNotBlank)) }
+        val choices = currentState.choices?.let { Result.success(it) } ?: chats.choices()
+        val result = choices.fold({ chats.start(it, request, context) }, { Result.failure(it) })
+        // Stopped meanwhile: the words are already back in the box.
+        currentCoroutineContext().ensureActive()
+        result.fold(
+            onSuccess = {
+                // Still starting until the chat takes the place of this page.
+                pending = null
+                sendEffect(AssistantEffect.OpenChat(it))
+            },
+            onFailure = { error ->
+                updateState { it.copy(stage = AssistantStage.Idle, asked = null, agentError = error.toUiText(), input = request.words) }
+            },
+        )
     }
 
     private fun stop() {
         val request = pending ?: return
         askJob?.cancel()
+        askJob = null
         pending = null
         updateState { it.copy(stage = AssistantStage.Idle, asked = null, input = it.input.ifBlank { request.words }) }
     }
