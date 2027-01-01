@@ -126,7 +126,7 @@ data class ChatState(
     val siteIcons: Boolean = true,
     val agentColorOutline: Boolean = true,
     /** A sent message closes the keyboard (setting). */
-    val hideKeyboardAfterSend: Boolean = false,
+    val hideKeyboardAfterSend: Boolean = true,
     /** How the empty message box stands while the keyboard is closed (setting). */
     val composerReading: ComposerReading = ComposerReading.OneLine,
     /** Scrolling the transcript hides the header while the scroll keeps one way (setting). */

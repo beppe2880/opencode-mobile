@@ -964,7 +964,7 @@ data class AppSettings(
     /** The composer outline takes the selected agent's color. */
     val agentColorOutline: Boolean = true,
     /** Once a message is sent, the keyboard closes and the message box loses the focus, leaving the transcript the whole screen. */
-    val hideKeyboardAfterSend: Boolean = false,
+    val hideKeyboardAfterSend: Boolean = true,
     /** The message box while the keyboard is closed; a box that holds something is always on two rows. */
     val composerReading: ComposerReading = ComposerReading.OneLine,
     /** Full screen while scrolling: the chat header slides away while the scroll keeps one way and comes back when it turns. */
