@@ -97,6 +97,16 @@ class ConnectViewModelTest {
     }
 
     @Test
+    fun `signing in again during a fallback fills the address the user chose`() = runTest(main.testDispatcher) {
+        repo.servers.value = repo.servers.value.map { it.copy(chosenUrl = "https://code.example.com") }
+        val vm = ConnectViewModel(repo, discovery)
+        vm.onEvent(ConnectEvent.SignInAgain("s1"))
+        advanceUntilIdle()
+
+        assertEquals("https://code.example.com", vm.state.value.url)
+    }
+
+    @Test
     fun `signing in again pairs through the saved address`() = runTest(main.testDispatcher) {
         val vm = ConnectViewModel(repo, discovery)
         vm.onEvent(ConnectEvent.SignInAgain("s1"))

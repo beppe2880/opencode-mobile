@@ -3,8 +3,8 @@ package io.github.beppe2880.opencodemobile.core.data.server
 import io.github.beppe2880.opencodemobile.core.domain.ServerInfo
 
 /**
- * Keeps every address of a saved server and moves it to the best one that answers: a direct
- * address (LAN or VPN) when reachable, otherwise the OpenTunnel relay.
+ * Keeps every address of a saved server and moves it to the best one that answers: the address
+ * the user chose, then another direct address (LAN or VPN), otherwise the OpenTunnel relay.
  */
 internal interface ServerRoutes {
     /**

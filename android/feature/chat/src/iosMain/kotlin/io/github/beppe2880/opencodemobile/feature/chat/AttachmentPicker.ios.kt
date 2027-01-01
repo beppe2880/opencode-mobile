@@ -5,7 +5,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
-import io.github.beppe2880.opencodemobile.core.domain.PromptAttachment
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.useContents
@@ -59,7 +58,6 @@ import platform.darwin.dispatch_async
 import platform.darwin.dispatch_get_main_queue
 import platform.posix.memcpy
 import kotlin.coroutines.resume
-import kotlin.io.encoding.Base64
 import kotlin.math.max
 import kotlin.math.round
 import kotlin.time.Clock
@@ -201,8 +199,7 @@ internal object AttachmentEncoder {
             UIImage.imageWithData(data)?.let { image -> return prepare(data, image, mime, name)?.let { PickedFile.Image(it) } }
         }
         if (length > AttachmentLimits.MAX_BYTES) return null
-        val attachment = PromptAttachment(uri = "data:$mime;base64," + Base64.Default.encode(data.toByteArray()), name = name, mime = mime)
-        return PickedFile.Ready(attachment)
+        return readableFile(data.toByteArray(), mime, name)
     }
 
     private fun prepare(data: NSData, image: UIImage, mime: String, name: String): PickedImage? {

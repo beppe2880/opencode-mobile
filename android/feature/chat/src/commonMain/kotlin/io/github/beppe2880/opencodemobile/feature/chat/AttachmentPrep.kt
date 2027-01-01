@@ -36,8 +36,11 @@ class PickedImage(val variants: Map<ImageQuality, ImageVariant>) {
 
 /** A file read from a picker, the camera, the clipboard or the keyboard. */
 sealed interface PickedFile {
-    /** A file that goes to the composer as it is. */
-    data class Ready(val attachment: PromptAttachment) : PickedFile
+    /** A file that goes to the composer as it is; [pageOnlyOf] is the web archive it is the page of. */
+    data class Ready(val attachment: PromptAttachment, val pageOnlyOf: String? = null) : PickedFile
+
+    /** A file the server would keep without showing it to the model, so it is not attached. */
+    data class Unsupported(val name: String) : PickedFile
 
     /** An image prepared in every quality; it opens full screen, optimized, before joining the composer. */
     class Image(val image: PickedImage) : PickedFile
@@ -52,6 +55,8 @@ fun List<PickedFile?>.toPickResult(): AttachmentReadResult {
         attachments = read.filterIsInstance<PickedFile.Ready>().map { it.attachment },
         skipped = skipped,
         images = read.filterIsInstance<PickedFile.Image>().map { it.image },
+        unsupported = read.filterIsInstance<PickedFile.Unsupported>().map { it.name },
+        pagesOnly = read.filterIsInstance<PickedFile.Ready>().mapNotNull { it.pageOnlyOf },
     )
 }
 

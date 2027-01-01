@@ -4,7 +4,9 @@ package io.github.beppe2880.opencodemobile.core.domain
  * A saved OpenCode server. [secret] is either the server password or a paired session token.
  * [baseUrl] is the address in use; [addresses] are every address the server reported (LAN, VPN,
  * OpenTunnel), among which the app picks the route automatically; [networkRoutes] remembers
- * the address that worked on each network the phone was on. [headers] are sent with every request
+ * the address that worked on each network the phone was on. [chosenUrl] is the direct address the
+ * user typed or paired with, always tried first; null when that was the OpenTunnel relay, and for
+ * servers saved before it was kept (a direct HTTPS [baseUrl] then takes its place). [headers] are sent with every request
  * to the server, such as a Cloudflare Access service token ([CloudflareAccess]); they are secrets
  * like [secret].
  */
@@ -19,6 +21,7 @@ data class ServerProfile(
     val addresses: List<String> = emptyList(),
     val networkRoutes: Map<String, String> = emptyMap(),
     val headers: Map<String, String> = emptyMap(),
+    val chosenUrl: String? = null,
 ) {
     /** Whether requests to [other] go to the same address with the same credentials. */
     fun connectsLike(other: ServerProfile): Boolean =
