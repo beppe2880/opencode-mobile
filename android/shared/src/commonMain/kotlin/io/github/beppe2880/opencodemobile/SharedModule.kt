@@ -11,6 +11,7 @@ import io.github.beppe2880.opencodemobile.core.ui.theme.OpenCodeThemes
 import io.github.beppe2880.opencodemobile.feature.chat.BtwMemory
 import io.github.beppe2880.opencodemobile.feature.chat.ChatViewModel
 import io.github.beppe2880.opencodemobile.feature.chat.DiffReviewMemory
+import io.github.beppe2880.opencodemobile.feature.chat.FirstPrompt
 import io.github.beppe2880.opencodemobile.feature.chat.ImageMemory
 import io.github.beppe2880.opencodemobile.feature.chat.ProviderConnectionViewModel
 import io.github.beppe2880.opencodemobile.feature.chat.RecentChats
@@ -87,17 +88,21 @@ fun sharedModule(appInfo: AppInfo): Module = module {
     single { RecentChats().also { recent -> onSavedServers(recent::retainServers) } } bind SessionEventObserver::class
     // The process-wide scope supplied by the real and demo data modules.
     single { BtwMemory(get(named("AppScope"))) } onClose { it?.close() }
+    single { FirstPrompt.Pending() }
     viewModel { params ->
+        val id = params.get<String>()
+        val serverId = get<ServerRepository>().activeServer.value?.id.orEmpty()
         ChatViewModel(
-            params.get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(),
+            id, get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(),
             mutes = get(), unreadStore = get(), btwMemory = get(),
-            serverId = get<ServerRepository>().activeServer.value?.id.orEmpty(),
+            serverId = serverId,
+            draftOnly = id.isEmpty(),
             recentChats = get(),
             live = get(),
             mentionRecents = get(),
             reviews = get(),
             sourcesVisibility = get(),
-        )
+        ).also { vm -> get<FirstPrompt.Pending>().take(serverId, id)?.let(vm::sendFirst) }
     }
     viewModel { VoiceInputViewModel(get(), get(), get()) }
     viewModel { params -> WorktreePickerViewModel(get(), get(), get(), get(), get(), get(), params.get()) }
@@ -115,7 +120,15 @@ fun sharedModule(appInfo: AppInfo): Module = module {
     }
     // Shared by the review and the cards of the chats.
     single { AppliedProposals(get()) }
-    viewModel { params -> AssistantViewModel(get(), get(), get(), params.get(), ServerAgentChats(get(), get(), get(), get(), get(), get()), get()) }
+    viewModel { params ->
+        val pending = get<FirstPrompt.Pending>()
+        val servers = get<ServerRepository>()
+        val chats = ServerAgentChats(servers, get(), get(), get(), get()) { id, request, context, commands ->
+            val first = FirstPrompt(request.words, request.attachments + context, request.references, commands)
+            pending.put(servers.activeServer.value?.id.orEmpty(), id, first)
+        }
+        AssistantViewModel(get(), get(), get(), params.get(), chats, get())
+    }
     viewModel { UsageViewModel(get(), get(), get()) }
     // The update sheet is offered once per app run; an update found by "Check for updates" is
     // shared with the session list.

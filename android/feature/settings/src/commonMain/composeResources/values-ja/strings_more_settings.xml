@@ -56,8 +56,6 @@
     <string name="settings_only_unread_sub">既読のセッションを除外します</string>
     <string name="settings_archived_too">アーカイブ済みのセッションも表示</string>
     <string name="settings_archived_too_sub">アーカイブ済みのセッションを他と一緒に一覧表示します</string>
-    <string name="settings_assistant_source">回答するのは</string>
-    <string name="settings_assistant_source_sub">サーバー上のエージェント、またはご自身のAPIキーを使うプロバイダー</string>
     <string name="settings_assistant_button">「カスタマイズ」ボタン</string>
     <string name="settings_assistant_button_sub">セッション一覧の上に「AIでカスタマイズ」を表示</string>
     <string name="settings_connected_servers_short">アプリを開いている間も接続を保つサーバーの数。切り替えが即座に行えます。1 にするとアクティブなサーバーのみ保持</string>

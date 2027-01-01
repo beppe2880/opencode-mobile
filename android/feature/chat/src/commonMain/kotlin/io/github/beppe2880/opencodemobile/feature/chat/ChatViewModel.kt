@@ -8,6 +8,7 @@ import io.github.beppe2880.opencodemobile.core.domain.ChangesScope
 import io.github.beppe2880.opencodemobile.core.domain.ChatHeaderLine
 import io.github.beppe2880.opencodemobile.core.domain.ChatRepository
 import io.github.beppe2880.opencodemobile.core.domain.ChatSwipe
+import io.github.beppe2880.opencodemobile.core.domain.Command
 import io.github.beppe2880.opencodemobile.core.domain.ConnectionState
 import io.github.beppe2880.opencodemobile.core.domain.DraftRepository
 import io.github.beppe2880.opencodemobile.core.domain.EventRepository
@@ -148,6 +149,8 @@ class ChatViewModel(
     /** The review comments of each chat, kept for the whole app run. */
     private val reviews: DiffReviewMemory = DiffReviewMemory(),
     private val sourcesVisibility: SourcesVisibilityRepository = InMemorySourcesVisibility(),
+    /** A draft before session creation uses the same composer events, without loading or storing a chat. */
+    private val draftOnly: Boolean = false,
 ) : BaseViewModel<ChatState, ChatEvent, ChatEffect>(
     ChatState(
         sessionId = sessionId,
@@ -366,6 +369,9 @@ class ChatViewModel(
     private var undoneComposer: UndoneComposer? = null
     private var localIds = 0
 
+    /** Commands the server took: it stores their own text, so the typed one is never found in the transcript. */
+    private val acceptedCommands = mutableSetOf<String>()
+
     /** The session's idle and viewed watermarks as last loaded; the viewed one is reported once. */
     private var sessionIdleAt: Long? = null
     private var sessionViewedAt: Long? = null
@@ -396,6 +402,61 @@ class ChatViewModel(
     private var sessionDeleted = false
 
     init {
+        if (draftOnly) {
+            updateState { it.withSettings(settings.settings.value).copy(loading = false) }
+            viewModelScope.launch { settings.settings.collect { s -> updateState { it.withSettings(s) } } }
+        } else {
+            observeSession()
+        }
+    }
+
+    private var lastPrefill = ""
+
+    /** The message on its way to a new chat, out of the box until the chat opens or the start fails. */
+    private var startingDraft: ChatState? = null
+
+    /** Keeps the box of a draft in step with its page; [starting] while its message becomes a chat. */
+    internal fun prepareDraft(directory: String, commands: List<Command>, prefill: String, starting: Boolean) {
+        check(draftOnly)
+        updateState { it.copy(directory = directory, commands = commands) }
+        if (starting) {
+            if (startingDraft != null) return
+            startingDraft = currentState
+            updateState { it.copy(attachments = emptyList(), references = emptyList()) }
+            onEvent(ChatEvent.DraftChanged(""))
+            return
+        }
+        startingDraft?.let { held ->
+            startingDraft = null
+            val text = listOf(held.draft, currentState.draft).filter { it.isNotBlank() }.joinToString("\n\n")
+            updateState {
+                it.copy(
+                    draft = text,
+                    attachments = (held.attachments + it.attachments).distinctBy { file -> file.uri },
+                    references = (held.references + it.references).distinctBy { reference -> reference.mention },
+                )
+            }
+        }
+        // Only into an empty box: what was typed is never replaced.
+        val text = if (prefill != lastPrefill) currentState.draft.ifBlank { prefill } else currentState.draft
+        lastPrefill = prefill
+        onEvent(ChatEvent.DraftChanged(text))
+    }
+
+    /** The chat takes over the confirmed draft exactly once, including local and server commands. */
+    fun sendFirst(prompt: FirstPrompt) {
+        check(!draftOnly)
+        val builtin = Completions.Builtin.of(Completions.slash(prompt.text.trim())?.name)
+        // The new session already exists.
+        if (builtin == Completions.Builtin.New) return
+        val files = if (builtin != null || Completions.shell(prompt.text) != null) emptyList() else prompt.attachments
+        updateState {
+            it.copy(draft = prompt.text, attachments = files, references = prompt.references, commands = prompt.commands)
+        }
+        send()
+    }
+
+    private fun observeSession() {
         viewModelScope.launch {
             combine(settings.settings, sourcesVisibility.ignoredOffers) { s, ignored -> s.sourcesOfferTime.millis(ignored) }
                 .collect { ms -> updateState { it.copy(sourcesOfferMs = ms) } }
@@ -1794,7 +1855,8 @@ class ChatViewModel(
     private fun olderThan(server: List<Message>): List<Message> {
         val oldestId = server.firstOrNull()?.id ?: return emptyList()
         val index = messages.indexOfFirst { it.id == oldestId }
-        return if (index > 0) messages.subList(0, index).toList() else emptyList()
+        // Prompts not confirmed yet go after the transcript, see [localPending].
+        return if (index > 0) messages.subList(0, index).filterNot { it.id.startsWith(LOCAL_PREFIX) } else emptyList()
     }
 
     /**
@@ -2148,7 +2210,9 @@ class ChatViewModel(
     }
 
     override fun onCleared() {
-        if (sessionDeleted) recentChats.forget(serverId, sessionId) else recentChats.keep(serverId, sessionId, leavePreview())
+        if (!draftOnly) {
+            if (sessionDeleted) recentChats.forget(serverId, sessionId) else recentChats.keep(serverId, sessionId, leavePreview())
+        }
         super.onCleared()
     }
 
@@ -3068,7 +3132,8 @@ class ChatViewModel(
         val serverTexts = server.takeLast(LOCAL_MATCH_WINDOW).filterIsInstance<Message.User>().mapTo(HashSet()) { it.text.trim() }
         return messages.filter { message ->
             when {
-                message is Message.User && message.id.startsWith(LOCAL_PREFIX) -> message.text !in serverTexts
+                message is Message.User && message.id.startsWith(LOCAL_PREFIX) ->
+                    message.text !in serverTexts && message.id !in acceptedCommands
                 else -> true
             }
         }
@@ -3153,6 +3218,7 @@ class ChatViewModel(
             )
             result.fold(
                 onSuccess = {
+                    if (command != null) acceptedCommands += local.id
                     sent()
                     updateState { s ->
                         // The sent images' other encodings are no longer needed; a failed send keeps them for the retry.

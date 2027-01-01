@@ -22,7 +22,7 @@ import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
 
 /*
- * What a model is told and how it answers, the same for every provider and later for a chat. The
+ * What the agent is told and how it answers in the chat. The
  * list of settings is generated from [SettingOption] and [access]: only what [offeredOptions]
  * lets through is ever written here, so excluded settings and their values never leave the device.
  */
@@ -55,13 +55,10 @@ suspend fun settingsCatalog(settings: AppSettings, device: SettingsDevice, text:
     }.filterNotNull().joinToString("\n")
 }
 
-/** The task and the [catalog]; the user's words are never part of it. */
-fun assistantInstructions(catalog: String): String = "$TASK\n\nRules:\n$RULES\n\nSettings, one per line:\n$catalog"
-
 /** The language of the fenced block an agent answers with; the chat draws it as a card. */
 const val SETTINGS_FENCE = "opencode-mobile-settings"
 
-/** [assistantInstructions] for an agent of OpenCode, whose answer is text in a chat rather than JSON alone. */
+/** The task, how to answer in a chat and the [catalog]; the user's words are never part of it. */
 fun agentInstructions(catalog: String): String = """
 $TASK
 
@@ -94,32 +91,6 @@ private val RULES = """
 - If the settings cannot do what was asked, answer with no changes and say so in the summary.
 - "summary" is one short sentence. "reason" says in a few plain words what the user will notice. Write both in the language of the user's request, without ids or formatting.
 """.trim()
-
-/** The format of the answer. Plain enough for the strict modes of every provider: all fields required, no unions. */
-fun answerSchema(options: List<SettingOption>): String = buildJsonObject {
-    put("type", "object")
-    putJsonObject("properties") {
-        putJsonObject("summary") { put("type", "string") }
-        putJsonObject("changes") {
-            put("type", "array")
-            putJsonObject("items") {
-                put("type", "object")
-                putJsonObject("properties") {
-                    putJsonObject("setting") {
-                        put("type", "string")
-                        put("enum", JsonArray(options.map { JsonPrimitive(it.name) }))
-                    }
-                    putJsonObject("value") { put("type", "string") }
-                    putJsonObject("reason") { put("type", "string") }
-                }
-                putJsonArray("required") { listOf("setting", "value", "reason").forEach { add(JsonPrimitive(it)) } }
-                put("additionalProperties", false)
-            }
-        }
-    }
-    putJsonArray("required") { listOf("summary", "changes").forEach { add(JsonPrimitive(it)) } }
-    put("additionalProperties", false)
-}.toString()
 
 /** Longest list read from an answer: more is not a proposal anyone reviews. */
 private const val MAX_CHANGES = 100
@@ -175,23 +146,3 @@ fun parsePartialDraft(answer: String): ProposalDraft {
 
 /** Also numbers and booleans: a `true` that is not a string means the same. */
 private fun JsonElement?.word(): String? = (this as? JsonPrimitive)?.content
-
-/** The checked proposal as the model would have written it: what it answered before, for an adjustment. */
-fun SettingsProposal.asAnswer(): String = buildJsonObject {
-    put("summary", summary)
-    putJsonArray("changes") {
-        changes.forEach {
-            addJsonObject {
-                put("setting", it.option.name)
-                put("value", it.value)
-                put("reason", it.reason.orEmpty())
-            }
-        }
-    }
-}.toString()
-
-/** An adjustment in the user's words, with the changes they turned down so far. */
-fun SettingsProposal.adjustment(words: String): String {
-    val rejected = changes.filterNot { it.accepted }
-    return if (rejected.isEmpty()) words else words + "\n\n(Changes I rejected: " + rejected.joinToString(", ") { it.option.name } + ")"
-}

@@ -172,13 +172,4 @@ class SettingsProposalTest {
         assertEquals(whole, parsePartialDraft(answer))
         assertEquals(ProposalDraft("", emptyList()), parsePartialDraft("Sure, "))
     }
-
-    @Test
-    fun `an adjustment repeats the checked proposal and says what was rejected`() {
-        val proposal = draft("ShowCost" to "false", "Turbo" to "1", "LiveReads" to "true").validated(defaults, phone)
-        val again = parseDraft(proposal.asAnswer())!!.validated(defaults, phone)
-        assertEquals(proposal.values(), again.values())
-        assertEquals("smaller", proposal.adjustment("smaller"))
-        assertEquals("smaller\n\n(Changes I rejected: ShowCost)", proposal.toggled(SettingOption.ShowCost, false, defaults, phone).adjustment("smaller"))
-    }
 }

@@ -56,8 +56,6 @@
     <string name="settings_only_unread_sub">Скрывать сессии, которые уже прочитаны</string>
     <string name="settings_archived_too">Архивные сессии тоже</string>
     <string name="settings_archived_too_sub">Показывать архивные сессии вместе с остальными</string>
-    <string name="settings_assistant_source">Кто отвечает</string>
-    <string name="settings_assistant_source_sub">Агент на вашем сервере или провайдер с вашим ключом API</string>
     <string name="settings_assistant_button">Кнопка персонализации</string>
     <string name="settings_assistant_button_sub">Показывать «Настройте с помощью ИИ» над списком сессий</string>
     <string name="settings_connected_servers_short">Сколько серверов остаются подключёнными, пока открыто приложение, чтобы переключение было мгновенным; 1 — только активный</string>

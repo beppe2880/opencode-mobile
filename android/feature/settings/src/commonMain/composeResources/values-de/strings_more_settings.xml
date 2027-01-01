@@ -56,8 +56,6 @@
     <string name="settings_only_unread_sub">Sitzungen ausblenden, die Sie schon gelesen haben</string>
     <string name="settings_archived_too">Auch archivierte Sitzungen</string>
     <string name="settings_archived_too_sub">Archivierte Sitzungen zwischen den anderen auflisten</string>
-    <string name="settings_assistant_source">Wer antwortet</string>
-    <string name="settings_assistant_source_sub">Ein Agent auf Ihrem Server oder ein Anbieter mit Ihrem eigenen API-Schlüssel</string>
     <string name="settings_assistant_button">Schaltfläche Personalisieren</string>
     <string name="settings_assistant_button_sub">„Mit KI anpassen“ über der Sitzungsliste anzeigen</string>
     <string name="settings_connected_servers_short">Wie viele während der App-Nutzung verbunden bleiben, damit der Wechsel sofort geht; 1 behält nur den aktiven</string>

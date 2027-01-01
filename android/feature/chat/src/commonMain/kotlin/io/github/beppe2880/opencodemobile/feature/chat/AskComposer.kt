@@ -1,25 +1,15 @@
 package io.github.beppe2880.opencodemobile.feature.chat
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Stop
-import androidx.compose.material.icons.outlined.ArrowUpward
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -29,147 +19,128 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.beppe2880.opencodemobile.core.domain.Agent
+import io.github.beppe2880.opencodemobile.core.domain.Command
+import io.github.beppe2880.opencodemobile.core.domain.ModelInfo
 import io.github.beppe2880.opencodemobile.core.domain.ModelRef
-import io.github.beppe2880.opencodemobile.core.ui.components.OcRoundIconButton
+import io.github.beppe2880.opencodemobile.core.domain.PromptAttachment
+import io.github.beppe2880.opencodemobile.core.domain.PromptReference
+import io.github.beppe2880.opencodemobile.core.mvi.CollectEffect
 import io.github.beppe2880.opencodemobile.core.ui.platform.rememberReducedMotion
-import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
+import io.github.beppe2880.opencodemobile.core.ui.text.asString
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
-import io.github.beppe2880.opencodemobile.feature.chat.resources.Res
-import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_send
-import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_stop
+import io.github.beppe2880.opencodemobile.feature.chat.imageeditor.ImageEditorDialog
 import kotlinx.coroutines.delay
-import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 
-/**
- * The message box of the chat for a single request outside one: the same frame, agent selector,
- * model button and send button as [Composer], without attachments, commands or voice. The app
- * hands it to features that cannot depend on the chat.
- */
+internal data class ComposerHint(val label: String, val example: String?)
+
+/** Before the server creates a session, only the draft and the input devices are active. */
 @Composable
 fun AskComposer(
     text: String,
-    onTextChange: (String) -> Unit,
-    /** Names the field for screen readers. */
     label: String,
-    /** Shown one after the other while the box is empty. */
     placeholders: List<String>,
-    canSend: Boolean,
-    onSend: () -> Unit,
-    /** The request is on its way: the send button stops it. */
     busy: Boolean,
+    onSend: (String, List<PromptAttachment>, List<PromptReference>) -> Unit,
     onStop: () -> Unit,
     model: ModelRef?,
-    modelLabel: ModelLabel?,
+    models: List<ModelInfo>,
+    commands: List<Command>,
+    directory: String,
     onPickModel: () -> Unit,
-    testTagPrefix: String,
-    modifier: Modifier = Modifier,
-    /** No selector without agents. */
-    agents: List<Agent> = emptyList(),
-    agent: String? = null,
-    onSelectAgent: (String) -> Unit = {},
-    /** The outline takes the color of the agent, as chosen in Settings. */
-    agentOutline: Boolean = true,
+    agents: List<Agent>,
+    agent: String?,
+    onSelectAgent: (String) -> Unit,
 ) {
-    val c = OcTheme.colors
-    val haptics = LocalHapticFeedback.current
-    val reducedMotion = rememberReducedMotion()
-    val outline = animateColorAsState(
-        if (agentOutline && agents.isNotEmpty()) c.agents.forAgent(agent ?: agents.first().id) else c.borderStrong,
-        label = "composer_outline",
-    )
-    val motion = remember { ComposerMotion() }
-    ComposerMorphBox(
-        motion = motion,
-        outline = outline.value.takeIf { agentOutline },
-        extras = {},
-        field = {
-            BasicTextField(
-                value = text,
-                onValueChange = onTextChange,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .minHeight { motion.fieldHeight.roundToPx() }
-                    .semantics { contentDescription = label }
-                    .testTag("${testTagPrefix}_field"),
-                textStyle = MaterialTheme.typography.bodyMedium.copy(color = c.textBase),
-                cursorBrush = SolidColor(c.bgAccent),
-                maxLines = 6,
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-                decorationBox = { field ->
-                    Box(contentAlignment = Alignment.CenterStart) {
-                        if (text.isEmpty()) ChangingPlaceholder(placeholders, still = reducedMotion)
-                        field()
-                    }
-                },
-            )
-        },
-        strip = {},
-        selectors = {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(OcSpacing.xs)) {
-                if (agents.isNotEmpty()) AgentSelector(agents, agent, onSelectAgent, motion)
-                ModelButton(
-                    model = model,
-                    label = modelLabel,
-                    onClick = onPickModel,
-                    modifier = Modifier.weight(1f, fill = false).widthIn(max = 280.dp).testTag("${testTagPrefix}_model_selector"),
-                )
+    val vm: ChatViewModel = koinViewModel(key = "assistant-draft") { parametersOf("") }
+    val draft by vm.state.collectAsStateWithLifecycle()
+    LaunchedEffect(directory, commands, text, busy) { vm.prepareDraft(directory, commands, text, starting = busy) }
+    val state = draft.copy(agents = agents, agent = agent, models = models, model = model, running = busy, sending = busy)
+    val snackbar = remember { SnackbarHostState() }
+    val inputs = rememberComposerInputs(vm, state, "assistant", snackbar)
+    CollectEffect(vm.effect) { effect ->
+        if (effect is ChatEffect.ShowMessage) snackbar.showSnackbar(effect.message.asString())
+    }
+    val submit = { words: String ->
+        inputs.cancelDictation()
+        onSend(words, state.attachments, state.references)
+    }
+    val handle: (ChatEvent) -> Unit = { event ->
+        when (event) {
+            ChatEvent.Send -> if (state.canSend) submit(state.draft)
+            ChatEvent.Stop -> onStop()
+            is ChatEvent.ModelSheet -> if (event.open) onPickModel()
+            is ChatEvent.SelectAgent -> onSelectAgent(event.agent)
+            is ChatEvent.PickSuggestion -> {
+                val slash = event.suggestion as? Suggestion.Slash
+                if (slash != null && Completions.Builtin.of(slash.name) != null) {
+                    submit("/" + slash.name)
+                } else {
+                    vm.onEvent(event)
+                }
             }
-        },
-        actions = {
-            if (busy) {
-                ComposerMainButton(
-                    motion = motion,
-                    icon = Icons.Filled.Stop,
-                    contentDescription = stringResource(Res.string.chat_stop),
-                    onClick = {
-                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                        onStop()
-                    },
-                    container = c.danger.bg,
-                    content = c.danger.fg,
-                    modifier = Modifier.testTag("${testTagPrefix}_stop_button"),
-                )
-            } else {
-                ComposerMainButton(
-                    motion = motion,
-                    icon = Icons.Outlined.ArrowUpward,
-                    contentDescription = stringResource(Res.string.chat_send),
-                    onClick = {
-                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                        onSend()
-                    },
-                    enabled = canSend,
-                    modifier = Modifier.testTag("${testTagPrefix}_send_button"),
-                )
-            }
-        },
-        modifier = modifier.fillMaxWidth(),
+            else -> vm.onEvent(event)
+        }
+    }
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        SnackbarHost(snackbar)
+        DraftArea(state, label, placeholders, handle, inputs)
+    }
+    state.imageEditor?.let { request ->
+        ImageEditorDialog(
+            request = request,
+            onCancel = { handle(ChatEvent.CloseImageEditor) },
+            onSave = { edited, markers, notes -> handle(ChatEvent.SaveEditedImage(request.attachment.uri, edited, markers, notes)) },
+        )
+    }
+}
+
+@Composable
+internal fun DraftArea(
+    state: ChatState,
+    label: String,
+    placeholders: List<String>,
+    onEvent: (ChatEvent) -> Unit,
+    inputs: ComposerInputs,
+) {
+    val example = rotatingExample(placeholders, rememberReducedMotion(), state.draft.isEmpty())
+    BottomArea(
+        state = state,
+        onEvent = onEvent,
+        onAttachPhoto = inputs.attachments::pickPhotos,
+        onAttachFile = inputs.attachments::pickFiles,
+        onTakePhoto = inputs.onTakePhoto,
+        voice = inputs.voice,
+        onDictate = inputs.onDictate,
+        onVoice = inputs.onVoice,
+        onHoldVoice = inputs.onHoldVoice,
+        motion = rememberChatComposerMotion(state, inputs.voice),
+        hint = ComposerHint(label, example),
     )
 }
 
-/** One of [texts] at a time, fading into the next; only the first when [still]. Not read: the field has a label. */
 @Composable
-private fun ChangingPlaceholder(texts: List<String>, still: Boolean) {
+internal fun rotatingExample(texts: List<String>, still: Boolean, empty: Boolean): String? {
+    if (still || !empty || texts.size < 2) return texts.firstOrNull()
     var index by remember(texts) { mutableIntStateOf(0) }
-    LaunchedEffect(texts, still) {
-        while (!still && texts.size > 1) {
+    LaunchedEffect(texts) {
+        while (true) {
             delay(PLACEHOLDER_MS)
             index = (index + 1) % texts.size
         }
     }
+    return texts[index]
+}
+
+@Composable
+internal fun ChangingPlaceholder(text: String) {
     AnimatedContent(
-        targetState = texts.getOrElse(index) { "" },
+        targetState = text,
         transitionSpec = { fadeIn(tween(PLACEHOLDER_FADE_MS, delayMillis = PLACEHOLDER_FADE_MS / 2)) togetherWith fadeOut(tween(PLACEHOLDER_FADE_MS)) },
         modifier = Modifier.clearAndSetSemantics { },
         label = "placeholder",

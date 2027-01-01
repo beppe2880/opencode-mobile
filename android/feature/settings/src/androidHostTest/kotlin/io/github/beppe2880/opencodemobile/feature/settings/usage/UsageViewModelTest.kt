@@ -82,7 +82,7 @@ private fun stats() = UsageStats(
     activeDays = 2, streak = 1, activity = emptyList(), models = emptyList(),
 )
 
-private class FakeSessions : SessionRepository {
+internal class FakeSessions : SessionRepository {
     var result: Result<UsageStats> = Result.success(stats())
     val requests = mutableListOf<Triple<Long, Long, String>>()
     override suspend fun usage(from: Long, to: Long, timeZone: String): Result<UsageStats> {
@@ -101,7 +101,7 @@ private class FakeSessions : SessionRepository {
     override suspend fun exportJson(sessionId: String, onProgress: suspend (SessionExportProgress) -> Unit) = error("unused")
 }
 
-private class FakeCatalog : CatalogRepository {
+internal class FakeCatalog : CatalogRepository {
     override suspend fun agents(directory: String?): Result<List<Agent>> = Result.success(emptyList())
     override suspend fun models(directory: String?) = Result.success(
         listOf(ModelInfo(ModelRef("haiku", "anthropic"), "Claude Haiku", "anthropic", null, 200_000, true, emptyList(), 0, true, "active", "Anthropic")),

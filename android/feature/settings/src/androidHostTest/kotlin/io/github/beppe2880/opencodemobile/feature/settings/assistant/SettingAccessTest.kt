@@ -108,8 +108,7 @@ class SettingAccessTest {
     fun `secrets and excluded settings are never in the request`() = runTest {
         val texts = mutableListOf<UiText>()
         val catalog = settingsCatalog(secret, everything) { text -> text.toString().also { texts += text } }
-        val schema = answerSchema(offeredOptions(secret, everything))
-        val sent = assistantInstructions(catalog) + schema
+        val sent = agentInstructions(catalog)
 
         listOf("SECRET", "192.168", "http", "sk-").forEach { assertFalse(it, it in sent) }
         // Every text field of the settings holds a secret above: a new one has to be added there.
@@ -123,7 +122,7 @@ class SettingAccessTest {
         assertEquals(SettingOption.entries.filter { it.editable != null }.map { it.name }, ids)
         SettingOption.entries.filter { it.editable == null }.forEach {
             assertFalse("$it", "\"needs\":\"${it.name}\"" in catalog)
-            assertFalse("$it", "\"${it.name}\"" in schema)
+            assertFalse("$it", "\"setting\":\"${it.name}\"" in sent)
         }
         assertTrue("\"current\":\"custom\"" in catalog.lines().first { "\"TerminalFont\"" in it })
         assertTrue("\"current\":\"custom\"" in catalog.lines().first { "\"SelectionMenu\"" in it })
