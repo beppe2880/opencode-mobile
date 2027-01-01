@@ -313,9 +313,52 @@ class ServerRoutesTest {
         val again = repository().addWithPassword(relayUrl, "new-pw").getOrThrow()
         assertEquals("s1", again.id)
         assertEquals(directUrl, again.chosenUrl)
-        // Signing in at the chosen address while on the relay finds the same server.
-        store.stored = store.stored.copy(profiles = store.stored.profiles.map { it.copy(addresses = emptyList()) })
+    }
+
+    @Test
+    fun `another server at the same plain HTTP address does not replace one that is on its relay`() = runBlocking {
+        fun homeOnRelay() {
+            store.stored = StoredServers(listOf(profile("s1", relayUrl).copy(addresses = listOf(relayUrl, directUrl), chosenUrl = directUrl)), "s1")
+        }
+        // The same private address on another network: nothing says it is the same server.
+        homeOnRelay()
+        assertEquals("new-id", repository().addWithPassword(directUrl, "other-pw").getOrThrow().id)
+        assertEquals(setOf("s1", "new-id"), store.stored.profiles.map { it.id }.toSet())
+
+        // It reports the relay of the saved server, so it is that one.
+        homeOnRelay()
+        direct.dispatcher = InfoDispatcher(listOf(directUrl, relayUrl))
         assertEquals("s1", repository().addWithPassword(directUrl, "new-pw").getOrThrow().id)
+        assertEquals(1, store.stored.profiles.size)
+    }
+
+    @Test
+    fun `an HTTPS server saved before the chosen address was kept does not reach plain HTTP through the relay`() = runBlocking {
+        val https = "https://127.0.0.1:1"
+        relay.dispatcher = InfoDispatcher(listOf(directUrl, relayUrl))
+        saved(https, https, directUrl, relayUrl)
+        val repository = repository()
+
+        assertTrue(repository.reroute("s1"))
+        repository.refresh("s1")
+        assertFalse(repository.reroute("s1"))
+
+        val server = repository.activeServer.value
+        assertEquals(relayUrl, server?.baseUrl)
+        assertEquals(https, server?.chosenUrl)
+        assertEquals(0, direct.requestCount)
+    }
+
+    @Test
+    fun `signing in through the relay keeps the HTTPS address of a server saved before it was kept`() = runBlocking {
+        val https = "https://127.0.0.1:1"
+        relay.dispatcher = InfoDispatcher(listOf(directUrl, relayUrl))
+        saved(https, https, relayUrl)
+
+        val again = repository().addWithPassword(relayUrl, "new-pw").getOrThrow()
+
+        assertEquals("s1", again.id)
+        assertEquals(https, again.chosenUrl)
     }
 
     @Test

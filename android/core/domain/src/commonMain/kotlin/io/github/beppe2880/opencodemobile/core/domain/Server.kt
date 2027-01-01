@@ -6,7 +6,7 @@ package io.github.beppe2880.opencodemobile.core.domain
  * OpenTunnel), among which the app picks the route automatically; [networkRoutes] remembers
  * the address that worked on each network the phone was on. [chosenUrl] is the direct address the
  * user typed or paired with, always tried first; null when that was the OpenTunnel relay, and for
- * servers saved before it was kept. [headers] are sent with every request
+ * servers saved before it was kept (a direct HTTPS [baseUrl] then takes its place). [headers] are sent with every request
  * to the server, such as a Cloudflare Access service token ([CloudflareAccess]); they are secrets
  * like [secret].
  */

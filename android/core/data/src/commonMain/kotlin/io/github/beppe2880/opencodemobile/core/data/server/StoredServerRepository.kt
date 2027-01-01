@@ -243,14 +243,15 @@ internal class StoredServerRepository(
         val server = stored.profiles.firstOrNull { it.id == serverId }?.takeUnless { it.isThisDevice } ?: return false
         val subnets = localNetworks.subnets()
         val network = networkKey(subnets)
-        val httpsOnly = (server.chosenUrl ?: server.baseUrl).let { isHttps(it) && !isRelay(it) }
-        val candidates = (listOfNotNull(server.baseUrl, server.chosenUrl) + server.addresses).distinct()
-            .filter { !httpsOnly || isHttps(it) }
-            .filter { isRelay(it) || worthProbing(it, subnets, inUse = it == server.baseUrl || it == server.chosenUrl) }
+        val chosenUrl = server.chosenOrHttpsUrl()
+        val httpsOnly = chosenUrl != null && isHttps(chosenUrl)
+        val candidates = (listOfNotNull(server.baseUrl, chosenUrl) + server.addresses).distinct()
+            .filter { isRelay(it) || !httpsOnly || isHttps(it) }
+            .filter { isRelay(it) || worthProbing(it, subnets, inUse = it == server.baseUrl || it == chosenUrl) }
         if (candidates.isEmpty() || candidates == listOf(server.baseUrl)) return false
         val remembered = network?.let { server.networkRoutes[it] }?.takeIf { it in candidates }
         val credentials = ServerCredentials(BasicCredentials(server.username, server.secret), server.headers)
-        val chosen = server.chosenUrl?.takeIf { it in candidates }
+        val chosen = chosenUrl?.takeIf { it in candidates }
         val best = bestRoute(server.baseUrl, chosen, remembered ?: server.baseUrl, candidates, credentials) ?: return false
         var changed = false
         update { current ->
@@ -259,7 +260,11 @@ internal class StoredServerRepository(
                     // Skip if the server was edited or re-paired meanwhile.
                     if (profile.id != serverId || !profile.connectsLike(server)) return@map profile
                     changed = best != profile.baseUrl
-                    profile.copy(baseUrl = best, networkRoutes = network?.let { remember(profile.networkRoutes, it, best) } ?: profile.networkRoutes)
+                    profile.copy(
+                        baseUrl = best,
+                        networkRoutes = network?.let { remember(profile.networkRoutes, it, best) } ?: profile.networkRoutes,
+                        chosenUrl = profile.chosenUrl ?: chosenUrl,
+                    )
                 },
             )
         }
@@ -365,9 +370,15 @@ internal class StoredServerRepository(
         (listOfNotNull(baseUrl, chosen) + reported.mapNotNull(ConnectLinkParser::normalizeBaseUrl).filterNot(ServerAddresses::isPublicCleartext))
             .distinct()
 
-    /** The server using [url] now, otherwise the one the user saved with it. */
+    /**
+     * The server using [url] now, otherwise the one the user saved with it. The latter only for
+     * HTTPS: the same plain HTTP address can be another server on another network.
+     */
     private fun List<ServerProfile>.savedAt(url: String): ServerProfile? =
-        firstOrNull { it.baseUrl == url } ?: firstOrNull { it.chosenUrl == url }
+        firstOrNull { it.baseUrl == url } ?: firstOrNull { isHttps(url) && it.chosenUrl == url }
+
+    /** The chosen address; for a server saved before it was kept, the direct HTTPS one in use. */
+    private fun ServerProfile.chosenOrHttpsUrl(): String? = chosenUrl ?: baseUrl.takeIf { isHttps(it) && !isRelay(it) }
 
     private fun isHttps(url: String): Boolean = url.startsWith("https://", ignoreCase = true)
 
@@ -388,7 +399,7 @@ internal class StoredServerRepository(
             val existing = candidates.savedAt(baseUrl)
                 ?: candidates.firstOrNull { profile -> profile.addresses.any { isRelay(it) && it in reachable } }
             // The relay only stands in for the chosen address: signing in through it keeps that one.
-            val chosen = if (isRelay(baseUrl)) existing?.chosenUrl else baseUrl
+            val chosen = if (isRelay(baseUrl)) existing?.chosenOrHttpsUrl() else baseUrl
             val addresses = knownAddresses(baseUrl, chosen, reported)
             val label = name?.trim()?.takeIf { it.isNotEmpty() }
             saved = existing?.copy(
