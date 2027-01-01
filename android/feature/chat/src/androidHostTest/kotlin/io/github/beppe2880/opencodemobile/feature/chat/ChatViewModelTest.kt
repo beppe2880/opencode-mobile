@@ -6139,7 +6139,8 @@ class ChatViewModelTest {
     }
 
     @Test
-    fun `the keyboard stays open after sending by default`() = runTest(main.testDispatcher) {
+    fun `without the setting the keyboard stays open after sending`() = runTest(main.testDispatcher) {
+        settings.settings.value = AppSettings(hideKeyboardAfterSend = false)
         val vm = vm()
         advanceUntilIdle()
         val effects = effectsOf(vm)
@@ -6151,8 +6152,7 @@ class ChatViewModelTest {
     }
 
     @Test
-    fun `with the setting a sent prompt hides the keyboard once the server accepts it`() = runTest(main.testDispatcher) {
-        settings.settings.value = AppSettings(hideKeyboardAfterSend = true)
+    fun `by default a sent prompt hides the keyboard once the server accepts it`() = runTest(main.testDispatcher) {
         val vm = vm()
         advanceUntilIdle()
         assertTrue(vm.state.value.hideKeyboardAfterSend)
