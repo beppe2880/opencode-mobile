@@ -2658,6 +2658,67 @@ class SessionsViewModelTest {
         assertEquals(listOf<ModelRef?>(sonnet), sessions.createdModels)
     }
 
+    private val gone = ModelInfo(ModelRef("gone", "anthropic"), "Gone", "anthropic", null, 1, true, emptyList(), 0, true, "active")
+
+    @Test
+    fun `the new chat picker lists the saved models at once but takes no default from them`() = runTest(main.testDispatcher) {
+        withModels()
+        recents.models += listOf(gone.ref, sonnet)
+        catalog.saved = listOf(gone)
+        catalog.modelsGate = CompletableDeferred()
+        val vm = vm()
+        advanceUntilIdle()
+        val waiting = newSession(vm)
+        assertEquals(listOf(gone), waiting.models)
+        assertEquals(null, waiting.effectiveModel)
+
+        catalog.modelsGate!!.complete(Unit)
+        advanceUntilIdle()
+        assertEquals(sonnet, vm.state.value.newSession!!.effectiveModel)
+        assertFalse(gone in vm.state.value.newSession!!.models)
+    }
+
+    @Test
+    fun `a chat does not start with a saved model that is gone from the server`() = runTest(main.testDispatcher) {
+        withModels()
+        catalog.saved = listOf(gone)
+        catalog.modelsGate = CompletableDeferred()
+        val vm = vm()
+        advanceUntilIdle()
+        newSession(vm)
+        vm.onEvent(SessionsEvent.NewSessionModel(gone.ref))
+        vm.onEvent(SessionsEvent.CreateSession)
+        runCurrent()
+        catalog.modelsGate!!.complete(Unit)
+        advanceUntilIdle()
+
+        val sheet = vm.state.value.newSession!!
+        assertTrue(sessions.createdModels.isEmpty())
+        assertFalse(sheet.creating)
+        assertEquals(null, sheet.model)
+        assertTrue(sheet.error != null)
+    }
+
+    @Test
+    fun `a saved model that cannot be checked starts no chat until the server answers`() = runTest(main.testDispatcher) {
+        withModels()
+        catalog.saved = listOf(gone.copy(ref = sonnet))
+        catalog.modelsFailure = OpenCodeError.Unreachable("offline")
+        val vm = vm()
+        advanceUntilIdle()
+        newSession(vm)
+        vm.onEvent(SessionsEvent.NewSessionModel(sonnet))
+        vm.onEvent(SessionsEvent.CreateSession)
+        advanceUntilIdle()
+        assertTrue(sessions.createdModels.isEmpty())
+        assertTrue(vm.state.value.newSession!!.error != null)
+
+        catalog.modelsFailure = null
+        vm.onEvent(SessionsEvent.CreateSession)
+        advanceUntilIdle()
+        assertEquals(listOf<ModelRef?>(sonnet), sessions.createdModels)
+    }
+
     @Test
     fun `closing the sheet while the models load creates no chat`() = runTest(main.testDispatcher) {
         withModels()
@@ -5034,10 +5095,13 @@ internal class FakeCatalog(
     override suspend fun configuredModel(directory: String?): Result<ModelRef?> = configured
     override suspend fun agents(directory: String?): Result<List<Agent>> = Result.success(agents)
     var modelsGate: CompletableDeferred<Unit>? = null
+    var modelsFailure: OpenCodeError? = null
     override suspend fun models(directory: String?): Result<List<ModelInfo>> {
         modelsGate?.await()
-        return Result.success(models)
+        return modelsFailure?.let { Result.failure(it) } ?: Result.success(models)
     }
+    var saved: List<ModelInfo> = emptyList()
+    override suspend fun savedModels(directory: String?): List<ModelInfo> = saved
 }
 
 private val serverFolder = FolderListing("/home/dev", "/home", listOf("projects"))

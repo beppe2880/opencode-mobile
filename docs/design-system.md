@@ -160,6 +160,9 @@ the Compose defaults (`AnimatedVisibility` without `enter`/`exit`, `animateConte
 | `OcEmptyState`, `OcErrorState` | Centered icon + title + message + action (retry). |
 | `OcConfirmDialog`, `OcTextInputDialog`, `OcInfoDialog` | Destructive confirmations, rename flows and acknowledged messages. |
 | `OcBottomSheet` | Modal sheet with token colors, starts below the status bar. |
+| `OcSheetHeader` | Sheet title (`titleMedium`, 16sp, medium) with heading semantics. The parent supplies the gutter so it can also sit beside a counter or a refresh button. |
+| `OcActionSheet`, `OcActionRow` | Short, scrollable lists of actions. Rows wrap up to two lines, with a 56dp minimum height. Use `destructive` for a destructive action. |
+| `OcDropdownMenu`, `OcMenuItem`, `OcMenuSection` | Anchored popup, 48dp minimum items and labelled groups. The popup exposes test tags and the items apply theme colors for normal, disabled and destructive actions. |
 | `OcModelPicker` | Searchable model list grouped by provider with a "Recently used" section; with a `providerMark` slot rows show the mark and the short name. |
 | `OcModelName`, `OcProviderInitial` | Short model name with its variant in the muted color (the variant ellipsizes first); initial of a provider without a logo. Short names come from `shortModelName` (`core/ui/text/ModelText.kt`). |
 | `OcTopBar` | 56dp bar with optional back button, title accessory (status dot), subtitle or custom subtitle content, and actions; owns the status bar inset. |
@@ -168,6 +171,20 @@ the Compose defaults (`AnimatedVisibility` without `enter`/`exit`, `animateConte
 | `OcMarkdown` + `MarkdownCache` | mikepenz renderer with highlighted code fences (language header + copy button); parse cache keyed by item so only the streaming part re-parses. With an OpenCode theme the markdown takes its `markdown` tokens (`OcColors.markdown`) like the TUI: text, headings bold (h1 underlined), bold and italic text, inline code, link text underlined, quotes italic with their text and bar colored, bullets and numbers of lists, code block text, rules and table lines; styles nested in a quote keep their colors. Code is highlighted with the theme's `syntax` tokens. Without a theme it renders uncolored, with Atom One code. |
 | `OcSelectionContainer` (`core/ui/selection`) | Selectable text with the menu chosen in Settings; use it instead of `SelectionContainer`. "Ask" shows only under a `LocalAskAboutSelection`. |
 | `Modifier.exposeTestTags()` | Applies `testTagsAsResourceId` inside popups, dialogs and sheets (separate composition roots). |
+
+### Menus and sheets
+
+- Use `OcDropdownMenu` for an anchored popup. Pass the stable tag on each `OcMenuItem`
+  through `modifier`. Keep selection, dismissal, callbacks and localized labels in the feature.
+- Use `OcActionSheet` for a short list such as message actions. `OcActionRow` owns its
+  horizontal gutter. Give any preview or warning between rows its own `OcSpacing.gutter`.
+- Use `OcBottomSheet` and `OcSheetHeader` for forms, grids and lazy lists that manage their
+  own scrolling. Apply the gutter once. In an already padded column, use
+  `OcSectionHeader(..., inset = false)` for a subsection.
+- Omit hints that repeat an action. Keep relevant state, warnings and disabled reasons visible.
+  Use `textMuted` for small instructions on `bgBase`.
+
+### Text helpers
 
 Text helpers live in `core/ui/text`: `UiText` (localizable text for State), `Throwable.toUiText()`
 (one message per `OpenCodeError` type), `formatDuration`, `formatCost`, `formatTokens`, `relativeTime`.
@@ -184,7 +201,8 @@ Text helpers live in `core/ui/text`: `UiText` (localizable text for State), `Thr
   inverse "New session" FAB, skeleton / empty / error states.
 - **Chat**: user prompts as accent-tinted bubbles on the right; assistant markdown full width;
   "Thought for Xs" disclosure; "Used N Read, Shell" tool group expanding to per-tool rows (icon,
-  mono name, primary argument, status) with truncated output; notices between hairlines; turn footer
+  mono name, primary argument, time, status) with truncated output, where the time counts up while the
+  tool runs (`ToolDuration.kt`); notices between hairlines; turn footer
   "Build · Model · 3s · $0.002" with copy; "Working…" row while running; permission card pinned above
   the composer; composer with agent, model, send / stop and Steer / Queue choice while the agent runs.
 - **Sources of a reply** (`ReplySourcesUi.kt`): under a finished reply, one line of small tiles (site

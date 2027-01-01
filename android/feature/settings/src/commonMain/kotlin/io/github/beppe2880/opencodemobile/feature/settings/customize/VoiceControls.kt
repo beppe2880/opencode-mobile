@@ -13,8 +13,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.ExpandMore
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -41,11 +39,12 @@ import io.github.beppe2880.opencodemobile.core.domain.VoiceRecordingStyle
 import io.github.beppe2880.opencodemobile.core.domain.sttModel
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButtonVariant
+import io.github.beppe2880.opencodemobile.core.ui.components.OcDropdownMenu
+import io.github.beppe2880.opencodemobile.core.ui.components.OcMenuItem
 import io.github.beppe2880.opencodemobile.core.ui.components.OcPasswordField
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSegment
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSpinner
 import io.github.beppe2880.opencodemobile.core.ui.components.OcTextField
-import io.github.beppe2880.opencodemobile.core.ui.components.exposeTestTags
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
 import io.github.beppe2880.opencodemobile.feature.settings.ChoiceRow
@@ -360,10 +359,10 @@ private fun MenuRow(title: String, subtitle: String, value: String, tag: String,
                 if (loading) OcSpinner()
             }
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = c.bgBase, modifier = Modifier.exposeTestTags()) {
+        OcDropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             items.forEach { item ->
-                DropdownMenuItem(
-                    text = { Text(item.label, color = c.textBase) },
+                OcMenuItem(
+                    text = { Text(item.label) },
                     onClick = {
                         open = false
                         item.onClick()

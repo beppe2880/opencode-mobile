@@ -343,6 +343,10 @@
     <string name="github_star_banner_sub">تساعد النجمة على GitHub الآخرين في العثور عليه.</string>
     <string name="github_star_star">نجمة</string>
     <string name="github_star_banner_dismiss">عدم الإظهار مرة أخرى</string>
+    <string name="this_device_notice_title">جديد: لا حاجة إلى كمبيوتر</string>
+    <string name="this_device_notice_body">شغّل OpenCode محليًا على هذا الهاتف، دون خادم عبر الإنترنت. تجريبي.</string>
+    <string name="this_device_notice_open">جرّبه</string>
+    <string name="this_device_notice_hide">عدم الإظهار مرة أخرى</string>
     <string name="remote_access_banner_title">الوصول إلى خادمك من أي مكان</string>
     <string name="remote_access_banner_body">لم تعد تحتاج إلى VPN أو Tailscale. نفّذ %1$s مرة واحدة على حاسوبك: يتعلم التطبيق العنوان الجديد بنفسه ويتبدّل بين شبكتك وعنوان OpenTunnel المشفّر.</string>
     <string name="remote_access_banner_dismiss">إغلاق</string>

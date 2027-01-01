@@ -40,7 +40,7 @@
     <!-- Section header in the session filters: which folders OpenCode creates by itself get a project card. -->
     <string name="sessions_filter_project_folders">Automatic folders</string>
     <!-- Under the Automatic folders section of the session filters. -->
-    <string name="sessions_filter_project_folders_hint">Projects in temporary folders and OpenCode worktrees get no card and stay out of the project picker unless selected. Their sessions stay in the list.</string>
+    <string name="sessions_filter_project_folders_hint">Show these projects in cards and the picker. Sessions are always listed.</string>
     <string name="sessions_unread">Unread</string>
     <!-- A session with a message typed in its chat and not sent: read by screen readers on the row. -->
     <string name="sessions_draft">Draft</string>

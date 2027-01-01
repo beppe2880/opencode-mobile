@@ -1,0 +1,10 @@
+<resources>
+    <!-- Card "Saved model list" of the Tips & new features page, and its small demo. -->
+    <string name="tips_saved_models_title">La liste des modèles s’ouvre immédiatement</string>
+    <string name="tips_saved_models_body">L’application garde en mémoire, sur cet appareil, la dernière liste de modèles de chaque serveur et de chaque dossier. Quand vous choisissez un modèle, la liste est tout de suite là, même après un redémarrage, sur un réseau lent ou hors ligne. Elle se met ensuite à jour toute seule en arrière-plan, sans fermer la liste ni perdre votre recherche. Seuls les noms et les capacités sont enregistrés, jamais les clés API, et supprimer un serveur supprime ses listes.</string>
+    <!-- Read by screen readers in place of the animation. -->
+    <string name="tips_saved_models_demo">La liste des modèles s’ouvre avec les modèles enregistrés déjà affichés, puis un nouveau modèle du serveur apparaît parmi eux.</string>
+    <!-- Labels under the list title in the demo, one after the other. Keep them short. -->
+    <string name="tips_saved_models_saved">Enregistré sur cet appareil</string>
+    <string name="tips_saved_models_updated">Mis à jour depuis le serveur</string>
+</resources>

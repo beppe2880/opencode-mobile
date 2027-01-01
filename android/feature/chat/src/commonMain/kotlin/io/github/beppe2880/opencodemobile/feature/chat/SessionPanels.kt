@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import io.github.beppe2880.opencodemobile.core.ui.components.OcBottomSheet
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButtonVariant
+import io.github.beppe2880.opencodemobile.core.ui.components.OcSheetHeader
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSpinner
 import io.github.beppe2880.opencodemobile.core.ui.text.formatInteger
 import io.github.beppe2880.opencodemobile.core.ui.text.formatTokens
@@ -90,7 +91,7 @@ internal fun ContextSheet(context: ContextUsage?, compacting: Boolean, onCompact
                 .padding(bottom = OcSpacing.lg),
             verticalArrangement = Arrangement.spacedBy(OcSpacing.sm),
         ) {
-            Text(stringResource(Res.string.chat_context), style = MaterialTheme.typography.titleSmall, color = c.textBase)
+            OcSheetHeader(stringResource(Res.string.chat_context))
             if (context != null) {
                 Text(
                     stringResource(Res.string.chat_context_tokens, formatInteger(context.tokens)),

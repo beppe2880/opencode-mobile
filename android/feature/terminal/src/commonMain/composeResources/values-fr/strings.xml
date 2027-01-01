@@ -27,7 +27,7 @@
     <string name="terminal_modifier_locked">Verrouillé</string>
     <string name="terminal_keys_edit">Modifier les touches</string>
     <string name="terminal_keys_title">Barre de touches</string>
-    <string name="terminal_keys_hint">Appuie sur une touche pour la déplacer ou la retirer. Ctrl, Alt et Maj : appuie une fois pour la touche suivante, deux fois pour les garder activées.</string>
+    <string name="terminal_keys_hint">Touchez une touche pour la modifier. Touchez deux fois Ctrl, Alt ou Maj pour la verrouiller.</string>
     <string name="terminal_keys_row">Ligne %1$d</string>
     <string name="terminal_keys_add_to_row">Ajouter une touche à la ligne %1$d</string>
     <string name="terminal_keys_pick">Appuie sur les touches à ajouter :</string>

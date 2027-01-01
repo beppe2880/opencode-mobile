@@ -6,11 +6,13 @@ import io.github.beppe2880.opencodemobile.core.domain.ConnectTarget
 import io.github.beppe2880.opencodemobile.core.domain.CredentialKind
 import io.github.beppe2880.opencodemobile.core.domain.LocalRuntimeState
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
+import io.github.beppe2880.opencodemobile.core.domain.RuntimeInstaller
 import io.github.beppe2880.opencodemobile.core.domain.ServerDiscovery
 import io.github.beppe2880.opencodemobile.core.domain.ServerRepository
 import io.github.beppe2880.opencodemobile.core.domain.ThisDevice
 import io.github.beppe2880.opencodemobile.core.domain.ThisDeviceAnswer
 import io.github.beppe2880.opencodemobile.core.domain.ThisDeviceServer
+import io.github.beppe2880.opencodemobile.core.domain.UpdateDownloadProgress
 import io.github.beppe2880.opencodemobile.core.mvi.BaseViewModel
 import io.github.beppe2880.opencodemobile.core.ui.text.UiText
 import io.github.beppe2880.opencodemobile.core.ui.text.toUiText
@@ -23,6 +25,7 @@ import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_erro
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_error_url_required
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_paste_invalid
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_scan_invalid
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -39,10 +42,13 @@ class ConnectViewModel(
     private val discovery: ServerDiscovery,
     /** Null, or not [ThisDeviceServer.supported], where this build controls no companion. */
     private val thisDevice: ThisDeviceServer? = null,
+    /** Null where this build cannot download the companion itself. */
+    private val runtimeInstaller: RuntimeInstaller? = null,
 ) : BaseViewModel<ConnectState, ConnectEvent, ConnectEffect>(ConnectState()) {
 
     private var probeJob: Job? = null
     private var discoveryJob: Job? = null
+    private var downloadJob: Job? = null
 
     init {
         viewModelScope.launch {
@@ -55,6 +61,7 @@ class ConnectViewModel(
             viewModelScope.launch {
                 thisDevice.shown.collect { shown ->
                     if (!shown) {
+                        downloadJob?.cancel()
                         updateState { it.copy(thisDevice = null, thisDeviceFocus = false) }
                     } else if (openThisDevice()) {
                         refreshThisDevice()
@@ -110,6 +117,14 @@ class ConnectViewModel(
             is ConnectEvent.SignInAgain -> signInAgain(event.serverId)
             ConnectEvent.EnableThisDevice -> thisDevice?.let { viewModelScope.launch { it.enableBeta() } }
             ConnectEvent.RefreshThisDevice -> refreshThisDevice()
+            ConnectEvent.Resumed -> resumed()
+            ConnectEvent.DownloadThisDevice -> downloadThisDevice()
+            ConnectEvent.CancelThisDeviceDownload -> {
+                downloadJob?.cancel()
+                showDownload(null)
+            }
+            ConnectEvent.AllowThisDeviceInstall -> runtimeInstaller?.openInstallSettings()
+            ConnectEvent.InstallThisDevice -> runtimeInstaller?.install()
             is ConnectEvent.StartThisDevice -> startThisDevice(event.name)
             is ConnectEvent.ConnectThisDevice -> connectThisDevice(event.name)
             ConnectEvent.StopThisDevice -> stopThisDevice()
@@ -141,7 +156,7 @@ class ConnectViewModel(
     /** Adds the This device entry where this build can have one; false when it was already there or cannot be. */
     private fun openThisDevice(): Boolean {
         if (thisDevice?.supported != true || currentState.thisDevice != null) return false
-        updateState { it.copy(thisDevice = ThisDeviceState()) }
+        updateState { it.copy(thisDevice = ThisDeviceState(canDownload = runtimeInstaller != null)) }
         return true
     }
 
@@ -164,7 +179,53 @@ class ConnectViewModel(
     }
 
     private fun refreshThisDevice() = thisDeviceAction { server ->
-        showThisDevice(server.refresh())
+        val answer = server.refresh()
+        showThisDevice(answer)
+        if (answer != LocalRuntimeState.Missing && currentState.thisDevice?.download == ThisDeviceDownload.Ready) {
+            showDownload(null)
+            runtimeInstaller?.deleteDownloaded()
+        }
+    }
+
+    private fun resumed() {
+        val device = currentState.thisDevice ?: return
+        if (device.status != ThisDeviceStatus.Missing) return
+        if (device.download == ThisDeviceDownload.NeedsPermission && runtimeInstaller?.canInstall() == true) {
+            downloadThisDevice()
+        } else {
+            refreshThisDevice()
+        }
+    }
+
+    private fun showDownload(download: ThisDeviceDownload?) = updateState { it.copy(thisDevice = it.thisDevice?.copy(download = download)) }
+
+    /** Downloads the companion and opens the system installer, asking for the permission first. */
+    private fun downloadThisDevice() {
+        val installer = runtimeInstaller ?: return
+        if (currentState.thisDevice?.download is ThisDeviceDownload.Running) return
+        if (!installer.canInstall()) {
+            showDownload(ThisDeviceDownload.NeedsPermission)
+            return
+        }
+        showDownload(ThisDeviceDownload.Running(0, 0))
+        downloadJob = viewModelScope.launch {
+            try {
+                installer.download().collect { progress ->
+                    when (progress) {
+                        is UpdateDownloadProgress.Progress -> showDownload(ThisDeviceDownload.Running(progress.downloaded, progress.total))
+                        UpdateDownloadProgress.Done -> {
+                            showDownload(ThisDeviceDownload.Ready)
+                            installer.install()
+                        }
+                    }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // Offline, no build for this phone, or the checksums did not match.
+                showDownload(ThisDeviceDownload.Failed)
+            }
+        }
     }
 
     private fun startThisDevice(name: String) = thisDeviceAction { server ->
@@ -268,7 +329,12 @@ class ConnectViewModel(
                         probe = null,
                     )
                 }
-                if (target.otherUrls.isEmpty()) submit() else pairWithReachableUrl(target.urls)
+                // Plain HTTP towards a public host waits for the user, who reads the warning first.
+                if (target.otherUrls.isNotEmpty()) {
+                    pairWithReachableUrl(target.urls)
+                } else if (!isPublicCleartext(target.baseUrl)) {
+                    submit()
+                }
             }
             is ConnectTarget.Url -> {
                 updateState { it.copy(url = target.baseUrl, urlError = null, submitError = null, probe = null) }
@@ -286,6 +352,8 @@ class ConnectViewModel(
      * The `opencode pair` QR code lists every server address; most are unreachable from the
      * phone (Docker bridges, loopback, other networks). Probe them all at once and pair through
      * the first one in the server's order that answers, so the one-time code is spent only once.
+     * Over plain HTTP towards a public host it only fills the form: the user sees the warning
+     * and pairs from there.
      */
     private fun pairWithReachableUrl(urls: List<String>) {
         if (currentState.submitting) return
@@ -300,7 +368,7 @@ class ConnectViewModel(
                     submitError = if (reachable == null) UiText.Resource(Res.string.connect_error_no_reachable_url) else null,
                 )
             }
-            if (reachable != null) submit()
+            if (reachable != null && !isPublicCleartext(reachable)) submit()
         }
     }
 

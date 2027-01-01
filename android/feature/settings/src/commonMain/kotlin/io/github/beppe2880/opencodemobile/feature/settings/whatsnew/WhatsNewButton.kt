@@ -15,8 +15,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.VisibilityOff
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -37,8 +35,9 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.beppe2880.opencodemobile.core.mvi.CollectEffect
+import io.github.beppe2880.opencodemobile.core.ui.components.OcDropdownMenu
+import io.github.beppe2880.opencodemobile.core.ui.components.OcMenuItem
 import io.github.beppe2880.opencodemobile.core.ui.components.OcStatusDot
-import io.github.beppe2880.opencodemobile.core.ui.components.exposeTestTags
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
@@ -121,8 +120,8 @@ fun WhatsNewButton(unseen: Boolean, onEvent: (WhatsNewButtonEvent) -> Unit, modi
                 }
             }
         }
-        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = c.bgBase, modifier = Modifier.exposeTestTags()) {
-            DropdownMenuItem(
+        OcDropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+            OcMenuItem(
                 text = { Text(hide) },
                 leadingIcon = { Icon(Icons.Outlined.VisibilityOff, contentDescription = null, tint = c.iconMuted) },
                 onClick = {

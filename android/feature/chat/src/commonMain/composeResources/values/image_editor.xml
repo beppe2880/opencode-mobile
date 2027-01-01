@@ -43,7 +43,6 @@
     <string name="image_editor_marker_edit">Edit marker %1$d</string>
     <string name="image_editor_marker_delete">Delete marker %1$d</string>
     <string name="image_editor_discard_title">Discard your edits?</string>
-    <string name="image_editor_discard_text">The image stays as it was.</string>
     <string name="image_editor_discard">Discard</string>
     <string name="image_editor_keep_editing">Keep editing</string>
 </resources>

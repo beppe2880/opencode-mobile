@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_running_models_title">اعرف النموذج الذي يعمل عليه كل وكيل</string>
+    <string name="tips_running_models_body">تعرض قائمة الوكلاء قيد التشغيل النموذج بجانب نوع الوكيل. بدّل وكيلًا إلى نموذج آخر فيتغير صفه فورًا.</string>
+    <string name="tips_running_models_demo">يعمل وكيلان على نموذجين مختلفين. يُبدَّل الأول من Opus 5.5 إلى Fable 5.2 ويُظهر صفه الاسم الجديد.</string>
+</resources>

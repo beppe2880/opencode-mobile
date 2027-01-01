@@ -23,16 +23,11 @@
     <string name="chat_sending">جارٍ الإرسال…</string>
     <string name="chat_queued_actions">إجراءات الرسالة في الطابور</string>
     <string name="chat_queued_title">رسالة في الطابور</string>
-    <string name="chat_queued_waiting">تنتظر حتى ينتهي العمل الحالي.</string>
     <string name="chat_queued_steered">تصل إلى الوكيل في خطوته التالية.</string>
     <string name="chat_queued_action_steer">إرسال الآن</string>
-    <string name="chat_queued_action_steer_hint">تسليمها في الخطوة التالية بدلاً من انتظار انتهاء العمل الحالي</string>
     <string name="chat_queued_action_aside">اسأل جانبياً (/btw)</string>
-    <string name="chat_queued_action_aside_hint">أرسلها كسؤال جانبي؛ يستمر العمل الحالي</string>
     <string name="chat_queued_action_edit">تعديل</string>
-    <string name="chat_queued_action_edit_hint">إعادتها إلى مربع الرسالة</string>
     <string name="chat_queued_action_remove">إزالة</string>
-    <string name="chat_queued_action_remove_hint">حذفها من الطابور</string>
     <string name="chat_queued_aside_busy">ما زال سؤال جانبي آخر قيد الإجابة. أعد المحاولة عند انتهائه.</string>
     <plurals name="chat_attachments">
         <item quantity="zero">لا مرفقات (%1$d)</item>
@@ -176,7 +171,7 @@
     <string name="chat_context_tokens">%1$s رمز</string>
     <string name="chat_context_of">%1$d% من %2$s</string>
     <string name="chat_context_open">السياق: %1$s</string>
-    <string name="chat_context_hint">ما يقرؤه النموذج في كل خطوة. يستبدل الضغط السجل بملخص لتبقى الجلسات الطويلة سريعة وقليلة التكلفة.</string>
+    <string name="chat_context_hint">يستبدل الضغط السجل بملخص.</string>
     <string name="chat_compact">ضغط</string>
     <string name="chat_compacting">جارٍ ضغط السياق…</string>
     <string name="chat_compacted">تم ضغط السياق</string>
@@ -241,9 +236,7 @@
     <string name="chat_restore">استعادة</string>
     <string name="chat_message_actions">إجراءات الرسالة</string>
     <string name="chat_action_revert">التراجع من هنا</string>
-    <string name="chat_action_revert_hint">إخفاء هذه الرسالة وما يليها واستعادة الملفات</string>
     <string name="chat_action_fork">التفرّع من هنا</string>
-    <string name="chat_action_fork_hint">يفتح جلسة جديدة بالسجل السابق لهذه الرسالة؛ وتبقى هذه الجلسة كما هي</string>
     <string name="chat_action_copy">نسخ النص</string>
     <string name="chat_form_title">سؤال من الوكيل</string>
     <string name="chat_form_submit">إرسال الإجابة</string>
@@ -292,7 +285,6 @@
         <item quantity="many">%1$d أمرًا غير مرتبط بجلسة</item>
         <item quantity="other">%1$d أمر غير مرتبط بجلسة</item>
     </plurals>
-    <string name="chat_running_unassigned_hint">هذه الأوامر ليس لها مالك جلسة معروف.</string>
     <string name="chat_running_no_output">لا يوجد خرج بعد</string>
     <string name="chat_running_refresh">تحديث الأعمال قيد التشغيل</string>
     <string name="chat_running_stop_title">هل تريد إيقاف هذا الأمر؟</string>

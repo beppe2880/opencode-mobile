@@ -8,6 +8,7 @@ import io.github.beppe2880.opencodemobile.core.domain.DraftRepository
 import io.github.beppe2880.opencodemobile.core.domain.EventRepository
 import io.github.beppe2880.opencodemobile.core.domain.FolderPreferences
 import io.github.beppe2880.opencodemobile.core.domain.Form
+import io.github.beppe2880.opencodemobile.core.domain.ModelInfo
 import io.github.beppe2880.opencodemobile.core.domain.MutedSessionRepository
 import io.github.beppe2880.opencodemobile.core.domain.NewChatModel
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
@@ -45,6 +46,7 @@ import io.github.beppe2880.opencodemobile.core.domain.recentModels
 import io.github.beppe2880.opencodemobile.core.domain.valueOrNull
 import io.github.beppe2880.opencodemobile.core.mvi.BaseViewModel
 import io.github.beppe2880.opencodemobile.core.ui.components.selectablePrimary
+import io.github.beppe2880.opencodemobile.core.ui.resources.oc_models_gone
 import io.github.beppe2880.opencodemobile.core.ui.text.UiText
 import io.github.beppe2880.opencodemobile.core.ui.text.toUiText
 import io.github.beppe2880.opencodemobile.feature.sessions.resources.Res
@@ -81,6 +83,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 import kotlin.time.Instant
+import io.github.beppe2880.opencodemobile.core.ui.resources.Res as UiRes
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class SessionsViewModel(
@@ -483,7 +486,7 @@ class SessionsViewModel(
             is SessionsEvent.PickFolder -> pickFolder(event.path)
             is SessionsEvent.NewSessionAgent -> updateNew { withDefaultModel(it.copy(agent = event.agent)) }
             is SessionsEvent.NewSessionModelPicker -> updateNew { it.copy(pickingModel = event.open) }
-            is SessionsEvent.NewSessionModel -> updateNew { it.copy(model = event.model, pickingModel = false) }
+            is SessionsEvent.NewSessionModel -> updateNew { it.copy(model = event.model, pickingModel = false, error = null) }
             is SessionsEvent.ToggleFavoriteModel -> {
                 val starred = currentState.newSession?.favoriteModels.orEmpty().any { it.key == event.model.key }
                 recents.setFavorite(event.model, !starred)
@@ -751,6 +754,7 @@ class SessionsViewModel(
             is ServerEvent.ShellsChanged -> onShellsChanged(event.directory)
             is ServerEvent.SessionChanged -> onListEvent(event)
             is ServerEvent.ProjectChanged -> onProjectChanged(event.project)
+            ServerEvent.ModelsChanged -> onModelsChanged()
             // Another client (or this one, from the chat) reported the idle transition as viewed.
             is ServerEvent.Viewed -> onListEvent(event)
             else -> Unit
@@ -763,6 +767,8 @@ class SessionsViewModel(
      * this same connection was up) or the list is away, whose return reads it anyway.
      */
     private fun onStreamConnected() {
+        // The server on this phone has just started: asked now, its models are ready by the first chat.
+        if (serverId == ThisDevice.SERVER_ID) viewModelScope.launch { catalog.models(null) }
         missing.retryAll()
         listRetries = 0
         if (hidden) {
@@ -773,6 +779,16 @@ class SessionsViewModel(
         if (run != null && (!run.reading || (run.live && run.drops == connectionDrops))) return
         load(initial = currentState.loading)
         loadProjects()
+    }
+
+    /** Drops the kept models, and fills an open New session sheet with the new ones. */
+    private fun onModelsChanged() {
+        serverId?.let(catalog::invalidateModels)
+        val directory = currentState.newSession?.directory ?: return
+        viewModelScope.launch {
+            val models = catalog.models(directory.ifBlank { null }).getOrDefault(emptyList())
+            updateNew { withModels(it, models) }
+        }
     }
 
     /** A project's name or icon changed, or it is new. The event also comes each time one is used, which changes nothing here. */
@@ -2182,19 +2198,23 @@ class SessionsViewModel(
         newSessionJob?.cancel()
         newSessionJob = viewModelScope.launch {
             val dir = directory.ifBlank { null }
+            launch {
+                val saved = catalog.savedModels(dir)
+                updateNew { if (it.models.isEmpty()) it.copy(models = saved) else it }
+            }
             // A config that cannot be read only skips its step.
             val configuredRequest = async { catalog.configuredModel(dir).getOrNull() }
             val agents = catalog.agents(dir).getOrDefault(emptyList()).selectablePrimary()
             val models = catalog.models(dir).getOrDefault(emptyList())
             val configured = configuredRequest.await()
             updateNew { new ->
-                withDefaultModel(
+                withModels(
                     new.copy(
                         agents = agents,
-                        models = models,
                         configuredModel = configured,
                         agent = new.agent ?: agents.newChatAgent()?.id,
                     ),
+                    models,
                 )
             }
         }
@@ -2331,12 +2351,32 @@ class SessionsViewModel(
     /**
      * The model the new chat gets when none is picked, like OpenCode Desktop: the agent's
      * configured one, the server's configured one, then the last one used; each only when available. "Server default" in
-     * Settings leaves it to the server.
+     * Settings leaves it to the server, and so do saved models the server has not confirmed.
      */
     private fun withDefaultModel(new: NewSessionState): NewSessionState {
         if (settings.settings.value.newChatModel == NewChatModel.ServerDefault) return new.copy(defaultModel = null)
         val agent = new.agents.firstOrNull { it.id == new.agent }
-        return new.copy(defaultModel = newChatModel(agent, new.configuredModel, new.models, new.recentModels))
+        val available = if (new.modelsConfirmed) new.models else emptyList()
+        return new.copy(defaultModel = newChatModel(agent, new.configuredModel, available, new.recentModels))
+    }
+
+    /**
+     * [new] with the [models] the server answered with. An empty answer (a failed read, a server
+     * still starting) keeps those shown. A picked model that is gone is dropped, saying so, and
+     * a chat about to start with it waits for another choice.
+     */
+    private fun withModels(new: NewSessionState, models: List<ModelInfo>): NewSessionState {
+        if (models.isEmpty()) return withDefaultModel(new)
+        val gone = new.model != null && models.none { it.ref.key == new.model.key }
+        return withDefaultModel(
+            new.copy(
+                models = models,
+                modelsConfirmed = true,
+                model = new.model.takeUnless { gone },
+                creating = new.creating && !gone,
+                error = if (gone) UiText.Resource(UiRes.string.oc_models_gone) else new.error,
+            ),
+        )
     }
 
     /**
@@ -2397,6 +2437,7 @@ class SessionsViewModel(
         viewModelScope.launch {
             // Until the models are read the default one is unknown, and the server would pick its own.
             newSessionJob?.join()
+            confirmPickedModel()
             val new = currentState.newSession?.takeIf { it.creating } ?: return@launch
             sessions.create(new.directory.trim(), new.agent, new.effectiveModel).fold(
                 onSuccess = { session ->
@@ -2413,6 +2454,19 @@ class SessionsViewModel(
                 onFailure = { error -> updateNew { it.copy(creating = false, error = error.toUiText()) } },
             )
         }
+    }
+
+    /**
+     * A model picked from the saved ones is checked with the server before a chat starts with it:
+     * when it is gone, or cannot be checked, creating stops and the sheet says why.
+     */
+    private suspend fun confirmPickedModel() {
+        val new = currentState.newSession ?: return
+        if (new.model == null || new.modelsConfirmed) return
+        catalog.models(new.directory.trim().ifBlank { null }).fold(
+            onSuccess = { models -> updateNew { withModels(it, models) } },
+            onFailure = { error -> updateNew { it.copy(creating = false, error = error.toUiText()) } },
+        )
     }
 
     private fun updateNew(transform: (NewSessionState) -> NewSessionState) =

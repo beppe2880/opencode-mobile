@@ -27,7 +27,7 @@
     <string name="terminal_modifier_locked">Dauerhaft ein</string>
     <string name="terminal_keys_edit">Tasten bearbeiten</string>
     <string name="terminal_keys_title">Tastenleiste</string>
-    <string name="terminal_keys_hint">Tippe auf eine Taste, um sie zu verschieben oder zu entfernen. Strg, Alt und Umschalt: einmal tippen für die nächste Taste, zweimal tippen, um sie dauerhaft zu aktivieren.</string>
+    <string name="terminal_keys_hint">Zum Bearbeiten Taste antippen. Strg, Alt oder Umschalt doppelt antippen, um sie festzustellen.</string>
     <string name="terminal_keys_row">Zeile %1$d</string>
     <string name="terminal_keys_add_to_row">Taste zu Zeile %1$d hinzufügen</string>
     <string name="terminal_keys_pick">Tippe die Tasten an, die du hinzufügen möchtest:</string>

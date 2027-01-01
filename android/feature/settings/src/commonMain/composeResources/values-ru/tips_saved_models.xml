@@ -1,0 +1,10 @@
+<resources>
+    <!-- Card "Saved model list" of the Tips & new features page, and its small demo. -->
+    <string name="tips_saved_models_title">Список моделей открывается сразу</string>
+    <string name="tips_saved_models_body">Приложение сохраняет на этом устройстве последний список моделей для каждого сервера и папки. Когда вы выбираете модель, список уже доступен, даже после перезапуска, при медленной сети или без соединения. Затем он сам обновляется в фоне, не закрываясь и не теряя ваш поиск. Сохраняются только названия и возможности, никогда не API-ключи, а при удалении сервера удаляются и его списки.</string>
+    <!-- Read by screen readers in place of the animation. -->
+    <string name="tips_saved_models_demo">Список моделей открывается с уже показанными сохранёнными моделями, а затем среди них появляется новая модель с сервера.</string>
+    <!-- Labels under the list title in the demo, one after the other. Keep them short. -->
+    <string name="tips_saved_models_saved">Сохранено на этом устройстве</string>
+    <string name="tips_saved_models_updated">Обновлено с сервера</string>
+</resources>

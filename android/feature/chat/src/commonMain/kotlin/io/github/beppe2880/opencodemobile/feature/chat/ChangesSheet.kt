@@ -46,6 +46,7 @@ import io.github.beppe2880.opencodemobile.core.ui.components.OcErrorState
 import io.github.beppe2880.opencodemobile.core.ui.components.OcIconButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSegment
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSegmentedControl
+import io.github.beppe2880.opencodemobile.core.ui.components.OcSheetHeader
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSkeleton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSpinner
 import io.github.beppe2880.opencodemobile.core.ui.diff.UnifiedDiff
@@ -97,12 +98,7 @@ internal fun ChangesSheet(state: ChatState, panel: ChangesPanel, onEvent: (ChatE
             item(key = "header") {
                 Column(verticalArrangement = Arrangement.spacedBy(OcSpacing.sm)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm)) {
-                        Text(
-                            stringResource(Res.string.chat_changes),
-                            style = MaterialTheme.typography.titleSmall,
-                            color = c.textBase,
-                            modifier = Modifier.weight(1f),
-                        )
+                        OcSheetHeader(stringResource(Res.string.chat_changes), Modifier.weight(1f))
                         if (panel.loading && files != null) OcSpinner()
                         if (!files.isNullOrEmpty()) {
                             DiffStats(files.sumOf { it.additions }, files.sumOf { it.deletions })

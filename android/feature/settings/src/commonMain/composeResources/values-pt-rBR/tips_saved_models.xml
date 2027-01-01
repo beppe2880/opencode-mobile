@@ -1,0 +1,10 @@
+<resources>
+    <!-- Card "Saved model list" of the Tips & new features page, and its small demo. -->
+    <string name="tips_saved_models_title">A lista de modelos abre na hora</string>
+    <string name="tips_saved_models_body">O app guarda neste dispositivo a última lista de modelos de cada servidor e pasta. Ao escolher um modelo, a lista já aparece, mesmo depois de reiniciar, com a rede lenta ou sem conexão. Depois ela se atualiza sozinha em segundo plano, sem fechar a lista nem perder sua busca. Só são salvos nomes e recursos, nunca chaves de API, e remover um servidor remove as listas dele.</string>
+    <!-- Read by screen readers in place of the animation. -->
+    <string name="tips_saved_models_demo">A lista de modelos abre com os modelos salvos já exibidos, e depois um modelo novo do servidor aparece entre eles.</string>
+    <!-- Labels under the list title in the demo, one after the other. Keep them short. -->
+    <string name="tips_saved_models_saved">Salvo neste dispositivo</string>
+    <string name="tips_saved_models_updated">Atualizado pelo servidor</string>
+</resources>

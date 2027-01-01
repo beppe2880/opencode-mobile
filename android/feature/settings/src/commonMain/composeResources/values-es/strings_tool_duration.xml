@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_tool_duration_title">Mira cuánto tardó cada herramienta</string>
+    <string name="tips_tool_duration_body">Cada fila de herramienta muestra su tiempo. Avanza mientras la herramienta se ejecuta y queda fijo cuando termina o falla, así un comando lento se ve de un vistazo.</string>
+    <string name="tips_tool_duration_demo">Una fila Read muestra 240ms. En una fila Shell los segundos avanzan durante las pruebas y quedan fijos cuando terminan.</string>
+</resources>

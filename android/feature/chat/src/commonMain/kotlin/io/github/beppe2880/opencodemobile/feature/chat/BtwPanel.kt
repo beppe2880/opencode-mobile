@@ -41,6 +41,7 @@ import io.github.beppe2880.opencodemobile.core.ui.components.OcBottomSheet
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButton
 import io.github.beppe2880.opencodemobile.core.ui.components.OcButtonVariant
 import io.github.beppe2880.opencodemobile.core.ui.components.OcChip
+import io.github.beppe2880.opencodemobile.core.ui.components.OcSheetHeader
 import io.github.beppe2880.opencodemobile.core.ui.components.OcTextField
 import io.github.beppe2880.opencodemobile.core.ui.components.exposeTestTags
 import io.github.beppe2880.opencodemobile.core.ui.markdown.OcMarkdown
@@ -134,7 +135,7 @@ private fun BtwContent(state: BtwState, onEvent: (ChatEvent) -> Unit, onCopy: (S
         modifier = modifier.imePadding().padding(OcSpacing.lg),
         verticalArrangement = Arrangement.spacedBy(OcSpacing.sm),
     ) {
-        Text(stringResource(Res.string.chat_btw_title) + " · /btw", style = MaterialTheme.typography.titleMedium, color = c.textBase)
+        OcSheetHeader(stringResource(Res.string.chat_btw_title) + " · /btw")
         Column(
             modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(OcSpacing.md),

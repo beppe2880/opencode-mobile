@@ -4,6 +4,9 @@ import io.github.beppe2880.opencodemobile.api.apis.FilesystemApi
 import io.github.beppe2880.opencodemobile.api.models.FileSystemEntry
 import io.github.beppe2880.opencodemobile.core.data.ConcurrentMap
 import io.github.beppe2880.opencodemobile.core.data.OpenCodeClients
+import io.github.beppe2880.opencodemobile.core.data.ServerCall
+import io.github.beppe2880.opencodemobile.core.data.cache.ListCache
+import io.github.beppe2880.opencodemobile.core.data.cache.ModelListCodec
 import io.github.beppe2880.opencodemobile.core.data.files.sameWorkspaceDirectory
 import io.github.beppe2880.opencodemobile.core.data.files.workspacePath
 import io.github.beppe2880.opencodemobile.core.data.nowMillis
@@ -22,11 +25,14 @@ import io.github.beppe2880.opencodemobile.core.network.awaitBody
 import io.github.beppe2880.opencodemobile.core.network.mapping.configuredModel
 import io.github.beppe2880.opencodemobile.core.network.mapping.toDomain
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.withContext
 
 internal class RemoteCatalogRepository(
     private val clients: OpenCodeClients,
+    private val saved: ListCache = ListCache.None,
     private val clock: () -> Long = ::nowMillis,
 ) : CatalogRepository {
 
@@ -59,17 +65,32 @@ internal class RemoteCatalogRepository(
     }
 
     override suspend fun models(directory: String?): Result<List<ModelInfo>> = remembered("models", directory) {
-        coroutineScope {
-            val client = clients.active()
-            val names = async { providerNames(directory) }
-            val models = awaitBody { client.models.modelList(locationDirectory = directory) }.data
+        val call = clients.activeCall()
+        val revision = modelRevisions[call.serverId]
+        val models = coroutineScope {
+            val names = async { providerNames(call, directory) }
+            val models = awaitBody { call.client.models.modelList(locationDirectory = directory) }.data
             val providers = names.await()
             models
                 .map { it.toDomain(providers) }
                 .filter { it.enabled }
                 .sortedByDescending { it.releasedAt }
         }
+        // An empty answer may come from a server still starting. A server removed or paired again
+        // meanwhile keeps nothing of this answer, nor does a read from before an invalidation.
+        if (models.isNotEmpty() && clients.isCurrent(call) && modelRevisions[call.serverId] === revision) {
+            saved.write(call.serverId, ListCache.modelsKey(directory), ModelListCodec.encode(models))
+        }
+        models
     }
+
+    override suspend fun savedModels(directory: String?): List<ModelInfo> {
+        val serverId = clients.activeIdOrNull() ?: return emptyList()
+        return withContext(Dispatchers.Default) { readSaved(serverId, directory) }
+    }
+
+    private suspend fun readSaved(serverId: String, directory: String?): List<ModelInfo> =
+        saved.read(serverId, ListCache.modelsKey(directory))?.let(ModelListCodec::decode).orEmpty()
 
     override suspend fun configuredModel(directory: String?): Result<ModelRef?> = remembered("config-model", directory) {
         val api = clients.active().config
@@ -133,18 +154,18 @@ internal class RemoteCatalogRepository(
     }
 
     /**
-     * Provider display names; models stay usable with raw IDs when the lookup fails.
+     * Provider display names; when the lookup fails, those saved last, else models show raw IDs.
      * The response also carries provider settings such as API keys: keep only id and name.
      */
-    private suspend fun providerNames(directory: String?): Map<String, String> = try {
-        val api = clients.active().providers
+    private suspend fun providerNames(call: ServerCall, directory: String?): Map<String, String> = try {
+        val api = call.client.providers
         awaitBody { api.providerList(locationDirectory = directory) }.data
             .mapNotNull { provider -> provider.id?.let { it to provider.name } }
             .toMap()
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
-        emptyMap()
+        readSaved(call.serverId, directory).associate { it.providerId to it.providerName }
     }
 
     private companion object {

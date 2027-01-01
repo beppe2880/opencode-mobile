@@ -25,6 +25,8 @@
     <string name="oc_models_variant">Raisonnement</string>
     <string name="oc_models_variant_default">Par défaut</string>
     <string name="oc_models_empty">Aucun modèle ne correspond à votre recherche</string>
+    <string name="oc_models_none">Aucun modèle pour l’instant. Ils apparaîtront ici dès que le serveur les aura chargés.</string>
+    <string name="oc_models_gone">Le modèle choisi n’est plus disponible. Choisissez-en un autre.</string>
     <string name="oc_running">En cours</string>
     <string name="oc_working">En cours de traitement</string>
     <string name="oc_running_agents">Sous-agents : %1$d</string>
@@ -117,6 +119,7 @@
     <string name="oc_mermaid_export_saved">Fichier enregistré</string>
     <string name="oc_mermaid_export_failed">Impossible d'exporter le diagramme</string>
     <string name="oc_markdown_image">Image</string>
+    <string name="oc_markdown_copy_link">Copier le lien</string>
     <string name="oc_markdown_image_tap_to_load">Touchez pour charger</string>
     <string name="oc_markdown_image_loading">Chargement…</string>
     <string name="oc_markdown_image_failed">Chargement impossible. Touchez pour réessayer</string>

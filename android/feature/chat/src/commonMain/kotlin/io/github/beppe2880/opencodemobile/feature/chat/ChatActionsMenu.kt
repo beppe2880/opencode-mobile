@@ -1,10 +1,7 @@
 package io.github.beppe2880.opencodemobile.feature.chat
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.List
@@ -28,27 +25,22 @@ import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Unarchive
 import androidx.compose.material.icons.outlined.VpnKey
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import io.github.beppe2880.opencodemobile.core.domain.ConnectionState
 import io.github.beppe2880.opencodemobile.core.ui.components.OcDivider
+import io.github.beppe2880.opencodemobile.core.ui.components.OcDropdownMenu
+import io.github.beppe2880.opencodemobile.core.ui.components.OcMenuItem
+import io.github.beppe2880.opencodemobile.core.ui.components.OcMenuSection
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSpinner
-import io.github.beppe2880.opencodemobile.core.ui.components.exposeTestTags
 import io.github.beppe2880.opencodemobile.core.ui.platform.sessionNotificationsSupported
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_browse_files
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
@@ -108,11 +100,10 @@ internal fun ChatActionsMenu(
         // If the gap is too small to scroll comfortably, let the menu cover the composer.
         else -> (with(density) { LocalWindowInfo.current.containerSize.height.toDp() } - 370.dp).coerceAtLeast(320.dp)
     }
-    DropdownMenu(
+    OcDropdownMenu(
         expanded = expanded,
         onDismissRequest = onDismiss,
-        containerColor = OcTheme.colors.bgBase,
-        modifier = Modifier.widthIn(min = 280.dp, max = 340.dp).heightIn(max = maxMenuHeight).exposeTestTags().testTag("chat_actions_menu"),
+        modifier = Modifier.widthIn(min = 280.dp, max = 340.dp).heightIn(max = maxMenuHeight).testTag("chat_actions_menu"),
     ) {
         val ready = state.menuReady
         val history = state.historyReady
@@ -142,7 +133,7 @@ internal fun ChatActionsMenu(
                 "chat_menu_archive", state.directory.isNotBlank(),
             ) { act(ChatEvent.SetArchived(!state.archived)) }
         }
-        MenuGroup(stringResource(Res.string.chat_menu_history))
+        OcMenuSection(stringResource(Res.string.chat_menu_history))
         MenuAction(
             stringResource(Res.string.chat_search), Icons.Outlined.Search,
             "chat_menu_search", state.directory.isNotBlank() && !state.loading && state.items.isNotEmpty(),
@@ -177,7 +168,7 @@ internal fun ChatActionsMenu(
         MenuAction(stringResource(Res.string.chat_export), Icons.Outlined.Share, "chat_menu_export", ready, state.exporting) {
             act(ChatEvent.ExportSheet(true))
         }
-        MenuGroup(stringResource(Res.string.chat_menu_tools))
+        OcMenuSection(stringResource(Res.string.chat_menu_tools))
         // Still opens offline, with the folders saved on this device.
         val offline = state.connection == ConnectionState.Disconnected || state.connection == ConnectionState.Reconnecting
         MenuAction(
@@ -195,26 +186,8 @@ internal fun ChatActionsMenu(
         OcDivider()
         MenuAction(
             stringResource(Res.string.chat_delete), Icons.Outlined.Delete, "chat_menu_delete",
-            state.directory.isNotBlank(), tint = OcTheme.colors.danger.fg,
+            state.directory.isNotBlank(), destructive = true,
         ) { act(ChatEvent.RequestDelete) }
-    }
-}
-
-@Composable
-private fun MenuGroup(label: String) {
-    Row(
-        modifier = Modifier.padding(horizontal = OcSpacing.lg),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(OcSpacing.sm),
-    ) {
-        OcDivider(Modifier.weight(1f))
-        Text(
-            label,
-            style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, letterSpacing = 0.sp),
-            color = OcTheme.colors.textFaint,
-            modifier = Modifier.semantics { heading() },
-        )
-        OcDivider(Modifier.weight(1f))
     }
 }
 
@@ -225,18 +198,17 @@ private fun MenuAction(
     tag: String,
     enabled: Boolean,
     loading: Boolean = false,
-    tint: Color? = null,
+    destructive: Boolean = false,
     supporting: String? = null,
     onClick: () -> Unit,
 ) {
-    val color = if (enabled) tint ?: OcTheme.colors.textBase else OcTheme.colors.textFaint
-    DropdownMenuItem(
+    OcMenuItem(
         text = {
             if (supporting == null) {
-                Text(label, color = color)
+                Text(label)
             } else {
                 Column {
-                    Text(label, color = color)
+                    Text(label)
                     Text(
                         supporting,
                         style = MaterialTheme.typography.bodySmall,
@@ -246,9 +218,10 @@ private fun MenuAction(
                 }
             }
         },
-        leadingIcon = { if (loading) OcSpinner(size = 20.dp) else Icon(icon, contentDescription = null, tint = color) },
+        leadingIcon = { if (loading) OcSpinner(size = 20.dp) else Icon(icon, contentDescription = null) },
         enabled = enabled,
         onClick = onClick,
-        modifier = Modifier.heightIn(min = 48.dp).testTag(tag),
+        modifier = Modifier.testTag(tag),
+        destructive = destructive,
     )
 }

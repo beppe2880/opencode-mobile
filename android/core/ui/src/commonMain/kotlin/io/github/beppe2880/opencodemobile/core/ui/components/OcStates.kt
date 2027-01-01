@@ -110,7 +110,7 @@ fun OcErrorState(
 @Composable
 fun OcConfirmDialog(
     title: String,
-    text: String,
+    text: String? = null,
     confirmLabel: String,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
@@ -127,12 +127,14 @@ fun OcConfirmDialog(
         textContentColor = c.textMuted,
         shape = RoundedCornerShape(OcRadius.xl),
         title = { Text(title, style = MaterialTheme.typography.titleMedium) },
-        text = {
-            Text(
-                text,
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.heightIn(max = 320.dp).verticalScroll(rememberScrollState()),
-            )
+        text = text?.let { message ->
+            {
+                Text(
+                    message,
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.heightIn(max = 320.dp).verticalScroll(rememberScrollState()),
+                )
+            }
         },
         confirmButton = {
             TextButton(onClick = onConfirm, modifier = Modifier.testTag("${testTagPrefix}_confirm_button")) {

@@ -43,7 +43,6 @@
     <string name="image_editor_marker_edit">Modifica indicatore %1$d</string>
     <string name="image_editor_marker_delete">Elimina indicatore %1$d</string>
     <string name="image_editor_discard_title">Scartare le modifiche?</string>
-    <string name="image_editor_discard_text">L’immagine resta com’era.</string>
     <string name="image_editor_discard">Scarta</string>
     <string name="image_editor_keep_editing">Continua a modificare</string>
 </resources>

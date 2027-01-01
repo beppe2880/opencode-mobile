@@ -1,0 +1,10 @@
+<resources>
+    <!-- Card "Saved model list" of the Tips & new features page, and its small demo. -->
+    <string name="tips_saved_models_title">Die Modellliste öffnet sich sofort</string>
+    <string name="tips_saved_models_body">Die App speichert auf diesem Gerät die letzte Modellliste jedes Servers und Ordners. Wenn du ein Modell auswählst, ist die Liste sofort da, auch nach einem Neustart, bei langsamem Netz oder offline. Danach aktualisiert sie sich im Hintergrund von selbst, ohne dass die Liste schließt oder deine Suche verloren geht. Gespeichert werden nur Namen und Fähigkeiten, nie API-Schlüssel, und beim Entfernen eines Servers werden seine Listen entfernt.</string>
+    <!-- Read by screen readers in place of the animation. -->
+    <string name="tips_saved_models_demo">Die Modellliste öffnet sich mit den gespeicherten Modellen bereits sichtbar, dann erscheint darunter ein neues Modell vom Server.</string>
+    <!-- Labels under the list title in the demo, one after the other. Keep them short. -->
+    <string name="tips_saved_models_saved">Auf diesem Gerät gespeichert</string>
+    <string name="tips_saved_models_updated">Vom Server aktualisiert</string>
+</resources>

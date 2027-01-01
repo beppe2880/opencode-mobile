@@ -2,6 +2,9 @@ package io.github.beppe2880.opencodemobile.feature.chat
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -26,12 +29,11 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -64,9 +66,11 @@ import io.github.beppe2880.opencodemobile.core.domain.GitHubPageRef
 import io.github.beppe2880.opencodemobile.core.domain.ReplySource
 import io.github.beppe2880.opencodemobile.core.domain.ReplySources
 import io.github.beppe2880.opencodemobile.core.ui.components.LocalLinkInfo
+import io.github.beppe2880.opencodemobile.core.ui.components.OcDropdownMenu
+import io.github.beppe2880.opencodemobile.core.ui.components.OcMenuItem
 import io.github.beppe2880.opencodemobile.core.ui.components.OcSiteIcon
-import io.github.beppe2880.opencodemobile.core.ui.components.exposeTestTags
 import io.github.beppe2880.opencodemobile.core.ui.platform.rememberTextShare
+import io.github.beppe2880.opencodemobile.core.ui.theme.OcChatText
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
@@ -88,6 +92,7 @@ import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_sources_hi
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_sources_open
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_sources_share
 import io.github.beppe2880.opencodemobile.feature.chat.resources.chat_sources_undo
+import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 
 private val TileWidth = 152.dp
@@ -141,7 +146,7 @@ private sealed interface Stage {
     data class Offer(val hidden: HiddenSources) : Stage
 }
 
-/** The height of the list, known before it is there: see [sourcesRoom]. */
+/** The height of the list, known before it is there: see [SourcesRoom]. */
 @Composable
 private fun sourcesHeight(): Dp = SectionTop + headerHeight() + tileHeight()
 
@@ -155,21 +160,92 @@ private fun tileHeight(): Dp =
 @Composable
 private fun lineHeight(style: TextStyle): Dp = with(LocalDensity.current) { style.lineHeight.toDp() }
 
-/**
- * Room kept free under a reply that is being written once it links to a page, as tall as the list
- * and the footer that come when it ends: the text being read then stays where it is.
- */
-@Composable
-internal fun sourcesRoom(state: ChatState): Dp {
-    val expected = remember(state.items, state.running, state.sourcesHere, state.sourcesByDefault, state.gitHubOnlySources) {
-        state.running &&
-            state.items.asReversed().asSequence().takeWhile { it !is ChatItem.Footer }.any { it is ChatItem.Text && state.lists(ReplySources.of(it.text)) }
-    }
-    if (!expected) return 0.dp
-    // The row of the footer, its margin and the one between two rows, less the dot that leaves.
-    return sourcesHeight() + FooterRow + OcSpacing.md * 2 - StreamingDot
+/** What stands at the end of the transcript, as far as the sources of the reply are concerned. */
+internal enum class ReplyEnd {
+    /** A text with sources is being written. */
+    Writing,
+
+    /** That text is complete and nothing follows it yet: its footer comes next, or more work. */
+    Written,
+
+    /** The turn is over. */
+    Closed,
+
+    /** Anything else: tools, thinking, a prompt, a text without sources. */
+    Other,
 }
 
+internal fun ChatState.replyEnd(): ReplyEnd {
+    val last = items.lastOrNull { it !is ChatItem.Working }
+    return when {
+        !running || items.lastOrNull { it !is ChatItem.Working && it !is ChatItem.User } is ChatItem.Footer -> ReplyEnd.Closed
+        last !is ChatItem.Text || !lists(ReplySources.of(last.text)) -> ReplyEnd.Other
+        last.streaming -> ReplyEnd.Writing
+        else -> ReplyEnd.Written
+    }
+}
+
+/**
+ * Room kept free under a reply with links while it is written, as tall as the list and the footer
+ * that come when it ends: the text being read then stays where it is. It closes smoothly as soon
+ * as the agent goes on with something else.
+ */
+@Stable
+internal class SourcesRoom(open: Boolean) {
+    private val opened = Animatable(if (open) 1f else 0f)
+    private var previous: ReplyEnd? = null
+
+    /** The room with everything open; set while composing. */
+    var full by mutableStateOf(0.dp)
+
+    /** The footer whose list had no room waiting for it, and so opens smoothly; null for the others. */
+    var unfolding by mutableStateOf<String?>(null)
+        private set
+
+    /** Read it while measuring: it changes on every frame of the animation. */
+    val height: Dp get() = full * opened.value
+
+    /** Called while composing, so a footer is known to unfold before it is first drawn. */
+    fun reached(end: ReplyEnd, items: List<ChatItem>) {
+        val before = previous
+        previous = end
+        if (end != ReplyEnd.Closed) unfolding = null
+        if (end == ReplyEnd.Closed && before != null && before != ReplyEnd.Closed && opened.value == 0f) {
+            unfolding = items.lastOrNull { it is ChatItem.Footer }?.key
+        }
+    }
+
+    suspend fun settle(end: ReplyEnd, reduced: Boolean) {
+        val target = if (end == ReplyEnd.Writing) 1f else 0f
+        if (end == ReplyEnd.Written) delay(FOOTER_WAIT_MS)
+        if (reduced || end == ReplyEnd.Closed) opened.snapTo(target) else opened.animateTo(target, RoomSpec)
+    }
+}
+
+@Composable
+internal fun rememberSourcesRoom(state: ChatState): SourcesRoom {
+    val end = remember(state.items, state.running, state.sourcesHere, state.sourcesByDefault, state.gitHubOnlySources) { state.replyEnd() }
+    val room = remember(state.sessionId) { SourcesRoom(open = end == ReplyEnd.Writing) }
+    // Measured with the text size of the transcript, where the rows it stands for are drawn.
+    OcChatText(state.chatTextScale) {
+        // The row of the footer, its margin and the one between two rows, less what leaves with the
+        // text: the dot under it, then the row that says the agent is working.
+        val whole = sourcesHeight() + FooterRow + OcSpacing.md * 2
+        room.full = when (end) {
+            ReplyEnd.Closed -> 0.dp
+            ReplyEnd.Written -> whole - lineHeight(MaterialTheme.typography.bodySmall) - OcSpacing.xs * 2 - OcSpacing.md
+            else -> whole - StreamingDot
+        }
+    }
+    remember(room, end, state.items) { room.reached(end, state.items) }
+    val reduced = OcTheme.motion.reduced
+    LaunchedEffect(room, end, reduced) { room.settle(end, reduced) }
+    return room
+}
+
+/** How long a complete text waits for its footer before the room closes: thinking may not show any row. */
+private const val FOOTER_WAIT_MS = 1_000L
+private val RoomSpec = spring(stiffness = Spring.StiffnessMediumLow, visibilityThreshold = 0.001f)
 private val FooterRow = 48.dp
 private val StreamingDot = 10.dp
 
@@ -307,7 +383,6 @@ private fun gitHubPageOf(source: ReplySource): GitHubPage? {
 /** Opens [source] on a tap; a long press offers to copy or share its address. */
 @Composable
 private fun SourceTarget(source: ReplySource, onCopy: (String) -> Unit, modifier: Modifier, content: @Composable () -> Unit) {
-    val c = OcTheme.colors
     val uriHandler = LocalUriHandler.current
     val share = rememberTextShare()
     var menu by remember { mutableStateOf(false) }
@@ -322,13 +397,13 @@ private fun SourceTarget(source: ReplySource, onCopy: (String) -> Unit, modifier
         ).testTag("chat_source"),
     ) {
         content()
-        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = c.bgBase, modifier = Modifier.exposeTestTags()) {
-            DropdownMenuItem(
+        OcDropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+            OcMenuItem(
                 text = { Text(stringResource(Res.string.chat_sources_copy)) },
                 onClick = { menu = false; onCopy(source.url) },
                 modifier = Modifier.testTag("chat_source_copy"),
             )
-            DropdownMenuItem(
+            OcMenuItem(
                 text = { Text(stringResource(Res.string.chat_sources_share)) },
                 onClick = { menu = false; share(source.url) },
                 modifier = Modifier.testTag("chat_source_share"),

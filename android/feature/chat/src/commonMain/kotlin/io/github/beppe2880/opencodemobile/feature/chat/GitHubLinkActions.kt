@@ -11,8 +11,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.ExpandMore
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,8 +29,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.github.beppe2880.opencodemobile.core.ui.components.OcDropdownMenu
 import io.github.beppe2880.opencodemobile.core.ui.components.OcIconButton
-import io.github.beppe2880.opencodemobile.core.ui.components.exposeTestTags
+import io.github.beppe2880.opencodemobile.core.ui.components.OcMenuItem
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcRadius
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
@@ -112,10 +111,10 @@ private fun GitHubLinksMenu(links: List<GitHubLink>, partId: String, onCopy: (St
             iconSize = 16.dp,
             modifier = Modifier.size(32.dp).testTag("tool_row_github_menu_$partId"),
         )
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = c.bgBase, modifier = Modifier.exposeTestTags()) {
+        OcDropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             links.forEachIndexed { index, link ->
                 val description = gitHubLinkDescription(link)
-                DropdownMenuItem(
+                OcMenuItem(
                     text = {
                         Text(
                             gitHubLinkLabel(link),

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_running_models_title">See which model each agent runs on</string>
+    <string name="tips_running_models_body">The list of running agents shows the model next to the agent type. Switch an agent to another model and its row changes right away.</string>
+    <string name="tips_running_models_demo">Two agents run on different models. The first is switched from Opus 5.5 to Fable 5.2 and its row shows the new name.</string>
+</resources>

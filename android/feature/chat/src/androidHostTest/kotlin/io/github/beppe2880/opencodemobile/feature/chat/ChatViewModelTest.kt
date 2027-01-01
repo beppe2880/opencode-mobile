@@ -564,6 +564,36 @@ class ChatViewModelTest {
     }
 
     @Test
+    fun `switching the model of a subagent updates the open list without asking the server`() = onScreenTest {
+        val child = FakeSessions(model).sessionInfo.copy(id = "child", parentId = "s1", agent = "general", title = "Opus · Scout", model = model)
+        val sessions = FakeSessions(model, others = listOf(child)).apply { activeIds = setOf("child") }
+        val vm = vm(sessions, serverId = "server")
+        advanceUntilIdle()
+        fun shared(session: Session) = ServerSessionState(
+            serverId = "server",
+            sessions = mapOf("s1" to sessions.sessionInfo, "child" to session),
+            running = Tracked.Known(setOf("child")),
+            shells = mapOf("/repo" to Tracked.Known(emptyList())),
+            work = mapOf("s1" to RunningWork(listOf(RunningAgent(session, null)))),
+        )
+        liveState { shared(child) }
+        vm.onEvent(ChatEvent.Visible(true))
+        vm.onEvent(ChatEvent.ShowRunningList(RunningGroup.Agents))
+        runCurrent()
+        fun row() = vm.state.value.let { it.work.entries(RunningGroup.Agents).single().detail(it.models, waiting = null) }
+        assertEquals("general · Haiku", row())
+        val reads = sessions.gets.size to chat.messageReads
+
+        liveState { shared(child.copy(model = ModelRef("sonnet", "anthropic"))) }
+        runCurrent()
+
+        assertEquals("general · Sonnet", row())
+        assertEquals(RunningPanel(RunningGroup.Agents), vm.state.value.runningPanel)
+        assertEquals(reads, sessions.gets.size to chat.messageReads)
+        vm.onEvent(ChatEvent.Visible(false))
+    }
+
+    @Test
     fun `what runs as last known is counted but not offered to open or stop until it is read, and dimmed only if that takes long`() = onScreenTest {
         val command = RunningCommand("shell", "watch", "/repo", 1, "s1")
         chatRead(FakeSessions(model).sessionInfo, listOf(command))
@@ -1127,6 +1157,13 @@ class ChatViewModelTest {
     fun `elapsed time follows the server clock and is never negative`() {
         assertEquals(15_000, elapsedMs(startedAt = 100_000, deviceNow = 98_000, offsetMs = 17_000))
         assertEquals(0, elapsedMs(startedAt = 100_000, deviceNow = 90_000, offsetMs = 0))
+    }
+
+    @Test
+    fun `a chat knows the server clock before it reads running work`() = runTest(main.testDispatcher) {
+        chat.clockOffsetMs = -300_000
+
+        assertEquals(-300_000, vm().state.value.clockOffsetMs)
     }
 
     @Test
@@ -1864,6 +1901,114 @@ class ChatViewModelTest {
         vm.onEvent(ChatEvent.ExportReady)
         assertFalse(vm.state.value.exportOpen)
         assertFalse(vm.state.value.exporting)
+    }
+
+    private val savedOnly = ModelInfo(ModelRef("gone", "anthropic"), "Gone", "anthropic", null, 1, false, emptyList(), 0, true, "active")
+
+    @Test
+    fun `the saved models show while the server is slow and the open picker is then updated`() = runTest(main.testDispatcher) {
+        catalog.saved["/repo"] = listOf(savedOnly)
+        catalog.modelsGate = CompletableDeferred()
+        val vm = vm()
+        vm.onEvent(ChatEvent.ModelSheet(true))
+        advanceUntilIdle()
+        assertEquals(listOf(savedOnly), vm.state.value.models)
+
+        catalog.modelsGate!!.complete(Unit)
+        advanceUntilIdle()
+        assertEquals(catalog.offered, vm.state.value.models)
+        assertTrue(vm.state.value.modelSheetOpen)
+    }
+
+    @Test
+    fun `offline the saved models show and the next connection refreshes them`() = runTest(main.testDispatcher) {
+        catalog.saved["/repo"] = listOf(savedOnly)
+        catalog.modelsResult = Result.failure(OpenCodeError.Unreachable("offline"))
+        val sessions = FakeSessions(model).apply { failing = setOf("s1") }
+        val vm = vm(sessions)
+        advanceUntilIdle()
+        assertEquals(listOf(savedOnly), vm.state.value.models)
+
+        sessions.failing = emptySet()
+        catalog.modelsResult = Result.success(catalog.offered)
+        events.flow.emit(ServerEvent.Connected)
+        advanceUntilIdle()
+        assertEquals(catalog.offered, vm.state.value.models)
+    }
+
+    @Test
+    fun `a failed or empty refresh keeps the saved models`() = runTest(main.testDispatcher) {
+        catalog.saved["/repo"] = listOf(savedOnly)
+        for (answer in listOf(Result.failure(OpenCodeError.Unreachable("offline")), Result.success(emptyList<ModelInfo>()))) {
+            catalog.modelsResult = answer
+            val vm = vm()
+            advanceUntilIdle()
+            vm.onEvent(ChatEvent.ProvidersConnected)
+            advanceUntilIdle()
+            assertEquals(listOf(savedOnly), vm.state.value.models)
+        }
+    }
+
+    @Test
+    fun `a provider connected or removed updates the models of an open chat`() = runTest(main.testDispatcher) {
+        catalog.saved["/repo"] = listOf(savedOnly)
+        val vm = vm()
+        advanceUntilIdle()
+
+        catalog.modelsResult = Result.success(catalog.offered.take(1))
+        events.flow.emit(ServerEvent.ModelsChanged)
+        advanceUntilIdle()
+        assertEquals(catalog.offered.take(1), vm.state.value.models)
+
+        catalog.modelsResult = Result.success(catalog.offered)
+        vm.onEvent(ChatEvent.ProvidersConnected)
+        advanceUntilIdle()
+        assertEquals(catalog.offered, vm.state.value.models)
+    }
+
+    @Test
+    fun `a chat moved to another folder shows the models saved for that one`() = runTest(main.testDispatcher) {
+        val other = savedOnly.copy(name = "Other")
+        catalog.saved["/repo"] = listOf(savedOnly)
+        catalog.saved["/other"] = listOf(other)
+        catalog.modelsResult = Result.failure(OpenCodeError.Unreachable("offline"))
+        val sessions = FakeSessions(model)
+        val vm = vm(sessions)
+        advanceUntilIdle()
+
+        sessions.sessionInfo = sessions.sessionInfo.copy(directory = "/other")
+        events.flow.emit(ServerEvent.Connected)
+        advanceUntilIdle()
+
+        assertEquals(listOf(other), vm.state.value.models)
+    }
+
+    @Test
+    fun `a saved model picked for the next message is dropped when the server no longer has it`() = runTest(main.testDispatcher) {
+        catalog.saved["/repo"] = listOf(savedOnly)
+        catalog.modelsGate = CompletableDeferred()
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.SelectModel(savedOnly.ref))
+        assertEquals(savedOnly.ref, vm.state.value.model)
+
+        catalog.modelsGate!!.complete(Unit)
+        advanceUntilIdle()
+
+        assertEquals(model, vm.state.value.model)
+        assertTrue(vm.effect.first() is ChatEffect.ShowMessage)
+    }
+
+    @Test
+    fun `a new chat never starts with a model that is only saved`() = runTest(main.testDispatcher) {
+        catalog.saved["/repo"] = listOf(savedOnly)
+        catalog.configured = Result.success(savedOnly.ref)
+        val sessions = FakeSessions(model)
+        val vm = vm(sessions)
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.NewSession)
+        advanceUntilIdle()
+        assertTrue(sessions.creates.single().third != savedOnly.ref)
     }
 
     @Test
@@ -4682,6 +4827,72 @@ class ChatViewModelTest {
     }
 
     @Test
+    fun `a hidden chat reads what its steps changed once when it shows again`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        vm.onEvent(ChatEvent.OpenChanges)
+        advanceUntilIdle()
+        fun reads() = Triple(chat.messageSyncs.size, vcs.statusRequests, vcs.diffRequests.size)
+        val (messages, status, diffs) = reads()
+
+        vm.setChatVisible(false)
+        repeat(3) {
+            events.flow.emit(ServerEvent.StepEnded("s1", "m1", "tool-calls", 0.0, TokenUsage(), 0))
+            advanceUntilIdle()
+        }
+        assertEquals(Triple(messages, status, diffs), reads())
+
+        vm.setChatVisible(true)
+        advanceUntilIdle()
+        assertEquals(Triple(messages + 1, status + 1, diffs + 1), reads())
+
+        events.flow.emit(ServerEvent.StepEnded("s1", "m1", "stop", 0.0, TokenUsage(), 0))
+        advanceUntilIdle()
+        assertEquals(Triple(messages + 2, status + 2, diffs + 2), reads())
+    }
+
+    @Test
+    fun `a hidden chat reads its messages once when a run ends`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        val reads = chat.messageSyncs.size
+
+        vm.setChatVisible(false)
+        events.flow.emit(ServerEvent.StepEnded("s1", "m1", "stop", 0.0, TokenUsage(), 0))
+        advanceUntilIdle()
+        assertEquals(reads, chat.messageSyncs.size)
+
+        events.flow.emit(ServerEvent.ExecutionEnded("s1", SessionOutcome.Succeeded, at = 84))
+        advanceUntilIdle()
+        assertEquals(reads + 1, chat.messageSyncs.size)
+
+        vm.setChatVisible(true)
+        advanceUntilIdle()
+        assertEquals(reads + 1, chat.messageSyncs.size)
+    }
+
+    @Test
+    fun `a hidden chat reads its messages once when a permission or a question is asked`() = runTest(main.testDispatcher) {
+        val vm = vm()
+        advanceUntilIdle()
+        val reads = chat.messageSyncs.size
+        vm.setChatVisible(false)
+
+        val asked = PermissionRequest("p9", "s1", "edit", listOf("a.kt"), null, canSave = false)
+        events.flow.emit(ServerEvent.PermissionChanged("s1", asked = asked))
+        advanceUntilIdle()
+        assertEquals(reads + 1, chat.messageSyncs.size)
+
+        events.flow.emit(ServerEvent.FormsChanged("s1", created = form("f9")))
+        advanceUntilIdle()
+        assertEquals(reads + 2, chat.messageSyncs.size)
+
+        events.flow.emit(ServerEvent.FormsChanged("s1", removedId = "f9"))
+        advanceUntilIdle()
+        assertEquals(reads + 2, chat.messageSyncs.size)
+    }
+
+    @Test
     fun `shell output pauses while the chat is hidden and resumes from the cursor`() = runTest(main.testDispatcher) {
         val bash = Part.Tool("c1", "bash", ToolStatus.Running, input = "{}", metadata = mapOf("shellID" to "sh_1"))
         chat.transcript = chat.transcript + Message.Assistant("a1", 5, "build", model, listOf(bash))
@@ -6747,6 +6958,9 @@ internal class FakeSessions(
 }
 
 private class FakeChat(var transcript: List<Message>) : ChatRepository {
+    var clockOffsetMs = 0L
+    override fun serverClockOffsetMs(): Long = clockOffsetMs
+
     val generations = mutableListOf<String>()
     var generateGate: CompletableDeferred<Unit>? = null
     var generateResult: Result<String> = Result.success("A short answer")
@@ -7067,12 +7281,18 @@ internal class FakeCatalog(private val model: ModelRef) : CatalogRepository {
             Agent("review", "review", null, AgentMode.Primary, false, null, model = ModelRef("sonnet", "anthropic", "high")),
         ),
     )
-    override suspend fun models(directory: String?) = Result.success(
-        listOf(
-            ModelInfo(model, "Claude Haiku", "anthropic", null, 200_000, true, emptyList(), 0, true, "active", "Anthropic"),
-            ModelInfo(ModelRef("sonnet", "anthropic"), "Claude Sonnet", "anthropic", null, 200_000, true, listOf("high"), 0, true, "active", "Anthropic"),
-        ),
+    val offered = listOf(
+        ModelInfo(model, "Claude Haiku", "anthropic", null, 200_000, true, emptyList(), 0, true, "active", "Anthropic"),
+        ModelInfo(ModelRef("sonnet", "anthropic"), "Claude Sonnet", "anthropic", null, 200_000, true, listOf("high"), 0, true, "active", "Anthropic"),
     )
+    var modelsResult: Result<List<ModelInfo>> = Result.success(offered)
+    var modelsGate: CompletableDeferred<Unit>? = null
+    override suspend fun models(directory: String?): Result<List<ModelInfo>> {
+        modelsGate?.await()
+        return modelsResult
+    }
+    val saved = mutableMapOf<String?, List<ModelInfo>>()
+    override suspend fun savedModels(directory: String?): List<ModelInfo> = saved[directory].orEmpty()
     var configured: Result<ModelRef?> = Result.success(null)
     override suspend fun configuredModel(directory: String?): Result<ModelRef?> = configured
     override suspend fun commands(directory: String?) = Result.success(listOf(Command("review", "Review changes")))

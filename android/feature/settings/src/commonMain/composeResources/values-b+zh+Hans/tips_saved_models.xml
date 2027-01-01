@@ -1,0 +1,10 @@
+<resources>
+    <!-- Card "Saved model list" of the Tips & new features page, and its small demo. -->
+    <string name="tips_saved_models_title">模型列表立即打开</string>
+    <string name="tips_saved_models_body">应用会在此设备上保存每个服务器和文件夹最近一次的模型列表。选择模型时，列表立即可用，即使重启后、网络缓慢或离线也是如此。随后列表会在后台自动更新，不会关闭列表，也不会丢失你的搜索内容。只保存名称和功能，从不保存 API 密钥；移除服务器时，其列表也会一并移除。</string>
+    <!-- Read by screen readers in place of the animation. -->
+    <string name="tips_saved_models_demo">模型列表打开时已显示保存的模型，随后服务器上的新模型会出现在其中。</string>
+    <!-- Labels under the list title in the demo, one after the other. Keep them short. -->
+    <string name="tips_saved_models_saved">已保存在此设备上</string>
+    <string name="tips_saved_models_updated">已从服务器更新</string>
+</resources>

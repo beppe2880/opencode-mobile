@@ -94,7 +94,7 @@ sealed interface ChatItem {
          * TUI's per-step "new" count (`total - cache.read`).
          */
         val totalTokens: Long = 0,
-        /** The public web pages the turn's text links to, listed above the footer. */
+        /** The public web pages linked by what the turn wrote after its last answered prompt, listed above the footer. */
         val sources: List<ReplySource> = emptyList(),
     ) : ChatItem
     data class Working(override val key: String = "working") : ChatItem
@@ -229,6 +229,9 @@ object ChatItemsBuilder {
         var toolsKey = ""
         var turn = ArrayList<Message.Assistant>()
         var turnStart: Long? = null
+        // The first step of [turn] after its last prompt: the sources are those of that answer.
+        var answerFrom = 0
+        var prompted = false
         // Position right after the turn's last assistant item; the footer goes there even when
         // notices or prompts follow before the turn closes.
         var turnEnd = 0
@@ -264,7 +267,7 @@ object ChatItemsBuilder {
                 val end = last.completedAt
                 val start = turnStart ?: turn.first().createdAt
                 val label = modelLabel(last.model)
-                val text = turn.flatMap { it.parts }.filterIsInstance<Part.Text>().joinToString("\n\n") { it.text.trim() }.trim()
+                val text = textOf(turn)
                 out.add(
                     turnEnd,
                     ChatItem.Footer(
@@ -278,12 +281,14 @@ object ChatItemsBuilder {
                         copyText = text,
                         interrupted = last.error != null || idle?.outcome == SessionOutcome.Interrupted,
                         totalTokens = turn.sumOf { it.tokens.total - it.tokens.cacheRead },
-                        sources = ReplySources.of(text),
+                        sources = ReplySources.of(if (answerFrom == 0) text else textOf(turn.drop(answerFrom))),
                     ),
                 )
             }
             turn = ArrayList()
             turnStart = null
+            answerFrom = 0
+            prompted = false
         }
 
         /** Handles a prompt; [render] adds its row. A prompt opening a new turn also anchors [turnEnd]. */
@@ -304,6 +309,7 @@ object ChatItemsBuilder {
             val message = messages[index]
             when (message) {
                 is Message.User -> startTurn(index, message.createdAt) {
+                    prompted = !message.pending
                     out += ChatItem.User(
                         message.id,
                         message.text,
@@ -322,6 +328,8 @@ object ChatItemsBuilder {
                     boundary(index + 1)
                 }
                 is Message.Assistant -> {
+                    if (prompted) answerFrom = turn.size
+                    prompted = false
                     turn += message
                     var previous: Part? = null
                     message.parts.forEach { part ->
@@ -378,6 +386,9 @@ object ChatItemsBuilder {
         }
         return out
     }
+
+    private fun textOf(steps: List<Message.Assistant>): String =
+        steps.flatMap { it.parts }.filterIsInstance<Part.Text>().joinToString("\n\n") { it.text.trim() }.trim()
 
     /**
      * Some providers (OpenAI reasoning summaries) split one thought into several parts: the

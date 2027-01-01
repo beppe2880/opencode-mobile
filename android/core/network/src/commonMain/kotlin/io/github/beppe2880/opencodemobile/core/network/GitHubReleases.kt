@@ -56,9 +56,15 @@ class GitHubReleases(
      */
     suspend fun nightly(): List<AppRelease> = logged { fetchNightly() }
 
+    /**
+     * The companion app of This device, from its own `runtime-beta` pre-release: the build for the
+     * first of [abis] (the phone's, best first) that has one. Null when none fits. Throws like [recent].
+     */
+    suspend fun runtime(abis: List<String>): AppRelease? = logged { fetchRuntime(abis) }
+
     private suspend fun fetchLogged(count: Int): List<AppRelease> = logged { fetch(count) }
 
-    private suspend fun logged(fetch: suspend () -> List<AppRelease>): List<AppRelease> = try {
+    private suspend fun <T> logged(fetch: suspend () -> T): T = try {
         fetch()
     } catch (e: CancellationException) {
         throw e
@@ -74,6 +80,17 @@ class GitHubReleases(
         val apk = apkOf(release.assets) ?: return emptyList()
         val version = nightlyVersionOf(apk.url.substringAfterLast('/')) ?: return emptyList()
         return listOf(AppRelease(version, release.htmlUrl, release.body.orEmpty(), release.publishedAt?.let(::epochMillis), apk))
+    }
+
+    private suspend fun fetchRuntime(abis: List<String>): AppRelease? {
+        val release = get("$releasesUrl/tags/$RUNTIME_TAG", null)?.let { decode(Release.serializer(), it) } ?: return null
+        if (release.draft || !release.htmlUrl.startsWith(RELEASES_PAGE)) return null
+        val builds = release.assets.filter { it.downloadUrl.startsWith(DOWNLOAD_BASE) }
+            .mapNotNull { asset -> RuntimeApk.matchEntire(asset.name)?.let { it.groupValues[2] to (it.groupValues[1] to asset) } }
+            .toMap()
+        val (version, apk) = abis.firstNotNullOfOrNull { builds[it] } ?: return null
+        val checksums = release.assets.firstOrNull { it.name == RUNTIME_CHECKSUMS_ASSET && it.downloadUrl.startsWith(DOWNLOAD_BASE) }
+        return AppRelease(version, release.htmlUrl, apk = ReleaseApk(apk.downloadUrl, apk.size, checksums?.downloadUrl))
     }
 
     /** The body of [url], or null when GitHub has nothing there (404). */
@@ -189,6 +206,8 @@ class GitHubReleases(
         private const val DOWNLOAD_BASE = "https://github.com/$REPOSITORY/releases/download/"
         private const val CHECKSUMS_ASSET = "SHA256SUMS"
         private const val NIGHTLY_TAG = "nightly"
+        private const val RUNTIME_TAG = "runtime-beta"
+        private const val RUNTIME_CHECKSUMS_ASSET = "SHA256SUMS-runtime"
         private const val USER_AGENT = "opencode-mobile"
         private const val REMAINING_HEADER = "x-ratelimit-remaining"
         private const val RESET_HEADER = "x-ratelimit-reset"
@@ -197,6 +216,9 @@ class GitHubReleases(
 
         private val ReleaseJson = Json { ignoreUnknownKeys = true }
         private val NightlyApk = Regex("""^OpenCode-Mobile-v?(\d+\.\d+\.\d+-nightly\.\d+)\.apk$""")
+
+        /** `OpenCode-Runtime-v0.27.0-6e6e27c-arm64-v8a.apk`: version with commit, then ABI. */
+        private val RuntimeApk = Regex("""^OpenCode-Runtime-v(\d+\.\d+\.\d+-[0-9a-f]{7,40})-(arm64-v8a|x86_64)\.apk$""")
 
         private fun defaultClient(): HttpClient = HttpClient {
             expectSuccess = false

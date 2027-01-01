@@ -664,8 +664,15 @@ interface CatalogRepository {
     /** Agents available in [directory]; hidden and subagent-only agents are included and flagged. */
     suspend fun agents(directory: String?): Result<List<Agent>>
 
-    /** Enabled models, newest release first. */
+    /** Enabled models as the server offers them now (asked at most minutes ago), newest release first. */
     suspend fun models(directory: String?): Result<List<ModelInfo>>
+
+    /**
+     * The last [models] of [directory] saved on this device, without asking the server; empty when
+     * none. To show while [models] is read: one of them may be gone, so a new chat must not start
+     * with it before [models] confirms it.
+     */
+    suspend fun savedModels(directory: String?): List<ModelInfo> = emptyList()
 
     /**
      * The model set explicitly in the server configuration (`opencode.json` "model") for

@@ -17,6 +17,7 @@ import io.github.beppe2880.opencodemobile.core.domain.ImageQuality
 import io.github.beppe2880.opencodemobile.core.domain.InMemorySourcesVisibility
 import io.github.beppe2880.opencodemobile.core.domain.McpRepository
 import io.github.beppe2880.opencodemobile.core.domain.Message
+import io.github.beppe2880.opencodemobile.core.domain.ModelInfo
 import io.github.beppe2880.opencodemobile.core.domain.ModelRef
 import io.github.beppe2880.opencodemobile.core.domain.MutedSessionRepository
 import io.github.beppe2880.opencodemobile.core.domain.NoticeKind
@@ -65,6 +66,7 @@ import io.github.beppe2880.opencodemobile.core.domain.shellOwners
 import io.github.beppe2880.opencodemobile.core.domain.valueOrNull
 import io.github.beppe2880.opencodemobile.core.mvi.BaseViewModel
 import io.github.beppe2880.opencodemobile.core.ui.components.selectablePrimary
+import io.github.beppe2880.opencodemobile.core.ui.resources.oc_models_gone
 import io.github.beppe2880.opencodemobile.core.ui.text.UiText
 import io.github.beppe2880.opencodemobile.core.ui.text.toUiText
 import io.github.beppe2880.opencodemobile.feature.chat.resources.Res
@@ -105,6 +107,11 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.PluralStringResource
 import kotlin.time.Clock
+import io.github.beppe2880.opencodemobile.core.ui.resources.Res as UiRes
+
+/** Reads of the model list while a server that just started has none, and the wait before each. */
+private const val MODELS_ATTEMPTS = 10
+private const val MODELS_RETRY_MS = 1_500L
 
 class ChatViewModel(
     private val sessionId: String,
@@ -148,6 +155,8 @@ class ChatViewModel(
         review = reviews.get(serverId, sessionId),
         reviewDraft = reviews.attached(serverId, sessionId),
         initialCounts = live.observe(serverId).value.runningCounts(sessionId, clock()),
+        // Known from the connection: a running tool's time is right before running work is first read.
+        clockOffsetMs = chat.serverClockOffsetMs(),
     ),
 ) {
 
@@ -284,11 +293,16 @@ class ChatViewModel(
     private var suggestJob: Job? = null
     private val mentions = MentionSource(catalog, sessions, mentionRecents, clock)
     private var changesJob: Job? = null
+    private var openChangesJob: Job? = null
     private var queueJob: Job? = null
     private var mcpJob: Job? = null
     private var branchJob: Job? = null
     private var changedJob: Job? = null
     private var catalogJob: Job? = null
+    private var modelsJob: Job? = null
+
+    /** The server answered with the models shown; false while they are the ones saved on this device. */
+    private var modelsConfirmed = false
     private var locationRevision = 0
     private val changingMcps = mutableSetOf<String>()
 
@@ -340,7 +354,7 @@ class ChatViewModel(
     /** What a message sent while the agent works does until this chat chooses (setting). */
     private var defaultDelivery = PromptDelivery.Steer
 
-    /** Shell readers wait on it before every read, so a hidden chat makes no output requests. */
+    /** Shell readers and the reads that follow a step wait on it, so a hidden chat makes no such requests. */
     private val chatVisible = MutableStateFlow(true)
 
     /** First message of a staged revert; it and everything after are hidden. */
@@ -398,6 +412,7 @@ class ChatViewModel(
             sessionSelection(s.agent, s.model)
         }
         showPreview(recentChats.open(serverId, sessionId), known)
+        known?.let { s -> viewModelScope.launch { showSavedModels(s.directory) } }
         drafts.load(sessionId).takeIf { it.isNotEmpty() }?.let { text -> updateState { it.copy(draft = text) } }
         updateState { it.copy(previousSession = neighbor(-1), nextSession = neighbor(+1), pinned = sessionId in pins.pinned()) }
         viewModelScope.launch {
@@ -797,7 +812,8 @@ class ChatViewModel(
             ChatEvent.SignInAgain -> sendEffect(ChatEffect.SignInAgain)
             ChatEvent.ProvidersConnected -> {
                 viewModelScope.launch {
-                    catalog.models(currentState.directory).onSuccess { models -> updateState { it.copy(models = models) } }
+                    val directory = currentState.directory
+                    catalog.models(directory).onSuccess { models -> if (directory == currentState.directory) showModels(models) }
                 }
             }
             ChatEvent.OpenMcps -> {
@@ -2154,8 +2170,9 @@ class ChatViewModel(
     }
 
     private fun loadCatalog(directory: String) {
-        if (directory.isBlank() || currentState.models.isNotEmpty() || catalogJob?.isActive == true) return
+        if (directory.isBlank() || modelsConfirmed || catalogJob?.isActive == true) return
         catalogJob = viewModelScope.launch {
+            launch { showSavedModels(directory) }
             val agents = async { catalog.agents(directory) }
             val models = async { catalog.models(directory) }
             val commands = async { catalog.commands(directory) }
@@ -2164,8 +2181,57 @@ class ChatViewModel(
             val modelList = models.await().getOrDefault(emptyList())
             val commandList = commands.await().getOrDefault(emptyList())
             recentFromSessions = recent.await()
-            updateState { it.copy(agents = agentList, models = modelList, commands = commandList, recentModels = recentModels()) }
+            updateState { it.copy(agents = agentList, commands = commandList, recentModels = recentModels()) }
+            showModels(modelList)
             rebuild()
+            if (modelList.isEmpty()) reloadModels()
+        }
+    }
+
+    /** Fills the picker with the last known models of [directory] until the server answers. */
+    private suspend fun showSavedModels(directory: String) {
+        if (directory.isBlank() || currentState.models.isNotEmpty()) return
+        val saved = catalog.savedModels(directory)
+        if (saved.isEmpty() || currentState.models.isNotEmpty() || currentState.directory != directory) return
+        updateState { it.copy(models = saved) }
+        rebuild()
+    }
+
+    /**
+     * Shows the [models] the server answered with. An empty answer (a server still starting) keeps
+     * those shown. A model picked for the next message that is gone gives way to the session's.
+     */
+    private fun showModels(models: List<ModelInfo>) {
+        if (models.isEmpty()) return
+        modelsConfirmed = true
+        updateState { it.copy(models = models) }
+        val pending = pendingModel ?: return
+        if (models.any { it.ref.key == pending.key }) return
+        val picked = modelPicked
+        pendingModel = null
+        showSelection()
+        if (picked) sendEffect(ChatEffect.ShowMessage(UiText.Resource(UiRes.string.oc_models_gone)))
+    }
+
+    /**
+     * Reads the models again after the server said they changed. A server that just started has none
+     * until it loaded its providers: asked a few more times, in case that event was missed.
+     */
+    private fun reloadModels() {
+        val directory = currentState.directory
+        if (directory.isBlank()) return
+        modelsJob?.cancel()
+        modelsJob = viewModelScope.launch {
+            repeat(MODELS_ATTEMPTS) {
+                delay(MODELS_RETRY_MS)
+                catalog.invalidateModels(serverId)
+                val models = catalog.models(directory).getOrDefault(emptyList())
+                if (models.isNotEmpty()) {
+                    showModels(models)
+                    rebuild()
+                    return@launch
+                }
+            }
         }
     }
 
@@ -2195,11 +2261,17 @@ class ChatViewModel(
         }
     }
 
-    private fun scheduleReload() {
+    /**
+     * Reads the transcript again once events settle; a hidden chat does it once, when it is shown.
+     * [whileHidden] reads at once even when hidden: a notification posted at that moment may open
+     * this chat, and the next visit starts from the transcript this read leaves stored.
+     */
+    private fun scheduleReload(whileHidden: Boolean = false) {
         reloadsAsked++
         reloadJob?.cancel()
         reloadJob = viewModelScope.launch {
             delay(RELOAD_DEBOUNCE_MS)
+            if (!whileHidden) chatVisible.first { it }
             reloadMessages()
         }
     }
@@ -2283,8 +2355,10 @@ class ChatViewModel(
         val previous = currentState
         if (directory == previous.directory && projectId == previous.projectId) return
         locationRevision++
+        modelsConfirmed = false
         catalogJob?.cancel()
         catalogJob = null
+        modelsJob?.cancel()
         branchJob?.cancel()
         changedJob?.cancel()
         changesJob?.cancel()
@@ -2422,7 +2496,8 @@ class ChatViewModel(
         val state = currentState
         val work = state.work.following(known)
         val sameWork = work.commands.map { it.id } == state.work.commands.map { it.id } &&
-            work.agents.map { it.session.id to it.waiting } == state.work.agents.map { it.session.id to it.waiting }
+            work.agents.map { Triple(it.session.id, it.waiting, it.session.model) } ==
+            state.work.agents.map { Triple(it.session.id, it.waiting, it.session.model) }
         if (sameWork && unassigned.map { it.id } == state.unassignedCommands.map { it.id }) return
         val newShells = work.commands.map { it.id } != state.work.commands.map { it.id }
         val offset = state.clockOffsetMs
@@ -2463,6 +2538,10 @@ class ChatViewModel(
             refreshMcps()
             return
         }
+        if (event == ServerEvent.ModelsChanged) {
+            reloadModels()
+            return
+        }
         if (event == ServerEvent.McpsChanged) {
             refreshMcps()
             return
@@ -2482,7 +2561,8 @@ class ChatViewModel(
                 updateState { it.copy(running = false, stopping = false) }
                 // Inserts the idle marker that closes the turn, before the reload confirms it.
                 applyEvent(event)
-                scheduleReload()
+                // A finished notification may open this chat from its stored transcript.
+                scheduleReload(whileHidden = true)
                 refreshChangedFiles()
                 // The new idle watermark is read from the session: the reload only reads messages.
                 if (chatVisible.value) readIdle() else idleUnread = true
@@ -2500,8 +2580,15 @@ class ChatViewModel(
             }
             // An event that says all that changed already changed a list that was read and confirmed: the
             // shared state shows it without a request. Anything less is read.
-            is ServerEvent.PermissionChanged -> if (!event.complete || !requestsConfirmed { it.permissions[sessionId] }) refreshPermissions()
-            is ServerEvent.FormsChanged -> if (!event.complete || !requestsConfirmed { it.forms[sessionId] }) refreshForms()
+            is ServerEvent.PermissionChanged -> {
+                if (!event.complete || !requestsConfirmed { it.permissions[sessionId] }) refreshPermissions()
+                // A permission notification may bring the user here: the prompt it asks about is in the transcript.
+                if (event.asked != null) scheduleReload(whileHidden = true)
+            }
+            is ServerEvent.FormsChanged -> {
+                if (!event.complete || !requestsConfirmed { it.forms[sessionId] }) refreshForms()
+                if (event.created != null) scheduleReload(whileHidden = true)
+            }
             is ServerEvent.RevertChanged -> {
                 revertMessageId = event.messageId
                 rebuild()
@@ -2521,7 +2608,7 @@ class ChatViewModel(
                 applyEvent(event)
                 scheduleReload()
                 // A step may have edited files: the open sheet and the branch line follow along.
-                currentState.changes?.let { loadChanges(it.scope) }
+                refreshOpenChanges()
                 refreshChangedFiles()
             }
             is ServerEvent.InboxEnqueued -> {
@@ -3504,14 +3591,24 @@ class ChatViewModel(
         }
     }
 
-    /** Files change with every step: re-read once the step settles. Not needed outside a repository. */
+    /** Files change with every step: re-read once the step settles and the chat shows. Not needed outside a repository. */
     private fun refreshChangedFiles() {
         val directory = currentState.directory
         if (!vcsInHeader || inRepository != true || directory.isEmpty()) return
         changedJob?.cancel()
         changedJob = viewModelScope.launch {
             delay(RELOAD_DEBOUNCE_MS)
+            chatVisible.first { it }
             loadChangedFiles(directory)
+        }
+    }
+
+    /** Reads the open changes sheet again, when the chat shows. */
+    private fun refreshOpenChanges() {
+        openChangesJob?.cancel()
+        openChangesJob = viewModelScope.launch {
+            chatVisible.first { it }
+            currentState.changes?.let { loadChanges(it.scope) }
         }
     }
 

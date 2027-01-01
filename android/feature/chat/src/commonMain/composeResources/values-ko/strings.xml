@@ -18,16 +18,11 @@
     <string name="chat_sending">전송 중…</string>
     <string name="chat_queued_actions">대기 중인 메시지 작업</string>
     <string name="chat_queued_title">대기 중인 메시지</string>
-    <string name="chat_queued_waiting">현재 작업이 끝날 때까지 기다립니다.</string>
     <string name="chat_queued_steered">에이전트의 다음 단계에 전달됩니다.</string>
     <string name="chat_queued_action_steer">지금 보내기</string>
-    <string name="chat_queued_action_steer_hint">현재 작업이 끝난 뒤가 아니라 다음 단계에 전달합니다</string>
     <string name="chat_queued_action_aside">별도로 질문 (/btw)</string>
-    <string name="chat_queued_action_aside_hint">별도 질문으로 보냅니다. 현재 작업은 계속됩니다</string>
     <string name="chat_queued_action_edit">편집</string>
-    <string name="chat_queued_action_edit_hint">메시지 입력창으로 되돌립니다</string>
     <string name="chat_queued_action_remove">제거</string>
-    <string name="chat_queued_action_remove_hint">대기열에서 삭제합니다</string>
     <string name="chat_queued_aside_busy">다른 별도 질문에 아직 답변하는 중입니다. 완료된 뒤 다시 시도하세요.</string>
     <plurals name="chat_attachments">
         <item quantity="other">첨부파일 %1$d개</item>
@@ -131,7 +126,7 @@
     <string name="chat_context_tokens">토큰 %1$s개</string>
     <string name="chat_context_of">%2$s의 %1$d%</string>
     <string name="chat_context_open">컨텍스트: %1$s</string>
-    <string name="chat_context_hint">모델이 각 단계에서 읽는 내용입니다. 압축하면 기록이 요약으로 대체되어 긴 세션도 빠르고 경제적으로 유지됩니다.</string>
+    <string name="chat_context_hint">압축하면 기록이 요약으로 대체됩니다.</string>
     <string name="chat_compact">압축</string>
     <string name="chat_compacting">컨텍스트 압축 중…</string>
     <string name="chat_compacted">컨텍스트 압축됨</string>
@@ -191,9 +186,7 @@
     <string name="chat_restore">복원</string>
     <string name="chat_message_actions">메시지 작업</string>
     <string name="chat_action_revert">여기부터 되돌리기</string>
-    <string name="chat_action_revert_hint">이 메시지와 이후 메시지를 숨기고 파일을 복원합니다</string>
     <string name="chat_action_fork">여기서 분기</string>
-    <string name="chat_action_fork_hint">이 메시지 이전 기록으로 새 세션을 엽니다. 현재 세션은 그대로 유지됩니다</string>
     <string name="chat_action_copy">텍스트 복사</string>
     <string name="chat_form_title">에이전트의 질문</string>
     <string name="chat_form_submit">답변 보내기</string>
@@ -232,7 +225,6 @@
     <plurals name="chat_running_unassigned_count">
         <item quantity="other">미할당 명령 %1$d개</item>
     </plurals>
-    <string name="chat_running_unassigned_hint">이 명령들은 알려진 세션 소유자가 없습니다.</string>
     <string name="chat_running_no_output">아직 출력이 없습니다</string>
     <string name="chat_running_refresh">실행 중인 작업 새로 고침</string>
     <string name="chat_running_stop_title">이 명령을 중지할까요?</string>

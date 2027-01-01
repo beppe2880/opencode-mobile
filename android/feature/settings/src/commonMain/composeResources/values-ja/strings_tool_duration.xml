@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_tool_duration_title">各ツールの所要時間を確認</string>
+    <string name="tips_tool_duration_body">ツールの各行に時間が表示されます。実行中は進み続け、完了または失敗するとそこで止まるので、遅いコマンドがひと目でわかります。</string>
+    <string name="tips_tool_duration_demo">Read の行に 240ms と表示されます。Shell の行ではテストの実行中に秒数が増え、終わると止まります。</string>
+</resources>

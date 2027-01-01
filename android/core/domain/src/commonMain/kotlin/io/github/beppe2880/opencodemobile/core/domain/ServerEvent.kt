@@ -9,6 +9,9 @@ sealed interface ServerEvent {
 
     data object McpsChanged : ServerEvent
 
+    /** Models or their providers changed: also once a server that just started has loaded them. */
+    data object ModelsChanged : ServerEvent
+
     /** The project in [directory] switched to [branch] (null: detached HEAD). */
     data class BranchChanged(val directory: String?, val branch: String?) : ServerEvent
 

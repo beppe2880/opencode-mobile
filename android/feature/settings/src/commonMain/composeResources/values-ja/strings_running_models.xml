@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_running_models_title">各エージェントが使うモデルを確認</string>
+    <string name="tips_running_models_body">実行中のエージェント一覧には、エージェントの種類の横にモデルが表示されます。エージェントのモデルを切り替えると、その行がすぐに変わります。</string>
+    <string name="tips_running_models_demo">2つのエージェントが異なるモデルで動作しています。1つ目は Opus 5.5 から Fable 5.2 に切り替えられ、その行に新しい名前が表示されます。</string>
+</resources>

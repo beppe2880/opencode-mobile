@@ -198,6 +198,12 @@ transport-specific decision.
 
 ## Files And Cache
 
+- The models of each folder are saved per server (`ListCache`, keys `models:<directory>`, 20 folders,
+  `ModelListCodec`: names, ids and capabilities, never provider settings or keys).
+  `CatalogRepository.models` is the server's answer (memory for 5 minutes) and writes what it got,
+  unless empty; `savedModels` only reads the device. Show the saved ones while `models` is read, but
+  start no chat with a model only they list. Cleared on server removal.
+
 - The file browser's folder listings are saved per server, session directory and folder
   (`FolderListingCache`, Room table `folder_listing` only, no memory copy; 200 per server,
   listings over 5000 entries not kept). `FileRepository.list` writes what the

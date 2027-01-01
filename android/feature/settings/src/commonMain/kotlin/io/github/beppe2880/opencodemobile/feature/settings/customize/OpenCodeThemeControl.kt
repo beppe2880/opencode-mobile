@@ -43,6 +43,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.beppe2880.opencodemobile.core.ui.components.OcBottomSheet
 import io.github.beppe2880.opencodemobile.core.ui.components.OcListRow
+import io.github.beppe2880.opencodemobile.core.ui.components.OcSheetHeader
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcColors
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcDarkColors
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcLightColors
@@ -106,12 +107,7 @@ internal fun OpenCodeThemeControl(title: String, subtitle: String, selected: Str
 
     if (open) {
         OcBottomSheet(onDismiss = { open = false }, testTag = "settings_opencode_theme_sheet") {
-            Text(
-                title,
-                style = MaterialTheme.typography.titleSmall,
-                color = c.textBase,
-                modifier = Modifier.padding(horizontal = OcSpacing.lg, vertical = OcSpacing.sm),
-            )
+            OcSheetHeader(title, Modifier.padding(horizontal = OcSpacing.gutter, vertical = OcSpacing.sm))
             LazyColumn(
                 modifier = Modifier.fillMaxWidth().fillMaxHeight(0.7f).selectableGroup(),
                 contentPadding = PaddingValues(bottom = OcSpacing.lg + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()),

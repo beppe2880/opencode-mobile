@@ -43,7 +43,6 @@
     <string name="image_editor_marker_edit">Editar marcador %1$d</string>
     <string name="image_editor_marker_delete">Excluir marcador %1$d</string>
     <string name="image_editor_discard_title">Descartar suas edições?</string>
-    <string name="image_editor_discard_text">A imagem fica como estava.</string>
     <string name="image_editor_discard">Descartar</string>
     <string name="image_editor_keep_editing">Continuar editando</string>
 </resources>

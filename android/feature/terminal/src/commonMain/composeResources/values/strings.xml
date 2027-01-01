@@ -27,7 +27,7 @@
     <string name="terminal_modifier_locked">Locked on</string>
     <string name="terminal_keys_edit">Edit keys</string>
     <string name="terminal_keys_title">Key bar</string>
-    <string name="terminal_keys_hint">Tap a key to move or remove it. Ctrl, Alt and Shift: tap once for the next key, twice to keep them on.</string>
+    <string name="terminal_keys_hint">Tap a key to edit it. Double-tap Ctrl, Alt or Shift to lock it.</string>
     <string name="terminal_keys_row">Row %1$d</string>
     <string name="terminal_keys_add_to_row">Add a key to row %1$d</string>
     <string name="terminal_keys_pick">Tap the keys to add:</string>

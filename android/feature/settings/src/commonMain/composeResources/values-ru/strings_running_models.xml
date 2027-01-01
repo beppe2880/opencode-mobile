@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_running_models_title">Смотрите, на какой модели работает каждый агент</string>
+    <string name="tips_running_models_body">В списке запущенных агентов модель указана рядом с типом агента. Переключите агента на другую модель, и его строка сразу изменится.</string>
+    <string name="tips_running_models_demo">Два агента работают на разных моделях. Первого переключают с Opus 5.5 на Fable 5.2, и его строка показывает новое название.</string>
+</resources>

@@ -25,6 +25,8 @@
     <string name="oc_models_variant">Denkmodus</string>
     <string name="oc_models_variant_default">Standard</string>
     <string name="oc_models_empty">Keine Modelle für diese Suche gefunden</string>
+    <string name="oc_models_none">Noch keine Modelle. Sie erscheinen hier, sobald der Server sie geladen hat.</string>
+    <string name="oc_models_gone">Das gewählte Modell ist nicht mehr verfügbar. Wähle ein anderes.</string>
     <string name="oc_running">Läuft</string>
     <string name="oc_working">Arbeitet</string>
     <string name="oc_running_agents">Subagenten: %1$d</string>
@@ -117,6 +119,7 @@
     <string name="oc_mermaid_export_saved">Datei gespeichert</string>
     <string name="oc_mermaid_export_failed">Diagramm konnte nicht exportiert werden</string>
     <string name="oc_markdown_image">Bild</string>
+    <string name="oc_markdown_copy_link">Link kopieren</string>
     <string name="oc_markdown_image_tap_to_load">Zum Laden tippen</string>
     <string name="oc_markdown_image_loading">Wird geladen…</string>
     <string name="oc_markdown_image_failed">Laden fehlgeschlagen. Zum Wiederholen tippen</string>

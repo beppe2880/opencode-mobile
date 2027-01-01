@@ -24,8 +24,6 @@ import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.OpenInFull
 import androidx.compose.material.icons.outlined.Share
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -49,9 +47,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.github.beppe2880.opencodemobile.core.ui.components.OcDropdownMenu
 import io.github.beppe2880.opencodemobile.core.ui.components.OcIconButton
+import io.github.beppe2880.opencodemobile.core.ui.components.OcMenuItem
 import io.github.beppe2880.opencodemobile.core.ui.components.OcTopBar
-import io.github.beppe2880.opencodemobile.core.ui.components.exposeTestTags
 import io.github.beppe2880.opencodemobile.core.ui.resources.oc_copy
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcSpacing
 import io.github.beppe2880.opencodemobile.core.ui.theme.OcTheme
@@ -161,7 +160,6 @@ private class SelectionBarAction(
  */
 @Composable
 internal fun ImageSelectionTopBar(state: ChatState, onEvent: (ChatEvent) -> Unit, applyStatusBarInset: Boolean = true) {
-    val c = OcTheme.colors
     val selection = state.imageSelection.orEmpty()
     val count = selection.size
     val hasImages = remember(state.items) { selectableImages(state.items).isNotEmpty() }
@@ -238,16 +236,14 @@ internal fun ImageSelectionTopBar(state: ChatState, onEvent: (ChatEvent) -> Unit
                                 onClick = { menuOpen = true },
                                 modifier = Modifier.testTag("chat_image_selection_more"),
                             )
-                            DropdownMenu(
+                            OcDropdownMenu(
                                 expanded = menuOpen,
                                 onDismissRequest = { menuOpen = false },
-                                containerColor = c.bgBase,
-                                modifier = Modifier.exposeTestTags(),
                             ) {
                                 overflow.forEach { action ->
-                                    DropdownMenuItem(
-                                        text = { Text(action.description, color = c.textBase) },
-                                        leadingIcon = { Icon(action.icon, contentDescription = null, tint = c.iconBase) },
+                                    OcMenuItem(
+                                        text = { Text(action.description) },
+                                        leadingIcon = { Icon(action.icon, contentDescription = null) },
                                         enabled = action.enabled,
                                         onClick = {
                                             menuOpen = false

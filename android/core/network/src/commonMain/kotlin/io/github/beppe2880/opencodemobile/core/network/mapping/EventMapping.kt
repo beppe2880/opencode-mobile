@@ -14,6 +14,7 @@ import kotlinx.serialization.json.contentOrNull
 fun OpenCodeEvent.toDomain(): ServerEvent? = when (this) {
     is OpenCodeEvent.ServerconnectedWrapper -> ServerEvent.Connected
     is OpenCodeEvent.McpstatuschangedWrapper -> ServerEvent.McpsChanged
+    is OpenCodeEvent.ModelupdatedWrapper, is OpenCodeEvent.ProviderupdatedWrapper -> ServerEvent.ModelsChanged
     is OpenCodeEvent.VcsbranchupdatedWrapper -> ServerEvent.BranchChanged(value.location?.directory, value.data.branch)
     is OpenCodeEvent.ProjectupdatedWrapper -> ServerEvent.ProjectChanged(value.data.toDomain())
     is OpenCodeEvent.WorktreeupdatedWrapper -> ServerEvent.WorktreesChanged(value.data.projectID)

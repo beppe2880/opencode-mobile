@@ -25,6 +25,8 @@
     <string name="oc_models_variant">推理</string>
     <string name="oc_models_variant_default">默认</string>
     <string name="oc_models_empty">没有符合搜索条件的模型</string>
+    <string name="oc_models_none">暂无模型。服务器加载完成后，模型会立即显示在这里。</string>
+    <string name="oc_models_gone">所选模型已不可用，请选择其他模型。</string>
     <string name="oc_running">运行中</string>
     <string name="oc_working">工作中</string>
     <string name="oc_running_agents">子代理：%1$d</string>
@@ -115,6 +117,7 @@
     <string name="oc_mermaid_export_saved">文件已保存</string>
     <string name="oc_mermaid_export_failed">无法导出图表</string>
     <string name="oc_markdown_image">图片</string>
+    <string name="oc_markdown_copy_link">复制链接</string>
     <string name="oc_markdown_image_tap_to_load">点按以加载</string>
     <string name="oc_markdown_image_loading">正在加载…</string>
     <string name="oc_markdown_image_failed">无法加载。点按重试</string>
