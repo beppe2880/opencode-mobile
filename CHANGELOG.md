@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.29.0](https://github.com/beppe2880/opencode-mobile/compare/v0.28.0...v0.29.0) (2027-01-02)
+
+
+### Features
+
+* **chat:** Close the keyboard after sending by default ([#578](https://github.com/beppe2880/opencode-mobile/issues/578)) ([bf942ba](https://github.com/beppe2880/opencode-mobile/commit/bf942ba3f8541ffb9e3f5bcd2054fc8b3f36d7f2))
+* **chat:** Show the model of each running agent ([#583](https://github.com/beppe2880/opencode-mobile/issues/583)) ([faa4830](https://github.com/beppe2880/opencode-mobile/commit/faa483021029a21ba6e04fb2da5f5e70d948f9ba))
+* **chat:** Show the saved model list right away and refresh it in the background ([#585](https://github.com/beppe2880/opencode-mobile/issues/585)) ([3b834a7](https://github.com/beppe2880/opencode-mobile/commit/3b834a7baa467fb0222280a67ac706734b0fe42a))
+
+
+### Bug fixes
+
+* **chat:** Attach saved web pages and say when the model can't read a file ([#592](https://github.com/beppe2880/opencode-mobile/issues/592)) ([3e70466](https://github.com/beppe2880/opencode-mobile/commit/3e70466be4ea0967060aceaac9b6bf950f443a3f))
+* **chat:** Copy a chat link with TalkBack ([#571](https://github.com/beppe2880/opencode-mobile/issues/571)) ([9ca8954](https://github.com/beppe2880/opencode-mobile/commit/9ca89540ff47b6fc5cdc6e645e89ec6b56826bce))
+* **chat:** Remove the empty space under a chat while the agent works ([#588](https://github.com/beppe2880/opencode-mobile/issues/588)) ([205ae3c](https://github.com/beppe2880/opencode-mobile/commit/205ae3c03254016b8c5c7f52ee47b9a16b471a4c))
+* **connect:** Do not auto-pair over public plain HTTP ([#589](https://github.com/beppe2880/opencode-mobile/issues/589)) ([795cb9f](https://github.com/beppe2880/opencode-mobile/commit/795cb9f89504912a227cd132ecc7f4c84de3605e))
+* **connect:** Explain how to pair with OpenCode Desktop and read every pairing link ([#594](https://github.com/beppe2880/opencode-mobile/issues/594)) ([ba6c1b0](https://github.com/beppe2880/opencode-mobile/commit/ba6c1b01f6c7de8cf28d0f00a7fb2785c6be4d63))
+* **connect:** Keep the chosen address and never drop from HTTPS to HTTP ([#561](https://github.com/beppe2880/opencode-mobile/issues/561)) ([9e03b8f](https://github.com/beppe2880/opencode-mobile/commit/9e03b8f13387dd1fff4a5d357bdd26d5bd891905))
+* **settings:** Use the full chat composer and OpenCode server for Ask AI ([#590](https://github.com/beppe2880/opencode-mobile/issues/590)) ([516542b](https://github.com/beppe2880/opencode-mobile/commit/516542b5635d969685d31cfa6895395cd581c74d))
+* **ui:** Keep the colors of each code block to itself ([#577](https://github.com/beppe2880/opencode-mobile/issues/577)) ([79b76e2](https://github.com/beppe2880/opencode-mobile/commit/79b76e292e8955a72f831d70d25ed6b766c0e868))
+
 ## [0.28.0](https://github.com/beppe2880/opencode-mobile/compare/v0.27.0...v0.28.0) (2026-12-29)
 
 
