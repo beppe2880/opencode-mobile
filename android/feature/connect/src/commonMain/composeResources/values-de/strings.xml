@@ -21,6 +21,7 @@
     <string name="connect_hint_title">Kopplungs-QR-Code erstellen</string>
     <string name="connect_hint_body">Führe auf dem Computer mit OpenCode %1$s aus und scanne den angezeigten QR-Code. Codes laufen nach wenigen Minuten ab.</string>
     <string name="connect_hint_remote">Um von überall auf den Server zuzugreifen, führe stattdessen %1$s aus: Die App wechselt dann selbst zwischen dem lokalen Netzwerk und einer verschlüsselten OpenTunnel-Adresse.</string>
+    <string name="connect_hint_desktop">Öffne in OpenCode Desktop Einstellungen › Kopplung, wähle Gerät koppeln und scanne dann den Code oder füge den Link ein.</string>
     <string name="connect_saved_servers">Gespeicherte Server</string>
     <string name="connect_discovered_title">In diesem Netzwerk gefunden</string>
     <string name="connect_discovering">OpenCode-Server in diesem Netzwerk werden gesucht…</string>
@@ -32,6 +33,9 @@
     <string name="connect_error_code_required">Kopplungscode eingeben</string>
     <string name="connect_error_password_required">Serverpasswort eingeben</string>
     <string name="connect_error_no_reachable_url">Keine Adresse im QR-Code antwortet von diesem Telefon aus. Prüfe das Netzwerk oder VPN, oder führe opencode pair --url mit einer erreichbaren Adresse aus.</string>
+    <string name="connect_error_loopback">Diese Adresse (localhost oder 127.0.0.1) funktioniert nur auf dem Computer selbst, nicht vom Telefon aus. Führe auf dem Computer opencode pair --remote aus, oder öffne in OpenCode Desktop Einstellungen › Kopplung und wähle Gerät koppeln.</string>
+    <string name="connect_error_pairing_damaged">Dieser Kopplungslink ist unvollständig oder beschädigt. Kopiere ihn erneut oder scanne den QR-Code.</string>
+    <string name="connect_error_pairing_no_address">Dieser Code enthält keine Serveradresse: Er funktioniert nur über OpenCode Link, das diese App noch nicht unterstützt. Führe auf dem Computer opencode pair --remote aus und verwende den neuen Code.</string>
     <string name="connect_paste_invalid">Die Zwischenablage enthält keinen OpenCode-Link</string>
     <string name="connect_scan_invalid">Dieser QR-Code enthält keinen OpenCode-Kopplungslink</string>
     <string name="connect_scanner_title">Kopplungs-QR-Code scannen</string>

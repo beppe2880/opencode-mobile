@@ -1,5 +1,6 @@
 package io.github.beppe2880.opencodemobile.feature.connect
 
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -48,7 +49,7 @@ fun ConnectRoute(
         when (effect) {
             ConnectEffect.Connected -> onConnected()
             ConnectEffect.FocusSecret -> runCatching { focus.requestFocus() }
-            is ConnectEffect.ShowMessage -> snackbar.showSnackbar(effect.message.asString())
+            is ConnectEffect.ShowMessage -> snackbar.showSnackbar(effect.message.asString(), duration = SnackbarDuration.Long)
         }
     }
 

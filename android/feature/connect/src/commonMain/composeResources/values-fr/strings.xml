@@ -21,6 +21,7 @@
     <string name="connect_hint_title">Obtenir un QR d’association</string>
     <string name="connect_hint_body">Sur l’ordinateur exécutant OpenCode, lancez %1$s et scannez le code QR affiché. Les codes expirent après quelques minutes.</string>
     <string name="connect_hint_remote">Pour joindre le serveur de partout, lancez plutôt %1$s : l'application bascule alors toute seule entre le réseau local et une adresse OpenTunnel chiffrée.</string>
+    <string name="connect_hint_desktop">Avec OpenCode Desktop, ouvrez Paramètres › Pairing, choisissez Pair device, puis scannez le code ou collez le lien.</string>
     <string name="connect_saved_servers">Serveurs enregistrés</string>
     <string name="connect_discovered_title">Trouvés sur ce réseau</string>
     <string name="connect_discovering">Recherche de serveurs OpenCode sur ce réseau…</string>
@@ -32,6 +33,9 @@
     <string name="connect_error_code_required">Saisissez le code d’association</string>
     <string name="connect_error_password_required">Saisissez le mot de passe du serveur</string>
     <string name="connect_error_no_reachable_url">Aucune adresse du QR ne répond depuis ce téléphone. Vérifiez qu’il utilise le même réseau ou VPN, ou lancez opencode pair --url avec une adresse accessible.</string>
+    <string name="connect_error_loopback">Cette adresse (localhost ou 127.0.0.1) ne fonctionne que sur l’ordinateur lui-même, pas depuis le téléphone. Sur l’ordinateur, lancez opencode pair --remote, ou dans OpenCode Desktop ouvrez Paramètres › Pairing et choisissez Pair device.</string>
+    <string name="connect_error_pairing_damaged">Ce lien d’appairage est incomplet ou endommagé. Copiez-le à nouveau, ou scannez le QR code.</string>
+    <string name="connect_error_pairing_no_address">Ce code ne contient aucune adresse de serveur : il ne fonctionne que via OpenCode Link, que cette application ne prend pas encore en charge. Sur l’ordinateur, lancez opencode pair --remote et utilisez le nouveau code.</string>
     <string name="connect_paste_invalid">Le presse-papiers ne contient pas de lien OpenCode</string>
     <string name="connect_scan_invalid">Ce QR n’est pas un lien d’association OpenCode</string>
     <string name="connect_scanner_title">Scanner le QR d’association</string>

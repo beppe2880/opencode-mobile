@@ -97,6 +97,7 @@ import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_disc
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_discovering
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_hint_body
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_hint_command
+import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_hint_desktop
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_hint_remote
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_hint_remote_command
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_hint_title
@@ -419,6 +420,12 @@ private fun PairHint() {
                 Text(stringResource(Res.string.connect_hint_title), style = MaterialTheme.typography.titleSmall, color = c.textBase)
                 HintWithCommand(Res.string.connect_hint_body, Res.string.connect_hint_command, Modifier.testTag("connect_hint_body"))
                 HintWithCommand(Res.string.connect_hint_remote, Res.string.connect_hint_remote_command, Modifier.testTag("connect_hint_remote"))
+                Text(
+                    stringResource(Res.string.connect_hint_desktop),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = c.textMuted,
+                    modifier = Modifier.testTag("connect_hint_desktop"),
+                )
             }
         }
     }

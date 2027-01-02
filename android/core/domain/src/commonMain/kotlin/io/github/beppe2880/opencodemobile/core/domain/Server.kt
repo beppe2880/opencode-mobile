@@ -75,8 +75,9 @@ data class ServerInfo(
 sealed interface ConnectTarget {
     /**
      * A pairing code for a server. Links (`http(s)://host:port/auth/connect/<code>`) carry one
-     * address; the `opencode pair` QR code lists every address of the server, so the ones after
-     * [baseUrl] are in [otherUrls] and the client picks the first reachable one.
+     * address; the QR code of `opencode pair` and OpenCode Desktop lists the addresses of the
+     * server, so the ones after [baseUrl] are in [otherUrls] and the client picks the first
+     * reachable one.
      */
     data class Pairing(
         val baseUrl: String,
@@ -88,4 +89,15 @@ sealed interface ConnectTarget {
 
     /** A bare server URL that still needs a password or pairing code. */
     data class Url(val baseUrl: String) : ConnectTarget
+
+    /** Recognized as a pairing code or link, but there is no server in it to pair with. */
+    data class Unusable(val problem: PairingProblem) : ConnectTarget
+}
+
+enum class PairingProblem {
+    /** Cut off or altered while copying. */
+    Damaged,
+
+    /** Only a code, without the address of a server: OpenCode Link finds it peer to peer. */
+    NoAddress,
 }

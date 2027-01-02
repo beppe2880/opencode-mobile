@@ -21,6 +21,7 @@
     <string name="connect_hint_title">获取配对二维码</string>
     <string name="connect_hint_body">在运行 OpenCode 的电脑上执行 %1$s，然后扫描显示的二维码。配对码将在几分钟后过期。</string>
     <string name="connect_hint_remote">若要在任何地方访问服务器，请改为运行 %1$s：应用会在本地网络和加密的 OpenTunnel 地址之间自动切换。</string>
+    <string name="connect_hint_desktop">在 OpenCode Desktop 中打开 设置 › 配对，选择 配对设备，然后扫描二维码或粘贴链接。</string>
     <string name="connect_saved_servers">已保存的服务器</string>
     <string name="connect_discovered_title">在此网络中找到</string>
     <string name="connect_discovering">正在此网络中搜索 OpenCode 服务器…</string>
@@ -32,6 +33,9 @@
     <string name="connect_error_code_required">请输入配对码</string>
     <string name="connect_error_password_required">请输入服务器密码</string>
     <string name="connect_error_no_reachable_url">手机无法访问二维码中的任何地址。请确认手机连接到同一网络或 VPN，或运行 opencode pair --url 并指定可访问的地址。</string>
+    <string name="connect_error_loopback">此地址（localhost 或 127.0.0.1）只能在电脑本机访问，手机无法访问。请在电脑上运行 opencode pair --remote，或在 OpenCode Desktop 中打开 设置 › 配对，然后选择 配对设备。</string>
+    <string name="connect_error_pairing_damaged">此配对链接不完整或已损坏。请重新复制，或扫描二维码。</string>
+    <string name="connect_error_pairing_no_address">此代码没有服务器地址：它只能通过 OpenCode Link 使用，而本应用暂不支持。请在电脑上运行 opencode pair --remote，并使用新代码。</string>
     <string name="connect_paste_invalid">剪贴板中没有 OpenCode 链接</string>
     <string name="connect_scan_invalid">此二维码不是 OpenCode 配对链接</string>
     <string name="connect_scanner_title">扫描配对二维码</string>

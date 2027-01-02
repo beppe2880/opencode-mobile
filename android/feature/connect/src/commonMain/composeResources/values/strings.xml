@@ -26,6 +26,8 @@
     <string name="connect_hint_command" translatable="false">opencode pair</string>
     <!-- %1$s is the command (connect_hint_remote_command), shown highlighted. OpenTunnel is a product name. -->
     <string name="connect_hint_remote">To reach the server from anywhere, run %1$s instead: the app then switches by itself between the local network and an encrypted OpenTunnel address.</string>
+    <!-- OpenCode Desktop is the computer app; the names after it are its own menu entries. -->
+    <string name="connect_hint_desktop">With OpenCode Desktop, open Settings › Pairing, choose Pair device, then scan the code or paste the link.</string>
     <string name="connect_hint_remote_command" translatable="false">opencode pair --remote</string>
     <string name="connect_saved_servers">Saved servers</string>
     <string name="connect_discovered_title">Found on this network</string>
@@ -38,6 +40,10 @@
     <string name="connect_error_code_required">Enter the pairing code</string>
     <string name="connect_error_password_required">Enter the server password</string>
     <string name="connect_error_no_reachable_url">None of the server addresses in the QR code answers from this phone. Check that the phone is on the same network or VPN, or run opencode pair --url with an address it can reach.</string>
+    <string name="connect_error_loopback">This address (localhost or 127.0.0.1) works only on the computer itself, not from the phone. On the computer, run opencode pair --remote, or in OpenCode Desktop open Settings › Pairing and choose Pair device.</string>
+    <string name="connect_error_pairing_damaged">This pairing link is incomplete or damaged. Copy it again, or scan the QR code.</string>
+    <!-- OpenCode Link is a product name. -->
+    <string name="connect_error_pairing_no_address">This code has no server address: it works only through OpenCode Link, which this app does not support yet. On the computer, run opencode pair --remote and use the new code.</string>
     <string name="connect_paste_invalid">The clipboard does not contain an OpenCode link</string>
     <string name="connect_scan_invalid">This QR code is not an OpenCode pairing link</string>
     <string name="connect_scanner_title">Scan pairing QR</string>

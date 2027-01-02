@@ -21,6 +21,7 @@
     <string name="connect_hint_title">Obter um QR de pareamento</string>
     <string name="connect_hint_body">No computador que executa o OpenCode, execute %1$s e leia o código QR exibido. Os códigos expiram em poucos minutos.</string>
     <string name="connect_hint_remote">Para acessar o servidor de qualquer lugar, execute %1$s: o app alterna sozinho entre a rede local e um endereço OpenTunnel criptografado.</string>
+    <string name="connect_hint_desktop">No OpenCode Desktop, abra Configurações › Pareamento, escolha Parear dispositivo e depois escaneie o código ou cole o link.</string>
     <string name="connect_saved_servers">Servidores salvos</string>
     <string name="connect_discovered_title">Encontrados nesta rede</string>
     <string name="connect_discovering">Buscando servidores OpenCode nesta rede…</string>
@@ -32,6 +33,9 @@
     <string name="connect_error_code_required">Insira o código de pareamento</string>
     <string name="connect_error_password_required">Insira a senha do servidor</string>
     <string name="connect_error_no_reachable_url">Nenhum endereço do QR responde neste celular. Confira se ele está na mesma rede ou VPN, ou execute opencode pair --url com um endereço acessível.</string>
+    <string name="connect_error_loopback">Este endereço (localhost ou 127.0.0.1) funciona só no próprio computador, não no celular. No computador, execute opencode pair --remote, ou no OpenCode Desktop abra Configurações › Pareamento e escolha Parear dispositivo.</string>
+    <string name="connect_error_pairing_damaged">Este link de pareamento está incompleto ou danificado. Copie-o de novo ou escaneie o QR code.</string>
+    <string name="connect_error_pairing_no_address">Este código não tem endereço do servidor: ele funciona só pelo OpenCode Link, que este app ainda não suporta. No computador, execute opencode pair --remote e use o novo código.</string>
     <string name="connect_paste_invalid">A área de transferência não contém um link do OpenCode</string>
     <string name="connect_scan_invalid">Este QR não é um link de pareamento do OpenCode</string>
     <string name="connect_scanner_title">Ler QR de pareamento</string>

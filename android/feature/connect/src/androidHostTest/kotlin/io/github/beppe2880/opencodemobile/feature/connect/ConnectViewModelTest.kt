@@ -7,6 +7,7 @@ import io.github.beppe2880.opencodemobile.core.domain.CredentialKind
 import io.github.beppe2880.opencodemobile.core.domain.LocalRuntime
 import io.github.beppe2880.opencodemobile.core.domain.LocalRuntimeState
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
+import io.github.beppe2880.opencodemobile.core.domain.PairingProblem
 import io.github.beppe2880.opencodemobile.core.domain.RuntimeInstaller
 import io.github.beppe2880.opencodemobile.core.domain.ServerDiscovery
 import io.github.beppe2880.opencodemobile.core.domain.ServerInfo
@@ -21,7 +22,10 @@ import io.github.beppe2880.opencodemobile.core.ui.text.UiText
 import io.github.beppe2880.opencodemobile.feature.connect.resources.Res
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_access_incomplete
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_error_code_required
+import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_error_loopback
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_error_no_reachable_url
+import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_error_pairing_damaged
+import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_error_pairing_no_address
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_error_url_required
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.Flow
@@ -248,6 +252,44 @@ class ConnectViewModelTest {
         advanceUntilIdle()
 
         assertTrue(vm.effect.first() is ConnectEffect.ShowMessage)
+        assertTrue(repo.paired.isEmpty())
+    }
+
+    @Test
+    fun `a pairing code that cannot be used says why`() = runTest(main.testDispatcher) {
+        val vm = ConnectViewModel(repo, discovery)
+        repo.qrTarget = ConnectTarget.Unusable(PairingProblem.Damaged)
+        vm.onEvent(ConnectEvent.LinkPasted("qr"))
+        assertEquals(ConnectEffect.ShowMessage(UiText.Resource(Res.string.connect_error_pairing_damaged)), vm.effect.first())
+
+        repo.qrTarget = ConnectTarget.Unusable(PairingProblem.NoAddress)
+        vm.onEvent(ConnectEvent.QrScanned("qr"))
+        assertEquals(ConnectEffect.ShowMessage(UiText.Resource(Res.string.connect_error_pairing_no_address)), vm.effect.first())
+
+        vm.onEvent(ConnectEvent.UrlChanged("qr"))
+        vm.onEvent(ConnectEvent.Submit)
+        advanceUntilIdle()
+        assertEquals(UiText.Resource(Res.string.connect_error_pairing_no_address), vm.state.value.urlError)
+        assertTrue(repo.paired.isEmpty())
+    }
+
+    @Test
+    fun `an unreachable loopback address explains that it is the computer's own`() = runTest(main.testDispatcher) {
+        val unreachable = Result.failure<ServerInfo>(OpenCodeError.Unreachable("refused"))
+        repo.probeByUrl = mapOf("http://127.0.0.1:4096" to unreachable, "http://[::1]:4096" to unreachable)
+        repo.qrTarget = ConnectTarget.Pairing("http://127.0.0.1:4096", "ABC123", listOf("http://[::1]:4096"))
+        val vm = ConnectViewModel(repo, discovery)
+        vm.onEvent(ConnectEvent.QrScanned("qr"))
+        advanceUntilIdle()
+        assertEquals(UiText.Resource(Res.string.connect_error_loopback), vm.state.value.submitError)
+
+        repo.addResult = Result.failure(OpenCodeError.Unreachable("refused"))
+        vm.onEvent(ConnectEvent.UrlChanged("http://localhost:4096"))
+        vm.onEvent(ConnectEvent.MethodChanged(AuthMethod.Password))
+        vm.onEvent(ConnectEvent.SecretChanged("pw"))
+        vm.onEvent(ConnectEvent.Submit)
+        advanceUntilIdle()
+        assertEquals(UiText.Resource(Res.string.connect_error_loopback), vm.state.value.submitError)
         assertTrue(repo.paired.isEmpty())
     }
 
