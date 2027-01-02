@@ -21,6 +21,7 @@
     <string name="connect_hint_title">Ottieni un QR di abbinamento</string>
     <string name="connect_hint_body">Sul computer dove gira OpenCode esegui %1$s e scansiona il QR che stampa. I codici scadono dopo pochi minuti.</string>
     <string name="connect_hint_remote">Per raggiungere il server da ovunque, esegui invece %1$s: l'app passa da sola tra la rete locale e un indirizzo OpenTunnel cifrato.</string>
+    <string name="connect_hint_desktop">Con OpenCode Desktop, apri Impostazioni › Pairing, scegli Pair device, poi scansiona il codice o incolla il link.</string>
     <string name="connect_saved_servers">Server salvati</string>
     <string name="connect_discovered_title">Trovati in questa rete</string>
     <string name="connect_discovering">Cerco server OpenCode in questa rete…</string>
@@ -32,6 +33,9 @@
     <string name="connect_error_code_required">Inserisci il codice di abbinamento</string>
     <string name="connect_error_password_required">Inserisci la password del server</string>
     <string name="connect_error_no_reachable_url">Nessuno degli indirizzi del server nel QR risponde da questo telefono. Controlla che il telefono sia sulla stessa rete o VPN, oppure esegui opencode pair --url con un indirizzo raggiungibile.</string>
+    <string name="connect_error_loopback">Questo indirizzo (localhost o 127.0.0.1) funziona solo sul computer, non dal telefono. Sul computer esegui opencode pair --remote, oppure in OpenCode Desktop apri Impostazioni › Pairing e scegli Pair device.</string>
+    <string name="connect_error_pairing_damaged">Questo link di abbinamento è incompleto o danneggiato. Copialo di nuovo, oppure scansiona il codice QR.</string>
+    <string name="connect_error_pairing_no_address">Questo codice non ha un indirizzo del server: funziona solo tramite OpenCode Link, che questa app non supporta ancora. Sul computer esegui opencode pair --remote e usa il nuovo codice.</string>
     <string name="connect_paste_invalid">Gli appunti non contengono un link OpenCode</string>
     <string name="connect_scan_invalid">Questo QR non è un link di abbinamento OpenCode</string>
     <string name="connect_scanner_title">Scansiona il QR di abbinamento</string>

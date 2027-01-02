@@ -24,6 +24,11 @@ The app has no user accounts. A "session" with a server is a saved
   use `ServerProfile.connectsLike` (address, secret and headers).
 - `ConnectLinkParser` (core:network) is the only parser for scanned, pasted or
   typed input. Bare hosts default to port 4096.
+- OpenCode Desktop and the CLI print the same QR code, JSON `{"code","urls"}`. Desktop listens only
+  on `127.0.0.1`: its QR code and link carry one OpenTunnel (or custom HTTPS) address. The parser
+  also reads `https://opencode.ai/pair#<base64url JSON>` and `opencode://pair?code=…&url=…`. A code
+  without an address (OpenCode Link, peer to peer) is `ConnectTarget.Unusable`, and `opencode.ai`
+  is never a server.
 
 ## Ownership
 

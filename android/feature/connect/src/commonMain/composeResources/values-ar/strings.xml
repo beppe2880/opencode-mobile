@@ -21,6 +21,7 @@
     <string name="connect_hint_title">الحصول على رمز QR للاقتران</string>
     <string name="connect_hint_body">على الحاسوب الذي يشغّل OpenCode، نفّذ %1$s وامسح رمز QR الظاهر. تنتهي صلاحية الرموز بعد بضع دقائق.</string>
     <string name="connect_hint_remote">للوصول إلى الخادم من أي مكان، نفّذ %1$s بدلاً من ذلك: يتبدّل التطبيق تلقائياً بين الشبكة المحلية وعنوان OpenTunnel المشفّر.</string>
+    <string name="connect_hint_desktop">في OpenCode Desktop، افتح الإعدادات › الإقران، واختر إقران جهاز، ثم امسح رمز QR أو الصق الرابط.</string>
     <string name="connect_saved_servers">الخوادم المحفوظة</string>
     <string name="connect_discovered_title">تم العثور عليها في هذه الشبكة</string>
     <string name="connect_discovering">جارٍ البحث عن خوادم OpenCode في هذه الشبكة…</string>
@@ -32,6 +33,9 @@
     <string name="connect_error_code_required">أدخل رمز الاقتران</string>
     <string name="connect_error_password_required">أدخل كلمة مرور الخادم</string>
     <string name="connect_error_no_reachable_url">لا يستجيب أي عنوان في رمز QR من هذا الهاتف. تحقق من الاتصال بالشبكة نفسها أو VPN، أو نفّذ opencode pair --url بعنوان متاح.</string>
+    <string name="connect_error_loopback">هذا العنوان (localhost أو 127.0.0.1) يعمل على الكمبيوتر نفسه فقط، لا من الهاتف. على الكمبيوتر، نفّذ opencode pair --remote، أو في OpenCode Desktop افتح الإعدادات › الإقران واختر إقران جهاز.</string>
+    <string name="connect_error_pairing_damaged">رابط الإقران هذا ناقص أو تالف. انسخه مرة أخرى، أو امسح رمز QR.</string>
+    <string name="connect_error_pairing_no_address">هذا الرمز لا يحتوي على عنوان خادم: يعمل فقط عبر OpenCode Link، وهذا التطبيق لا يدعمه بعد. على الكمبيوتر، نفّذ opencode pair --remote واستخدم الرمز الجديد.</string>
     <string name="connect_paste_invalid">لا تحتوي الحافظة على رابط OpenCode</string>
     <string name="connect_scan_invalid">رمز QR هذا ليس رابط اقتران OpenCode</string>
     <string name="connect_scanner_title">مسح QR الاقتران</string>

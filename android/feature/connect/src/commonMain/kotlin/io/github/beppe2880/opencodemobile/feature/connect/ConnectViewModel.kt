@@ -6,7 +6,9 @@ import io.github.beppe2880.opencodemobile.core.domain.ConnectTarget
 import io.github.beppe2880.opencodemobile.core.domain.CredentialKind
 import io.github.beppe2880.opencodemobile.core.domain.LocalRuntimeState
 import io.github.beppe2880.opencodemobile.core.domain.OpenCodeError
+import io.github.beppe2880.opencodemobile.core.domain.PairingProblem
 import io.github.beppe2880.opencodemobile.core.domain.RuntimeInstaller
+import io.github.beppe2880.opencodemobile.core.domain.ServerAddresses
 import io.github.beppe2880.opencodemobile.core.domain.ServerDiscovery
 import io.github.beppe2880.opencodemobile.core.domain.ServerRepository
 import io.github.beppe2880.opencodemobile.core.domain.ThisDevice
@@ -19,7 +21,10 @@ import io.github.beppe2880.opencodemobile.core.ui.text.toUiText
 import io.github.beppe2880.opencodemobile.feature.connect.resources.Res
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_access_incomplete
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_error_code_required
+import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_error_loopback
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_error_no_reachable_url
+import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_error_pairing_damaged
+import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_error_pairing_no_address
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_error_password_required
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_error_url_invalid
 import io.github.beppe2880.opencodemobile.feature.connect.resources.connect_error_url_required
@@ -291,7 +296,7 @@ class ConnectViewModel(
     private fun onUrlChanged(value: String) {
         // A full pairing link typed or pasted in the URL field fills both fields; the text of an
         // `opencode pair` QR code (copied by another scanner app) pairs like a scan.
-        val looksLikePairing = "/auth/connect/" in value || value.trimStart().startsWith("{")
+        val looksLikePairing = "/auth/connect/" in value || "/pair#" in value || value.trimStart().let { it.startsWith("{") || it.startsWith("opencode") }
         val target = value.takeIf { looksLikePairing }?.let(servers::parseConnectTarget)
         if (target is ConnectTarget.Pairing && target.otherUrls.isNotEmpty()) {
             applyLink(value, fromScanner = false)
@@ -340,6 +345,7 @@ class ConnectViewModel(
                 updateState { it.copy(url = target.baseUrl, urlError = null, submitError = null, probe = null) }
                 sendEffect(ConnectEffect.FocusSecret)
             }
+            is ConnectTarget.Unusable -> sendEffect(ConnectEffect.ShowMessage(target.problem.message()))
             null -> sendEffect(
                 ConnectEffect.ShowMessage(
                     UiText.Resource(if (fromScanner) Res.string.connect_scan_invalid else Res.string.connect_paste_invalid),
@@ -365,7 +371,11 @@ class ConnectViewModel(
                 it.copy(
                     submitting = false,
                     url = reachable ?: it.url,
-                    submitError = if (reachable == null) UiText.Resource(Res.string.connect_error_no_reachable_url) else null,
+                    submitError = when {
+                        reachable != null -> null
+                        urls.all(ServerAddresses::isLoopback) -> UiText.Resource(Res.string.connect_error_loopback)
+                        else -> UiText.Resource(Res.string.connect_error_no_reachable_url)
+                    },
                 )
             }
             if (reachable != null && !isPublicCleartext(reachable)) submit()
@@ -395,13 +405,14 @@ class ConnectViewModel(
             updateState { it.copy(urlError = UiText.Resource(Res.string.connect_error_url_required)) }
             return null
         }
-        val base = when (val target = servers.parseConnectTarget(raw)) {
-            is ConnectTarget.Pairing -> target.baseUrl
-            is ConnectTarget.Url -> target.baseUrl
-            null -> null
+        val error = when (val target = servers.parseConnectTarget(raw)) {
+            is ConnectTarget.Pairing -> return target.baseUrl
+            is ConnectTarget.Url -> return target.baseUrl
+            is ConnectTarget.Unusable -> target.problem.message()
+            null -> UiText.Resource(Res.string.connect_error_url_invalid)
         }
-        if (base == null) updateState { it.copy(urlError = UiText.Resource(Res.string.connect_error_url_invalid)) }
-        return base
+        updateState { it.copy(urlError = error) }
+        return null
     }
 
     /**
@@ -437,7 +448,7 @@ class ConnectViewModel(
                 onFailure = { error ->
                     revealAccessOn(error)
                     if (error is OpenCodeError.Unauthorized && password == null) ProbeResult.NeedsPairing
-                    else ProbeResult.Failed(error.toUiText())
+                    else ProbeResult.Failed(error.toUiText(base))
                 },
             )
             updateState { it.copy(probing = false, probe = result) }
@@ -474,7 +485,7 @@ class ConnectViewModel(
                 },
                 onFailure = { error ->
                     revealAccessOn(error)
-                    val message = error.toUiText()
+                    val message = error.toUiText(base)
                     val secretRelated = error is OpenCodeError.Unauthorized || error is OpenCodeError.PairingFailed
                     updateState {
                         it.copy(
@@ -488,6 +499,17 @@ class ConnectViewModel(
         }
     }
 }
+
+private fun PairingProblem.message(): UiText = UiText.Resource(
+    when (this) {
+        PairingProblem.Damaged -> Res.string.connect_error_pairing_damaged
+        PairingProblem.NoAddress -> Res.string.connect_error_pairing_no_address
+    },
+)
+
+/** On a phone a loopback address is the phone itself: the usual cause is a link meant for the computer. */
+private fun Throwable.toUiText(baseUrl: String): UiText =
+    if (this is OpenCodeError.Unreachable && ServerAddresses.isLoopback(baseUrl)) UiText.Resource(Res.string.connect_error_loopback) else toUiText()
 
 private fun LocalRuntimeState.toStatus(): ThisDeviceStatus = when (this) {
     LocalRuntimeState.Missing -> ThisDeviceStatus.Missing

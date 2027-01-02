@@ -21,6 +21,7 @@
     <string name="connect_hint_title">ペアリング用 QR コードを取得</string>
     <string name="connect_hint_body">OpenCode が動作しているパソコンで %1$s を実行し、表示された QR コードをスキャンしてください。コードは数分で期限切れになります。</string>
     <string name="connect_hint_remote">サーバーにどこからでも接続するには、代わりに %1$s を実行してください。アプリはローカルネットワークと暗号化された OpenTunnel アドレスを自動で切り替えます。</string>
+    <string name="connect_hint_desktop">OpenCode Desktop で、設定 › ペアリング を開き、デバイスをペアリング を選んでから、QR コードをスキャンするかリンクを貼り付けてください。</string>
     <string name="connect_saved_servers">保存済みサーバー</string>
     <string name="connect_discovered_title">このネットワークで検出</string>
     <string name="connect_discovering">このネットワークの OpenCode サーバーを検索中…</string>
@@ -32,6 +33,9 @@
     <string name="connect_error_code_required">ペアリングコードを入力してください</string>
     <string name="connect_error_password_required">サーバーのパスワードを入力してください</string>
     <string name="connect_error_no_reachable_url">QR コード内のどのアドレスにも接続できません。同じネットワークまたは VPN に接続しているか確認するか、接続可能なアドレスを指定して opencode pair --url を実行してください。</string>
+    <string name="connect_error_loopback">このアドレス（localhost または 127.0.0.1）はコンピューター上でのみ動作し、スマホからは使えません。コンピューターで opencode pair --remote を実行するか、OpenCode Desktop で 設定 › ペアリング を開いて デバイスをペアリング を選んでください。</string>
+    <string name="connect_error_pairing_damaged">このペアリングリンクは不完全か、壊れています。もう一度コピーするか、QR コードをスキャンしてください。</string>
+    <string name="connect_error_pairing_no_address">このコードにはサーバーのアドレスがありません。OpenCode Link 経由でのみ動作し、このアプリはまだ対応していません。コンピューターで opencode pair --remote を実行し、新しいコードを使ってください。</string>
     <string name="connect_paste_invalid">クリップボードに OpenCode のリンクがありません</string>
     <string name="connect_scan_invalid">この QR コードは OpenCode のペアリングリンクではありません</string>
     <string name="connect_scanner_title">ペアリング用 QR をスキャン</string>

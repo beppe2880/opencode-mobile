@@ -250,6 +250,10 @@ address, such as a VPN IP, use `opencode pair --url http://<address>:4096`.
 OpenTunnel address and switches by itself between it and your local network, so you don't need
 a VPN.
 
+**Using OpenCode Desktop?** Open **Settings › Pairing** and choose **Pair device**: it shows the
+QR code and the link. Pairing turns on remote access through the same encrypted OpenTunnel address,
+and the first time it can take a few minutes.
+
 **2. Scan it on your phone**
 
 Tap **Scan QR code**, or paste the pairing link. The app tries the addresses in the code and
